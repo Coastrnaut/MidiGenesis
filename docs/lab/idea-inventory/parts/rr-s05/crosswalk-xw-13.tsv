@@ -1,0 +1,87 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-30500	docs/lab/paper/assertionoutline.md:9,29,32,59:rr-s05	b:MG-674	-
+R-IDEA-30501	docs/lab/paper/assertionoutline.md:48:rr-s05	a:MG-674	-
+R-IDEA-30502	docs/lab/paper/assertionoutline.md:17,25,59:rr-s05	b:new	propose:research comparison of grammar-constrained MGL decoding with post-hoc validation for local models
+R-IDEA-30503	docs/lab/paper/assertionoutline.md:17:rr-s05	b:MG-813	-
+R-IDEA-30504	docs/lab/paper/assertionoutline.md:40,48,59:rr-s05	b:MG-798	-
+R-IDEA-30505	docs/lab/paper/assertionoutline.md:9,17,106:rr-s05	b:new	-
+R-IDEA-30506	docs/lab/paper/assertionoutline.md:17,835,875:rr-s05	a:MG-653	-
+R-IDEA-30507	docs/lab/paper/assertionoutline.md:59:rr-s05	b:new	-
+R-IDEA-30508	docs/lab/paper/assertionoutline.md:63,67,881,894,930:rr-s05	a:MG-783	MG-783
+R-IDEA-30509	docs/lab/paper/assertionoutline.md:84,96,104,913,924:rr-s05	b:MG-784	-
+R-IDEA-30510	docs/lab/paper/assertionoutline.md:94,806,906:rr-s05	b:MG-671	-
+R-IDEA-30511	docs/lab/paper/assertionoutline.md:88,881:rr-s05	b:MG-223	-
+R-IDEA-30512	docs/lab/paper/assertionoutline.md:106,112,256,289,309,318,331:rr-s05	b:MG-787	MG-787
+R-IDEA-30513	docs/lab/paper/assertionoutline.md:118,155:rr-s05	b:RP-214	propose:research plan-versus-seed distance decomposition over several seeds
+R-IDEA-30514	docs/lab/paper/assertionoutline.md:118,987,1020:rr-s05	b:new	-
+R-IDEA-30515	docs/lab/paper/assertionoutline.md:118,881,924,932:rr-s05	b:MG-673	-
+R-IDEA-30516	docs/lab/paper/assertionoutline.md:118:rr-s05	a:MG-819	MG-819
+R-IDEA-30517	docs/lab/paper/assertionoutline.md:118:rr-s05	a:MG-621	-
+R-IDEA-30518	docs/lab/paper/assertionoutline.md:123:rr-s05	b:new	-
+R-IDEA-30519	docs/lab/paper/assertionoutline.md:123:rr-s05	b:new	-
+R-IDEA-30520	docs/lab/paper/assertionoutline.md:123,133,142:rr-s05	b:new	-
+R-IDEA-30521	docs/lab/paper/assertionoutline.md:118,135,142:rr-s05	b:MG-784	MG-784
+R-IDEA-30522	docs/lab/paper/assertionoutline.md:146,790:rr-s05	a:MG-809	MG-809
+R-IDEA-30523	docs/lab/paper/assertionoutline.md:150:rr-s05	a:MG-618	-
+R-IDEA-30524	docs/lab/paper/assertionoutline.md:169,190,199:rr-s05	b:new	propose:research arm comparing role agents with a budget-matched single agent, with part-coordination measures
+R-IDEA-30525	docs/lab/paper/assertionoutline.md:187:rr-s05	c	propose:research check of which role profiles gate or withhold proposals
+R-IDEA-30526	docs/lab/paper/assertionoutline.md:209:rr-s05	b:MG-803	MG-803
+R-IDEA-30527	docs/lab/paper/assertionoutline.md:217,341,353,391:rr-s05	b:MG-364	-
+R-IDEA-30528	docs/lab/paper/assertionoutline.md:225,231,241:rr-s05	b:MG-809	-
+R-IDEA-30529	docs/lab/paper/assertionoutline.md:225,241,272:rr-s05	b:MG-804	MG-804
+R-IDEA-30530	docs/lab/paper/assertionoutline.md:250,339,383:rr-s05	b:MG-1059	-
+R-IDEA-30531	docs/lab/paper/assertionoutline.md:253:rr-s05	b:MG-806	-
+R-IDEA-30532	docs/lab/paper/assertionoutline.md:264,270,1076:rr-s05	b:new	-
+R-IDEA-30533	docs/lab/paper/assertionoutline.md:278,292,666,781:rr-s05	b:MG-764	-
+R-IDEA-30534	docs/lab/paper/assertionoutline.md:305:rr-s05	b:MG-674	-
+R-IDEA-30535	docs/lab/paper/assertionoutline.md:253,333:rr-s05	b:MG-1058	-
+R-IDEA-30536	docs/lab/paper/assertionoutline.md:333,663,683:rr-s05	b:MG-646	propose:per-piece validation of metric guards (no participant study; scope a non-human proxy)
+R-IDEA-30537	docs/lab/paper/assertionoutline.md:339,372:rr-s05	b:new	-
+R-IDEA-30538	docs/lab/paper/assertionoutline.md:341,353,372,379:rr-s05	a:MG-775	MG-775; MG-816
+R-IDEA-30539	docs/lab/paper/assertionoutline.md:353,469:rr-s05	b:new	-
+R-IDEA-30540	docs/lab/paper/assertionoutline.md:372:rr-s05	a:MG-655	-
+R-IDEA-30541	docs/lab/paper/assertionoutline.md:357,368,444,449:rr-s05	b:MG-773	-
+R-IDEA-30542	docs/lab/paper/assertionoutline.md:383:rr-s05	b:new	-
+R-IDEA-30543	docs/lab/paper/assertionoutline.md:397,425:rr-s05	a:MG-648	-
+R-IDEA-30544	docs/lab/paper/assertionoutline.md:397,410,418,436:rr-s05	b:MG-774	-
+R-IDEA-30545	docs/lab/paper/assertionoutline.md:476:rr-s05	b:MG-567	-
+R-IDEA-30546	docs/lab/paper/assertionoutline.md:494,499,544:rr-s05	b:MG-779	-
+R-IDEA-30547	docs/lab/paper/assertionoutline.md:494,499,515,532:rr-s05	b:MG-660	-
+R-IDEA-30548	docs/lab/paper/assertionoutline.md:494:rr-s05	b:new	-
+R-IDEA-30549	docs/lab/paper/assertionoutline.md:515,535:rr-s05	b:MG-1080	propose:research measures personal content of plan payloads and transcripts sent to providers
+R-IDEA-30550	docs/lab/paper/assertionoutline.md:535:rr-s05	c	-
+R-IDEA-30551	docs/lab/paper/assertionoutline.md:549,575:rr-s05	b:MG-677	-
+R-IDEA-30552	docs/lab/paper/assertionoutline.md:549,575:rr-s05	a:MG-657	-
+R-IDEA-30553	docs/lab/paper/assertionoutline.md:549,584:rr-s05	a:MG-677	-
+R-IDEA-30554	docs/lab/paper/assertionoutline.md:549,595:rr-s05	b:new	propose:research two-model by two-harness design and local versus hosted runs of the same open weights
+R-IDEA-30555	docs/lab/paper/assertionoutline.md:549,565:rr-s05	a:MG-716	MG-713; MG-716
+R-IDEA-30556	docs/lab/paper/assertionoutline.md:575,587,594:rr-s05	b:MG-1128	-
+R-IDEA-30557	docs/lab/paper/assertionoutline.md:601,617:rr-s05	a:MG-1153	MG-1153
+R-IDEA-30558	docs/lab/paper/assertionoutline.md:605,617,623,630,656:rr-s05	a:MG-678	-
+R-IDEA-30559	docs/lab/paper/assertionoutline.md:623,630:rr-s05	c	propose:research comparison of fixed per-role shares with adaptive per-turn allocation
+R-IDEA-30560	docs/lab/paper/assertionoutline.md:635,643:rr-s05	c	-
+R-IDEA-30561	docs/lab/paper/assertionoutline.md:635,643:rr-s05	a:MG-777	MG-777
+R-IDEA-30562	docs/lab/paper/assertionoutline.md:666,683:rr-s05	a:MG-818	MG-818
+R-IDEA-30563	docs/lab/paper/assertionoutline.md:708,718:rr-s05	a:MG-667	-
+R-IDEA-30564	docs/lab/paper/assertionoutline.md:705:rr-s05	a:MG-671	-
+R-IDEA-30565	docs/lab/paper/assertionoutline.md:687,781,791:rr-s05	a:MG-661	-
+R-IDEA-30566	docs/lab/paper/assertionoutline.md:663,781:rr-s05	b:new	-
+R-IDEA-30567	docs/lab/paper/assertionoutline.md:725,730,737:rr-s05	a:MG-647	-
+R-IDEA-30568	docs/lab/paper/assertionoutline.md:774:rr-s05	b:new	propose:research experiment on unknown objective rates per pool and ranking change under explicit unknowns
+R-IDEA-30569	docs/lab/paper/assertionoutline.md:725,763:rr-s05	b:MG-770	MG-770
+R-IDEA-30570	docs/lab/paper/assertionoutline.md:793,799,958:rr-s05	a:MG-770	-
+R-IDEA-30571	docs/lab/paper/assertionoutline.md:169,848,856:rr-s05	b:new	-
+R-IDEA-30572	docs/lab/paper/assertionoutline.md:835,858:rr-s05	b:new	-
+R-IDEA-30573	docs/lab/paper/assertionoutline.md:864:rr-s05	a:MG-653	-
+R-IDEA-30574	docs/lab/paper/assertionoutline.md:866,873:rr-s05	b:new	propose:research corpus validation of hand-set genre tempo ranges
+R-IDEA-30575	docs/lab/paper/assertionoutline.md:881:rr-s05	b:new	-
+R-IDEA-30576	docs/lab/paper/assertionoutline.md:881:rr-s05	b:new	-
+R-IDEA-30577	docs/lab/paper/assertionoutline.md:938,958,966,983:rr-s05	b:MG-788	-
+R-IDEA-30578	docs/lab/paper/assertionoutline.md:987,1013:rr-s05	b:new	-
+R-IDEA-30579	docs/lab/paper/assertionoutline.md:987,991:rr-s05	b:MG-471	-
+R-IDEA-30580	docs/lab/paper/assertionoutline.md:1000,1006,1020:rr-s05	b:MG-669	-
+R-IDEA-30581	docs/lab/paper/assertionoutline.md:1016,1024:rr-s05	b:new	-
+R-IDEA-30582	docs/lab/paper/assertionoutline.md:1029,1054:rr-s05	b:new	-
+R-IDEA-30583	docs/lab/paper/assertionoutline.md:1024,1029,1076:rr-s05	b:new	-
+R-IDEA-30584	docs/lab/paper/assertionoutline.md:1067,1073:rr-s05	c	docs/lab/paper/manuscript.md:1480
+R-IDEA-30585	docs/lab/paper/assertionoutline.md:133,145,155,167:rr-s05	c	propose:research fixes docs/lab/paper/tools/integrate.py:463-464 to render no_direct_search records as prose

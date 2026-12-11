@@ -1,0 +1,56 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-22500	docs/lab/paper/evidence/literature/review-round5-C08.json:167,187-190,213:w4-s25	b:MG-648	-
+R-IDEA-22501	docs/lab/paper/evidence/literature/review-round5-C08.json:192:w4-s25	a:MG-648	-
+R-IDEA-22502	docs/lab/paper/evidence/literature/review-round5-C08.json:167,194:w4-s25	a:MG-648	-
+R-IDEA-22503	docs/lab/paper/evidence/literature/review-round5-C08.json:52,225-293,312:w4-s25	b:new	-
+R-IDEA-22504	docs/lab/paper/evidence/literature/review-round5-C09.json:153,308,350:w4-s25	b:MG-773	-
+R-IDEA-22505	docs/lab/paper/evidence/literature/review-round5-C09.json:172-174:w4-s25	b:MG-1092	-
+R-IDEA-22506	docs/lab/paper/evidence/literature/review-round5-C09.json:135-138,279-286:w4-s25	b:new	-
+R-IDEA-22507	docs/lab/paper/evidence/literature/review-round5-C10.json:111-114,176-179,279:w4-s25	a:MG-660	-
+R-IDEA-22508	docs/lab/paper/evidence/literature/review-round5-C10.json:116-119,168:w4-s25	a:MG-660	-
+R-IDEA-22509	docs/lab/paper/evidence/literature/review-round5-C10.json:121-124,226,243:w4-s25	b:MG-779	-
+R-IDEA-22510	docs/lab/paper/evidence/literature/review-round5-C11.json:51-57 (pretty-printed):51-57, 157, 307:w4-s25	c	-
+R-IDEA-22511	docs/lab/paper/evidence/literature/review-round5-C11.json:82-86 (pretty-printed):82-86, 166, 303:w4-s25	b:new	-
+R-IDEA-22512	docs/lab/paper/evidence/literature/review-round5-C11.json:254 (pretty-printed):254, 286:w4-s25	c	propose:research-only: same open weights local vs hosted to separate locality from model and runtime
+R-IDEA-22513	docs/lab/paper/evidence/literature/review-round5-C11.json:42-46 (pretty-printed):42-46, 143, 279-281:w4-s25	b:new	-
+R-IDEA-22514	docs/lab/paper/evidence/literature/review-round5-C12.json:154,276:w4-s25	b:new	-
+R-IDEA-22515	docs/lab/paper/evidence/literature/review-round5-C12.json:22,271-275:w4-s25	b:MG-1128	-
+R-IDEA-22516	docs/lab/paper/evidence/literature/review-round5-C12.json:196-199:w4-s25	c	docs/lab/engineering/rounds/round3/research/evaluation-protocol.md:11
+R-IDEA-22517	docs/lab/paper/evidence/literature/review-round5-C12.json:94-99,146-149:w4-s25	c	propose:research-only: fixed vs adaptive per-role budget allocation under one global cap
+R-IDEA-22518	docs/lab/paper/evidence/literature/review-round5-C13.json:198,212-215,289:w4-s25	a:MG-671	-
+R-IDEA-22519	docs/lab/paper/evidence/literature/review-round5-C13.json:227-230,348-352:w4-s25	a:MG-667	-
+R-IDEA-22520	docs/lab/paper/evidence/literature/review-round5-C13.json:296:w4-s25	c	docs/lab/engineering/rounds/round3/research/evaluation-protocol.md:11
+R-IDEA-22521	docs/lab/paper/evidence/literature/review-round5-C13.json:70-71,55-56:w4-s25	b:new	-
+R-IDEA-22522	docs/lab/paper/evidence/literature/review-round5-C14.json:148-151,214:w4-s25	a:MG-647	-
+R-IDEA-22523	docs/lab/paper/evidence/literature/review-round5-C14.json:150,212:w4-s25	b:new	-
+R-IDEA-22524	docs/lab/paper/evidence/literature/review-round5-C14.json:55-60,227:w4-s25	a:MG-782	-
+R-IDEA-22525	docs/lab/paper/evidence/literature/review-round5-C15.json:193,212-221,244-245:w4-s25	c	propose:research-only: compare chord-tone bands like for like (melody-only measure exists)
+R-IDEA-22526	docs/lab/paper/evidence/literature/review-round5-C15.json:156,223-227,236:w4-s25	b:MG-770	-
+R-IDEA-22527	docs/lab/paper/evidence/literature/review-round5-C16.json:251-255,394,466:w4-s25	b:MG-800	-
+R-IDEA-22528	docs/lab/paper/evidence/literature/review-round5-C16.json:398,497-498:w4-s25	b:MG-800	-
+R-IDEA-22529	docs/lab/paper/evidence/literature/review-round5-C16.json:417-442:w4-s25	b:new	-
+R-IDEA-22530	docs/lab/paper/evidence/literature/review-round5-C16.json:337-344,403-406:w4-s25	c	-
+R-IDEA-22531	docs/lab/paper/evidence/literature/review-round5-C17.json:100,369,382,405:w4-s25	a:MG-783	-
+R-IDEA-22532	docs/lab/paper/evidence/literature/review-round5-C17.json:233,388:w4-s25	a:MG-756	-
+R-IDEA-22533	docs/lab/paper/evidence/literature/review-round5-C17.json:357,378:w4-s25	a:MG-671	-
+R-IDEA-22534	docs/lab/paper/evidence/literature/review-round5-C18.json:245-246,352,381,450:w4-s25	b:MG-669	-
+R-IDEA-22535	docs/lab/paper/evidence/literature/review-round5-C18.json:66-67,352-353:w4-s25	a:MG-695	-
+R-IDEA-22536	docs/lab/paper/evidence/literature/review-round5-C18.json:260-263,368-371:w4-s25	a:MG-770	-
+R-IDEA-22537	docs/lab/paper/evidence/literature/review-round5-C19.json:144 (pretty-printed):144, 171, 181-183, 283-301:w4-s25	b:MG-669	-
+R-IDEA-22538	docs/lab/paper/evidence/literature/review-round5-C19.json:144 (pretty-printed):144, 202, 241:w4-s25	a:MG-669	-
+R-IDEA-22539	docs/lab/paper/evidence/literature/review-round5-C19.json:150 (pretty-printed):150, 249:w4-s25	b:new	-
+R-IDEA-22540	docs/lab/paper/evidence/literature/review-round5-C20.json:194-198,261-264:w4-s25	a:MG-645	-
+R-IDEA-22541	docs/lab/paper/evidence/literature/review-round5-C20.json:168,188-192,226:w4-s25	b:MG-772	-
+R-IDEA-22542	docs/lab/paper/evidence/literature/review-round6-C01.json:68,346,395:w4-s25	b:MG-451	-
+R-IDEA-22543	docs/lab/paper/evidence/literature/review-round6-C01.json:18,346,383:w4-s25	b:MG-799	-
+R-IDEA-22544	docs/lab/paper/evidence/literature/review-round6-C01.json:270-272,348-350,391:w4-s25	c	docs/lab/paper/candidate-studies.md:563
+R-IDEA-22545	docs/lab/paper/evidence/literature/review-round6-C03.json:65-72,154,177,194:w4-s25	c	propose:research-only: checked LLM-writes-notes arm against the plan-plus-engine route
+R-IDEA-22546	docs/lab/paper/evidence/literature/review-round6-C03.json:58,221:w4-s25	c	-
+R-IDEA-22547	docs/lab/paper/evidence/literature/review-round6-C04.json:24,171-173:w4-s25	c	docs/lab/eng-support/opportunities.md:1149
+R-IDEA-22548	docs/lab/paper/evidence/literature/review-round6-C04.json:39,178:w4-s25	a:MG-655	-
+R-IDEA-22549	docs/lab/paper/evidence/literature/review-round6-C04.json:272-275:w4-s25	c	-
+R-IDEA-22550	docs/lab/paper/evidence/literature/review-round6-C05.json:22-24,217-219:w4-s25	c	-
+R-IDEA-22551	docs/lab/paper/evidence/literature/review-round6-C05.json:34-36,197-200:w4-s25	a:MG-763	-
+R-IDEA-22552	docs/lab/paper/evidence/literature/review-round6-C06.json:184-191:w4-s25	b:new	-
+R-IDEA-22553	docs/lab/paper/evidence/literature/review-round6-C06.json:192-195,178-182:w4-s25	b:new	-
+R-IDEA-22554	docs/lab/paper/evidence/literature/review-round6-C08.json:16,22:w4-s25	b:MG-648	-

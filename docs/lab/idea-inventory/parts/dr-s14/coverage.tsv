@@ -1,0 +1,4 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/archive/review-wave2/oa-calls.jsonl	287511	563c36ee477d124f00eeb905fed51b3dedfbab8c7649d240c1e1e984354a3aa2	yes (706 JSONL records, every line read in consecutive ranges; all fields incl. path, status, cost, reason)	0
+docs/lab/paper/archive/review-wave2/pl.json	28724	3b7cb08ea6f71e1cd7db8cdcbac6b92e7c512bbd6b839735a493b51eded9f502	yes (multi-line JSON as committed, 302 lines, every line read in consecutive ranges)	14
+docs/lab/paper/archive/review-wave2/rse.json	35478	17e6bede9eafefe7ebad6e96a53d61a2b440d4f2a0a329a55efefa57f354b2fe	yes (multi-line JSON as committed, 371 lines, every line read in consecutive ranges)	10

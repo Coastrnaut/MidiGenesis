@@ -1,0 +1,2 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/evidence-register.json	1461742	d31b110cd29aa77cfa2bb7311326cc4b3694f57528e200c71e0b02af44b80316	yes (19048 lines, direct read at f91f77541 in consecutive ranges of about 260 lines from 1-260 to 18841-19048; 1851-2650 re-read unfiltered in 1851-2100, 2101-2400, 2401-2650)	94

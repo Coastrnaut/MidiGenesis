@@ -1,0 +1,2 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/redteam-register.json	202492	a8e6eaf87b0c3afaacd319685e6d5359329adef9409ff5b13916b4f437426363	yes (6756 lines, direct read at f91f77541 in ranges 1-1200, 1200-2599, 2600-3999, 4000-5399, 5400-6757 (end 6757 lines incl. closing brace))	5

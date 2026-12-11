@@ -1,0 +1,68 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-21900	docs/lab/paper/evidence/literature/redteam-C19.json:102:w4-s19	b:new	-
+R-IDEA-21901	docs/lab/paper/evidence/literature/redteam-C19.json:193:w4-s19	b:MG-770	-
+R-IDEA-21902	docs/lab/paper/evidence/literature/redteam-C19.json:193:w4-s19	b:new	-
+R-IDEA-21903	docs/lab/paper/evidence/literature/redteam-C19.json:305:w4-s19	b:new	-
+R-IDEA-21904	docs/lab/paper/evidence/literature/redteam-C19.json:418:w4-s19	c	-
+R-IDEA-21905	docs/lab/paper/evidence/literature/redteam-C19.json:186-188:w4-s19	a:RP-156	-
+R-IDEA-21906	docs/lab/paper/evidence/literature/redteam-C20.json:118:w4-s19	b:MG-772	-
+R-IDEA-21907	docs/lab/paper/evidence/literature/redteam-C20.json:276:w4-s19	b:MG-780	MG-780
+R-IDEA-21908	docs/lab/paper/evidence/literature/redteam-C20.json:473:w4-s19	c	MG-708 (TOST and null-result wording guard); propose: per-negative list with configuration, runs and equivalence bound
+R-IDEA-21909	docs/lab/paper/evidence/literature/redteam-C20.json:584:w4-s19	b:MG-823	MG-823; RP-222 (outsider regeneration share not in either acceptance)
+R-IDEA-21910	docs/lab/paper/evidence/literature/redteam-C20.json:116-118:w4-s19	a:RP-157	-
+R-IDEA-21911	docs/lab/paper/evidence/literature/review-C01-C02-C03-C17.json:54:w4-s19	c	propose: grammar-constrained decoding arm on the local model vs post-hoc validation (research-only)
+R-IDEA-21912	docs/lab/paper/evidence/literature/review-C01-C02-C03-C17.json:522:w4-s19	c	propose: free-format plan arm converted to MGL vs direct MGL (research-only)
+R-IDEA-21913	docs/lab/paper/evidence/literature/review-C01-C02-C03-C17.json:164:w4-s19	b:new	-
+R-IDEA-21914	docs/lab/paper/evidence/literature/review-C01-C02-C03-C17.json:224:w4-s19	c	R-IDEA-1120 (self-critique arm removed from Round 6)
+R-IDEA-21915	docs/lab/paper/evidence/literature/review-C01-C02-C03-C17.json:461:w4-s19	a:MG-783	MG-783
+R-IDEA-21916	docs/lab/paper/evidence/literature/review-C01-C02-C03-C17.json:74:w4-s19	b:new	-
+R-IDEA-21917	docs/lab/paper/evidence/literature/review-C01-C02-C03-C17.json:324:w4-s19	b:MG-780	MG-780
+R-IDEA-21918	docs/lab/paper/evidence/literature/review-C04-C05-C06-C11.json:491:w4-s19	c	propose: budget-matched single agent vs role agents (research-only)
+R-IDEA-21919	docs/lab/paper/evidence/literature/review-C04-C05-C06-C11.json:424:w4-s19	b:new	-
+R-IDEA-21920	docs/lab/paper/evidence/literature/review-C04-C05-C06-C11.json:394:w4-s19	c	R-IDEA-7767 (rejected as a research-method rule); MG-716
+R-IDEA-21921	docs/lab/paper/evidence/literature/review-C04-C05-C06-C11.json:584:w4-s19	b:new	-
+R-IDEA-21922	docs/lab/paper/evidence/literature/review-C04-C05-C06-C11.json:531:w4-s19	b:MG-787	MG-787 (no LLM arm)
+R-IDEA-21923	docs/lab/paper/evidence/literature/review-C04-C05-C06-C11.json:580:w4-s19	a:RP-123	-
+R-IDEA-21924	docs/lab/paper/evidence/literature/review-C07-C08-C09-C20.json:562:w4-s19	a:MG-775	MG-775
+R-IDEA-21925	docs/lab/paper/evidence/literature/review-C07-C08-C09-C20.json:562:w4-s19	b:new	-
+R-IDEA-21926	docs/lab/paper/evidence/literature/review-C07-C08-C09-C20.json:274:w4-s19	b:MG-773	-
+R-IDEA-21927	docs/lab/paper/evidence/literature/review-C07-C08-C09-C20.json:164:w4-s19	b:MG-774	-
+R-IDEA-21928	docs/lab/paper/evidence/literature/review-C07-C08-C09-C20.json:334:w4-s19	c	-
+R-IDEA-21929	docs/lab/paper/evidence/literature/review-C10-C12-C13-C14.json:521:w4-s19	c	propose: measure personal content of plan payloads and the quality cost of omitting content classes (research-only)
+R-IDEA-21930	docs/lab/paper/evidence/literature/review-C10-C12-C13-C14.json:198-204:w4-s19	b:new	-
+R-IDEA-21931	docs/lab/paper/evidence/literature/review-C10-C12-C13-C14.json:460:w4-s19	b:new	-
+R-IDEA-21932	docs/lab/paper/evidence/literature/review-C10-C12-C13-C14.json:533:w4-s19	a:MG-647	-
+R-IDEA-21933	docs/lab/paper/evidence/literature/review-C10-C12-C13-C14.json:433:w4-s19	a:MG-647	-
+R-IDEA-21934	docs/lab/paper/evidence/literature/review-C15-C16-C18-C19.json:70:w4-s19	b:new	-
+R-IDEA-21935	docs/lab/paper/evidence/literature/review-C15-C16-C18-C19.json:70:w4-s19	c	propose: bounded vs unbounded register study, or drop the claim (research-only)
+R-IDEA-21936	docs/lab/paper/evidence/literature/review-C15-C16-C18-C19.json:71:w4-s19	b:new	-
+R-IDEA-21937	docs/lab/paper/evidence/literature/review-C15-C16-C18-C19.json:71:w4-s19	b:new	-
+R-IDEA-21938	docs/lab/paper/evidence/literature/review-C15-C16-C18-C19.json:72:w4-s19	b:new	-
+R-IDEA-21939	docs/lab/paper/evidence/literature/review-C15-C16-C18-C19.json:73:w4-s19	b:MG-770	-
+R-IDEA-21940	docs/lab/paper/evidence/literature/review-rereview-C01-C02-C03-C17.json:333:w4-s19	b:MG-783	MG-783 (section-length and closure adherence not in its acceptance)
+R-IDEA-21941	docs/lab/paper/evidence/literature/review-rereview-C01-C02-C03-C17.json:149:w4-s19	b:new	-
+R-IDEA-21942	docs/lab/paper/evidence/literature/review-rereview-C01-C02-C03-C17.json:182:w4-s19	a:MG-673	-
+R-IDEA-21943	docs/lab/paper/evidence/literature/review-rereview-C01-C02-C03-C17.json:226:w4-s19	b:new	-
+R-IDEA-21944	docs/lab/paper/evidence/literature/review-rereview-C04-C05-C06-C10-C11-C12-C13-C14.json:194-204:w4-s19	c	R-IDEA-11916 (backlog row 38, R-12 cascade on HOLD)
+R-IDEA-21945	docs/lab/paper/evidence/literature/review-rereview-C04-C05-C06-C10-C11-C12-C13-C14.json:52-73:w4-s19	a:MG-689	-
+R-IDEA-21946	docs/lab/paper/evidence/literature/review-rereview-C04-C05-C06-C10-C11-C12-C13-C14.json:40-51:w4-s19	c	-
+R-IDEA-21947	docs/lab/paper/evidence/literature/review-rereview-C07-C08-C09-C20.json:250-271:w4-s19	b:MG-774	-
+R-IDEA-21948	docs/lab/paper/evidence/literature/review-rereview-C07-C08-C09-C20.json:382-392:w4-s19	b:new	-
+R-IDEA-21949	docs/lab/paper/evidence/literature/review-rereview-C15-C16-C18-C19.json:62-83:w4-s19	b:new	-
+R-IDEA-21950	docs/lab/paper/evidence/literature/review-rereview-C15-C16-C18-C19.json:95-106:w4-s19	b:new	-
+R-IDEA-21951	docs/lab/paper/evidence/literature/review-rereview-C15-C16-C18-C19.json:128-139:w4-s19	b:new	-
+R-IDEA-21952	docs/lab/paper/evidence/literature/review-round12-C03.json:29:w4-s19	b:new	-
+R-IDEA-21953	docs/lab/paper/evidence/literature/review-round12-C10.json:47-52:w4-s19	c	-
+R-IDEA-21954	docs/lab/paper/evidence/literature/review-round12-C10.json:41-46:w4-s19	c	propose: measure LM Studio default prompt logging on Windows (research-only, 0 USD)
+R-IDEA-21955	docs/lab/paper/evidence/literature/review-round12-C12.json:58:w4-s19	a:MG-678	-
+R-IDEA-21956	docs/lab/paper/evidence/literature/review-round14-C05.json:29:w4-s19	b:MG-771	-
+R-IDEA-21957	docs/lab/paper/evidence/literature/review-round15-agents.json:312-317:w4-s19	b:MG-1104	-
+R-IDEA-21958	docs/lab/paper/evidence/literature/review-round15-agents.json:305-310:w4-s19	b:MG-1070	-
+R-IDEA-21959	docs/lab/paper/evidence/literature/review-round15-agents.json:347-352:w4-s19	b:MG-1155	-
+R-IDEA-21960	docs/lab/paper/evidence/literature/review-round15-agents.json:319-324:w4-s19	b:new	-
+R-IDEA-21961	docs/lab/paper/evidence/literature/review-round15-agents.json:161-171:w4-s19	c	propose: grammar- or schema-constrained decoding for local models (research-only)
+R-IDEA-21962	docs/lab/paper/evidence/literature/review-round15-agents.json:279-287:w4-s19	c	propose: role-profile gatekeeping check against a budget-matched single agent (research-only)
+R-IDEA-21963	docs/lab/paper/evidence/literature/review-round15-agents.json:252-262:w4-s19	b:MG-787	MG-787; MG-761 (fixed-point stop with fresh samples not in their acceptance)
+R-IDEA-21964	docs/lab/paper/evidence/literature/review-round15-agents.json:239-249:w4-s19	c	propose: crossed two-model by two-harness design (research-only)
+R-IDEA-21965	docs/lab/paper/evidence/literature/review-round15-agents.json:333-338:w4-s19	b:MG-806	MG-806
+R-IDEA-21966	docs/lab/paper/evidence/literature/review-round15-agents.json:290-298:w4-s19	b:new	-

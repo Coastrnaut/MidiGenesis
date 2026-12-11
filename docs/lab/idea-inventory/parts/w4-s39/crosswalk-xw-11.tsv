@@ -1,0 +1,13 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-23900	docs/lab/paper/evidence/literature/search-log-C12.jsonl:18,19,38:w4-s39	c	propose:research-only: record a per-claim unread-contrary list (not lawfully readable works) in the screening register
+R-IDEA-23901	docs/lab/paper/evidence/literature/search-log-C13.jsonl:18,31-55:w4-s39	a:MG-647	-
+R-IDEA-23902	docs/lab/paper/evidence/literature/search-log-C14.jsonl:11-14,55-71:w4-s39	a:MG-647	-
+R-IDEA-23903	docs/lab/paper/evidence/literature/search-log-C13.jsonl:18:w4-s39	a:MG-780	-
+R-IDEA-23904	docs/lab/paper/evidence/literature/search-log-C15.jsonl:40,42,45:w4-s39	b:new	-
+R-IDEA-23905	docs/lab/paper/evidence/literature/search-log-C15.jsonl:45:w4-s39	b:new	-
+R-IDEA-23906	docs/lab/paper/evidence/literature/search-log-C15.jsonl:40:w4-s39	a:MG-661	-
+R-IDEA-23907	docs/lab/paper/evidence/literature/search-log-C16.jsonl:11,12,15,16:w4-s39	b:MG-1063	-
+R-IDEA-23908	docs/lab/paper/evidence/literature/search-log-C17.jsonl:47,50:w4-s39	c	propose:research-only: screen the Harmonix Set as a lawful section-annotation reference
+R-IDEA-23909	docs/lab/paper/evidence/literature/search-log-C18.jsonl:10,26,32-37,51-58:w4-s39	b:MG-695	-
+R-IDEA-23910	docs/lab/paper/evidence/literature/search-log-C19.jsonl:3,53,55-57,60:w4-s39	b:MG-669	-
+R-IDEA-23911	docs/lab/paper/evidence/literature/search-log-C20.jsonl:83:w4-s39	b:MG-826	-

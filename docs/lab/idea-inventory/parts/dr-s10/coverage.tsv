@@ -1,0 +1,10 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/archive/reread-audit/reread-C16.json	63779	6cdea837041c0ccf127df383a120d8d2d0765e84c353b444307e33812453abe7	yes (2063 lines, every line read in consecutive ranges; fully read after the reset, from line 1)	5
+docs/lab/paper/archive/reread-audit/reread-C17.json	56696	0068b8956fc9f074641dd06febdf86c2a6270726cfe36cb45a8cb6ec23319914	yes (1583 lines, every line read in consecutive ranges; fully read after the reset, from line 1)	3
+docs/lab/paper/archive/reread-audit/reread-C18.json	50863	412974b075a4fb88882b200dfbee8812d3e01bc4a99639e8846d4ce33dd469e4	yes (1621 lines, every line read in consecutive ranges; fully read after the reset, from line 1)	3
+docs/lab/paper/archive/reread-audit/reread-C19.json	39632	401bddff8ff96331be495b4834b2c0753324926c925c5ba9d4e6c52d439b5042	yes (1210 lines, every line read in consecutive ranges; fully read after the reset, from line 1)	3
+docs/lab/paper/archive/reread-audit/reread-C20.json	46311	c7964797b3832b1d49a136a95ab34b33aa72a23441b52e0f75fe0e0ab55d21b5	yes (1482 lines, every line read in consecutive ranges; reread from line 1 after the restart)	6
+docs/lab/paper/archive/review-wave1/agents.json	37022	5c79191eefc45110dcfe3d42ed885a535fdc332e4b714a6abda92a8d83599368	yes (408 lines, every line read in consecutive ranges)	9
+docs/lab/paper/archive/review-wave1/ethics.json	32847	9a3f393dfb83a57c170cd0c77f1d1c728adf30a3ba0af0402635bcb9f748640f	yes (342 lines, every line read in consecutive ranges)	8
+docs/lab/paper/archive/review-wave1/hci.json	32425	43e2aa0a00a18644664e9d0101f2919fb79e4eee960e78b2b22c22dada1164ca	yes (378 lines, every line read in consecutive ranges)	7
+docs/lab/paper/archive/review-wave1/mir.json	33043	f1747297a7cbae03594ca155c3ec45bc05b94c757946f224c129e041f546e284	yes (345 lines, every line read in consecutive ranges)	7

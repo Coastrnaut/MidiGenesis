@@ -1,0 +1,11 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/cycles/c05_arpeggio_register/report.json	28020	c81c068ac6127e3a81c3d5d63780539da560efdd4eefaebfac3e47642a24b47a	yes (lines 1-1465, consecutive ranges, every candidate record and field)	R-IDEA-43900; R-IDEA-43901
+docs/lab/research-review-audit/rc1-supplement-block-checks.md	45905	8fa92bd67336a3be4d22c41fae94a1fe5dea57450cc633deb119fb589f0c8ecf	yes (lines 1-492, consecutive ranges)	R-IDEA-43902..R-IDEA-43907
+docs/lab/research-review-audit/midi-tooluse-traces.md	22000	f296d2245e67c3d63d3669537bb416d0f415077bb7eb9539b590aa48190e520e	yes (lines 1-293, consecutive ranges, every per-cell and per-brief table row)	R-IDEA-43908; R-IDEA-43909; R-IDEA-43910; R-IDEA-43912; R-IDEA-43913
+docs/lab/research-review-audit/midi-tooluse-evidence.md	19771	32bb895079a3586b880832baa361279ff574a4adc92f0bc78434f55fc1b36afd	yes (lines 1-233, consecutive ranges)	R-IDEA-43908; R-IDEA-43910..R-IDEA-43916
+docs/lab/research-review-audit/steer12-6-research-input.md	16527	13d77a7e67d96f9dea122822e7a5f2bd08505b214435325fb931d5552dc94c48	yes (lines 1-158, one consecutive range)	R-IDEA-43915; R-IDEA-43916; R-IDEA-43917..R-IDEA-43934
+docs/lab/paper/exp/x8-results.md	14378	d98ac5e87318cb57dbdc282a801761ab4831a0822af3c92c61dda60881d5a355	yes (lines 1-135, one consecutive range)	R-IDEA-43935..R-IDEA-43942
+docs/lab/research-review-audit/steer13/s7-process-governance.md	9541	104081bb88e8a44a01fa37e9ed1caf38d98cdb01a7c6753e44ceecc6d383bec2	yes (lines 1-122, one consecutive range)	R-IDEA-43943..R-IDEA-43950
+docs/lab/research-review-audit/steer13/r2-research-answers.md	6933	ed2b710399e7cc468e7d8678cca37a46ce1670549d9d83916a85902484ac3afd	yes (lines 1-88, one consecutive range)	R-IDEA-43951..R-IDEA-43955
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-1b-short/cells.jsonl	15667	96d7729334864ad761847464033e187b74d960c2261b78384d26681ea5270d0b	yes (lines 1-59, every record and field)	R-IDEA-43956; R-IDEA-43957
+docs/lab/research-review-audit/lanes/p1-scale-reference-fields-deviation-002.md	3568	2a7c57a3f03d974e05afbb116fc79c89b07111969c4756c6da6c2ffee22450d9	yes (lines 1-54, one consecutive range)	R-IDEA-43958; R-IDEA-43959

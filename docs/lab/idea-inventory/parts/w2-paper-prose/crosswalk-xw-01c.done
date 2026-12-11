@@ -1,0 +1,2 @@
+w2-paper-prose rows 601-882 done: Fri Dec 11 15:50:33 EST 2026 282 rows
+recheck Fri Dec 11 15:58:08 EST 2026: main-ledger-69bdf1c16 ids MG-1111/1118/1119/1130/1161/1185/1195/1200 read; rows 7666,7682,7693,7712,7761,7791,7792 rechecked, no crosswalk change (7682 stays b:MG-1185: B27 home is MG-1185, B26 home is MG-1195, neither alone covers both)

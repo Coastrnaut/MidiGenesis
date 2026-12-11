@@ -1,0 +1,20 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-20600	docs/lab/paper/evidence/literature/C06.json:4,9,345,1450,1576,2433,2446:w4-s06	a:MG-787	MG-787
+R-IDEA-20601	docs/lab/paper/evidence/literature/C06.json:146,160,168,333,414,2433:w4-s06	b:MG-806	MG-806
+R-IDEA-20602	docs/lab/paper/evidence/literature/C06.json:6,333,400,401,2467:w4-s06	b:new	propose:register per-model repair-success reporting for Claude and local Qwen revisers or state it as a limitation
+R-IDEA-20603	docs/lab/paper/evidence/literature/C06.json:1018,1122,2446,2474:w4-s06	b:new	-
+R-IDEA-20604	docs/lab/paper/evidence/literature/C06.json:2303,2383,2385,2425,2426,2495:w4-s06	b:MG-1058	-
+R-IDEA-20605	docs/lab/paper/evidence/literature/C06.json:4,2496,2741,2743:w4-s06	b:new	-
+R-IDEA-20606	docs/lab/paper/evidence/literature/C06.json:452,1133,1134,2497:w4-s06	b:new	propose:decide whether to measure typicality pressure inside the reviser gate or state it as a limitation
+R-IDEA-20607	docs/lab/paper/evidence/literature/C06.json:737,789,1883:w4-s06	b:new	-
+R-IDEA-20608	docs/lab/paper/evidence/literature/C06.json:1917,2303,2385,2446,2476:w4-s06	b:new	docs/lab/paper/v2/rc1-limitations-draft.md:79-84
+R-IDEA-20609	docs/lab/paper/evidence/literature/C06.json:115,2505:w4-s06	b:new	-
+R-IDEA-20610	docs/lab/paper/evidence/literature/C06.json:883,884,903,1031:w4-s06	b:MG-1128	-
+R-IDEA-20611	docs/lab/paper/evidence/literature/C06.json:452,836,847,866,1018,1092,2128,2138:w4-s06	b:new	-
+R-IDEA-20612	docs/lab/paper/evidence/literature/C06.json:1143,1338,1340,1406,1417,1617:w4-s06	b:MG-787	-
+R-IDEA-20613	docs/lab/paper/evidence/literature/C06.json:1143,1617,1680,1681,2446:w4-s06	b:MG-787	MG-787
+R-IDEA-20614	docs/lab/paper/evidence/literature/C06.json:1143,1708:w4-s06	b:new	-
+R-IDEA-20615	docs/lab/paper/evidence/literature/C06.json:1986,1987,2174,2193,2234,2303:w4-s06	b:new	-
+R-IDEA-20616	docs/lab/paper/evidence/literature/C06.json:577,597,975,986,987,989,2766:w4-s06	b:new	-
+R-IDEA-20617	docs/lab/paper/evidence/literature/C06.json:1832,1843,1844,1845:w4-s06	c	-
+R-IDEA-20618	docs/lab/paper/evidence/literature/C06.json:604,616,625,694:w4-s06	b:new	-

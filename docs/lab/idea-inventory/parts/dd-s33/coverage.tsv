@@ -1,0 +1,6 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/research-review-audit/rulings-2026-12-10.md	254069	553af7c4ab5c31ba5d556ad75a6f57496f98afde3fc8de7b520c1ced5b9c6fa1	yes (lines 1-2994, consecutive ranges 1-299, 300-599, 600-949, 950-1299, 1300-1649, 1650-1999, 2000-2349, 2350-2679, 2680-2994; deferral lifted by brief-dd and the lead ruling)	R-IDEA-43300..R-IDEA-43339
+docs/lab/cycles/c04_sequence_stepwise/report.md	3361	4d921515de39e2f8ce240b3515d43f9a278493bb450d91630aa6183c4fa806e1	yes (lines 1-55)	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-mock/cells.jsonl	7859	c246a94df1b75a4d0baf61e13d55c5ae4d8337c5196f500dcc3f3674143d0843	yes (lines 1-30, every record and field)	0
+docs/lab/cycles/c06_lead_leap_band/review.json	514	0579ee4fe58c6a0f15c799ce1f102e57f5cba4b8e153ae94355f67fb9ab70c70	yes (lines 1-18)	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-seg1-copy/cells.jsonl	2620	db9f8891619bfc6998bd93096da7292b0d7700b5b5ca88e778d53c8372790c93	yes (lines 1-10, every record and field)	0

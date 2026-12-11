@@ -1,0 +1,21 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-21200	docs/lab/paper/evidence/literature/C15.json:4,383,440,442,1509,1520,1628,1629:w4-s12	b:MG-661	-
+R-IDEA-21201	docs/lab/paper/evidence/literature/C15.json:160,163,383,441,453,1628:w4-s12	b:new	-
+R-IDEA-21202	docs/lab/paper/evidence/literature/C15.json:9,1609,1616:w4-s12	b:new	-
+R-IDEA-21203	docs/lab/paper/evidence/literature/C15.json:468,611,638,687,739,740,762,765,1529:w4-s12	a:MG-770	-
+R-IDEA-21204	docs/lab/paper/evidence/literature/C15.json:687,739,745,1534,1539:w4-s12	b:MG-615	-
+R-IDEA-21205	docs/lab/paper/evidence/literature/C15.json:4,458,459,460,461,1568;docs/lab/paper/evidence/literature/C16.json:1689:w4-s12	b:MG-764	propose:research measurement of selection pressure toward typical output in the band guard and reviser gate
+R-IDEA-21206	docs/lab/paper/evidence/literature/C15.json:772,1110,1127,1214,1216,1600:w4-s12	b:MG-770	-
+R-IDEA-21207	docs/lab/paper/evidence/literature/C15.json:1224,1431,1432,1520:w4-s12	b:new	propose:research experiment comparing range-bounded and unbounded generation on register collisions and crossings
+R-IDEA-21208	docs/lab/paper/evidence/literature/C15.json:1224,1264,1265,1431:w4-s12	a:MG-081	-
+R-IDEA-21209	docs/lab/paper/evidence/literature/C15.json:4,354,1566,1666,1669:w4-s12	b:new	-
+R-IDEA-21210	docs/lab/paper/evidence/literature/C15.json:1224,1420,1421,1501,1503,1569:w4-s12	b:new	-
+R-IDEA-21211	docs/lab/paper/evidence/literature/C16.json:4,1776,1839,1897,1947,1955:w4-s12	b:MG-653	-
+R-IDEA-21212	docs/lab/paper/evidence/literature/C16.json:1324,1388,1897:w4-s12	a:MG-653	-
+R-IDEA-21213	docs/lab/paper/evidence/literature/C16.json:4,1960:w4-s12	b:new	-
+R-IDEA-21214	docs/lab/paper/evidence/literature/C16.json:4,1960:w4-s12	b:MG-774	-
+R-IDEA-21215	docs/lab/paper/evidence/literature/C16.json:4,1960:w4-s12	b:new	-
+R-IDEA-21216	docs/lab/paper/evidence/literature/C16.json:4,353,557,638,670,734,786,962,1025,1787,1878:w4-s12	b:new	-
+R-IDEA-21217	docs/lab/paper/evidence/literature/C16.json:1409,1711,1763,1808:w4-s12	a:MG-661	-
+R-IDEA-21218	docs/lab/paper/evidence/literature/C16.json:1409,1428,1454,1573,1711,1763,1877:w4-s12	b:new	propose:research sourcing or corpus validation of hand-set genre tempo and rhythm ranges
+R-IDEA-21219	docs/lab/paper/evidence/literature/C16.json:1124,1125,1129,1165,1166,1201,1213,1496,1497:w4-s12	b:MG-1063	-

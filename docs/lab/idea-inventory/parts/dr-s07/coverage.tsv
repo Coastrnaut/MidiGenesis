@@ -1,0 +1,4 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/archive/reread-audit/manifest.json	171781	e56ae04940e28fdfa9ae23e4565996d56e10cab0cde5900e37e34f8fa8824cab	yes (4152 lines, every line read in consecutive ranges, every record and field)	2
+docs/lab/paper/archive/reread-audit/reread-C01.json	104567	5fec0c0f59ac82b010b53a0305cbc40f75f6412a47580b6960037c89c503b322	yes (2790 lines, every line read in consecutive ranges, every record and field)	6
+docs/lab/paper/archive/reread-audit/reread-C02.json	72183	660303e28407f725b12bdb3d024ed10607c18f16e612081f6606a9e1b7fdcc8a	yes (2240 lines, every line read in consecutive ranges, every record and field)	6

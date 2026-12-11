@@ -1,0 +1,8 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-23100	docs/lab/paper/evidence/literature/screening-redteam-C09.csv:2,7,23:w4-s31	b:new	-
+R-IDEA-23101	docs/lab/paper/evidence/literature/screening-redteam-C09.csv:129:w4-s31	b:new	-
+R-IDEA-23102	docs/lab/paper/evidence/literature/screening-redteam-C09.csv:199,202,232:w4-s31	b:new	-
+R-IDEA-23103	docs/lab/paper/evidence/literature/screening-redteam-C09.csv:417,420:w4-s31	b:new	-
+R-IDEA-23104	docs/lab/paper/evidence/literature/screening-redteam-C09.csv:255,635,656:w4-s31	b:new	-
+R-IDEA-23105	docs/lab/paper/evidence/literature/screening-redteam-C09.csv:699,725:w4-s31	b:new	-
+R-IDEA-23106	docs/lab/paper/evidence/literature/screening-redteam-C09.csv:73,479,555,673:w4-s31	c	propose:record the C09 works excluded for lack of open-access full text as a screening limitation in the C09 screening record

@@ -1,0 +1,41 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-21800	docs/lab/paper/evidence/literature/redteam-C11.json:386-388:w4-s18	c	-
+R-IDEA-21801	docs/lab/paper/evidence/literature/redteam-C11.json:110-112:w4-s18	b:new	propose:multi-wording provider cells were dropped from the paid runs; hold as a later-study arm with its own cap
+R-IDEA-21802	docs/lab/paper/evidence/literature/redteam-C11.json:407-409:w4-s18	b:MG-677	-
+R-IDEA-21803	docs/lab/paper/evidence/literature/redteam-C11.json:409-412:w4-s18	b:new	-
+R-IDEA-21804	docs/lab/paper/evidence/literature/redteam-C11.json:270-272:w4-s18	b:MG-1155	-
+R-IDEA-21805	docs/lab/paper/evidence/literature/redteam-C11.json:523-525:w4-s18	b:new	-
+R-IDEA-21806	docs/lab/paper/evidence/literature/redteam-C11.json:661-662:w4-s18	c	propose:locality arm (same open weights local and hosted) needs an owner cap; deferred
+R-IDEA-21807	docs/lab/paper/evidence/literature/redteam-C11.json:386-390:w4-s18	b:new	-
+R-IDEA-21808	docs/lab/paper/evidence/literature/redteam-C12.json:100-101:w4-s18	b:MG-778	-
+R-IDEA-21809	docs/lab/paper/evidence/literature/redteam-C12.json:277-278:w4-s18	b:new	-
+R-IDEA-21810	docs/lab/paper/evidence/literature/redteam-C12.json:388-389:w4-s18	b:new	-
+R-IDEA-21811	docs/lab/paper/evidence/literature/redteam-C12.json:468-469:w4-s18	b:new	-
+R-IDEA-21812	docs/lab/paper/evidence/literature/redteam-C13.json:85-86:w4-s18	a:MG-800	-
+R-IDEA-21813	docs/lab/paper/evidence/literature/redteam-C13.json:200-222:w4-s18	a:MG-646	-
+R-IDEA-21814	docs/lab/paper/evidence/literature/redteam-C13.json:226-227:w4-s18	b:MG-646	-
+R-IDEA-21815	docs/lab/paper/evidence/literature/redteam-C13.json:316-317:w4-s18	b:new	-
+R-IDEA-21816	docs/lab/paper/evidence/literature/redteam-C13.json:480-481:w4-s18	b:new	-
+R-IDEA-21817	docs/lab/paper/evidence/literature/redteam-C14.json:183-185:w4-s18	a:MG-647	-
+R-IDEA-21818	docs/lab/paper/evidence/literature/redteam-C14.json:466-468:w4-s18	a:MG-792	-
+R-IDEA-21819	docs/lab/paper/evidence/literature/redteam-C14.json:563-565:w4-s18	a:MG-782	-
+R-IDEA-21820	docs/lab/paper/evidence/literature/redteam-C15.json:139-141:w4-s18	b:MG-661	-
+R-IDEA-21821	docs/lab/paper/evidence/literature/redteam-C15.json:254-256:w4-s18	a:MG-770	-
+R-IDEA-21822	docs/lab/paper/evidence/literature/redteam-C15.json:369-371:w4-s18	b:new	-
+R-IDEA-21823	docs/lab/paper/evidence/literature/redteam-C15.json:484-486:w4-s18	b:new	-
+R-IDEA-21824	docs/lab/paper/evidence/literature/redteam-C16-R2.json:46-47:w4-s18	b:MG-800	-
+R-IDEA-21825	docs/lab/paper/evidence/literature/redteam-C16-R2.json:46-47:w4-s18	c	propose:part-to-part coordination study (coordinated vs independent parts) deferred to a later study
+R-IDEA-21826	docs/lab/paper/evidence/literature/redteam-C16.json:92-94:w4-s18	b:new	-
+R-IDEA-21827	docs/lab/paper/evidence/literature/redteam-C16.json:287-289:w4-s18	b:new	-
+R-IDEA-21828	docs/lab/paper/evidence/literature/redteam-C16.json:287-289:w4-s18	b:new	-
+R-IDEA-21829	docs/lab/paper/evidence/literature/redteam-C16.json:385-387:w4-s18	b:new	-
+R-IDEA-21830	docs/lab/paper/evidence/literature/redteam-C17.json:93-95:w4-s18	b:MG-783	-
+R-IDEA-21831	docs/lab/paper/evidence/literature/redteam-C17.json:300-302:w4-s18	b:MG-671	-
+R-IDEA-21832	docs/lab/paper/evidence/literature/redteam-C17.json:433-435:w4-s18	b:MG-756	-
+R-IDEA-21833	docs/lab/paper/evidence/literature/redteam-C17.json:517-519:w4-s18	a:MG-673	-
+R-IDEA-21834	docs/lab/paper/evidence/literature/redteam-C17.json:517-519:w4-s18	c	propose:LLM-authored vs template TENSION curves needs an LLM arm; deferred to a later study
+R-IDEA-21835	docs/lab/paper/evidence/literature/redteam-C18.json:86-88:w4-s18	b:new	-
+R-IDEA-21836	docs/lab/paper/evidence/literature/redteam-C18.json:212-214:w4-s18	b:MG-770	-
+R-IDEA-21837	docs/lab/paper/evidence/literature/redteam-C18.json:347-349:w4-s18	a:MG-702	-
+R-IDEA-21838	docs/lab/paper/evidence/literature/redteam-C18.json:458-460:w4-s18	a:MG-792	-
+R-IDEA-21839	docs/lab/paper/evidence/literature/redteam-C18.json:699-700:w4-s18	a:MG-788	-

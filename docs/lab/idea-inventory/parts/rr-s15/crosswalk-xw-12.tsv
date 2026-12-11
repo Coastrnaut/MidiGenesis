@@ -1,0 +1,42 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-31500	docs/lab/reference/guides/visual-bridge.md:13:rr-s15	b:new	propose: owner decision on a VisualCore adapter (MG-130/MG-296 left real integration separate)
+R-IDEA-31501	docs/lab/reference/guides/visual-bridge.md:137-150:rr-s15	c	propose: fractal-animation bridge stays a design note until an owner decision (external tool, not core)
+R-IDEA-31502	docs/lab/reference/guides/workspace-cli.md:44-47:rr-s15	b:new	-
+R-IDEA-31503	docs/lab/reference/guides/workspace-cli.md:166-171:rr-s15	b:new	-
+R-IDEA-31504	docs/lab/reference/guides/workspace-cli.md:163-166:rr-s15	b:new	-
+R-IDEA-31505	docs/lab/reference/guides/workspace-format.md:135-142:rr-s15	b:new	-
+R-IDEA-31506	docs/lab/reference/guides/workspace-format.md:126-128:rr-s15	b:new	-
+R-IDEA-31507	docs/lab/reference/guides/workspace-format.md:93-100:rr-s15	c	propose: record that real power-cut recovery is not claimed (simulation only)
+R-IDEA-31508	docs/lab/reference/mcp/end-to-end.md:15,61-67:rr-s15	c	propose: owner-run Claude Desktop handshake as human-only evidence (MG-201 keeps Desktop documented only)
+R-IDEA-31509	docs/lab/reference/mcp/end-to-end.md:10,41-57:rr-s15	b:new	-
+R-IDEA-31510	docs/lab/reference/mcp/protocol.md:116-118:rr-s15	b:new	-
+R-IDEA-31511	docs/lab/reference/mcp/protocol.md:411-412:rr-s15	b:new	-
+R-IDEA-31512	docs/lab/reference/mcp/protocol.md:520-525:rr-s15	c	propose: richer metric calibration set (research-only until admissible reference pieces exist)
+R-IDEA-31513	docs/lab/reference/metrics/calibration.md:47-50:rr-s15	b:new	-
+R-IDEA-31514	docs/lab/reference/metrics/calibration.md:16-21,57-59:rr-s15	c	R-IDEA-6120 (owner: no participant study); docs/lab/reference/ranking.md:93-94
+R-IDEA-31515	docs/lab/reference/metrics/evaluation-view.md:34:rr-s15	b:new	-
+R-IDEA-31516	docs/lab/reference/metrics/ranking.md:74-76:rr-s15	b:new	-
+R-IDEA-31517	docs/lab/reference/metrics/ranking.md:66-71:rr-s15	b:MG-782	MG-782 (default-ranker decision after E11 not in its acceptance)
+R-IDEA-31518	docs/lab/reference/metrics/ranking.md:95-96:rr-s15	c	R-IDEA-6125 (rejected for cost and extra parameters)
+R-IDEA-31519	docs/lab/reference/mgl/grammar.md:136:rr-s15	b:new	-
+R-IDEA-31520	docs/lab/reference/mgl/README.md:105-106:rr-s15	b:new	-
+R-IDEA-31521	docs/lab/reference/mgl/README.md:131-140:rr-s15	b:new	-
+R-IDEA-31522	docs/lab/reference/mgl/model-reference.md:39-40:rr-s15	b:new	-
+R-IDEA-31523	docs/lab/reference/production/daw-import-checklist.md:1-12,28-50:rr-s15	b:MG-1091	MG-104 (actual DAW results only when observed); propose: Ableton Live import stays pending_human_validation
+R-IDEA-31524	docs/lab/reference/production/daw-import-checklist.md:71-75:rr-s15	b:new	-
+R-IDEA-31525	docs/lab/reference/production/daw-import-checklist.md:71-72:rr-s15	b:new	-
+R-IDEA-31526	docs/lab/reference/root/CONTRIBUTING.md:7-9:rr-s15	b:new	-
+R-IDEA-31527	docs/lab/reference/root/README.md:53-62:rr-s15	b:new	-
+R-IDEA-31528	docs/lab/reference/root/README.md:64-75:rr-s15	c	MG-135 (blocked); R-IDEA-6458 (owner: no participant study)
+R-IDEA-31529	docs/lab/reference/samples/README.md:1-57:rr-s15	c	-
+R-IDEA-31530	docs/lab/reference/samples/README.md:21-23:rr-s15	c	-
+R-IDEA-31531	docs/lab/round6/e17-transition-variants/README.md:1-36:rr-s15	a:MG-785	MG-785
+R-IDEA-31532	docs/lab/round6/e17-transition-variants/README.md:52-56:rr-s15	c	-
+R-IDEA-31533	docs/lab/round6/e17-transition-variants/README.md:58-62:rr-s15	c	-
+R-IDEA-31534	docs/lab/round6/experiments-path-map.md:1-113:rr-s15	c	MG-898 (Round 7 move of experiment logic into C++ supersedes the flat Python layout)
+R-IDEA-31535	docs/lab/round6/experiments-path-map.md:23,62:rr-s15	a:MG-727	-
+R-IDEA-31536	docs/lab/round6/experiments-path-map.md:116-154,268-356:rr-s15	c	-
+R-IDEA-31537	docs/lab/round6/experiments-path-map.md:156-168:rr-s15	c	-
+R-IDEA-31538	docs/lab/round6/experiments-path-map.md:170-180:rr-s15	c	-
+R-IDEA-31539	docs/lab/round6/experiments-path-map.md:204-212:rr-s15	a:RP-187	-
+R-IDEA-31540	docs/lab/round6/experiments-path-map.md:315,351:rr-s15	b:new	-

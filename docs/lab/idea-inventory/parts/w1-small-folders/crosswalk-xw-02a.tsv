@@ -1,0 +1,331 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-6000	docs/lab/process/speckit.md:8-9; docs/lab/process/speckit.md:24-29:w1-small-folders	c	-
+R-IDEA-6001	docs/lab/process/speckit.md:38-40:w1-small-folders	a:MG-838	-
+R-IDEA-6002	docs/lab/process/scripts-consolidation-plan.md:59; docs/lab/process/scripts-consolidation-plan.md:92-94; docs/lab/process/cpp-tooling-renames.md:11-38; docs/lab/process/cleanup-2026-12/scripts-inventory.md:14-28:w1-small-folders	a:MG-836	-
+R-IDEA-6003	docs/lab/process/scripts-consolidation-plan.md:62; docs/lab/process/scripts-consolidation-plan.md:95-97; docs/lab/process/scripts-consolidation-plan.md:119-120:w1-small-folders	a:MG-837	-
+R-IDEA-6004	docs/lab/process/scripts-consolidation-plan.md:58; docs/lab/process/scripts-consolidation-plan.md:89-91:w1-small-folders	a:MG-841	-
+R-IDEA-6005	docs/lab/process/scripts-consolidation-plan.md:58:w1-small-folders	b:new	-
+R-IDEA-6006	docs/lab/process/scripts-consolidation-plan.md:63:w1-small-folders	a:MG-842	-
+R-IDEA-6007	docs/lab/process/scripts-consolidation-plan.md:60; docs/lab/process/scripts-consolidation-plan.md:76-82; docs/lab/process/scripts-consolidation-plan.md:98:w1-small-folders	a:MG-843	-
+R-IDEA-6008	docs/lab/process/scripts-consolidation-plan.md:61; docs/lab/process/scripts-consolidation-plan.md:99:w1-small-folders	a:MG-866	-
+R-IDEA-6009	docs/lab/process/scripts-consolidation-plan.md:64-65; docs/lab/process/scripts-consolidation-plan.md:100:w1-small-folders	a:MG-856	-
+R-IDEA-6010	docs/lab/process/scripts-consolidation-plan.md:66:w1-small-folders	a:MG-864	-
+R-IDEA-6011	docs/lab/process/scripts-consolidation-plan.md:67:w1-small-folders	a:MG-865	-
+R-IDEA-6012	docs/lab/process/scripts-consolidation-plan.md:68:w1-small-folders	a:MG-860	-
+R-IDEA-6013	docs/lab/process/scripts-consolidation-plan.md:69:w1-small-folders	a:MG-865	-
+R-IDEA-6014	docs/lab/process/scripts-consolidation-plan.md:70; docs/lab/process/scripts-consolidation-plan.md:101; docs/lab/process/cpp-tooling-renames.md:39:w1-small-folders	a:MG-867	-
+R-IDEA-6015	docs/lab/process/scripts-consolidation-plan.md:71; docs/lab/process/scripts-consolidation-plan.md:102; docs/lab/process/cleanup-2026-12/scripts-inventory.md:243-247:w1-small-folders	a:MG-869	-
+R-IDEA-6016	docs/lab/process/scripts-consolidation-plan.md:21-27; docs/lab/process/scripts-consolidation-plan.md:103-105:w1-small-folders	a:MG-868	-
+R-IDEA-6017	docs/lab/process/scripts-consolidation-plan.md:106-107:w1-small-folders	a:MG-869	-
+R-IDEA-6018	docs/lab/process/scripts-consolidation-plan.md:28; docs/lab/process/cleanup-2026-12/scripts-inventory.md:176-290:w1-small-folders	c	docs/lab/process/scripts-consolidation-plan.md:28
+R-IDEA-6019	docs/lab/process/cleanup-2026-12/scripts-inventory.md:226-227:w1-small-folders	b:new	-
+R-IDEA-6020	docs/lab/process/cpp-tooling-renames.md:1-10:w1-small-folders	c	-
+R-IDEA-6021	docs/lab/process/stale-script-refs-rp181.md:3-5; docs/lab/process/stale-script-refs-rp181.md:34-43:w1-small-folders	a:RP-181	-
+R-IDEA-6022	docs/lab/process/cleanup-2026-12/path-map.md:1-14:w1-small-folders	c	-
+R-IDEA-6023	docs/lab/process/rp186-engineering-followup.md:3-10:w1-small-folders	a:RP-186	-
+R-IDEA-6024	docs/lab/process/rp186-engineering-followup.md:15-27:w1-small-folders	c	-
+R-IDEA-6025	docs/lab/process/rp186-engineering-followup.md:87-418:w1-small-folders	c	-
+R-IDEA-6026	docs/lab/process/cleanup-2026-12/docs-inventory.md:147-167:w1-small-folders	a:RP-186	-
+R-IDEA-6027	docs/lab/process/cleanup-2026-12/docs-inventory.md:169-175:w1-small-folders	b:new	-
+R-IDEA-6028	docs/lab/process/cleanup-2026-12/docs-inventory.md:153:w1-small-folders	b:new	-
+R-IDEA-6029	docs/lab/process/cleanup-2026-12/docs-inventory.md:177-189:w1-small-folders	b:new	-
+R-IDEA-6030	docs/lab/process/cleanup-2026-12/docs-inventory.md:141:w1-small-folders	b:MG-1021	-
+R-IDEA-6031	docs/lab/process/cleanup-2026-12/docs-inventory.md:10-103:w1-small-folders	b:MG-1099	-
+R-IDEA-6032	docs/lab/process/cleanup-2026-12/lab-inventory.csv:1:w1-small-folders	b:MG-1006	-
+R-IDEA-6033	docs/lab/process/documentation-modernization.md:9-26; docs/lab/process/documentation-modernization.md:37-67:w1-small-folders	b:MG-1172	docs/lab/engineering/backlog.md:342
+R-IDEA-6034	docs/lab/process/documentation-modernization.md:16; docs/lab/process/documentation-modernization.md:83-103:w1-small-folders	c	docs/lab/engineering/backlog.md:49
+R-IDEA-6035	docs/lab/process/documentation-modernization.md:16; docs/lab/process/documentation-modernization.md:81:w1-small-folders	b:MG-1182	docs/lab/engineering/backlog.md:2164
+R-IDEA-6036	docs/lab/process/documentation-modernization.md:19; docs/lab/process/documentation-modernization.md:121:w1-small-folders	c	docs/lab/engineering/backlog.md:2164
+R-IDEA-6037	docs/lab/process/documentation-modernization.md:47:w1-small-folders	b:new	-
+R-IDEA-6038	docs/lab/process/documentation-modernization.md:123:w1-small-folders	c	CLAUDE.md:43
+R-IDEA-6039	docs/lab/process/documentation-modernization.md:208-243:w1-small-folders	b:MG-1053	-
+R-IDEA-6040	docs/lab/process/documentation-modernization.md:253-277:w1-small-folders	c	-
+R-IDEA-6041	docs/lab/process/documentation-modernization.md:145:w1-small-folders	b:MG-1000	-
+R-IDEA-6042	docs/lab/process/documentation-modernization.md:146:w1-small-folders	b:MG-1000	-
+R-IDEA-6043	docs/lab/process/documentation-modernization.md:147:w1-small-folders	b:MG-1000	-
+R-IDEA-6044	docs/lab/process/documentation-modernization.md:148:w1-small-folders	b:MG-1005	-
+R-IDEA-6045	docs/lab/process/documentation-modernization.md:149:w1-small-folders	b:MG-1180	-
+R-IDEA-6046	docs/lab/process/documentation-modernization.md:150:w1-small-folders	b:MG-1099	-
+R-IDEA-6047	docs/lab/process/documentation-modernization.md:151:w1-small-folders	b:MG-1180	-
+R-IDEA-6048	docs/lab/process/documentation-modernization.md:152:w1-small-folders	b:MG-1018	-
+R-IDEA-6049	docs/lab/process/documentation-modernization.md:153:w1-small-folders	b:MG-1017	-
+R-IDEA-6050	docs/lab/process/documentation-modernization.md:154:w1-small-folders	b:MG-1180	-
+R-IDEA-6051	docs/lab/process/documentation-modernization.md:155:w1-small-folders	b:MG-1018	-
+R-IDEA-6052	docs/lab/process/documentation-modernization.md:156:w1-small-folders	b:MG-1005	-
+R-IDEA-6053	docs/lab/process/documentation-modernization.md:157:w1-small-folders	b:MG-1005	-
+R-IDEA-6054	docs/lab/process/documentation-modernization.md:158:w1-small-folders	b:MG-1180	-
+R-IDEA-6055	docs/lab/process/documentation-modernization.md:159:w1-small-folders	b:MG-1003	-
+R-IDEA-6056	docs/lab/process/documentation-modernization.md:160:w1-small-folders	b:MG-1053	-
+R-IDEA-6057	docs/lab/process/documentation-modernization.md:161:w1-small-folders	b:MG-1003	-
+R-IDEA-6058	docs/lab/process/documentation-modernization.md:162:w1-small-folders	b:MG-1005	-
+R-IDEA-6059	docs/lab/process/documentation-modernization.md:163:w1-small-folders	b:MG-1018	-
+R-IDEA-6060	docs/lab/process/documentation-modernization.md:164:w1-small-folders	b:MG-1005	-
+R-IDEA-6061	docs/lab/process/documentation-modernization.md:165:w1-small-folders	b:MG-1003	-
+R-IDEA-6062	docs/lab/process/documentation-modernization.md:166:w1-small-folders	b:MG-1003	-
+R-IDEA-6063	docs/lab/process/documentation-modernization.md:167:w1-small-folders	b:MG-1003	-
+R-IDEA-6064	docs/lab/process/documentation-modernization.md:168:w1-small-folders	b:MG-1003	-
+R-IDEA-6065	docs/lab/process/documentation-modernization.md:169:w1-small-folders	b:MG-1003	-
+R-IDEA-6066	docs/lab/process/documentation-modernization.md:170:w1-small-folders	b:MG-1175	-
+R-IDEA-6067	docs/lab/process/documentation-modernization.md:171:w1-small-folders	b:MG-1174	-
+R-IDEA-6068	docs/lab/process/documentation-modernization.md:172:w1-small-folders	b:MG-1044	-
+R-IDEA-6069	docs/lab/process/documentation-modernization.md:173:w1-small-folders	b:MG-1174	-
+R-IDEA-6070	docs/lab/process/documentation-modernization.md:174:w1-small-folders	b:MG-1023	-
+R-IDEA-6071	docs/lab/process/documentation-modernization.md:175:w1-small-folders	b:MG-1172	docs/lab/engineering/backlog.md:2137
+R-IDEA-6072	docs/lab/process/documentation-modernization.md:176:w1-small-folders	b:MG-1172	docs/lab/engineering/backlog.md:2138
+R-IDEA-6073	docs/lab/process/documentation-modernization.md:177:w1-small-folders	b:MG-1171	docs/lab/engineering/backlog.md:2139
+R-IDEA-6074	docs/lab/process/documentation-modernization.md:178:w1-small-folders	b:MG-1053	-
+R-IDEA-6075	docs/lab/process/documentation-modernization.md:179:w1-small-folders	b:MG-1099	-
+R-IDEA-6076	docs/lab/process/documentation-modernization.md:180:w1-small-folders	b:MG-1099	-
+R-IDEA-6077	docs/lab/process/documentation-modernization.md:181:w1-small-folders	b:MG-1099	-
+R-IDEA-6078	docs/lab/process/documentation-modernization.md:182:w1-small-folders	b:MG-1099	-
+R-IDEA-6079	docs/lab/process/documentation-modernization.md:183:w1-small-folders	b:MG-1099	-
+R-IDEA-6080	docs/lab/process/documentation-modernization.md:184:w1-small-folders	b:MG-1178	-
+R-IDEA-6081	docs/lab/process/documentation-modernization.md:185:w1-small-folders	b:MG-1099	-
+R-IDEA-6082	docs/lab/process/documentation-modernization.md:186:w1-small-folders	b:MG-1177	-
+R-IDEA-6083	docs/lab/process/documentation-modernization.md:187:w1-small-folders	b:MG-1099	-
+R-IDEA-6084	docs/lab/process/documentation-modernization.md:188:w1-small-folders	b:MG-1099	-
+R-IDEA-6085	docs/lab/process/documentation-modernization.md:189:w1-small-folders	b:MG-1099	-
+R-IDEA-6086	docs/lab/process/documentation-modernization.md:190:w1-small-folders	b:MG-1017	-
+R-IDEA-6087	docs/lab/process/documentation-modernization.md:191:w1-small-folders	b:MG-1003	-
+R-IDEA-6088	docs/lab/process/documentation-modernization.md:192:w1-small-folders	b:MG-1000	-
+R-IDEA-6089	docs/lab/process/documentation-modernization.md:193:w1-small-folders	b:MG-1000	-
+R-IDEA-6090	docs/lab/process/documentation-modernization.md:194:w1-small-folders	b:MG-1053	-
+R-IDEA-6091	docs/lab/process/documentation-modernization.md:195:w1-small-folders	b:MG-1018	-
+R-IDEA-6092	docs/lab/process/documentation-modernization.md:196:w1-small-folders	b:MG-1053	-
+R-IDEA-6093	docs/lab/process/documentation-modernization.md:197:w1-small-folders	b:MG-1003	-
+R-IDEA-6094	docs/lab/process/documentation-modernization.md:198:w1-small-folders	b:MG-1099	-
+R-IDEA-6095	docs/lab/process/documentation-modernization.md:199:w1-small-folders	b:MG-1173	-
+R-IDEA-6096	docs/lab/process/documentation-modernization.md:200:w1-small-folders	b:MG-1182	-
+R-IDEA-6097	docs/lab/process/documentation-modernization.md:201:w1-small-folders	b:MG-1182	docs/lab/engineering/backlog.md:2163
+R-IDEA-6098	docs/lab/process/documentation-modernization.md:202:w1-small-folders	b:MG-1182	docs/lab/engineering/backlog.md:2164
+R-IDEA-6099	docs/lab/process/documentation-modernization.md:203:w1-small-folders	b:MG-1179	-
+R-IDEA-6100	docs/lab/process/documentation-modernization.md:204:w1-small-folders	b:MG-1053	-
+R-IDEA-6101	docs/lab/reference/README.md:6-24:w1-small-folders	a:RP-186	-
+R-IDEA-6102	docs/lab/reference/architecture/adr/0001-qt-free-network-free-core.md:11-20; docs/lab/reference/architecture/boundaries.md:33-41:w1-small-folders	a:MG-143	-
+R-IDEA-6103	docs/lab/reference/architecture/adr/0002-mgl-in-core.md:9-16:w1-small-folders	a:MG-143	-
+R-IDEA-6104	docs/lab/reference/architecture/adr/0003-orchestration-state-in-core.md:9-16:w1-small-folders	a:MG-143	-
+R-IDEA-6105	docs/lab/reference/architecture/adr/0004-provider-transport-in-service-layer.md:11-21:w1-small-folders	a:MG-143	-
+R-IDEA-6106	docs/lab/reference/architecture/adr/0005-mcp-tool-service-process.md:11-19:w1-small-folders	a:MG-143	-
+R-IDEA-6107	docs/lab/reference/architecture/adr/0006-cli-and-studio-composition.md:11-20:w1-small-folders	a:MG-143	-
+R-IDEA-6108	docs/lab/reference/architecture/adr/0007-unified-provider-factory.md:12-48:w1-small-folders	a:MG-482	-
+R-IDEA-6109	docs/lab/reference/architecture/adr/0008-workspace-single-authority.md:15-41:w1-small-folders	a:MG-336	-
+R-IDEA-6110	docs/lab/reference/architecture/boundaries.md:43-59:w1-small-folders	a:MG-143	-
+R-IDEA-6111	docs/lab/reference/architecture/portability.md:1-60:w1-small-folders	a:MG-132	-
+R-IDEA-6112	docs/lab/reference/architecture/portability.md:51-59; docs/lab/reference/architecture/portability.md:71-75:w1-small-folders	b:new	-
+R-IDEA-6113	docs/lab/reference/architecture/portability.md:34; docs/lab/reference/architecture/portability.md:57:w1-small-folders	c	-
+R-IDEA-6114	docs/lab/reference/architecture/portability.md:29; docs/lab/reference/architecture/portability.md:56:w1-small-folders	b:new	-
+R-IDEA-6115	docs/lab/reference/architecture/portability.md:53-55:w1-small-folders	c	CLAUDE.md:11
+R-IDEA-6116	docs/lab/reference/architecture/portability.md:62-69:w1-small-folders	c	-
+R-IDEA-6117	docs/lab/reference/catalog/README.md:3-63:w1-small-folders	a:MG-252	-
+R-IDEA-6118	docs/lab/reference/metrics/README.md:3-41:w1-small-folders	a:MG-257	-
+R-IDEA-6119	docs/lab/reference/metrics/calibration.md:1-55:w1-small-folders	a:MG-273	-
+R-IDEA-6120	docs/lab/reference/metrics/calibration.md:57-59; docs/lab/reference/metrics/preferences.md:32-33; docs/lab/reference/metrics/ranking.md:94:w1-small-folders	c	MG-569
+R-IDEA-6121	docs/lab/reference/metrics/evaluation-view.md:1-34:w1-small-folders	a:MG-276	-
+R-IDEA-6122	docs/lab/reference/metrics/preferences.md:1-47:w1-small-folders	a:MG-283	-
+R-IDEA-6123	docs/lab/reference/metrics/ranking.md:1-45:w1-small-folders	a:MG-274	-
+R-IDEA-6124	docs/lab/reference/metrics/ranking.md:47-77:w1-small-folders	a:MG-647	-
+R-IDEA-6125	docs/lab/reference/metrics/ranking.md:94-96:w1-small-folders	c	docs/lab/reference/metrics/ranking.md:95
+R-IDEA-6126	docs/lab/reference/guides/ai-composer.md:12-22; docs/lab/reference/guides/ai-composer.md:3-5:w1-small-folders	a:MG-586	-
+R-IDEA-6127	docs/lab/reference/guides/ai-composer.md:27-41; docs/lab/reference/guides/api-mcp-setup.md:15-37:w1-small-folders	a:MG-482	-
+R-IDEA-6128	docs/lab/reference/guides/ai-composer.md:43-53:w1-small-folders	a:MG-293	-
+R-IDEA-6129	docs/lab/reference/guides/ai-composer.md:55-77:w1-small-folders	a:MG-367	-
+R-IDEA-6130	docs/lab/reference/guides/ai-composer.md:79-93:w1-small-folders	a:MG-484	-
+R-IDEA-6131	docs/lab/reference/guides/ai-composer.md:95-132:w1-small-folders	a:MG-611	-
+R-IDEA-6132	docs/lab/reference/guides/ai-composer.md:134-152:w1-small-folders	a:MG-358	-
+R-IDEA-6133	docs/lab/reference/guides/ai-composer.md:154-168:w1-small-folders	a:MG-486	-
+R-IDEA-6134	docs/lab/reference/guides/ai-composer.md:170-194:w1-small-folders	a:MG-176	-
+R-IDEA-6135	docs/lab/reference/guides/ai-composer.md:180-183:w1-small-folders	b:new	-
+R-IDEA-6136	docs/lab/reference/guides/ai-composer.md:196-215:w1-small-folders	a:MG-340	-
+R-IDEA-6137	docs/lab/reference/guides/ai-composer.md:217-238:w1-small-folders	a:MG-494	-
+R-IDEA-6138	docs/lab/reference/guides/ai-composer.md:249-253:w1-small-folders	b:new	-
+R-IDEA-6139	docs/lab/reference/guides/ai-composer.md:254-258:w1-small-folders	c	docs/lab/engineering/backlog.md:162
+R-IDEA-6140	docs/lab/reference/guides/ai-composer.md:264:w1-small-folders	b:new	-
+R-IDEA-6141	docs/lab/reference/guides/api-mcp-setup.md:21-31:w1-small-folders	a:MG-169	-
+R-IDEA-6142	docs/lab/reference/guides/api-mcp-setup.md:39-40; docs/lab/reference/guides/engines.md:92-96:w1-small-folders	c	-
+R-IDEA-6143	docs/lab/reference/guides/api-mcp-setup.md:42-64:w1-small-folders	a:MG-184	-
+R-IDEA-6144	docs/lab/reference/guides/api-mcp-setup.md:10:w1-small-folders	c	-
+R-IDEA-6145	docs/lab/reference/guides/api-mcp-setup.md:12-13; docs/lab/reference/guides/api-mcp-setup.md:66-72:w1-small-folders	a:MG-181	-
+R-IDEA-6146	docs/lab/reference/guides/arrangement-templates.md:1-23:w1-small-folders	a:MG-251	-
+R-IDEA-6147	docs/lab/reference/guides/arrangement-templates.md:45:w1-small-folders	b:new	-
+R-IDEA-6148	docs/lab/reference/guides/build.md:3-5:w1-small-folders	c	CLAUDE.md:11
+R-IDEA-6149	docs/lab/reference/guides/build.md:20-24:w1-small-folders	c	-
+R-IDEA-6150	docs/lab/reference/guides/build.md:51-57:w1-small-folders	c	-
+R-IDEA-6151	docs/lab/reference/guides/build.md:82-141:w1-small-folders	a:MG-639	-
+R-IDEA-6152	docs/lab/reference/guides/build.md:143-151:w1-small-folders	c	MG-864
+R-IDEA-6153	docs/lab/reference/guides/build.md:153-173:w1-small-folders	a:MG-848	-
+R-IDEA-6154	docs/lab/reference/guides/build.md:175-216:w1-small-folders	a:MG-123	-
+R-IDEA-6155	docs/lab/reference/guides/build.md:218-222:w1-small-folders	b:new	-
+R-IDEA-6156	docs/lab/reference/guides/build.md:224-240:w1-small-folders	a:MG-869	-
+R-IDEA-6157	docs/lab/reference/guides/build.md:242-255:w1-small-folders	a:MG-841	-
+R-IDEA-6158	docs/lab/reference/guides/build.md:257-275:w1-small-folders	c	-
+R-IDEA-6159	docs/lab/reference/guides/campaigns.md:1-69; docs/lab/reference/guides/campaigns.md:86-88:w1-small-folders	a:MG-282	-
+R-IDEA-6160	docs/lab/reference/guides/campaigns.md:7-9:w1-small-folders	b:new	-
+R-IDEA-6161	docs/lab/reference/guides/campaigns.md:34-38; docs/lab/reference/guides/campaigns.md:70-84:w1-small-folders	a:MG-671	-
+R-IDEA-6162	docs/lab/reference/guides/campaigns.md:90-111:w1-small-folders	c	MG-864
+R-IDEA-6163	docs/lab/reference/guides/composer-session.md:1-36:w1-small-folders	a:MG-221	-
+R-IDEA-6164	docs/lab/reference/guides/composer-session.md:38-45:w1-small-folders	a:MG-221	-
+R-IDEA-6165	docs/lab/reference/guides/composer-session.md:47-56:w1-small-folders	a:MG-171	-
+R-IDEA-6166	docs/lab/reference/guides/daw-compatibility.md:3-7:w1-small-folders	a:MG-861	-
+R-IDEA-6167	docs/lab/reference/guides/daw-compatibility.md:9-22; docs/lab/reference/guides/daw-compatibility.md:52-63:w1-small-folders	a:MG-104	-
+R-IDEA-6168	docs/lab/reference/guides/daw-compatibility.md:12-15; docs/lab/reference/guides/daw-compatibility.md:65-75:w1-small-folders	b:MG-1091	-
+R-IDEA-6169	docs/lab/reference/guides/daw-compatibility.md:24-35:w1-small-folders	a:MG-830	-
+R-IDEA-6170	docs/lab/reference/guides/daw-compatibility.md:36-43:w1-small-folders	c	-
+R-IDEA-6171	docs/lab/reference/guides/daw-compatibility.md:44-48:w1-small-folders	a:MG-830	-
+R-IDEA-6172	docs/lab/reference/guides/daw-compatibility.md:77-85:w1-small-folders	b:MG-1091	-
+R-IDEA-6173	docs/lab/reference/guides/daw-compatibility.md:22; docs/lab/reference/guides/daw-compatibility.md:75:w1-small-folders	a:MG-1142	-
+R-IDEA-6174	docs/lab/reference/guides/developer-architecture.md:1-23; docs/lab/reference/guides/developer-architecture.md:117-145:w1-small-folders	a:MG-143	-
+R-IDEA-6175	docs/lab/reference/guides/developer-architecture.md:25-47:w1-small-folders	a:MG-322	-
+R-IDEA-6176	docs/lab/reference/guides/developer-architecture.md:49-55:w1-small-folders	a:MG-336	-
+R-IDEA-6177	docs/lab/reference/guides/developer-architecture.md:57-70:w1-small-folders	a:MG-322	-
+R-IDEA-6178	docs/lab/reference/guides/developer-architecture.md:72-79:w1-small-folders	a:MG-377	-
+R-IDEA-6179	docs/lab/reference/guides/developer-architecture.md:81-95:w1-small-folders	a:MG-407	-
+R-IDEA-6180	docs/lab/reference/guides/developer-architecture.md:97-115:w1-small-folders	a:MG-183	-
+R-IDEA-6181	docs/lab/reference/guides/developer-architecture.md:163-164:w1-small-folders	b:new	-
+R-IDEA-6182	docs/lab/reference/guides/developer-architecture.md:165:w1-small-folders	b:new	-
+R-IDEA-6183	docs/lab/reference/guides/developer-architecture.md:166-167:w1-small-folders	b:new	-
+R-IDEA-6184	docs/lab/reference/guides/engines.md:7-36:w1-small-folders	a:MG-252	-
+R-IDEA-6185	docs/lab/reference/guides/engines.md:72-80:w1-small-folders	a:MG-772	-
+R-IDEA-6186	docs/lab/reference/guides/engines.md:85-90:w1-small-folders	a:MG-106	-
+R-IDEA-6187	docs/lab/reference/guides/engines.md:98-114:w1-small-folders	a:MG-128	-
+R-IDEA-6188	docs/lab/reference/guides/engines.md:116-120:w1-small-folders	c	MG-138
+R-IDEA-6189	docs/lab/reference/guides/engines.md:125-145:w1-small-folders	a:MG-120	-
+R-IDEA-6190	docs/lab/reference/guides/generator-browser.md:1-50:w1-small-folders	a:MG-256	-
+R-IDEA-6191	docs/lab/reference/guides/generator-browser.md:52-62; docs/lab/reference/guides/generator-browser.md:73-75:w1-small-folders	a:MG-256	-
+R-IDEA-6192	docs/lab/reference/guides/generator-browser.md:64-71:w1-small-folders	a:MG-653	-
+R-IDEA-6193	docs/lab/reference/guides/generator-pipelines.md:1-60; docs/lab/reference/guides/generator-pipelines.md:81-99:w1-small-folders	a:MG-254	-
+R-IDEA-6194	docs/lab/reference/guides/generator-pipelines.md:62-79:w1-small-folders	a:MG-254	-
+R-IDEA-6195	docs/lab/reference/guides/genre-profiles.md:1-23; docs/lab/reference/guides/engines.md:38-70:w1-small-folders	a:MG-250	-
+R-IDEA-6196	docs/lab/reference/guides/genre-profiles.md:89-95:w1-small-folders	a:MG-635	-
+R-IDEA-6197	docs/lab/reference/guides/genre-profiles.md:5-7:w1-small-folders	b:new	-
+R-IDEA-6198	docs/lab/reference/guides/instrument-preview.md:1-21:w1-small-folders	a:MG-514	-
+R-IDEA-6199	docs/lab/reference/guides/instrument-preview.md:23-48; docs/lab/reference/guides/engines.md:121-123:w1-small-folders	a:MG-098	-
+R-IDEA-6200	docs/lab/reference/guides/instrument-preview.md:52:w1-small-folders	b:new	-
+R-IDEA-6201	docs/lab/reference/guides/instrument-preview.md:53:w1-small-folders	c	docs/architecture/dependency-rules.json:30
+R-IDEA-6202	docs/lab/reference/guides/instrument-preview.md:57-66:w1-small-folders	a:MG-098	-
+R-IDEA-6203	docs/lab/reference/guides/pairwise-judge.md:1-17:w1-small-folders	a:MG-631	-
+R-IDEA-6204	docs/lab/reference/guides/pairwise-judge.md:19-41:w1-small-folders	a:MG-631	-
+R-IDEA-6205	docs/lab/reference/guides/pairwise-judge.md:43-50:w1-small-folders	a:MG-631	-
+R-IDEA-6206	docs/lab/reference/guides/pairwise-judge.md:52-55:w1-small-folders	b:new	-
+R-IDEA-6207	docs/lab/reference/guides/privacy-security.md:15-41:w1-small-folders	a:MG-585	-
+R-IDEA-6208	docs/lab/reference/guides/privacy-security.md:31-35:w1-small-folders	a:MG-341	-
+R-IDEA-6209	docs/lab/reference/guides/privacy-security.md:41:w1-small-folders	c	propose:record the offline-probe polling gap as an accepted, stated limitation
+R-IDEA-6210	docs/lab/reference/guides/privacy-security.md:43-66; docs/lab/reference/guides/privacy-security.md:219-234:w1-small-folders	a:MG-482	-
+R-IDEA-6211	docs/lab/reference/guides/privacy-security.md:64-66:w1-small-folders	a:MG-489	-
+R-IDEA-6212	docs/lab/reference/guides/privacy-security.md:68-88:w1-small-folders	a:MG-488	-
+R-IDEA-6213	docs/lab/reference/guides/privacy-security.md:90-121; docs/lab/reference/guides/privacy-security.md:235-243:w1-small-folders	a:MG-491	-
+R-IDEA-6214	docs/lab/reference/guides/privacy-security.md:118-121:w1-small-folders	c	-
+R-IDEA-6215	docs/lab/reference/guides/privacy-security.md:123-133:w1-small-folders	a:MG-355	-
+R-IDEA-6216	docs/lab/reference/guides/privacy-security.md:135-146:w1-small-folders	a:MG-169	-
+R-IDEA-6217	docs/lab/reference/guides/privacy-security.md:148-172:w1-small-folders	a:MG-490	-
+R-IDEA-6218	docs/lab/reference/guides/privacy-security.md:174-195:w1-small-folders	b:new	-
+R-IDEA-6219	docs/lab/reference/guides/privacy-security.md:199-200:w1-small-folders	c	propose:record the second-Windows-account transcript check as owner-only, deferred
+R-IDEA-6220	docs/lab/reference/guides/privacy-security.md:213-215:w1-small-folders	a:MG-576	-
+R-IDEA-6221	docs/lab/reference/guides/professional.md:13-32:w1-small-folders	a:MG-596	-
+R-IDEA-6222	docs/lab/reference/guides/professional.md:34-53:w1-small-folders	c	-
+R-IDEA-6223	docs/lab/reference/guides/professional.md:55-125:w1-small-folders	a:MG-411	-
+R-IDEA-6224	docs/lab/reference/guides/professional.md:68-70:w1-small-folders	b:new	-
+R-IDEA-6225	docs/lab/reference/guides/professional.md:106-107:w1-small-folders	b:new	-
+R-IDEA-6226	docs/lab/reference/guides/professional.md:112-114:w1-small-folders	b:new	-
+R-IDEA-6227	docs/lab/reference/guides/professional.md:127-135:w1-small-folders	a:MG-424	-
+R-IDEA-6228	docs/lab/reference/guides/professional.md:137-143; docs/lab/reference/guides/professional.md:239-248:w1-small-folders	a:MG-427	-
+R-IDEA-6229	docs/lab/reference/guides/professional.md:145-180:w1-small-folders	a:MG-109	-
+R-IDEA-6230	docs/lab/reference/guides/professional.md:182-237:w1-small-folders	a:MG-382	-
+R-IDEA-6231	docs/lab/reference/guides/professional.md:250-264:w1-small-folders	a:MG-596	-
+R-IDEA-6232	docs/lab/reference/guides/professional.md:266-268:w1-small-folders	b:new	-
+R-IDEA-6233	docs/lab/reference/guides/professional.md:270-288:w1-small-folders	a:MG-598	-
+R-IDEA-6234	docs/lab/reference/guides/professional.md:7-11:w1-small-folders	c	MG-540
+R-IDEA-6235	docs/lab/reference/guides/prompt-aliases.md:1-34; docs/lab/reference/guides/prompt-aliases.md:81-226:w1-small-folders	a:MG-634	-
+R-IDEA-6236	docs/lab/reference/guides/prompt-aliases.md:4-5:w1-small-folders	a:MG-634	-
+R-IDEA-6237	docs/lab/reference/guides/prompt-aliases.md:36-52:w1-small-folders	a:MG-064	-
+R-IDEA-6238	docs/lab/reference/guides/prompt-aliases.md:54-72:w1-small-folders	a:MG-064	-
+R-IDEA-6239	docs/lab/reference/guides/prompt-aliases.md:65-66:w1-small-folders	b:new	-
+R-IDEA-6240	docs/lab/reference/guides/prompt-aliases.md:74-79:w1-small-folders	a:MG-634	-
+R-IDEA-6241	docs/lab/reference/guides/provider-privacy-notice.md:1-16; docs/lab/reference/guides/provider-privacy-notice.md:115-127:w1-small-folders	a:MG-495	-
+R-IDEA-6242	docs/lab/reference/guides/provider-privacy-notice.md:4-5:w1-small-folders	b:new	-
+R-IDEA-6243	docs/lab/reference/guides/provider-privacy-notice.md:26-28:w1-small-folders	c	-
+R-IDEA-6244	docs/lab/reference/guides/provider-privacy-notice.md:53-56; docs/lab/reference/guides/provider-privacy-notice.md:86-89:w1-small-folders	a:MG-179	-
+R-IDEA-6245	docs/lab/reference/guides/provider-privacy-notice.md:74-84:w1-small-folders	c	-
+R-IDEA-6246	docs/lab/reference/guides/provider-privacy-notice.md:75-77:w1-small-folders	b:new	-
+R-IDEA-6247	docs/lab/reference/guides/provider-privacy-notice.md:109-113:w1-small-folders	a:MG-179	-
+R-IDEA-6248	docs/lab/reference/guides/provider-operations.md:13-36; docs/lab/reference/guides/provider-operations.md:52-53:w1-small-folders	a:MG-482	-
+R-IDEA-6249	docs/lab/reference/guides/provider-operations.md:38-50:w1-small-folders	a:MG-585	-
+R-IDEA-6250	docs/lab/reference/guides/provider-operations.md:55-69:w1-small-folders	a:MG-483	-
+R-IDEA-6251	docs/lab/reference/guides/provider-operations.md:67-69:w1-small-folders	b:new	-
+R-IDEA-6252	docs/lab/reference/guides/provider-operations.md:71-91:w1-small-folders	a:MG-486	-
+R-IDEA-6253	docs/lab/reference/guides/provider-operations.md:93-142:w1-small-folders	a:MG-587	-
+R-IDEA-6254	docs/lab/reference/guides/provider-operations.md:144-190:w1-small-folders	a:MG-588	-
+R-IDEA-6255	docs/lab/reference/guides/provider-operations.md:192-243:w1-small-folders	a:MG-493	-
+R-IDEA-6256	docs/lab/reference/guides/provider-operations.md:245-297:w1-small-folders	a:MG-176	-
+R-IDEA-6257	docs/lab/reference/guides/provider-operations.md:276-283:w1-small-folders	c	-
+R-IDEA-6258	docs/lab/reference/guides/provider-operations.md:299-322:w1-small-folders	a:MG-485	-
+R-IDEA-6259	docs/lab/reference/guides/provider-operations.md:324-361:w1-small-folders	a:MG-177	-
+R-IDEA-6260	docs/lab/reference/guides/provider-operations.md:363-417:w1-small-folders	a:MG-589	-
+R-IDEA-6261	docs/lab/reference/guides/provider-operations.md:419-453:w1-small-folders	a:MG-128	-
+R-IDEA-6262	docs/lab/reference/guides/provider-operations.md:455-487:w1-small-folders	a:MG-181	-
+R-IDEA-6263	docs/lab/reference/guides/provider-operations.md:489-576:w1-small-folders	a:MG-487	-
+R-IDEA-6264	docs/lab/reference/guides/provider-operations.md:525-543:w1-small-folders	a:MG-489	-
+R-IDEA-6265	docs/lab/reference/guides/provider-operations.md:578-607:w1-small-folders	a:MG-180	-
+R-IDEA-6266	docs/lab/reference/guides/provider-operations.md:609-657:w1-small-folders	a:MG-490	-
+R-IDEA-6267	docs/lab/reference/guides/provider-operations.md:642-645:w1-small-folders	c	propose:record the second-Windows-account transcript encryption check as owner-only, deferred
+R-IDEA-6268	docs/lab/reference/guides/provider-operations.md:659-676:w1-small-folders	a:MG-493	-
+R-IDEA-6269	docs/lab/reference/guides/provider-operations.md:678-693:w1-small-folders	a:MG-590	-
+R-IDEA-6270	docs/lab/reference/guides/provider-operations.md:695-713:w1-small-folders	a:MG-591	-
+R-IDEA-6271	docs/lab/reference/guides/provider-operations.md:715-730:w1-small-folders	a:MG-494	-
+R-IDEA-6272	docs/lab/reference/guides/quickstart.md:8-13:w1-small-folders	a:MG-604	-
+R-IDEA-6273	docs/lab/reference/guides/quickstart.md:12-13; docs/lab/reference/guides/quickstart.md:30; docs/lab/reference/guides/quickstart.md:58; docs/lab/reference/guides/quickstart.md:79-80; docs/lab/reference/guides/quickstart.md:92; docs/lab/reference/guides/quickstart.md:158:w1-small-folders	b:new	-
+R-IDEA-6274	docs/lab/reference/guides/quickstart.md:15-24; docs/lab/reference/guides/quickstart.md:28-37:w1-small-folders	a:MG-586	-
+R-IDEA-6275	docs/lab/reference/guides/quickstart.md:39-73:w1-small-folders	a:MG-587	-
+R-IDEA-6276	docs/lab/reference/guides/quickstart.md:75-98:w1-small-folders	c	-
+R-IDEA-6277	docs/lab/reference/guides/quickstart.md:100-121:w1-small-folders	a:MG-611	-
+R-IDEA-6278	docs/lab/reference/guides/quickstart.md:123-133:w1-small-folders	a:MG-454	-
+R-IDEA-6279	docs/lab/reference/guides/quickstart.md:135-154:w1-small-folders	a:MG-594	-
+R-IDEA-6280	docs/lab/reference/guides/quickstart.md:156-165:w1-small-folders	c	-
+R-IDEA-6281	docs/lab/reference/guides/quickstart.md:167-185:w1-small-folders	c	-
+R-IDEA-6282	docs/lab/reference/guides/quickstart.md:187-196:w1-small-folders	a:MG-590	-
+R-IDEA-6283	docs/lab/reference/guides/regression-library.md:1-43:w1-small-folders	a:MG-288	-
+R-IDEA-6284	docs/lab/reference/guides/regression-library.md:29-31:w1-small-folders	b:new	-
+R-IDEA-6285	docs/lab/reference/guides/regression-library.md:45-66:w1-small-folders	a:MG-288	-
+R-IDEA-6286	docs/lab/reference/guides/regression-library.md:68-78:w1-small-folders	a:MG-288	-
+R-IDEA-6287	docs/lab/reference/guides/regression-library.md:80-85:w1-small-folders	c	-
+R-IDEA-6288	docs/lab/reference/guides/regression-library.md:87-104:w1-small-folders	c	-
+R-IDEA-6289	docs/lab/reference/guides/song-and-album.md:1-8; docs/lab/reference/guides/song-and-album.md:268-311:w1-small-folders	a:MG-640	-
+R-IDEA-6290	docs/lab/reference/guides/song-and-album.md:10-19; docs/lab/reference/guides/song-and-album.md:40-52:w1-small-folders	a:MG-640	-
+R-IDEA-6291	docs/lab/reference/guides/song-and-album.md:56-72:w1-small-folders	c	-
+R-IDEA-6292	docs/lab/reference/guides/song-and-album.md:84-101:w1-small-folders	a:MG-619	-
+R-IDEA-6293	docs/lab/reference/guides/song-and-album.md:103-120:w1-small-folders	a:MG-636	-
+R-IDEA-6294	docs/lab/reference/guides/song-and-album.md:122-141:w1-small-folders	a:MG-638	-
+R-IDEA-6295	docs/lab/reference/guides/song-and-album.md:143-158:w1-small-folders	a:MG-219	-
+R-IDEA-6296	docs/lab/reference/guides/song-and-album.md:160-171; docs/lab/reference/guides/song-and-album.md:215-218:w1-small-folders	a:MG-631	-
+R-IDEA-6297	docs/lab/reference/guides/song-and-album.md:173-179:w1-small-folders	c	-
+R-IDEA-6298	docs/lab/reference/guides/song-and-album.md:176-177:w1-small-folders	b:new	-
+R-IDEA-6299	docs/lab/reference/guides/song-and-album.md:181-223:w1-small-folders	a:MG-629	-
+R-IDEA-6300	docs/lab/reference/guides/song-and-album.md:225-239:w1-small-folders	a:MG-201	-
+R-IDEA-6301	docs/lab/reference/guides/song-and-album.md:241-257:w1-small-folders	a:MG-642	-
+R-IDEA-6302	docs/lab/reference/guides/song-and-album.md:259-262:w1-small-folders	b:new	-
+R-IDEA-6303	docs/lab/reference/guides/song-and-album.md:264-266:w1-small-folders	b:new	-
+R-IDEA-6304	docs/lab/reference/guides/song-and-album.md:264-266:w1-small-folders	a:MG-731	-
+R-IDEA-6305	docs/lab/reference/guides/troubleshooting.md:3-19:w1-small-folders	a:MG-121	-
+R-IDEA-6306	docs/lab/reference/guides/troubleshooting.md:21-34:w1-small-folders	a:MG-003	-
+R-IDEA-6307	docs/lab/reference/guides/troubleshooting.md:36-45:w1-small-folders	a:MG-856	-
+R-IDEA-6308	docs/lab/reference/guides/troubleshooting.md:46-47:w1-small-folders	b:new	-
+R-IDEA-6309	docs/lab/reference/guides/troubleshooting.md:49-55:w1-small-folders	c	MG-099
+R-IDEA-6310	docs/lab/reference/guides/troubleshooting.md:57-82:w1-small-folders	a:MG-346	-
+R-IDEA-6311	docs/lab/reference/guides/troubleshooting.md:84-94:w1-small-folders	a:MG-118	-
+R-IDEA-6312	docs/lab/reference/guides/troubleshooting.md:96-101:w1-small-folders	a:MG-404	-
+R-IDEA-6313	docs/lab/reference/guides/troubleshooting.md:103-111:w1-small-folders	c	-
+R-IDEA-6314	docs/lab/reference/guides/tutorial.md:3-6:w1-small-folders	c	-
+R-IDEA-6315	docs/lab/reference/guides/tutorial.md:19-44:w1-small-folders	a:MG-064	-
+R-IDEA-6316	docs/lab/reference/guides/tutorial.md:46-68:w1-small-folders	a:MG-618	-
+R-IDEA-6317	docs/lab/reference/guides/tutorial.md:70-86:w1-small-folders	a:MG-668	-
+R-IDEA-6318	docs/lab/reference/guides/tutorial.md:88-111:w1-small-folders	a:MG-103	-
+R-IDEA-6319	docs/lab/reference/guides/tutorial.md:110-111:w1-small-folders	b:MG-1091	-
+R-IDEA-6320	docs/lab/reference/guides/tutorial.md:113-133:w1-small-folders	a:MG-131	-
+R-IDEA-6321	docs/lab/reference/guides/tutorial.md:135-147:w1-small-folders	a:MG-252	-
+R-IDEA-6322	docs/lab/reference/guides/tutorial.md:149-155:w1-small-folders	a:MG-573	-
+R-IDEA-6323	docs/lab/reference/guides/visual-bridge.md:21-53:w1-small-folders	a:MG-130	-
+R-IDEA-6324	docs/lab/reference/guides/visual-bridge.md:55-68:w1-small-folders	a:MG-131	-
+R-IDEA-6325	docs/lab/reference/guides/visual-bridge.md:70-76; docs/lab/reference/guides/visual-bridge.md:97-101:w1-small-folders	a:MG-861	-
+R-IDEA-6326	docs/lab/reference/guides/visual-bridge.md:78-96:w1-small-folders	a:MG-296	-
+R-IDEA-6327	docs/lab/reference/guides/visual-bridge.md:7-12; docs/lab/reference/guides/visual-bridge.md:103-129:w1-small-folders	a:MG-296	-
+R-IDEA-6328	docs/lab/reference/guides/visual-bridge.md:13; docs/lab/reference/guides/visual-bridge.md:131-135:w1-small-folders	c	MG-130
+R-IDEA-6329	docs/lab/reference/guides/visual-bridge.md:14-17:w1-small-folders	c	MG-131

@@ -1,0 +1,2 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/mg621-sentence/results.json	226692	764a194fd902635b07d664d07790fe3fd1817633aafdd809b3b13bd625158b29	yes (lines 1-7784, consecutive ranges 1-200, 200-520, 521-1500, 1501-2500, 2501-3500, 3501-4500, 4501-5500, 5501-6600, 6601-7700, 7701-7784; already pretty-printed, every summary row and all 384 run records)	R-IDEA-43200; R-IDEA-43201; R-IDEA-43202; R-IDEA-43203; R-IDEA-43204; R-IDEA-43205; R-IDEA-43206; R-IDEA-43207; R-IDEA-43208

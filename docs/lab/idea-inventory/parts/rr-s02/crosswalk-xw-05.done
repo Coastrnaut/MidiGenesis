@@ -1,0 +1,2 @@
+xw-05 rr-s02 rows=24 a=12 b=10 c=2 complete
+xw-05 recheck vs main ledger 69bdf1c16: Round 8 ids MG-1017/1055/1071/1128/1153/1155/1190 (and 1079/1096/1141 cited) read with specs; only R-IDEA-30148 changed b:MG-1017 -> a:MG-1017; others keep b (acceptance does not cover the finding)

@@ -1,0 +1,28 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-11300	docs/lab/research-review-audit/paper-package-manifest.md:190-232,236-246,293-312:w3-s13	b:RP-192	-
+R-IDEA-11301	docs/lab/research-review-audit/paper-readme-draft.md:50-63,8-10:w3-s13	b:new	-
+R-IDEA-11302	docs/lab/research-review-audit/paper-readme-draft.md:146-166:w3-s13	b:MG-1116	-
+R-IDEA-11303	docs/lab/research-review-audit/r05-design-memo.md:92-94,133-135:w3-s13	b:MG-1062	-
+R-IDEA-11304	docs/lab/research-review-audit/r05-design-memo.md:96-98,120-127,141-143:w3-s13	b:new	docs/lab/engineering/backlog.md:97
+R-IDEA-11305	docs/lab/research-review-audit/r05-design-memo.md:148-150,9-12:w3-s13	a:MG-1109	-
+R-IDEA-11306	docs/lab/research-review-audit/r08-full-reads.md:279-286:w3-s13	c	-
+R-IDEA-11307	docs/lab/research-review-audit/r08-novelty-prep.md:182-190:w3-s13	b:MG-1102	-
+R-IDEA-11308	docs/lab/research-review-audit/r14-brief-authoring.md:481,46:w3-s13	b:MG-1059	-
+R-IDEA-11309	docs/lab/research-review-audit/r14-brief-authoring.md:398-401:w3-s13	b:new	-
+R-IDEA-11310	docs/lab/research-review-audit/r14-brief-authoring.md:187-190,238-243,473:w3-s13	b:MG-1102	-
+R-IDEA-11311	docs/lab/research-review-audit/r14-brief-authoring.md:471:w3-s13	c	docs/lab/research-review-audit/r14-brief-authoring.md:471
+R-IDEA-11312	docs/lab/research-review-audit/r14-brief-authoring.md:472:w3-s13	c	propose:record research decision D2 (native regeneration reads requested checks as parameters) after the A5 pilot
+R-IDEA-11313	docs/lab/research-review-audit/r14-audit-rules.md:349-376,542-548:w3-s13	c	propose:record the melody-overlap line calibration plan under RP-190 before the rules are frozen
+R-IDEA-11314	docs/lab/research-review-audit/r8-oracle-coverage-ruling.md:31-41,44-52:w3-s13	c	-
+R-IDEA-11315	docs/lab/research-review-audit/r8-oracle-protocol-review-2.md:100-104:w3-s13	b:RP-190	-
+R-IDEA-11316	docs/lab/research-review-audit/r8-oracle-protocol-review.md:56-61:w3-s13	c	propose:record published worked-value anchors per stats-oracle method group as research work under MG-1047/MG-1048
+R-IDEA-11317	docs/lab/research-review-audit/r8-oracle-coverage-ruling.md:81-84:w3-s13	b:MG-1048	-
+R-IDEA-11318	docs/lab/research-review-audit/rc1-corpus-entries-ruling-draft.md:90-96:w3-s13	b:new	-
+R-IDEA-11319	docs/lab/research-review-audit/rc1-corpus-entries-ruling-draft.md:98-114,191-198:w3-s13	b:new	-
+R-IDEA-11320	docs/lab/research-review-audit/rc1-disclosure-register.md:80,116,175:w3-s13	b:new	-
+R-IDEA-11321	docs/lab/research-review-audit/rc1-disclosure-register.md:81,121:w3-s13	b:new	-
+R-IDEA-11322	docs/lab/research-review-audit/rc1-disclosure-register.md:67-70,222-229,144:w3-s13	b:MG-1104	-
+R-IDEA-11323	docs/lab/research-review-audit/rc1-disclosure-register.md:127:w3-s13	b:new	-
+R-IDEA-11324	docs/lab/research-review-audit/rc1-disclosure-register.md:424-452,399-416:w3-s13	b:new	-
+R-IDEA-11325	docs/lab/research-review-audit/rc1-disclosure-register.md:414-417:w3-s13	b:new	-
+R-IDEA-11326	docs/lab/research-review-audit/rc1-disclosure-register.md:70,165:w3-s13	c	-

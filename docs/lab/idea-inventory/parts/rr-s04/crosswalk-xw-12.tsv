@@ -1,0 +1,58 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-30400	docs/lab/paper/archive/review-wave2/pl.md:51-75, :217-218:rr-s04	b:new	-
+R-IDEA-30401	docs/lab/paper/archive/review-wave2/pl.md:51-60:rr-s04	b:new	-
+R-IDEA-30402	docs/lab/paper/archive/review-wave2/pl.md:75, :215-216:rr-s04	a:MG-724	-
+R-IDEA-30403	docs/lab/paper/archive/review-wave2/pl.md:112-136, :227-228:rr-s04	b:new	-
+R-IDEA-30404	docs/lab/paper/archive/review-wave2/objections.md:15, :54:rr-s04	a:MG-637	-
+R-IDEA-30405	docs/lab/paper/archive/review-wave2/pl.md:158-174, :221-222:rr-s04	b:new	-
+R-IDEA-30406	docs/lab/paper/archive/review-wave2/pl.md:91-93, :219-220:rr-s04	b:new	-
+R-IDEA-30407	docs/lab/paper/archive/review-wave2/pl.md:77-110:rr-s04	c	docs/lab/paper/archive/review-wave2/objections.md:24
+R-IDEA-30408	docs/lab/paper/archive/review-wave2/pl.md:85-90, :225-226:rr-s04	c	propose: research arm sending the MGL JSON schema as structured output on the local model, after a provider support check
+R-IDEA-30409	docs/lab/paper/archive/review-wave2/pl.md:185-196, :223-224:rr-s04	b:new	-
+R-IDEA-30410	docs/lab/paper/archive/review-wave2/pl.md:195-196:rr-s04	b:new	-
+R-IDEA-30411	docs/lab/paper/archive/review-wave2/pl.md:198-204:rr-s04	b:new	-
+R-IDEA-30412	docs/lab/paper/archive/review-wave2/objections.md:52:rr-s04	b:MG-775	MG-775; MG-816 (three-way promotion merge conflicts not in either acceptance)
+R-IDEA-30413	docs/lab/paper/archive/review-wave2/pl.md:206-211:rr-s04	b:new	-
+R-IDEA-30414	docs/lab/paper/archive/review-wave2/pl.md:138-156:rr-s04	b:new	-
+R-IDEA-30415	docs/lab/paper/archive/review-wave2/rse.md:63-89:rr-s04	b:new	-
+R-IDEA-30416	docs/lab/paper/archive/review-wave2/rse.md:91-114, :187-189:rr-s04	b:new	-
+R-IDEA-30417	docs/lab/paper/archive/review-wave2/rse.md:116-147, :214-215:rr-s04	b:new	-
+R-IDEA-30418	docs/lab/paper/archive/review-wave2/rse.md:149-162:rr-s04	c	-
+R-IDEA-30419	docs/lab/paper/archive/review-wave2/rse.md:164-183, :216:rr-s04	b:new	-
+R-IDEA-30420	docs/lab/paper/archive/review-wave2/rse.md:199-201:rr-s04	b:new	-
+R-IDEA-30421	docs/lab/paper/archive/review-wave2/rse.md:204-206:rr-s04	b:new	docs/lab/engineering/backlog.md:779
+R-IDEA-30422	docs/lab/paper/archive/review-wave2/objections.md:45:rr-s04	b:new	-
+R-IDEA-30423	docs/lab/paper/archive/review-wave2/objections.md:46:rr-s04	b:new	-
+R-IDEA-30424	docs/lab/paper/archive/review-wave2/objections.md:56:rr-s04	b:new	-
+R-IDEA-30425	docs/lab/paper/archive/review-wave2/objections.md:43, :49:rr-s04	b:MG-792	-
+R-IDEA-30426	docs/lab/paper/archive/review-wave2/objections.md:44:rr-s04	c	propose: offline screen of model-written THEME/MOTIF against public-domain tune corpora (research-only)
+R-IDEA-30427	docs/lab/paper/archive/review-wave2/objections.md:48:rr-s04	b:new	-
+R-IDEA-30428	docs/lab/paper/archive/review-wave2/objections.md:50:rr-s04	b:new	-
+R-IDEA-30429	docs/lab/paper/archive/review-wave2/objections.md:51:rr-s04	b:new	-
+R-IDEA-30430	docs/lab/paper/archive/review-wave2/objections.md:13-14:rr-s04	b:new	-
+R-IDEA-30431	docs/lab/paper/archive/review-wave2/objections.md:18:rr-s04	c	propose: plan-sensitivity analysis (between-plan vs between-seed distance) as a research entry
+R-IDEA-30432	docs/lab/paper/archive/review-wave2/objections.md:17:rr-s04	c	propose: per-style recurrence bound from a human corpus (research-only until a corpus is licensed)
+R-IDEA-30433	docs/lab/paper/archive/review-wave2/objections.md:53:rr-s04	b:MG-1064	-
+R-IDEA-30434	docs/lab/paper/archive/review-wave2/objections.md:54:rr-s04	c	propose: per-section track activity against a human reference (research-only)
+R-IDEA-30435	docs/lab/paper/archive/review-wave2/objections.md:60:rr-s04	b:new	-
+R-IDEA-30436	docs/lab/paper/archive/review-wave2/objections.md:55, :61:rr-s04	c	propose: owner decision on a DAW plug-in or project-format bridge (deferred)
+R-IDEA-30437	docs/lab/paper/archive/review-wave2/objections.md:57:rr-s04	c	-
+R-IDEA-30438	docs/lab/paper/argument-nodes/C08.md:4-7:rr-s04	c	-
+R-IDEA-30439	docs/lab/paper/argument-nodes/C08.md:7:rr-s04	c	-
+R-IDEA-30440	docs/lab/paper/argument-map.md:21-27:rr-s04	b:new	-
+R-IDEA-30441	docs/lab/paper/argument-nodes/C01.md:2-6, :13-15:rr-s04	c	propose: direct-notes arm (no plan) to test the plan-then-compile advantage (research-only)
+R-IDEA-30442	docs/lab/paper/argument-nodes/C02.md:59-63:rr-s04	b:MG-783	MG-783; MG-787 (listening guard dropped under the no-participant-study rule)
+R-IDEA-30443	docs/lab/paper/argument-nodes/C04.md:5-6:rr-s04	c	propose: budget-matched single agent vs specialised agents (research-only)
+R-IDEA-30444	docs/lab/paper/argument-nodes/C05.md:5-6:rr-s04	a:MG-803	MG-803
+R-IDEA-30445	docs/lab/paper/argument-nodes/C06.md:6:rr-s04	c	-
+R-IDEA-30446	docs/lab/paper/argument-nodes/C07.md:4:rr-s04	c	-
+R-IDEA-30447	docs/lab/paper/argument-nodes/C07.md:4-7:rr-s04	b:MG-773	MG-773 (persistent user lock test not in its acceptance)
+R-IDEA-30448	docs/lab/paper/argument-nodes/C10.md:12-14, :33:rr-s04	b:new	-
+R-IDEA-30449	docs/lab/paper/argument-nodes/C11.md:16-18:rr-s04	c	propose: same open weights locally vs hosted endpoint (research-only, needs a spend cap)
+R-IDEA-30450	docs/lab/paper/argument-nodes/C13.md:11-12:rr-s04	c	-
+R-IDEA-30451	docs/lab/paper/argument-nodes/C16.md:2, :15-17, :29-38:rr-s04	c	-
+R-IDEA-30452	docs/lab/paper/argument-nodes/C18.md:5-6:rr-s04	c	-
+R-IDEA-30453	docs/lab/paper/argument-nodes/C20.md:2-5:rr-s04	b:new	-
+R-IDEA-30454	docs/lab/paper/archive/review-wave2/objections.md:18:rr-s04	c	-
+R-IDEA-30455	docs/lab/paper/argument-nodes/C01.md:35:rr-s04	c	propose: refresh RP-104/RP-105 baselines as a research upkeep task
+R-IDEA-30456	docs/lab/paper/archive/review-wave2/objections.md:1-61:rr-s04	a:RP-180	-

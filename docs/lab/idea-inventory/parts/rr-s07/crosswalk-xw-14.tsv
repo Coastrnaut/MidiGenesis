@@ -1,0 +1,71 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-30700	docs/lab/paper/counterarguments.md:4; docs/lab/paper/counterarguments.md:27-28; docs/lab/paper/counterarguments.md:49; docs/lab/paper/counterarguments.md:138-139:rr-s07	b:MG-674	-
+R-IDEA-30701	docs/lab/paper/counterarguments.md:4; docs/lab/paper/counterarguments.md:29:rr-s07	b:new	-
+R-IDEA-30702	docs/lab/paper/counterarguments.md:17; docs/lab/paper/counterarguments.md:24; docs/lab/paper/counterarguments.md:92:rr-s07	b:new	-
+R-IDEA-30703	docs/lab/paper/counterarguments.md:4; docs/lab/paper/counterarguments.md:11-12; docs/lab/paper/counterarguments.md:16-22:rr-s07	c	docs/lab/paper/candidate-studies.md:563
+R-IDEA-30704	docs/lab/paper/counterarguments.md:23-25; docs/lab/paper/counterarguments.md:31; docs/lab/paper/counterarguments.md:73-75; docs/lab/paper/counterarguments.md:200-208; docs/lab/paper/counterarguments.md:214-221; docs/lab/paper/counterarguments.md:232:rr-s07	a:MG-787	-
+R-IDEA-30705	docs/lab/paper/counterarguments.md:59; docs/lab/paper/counterarguments.md:64; docs/lab/paper/counterarguments.md:548:rr-s07	b:new	-
+R-IDEA-30706	docs/lab/paper/counterarguments.md:66; docs/lab/paper/counterarguments.md:69; docs/lab/paper/counterarguments.md:493:rr-s07	a:MG-680	-
+R-IDEA-30707	docs/lab/paper/counterarguments.md:70; docs/lab/paper/counterarguments.md:263:rr-s07	b:MG-766	-
+R-IDEA-30708	docs/lab/paper/counterarguments.md:87; docs/lab/paper/counterarguments.md:94-96; docs/lab/paper/counterarguments.md:490:rr-s07	b:new	-
+R-IDEA-30709	docs/lab/paper/counterarguments.md:110-113; docs/lab/paper/counterarguments.md:116-117; docs/lab/paper/counterarguments.md:632-646:rr-s07	b:RP-222	-
+R-IDEA-30710	docs/lab/paper/counterarguments.md:162; docs/lab/paper/counterarguments.md:166; docs/lab/paper/counterarguments.md:172:rr-s07	a:MG-1196	-
+R-IDEA-30711	docs/lab/paper/counterarguments.md:169; docs/lab/paper/counterarguments.md:174; docs/lab/paper/counterarguments.md:190:rr-s07	b:MG-736	-
+R-IDEA-30712	docs/lab/paper/counterarguments.md:177-178; docs/lab/paper/counterarguments.md:182; docs/lab/paper/counterarguments.md:263-265:rr-s07	a:MG-443	-
+R-IDEA-30713	docs/lab/paper/counterarguments.md:211; docs/lab/paper/counterarguments.md:228:rr-s07	b:MG-674	-
+R-IDEA-30714	docs/lab/paper/counterarguments.md:215:rr-s07	b:MG-594	-
+R-IDEA-30715	docs/lab/paper/counterarguments.md:31; docs/lab/paper/counterarguments.md:149-151; docs/lab/paper/counterarguments.md:229-232:rr-s07	b:new	-
+R-IDEA-30716	docs/lab/paper/counterarguments.md:235; docs/lab/paper/counterarguments.md:241; docs/lab/paper/counterarguments.md:243-244; docs/lab/paper/counterarguments.md:259; docs/lab/paper/counterarguments.md:261-262:rr-s07	a:MG-775	-
+R-IDEA-30717	docs/lab/paper/counterarguments.md:158; docs/lab/paper/counterarguments.md:237; docs/lab/paper/counterarguments.md:239; docs/lab/paper/counterarguments.md:245; docs/lab/paper/counterarguments.md:250:rr-s07	b:new	-
+R-IDEA-30718	docs/lab/paper/counterarguments.md:236; docs/lab/paper/counterarguments.md:240; docs/lab/paper/counterarguments.md:260:rr-s07	a:MG-655	-
+R-IDEA-30719	docs/lab/paper/counterarguments.md:253-255; docs/lab/paper/counterarguments.md:297-301; docs/lab/paper/counterarguments.md:306:rr-s07	b:MG-351	-
+R-IDEA-30720	docs/lab/paper/counterarguments.md:304:rr-s07	a:MG-373	-
+R-IDEA-30721	docs/lab/paper/counterarguments.md:314:rr-s07	b:new	-
+R-IDEA-30722	docs/lab/paper/counterarguments.md:315-322:rr-s07	a:MG-353	-
+R-IDEA-30723	docs/lab/paper/counterarguments.md:325; docs/lab/paper/counterarguments.md:332-334:rr-s07	b:MG-779	-
+R-IDEA-30724	docs/lab/paper/counterarguments.md:329; docs/lab/paper/counterarguments.md:331; docs/lab/paper/counterarguments.md:352:rr-s07	a:MG-660	-
+R-IDEA-30725	docs/lab/paper/counterarguments.md:326; docs/lab/paper/counterarguments.md:335-341:rr-s07	b:MG-488	-
+R-IDEA-30726	docs/lab/paper/counterarguments.md:342:rr-s07	b:MG-179	-
+R-IDEA-30727	docs/lab/paper/counterarguments.md:343-347:rr-s07	b:new	-
+R-IDEA-30728	docs/lab/paper/counterarguments.md:357; docs/lab/paper/counterarguments.md:367; docs/lab/paper/counterarguments.md:378:rr-s07	a:MG-1128	-
+R-IDEA-30729	docs/lab/paper/counterarguments.md:357; docs/lab/paper/counterarguments.md:364-370; docs/lab/paper/counterarguments.md:374-375:rr-s07	b:MG-677	-
+R-IDEA-30730	docs/lab/paper/counterarguments.md:358-361; docs/lab/paper/counterarguments.md:363:rr-s07	b:new	-
+R-IDEA-30731	docs/lab/paper/counterarguments.md:370-373:rr-s07	b:new	-
+R-IDEA-30732	docs/lab/paper/counterarguments.md:381-382:rr-s07	c	propose:record the prompt-caching evaluation (backlog R-10/D2) as a research ledger item or a dated deferral
+R-IDEA-30733	docs/lab/paper/counterarguments.md:390; docs/lab/paper/counterarguments.md:392-394:rr-s07	b:new	-
+R-IDEA-30734	docs/lab/paper/counterarguments.md:397-401:rr-s07	b:MG-678	-
+R-IDEA-30735	docs/lab/paper/counterarguments.md:402-409:rr-s07	b:MG-341	-
+R-IDEA-30736	docs/lab/paper/counterarguments.md:386; docs/lab/paper/counterarguments.md:413-420:rr-s07	b:MG-678	-
+R-IDEA-30737	docs/lab/paper/counterarguments.md:386:rr-s07	a:MG-778	-
+R-IDEA-30738	docs/lab/paper/counterarguments.md:425; docs/lab/paper/counterarguments.md:431-433:rr-s07	b:MG-1045	-
+R-IDEA-30739	docs/lab/paper/counterarguments.md:425; docs/lab/paper/counterarguments.md:439-448:rr-s07	b:MG-622	-
+R-IDEA-30740	docs/lab/paper/counterarguments.md:455; docs/lab/paper/counterarguments.md:458-467; docs/lab/paper/counterarguments.md:471-472:rr-s07	a:MG-647	-
+R-IDEA-30741	docs/lab/paper/counterarguments.md:468-470:rr-s07	b:MG-743	-
+R-IDEA-30742	docs/lab/paper/counterarguments.md:484-489; docs/lab/paper/counterarguments.md:532:rr-s07	a:MG-273	-
+R-IDEA-30743	docs/lab/paper/counterarguments.md:490-493; docs/lab/paper/counterarguments.md:568-570; docs/lab/paper/counterarguments.md:591-592:rr-s07	a:MG-770	-
+R-IDEA-30744	docs/lab/paper/counterarguments.md:499; docs/lab/paper/counterarguments.md:557-558:rr-s07	b:MG-671	-
+R-IDEA-30745	docs/lab/paper/counterarguments.md:507; docs/lab/paper/counterarguments.md:517-524:rr-s07	b:new	-
+R-IDEA-30746	docs/lab/paper/counterarguments.md:506:rr-s07	a:MG-653	-
+R-IDEA-30747	docs/lab/paper/counterarguments.md:528; docs/lab/paper/counterarguments.md:578:rr-s07	b:new	-
+R-IDEA-30748	docs/lab/paper/counterarguments.md:527-531:rr-s07	b:MG-1064	-
+R-IDEA-30749	docs/lab/paper/counterarguments.md:542; docs/lab/paper/counterarguments.md:548; docs/lab/paper/counterarguments.md:550; docs/lab/paper/counterarguments.md:562-563:rr-s07	a:MG-783	-
+R-IDEA-30750	docs/lab/paper/counterarguments.md:554-555:rr-s07	b:MG-1158	-
+R-IDEA-30751	docs/lab/paper/counterarguments.md:567; docs/lab/paper/counterarguments.md:570:rr-s07	b:new	-
+R-IDEA-30752	docs/lab/paper/counterarguments.md:574; docs/lab/paper/counterarguments.md:584-585; docs/lab/paper/counterarguments.md:589-590:rr-s07	b:RP-220	-
+R-IDEA-30753	docs/lab/paper/counterarguments.md:598:rr-s07	b:new	-
+R-IDEA-30754	docs/lab/paper/counterarguments.md:598-599:rr-s07	b:new	-
+R-IDEA-30755	docs/lab/paper/counterarguments.md:599; docs/lab/paper/counterarguments.md:623-624:rr-s07	b:new	-
+R-IDEA-30756	docs/lab/paper/counterarguments.md:600; docs/lab/paper/counterarguments.md:606:rr-s07	b:new	-
+R-IDEA-30757	docs/lab/paper/counterarguments.md:641; docs/lab/paper/counterarguments.md:661-662:rr-s07	b:new	-
+R-IDEA-30758	docs/lab/paper/counterarguments.md:639-640:rr-s07	c	-
+R-IDEA-30759	docs/lab/paper/counterarguments.md:376; docs/lab/paper/counterarguments.md:425; docs/lab/paper/counterarguments.md:434; docs/lab/paper/counterarguments.md:647-656:rr-s07	b:RP-214	-
+R-IDEA-30760	docs/lab/paper/counterarguments.md:269; docs/lab/paper/counterarguments.md:278; docs/lab/paper/counterarguments.md:280-281; docs/lab/paper/counterarguments.md:288-293:rr-s07	a:MG-774	-
+R-IDEA-30761	docs/lab/paper/counterarguments.md:285:rr-s07	b:MG-648	-
+R-IDEA-30762	docs/lab/paper/counterarguments.md:271-272; docs/lab/paper/counterarguments.md:278; docs/lab/paper/counterarguments.md:280:rr-s07	b:MG-830	-
+R-IDEA-30763	docs/lab/paper/counterarguments.md:43-50; docs/lab/paper/counterarguments.md:78-83; docs/lab/paper/counterarguments.md:117-119; docs/lab/paper/counterarguments.md:159; docs/lab/paper/counterarguments.md:381-383; docs/lab/paper/counterarguments.md:432; docs/lab/paper/counterarguments.md:442-447; docs/lab/paper/counterarguments.md:449-451; docs/lab/paper/counterarguments.md:477-478; docs/lab/paper/counterarguments.md:503; docs/lab/paper/counterarguments.md:539; docs/lab/paper/counterarguments.md:571:rr-s07	b:new	-
+R-IDEA-30764	docs/lab/paper/counterarguments.md:7; docs/lab/paper/counterarguments.md:35; docs/lab/paper/counterarguments.md:179-180; docs/lab/paper/counterarguments.md:188-189:rr-s07	b:new	-
+R-IDEA-30765	docs/lab/paper/counterarguments.md:5; docs/lab/paper/counterarguments.md:54; docs/lab/paper/counterarguments.md:87; docs/lab/paper/counterarguments.md:123; docs/lab/paper/counterarguments.md:201; docs/lab/paper/counterarguments.md:236; docs/lab/paper/counterarguments.md:270; docs/lab/paper/counterarguments.md:296; docs/lab/paper/counterarguments.md:326; docs/lab/paper/counterarguments.md:356; docs/lab/paper/counterarguments.md:386; docs/lab/paper/counterarguments.md:426; docs/lab/paper/counterarguments.md:455; docs/lab/paper/counterarguments.md:482; docs/lab/paper/counterarguments.md:507; docs/lab/paper/counterarguments.md:543; docs/lab/paper/counterarguments.md:575; docs/lab/paper/counterarguments.md:598; docs/lab/paper/counterarguments.md:630:rr-s07	c	propose:add a paper-ledger task to apply each claim's listed reviewer wording and code-fact fixes and close by integrate.py diff
+R-IDEA-30766	docs/lab/paper/counterarguments.md:122-135; docs/lab/paper/counterarguments.md:143-147:rr-s07	c	docs/lab/paper/candidate-studies.md:566
+R-IDEA-30767	docs/lab/paper/counterarguments.md:162; docs/lab/paper/counterarguments.md:174; docs/lab/paper/counterarguments.md:184:rr-s07	c	docs/lab/paper/candidate-studies.md:565
+R-IDEA-30768	docs/lab/paper/counterarguments.md:33; docs/lab/paper/counterarguments.md:42:rr-s07	b:MG-668	-
+R-IDEA-30769	docs/lab/paper/counterarguments.md:4; docs/lab/paper/counterarguments.md:50:rr-s07	b:MG-668	-

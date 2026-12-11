@@ -1,0 +1,47 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-22300	docs/lab/paper/evidence/literature/review-round3-C19.json:310; docs/lab/paper/evidence/literature/review-round3-C19.json:339; docs/lab/paper/evidence/literature/review-round3-C19.json:340; docs/lab/paper/evidence/literature/review-round3-C19.json:346:w4-s23	a:MG-669	-
+R-IDEA-22301	docs/lab/paper/evidence/literature/review-round3-C19.json:309; docs/lab/paper/evidence/literature/review-round3-C19.json:353:w4-s23	b:MG-669	-
+R-IDEA-22302	docs/lab/paper/evidence/literature/review-round3-C19.json:341; docs/lab/paper/evidence/literature/review-round3-C19.json:353:w4-s23	a:MG-770	-
+R-IDEA-22303	docs/lab/paper/evidence/literature/review-round3-C19.json:310:w4-s23	b:new	-
+R-IDEA-22304	docs/lab/paper/evidence/literature/review-round3-C20.json:209; docs/lab/paper/evidence/literature/review-round3-C20.json:224; docs/lab/paper/evidence/literature/review-round3-C20.json:225:w4-s23	b:RP-222	-
+R-IDEA-22305	docs/lab/paper/evidence/literature/review-round3-C20.json:209; docs/lab/paper/evidence/literature/review-round3-C20.json:225:w4-s23	a:MG-670	-
+R-IDEA-22306	docs/lab/paper/evidence/literature/review-round3-C20.json:196:w4-s23	a:MG-823	-
+R-IDEA-22307	docs/lab/paper/evidence/literature/review-round4-C01.json:256; docs/lab/paper/evidence/literature/review-round4-C01.json:263; docs/lab/paper/evidence/literature/review-round4-C01.json:302; docs/lab/paper/evidence/literature/review-round4-C01.json:358:w4-s23	c	docs/lab/paper/candidate-studies.md:563
+R-IDEA-22308	docs/lab/paper/evidence/literature/review-round4-C01.json:256; docs/lab/paper/evidence/literature/review-round4-C01.json:278; docs/lab/paper/evidence/literature/review-round4-C01.json:300; docs/lab/paper/evidence/literature/review-round4-C01.json:318:w4-s23	b:MG-809	-
+R-IDEA-22309	docs/lab/paper/evidence/literature/review-round4-C02.json:137; docs/lab/paper/evidence/literature/review-round4-C02.json:147; docs/lab/paper/evidence/literature/review-round4-C02.json:157; docs/lab/paper/evidence/literature/review-round4-C02.json:205; docs/lab/paper/evidence/literature/review-round4-C02.json:218; docs/lab/paper/evidence/literature/review-round4-C02.json:301; docs/lab/paper/evidence/literature/review-round4-C02.json:308:w4-s23	b:MG-787	-
+R-IDEA-22310	docs/lab/paper/evidence/literature/review-round4-C02.json:251:w4-s23	b:new	-
+R-IDEA-22311	docs/lab/paper/evidence/literature/review-round4-C03.json:53; docs/lab/paper/evidence/literature/review-round4-C03.json:134; docs/lab/paper/evidence/literature/review-round4-C03.json:236; docs/lab/paper/evidence/literature/review-round4-C03.json:313:w4-s23	b:MG-784	-
+R-IDEA-22312	docs/lab/paper/evidence/literature/review-round4-C03.json:318:w4-s23	c	-
+R-IDEA-22313	docs/lab/paper/evidence/literature/review-round4-C03.json:320; docs/lab/paper/evidence/literature/review-round4-C03.json:321:w4-s23	b:new	-
+R-IDEA-22314	docs/lab/paper/evidence/literature/review-round4-C03.json:188; docs/lab/paper/evidence/literature/review-round4-C03.json:297:w4-s23	c	-
+R-IDEA-22315	docs/lab/paper/evidence/literature/review-round4-C03.json:161; docs/lab/paper/evidence/literature/review-round4-C03.json:246:w4-s23	b:RP-222	-
+R-IDEA-22316	docs/lab/paper/evidence/literature/review-round4-C04.json:346; docs/lab/paper/evidence/literature/review-round4-C04.json:350; docs/lab/paper/evidence/literature/review-round4-C04.json:353; docs/lab/paper/evidence/literature/review-round4-C04.json:364:w4-s23	c	docs/lab/paper/manuscript.md:1678
+R-IDEA-22317	docs/lab/paper/evidence/literature/review-round4-C04.json:194; docs/lab/paper/evidence/literature/review-round4-C04.json:367:w4-s23	b:new	-
+R-IDEA-22318	docs/lab/paper/evidence/literature/review-round4-C04.json:44; docs/lab/paper/evidence/literature/review-round4-C04.json:273; docs/lab/paper/evidence/literature/review-round4-C04.json:308; docs/lab/paper/evidence/literature/review-round4-C04.json:360:w4-s23	b:new	-
+R-IDEA-22319	docs/lab/paper/evidence/literature/review-round4-C05.json:131; docs/lab/paper/evidence/literature/review-round4-C05.json:163; docs/lab/paper/evidence/literature/review-round4-C05.json:182; docs/lab/paper/evidence/literature/review-round4-C05.json:200; docs/lab/paper/evidence/literature/review-round4-C05.json:218; docs/lab/paper/evidence/literature/review-round4-C05.json:237:w4-s23	a:MG-1196	-
+R-IDEA-22320	docs/lab/paper/evidence/literature/review-round4-C05.json:23; docs/lab/paper/evidence/literature/review-round4-C05.json:143; docs/lab/paper/evidence/literature/review-round4-C05.json:165; docs/lab/paper/evidence/literature/review-round4-C05.json:189; docs/lab/paper/evidence/literature/review-round4-C05.json:202; docs/lab/paper/evidence/literature/review-round4-C05.json:235:w4-s23	b:MG-750	-
+R-IDEA-22321	docs/lab/paper/evidence/literature/review-round4-C05.json:36; docs/lab/paper/evidence/literature/review-round4-C05.json:233:w4-s23	b:new	-
+R-IDEA-22322	docs/lab/paper/evidence/literature/review-round4-C05.json:127; docs/lab/paper/evidence/literature/review-round4-C05.json:174; docs/lab/paper/evidence/literature/review-round4-C05.json:193; docs/lab/paper/evidence/literature/review-round4-C05.json:221; docs/lab/paper/evidence/literature/review-round4-C05.json:242:w4-s23	b:new	-
+R-IDEA-22323	docs/lab/paper/evidence/literature/review-round4-C05.json:6; docs/lab/paper/evidence/literature/review-round4-C05.json:9:w4-s23	b:new	-
+R-IDEA-22324	docs/lab/paper/evidence/literature/review-round4-C05.json:164:w4-s23	a:MG-1059	-
+R-IDEA-22325	docs/lab/paper/evidence/literature/review-round4-C06.json:257; docs/lab/paper/evidence/literature/review-round4-C06.json:293; docs/lab/paper/evidence/literature/review-round4-C06.json:316; docs/lab/paper/evidence/literature/review-round4-C06.json:337; docs/lab/paper/evidence/literature/review-round4-C06.json:426:w4-s23	b:new	-
+R-IDEA-22326	docs/lab/paper/evidence/literature/review-round4-C06.json:311; docs/lab/paper/evidence/literature/review-round4-C06.json:423; docs/lab/paper/evidence/literature/review-round4-C06.json:426:w4-s23	b:new	-
+R-IDEA-22327	docs/lab/paper/evidence/literature/review-round4-C06.json:109:w4-s23	a:MG-787	-
+R-IDEA-22328	docs/lab/paper/evidence/literature/review-round4-C06.json:306; docs/lab/paper/evidence/literature/review-round4-C06.json:327; docs/lab/paper/evidence/literature/review-round4-C06.json:416:w4-s23	a:MG-674	-
+R-IDEA-22329	docs/lab/paper/evidence/literature/review-round4-C07.json:342; docs/lab/paper/evidence/literature/review-round4-C07.json:396:w4-s23	a:MG-775	-
+R-IDEA-22330	docs/lab/paper/evidence/literature/review-round4-C07.json:349:w4-s23	a:MG-1059	-
+R-IDEA-22331	docs/lab/paper/evidence/literature/review-round4-C07.json:195; docs/lab/paper/evidence/literature/review-round4-C07.json:306; docs/lab/paper/evidence/literature/review-round4-C09.json:265; docs/lab/paper/evidence/literature/review-round4-C09.json:359:w4-s23	b:MG-351	-
+R-IDEA-22332	docs/lab/paper/evidence/literature/review-round4-C07.json:357:w4-s23	a:MG-745	-
+R-IDEA-22333	docs/lab/paper/evidence/literature/review-round4-C08.json:317; docs/lab/paper/evidence/literature/review-round4-C08.json:332:w4-s23	a:MG-648	-
+R-IDEA-22334	docs/lab/paper/evidence/literature/review-round4-C08.json:317:w4-s23	a:MG-648	-
+R-IDEA-22335	docs/lab/paper/evidence/literature/review-round4-C08.json:312; docs/lab/paper/evidence/literature/review-round4-C08.json:317; docs/lab/paper/evidence/literature/review-round4-C08.json:346; docs/lab/paper/evidence/literature/review-round4-C08.json:353:w4-s23	b:MG-774	-
+R-IDEA-22336	docs/lab/paper/evidence/literature/review-round4-C08.json:229:w4-s23	b:MG-648	-
+R-IDEA-22337	docs/lab/paper/evidence/literature/review-round4-C09.json:280; docs/lab/paper/evidence/literature/review-round4-C09.json:303; docs/lab/paper/evidence/literature/review-round4-C09.json:361:w4-s23	b:MG-567	-
+R-IDEA-22338	docs/lab/paper/evidence/literature/review-round4-C09.json:280; docs/lab/paper/evidence/literature/review-round4-C09.json:361:w4-s23	b:new	-
+R-IDEA-22339	docs/lab/paper/evidence/literature/review-round4-C10.json:139; docs/lab/paper/evidence/literature/review-round4-C10.json:141; docs/lab/paper/evidence/literature/review-round4-C10.json:175; docs/lab/paper/evidence/literature/review-round4-C10.json:199; docs/lab/paper/evidence/literature/review-round4-C10.json:254; docs/lab/paper/evidence/literature/review-round4-C10.json:264:w4-s23	b:MG-779	-
+R-IDEA-22340	docs/lab/paper/evidence/literature/review-round4-C10.json:139; docs/lab/paper/evidence/literature/review-round4-C10.json:266:w4-s23	b:MG-170	-
+R-IDEA-22341	docs/lab/paper/evidence/literature/review-round4-C10.json:234:w4-s23	b:new	-
+R-IDEA-22342	docs/lab/paper/evidence/literature/review-round4-C11.json:137; docs/lab/paper/evidence/literature/review-round4-C11.json:182; docs/lab/paper/evidence/literature/review-round4-C11.json:200; docs/lab/paper/evidence/literature/review-round4-C11.json:201:w4-s23	a:MG-677	-
+R-IDEA-22343	docs/lab/paper/evidence/literature/review-round4-C11.json:137:w4-s23	b:new	-
+R-IDEA-22344	docs/lab/paper/evidence/literature/review-round4-C11.json:199; docs/lab/paper/evidence/literature/review-round4-C11.json:200:w4-s23	b:new	-
+R-IDEA-22345	docs/lab/paper/evidence/literature/review-round4-C11.json:65; docs/lab/paper/evidence/literature/review-round4-C11.json:142:w4-s23	c	-

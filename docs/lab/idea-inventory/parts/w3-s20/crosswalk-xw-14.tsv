@@ -1,0 +1,29 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-13000	docs/lab/research-review-audit/trackA-commands.md:396; docs/lab/research-review-audit/trackA-commands.md:563-570; docs/lab/research-review-audit/trackA-commands.md:615-617; docs/lab/research-review-audit/trackA-commands.md:770-771; docs/lab/research-review-audit/trackA-scripts/ta_json.py:68-116:w3-s20	b:new	-
+R-IDEA-13001	docs/lab/research-review-audit/trackA-commands.md:428; docs/lab/research-review-audit/trackA-commands.md:434-436; docs/lab/research-review-audit/trackA-commands.md:767; docs/lab/research-review-audit/trackA-scripts/ta_json.py:6-8; docs/lab/research-review-audit/trackA-scripts/ta_json.py:126-136:w3-s20	b:new	-
+R-IDEA-13002	docs/lab/research-review-audit/trackA-commands.md:563-565; docs/lab/research-review-audit/trackA-scripts/ta_json.py:54-65:w3-s20	b:new	-
+R-IDEA-13003	docs/lab/research-review-audit/trackA-commands.md:303-342; docs/lab/research-review-audit/trackA-commands.md:650; docs/lab/research-review-audit/trackA-commands.md:769; docs/lab/research-review-audit/trackA-scripts/ta_json.py:16-19; docs/lab/research-review-audit/trackA-scripts/ta_json.py:120-125:w3-s20	b:MG-954	-
+R-IDEA-13004	docs/lab/research-review-audit/trackA-commands.md:157-170; docs/lab/research-review-audit/trackA-commands.md:455-463:w3-s20	b:MG-1162	-
+R-IDEA-13005	docs/lab/research-review-audit/trackA-commands.md:139-140; docs/lab/research-review-audit/trackA-commands.md:168-170:w3-s20	b:new	-
+R-IDEA-13006	docs/lab/research-review-audit/trackA-commands.md:490-492; docs/lab/research-review-audit/trackA-commands.md:663-688; docs/lab/research-review-audit/trackA-scripts/ta_paid.py:95-113:w3-s20	b:new	-
+R-IDEA-13007	docs/lab/research-review-audit/trackA-commands.md:487-492; docs/lab/research-review-audit/x06-research-closeout-checklist.md:144; docs/lab/research-review-audit/trackA-scripts/ta_paid.py:95-113:w3-s20	b:new	-
+R-IDEA-13008	docs/lab/research-review-audit/trackA-commands.md:437-446; docs/lab/research-review-audit/trackA-scripts/ta_files.py:165-202:w3-s20	b:MG-917	-
+R-IDEA-13009	docs/lab/research-review-audit/trackA-commands.md:237-266; docs/lab/research-review-audit/trackA-commands.md:741-742; docs/lab/research-review-audit/trackA-scripts/ta_files.py:61-141:w3-s20	b:new	-
+R-IDEA-13010	docs/lab/research-review-audit/trackA-commands.md:88-98; docs/lab/research-review-audit/trackA-scripts/ta_files.py:211-233:w3-s20	b:new	-
+R-IDEA-13011	docs/lab/research-review-audit/trackA-commands.md:174-202; docs/lab/research-review-audit/trackA-commands.md:225-231; docs/lab/research-review-audit/trackA-commands.md:651-653; docs/lab/research-review-audit/trackA-scripts/ta_files.py:205-208:w3-s20	b:new	-
+R-IDEA-13012	docs/lab/research-review-audit/trackA-commands.md:72-86; docs/lab/research-review-audit/trackA-scripts/ta_json.py:1-10; docs/lab/research-review-audit/trackA-scripts/ta_files.py:1-14; docs/lab/research-review-audit/trackA-scripts/ta_paid.py:1-18:w3-s20	b:new	-
+R-IDEA-13013	docs/lab/research-review-audit/trackA-commands.md:499-505; docs/lab/research-review-audit/trackA-commands.md:655; docs/lab/research-review-audit/trackA-commands.md:794:w3-s20	b:new	-
+R-IDEA-13014	docs/lab/research-review-audit/trackA-commands.md:13-19; docs/lab/research-review-audit/trackA-commands.md:602-623; docs/lab/research-review-audit/x06-research-closeout-checklist.md:148-152; docs/lab/research-review-audit/x06-research-closeout-checklist.md:156:w3-s20	a:RP-222	-
+R-IDEA-13015	docs/lab/research-review-audit/trackA-commands.md:368-377; docs/lab/research-review-audit/trackA-commands.md:793:w3-s20	b:MG-992	-
+R-IDEA-13016	docs/lab/research-review-audit/x06-research-closeout-checklist.md:17-49:w3-s20	c	CLAUDE.md:248
+R-IDEA-13017	docs/lab/research-review-audit/x06-research-closeout-checklist.md:146; docs/lab/research-review-audit/x06-research-closeout-checklist.md:234-235:w3-s20	a:RP-192	-
+R-IDEA-13018	docs/lab/research-review-audit/x06-research-closeout-checklist.md:115; docs/lab/research-review-audit/x06-research-closeout-checklist.md:219-221; docs/lab/research-review-audit/x06-research-closeout-checklist.md:243-244:w3-s20	c	propose:commit the "window closed" quiet-window template beside BLK T1/T5
+R-IDEA-13019	docs/lab/research-review-audit/x06-research-closeout-checklist.md:155; docs/lab/research-review-audit/x06-research-closeout-checklist.md:226; docs/lab/research-review-audit/x06-research-closeout-checklist.md:250-251:w3-s20	c	propose:record research's seeds 6-10 decision in RP-031 notes after R-6 ends
+R-IDEA-13020	docs/lab/research-review-audit/x06-research-closeout-checklist.md:186:w3-s20	c	docs/lab/engineering/backlog.md:629-636@f91f77541
+R-IDEA-13021	docs/lab/research-review-audit/x06-research-closeout-checklist.md:188:w3-s20	c	docs/lab/engineering/backlog.md:102@f91f77541
+R-IDEA-13022	docs/lab/research-review-audit/x06-research-closeout-checklist.md:187:w3-s20	c	docs/lab/engineering/backlog.md:70@f91f77541
+R-IDEA-13023	docs/lab/research-review-audit/x06-research-closeout-checklist.md:189:w3-s20	c	propose:record execution-root worktree removal under the XC-29 closeout row
+R-IDEA-13024	docs/lab/research-review-audit/uncounted-direct-ratings.md:7-12; docs/lab/research-review-audit/uncounted-direct-ratings.md:72-75:w3-s20	b:new	-
+R-IDEA-13025	docs/lab/research-review-audit/xc28-literature-scope-question.md:5-27; docs/lab/research-review-audit/xc28-literature-scope-question.md:30-34:w3-s20	c	docs/lab/research-review-audit/agents-1210b/b73-rev-status.md:73
+R-IDEA-13026	docs/lab/research-review-audit/x2-x4-x5-alignment.md:25-57:w3-s20	c	-
+R-IDEA-13027	docs/lab/research-review-audit/x2-x4-x5-alignment.md:12:w3-s20	a:MG-774	-

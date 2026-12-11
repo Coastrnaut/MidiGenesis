@@ -1,0 +1,41 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-22600	docs/lab/paper/evidence/literature/review-round6-C09.json:24,46,58:w4-s26	b:new	-
+R-IDEA-22601	docs/lab/paper/evidence/literature/review-round6-C11.json:86,94,182,271:w4-s26	c	-
+R-IDEA-22602	docs/lab/paper/evidence/literature/review-round6-C11.json:62,154,155,274:w4-s26	b:new	-
+R-IDEA-22603	docs/lab/paper/evidence/literature/review-round6-C12.json:181-184,186-189,351-354,388:w4-s26	b:new	-
+R-IDEA-22604	docs/lab/paper/evidence/literature/review-round6-C14.json:117-119,159,204,205:w4-s26	b:MG-782	-
+R-IDEA-22605	docs/lab/paper/evidence/literature/review-round6-C14.json:107-112,200,204:w4-s26	b:new	-
+R-IDEA-22606	docs/lab/paper/evidence/literature/review-round6-C15.json:105,121,166:w4-s26	b:MG-770	-
+R-IDEA-22607	docs/lab/paper/evidence/literature/review-round6-C15.json:144-147,205:w4-s26	b:new	-
+R-IDEA-22608	docs/lab/paper/evidence/literature/review-round6-C16.json:122,300,323,388,394:w4-s26	c	MG-800
+R-IDEA-22609	docs/lab/paper/evidence/literature/review-round6-C16.json:399:w4-s26	a:MG-653	-
+R-IDEA-22610	docs/lab/paper/evidence/literature/review-round6-C16.json:376:w4-s26	c	-
+R-IDEA-22611	docs/lab/paper/evidence/literature/review-round6-C17.json:467,473-492,577-581:w4-s26	a:MG-673	-
+R-IDEA-22612	docs/lab/paper/evidence/literature/review-round6-C17.json:497-512:w4-s26	b:new	-
+R-IDEA-22613	docs/lab/paper/evidence/literature/review-round6-C18.json:372-377,378-383,390-395,418-421:w4-s26	a:MG-695	-
+R-IDEA-22614	docs/lab/paper/evidence/literature/review-round6-C18.json:299,444:w4-s26	b:MG-770	-
+R-IDEA-22615	docs/lab/paper/evidence/literature/review-round6-C18.json:397-402,434:w4-s26	a:MG-788	-
+R-IDEA-22616	docs/lab/paper/evidence/literature/review-round6-C19.json:19,24,37,44:w4-s26	a:MG-770	-
+R-IDEA-22617	docs/lab/paper/evidence/literature/review-round7-C01.json:20,273-277,368-374:w4-s26	c	propose:record whether a music study of plan correction before notes is a candidate study or declined
+R-IDEA-22618	docs/lab/paper/evidence/literature/review-round7-C01.json:20,173,342,391:w4-s26	b:new	-
+R-IDEA-22619	docs/lab/paper/evidence/literature/review-round7-C01.json:201-207,336-342:w4-s26	c	propose:record an LLM self-critique vs external checker arm as a candidate beside E29 or decline it
+R-IDEA-22620	docs/lab/paper/evidence/literature/review-round7-C03.json:20,58-70,86,210,289:w4-s26	b:new	-
+R-IDEA-22621	docs/lab/paper/evidence/literature/review-round7-C03.json:20,129,179,252-256:w4-s26	c	propose:record the LLM-plan plus realiser complementarity study as a candidate or decline it
+R-IDEA-22622	docs/lab/paper/evidence/literature/review-round7-C03.json:20,155,236:w4-s26	c	propose:record an all-constraints-held by constraint load report as a candidate analysis or decline it
+R-IDEA-22623	docs/lab/paper/evidence/literature/review-round7-C05.json:20,36,79,174:w4-s26	c	propose:record the bounded-edit vs whole-rewrite contrast as a candidate study or decline it
+R-IDEA-22624	docs/lab/paper/evidence/literature/review-round7-C05.json:79,81,174:w4-s26	b:new	-
+R-IDEA-22625	docs/lab/paper/evidence/literature/review-round7-C08.json:136:w4-s26	b:new	-
+R-IDEA-22626	docs/lab/paper/evidence/literature/review-round7-C08.json:24,76-80,142,150-158:w4-s26	b:MG-774	-
+R-IDEA-22627	docs/lab/paper/evidence/literature/review-round7-C11.json:104-107,149-152,228-232:w4-s26	a:MG-677	-
+R-IDEA-22628	docs/lab/paper/evidence/literature/review-round7-C11.json:99-102,250-254:w4-s26	c	-
+R-IDEA-22629	docs/lab/paper/evidence/literature/review-round7-C11.json:109-112,163-166,235-239:w4-s26	b:MG-1155	-
+R-IDEA-22630	docs/lab/paper/evidence/literature/review-round7-C11.json:116-119,241-246:w4-s26	b:new	-
+R-IDEA-22631	docs/lab/paper/evidence/literature/review-round7-C13.json:19,27,60:w4-s26	b:new	-
+R-IDEA-22632	docs/lab/paper/evidence/literature/review-round7-C16.json:349-352,356-365,432:w4-s26	b:new	-
+R-IDEA-22633	docs/lab/paper/evidence/literature/review-round7-C16.json:254-257,333,388,428,441:w4-s26	c	propose:record shuffled-pairing and real-music references for cross-part metrics as a candidate analysis or decline it
+R-IDEA-22634	docs/lab/paper/evidence/literature/review-round7-C18.json:15,58:w4-s26	b:new	-
+R-IDEA-22635	docs/lab/paper/evidence/literature/review-round8-C01.json:150-152,196:w4-s26	b:new	-
+R-IDEA-22636	docs/lab/paper/evidence/literature/review-round8-C03.json:198-200,226:w4-s26	c	propose:record the LLM-plan plus realiser complementarity study as a candidate or decline it (dup of R-IDEA-22621)
+R-IDEA-22637	docs/lab/paper/evidence/literature/review-round8-C03.json:102:w4-s26	b:new	-
+R-IDEA-22638	docs/lab/paper/evidence/literature/review-round8-C05.json:58,153:w4-s26	c	propose:record the bounded-edit vs whole-rewrite contrast as a candidate study or decline it (dup of R-IDEA-22623)
+R-IDEA-22639	docs/lab/paper/evidence/literature/review-round8-C14.json:5,24,44-50:w4-s26	c	-

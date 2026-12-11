@@ -1,0 +1,13 @@
+path	bytes	sha256_of_blob_bytes	read_in_full	ideas_found
+docs/lab/cycles/c03_drums_electronic/report.json	20530	e178a186611d9ba78aa03e47c324ae58f3627f050fd65df6c35a3673015c8515	yes (989 lines, direct read at f91f77541)	3
+docs/lab/research-review-audit/agents-1210b/b51-results-skeleton.md	52362	754d49c59d3dba33436b61b2f2a03ec3f7b7406cfa74e18d0aa7a6b38cbaf6f9	yes (717 lines, direct read at f91f77541)	5
+docs/lab/research-review-audit/rev04-x8-disclosure.md	25829	a896a715304e2f6e4a56421a11e25923e4dbdc57dafb8f03209ae582a4761b8f	yes (321 lines, direct read at f91f77541)	5
+docs/lab/paper/v2/deviation-log.md	153157	6cb194f67ff752df401ead4918ab0b76310874755b641f6d7c6ee448fbd2c29c	yes (249 lines, direct read at f91f77541)	31
+docs/lab/research-review-audit/lanes/exploratory-closeouts-deviation-001.md	13524	009227f4e1b5e9f42bb2f8f26275bd5d5e924bf7616d833ef4e7e5d75d8b1c3a	yes (196 lines, direct read at f91f77541)	3
+docs/lab/research-review-audit/agents-1210/a4-offline-and-closeout-tracker.md	18907	8ecd017cb8f91000c67e88584e79db1aba66d8086c16525ab4c9e562c7950c2e	yes (187 lines, direct read at f91f77541)	4
+docs/lab/research-review-audit/steer13/s4-round8-progress.md	9967	b0c8b21e72d62d0e0ad3a0a1a0866ebdd7e81bba478daee26eaf686d8daf881d	yes (133 lines, direct read at f91f77541)	5
+docs/lab/research-review-audit/steer13/s2-midi-lane.md	7799	5e55d8103cc084ae04dc5d0b1c6e54d0819d4eaf0b0339e8d3ac5c7bcc88ffff	yes (114 lines, direct read at f91f77541)	5
+docs/lab/research-review-audit/t1-report.md	5395	7c3aa71ef01e4a12e23e67fbf972c61b66861bd0d1c378a10500bf6878a5f325	yes (79 lines, direct read at f91f77541)	2
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-2/cells.jsonl	15780	e298de7b64799c4aa5a5ee86c9672818e274b5a3fb00e8deb10b8e21c4539993	yes (60 lines, direct read at f91f77541)	1
+docs/lab/research-review-audit/lanes/p1-scale-reference-fields.md	2933	b1293e2edef4d50785f0c107e11f83cc2b030fe564444520ffd918efce91cce7	yes (41 lines, direct read at f91f77541)	1
+docs/lab/cycles/c08_drums_syncopation_band/review.json	511	dd8b3209c67ba201d0d4044f51d37b635cd8effe281cdae8d7de6e017e9cc2f2	yes (18 lines, direct read at f91f77541)	1

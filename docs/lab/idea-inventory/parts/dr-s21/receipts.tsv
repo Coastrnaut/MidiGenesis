@@ -1,0 +1,2 @@
+pin	path	blob	line_ranges_read	interpretation	ideas
+f91f77541	docs/lab/paper/sources.csv	a51d086489c3402820b4276af9f5443799c823df	1-75; 76-150; 151-230; 231-310; 311-385; 386-460; 461-532; 533-602; 603-662; 663-716	Generated paper source register (build_sources.py output): header plus 715 cited-work records with identifiers, venue, PDF URL and method, licence, access, cached file and sha256 match status, round, compared system and claim uses with verdict and directness; bibliographic metadata only, no run results.	R-IDEA-42100..R-IDEA-42109

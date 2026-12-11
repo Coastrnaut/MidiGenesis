@@ -1,0 +1,11 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/research-review-audit/agents-1210b/t2-result/t2-analysis.json	46506	986c5954172b962c6ce1069fc5ac75e78d33de597149f2c0400bf6a74a8d3a29	yes (lines 1-400; 401-1000; 1001-1600; 1601-2000; 2001-2345, consecutive ranges)	R-IDEA-43500; R-IDEA-43501; R-IDEA-43502; R-IDEA-43503; R-IDEA-43504
+docs/lab/research-review-audit/rev04-manuscript-proposals.md	11515	3278a82431f0a6774d56374df8347935ce460c2bfee56977f22a48d15232b8e9	yes (lines 1-194, consecutive ranges)	R-IDEA-43505; R-IDEA-43506; R-IDEA-43507; R-IDEA-43508; R-IDEA-43509
+docs/lab/params/REPORT.md	10663	5cd00a6e41fab8283489b47d250c34640f7f4ced36ed18cda213e6197383fd3b	yes (lines 1-145, consecutive ranges)	R-IDEA-43510; R-IDEA-43511
+docs/lab/research-review-audit/lanes/quiet-window-readiness.md	9389	9bb9b5da9b32e65ea1713752e3b37354e734195de9b6a3f47747ca9dceb25c97	yes (lines 1-129, consecutive ranges)	R-IDEA-43512; R-IDEA-43513
+docs/lab/research-review-audit/lanes/t1-t2-analysis-plan-deviation-002.md	7386	840974e1eaa7c91d2a765bd478b1f6139134c492d4e55125ea98c3f9ae5b89f0	yes (lines 1-108, consecutive ranges)	R-IDEA-43514; R-IDEA-43517
+docs/lab/research-review-audit/lanes/t1-t2-analysis-plan-deviation-003.md	5003	073a41a13f4a33c6da4e14a2364ec686bc689991ad78e9c3e31ec786edad5a39	yes (lines 1-70, consecutive ranges)	R-IDEA-43514; R-IDEA-43515; R-IDEA-43517
+docs/lab/cycles/c01_lead_pop_bands/report.md	3597	faea75823640f8c1c99bddae433732021a6f7f61333b12c62ca62e76870697db	yes (lines 1-55, consecutive ranges)	R-IDEA-43520
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-dup/cells.jsonl	8122	988b486436625e4895aeb9f07eb5621739830d726774e24bc6204736fa641845	yes (lines 1-31, consecutive ranges)	R-IDEA-43518
+docs/lab/cycles/c04_sequence_stepwise/review.json	554	57c720fe53fc66b06fab23892ef718c4fa5032707e481926619d7347f4ae01ab	yes (lines 1-18, consecutive ranges)	R-IDEA-43519
+docs/lab/research-review-audit/lanes/exploratory-closeouts-deviation-003.md	1514	4e30c830cf99fed80f16cf9cecf9016c51fe68ee289c31d430a817702f2a00f6	yes (lines 1-16, consecutive ranges)	R-IDEA-43516

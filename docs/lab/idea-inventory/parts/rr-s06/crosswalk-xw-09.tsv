@@ -1,0 +1,43 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-30600	docs/lab/paper/candidate-studies.md:124; docs/lab/paper/candidate-studies.md:1029-1034:rr-s06	a:MG-1037	-
+R-IDEA-30601	docs/lab/paper/candidate-studies.md:125; docs/lab/paper/candidate-studies.md:130:rr-s06	a:MG-1102	-
+R-IDEA-30602	docs/lab/paper/candidate-studies.md:126:rr-s06	a:MG-1045	-
+R-IDEA-30603	docs/lab/paper/candidate-studies.md:127; docs/lab/paper/candidate-studies.md:137:rr-s06	b:MG-1049	-
+R-IDEA-30604	docs/lab/paper/candidate-studies.md:128:rr-s06	a:MG-1047	-
+R-IDEA-30605	docs/lab/paper/candidate-studies.md:129; docs/lab/paper/candidate-studies.md:137-138:rr-s06	c	-
+R-IDEA-30606	docs/lab/paper/candidate-studies.md:131; docs/lab/paper/candidate-studies.md:147; docs/lab/paper/candidate-studies.md:193-195:rr-s06	a:MG-1044	-
+R-IDEA-30607	docs/lab/paper/candidate-studies.md:133; docs/lab/paper/candidate-studies.md:151-157:rr-s06	a:MG-1103	-
+R-IDEA-30608	docs/lab/paper/candidate-studies.md:132; docs/lab/paper/candidate-studies.md:134; docs/lab/paper/candidate-studies.md:141-149:rr-s06	c	-
+R-IDEA-30609	docs/lab/paper/candidate-studies.md:135; docs/lab/paper/candidate-studies.md:644:rr-s06	c	docs/lab/paper/candidate-studies.md:135
+R-IDEA-30610	docs/lab/paper/candidate-studies.md:187-195; docs/lab/paper/candidate-studies.md:506-524:rr-s06	a:MG-1059	-
+R-IDEA-30611	docs/lab/paper/candidate-studies.md:516-524; docs/lab/paper/candidate-studies.md:748-749:rr-s06	b:MG-1061	-
+R-IDEA-30612	docs/lab/paper/candidate-studies.md:742-756; docs/lab/paper/candidate-studies.md:256-281:rr-s06	a:MG-1109	-
+R-IDEA-30613	docs/lab/paper/candidate-studies.md:520-523; docs/lab/paper/candidate-studies.md:748-749; docs/lab/paper/candidate-studies.md:832-833:rr-s06	b:new	docs/lab/engineering/backlog.md:97
+R-IDEA-30614	docs/lab/paper/candidate-studies.md:211-231; docs/lab/paper/candidate-studies.md:612:rr-s06	b:new	docs/lab/engineering/backlog.md:97
+R-IDEA-30615	docs/lab/paper/candidate-studies.md:229-230:rr-s06	b:new	docs/lab/paper/candidate-studies.md:229-230
+R-IDEA-30616	docs/lab/paper/candidate-studies.md:256-313; docs/lab/paper/candidate-studies.md:314-340; docs/lab/paper/candidate-studies.md:1022-1027:rr-s06	a:RP-190	-
+R-IDEA-30617	docs/lab/paper/candidate-studies.md:270-273:rr-s06	b:RP-190	-
+R-IDEA-30618	docs/lab/paper/candidate-studies.md:506-551; docs/lab/paper/candidate-studies.md:516-526:rr-s06	a:RP-190	-
+R-IDEA-30619	docs/lab/paper/candidate-studies.md:341-363; docs/lab/paper/candidate-studies.md:980-999:rr-s06	c	docs/lab/paper/candidate-studies.md:343-346
+R-IDEA-30620	docs/lab/paper/candidate-studies.md:364-384:rr-s06	b:MG-783	-
+R-IDEA-30621	docs/lab/paper/candidate-studies.md:385-408; docs/lab/paper/candidate-studies.md:1015-1020:rr-s06	b:MG-787	-
+R-IDEA-30622	docs/lab/paper/candidate-studies.md:409-431; docs/lab/paper/candidate-studies.md:1008-1013:rr-s06	b:new	docs/lab/paper/candidate-studies.md:411-413
+R-IDEA-30623	docs/lab/paper/candidate-studies.md:432-448; docs/lab/paper/candidate-studies.md:1001-1006:rr-s06	c	docs/lab/paper/candidate-studies.md:599
+R-IDEA-30624	docs/lab/paper/candidate-studies.md:197-209; docs/lab/paper/candidate-studies.md:449-470; docs/lab/paper/candidate-studies.md:1064-1069:rr-s06	b:MG-1104	-
+R-IDEA-30625	docs/lab/paper/candidate-studies.md:201:rr-s06	b:new	-
+R-IDEA-30626	docs/lab/paper/candidate-studies.md:202:rr-s06	a:MG-1058	-
+R-IDEA-30627	docs/lab/paper/candidate-studies.md:203:rr-s06	a:MG-1107	-
+R-IDEA-30628	docs/lab/paper/candidate-studies.md:205:rr-s06	b:new	-
+R-IDEA-30629	docs/lab/paper/candidate-studies.md:471-487; docs/lab/paper/candidate-studies.md:1029-1034:rr-s06	b:MG-1090	-
+R-IDEA-30630	docs/lab/paper/candidate-studies.md:488-505; docs/lab/paper/candidate-studies.md:1022-1041:rr-s06	b:MG-1092	-
+R-IDEA-30631	docs/lab/paper/candidate-studies.md:600; docs/lab/paper/candidate-studies.md:1099-1104:rr-s06	a:MG-788	-
+R-IDEA-30632	docs/lab/paper/candidate-studies.md:615-626; docs/lab/paper/candidate-studies.md:1113-1118:rr-s06	a:RP-222	-
+R-IDEA-30633	docs/lab/paper/candidate-studies.md:987-992:rr-s06	b:new	-
+R-IDEA-30634	docs/lab/paper/candidate-studies.md:1078-1083:rr-s06	b:new	-
+R-IDEA-30635	docs/lab/paper/candidate-studies.md:1071-1076:rr-s06	b:MG-782	-
+R-IDEA-30636	docs/lab/paper/candidate-studies.md:1085-1090:rr-s06	a:MG-784	-
+R-IDEA-30637	docs/lab/paper/candidate-studies.md:1092-1097:rr-s06	a:MG-783	-
+R-IDEA-30638	docs/lab/paper/candidate-studies.md:1043-1048; docs/lab/paper/candidate-studies.md:1057-1062:rr-s06	b:MG-779	-
+R-IDEA-30639	docs/lab/paper/candidate-studies.md:1050-1055:rr-s06	b:new	-
+R-IDEA-30640	docs/lab/paper/candidate-studies.md:1106-1111:rr-s06	b:MG-770	-
+R-IDEA-30641	docs/lab/paper/candidate-studies.md:547; docs/lab/paper/candidate-studies.md:593; docs/lab/paper/candidate-studies.md:642:rr-s06	a:MG-1110	-

@@ -1,0 +1,73 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-11200	docs/lab/research-review-audit/doc-cut-decision-packet.md:57-109,395-399:w3-s12	a:MG-1053	-
+R-IDEA-11201	docs/lab/research-review-audit/doc-cut-decision-packet.md:143-170,330-341:w3-s12	b:MG-1113	-
+R-IDEA-11202	docs/lab/research-review-audit/doc-cut-decision-packet.md:20-23,95-100:w3-s12	a:MG-1114	-
+R-IDEA-11203	docs/lab/research-review-audit/doc-cut-decision-packet.md:293-313,376-384:w3-s12	b:MG-1099	-
+R-IDEA-11204	docs/lab/research-review-audit/doc-cut-decision-packet.md:240-275,362-371:w3-s12	c	propose:research fills the paper README history locator rows for the X06 deletions
+R-IDEA-11205	docs/lab/research-review-audit/doc-cut-decision-packet.md:277-291,372-375:w3-s12	b:MG-1109	-
+R-IDEA-11206	docs/lab/research-review-audit/doc-cut-decision-packet.md:199-229,349-360:w3-s12	b:MG-1121	-
+R-IDEA-11207	docs/lab/research-review-audit/doc-cut-decision-packet.md:39-66,171-193:w3-s12	c	-
+R-IDEA-11208	docs/lab/research-review-audit/experiments-discrepancies.md:20-62;docs/lab/research-review-audit/experiments-inventory-draft.md:201-207,505-514:w3-s12	c	docs/lab/paper/experiments.md section 4.4
+R-IDEA-11209	docs/lab/research-review-audit/experiments-discrepancies.md:65-118;docs/lab/research-review-audit/experiments-inventory-draft.md:177-179:w3-s12	a:MG-634	-
+R-IDEA-11210	docs/lab/research-review-audit/experiments-discrepancies.md:92-118;docs/lab/research-review-audit/experiments-inventory-draft.md:198-207:w3-s12	a:MG-665	-
+R-IDEA-11211	docs/lab/research-review-audit/experiments-discrepancies.md:120-160;docs/lab/research-review-audit/experiments-inventory-draft.md:94-101:w3-s12	c	docs/lab/paper/experiments.md section 4.1
+R-IDEA-11212	docs/lab/research-review-audit/experiments-discrepancies.md:150-152:w3-s12	b:new	-
+R-IDEA-11213	docs/lab/research-review-audit/experiments-discrepancies.md:155-165;docs/lab/research-review-audit/experiments-inventory-draft.md:480-487:w3-s12	c	docs/lab/paper/experiments.md section 1
+R-IDEA-11214	docs/lab/research-review-audit/experiments-inventory-draft.md:1-527;docs/lab/research-review-audit/experiments-merge-log.md:1-69:w3-s12	c	docs/lab/paper/experiments.md sections 2-5
+R-IDEA-11215	docs/lab/research-review-audit/experiments-inventory-draft.md:180-187:w3-s12	a:MG-653	-
+R-IDEA-11216	docs/lab/research-review-audit/experiments-inventory-draft.md:135-136,209-211:w3-s12	b:MG-1058	-
+R-IDEA-11217	docs/lab/research-review-audit/experiments-inventory-draft.md:227-239:w3-s12	b:MG-673	-
+R-IDEA-11218	docs/lab/research-review-audit/experiments-inventory-draft.md:222,235:w3-s12	c	docs/lab/paper/experiments.md (RC1 inventory 5.1)
+R-IDEA-11219	docs/lab/research-review-audit/experiments-inventory-draft.md:238:w3-s12	a:MG-744	-
+R-IDEA-11220	docs/lab/research-review-audit/g21d-key-profile.md:62-74:w3-s12	b:MG-876	MG-876
+R-IDEA-11221	docs/lab/research-review-audit/g21d-key-profile.md:76-150:w3-s12	b:MG-1102	-
+R-IDEA-11222	docs/lab/research-review-audit/g21d-key-profile.md:34-35,76-82;docs/lab/research-review-audit/goldens-second-pass.md:124-130:w3-s12	c	propose:obtain the Albrecht-Shanahan appendix table and a published worked example by legitimate access
+R-IDEA-11223	docs/lab/research-review-audit/goldens-second-pass.md:1-35,118-122:w3-s12	c	goldens-second-pass.md (commit 2150399d7)
+R-IDEA-11224	docs/lab/research-review-audit/goldens-second-pass.md:131-139,163-172;docs/lab/research-review-audit/mg1106-amendment-001.md:15-21:w3-s12	b:MG-1102	-
+R-IDEA-11225	docs/lab/research-review-audit/goldens-second-pass.md:124-129,140-153,174-179;docs/lab/research-review-audit/mg1106-amendment-001.md:15-27:w3-s12	b:MG-1106	-
+R-IDEA-11226	docs/lab/research-review-audit/mg1106-amendment-001.md:29-75;docs/lab/research-review-audit/goldens-second-pass.md:180-182:w3-s12	b:MG-1106	-
+R-IDEA-11227	docs/lab/research-review-audit/goldens-second-pass.md:154-156;docs/lab/research-review-audit/mg1106-amendment-001.md:56-59:w3-s12	b:MG-1106	-
+R-IDEA-11228	docs/lab/research-review-audit/h2-h3-power-check.md:1-62:w3-s12	c	h2-h3-power-check.md
+R-IDEA-11229	docs/lab/research-review-audit/h2-h3-power-check.md:84-103:w3-s12	c	propose:the registered 400 USD protocol states that H3 cannot reach power 0.5 at any planned n
+R-IDEA-11230	docs/lab/research-review-audit/h3-lock-literature.md:157-176,178-189:w3-s12	c	propose:the registered protocol carries lock-refusal and failed-repair counts and a two-sided test (rev14 draft:280-282)
+R-IDEA-11231	docs/lab/research-review-audit/h3-lock-literature.md:93-152:w3-s12	c	propose:research adds the lock and edit-fidelity sources to sources.md and the source register
+R-IDEA-11232	docs/lab/research-review-audit/h3-lock-literature.md:56-68,157-170:w3-s12	a:MG-775	MG-775
+R-IDEA-11233	docs/lab/research-review-audit/lab-consolidation-map.md:21-38,70-82,200-215:w3-s12	a:MG-1113	-
+R-IDEA-11234	docs/lab/research-review-audit/lab-consolidation-map.md:68-102,158-163,214-215:w3-s12	b:MG-1122	-
+R-IDEA-11235	docs/lab/research-review-audit/lab-consolidation-map.md:182-199:w3-s12	b:MG-1113	-
+R-IDEA-11236	docs/lab/research-review-audit/lanes/fill-runbook.md:1-118,300-360;docs/lab/research-review-audit/lanes/fill-runbook-check.md:1-20,92-141:w3-s12	c	lanes/fill-runbook.md
+R-IDEA-11237	docs/lab/research-review-audit/lanes/waiting-steps-2-5.md:103-109;docs/lab/research-review-audit/lanes/fill-runbook.md:144-151:w3-s12	b:new	-
+R-IDEA-11238	docs/lab/research-review-audit/lanes/fill-runbook-check.md:58;docs/lab/research-review-audit/lanes/fill-runbook.md:281-289:w3-s12	c	rc1-operational-rules.md section 9
+R-IDEA-11239	docs/lab/research-review-audit/lanes/waiting-steps-2-5.md:19-110,112-160;docs/lab/research-review-audit/lanes/waiting-steps-lead-confirmations.md:1-17:w3-s12	c	lanes/waiting-steps-2-5.md step 2c
+R-IDEA-11240	docs/lab/research-review-audit/ledger-audit-2026-12-09.md:58-79:w3-s12	a:RP-188	RP-188..RP-195 (docs/lab/paper/ledger.json)
+R-IDEA-11241	docs/lab/research-review-audit/ledger-audit-2026-12-09.md:43-47:w3-s12	b:new	-
+R-IDEA-11242	docs/lab/research-review-audit/listening-plan-owner-60min-draft.md:1-60:w3-s12	b:MG-1140	propose:owner-only blind listening session record with its own id
+R-IDEA-11243	docs/lab/research-review-audit/lit-sweep-2026-12.md:1-30,96-128;docs/lab/research-review-audit/lit-sweep-integration.md:1-100:w3-s12	c	docs/lab/paper/argument-nodes/C05.md:2
+R-IDEA-11244	docs/lab/research-review-audit/lit-sweep-2026-12.md:126-128;docs/lab/research-review-audit/lit-sweep-integration.md:93-97,142-146:w3-s12	b:new	propose:research repeatability test of local Qwen plans under fixed hardware and settings
+R-IDEA-11245	docs/lab/research-review-audit/lit-sweep-2026-12.md:117-118;docs/lab/research-review-audit/lit-sweep-integration.md:113-116:w3-s12	c	propose:tool-grounding study rule fixing derivation depth and wrong-fact cells in advance
+R-IDEA-11246	docs/lab/research-review-audit/lit-sweep-2026-12.md:119-123;docs/lab/research-review-audit/lit-sweep-integration.md:117-122:w3-s12	c	docs/lab/paper/candidate-studies.md:352
+R-IDEA-11247	docs/lab/research-review-audit/lit-sweep-integration.md:136-141:w3-s12	c	propose:independent review and hashed PDF cache for the two uncounted scoped-edit links
+R-IDEA-11248	docs/lab/research-review-audit/manuscript-exploratory-study-fixes.md:1-60,111-223;docs/lab/research-review-audit/manuscript-study400-consistency.md:1-60:w3-s12	c	docs/lab/paper/manuscript.md Section 10.3
+R-IDEA-11249	docs/lab/research-review-audit/manuscript-exploratory-study-fixes.md:30-48;docs/lab/research-review-audit/manuscript-study400-consistency.md:112-139;docs/lab/research-review-audit/manuscript-tonight-fixes.md:262-290:w3-s12	b:RP-216	-
+R-IDEA-11250	docs/lab/research-review-audit/manuscript-fix-pass-2026-12-09.md:1-35;docs/lab/research-review-audit/manuscript-study400-fixes.md:1-25;docs/lab/research-review-audit/manuscript-tonight-fixes.md:1-25;docs/lab/research-review-audit/manuscript-tonight-review.md:1-30;docs/lab/research-review-audit/manuscript-repro-order-fixes.md:1-124:w3-s12	c	manuscript-fix-pass-2026-12-09.md
+R-IDEA-11251	docs/lab/research-review-audit/manuscript-tonight-fixes.md:160-175;docs/lab/research-review-audit/manuscript-tonight-review.md:56-79;docs/lab/research-review-audit/manuscript-repro-order-fixes.md:1-124:w3-s12	b:RP-222	propose:rerun X1 and X8 determinism checks on a second machine with the same build
+R-IDEA-11252	docs/lab/research-review-audit/manuscript-study400-consistency.md:80-104;docs/lab/research-review-audit/manuscript-tonight-fixes.md:196-214:w3-s12	c	docs/lab/paper/candidate-studies.md:563-565
+R-IDEA-11253	docs/lab/research-review-audit/mg1106-port-rules-goldens.md:1-120,446-530:w3-s12	a:MG-1106	-
+R-IDEA-11254	docs/lab/research-review-audit/mg1106-port-rules-goldens.md:407-445,535-540:w3-s12	b:MG-1054	-
+R-IDEA-11255	docs/lab/research-review-audit/mg1106-port-rules-goldens.md:288-305,377-400,533-534:w3-s12	a:MG-1105	-
+R-IDEA-11256	docs/lab/research-review-audit/mg1106-port-rules-goldens.md:262-285,529-536:w3-s12	b:MG-1106	-
+R-IDEA-11257	docs/lab/research-review-audit/mg1106-port-rules-goldens.md:430-444,537:w3-s12	b:MG-1104	-
+R-IDEA-11258	docs/lab/research-review-audit/midi-frozen-vs-optimised-draft.md:60-80,181-196;docs/lab/research-review-audit/midi-lane-studies-protocol.md:68-80,155-176,213-221:w3-s12	b:MG-1128	-
+R-IDEA-11259	docs/lab/research-review-audit/midi-tooluse-synthesis.md:22-31,86-90;docs/lab/research-review-audit/midi-lane-studies-protocol.md:155-165:w3-s12	b:MG-1141	backlog.md:107
+R-IDEA-11260	docs/lab/research-review-audit/midi-tooluse-synthesis.md:15-21;docs/lab/research-review-audit/midi-tooluse-literature.md:118-126:w3-s12	a:MG-1101	-
+R-IDEA-11261	docs/lab/research-review-audit/midi-tooluse-literature.md:110-126;docs/lab/research-review-audit/midi-tooluse-synthesis.md:32-37:w3-s12	b:new	-
+R-IDEA-11262	docs/lab/research-review-audit/midi-tooluse-synthesis.md:10-14,86-88:w3-s12	b:new	-
+R-IDEA-11263	docs/lab/research-review-audit/midi-lane-studies-protocol.md:111-122:w3-s12	b:new	-
+R-IDEA-11264	docs/lab/research-review-audit/midi-frozen-vs-optimised-draft.md:143-147:w3-s12	c	propose:research merges the b10 best-MIDI draft into docs/lab/songwriter-guide.md
+R-IDEA-11265	docs/lab/research-review-audit/oracle-independence-criteria.md:96-106,139-143:w3-s12	b:MG-1047	-
+R-IDEA-11266	docs/lab/research-review-audit/oracle-independence-criteria.md:139-152:w3-s12	b:MG-1047	-
+R-IDEA-11267	docs/lab/research-review-audit/oracle-independence-criteria.md:120-137,154-160:w3-s12	b:new	-
+R-IDEA-11268	docs/lab/research-review-audit/oracle-independence-criteria.md:154-160:w3-s12	b:MG-1049	-
+R-IDEA-11269	docs/lab/research-review-audit/option3-400-proposal.md:401-430;docs/lab/research-review-audit/option3-400-redteam.md:112-125:w3-s12	b:MG-1061	-
+R-IDEA-11270	docs/lab/research-review-audit/option3-400-proposal.md:421-428:w3-s12	b:MG-1062	-
+R-IDEA-11271	docs/lab/research-review-audit/midi-frozen-vs-optimised-draft.md:213-231:w3-s12	a:MG-1140	-

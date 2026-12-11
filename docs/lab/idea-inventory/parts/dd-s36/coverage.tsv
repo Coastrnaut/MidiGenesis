@@ -1,0 +1,13 @@
+path	bytes	sha256_of_blob_bytes	read_in_full	ideas_found
+docs/lab/cycles/c01_lead_pop_bands/report.json	31851	ac8b1afcfe9c01e1a724064f87e7c3f53cd182fdc8053a859b55388c34d49cdd	yes (1615 lines, direct read at f91f77541 in ranges 1-400;401-800;801-1250;1251-1615)	2
+docs/lab/paper/v2/rp031-report.md	24463	3f1b638f50cbd42c8ebe5d200991db7023031c3586d696184bd1d82f21145682	yes (358 lines, direct read at f91f77541 in ranges 1-180;181-358)	8
+docs/lab/research-review-audit/agents-1210b/b26-method10-text-fixes.md	18472	95fb14b89fca25c488c5634532a7925e12203873765147c4ae9a92787504e129	yes (289 lines, direct read at f91f77541 in ranges 1-150;151-289)	4
+docs/lab/research-review-audit/lanes/exploratory-closeouts.md	15478	20a18cc9cb68267c1b2664a47fd16fa2faab9816403c5ca4bb0b16598b54950d	yes (219 lines, direct read at f91f77541 in ranges 1-219)	3
+docs/lab/research-review-audit/lanes/t1-t2-reports.md	7962	301b1c86879b88b117234f656ab8c713fa3e3998eb4032176ce5b5c6bd17f138	yes (161 lines, direct read at f91f77541 in ranges 1-161)	2
+docs/lab/research-review-audit/lanes/t1-t2-analysis-plan-deviation-001.md	8374	a0b3514750753e49f898b5a2b4f3dd5f72838a73a13e232e2551671642002adf	yes (135 lines, direct read at f91f77541 in ranges 1-135)	4
+docs/lab/research-review-audit/steer13/s6-product-direction.md	8958	2cbd700a72be2396ab2fe1a9c16da2d4769d705074862f84a567d53ecab1cf9f	yes (121 lines, direct read at f91f77541 in ranges 1-121)	16
+docs/lab/research-review-audit/agents-1210b/b23-song-keeping-check.md	5289	1149629b0857a6c1d69a0f4e29681f51803f73d4dd70b396299d097ba8e8cbda	yes (94 lines, direct read at f91f77541 in ranges 1-94)	4
+docs/lab/cycles/c03_drums_electronic/report.md	3418	c356aec790cb37b10067a5b203b2eec5435ec1d1d7d458ad59c816ad0fdc66e0	yes (55 lines, direct read at f91f77541 in ranges 1-55)	1
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-good/cells.jsonl	7860	7b3710d60e7ab5eb3c6c070822e989a2e252a392fadc7b6d31318973ff93044e	yes (30 lines, direct read at f91f77541 in ranges 1-30)	1
+docs/lab/cycles/c05_arpeggio_register/review.json	491	3b433fdf4eaf81a909455ddba890452d918865fb4b61e1b77d13cba550b4b7b8	yes (18 lines, direct read at f91f77541 in ranges 1-18)	1
+docs/lab/cycles/c01_lead_pop_bands/review.json	522	8969cddcaa922f850cdbc4bb22dc8ded5475794c2008748b54345b6ecb30d375	yes (13 lines, direct read at f91f77541 in ranges 1-13)	1

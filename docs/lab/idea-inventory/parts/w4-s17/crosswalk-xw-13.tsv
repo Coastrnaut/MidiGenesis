@@ -1,0 +1,58 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-21700	docs/lab/paper/evidence/literature/redteam-C03.json:107,556,649,808-809:w4-s17	b:new	propose:research study of LLM plan plus engines versus a checked LLM-writes-notes route at matched samples
+R-IDEA-21701	docs/lab/paper/evidence/literature/redteam-C03.json:368,385,550-551:w4-s17	b:MG-784	MG-784
+R-IDEA-21702	docs/lab/paper/evidence/literature/redteam-C03.json:654,803-804:w4-s17	a:MG-670	-
+R-IDEA-21703	docs/lab/paper/evidence/literature/redteam-C03.json:801-804:w4-s17	a:RP-214	RP-214
+R-IDEA-21704	docs/lab/paper/evidence/literature/redteam-C03.json:107,808:w4-s17	c	CLAUDE.md:53
+R-IDEA-21705	docs/lab/paper/evidence/literature/redteam-C03.json:224,362-363:w4-s17	b:new	-
+R-IDEA-21706	docs/lab/paper/evidence/literature/redteam-C04.json:100,379-380,986-988:w4-s17	b:new	propose:research arm comparing separate role agents with one budget-matched agent, with a local Qwen arm
+R-IDEA-21707	docs/lab/paper/evidence/literature/redteam-C04.json:385,597-598:w4-s17	b:new	-
+R-IDEA-21708	docs/lab/paper/evidence/literature/redteam-C04.json:597-598:w4-s17	a:MG-173	-
+R-IDEA-21709	docs/lab/paper/evidence/literature/redteam-C04.json:857,982-983:w4-s17	b:MG-745	-
+R-IDEA-21710	docs/lab/paper/evidence/literature/redteam-C04.json:603,851-852:w4-s17	b:MG-803	MG-803
+R-IDEA-21711	docs/lab/paper/evidence/literature/redteam-C04.json:603,851:w4-s17	b:new	-
+R-IDEA-21712	docs/lab/paper/evidence/literature/redteam-C04.json:100:w4-s17	b:new	-
+R-IDEA-21713	docs/lab/paper/evidence/literature/redteam-C05.json:99,379-380,945:w4-s17	b:MG-804	MG-804
+R-IDEA-21714	docs/lab/paper/evidence/literature/redteam-C05.json:99,368:w4-s17	a:MG-1196	-
+R-IDEA-21715	docs/lab/paper/evidence/literature/redteam-C05.json:99,362,379-380:w4-s17	b:MG-809	-
+R-IDEA-21716	docs/lab/paper/evidence/literature/redteam-C05.json:99,360:w4-s17	b:MG-803	propose:add wrong-fact tool cells to tool-grounding studies (E47 or successor)
+R-IDEA-21717	docs/lab/paper/evidence/literature/redteam-C05.json:385,582-583:w4-s17	b:MG-1059	-
+R-IDEA-21718	docs/lab/paper/evidence/literature/redteam-C05.json:588,773-774:w4-s17	b:MG-775	-
+R-IDEA-21719	docs/lab/paper/evidence/literature/redteam-C05.json:588,774:w4-s17	a:MG-787	MG-787
+R-IDEA-21720	docs/lab/paper/evidence/literature/redteam-C05.json:761,774:w4-s17	b:MG-674	docs/lab/engineering/rounds/round7/backlog.md:18
+R-IDEA-21721	docs/lab/paper/evidence/literature/redteam-C05.json:779,940-941:w4-s17	b:new	propose:research independent labelling-agreement study of failure classes on musical tool traces
+R-IDEA-21722	docs/lab/paper/evidence/literature/redteam-C05.json:779,911:w4-s17	b:MG-740	-
+R-IDEA-21723	docs/lab/paper/evidence/literature/redteam-C06.json:101,249-250:w4-s17	b:MG-787	propose:research model-reviser arms reporting repair success per revising model
+R-IDEA-21724	docs/lab/paper/evidence/literature/redteam-C06.json:101,222,249-250,724:w4-s17	a:MG-787	MG-787
+R-IDEA-21725	docs/lab/paper/evidence/literature/redteam-C06.json:255,362-363:w4-s17	b:MG-674	-
+R-IDEA-21726	docs/lab/paper/evidence/literature/redteam-C06.json:368,515-516:w4-s17	b:MG-787	propose:research per-constraint-family revision round curves per model
+R-IDEA-21727	docs/lab/paper/evidence/literature/redteam-C06.json:368,447-448,515:w4-s17	b:MG-787	-
+R-IDEA-21728	docs/lab/paper/evidence/literature/redteam-C06.json:521,650-651:w4-s17	b:MG-646	propose:research measures coverage and false-accept rate per MidiGenesis check
+R-IDEA-21729	docs/lab/paper/evidence/literature/redteam-C06.json:521,650-651:w4-s17	b:new	propose:rule that an LLM judge never serves as the loop acceptance check
+R-IDEA-21730	docs/lab/paper/evidence/literature/redteam-C06.json:712,720-725:w4-s17	b:new	propose:research tracks held-out measures inside revision loops
+R-IDEA-21731	docs/lab/paper/evidence/literature/redteam-C07.json:99,185-186,491:w4-s17	b:MG-745	-
+R-IDEA-21732	docs/lab/paper/evidence/literature/redteam-C07.json:167,186,360,369,480:w4-s17	a:MG-816	MG-775; MG-816
+R-IDEA-21733	docs/lab/paper/evidence/literature/redteam-C07.json:99,185:w4-s17	b:new	-
+R-IDEA-21734	docs/lab/paper/evidence/literature/redteam-C07.json:191,298-299:w4-s17	b:MG-773	-
+R-IDEA-21735	docs/lab/paper/evidence/literature/redteam-C07.json:304,368-369:w4-s17	a:MG-655	-
+R-IDEA-21736	docs/lab/paper/evidence/literature/redteam-C07.json:191,374:w4-s17	a:MG-340	-
+R-IDEA-21737	docs/lab/paper/evidence/literature/redteam-C07.json:360,369,490-492:w4-s17	b:MG-816	-
+R-IDEA-21738	docs/lab/paper/evidence/literature/redteam-C08.json:95,268-269,496,637-638:w4-s17	b:MG-1090	-
+R-IDEA-21739	docs/lab/paper/evidence/literature/redteam-C08.json:274,380-381:w4-s17	b:MG-774	-
+R-IDEA-21740	docs/lab/paper/evidence/literature/redteam-C08.json:501,618,632-633:w4-s17	b:MG-774	propose:research names diff tool and metric per roundtrip count and reports agreement between methods
+R-IDEA-21741	docs/lab/paper/evidence/literature/redteam-C08.json:452-468,495-496:w4-s17	b:new	-
+R-IDEA-21742	docs/lab/paper/evidence/literature/redteam-C08.json:95,274:w4-s17	a:MG-879	-
+R-IDEA-21743	docs/lab/paper/evidence/literature/redteam-C08.json:95,268:w4-s17	a:MG-830	-
+R-IDEA-21744	docs/lab/paper/evidence/literature/redteam-C08.json:95,386,495:w4-s17	a:MG-648	-
+R-IDEA-21745	docs/lab/paper/evidence/literature/redteam-C09.json:90,110-111,561:w4-s17	b:MG-773	-
+R-IDEA-21746	docs/lab/paper/evidence/literature/redteam-C09.json:90,111:w4-s17	b:new	-
+R-IDEA-21747	docs/lab/paper/evidence/literature/redteam-C09.json:223,246-247,562:w4-s17	b:MG-645	-
+R-IDEA-21748	docs/lab/paper/evidence/literature/redteam-C09.json:247:w4-s17	b:MG-773	-
+R-IDEA-21749	docs/lab/paper/evidence/literature/redteam-C09.json:357,376-377:w4-s17	b:new	propose:research measures draft-branch merge and promotion conflict rates, including promotion onto a moved main
+R-IDEA-21750	docs/lab/paper/evidence/literature/redteam-C09.json:435,456-457:w4-s17	b:MG-676	-
+R-IDEA-21751	docs/lab/paper/evidence/literature/redteam-C10.json:441,516-517,428,821:w4-s17	b:MG-779	-
+R-IDEA-21752	docs/lab/paper/evidence/literature/redteam-C10.json:229,516:w4-s17	b:MG-660	-
+R-IDEA-21753	docs/lab/paper/evidence/literature/redteam-C10.json:522,627-628:w4-s17	b:MG-1080	propose:research measures personal and creative content carried by plan payloads, tool results and transcripts
+R-IDEA-21754	docs/lab/paper/evidence/literature/redteam-C10.json:633,738-739:w4-s17	b:MG-660	-
+R-IDEA-21755	docs/lab/paper/evidence/literature/redteam-C10.json:744,816-817:w4-s17	a:MG-491	-
+R-IDEA-21756	docs/lab/paper/evidence/literature/redteam-C10.json:744,811,817:w4-s17	c	propose:research measures what MidiGenesis role transcripts contain before claiming a privacy benefit

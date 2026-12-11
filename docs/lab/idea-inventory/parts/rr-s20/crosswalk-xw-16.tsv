@@ -1,0 +1,76 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-32000	docs/lab/round6/round6-plan.md:7; docs/lab/round6/round6-plan.md:278-288; docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:1-17; docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:84-109; docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:278-383; docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:457-586:rr-s20	b:MG-826	-
+R-IDEA-32001	docs/lab/round6/round6-plan.md:7; docs/lab/round6/round6-plan.md:25-34; docs/lab/round6/round6-plan.md:38-48:rr-s20	b:MG-666	-
+R-IDEA-32002	docs/lab/round6/round6-plan.md:20; docs/lab/round6/tools/blocks/a10_recorded_llm.py:713-737:rr-s20	b:MG-744	-
+R-IDEA-32003	docs/lab/round6/round6-plan.md:62-72:rr-s20	a:MG-783	-
+R-IDEA-32004	docs/lab/round6/round6-plan.md:74-84:rr-s20	b:MG-674	-
+R-IDEA-32005	docs/lab/round6/round6-plan.md:86-96:rr-s20	b:MG-675	-
+R-IDEA-32006	docs/lab/round6/round6-plan.md:98-108:rr-s20	b:MG-772	-
+R-IDEA-32007	docs/lab/round6/round6-plan.md:110-120; docs/lab/round6/tools/blocks/a10_recorded_llm.py:573-575:rr-s20	b:MG-673	-
+R-IDEA-32008	docs/lab/round6/round6-plan.md:122-132:rr-s20	b:MG-648	-
+R-IDEA-32009	docs/lab/round6/round6-plan.md:134-144:rr-s20	b:MG-677	-
+R-IDEA-32010	docs/lab/round6/round6-plan.md:146-156:rr-s20	b:MG-660	-
+R-IDEA-32011	docs/lab/round6/round6-plan.md:158-168:rr-s20	b:MG-655	-
+R-IDEA-32012	docs/lab/round6/round6-plan.md:170-180:rr-s20	b:MG-647	-
+R-IDEA-32013	docs/lab/round6/round6-plan.md:182-192; docs/lab/round6/round6-plan.md:302-312; docs/lab/round6/tools/blocks/a2_autonomous_production.py:52-75; docs/lab/round6/tools/blocks/a2_autonomous_production.py:302-549; docs/lab/round6/tools/blocks/a2_autonomous_production.py:616-700:rr-s20	b:MG-768	-
+R-IDEA-32014	docs/lab/round6/round6-plan.md:194-204:rr-s20	b:MG-654	-
+R-IDEA-32015	docs/lab/round6/round6-plan.md:314-324:rr-s20	b:MG-692	-
+R-IDEA-32016	docs/lab/round6/round6-plan.md:326-336:rr-s20	b:MG-705	-
+R-IDEA-32017	docs/lab/round6/round6-plan.md:338-348:rr-s20	b:MG-707	-
+R-IDEA-32018	docs/lab/round6/round6-plan.md:350-360:rr-s20	b:MG-717	-
+R-IDEA-32019	docs/lab/round6/round6-plan.md:362-372:rr-s20	b:MG-719	-
+R-IDEA-32020	docs/lab/round6/round6-plan.md:374-384:rr-s20	b:MG-723	-
+R-IDEA-32021	docs/lab/round6/round6-plan.md:386-396:rr-s20	b:MG-724	-
+R-IDEA-32022	docs/lab/round6/round6-plan.md:398-408:rr-s20	b:MG-725	-
+R-IDEA-32023	docs/lab/round6/round6-plan.md:410-420:rr-s20	b:MG-693	-
+R-IDEA-32024	docs/lab/round6/round6-plan.md:532:rr-s20	c	docs/lab/round6/round6-plan.md:532
+R-IDEA-32025	docs/lab/round6/round6-plan.md:527-531; docs/lab/round6/tools/blocks/a11_claims_alignment.py:59-60:rr-s20	c	docs/lab/round6/round6-plan.md:527-531
+R-IDEA-32026	docs/lab/round6/tools/blocks/a0_studio_cli.py:1-45; docs/lab/round6/tools/blocks/a0_studio_cli.py:66-218; docs/lab/round6/tools/blocks/a0_studio_cli.py:540-572; docs/lab/round6/round6-plan.md:206-216:rr-s20	b:MG-662	-
+R-IDEA-32027	docs/lab/round6/tools/blocks/a0_studio_cli.py:240-289:rr-s20	b:new	-
+R-IDEA-32028	docs/lab/round6/tools/blocks/a0_studio_cli.py:291-327:rr-s20	a:MG-696	-
+R-IDEA-32029	docs/lab/round6/tools/blocks/a0_studio_cli.py:329-375:rr-s20	b:MG-688	-
+R-IDEA-32030	docs/lab/round6/tools/blocks/a0_studio_cli.py:377-414:rr-s20	b:MG-686	-
+R-IDEA-32031	docs/lab/round6/tools/blocks/a0_studio_cli.py:416-439:rr-s20	a:MG-690	-
+R-IDEA-32032	docs/lab/round6/tools/blocks/a0_studio_cli.py:441-468:rr-s20	a:MG-691	-
+R-IDEA-32033	docs/lab/round6/tools/blocks/a0_studio_cli.py:470-500:rr-s20	a:MG-697	-
+R-IDEA-32034	docs/lab/round6/tools/blocks/a0_studio_cli.py:502-538:rr-s20	a:MG-732	-
+R-IDEA-32035	docs/lab/round6/tools/blocks/a0_studio_cli.py:118-119:rr-s20	a:MG-662	-
+R-IDEA-32036	docs/lab/round6/tools/blocks/a10_recorded_llm.py:1-12; docs/lab/round6/tools/blocks/a10_recorded_llm.py:121-170:rr-s20	a:MG-664	-
+R-IDEA-32037	docs/lab/round6/tools/blocks/a10_recorded_llm.py:148-151:rr-s20	c	propose: count the share of recorded outputs the default caps would truncate as a research census (RT-C12-1), no product change
+R-IDEA-32038	docs/lab/round6/tools/blocks/a10_recorded_llm.py:172-226; docs/lab/round6/tools/blocks/a10_recorded_llm.py:279-311; docs/lab/round6/tools/blocks/a10_recorded_llm.py:490-563:rr-s20	b:MG-649	-
+R-IDEA-32039	docs/lab/round6/tools/blocks/a10_recorded_llm.py:227-278; docs/lab/round6/tools/blocks/a10_recorded_llm.py:312-337; docs/lab/round6/tools/blocks/a10_recorded_llm.py:426-489; docs/lab/round6/tools/blocks/a10_recorded_llm.py:564-603:rr-s20	b:MG-811	-
+R-IDEA-32040	docs/lab/round6/tools/blocks/a10_recorded_llm.py:57-58; docs/lab/round6/tools/blocks/a10_recorded_llm.py:263; docs/lab/round6/tools/blocks/a10_recorded_llm.py:480-481:rr-s20	b:new	-
+R-IDEA-32041	docs/lab/round6/tools/blocks/a10_recorded_llm.py:338-368; docs/lab/round6/tools/blocks/a10_recorded_llm.py:604-640:rr-s20	a:MG-815	-
+R-IDEA-32042	docs/lab/round6/tools/blocks/a10_recorded_llm.py:358-360; docs/lab/round6/tools/blocks/a12_end_user_fixes.py:84-88:rr-s20	b:new	-
+R-IDEA-32043	docs/lab/round6/tools/blocks/a10_recorded_llm.py:370-399:rr-s20	a:MG-665	-
+R-IDEA-32044	docs/lab/round6/tools/blocks/a10_recorded_llm.py:404-425; docs/lab/round6/tools/blocks/a10_recorded_llm.py:641-668:rr-s20	b:new	-
+R-IDEA-32045	docs/lab/round6/tools/blocks/a10_recorded_llm.py:400-425; docs/lab/round6/tools/blocks/a10_recorded_llm.py:669-689:rr-s20	a:MG-818	-
+R-IDEA-32046	docs/lab/round6/tools/blocks/a10_recorded_llm.py:409-425; docs/lab/round6/tools/blocks/a10_recorded_llm.py:691-712:rr-s20	a:MG-819	-
+R-IDEA-32047	docs/lab/round6/tools/blocks/a11_claims_alignment.py:1-30; docs/lab/round6/tools/blocks/a11_claims_alignment.py:31-66; docs/lab/round6/round6-plan.md:230-240:rr-s20	a:MG-650	-
+R-IDEA-32048	docs/lab/round6/tools/blocks/a11_claims_alignment.py:68-91:rr-s20	a:MG-755	-
+R-IDEA-32049	docs/lab/round6/tools/blocks/a11_claims_alignment.py:93-125:rr-s20	a:MG-651	-
+R-IDEA-32050	docs/lab/round6/tools/blocks/a11_claims_alignment.py:127-170:rr-s20	a:MG-652	-
+R-IDEA-32051	docs/lab/round6/tools/blocks/a11_claims_alignment.py:172-195:rr-s20	a:MG-658	-
+R-IDEA-32052	docs/lab/round6/tools/blocks/a12_end_user_fixes.py:26-57; docs/lab/round6/round6-plan.md:242-252:rr-s20	a:MG-828	-
+R-IDEA-32053	docs/lab/round6/tools/blocks/a12_end_user_fixes.py:59-81:rr-s20	a:MG-829	-
+R-IDEA-32054	docs/lab/round6/tools/blocks/a12_end_user_fixes.py:83-101:rr-s20	a:MG-830	-
+R-IDEA-32055	docs/lab/round6/tools/blocks/a12_end_user_fixes.py:103-124:rr-s20	a:MG-831	-
+R-IDEA-32056	docs/lab/round6/tools/blocks/a12_end_user_fixes.py:126-154:rr-s20	a:MG-832	-
+R-IDEA-32057	docs/lab/round6/tools/blocks/a12_end_user_fixes.py:156-182:rr-s20	a:MG-833	-
+R-IDEA-32058	docs/lab/round6/tools/blocks/a12_end_user_fixes.py:184-207:rr-s20	a:MG-834	-
+R-IDEA-32059	docs/lab/round6/tools/blocks/a12_end_user_fixes.py:209-217:rr-s20	a:MG-835	-
+R-IDEA-32060	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:1-100; docs/lab/round6/tools/blocks/a13_cpp_tooling.py:252-406; docs/lab/round6/round6-plan.md:254-264:rr-s20	b:MG-836	-
+R-IDEA-32061	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:102-207:rr-s20	b:MG-837	-
+R-IDEA-32062	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:209-237:rr-s20	b:MG-841	-
+R-IDEA-32063	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:238-251; docs/lab/round6/tools/blocks/a13_cpp_tooling.py:486-519:rr-s20	b:MG-843	-
+R-IDEA-32064	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:466-485:rr-s20	a:MG-860	-
+R-IDEA-32065	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:408-450:rr-s20	b:MG-856	-
+R-IDEA-32066	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:533-556:rr-s20	a:MG-865	-
+R-IDEA-32067	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:519-531:rr-s20	a:MG-864	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:521-522
+R-IDEA-32068	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:558-576; docs/lab/round6/tools/blocks/a13_cpp_tooling.py:578-647:rr-s20	b:MG-866	-
+R-IDEA-32069	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:1-20; docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:68-82; docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:111-276; docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:385-455; docs/lab/round6/round6-plan.md:266-276:rr-s20	b:MG-786	-
+R-IDEA-32070	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:271-275:rr-s20	b:MG-1012	-
+R-IDEA-32071	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:226-229:rr-s20	c	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:226-229
+R-IDEA-32072	docs/lab/round6/tools/blocks/a2_autonomous_production.py:1-50; docs/lab/round6/tools/blocks/a2_autonomous_production.py:77-300; docs/lab/round6/tools/blocks/a2_autonomous_production.py:551-614; docs/lab/round6/round6-plan.md:290-300:rr-s20	b:MG-758	-
+R-IDEA-32073	docs/lab/round6/tools/blocks/a2_autonomous_production.py:113-116; docs/lab/round6/tools/blocks/a2_autonomous_production.py:259-262; docs/lab/round6/tools/blocks/a2_autonomous_production.py:296-299:rr-s20	b:new	-
+R-IDEA-32074	docs/lab/round6/tools/blocks/a2_autonomous_production.py:154-157; docs/lab/round6/tools/blocks/a2_autonomous_production.py:338-345:rr-s20	b:new	-
