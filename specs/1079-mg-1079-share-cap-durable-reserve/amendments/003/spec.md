@@ -32,6 +32,21 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
 - Q: How much of real_validation.cpp changes? → A: Only the reservation write and the cap check move into the journal
   call; the surrounding dispatch code and record formats stay as they are (byte-identical outputs without a profile),
   because the file is shared with the S1 group.
+- Q: How long does a caller wait for the journal lock held by another process? → A: Up to 30 seconds, then the call
+  fails with `journal.lock_timeout` and the caller sends nothing (never waits forever; a killed holder's lock is
+  released by the system, so the wait only covers a live holder).
+- Q: Where does the validation tool keep its journal, and what happens to spend already recorded? → A: Beside the
+  share's existing spend file, named `<spend file name>.journal`; when the journal is created, the spend file's total
+  is written once as a settled `opening` line, so earlier spend still counts and is never counted twice (the spend file
+  itself keeps being written as before for its readers).
+- Q: Where does the global operating cap come from? → A: From the journal header, set when the journal is created: the
+  budget profile's combined cap when a profile is given, otherwise the share cap (one pot, global cap equal to it). NE6
+  runs pass their operating cap and pots in their parameter file.
+- Q: What does settlement of a sent request whose cost is unknown look like? → A: Outcome `uncertain`: it stays in H
+  at its worst case until the existing `resolve` decision settles it with a known cost (MG-1079 FR-007); recovery after
+  a crash past the send produces the same state.
+- Q: How is the worst case and the cost rounded? → A: Exact rational arithmetic on tokens x price, rounded up to the
+  next micro-USD once per request (worst case and settled cost alike); never through floating point.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -158,7 +173,12 @@ between two reservations is visible and the cost arithmetic never rounds through
   lines; amounts MUST be integer micro-USD and prices rationals (numerator/denominator of USD per million tokens).
 - **FR-002**: Every reservation MUST record the price table's date and SHA-256.
 - **FR-003**: One lock per canonical journal path MUST be held across check, append and flush, so the check and the
-  write of a reservation are one step for all processes of the user on the machine.
+  write of a reservation are one step for all processes of the user on the machine. A caller waits at most 30 seconds
+  for the lock, then fails with `journal.lock_timeout` and sends nothing.
+- **FR-003a**: Costs and worst cases MUST be computed exactly from rational prices and rounded up to the next
+  micro-USD once per request.
+- **FR-003b**: A sent request whose cost is unknown MUST settle as `uncertain` and stay in H at its worst case until a
+  later explicit settlement with a known cost.
 - **FR-004**: A reservation MUST be flushed to the storage device before the call returns success; any failed open,
   short write, failed flush or full disk MUST return its error code (`journal.io_open`, `journal.io_write`,
   `journal.io_flush`, `journal.disk_full`) and the caller MUST send nothing.
@@ -179,7 +199,9 @@ between two reservations is visible and the cost arithmetic never rounds through
 - **FR-013**: The paid validation tool's share reservation MUST go through the journal (the cap check and the
   reservation write), with its existing refusal codes (`budget.over_share`, `budget.cap_below_spent`,
   `budget.over_allowance`, `budget.over_combined`) and records unchanged; a journal error halts the run before the
-  send. Without a profile, outputs stay byte-identical.
+  send. Without a profile, outputs stay byte-identical. The journal lives beside the share's spend file as
+  `<spend file name>.journal`; on creation the spend file's total is written once as a settled `opening` line, and the
+  global operating cap is the profile's combined cap (or the share cap without a profile).
 - **FR-014**: The NE6 driver (`mg_evidence ne6 run`) MUST reserve its blocks through this journal (MG-1150 T025), with
   the journal's codes passed through unchanged.
 - **FR-015**: Tests MUST be offline with 0 sends and read no key file: CTest `core.budget_journal_faults` covers
