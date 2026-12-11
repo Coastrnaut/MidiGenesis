@@ -1,113 +1,71 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Glossary and jargon check for maintained docs
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/specs` (spec folder `specs/1169-mg-1169-glossary-and-jargon-check-for-maintained-docs`) | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1169-mg-1169-glossary-and-jargon-check-for-maintained-docs/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add `docs/glossary.md` (one `## Term` per entry), a maintained-doc list and an allow-list under `tests/docs/jargon/`,
+and a Qt-free `mg_repo_check jargon` subcommand that finds capital-letter abbreviations in listed docs' prose (plain
+string steps), resolves them against the glossary or a first-use definition, checks README opening sections, and fails
+on missing listed paths. CTest `docs.jargon_check` (real tree) and `docs.jargon_check_negative` (planted cases).
+Then edit the listed engineering docs and READMEs until the check passes.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 in `mg_repo_check` (standard library only, no regex)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: existing `mg_repo_check` dispatch and its subcommand list `tests/governance/r8/repo_check_subcommands.txt`
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: `docs/glossary.md`; `tests/docs/jargon/maintained-docs.txt`, `allowed-words.txt`; planted fixtures `tests/docs/jargon/planted/`
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `docs.jargon_check`, `docs.jargon_check_negative` (docs suite, Release, build-independent label)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS CI
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: documentation check plus doc edits
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: under 10 s for the listed docs
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: no regex in the check (FR-012); research docs, CLAUDE.md, frozen/dated records and registration files untouched (FR-011)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 54 READMEs outside specs/ and docs/lab plus engineering living docs (the list is fixed at implement time)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status | Note |
+|---|---|---|
+| I Native toolchains | PASS | C++ subcommand, no Python added |
+| V Test-first evidence | PASS | planted negative cases before the real-tree run |
+| VI Honest claims | PASS | SC-004 is checked by the MG-1094 walkthrough, not claimed here |
+| VII Provenance | PASS | records untouched |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1169-mg-1169-glossary-and-jargon-check-for-maintained-docs/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/jargon-check.md
+└── tasks.md
+
+docs/glossary.md
+tools/repo_check/checks/jargon.cpp
+tests/docs/jargon/{maintained-docs.txt, allowed-words.txt, jargon.cmake, planted/}
+tests/CMakeLists.txt (one include line)
+tests/governance/r8/repo_check_subcommands.txt (adds `jargon`)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+**Structure Decision**: one subcommand file and one test folder; the glossary is public under docs/.
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Phase outputs
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+[research.md](research.md), [data-model.md](data-model.md), [contracts/jargon-check.md](contracts/jargon-check.md), [quickstart.md](quickstart.md)
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+## Post-design Constitution Check
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Unchanged, all PASS.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
