@@ -1,131 +1,152 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: tools/ledger and tools/evidence without rounds
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `specs/r8-1187-1196` (spec folder `specs/1191-mg-1191-tools-ledger-and-tools-evidence-without-rounds`)
 
-**Created**: [DATE]
+**Created**: 2026-12-11
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1191 (allocated from the engineering allocation draft, section F3 "remove rounds"; batch R1). Owner, PM
+session 2026-12-10 18:14/18:15 EST: remove round wording from all live files, frozen kept. Scope as drafted:
+"round.cpp, round_amend6.cpp and round-named commands/options renamed (old flags kept as aliases); ledger dated round
+blocks untouched as data. Research B28: bind.cpp's round-plan glob and the plan generator read the backlog view (CR-19
+plan.md); generated outputs identical for recorded features; frozen generator records kept." Acceptance as drafted:
+"must match `governance.no_round_wording` = 0 in its area and `ctest -N` test count old = new; `mg_ledger validate`
+unchanged on the current ledger". Predecessor: MG-1185 (the check and its ratchet).
+
+Measured on `c034e1d7c` (read-only, plain case-blind word search; the inventory gives exact rows):
+
+- `tools/ledger` (54 files, about 354 lines with a round word, 101 of them whole-line comments). The files
+  `round.cpp`, `round.h` and `round_amend6.cpp` carry the word in their names. Commands people type:
+  `mg_ledger round bootstrap|amend ...` and `mg_ledger extend --round N`. The ledger file keeps dated blocks with keys
+  such as `round6` and `round8`; the tool reads them by those keys (data, not wording). It also reads paths under
+  `docs/lab/engineering/rounds/` (the Round 6 id map, the Round 8 plan, the archive), and `bind` finds plan files by the
+  name pattern "rounds/round*/round*-plan.md".
+- `tools/evidence` (203 files, about 337 lines, 146 of them whole-line comments): mostly plan ids such as `R6-211`
+  (152) and "Round N" history (128). Its entry programs port frozen experiments; their outputs are registered and must
+  stay byte-identical.
+- Other meanings, not round wording: the `roundtrip` command and the `roundtrip` arm of entry e49, a `round` key in
+  entry e02 (a rounding value), and the `round-numeric` review order of `tools/evidence/sources.cpp`.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are engineers and agents who run `mg_ledger` and `mg_evidence` every day, scripts and CTest tests that call
+them with today's command words, and the evidence trail whose recorded outputs must not change.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Plain command and option names, old ones still work (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+A person types a command that says what it does (for example a backlog-block command instead of `round`, and
+`extend --block N` instead of `extend --round N`); every existing script that uses the old words keeps working with the
+same output.
 
-[Describe this user journey in plain language]
+**Why this priority**: commands are what people and agents read and type; breaking a caller would stop the ledger
+workflow.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: for every renamed command or option, the old and new spellings give byte-identical output and
+exit codes on the same input; help lists the new name and names the old one as an alias.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the current ledger, **When** `mg_ledger validate` runs before and after the change, **Then** the output
+   and exit code are identical.
+2. **Given** an old command spelling used by a test or script, **When** it runs after the change, **Then** it gives
+   the same output and exit code as the new spelling.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Plan files found from the backlog view (Priority: P1)
 
-[Describe this user journey in plain language]
+`bind` and the plan generator find a feature's plan row in the backlog view (`docs/lab/engineering/backlog/plan.md`)
+instead of a round-named plan file, and give the same results for every recorded feature.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: the round-named plan files are dated records that MG-1195 moves; readers must not depend on
+their names.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: for every feature recorded in the ledger, the bind lookup and the generated plan output are
+identical before and after.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a recorded feature id, **When** `bind`'s plan lookup runs before and after, **Then** it finds the same
+   plan text.
+2. **Given** the plan generator, **When** it runs before and after on the current ledger, **Then** its output is byte
+   for byte the same; frozen generator records are not rewritten.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Plain files and comments, recorded outputs unchanged (Priority: P2)
 
-[Describe this user journey in plain language]
+Source files lose round words in their names, comments drop round history and redundant plan ids, and every evidence
+entry still writes byte-identical outputs.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: readability, with the evidence trail untouched.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: inventory live lines for both folders equal the kept lines; the evidence tests and golden
+outputs pass unchanged.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the change, **When** the inventory runs, **Then** the live lines of `tools/ledger` and `tools/evidence`
+   equal the kept-lines rows not marked `other-meaning`.
+2. **Given** the evidence entry tests and the ledger tests, **When** they run after the change, **Then** they pass
+   with no expected file changed.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Ledger keys `round6`, `round8` and similar are data: the tool keeps reading them by those keys and never rewrites
+  them (`ledger dated round blocks untouched as data`).
+- Paths of dated records (`docs/lab/engineering/rounds/...`) stay until MG-1195 moves the records and repoints these
+  readers.
+- A message or report string written into a recorded file (evidence reports, owner-review, feature-evidence pages)
+  keeps its bytes when a recorded output compares it; a message only printed to a person is reworded.
+- `roundtrip` (a load-save check), e49's `roundtrip` arm, e02's `round` value and `round-numeric` are other meanings:
+  added to the other-meaning list.
+- A CTest test name with a round word: unchanged here (MG-1165).
+- An option value equal to a round number (`--round 8`) stays a plain number under the new option name.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The area MUST be every tracked file under `tools/ledger` and `tools/evidence`.
+- **FR-002**: Every `mg_ledger` and `mg_evidence` command or option whose name carries a round word MUST get a plain
+  name; the old spelling MUST stay as an alias with identical output and exit codes, and help MUST list the new name
+  with the old one marked as an alias.
+- **FR-003**: Source files whose names carry a round word (`round.cpp`, `round.h`, `round_amend6.cpp`) MUST be renamed
+  with history-preserving moves, and their build listings updated.
+- **FR-004**: `bind`'s plan lookup and the plan generator MUST read plan rows from `docs/lab/engineering/backlog/plan.md`
+  (the backlog view); for every feature recorded in the ledger the result MUST be identical to today's.
+- **FR-005**: Ledger keys, recorded outputs and frozen generator records MUST NOT change; `mg_ledger validate` on the
+  current ledger MUST give identical output and exit code before and after.
+- **FR-006**: Comments MUST follow MG-1189's comment rules (`contracts/comment-rules.md` of MG-1189): round history
+  dropped, MG ids kept, round-prefixed plan ids dropped beside an MG id, else kept as `plan-id`.
+- **FR-007**: Strings written into recorded files and compared by a test or check MUST keep their bytes; strings only
+  printed to a person MUST be reworded.
+- **FR-008**: The set of registered CTest names MUST be unchanged (`ctest --preset windows-msvc-release -N`, test-name
+  lines sorted).
+- **FR-009**: Other-meaning phrases (`roundtrip`, e02's rounding `round` key, `round-numeric`) MUST be added to the
+  other-meaning list; test names and dated paths MUST stay and be listed as kept lines with owners MG-1165 and MG-1195.
+- **FR-010**: After the change the live lines of the area MUST equal the kept-lines rows not marked `other-meaning`,
+  and the touched ratchet rows MUST be lowered with `--lower-ratchet`.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Alias row**: program, old spelling, new spelling.
+- **Kept line**: path, line, reason (`persisted`, `ledger-key`, `test-name`, `dated-path`, `other-meaning`, `plan-id`),
+  owner.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 0 commands or options a person types carry a round word, and 100% of old spellings still work with
+  identical output.
+- **SC-002**: `mg_ledger validate` output on the current ledger identical before and after (0 differing bytes).
+- **SC-003**: Bind lookups and generated plan output identical for 100% of recorded features.
+- **SC-004**: Test count and names identical; 0 expected files changed.
+- **SC-005**: Area live lines equal the non-other-meaning kept-lines rows.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- MG-1184's inventory and MG-1185's check and ratchet are merged; MG-1189's comment rules exist.
+- `docs/lab/engineering/backlog/plan.md` holds a row for every feature the plan lookup needs; where it lacks one, the
+  plan records it as a kept reader of the dated plan file (owner MG-1195).
+- The command words chosen are fixed in the plan's research.
