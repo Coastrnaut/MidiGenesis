@@ -222,7 +222,7 @@ Engineering plans, round folders, release, security, research register and repor
   plus at most one engineering reader agent. The lead's main line stays the next gate: fixes, the gate run and records. The
   PM never moves a session's main line onto the PM's current topic. At every heartbeat the PM checks that each session's
   main line is active (a gate running or being fixed; research reading slices) and restarts an idle lane at once. Lesson:
-  on 12-11, from about 12:40 to 13:30, the PM pointed both sessions at the audit; the G-R8-3 fixes waited for the window
+  on 12-11, from about 12:40 to 13:30, the PM pointed both sessions at the audit; the open gate fixes waited for the window
   reset, no gate ran, and research waited.
 - **Keep CI green**: GitHub Actions (`windows-ci`) must keep building and passing on main. After pushes, check
   `gh run list --branch main` at the next natural checkpoint and fix failures in a scoped commit; never wait or
