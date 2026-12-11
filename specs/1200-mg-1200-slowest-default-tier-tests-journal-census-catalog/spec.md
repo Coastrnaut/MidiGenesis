@@ -193,7 +193,9 @@ case fails with its expected id.
   `_2`, `_3`, `_4` run 7-12, 13-18, 19-24, each with its own work dir and report; seeds, cases, counts and the per-shard
   sensitivity check as described in User Story 2; the child program stays as today.
 - **FR-010**: The catalog sufficiency check MUST start commands directly (no command shell) except for the examples that
-  depend on the shell's quoting, which keep the shell path and are named in the plan.
+  depend on the shell's quoting, which keep the shell path. An example depends on the shell's quoting when any of its
+  arguments contains one of `% ^ & | < > ! "` or the direct start refuses an argument as unquotable; the test prints the
+  count and names of these examples (`shell examples: N`), recorded in the evidence.
 - **FR-011**: The catalog sufficiency check MUST run examples on at most 4 workers (within the 4-helper-process rule),
   with example numbers and folders assigned before dispatch, and with every example that touches the test key ring or
   its ledger on one serial lane.
@@ -206,7 +208,8 @@ case fails with its expected id.
   message, shown by temporary mutation runs recorded in `evidence/planted.md` (patch, failing output, restored green
   run); no test-only switch is added.
 - **FR-015**: No timeout, sleep that is an assertion (kill windows, probe windows) or retry MUST change; no fixture
-  content or hash MUST change; Windows outputs stay byte-identical.
+  content or hash MUST change; Windows outputs stay byte-identical. Tests stop only child processes they started, by
+  their own recorded process ids.
 - **FR-016**: Rows #6-#9 of the prep table (theory_fixtures_manifest, runner_failure_standins, repo_check_helpers,
   reproduce_tracks) and the journal_resume/torn_record reuse of the fixture are out of scope (deferred until the
   post-step-1 gate's cost data shows them on the tail).
@@ -223,10 +226,12 @@ case fails with its expected id.
 
 ### Measurable Outcomes
 
-- **SC-001**: The longest test of the journal family takes at most about 150 s in the after gate (from 345 s); the
-  family's summed test time falls by at least 150 s.
-- **SC-002**: The kill census's longest shard takes at most about 70 s (from 241 s); catalog sufficiency at most about
-  60-90 s (from 204 s).
+- **SC-001**: The longest test of the journal family takes at most 150 s in the after gate (from 345 s); the family's
+  summed test time falls by at least 150 s.
+- **SC-002**: The kill census's longest shard takes at most 70 s (from 241 s); catalog sufficiency at most 90 s
+  (from 204 s).
+- Times for SC-001 and SC-002 are read from the before and after gates' manifests and test logs (MG-1009 data); a missed
+  bound is reported with the measured numbers and does not by itself undo a correct change.
 - **SC-003**: 100% of the old cases run after the change: 60 of 60 kill points, 24 of 24 songs with all their cases,
   every catalog example; the summed counts equal the old counts.
 - **SC-004**: 100% of the planted failures in User Story 4 fail.
@@ -234,7 +239,7 @@ case fails with its expected id.
 - **SC-006**: Every changed or added test has one audit row and every split one map (count of maps = count of split
   tests).
 - **SC-007**: governance/docs tests and the tier checks pass; the registered test list changes only by the added names
-  (fixture, `_5`..`_8`, census `_2`..`_4`).
+  (fixture, `_5`..`_8`, census `_2`..`_4`; under the 4-shard fallback no `_5`..`_8`).
 
 ## Assumptions
 

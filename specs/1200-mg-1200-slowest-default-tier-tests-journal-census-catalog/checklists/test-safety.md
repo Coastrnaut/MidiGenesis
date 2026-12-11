@@ -8,47 +8,47 @@ Ownership: `[x]` means the reviewer judged the requirement text satisfies the it
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are the unchanged elements listed per test (points and seeds; songs and seeds; examples and counts; assertion ids)? [Completeness, Spec §FR-004, FR-009, FR-012]
-- [ ] CHK002 - Is the fixture's output (template, labels, reference root, KPT-005 verdict) specified? [Completeness, Spec §FR-001, FR-002, Key Entities]
-- [ ] CHK003 - Is a unique per-shard copy folder required for every journal shard and every census shard? [Completeness, Spec §FR-003, FR-009]
-- [ ] CHK004 - Is the old-to-new map required in the same commit as each split, with its location named? [Completeness, Spec §FR-013, Clarifications]
-- [ ] CHK005 - Are the planted failures listed per assertion family, with how they are produced and recorded? [Completeness, Spec §FR-014, US4]
+- [x] CHK001 - Are the unchanged elements listed per test (points and seeds; songs and seeds; examples and counts; assertion ids)? [Completeness, Spec §FR-004, FR-009, FR-012]
+- [x] CHK002 - Is the fixture's output (template, labels, reference root, KPT-005 verdict) specified? [Completeness, Spec §FR-001, FR-002, Key Entities]
+- [x] CHK003 - Is a unique per-shard copy folder required for every journal shard and every census shard? [Completeness, Spec §FR-003, FR-009]
+- [x] CHK004 - Is the old-to-new map required in the same commit as each split, with its location named? [Completeness, Spec §FR-013, Clarifications]
+- [x] CHK005 - Are the planted failures listed per assertion family, with how they are produced and recorded? [Completeness, Spec §FR-014, US4]
 
 ## Requirement Clarity
 
-- [ ] CHK006 - Is the rule that decides which catalog examples keep the shell path stated as a testable criterion? [Clarity, Spec §FR-010]
-- [ ] CHK007 - Is the 8-shard acceptance condition (repetitions, job count, load) and the 4-shard fallback stated precisely? [Clarity, Spec §FR-005]
-- [ ] CHK008 - Is the shard-to-name assignment for 8 shards and for the fallback unambiguous? [Clarity, Spec §FR-004, FR-006, contract]
-- [ ] CHK009 - Is KPT-005's placement (once in the fixture, verdict read by every shard) unambiguous? [Clarity, Spec §FR-002, Clarifications]
+- [x] CHK006 - Is the rule that decides which catalog examples keep the shell path stated as a testable criterion? [Clarity, Spec §FR-010]
+- [x] CHK007 - Is the 8-shard acceptance condition (repetitions, job count, load) and the 4-shard fallback stated precisely? [Clarity, Spec §FR-005]
+- [x] CHK008 - Is the shard-to-name assignment for 8 shards and for the fallback unambiguous? [Clarity, Spec §FR-004, FR-006, contract]
+- [x] CHK009 - Is KPT-005's placement (once in the fixture, verdict read by every shard) unambiguous? [Clarity, Spec §FR-002, Clarifications]
 
 ## Requirement Consistency
 
-- [ ] CHK010 - Are the serial shards (`_3`, `_7`; fallback `_3`) consistent between FR-006, the edge cases and the clarifications? [Consistency]
-- [ ] CHK011 - Does SC-007's list of added names match the registration contract, including the fallback case? [Consistency, Spec §SC-007]
-- [ ] CHK012 - Is the exclusion of the helper-exe swap (#2(c)) consistent across the user story, requirements and plan? [Consistency, Spec §US2, FR-009]
+- [x] CHK010 - Are the serial shards (`_3`, `_7`; fallback `_3`) consistent between FR-006, the edge cases and the clarifications? [Consistency]
+- [x] CHK011 - Does SC-007's list of added names match the registration contract, including the fallback case? [Consistency, Spec §SC-007]
+- [x] CHK012 - Is the exclusion of the helper-exe swap (#2(c)) consistent across the user story, requirements and plan? [Consistency, Spec §US2, FR-009]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 - Are the time targets stated as upper bounds with a recorded source rather than "about"? [Measurability, Spec §SC-001, SC-002]
-- [ ] CHK014 - Is "100% of old cases run" defined as countable totals (60 points, 24 songs, all examples, summed counts)? [Measurability, Spec §SC-003]
+- [x] CHK013 - Are the time targets stated as upper bounds with a recorded source rather than "about"? [Measurability, Spec §SC-001, SC-002]
+- [x] CHK014 - Is "100% of old cases run" defined as countable totals (60 points, 24 songs, all examples, summed counts)? [Measurability, Spec §SC-003]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK015 - Is the failed-setup path (dependents Not Run, gate fails) required and to be proven? [Exception Flow, Spec §US1]
-- [ ] CHK016 - Is a failed template copy required to fail visibly rather than fall back silently? [Exception Flow, Spec §Edge Cases]
-- [ ] CHK017 - Are concurrent key-ring examples in the catalog pool kept apart? [Coverage, Spec §FR-011]
-- [ ] CHK018 - Is the per-shard census sensitivity check covered, including the case of a shard without a partial state? [Edge Case, Spec §US2, Edge Cases]
+- [x] CHK015 - Is the failed-setup path (dependents Not Run, gate fails) required and to be proven? [Exception Flow, Spec §US1]
+- [x] CHK016 - Is a failed template copy required to fail visibly rather than fall back silently? [Exception Flow, Spec §Edge Cases]
+- [x] CHK017 - Are concurrent key-ring examples in the catalog pool kept apart? [Coverage, Spec §FR-011]
+- [x] CHK018 - Is the per-shard census sensitivity check covered, including the case of a shard without a partial state? [Edge Case, Spec §US2, Edge Cases]
 
 ## Non-Functional and Constraints
 
-- [ ] CHK019 - Are timeouts, assertion sleeps, retries, fixture content and Windows outputs required to stay unchanged? [Constraint, Spec §FR-015]
-- [ ] CHK020 - Is the rule that tests stop only the child processes they started (own recorded ids) stated? [Constraint, Gap]
-- [ ] CHK021 - Is the 4-helper-process limit reflected in the pool size? [Constraint, Spec §FR-011]
+- [x] CHK019 - Are timeouts, assertion sleeps, retries, fixture content and Windows outputs required to stay unchanged? [Constraint, Spec §FR-015]
+- [x] CHK020 - Is the rule that tests stop only the child processes they started (own recorded ids) stated? [Constraint, Spec §FR-015]
+- [x] CHK021 - Is the 4-helper-process limit reflected in the pool size? [Constraint, Spec §FR-011]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK022 - Are the order after MG-1197, the overlap with MG-1198's files and the re-rank before starting stated? [Dependency, Spec §Assumptions]
-- [ ] CHK023 - Is the out-of-scope list (#6-#9, journal_resume/torn_record reuse) explicit? [Scope, Spec §FR-016]
+- [x] CHK022 - Are the order after MG-1197, the overlap with MG-1198's files and the re-rank before starting stated? [Dependency, Spec §Assumptions]
+- [x] CHK023 - Is the out-of-scope list (#6-#9, journal_resume/torn_record reuse) explicit? [Scope, Spec §FR-016]
 
 ## Notes
 
