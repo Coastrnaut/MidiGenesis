@@ -1,8 +1,8 @@
-# CLI backend: protocol amendment v1 (draft for PM review)
+# CLI backend: protocol amendment v2 (accepted in principle by the PM; no runs approved)
 
-Status: draft, 2026-12-11. It replaces the exploratory-arm drafts (protocol-v1 d0661caee, protocol-v2), following the owner's correction, relayed verbatim by the PM (~17:00 EST): "no i want to be able to execute my experiments with either claude api like we have been, or add new support to execute them with claude code cli when we run out of spending credits. so i think you have it wrong".
+Status: v2, 2026-12-11. v1 (3a857ec7a, 7c877a613) was accepted in principle by the PM. v2 adds the full isolation set and the engineering-feature line. No line is eligible yet: the owner names the first one when the next runs are approved, and the 6-cell parity check comes before it. It replaces the exploratory-arm drafts (protocol-v1 d0661caee, protocol-v2), following the owner's correction, relayed verbatim by the PM (~17:00 EST): "no i want to be able to execute my experiments with either claude api like we have been, or add new support to execute them with claude code cli when we run out of spending credits. so i think you have it wrong".
 
-The CLI is therefore not a separate arm. It is a second backend for running the same experiment cells: `backend=api|cli`, chosen explicitly per cell through real_validation and the drivers. Engineering builds the backend as Spec Kit features. Nothing runs until that backend exists, has passed its gate, and the PM gives a GO.
+The CLI is therefore not a separate arm. The pipeline's backend selection (`backend=api|cli` in real_validation and the drivers) comes from engineering's Spec Kit features (ids to follow); this amendment sets only the research rules for using it. It is a second backend for running the same experiment cells: `backend=api|cli`, chosen explicitly per cell through real_validation and the drivers. Engineering builds the backend as Spec Kit features. Nothing runs until that backend exists, has passed its gate, and the PM gives a GO.
 
 ## 1. Scope
 
@@ -28,7 +28,7 @@ A CLI cell keeps the same:
 
 - Headless `claude -p` with the model id pinned (`--model`).
 - `--strict-mcp-config` with a config that starts only the MidiGenesis MCP server, from a copied binary folder (never a slot or gate tree).
-- `--tools ""` (no built-in tools), `--allowedTools` limited to the role's MidiGenesis tools, a permission mode that refuses anything else, `--no-session-persistence`, `--output-format json`, and an empty per-cell working folder.
+- `--tools ""` (no built-in tools), `--allowedTools` limited to the role's MidiGenesis tools, a permission mode that refuses anything else, `--no-session-persistence`, an empty per-cell working folder.
 - **No `--bare`.** Bare mode authenticates only with ANTHROPIC_API_KEY or an apiKeyHelper, which would bill an API key.
 - Isolation without `--bare` (official Claude Code docs, checked 2026-12-11: env-vars, memory, permissions, permission-modes, headless, cli-reference and cost-tracking pages):
   - `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1` stops all CLAUDE.md loading (user, project and auto-memory). `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` is set as well. `--setting-sources` and `--system-prompt` are not relied on for this.
@@ -36,8 +36,19 @@ A CLI cell keeps the same:
   - The allow list uses `mcp__midigenesis__<tool>` names, one per role tool (a bare `mcp__*` allows nothing).
   - `--permission-mode dontAsk` auto-denies anything not allowed.
   - `--max-turns` is set to the protocol's turn cap.
-  - The per-cell folder holds no `.claude/` folder, so no project skills, hooks or settings exist there.
-  - Each cell's `system/init` event is saved. The cell is void (not started) if its tool list shows anything other than the role's MidiGenesis tools, or its model differs from the pinned one.
+  - Hooks: `--setting-sources project,local` (user settings, user hooks and user-enabled plugins are not read), plus `--settings '{"disableAllHooks": true}'` (above user, project and local).
+  - Plugins: user-scope `enabledPlugins` are not read (setting sources above). `--strict-mcp-config` skips plugin MCP servers.
+  - Skills and commands, user or plugin: `--disable-slash-commands`, plus `--disallowedTools Skill`.
+  - Agents, user or plugin: `--disallowedTools Agent` (as well as `--tools ""`).
+  - The per-cell folder holds no `.claude/` folder, so no project skills, hooks, agents or settings exist there.
+  - Managed (organization) settings cannot be turned off from the command line. They are recorded, and a cell runs only on a machine with none, or with none that adds hooks, tools or prompts.
+  - Run check: each cell uses `--output-format stream-json --verbose --include-hook-events` and saves its `system/init` event. The cell is void (not started) if any of these hold:
+    - `tools` holds anything other than the role's MidiGenesis tools (in particular Agent, Skill, WebFetch, WebSearch);
+    - `plugins` is not empty;
+    - `mcp_servers` names anything other than midigenesis;
+    - any hook event appears;
+    - the model differs from the pinned one.
+  - Not confirmed by the docs, so checked on the first dev-fixture cell: whether user skills and agents are fully excluded (init does not list them), and whether `disableAllHooks` also covers plugin hooks.
 - Pre-flight before every cell, with no model call:
   - ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN and any apiKeyHelper are unset; the cell does not start otherwise;
   - the log records "auth: subscription";
@@ -89,5 +100,5 @@ The parity check reports what differs. It does not test a hypothesis and is not 
 ## 7. Open items
 
 - Engineering: backend feature ids, gate, the copied binary folder and sha.
+- Owner: the first eligible line, when the next runs are approved.
 - Confirm the json key names on the first dev-fixture cell (the docs give them only partly).
-- PM: which current lines are named eligible first.
