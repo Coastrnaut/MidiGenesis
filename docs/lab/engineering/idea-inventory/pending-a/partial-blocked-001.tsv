@@ -1,0 +1,7 @@
+mg_id	ledger_state	attempts	row_ref	finding	verdict_spec	verdict_impl	verdict_impl_evidence	section
+MG-792	pending	1	reader-receipts/claude-ledger-crosswalk-codex-009-010.tsv:60	codex-wave-009:64	yes	unknown	MG-792 pending, 1 attempts; no gate evidence (ledger 69bdf1c16)	partial/unknown (pending, gate evidence absent)
+MG-876	blocked	0	reader-receipts/claude-ledger-crosswalk-codex-011-012.tsv:33	CX011-0048	yes	unknown	MG-876 blocked, 0 attempts; no gate evidence (ledger 69bdf1c16)	blocked (ledger state blocked)
+MG-807	pending	1	reader-receipts/claude-ledger-crosswalk-codex-013-014.tsv:2	CX013-0001	yes	unknown	MG-807 pending, 1 attempts; no gate evidence (ledger 69bdf1c16)	partial/unknown (pending, gate evidence absent)
+MG-876	blocked	0	reader-receipts/claude-ledger-crosswalk-eng.tsv:50	R-B-0017	yes	unknown	MG-876 blocked, 0 attempts; no gate evidence (ledger 69bdf1c16)	blocked (ledger state blocked)
+MG-876	blocked	0	reader-receipts/claude-ledger-crosswalk-eng.tsv:536	RR09-0004	yes	unknown	MG-876 blocked, 0 attempts; no gate evidence (ledger 69bdf1c16)	blocked (ledger state blocked)
+MG-792	pending	1	reader-receipts/claude-ledger-crosswalk-eng.tsv:1121	R-IDEA-12035	yes	unknown	MG-792 pending, 1 attempts; no gate evidence (ledger 69bdf1c16)	partial/unknown (pending, gate evidence absent)
