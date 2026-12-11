@@ -31,7 +31,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T010 Build mg_evidence (build token, -j 8) and run `ctest -R "^evidence\.r8_cli_backend_check$"`
+- [X] T010 Build mg_evidence (build token, -j 8) and run `ctest -R "^evidence\.r8_cli_backend_check$"`
 - [ ] T011 Test-audit rows and the governance/docs run (group end, shared with MG-1221 T013)
 
 ## Dependencies
