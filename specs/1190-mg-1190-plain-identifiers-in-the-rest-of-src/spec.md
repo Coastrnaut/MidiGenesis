@@ -84,9 +84,10 @@ keep their bytes; a rename of any of them needs a versioned migration that still
 
 1. **Given** a file written with a `midigenesis.r6.*` schema id before the change, **When** it is read after, **Then**
    it is accepted as before.
-2. **Given** the command catalog page and the generated census pages, **When** they are regenerated after the change,
-   **Then** they equal the committed pages, or the committed pages are regenerated in the same change because their
-   text changed with the help text (US1) and their check passes.
+2. **Given** the generated census and relation pages, **When** they are regenerated after the change, **Then** they
+   equal the committed pages byte for byte.
+3. **Given** the command catalog page, **When** it is regenerated after the help-text change, **Then** the committed
+   page is that regenerated page and its check passes; its heading text (written by `studio_catalog.cpp`) is unchanged.
 
 ### Edge Cases
 
