@@ -3,8 +3,8 @@
 Rule (Codex 11.7.77): `ask` if the source passage asks for a behaviour or check; `record` if it records a historical
 event (a run, a result, a decision, a landed fix).
 
-Inputs: askrec-out-0/1/2.tsv (shard outputs), overridden by askrec-reread-328.tsv (Task 1) and anchor-corrections-2.tsv
-(Task 2).
+Inputs: askrec-out-0/1/2.tsv (shard outputs), overridden by askrec-reread-328.tsv (Task 1), askrec-reread-126.tsv
+(shard-1 ledger-proposal rows) and anchor-corrections-2.tsv (Task 2).
 
 ## Final counts over the 2,252 kept a-rows
 
@@ -26,6 +26,11 @@ Inputs: askrec-out-0/1/2.tsv (shard outputs), overridden by askrec-reread-328.ts
 entries, each read in full. Every one is a forward-looking feature or experiment brief, with a behaviour or question,
 acceptance scenarios and a detectable failure. None records a past event, so all stay `ask`. The evidence column now
 cites the full section or entry range. R-IDEA-1115 cites prompts.md:61, not an R6 heading, so it is not in this set.
+
+**Shard-1 ledger-proposal rows (askrec-reread-126.tsv): 126 rows, 0 changed.** These are R-IDEA-3101..3225 and 31702,
+which shard 1 classed from the entry's "name" line alone. Each entry is now read in full: 96 build, 21 experiment and 9
+research-only. Every entry gives a scope and acceptance for future work, and none records a past event. All stay `ask`,
+the R6-to-MG mapping matches id-map.json, and the evidence column cites the full entry range.
 
 **Task 2 (anchor-corrections-2.tsv): 37 rows, 6 class changes.**
 
