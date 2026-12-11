@@ -1,131 +1,111 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Rename top-level round test files
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/specs-r1` (spec folder `specs/1186-mg-1186-rename-top-level-round-test-files`)
 
-**Created**: [DATE]
+**Created**: 2026-12-10
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1186 (allocated from the engineering allocation draft, section F3; priority P2; kind new; batch R1).
+Owner, PM session 2026-12-10 18:14/18:15 EST: remove round wording from all live files, frozen kept. Scope as drafted:
+"tests/round3_*..round5_*.cmake and tests/r6_*.cmake (21 files) renamed by purpose; includes updated." Acceptance as
+drafted: "must match `governance.no_round_wording` = 0 in its area and `ctest -N` test count old = new". Predecessors:
+MG-1185 (the check and ratchet), MG-1033 (tests/r6 and tests/r7 capability moves; this feature uses the same purpose
+names) and research RP-233 (shared allow-list).
+
+Measured on `55de8ff06` (read-only): 22 top-level files carry a round marker, not 21: `round3_ux`, `round4_ai_flow`,
+`round4_ai_song`, `round4_docs`, `round4_online`, `round4_workspace`, `round5_campaign`, `round5_handoff`,
+`round5_journeys`, `round5_judge`, `round5_listening`, `round5_prompt_kit`, `round5_refused_plan`,
+`round5_register_planner`, `round5_song_album_guide`, `round5_songwriter_guide`, `r6_adherence`, `r6_campaign_guards`,
+`r6_metric_validity`, `r6_mock_provider`, `r6_registry_report`, `r6_screen` (all `.cmake`). 21 are included from
+`tests/CMakeLists.txt`; `round3_ux.cmake` is named from `tests/governance/CMakeLists.txt:417`. They register 54 tests,
+14 of whose names carry a round marker (for example `core.r6_adherence_planted`). Other readers of these paths: the
+ledger's recorded evidence (13 lines in `.autonomy/ledger.json`), `tests/repo_check/batches/r6-273.cmake` and
+`r6-274.cmake`, and dated records under docs/lab.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are engineers reading `tests/` (who should see what a file tests, not which round added it) and the gate,
+which must run exactly the same tests after the rename.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Purpose names for the 22 files (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+Each of the 22 files gets a name that says what it tests (for example `round5_judge.cmake` to a judge-tests name), and
+every include and live reader points at the new name.
 
-[Describe this user journey in plain language]
+**Why this priority**: these are the first files a reader of `tests/` meets.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: after the change no tracked top-level `tests/*.cmake` path carries a round marker, and the
+configured test list is the same set of names as before.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the renamed tree, **When** the round-wording inventory runs, **Then** no path row and no live line row
+   remains for the 22 renamed files' paths and their include lines.
+2. **Given** the trees before and after, **When** `ctest -N` lists the tests of a configured Release build, **Then**
+   the counts are equal and the sorted name lists are identical.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Old paths still resolve for records (Priority: P1)
 
-[Describe this user journey in plain language]
+Recorded evidence (ledger records, gate manifests, dated docs) still names the old paths. A committed old -> new path
+map lets anyone find the new file; recorded files are not rewritten.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: the ledger and gate manifests are evidence; they must stay byte-identical and still readable.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: every one of the 22 old paths appears exactly once in the map with an existing new path.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the map, **When** the check of this feature runs, **Then** each old path maps to exactly one tracked new
+   path and no new path is used twice.
+2. **Given** `mg_ledger validate` and `mg_ledger registration-unchanged` before and after, **When** both run, **Then**
+   both give the same result as before.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A test name inside a renamed file carries a round marker (14 names): names are evidence keys, so this feature does
+  not rename them; MG-1165 renames them with its old -> new name map. Those lines stay counted by the ratchet until
+  MG-1165.
+- `round3_ux.cmake` is named from the governance folder's CMake file while it lives in `tests/`: the plan confirms
+  whether that include is live; either way the name changes and the test count stays equal.
+- A file on the registration list or pinned by a recorded hash is not renamed (none of the 22 is expected to be; the
+  plan checks with mg_ledger and the allow-list before renaming).
+- A purpose name that collides with an existing file or with an MG-1033 capability name is refused; the plan picks
+  another.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: Each of the 22 files MUST be renamed (history-preserving move) to a name describing what it tests, with
+  no round marker; the content of each file MUST change only in comments and internal variable names that carry a
+  round marker.
+- **FR-002**: Every live include and reader of an old path (the two CMake include sites, `tests/repo_check/batches/
+  r6-273.cmake`, `r6-274.cmake` and any live doc) MUST point at the new path.
+- **FR-003**: The set of registered CTest names MUST be unchanged: `ctest -N` count old = new and the sorted name lists
+  identical. No CTest name or label is renamed here.
+- **FR-004**: A committed old -> new path map (two columns, one row per file, 22 rows) MUST ship with the change.
+- **FR-005**: Recorded and frozen files MUST NOT be edited: the ledger, gate manifests, gated specs/ folders, dated
+  docs/lab records and the 23 registration paths; `mg_ledger registration-unchanged` passes.
+- **FR-006**: After the change `governance.no_round_wording` MUST report 0 live matches for the paths of the 22 files
+  and their include lines, and the `tests` ratchet value MUST be lowered by the number of removed live lines.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Path map row**: old path, new path.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 0 top-level `tests/*.cmake` files carry a round marker after the change (22 before).
+- **SC-002**: Test count and names identical before and after (difference 0).
+- **SC-003**: 22 of 22 old paths resolve through the map.
+- **SC-004**: 0 bytes changed in recorded, frozen or registration files.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Purpose names follow MG-1033's capability names where one fits; otherwise a short plain name of what the file
+  checks.
+- The gate's `ctest -N` comparison uses the Release preset; Linux and macOS registration is the same file set.
+- Old test names stay until MG-1165; their lines count against the ratchet until then.
