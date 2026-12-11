@@ -1,1 +1,1 @@
-last_fully_read docs/lab/paper/evidence/literature/search-log-redteam-C09.jsonl:149  next 21
+last_fully_read docs/lab/paper/evidence/literature/search-log-redteam-C10.jsonl:227  next 22 (slice complete)
