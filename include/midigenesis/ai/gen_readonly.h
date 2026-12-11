@@ -51,8 +51,6 @@ std::optional<std::pair<std::string, std::string>> checkGenContext(const GenCont
 // The guard-family list `{"version":1,"families":[...]}`: sorted, unique, each family one of `known`; the file's sha256
 // must equal `expectedSha256` (64 lowercase hex). Error code gen.guard_list_invalid with the reason.
 Result<std::set<std::string>> parseGuardFamilyList(std::string_view bytes, std::string_view expectedSha256, const std::set<std::string>& known);
-// Every MetricSpec::family of the metric registry.
-std::set<std::string> registeredMetricFamilies();
 
 // Why a tool may not be offered on the GEN route ("" = offerable): metric_leak (metrics_catalog, evaluate_*),
 // not_read_only (declared side effect other than read/analyze), snapshot_read (other than validated_snapshot or

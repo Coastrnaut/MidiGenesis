@@ -3,7 +3,6 @@
 
 #include <algorithm>
 
-#include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/core/call_guard.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
@@ -75,12 +74,6 @@ Result<std::set<std::string>> parseGuardFamilyList(std::string_view bytes, std::
         first = false;
     }
     return out;
-}
-
-std::set<std::string> registeredMetricFamilies() {
-    std::set<std::string> f;
-    for (const auto& s : analysis::metricRegistry()) f.insert(s.family);
-    return f;
 }
 
 std::string genNotOfferableReason(const ClientTool& t) {

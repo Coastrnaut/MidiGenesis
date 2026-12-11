@@ -30,6 +30,11 @@ using namespace mg;
 
 namespace {
 
+std::set<std::string> registeredFamilies() {
+    std::set<std::string> f;
+    for (const auto& s : analysis::metricRegistry()) f.insert(s.family);
+    return f;
+}
 QString fixture(const QString& name) { return QStringLiteral(MG_FIXTURE_DIR "/gen1146/") + name; }
 QByteArray readBytes(const QString& path) {
     QFile f(path);
@@ -150,7 +155,7 @@ class TestGenReadonlyContext : public QObject {
         args += guard;
         return mgrv::run(args);
     }
-    std::set<std::string> known() { return ai::registeredMetricFamilies(); }
+    std::set<std::string> known() { return registeredFamilies(); }
 
 private slots:
     void init() {
@@ -401,7 +406,7 @@ private slots:
         QVERIFY(ai::guardedGenTool(allowed, nullptr, {}).handler(Json::object()).ok);
         // Every family of metricRegistry() is refused when listed alone.
         std::vector<std::string> unguarded;
-        for (const auto& fam : ai::registeredMetricFamilies()) {
+        for (const auto& fam : registeredFamilies()) {
             core::CallGuardScope scope("enumerate", {fam});
             (void)analysis::computeAllMetrics(c);
             bool seen = false;

@@ -179,3 +179,8 @@ No constitution violations.
   snapshot read `validated_snapshot`; `FullSongOptions::windowToolSet` lets the route supply the whole set. The GEN run
   uses one worker, since the guard scope is process-wide.
 - MG-1145's census test (k) now expects a `workspace_session` reader to be listed not offerable (FR-001).
+- Follow-up after the merge of main: metric_pitch.cpp, metric_interval.cpp and metric_seam.cpp are under the seam-contract
+  freeze (governance.r6_seam_contract_frozen), so those three families are guarded at their callers in
+  src/analysis/metric_registry.cpp (computeExtendedMetrics and detail::computeFamilyMetrics) and their sources stay
+  byte-identical. The list of known families (every MetricSpec::family) is built by the caller (real_validation), so
+  mg_ai gains no edge to analysis (governance.r8_module_edges).

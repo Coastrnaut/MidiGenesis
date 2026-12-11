@@ -2485,13 +2485,19 @@ std::string genRunRefusal(const QString& out) {
     return {};
 }
 
+// MG-1146: every MetricSpec::family of the metric registry (the names a guard-family list may use).
+std::set<std::string> registeredMetricFamilies() {
+    std::set<std::string> f;
+    for (const auto& s : analysis::metricRegistry()) f.insert(s.family);
+    return f;
+}
 // MG-1146: loads the pinned guard-family list; "" = loaded, else the gen.guard_list_invalid message (exit 7).
 std::string loadGuardList(GenSettings& g) {
     QFile f(g.guardPath);
     if (!f.open(QIODevice::ReadOnly)) return "gen.guard_list_invalid: the guard-family list cannot be read; nothing was sent";
     const QByteArray bytes = f.readAll();
     auto r = ai::parseGuardFamilyList(std::string_view(bytes.constData(), static_cast<std::size_t>(bytes.size())), g.guardSha256,
-                                      ai::registeredMetricFamilies());
+                                      registeredMetricFamilies());
     if (!r.ok()) return r.error().code + ": " + r.error().message + "; nothing was sent";
     g.deniedFamilies = r.value();
     return {};
