@@ -43,6 +43,27 @@ Names used below:
 - **OD-R8-15 audit row**: one row per changed test (test, change, reason, replacement), the record format of the
   every-test audit (MG-1163).
 
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: Does KPT-005 (the second independent planting) run once in the shared fixture or once in every shard? → A: once,
+  in the journal reference fixture, with the same planting, reference run, id and message; each shard then reads the
+  fixture's recorded KPT-005 verdict and fails with KPT-005 when it is missing or failed, so every shard's output still
+  carries the KPT-005 line (lead default; the per-shard repetition was 8 identical plantings of the same inputs).
+- Q: Which shards keep RUN_SERIAL after the split into 8? → A: the two shards that take over old shard 3's points
+  (3/8 and 7/8, names `_3` and `_7`), with MG-1197's written reason; under the 4-shard fallback only `_3`, as today
+  (lead default).
+- Q: Where do the old-to-new maps and the OD-R8-15 audit rows live? → A: in the feature folder,
+  `evidence/test-name-map.md` and `evidence/od-r8-15-rows.md`, committed in the same commit as each split, plus a
+  one-line pointer comment at each changed registration; MG-1163 takes the rows over (lead default).
+- Q: How are the planted failures produced for the proof? → A: by temporary mutation runs in the agent's slot (one
+  patched build per assertion family), with the patch, the failing output and the restored green run recorded in
+  `evidence/planted.md`; no test-only switch is added to the tests or the product (lead default).
+- Q: Is the census check that a copied template equals a fresh import part of every run, or a one-time proof? → A:
+  part of every run, once per song (one extra import per song against eleven removed), so a future copy problem fails
+  the test instead of passing silently (lead default).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Journal kill-point family without repeated plantings and reference runs (Priority: P1)
@@ -152,7 +173,8 @@ case fails with its expected id.
 - **FR-001**: A journal reference fixture test (FIXTURES_SETUP) MUST plant the template root once, run the reference
   run on a copy of it, and write the reference labels, the reference content root and the template for its dependents.
 - **FR-002**: The fixture MUST run KPT-005 exactly as today: a second independent planting, its own reference run, and
-  the comparison of the two reference content roots, with the same id and message.
+  the comparison of the two reference content roots, with the same id and message, and record the verdict; each shard
+  MUST fail with KPT-005 when that recorded verdict is missing or failed.
 - **FR-003**: Every kill-point shard and governance.r6_journal_atomic MUST declare FIXTURES_REQUIRED on the fixture, so a
   filtered run pulls the fixture in, and MUST copy the template into its own unique folder before any case.
 - **FR-004**: The kill-point family MUST run as 8 shards (`--shard K/8`): the old names keep K = 1..4
@@ -161,7 +183,7 @@ case fails with its expected id.
 - **FR-005**: The 8-shard layout MUST be accepted only after `ctest -R <journal family> --repeat until-fail:20 -j 24`
   passes while a build runs beside it; otherwise the family MUST stay at 4 shards (names and point lists as today) with
   the fixture saving only.
-- **FR-006**: The shards holding old shard 3's points MUST keep RUN_SERIAL with MG-1197's written reason; PROCESSORS 2,
+- **FR-006**: The shards holding old shard 3's points (`_3` and `_7` with 8 shards; `_3` with 4) MUST keep RUN_SERIAL with MG-1197's written reason; PROCESSORS 2,
   TIMEOUT 3600 and the pass expression MUST stay on every shard.
 - **FR-007**: governance.r6_journal_atomic MUST use the fixture's template, labels and reference root instead of its own
   planting and reference, with JAT-001..007 unchanged.
@@ -178,9 +200,11 @@ case fails with its expected id.
 - **FR-012**: The catalog sufficiency check MUST set up the `{project}` project once from the catalog recipe into a
   template and copy it per example, with the same examples, counts and EXPECT lines.
 - **FR-013**: Every split MUST ship its old-to-new map in the same commit, and every changed test MUST get an OD-R8-15
-  audit row (test, change, reason, replacement) in the feature's evidence, handed to MG-1163.
+  audit row (test, change, reason, replacement) in `evidence/test-name-map.md` and `evidence/od-r8-15-rows.md` of this
+  feature folder, with a one-line pointer comment at each changed registration; MG-1163 takes the rows over.
 - **FR-014**: For each assertion family named in User Story 4, a planted failure MUST still fail with its id or
-  message.
+  message, shown by temporary mutation runs recorded in `evidence/planted.md` (patch, failing output, restored green
+  run); no test-only switch is added.
 - **FR-015**: No timeout, sleep that is an assertion (kill windows, probe windows) or retry MUST change; no fixture
   content or hash MUST change; Windows outputs stay byte-identical.
 - **FR-016**: Rows #6-#9 of the prep table (theory_fixtures_manifest, runner_failure_standins, repo_check_helpers,
