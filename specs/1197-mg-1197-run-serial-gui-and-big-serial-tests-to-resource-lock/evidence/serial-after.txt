@@ -1,6 +1,6 @@
 registered tests: 2330
-RUN_SERIAL tests: 74
-serial wall (sum of CTestCostData averages, s): 2357.5
+RUN_SERIAL tests: 79
+serial wall (sum of CTestCostData averages, s): 2414.9
 no cost data: 7 (test_real_run_parity, test_real_validation_authz, test_real_validation_budget, test_real_validation_leaks, core.r8_reliability_crash_loop, core.r8_reliability_crash_paused, core.r8_reliability_process_tree)
 
 cli.r6_bench_smoke	17.4605
@@ -62,6 +62,10 @@ test_real_validation_budget	-
 test_real_validation_connect	3.61899
 test_real_validation_leaks	-
 test_refused_plan_archive	1.32808
+test_responsive_layout	7.08459
+test_responsive_layout_150	7.43164
+test_responsive_layout_200	7.70561
+test_review_hub	8.84453
 test_sandbox	9.2282
 test_workspace_archive	0.847832
 test_workspace_archive_import	0.575764
@@ -74,6 +78,7 @@ test_workspace_persistence_e2e	4.69763
 test_workspace_portable_transcripts	0.599158
 test_workspace_powerloss	10.7308
 test_workspace_restore	0.803063
+usability.task_success_smoke	26.3252
 workspace.album_cli	3.57978
 workspace.round5_cli_journey	2.13485
 workspace.ws_cli_process	2.00199
