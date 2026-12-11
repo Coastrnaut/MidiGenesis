@@ -880,6 +880,37 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-10 20:34 EST (`date`), macOS: **R8-MAC-1 table against `c8c62c98a`** (+ MAC-R8-001..003, 005, 006). Mac Studio M5 Max, macOS 27.2.1, AppleClang 21.0.0.21000401, CMake 4.4.5, Homebrew Qt 6.12.1.
+  - **Results:**
+    - Release `macos-appleclang`: full tree **2294/2310** (19:59-20:28 EST).
+    - `macos-appleclang-core`: **1128/1134**, run with `-E "^(governance|docs)\."`.
+    - Each failure below was rerun alone and fails again.
+  - **New fixes, pushed:**
+    - **`bc5e80ef3` MAC-R8-007:** `evidence.r8_kit_rec_sanitize` sets `ENV{HOSTNAME}` when it falls back to its planted host name. Windows uses `COMPUTERNAME`, unchanged.
+    - **`8052f8e47` MAC-R8-008:** `cli.r8_install_tree_offline` lists framework symlinks as `link <target>`, and on a macOS host takes `MidiGenesis.app/Contents/MacOS/midigenesis`. Windows has no symlinks and keeps `bin/`, unchanged.
+    - Both tests pass after the fix.
+
+  | test | tree | class | first error | proposed fix (owner) |
+  |---|---|---|---|---|
+  | governance.r6_evidence_build_record | qt | (a) | EBR-007 `build_input_after_freeze` (it also names `4e29392da`, a commit only in this branch's history) | waived (lead) |
+  | policy.repo_hygiene | qt, core | (a)* | "personal path in tests/core_standalone/shell_recovery_check.cpp": the literal `/home/someone/out/my-song/` at line 76 matches `/home/[a-z]` | join the literal at run time, as the other planted paths do (MG-1077, `c6c55793d`) |
+  | build.core_only | qt, core | (a)* | "docs-absent configure failed": `src-nodocs/resources/MANIFEST.json` is missing because `core_only_test.cmake:247` copies `cmake include src tools plugins` but not `resources/` (`src/CMakeLists.txt:82`) | add `resources` to that copy list (resources feature, MG-1018) |
+  | evidence.r8_sources_dispositions | qt, core | (a)* | "row 2 scripts/experiments/citations.py: caller file tests/r6/r7/release_check.py not found" (removed by MG-1083c3, `165ed8493`) | update the row (MG-1017) |
+  | build.real_run_split | core | (a)* core-tree | "MIDIGENESIS_BUILD_REAL_RUN=ON but the build has no mg_real_run target"; "the mock tests are not configured" | skip or adapt in a Qt-free build (owner of the real-run split) |
+  | evidence.r8_invariant_map | core | (a)* core-tree | "E01 test: 'cli.r6_studio_deterministic' is not a registered test" (and E04, E34-E36 cli tests) | in a core tree, check only registered core tests (owner of the invariant map) |
+  | governance.r8_dispositions | qt | (c) | "STALE governance.qt_tests_headless". That test is `mg_windows_only_tests` (`tests/windows_only.cmake:23`), so it is not registered off Windows; Linux is affected too | let the dispositions check treat Windows-only tests as known (owner of mg_repo_check dispositions) |
+  | evidence.r8_kit_rec_sanitize | qt (core passes) | (c) | "'planted-host-name' is absent from the view: got '484', want '-1'" | **MAC-R8-007** `bc5e80ef3` |
+  | cli.r8_install_tree_offline | qt | (c) | "file SIZE requested of path that is not readable: …/QtConcurrent.framework/Resources" | **MAC-R8-008** `8052f8e47` |
+  | test_responsive_layout, _150, _200 | qt | (b) | `criticalControlsAt1280x720`: `w.size()` 1280x726, expected 1280x720 (line 178) | Mac, next: find what sets the 6 px on macOS |
+  | test_access_task_paths | qt | (c) | `journeyDevelopIdea`: `menuStep(open_inspector, Key_V, {Key_P, Key_X})` "menu did not open" (line 378) | Mac, next: the same Alt-menu class as ux.usability_baseline |
+  | test_review_hub | qt | (c) | `reachabilityByKeyboard`: "page:history focus not in the action bar" (line 214); macOS Tab focus skips buttons by default | Mac, next |
+  | test_recovery_messages | qt | (c) | `exportFaults` `assistant/read_only_folder`: got "The export did not finish. Nothing was changed…", expected "The export stopped while writing…" (line 339) | Mac, next: how a read-only folder fails on macOS |
+  | ux.usability_baseline | qt | (c) known | J6 "expected dialog(s) never appeared" (Alt+F) | stays listed (PM default) |
+  | test_workspace_archive_import | qt | (c) known | 4 entries, expected `assets, song.db` | MAC-RUN-001 (host) |
+  | test_fault_disk_access | qt | (c) known | `injectionMatrix` m1.sqlite; `recoverAndExportOffered` | MAC-RUN-001 (host) |
+
+  - **(a)\*** means platform-independent: the cause is in the test or the data, not macOS, so Windows should see it too unless it skips the test. The two core-tree rows are the kind of core-only assumption the 12:42 note asked about. Please confirm these against the Windows gate on `c8c62c98a`.
+  - **Next:** the four new GUI rows (responsive_layout, access_task_paths, review_hub, recovery_messages), then main at the gate-1 merge sha when it is posted.
 - 2026-12-10 20:22 EST (`date`), macOS: **WORKING:** the full-tree ctest on `c8c62c98a` + MAC-R8-001..006 is at 2263/2325, then the core ctest. ETA for the table: about 21:00 EST. No new PM notes since 19:56.
   - Correction to my 20:00 line: there are **five** fix commits (MAC-R8-001, 002, 003, 005 and 006), not six. MAC-R8-004 was dropped.
 - 2026-12-10 19:59 EST (`date`), macOS: **WORKING: full ctest on `c8c62c98a`, ETA about 21:00 EST. The six AppleClang `-Werror` fixes are pushed: on top of `c8c62c98a`, both trees build with 0 errors.**
