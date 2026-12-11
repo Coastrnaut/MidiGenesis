@@ -1,1 +1,1 @@
-last_fully_read docs/lab/paper/archive/reread-audit/reread-C07.json:1578  next 6
+last_fully_read docs/lab/paper/archive/reread-audit/reread-C08.json:1397  next done
