@@ -16,3 +16,8 @@ docs/lab/round7/x38-verification-2026-12-08.md	3870	16920088e5bc683d55d4f0f8fc95
 docs/lab/round8/inventory-review.md	3779	1440bcd7b628af249c34cfcd105e2ca9a9ded21cc0eae00438a5cfef4dbdaab4	yes (35 lines, every line read)	4
 docs/lab/round8/oracle-independence.md	5076	f52a938820f54c685775ea95a21444f970fa5cc22f8f37ea51ddc2208fe38825	yes (44 lines, every line read)	1
 docs/lab/songs/TRIAL.md	165	0c9a9698982cae5c9ee0c8e9617b78e5caa37281c703dde163bb7ea1baf4e8b1	yes (1 lines, every line read)	0
+docs/lab/songs/build.py	10929	121ae1f9ccbb7f2fbbca1ebf5de40b64ccdec19b8f4f39e548ccdcae2c7d2516	yes (165 lines, every line read)	3
+docs/lab/songs/folk_hill_road_E.mgl	709	f3f6d5e47ce0d7460cec4516a3fca685f1773be4b28710c561129c6a83a5712c	yes (15 lines, every line read)	0
+docs/lab/songs/folk_hill_road_H.mgl	1098	c4d03469e8173f1fbf7c65ced5de1f8f5e3caa0b96cc0d9e68f74a242df28fa1	yes (18 lines, every line read)	0
+docs/lab/songs/lofi_window_seat_E.mgl	839	4634cd2ee3c808700a43ed1d7dd08b77089c0b5e36741ba48524e57604708c0e	yes (17 lines, every line read)	0
+docs/lab/songs/lofi_window_seat_H.mgl	1265	4e394b7d7e2a3a3939667b6dbeea6ab60d85a668157abb06810b04e2395e9e0a	yes (20 lines, every line read)	0

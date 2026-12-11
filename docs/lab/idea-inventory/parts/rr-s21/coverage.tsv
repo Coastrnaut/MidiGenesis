@@ -6,3 +6,4 @@ docs/lab/round6/tools/blocks/a6_cost_critique.py	48307	29ab23034b5c5a449306c66bd
 docs/lab/round6/tools/blocks/a8_mgl_theory.py	77170	bfa4ead4eac30f47e72610cb9b005671d9b9378ea9040588fc008a93162a3044	yes (809 lines, every line read)	19
 docs/lab/round6/tools/blocks/a9_agent_session_harness.py	42601	185c3675a3b77bcfdbf8b8cc70478bf9cf6c77e5e7ec31331c6a65ff849c5c5d	yes (454 lines, every line read)	10
 docs/lab/round6/tools/build_proposal.py	81174	00b554ed797ffc950a22863f80d5c72460cb507d250d9804ed69e3d906b4f3a9	yes (1210 lines, every line read)	15
+docs/lab/round6/tools/power_recheck.py	42465	4756361ef647ecb06acb292464bd1cc6848bdf1b945164110fd22ccd01a1bc6d	yes (839 lines, every line read)	3

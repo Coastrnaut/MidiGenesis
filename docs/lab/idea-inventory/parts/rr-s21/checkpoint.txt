@@ -1,1 +1,1 @@
-last_fully_read docs/lab/round6/tools/build_proposal.py:1210  next 8
+last_fully_read docs/lab/round6/tools/power_recheck.py:839  next done

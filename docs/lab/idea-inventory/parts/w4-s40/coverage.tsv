@@ -7,3 +7,9 @@ docs/lab/paper/evidence/literature/search-log-redteam-C12.jsonl	20567	da6676f02f
 	246	5d56a2459ef16feae4f3563583d3ccc5ad0e9c39dc07211572da7de08dd445f2	yes (JSONL, 1-121 (file already multi-line JSON) lines, every record read in consecutive ranges)	121
 docs/lab/paper/evidence/literature/search-log-redteam-C13.jsonl	74308	2236fb33cfe122f31fd6b0a85f3ab607d95b50d268176966e1bf464db5334c2e	yes (JSONL, 236 lines, every record read in consecutive ranges)	0
 	246	5d56a2459ef16feae4f3563583d3ccc5ad0e9c39dc07211572da7de08dd445f2	yes (JSONL, 1-50 (file already multi-line JSON) lines, every record read in consecutive ranges)	50
+	246	5d56a2459ef16feae4f3563583d3ccc5ad0e9c39dc07211572da7de08dd445f2	yes (JSONL, 1-95; 96-250; 251-370; 371-471 (file already multi-line JSON) lines, every record read in consecutive ranges)	471
+	246	5d56a2459ef16feae4f3563583d3ccc5ad0e9c39dc07211572da7de08dd445f2	yes (JSONL, 1-66 (file already multi-line JSON) lines, every record read in consecutive ranges)	66
+docs/lab/paper/evidence/literature/search-log-redteam-C14.jsonl	119670	4e4ffe8b80ea1c5e260a183f78e3203ece5b64b6739bd75c1cd52fe40053f8d5	yes (JSONL, 198 lines, every record read in consecutive ranges)	0
+	246	5d56a2459ef16feae4f3563583d3ccc5ad0e9c39dc07211572da7de08dd445f2	yes (JSONL, 1-64 (file already multi-line JSON) lines, every record read in consecutive ranges)	64
+docs/lab/paper/evidence/literature/search-log-redteam-C15.jsonl	27250	289a61da7557d4fe5ce233e60ed43ec1c476ebdb4a53f105463f6852e301c17f	yes (JSONL, 135 lines, every record read in consecutive ranges)	0
+docs/lab/paper/evidence/literature/search-log-redteam-C16-R2.jsonl	10351	dd73554089a96226a858e82cc92fd3b1428a1c9975bcf843cafe240914f8d4ca	yes (JSONL, 46 lines, every record read in consecutive ranges)	0

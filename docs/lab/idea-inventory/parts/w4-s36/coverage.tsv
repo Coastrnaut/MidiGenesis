@@ -1,3 +1,4 @@
 path	bytes	sha256	read_in_full	ideas_found
 docs/lab/paper/evidence/literature/screening-redteam-C16-R2.csv	55060	95c6580cf420c9dcebe9cf69d660ae22a555fca551258a9177c32a95ccabe7ac	yes (373 lines, every record read in consecutive ranges)	4
 docs/lab/paper/evidence/literature/screening-redteam-C16.csv	198009	c69b8f7343afbef107fefbeb4056d45dbd68c5b3d51be8fe8c0a4e8ac968c33b	yes (996 lines, every record read in consecutive ranges)	5 new (R-IDEA-23604..23608) plus sources added to R-IDEA-23600, 23601, 23603
+docs/lab/paper/evidence/literature/screening-redteam-C17.csv	141797	cfb6048563c0b95b27061bf2d0f46f04b4034d5e4f8feddd7c3851ed25bcfce3	yes (720 lines, every record read in consecutive ranges)	7 new (R-IDEA-23609..23615) plus sources added to R-IDEA-23607
