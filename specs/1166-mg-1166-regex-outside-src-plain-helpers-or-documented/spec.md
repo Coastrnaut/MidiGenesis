@@ -135,31 +135,44 @@ gives the same output on its planted inputs before and after.
   comment and tests.
 - **FR-003**: Each allowlist entry MUST name the file and the use, a plain-English comment of what it accepts, and one
   example input it accepts.
-- **FR-004**: `governance.regex_budget` MUST fail on any pattern use outside the allowlist, on an allowlist larger than
-  its recorded size, and on an entry missing its comment or example; it MUST report the allowlist size.
+- **FR-004**: `governance.regex_budget` (run as `mg_repo_check regex-budget`) MUST fail on any pattern use outside the
+  allowlist, on an allowlist whose row count differs from its `size N` line or whose N is larger than the N on the
+  merge base (the recorded size; a commit may lower N, never raise it), and on an entry missing its comment or example;
+  it MUST report the allowlist size. It exits 0 with no findings, 1 with findings and 2 on a bad option or an
+  unreadable allowlist, and finishes in under 30 seconds.
 - **FR-005**: Every converted check MUST give identical verdicts and output on planted pass and fail inputs before and
-  after the conversion.
+  after the conversion. The planted inputs MUST include each input on which the plain replacement could behave
+  differently from the pattern (for example an empty string, a trailing separator, mixed case). Each conversion is
+  recorded in the feature's `evidence/conversions.tsv` (path, sites, planted inputs, output sha256 before and after).
 - **FR-006**: Every check or tool that reads docs/lab MUST have an English description of what it reads and what makes
   it fail, kept beside the check.
 - **FR-007**: The engineering-owned eng-support Python tools that read docs/lab MUST use plain string steps; tools that
-  do not read docs/lab are listed and routed to MG-1099.
+  do not read docs/lab are not changed here: they are routed to MG-1099 and their uses are allowlisted under FR-014.
 - **FR-008**: The 23 registration paths MUST stay byte-identical and the repath.cpp registration list MUST NOT be
   edited.
-- **FR-009**: Frozen or pinned scripts MUST NOT be edited; they are listed as frozen in the check's report.
+- **FR-009**: Frozen or pinned scripts MUST NOT be edited; they are listed as frozen in the check's report. The
+  generated, vendored and frozen paths the check skips are held in one plain list
+  `tools/repo_check/regex-skip-paths.txt` (`path<TAB>reason`, reason `generated`, `vendored` or `frozen`); a listed path
+  that does not exist fails the check. The eng-support tools are checked against every `*frozen.json` before editing.
 - **FR-010**: The check MUST have planted fixtures: a new pattern use, a grown allowlist, an entry without a comment,
   an entry without an example, and a pattern string inside test data (passes).
 
 - **FR-011**: A pattern use MUST be counted as: each C++ construction of or call on the standard pattern library; each
   CMake `MATCHES` test and `REGEX` argument of `string`, `list(FILTER ...)` and `file(STRINGS ...)`; each Python call on
-  the `re` module; comment-only lines and pattern text inside test data MUST NOT count.
+  the `re` module; comment-only lines and pattern text inside test data MUST NOT count. Test data means files under any
+  `fixtures/` or `planted/` folder and files whose name contains `.expected`. A CMake `MATCHES` whose capture groups
+  (`CMAKE_MATCH_<n>`) are read afterwards MAY be allowlisted. The baseline count is re-taken with this rule before any
+  conversion and recorded in `evidence/baseline.txt`.
 - **FR-012**: The allowlist MUST be the single file `tools/repo_check/regex-allowlist.tsv` with first line `size N` and
-  columns `path function comment example`, entries identified by file and enclosing function.
+  columns `path function comment example`, entries identified by file and enclosing function. For an entry routed to
+  MG-1099 (FR-014) the comment starts with `MG-1099:` followed by what the use accepts in words, and the example is
+  still required.
 - **FR-013**: Docs/lab-reading checks MUST be the set found by MG-1006's docs-read trace, each with a header comment and
   a row in `tools/repo_check/docs-lab-readers.md`; a traced reader without a row MUST fail the budget check.
 - **FR-014**: `docs/lab/eng-support/tools/*.py` MUST be scanned; tools routed to MG-1099 MAY be allowlisted only with the
   reason "MG-1099".
-- **FR-015**: The plain text steps MUST live in one Qt-free shared library usable from src, tools and tests; no new
-  Python file is added.
+- **FR-015**: The plain text steps MUST live in one Qt-free shared library usable from src, tools and tests
+  (`include/midigenesis/core/plain_text.h` in mg_core, beside MG-1032's simple ids); no new Python file is added.
 
 ### Key Entities
 
@@ -171,16 +184,21 @@ gives the same output on its planted inputs before and after.
 
 ### Measurable Outcomes
 
-- **SC-001**: 0 pattern uses outside the allowlist in tools/, tests/, cmake/ and src/.
-- **SC-002**: The allowlist size is reported, is below the baseline count, and never increases afterwards.
+- **SC-001**: 0 pattern uses outside the allowlist in tools/, tests/, cmake/ and the eng-support tools, and in src/
+  once MG-1032 has landed (until then src/ uses are listed in the report as owned by MG-1032 and do not fail).
+- **SC-002**: The allowlist size is reported, is below the baseline count recorded in `evidence/baseline.txt`, and
+  never increases afterwards (FR-004).
 - **SC-003**: 100% of allowlist entries have a comment and an example.
 - **SC-004**: 100% of converted checks give identical output on their planted inputs.
 - **SC-005**: 100% of docs/lab-reading checks have an English description.
-- **SC-006**: 0 changed bytes in the 23 registration paths.
+- **SC-006**: 0 changed bytes in the 23 registration paths; uses inside them are reported as protected and do not fail
+  the check.
 
 ## Assumptions
 
 - MG-1032 handles src/ under the same rules; this feature adds tools/, tests/ and cmake/ and owns the shared check.
+- MG-1006's docs-read trace output (its committed reader list) and RP-227's per-site table on research/paper are read as
+  input files at implement time; neither is a ledger edge.
 - MG-1028 has removed dead checks first, so dead code is not converted.
 - The RP-227 per-site table is the input for the eng-support Python; research's own Python (b56, b104) and the
   scripts/experiments sites (MG-1170) are not in scope.
