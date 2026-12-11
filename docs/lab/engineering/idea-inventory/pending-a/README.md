@@ -35,7 +35,7 @@ No failure is recorded anywhere: every amendment is a proposed test. Where a rea
 | MG ids they bind to | 96 (all ledger state `pending`, 0 attempts) |
 | Rows covered by a named discriminating test | 145 (144 covered, 1 covered-part) |
 | Rows needing an amendment | 52 (40 amend, 12 covered+amend) |
-| Amendment rows drafted | 52, on 38 MG ids (47 no-discriminating-test, 5 scope-missing) |
+| Amendment rows drafted | 54, on 38 MG ids (47 no-discriminating-test, 5 scope-missing, plus AM-01b and AM-02b from Codex 11.7.77) |
 | a-rows with verdict_impl unknown (partial) | 6 rows: MG-792 x2, MG-807 x1 (pending, 1 attempt, no gate evidence); MG-876 x3 |
 | Blocked | 1 MG id (MG-876, ledger state `blocked`), 3 rows |
 
