@@ -1,0 +1,4 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/evidence/literature/search-log-C12.jsonl	19766	d1d28c5069c68bfb239b4126e891aa03cc0cf51af190fc2cdd1ba1757a22e1ca	yes (lines 1-63, every record)	R-IDEA-23900
+docs/lab/paper/evidence/literature/search-log-C13.jsonl	21074	27f726e9a5dbfed818f60d2db79ec86272a171eaf34ff4f04d9ffb693e6dd04c	yes (lines 1-62, every record)	R-IDEA-23900, R-IDEA-23901, R-IDEA-23903
+docs/lab/paper/evidence/literature/search-log-C14.jsonl	23361	9f5c2bb4d4520d34e7a6bfea18bda63436ee0051ec50b3fdbb3e909864ae5851	yes (lines 1-72, every record)	R-IDEA-23900, R-IDEA-23901, R-IDEA-23902

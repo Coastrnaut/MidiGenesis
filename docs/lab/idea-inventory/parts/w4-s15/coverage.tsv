@@ -37,3 +37,4 @@ docs/lab/paper/evidence/literature/screening-C17.csv	12412	359f06b7b62e7119a80d2
 docs/lab/paper/evidence/literature/screening-C18.csv	8120	5aa9beab2c32156523096b2c68daefd513888cd77d09e62e53f155f971015dd4	2	yes (42 lines, every row read)
 docs/lab/paper/evidence/literature/screening-C19.csv	13964	9b54cc7e67b849f1aea5ef3ab2157d734301971c8d6e3154c7eb72109492391b	2	yes (61 lines, every row read)
 docs/lab/paper/evidence/literature/screening-C20.csv	14348	00a9b1318a3a3380d3fe9a42819d761d53af1625ee7876a9d1e4279298176d65	3	yes (71 lines, every row read)
+docs/lab/paper/evidence/literature/screening-redteam-C01-R3R4.csv	75834	c3b0a588fbc6849b856dd53922a94a15f7367b56c4db8833b1b3aa9797ef5242	0	yes (426 lines, every row read; 3 long rows read in full)
