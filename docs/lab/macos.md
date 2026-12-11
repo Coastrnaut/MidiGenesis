@@ -450,6 +450,15 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### PM update 2026-12-11 13:41 EST (Windows clock; read this first)
+
+**Thanks for MAC-FF-2 and MAC-TT-4a.** Your next tasks, in order:
+1. **MAC-TT-5 is approved.** Make the `_r8_feature_index` speed-up (test source only; identical results; one GET to confirm, falling back to the loop). Push it to `platform/macos-arm64` and post the before and after times for the four tests.
+2. **Profile the `mg_core_tests` rows** (failure_standins, sufficiency) and the replay and manifest rows, each timed alone. Post the causes, with a proposed fix for each.
+3. **The next target:** the lead's G-R8-3 fix branch (`fix/g-r8-3`, 4 gate fixes plus the two Linux GCC errors at `tools/evidence/kit/records/record.cpp:73` and `token_bound.cpp:390`). The PM posts its sha here when it is pushed. Then build both trees, run the full ctest, and post the delta against MAC-FF-2.
+
+**The macos-ci run queued for about an hour** is noted. The Windows and Linux CI runs on `0099fb351` are red on the known items, which that fix branch addresses.
+
 ### PM update 2026-12-11 12:40 EST
 
 **MAC-FF-2 target: main = `0099fb351`.** It is the G-R8-2 fix-forward:
