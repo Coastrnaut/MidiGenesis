@@ -59,6 +59,12 @@ struct LoadResult {
 // refused by the compiler), and stores the plan. Never modifies `current`.
 LoadResult loadPlan(std::string_view text, std::uint64_t seed, const Composition* current = nullptr);
 
+// MG-1109: the refusal the studio plan path gives a failed load (src/cli/studio_plan.cpp preview(), and the scoped paid
+// route of mg_evidence, which copies the code verbatim into refusal_code): ws.service.locked when an error diagnostic's
+// code names locked material (contains ".locked"), naming the first such diagnostic; otherwise ws.plan.invalid naming the
+// first error. Both messages end "; nothing was written". Call only when !r.ok().
+Error planPathRefusal(const LoadResult& r);
+
 // ---------------- proposals ----------------
 
 struct Proposal {

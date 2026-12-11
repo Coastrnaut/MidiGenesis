@@ -53,8 +53,7 @@ or has a glossary entry.
 
 **Acceptance Scenarios**:
 
-1. **Given** the glossary and the maintained-doc list, **When** the check runs, **Then** every abbreviation of two or
-   more capital letters found in a listed doc resolves to a glossary entry or to a first-use definition in that doc,
+1. **Given** the glossary and the maintained-doc list, **When** the check runs, **Then** every abbreviation (FR-005 rule) found in a listed doc resolves to a glossary entry or to a first-use definition in that doc,
    and the check passes.
 2. **Given** a planted doc in the list that uses an abbreviation with no glossary entry and no first-use definition,
    **When** the check runs, **Then** it fails and names the doc, the line and the term.
@@ -121,16 +120,25 @@ or adding a term, is a one-line change. Research docs are added later through RP
 - **FR-001**: The repository MUST have exactly one shared glossary of project terms, `docs/glossary.md`, owned by the
   lead, with one `## Term` entry per term: the term, a plain definition of at most 40 words, and an optional link.
 - **FR-002**: The glossary MUST cover at least X06, T6, EBR, gate, batch gate, slot, build token, test token, ledger,
-  MGL, MCP, round, Spec Kit and every other abbreviation found by the check in the listed docs at delivery.
+  MGL, MCP, Spec Kit and every other abbreviation found by the check in the listed docs at delivery. "Round" is not a
+  glossary entry: round wording leaves live files (MG-1184..1195), and the dated records that keep it are explained by
+  `docs/lab/history-words/README.md`.
 - **FR-003**: Glossary definitions MUST contain no regular-expression pattern and no abbreviation that is not itself in
   the glossary.
 - **FR-004**: The repository MUST have one maintained-doc list (`tests/docs/jargon/maintained-docs.txt`) naming every engineering-owned doc and README the check
-  covers; paths are plain repository paths, one per line, no wildcard patterns.
-- **FR-005**: The check `docs.jargon_check` MUST find every abbreviation of two or more capital letters in the prose of
-  each listed doc and fail unless it is defined at or before its first use in that doc or has a glossary entry.
-- **FR-006**: The check MUST skip inline code, code blocks, link targets, ids of the form letters-dash-digits, and a
-  fixed short allow-list of ordinary capitalised words kept beside the glossary.
-- **FR-007**: The check MUST fail when the first section of any listed README lacks a line starting `What this is:` or
+  covers; paths are plain repository paths, one per line, no wildcard patterns. The first list holds every tracked
+  `README.md` outside `specs/` and `docs/lab/`, every `docs/*.md` and `docs/<folder>/*.md` outside `docs/lab/`, and the
+  living (not dated) files of `docs/lab/engineering/` that the lead names; research docs join through RP-224.
+- **FR-005**: The check `docs.jargon_check` MUST find every abbreviation in the prose of each listed doc and fail
+  unless it is defined at its first use in that doc or has a glossary entry. An abbreviation is a word of two or more
+  characters that starts with a capital letter and has no lower-case letter after a trailing plural `s` or possessive
+  `'s` is removed (EBR, MGL, X06, T6). It is defined at first use when that first occurrence is written as
+  `TERM (plain expansion)` or `plain expansion (TERM)`. Glossary lookup compares the base term with the `## Term`
+  headings exactly (same capitals).
+- **FR-006**: The check MUST skip inline code, code blocks, link targets, HTML comments, ids of the form
+  letters-dash-digits, and the words in the short allow-list `tests/docs/jargon/allowed-words.txt` (ordinary
+  capitalised words such as README, TODO, OK, and all-caps headings).
+- **FR-007**: The check MUST fail when the first section (the text before the second heading line) of any listed README lacks a line starting `What this is:` or
   a line starting `How to run it:`, or contains a regular-expression pattern: a test-runner `-R`/`-E` option with an
   argument, or an argument containing `^`, a trailing `$`, `\.`, `.*` or a `[...]` character class.
 - **FR-008**: The check MUST fail on a listed path that does not exist.
@@ -143,6 +151,11 @@ or adding a term, is a one-line change. Research docs are added later through RP
   glossary links and opening sections.
 - **FR-012**: The check MUST be readable with basic programming skills: its rules are plain string steps, with no
   regular expressions in the check itself.
+- **FR-013**: The check (`mg_repo_check jargon`) MUST exit 0 with no findings, 1 with findings, and 2 on a bad option
+  or an unreadable list, glossary or allow-list file.
+- **FR-014**: A glossary entry that no listed doc uses MUST be reported as a note (`unused glossary entry: <Term>`)
+  without failing.
+- **FR-015**: The real-tree check MUST finish in under 10 seconds.
 
 ### Key Entities
 
@@ -155,13 +168,14 @@ or adding a term, is a one-line change. Research docs are added later through RP
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% of abbreviations in the listed docs resolve to the glossary or a first-use definition (0 findings on
-  the delivery commit).
+- **SC-001**: 100% of abbreviations in the listed docs resolve to the glossary or a first-use definition
+  (`mg_repo_check jargon` reports 0 findings on the delivery commit).
 - **SC-002**: 100% of listed READMEs open with "what this is / how to run it" and 0 regex patterns in their first
   section.
 - **SC-003**: Each of the 3 planted negative cases makes the check fail with a message naming the planted file and line.
 - **SC-004**: A reader with basic programming skills can answer "what does this folder do and how do I run it" from
-  the first section of any listed README in under 2 minutes (checked by the MG-1094 beginner walkthrough).
+  the first section of any listed README in under 2 minutes (checked by the MG-1094 beginner walkthrough, not by this
+  feature's tests).
 
 ## Assumptions
 

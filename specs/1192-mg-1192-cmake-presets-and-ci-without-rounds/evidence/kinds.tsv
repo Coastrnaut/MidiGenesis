@@ -1,0 +1,167 @@
+path	line	term	kind	action
+.github/macos/known-test-failures-core.txt	5	r6_	2	test or sub-command name, waits for MG-1165 map
+.github/workflows/linux-ci.yml	1	round	1	reworded
+.github/workflows/linux-ci.yml	176	round7	1	reworded
+.github/workflows/linux-ci.yml	183	r7_	2	test or sub-command name, waits for MG-1165 map
+.github/workflows/linux-ci.yml	191	r8f	1	reworded
+.github/workflows/linux-ci.yml	198	r7_	2	test or sub-command name, waits for MG-1165 map
+.github/workflows/linux-ci.yml	309	r7_	2	test or sub-command name, waits for MG-1165 map
+.github/workflows/linux-ci.yml	6	r7_	2	test or sub-command name, waits for MG-1165 map
+.github/workflows/macos-ci.yml	230	r7_	2	test or sub-command name, waits for MG-1165 map
+.github/workflows/macos-ci.yml	241	r8f	1	reworded
+.github/workflows/macos-ci.yml	424	r6_	2	test or sub-command name, waits for MG-1165 map
+.github/workflows/macos-ci.yml	427	r6_	2	test or sub-command name, waits for MG-1165 map
+.github/workflows/macos-ci.yml	436	r8f	1	reworded
+.github/workflows/windows-ci.yml	113	r6	4	kept path (MG-1195 / test-folder features)
+.github/workflows/windows-ci.yml	113	r7	4	kept path (MG-1195 / test-folder features)
+.github/workflows/windows-ci.yml	161	r6	4	kept path (MG-1195 / test-folder features)
+.github/workflows/windows-ci.yml	161	r7	4	kept path (MG-1195 / test-folder features)
+.github/workflows/windows-ci.yml	162	r7_	2	test or sub-command name, waits for MG-1165 map
+.github/workflows/windows-ci.yml	163	r6_	2	test or sub-command name, waits for MG-1165 map
+.github/workflows/windows-ci.yml	473	round	1	reworded
+CMakeLists.txt	3	r6	1	reworded
+CMakeLists.txt	37	round	1	reworded
+CMakeLists.txt	47	r6_	2	test or sub-command name, waits for MG-1165 map
+CMakeLists.txt	71	round	1	reworded
+CMakeLists.txt	76	round	1	reworded
+CMakePresets.json	105	r8f	1	reworded
+CMakePresets.json	127	round	1	reworded
+cmake/GateEvidence.cmake	1	r6	1	reworded
+cmake/MidiGenesisBuildProvenance.cmake	1	r6	1	reworded
+cmake/MidiGenesisBuildProvenance.cmake	10	r6_	2	test or sub-command name, waits for MG-1165 map
+cmake/MidiGenesisCompilerFlags.cmake	55	round	1	reworded
+cmake/MidiGenesisCompilerFlags.cmake	56	round	1	reworded
+cmake/MidiGenesisCompilerFlags.cmake	57	r7_	2	test or sub-command name, waits for MG-1165 map
+cmake/MidiGenesisCompilerFlags.cmake	71	round	1	reworded
+cmake/MidiGenesisCompilerFlags.cmake	95	r8f	1	reworded
+cmake/MidiGenesisCompilerFlags.cmake	95	round	1	reworded
+cmake/MidiGenesisInstall.cmake	150	r6	1	reworded
+cmake/MidiGenesisLedger.cmake	1	r6	1	reworded
+cmake/MidiGenesisOracles.cmake	1	r6	1	reworded
+cmake/MidiGenesisOracles.cmake	39	r8f	1	reworded
+cmake/MidiGenesisOracles.cmake	44	round	5	other meaning (engineering-other-meanings.txt)
+cmake/MidiGenesisQt.cmake	61	round	1	reworded
+cmake/MidiGenesisRepoCheck.cmake	1	r6	1	reworded
+cmake/MidiGenesisRepoCheck.cmake	10	r6_	2	test or sub-command name, waits for MG-1165 map
+cmake/MidiGenesisRepoToolCheck.cmake	1	r6	1	reworded
+cmake/MidiGenesisRepoToolCheck.cmake	61	r6	4	kept path (MG-1195 / test-folder features)
+cmake/MidiGenesisRepoToolCheck.cmake	7	r6	4	kept path (MG-1195 / test-folder features)
+cmake/MidiGenesisResources.cmake	1	r8f	1	reworded
+cmake/MidiGenesisResources.cmake	1	round	1	reworded
+cmake/OracleIndependence.cmake	1	r6	1	reworded
+cmake/OracleIndependence.cmake	42	r7	1	reworded
+cmake/OracleIndependence.cmake	42	r8f	1	reworded
+cmake/OracleIndependence.cmake	65	r8f	1	reworded
+cmake/OracleIndependence.cmake	8	r8f	1	reworded
+cmake/QualityGate.cmake	1	r6	1	reworded
+cmake/RepoCheckDriver.cmake	1	r6	1	reworded
+cmake/agent_slot.cmake	1	r6	1	reworded
+cmake/agent_slot.cmake	106	r7_	2	test or sub-command name, waits for MG-1165 map
+cmake/build_timing.cmake	1	r6	1	reworded
+cmake/build_timing.cmake	19	r8f	1	reworded
+cmake/build_timing.cmake	19	round	1	reworded
+cmake/build_token.cmake	54	round	1	reworded
+cmake/campaign.cmake	1	r6	1	reworded
+cmake/check_package.cmake	1	r6	1	reworded
+cmake/disposable_candidate.cmake	1	r8f	1	reworded
+cmake/gate.cmake	1	r6	1	reworded
+cmake/gate.cmake	1453	r6_	2	test or sub-command name, waits for MG-1165 map
+cmake/gate.cmake	34	round	1	reworded
+cmake/gate.cmake	505	r6	1	reworded
+cmake/gate.cmake	79	r6_	2	test or sub-command name, waits for MG-1165 map
+cmake/goldens_update.cmake	14	round5_	2	test or sub-command name, waits for MG-1165 map
+cmake/goldens_update.cmake	2	r6	1	reworded
+cmake/goldens_update.cmake	222	round5_	2	test or sub-command name, waits for MG-1165 map
+cmake/goldens_update.cmake	223	round5_	2	test or sub-command name, waits for MG-1165 map
+cmake/goldens_update.cmake	226	round5_	2	test or sub-command name, waits for MG-1165 map
+cmake/goldens_update.cmake	249	r6_	2	test or sub-command name, waits for MG-1165 map
+cmake/goldens_update.cmake	250	r6_	4	kept path (MG-1195 / test-folder features)
+cmake/goldens_update.cmake	250	round6	4	kept path (MG-1195 / test-folder features)
+cmake/goldens_update.cmake	250	rounds	4	kept path (MG-1195 / test-folder features)
+cmake/goldens_update.cmake	265	round6	4	kept path (MG-1195 / test-folder features)
+cmake/goldens_update.cmake	265	rounds	4	kept path (MG-1195 / test-folder features)
+cmake/host_platform.cmake	1	round	1	reworded
+cmake/host_platform.cmake	13	r7_	2	test or sub-command name, waits for MG-1165 map
+cmake/host_platform.cmake	38	r7_	2	test or sub-command name, waits for MG-1165 map
+cmake/integration_review.cmake	1	r8f	1	reworded
+cmake/integration_review.cmake	1	round	1	reworded
+cmake/integration_review.cmake	62	r8	1	reworded
+cmake/integration_review.cmake	63	r8	1	reworded
+cmake/integration_review.cmake	7	r8	1	reworded
+cmake/lab_bin_drop.cmake	1	r6	1	reworded
+cmake/owner/ableton_import.cmake	1	r6	1	reworded
+cmake/owner/gpu_console_check.cmake	2	r6	1	reworded
+cmake/owner/midi_device_check.cmake	1	r6	1	reworded
+cmake/owner/midi_device_check.cmake	11	round_	5	other meaning (engineering-other-meanings.txt)
+cmake/owner/midi_device_check.cmake	13	round_	5	other meaning (engineering-other-meanings.txt)
+cmake/owner/midi_device_check.cmake	14	round_	5	other meaning (engineering-other-meanings.txt)
+cmake/owner/midi_device_check.cmake	141	round_	5	other meaning (engineering-other-meanings.txt)
+cmake/owner/midi_device_check.cmake	150	round_	5	other meaning (engineering-other-meanings.txt)
+cmake/owner/midi_device_check.cmake	159	round_	5	other meaning (engineering-other-meanings.txt)
+cmake/owner/midi_device_check.cmake	161	round_	5	other meaning (engineering-other-meanings.txt)
+cmake/owner/midi_device_check.cmake	28	round_	5	other meaning (engineering-other-meanings.txt)
+cmake/owner/midi_device_check.cmake	66	round_	5	other meaning (engineering-other-meanings.txt)
+cmake/owner/owner_common.cmake	1	r6	1	reworded
+cmake/owner/reaper_import.cmake	1	r6	1	reworded
+cmake/pack_recorded.cmake	1	round	1	reworded
+cmake/pack_recorded.cmake	101	r6	4	kept path (MG-1195 / test-folder features)
+cmake/pack_recorded.cmake	11	r6	4	kept path (MG-1195 / test-folder features)
+cmake/pack_recorded.cmake	11	r7	4	kept path (MG-1195 / test-folder features)
+cmake/pack_recorded.cmake	119	r6	4	kept path (MG-1195 / test-folder features)
+cmake/pack_recorded.cmake	119	r7	4	kept path (MG-1195 / test-folder features)
+cmake/pack_recorded.cmake	19	r6	4	kept path (MG-1195 / test-folder features)
+cmake/pack_recorded.cmake	2	r6	4	kept path (MG-1195 / test-folder features)
+cmake/pack_recorded.cmake	22	r6	4	kept path (MG-1195 / test-folder features)
+cmake/pack_recorded.cmake	26	r6	4	kept path (MG-1195 / test-folder features)
+cmake/pack_recorded.cmake	54	r6	4	kept path (MG-1195 / test-folder features)
+cmake/pack_recorded.cmake	6	r6	4	kept path (MG-1195 / test-folder features)
+cmake/pack_recorded.cmake	7	r6	4	kept path (MG-1195 / test-folder features)
+cmake/pack_recorded.cmake	8	r6	4	kept path (MG-1195 / test-folder features)
+cmake/pack_recorded.cmake	88	r6	4	kept path (MG-1195 / test-folder features)
+cmake/pack_recorded.cmake	9	r6	4	kept path (MG-1195 / test-folder features)
+cmake/pack_recorded.cmake	90	r6	4	kept path (MG-1195 / test-folder features)
+cmake/perf_gate.cmake	1	r6	1	reworded
+cmake/perf_gate.cmake	2	round3	4	kept path (MG-1195 / test-folder features)
+cmake/perf_gate.cmake	2	rounds	4	kept path (MG-1195 / test-folder features)
+cmake/perf_gate.cmake	4	r6	1	reworded
+cmake/perf_gate.cmake	45	round3	4	kept path (MG-1195 / test-folder features)
+cmake/perf_gate.cmake	45	rounds	4	kept path (MG-1195 / test-folder features)
+cmake/perf_runner_common.cmake	167	r8f	1	reworded
+cmake/perf_runner_common.cmake	167	round	1	reworded
+cmake/perf_runner_common.cmake	2	r6	1	reworded
+cmake/qt_attribution.cmake	1	r6	1	reworded
+cmake/regen_generated.cmake	11	r6_	2	test or sub-command name, waits for MG-1165 map
+cmake/regen_generated.cmake	117	r6_	2	test or sub-command name, waits for MG-1165 map
+cmake/regen_generated.cmake	12	r6_	4	kept path (MG-1195 / test-folder features)
+cmake/regen_generated.cmake	12	round6	4	kept path (MG-1195 / test-folder features)
+cmake/regen_generated.cmake	12	rounds	4	kept path (MG-1195 / test-folder features)
+cmake/regen_generated.cmake	120	r6_	2	test or sub-command name, waits for MG-1165 map
+cmake/regen_generated.cmake	121	r6_	4	kept path (MG-1195 / test-folder features)
+cmake/regen_generated.cmake	121	round6	4	kept path (MG-1195 / test-folder features)
+cmake/regen_generated.cmake	121	rounds	4	kept path (MG-1195 / test-folder features)
+cmake/regen_generated.cmake	15	r6_	2	test or sub-command name, waits for MG-1165 map
+cmake/regen_generated.cmake	28	r6_	2	test or sub-command name, waits for MG-1165 map
+cmake/regen_generated.cmake	29	r6_	2	test or sub-command name, waits for MG-1165 map
+cmake/regen_generated.cmake	30	r6_	2	test or sub-command name, waits for MG-1165 map
+cmake/regen_generated.cmake	31	r6_	2	test or sub-command name, waits for MG-1165 map
+cmake/regen_generated.cmake	32	r6_	2	test or sub-command name, waits for MG-1165 map
+cmake/regen_generated.cmake	33	r6_	2	test or sub-command name, waits for MG-1165 map
+cmake/regen_generated.cmake	8	r6_	2	test or sub-command name, waits for MG-1165 map
+cmake/release_candidate.cmake	1	r8f	1	reworded
+cmake/release_regression.cmake	1	r6	1	reworded
+cmake/release_regression.cmake	8	round	1	reworded
+cmake/release_regression.cmake	9	round6	4	kept path (MG-1195 / test-folder features)
+cmake/release_regression.cmake	9	rounds	4	kept path (MG-1195 / test-folder features)
+cmake/repin_cause.cmake	1	r6	1	reworded
+cmake/repro_manifest.cmake	1	round	1	reworded
+cmake/repro_manifest.cmake	14	round6	4	kept path (MG-1195 / test-folder features)
+cmake/repro_manifest.cmake	14	rounds	4	kept path (MG-1195 / test-folder features)
+cmake/repro_manifest.cmake	16	r6	4	kept path (MG-1195 / test-folder features)
+cmake/repro_manifest.cmake	47	r6	4	kept path (MG-1195 / test-folder features)
+cmake/repro_manifest.cmake	48	r6	4	kept path (MG-1195 / test-folder features)
+cmake/test_select.cmake	1	round	1	reworded
+cmake/test_select.cmake	11	round8	4	kept path (MG-1195 / test-folder features)
+cmake/test_select.cmake	61	round8	4	kept path (MG-1195 / test-folder features)
+cmake/test_select.cmake	64	round8	4	kept path (MG-1195 / test-folder features)
+cmake/test_selection_map.tsv	19	r8_	2	test or sub-command name, waits for MG-1165 map
+cmake/tier_manifest.cmake	1	round	1	reworded

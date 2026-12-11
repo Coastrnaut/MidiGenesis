@@ -1,0 +1,1 @@
+# RP-223 wave 3 (2026-12-10): no source qualified; no merge lines. Reasons per candidate: wave-3-record.md

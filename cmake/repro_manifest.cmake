@@ -1,4 +1,4 @@
-# MG-1012 (Round 8 F27-B): release-folder manifest for byte-reproducibility checks (FB-013) and for checking a folder
+# MG-1012 (F27-B): release-folder manifest for byte-reproducibility checks (FB-013) and for checking a folder
 # against its recorded manifest with the Qt version string (FB-014).
 #
 #   cmake -DMODE=write   -DDIR=<folder> -DOUT=<manifest>              -P cmake/repro_manifest.cmake

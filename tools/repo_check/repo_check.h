@@ -166,6 +166,7 @@ std::vector<std::string> optionValues(const Context& ctx, std::string_view name)
 std::optional<mg::Json> readCtestListing(const fs::path& p, std::string* error);
 // Program key of a CTest command: the script after -P for cmake, the first non-option argument for python, otherwise
 // the executable file name; lower-case (".exe" kept). Empty when the command is absent.
+mg::Json ctestRealCommand(const mg::Json& command);  // MG-1199: the command without the stamp-runner prefix
 std::string ctestProgramKey(const mg::Json& command);
 // Registration chain of a test, innermost first, as "<file>:<line>" (files as listed). resolved is false when the
 // backtrace index or a parent index is out of range.

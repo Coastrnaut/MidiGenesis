@@ -45,6 +45,6 @@
 
 ## R6. Claims (US2)
 
-- **Decision**: `--claim-origin LABEL`: when given and different from the derived origin, the command refuses (exit 1)
+- **Decision**: `--claim-origin LABEL`: when given and different from the derived origin, the command refuses (exit 7, the MG-1023 refusal code; lead decision replacing exit 1)
   naming the reason (for a patched leg: the patch list or the tree mismatch). `same-commit` is accepted as a claim word
   meaning `same-host` and is refused for any patched leg.

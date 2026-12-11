@@ -245,7 +245,7 @@
      "entailment": "A construct metric can agree with raters on its own construct and still not track overall preference, so construct capture is checked per metric and is not quality.",
      "context": "Symbolic piano continuation with the Aria model after a theme interruption; 8 pieces x 3 takes; 3 musically trained raters; pairwise kappa 0.41 over 60 comparisons.",
      "limitations": "Preprint; 7 variants of one model, 3 raters, 24 judgements per method; system-level agreement on a narrow construct (return). The stats verifier rated the stats referee's wording partial (it named the specificity gap instead of the return rate and gave 0.46 instead of 0.50); the finding here uses the corrected values.",
-     "directness": "indirect",
+     "directness": "direct",
      "counterevidence": "Return agreed with raters on its construct (rho 0.84), which supports per-construct checking rather than contradicting R1.",
      "music_domain": true,
      "review": "review-round15-mir (supports, indirect); review-round15-stats (partial, referee wording errors corrected here)",
@@ -275,6 +275,72 @@
      "redteam_note": "RP-179 stats-02",
      "cache_sha256": "d6925938d2b9b7147dbe0fb810adb61c58bb3515de99b150d0f04a5420b69852",
      "cache_file": "docs/lab/pdf/arxiv-2509.00051.pdf"
+    },
+    {
+     "work_key": "arxiv:2610.36715",
+     "title": "SMEBENCH: Benchmarking Neural Music Editing with Synthetized MIDI Edits",
+     "authors": "Matthieu Cervera; Francesco Paissan; Micael Antunes; Mirco Ravanelli; Ricard Marxer; Cem Subakan",
+     "year": 2026,
+     "venue": "arXiv preprint (no venue comment)",
+     "doi": "10.48550/arxiv.2610.36715",
+     "arxiv": "2610.36715",
+     "openalex": "W7224108808",
+     "url": "https://arxiv.org/abs/2610.36715",
+     "version": "arXiv preprint (v1, 2026-10-27, only version)",
+     "access": "full_text",
+     "access_note": "arXiv HTML full text (v1) read through a text extraction; main text read, last ~15% of the HTML (appendix tail) not read; no PDF downloaded or cached",
+     "locator": "Abstract; Sec 3.1 and App B-D (twelve MIDI-expressible operations, FluidSynth rendering); Sec 4.2 (measures); Sec 4.3 and Table 3 (rankings by metric); Sec 4.1 and App E (dataset listening check); Sec 5 (limitations)",
+     "finding": "On a benchmark of 11,160 rendered source-target pairs built from MIDI edits, six audio editing systems were scored on source preservation and target agreement (CLAP-Audio, LPAPS), textual compatibility (CLAP-Text) and an aesthetics guard; the best system depended on the metric: under caption conditioning CLAP-Text favoured MusicGen (0.350) while both target-reference metrics favoured SteerMusic, and under instruction conditioning CLAP-Text favoured VCI while the target metrics favoured ZETA. The authors conclude that the metric used to rank a system can change the conclusion.",
+     "entailment": "supports R1: each automatic edit measure captured a different construct, and the system ranking changed with the measure chosen, so no single metric stood for edit quality.",
+     "context": "Neural (audio) music editing benchmark; MIDI is only the layer used to build ground truth; source and target rendered with one SoundFont; six systems (SDEdit, DDIM inversion, ZETA, VCI, SteerMusic on an AudioLDM2 backbone, MusicGen).",
+     "limitations": "Preprint; audio-domain learned metrics against a rendered source, not symbolic note counts; twelve operations only; some edits barely audible; filters and judge depend on pretrained models; a paired target is one valid answer among several; the dataset listening check had 9 complete participants. No system output is scored as symbolic notes.",
+     "directness": "indirect",
+     "directness_note": "REV-02 rule: tests metric dependence of rankings on audio editing, not hand-crafted symbolic metrics.",
+     "counterevidence": "none on R1; the benchmark's own listening check found three operations below the scale midpoint on instruction alignment (App E), a limit of the ground truth rather than of the rank-flip finding.",
+     "music_domain": true,
+     "review_status": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash",
+     "verified": {
+      "identity": "arXiv API (2610.36715v1, 2026-10-27, only version; six authors as listed); DataCite 10.48550/arxiv.2610.36715 (licence arXiv non-exclusive distribution 1.0; OpenAlex W7224108808 reports cc-by-nc-sa for its best OA location, not used)",
+      "hash_match": false,
+      "locator_read": "Abstract, Sec 3.1, 3.3, 4.1-4.3 with Table 3, Sec 5 and App B-E located in the HTML text (v1)",
+      "date": "2026-12-09",
+      "by": "research agent, R08 register integration (no PDF downloaded or cached)"
+     },
+     "source_note": "research-review-audit/r08-full-reads.md (full read 2026-12-09); identity rechecked 2026-12-09 against the arXiv API, DataCite, Crossref, OpenAlex and the Zenodo ISMIR community records (no key); no PDF downloaded",
+     "revision": 4
+    },
+    {
+     "work_key": "arxiv:2512.14629",
+     "title": "Evaluating Music Context Preservation: A Multi-facet Framework for Music Editing Systems",
+     "authors": "Yash Vishe; Eric Xue; Xunyi Jiang; Zachary Novack; Junda Wu; Julian McAuley; Xin Xu",
+     "year": 2026,
+     "venue": "arXiv preprint (accepted per the arXiv comment; no DOI of record found 2026-12-09)",
+     "doi": "10.48550/arxiv.2512.14629",
+     "arxiv": "2512.14629",
+     "openalex": "W4417474200",
+     "url": "https://arxiv.org/abs/2512.14629",
+     "version": "arXiv preprint (v2, 2026-08-18; v1 2025-12-16); ISMIR 2026 acceptance stated in the arXiv comment only. Proceedings DOI searched 2026-12-09 in DataCite (title and author queries), Crossref (bibliographic query), OpenAlex (title search) and the Zenodo ISMIR community (newest records are ISMIR 2025): none found; cite v2 until one exists.",
+     "access": "full_text",
+     "access_note": "arXiv HTML full text (v2) read through a text extraction; no PDF downloaded or cached",
+     "locator": "Abstract; Sec 2 (ten metrics in four facets); Sec 3.1, Table 2 and App B (500 planted edit pairs from 50 Lakh MIDI files); Sec 3.2, Table 3 and App C (listener check); Sec 4 (case studies)",
+     "finding": "Ten preservation metrics in four facets (harmony, rhythm and meter, structure, melody and motif), computed on rendered audio, mostly moved in the expected direction under 500 planted edits, but structure metrics also dropped under non-structural edits (ARI 0.30 for a +7 semitone shift, traced to segmentation); metric-human agreement on which of two edits deviates more was 100% for rhythm, 65.9% for harmony and structure and 45.5% for melody (11 valid listeners, 4 items per facet, no significance tests).",
+     "entailment": "supports R1: each preservation metric captured its own facet, with validity that varied by facet and had to be checked per metric; one facet's measure moved with changes it was not meant to measure.",
+     "context": "Evaluation framework for audio music-editing systems (case studies on MusicMagus, ZETA, AP-Adapter, Instruct-MusicGen); MIDI used only to build planted pairs, then rendered with FluidSynth.",
+     "limitations": "Preprint (ISMIR 2026 acceptance per the arXiv comment); all metrics on rendered audio; small planted set and small listener check (33 responses, 11 kept); no limitations section. Only MotifRecall (share of reference pitch-interval 3-grams that reappear) is defined on notes, and the paper does not apply it to MIDI. Our count of 44 judgements per facet is inferred from the percentages.",
+     "directness": "indirect",
+     "directness_note": "REV-02 rule: validates audio-domain metrics, not hand-crafted symbolic metrics; the one note-level metric is not run on symbolic data.",
+     "counterevidence": "Rhythm metrics agreed with listeners in every judgement (100%), so for some facets a metric does track its construct.",
+     "music_domain": true,
+     "review_status": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash",
+     "verified": {
+      "identity": "arXiv API and DataCite 10.48550/arxiv.2512.14629 (v1 submitted 2025-12-16, v2 2026-08-18; seven authors as listed; cc-by-4.0); OpenAlex W4417474200 (preprint)",
+      "hash_match": false,
+      "locator_read": "Sec 2, Sec 3.1 with Table 2, Sec 3.2 with Table 3, Sec 4 and App B-C located in the HTML text (v2)",
+      "date": "2026-12-09",
+      "by": "research agent, R08 register integration (no PDF downloaded or cached)"
+     },
+     "source_note": "research-review-audit/r08-full-reads.md (full read 2026-12-09); identity rechecked 2026-12-09 against the arXiv API, DataCite, Crossref, OpenAlex and the Zenodo ISMIR community records (no key); no PDF downloaded",
+     "revision": 4
     }
    ],
    "contrary": [
@@ -1594,6 +1660,39 @@
       "date": "2026-12-04",
       "by": "RP-150 T014 / RP-088"
      }
+    },
+    {
+     "work_key": "doi:10.1109/access.2026.3751322",
+     "title": "Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI Control",
+     "authors": "Xiaofei Yu; Jingzi Guo",
+     "year": 2026,
+     "venue": "IEEE Access 14:176775-176789",
+     "doi": "10.1109/access.2026.3751322",
+     "arxiv": "",
+     "openalex": "W7225621952",
+     "url": "https://doi.org/10.1109/access.2026.3751322",
+     "version": "published (journal article)",
+     "access": "abstract_only",
+     "access_note": "Crossref record (no abstract) and OpenAlex abstract only; the IEEE Xplore page returned no readable text",
+     "locator": "Abstract (OpenAlex W7225621952); full text not read",
+     "entailment": "qualifies: optimising candidate choice for internal checks raised the internal measure while independent measures showed no significant change (CLAP and reward point estimates lower, intervals spanning zero). Supports the separation of internal and independent measures; it does not show a significant loss on what the proxy does not measure.",
+     "bearing": "Supports C13's independent-oracle rule (and CS-8): internal adherence gains need independent confirmation. Weak on the 'lowering' half of R3: no significant decline was found.",
+     "directness": "direct",
+     "directness_note": "REV-02 rule: symbolic music, and tests the exact property (a gain on the optimised internal measure vs independent measures).",
+     "finding": "Constraint-first reranking of up to 16 text-to-MIDI candidates (600 prompts, one primary seed) raised mean internal targeted-control adherence from 0.650809 to 0.697812 against Recovery-only (paired difference 0.047003, 95% CI 0.039962-0.054056), growing from 0.011921 at two candidates; of 391 changed selections 321 improved the internal composite and 56 lowered it. Independent audio-model key agreement was 251/596 vs 244/596 (paired interval includes zero), and CLaMP 3, CLAP and InferAlign-reward differences also had intervals spanning zero, with lower CLAP and reward point estimates under ACCR; feasibility-first and soft-penalty baselines reached slightly higher composite adherence.",
+     "context": "Text-to-MIDI candidate selection (inference-time reranking, no revision loop); internal checks vs independent audio-model and embedding measures.",
+     "limitations": "Abstract only (full text not read); one primary generation seed (three seeds on a 100-prompt subset); independent measures are automatic models, not listeners; selection, not revision.",
+     "music_domain": true,
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "verified": {
+      "identity": "Crossref 10.1109/access.2026.3751322 (title exact; Xiaofei Yu, Jingzi Guo; IEEE Access 14:176775-176789, 2026); OpenAlex W7225621952",
+      "hash_match": false,
+      "locator_read": "OpenAlex abstract only; Crossref has no abstract; the IEEE Xplore page returned no readable text",
+      "date": "2026-12-09",
+      "by": "research agent, lit sweep 2026-12 integration (no PDF downloaded or cached)"
+     },
+     "revision": 4
     }
    ],
    "note": "Revision 2: narrowed per reviewer; Skalse moved to contrary (finite-set result). Original reason: 'Because optimization can exploit proxies.' Round 3 (review-round3-C13): 5 countable links, 2 direct (Sequence Tutor, Wu et al. 2026); Gao, Pan and PESQetarian indirect. Beirami et al. and Skalse et al. are qualifier evidence outside the counted links; the duplicate Sequence Tutor contrary entry was removed. Red team RP-150: R3 narrowed; contrary adds SMART, ReaLchords, rubric optimisation, MusicRLVR (moderate-pressure gains) and Khattar et al. (best-of-N qualifier); counted 5/2 unchanged. Round 4 (review-round4-C13): counted 5/2 unchanged. The earlier must_answer reply described the X7 experiment (one best-of-10 ranking, at most about 1.40 nats) as if it were the product's only pressure; it was false: src/evolution ships evolution.cpp, local_refinement.cpp (hill climbing, beam, annealing, Pareto), diversity_search.cpp, campaign.cpp and staged_campaign.cpp, and MG-622 melody_guards.cpp cites the mcp-trial gaming case. The 1.40-nat bound applies to X7 only. ReaLchords, MusicRLVR, rubric, SMART and Khattar entries corrected. RP-150 T014 (2026-12-04, OpenAlex rerun with the key): MusicRL (Cideron et al., ICML 2024) merged into contrary, direct audio, mixed; counted 5/2 unchanged.",
@@ -2386,7 +2485,11 @@
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; Link 305 (Aria-Structure) is counted=false (its review found the finding partly inaccurate); the dissociation rests on one counted study (304). Same treatment as the lead's C14-R4 follow-up marking uncounted works.): reasons[C13-R1] revised_text was: '(SFS; Aria-Structure)'; now: '(SFS; Aria-Structure, not a counted link)'",
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; The warrant (corpus-dependent distributions) carries reference-relative readings only; the reviewer (research-review.md C13-R2) notes 'only interpretable' is too categorical for absolute constraints. Not fixed by REV-02.): reasons[C13-R2] revised_text was: 'so a value is only interpretable against a matched genre/corpus reference'; now: 'so reading a value as typical or atypical needs a matched genre/corpus reference (a check against an absolute target, such as an allowed pitch range, does not)'",
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; The 1-2% comes from image FID (link 327); the reason reads as a magnitude for any metric. REV-02 fixed the number, not its scope. Optional if the lead prefers the settled wording.): reasons[C13-R4] revised_text was: 'so gaps of about 1-2% can be seed artefacts,'; now: 'so FID gaps of about 1-2% can be seed artefacts (shown for image generators; the size for music metrics is not established),'",
-  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; the finding cites Table 57, which the locator omitted (2609.23665.pdf PDF p.35)): reasons[id=C13-R3].contrary[work_key=arxiv:2609.23665].locator was: 'Appendix D.21 (variety and degeneration)'; now: 'Appendix D.21 (variety and degeneration); Table 57 (single-run diagnostic, PDF p.35)'"
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; the finding cites Table 57, which the locator omitted (2609.23665.pdf PDF p.35)): reasons[id=C13-R3].contrary[work_key=arxiv:2609.23665].locator was: 'Appendix D.21 (variety and degeneration)'; now: 'Appendix D.21 (variety and degeneration); Table 57 (single-run diagnostic, PDF p.35)'",
+  "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C13-R1] arxiv:2612.00553 directness was: 'indirect'; now: 'direct'",
+  "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C13-R3].contrary added doi:10.1109/access.2026.3751322 (Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI Control; stance mixed, directness direct; contrary entry, never counted)",
+  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C13-R1].links added arxiv:2610.36715 (SMEBENCH: Benchmarking Neural Music Editing with Synthetized MIDI Edits; directness indirect; not counted: no independent review and no cached PDF hash)",
+  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C13-R1].links added arxiv:2512.14629 (Evaluating Music Context Preservation: A Multi-facet Framework for Music Editing Systems; directness indirect; not counted: no independent review and no cached PDF hash)"
  ],
  "redteam_response": {
   "source": "lit/redteam-C13.json (RP-150)",
@@ -2543,6 +2646,20 @@
    "answer_type": "c",
    "response": "Agreed; fixes only bring wording closer to the sources; no reason replaced.",
    "action": "none"
+  }
+ ],
+ "review_response": [
+  {
+   "round": "lit sweep 2026-12",
+   "date": "2026-12-09",
+   "id": "LS-01",
+   "finding": "ACCR (DOI 10.1109/access.2026.3751322): internal adherence gains from candidate selection were not confirmed by independent measures (intervals spanning zero).",
+   "answer_type": "c",
+   "response": "Recorded as a qualifier that mostly supports R3's caution: the optimised internal measure rose and independent measures did not move significantly. Conceded that it shows no significant loss, only point estimates below zero for CLAP and reward, so it is not counted as evidence that proxies lower what they do not measure. Abstract only.",
+   "action": "C13-R3 contrary entry (direct, mixed); wording_log",
+   "evidence": [
+    "doi:10.1109/access.2026.3751322"
+   ]
   }
  ]
 }

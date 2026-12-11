@@ -94,20 +94,20 @@ set_tests_properties(core.r7_harness_helpers PROPERTIES LABELS core TIMEOUT 120
 # ---- governance.r7_test_oracle_allowlist (US1, T1).
 add_test(NAME governance.r7_test_oracle_allowlist
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_test_oracle_allowlist"
-                 -P "${PROJECT_SOURCE_DIR}/tests/governance/r7/test_oracle_allowlist.cmake")
+                 -P "${PROJECT_SOURCE_DIR}/tests/governance/portability/test_oracle_allowlist.cmake")
 set_tests_properties(governance.r7_test_oracle_allowlist PROPERTIES LABELS governance TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "r7_test_oracle_allowlist: OK")
 
 # ---- governance.r7_tests_no_holdout_names (US3, 6.5).
 add_test(NAME governance.r7_tests_no_holdout_names
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_tests_no_holdout_names"
-                 -P "${PROJECT_SOURCE_DIR}/tests/governance/r7/tests_no_holdout_names.cmake")
+                 -P "${PROJECT_SOURCE_DIR}/tests/governance/portability/tests_no_holdout_names.cmake")
 set_tests_properties(governance.r7_tests_no_holdout_names PROPERTIES LABELS governance TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "r7_tests_no_holdout_names: OK")
 
 # ---- governance.r7_harness_mutation_driver (US2, T2): driver, map lint and property comparison on plantings.
 add_test(NAME governance.r7_harness_mutation_driver
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_harness_mutation_driver"
-                 -P "${PROJECT_SOURCE_DIR}/tests/governance/r7/harness_mutation_driver_test.cmake")
+                 -P "${PROJECT_SOURCE_DIR}/tests/governance/portability/harness_mutation_driver_test.cmake")
 set_tests_properties(governance.r7_harness_mutation_driver PROPERTIES LABELS governance TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "r7_harness_mutation_driver: OK")

@@ -3,12 +3,12 @@
 Research lead, 2026-12-02. A strategy for the owner and engineering, not an implementation. It builds on:
 - [pipeline-map.md](pipeline-map.md): what exists today.
 - [literature-llm-composition.md](literature-llm-composition.md) (cited as L1..L15, its numbered implications).
-- The lab trials: [engine-cookbook.md](engine-cookbook.md), [songs/TRIAL.md](songs/TRIAL.md), songs2/, params/,
+- The lab trials: [engine-cookbook.md](engine-cookbook.md), [song trial 1](songwriter-guide.md#merged-from-docslabsongstrialmd-rp-223-wave-1-2026-12-10), songs2/, params/,
   mcp-trial.md.
 - The owner's first blind ratings.
 
 What engineering would need to build is in [engineering-plan.md](engineering-plan.md). Stage prompts, output
-contracts and the P1/P2 test protocol are in [prompt-kit/](prompt-kit/README.md).
+contracts and the P1/P2 test protocol are in [prompt-kit/](songwriter-guide.md#merged-from-docslabprompt-kitreadmemd-rp-223-wave-1-2026-12-10).
 
 ## 1. Principles
 

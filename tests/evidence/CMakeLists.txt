@@ -124,6 +124,8 @@ if(Python3_EXECUTABLE)
                      "-DSRC=${CMAKE_CURRENT_LIST_DIR}/runner" "-DREPO=${PROJECT_SOURCE_DIR}" "-DPYTHON=${Python3_EXECUTABLE}"
                      "-DGIT=${GIT_EXECUTABLE}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r6_fz01_freeze_tools"
                      -P "${CMAKE_CURRENT_LIST_DIR}/freeze_tools/freeze_tools.cmake")
+    # MG-1198 review: kept RUN_SERIAL. Its check-only verdict reads git status of the source tree, and the tests that may
+    # write into the source tree cannot be named as one lock.
     set_tests_properties(evidence.r6_fz01_freeze_tools PROPERTIES LABELS evidence TIMEOUT 900 RUN_SERIAL TRUE
                          PASS_REGULAR_EXPRESSION "fz01_freeze_tools: OK")
     # MG-769 amendment 001 (research certificate B): `mg_evidence freeze-env` on a planted root under TEMP.
@@ -132,8 +134,19 @@ if(Python3_EXECUTABLE)
                      "-DGIT=${GIT_EXECUTABLE}" -P "${CMAKE_CURRENT_LIST_DIR}/freeze_env/freeze_env.cmake")
     set_tests_properties(evidence.r6_freeze_env PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "r6_freeze_env: OK")
 endif()
+# sha256 and lane-files (tools/evidence/hash_commands.cpp, the study400 scripts' hashing and pinned listing): raw git
+# blob hashes under core.autocrlf=true, and a planted holdout folder never listed, read or hashed.
+if(GIT_EXECUTABLE)
+    add_test(NAME evidence.r7_sha256_lane_files
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DGIT=${GIT_EXECUTABLE}"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_sha256_lane_files" -P "${CMAKE_CURRENT_LIST_DIR}/hash/hash.cmake")
+    set_tests_properties(evidence.r7_sha256_lane_files PROPERTIES LABELS evidence TIMEOUT 300
+                         PASS_REGULAR_EXPRESSION "r7_sha256_lane_files: OK")
+endif()
+# MG-1198: RUN_SERIAL dropped (no reason was recorded for it). The self-test's children listen on ephemeral loopback
+# ports and it reads the connection tables only for its own child process ids, so no file, port or key is shared.
 add_test(NAME evidence.r7_endpoint_poller COMMAND mg_evidence_poll self-test)
-set_tests_properties(evidence.r7_endpoint_poller PROPERTIES LABELS evidence TIMEOUT 600 RUN_SERIAL TRUE
+set_tests_properties(evidence.r7_endpoint_poller PROPERTIES LABELS evidence TIMEOUT 600
                      PASS_REGULAR_EXPRESSION "\"outcome\": \"(passed|not_supported)\"")
 
 # MG-916: build check|freeze --check-only against evidence.py on planted git repositories, and the cli.md generator.
@@ -184,6 +197,8 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AN
                      --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
                      --standin "$<TARGET_FILE:mg_evidence_standin_cli>"
                      --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}" --git "${GIT_EXECUTABLE}")
+    # MG-1198 review: kept RUN_SERIAL (1b7dc3fdc). E90's clean-tree check reads git status of the source tree, and the
+    # tests that may write into the source tree cannot be named as one lock.
     set_tests_properties(evidence.r7_run_entry PROPERTIES LABELS evidence TIMEOUT 1800 RUN_SERIAL TRUE
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen;MG_R7_ORACLE_RUNNER=${MG_R7_ORACLE_RUNNER}"
                          FIXTURES_REQUIRED r7_oracle_runner PASS_REGULAR_EXPRESSION "r7_run_entry: OK")
@@ -228,6 +243,15 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AN
     set_tests_properties(evidence.r7_reproduce_tracks PROPERTIES LABELS evidence TIMEOUT 900
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_reproduce_tracks: OK"
                          FAIL_REGULAR_EXPRESSION "FAIL ")
+    # MG-1162: `mg_evidence reproduce label` on planted legs (every origin and outcome label, the patched and claim
+    # refusals, the conflict flag, byte-compared records, two runs each)
+    add_test(NAME evidence.reproduce_labels
+             COMMAND ${CMAKE_COMMAND} "-DMG_EVIDENCE=$<TARGET_FILE:mg_evidence>"
+                     "-DCASES=${CMAKE_CURRENT_LIST_DIR}/reproduce_labels" "-DREPO=${PROJECT_SOURCE_DIR}"
+                     "-DSCRATCH=${CMAKE_BINARY_DIR}/test-temp/evidence.reproduce_labels"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/reproduce_labels.cmake")
+    set_tests_properties(evidence.reproduce_labels PROPERTIES LABELS evidence TIMEOUT 300
+                         PASS_REGULAR_EXPRESSION "reproduce_labels.cmake: all cases ok")
     # MG-955: `mg_evidence release assemble|check` against evidence.py release on MG-826's planted root (manifest,
     # README and outputs byte for byte, planted assemble failures and check cases, refs unchanged)
     add_test(NAME evidence.r7_release
@@ -448,4 +472,16 @@ foreach(_tb check refusals)
                      "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_token_bound_${_tb}"
                      -P "${CMAKE_CURRENT_LIST_DIR}/token_bound/${_tb}.cmake")
     set_tests_properties(${_tb_name} PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "${_tb_pass}")
+endforeach()
+
+# MG-1109: the scoped paid route as kit operations (scoped_S, scoped_W, scoped_S_nolock) on two synthetic dev briefs in
+# the no-send modes dry_run and mock only (the transport spy; no test runs mode paid or reaches mg_real_run). The nolock
+# mode compares D_lock with the MG-1102 oracle mg_oracle_lock. Exit status only.
+foreach(_mg_sc dryrun pair nolock refusal repair records safety)
+    add_test(NAME evidence.r8_kit_scoped_${_mg_sc}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DORACLE=$<TARGET_FILE:mg_oracle_lock>"
+                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit" "-DREPO=${PROJECT_SOURCE_DIR}"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_kit_scoped_${_mg_sc}" -DMODE=${_mg_sc}
+                     -P "${CMAKE_CURRENT_LIST_DIR}/kit/scoped.cmake")
+    set_tests_properties(evidence.r8_kit_scoped_${_mg_sc} PROPERTIES LABELS evidence TIMEOUT 600)
 endforeach()

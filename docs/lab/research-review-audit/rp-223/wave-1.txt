@@ -1,0 +1,6 @@
+docs/lab/prompt-kit/README.md -> docs/lab/songwriter-guide.md
+docs/lab/prompt-kit/test-protocol.md -> docs/lab/songwriter-guide.md
+docs/lab/songs/TRIAL.md -> docs/lab/songwriter-guide.md
+docs/lab/paper/researchquestions.md -> docs/lab/paper/candidate-studies.md
+docs/lab/p1/PLAN.md -> docs/lab/paper/experiments.md
+docs/lab/paper/v2/reproduction-C.md -> docs/lab/paper/experiments.md

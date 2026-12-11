@@ -1,4 +1,4 @@
-# Gate evidence driver (MG-858, R6-283; replaces the process-starting parts of scripts/gate_evidence_check.py, MG-570).
+# Gate evidence driver (MG-858; replaces the process-starting parts of scripts/gate_evidence_check.py, MG-570).
 # Run as `cmake -P`; mg_repo_check itself starts no process.
 #
 #   cmake -DMG_RC_EXE=<mg_repo_check> -DROOT=<repo> -DMODE=manifests [-DARGC=n -DARG0=..] -P cmake/GateEvidence.cmake

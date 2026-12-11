@@ -1,4 +1,4 @@
-# Quality release gate driver (MG-858, R6-283; replaces the process-starting parts of scripts/quality_gate.py, MG-291).
+# Quality release gate driver (MG-858; replaces the process-starting parts of scripts/quality_gate.py, MG-291).
 # Run as `cmake -P`; mg_repo_check itself starts no process.
 #
 #   cmake -DMG_RC_EXE=<mg_repo_check> -DROOT=<repo> -DMODE=check|scan|run|negative [options] -P cmake/QualityGate.cmake

@@ -9,7 +9,7 @@ add_test(NAME governance.r8_test_select_fixture
     COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" "-DSOURCE=${PROJECT_SOURCE_DIR}"
             "-DWORK=${CMAKE_BINARY_DIR}/r8_test_select" "-DGIT=${GIT_EXECUTABLE}" "-DCTEST=${CMAKE_CTEST_COMMAND}"
             "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
-            -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/test_select.cmake")
+            -P "${PROJECT_SOURCE_DIR}/tests/governance/repo_structure/test_select.cmake")
 # Pass is the exit code (every failed case ends in FATAL_ERROR), so no pass pattern can hide a failure (MG-835 rule).
 set_tests_properties(governance.r8_test_select_fixture PROPERTIES TIMEOUT 600 LABELS "governance"
     SKIP_REGULAR_EXPRESSION "SKIPPED:")
@@ -23,7 +23,7 @@ mg_add_repo_check(NAME governance.r8_release_checklist_data CHECK release-checkl
 add_test(NAME governance.r8_release_candidate
     COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" "-DSOURCE=${PROJECT_SOURCE_DIR}"
             "-DWORK=${CMAKE_BINARY_DIR}/r8_release_candidate" "-DGIT=${GIT_EXECUTABLE}"
-            -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/release_candidate.cmake")
+            -P "${PROJECT_SOURCE_DIR}/tests/governance/repo_structure/release_candidate.cmake")
 set_tests_properties(governance.r8_release_candidate PROPERTIES TIMEOUT 600 LABELS "governance"
     SKIP_REGULAR_EXPRESSION "SKIPPED:")
 # MG-1052 (R8F42-AC02, AC04, AC06): disposable candidate checks
@@ -42,6 +42,6 @@ add_test(NAME governance.r8_disposable_candidate
     COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" "-DSOURCE=${PROJECT_SOURCE_DIR}"
             "-DWORK=${CMAKE_BINARY_DIR}/r8_disposable_candidate" "-DGIT=${GIT_EXECUTABLE}"
             "-DGENERATOR=${CMAKE_GENERATOR}" ${_mg_dc_make}
-            -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/disposable_candidate.cmake")
+            -P "${PROJECT_SOURCE_DIR}/tests/governance/repo_structure/disposable_candidate.cmake")
 set_tests_properties(governance.r8_disposable_candidate PROPERTIES TIMEOUT 600 LABELS "governance"
     SKIP_REGULAR_EXPRESSION "SKIPPED:")

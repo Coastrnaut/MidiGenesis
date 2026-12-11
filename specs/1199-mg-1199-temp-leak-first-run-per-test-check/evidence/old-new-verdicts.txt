@@ -1,0 +1,37 @@
+MG-1199 T001/T011 (FR-010, SC-005): old and new leak verdicts per subject on the same tree.
+old = HEAD:tests/governance/temp_leak.cmake (re-runs every subject against <build>/temp_leak/tmp), run alone:
+      `ctest --preset agent-ninja-release -R ^governance\.temp_leak$`, 18 subjects (research.r6_e51 included),
+      private folder before 0, after 0; wall 176.4 s (ctest total).
+      governance.r6_repo_check_helpers failed in that run (2 of 2232 self-test cases: claims-docs/readme-status, the
+      README status line still said 198 Round 8 after the MG-1198..1200 allocation; fixed in this branch), so the old
+      check reported "cannot judge"; its leftover count was 0.
+new = first-run mode, the 17 default subjects and the check in one invocation (-j 8): first-run 17, re-run 0,
+      leftovers 0; governance.temp_leak itself 0.53 s; the 21-test run took 97.1 s.
+
+subject                                            old leftovers   new leftovers (first run)
+core.r6_studio_plan_apply                          0               0
+core.round5_journeys                               0               0
+core.mcp_usability_standalone                      0               0
+core.melody_guards                                 0               0
+governance.round6_migration                        0               0
+governance.r6_corpus_loader                        0               0
+governance.r6_null_wording                         0               0
+governance.r6_bundle_canonical                     0               0
+governance.r6_runner_refuses_unvalidated_method    0               0
+governance.r6_journal_resume                       0               0
+governance.r6_repo_check_helpers                   0 (failed: see above)   0
+governance.r6_ledger_cpp_roundtrip                 0               0
+core.mcp_authoring_standalone                      0               0
+core.mcp_standalone                                0               0
+mcp.end_to_end                                     0               0
+cli.r6_journeys                                    0               0
+core.r6_theory_voice_checkers                      0               0
+research.r6_e51 (extended list now)                0               see filtered-runs.txt (governance.temp_leak_extended)
+
+old = new for all 17 default subjects (the old run counts one shared folder, so 0 there means 0 for every subject).
+
+Root folder names: the subjects' roots are <build>/test-temp/l01..l17 (e01 for research.r6_e51), not
+<build>/test-temp/<test name>: with the full name governance.r6_repo_check_helpers failed 8 more self-test cases
+(architecture ADR and distribution planted trees passed Windows' 260-character path limit). l01 has the length of the
+old private folder name (temp_leak/tmp). The folder of each subject is written to <build>/temp-leak/<name>.root and
+the check reads it from the subject's registered TEMP.

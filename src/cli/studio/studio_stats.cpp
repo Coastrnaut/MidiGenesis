@@ -236,7 +236,7 @@ Result<Json> cmdProportion(Invocation& inv) {
     if (!merged.ok()) return merged;
     const Json p = merged.value();
     static const std::set<std::string> known = {"k", "n", "p0", "a", "b", "c", "d", "k1", "n1", "k2", "n2",
-                                                "alternative", "level", "mde_power", "alpha"};
+                                                "alternative", "level", "mde_power", "alpha", "newcombe_method"};
     for (const auto& [k, v] : p.asObject())
         if (!known.count(k)) return usage("unknown param '" + k + "'");
     auto has = [&](std::initializer_list<const char*> keys) {
@@ -253,6 +253,13 @@ Result<Json> cmdProportion(Invocation& inv) {
     if (form != "single")
         for (const char* k : {"p0", "mde_power", "alpha"})
             if (p.contains(k)) return usage(std::string(k) + " belongs to the single form (k, n)");
+    // MG-1129: Newcombe 1998 paired method 8 (default, plain phi) or 10 (corrected phi); absent or 8 keeps the old bytes.
+    if (p.contains("newcombe_method")) {
+        if (form != "paired") return usage("newcombe_method belongs to the paired form (a, b, c, d)");
+        const Json& m = p["newcombe_method"];
+        if (!m.isInt() || (m.asInt() != 8 && m.asInt() != 10)) return usage("newcombe_method must be the integer 8 or 10");
+    }
+    const bool newcombe10 = p.contains("newcombe_method") && p["newcombe_method"].asInt() == 10;
     std::map<std::string, std::int64_t> cnt;
     for (const auto& [k, v] : p.asObject()) {
         if (k.size() > 2 || k == "p0") continue;  // counts are the one- and two-letter keys other than p0
@@ -341,7 +348,8 @@ Result<Json> cmdProportion(Invocation& inv) {
             m["c"] = c;
             m["n_discordant"] = b + c;
             r["mcnemar"] = m;
-            r["risk_difference"] = xstats::pairedRiskDifference(a, b, c, d, level);
+            r["risk_difference"] = newcombe10 ? xstats::pairedRiskDifferenceM10(a, b, c, d, level)
+                                              : xstats::pairedRiskDifference(a, b, c, d, level);
             r["odds_ratio"] = xstats::mcnemarOddsRatio(b, c, level);
             r["p"] = m["p"];
             r["estimable"] = total > 0;
@@ -384,7 +392,8 @@ CatalogInfo proportionCatalog() {
         "alternative": {"type": "string", "enum": ["two-sided", "greater", "less"]},
         "level": {"type": "number", "minimum": 0, "maximum": 1, "description": "open interval (0, 1)"},
         "mde_power": {"type": "number", "minimum": 0, "maximum": 1, "description": "open interval (0, 1); single form: binomial MDE at this power"},
-        "alpha": {"type": "number", "minimum": 0, "maximum": 1, "description": "open interval (0, 1); single form: MDE level (default 0.05)"}}})js");
+        "alpha": {"type": "number", "minimum": 0, "maximum": 1, "description": "open interval (0, 1); single form: MDE level (default 0.05)"},
+        "newcombe_method": {"type": "integer", "enum": [8, 10], "description": "paired form: Newcombe 1998 paired interval method, 8 (default, plain phi) or 10 (corrected phi)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "form", "alternative", "level", "estimable", "overrides"],
         "description": "Keys outside the schema subset: p, reason (always present), estimate, wilson, clopper_pearson (single form). p is the p of the chosen alternative from the form's test (binomial, McNemar, Fisher), or null; reason is null, or why the input is not estimable (no trials; no pairs; an arm is empty); estimate is k / n or null; wilson and clopper_pearson are the stats.py [low, high] intervals, [null, null] with no trials.",
         "properties": {
@@ -402,7 +411,7 @@ CatalogInfo proportionCatalog() {
         "mcnemar": {"type": "object", "description": "stats.py mcnemar_exact {p, p_two_sided, p_greater, p_less, b, c, n_discordant}"},
         "odds_ratio": {"type": "object", "description": "stats.py mcnemar_odds_ratio row"},
         "k1": {"type": "integer"}, "n1": {"type": "integer"}, "k2": {"type": "integer"}, "n2": {"type": "integer"},
-        "risk_difference": {"type": "object", "description": "stats.py risk_difference (independent) or paired_risk_difference (paired) row"},
+        "risk_difference": {"type": "object", "description": "stats.py risk_difference (independent) or paired row: paired_risk_difference (Newcombe method 8, default) or paired_risk_difference_m10 (newcombe_method 10)"},
         "fisher": {"type": "object", "description": "stats.py fisher_exact output"}}})js");
     c.sideEffect = "read";
     c.baseRevision = "none";

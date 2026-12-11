@@ -1,5 +1,6 @@
 // Workspace storage port helpers and the in-memory reference store (MG-322). See include/midigenesis/workspace/store.h.
 #include "midigenesis/workspace/store.h"
+#include "midigenesis/core/call_guard.h"
 #include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/revision_provenance.h"
 
@@ -1085,6 +1086,9 @@ Result<std::unique_ptr<StoreReader>> MemoryWorkspaceStore::read() {
 }
 
 Result<std::unique_ptr<StoreTransaction>> MemoryWorkspaceStore::write() {
+    // MG-1146: no song workspace write inside a GEN tool call (the guard records it; nothing is written).
+    if (core::guardWrite("ws.store.write"))
+        return Result<std::unique_ptr<StoreTransaction>>::fail("gen.not_read_only", "a GEN tool call may not write the song workspace");
     if (readOnly_) return Result<std::unique_ptr<StoreTransaction>>::fail("ws.store.read_only", "workspace storage is read-only");
     std::unique_lock<std::timed_mutex> lock(writer_, std::defer_lock);
     if (!lock.try_lock_for(busyTimeout_))

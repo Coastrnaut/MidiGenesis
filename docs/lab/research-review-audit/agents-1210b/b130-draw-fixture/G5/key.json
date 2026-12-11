@@ -1,0 +1,124 @@
+{
+ "schema": "lp1-draw-key.v1",
+ "tool": "agents-1210b/b64/draw_codes.py",
+ "draw_seed": 20261210,
+ "order_seed": 20261211,
+ "lanes": [
+  "M",
+  "T1",
+  "T1b",
+  "T2",
+  "RR",
+  "O-prod"
+ ],
+ "pairs_csv_sha256": "0b6b4fb04c34552c49aed6085e655a773bac40cba0ccac0836d8509b9a663619",
+ "pool_csv_sha256": "c2c274c686a35c420656c6e4b01e82870060fa6f25534f7bcbde8d2d2c00dedc",
+ "part_a_n": 0,
+ "part_a_o_on_side_a": 0,
+ "part_b_n": 10,
+ "part_b_lanes_present": [
+  "M",
+  "T1",
+  "T1b",
+  "T2",
+  "RR",
+  "O-prod"
+ ],
+ "part_b_pool_size": 81,
+ "part_b_non_mid_rows_skipped": 6,
+ "part_b_duplicates_dropped": [],
+ "part_a_briefs_dropped": [
+  "brief-00",
+  "brief-01",
+  "brief-02",
+  "brief-03"
+ ],
+ "selection_sha256": "a3b479665efba1ee79c0784fe2f633af0adab7e6f944cadb5e73952def5d0914",
+ "mapping_sha256": "c55c3a73fb5e0983aaafef112db297c20d0cce162e01141396a381a48fb8cfc2",
+ "log": [
+  "part A briefs with no complete pair: 4"
+ ],
+ "part_a": [],
+ "part_b": [
+  {
+   "item": "B01",
+   "code": "JETE8X",
+   "lane": "T1b",
+   "file": "C:/synthetic/T1b/song-000.mid",
+   "sha256": "f38e90743abdf231c3fb43175e1a5c9bdaaebc1a53d1d384885bb7bd59c4c811",
+   "filename": "B01_JETE8X.wav"
+  },
+  {
+   "item": "B02",
+   "code": "X6YR6S",
+   "lane": "T2",
+   "file": "C:/synthetic/T2/song-006.mid",
+   "sha256": "cc77328de5028cbcde37e6090405185138b3a26304de51aa15eddb1ae7a756d0",
+   "filename": "B02_X6YR6S.wav"
+  },
+  {
+   "item": "B03",
+   "code": "NZB3M3",
+   "lane": "T2",
+   "file": "C:/synthetic/T2/song-023.mid",
+   "sha256": "43ae3cbebdb7131e82ed9dd1e71451eed1ac19fd60673a61d3fab1da272a5986",
+   "filename": "B03_NZB3M3.wav"
+  },
+  {
+   "item": "B04",
+   "code": "HM5V8D",
+   "lane": "M",
+   "file": "C:/synthetic/M/song-001.mid",
+   "sha256": "2d214ca69b86c255be416d42cca977a59b34a7492873105522c35015fab806f0",
+   "filename": "B04_HM5V8D.wav"
+  },
+  {
+   "item": "B05",
+   "code": "4WW5CF",
+   "lane": "RR",
+   "file": "C:/synthetic/RR/song-000.mid",
+   "sha256": "b540ba84642fb64b83dced8d16a718c1dc625c165747d0e367842e776f62b1a5",
+   "filename": "B05_4WW5CF.wav"
+  },
+  {
+   "item": "B06",
+   "code": "XQ8EKB",
+   "lane": "T1",
+   "file": "C:/synthetic/T1/song-007.mid",
+   "sha256": "9c7393f11473c705781b4729bdff1d5f19411a51b01870df66024fcc7cb5684a",
+   "filename": "B06_XQ8EKB.wav"
+  },
+  {
+   "item": "B07",
+   "code": "MUBABW",
+   "lane": "T2",
+   "file": "C:/synthetic/T2/song-010.mid",
+   "sha256": "e087840c1ac811759f6c39d61e842684f4c966365e969501aadf3661c4fe18f4",
+   "filename": "B07_MUBABW.wav"
+  },
+  {
+   "item": "B08",
+   "code": "SXEKH9",
+   "lane": "M",
+   "file": "C:/synthetic/M/song-002.mid",
+   "sha256": "0892a10ece1f933ee98f5d554601b28f8437801d1aa1b77799e4035ddcb6950c",
+   "filename": "B08_SXEKH9.wav"
+  },
+  {
+   "item": "B09",
+   "code": "VUWNPH",
+   "lane": "T1",
+   "file": "C:/synthetic/T1/song-003.mid",
+   "sha256": "43d5d4006237d1f14d6ad712688de057ad81cf07e921598cd9815b6f4f95c820",
+   "filename": "B09_VUWNPH.wav"
+  },
+  {
+   "item": "B10",
+   "code": "UJFHWC",
+   "lane": "O-prod",
+   "file": "C:/synthetic/O-prod/song-000.mid",
+   "sha256": "f278da07c7480a852a5fa9890d739bdf778d6742bf5cdbba357fe7fcdc256001",
+   "filename": "B10_UJFHWC.wav"
+  }
+ ]
+}

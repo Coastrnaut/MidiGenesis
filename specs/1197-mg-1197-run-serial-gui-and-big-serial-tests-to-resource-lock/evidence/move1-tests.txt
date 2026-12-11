@@ -61,10 +61,6 @@ test_quick_start_wizard
 test_recovery_messages
 test_reduced_motion
 test_refused_plan_view
-test_responsive_layout
-test_responsive_layout_150
-test_responsive_layout_200
-test_review_hub
 test_role_views_dock
 test_round4_accessibility_gate
 test_session_view_restore
@@ -90,7 +86,6 @@ test_theme_tokens
 test_theme_tokens_200
 test_track_mixer
 test_workspace_switcher
-usability.task_success_smoke
 ux.inventory_drift
 ux.r6_metric_tooltip
 ux.screenshot_inventory_plan

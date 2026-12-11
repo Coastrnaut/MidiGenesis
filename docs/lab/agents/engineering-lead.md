@@ -46,9 +46,9 @@ notes. Real owner questions go through the PM, with options and your recommendat
 
 ## State at 2026-12-08 ~6 PM EST
 
-- Ledger on origin/main: 993, 918 pass, 72 pending, 3 blocked. Pending: MG-769..827, MG-896 and the 12 Round 7 ids.
+- Ledger on origin/main: 993, 918 pass, 72 pending, 3 blocked. Pending: MG-769..827, MG-896 and the 12 platform and tooling ids.
 - Owner rulings today: "steer.md: finish all" (all 12 close before MG-769); MG-965 T009 = A (amendment 002) and
-  T018 = A (amendment 003, ac325c4ef), both moved to Round 8; E32 routes in chore C57; the Track C deviation row
+  T018 = A (amendment 003, ac325c4ef), both moved to the reengineering backlog; E32 routes in chore C57; the Track C deviation row
   appended in 643e27ab7 (deviations item 26); the paid supplement as registered with no new cap.
 - Slots (18:30 EST): slot-5 a0c94f990f55ac314 MG-976..978 (feat/mg-976-978-close), running. MG-979..982
   (feat/mg-979-982-close, 4d13cd308) and C57 (chore/c57-e32-routes, e6d8978df) are merged on local main (043b79d64,

@@ -1,0 +1,4 @@
+{"features": [
+  {"id": "MG-1100", "state": "pass", "predecessors": []},
+  {"id": "MG-1201", "state": "pending", "predecessors": ["MG-1100"]}
+]}

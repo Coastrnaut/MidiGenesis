@@ -93,3 +93,9 @@ cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-1000 -DGATE_WORKTREE=ON -DGATE_COMMIT=
 The default steps are configure, build-release, test-release (`-j 24`), core-configure, core-build-release and
 core-test-release. Debug is not built locally, and CI keeps the Debug compile check. One failing test (after the one
 rerun) blocks the whole batch.
+
+The historical comparisons (`research.r6_e*`, `research.r7_equiv_*`, `research.r7_runner_slim`) are in the extended
+test tier and not in test-release (MG-1014 and MG-1087 amendments/001.md, owner 2026-12-10 18:22 EST). Add
+`-DGATE_EXTENDED=ON` to the command above to run them as the step test-extended. Required, with the result logged
+(research §116): on the X06 candidate commit before T6; on the final binary's commit before the 400 study's H2 hash;
+before the RP-222 reproduction; before the rc.2 tag.

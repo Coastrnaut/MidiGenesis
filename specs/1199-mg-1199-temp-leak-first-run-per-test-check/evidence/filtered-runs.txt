@@ -1,0 +1,19 @@
+MG-1199 T012/T013/T015: filtered runs (slot-3 build, agent-ninja-release / agent-ninja-tier-extended, -j 8, test pool)
+
+1. Check alone: `--tests-from-file` [governance.temp_leak] (pulls governance.r8_test_temp_reset and evidence.r7_oracle_runner)
+   temp_leak: 17 tests; first-run 0, re-run 17; leftovers 0            -> OK, 217.1 s (every subject re-run: SC-003 17/17)
+2. Ten subjects plus the check:
+   temp_leak: 17 tests; first-run 10, re-run 7; leftovers 0            -> OK, 266.8 s (the 10 judged from their first run)
+3. One subject alone (core.melody_guards): the run held governance.r8_test_temp_reset and core.melody_guards only;
+   governance.temp_leak was not started (DEPENDS orders, never pulls in).
+4. Stale and incomplete stamps (T013): after run 3 (a new invocation marker), core.melody_guards' stamp cut to its
+   first four lines (no end_utc, exit, pass) and core.mcp_standalone's invocation id changed, then
+   `cmake -P tests/governance/temp_leak.cmake -DTESTS=^(core.melody_guards|core.mcp_standalone|core.r6_studio_plan_apply)$`:
+   temp_leak: 3 tests; first-run 0, re-run 3; leftovers 0             -> every stamp not of the current invocation and
+   every incomplete stamp is re-run; no vacuous pass.
+   --repeat until-pass:2: the stamp runner rewrites <name>.ran at the start of every attempt (file(WRITE), no append),
+   so the stamp the check reads is the last attempt's (by construction; not run with a planted first-attempt failure).
+5. Extended tier (`agent-ninja-tier-extended`, research.r6_e51 + governance.temp_leak_extended):
+   [first] research.r6_e51 (0 leftovers); temp_leak: 1 tests; first-run 1, re-run 0; leftovers 0 -> OK, 0.25 s.
+   Default tier listing (`ctest -N -L tier_gate -R "temp_leak|r6_e51"`): governance.temp_leak, governance.temp_leak_selftest
+   only (plus fixtures); governance.temp_leak_extended and research.r6_e51 are tier_extended.

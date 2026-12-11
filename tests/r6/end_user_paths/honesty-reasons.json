@@ -200,6 +200,7 @@
         "studio_seams_block.cmake",
         "task_success_smoke.cmake",
         "temp_leak.cmake",
+        "temp_leak_selftest.cmake",
         "theory_check_cli.cmake",
         "theory_export_cli.cmake",
         "theory_fixtures_check_cli.cmake",
@@ -393,7 +394,7 @@
         "corpus_cli.cmake",
         "corpus_single_reader_test.cmake"
       ],
-      "reason": "MG-913 corpus scripts (tests/cli/studio/corpus/corpus_cli.cmake and tests/governance/r7/corpus_single_reader_test.cmake): every case or planted self-test counts a failure, the script stops with message(FATAL_ERROR) when any failure was counted or a mode is unknown, and prints its `r7_corpus_cli: OK` or `r7_corpus_single_reader: OK` line only as the last step after every case passed, so the pattern cannot match a failing run."
+      "reason": "MG-913 corpus scripts (tests/cli/studio/corpus/corpus_cli.cmake and tests/governance/portability/corpus_single_reader_test.cmake): every case or planted self-test counts a failure, the script stops with message(FATAL_ERROR) when any failure was counted or a mode is unknown, and prints its `r7_corpus_cli: OK` or `r7_corpus_single_reader: OK` line only as the last step after every case passed, so the pattern cannot match a failing run."
     },
     {
       "id": "r8-explicit-inputs",
@@ -474,6 +475,20 @@
         "resources_manifest.cmake"
       ],
       "reason": "Round 8 group G5 drivers (MG-1018 resources digests and manifest refusals; MG-1019 corpus registry refusal; MG-1020 installed-tree run). Each counts its cases or checks, collects every problem and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any failed; only a run where every case passed prints its summary as the last line (`<driver>: OK (...)` with the counts), which is the pass pattern."
+    },
+    {
+      "id": "r8-extended-tier",
+      "programs": [
+        "extended_tier.cmake"
+      ],
+      "reason": "MG-1014/MG-1087 amendments/001.md: governance.r8_extended_tier counts its failures and ends with message(FATAL_ERROR) (non-zero exit, no OK line) when any check fails; the OK line, printed last, carries the all/default/extended/comparison counts and the preset counts, so the pattern only adds those values to the exit-code check."
+    },
+    {
+      "id": "r8-serial-locks-b",
+      "programs": [
+        "serial_locks_b.cmake"
+      ],
+      "reason": "MG-1198: governance.r8_serial_locks_b counts its failures and ends with message(FATAL_ERROR) (non-zero exit, no OK line) when a converted test lacks its lock, none is registered or a planted listing is not judged as expected; the OK line, printed last, carries the checked and skipped counts, so the pattern only adds those values to the exit-code check."
     },
     {
       "id": "r8-s2-ne6-token-bound",

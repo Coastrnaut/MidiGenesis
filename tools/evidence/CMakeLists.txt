@@ -12,6 +12,7 @@ add_library(mg_evidence_lib STATIC
     commands.cpp
     canon.cpp
     fixtures_e32.cpp  # chore C59: E32 album fixtures generator
+    hash_commands.cpp  # sha256 and lane-files (study400 scripts)
     refusals.cpp
     secret.cpp
     experiments.cpp
@@ -55,6 +56,7 @@ add_library(mg_evidence_lib STATIC
     # Round 7 OB: clean room (MG-953)
     cleanroom.cpp
     reproduce.cpp
+    reproduce_label.cpp  # Round 8 MG-1162: reproduce label
     reproduce_track.cpp
     release.cpp
     # Round 7 OC: mg_evidence op (MG-956..959, the studio.py operator)
@@ -136,6 +138,8 @@ add_library(mg_evidence_lib STATIC
     kit/ops/registry.cpp
     kit/ops/operations.cpp
     kit/ops/regen_arms.cpp
+    kit/ops/scoped/store.cpp
+    kit/ops/scoped/apply.cpp
     kit/run/plan.cpp
     kit/run/run.cpp
     kit/run/report.cpp

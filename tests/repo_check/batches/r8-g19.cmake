@@ -7,11 +7,11 @@ mg_add_repo_check(NAME governance.r8_retirement_selftest CHECK retirement ARGS -
 add_test(NAME governance.r8_retirement COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>"
     "-DREPO=${PROJECT_SOURCE_DIR}" "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
     "-DWORK=${CMAKE_BINARY_DIR}/governance/r8_retirement"
-    -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/retirement_list.cmake")
+    -P "${PROJECT_SOURCE_DIR}/tests/governance/repo_structure/retirement_list.cmake")
 set_tests_properties(governance.r8_retirement PROPERTIES LABELS governance TIMEOUT 600
     PASS_REGULAR_EXPRESSION "retirement: OK [(]")
 add_test(NAME governance.r8_retirement_tl009 COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
     "-DWORK=${CMAKE_BINARY_DIR}/governance/r8_retirement_tl009"
-    -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/retirement_tl009.cmake")
+    -P "${PROJECT_SOURCE_DIR}/tests/governance/repo_structure/retirement_tl009.cmake")
 set_tests_properties(governance.r8_retirement_tl009 PROPERTIES LABELS governance TIMEOUT 300
     PASS_REGULAR_EXPRESSION "retirement_tl009.cmake: all [0-9]+ cases ok")

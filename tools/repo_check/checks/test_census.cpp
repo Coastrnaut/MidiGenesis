@@ -297,7 +297,8 @@ const std::set<std::string>& runnerHosts() {
     return h;
 }
 
-std::string runnerKey(const mg::Json& command) {
+std::string runnerKey(const mg::Json& wrapped) {
+    const mg::Json command = ctestRealCommand(wrapped);
     if (!command.isArray() || command.size() == 0) return "unresolved";
     std::string key = ctestProgramKey(command);
     if (key.size() > 4 && key.compare(key.size() - 4, 4, ".exe") == 0) key.resize(key.size() - 4);
@@ -529,7 +530,7 @@ int run(const Context& ctx) {
                 }
                 r[col("registration")] = reg;
             }
-            const auto& command = t["command"];
+            const mg::Json command = ctestRealCommand(t["command"]);
             std::vector<std::string> named, envNamed;
             bool python = false;
             if (command.isArray() && command.size() > 0) {

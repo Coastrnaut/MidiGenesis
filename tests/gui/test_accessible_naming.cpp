@@ -1,6 +1,7 @@
 // MG-529 accessible naming: widget-tree scan of the studio window (every tabbed panel raised) and the studio dialogs
 // for actionable spoken names, planted defects for every rule, live status names and spoken track rows with colour
-// words (offscreen; RUN_SERIAL). The scan reads the names Qt exposes to assistive technology; no screen reader is run.
+// words (offscreen; qt-offscreen lock). The scan reads the names Qt exposes to assistive technology; no screen
+// reader is run.
 #include "mg_test_main.h"
 #include <QAccessible>
 #include <QApplication>

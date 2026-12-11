@@ -13,3 +13,11 @@ Prerequisites: MG-1145, MG-1146, MG-1134, MG-1133, MG-1101 merged on the branch;
    `^(governance|docs)\.` pass unchanged.
 3. Manual check of the CLI (temp folder): run the mock F16 command of contracts/mock-f16-verdict.md, then
    `real_validation gen-replay --run <dir>`; expect exit 0 both times and `sends_real` 0.
+
+## Results (implement, 2026-12-10, slot 2, Release Ninja build through the tokens)
+
+- T001 / SC-005 baseline: `full_song` (core.full_song_standalone), `core.final_turn`, `core.role_tool*` (6),
+  `cli.studio.toolsafety*` (5) passed on the branch before and after the MG-1147 changes.
+- T016: Release build clean (0 warnings); `^gen\.` 6/6 passed (gen.replay_no_cache 9 slots, gen.mock_f16_complete
+  12 slots incl. the real-route receipt case of T019); `r7_linux_build` 2/2; governance/docs and the touched suites run
+  again after the final merge of main (see the branch's final report).

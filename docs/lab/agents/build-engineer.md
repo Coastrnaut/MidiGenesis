@@ -19,7 +19,7 @@ The lead merges them between gates.
 ## How to measure
 
 - Throughput: passes per hour from the ledger. Critical chain: the longest predecessor chain over open items. The
-  MG-769 freeze waits on Round 7 items through its `next_action` text, not through ledger edges, so add its chain by
+  MG-769 freeze waits on the platform and tooling items through its `next_action` text, not through ledger edges, so add its chain by
   hand.
 - Machine: CPU, run queue, disk idle and paging over two minutes (`Get-Counter`), memory commit against its limit,
   and the top processes by private memory. LM Studio's `llama-server` holds about 31 GB when a model is loaded. Only
@@ -66,6 +66,11 @@ and report to the owner what changed since the last speed-up round before propos
 combined (CLAUDE.md slot rule C). Without `-DPOOL` a command takes a build token (`token-1..4.lock`, 3 while a gate
 runs). `-DPOOL=test` is the separate pool for `ctest` runs (`test-1..3.lock`, 2 while a gate runs,
 `MG_TEST_TOKEN_GATE_SLOTS` overrides), so test tails no longer hold builds back.
+
+Quick pool (owner 2026-12-10 ~20:00 EST, lead session, "Yes, add it"): `-DPOOL=quick` takes one of 2 tokens
+(`quick-1..2.lock`) for short targeted ctest runs, such as agent feature tests and research's governance/docs checks.
+A gate does not reduce it. The wrapper stops the command after 900 s of wall time (`-DQUICK_LIMIT` may lower that)
+and exits 124, so long runs belong in `-DPOOL=test`.
 
 ## State at 2026-12-08 ~6 PM EST
 

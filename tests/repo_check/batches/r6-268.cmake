@@ -28,7 +28,7 @@ if(MIDIGENESIS_BUILD_QT)  # same guard as the Qt studio tests (tests/qt); the ru
             "-DROOT=${PROJECT_SOURCE_DIR}"
             "-DWORK=${CMAKE_BINARY_DIR}/repo_check/ux_inventory_drift"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/repo_check/r6-268/ux_inventory_driver.cmake")
-    set_tests_properties(ux.inventory_drift PROPERTIES RUN_SERIAL TRUE TIMEOUT 120 ENVIRONMENT
+    set_tests_properties(ux.inventory_drift PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 120 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     set_property(GLOBAL APPEND PROPERTY MG_REPO_CHECK_REGISTRATIONS "ux.inventory_drift\tux-inventory")
 endif()
