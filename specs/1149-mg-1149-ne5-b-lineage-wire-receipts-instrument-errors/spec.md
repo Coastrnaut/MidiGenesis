@@ -1,6 +1,6 @@
 # Feature Specification: NE5' b, lineage, wire receipts, instrument-error classes, frozen version
 
-**Feature Branch**: `round8/specs-batch2` (spec folder `specs/1149-mg-1149-ne5-b-lineage-wire-receipts-instrument-errors`)
+**Feature Branch**: `round8/specs` (spec folder `specs/1149-mg-1149-ne5-b-lineage-wire-receipts-instrument-errors`)
 
 **Created**: 2026-12-10
 
@@ -36,6 +36,13 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
   from checking runs; it is never overwritten; a new binary or input file needs a new record file with its own name.
 - Q: Who may see the per-arm class counts? → A: They are written only to the report file in the run's output folder;
   the console prints the verdict of the fixture test and the report path, never per-arm counts (Q sealing).
+- Lead decision 2026-12-10 (reversible): exit codes follow the MG-1023 table: 0 success (`freeze` written, `q10` or
+  `set` report written whatever Q10 is, `check` with no mismatch); 5 fail (`check` with one or more mismatches);
+  7 every refusal of the refusal-code table; 2 usage; 1 only for an internal error. This replaces "non-zero".
+- Lead decision 2026-12-10 (reversible): quiet windows follow the one machine-wide convention (MG-1145, MG-1152): the
+  marker file `.claude/worktrees/build-tokens/quiet-window` in the main checkout, with protected roots listed in it or
+  in the sibling `protected-roots.txt`. NE5' does not read it itself: its only automated run is the in-tree fixture
+  test, which does not start while the marker exists, and its own `ne5.path.forbidden` refusal stays.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -197,8 +204,9 @@ in the binary (or in the rule file) is refused with a named reason.
   worktree, the reserve-build binaries or the MidiGenesis-out run folders; it MUST NOT be run on study core or
   extension cells before their last end record. The program enforces the part it can see: it reads and writes only
   the paths it is given and refuses any input or output path with a component `MidiGenesis-out` or `r6-holdout`
-  (`ne5.path.forbidden`); the quiet-window and study-cell rules are operating rules stated in the quickstart, and the
-  feature's only automated run is the in-tree fixture test.
+  (`ne5.path.forbidden`); the quiet-window rule follows the machine-wide marker file
+  `.claude/worktrees/build-tokens/quiet-window` (no run starts while it exists), the study-cell rule is an operating
+  rule stated in the quickstart, and the feature's only automated run is the in-tree fixture test.
 - **FR-011**: NE5' MUST refuse a song above its bounds (64 windows, 100 000 notes, transform depth 32) with the typed
   refusal `ne5.bounds`, never a crash or a partial report.
 

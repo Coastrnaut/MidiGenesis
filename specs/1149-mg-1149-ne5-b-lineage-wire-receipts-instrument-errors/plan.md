@@ -1,6 +1,6 @@
 # Implementation Plan: NE5' b, lineage, wire receipts, instrument-error classes, frozen version
 
-**Branch**: `round8/specs-w1149` (spec folder `specs/1149-mg-1149-ne5-b-lineage-wire-receipts-instrument-errors`) |
+**Branch**: `round8/specs` (spec folder `specs/1149-mg-1149-ne5-b-lineage-wire-receipts-instrument-errors`) |
 **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/1149-mg-1149-ne5-b-lineage-wire-receipts-instrument-errors/spec.md`

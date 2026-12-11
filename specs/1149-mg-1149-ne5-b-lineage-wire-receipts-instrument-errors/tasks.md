@@ -66,13 +66,13 @@ cause classes and flags are checked from US3 (T022, T025) on.
 ## Phase 5: User Story 3 - One cause class per failure, reported per arm (P1)
 
 **Goal**: classification, flags, per-arm set report, pilot no-go, sensitivity.
-**Independent Test**: `check` prints `ne5 check PASS 54/54` on expected.tsv and 2 mismatches + non-zero on the swap file.
+**Independent Test**: `check` prints `ne5 check PASS 54/54` on expected.tsv and 2 mismatches + exit 5 on the swap file.
 
 - [ ] T021 [P] [US3] Write the set files Q10-P01..P05 (16 cells each, composed of fixture ids per the case file's construction) and Q10-S01..S04 (main cells), in tests/oracles/ne5/q10/sets/
 - [ ] T022 [US3] Implement classification: model if any rebuild failure; else instrument if any instrument record failure (missing wire, wire proves intact answer, false label or identity) or any sidecar failure; else ambiguous if any record failure; else none; every other failure becomes a flag (`instrument_flag`, `ambiguous_flag`); product and route flags per failure kind using the data-model.md vocabulary, in tests/oracles/ne5/q10_classify.cpp
 - [ ] T023 [US3] Implement the `set` subcommand: per-arm initiated, class, flag and unattributed counts; `pilot_verdict` "no-go iff a pilot cell has cause instrument", `n/a` without pilot cells; sensitivity `excluded` iff Q10 is the only failing check and cause ∈ {instrument, ambiguous}, else `stays_failure`, `not_failed` when Q10 = 1; console prints only `ne5 set <set_id> written <path>`, in tests/oracles/ne5/q10_set.cpp
 - [ ] T024 [US3] Implement the `check` subcommand: refuse `ne5.expect.source_mismatch` when the header sha256 differs from the case file's; compare every row; print `ne5 check PASS n/n` or `FAIL <k> mismatches` with one line per mismatching id, in tests/oracles/ne5/q10_set.cpp
-- [ ] T025 [US3] Extend the CTest driver: run all 45 cases and 9 sets into the test build folder, `check` against expected.tsv (must PASS 54/54), `check` against the swap file (must exit non-zero with exactly 2 mismatches: R7-6d, R7-3a), and a planted header-hash change (must refuse `ne5.expect.source_mismatch`), in tests/oracles/ne5/Q10LineageReceipts.cmake
+- [ ] T025 [US3] Extend the CTest driver: run all 45 cases and 9 sets into the test build folder, `check` against expected.tsv (must PASS 54/54), `check` against the swap file (must exit 5 with exactly 2 mismatches: R7-6d, R7-3a), and a planted header-hash change (must refuse `ne5.expect.source_mismatch`, exit 7), in tests/oracles/ne5/Q10LineageReceipts.cmake
 
 ## Phase 6: User Story 4 - Frozen version and changed-binary refusal (P2)
 

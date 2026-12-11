@@ -22,5 +22,5 @@ sens	Q10-S01	-	-	-	-	-	excluded
 ## Planted swap file (Q10-X02)
 
 `tests/oracles/ne5/q10/planted/expected-x02-swap.tsv` equals `expected.tsv` except that the cause of Q10-R7-6d is
-`model` and the cause of Q10-R7-3a is `instrument`. `check` against it must exit non-zero and print exactly 2
+`model` and the cause of Q10-R7-3a is `instrument`. `check` against it must exit 5 and print exactly 2
 mismatches (R7-6d, R7-3a).

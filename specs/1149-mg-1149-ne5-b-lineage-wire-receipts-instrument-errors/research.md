@@ -89,14 +89,16 @@ Every Technical Context unknown is resolved below. Each decision is a reversible
 - **Decision**: (a) console output is only the verdict line and the report path; per-arm counts are written only to the
   set report file. (b) NE5' refuses any input or output path with a component equal to `MidiGenesis-out` or
   `r6-holdout` (refusal `ne5.path.forbidden`), and its CTest reads only in-tree fixtures and writes only under the test
-  build folder. (c) Quiet windows and "no run on study cells before their last end record" are operating rules: the
-  quickstart and the operator runbook state them, gates already pause in quiet windows (CLAUDE.md), and the feature's
+  build folder. (c) Quiet windows follow the one machine-wide convention (lead decision 2026-12-10, shared with MG-1145 and
+  MG-1152): the marker file `.claude/worktrees/build-tokens/quiet-window` in the main checkout, with protected roots
+  listed in it or in the sibling `protected-roots.txt`; no run starts while it exists. "No run on study cells before
+  their last end record" is an operating rule: the quickstart and the operator runbook state it, and the feature's
   only automated run is the fixture CTest. The frozen bin-root, freeze worktree and reserve-build binaries are never
   named as inputs or outputs by the test.
-- **Rationale**: FR-006, FR-010; there is no machine-readable quiet-window signal in the repository today, and inventing
-  one is out of scope.
-- **Alternatives**: an environment flag that blocks runs (rejected: no owner of the flag; would be a new operating
-  rule).
+- **Rationale**: FR-006, FR-010; the shared marker is the machine-readable quiet-window signal, and the fixture-only
+  endpoint needs no second one.
+- **Alternatives**: an environment flag that blocks runs (rejected: not machine-wide across agent shells;
+  `MG_QUIET_WINDOW` stays a test override of the shared convention only).
 
 ## R10 Frozen version record and the changed-binary test
 

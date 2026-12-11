@@ -80,3 +80,5 @@ classification rules and the fixture/freeze acceptance, with safety and independ
   CHK019 (US3 scenario 4: counts in the set report file only), CHK028 (edge case R7-7b), CHK030 (FR-011 bounds),
   CHK032 (FR-010 splits the enforced path refusal from the operating rules), CHK034 (FR-009 determinism), CHK035
   (Assumptions: field map, missing field raised to MG-1134). Met as written: the rest.
+- Re-checked 2026-12-10 after the lead decisions (MG-1023 exit table, the machine-wide quiet-window marker): CHK032
+  and the exit-code items still met against the edited FR-010, research R9 and contracts/ne5-q10-cli.md.

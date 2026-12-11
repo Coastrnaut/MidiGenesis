@@ -9,7 +9,8 @@ given explicitly; the program reads nothing else and opens no network connection
 mg_oracle_ne5 freeze --rule <q10-rule-v2.md> --cases <q10-cases-v2.md> --out <record.json>
 ```
 
-Writes the frozen version record (contracts/q10-reports.md) with create-new semantics. Exit 0 on success.
+Writes the frozen version record (contracts/q10-reports.md) with create-new semantics. Exit 0 on success, 7 on a
+refusal.
 Refusals: `ne5.freeze.exists` (record file present; never overwritten), `ne5.input.unreadable`, `ne5.path.forbidden`.
 
 ## `q10` (one song)
@@ -21,7 +22,7 @@ mg_oracle_ne5 q10 --frozen <record.json> --rule <file> --cases <file> --case <ca
 Order: (1) version check against the frozen record before any song file is opened; (2) path checks; (3) multiset of
 the SMF (MG-1148); (4) record check, rebuild, sidecar check, classification; (5) writes `song-report.json` and the
 MG-1148 multiset files into `<new-dir>` (which must not exist). Console: one line `ne5 q10 <song_id> written
-<path>` with no class, flag or count. Exit 0 when the report was written (whatever Q10 is); non-zero on refusal.
+<path>` with no class, flag or count. Exit 0 when the report was written (whatever Q10 is); 7 on refusal.
 
 ## `set` (pilot, main or fixture suite)
 
@@ -30,7 +31,8 @@ mg_oracle_ne5 set --frozen <record.json> --rule <file> --cases <file> --set <fil
 ```
 
 Runs `q10` for every cell, then writes `set-report.json` (per-arm counts, pilot verdict, sensitivity membership). The
-console prints only `ne5 set <set_id> written <path>` (Q sealing: no per-arm counts on the console).
+console prints only `ne5 set <set_id> written <path>` (Q sealing: no per-arm counts on the console). Exit 0 when the
+set report was written; 7 on refusal.
 
 ## `check` (expectation comparison, used by the test)
 
@@ -41,9 +43,14 @@ mg_oracle_ne5 check --expected <expected.tsv> --cases-file <q10-cases-v2.md> --r
 Refuses `ne5.expect.source_mismatch` when the sha256 recorded in the expectation file differs from the case file's.
 Compares each expected row with the song or set report in the result folders. Console: `ne5 check PASS <n>/<n>` or
 `ne5 check FAIL <mismatches> mismatches` followed by one line per mismatching id with the expected and actual field
-values (fixture rows only; fixtures are not study cells, so this does not break Q sealing). Exit 0 iff no mismatch.
+values (fixture rows only; fixtures are not study cells, so this does not break Q sealing). Exit 0 iff no mismatch; 5 when any row mismatches; 7 on refusal.
 
-## Refusal codes (stderr, one line `<code>: <detail>`, non-zero exit)
+## Exit codes (MG-1023 table)
+
+0 success; 5 fail (`check` mismatch); 7 refusal (every code below); 2 usage (unknown or missing argument); 1
+internal error only.
+
+## Refusal codes (stderr, one line `<code>: <detail>`, exit 7)
 
 | Code | When |
 |---|---|
