@@ -12,6 +12,16 @@ events; truncated or malformed streams give a typed parse failure. Sources: gap 
 docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md (feature A3, sections 2.2-2.4) and research
 amendment v2 (research/paper f663de224, sections 3 and 4: the init-event void rule and the per-cell record fields).
 
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: When a void rule and an error ending both apply, which failure does the parser report? → A: The void and refusal rules win, in this order: malformed line, no init, isolation void, auth source, model swap, then the result-based endings; the cell is then not started, never a study failure.
+- Q: Does the parser accept a stream whose result reports success but whose last assistant message is a tool call with no text? → A: Yes; text comes from the result text (may be empty) and tool calls from the last assistant message; the caller decides what an empty reply means.
+- Q: Are tool names in the init event compared exactly or without case? → A: Exactly (Claude Code tool names are case-sensitive); MCP tools appear as mcp__<server>__<tool> and count as allowed only when listed in the expectations.
+- Q: Is the usage-limit match done on the result text only? → A: On the result text and on an assistant text of an error result, case-insensitively, on the three phrases of the Assumptions section; a 429-style rate-limit text without those phrases stays cli.error_result and never switches anything.
+- Q: Does the parser keep the raw stream? → A: No; it keeps only counts and the CLI record; the caller hashes and stores the raw stream per owner Q7.
+
 ## Background
 
 Claude Code in print mode with `--output-format stream-json` writes one JSON object per line: a `system/init` event
