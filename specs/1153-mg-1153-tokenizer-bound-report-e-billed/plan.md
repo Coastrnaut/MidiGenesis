@@ -1,113 +1,118 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Tokenizer bound report, E >= billed (compared as B_ue)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/specs-w1153` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1153-mg-1153-tokenizer-bound-report-e-billed/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+One new read-only `mg_evidence` command, `token-bound --check`, in one new source file
+(`tools/evidence/token_bound.cpp`), registered in `builtinCommands()`. It reads three planted or ended-lane inputs (the
+usage file, the dated price table, the ended-lanes list), refuses any input outside the pre-fixed column list, computes
+B_ue per row in integer micro-USD with checked arithmetic, applies check (i) (every non-zero usage class, tier marker and
+fee must be an allowed priced class) and the bound check (E >= B_ue), writes one canonical JSON report labelled "scale
+reference, not tuning", and exits 0 (all rows pass), 1 (a row fails, named) or a refusal code (input refused, nothing
+computed, no report written). Tests are CMake-script CTests on planted fixtures with a committed expected report.
+
+Formats, codes and the report schema: [contracts/token-bound.md](contracts/token-bound.md). Entities and validation:
+[data-model.md](data-model.md). Decisions: [research.md](research.md).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC of record; GCC/Clang and Apple Clang on the development platforms)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: the existing `mg_evidence` skeleton (`tools/evidence/cli.h` envelope, exit table, `Args`),
+`files.h` (`fileSha256`, byte read/write), `canonjson.h` (canonical JSON writer and strict JSON parse for the price
+table). No new library, no Qt, no network.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: input files given on the command line; one output report file (`--out`). Nothing else is written.
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `evidence.r8_token_bound` (check outcomes: all-pass, one-row fail, tie, planted cache-write premium,
+planted size-tier premium, planted fee, no-usage row, byte-equal rerun, golden report) and
+`evidence.r8_token_bound_refusals` (extra outcome column, missing column, unended lane, overflow, negative and non-integer
+count, empty file, missing `--check`, forbidden path), both driven by `tests/evidence/token_bound/*.cmake`; regression:
+`evidence.r7_skeleton` (help lists the new command), `governance.r7_evidence_no_qt` (still no Qt or network).
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux x64 and macOS arm64 (development CI)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: developer/evidence CLI tool command (`mg_evidence`)
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: not a goal; planted fixtures are under 20 rows. A 100,000-row file must finish (linear scan, no
+quadratic step).
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: offline, read-only, deterministic (byte-equal report for equal inputs; no timestamps, no absolute
+paths in the report); never reads outcome or Q fields; refuses paths naming the holdout, the frozen bin-root, the freeze
+worktree or the reserve-build binaries; never writes a bound, price or setting; no provider call.
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: one command, one source file (~350 lines), two CTests, ~16 fixture files.
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+| Principle | Status | Note |
+|---|---|---|
+| I Native toolchains | PASS | C++20 in the existing CMake target; no platform-specific code (paths via `std::filesystem`). |
+| II Offline, deterministic core | PASS | Not in mg_core; no network; byte-equal report (SC-003). |
+| III Modular, safe integrations | PASS | No provider, model or download; `governance.r7_evidence_no_qt` stays green. |
+| IV MIDI correctness | N/A | No MIDI. |
+| V Test-first, evidence | PASS | Fixture CTests written with the command; each FR maps to a fixture (FR-007); refusal fixtures must fail without the code. |
+| VI Honest claims | PASS | Report labelled "scale reference, not tuning"; fixtures are planted and say so; the real F0 row 9 receipt is a separate later step (spec Assumptions). |
+| VII Provenance, privacy | PASS | Report names input sha256 values; no secrets, keys or outcome fields read or written. |
+| Scope constraints (bounded resources, typed failures) | PASS | Checked integer arithmetic, typed refusal codes, no crash on malformed input. |
+
+No violations; Complexity Tracking is empty.
+
+Post-design re-check (after Phase 1): unchanged, PASS. The exit-1 choice for row failures (research.md D2) is a
+documented reversible decision, not a constitution deviation.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1153-mg-1153-tokenizer-bound-report-e-billed/
+├── spec.md
+├── plan.md              # this file
+├── research.md          # decisions D1-D10
+├── data-model.md        # usage row, price table, ended-lanes list, report
+├── quickstart.md        # fixture runs and expected exit codes
+├── contracts/
+│   └── token-bound.md   # command line, input formats, codes, report schema
+├── checklists/
+└── tasks.md             # /speckit-tasks
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+tools/evidence/
+├── token_bound.cpp      # NEW: tokenBoundCommand(); parse, check (i), B_ue, report
+├── commands.cpp         # register tokenBoundCommand()
+└── CMakeLists.txt       # add token_bound.cpp to the mg_evidence sources
 
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tests/evidence/
+├── CMakeLists.txt       # register evidence.r8_token_bound and evidence.r8_token_bound_refusals
+└── token_bound/
+    ├── check.cmake      # outcome cases + golden + byte-equal rerun
+    ├── refusals.cmake   # refusal cases
+    └── fixtures/        # planted usage files, prices.json, ended-lanes.tsv, expected report
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the command joins `mg_evidence` (the Qt-free evidence tool that already holds the other
+receipt checks) as one file, following the MG-1140 `listening-check` pattern (single file, read-only, own error codes).
+
+## Dependencies and divergence
+
+- **MG-1134** fixes the per-request usage fields and E in the run records. That spec does not exist yet. This plan pins
+  a provisional column list in the contract (D1). Before `/speckit-implement`, the implementer compares the contract's
+  column list with MG-1134's specified fields; any difference is a spec/contract edit on this feature before its gate
+  (no code depends on it until then). If MG-1134 is still unspecified when implementation starts, T001 records that and the parser is built
+  on the provisional list; the comparison is then repeated before the gate (T016).
+- **MG-1127** fixes W pricing and the dated price table. The price-table format here is this command's own input
+  format (D3); a conversion from MG-1127's table, if its format differs, is a later step outside this feature.
+- Neither predecessor's code is linked: the command only reads files, so pre-building on planted fixtures is safe.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
