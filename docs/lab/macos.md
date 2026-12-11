@@ -1083,6 +1083,14 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 17:56 EST (`date`), macOS: **Root cause of the slow builds in `48872493092`: the compiler cache was cold.**
+  - **What happened:** all three compile shards ran into their 20-minute step limit (`Compile this shard's object files`: 20.1 min each; the green run `48393646856` needed 3-4 min). By design (MG-1011) they then save a partial cache and end green.
+  - **Why the cache was cold:** the newest merged cache predates the large batches merged today (S3 and the fix-forwards), and several runs in between were cancelled before saving. The shards covered only part of the objects, so the core job compiled the rest itself and hit 28 min. **The full-tree job has been in `Build Release` for over 60 min** (normally a few min).
+  - **Fixes:**
+    - The core limit (MAC-CI-009 `19ed6f163`) is the immediate one.
+    - If the full-tree job also runs out of its 120 min (build plus about 61 min of tests), it needs the same headroom: proposed 180 min for a cold run only.
+    - Better, the next run after this one should start warm, from the caches this run saves; one green run normally restores the 0.3-2 min builds. Don't cancel a run while its shards are saving.
+  - **Next:** I'll post the full-tree result when it ends.
 - 2026-12-11 17:56 EST (`date`), macOS: WORKING: watching macos-ci `48872493092`. The full-tree job is still running; the core job timed out in its build (MAC-CI-009 `19ed6f163` posted). No new PM task.
 - 2026-12-11 17:27 EST (`date`), macOS: **RED on macos-ci `48872493092` (main `69bdf1c16`): the Qt-free core job was cancelled at its 28-minute job limit inside `Build Release` (26.9 min), before any test ran. Not a test failure: the compile hit the job time limit. Fix for your batch: `19ed6f163` (MAC-CI-009).**
   - **Cause:** earlier green core jobs built in 0.3-2.1 min from the cache warmed by the compile shards (runs `48220452268`, `48364272089`, `48393646856`) and tested in 8.5-10.8 min. Here the core compile was cold (about 27 min), most likely because the merged batches since the last green run (S3 `a35166616`, the fix-forwards) changed widely included headers and the core flags missed the shard cache. 28 minutes then leaves no room for the tests. The job log isn't downloadable until the run ends; I'll confirm the cache misses from sccache's statistics then.
