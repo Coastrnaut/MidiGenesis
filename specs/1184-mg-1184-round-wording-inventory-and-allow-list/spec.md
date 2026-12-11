@@ -20,6 +20,25 @@ allow-list for docs/lab, research/paper `docs/lab/research-review-audit/rp-233/`
 `allow-list.tsv` with columns `kind value reason`, contract `specs/rp-233-remove-rounds-1-inventory/contracts/allow-list.md`).
 Successors: MG-1185 (the check and its ratchet) and MG-1186..1195 (the renames by area).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Where does the one allow-list shared with research live, and who edits which rows? → A: One folder
+  `docs/lab/history-words/` holds the shared files: `allow-list.tsv` (RP-233 format), `terms.txt` (research's 27
+  whole words, moved from the RP-233 folder unchanged), `joined-terms.txt`, `other-meanings.txt` and MG-1185's
+  `ratchet.tsv`. Rows whose value lies under docs/lab outside docs/lab/engineering belong to research's walks (a new
+  research walk replaces only those rows); all other rows are engineering's. The folder name carries no round word.
+- Q: How does a `name` row (a bare string, not a path) still name a path and a reason? → A: A `name` row is valid only
+  when its value is the last part of the path of a `file` or `folder` row in the same file; the inventory checks this
+  and refuses a `name` row with no such path. The format stays RP-233's three columns.
+- Q: What do the command's options, outputs and exit codes look like? → A: `--inventory` prints the table to standard
+  output or to `--out FILE`; `--summary` and `--write-baseline FILE` as in FR-008; `--allow-list FILE` and
+  `--root DIR` override the defaults for planted trees. Exit 0 when the run completes (live matches are not a failure
+  here; MG-1185 fails on them), 2 on a bad allow-list, term file or option.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the engineering lead and the rename agents of MG-1186..1195, who need one trusted list of every place a
@@ -114,8 +133,9 @@ ratchet start. The first baseline is the one recorded in this spec (section Base
   `preset`, `script`, `workflow`, `doc`, `data`.
 - **FR-004**: Each row MUST carry a class: `kept` when an allow-list row or a registration path covers it,
   `other-meaning` when one of the listed other-meaning phrases covers the matched word, else `live`.
-- **FR-005**: There MUST be one allow-list file shared with research RP-233, in RP-233's format (`kind value reason`,
-  kinds `file`, `folder`, `name`); every row MUST have a non-empty value and a reason from the published reason list;
+- **FR-005**: There MUST be one allow-list file shared with research RP-233, `docs/lab/history-words/allow-list.tsv`,
+  in RP-233's format (`kind value reason`, kinds `file`, `folder`, `name`); a `name` row MUST be the last path part of
+  a `file` or `folder` row in the same file; every row MUST have a non-empty value and a reason from the published reason list;
   rows lacking either, unknown reasons, unknown kinds and duplicate rows MUST stop the command with exit code 2 and one
   message per problem.
 - **FR-006**: The 23 registration paths MUST be read at run time from mg_ledger's registration list, never copied into
@@ -132,6 +152,8 @@ ratchet start. The first baseline is the one recorded in this spec (section Base
   byte-identical output.
 - **FR-010**: The spec folder's quickstart MUST give the plain `git grep` recount (in words as well as the command)
   whose line count equals the inventory's distinct line rows and whose path count equals its path rows.
+- **FR-011**: Exit codes MUST be 0 when the run completes, whatever the live count, and 2 on a bad allow-list, term
+  file or option; `--root DIR` and `--allow-list FILE` MUST let tests run on planted trees.
 
 ### Key Entities
 

@@ -33,4 +33,4 @@
 
 - Product-facing names (the `mg_repo_check round-wording` command, allow-list kinds and reasons, CTest names) are not implementation details (CLAUDE.md
   Spec Kit rule).
-- Validated in one pass after specify; no clarification markers.
+- Validated in one pass after specify; no clarification markers. Re-checked after clarify (16/16).
