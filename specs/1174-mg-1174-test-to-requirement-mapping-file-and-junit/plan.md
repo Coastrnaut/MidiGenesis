@@ -1,113 +1,79 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Test-to-requirement mapping file and JUnit adapter
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `specs/r8-1171-1182` (spec folder `specs/1174-mg-1174-test-to-requirement-mapping-file-and-junit`) | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
+**Input**: Feature specification from `specs/1174-mg-1174-test-to-requirement-mapping-file-and-junit/spec.md`
 
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Parked**: starts only after rc.2 and the owner's unpark, after MG-1171 and MG-1173, and (for the pilot only) after
+research fixes RP-228's criteria.
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add `manual/trace/test-map.tsv` (versioned explicit map from stable test keys to requirement ids) and
+`manual/trace/run.txt` (the one run id to read). Add two docs-command steps: `fetch-results` (docs CI only: downloads
+that run's JUnit and manifest artifacts from this repository's CI into `build/docs-inputs/run-<id>/`) and `trace`
+(read-only: copies the kept files into `build/docs-inputs/derived/`, refuses unsafe or oversized files, joins results
+to the map and writes coverage statuses for the manual). Planted fixtures cover every refusal and status. A separate
+pilot judges Sphinx-Test-Reports against RP-228. No CTest, CMake or test source change.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: Python (MG-1172 pinned minor) in the docs exception; standard-library XML and JSON reading only
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: MG-1171 (requirement id form), MG-1172 (docs command and lock), MG-1173 (docs job and input
+allowlist); the product workflows' existing per-shard JUnit artifacts and manifest summaries; RP-228 (pilot criteria)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: `manual/trace/{test-map.tsv, run.txt}`; `manual/_env/fixtures/trace/`; `build/docs-inputs/run-<id>/`,
+`build/docs-inputs/derived/`; coverage output under `build/manual/`
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: planted fixtures run by `docs.py trace --results <fixture>` in the docs job; never CTest
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: the docs CI runner (MG-1173); authors' machines with `--results DIR`
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: read-only documentation adapter
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: trace step under 30 s for one full run's results (about 2,000 tests across shards)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: FR-002 (no test registration, label, property, CMake or test source change); FR-004 (originals
+byte-identical); FR-006 (unavailable and stale never shown as pass); FR-007 (50 MiB limit, no document type or entity
+declarations); FR-010 (no ledger or product writes)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: a few hundred mapping lines in the first pilot subsystem; 6 planted fixtures
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status | Note |
+|---|---|---|
+| I Native toolchains | PASS (named exception) | docs Python adapter only; product test tooling unchanged |
+| II Offline default | PASS | only the explicit `fetch-results` step in docs CI downloads, from this repository's own CI |
+| V Test-first evidence | PASS | 6 planted fixtures |
+| VI Honest measurement | PASS | missing and stale results never shown as pass |
+| VII Provenance and privacy | PASS | originals unchanged; paths and captured output stripped |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1174-mg-1174-test-to-requirement-mapping-file-and-junit/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/trace.md
+└── tasks.md
+
+manual/trace/test-map.tsv
+manual/trace/run.txt
+manual/_env/docs.py                (adds fetch-results and trace steps)
+manual/_env/fixtures/trace/{unknown-key/, unknown-id/, duplicate-line/, missing-result/, stale-result/, mismatch/}
+.github/workflows/docs-ci.yml      (adds the fetch-results step before build)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Phase outputs
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+[research.md](research.md), [data-model.md](data-model.md), [contracts/trace.md](contracts/trace.md),
+[quickstart.md](quickstart.md)
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Post-design Constitution Check
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Unchanged, all PASS.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
