@@ -57,7 +57,7 @@ specs/1175-mg-1175-read-only-ledger-views-mg-and-rp/
 
 manual/_env/docs.py                    (adds the ledgers step)
 manual/ledgers/snapshots/              (named snapshots, empty at delivery)
-manual/_env/fixtures/ledgers/{stale-snapshot/, unreadable/, unknown-item/, coverage-missing/, coverage-unverified/, coverage-stale/}
+manual/_env/fixtures/ledgers/{positive/, stale-snapshot/, unreadable/, unknown-item/, coverage-missing/, coverage-unverified/, coverage-stale/}
 ```
 
 ## Phase outputs

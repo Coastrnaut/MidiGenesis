@@ -134,8 +134,9 @@ links only to a pending item; each shows its verdict.
   separately from ledger status, and MUST NOT be written to any ledger.
 - **FR-006**: A manual record that names a ledger item absent from its ledger MUST be reported as a finding naming the
   record and the id.
-- **FR-007**: The feature MUST ship planted fixtures: a stale ledger snapshot, an unreadable ledger, a record naming an
-  unknown ledger item, and requirements with missing, unverified and stale coverage.
+- **FR-007**: The feature MUST ship 7 planted fixtures: a positive case (both views current, one requirement covered),
+  a stale ledger snapshot, an unreadable ledger, a record naming an unknown ledger item, and requirements with missing,
+  unverified and stale coverage.
 - **FR-008**: The views (`docs.py ledgers`, under 20 seconds for both ledgers) MUST run only in the docs environment
   and the docs CI job, and MUST read only the two ledger
   files at the built commit or a named snapshot on the MG-1173 input allowlist.
@@ -154,8 +155,8 @@ links only to a pending item; each shows its verdict.
 - **SC-001**: The planted stale snapshot is shown "stale" with both commits in 100% of builds that use it.
 - **SC-002**: Both ledger files' digests are equal before and after every view build (0 writes).
 - **SC-003**: 100% of MG and RP items appear exactly once in their own view.
-- **SC-004**: Each planted coverage fixture shows its expected verdict (missing, unverified, stale), and the unknown-item
-  fixture produces its finding.
+- **SC-004**: Each planted coverage fixture shows its expected verdict (covered in the positive case, missing,
+  unverified, stale), and the unknown-item fixture produces its finding.
 
 ## Assumptions
 
