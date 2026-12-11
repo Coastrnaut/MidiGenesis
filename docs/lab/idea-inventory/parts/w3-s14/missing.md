@@ -32,7 +32,7 @@ New ids R-IDEA-11400..11407. Rows with older ids in ideas.tsv are true duplicate
 
 ## Editing, branches and locks
 
-- Duplicates kept: R-IDEA-7433 (conflict outcomes when draft branches are promoted, missing), R-IDEA-7844 (locks
+- Duplicates kept: R-IDEA-7095 (false refusals of protective edits, ledgered as MG-775 E06), R-IDEA-7433 (conflict outcomes when draft branches are promoted, missing), R-IDEA-7844 (locks
   bind roles, not callers, partly done).
 
 ## Analysis tooling and provenance
@@ -44,11 +44,10 @@ New ids R-IDEA-11400..11407. Rows with older ids in ideas.tsv are true duplicate
 - Duplicates kept: R-IDEA-8058 (the link counter should enforce review independence, missing), R-IDEA-8056 (MG-doc
   backup and missing link hashes, partly done), R-IDEA-10722 (literature-scope decision at X06, partly done).
 
-## Not read in full
+## Deferred and completed reads
 
 - rev04-x8-disclosure.md and rev04-manuscript-proposals.md are deferred as outcome-bearing (X8 result values in the
   first 30 lines). The earlier part w3-review-audit already cites them (R-IDEA-8061, R-IDEA-8062).
-- rev02-link-verdicts.csv: every row's verdict columns were counted, and the anomaly rows (overstated findings,
-  wrong numbers, locators that were partly wrong) were read. Free-text notes on the other rows were not read word
-  for word. rev01-link-ledger.csv: locators were read cut short, except the anomaly rows. Neither file holds product
-  proposals.
+- rev02-link-verdicts.csv and rev01-link-ledger.csv are now read in full: every row and column, in consecutive
+  ranges. The ledger holds no product proposals. Two verdict notes duplicate existing ideas: R-IDEA-7751 (repair
+  prompt says "change nothing else", implemented) and R-IDEA-7095 (false refusals of the edit pipeline, ledgered).
