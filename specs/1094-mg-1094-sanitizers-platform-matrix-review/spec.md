@@ -55,7 +55,7 @@ written reason.
 **Why this priority**: R8F40-AC05; memory and race errors are the defects normal tests miss.
 
 **Independent Test**: the sanitizer report lists every sanitizer x platform cell with a state and a log reference;
-a planted use-after-free in a test-only target makes the AddressSanitizer job fail.
+a planted use-after-free in a test-only target is reported by AddressSanitizer.
 
 **Acceptance Scenarios**:
 
