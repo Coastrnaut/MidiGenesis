@@ -37,7 +37,7 @@ first; this report holds the detail.
   `rev-status-2026-12-09.md` there.
 - 10A.N-M: item M of section 10A.N of the steering document's full-text audit list (status in
   `rev-status-2026-12-09.md`, Section 9).
-- OD-R8-N: owner decision N of the Round 8 plan.
+- OD-R8-N: owner decision N of the engineering master plan.
 - Cnn and Cnn-Rk: claim nn of the twenty claims C01-C20, and its reason k. A reason is one of the four supporting
   propositions of a claim; an argument node is the recorded wording of a claim or reason; a counted link is a
   literature work that passed the link review (Section 10).

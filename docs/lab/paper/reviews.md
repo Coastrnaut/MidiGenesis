@@ -30,7 +30,7 @@ merged here. Into REV-06: `rev06-manuscript-edits.md`. Into REV-09: `rev09-narro
   reason. *Open* names what is still owed. "Closed" alone is never used.
 - **Superseded.** Some items were replaced by owner decisions of 2026-12-09: RC1 is exploratory and internal (G1),
   certificates became a baseline-readiness note (G2), the holdout stays sealed (G3), a new 400 USD study follows the
-  Round 8 reengineering (G6). The G codes are those of
+  reengineering backlog (G6). The G codes are those of
   [rev18-reconciliation.md](../research-review-audit/rev18-reconciliation.md), section 1.
 - **AI-assisted.** Every review here was done by AI agents with a research-lead check. None is an independent human
   peer review.
@@ -49,7 +49,7 @@ merged here. Into REV-06: `rev06-manuscript-edits.md`. Into REV-09: `rev09-narro
 | REV-07 | P1 | 2026-12-07 | 2cb5b5766 | Closest-work matrix 134 of 139 cells verified; no unsupported "first" | Done |
 | REV-08 | P1 | 2026-12-07 | 325fa8624 | Toulmin record for 80 reasons: 5 are background, not support | Done |
 | REV-09 | P1 | 2026-12-09 | 026197f34, ce69d9197 | 392 links, 317 works, 196 direct; only 23 links study LLMs on symbolic music | Mostly done; 1 item open |
-| REV-10 | P1 | 2026-12-09 | bc2552cc3, 55b47fcd7 | RC1 outcomes are mostly scored by product code; oracles designed for the new study | RC1 gaps disclosed; study items placed in Round 8 |
+| REV-10 | P1 | 2026-12-09 | bc2552cc3, 55b47fcd7 | RC1 outcomes are mostly scored by product code; oracles designed for the new study | RC1 gaps disclosed; study items placed in the reengineering backlog |
 | REV-11 | P1 | 2026-12-09 | 2eb716696, a5ea7a526 | Limitations register for 42 entries, outcome columns empty until the runs end | Post-run; closeout blocker |
 | REV-12 | P1 | 2026-12-09 | 3a90162ba | About 116 of 124 metrics have no construct-validity evidence | Disclosed; gaps go to CS-8 |
 | REV-13 | P1 | 2026-12-09 | d34f99702, 32c168faf | The build is not byte-reproducible; Track C1 passes | C done; A and B post-run |
@@ -66,7 +66,7 @@ merged here. Into REV-06: `rev06-manuscript-edits.md`. Into REV-09: `rev09-narro
 ## 2. The advisory review (2026-12-07)
 
 - **Scope.** The whole paper: argument structure, 20 claims, 80 reasons, recorded results, the frozen evidence plan,
-  source traceability and the Round 6/7 migration. It did not build the project, open the holdout or read the private
+  source traceability and the migration for the experiments and the platform and tooling work. It did not build the project, open the holdout or read the private
   archive PDFs in full.
 - **Commits.** Added 405628b32 (2026-12-07), extended bb1f1f2c8 (section 10A), last changed a620862bd (2026-12-08,
   progress record 10B). Review snapshots: research/paper 3009ae88e, engineering ca2413767, MG-doc 78819abaa.
@@ -233,12 +233,12 @@ Working files are under `docs/lab/research-review-audit/` unless a path is given
 
 - **Scope.** What each RC1 entry can and cannot supply; a design for the new study's oracles, goldens, fidelity
   checks and controls.
-- **Date, commit.** 2026-12-09. Note bc2552cc3; Round 8 handoff 55b47fcd7, owner decisions 1ca16744c; S-6 goldens
+- **Date, commit.** 2026-12-09. Note bc2552cc3; reengineering handoff 55b47fcd7, owner decisions 1ca16744c; S-6 goldens
   a3e01b71a.
 - **Findings (not graded).** Four RC1 gap classes: most outcomes are scored by product code; no negative control in
   E09, E11, E17, E31 or the paid supplement; tool use and note-level lock application not checked; every planted
   label comes from project code. Twelve study items S-1..S-12.
-- **Dispositions.** RC1: disclosed in the manuscript, no entry changed (G1). Deferred to Round 8: S-1 to MG-1037,
+- **Dispositions.** RC1: disclosed in the manuscript, no entry changed (G1). Deferred to the reengineering backlog: S-1 to MG-1037,
   S-3 to MG-1045, S-4 to MG-1049 and MG-1050, S-5 to MG-1047, S-8 to MG-1044 (with MG-1078), S-2 + S-7 to MG-1102,
   S-10 to MG-1103. Fixed: S-6 goldens G01-G21 (a3e01b71a). Rejected: S-12 option A (owner chose B: no export change;
   the locked-chord count stays product-only, labelled "not independently checked"); the chord-at-bar check in S-4
@@ -265,7 +265,7 @@ Working files are under `docs/lab/research-review-audit/` unless a path is given
   motif, energy and role metrics lose input in SMF; one declared relation contradicts its formula; two melody-line
   rules.
 - **Dispositions.** Fixed: SMF losses stated in Section 3.8 (1cb810f3d, 687eda93a); metric limitations in the
-  manuscript (bc2552cc3). Deferred: the gaps to candidate study CS-8 and the Round 8 oracle work.
+  manuscript (bc2552cc3). Deferred: the gaps to candidate study CS-8 and the oracle work in the reengineering backlog.
 - **Headline.** The metrics are diagnostics with untested construct validity.
 - **Working file.** `rev12-metric-validity.md` (3a90162ba).
 
@@ -390,7 +390,7 @@ Working files are under `docs/lab/research-review-audit/` unless a path is given
   - 8-11 (minor): E43 and E63 not run; a raw-only qualifier unmarked; limitation 16 blamed the SMF format; a date
     with no time zone.
   - Disposition: all 11 fixed in 738e97a45 (manuscript fix pass, section 4.6). Fix 7 changed rule: it cites the
-    operator contract's environment check (a mismatch is `not_run`, `environment_mismatch`), not the older Round 8
+    operator contract's environment check (a mismatch is `not_run`, `environment_mismatch`), not the older engineering master
     plan text.
   - Notes: fixes 1-3 also applied to the internal paper plan (cd15d9e4d). Open: at the next merge of main into
     research/paper, check for deviation items after 35. Open, wording only: the manuscript uses both "400 USD
@@ -496,7 +496,7 @@ The files below were merged here on 2026-12-09. Each subsection keeps every find
   text only.
 - **Findings.** 29 applied (25 manuscript: 11 + 8 + 5 references + 1; 4 technical report), 0 skipped. 16 had no copy
   in the technical report, so nothing was needed there. Drift-test limits held before and after. Two choices
-  differ from the queues: fix 7 cites the operator contract's environment check instead of the superseded Round 8
+  differ from the queues: fix 7 cites the operator contract's environment check instead of the superseded engineering master
   plan wording; the Khatchadourian reference was placed in alphabetical order.
 - **Dispositions.** Fixed: all 29 in 738e97a45. Not taken: the optional J.3 and I.3 items (section 4.5).
 

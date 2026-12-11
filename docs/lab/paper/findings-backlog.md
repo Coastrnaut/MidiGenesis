@@ -46,7 +46,7 @@ it survives.
 
 **Status**
 - **H-MG**: handed to engineering, and an MG row covers it (a backlog row on round8/integ, an owner-approved new
-  backlog id, or an open id first raised in Round 6). "Partial" means the row covers only part.
+  backlog id, or an open id first raised during the experiment work). "Partial" means the row covers only part.
 - **H-NR**: handed (message, note or amendment queue), but no current MG row covers it.
 - **OD**: owner decision (made or pending).
 - **NH**: not yet handed.
@@ -85,7 +85,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
   `governance.r6_oracle_smf_parity` stays 23/23.
 - **Status.** H-MG: MG-1037 (r8plan:173-175), plus the SMF-level goldens G09, G10, G14, G17 (owner placement,
   handoff:438-457).
-- **Placement.** Backlog wave 2, G9. First raised in: Round 8 plan.
+- **Placement.** Backlog wave 2, G9. First raised in: engineering master plan.
 - **Blocks 400 USD study.** Yes.
 
 ### FB-002 Lock and edit-cost oracle, pinned goldens and mutation log (S-2 + S-7)
@@ -98,7 +98,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
   named; `governance.oracle_independence` lists the target.
 - **Status.** H-MG: MG-1102, owner-approved ("Add MG-1102 and 1103 (Recommended)", handoff:440-442, 1ca16744c). Not
   yet in round8-plan.md at c4b46f8aa.
-- **Placement.** Backlog, G11 after MG-1037. First raised in: Round 8 plan.
+- **Placement.** Backlog, G11 after MG-1037. First raised in: engineering master plan.
 - **Blocks 400 USD study.** Yes.
 
 ### FB-003 Product-side P, D_lock, E and round trip (S-3)
@@ -108,7 +108,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 - **Acceptance.** Reproduces FB-001 and FB-002 values; 24/24 round-trip tuples equal; a planted D_lock off by one on
   G02 gives exactly one mismatch.
 - **Status.** H-MG: MG-1045 (r8plan:207-209), by amendment (handoff:456).
-- **Placement.** Backlog wave 2, G10. First raised in: Round 8 plan.
+- **Placement.** Backlog wave 2, G10. First raised in: engineering master plan.
 - **Blocks 400 USD study.** Yes.
 
 ### FB-004 Scope-check oracle (S-4)
@@ -119,7 +119,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
   count by counting on tuples.
 - **Acceptance.** K1-K5, R1, D1, PR1, B1 (handoff:205-214); each check fails on every pilot base song.
 - **Status.** H-MG: MG-1049 (key) and MG-1050 (counting checks) (handoff:450-451). The chord-at-bar check is dropped.
-- **Placement.** Backlog wave 2, G11. First raised in: Round 8 plan.
+- **Placement.** Backlog wave 2, G11. First raised in: engineering master plan.
 - **Blocks 400 USD study.** Yes. See FB-031 for the key profile.
 
 ### FB-005 Exact McNemar in the C++ stats oracle (S-5)
@@ -129,7 +129,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 - **Acceptance.** b=8, c=1 two-sided p = 0.0390625; one-sided 0.01953125; b=6, c=0 p = 0.03125; b=c=5 p = 1;
   b=-1 refused.
 - **Status.** H-MG: MG-1047 (r8plan:217-219; handoff:452).
-- **Placement.** Backlog wave 2, G11. Before P06. First raised in: Round 8 plan.
+- **Placement.** Backlog wave 2, G11. Before P06. First raised in: engineering master plan.
 - **Blocks 400 USD study.** Yes.
 
 ### FB-006 Per-arm fidelity fields and checker (S-8)
@@ -141,7 +141,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 - **Acceptance.** The ten planted records of handoff:318-330 give the listed verdicts; a failure never removes a cell
   from ITT.
 - **Status.** H-MG: MG-1044 (r8plan:203-205), cross-referenced with MG-1078 (handoff:453).
-- **Placement.** Backlog wave 2, G10. First raised in: Round 8 plan.
+- **Placement.** Backlog wave 2, G10. First raised in: engineering master plan.
 - **Blocks 400 USD study.** Yes.
 
 ### FB-007 Negative and positive controls (S-10)
@@ -151,7 +151,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 - **Acceptance.** The values at handoff:371-377 (for example N3 k = 1, 2, 5 gives P = 19/20, 18/20, 15/20).
 - **Status.** H-MG: MG-1103, owner-approved, N1 and N3 first, P1 after MG-1059 (handoff:440-442). Not yet in
   round8-plan.md.
-- **Placement.** Backlog, after MG-1102; P1 after MG-1059 (r8plan:271-273). First raised in: Round 8 plan.
+- **Placement.** Backlog, after MG-1102; P1 after MG-1059 (r8plan:271-273). First raised in: engineering master plan.
 - **Blocks 400 USD study.** Yes.
 
 ### FB-008 Primary analysis on oracle values (S-11 item 6)
@@ -193,7 +193,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 - **Acceptance.** For a fixed master seed, the recorded order per brief equals the precomputed permutation; a planted
   swapped order fails the fidelity checker.
 - **Status.** NH. No row names it; MG-1043 (operation registry) or MG-1044 could hold it.
-- **Placement.** Backlog kit (G10), with FB-006. First raised in: Round 8 plan.
+- **Placement.** Backlog kit (G10), with FB-006. First raised in: engineering master plan.
 - **Blocks 400 USD study.** Yes.
 
 ### FB-012 Real dry-run for `real_validation fullsong`
@@ -202,7 +202,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 - **Change.** A real dry-run with a transport spy, and an authorization record.
 - **Acceptance.** A dry-run counts 0 sends on the spy; R8F39-AC01, AC04.
 - **Status.** H-MG: MG-1078 (r8plan:355-357).
-- **Placement.** Backlog wave 4, G18, start X06. First raised in: Round 8 plan.
+- **Placement.** Backlog wave 4, G18, start X06. First raised in: engineering master plan.
 - **Blocks 400 USD study.** Yes (no-send probe before any paid call).
 
 ## 2. Build, provenance and reproduction
@@ -215,7 +215,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 - **Acceptance.** Two clean builds in different folders give a byte-equal "sha256 size path" release manifest,
   checked in CI.
 - **Status.** H-MG: MG-1012 (r8plan:61-63). Its master-plan AC is still to be added.
-- **Placement.** Backlog wave 1, G3. First raised in: Round 8 plan.
+- **Placement.** Backlog wave 1, G3. First raised in: engineering master plan.
 - **Blocks 400 USD study.** No. Fallback: hash and keep the bin-root, as in RC1.
 
 ### FB-014 Evidence record: hash the whole release folder and record the Qt version
@@ -226,7 +226,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 - **Acceptance.** On the freeze tree the record's file list equals the 46-file manifest; "qt" reads 6.11.1; a planted
   changed DLL is refused.
 - **Status.** NH for the record fields. MG-1012 covers a release-folder manifest in CI, not the evidence record.
-- **Placement.** Backlog (F41 release checklist or F46 kit records). First raised in: Round 8 plan.
+- **Placement.** Backlog (F41 release checklist or F46 kit records). First raised in: engineering master plan.
 - **Blocks 400 USD study.** No (manual manifest and Qt listing work).
 
 ### FB-015 Index re-check command
@@ -236,7 +236,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 - **Change.** A command that verifies every `index.csv` row against the file on disk.
 - **Acceptance.** Clean index passes; a planted changed file and a missing file are each reported by path.
 - **Status.** NH. MG-1044 ("artifact integrity", r8plan:203-205) may cover it but does not name it.
-- **Placement.** Backlog kit, G10. First raised in: Round 8 plan.
+- **Placement.** Backlog kit, G10. First raised in: engineering master plan.
 - **Blocks 400 USD study.** No.
 
 ### FB-016 Independent-host reproduction for the new study
@@ -247,7 +247,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
   `reproduction-rules.md`.
 - **Acceptance.** The second host reproduces the study's integer outputs and decisions; differences are listed.
 - **Status.** NH as a row. Related: MG-1012 (FB-013), MG-1094 platform matrix (r8plan:425-427).
-- **Placement.** Backlog qualification or the study plan. First raised in: Round 8 plan.
+- **Placement.** Backlog qualification or the study plan. First raised in: engineering master plan.
 - **Blocks 400 USD study.** No (it limits the claim).
 
 ### FB-017 Remaining C math-library calls in generators
@@ -258,7 +258,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 - **Acceptance.** A census finds no C-library transcendental call in src/generators outside the portable module;
   goldens unchanged or re-pinned with a version bump.
 - **Status.** NH (remainder of mismatch 28).
-- **Placement.** Backlog (F40 platform work) or later. First raised in: Round 8 plan.
+- **Placement.** Backlog (F40 platform work) or later. First raised in: engineering master plan.
 - **Blocks 400 USD study.** No (one platform of record).
 
 ## 3. Runtime and tests
@@ -273,7 +273,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
   further request; reserve shortfall refused before send; no resend after a crash.
 - **Status.** H-MG: MG-1101 (r8plan:457-459, "spec item from the RP-031 A+B research finding"). Changing RC1 arm B
   is an owner decision, not made.
-- **Placement.** Backlog wave 4, G18, start X06, never on the frozen build. First raised in: Round 8 plan.
+- **Placement.** Backlog wave 4, G18, start X06, never on the frozen build. First raised in: engineering master plan.
 - **Blocks 400 USD study.** No (the study arms use no tool loop).
 
 ### FB-019 New runner speed and the runner_slim flake
@@ -282,8 +282,8 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 - **Evidence.** baseline:45-46; e07760e56 (RUN_SERIAL; 677 s against 337 s, rerun passed).
 - **Change.** Bring `mg_evidence run` within 2x of the old runner without RUN_SERIAL.
 - **Acceptance.** `research.r7_runner_slim` passes SC-006 under -j 24 on the first attempt, three gates running.
-- **Status.** H-NR. N4 called it a Round 8 item and it is on the post-experiments sweep; no round8-plan row names it.
-- **Placement.** Backlog (F27 timing, MG-1008/1009) or the sweep. First raised in: Round 8 plan.
+- **Status.** H-NR. N4 placed it in the reengineering backlog and it is on the post-experiments sweep; no round8-plan row names it.
+- **Placement.** Backlog (F27 timing, MG-1008/1009) or the sweep. First raised in: engineering master plan.
 - **Blocks 400 USD study.** No.
 
 ### FB-020 `core.redaction_long_input` near the CI time limit
@@ -292,7 +292,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 - **Change.** Replace the slow regex redaction.
 - **Acceptance.** R8F10-AC02, AC03, AC05; the test runs well under its limit on the hosted runner.
 - **Status.** H-MG: MG-1031 ("fixes the slow core.redaction_long_input", r8plan:145-147).
-- **Placement.** Backlog wave 2, G7. First raised in: Round 8 plan.
+- **Placement.** Backlog wave 2, G7. First raised in: engineering master plan.
 - **Blocks 400 USD study.** No.
 
 ### FB-021 MG-965 amendment 003 wording
@@ -303,7 +303,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 - **Acceptance.** The note exists and names fa57165b3.
 - **Status.** H-MG partial: MG-1082 reconciles MG-965's state (r8plan:371-373); the wording note itself is not
   confirmed.
-- **Placement.** Backlog wave 4, G18. First raised in: Round 8 plan.
+- **Placement.** Backlog wave 4, G18. First raised in: engineering master plan.
 - **Blocks 400 USD study.** No.
 
 ## 4. Metrics (REV-12, E41)
@@ -318,7 +318,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 - **Acceptance.** Either at least 90% of the 24 X6 pieces change by at most 0.05, or the metric is declared
   velocity-dependent with its direction; a planted contradictory declaration is flagged.
 - **Status.** H-MG: MG-1058 (r8plan:265-267), after the E41 run and its window.
-- **Placement.** Backlog wave 3, G13. First raised in: Round 8 plan.
+- **Placement.** Backlog wave 3, G13. First raised in: engineering master plan.
 - **Blocks 400 USD study.** No.
 
 ### FB-023 Review of the relation table against the formulas
@@ -328,7 +328,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 - **Change.** Review every cell against its formula before E41-style checks; state the chord-map condition.
 - **Acceptance.** Every cell is declared or carries a reason for undeclared; key-relative cells name their condition.
 - **Status.** H-MG partial: MG-1058's "relation declaration check" (r8plan:267). A full review is not named.
-- **Placement.** Backlog wave 3, G13. First raised in: Round 8 plan.
+- **Placement.** Backlog wave 3, G13. First raised in: engineering master plan.
 - **Blocks 400 USD study.** No.
 
 ### FB-024 Two melody-line rules
@@ -339,7 +339,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 - **Acceptance.** On the dev set, report the share of songs where the lines differ and the metric deltas; after the
   change all families read the same line.
 - **Status.** NH.
-- **Placement.** Backlog (F13 metrics group) or later. First raised in: Round 8 plan.
+- **Placement.** Backlog (F13 metrics group) or later. First raised in: engineering master plan.
 - **Blocks 400 USD study.** No.
 
 ### FB-025 Metric inputs lost in SMF
@@ -350,7 +350,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 - **Acceptance.** A per-metric before/after-SMF table on dev fixtures with roles held fixed; energy-arc metrics
   return unknown on a re-imported file.
 - **Status.** NH. E64 (MG-818) treats the first crossing as described format loss only.
-- **Placement.** Backlog (F13 metrics group) or later. First raised in: Round 8 plan.
+- **Placement.** Backlog (F13 metrics group) or later. First raised in: engineering master plan.
 - **Blocks 400 USD study.** No (the study scores notes through the oracle).
 
 ### FB-026 Metric cards: construct, confidence and evidence status
@@ -360,7 +360,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 - **Change.** Cards state what confidence means, carry per-metric seed reliability (E09) and the evidence source or
   "none".
 - **Acceptance.** Every card shows evidence status and a reliability source or "none".
-- **Status.** H-MG partial: MG-807 (first raised in Round 6, pending; it waits on E41, E43, E44, and E43 is sealed).
+- **Status.** H-MG partial: MG-807 (first raised during the experiment work, pending; it waits on E41, E43, E44, and E43 is sealed).
 - **Placement.** MG-807 after the RC1 runs.
 - **Blocks 400 USD study.** No.
 
@@ -383,7 +383,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 - **Change.** The realisation keeps the declared mode; the raised degree only where the plan asks for it.
 - **Acceptance.** `cli.r6_lab_arm_minor_mode`: A1 and A2 for P001 seed 2026 have F# below 1% of duration, and stored
   and notes-only keys read D minor.
-- **Status.** H-NR. Traced by MG-889 (pass); deferred by the PM to Round 7 (queue:158-159); no Round 7 row and no backlog row.
+- **Status.** H-NR. Traced by MG-889 (pass); deferred by the PM to the platform and tooling work (queue:158-159); no row there and no backlog row.
 - **Placement.** A new backlog id after X06.
 - **Blocks 400 USD study.** No.
 
@@ -404,7 +404,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 - **Evidence.** rev10:82; queue:75-90, :167.
 - **Change.** `studio album links` with a stated null, and an album record from `auto album`.
 - **Acceptance.** On dev fixtures, link rate, chance rate and difference are reported, byte-identical on repeat.
-- **Status.** H-NR. Deferred by the PM to Round 7; no backlog row.
+- **Status.** H-NR. Deferred by the PM to the platform and tooling work; no backlog row.
 - **Placement.** Feature backlog, later (album work is secondary, rev18 priority 7-7).
 - **Blocks 400 USD study.** No.
 
@@ -528,29 +528,29 @@ Merged duplicates are listed in one row.
 | Id | Finding | Evidence | Change made | Acceptance (test or record) | Status | Placement |
 |---|---|---|---|---|---|---|
 | FB-042 | Locked chord symbols cannot be checked from SMF (no chord map in the file) (S-12) | rev10:222-224, :339; handoff:386-418 | Owner chose option B: no export change; the locked-chord count stays product-only, labelled "not independently checked" | Decision text, handoff:443-445 (1ca16744c) | C (OD made) | Study protocol |
-| FB-043 | Album palette and signature stored but never checked; one arc template; no duplication screen (m1) | mismatches:10-15 | Album checks, arc baseline, selectable templates, duplication screen | MG-695 pass | C | Round 6 |
-| FB-044 | Uncertain requests resent (5xx, timeouts), also below the application layer (m2, m26) | mismatches:16-25, :245-252 | Send once and hold; one-shot upload body | dde52f17; 185e8261b (test with a 401 control) | C | Round 5-6 |
-| FB-045 | Connect picks the newest Opus; no requested-vs-served check (m3) | mismatches:26-32 | Optional pinned model, `connect.pinned_unavailable`, `requested_model` in audit | dde52f17 | C | Round 5-6 |
-| FB-046 | Default audit stores hashes, not text (m4) | mismatches:33-41 | Field lists in `audit.h` and the privacy guide | `docs.audit_fields` (791e516d) | C | Round 5 |
-| FB-047 | Genre tempo ranges hard in the specialist (m5) | mismatches:42-50 | Soft ranges everywhere (`gen::softRangePenalty`) | 4f7b94c6; MG-215 spec wording left, moot once specs/ folders go (MG-1086) | C | Round 5 |
-| FB-048 | Ranking is score-first; composite hides the trade-off set (m6, H8) | mismatches:51-60; handoff.md:125-128 | Docs and `kRankingOrder`; one unknown policy, Chebyshev ranker | 6bb94756; MG-647 pass | C | Round 5-6 |
-| FB-049 | Section locks checked metadata, not notes; whole-score edits passed; no false-refusal measure (m7, m20, H7) | mismatches:61-67, :173-179; handoff.md:119-124 | `lockViolations` checks notes, CCs, chords in locked bars | 027ec269 (exit 7, `ws.service.locked`); E06 and E60 measure refusals | C | Round 5 |
-| FB-050 | Engine version per workspace, not per revision; originality screen library-only, no threshold or detector id (m8) | mismatches:68-75 | Schema 9 `engine_version` per revision; `studio screen` with detector, version, threshold, provenance label | 99d77469; MG-669 pass | C | Round 5-6 |
-| FB-051 | Tool results not redacted; track names leak; no loopback-bind check (m9, m21) | mismatches:76-82, :180-187 | `SongScopedProvider` aliasing and caps; bind-address check | 6a3fe843; MG-660 pass | C | Round 5-6 |
-| FB-052 | MusicXML drops tempo and key changes; SMF v2 rewrites overlaps silently; decompile drops overlaps; engines emit overlaps (m10, m25, H2) | mismatches:83-93, :239-243; handoff.md:97-102 | Exports and reports what they cannot write; overlap report; overflow lanes | 99d77469; 2894e557; f75e3cb3 (X8 rerun lost 0) | C | Round 5-6 |
-| FB-053 | Adherence reachable only from tests; scored declared key; estimator reads the chord map; plan TEMPO/METER replace the brief (m11, m22) | mismatches:97-108, :191-213 | `midigenesis adherence`, `evaluate.adherence`; `KeyEvidence::NotesOnly`; announced divergence | b95cdac8; c6c4fc05 (accuracy: E52; `as` profile: FB-031) | C | Round 5 |
-| FB-054 | Revision loop is seeded regeneration; critic ignores constraints; no product route (m12) | mismatches:109-120 | Docs; `midigenesis_ws compose` route | 184cb886; c6c4fc05 (the reviser stays seeded regeneration, a stated limitation) | C | Round 5 |
-| FB-055 | `analyze` reported 39 metrics; `campaign` unguarded; four unknown-value rules (m13, H3) | mismatches:121-126; handoff.md:103-106 | `analyze --all`; campaign guards; one unknown policy | c68c9b4d; MG-671 pass; MG-647 pass | C | Round 5-6 |
-| FB-056 | TENSION and CADENCE stored but not realised (m14) | mismatches:127-135 | Engines realise both | `mgl_tension_cadence_check` (5189a7a7); c9b11ec8 | C | Round 5 |
-| FB-057 | `density` silently truncated; energy dead zone 0-0.5; untyped parameters (m15, H4, H5) | mismatches:136-139; handoff.md:107-115 | `mgl.sem.param_truncated` warning; parameter integrity; section ENERGY velocity ramp | c68c9b4d; MG-653 pass; MG-894 pass (E03 measures the response) | C | Round 5-6 |
+| FB-043 | Album palette and signature stored but never checked; one arc template; no duplication screen (m1) | mismatches:10-15 | Album checks, arc baseline, selectable templates, duplication screen | MG-695 pass | C | MG-644 onward |
+| FB-044 | Uncertain requests resent (5xx, timeouts), also below the application layer (m2, m26) | mismatches:16-25, :245-252 | Send once and hold; one-shot upload body | dde52f17; 185e8261b (test with a 401 control) | C | MG-612 onward |
+| FB-045 | Connect picks the newest Opus; no requested-vs-served check (m3) | mismatches:26-32 | Optional pinned model, `connect.pinned_unavailable`, `requested_model` in audit | dde52f17 | C | MG-612 onward |
+| FB-046 | Default audit stores hashes, not text (m4) | mismatches:33-41 | Field lists in `audit.h` and the privacy guide | `docs.audit_fields` (791e516d) | C | MG-612..643 |
+| FB-047 | Genre tempo ranges hard in the specialist (m5) | mismatches:42-50 | Soft ranges everywhere (`gen::softRangePenalty`) | 4f7b94c6; MG-215 spec wording left, moot once specs/ folders go (MG-1086) | C | MG-612..643 |
+| FB-048 | Ranking is score-first; composite hides the trade-off set (m6, H8) | mismatches:51-60; handoff.md:125-128 | Docs and `kRankingOrder`; one unknown policy, Chebyshev ranker | 6bb94756; MG-647 pass | C | MG-612 onward |
+| FB-049 | Section locks checked metadata, not notes; whole-score edits passed; no false-refusal measure (m7, m20, H7) | mismatches:61-67, :173-179; handoff.md:119-124 | `lockViolations` checks notes, CCs, chords in locked bars | 027ec269 (exit 7, `ws.service.locked`); E06 and E60 measure refusals | C | MG-612..643 |
+| FB-050 | Engine version per workspace, not per revision; originality screen library-only, no threshold or detector id (m8) | mismatches:68-75 | Schema 9 `engine_version` per revision; `studio screen` with detector, version, threshold, provenance label | 99d77469; MG-669 pass | C | MG-612 onward |
+| FB-051 | Tool results not redacted; track names leak; no loopback-bind check (m9, m21) | mismatches:76-82, :180-187 | `SongScopedProvider` aliasing and caps; bind-address check | 6a3fe843; MG-660 pass | C | MG-612 onward |
+| FB-052 | MusicXML drops tempo and key changes; SMF v2 rewrites overlaps silently; decompile drops overlaps; engines emit overlaps (m10, m25, H2) | mismatches:83-93, :239-243; handoff.md:97-102 | Exports and reports what they cannot write; overlap report; overflow lanes | 99d77469; 2894e557; f75e3cb3 (X8 rerun lost 0) | C | MG-612 onward |
+| FB-053 | Adherence reachable only from tests; scored declared key; estimator reads the chord map; plan TEMPO/METER replace the brief (m11, m22) | mismatches:97-108, :191-213 | `midigenesis adherence`, `evaluate.adherence`; `KeyEvidence::NotesOnly`; announced divergence | b95cdac8; c6c4fc05 (accuracy: E52; `as` profile: FB-031) | C | MG-612..643 |
+| FB-054 | Revision loop is seeded regeneration; critic ignores constraints; no product route (m12) | mismatches:109-120 | Docs; `midigenesis_ws compose` route | 184cb886; c6c4fc05 (the reviser stays seeded regeneration, a stated limitation) | C | MG-612..643 |
+| FB-055 | `analyze` reported 39 metrics; `campaign` unguarded; four unknown-value rules (m13, H3) | mismatches:121-126; handoff.md:103-106 | `analyze --all`; campaign guards; one unknown policy | c68c9b4d; MG-671 pass; MG-647 pass | C | MG-612 onward |
+| FB-056 | TENSION and CADENCE stored but not realised (m14) | mismatches:127-135 | Engines realise both | `mgl_tension_cadence_check` (5189a7a7); c9b11ec8 | C | MG-612..643 |
+| FB-057 | `density` silently truncated; energy dead zone 0-0.5; untyped parameters (m15, H4, H5) | mismatches:136-139; handoff.md:107-115 | `mgl.sem.param_truncated` warning; parameter integrity; section ENERGY velocity ramp | c68c9b4d; MG-653 pass; MG-894 pass (E03 measures the response) | C | MG-612 onward |
 | FB-058 | Artifact manifest had no compiler version (m16) | mismatches:140-144 | The RC1 freeze records MSVC 19.51.36260.0 | baseline:114-121 (historical X1-X8 stays "not recorded", a manuscript note) | C | RC1 freeze |
-| FB-059 | Round 5 code merged but not gated (m17) | mismatches:145-147 | Round 5 recorded 32/32 | Ledger (CLAUDE.md scope line) | C | Round 5 |
-| FB-060 | No per-call latency record (m18) | mismatches:151-165 | Audit format 2: `latency_ms`, `stop_reason_raw` | 791e516d | C | Round 5 |
-| FB-061 | "Empirical probes" not shipped (m19) | mismatches:166-172 | Capability checks labelled declared, never probed | dde52f17 | C | Round 5-6 |
-| FB-062 | No single grammar of MGL; reference missed BPM, CLEAR, LOCK, TENSION (m23) | mismatches:214-232 | `docs/mgl/grammar.md` for 53 keywords; generated reference completed | `docs.mgl_grammar_complete` (a68a277c); c68c9b4d | C | Round 5 |
-| FB-063 | Offline parser read 18 of 30 keys; few tempo phrasings; silent defaults (m24) | mismatches:233-238 | Keys 30/30, tempi read, defaults announced | 1fe09d72 | C | Round 5 |
-| FB-064 | Fixture hashes failed on CRLF checkouts; X1 kept booleans (m27) | mismatches:254-260 | `.gitattributes` eol=lf; `regression.x1_census` with a negative test | abe6b4e4 | C | Round 6 |
-| FB-065 | Gaussian sampler and chaotic engines used the C math library (m28) | mismatches:262-266 | Portable sin, cos, log, Box-Muller | `core.portable_math` (b9fd5893); remainder is FB-017 | C | Round 6 |
+| FB-059 | MG-612..643 code merged but not gated (m17) | mismatches:145-147 | MG-612..643 recorded 32/32 | Ledger (CLAUDE.md scope line) | C | MG-612..643 |
+| FB-060 | No per-call latency record (m18) | mismatches:151-165 | Audit format 2: `latency_ms`, `stop_reason_raw` | 791e516d | C | MG-612..643 |
+| FB-061 | "Empirical probes" not shipped (m19) | mismatches:166-172 | Capability checks labelled declared, never probed | dde52f17 | C | MG-612 onward |
+| FB-062 | No single grammar of MGL; reference missed BPM, CLEAR, LOCK, TENSION (m23) | mismatches:214-232 | `docs/mgl/grammar.md` for 53 keywords; generated reference completed | `docs.mgl_grammar_complete` (a68a277c); c68c9b4d | C | MG-612..643 |
+| FB-063 | Offline parser read 18 of 30 keys; few tempo phrasings; silent defaults (m24) | mismatches:233-238 | Keys 30/30, tempi read, defaults announced | 1fe09d72 | C | MG-612..643 |
+| FB-064 | Fixture hashes failed on CRLF checkouts; X1 kept booleans (m27) | mismatches:254-260 | `.gitattributes` eol=lf; `regression.x1_census` with a negative test | abe6b4e4 | C | MG-644 onward |
+| FB-065 | Gaussian sampler and chaotic engines used the C math library (m28) | mismatches:262-266 | Portable sin, cos, log, Box-Muller | `core.portable_math` (b9fd5893); remainder is FB-017 | C | MG-644 onward |
 | FB-066 | Raw MG-286, MG-375, MG-642 and MG-201 corpus missing on disk | 5a561c6e2 (reported to PM and lead) | Owner: regenerate (X38, a new sample); MG-201 restored from fixture | v2/deviation-log.md:58, :101 | C (OD made) | RC1 window |
 | FB-067 | LLM arms blocked without a cap (H9) | handoff.md:129-133 | Owner caps; X38, E56, E57, RP-031 and the paid supplement in the RC1 window; the 400 USD study follows | Owner budgets 2026-12-07; OD-R8-8 | C (OD made) | RC1, then the 400 USD study |
 
