@@ -1,131 +1,139 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Reproduction labels
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/specs-batch3` (spec folder `specs/1162-mg-1162-reproduction-labels`)
 
-**Created**: [DATE]
+**Created**: 2026-12-10
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1162 (allocated in 155f0642d from the engineering allocation draft; research table row B10; priority P2;
+kind new; batch S3). Scope as drafted: "Label contract per leg: same-host W, WSL (host/toolchain change), independent
+macOS only if verified, patched and not_run separate; a patched build is never 'same-commit'. Beside R19-11; the 1094
+matrix is not a substitute." Acceptance as drafted: `evidence.reproduce_labels`: planted patched leg refused as
+same-commit; each label emitted with SHA, OS and toolchain; each leg also carries exactly one outcome label (exact /
+tolerance / unavailable); a planted tolerance leg is never labelled exact. Predecessor: MG-954 (`mg_evidence
+reproduce`, pass). Specify input from the lead's allocation notes: add the outcome label `failed` for a leg with a
+failed entry, distinct from exact / tolerance / unavailable (research RP-222 handoff,
+`specs/rp-222-reproduction-tracks/handoff.md` on research/paper, which asks which label such a leg gets and for the exact
+field names; until answered research flags "label conflict"). The research protocol
+(`docs/lab/research-review-audit/after-t6/rp-222-reproduction-tracks.md` on research/paper, §1 items 3-6) names the legs
+W, A-L1..A-L3 (Linux/WSL) and M-L1..M-L3 (macOS), the origin labels and the per-entry verdict rules from
+`docs/lab/paper/v2/reproduction-rules.md` §4 (`reproduced`, `reproduced within tolerance`, `failed (causes)`,
+`not reproduced (reason)`).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are research, who fill the R19-11 reproduction receipts and must quote labels exactly as the tool emits them,
+and the engineering lead, who runs the reproduction legs on Windows, WSL/Linux and macOS.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Every leg gets one origin label with its identity (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+For each reproduction leg the reproduce command emits one origin label from a fixed set: `same-host` (the Windows run of
+record host only), `WSL host and toolchain change`, `independent (verified)` (macOS only with a build log and host
+record showing its own unpatched build of the same commit), `same-team cross-platform (independence not verified)`,
+`patched`, `not_run`. The label is emitted with the source commit SHA, the sha256 of the leg's binary manifest, the OS
+and the toolchain.
 
-[Describe this user journey in plain language]
+**Why this priority**: R19-11 needs labels that cannot overstate how independent or how same a reproduction was.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: planted leg records for each origin produce the expected label with SHA, manifest hash, OS and
+toolchain fields present.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted Windows leg on the record host with no patch, **Then** the label is `same-host` with all identity
+   fields.
+2. **Given** a planted macOS leg without a build log and host record, **Then** the label is `same-team cross-platform
+   (independence not verified)`, never `independent (verified)`.
+3. **Given** a planted leg that did not run, **Then** the label is `not_run`.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - A patched build is never same-commit (Priority: P1)
 
-[Describe this user journey in plain language]
+Any leg whose build carries a patch (source differs from the commit, or a platform patch was applied) gets the origin
+label `patched` and the outcome label `unavailable`; a request to label it `same-host` or to call it same-commit is
+refused with a named reason.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: steer scope and reproduction-rules §4 ("not reproduced (platform patch needed)").
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: a planted patched leg is labelled `patched`/`unavailable`, and forcing a same-commit label is
+refused.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted patched leg, **Then** it is labelled `patched` with outcome `unavailable`.
+2. **Given** an attempt to label that leg same-host or same-commit, **Then** the command refuses and names the patch.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Exactly one outcome label per leg, derived from the entry verdicts (Priority: P1)
 
-[Describe this user journey in plain language]
+Each leg carries exactly one outcome label derived from its per-entry verdicts: `exact` when every compared entry is
+`reproduced` with exact equality; `tolerance` when every entry is `reproduced` or `reproduced within tolerance` and at
+least one is within tolerance; `failed` when any entry is `failed` or `not reproduced` in a leg that ran unpatched with
+its inputs; `unavailable` when the leg did not run, needed a patch or lacked its inputs.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: research must never have to override a label; a tolerance or failed leg must never read as exact.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: planted legs for each case give exactly the stated label; a planted tolerance leg is never `exact`;
+a planted leg with one failed entry is `failed`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** all entries exactly reproduced, **Then** `exact`.
+2. **Given** one entry within tolerance and the rest exact, **Then** `tolerance`, never `exact`.
+3. **Given** one `failed` or `not reproduced` entry in an unpatched leg that ran, **Then** `failed`.
+4. **Given** a leg that did not run or lacked inputs, **Then** `unavailable`.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A leg with zero compared entries that ran: `unavailable` (nothing to compare), never `exact`.
+- A leg with both a failed entry and a patch: `patched` / `unavailable` (the patch rule wins).
+- Unknown verdict text in an entry: the leg is refused with the entry named.
+- The MG-1094 platform matrix is not read as a reproduction leg and gives no label.
+- The command never writes over a run of record or the sealed holdout, never touches the frozen bin-root, and makes no
+  network connection; tests use planted leg records only.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: `mg_evidence reproduce` MUST emit, per leg, exactly one origin label from the fixed set `same-host`,
+  `WSL host and toolchain change`, `independent (verified)`, `same-team cross-platform (independence not verified)`,
+  `patched`, `not_run`.
+- **FR-002**: Each leg record MUST carry the source commit SHA, the binary manifest sha256, the OS and the toolchain.
+- **FR-003**: `independent (verified)` MUST be emitted only for a macOS leg with a build log and host record showing its
+  own unpatched build of the same commit; otherwise macOS legs get `same-team cross-platform (independence not
+  verified)`.
+- **FR-004**: A patched leg MUST be labelled `patched` with outcome `unavailable`; any request to label it same-host or
+  same-commit MUST be refused naming the patch.
+- **FR-005**: Each leg MUST carry exactly one outcome label from `exact`, `tolerance`, `failed`, `unavailable`, derived
+  from the per-entry verdicts as in User Story 3; a leg with any within-tolerance entry MUST never be `exact`.
+- **FR-006**: An unknown entry verdict MUST refuse the leg with the entry named.
+- **FR-007**: `evidence.reproduce_labels` MUST cover every origin label and every outcome label on planted leg records,
+  including a patched leg forced to same-commit (refused), a tolerance leg (never exact) and a failed-entry leg.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Leg**: id, step (Windows, Linux, macOS), input set, build identity, patch status, entries.
+- **Origin label**: how the leg relates to the run of record host.
+- **Outcome label**: exact, tolerance, failed or unavailable.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 100% of planted legs get the expected origin and outcome labels.
+- **SC-002**: 0 patched legs are labelled same-host or same-commit; 0 tolerance or failed legs are labelled exact.
+- **SC-003**: 100% of leg records carry SHA, manifest hash, OS and toolchain.
+- **SC-004**: Research's "label conflict" case (failed entry) has a defined label, so the RP-222 receipts need 0 manual
+  overrides on the planted set.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The per-entry verdicts and causes are those MG-954 already computes under reproduction-rules §4; this feature adds the
+  leg-level labels only.
+- Adding `failed` to the outcome set is the lead's answer to the RP-222 handoff; research is told the label and field
+  names after clarify.
+- The leg list (W, A-L1..A-L3, M-L1..M-L3) is research's protocol data, not hard-coded in the command.
