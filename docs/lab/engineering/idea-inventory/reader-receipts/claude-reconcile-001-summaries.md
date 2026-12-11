@@ -45,3 +45,7 @@ Conflicts: none.
 Batch 11: 50 paths, S811.json through S893.json, 52 rows.
 Outcomes: agree 2, claude-only 0, codex-only 50, conflict 0.
 Conflicts: none.
+
+Batch 12: 50 paths, S894.json through S1031.json, 51 rows.
+Outcomes: agree 2, claude-only 0, codex-only 49, conflict 0.
+Conflicts: none.
