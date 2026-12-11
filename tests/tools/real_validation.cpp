@@ -416,7 +416,15 @@ struct WireState {
     std::int64_t wallMs = 0;
     std::vector<Json> results;
     std::function<void(int)> beforeSend;  // kill hook (send index, 1-based)
+    // MG-1127 (fullsong only; unset elsewhere, so other commands are unchanged): the per-song cap on this process's
+    // charged + in-flight + worst case, this process's charged micro-USD, and the 800 USD ring credit gate.
+    std::optional<std::int64_t> songCapMicros;
+    std::int64_t chargedMicrosThisRun = 0;
+    bool creditGate = false;
 };
+// MG-1127: the ring credit gate of the fullsong lanes (owner lane rule, deviations items 43/48: "inside the 800 USD on
+// keys 2-5 under the credit gate"); fixed, never an option (raising it needs an owner amendment).
+inline constexpr std::int64_t kFullsongCreditGateMicros = 800'000'000;
 
 // ---------------- Round 6 shares and the key ring (chore C15) ----------------
 struct ShareConfig {
@@ -629,6 +637,24 @@ public:
                     appendLine(s_->wireLog, r);
                     return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, capCode, capWhy));
                 }
+                // MG-1127 FR-004: the per-song cap on this process's charged + in-flight + this request's worst case.
+                if (s_->songCapMicros && s_->chargedMicrosThisRun + s_->inflightMicros + worstMicros > *s_->songCapMicros) {
+                    s_->halted = true;
+                    s_->haltReason = "song_cap";
+                    Json r = Json::object();
+                    r["event"] = "refused";
+                    r["code"] = "real.song_cap";
+                    r["target"] = s_->target;
+                    r["worst_usd"] = worst;
+                    r["committed_usd"] = static_cast<double>(s_->chargedMicrosThisRun) / 1e6;
+                    r["inflight_usd"] = s_->inflight;
+                    r["cap_usd"] = static_cast<double>(*s_->songCapMicros) / 1e6;
+                    r["utc"] = nowUtc();
+                    appendLine(s_->wireLog, r);
+                    return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.song_cap",
+                                                                     "the worst case would exceed this song's cap of " +
+                                                                         usd6(static_cast<double>(*s_->songCapMicros) / 1e6) + " USD; nothing was sent"));
+                }
                 // MG-1079b: with a budget profile, this profile's own spend (all its share files, spent plus open
                 // reservations at their worst case) plus this request's worst case stays within its combined cap.
                 if (g_share.ring && g_profile) {
@@ -673,6 +699,23 @@ public:
                         appendLine(s_->wireLog, r);
                         return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.over_combined",
                                                                          "the worst case would exceed the combined key-ring cap; nothing was sent"));
+                    }
+                    // MG-1127 FR-005: the 800 USD credit gate of the fullsong lanes (this request's reservation included).
+                    if (s_->creditGate && combinedMicros > kFullsongCreditGateMicros) {
+                        s_->halted = true;
+                        s_->haltReason = "credit_gate";
+                        Json r = Json::object();
+                        r["event"] = "refused";
+                        r["code"] = "budget.credit_gate";
+                        r["target"] = s_->target;
+                        r["worst_usd"] = worst;
+                        r["committed_usd"] = static_cast<double>(combinedMicros - worstMicros) / 1e6;
+                        r["inflight_usd"] = s_->inflight;
+                        r["cap_usd"] = static_cast<double>(kFullsongCreditGateMicros) / 1e6;
+                        r["utc"] = nowUtc();
+                        appendLine(s_->wireLog, r);
+                        return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.credit_gate",
+                                                                         "the worst case would bring the key ring above the 800 USD credit gate; nothing was sent"));
                     }
                 }
                 // MG-1079 run allowance (--allowance-usd): this run's own reserved + spent amount, every wire of the run.
@@ -726,6 +769,7 @@ public:
                 charged = worst;  // sent without reported usage: charged at the worst case
             }
             s_->chargedThisRun += charged;
+            s_->chargedMicrosThisRun += worstMicrosOf(charged);
             std::lock_guard<std::mutex> rl(g_runSpend.m);
             g_runSpend.reservedMicros -= worstMicros;
             g_runSpend.spentMicros += worstMicrosOf(charged);
@@ -2858,22 +2902,151 @@ int genF16MockRun(const QString& outDir, GenSettings& gen, const std::string& sc
     return run.complete ? 0 : 5;
 }
 
+// MG-1127 FR-006: every fullsong option value, checked once before anything is built or written (exit 2 on a bad,
+// unknown or conflicting value). Defaults are the values the command used before (FR-008).
+struct FullsongOptions {
+    orch::WorkflowVariant variant = orch::WorkflowVariant::PlanOnly;
+    std::string variantName = "plan_only";
+    int repairs = 2, critique = 1, workers = 1, maxTokens = 3000, timeout = 300;
+    bool checkDraft = false, richTools = false, noThink = false, mock = false, dryRun = false;
+    QString windows = "all";
+    std::set<std::string> keys;  // --windows keys:...
+    std::string mockScript = "ok";
+    std::optional<std::int64_t> songCapMicros;
+};
+const std::set<std::string>& fullsongMockScripts() {
+    static const std::set<std::string> k = {"ok", "local_fail", "gen_f16", "gen_f16_fail_window", "window_ok", "window_repair", "window_tools", "window_loop",
+                                            "window_uncertain"};
+    return k;
+}
+std::optional<FullsongOptions> fullsongOptions(const Args& a, const std::string& provider) {
+    FullsongOptions o;
+    const bool local = provider == "local";
+    auto usage = [](const std::string& m) -> std::optional<FullsongOptions> {
+        std::fprintf(stderr, "usage: %s; nothing was done\n", m.c_str());
+        return std::nullopt;
+    };
+    o.variantName = a.get("variant", "plan_only").toStdString();
+    if (o.variantName == "tool_use") o.variant = orch::WorkflowVariant::ToolUse;
+    else if (o.variantName == "offline") o.variant = orch::WorkflowVariant::Offline;
+    else if (o.variantName != "plan_only") return usage("--variant plan_only|tool_use|offline (got '" + o.variantName + "')");
+    const auto range = [&](const char* name, int def, int lo, int hi, int& into) {
+        const auto v = strictRange(a, name, def, lo, hi);
+        if (!v) return false;
+        into = static_cast<int>(*v);
+        return true;
+    };
+    if (!range("repairs", 2, 0, 4, o.repairs) || !range("critique", 1, 0, 3, o.critique) || !range("workers", 1, 1, 16, o.workers) ||
+        !range("max-tokens", local ? 8192 : 3000, 1, 128000, o.maxTokens) || !range("timeout", local ? 900 : 300, 1, 3600, o.timeout))
+        return std::nullopt;
+    for (auto [name, into] : {std::pair<const char*, bool*>{"check-draft", &o.checkDraft}, {"rich-tools", &o.richTools}, {"no-think", &o.noThink},
+                              {"mock", &o.mock}, {"dry-run", &o.dryRun}}) {
+        const auto v = strictYesNo(a, name, false);
+        if (!v) return std::nullopt;
+        *into = *v;
+    }
+    if (o.richTools && o.variant != orch::WorkflowVariant::ToolUse) return usage("--rich-tools yes needs --variant tool_use");
+    o.windows = a.get("windows", "all");
+    if (o.windows.startsWith("keys:")) {
+        auto ref = orch::offlineReference();
+        std::set<std::string> known;
+        if (ref.ok())
+            for (const auto& w : orch::studyWindows(ref.value())) known.insert(w.key);
+        for (const auto& k : o.windows.mid(5).split(',', Qt::SkipEmptyParts)) {
+            if (!known.count(k.toStdString())) return usage("--windows keys: names an unknown window '" + k.toStdString() + "'");
+            o.keys.insert(k.toStdString());
+        }
+        if (o.keys.empty()) return usage("--windows keys: needs at least one window key");
+    } else if (o.windows != "all" && o.windows != "first-window-per-track") {
+        return usage("--windows all|first-window-per-track|keys:K1,K2,... (got '" + o.windows.toStdString() + "')");
+    }
+    o.mockScript = a.get("mock-script", "ok").toStdString();
+    if (!fullsongMockScripts().count(o.mockScript)) return usage("--mock-script names an unknown script '" + o.mockScript + "'");
+    if (a.v.count("mock-script") && !o.mock) return usage("--mock-script needs --mock yes");
+    if (a.v.count("song-cap-usd")) {
+        o.songCapMicros = ai::parseUsdMicros(a.get("song-cap-usd").toStdString());
+        if (!o.songCapMicros || *o.songCapMicros <= 0) return usage("--song-cap-usd USD (> 0, a decimal with at most six fraction digits)");
+        if (provider != "claude" || o.variant == orch::WorkflowVariant::Offline)
+            return usage("--song-cap-usd applies to a Claude run of plan_only or tool_use only");
+    }
+    return o;
+}
+
+// MG-1127 FR-003: the first request of one provider window exactly as the run builds it (system text + suffix, user turn,
+// max tokens, and in T the offered tool definitions), for the dry run's worst case.
+ai::StructuredRequest fullsongFirstRequest(const Composition& reference, const Composition& skeleton, const orch::StudyWindow& w, const FullsongOptions& o,
+                                           const std::string& model, const std::string& systemSuffix, const std::optional<GenSettings>& gen) {
+    static const mcp::ToolRegistry registry = mcp::inAppRegistry();
+    ai::StructuredRequest req;
+    req.model = model;
+    req.maxTokens = o.maxTokens;
+    req.system = windowSystemText(reference, w) + systemSuffix;
+    req.turns = {{"user", orch::windowRequestText(w), {}, {}}};
+    if (o.variant == orch::WorkflowVariant::ToolUse) {
+        const auto score = std::make_shared<const Composition>(skeleton);
+        const orch::IngestScope scope = orch::windowScope(reference, w);
+        std::vector<ai::ClientTool> tools;
+        if (gen) {
+            for (auto& t : genArmTools(genWindowContext(score, std::string(), w), w, scope, gen->deniedFamilies))
+                if (ai::genNotOfferableReason(t).empty()) tools.push_back(std::move(t));
+        } else {
+            tools = orch::critiqueClientTools(orch::CritiqueToolContext{score.get(), nullptr});
+            if (o.richTools) {
+                auto more = windowTools(registry, score, w, scope);
+                tools.insert(tools.end(), std::make_move_iterator(more.begin()), std::make_move_iterator(more.end()));
+            }
+        }
+        for (const auto& t : tools) req.tools.push_back(t.definition);
+    }
+    return req;
+}
+
+std::string fullsongSystemSuffix(const FullsongOptions& o) {
+    std::string systemSuffix = o.noThink ? std::string(" /no_think") : std::string();
+    // Owner, 2026-12-02: tell the model to check its draft; the same instruction in both variants, minus the tools.
+    if (o.checkDraft && o.variant == orch::WorkflowVariant::ToolUse)
+        systemSuffix += " Before answering: draft the window, check the draft with the tools (window_check_draft runs the same validation "
+                        "as the final answer and measures metrics; the evaluation and score tools show the song you are writing against), "
+                        "fix the problems the tools report, then give the final answer.";
+    else if (o.checkDraft)
+        systemSuffix += " Before answering: draft the window, check your draft against the rules above, fix the problems you find, then "
+                        "give the final answer.";
+    return systemSuffix;
+}
+
+// MG-1127 FR-005: the credit-gate row of a ring run (spent + reserved of the key ring against 800 USD).
+Json creditGateRow(double runWorst, Json& reasons) {
+    Json g = Json::object();
+    g["gate_usd"] = static_cast<double>(kFullsongCreditGateMicros) / 1e6;
+    auto l = ai::loadKeyRingLedger(g_share.ledgerPath.toStdString());
+    if (!l.ok()) {
+        g["key_ring_error"] = l.error().code;
+        return g;
+    }
+    const std::int64_t used = l.value().combinedSpentMicros() + l.value().combinedReservedMicros();
+    g["used_usd"] = static_cast<double>(used) / 1e6;
+    g["room_usd"] = static_cast<double>(std::max<std::int64_t>(0, kFullsongCreditGateMicros - used)) / 1e6;
+    if (used + worstMicrosOf(runWorst) > kFullsongCreditGateMicros)
+        reasons.push(Json("budget.credit_gate: the key ring's " + usd6(static_cast<double>(used) / 1e6) + " USD plus the run's worst case " + usd6(runWorst) +
+                          " USD exceeds the 800 USD credit gate"));
+    return g;
+}
+
 int cmdFullSong(const Args& a) {
     const QString outDir = a.get("out");
     const std::string provider = a.get("provider", "local").toStdString();
     const std::string model = a.get("model", provider == "local" ? kQwenModel : "claude-opus-5-5").toStdString();
-    const std::string variantName = a.get("variant", "plan_only").toStdString();
     if (outDir.isEmpty()) return 2;
+    const auto parsed = fullsongOptions(a, provider);  // MG-1127: strict, before anything is built or written
+    if (!parsed) return 2;
+    const FullsongOptions& fo = *parsed;
+    const std::string variantName = fo.variantName;
+    const orch::WorkflowVariant variant = fo.variant;
     QDir().mkpath(outDir);
-    orch::WorkflowVariant variant = orch::WorkflowVariant::PlanOnly;
-    if (variantName == "tool_use") variant = orch::WorkflowVariant::ToolUse;
-    else if (variantName == "offline") variant = orch::WorkflowVariant::Offline;
-    else if (variantName != "plan_only") return 2;
     // MG-1078 T030: --mock yes runs over the scripted adapters (never a transport); --mock-script ok | local_fail.
-    const bool mock = a.get("mock") == "yes";
-    const std::string mockScript = a.get("mock-script", "ok").toStdString();
+    const bool mock = fo.mock;
+    const std::string mockScript = fo.mockScript;
     const bool genF16 = mockScript == "gen_f16" || mockScript == "gen_f16_fail_window";  // MG-1147
-    if (mockScript != "ok" && mockScript != "local_fail" && !genF16) return 2;
     // MG-1145: the GEN route (T arm of the tools study) only with --tool-subset gen-t on the tool_use variant.
     const auto genOpt = genSettingsFrom(a, false);
     if (!genOpt) return 2;
@@ -2892,33 +3065,35 @@ int cmdFullSong(const Args& a) {
         }
         return genF16MockRun(outDir, *gen, mockScript, static_cast<int>(*k));
     }
+    const bool claudeRun = provider == "claude" && variant != orch::WorkflowVariant::Offline;
+    const double shareRoom = g_share.cap - (provider == "claude" ? spendTotal(g_share.spendFile) : 0.0);
+    const std::string systemSuffix = fullsongSystemSuffix(fo);
+    const int iterationBound = gen ? static_cast<int>(gen->caps.turnBound) : ai::ToolLoopOptions{}.maxIterations;
 
-    // MG-1078 (W01): --dry-run prices every provider window from the offline reference and stops before the workspace
-    // store, the checkpoint, the chain and the wire log; nothing is sent (it was ignored before).
-    const auto dryRun = strictYesNo(a, "dry-run", false);
-    if (!dryRun) return 2;
-    if (*dryRun) {
+    // MG-1078 (W01): --dry-run prices every provider window and stops before the workspace store, the checkpoint, the
+    // chain and the wire log; nothing is sent (it was ignored before). MG-1127 FR-003: each cell is priced from the
+    // window's real first request.
+    if (fo.dryRun) {
         auto refDry = orch::offlineReference();
         if (!refDry.ok()) return 4;
+        const Composition skeleton = orch::studySkeleton(refDry.value());
         const auto all = orch::studyWindows(refDry.value());
-        const QString sel = a.get("windows", "all");
-        std::set<std::string> keys;
-        if (sel.startsWith("keys:"))
-            for (const auto& k : sel.mid(5).split(',', Qt::SkipEmptyParts)) keys.insert(k.toStdString());
+        const QString sel = fo.windows;
         Json reasons = Json::array();
         const auto price = provider == "claude" ? claudePrice(model) : std::optional<Price>(Price{});
         if (!price) reasons.push(Json("no confirmed official price for " + model + ": the price table refuses an unknown model id"));
-        const int maxTokens = a.num("max-tokens", provider == "local" ? 8192 : 3000);
-        const int repairs = a.num("repairs", 2), critique = a.num("critique", 1);
+        const int maxTokens = fo.maxTokens;
+        const int repairs = fo.repairs, critique = fo.critique;
         const bool toolUse = variant == orch::WorkflowVariant::ToolUse;
-        const int requests = (1 + repairs) * (1 + critique) * (toolUse ? ai::ToolLoopOptions{}.maxIterations : 1);
-        const std::int64_t first = 4000 + 400;  // o.inputTokenEstimate of the run, plus the wire guard's margin
+        const int requests = (1 + repairs) * (1 + critique) * (toolUse ? iterationBound : 1);
         Json cells = Json::array();
         double runWorst = 0;
         if (variant != orch::WorkflowVariant::Offline)
             for (const auto& w : all) {
                 if (sel == "first-window-per-track" && !(w.section == 0 && w.index == 0)) continue;
-                if (sel.startsWith("keys:") && !keys.count(w.key)) continue;
+                if (sel.startsWith("keys:") && !fo.keys.count(w.key)) continue;
+                const auto req = fullsongFirstRequest(refDry.value(), skeleton, w, fo, model, systemSuffix, gen);
+                const std::int64_t first = ai::estimateInputTokensUpperBound(req) + 400;  // the wire guard's margin
                 const double worst = price ? dryCellUsd(first, requests, maxTokens, *price) : 0.0;
                 runWorst += worst;
                 Json c = Json::object();
@@ -2936,9 +3111,34 @@ int cmdFullSong(const Args& a) {
         j["max_tokens"] = maxTokens;
         j["repairs"] = repairs;
         j["critique"] = critique;
+        j["iteration_bound"] = toolUse ? iterationBound : 1;
+        j["song_cap_usd"] = fo.songCapMicros ? Json(static_cast<double>(*fo.songCapMicros) / 1e6) : Json();
+        if (price) {
+            Json pj = Json::object();
+            pj["input_per_mtok_max"] = std::max(price->in, price->cacheWrite);
+            pj["output_per_mtok"] = price->out;
+            j["price"] = pj;
+        }
         j["price_source"] = provider == "claude" ? std::string(kPriceSource) : std::string("local model, no price");
+        if (fo.songCapMicros && g_share.ring && usdMicros(shareRoom) < *fo.songCapMicros)
+            reasons.push(Json("budget.song_cap_over_room: the song cap is above the share's room of " + usd6(shareRoom) + " USD"));
+        if (provider == "claude" && g_share.ring) j["credit_gate"] = creditGateRow(runWorst, reasons);
         if (g_spy.plantDryRunSend) plantedDryRunSend();
         return finishDryRun(outDir, j, cells, runWorst, reasons, provider, mock);
+    }
+    // MG-1127 FR-002 / FR-004: start refusals before the workspace, the checkpoint and any chain.
+    if (claudeRun && mock && !g_share.ring) {
+        std::fprintf(stderr, "usage: a Claude mock fullsong run uses the mock key ring: give --share and --key-ring-ledger (no key file); nothing was done\n");
+        return 2;
+    }
+    if (claudeRun && g_share.ring && !fo.songCapMicros) {
+        std::fprintf(stderr, "usage: a Claude fullsong run on the key ring needs --song-cap-usd USD; nothing was done\n");
+        return 2;
+    }
+    if (fo.songCapMicros && g_share.ring && usdMicros(shareRoom) < *fo.songCapMicros) {
+        std::fprintf(stderr, "budget.song_cap_over_room: the song cap %s USD is above the share's room of %s USD; nothing was sent\n",
+                     usd6(static_cast<double>(*fo.songCapMicros) / 1e6).c_str(), usd6(shareRoom).c_str());
+        return 3;
     }
 
     // MG-1145: a GEN run never starts in a quiet window or under a protected root (nothing written), and stops before its
@@ -2959,7 +3159,7 @@ int cmdFullSong(const Args& a) {
             g_genRun.adapterSendsAtFirstRefusal = -1;
         }
         const Json census = buildGenCensus(*gen, model, a.get("effort", provider == "claude" ? "low" : "").toStdString(),
-                                           a.num("max-tokens", provider == "local" ? 8192 : 3000));
+                                           fo.maxTokens);
         if (!census.isObject()) return 1;
         genRecord = Json::object();
         genRecord["settings"] = census["settings"];
@@ -2997,17 +3197,19 @@ int cmdFullSong(const Args& a) {
     if (!refR.ok()) return 4;
     const Composition reference = refR.value();
     const auto windows = orch::studyWindows(reference);
-    const QString selection = a.get("windows", "all");
+    const QString selection = fo.windows;
 
     ChainBuilder cb;
     cb.provider = provider;
     cb.model = model;
-    cb.maxTokens = a.num("max-tokens", provider == "local" ? 8192 : 3000);
+    cb.maxTokens = fo.maxTokens;
     cb.effort = a.get("effort", provider == "claude" ? "low" : "");
-    cb.timeoutSeconds = a.num("timeout", provider == "local" ? 900 : 300);
+    cb.timeoutSeconds = fo.timeout;
     cb.wire = makeWire(a, provider, model, outDir);
+    cb.wire->songCapMicros = fo.songCapMicros;               // MG-1127 FR-004
+    cb.wire->creditGate = claudeRun && g_share.ring;         // MG-1127 FR-005
     if (mock) installMockAdapters(cb.factory, mockScript);
-    if (variant != orch::WorkflowVariant::Offline && !cb.init(a.get("key-file"))) {
+    if (variant != orch::WorkflowVariant::Offline && !cb.init(QString())) {  // MG-1127: never a key file on fullsong
         std::fprintf(stderr, "blocked: %s\n", cb.error.c_str());
         return 3;
     }
@@ -3019,21 +3221,12 @@ int cmdFullSong(const Args& a) {
     orch::FullSongOptions o;
     o.variant = variant;
     o.providersAreMocks = false;
-    o.workers = a.num("workers", 1);  // LM Studio failed parallel requests (speculative batch error), so one at a time
-    std::string systemSuffix = a.get("no-think") == "yes" ? std::string(" /no_think") : std::string();
-    // Owner, 2026-12-02: tell the model to check its draft; the same instruction in both variants, minus the tools.
-    const bool checkDraft = a.get("check-draft") == "yes";
-    if (checkDraft && variant == orch::WorkflowVariant::ToolUse)
-        systemSuffix += " Before answering: draft the window, check the draft with the tools (window_check_draft runs the same validation "
-                        "as the final answer and measures metrics; the evaluation and score tools show the song you are writing against), "
-                        "fix the problems the tools report, then give the final answer.";
-    else if (checkDraft)
-        systemSuffix += " Before answering: draft the window, check your draft against the rules above, fix the problems you find, then "
-                        "give the final answer.";
+    o.workers = fo.workers;  // LM Studio failed parallel requests (speculative batch error), so one at a time
+    const bool checkDraft = fo.checkDraft;
     static const mcp::ToolRegistry registry = mcp::inAppRegistry();
-    const bool richTools = a.get("rich-tools") == "yes" && variant == orch::WorkflowVariant::ToolUse;
-    o.maxRepairs = a.num("repairs", 2);
-    o.critiqueRounds = a.num("critique", 1);
+    const bool richTools = fo.richTools;
+    o.maxRepairs = fo.repairs;
+    o.critiqueRounds = fo.critique;
     o.maxOutputTokens = cb.maxTokens;
     o.inputTokenEstimate = 4000;
     if (selection == "first-window-per-track") o.providerWindows = [](const orch::StudyWindow& w) { return w.section == 0 && w.index == 0; };
@@ -3236,6 +3429,12 @@ int cmdFullSong(const Args& a) {
         out["gen"] = genRecord;
         genCapBeforeFirstSend = !g_genRun.refusals.empty() && g_genRun.refusals.front() == "gen.cap_exceeded" && g_genRun.adapterSendsAtFirstRefusal == 0;
     }
+    // MG-1127 FR-009: the spend-path fields (mock label, song cap, this process's charge, credit gate, stop reason).
+    out["mock"] = mock;
+    out["song_cap_usd"] = fo.songCapMicros ? Json(static_cast<double>(*fo.songCapMicros) / 1e6) : Json();
+    out["charged_usd"] = cb.wire->chargedThisRun;
+    out["credit_gate_usd"] = cb.wire->creditGate ? Json(static_cast<double>(kFullsongCreditGateMicros) / 1e6) : Json();
+    out["stop_reason"] = cb.wire->halted ? (cb.wire->haltReason.empty() ? std::string("halted") : cb.wire->haltReason) : std::string("none");
     const std::string text = out.dump();
     writeFile(QDir(outDir).filePath("result.json"), text);
     std::printf("%s\n", text.c_str());
@@ -3247,9 +3446,12 @@ int cmdFullSong(const Args& a) {
 // Mocks for `--mock yes` (tests only; every result of such a run is labelled mock and never counts as real evidence).
 struct MockAdapterState {
     std::string script = "ok";  // ok | plan_fail | plan_always (bench: every request without tools gets the plan) | local_fail
+                                // | MG-1127 fullsong window scripts (window_ok, window_repair, window_tools, window_loop,
+                                // window_uncertain)
     std::atomic<int> calls{0};
     std::mutex m;
     bool planSent = false;
+    std::shared_ptr<const Composition> reference;  // MG-1127: the offline reference (window answers), built once
 };
 
 std::string mockPlanMgl() {
@@ -3284,6 +3486,7 @@ public:
         out.isMock = true;
         out.model = r.model;
         out.requestId = "mock-" + std::to_string(s_->calls.load());
+        if (s_->script.rfind("window_", 0) == 0) return windowAnswer(r, std::move(out));  // MG-1127
         if (s_->script == "local_fail" && kind_ != ai::ProviderKind::Claude) {  // MG-1078 T030: the local provider fails
             out.failure = ai::makeFailure(ai::FailureKind::ServerError, "http.500", "scripted local failure (mock)", 500);
             return out;
@@ -3313,6 +3516,57 @@ public:
     }
 
 private:
+    // MG-1127 FR-001: a fullsong window request (its first user turn names the window in `task`) is answered with the
+    // native engine's patch of that window, so the answer always passes ingestion. window_repair: the first attempt (no
+    // `repair` field) gets non-JSON text; window_tools: with tools offered and no tool result yet, one call of the first
+    // offered tool; window_loop: with tools offered, always a call; window_uncertain: the run's second adapter request
+    // fails with a timeout after its dispatch (outcome unknown). Any other request gets a valid commentary document.
+    ai::StructuredResponse windowAnswer(const ai::StructuredRequest& r, ai::StructuredResponse out) {
+        if (s_->script == "window_uncertain" && s_->calls.load() == 2) {
+            out.failure = ai::makeFailure(ai::FailureKind::Timeout, "transport.timeout", "scripted timeout after dispatch (mock)");
+            return out;
+        }
+        out.ok = true;
+        out.usage.inputTokens = 100;
+        out.usage.outputTokens = 20;
+        out.usage.reported = true;
+        out.stopReason = ai::StopReason::EndTurn;
+        out.stopReasonRaw = "end_turn";
+        Json task;
+        if (!r.turns.empty())
+            if (auto j = Json::parse(r.turns.front().text); j.ok() && j.value().isObject()) task = j.value();
+        const bool followUp = !r.turns.empty() && !r.turns.back().toolResults.empty();
+        const bool callTool = !r.tools.empty() && ((s_->script == "window_tools" && !followUp) || s_->script == "window_loop");
+        if (callTool) {
+            std::string name = r.tools.front().name;  // the first offered tool that takes no required argument
+            for (const auto& t : r.tools)
+                if (!t.inputSchema.contains("required") || t.inputSchema["required"].asArray().empty()) {
+                    name = t.name;
+                    break;
+                }
+            out.toolCalls = {ai::ToolCall{"call-" + std::to_string(s_->calls.load()), name, Json::object()}};
+            out.stopReason = ai::StopReason::ToolUse;
+            out.stopReasonRaw = "tool_use";
+            return out;
+        }
+        if (s_->script == "window_repair" && task.isObject() && !task.contains("repair")) {
+            out.text = "not a JSON document (scripted mock, first attempt)";
+            return out;
+        }
+        if (!s_->reference) {
+            auto ref = orch::offlineReference();
+            if (ref.ok()) s_->reference = std::make_shared<const Composition>(ref.value());
+        }
+        if (s_->reference && task.isObject())
+            for (const auto& w : orch::studyWindows(*s_->reference))
+                if (w.key == task["task"].asString()) {
+                    out.text = orch::roleResultDocument("scripted mock window", {}, orch::windowPatch(*s_->reference, w)).dump();
+                    return out;
+                }
+        out.text = R"({"commentary":"scripted mock, not a window request"})";
+        return out;
+    }
+
     ai::ProviderKind kind_;
     std::shared_ptr<MockAdapterState> s_;
 };
@@ -5921,6 +6175,8 @@ int authorizationGate(Args& a, const QString& cmd) {
     // Usage errors come before the authorization: test seams exist only in mock mode (each command refuses them too).
     for (const char* seam : {"stop-at", "mock-script", "mock-claude-limit-usd"})
         if (!mock && !a.get(seam).isEmpty()) return 2;
+    // MG-1127: a bad --dry-run value is a usage error (exit 2), never read as "not a dry run" (which needs an authorization).
+    if (!strictYesNo(a, "dry-run", false)) return 2;
     const bool dry = a.get("dry-run") == "yes" || a.get("preflight") == "yes" || a.get("variant") == "offline";
     const bool required = mock ? *requireOpt : !dry && !(cmd == "resolve" && a.get("retry") != "yes");
     const QString file = a.get("authorization");
@@ -6338,9 +6594,10 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
     static const std::map<std::string, std::set<std::string>> rows = {
         {"resume", {"db", "effort", "key-file", "kill-ms", "kill-send", "kill-tool", "max-iterations", "max-tokens", "target", "timeout"}},
         {"resolve", {"ack", "actor", "billable", "choice", "db"}},
-        {"fullsong", {"check-draft", "checkpoint", "critique", "effort", "guard-families", "guard-families-sha256", "key-file", "max-tokens", "mock-fail-window",
-                      "mock-script", "no-think", "repairs", "request-bytes", "rich-tools", "target", "timeout", "tool-result-bytes", "tool-subset", "tool-turns", "windows",
-                      "work", "workers"}},
+        // MG-1127: no key-file on fullsong (FR-002); song-cap-usd (FR-004).
+        {"fullsong", {"check-draft", "checkpoint", "critique", "effort", "guard-families", "guard-families-sha256", "max-tokens", "mock-fail-window",
+                      "mock-script", "no-think", "repairs", "request-bytes", "rich-tools", "song-cap-usd", "target", "timeout", "tool-result-bytes", "tool-subset",
+                      "tool-turns", "windows", "work", "workers"}},
         {"bench", {"a4", "arms", "checkpoint", "critique-budget", "effort", "keep-copy", "key-file", "max-tokens", "prompts", "repairs", "repo", "seeds",
                    "target", "timeout", "tool-iterations"}},
         {"connect", {"claude", "key-file", "local", "local-url", "pin-model"}},
