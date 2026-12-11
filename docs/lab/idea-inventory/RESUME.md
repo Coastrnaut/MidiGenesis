@@ -50,3 +50,5 @@ Every finding gets three extra columns per manifests/brief-crosswalk.md: finding
 123 exception files in manifests/dr-s01..dr-s31.tsv (brief manifests/brief-dr.md, ID block dr-sNN R-IDEA-4NN00..4NN99). dr-s01..s31 all launched (relaunch after the 12-11 weekly-limit reset; interrupted agents resumed by SendMessage with their saved context). Deferred outcome-bearing paths: claude-direct-read-deferred.tsv (110), read only after the fill.
 
 ID note: rr-s22 used R-IDEA-32300..32307 past its block (no rr-s23 exists, so no clash); accepted as is.
+
+Reconciliation to-do: MG-1111, 1118, 1119, 1130, 1161, 1185, 1195, 1200 are cited by inventory rows but not found in main, round8/integ or the RP ledger at crosswalk time (xw-01c); check origin/main HEAD before the packet.
