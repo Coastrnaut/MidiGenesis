@@ -35,7 +35,7 @@ below-normal; mocks only, no key read, 0 USD; stop only processes you started.
 - [ ] T006 [US1] Add `capability_fingerprint` to `kAuditRecordFields` in include/midigenesis/ai/audit.h, write it in the
   audit writer (value `none` for the offline provider), add `capability_fingerprints` to the run `result.json` writer,
   and add the field to the "Recorded fields" list of docs/guides/privacy-security.md
-- [ ] T007 [US1] Update the historical audit fixtures that change (tests/ai/audit/export.golden.jsonl and any other the
+- [X] T007 [US1] Update the historical audit fixtures that change (tests/ai/audit/export.golden.jsonl and any other the
   `docs.audit_fields`/`core.provider_ops` runs name) and list each old and new sha256 in
   specs/1155-mg-1155-provider-capability-fingerprint/evidence/fixture-versions.md (FR-010)
 
@@ -85,3 +85,7 @@ T004 (fixtures) beside T002-T003; T006 and T008 touch different files once T003 
 ## Implementation strategy
 
 MVP is US1 (the fingerprint in records). US2 adds the safety value (refusal before send); US3 is a guard.
+
+## Phase 7: Convergence
+
+- [ ] T015 Add `capability_fingerprints` (one per provider and model used) to the run `result.json` records written by tests/tools/real_validation.cpp, coordinated with the slot-1/slot-2 edits of that file (their branches merge first); the audit document already carries the list per FR-003 (partial)
