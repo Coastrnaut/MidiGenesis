@@ -1,0 +1,75 @@
+# RC1 exploratory runs: Introduction (draft, written before any result was read)
+
+**Label: exploratory, not evidence.** This introduction belongs with `docs/lab/paper/v2/rc1-methods-draft.md`,
+`docs/lab/paper/v2/rc1-limitations-draft.md` and `docs/lab/paper/v2/rc1-related-work-draft.md`. It holds no result,
+no count of rows run, no money spent and no expected direction for any comparison.
+
+Status: draft, research, 2026-12-11 EST, written on research/paper. Doc-only: nothing was built, run or sent; no token;
+0 USD. Written only from the four drafts above, `docs/lab/paper/v2/how-to-read-the-rc1-reports.md`,
+`docs/lab/paper/assertionoutline.md` and the root `README.md`. No report, run output, log or ruling file was opened.
+
+## What MidiGenesis is
+
+MidiGenesis is an open-source (MIT), local-first program that composes original, editable multitrack MIDI. It has a
+Qt-free C++20 core, a command-line tool, a Qt 6 studio and a local MCP server. The built-in engines compose offline and
+deterministically: the same request and seed give the same MIDI on the same build. A language model is optional. When
+one is used (Claude over the official API, or a local model), it writes a plan in MGL, the project's checked plan
+language, and the engines turn that plan into notes. The model can also call a set of read-only musical tools, within
+consent, budget and audit limits. (`README.md`, opening paragraphs and "What it does")
+
+## The question the RC1 runs ask
+
+The runs ask how the in-app Claude API makes MIDI songs with MidiGenesis's own tools and settings, on the
+release-candidate build (RC1) and on two unfrozen builds. Each lane asks a narrower version of that question:
+
+- whether the product's plan-first song route follows a brief's stated attributes differently from simpler ways of
+  asking the same model (RP-031 stage 2 and the paid supplement);
+- how tool-iteration limits, role answer length and role turns relate to accepted output and failures (T1, T1b, T2);
+- how far RP-031's samples and T1's contrast hold up on new seeds (RR-1..RR-5, P3);
+- how the optimised build, with and without role tools, behaves on the same briefs, and what a song costs (lanes O,
+  P2 and P5);
+- and, outside any study, complete songs for the owner's own use (P1, cited only as a labelled scale reference).
+
+(`docs/lab/paper/v2/rc1-methods-draft.md`, sections 1-4)
+
+Related work has studied general language models writing symbolic music directly, and harnesses that plan, check and
+repair (`docs/lab/paper/v2/rc1-related-work-draft.md`, sections (a) and (b)). The project's first claim, C01, is that
+an explicit checked plan realised by a deterministic program could meet stated musical constraints better than direct
+note writing; its outline records the limits of that claim (`docs/lab/paper/assertionoutline.md`, C01). The RC1 runs
+are not a test of C01. If they show anything, it is how this one product's route behaved in one window.
+
+## Why the runs are exploratory
+
+On 2026-12-09 the owner ruled the RC1 runs exploratory. Three reasons stand behind the label: the 30 briefs used by
+most lanes are the development briefs that tuned the prompt kit; every run used one Windows host, one key ring and one
+stretch of provider time, with arms in fixed orders, so drift and arm cannot be separated; and several lines were added
+or changed after the registered study had started. So no claim grade moves, no RC1 row counts in any later study's
+sample, and RC1 is never pooled with the next study. Its role is to give design inputs (whether the machinery works,
+cost per row, how much results vary) for the later 400 USD study, which as planned today is itself exploratory.
+(`docs/lab/paper/v2/how-to-read-the-rc1-reports.md`, sections 1 and 7; `docs/lab/paper/v2/rc1-limitations-draft.md`, L1)
+
+## What the report contains
+
+- **Methods** (`rc1-methods-draft.md`): the builds, the keys per lane, each lane's design, the shared rules (labels,
+  seven row classes, balance line, rounding, per-segment rule), the cost and funds rules, and the offline follow-ups
+  planned after T6.
+- **Lane reports**, each filled only after the outcome-release point T6:
+  - RP-031 stage 2 and the paid supplement (arms A, B, C, D and the offline reference R):
+    `docs/lab/paper/v2/rp031-report-v2.md`;
+  - the MIDI-lane studies T1 and T2: `docs/lab/research-review-audit/lanes/t1-t2-reports.md`, under the rules of
+    `lanes/t1-t2-analysis-plan.md`;
+  - the lane closeouts, process facts only, for the frozen ring (RR-1..RR-5, T1b, P3) and lanes O, P2 and P5:
+    `docs/lab/research-review-audit/lanes/exploratory-closeouts.md`.
+- **Limitations** (`rc1-limitations-draft.md`, L1-L11) and **Related work** (`rc1-related-work-draft.md`,
+  sections (a)-(e)).
+- A plain-language reading guide for the owner (`how-to-read-the-rc1-reports.md`).
+
+## What the report does not claim
+
+The report does not say that any arm, build or setting is "better", "improved" or "caused" anything, or that "the
+model can" or "cannot" do something. It makes no judgement of musical quality, and no one listened to the songs. It
+pools no rate across lanes, builds, keys or segments. It says nothing about the sealed holdout. A wide interval that
+includes zero would mean "not distinguishable with this many rows", never "no difference". Any number in it should be
+read as a pointer for planning the next study, not as a finding.
+(`docs/lab/paper/v2/how-to-read-the-rc1-reports.md`, sections 3, 5 and 6; `docs/lab/paper/v2/rc1-methods-draft.md`,
+section 7)
