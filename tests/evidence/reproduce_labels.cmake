@@ -1,6 +1,7 @@
 # MG-1162: `mg_evidence reproduce label` on the planted legs of tests/evidence/reproduce_labels/ (see its README table).
 #   cmake -DMG_EVIDENCE=<exe> -DCASES=<dir> -DREPO=<checkout> -DSCRATCH=<dir> [-DBLESS=ON] -P reproduce_labels.cmake
 # Reads only the planted files and `git rev-parse` in REPO; writes only under SCRATCH. BLESS=ON rewrites expected/.
+cmake_minimum_required(VERSION 3.25)
 foreach(v MG_EVIDENCE CASES REPO SCRATCH)
   if(NOT DEFINED ${v})
     message(FATAL_ERROR "reproduce_labels.cmake: -D${v}= is required")

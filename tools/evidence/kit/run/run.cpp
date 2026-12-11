@@ -33,8 +33,7 @@ namespace {
 
 // planned and started are journal states, not terminal statuses (data-model.md)
 const std::set<std::string> kTerminal = {"ok",     "failed",   "timeout",   "child_failed", "not_run",
-                                         "not_sent", "cancelled", "incomplete",  // incomplete: MG-1044 kit recover
-                                         "refused"};  // MG-1109: a plan-path refusal (refusal_code ws.*) of a scoped arm
+                                         "not_sent", "cancelled", "incomplete"};  // incomplete: MG-1044 kit recover
 
 struct Journal {
     fs::path path;
@@ -92,7 +91,7 @@ std::set<std::string> filesOutside(const fs::path& root) {
     for (auto it = fs::recursive_directory_iterator(root, ec); it != fs::recursive_directory_iterator(); it.increment(ec)) {
         if (ec) break;
         const std::string rel = pathToUtf8(fs::relative(it->path(), root, ec));
-        if (rel == "artifacts" || rel == "work" || rel == "responses" || rel == "requests") {
+        if (rel == "artifacts" || rel == "work" || rel == "responses") {
             it.disable_recursion_pending();
             continue;
         }
@@ -109,8 +108,8 @@ Command runCommand() {
     c.name = "kit run";
     c.summary = "MG-1043: run a kit plan (no-send modes through the transport spy; paid and local_model refused)";
     c.schema = kResultSchema;
-    c.usage = "--plan FILE --run-dir DIR [--environment FILE] [--studio EXE] [--pins FILE] [--mock-replies DIR] [--resume]";
-    c.valueOptions = {"plan", "run-dir", "environment", "studio", "pins", "mock-replies", "test-pause-file", "test-pause-at"};
+    c.usage = "--plan FILE --run-dir DIR [--environment FILE] [--studio EXE] [--resume]";
+    c.valueOptions = {"plan", "run-dir", "environment", "studio", "test-pause-file", "test-pause-at"};
     c.flagOptions = {"resume"};
     c.run = [](const Args& a) {
         const auto planFile = a.value("plan"), runDir = a.value("run-dir");
@@ -222,63 +221,6 @@ Command runCommand() {
         Transport transport;
         transport.mode = mode;
         transport.recordDir = root / "responses";
-        // MG-1109: the run's pins (mg.kit.pins/1) and scripted mock replies (mode mock only), both from the command line
-        mg::Json pins = mg::Json::object();
-        if (const auto pf = a.value("pins")) {
-            const Input pi = readInput(*pf);
-            if (!pi.doc.isObject() || pi.doc["schema"].asString() != "mg.kit.pins/1") refuse("version_unknown", "schema", "a pins file is mg.kit.pins/1");
-            pins = pi.doc;
-        }
-        if (const auto md = a.value("mock-replies")) {
-            if (mode != "mock") usage("--mock-replies is for mode mock only");
-            for (const auto& e : fs::directory_iterator(pathFromUtf8(*md), ec))
-                if (e.path().extension() == ".txt")
-                    if (const auto b = readBytes(e.path())) transport.mockReplies[pathToUtf8(e.path().stem())] = *b;
-        }
-        auto makeCtx = [&](std::size_t i) {
-            const mg::Json& at = attempts[i];
-            OpContext ctx;
-            ctx.attemptId = at["attempt_id"].asString();
-            mg::Json arm;
-            for (const auto& x : plan["definition"]["arms"].asArray())
-                if (x["id"].asString() == at["arm"].asString()) arm = x;
-            ctx.params = arm["params"].isObject() ? arm["params"] : mg::Json::object();
-            ctx.brief = plan["briefs"].asArray()[static_cast<std::size_t>(at["brief_index"].asInt())];
-            ctx.seed = static_cast<std::uint64_t>(at["seed"].asInt());
-            ctx.briefSeed = at["brief_seed"].asString();
-            ctx.mode = mode;
-            ctx.studio = a.value("studio").value_or("");
-            ctx.transport = &transport;
-            ctx.runDir = root;
-            ctx.plan = &plan;
-            ctx.attempt = at;
-            ctx.pins = pins;
-            return ctx;
-        };
-        // MG-1109: every pre-dispatch step runs before the first attempt is dispatched (requests stored once per brief)
-        std::map<std::string, mg::Json> prepared;
-        if (runStatus.empty()) {
-            for (std::size_t i = 0; i < attempts.size(); ++i) {
-                const std::string id = attempts[i]["attempt_id"].asString();
-                if ((last.count(id) && kTerminal.count(last[id])) || !ops[i]->prepare) continue;
-                const PrepOutcome p = ops[i]->prepare(makeCtx(i));
-                if (!p.ok) {
-                    mg::Json l = line(id, "failed", mode);
-                    l["code"] = p.code;
-                    l["message"] = p.message;
-                    l["reason"] = p.message;
-                    for (const auto& [k, v] : p.fields.asObject()) l[k] = v;
-                    record(l);
-                    continue;
-                }
-                prepared[id] = p.fields;
-            }
-        }
-        auto withPrepared = [&](mg::Json l, const std::string& id) {
-            if (prepared.count(id))
-                for (const auto& [k, v] : prepared.at(id).asObject()) l[k] = v;
-            return l;
-        };
         if (runStatus.empty()) {
             for (std::size_t i = 0; i < attempts.size(); ++i) {
                 const mg::Json& at = attempts[i];
@@ -286,29 +228,38 @@ Command runCommand() {
                 if (last.count(id) && kTerminal.count(last[id])) continue;
                 const Operation& op = *ops[i];
                 if (mode == "dry_run") {
-                    mg::Json l = withPrepared(line(id, "not_sent", mode), id);
+                    mg::Json l = line(id, "not_sent", mode);
                     mg::Json w = mg::Json::object();
-                    w["calls"] = std::int64_t{op.usesTransport ? op.maxCalls : 0};
+                    w["calls"] = std::int64_t{op.usesTransport ? 1 : 0};
                     w["max_output_bytes"] = op.maxOutputBytes;
                     w["worst_usd"] = "unpriced";
                     l["worst"] = w;
                     record(l);
                     continue;
                 }
-                mg::Json started = withPrepared(line(id, "started", mode), id);
+                mg::Json started = line(id, "started", mode);
                 started["layers"] = op.timeoutS ? "child" : "in_process";
                 record(started);
                 const fs::path work = root / "work" / id;
                 fs::create_directories(work, ec);
                 const auto before = filesOutside(root);
-                OpContext ctx = makeCtx(i);
+                OpContext ctx;
+                ctx.attemptId = id;
+                mg::Json arm;
+                for (const auto& x : plan["definition"]["arms"].asArray())
+                    if (x["id"].asString() == at["arm"].asString()) arm = x;
+                ctx.params = arm["params"].isObject() ? arm["params"] : mg::Json::object();
+                ctx.brief = plan["briefs"].asArray()[static_cast<std::size_t>(at["brief_index"].asInt())];
+                ctx.seed = static_cast<std::uint64_t>(at["seed"].asInt());
+                ctx.briefSeed = at["brief_seed"].asString();
+                ctx.mode = mode;
                 ctx.workDir = work;
-                if (prepared.count(id)) ctx.prepared = prepared.at(id);
+                ctx.studio = a.value("studio").value_or("");
+                ctx.transport = &transport;
                 transport.beginAttempt(id);
                 const std::int64_t callsBefore = transport.mockCalls;
                 OpOutcome o = op.fn(ctx);
-                mg::Json l = withPrepared(line(id, o.status, mode), id);
-                for (const auto& [k, v] : o.fields.asObject()) l[k] = v;
+                mg::Json l = line(id, o.status, mode);
                 l["code"] = o.code;
                 l["message"] = o.message;
                 l["reason"] = o.message;

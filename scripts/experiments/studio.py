@@ -1309,7 +1309,7 @@ class api:
     def stats_proportion(client, *words, a: int = None, alpha: float = None, alternative: str = None, b: int = None,
                          c: int = None, d: int = None, data: str = None, k: int = None, k1: int = None, k2: int = None,
                          level: float = None, mde_power: float = None, n: int = None, n1: int = None, n2: int = None,
-                         p0: float = None, **host) -> Result:
+                         newcombe_method: int = None, p0: float = None, **host) -> Result:
         return client.call("stats proportion", *words, **given(locals()))
 
     @staticmethod

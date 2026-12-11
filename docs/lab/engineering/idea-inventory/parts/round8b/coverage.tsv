@@ -1,0 +1,26 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/engineering/rounds/round8/planning/F24-test-taxonomy-minimal-fixtures.md	10789	4f5e620c2e8a438ed6c77864a682b92495aaea9080ceb0cec838431746d809bd	yes	10
+docs/lab/engineering/rounds/round8/planning/F27-speed-first-build-ci-tiers.md	25024	e75315f6b4d8863bba50693f66ede5fec28263c721169c7ad9af5d637a83dabe	yes	16
+docs/lab/engineering/rounds/round8/planning/F31-hybrid-experiment-disposition.md	8849	bc05475e19f81d5753470b349de3ba5d68a3d206aa559ab81834cfa1d64510ce	yes	5
+docs/lab/engineering/rounds/round8/planning/F33-native-stats-oracle.md	13965	3d6fdd05a4e783c5cd4f51da1569af035d31d4e383138383b8ff36c71334fc74	yes	8
+docs/lab/engineering/rounds/round8/planning/F34-native-theory-oracle.md	11014	c5c6cb162c84e68479e61ccc488132207e141d5787eaf6b872bb79bb4f143fdb	yes	5
+docs/lab/engineering/rounds/round8/planning/F35-native-python-closure.md	7667	62ebd31886f2eb441c53bf7ed3e4dec2b4d846032eeceaaf13950a8933aea7af	yes	6
+docs/lab/engineering/rounds/round8/planning/F35-python-inventory.tsv	98774	4471d8ee58982d4f43e8499102e370e294f3a4c2835817807d63d738a5cfb438	no (parsed by script, all 266 rows)	3
+docs/lab/engineering/rounds/round8/planning/F36-offline-citation-source-checks.md	6361	9aab292add6791fb463fe228367e2838f7e18eba22eef10f7a2fd3ca64c23d14	yes	4
+docs/lab/engineering/rounds/round8/planning/F39-consent-nosend-budgets-privacy.md	11384	1cc860172c7e9374b85d994e024bb366477471a0fc222dbb4b1ce2895d14a6c8	yes	8
+docs/lab/engineering/rounds/round8/planning/F40-fault-map.md	18967	1758a291952ba21aabd7804bfbfed951a9b2c11c75fc58f6144e1cb17b0ad9e7	yes	10
+docs/lab/engineering/rounds/round8/planning/F40-reliability-recovery-security.md	9700	fd2e28028b564fb209f72c856936834301f7d73a3de9792199c119abaf59f88e	yes	11
+docs/lab/engineering/rounds/round8/planning/F41-qualification-integration-readiness.md	10456	cc2627f80f3eaf1689852ec68e50659bdc6696371e82102d4a1b15f7f54f556d	yes	9
+docs/lab/engineering/rounds/round8/planning/F43-final-documentation.md	14488	6ad06c474545a49d229192fcd2399f77bed58a0c184bbd9f7ed60d902e159073	yes	11
+docs/lab/engineering/rounds/round8/planning/F46-native-experiment-kit.md	11635	9b6e3e789e983c1b80179b53b98d3e7403cfb3fe3fff149c147d25273aad693e	yes	11
+docs/lab/engineering/rounds/round8/planning/G3-advisory-hook-checks.md	7615	772e7348b47e62822d4d36cacec48a1fcb6c76082bf007519c7f0314081034ef	yes	2
+docs/lab/engineering/rounds/round8/planning/allocation-draft.md	47719	848dea296ccf57592dedb21f844daa88b20c3f73b8a17279721e3f75e3ee9523	yes	69
+docs/lab/engineering/rounds/round8/planning/census/targets.csv	199585	14090b5593495942a8cad5d0f120c039721a4e6e4a695b6e6358f20d2d95a29a	no (scanned by script, all rows)	1
+docs/lab/engineering/rounds/round8/planning/census/test-census.csv	1105105	b233b1d11411b7dcbb95e1a812988874bb77be9a57cbfe4a93ff9d0f3b877cdb	no (scanned by script, all rows)	2
+docs/lab/engineering/rounds/round8/planning/census/test-registrations.csv	1068508	a5407865ced006b67b323ffe4234e52303c8d96408c7592c239cee89c00f9977	no (scanned by script, all rows)	1
+docs/lab/engineering/rounds/round8/planning/four-digit-chore-notes.md	860	668cb80def5b2f09f24615c78268e7d44df857c8af75269fdd6e66e4d867f273	yes	1
+docs/lab/engineering/rounds/round8/planning/kept-branches-audit.md	21472	3b90c45c982d638db5f234e91f5e8169521699180ff11f6069f47a0a8a92fe78	yes	4
+docs/lab/engineering/rounds/round8/planning/unique-branches-review.md	19502	a2dd5f158360b43029bda7ad1078b9c0d45474d970d5948bc14e4a6fc52cb45d	yes	11
+docs/lab/engineering/rounds/round8/round8-inventory-draft.md	86752	1fbf7cc0c5c860975e9e40d9e85c57a91f560d36da2159b0bb7a34ee43b0a94d	yes	29
+docs/lab/engineering/rounds/round8/round8-master-plan.md	1498	8f1a106719a9cd39c510c1d186e5e9d9c7a7876f923786b6823e0977ae065b1b	yes	1
+docs/lab/engineering/rounds/round8/round8-plan.md	120274	26eb26199978646ac6c0bbb1402aac6e6289a97664c5e231efce249790ada179	yes	79

@@ -1,0 +1,13 @@
+path	bytes	sha256_of_blob_bytes	read_in_full	ideas_found
+docs/lab/round8/inventory-review.md	3779	1440bcd7b628af249c34cfcd105e2ca9a9ded21cc0eae00438a5cfef4dbdaab4	yes	11
+docs/lab/round8/oracle-independence.md	5076	f52a938820f54c685775ea95a21444f970fa5cc22f8f37ea51ddc2208fe38825	yes	8
+docs/lab/round7/baseline-readiness-note.md	15007	106ccf96a2fba6345e36ea6807cc79be23753760a8724dc3584f632fb8f914bd	yes	12
+docs/lab/round7/certificate-b-checklist-2026-12-09.md	8033	33a7d5d9e47ea8eb2a8b4f22d414da30831fa08d34a79dc60bc39e076ca52339	yes	7
+docs/lab/round7/equivalence-review-2026-12-08.md	10654	055db97139ece885fa15d6c4a39bf6fbb04154fff42a262d8c5782e8a96cd875	yes	9
+docs/lab/round7/inventory-review.md	4580	23fa6fb0c48e99683c8194537ba5b4bcc17030918ff67cc54bede1bb7914bcf4	yes	8
+docs/lab/round7/plan-v3-review.md	5204	c2dbf8a4e0529cd7005124524a31d904031808edb9fc703f7777f29e6847f2c8	yes	5
+docs/lab/round7/python-simplification-input.md	5177	296810ef5deabf91e9c091e56e4d64fffbc2fe8f9db5dd040c81990737f800b0	yes	6
+docs/lab/round7/residual-python-baseline.md	4178	a7990e9c9349100629c490fab975c683ad9a3cadab225fcadb80d8c77fe2123d	yes	1
+docs/lab/round7/run-readiness-matrix-2026-12-08.md	16970	7467ab38c38206820cbab40dbda842deed5fb071b42a2721319ca431f191b47c	yes	8
+docs/lab/round7/study-draft.md	10894	e25da4af70b8b770fb744bedaa239e56c8a76def16669e90d93331fb7773e727	yes	10
+docs/lab/round7/x38-verification-2026-12-08.md	3870	16920088e5bc683d55d4f0f8fc95d54bc6ed9b2d196b72580be327ce16d88984	yes	3
