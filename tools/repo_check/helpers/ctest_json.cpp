@@ -34,7 +34,29 @@ std::string baseName(const std::string& p) {
 }
 }  // namespace
 
-std::string ctestProgramKey(const mg::Json& command) {
+// MG-1199: the temp_leak subjects run through the stamp runner
+// (`cmake -DSTAMP_DIR=... -DTEST=... -P .../mg_test_stamp_run.cmake -- <command>`); the census, the honesty check and the
+// program key look at the registered command after "--", so the wrapper changes no runner family or reason.
+mg::Json ctestRealCommand(const mg::Json& command) {
+    if (!command.isArray() || command.size() == 0) return command;
+    const auto& a = command.asArray();
+    if (asciiLower(baseName(a[0].asString())).rfind("cmake", 0) != 0) return command;
+    bool stamp = false;
+    for (std::size_t i = 1; i < a.size(); ++i) {
+        const std::string s = a[i].asString();
+        if (s == "-P" && i + 1 < a.size() && asciiLower(baseName(a[i + 1].asString())) == "mg_test_stamp_run.cmake")
+            stamp = true;
+        if (stamp && s == "--") {
+            mg::Json out = mg::Json::array();
+            for (std::size_t k = i + 1; k < a.size(); ++k) out.push(a[k]);
+            return out.size() > 0 ? out : command;
+        }
+    }
+    return command;
+}
+
+std::string ctestProgramKey(const mg::Json& wrapped) {
+    const mg::Json command = ctestRealCommand(wrapped);
     if (!command.isArray() || command.size() == 0) return {};
     const auto& a = command.asArray();
     const std::string exe = asciiLower(baseName(a[0].asString()));

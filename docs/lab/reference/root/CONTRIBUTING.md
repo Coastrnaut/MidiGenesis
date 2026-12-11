@@ -91,7 +91,7 @@ principles are in [.specify/memory/constitution.md](../../../../.specify/memory/
 | [docs/cli](../../../cli), [docs/mgl](../../../mgl), [docs/mcp](../../../mcp) | Command-line, song language and MCP reference |
 | [docs/catalog](../../../catalog), [docs/metrics](../../../metrics), [docs/samples](../../../samples) | Strategy catalog, metrics and sample pieces (partly generated) |
 | [docs/architecture](../../../architecture) | Architecture decision records and boundaries |
-| [docs/lab](../..) | Engineering plans, round records, reports and research. Not needed to build or use the product |
+| [docs/lab](../..) | Engineering plans, engineering work records, reports and research. Not needed to build or use the product |
 | `specs/` | One Spec Kit folder per feature |
 
 ## 6. Reporting problems

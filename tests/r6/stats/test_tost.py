@@ -77,13 +77,17 @@ def hybrid_here(k1, n1, k2, n2, level):
     return p1 - p2 - math.hypot(p1 - l1, u2 - p2), p1 - p2 + math.hypot(u1 - p1, p2 - l2)
 
 
-def paired_here(a, b, c, d, level):
+def paired_here(a, b, c, d, level, method=8):
+    """Newcombe 1998 paired score: method 8 plain phi, method 10 numerator max(ad - bc - n/2, 0) when ad > bc."""
     z = N.inv_cdf(1 - (1 - level) / 2)
     n = a + b + c + d
     p1, p2 = (a + b) / n, (a + c) / n
     (l1, u1), (l2, u2) = wilson_here(a + b, n, z), wilson_here(a + c, n, z)
     den = (a + b) * (c + d) * (a + c) * (b + d)
-    phi = (a * d - b * c) / math.sqrt(den) if den else 0.0
+    top = a * d - b * c
+    if method == 10 and top > 0:
+        top = max(top - n / 2, 0)
+    phi = top / math.sqrt(den) if den else 0.0
     lo = p1 - p2 - math.sqrt((p1 - l1) ** 2 - 2 * phi * (p1 - l1) * (u2 - p2) + (u2 - p2) ** 2)
     hi = p1 - p2 + math.sqrt((u1 - p1) ** 2 - 2 * phi * (u1 - p1) * (p2 - l2) + (p2 - l2) ** 2)
     return lo, hi
@@ -134,11 +138,23 @@ def proportions():
             want = hybrid_here(k1, n1, k2, n2, level)
             check(all(near(x, y) for x, y in zip(got[key], want)), f"hybrid {key} {got[key]} vs {want}")
         check(got["equivalent"] == (-m < got["interval90"][0] and got["interval90"][1] < m), "hybrid equivalence")
-    for a, b, c, d, m in ((40, 5, 6, 49, 0.1), (12, 9, 2, 7, 0.2)):
-        got = S.tost_paired_proportions(a, b, c, d, m)
-        for key, level in (("interval90", 0.90), ("interval95", 0.95)):
-            want = paired_here(a, b, c, d, level)
-            check(all(near(x, y) for x, y in zip(got[key], want)), f"paired score {key} {got[key]} vs {want}")
+    for a, b, c, d, m in ((40, 5, 6, 49, 0.1), (12, 9, 2, 7, 0.2), (20, 12, 2, 16, 0.4)):
+        for method in (8, 10):  # MG-1129: 8 is the default; 10 only when asked
+            got = (S.tost_paired_proportions(a, b, c, d, m) if method == 8
+                   else S.tost_paired_proportions(a, b, c, d, m, newcombe_method=10))
+            tag = "newcombe_paired_score_m10_tost" if method == 10 else "newcombe_paired_score_tost"
+            check(got["method"] == tag, f"paired TOST method {method}: {got['method']}")
+            for key, level in (("interval90", 0.90), ("interval95", 0.95)):
+                want = paired_here(a, b, c, d, level, method)
+                check(all(near(x, y) for x, y in zip(got[key], want)), f"paired m{method} {key} {got[key]} vs {want}")
+        check(S.tost_paired_proportions(a, b, c, d, m, newcombe_method=8) == S.tost_paired_proportions(a, b, c, d, m),
+              "newcombe_method=8 differs from the default")
+    for bad in (9, "10", 10.0, True):
+        try:
+            S.tost_paired_proportions(20, 12, 2, 16, 0.4, newcombe_method=bad)
+            check(False, f"newcombe_method={bad!r} accepted")
+        except ValueError:
+            pass
     notes["proportions"] = S.tost_proportions(30, 100, 28, 100, 0.12)
 
 

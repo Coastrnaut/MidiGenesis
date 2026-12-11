@@ -1,5 +1,5 @@
 # MG-1013 (Round 8 F27-C, R8F27-AC06): the floating-point flag check (governance.r7_fp_flags,
-# tests/governance/r7/fp_flags_test.cmake, run unchanged) also guards the new build blocks: the oracle warning helper
+# tests/governance/portability/fp_flags_test.cmake, run unchanged) also guards the new build blocks: the oracle warning helper
 # (mg_apply_warning_flags), the tools/research-tools block of the top-level CMakeLists.txt and the MG-1012 repro block
 # (specs/1013-mg-1013-tools-tests-research-tools-build/contracts/build-options.md, build.option_split_fp).
 #   cmake -DSOURCE=<repo> -DWORK=<dir> -P option_split_fp_test.cmake
@@ -16,7 +16,7 @@ foreach(v SOURCE WORK)
 endforeach()
 file(TO_CMAKE_PATH "${SOURCE}" SOURCE)
 file(TO_CMAKE_PATH "${WORK}" WORK)
-set(check "${SOURCE}/tests/governance/r7/fp_flags_test.cmake")
+set(check "${SOURCE}/tests/governance/portability/fp_flags_test.cmake")
 set(tree "${WORK}/tree")
 file(REMOVE_RECURSE "${WORK}")
 
@@ -29,7 +29,7 @@ foreach(dir src tools tests)
     file(GLOB_RECURSE sub RELATIVE "${SOURCE}" "${SOURCE}/${dir}/CMakeLists.txt" "${SOURCE}/${dir}/*.cmake")
     list(APPEND files ${sub})
 endforeach()
-list(REMOVE_ITEM files "tests/governance/r7/fp_flags_test.cmake" "tests/cmake/option_split_fp_test.cmake")
+list(REMOVE_ITEM files "tests/governance/portability/fp_flags_test.cmake" "tests/cmake/option_split_fp_test.cmake")
 foreach(rel IN LISTS files)
     get_filename_component(d "${tree}/${rel}" DIRECTORY)
     file(MAKE_DIRECTORY "${d}")

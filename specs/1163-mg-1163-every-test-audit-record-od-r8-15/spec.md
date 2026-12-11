@@ -80,7 +80,8 @@ each fail with the pair or row named; a complete signed table passes.
 1. **Given** a complete signed planted table, **Then** the check exits 0.
 2. **Given** a planted table missing one pair, **Then** the check fails naming the test and configuration.
 3. **Given** a duplicate row for one pair, **Then** the check fails naming it.
-4. **Given** a row with an empty disposition or no sign-off, **Then** the check fails naming the row and column.
+4. **Given** a table whose header says `signoff_required: yes` and a row with an empty disposition or no sign-off,
+   **Then** the check fails naming the row and column (with `no`, the row is counted as unsigned and the check passes).
 
 ---
 
@@ -97,7 +98,8 @@ unknown audit row id fails the check.
 **Acceptance Scenarios**:
 
 1. **Given** planted rows with known times, **Then** the listing is in descending wall-time order.
-2. **Given** a tier entry naming `R8-AUDIT-9999` that is not in the table, **Then** the check fails naming the entry.
+2. **Given** a tier entry naming `R8-AUDIT-9999` (any id that is not an `AUDIT-NNNNN` id in the table), **Then** the
+   check fails naming the entry.
 
 ### Edge Cases
 
@@ -113,25 +115,40 @@ unknown audit row id fails the check.
 ### Functional Requirements
 
 - **FR-001**: The tool MUST generate one audit row per test x configuration pair of the MG-1005 census, with a unique,
-  stable audit row id and the facts columns (name, configuration, registration, properties, wall time, CPU time) filled
-  from the census.
+  stable audit row id and the facts columns filled from the census: `test` (`name`), `config`, `platform`,
+  `registration`, `properties` (`labels`, `run_serial`, `timeout`, `resource_lock`, `processors`, `disabled`, written as
+  `key=value;...` in that order), `wall_s` (`timing_s`), `cpu_s` (`unknown` unless the census timing kind is CPU),
+  `fingerprint`, `needs_review` and `status` (`in census` or `not in census`).
 - **FR-002**: Regeneration MUST keep every existing row's id and review columns unchanged, add rows for new pairs and
   mark rows of disappeared pairs "not in census" without deleting them.
-- **FR-003**: The review columns MUST be assertions, consumers, mutation group, disposition and sign-off; generation MUST
-  never write them.
+- **FR-003**: The review columns MUST be assertions, consumers, mutation group, disposition and sign-off, all required
+  for a signed row; generation MUST never write them.
 - **FR-004**: `governance.test_audit_complete` MUST fail, naming the pair or row, on a missing pair, a duplicate row, an
   empty required column or (under FR-010) a missing sign-off, and pass on a complete signed table.
-- **FR-005**: The check MUST fail when a MG-1014 tier entry names an audit row id not in the table.
+- **FR-005**: The check MUST fail when a MG-1014 `extended` or `release` tier entry names an audit row id not in the
+  table. The tier entries are read from `<build>/tiers/entries.tsv` (`test`, `tier`, `disposition`), which MG-1014's
+  deferred tier pass in tests/tiers.cmake writes as part of this feature (`--tiers FILE`).
 - **FR-006**: The tool MUST list rows slowest first by wall time for scheduling.
-- **FR-007**: "unknown" MUST be an allowed disposition that keeps the test's current tier membership.
+- **FR-007**: The disposition MUST be one of `keep`, `fast`, `extended`, `release`, `retire-candidate` or `unknown`;
+  `unknown` keeps the test's current tier membership.
 - **FR-008**: Governance-check rows MUST take their invariant, consumers and mutation group from MG-1004's disposition
-  table rather than a second copy.
+  table rather than a second copy: the reviewer writes `dispositions.json` in those review cells, and the check fails
+  when such a test has no row in tests/governance/dispositions.json.
 - **FR-009**: The tool MUST be `mg_repo_check test-audit` (`--write`, `--check`, `--slowest`, `--census FILE`) over the
   single file `tests/test-audit.tsv`; audit row ids MUST be `AUDIT-NNNNN`, assigned in order of first appearance and never
   reused.
 - **FR-010**: A missing sign-off MUST fail the check only when the table header says `signoff_required: yes`; with `no`
   the check MUST print the unsigned count and fail only on structural defects. A sign-off MUST be `<reviewer>
   <YYYY-MM-DD>`.
+
+- **FR-011**: The audit table MUST be the one signed record: the tool reads only the census facts columns and never its
+  review columns (`cases`, `assertions`, `consumers`, `safety_group`, `disposition`, reviewers), and the census output is
+  not changed.
+- **FR-012**: A check or write run MUST compare only the configurations present in its census input; rows of other
+  configurations are neither failed nor marked.
+- **FR-013**: `governance.test_audit_complete` MUST run the planted cases and also the real `tests/test-audit.tsv`
+  against a census taken from the build it belongs to (the same `ctest --show-only=json-v1` listing as
+  `governance.r8_test_census`) and that build's `tiers/entries.tsv`.
 
 ### Key Entities
 
@@ -148,7 +165,8 @@ unknown audit row id fails the check.
 - **SC-002**: Regeneration changes 0 bytes of existing rows' ids and review columns.
 - **SC-003**: 100% of planted defects (missing, duplicate, empty column, unsigned, unknown tier reference) fail the check
   with the item named.
-- **SC-004**: At delivery the table has a row for 100% of the real census pairs; signing them all is review work tracked
+- **SC-004**: At delivery the table has a row for 100% of the real census pairs of the gate's configurations (Release
+  and core Release); signing them all is review work tracked
   by the check, not by this feature's delivery.
 
 ## Assumptions

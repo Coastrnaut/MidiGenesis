@@ -131,12 +131,14 @@ a planted leg with one failed entry is `failed`.
   own unpatched build of the same commit; otherwise macOS legs get `same-team cross-platform (independence not
   verified)`.
 - **FR-004**: A patched leg MUST be labelled `patched` with outcome `unavailable`; any request to label it same-host or
-  same-commit MUST be refused naming the patch.
+  same-commit (the option `--claim-origin same-host` or `--claim-origin same-commit`) MUST be refused naming the patch.
 - **FR-005**: Each leg MUST carry exactly one outcome label from `exact`, `tolerance`, `failed`, `unavailable`, derived
   from the per-entry verdicts as in User Story 3; a leg with any within-tolerance entry MUST never be `exact`.
 - **FR-006**: An unknown entry verdict MUST refuse the leg with the entry named.
 - **FR-007**: `evidence.reproduce_labels` MUST cover every origin label and every outcome label on planted leg records,
-  including a patched leg forced to same-commit (refused), a tolerance leg (never exact) and a failed-entry leg.
+  including a patched leg forced to same-commit (refused), a tolerance leg (never exact) and a failed-entry leg, plus
+  these refusals: an unknown entry verdict, a build record without a source tree hash, a Windows leg off the record host,
+  `independent (verified)` claimed without both sha256 values, and an existing output file.
 - **FR-008**: The leg record MUST use the field names `leg_id`, `origin_label`, `outcome_label`, `source_sha`,
   `manifest_sha256`, `os`, `toolchain`, `patch_status` (`none` or `patched`) and `entry_counts`.
 - **FR-009**: `patch_status` MUST be `patched` when the build record's source tree hash differs from the tree of
@@ -157,6 +159,22 @@ a planted leg with one failed entry is `failed`.
 - **FR-015**: `independent (verified)` MUST be refused unless the leg record gives the sha256 of a macOS build log and the
   sha256 of a host record from that machine, both showing its own unpatched build of the leg's `source_sha`
   (3190b5597 for the RP-222 legs); without them the leg gets `same-team cross-platform (independence not verified)`.
+
+- **FR-016**: Rule order MUST be fixed. Origin, first match wins: did not run -> `not_run`; patched -> `patched`; Windows
+  on the record host -> `same-host`; WSL host -> `WSL host and toolchain change`; macOS with the FR-015 evidence ->
+  `independent (verified)`; other macOS or native Linux -> `same-team cross-platform (independence not verified)`.
+  Outcome, first match wins: did not run, patched or inputs missing -> `unavailable`; ran with zero compared entries ->
+  `unavailable`; any `failed` or `not reproduced` entry -> `failed`; any `reproduced within tolerance` entry ->
+  `tolerance`; otherwise `exact`.
+- **FR-017**: A Windows leg that is not on the record host MUST be refused (the origin set has no label for it); no label
+  is invented.
+- **FR-018**: The per-entry verdicts MUST be read from the MG-954 track document (`midigenesis.r7.reproduce_track.v1`),
+  whose tokens `reproduced`, `reproduced_within_tolerance`, `failed` and `not_reproduced` map one to one to the FR-011
+  spellings; the RP-222 leg map (which origin labels each leg id may carry) MUST be read from a protocol file given to the
+  command, and `label_conflict` (FR-012) is `yes` when the emitted origin is not allowed for the leg id there (`patched`
+  and `not_run` are always allowed) or the leg id is not in the file.
+- **FR-019**: The command MUST refuse to overwrite an existing leg record and MUST refuse an output path under the
+  sealed holdout, the frozen bin-root or a run of record.
 
 ### Key Entities
 
@@ -181,6 +199,6 @@ a planted leg with one failed entry is `failed`.
 
 - The per-entry verdicts and causes are those MG-954 already computes under reproduction-rules §4; this feature adds the
   leg-level labels only.
-- Adding `failed` to the outcome set is the lead's answer to the RP-222 handoff; research is told the label and field
+- Adding `failed` to the outcome set (beyond the drafted exact / tolerance / unavailable) is the lead's answer to the RP-222 handoff; research is told the label and field
   names after clarify.
 - The leg list (W, A-L1..A-L3, M-L1..M-L3) is research's protocol data, not hard-coded in the command.

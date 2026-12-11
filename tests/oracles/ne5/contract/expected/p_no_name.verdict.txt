@@ -1,0 +1,4 @@
+exit=5
+verdict=fail
+failure=track_id_ambiguous missing #1
+failure=unmapped_role #1

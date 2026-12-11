@@ -1,0 +1,9 @@
+{
+ "run_label": "real",
+ "binary_identity": "bin-A",
+ "actual_run_label": "real",
+ "actual_binary_identity": "bin-A",
+ "events": [
+  "crash_merge_export"
+ ]
+}

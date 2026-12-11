@@ -1,4 +1,4 @@
-# MG-1036 (Round 8 F27-E / F26): dependency-aware test selection with a full-gate fallback
+# MG-1036 (F27-E / F26): dependency-aware test selection with a full-gate fallback
 # (specs/1036-mg-1036-dependency-aware-test-selection/contracts/test-select.md).
 #   cmake -DSOURCE=<repo> -DBUILD_DIR=<configured build> -DOUT=<dir> -DREPO_CHECK=<mg_repo_check> [-DCONFIG=Release]
 #         [-DBASE=<rev>] [-DMAP=<file>] [-DSMOKE=ON|OFF] [-DMAX_CHANGES=200] [-DDRY_RUN=ON] [-DJOBS=8]

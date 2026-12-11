@@ -1,113 +1,70 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Plain-English comments on public interfaces
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/specs` (spec folder `specs/1168-mg-1168-plain-english-comments-on-public-interfaces-from`) | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1168-mg-1168-plain-english-comments-on-public-interfaces-from/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add `mg_repo_check header-comments`. It scans the 534 headers under include/ (count at 3294afcef) for public
+declarations and checks each has a plain comment (FR-010, FR-011). It also reads one command table per tool (mg_ledger,
+mg_evidence, mg_repo_check, job_run), where each row's description field feeds both `--help` and the check (FR-012).
+A baseline file lets the count shrink subsystem by subsystem, and the gate fails only on growth until the count
+reaches 0 (FR-009). Then comments are written per subsystem in separate commits, removing history notes. Pinned
+files are listed and never edited.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (mg_repo_check and the four tools; comments only in include/)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: MG-1029/1030 (headers in final place); `mg_ledger registration-paths`; `*frozen.json` lists
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: baseline `tools/repo_check/header-comments-baseline.txt` (`count N`); fixtures `tests/governance/header_comments/planted/`
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `governance.header_comments`, `governance.header_comments_negative`; existing tool help tests
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS CI
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: check plus documentation pass
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: under 30 s over include/ and tools/
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: comments only (FR-008); no regex in the scanner; pinned files unchanged; mg_core stays Qt-free
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 534 public headers, 4 tools' command tables
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status | Note |
+|---|---|---|
+| I Native toolchains | PASS | C++ check |
+| III Qt-free core | PASS | comments only |
+| V Test-first evidence | PASS | planted fixtures per FR-007 |
+| Evidence integrity | PASS | pinned files listed, never edited |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1168-mg-1168-plain-english-comments-on-public-interfaces-from/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/header-comments-check.md
+└── tasks.md
+
+tools/repo_check/checks/header_comments.cpp
+tools/repo_check/header-comments-baseline.txt
+tools/{ledger,evidence,repo_check,job_run}/ command tables (description field)
+tests/governance/header_comments/{planted/, header_comments.cmake}
+include/midigenesis/** (comments only)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Phase outputs
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+[research.md](research.md), [data-model.md](data-model.md), [contracts/header-comments-check.md](contracts/header-comments-check.md), [quickstart.md](quickstart.md)
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Post-design Constitution Check
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Unchanged, all PASS.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.

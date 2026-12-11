@@ -63,6 +63,24 @@
     },
     {
      "level": "reason",
+     "scope": "C01-R1",
+     "work_key": "doi:10.1145/3839592.3839710",
+     "title": "Personalized Music Composition with Large Language Models: A Pilot Study of Profile-Condit",
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C01-R1",
+     "work_key": "doi:10.48550/arxiv.2608.03999",
+     "title": "Agogic: Performance-Timed Music Tokens for LLM-Native Text-to-Symbolic-Music Generation",
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
      "scope": "C01-R2",
      "work_key": "acl:2024.findings-acl.373",
      "title": "ChatMusician: Understanding and Generating Music Intrinsically with LLM",
@@ -441,11 +459,11 @@
    "review": {
     "a": 0,
     "b": 0,
-    "c": 0,
+    "c": 2,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 0
+    "items": 2
    },
    "claim_level_CL": {
     "a": 2,
@@ -457,7 +475,7 @@
     "items": 19
    },
    "unanswered": [],
-   "wording_log": 103,
+   "wording_log": 111,
    "unknown_shapes": []
   },
   {
@@ -723,7 +741,7 @@
     "items": 0
    },
    "unanswered": [],
-   "wording_log": 84,
+   "wording_log": 85,
    "unknown_shapes": []
   },
   {
@@ -1119,7 +1137,7 @@
     "items": 17
    },
    "unanswered": [],
-   "wording_log": 93,
+   "wording_log": 96,
    "unknown_shapes": []
   },
   {
@@ -1233,6 +1251,24 @@
      "title": "PACE: More Agents, More Samples, or More Thinking? Untangling Coordination, Ensembling, an",
      "stance": null,
      "review_status": "reviewed (review-round15-agents: identity ok, locator yes, finding accurate, partial; not counted)",
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C04-R1",
+     "work_key": "arxiv:2604.25737",
+     "title": "SAFEdit: Does Multi-Agent Decomposition Resolve the Reliability Challenges of Instructed C",
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C04-R1",
+     "work_key": "arxiv:2609.04217",
+     "title": "At Equal Inference Cost, Multi-Agent Structure Does Not Beat a Single Frozen Agent",
+     "stance": null,
+     "review_status": "unreviewed (R08 full reads integration; contrary entry, never counted); supplementary only (identity unverified, date caveat)",
      "reviewed_by": []
     },
     {
@@ -1495,11 +1531,11 @@
    "review": {
     "a": 0,
     "b": 9,
-    "c": 15,
+    "c": 17,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 24
+    "items": 26
    },
    "claim_level_CL": {
     "a": 0,
@@ -1511,7 +1547,7 @@
     "items": 3
    },
    "unanswered": [],
-   "wording_log": 136,
+   "wording_log": 138,
    "unknown_shapes": []
   },
   {
@@ -1628,6 +1664,24 @@
     },
     {
      "level": "reason",
+     "scope": "C05-R1",
+     "work_key": "arxiv:2604.15597",
+     "title": "LLMs Corrupt Your Documents When You Delegate",
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C05-R1",
+     "work_key": "arxiv:2610.29060",
+     "title": "Derivation Depth Exposes Reasoning Failures in Tool-Augmented Music Analysis",
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
      "scope": "C05-R2",
      "work_key": "arxiv:2402.01030",
      "title": "Executable Code Actions Elicit Better LLM Agents",
@@ -1714,6 +1768,15 @@
       "review-round7-C05.json",
       "review-round8-C05.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C05-R2",
+     "work_key": "openalex:w7165984335",
+     "title": "ScoreSpeak: An Agentic System for Natural Language Control of Musical Scores",
+     "stance": "mixed",
+     "review_status": "unreviewed (agents-1210b b17; contrary entry, abstract only, never counted)",
+     "reviewed_by": []
     },
     {
      "level": "reason",
@@ -1893,12 +1956,12 @@
    },
    "review": {
     "a": 1,
-    "b": 9,
-    "c": 14,
+    "b": 11,
+    "c": 16,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 24
+    "items": 28
    },
    "claim_level_CL": {
     "a": 0,
@@ -1910,7 +1973,7 @@
     "items": 0
    },
    "unanswered": [],
-   "wording_log": 178,
+   "wording_log": 183,
    "unknown_shapes": []
   },
   {
@@ -2056,6 +2119,15 @@
      "title": "Training Language Models to Self-Correct via Reinforcement Learning",
      "stance": null,
      "review_status": "reviewed (review-round15-agents: identity ok, locator partly, finding accurate with corrected wording, contradicts)",
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C06-R2",
+     "work_key": "doi:10.24963/ijcai.2023/640",
+     "title": "Evaluating Human-AI Interaction via Usability, User Experience and Acceptance Measures for",
+     "stance": "mixed",
+     "review_status": "unreviewed (R08 full reads integration; contrary entry, never counted)",
      "reviewed_by": []
     },
     {
@@ -2225,6 +2297,15 @@
      "stance": null,
      "review_status": "reviewed (review-round15-agents: identity ok, locator yes, finding accurate, partial; not counted)",
      "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C06-R4",
+     "work_key": "doi:10.1109/access.2026.3751322",
+     "title": "Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI ",
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "reviewed_by": []
     }
    ],
    "removed_contrary": 0,
@@ -2240,11 +2321,11 @@
    "review": {
     "a": 0,
     "b": 0,
-    "c": 0,
+    "c": 2,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 0
+    "items": 2
    },
    "claim_level_CL": {
     "a": 0,
@@ -2256,7 +2337,7 @@
     "items": 8
    },
    "unanswered": [],
-   "wording_log": 114,
+   "wording_log": 118,
    "unknown_shapes": []
   },
   {
@@ -2635,7 +2716,7 @@
     "items": 18
    },
    "unanswered": [],
-   "wording_log": 86,
+   "wording_log": 97,
    "unknown_shapes": []
   },
   {
@@ -2945,7 +3026,7 @@
     "items": 3
    },
    "unanswered": [],
-   "wording_log": 95,
+   "wording_log": 98,
    "unknown_shapes": []
   },
   {
@@ -3244,7 +3325,7 @@
     "items": 3
    },
    "unanswered": [],
-   "wording_log": 110,
+   "wording_log": 113,
    "unknown_shapes": []
   },
   {
@@ -3849,7 +3930,7 @@
     "items": 15
    },
    "unanswered": [],
-   "wording_log": 136,
+   "wording_log": 142,
    "unknown_shapes": []
   },
   {
@@ -4251,7 +4332,7 @@
     "items": 4
    },
    "unanswered": [],
-   "wording_log": 160,
+   "wording_log": 166,
    "unknown_shapes": []
   },
   {
@@ -4482,6 +4563,15 @@
      "reviewed_by": [
       "review-round7-C13.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C13-R3",
+     "work_key": "doi:10.1109/access.2026.3751322",
+     "title": "Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI ",
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "reviewed_by": []
     }
    ],
    "removed_contrary": 2,
@@ -4497,11 +4587,11 @@
    "review": {
     "a": 0,
     "b": 1,
-    "c": 12,
+    "c": 13,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 13
+    "items": 14
    },
    "claim_level_CL": {
     "a": 0,
@@ -4513,7 +4603,7 @@
     "items": 5
    },
    "unanswered": [],
-   "wording_log": 121,
+   "wording_log": 125,
    "unknown_shapes": []
   },
   {
@@ -5366,7 +5456,7 @@
     "items": 7
    },
    "unanswered": [],
-   "wording_log": 89,
+   "wording_log": 91,
    "unknown_shapes": []
   },
   {
@@ -5689,7 +5779,7 @@
     "items": 4
    },
    "unanswered": [],
-   "wording_log": 118,
+   "wording_log": 123,
    "unknown_shapes": []
   },
   {
@@ -5949,7 +6039,7 @@
     "items": 7
    },
    "unanswered": [],
-   "wording_log": 94,
+   "wording_log": 97,
    "unknown_shapes": []
   },
   {
@@ -6278,7 +6368,7 @@
     "items": 4
    },
    "unanswered": [],
-   "wording_log": 104,
+   "wording_log": 107,
    "unknown_shapes": []
   },
   {
@@ -6402,6 +6492,33 @@
      "title": "The Devil Is in the Command Line: Associating the Compiler Flags With the Binary and Build",
      "stance": null,
      "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C20-R1",
+     "work_key": "doi:10.21203/rs.3.rs-9096283/v1",
+     "title": "Same Prompt, Different Answer: Exposing the Reproducibility Illusion in Large Language Mod",
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C20-R1",
+     "work_key": "arxiv:2511.07585",
+     "title": "LLM Output Drift: Cross-Provider Validation & Mitigation for Financial Workflows",
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C20-R1",
+     "work_key": "doi:10.1145/3830418.3843901",
+     "title": "LLM-42: Enabling Determinism in LLM Inference with Verified Speculation",
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
      "reviewed_by": []
     },
     {
@@ -6616,12 +6733,12 @@
    },
    "review": {
     "a": 0,
-    "b": 0,
-    "c": 50,
+    "b": 2,
+    "c": 51,
     "d": 1,
     "combined": 0,
     "none": 0,
-    "items": 51
+    "items": 54
    },
    "claim_level_CL": {
     "a": 0,
@@ -6633,7 +6750,7 @@
     "items": 7
    },
    "unanswered": [],
-   "wording_log": 113,
+   "wording_log": 117,
    "unknown_shapes": []
   }
  ]

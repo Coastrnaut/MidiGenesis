@@ -20,7 +20,7 @@ exit code pass through unparsed (exit codes, R6-061: 0 done with the verdict in 
   release assemble|check ...                                 mg_evidence release assemble|check
   build-freeze --check-only [--commit REV] / build-check X   mg_evidence build freeze --check-only / build check X
 
-Still Python (named exemptions, tests/governance/r7/thin_wrappers_retained.txt): `build-freeze` without --check-only
+Still Python (named exemptions, tests/governance/portability/thin_wrappers_retained.txt): `build-freeze` without --check-only
 (the owner's freeze run), `release pins`, `results self-test|test` and `validity test`, with the functions
 scripts/experiments/e26/analysis.py and the E26 tests import (bundle, compare_bundles, cleanroom_build, checkout_state,
 sha256_file, step, Fail) and math_runtime (tests/r6/stats/r7/make_pins.py). `cli-reference` was replaced by the

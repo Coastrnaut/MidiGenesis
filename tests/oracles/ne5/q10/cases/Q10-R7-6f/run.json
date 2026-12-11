@@ -1,0 +1,7 @@
+{
+ "run_label": "real",
+ "binary_identity": "bin-B",
+ "actual_run_label": "real",
+ "actual_binary_identity": "bin-A",
+ "events": []
+}

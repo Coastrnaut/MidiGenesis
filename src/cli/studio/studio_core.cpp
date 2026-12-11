@@ -125,6 +125,7 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"listen.sheet", kExitValidation},
         {"listen.*", kExitRefused},  // forbidden_path, key_inside, exists, bin_manifest, renderer_unavailable,
                                      // mixed_renderer, sheet_changed, limitation_changed, packet_id, not_owner_run
+        {"capability.*", kExitRefused},  // MG-1155: capability.unsupported|unknown|changed, refused before any send
         {"studio.consent.*", kExitConsent},
         {"studio.budget.*", kExitBudget},
         {"studio.provider.*", kExitProvider},

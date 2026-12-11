@@ -1,0 +1,5 @@
+song_id	stratum	plan_path	plan_hash	mid_path	mid_sha256	status
+D1	dev	tests/fixtures/album/01_ignition.mgl	blob:0823ecb44869a1386887c306ae95ee47082e3dbd	(compiled at seed 7301 in the run)	(run log)	in_scope
+D2	dev	tests/fixtures/album/02_long_watch.mgl	blob:12db0f6c329861e4c6c54217b8982b771e9766f1	(compiled at seed 7301 in the run)	(run log)	in_scope
+D3	dev	tests/fixtures/album/03_squall_line.mgl	blob:98c53cd1ceafa9a0b2db2a471381fb3d07d13a18	(compiled at seed 7301 in the run)	(run log)	in_scope
+D4	dev	tests/fixtures/album/04_first_light.mgl	blob:7f461dec20b8f37592e4f3577fb1357e3ad1554e	(compiled at seed 7301 in the run)	(run log)	in_scope

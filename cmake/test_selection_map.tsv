@@ -16,4 +16,4 @@ tests/repo_check/**	full	batch registration files are included at configure time
 docs/**	test:^(docs|governance|research|evidence)\.	prose is read only by docs, governance and the research/evidence registry checks
 specs/**	test:^governance\.	spec folders are read by the governance checks (frozen specs, checklists, ledger links)
 .autonomy/**	test:^(governance|docs|release)\.	the ledger and checkpoints are read by governance, docs and release-readiness checks
-tests/governance/r8/**	test:^governance\.r8_	Round 8 governance drivers and planted fixtures, used only by governance.r8_* tests
+tests/governance/repo_structure/**	test:^governance\.r8_	governance drivers and planted fixtures of the repository structure checks, used only by governance.r8_* tests

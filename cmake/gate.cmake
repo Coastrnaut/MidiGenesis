@@ -1,9 +1,9 @@
-# Gate runner in CMake (MG-841, R6-265): the portable successor of scripts/run-gates.ps1.
+# Gate runner in CMake (MG-841): the portable successor of scripts/run-gates.ps1.
 #
 # Two ways in:
 #   cmake --workflow --preset gate          (inputs from MG_GATE_* environment variables, see CMakePresets.json)
 #   cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-NNN [-DGATE_STEPS=a,b] [-DGATE_RESUME=<run id>] [-DGATE_COMMIT=<rev>]
-#         [-DGATE_WORKTREE=ON|<path>] [-DGATE_TEST_REGEX=<rx>] [-DGATE_WAIVER_FILE=<repo path>] -P cmake/gate.cmake
+#         [-DGATE_WORKTREE=ON|<path>] [-DGATE_TEST_REGEX=<rx>] [-DGATE_WAIVER_FILE=<repo path>] [-DGATE_EXTENDED=ON] -P cmake/gate.cmake
 #
 # Waiver (chore CR-01, EBR-007): GATE_WAIVER_FILE names a waiver JSON committed at the gated commit
 # ({"schema": "mg-gate-waiver/1", "gate_feature": "MG-NNN", "tests": ["<one exact test name>"], "owner_words": ...}).
@@ -13,9 +13,13 @@
 # it is left unchanged), and afterwards the step's "out of N" must equal the inventory minus one with the name absent
 # from the log. The manifest's "waiver" block records the test, the file's sha256 and the inventory's sha256;
 # `mg_ledger record` re-checks all of it.
+#   Any other -DGATE_* option is refused before any step, naming it (_GATE_KNOWN_OPTIONS, governance.gate_unknown_option).
 #
 # Default steps (owner, 2026-12-04): configure, build-release, test-release, core-configure, core-build-release,
-# core-test-release (no Debug; CI keeps the Debug compile check). Each run writes
+# core-test-release (no Debug; CI keeps the Debug compile check). The extended test tier (MG-1014 amendments/001.md,
+# owner 2026-12-10 18:22 EST: the historical r6_e*/r7_equiv_* comparisons and r7_runner_slim) is not in test-release;
+# -DGATE_EXTENDED=ON (or MG_GATE_EXTENDED=ON for the workflow) adds the step test-extended after test-release
+# (`ctest --preset <family>-tier-extended`), or name test-extended in GATE_STEPS. Each run writes
 # .autonomy/evidence/<feature>/<run id>/{<step>.log, manifest.json}. The manifest keeps the keys, key order and
 # log_sha256 meaning of run-gates.ps1 manifests (`mg_ledger record` reads them): a step is passed only with exit code 0
 # and a log whose SHA-256 (lowercase, of the raw log bytes) is recorded. Resume re-runs only missing or failed steps
@@ -31,7 +35,7 @@
 cmake_minimum_required(VERSION 3.25)
 set(_GATE_SCRIPT "${CMAKE_CURRENT_LIST_FILE}")
 include("${CMAKE_CURRENT_LIST_DIR}/msvc_flags_guard.cmake")
-# MG-988 (Round 7 L2): host rule (cmake/host_platform.cmake). Step presets come from the preset family: GATE_PRESET_FAMILY,
+# MG-988 (L2): host rule (cmake/host_platform.cmake). Step presets come from the preset family: GATE_PRESET_FAMILY,
 # else the host's (windows-msvc on Windows, so every Windows step command is unchanged; linux-gcc elsewhere, MG-983
 # names: <family>, <family>-debug, -release, -core, -core-debug, -core-release, -install).
 include("${CMAKE_CURRENT_LIST_DIR}/host_platform.cmake" OPTIONAL RESULT_VARIABLE _mg_host_rule)
@@ -72,12 +76,24 @@ endif()
 # 0xc0000142 error boxes (2026-12-08). Set for the gate's child processes only; no machine-wide setting.
 set(ENV{MSBUILDDISABLENODEREUSE} 1)
 set(_GATE_DEFAULT_STEPS configure build-release test-release core-configure core-build-release core-test-release)
-set(_GATE_KNOWN_STEPS configure build-debug test-debug build-release test-release core-configure core-build core-test
-    core-build-release core-test-release install stage cpack preflight repro ledger package-check zip-check
-    pass-probe fail-probe test-probe)
+# GATE_EXTENDED=ON (MG_GATE_EXTENDED in the workflow driver): the extended tier runs too, right after test-release.
+set(_gate_extended_value "${GATE_EXTENDED}")
+if("${_gate_extended_value}" STREQUAL "")
+    set(_gate_extended_value "${MG_GATE_EXTENDED}")
+endif()
+string(TOUPPER "${_gate_extended_value}" _gate_extended_value)
+if(_gate_extended_value STREQUAL "ON" OR _gate_extended_value STREQUAL "1" OR _gate_extended_value STREQUAL "TRUE"
+   OR _gate_extended_value STREQUAL "YES")
+    set(_GATE_DEFAULT_STEPS configure build-release test-release test-extended core-configure core-build-release
+        core-test-release)
+endif()
+unset(_gate_extended_value)
+set(_GATE_KNOWN_STEPS configure build-debug test-debug build-release test-release test-extended core-configure
+    core-build core-test core-build-release core-test-release install stage cpack preflight repro ledger package-check
+    zip-check pass-probe fail-probe test-probe)
 # Test steps: ctest reruns a failure once (--repeat until-pass:2) and their logs feed known-flaky.txt. test-probe is the
 # self-test step (governance.r6_gate_known_flaky): a probe that prints planted ctest result lines.
-set(_GATE_TEST_STEPS_RX "^(test-debug|test-release|core-test|core-test-release|test-probe)$")
+set(_GATE_TEST_STEPS_RX "^(test-debug|test-release|test-extended|core-test|core-test-release|test-probe)$")
 set(_GATE_FEATURE_RX "^MG-[0-9][0-9][0-9]+$")
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -468,6 +484,8 @@ function(_gate_step_command step repo out_display out_argv)
         set(disp cmake --build --preset ${_GATE_FAMILY}-release -j ${jobs})
     elseif(step STREQUAL "test-release")
         set(disp ctest --preset ${_GATE_FAMILY}-release)
+    elseif(step STREQUAL "test-extended")
+        set(disp ctest --preset ${_GATE_FAMILY}-tier-extended)
     elseif(step STREQUAL "core-configure")
         set(disp cmake --preset ${_GATE_FAMILY}-core)
     elseif(step STREQUAL "core-build")
@@ -502,7 +520,7 @@ function(_gate_step_command step repo out_display out_argv)
         set(disp cmake -DGATE_ACTION=probe -DGATE_PROBE_EXIT=7 -P cmake/gate.cmake)
         set(argv ${self} -DGATE_ACTION=probe -DGATE_PROBE_EXIT=7 ${selfp})
     elseif(step STREQUAL "package-check")
-        # MG-856 (R6-281): package check in CMake + mg_repo_check check-package (no Python).
+        # MG-856: package check in CMake + mg_repo_check check-package (no Python).
         set(disp cmake -DMG_PKG_PREFIX=build/stage -DMG_PKG_MANIFEST=build/package-manifest.json -DMG_PKG_LAUNCH=ON
             -P cmake/check_package.cmake)
     elseif(step STREQUAL "zip-check")
@@ -556,7 +574,7 @@ function(_gate_step_command step repo out_display out_argv)
     endif()
     # Owner 2026-12-07 ("Yes, use 24"): the gate's release test steps run 24 tests at once (presets keep jobs 16 for
     # agents and CI); GATE_TEST_JOBS overrides.
-    if(step MATCHES "^(test-release|core-test-release)$")
+    if(step MATCHES "^(test-release|test-extended|core-test-release)$")
         if("${GATE_TEST_JOBS}" STREQUAL "")
             set(GATE_TEST_JOBS 24)
         endif()
@@ -573,7 +591,8 @@ function(_gate_step_command step repo out_display out_argv)
         list(APPEND argv -E "${_gate_waive_rx}")
     endif()
     # C38: Ninja family steps (and the repro rebuilds) run inside the MSVC developer environment.
-    if(_GATE_ENV_WRAP AND step MATCHES "^(configure|build-debug|test-debug|build-release|test-release|core-.*|repro)$")
+    if(_GATE_ENV_WRAP AND step MATCHES
+       "^(configure|build-debug|test-debug|build-release|test-release|test-extended|core-.*|repro)$")
         list(PREPEND disp cmake -P cmake/msvc_env.cmake --)
         list(PREPEND argv "${CMAKE_COMMAND}" -P "${repo}/cmake/msvc_env.cmake" --)
     endif()
@@ -1335,7 +1354,7 @@ function(gate_driver_register)
     add_test(NAME gate.prepare COMMAND "${CMAKE_COMMAND}" ${common} -DGATE_ACTION=prepare
              "-DGATE_STEPS=${explicit}" "-DGATE_RESUME=${MG_GATE_RESUME}" "-DGATE_COMMIT=${MG_GATE_COMMIT}"
              "-DGATE_WORKTREE=${MG_GATE_WORKTREE}" "-DGATE_TEST_REGEX=${MG_GATE_TEST_REGEX}"
-             "-DGATE_REGISTERED_STEPS=${registered}" -P "${_GATE_SCRIPT}")
+             "-DGATE_REGISTERED_STEPS=${registered}" "-DGATE_EXTENDED=${MG_GATE_EXTENDED}" -P "${_GATE_SCRIPT}")
     set_tests_properties(gate.prepare PROPERTIES FIXTURES_SETUP gate_prepare RUN_SERIAL ON TIMEOUT 600)
     set(required gate_prepare)
     foreach(s IN LISTS steps)
@@ -1355,6 +1374,36 @@ if(NOT CMAKE_SCRIPT_MODE_FILE OR NOT CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRE
     return()
 endif()
 cmake_minimum_required(VERSION 3.25)
+# Chore gate-unknown-option (lead decision 2026-12-11, PM ask): every GATE_* variable given on the command line must be
+# an option this script reads; any other refuses the run before any step, naming the option. Lesson: gate G-R8-1c ran
+# from a gate.cmake without waiver support, GATE_WAIVER_FILE was ignored without a word and about 2 h of gate time was
+# lost. Add each new -DGATE_* option to this list in the change that adds its support. governance.gate_unknown_option.
+set(_GATE_KNOWN_OPTIONS
+    GATE_ACTION GATE_FEATURE GATE_STEPS GATE_RESUME GATE_COMMIT GATE_WORKTREE GATE_TEST_REGEX GATE_TEST_JOBS
+    GATE_PRESET_FAMILY GATE_REPO GATE_TOKEN_DIR GATE_JOB_RUNNER GATE_PRUNE_TEMP
+    # chore CR-01 waiver gate, from fix/g-r8-1-gate2 at G-R8-1e; listed ahead of its merge, lead 2026-12-11
+    GATE_WAIVER_FILE
+    # MG-1014 extended test tier, merged at gate/c-r8-2
+    GATE_EXTENDED
+    # the gate workflow preset driver and its steps; no parentheses in these comments, the test reads this list
+    GATE_RUN_ID GATE_STATE GATE_STEP GATE_CTEST_DRIVER GATE_REGISTERED_STEPS
+    # other actions: probe, redact, preflight, repro, commands
+    GATE_PROBE_EXIT GATE_PROBE_CTEST GATE_LOG GATE_OUT GATE_PREFLIGHT_DIR GATE_PREFLIGHT_GENERATOR GATE_PREFLIGHT_NO_QT
+    GATE_REPRO_DIR GATE_REPRO_PRESET GATE_REPRO_TARGETS)
+get_cmake_property(_gate_all_vars VARIABLES)
+set(_gate_unknown "")
+foreach(_gate_v IN LISTS _gate_all_vars)
+    if(_gate_v MATCHES "^GATE_" AND NOT _gate_v IN_LIST _GATE_KNOWN_OPTIONS)
+        list(APPEND _gate_unknown "${_gate_v}")
+    endif()
+endforeach()
+if(_gate_unknown)
+    string(REPLACE ";" ", " _gate_unknown "${_gate_unknown}")
+    string(REPLACE ";" " " _gate_known_txt "${_GATE_KNOWN_OPTIONS}")
+    message(FATAL_ERROR "gate.cmake refused: unknown option(s) ${_gate_unknown}. This gate.cmake does not support "
+                        "them, so the run would silently ignore them. Check the option name, or run from a checkout "
+                        "whose gate.cmake supports it. Known options: ${_gate_known_txt}")
+endif()
 if(NOT DEFINED GATE_ACTION)
     set(GATE_ACTION run)
 endif()

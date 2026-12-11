@@ -1,5 +1,5 @@
 # Shared helpers of the measurement runners cmake/perf_gate.cmake, cmake/build_timing.cmake and cmake/campaign.cmake
-# (MG-864, R6-288); included, defines functions only.
+# (MG-864); included, defines functions only.
 #
 # Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard CMake only. Programs run through
 # execute_process with a TIMEOUT, wall-clock times come from string(TIMESTAMP), JSON is read and written with
@@ -164,7 +164,7 @@ function(pr_logical_processors out)
     set(${out} "${n}" PARENT_SCOPE)
 endfunction()
 
-# ---- Round 8 timing samples (MG-1008, R8F28-AC01..AC03) ----
+# ---- Timing samples (MG-1008) ----
 
 # pr_host_id(<out>): first 16 hex digits of the SHA-256 of the host name and the logical processor count. The host
 # name itself is never returned or written.

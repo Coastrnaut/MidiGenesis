@@ -102,13 +102,13 @@
       "name": "timing-ninja-release",
       "inherits": "windows-msvc-ninja",
       "displayName": "Timing samples, Ninja Release (MG-1008)",
-      "description": "Same build as windows-msvc-ninja in its own folder, for cmake/build_timing.cmake samples (R8F28): never an agent, slot or gate tree. Take samples only in a quiet window (no competing build or test).",
+      "description": "Same build as windows-msvc-ninja in its own folder, for cmake/build_timing.cmake samples: never an agent, slot or gate tree. Take samples only in a quiet window (no competing build or test).",
       "binaryDir": "${sourceDir}/build/timing-ninja-release"
     },
     {
       "name": "gate",
       "displayName": "Gate driver (MG-841)",
-      "description": "Driver for `cmake --workflow --preset gate`: runs the gate steps (default configure, build-release, test-release, core-configure, core-build-release, core-test-release) as CTest tests through cmake/gate.cmake and writes .autonomy/evidence/<feature>/<run id>/. Inputs: MG_GATE_FEATURE (required), MG_GATE_STEPS, MG_GATE_RESUME, MG_GATE_COMMIT, MG_GATE_WORKTREE (ON or a path), MG_GATE_TEST_REGEX, MG_GATE_PRESET_FAMILY (empty: the host family; windows-msvc-ninja: the Ninja presets inside msvc_env, chore C38); build jobs from CMAKE_BUILD_PARALLEL_LEVEL (default 24).",
+      "description": "Driver for `cmake --workflow --preset gate`: runs the gate steps (default configure, build-release, test-release, core-configure, core-build-release, core-test-release) as CTest tests through cmake/gate.cmake and writes .autonomy/evidence/<feature>/<run id>/. Inputs: MG_GATE_FEATURE (required), MG_GATE_STEPS, MG_GATE_RESUME, MG_GATE_COMMIT, MG_GATE_WORKTREE (ON or a path), MG_GATE_TEST_REGEX, MG_GATE_EXTENDED (ON: also the step test-extended, the extended test tier of MG-1014), MG_GATE_PRESET_FAMILY (empty: the host family; windows-msvc-ninja: the Ninja presets inside msvc_env, chore C38); build jobs from CMAKE_BUILD_PARALLEL_LEVEL (default 24).",
       "binaryDir": "${sourceDir}/build/gate",
       "cacheVariables": {
         "MIDIGENESIS_GATE_DRIVER": "ON",
@@ -118,13 +118,14 @@
         "MG_GATE_COMMIT": "$env{MG_GATE_COMMIT}",
         "MG_GATE_WORKTREE": "$env{MG_GATE_WORKTREE}",
         "MG_GATE_TEST_REGEX": "$env{MG_GATE_TEST_REGEX}",
-        "MG_GATE_PRESET_FAMILY": "$env{MG_GATE_PRESET_FAMILY}"
+        "MG_GATE_PRESET_FAMILY": "$env{MG_GATE_PRESET_FAMILY}",
+        "MG_GATE_EXTENDED": "$env{MG_GATE_EXTENDED}"
       }
     },
     {
       "name": "linux-base",
       "hidden": true,
-      "displayName": "Linux x64 base (Round 7, MG-983)",
+      "displayName": "Linux x64 base (MG-983)",
       "description": "Common settings of the Linux presets (second platform, owner amendment 2026-12-06): Ninja Multi-Config with Debug and Release, shown only on Linux hosts. Qt 6 for Linux comes from the existing discovery order (CMAKE_PREFIX_PATH or Qt6_DIR, QTDIR or MIDIGENESIS_QT_DIR, system Qt); nothing is downloaded. Warnings are not fatal until the Linux CI job (MG-993) records a clean build (reversible lead decision). Dev fixtures only; the run of record stays on Windows.",
       "generator": "Ninja Multi-Config",
       "binaryDir": "${sourceDir}/build/${presetName}",
@@ -420,6 +421,11 @@
       "output": {
         "outputOnFailure": true
       },
+      "filter": {
+        "exclude": {
+          "label": "^tier_extended$"
+        }
+      },
       "execution": {
         "noTestsAction": "error",
         "jobs": 16,
@@ -432,6 +438,11 @@
       "configuration": "Release",
       "output": {
         "outputOnFailure": true
+      },
+      "filter": {
+        "exclude": {
+          "label": "^tier_extended$"
+        }
       },
       "execution": {
         "noTestsAction": "error",
@@ -448,7 +459,8 @@
       },
       "filter": {
         "exclude": {
-          "name": "^(governance|docs)\\."
+          "name": "^(governance|docs)\\.",
+          "label": "^tier_extended$"
         }
       },
       "execution": {
@@ -466,7 +478,8 @@
       },
       "filter": {
         "exclude": {
-          "name": "^(governance|docs)\\."
+          "name": "^(governance|docs)\\.",
+          "label": "^tier_extended$"
         }
       },
       "execution": {
@@ -482,6 +495,11 @@
       "output": {
         "outputOnFailure": true
       },
+      "filter": {
+        "exclude": {
+          "label": "^tier_extended$"
+        }
+      },
       "execution": {
         "noTestsAction": "error",
         "jobs": 16,
@@ -495,6 +513,11 @@
       "output": {
         "outputOnFailure": true
       },
+      "filter": {
+        "exclude": {
+          "label": "^tier_extended$"
+        }
+      },
       "execution": {
         "noTestsAction": "error",
         "jobs": 16,
@@ -507,6 +530,11 @@
       "configuration": "Release",
       "output": {
         "outputOnFailure": true
+      },
+      "filter": {
+        "exclude": {
+          "label": "^tier_extended$"
+        }
       },
       "execution": {
         "noTestsAction": "error",
@@ -531,6 +559,11 @@
       "output": {
         "outputOnFailure": true
       },
+      "filter": {
+        "exclude": {
+          "label": "^tier_extended$"
+        }
+      },
       "execution": {
         "noTestsAction": "error",
         "jobs": 16,
@@ -546,7 +579,8 @@
       },
       "filter": {
         "exclude": {
-          "name": "^(governance|docs)\\."
+          "name": "^(governance|docs)\\.",
+          "label": "^tier_extended$"
         }
       },
       "execution": {
@@ -564,7 +598,8 @@
       },
       "filter": {
         "exclude": {
-          "name": "^(governance|docs)\\."
+          "name": "^(governance|docs)\\.",
+          "label": "^tier_extended$"
         }
       },
       "execution": {
@@ -619,14 +654,17 @@
       "name": "agent-ninja-tier-extended",
       "inherits": "agent-ninja-release",
       "displayName": "Ninja Release (agents, 8 jobs): tier extended",
-      "description": "MG-1014 extended tier: audited opt-in checks and unavailable checks (reported Not Run); may be empty",
+      "description": "MG-1014 extended tier: the historical r6_e*/r7_equiv_* comparisons and r7_runner_slim (owner 2026-12-10 18:22 EST), audited opt-in checks and unavailable checks (reported Not Run); left out of the default presets",
       "filter": {
         "include": {
           "label": "^tier_extended$"
+        },
+        "exclude": {
+          "label": "^$"
         }
       },
       "execution": {
-        "noTestsAction": "ignore",
+        "noTestsAction": "error",
         "jobs": 8,
         "timeout": 600
       }
@@ -683,14 +721,17 @@
       "name": "windows-msvc-tier-extended",
       "inherits": "windows-msvc-release",
       "displayName": "VS Release: tier extended",
-      "description": "MG-1014 extended tier: audited opt-in checks and unavailable checks (reported Not Run); may be empty",
+      "description": "MG-1014 extended tier: the historical r6_e*/r7_equiv_* comparisons and r7_runner_slim (owner 2026-12-10 18:22 EST), audited opt-in checks and unavailable checks (reported Not Run); left out of the default presets",
       "filter": {
         "include": {
           "label": "^tier_extended$"
+        },
+        "exclude": {
+          "label": "^$"
         }
       },
       "execution": {
-        "noTestsAction": "ignore",
+        "noTestsAction": "error",
         "jobs": 16,
         "timeout": 600
       }
@@ -747,14 +788,17 @@
       "name": "windows-msvc-ninja-tier-extended",
       "inherits": "windows-msvc-ninja-release",
       "displayName": "Ninja Release: tier extended",
-      "description": "MG-1014 extended tier: audited opt-in checks and unavailable checks (reported Not Run); may be empty",
+      "description": "MG-1014 extended tier: the historical r6_e*/r7_equiv_* comparisons and r7_runner_slim (owner 2026-12-10 18:22 EST), audited opt-in checks and unavailable checks (reported Not Run); left out of the default presets",
       "filter": {
         "include": {
           "label": "^tier_extended$"
+        },
+        "exclude": {
+          "label": "^$"
         }
       },
       "execution": {
-        "noTestsAction": "ignore",
+        "noTestsAction": "error",
         "jobs": 16,
         "timeout": 600
       }
@@ -796,6 +840,11 @@
       "output": {
         "outputOnFailure": true
       },
+      "filter": {
+        "exclude": {
+          "label": "^tier_extended$"
+        }
+      },
       "execution": {
         "noTestsAction": "error",
         "jobs": 16,
@@ -808,6 +857,11 @@
       "configuration": "Release",
       "output": {
         "outputOnFailure": true
+      },
+      "filter": {
+        "exclude": {
+          "label": "^tier_extended$"
+        }
       },
       "execution": {
         "noTestsAction": "error",
@@ -824,7 +878,8 @@
       },
       "filter": {
         "exclude": {
-          "name": "^(governance|docs)\\."
+          "name": "^(governance|docs)\\.",
+          "label": "^tier_extended$"
         }
       },
       "execution": {
@@ -842,7 +897,8 @@
       },
       "filter": {
         "exclude": {
-          "name": "^(governance|docs)\\."
+          "name": "^(governance|docs)\\.",
+          "label": "^tier_extended$"
         }
       },
       "execution": {
@@ -858,6 +914,11 @@
       "output": {
         "outputOnFailure": true
       },
+      "filter": {
+        "exclude": {
+          "label": "^tier_extended$"
+        }
+      },
       "execution": {
         "noTestsAction": "error",
         "jobs": 16,
@@ -870,6 +931,11 @@
       "configuration": "Release",
       "output": {
         "outputOnFailure": true
+      },
+      "filter": {
+        "exclude": {
+          "label": "^tier_extended$"
+        }
       },
       "execution": {
         "noTestsAction": "error",
@@ -886,7 +952,8 @@
       },
       "filter": {
         "exclude": {
-          "name": "^(governance|docs)\\."
+          "name": "^(governance|docs)\\.",
+          "label": "^tier_extended$"
         }
       },
       "execution": {
@@ -904,7 +971,8 @@
       },
       "filter": {
         "exclude": {
-          "name": "^(governance|docs)\\."
+          "name": "^(governance|docs)\\.",
+          "label": "^tier_extended$"
         }
       },
       "execution": {
@@ -919,6 +987,11 @@
       "configuration": "Release",
       "output": {
         "outputOnFailure": true
+      },
+      "filter": {
+        "exclude": {
+          "label": "^tier_extended$"
+        }
       },
       "execution": {
         "noTestsAction": "error",
@@ -935,7 +1008,8 @@
       },
       "filter": {
         "exclude": {
-          "name": "^(governance|docs)\\."
+          "name": "^(governance|docs)\\.",
+          "label": "^tier_extended$"
         }
       },
       "execution": {

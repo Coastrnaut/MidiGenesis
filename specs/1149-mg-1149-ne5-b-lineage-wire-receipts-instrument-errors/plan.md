@@ -120,6 +120,13 @@ report names the hash that covers its own code) with new subcommands; it never c
 final name and main dispatcher are MG-1148's; this plan uses the working name `mg_oracle_ne5` and adapts to MG-1148's
 plan if it differs (tasks T001). Fixtures follow the hand-typed hex pattern of `tests/oracles/fileformat/contract`.
 
+T001 (implement, 2026-12-10): MG-1148 as implemented on this group branch keeps the name `mg_oracle_ne5`; its main
+dispatcher is `tests/oracles/ne5/main.cpp` (`--identity`, `--song/--out`), its identity function is
+`ne5::readIdentity(argv0)` in `tests/oracles/ne5/ne5.cpp` (binary sha256, sha256 of `mg_oracle_ne5.sources` beside the
+binary, `endpoint_hash`), and its target is registered in `tests/oracles/ne5/Register.cmake`, where MG-1149 adds its
+sources and the test `ne5.lineage_receipts` (instead of `tests/oracles/CMakeLists.txt`). Divergence note: the MG-1149
+declarations share one header `tests/oracles/ne5/q10.h` instead of one header per source file.
+
 ## Dependencies and sequencing
 
 - **MG-1148** (predecessor): endpoint target, main dispatcher, identity hash, multiset builder and its missing-window /

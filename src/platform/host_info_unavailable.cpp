@@ -24,4 +24,10 @@ std::vector<std::string> otherProcessExeNames() {
     return {};
 }
 
+
+// MG-1151: no start-time source on this target; every process reads as not readable (stop then refuses to act).
+std::optional<std::string> processStartTime(long long) {
+    return std::nullopt;
+}
+
 }  // namespace mg::platform

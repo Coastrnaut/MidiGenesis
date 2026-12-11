@@ -4,6 +4,7 @@
 // file (listed in resume.json), never reads it and reaches the reference content root. A stage with a start record and
 // no completion record has its entry folder removed before it re-runs. Assertion ids:
 // specs/971-mg-971-convert-orchestrator-journal-release/evidence/map-test_journal_atomic.md.
+// MG-1200: `--fixture <dir>` reuses governance.r6_journal_reference (journal_common.h, Fixture).
 #include "files.h"
 #include "journal_common.h"
 #include "mg_test_main.h"
@@ -51,10 +52,23 @@ MG_TEST_MAIN_ARGS(r6_journal_atomic, int argc, char** argv) {
     const hb::Bins bins = hb::parseBins(argc, argv);
     if (!rep.check(bins.error.empty() && !bins.studioCore.empty() && !bins.python.empty(), "ARGS", bins.error))
         return rep.finish();
-    auto p = hb::three(bins);
-    if (!rep.check(p->ok(), "JAT-000", "planted root: " + p->error())) return rep.finish();
-    const auto ref = journal::reference(*p, "ref");
-    if (!rep.check(ref.ok, "JAT-000", ref.error)) return rep.finish();
+    // MG-1200: with --fixture, a copy of governance.r6_journal_reference's template and its labels and reference root
+    // instead of an own planting and reference run.
+    const auto fixtureDir = hb::option(argc, argv, "--fixture");
+    std::unique_ptr<hb::PipelineRoot> p;
+    journal::Reference ref;
+    if (fixtureDir) {
+        const auto fx = journal::readFixture(*fixtureDir);
+        if (!rep.check(fx.ok, "JAT-000", fx.error)) return rep.finish();
+        p = hb::PipelineRoot::adoptCopy(bins, fx.templateRoot);
+        if (!rep.check(p->ok(), "JAT-000", "template copy: " + p->error())) return rep.finish();
+        ref = fx.ref;
+    } else {
+        p = hb::three(bins);
+        if (!rep.check(p->ok(), "JAT-000", "planted root: " + p->error())) return rep.finish();
+        ref = journal::reference(*p, "ref");
+        if (!rep.check(ref.ok, "JAT-000", ref.error)) return rep.finish();
+    }
     std::vector<std::pair<std::size_t, std::string>> atomic;
     for (std::size_t i = 0; i < ref.labels.size(); ++i)
         if (journal::startsWith(ref.labels[i], "atomic:")) atomic.emplace_back(i + 1, ref.labels[i]);

@@ -1,8 +1,13 @@
 // MG-171 network consent: per-destination grants (session or persistent), consent-gated provider, revocable queue.
 #include "midigenesis/qt/consent.h"
 
+#include <algorithm>
+
 #include <QCryptographicHash>
 #include <QSettings>
+
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/utc_time.h"
 
 namespace mg::qt {
 
@@ -35,13 +40,45 @@ std::unique_ptr<QSettings> open(const QString& file) {
 }
 }  // namespace
 
-ConsentStore::ConsentStore(QString settingsFile) : settingsFile_(std::move(settingsFile)) {}
+ConsentStore::ConsentStore(QString settingsFile) : settingsFile_(std::move(settingsFile)) {
+    shared_ = std::make_unique<mg::ws::ConsentStoreFile>(mg::ws::resolveConsentStorePath(settingsFile_.toStdString()));
+    importLegacy();
+}
+
+QString ConsentStore::storePath() const { return QString::fromStdWString(shared_->path().wstring()); }
+
+namespace {
+struct KeyParts {
+    std::string provider, destination, model;
+};
+KeyParts partsOf(const ConsentRequest& r) { return {r.providerName.toStdString(), r.destination.toStdString(), r.model.toStdString()}; }
+}  // namespace
+
+// MG-896: legacy persistent grants (settings consent/<hash> = provider|destination|model) are imported once.
+void ConsentStore::importLegacy() {
+    auto s = open(settingsFile_);
+    s->beginGroup("consent");
+    const QStringList keys = s->childKeys();
+    std::vector<std::pair<QString, QString>> legacy;
+    for (const auto& k : keys) legacy.emplace_back(k, s->value(k).toString());
+    s->endGroup();
+    for (const auto& [hashKey, value] : legacy) {
+        const QStringList parts = value.split('|');
+        if (parts.size() != 3 || parts[0].isEmpty() || parts[1].isEmpty()) continue;           // damaged: never consent
+        if (settingsKeyFor(value) != "consent/" + hashKey) continue;                          // key does not match its value
+        const std::string marker = "settings:consent/" + hashKey.toStdString();
+        auto st = shared_->recordProvider(parts[0].toStdString(), parts[1].toStdString(), parts[2].toStdString(), "studio",
+                                          mg::ws::utcNow(), "imported", marker);
+        if (!st.ok()) lastError_ = QString::fromStdString(st.error().code);
+    }
+}
 
 ConsentScope ConsentStore::grantFor(const ConsentRequest& r) const {
     const QString key = consentKey(r);
     if (auto it = session_.find(key); it != session_.end()) return it->second;
-    auto s = open(settingsFile_);
-    return s->value(settingsKeyFor(key)).toString() == key ? ConsentScope::Persistent : ConsentScope::None;
+    const auto p = partsOf(r);
+    auto g = shared_->findProvider(p.provider, p.destination, p.model);
+    return g.ok() && g.value() ? ConsentScope::Persistent : ConsentScope::None;  // a damaged store is not consent
 }
 
 void ConsentStore::grant(const ConsentRequest& r, ConsentScope scope) {
@@ -49,16 +86,20 @@ void ConsentStore::grant(const ConsentRequest& r, ConsentScope scope) {
     if (scope == ConsentScope::None) { revoke(r); return; }
     if (scope == ConsentScope::Session) { session_[key] = ConsentScope::Session; return; }
     session_.erase(key);
-    auto s = open(settingsFile_);
-    s->setValue(settingsKeyFor(key), key);  // only the destination/provider/model identity, never secrets
-    s->sync();
+    const auto p = partsOf(r);
+    // only the destination/provider/model identity, never secrets
+    auto st = shared_->recordProvider(p.provider, p.destination, p.model, "studio", mg::ws::utcNow());
+    lastError_ = st.ok() ? QString() : QString::fromStdString(st.error().code);
 }
 
 void ConsentStore::revoke(const ConsentRequest& r) {
     const QString key = consentKey(r);
     session_.erase(key);
+    const auto p = partsOf(r);
+    auto st = shared_->revokeProvider(p.provider, p.destination, p.model);
+    lastError_ = st.ok() ? QString() : QString::fromStdString(st.error().code);
     auto s = open(settingsFile_);
-    s->remove(settingsKeyFor(key));
+    s->remove(settingsKeyFor(key));  // an older build must not honour a revoked grant either
     s->sync();
     notify(key);
 }
@@ -67,13 +108,29 @@ void ConsentStore::revokeAll() {
     std::vector<QString> keys;
     for (const auto& [k, v] : session_) keys.push_back(k);
     session_.clear();
+    if (auto pg = shared_->providerGrants(); pg.ok())
+        for (const auto& g : pg.value())
+            keys.push_back(QString::fromStdString(g.provider + "|" + g.destination + "|" + g.model));
+    auto st = shared_->revokeAll();
+    lastError_ = st.ok() ? QString() : QString::fromStdString(st.error().code);
     auto s = open(settingsFile_);
     s->beginGroup("consent");
     for (const auto& k : s->childKeys()) keys.push_back(s->value(k).toString());
     s->remove("");
     s->endGroup();
     s->sync();
+    std::sort(keys.begin(), keys.end());
+    keys.erase(std::unique(keys.begin(), keys.end()), keys.end());
     for (const auto& k : keys) notify(k);
+}
+
+bool ConsentStore::songGrant(mg::ws::WorkspaceService& song, const QString& scope) {
+    auto g = mg::ws::findSongConsent(*shared_, song, scope.toStdString(), !song.readOnly(), mg::ws::utcNow());
+    if (!g.ok()) {
+        lastError_ = QString::fromStdString(g.error().code);
+        return false;
+    }
+    return g.value().has_value();
 }
 
 int ConsentStore::addRevocationListener(std::function<void(const QString&)> fn) {

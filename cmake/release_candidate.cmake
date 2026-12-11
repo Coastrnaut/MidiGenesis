@@ -1,4 +1,4 @@
-# Exact-candidate binding for the typed release checklist (MG-1051, R8F42-AC01, R8F45-AC03/AC05).
+# Exact-candidate binding for the typed release checklist (MG-1051).
 #   cmake -DMODE=bind -DSOURCE=<checkout> -DEVIDENCE=<dir> -DAREA=<id> -DKIND=<kind> -DSTATUS=<status>
 #         [-DFILES=<abs;...>] [-DATTEMPTS=1] [-DRERUN_PASS=OFF] [-DRECORDED_BY=engineering] [-DNOTE=<text>]
 #         [-DGIT=<git>] -P cmake/release_candidate.cmake

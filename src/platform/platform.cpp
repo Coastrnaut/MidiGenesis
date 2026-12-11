@@ -58,6 +58,16 @@ std::string toTextNewlines(std::string_view lf) {
     }
 }
 
+const char* stopOutcomeName(StopOutcome outcome) {
+    switch (outcome) {
+        case StopOutcome::stopped: return "stopped";
+        case StopOutcome::not_alive: return "not_alive";
+        case StopOutcome::pid_reused: return "pid_reused";
+        case StopOutcome::failed: return "failed";
+    }
+    return "failed";
+}
+
 const char* runKindName(RunKind kind) {
     switch (kind) {
         case RunKind::Exited: return "exited";
@@ -102,21 +112,56 @@ CommandResult runCommand(const std::string& program, const std::vector<std::stri
     }
     cmd += " 2>" + *qe;
 
-    std::filesystem::path saved;
-    if (options.workingDirectory) {
-        saved = std::filesystem::current_path(ec);
-        if (ec) {
+    // MG-1200 (FR-017): no process-wide state. The working directory and the environment overrides go to the child's
+    // own shell as a prefix of the command line; this process's current directory and environment never change.
+    std::string prefix;
+    for (const auto& [name, value] : options.environment) {
+        if (name.empty() || name.find_first_of("=\r\n") != std::string::npos || name.find('\0') != std::string::npos) {
             cleanup();
             return res;
         }
-        std::filesystem::current_path(*options.workingDirectory, ec);
-        if (ec) {
-            cleanup();
-            return res;
+        if constexpr (kWindows) {
+            // set "NAME=value": inside the quotes the shell keeps & | < > ^ literally (quoteArgument refuses " and %)
+            auto q = quoteArgument(name + "=" + value);
+            if (!q) {
+                cleanup();
+                return res;
+            }
+            prefix += "set " + *q + " && ";
+        } else {
+            auto q = quoteArgument(name + "=" + value);
+            if (!q) {
+                cleanup();
+                return res;
+            }
+            prefix += (prefix.empty() ? "env " : "") + *q + " ";
         }
     }
-    PipeResult p = runShellPipe(cmd);
-    if (options.workingDirectory) std::filesystem::current_path(saved, ec);
+    if (options.workingDirectory) {
+        if (!std::filesystem::is_directory(*options.workingDirectory, ec)) {
+            cleanup();
+            return res;
+        }
+        std::filesystem::path dir = std::filesystem::absolute(*options.workingDirectory, ec);
+        if (ec) {
+            cleanup();
+            return res;
+        }
+        dir.make_preferred();
+        std::string d = utf8Path(dir);
+        if constexpr (kWindows) {
+            for (auto& c : d)
+                if (c == '/') c = '\\';
+        }
+        while (d.size() > 1 && (d.back() == '/' || d.back() == '\\') && !(d.size() == 3 && d[1] == ':')) d.pop_back();
+        auto qd = quoteArgument(d);
+        if (!qd) {
+            cleanup();
+            return res;
+        }
+        prefix = (kWindows ? "cd /d " : "cd ") + *qd + " && " + prefix;
+    }
+    PipeResult p = runShellPipe(prefix + cmd);
     res.exitCode = p.exitCode;
     res.out = std::move(p.out);
     if (options.captureStderr) res.err = readBytes(err);

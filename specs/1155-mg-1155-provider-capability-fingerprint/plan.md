@@ -1,113 +1,94 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Provider capability fingerprint
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/specs` (spec folder `specs/1155-mg-1155-provider-capability-fingerprint`) | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1155-mg-1155-provider-capability-fingerprint/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add a Qt-free core module that turns the capability facts MidiGenesis already holds for a provider and model (MG-588's
+`ModelMetadata`/`DerivedParameters`, `ProviderCapabilities`, the offered tool schema set) into canonical JSON and a
+fingerprint `mg.capfp/1:<sha256 hex>`. The fingerprint is written into every audit record (new field
+`capability_fingerprint`, beside `pinned_model`) and into run records. A pre-send check in the provider layer compares
+each request's asked settings (tools, structured output, effort, output tokens) with the facts and refuses an unsupported
+or unknown one with a named code before transport, never dropping the setting or switching provider. A fingerprint
+change within a run stops that run's later sends (`capability.changed`) with both fingerprints recorded. GEN census
+(MG-1145) output stays byte-identical.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20, mg_core (no Qt, no network)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: `ai/model_parameters.h` (MG-588), `ai/provider.h` (`ProviderCapabilities`, `ModelProvider::send`), `ai/audit.h` (MG-657 record fields), `core/json.h` canonical writer, the existing sha256, MG-1031 boundary scanner (predecessor)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none new; one new field in audit and run records
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `ai.capability_fingerprint` (mg_core_tests subcommand), mock metadata and a transport spy (MG-1078's when present, a counting stand-in otherwise); `docs.audit_fields` and `core.provider_ops` updated for the new field; GEN census fixture comparison
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS CI
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: desktop app, Qt-free core change
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: fingerprint under 1 ms per request (a few hundred bytes hashed)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: no provider call to learn facts (Assumptions); offline default and consent unchanged; no secret in the input (FR-005); no silent drop, no silent switch, no automatic resend (FR-004, FR-009)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: one new core file pair, one check in the send path, one audit field, docs field list, one test
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status | Note |
+|---|---|---|
+| I Native toolchains | PASS | standard C++20 in mg_core |
+| II Local-first, deterministic core | PASS | fingerprint is a pure function of facts; computing it contacts nothing |
+| III Safe optional integrations | PASS | refusal before send; no silent remote fallback or switch (CLAUDE.md offline rules) |
+| IV MIDI correctness | N/A | |
+| V Test-first evidence | PASS | refusal test must fail without the pre-send check (spy would count 1) |
+| VI Honest claims | PASS | unknown facts recorded as `unknown`, never assumed supported |
+| VII Privacy | PASS | input passes the MG-1031 scanner; no key or header in the facts |
 
-[Gates determined based on constitution file]
+Audit record field list change: the historical audit fixtures (`tests/ai/audit/export.golden.jsonl`) change by one
+field; the change is versioned explicitly (CLAUDE.md "preserve historical fixture hashes or version changes explicitly")
+and recorded in the evidence.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1155-mg-1155-provider-capability-fingerprint/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/capability-fingerprint.md
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/ai/capability_fingerprint.h   # facts struct, canonical JSON, fingerprint, check result
+src/ai/provider/capability_fingerprint.cpp
+src/ai/provider/provider.cpp                      # pre-send check wrapper used by every send route
+include/midigenesis/ai/audit.h, src/ai/...audit   # capability_fingerprint field
+docs/guides/privacy-security.md                   # "Recorded fields" list (docs.audit_fields)
+tests/ai/capability/capability_fingerprint_check.cpp, capability.cmake, fixtures/
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: one core module plus a check at the single send boundary (`ModelProvider::send` callers go
+through the provider factory's outer layer), so studio, CLI, MCP and `real_validation` share it.
+
+## Dependency note
+
+Ledger predecessor is MG-1031 only; the test also uses MG-1078's spy. Pipelined: a counting stand-in until MG-1078
+lands; the recording gate uses MG-1078's spy. Start label X06 (Assumptions).
+
+## Phase 0 and Phase 1 outputs
+
+[research.md](research.md), [data-model.md](data-model.md), [contracts/capability-fingerprint.md](contracts/capability-fingerprint.md), [quickstart.md](quickstart.md)
+
+## Post-design Constitution Check
+
+Unchanged, all PASS.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.

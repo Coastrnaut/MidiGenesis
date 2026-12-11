@@ -3,7 +3,7 @@
 // (scripts/experiments/stats.py, imported in-process) and stay Python under lead rule T4 and CLAUDE.md until
 // governance.r6_stats_parity covers every method. This check keeps the record of how far the native three-way parity
 // (governance.r6_stats_parity_native, tests/oracles/stats_methods/parity/cases.json) reaches into the functions they call:
-//   tests/governance/r8/stats_oracle_coverage.tsv   function, tests, parity, note (one row per called stats.py function)
+//   tests/governance/repo_structure/stats_oracle_coverage.tsv   function, tests, parity, note (one row per called stats.py function)
 //
 //   mg_repo_check stats-oracle-coverage [--root DIR] [--files FILE] [--coverage F] [--self-test]
 //
@@ -28,7 +28,7 @@
 namespace mg::repo_check {
 namespace {
 
-const char* const kCoverage = "tests/governance/r8/stats_oracle_coverage.tsv";
+const char* const kCoverage = "tests/governance/repo_structure/stats_oracle_coverage.tsv";
 const char* const kStats = "scripts/experiments/stats.py";
 const char* const kCases = "tests/oracles/stats_methods/parity/cases.json";
 const char* const kTestPrefix = "tests/r6/stats/test_";

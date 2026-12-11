@@ -1,0 +1,5 @@
+open labels: PRE
+recordable:
+held:
+MG-1201	X06	X06 chain (steer 6)
+graph open:

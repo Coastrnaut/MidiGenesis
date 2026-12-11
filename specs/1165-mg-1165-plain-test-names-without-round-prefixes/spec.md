@@ -107,6 +107,8 @@ spec folder and nothing pinned by the paper (6e97dd06, Table A1).
   RP-233 whole-word rule and name-segment rule (segments split on `.` and `_`).
 - Two old tests that would get the same plain name: the map gives distinct names; a collision fails the check.
 - A test retired by MG-1087 before this feature: it appears in the map as retired, not renamed.
+- A registration or reader that lives inside a protected file (FR-007): the file is not edited; implementation stops
+  for that name and reports it to the lead, because FR-001 and FR-007 cannot both hold for it.
 - Fixture paths or test data folders that contain round names: out of scope here (MG-1187, MG-1188); only test names
   and labels change.
 - Test names that external tools or CI filter by: updated in the same change (MG-1164 named groups make this a label
@@ -116,19 +118,27 @@ spec folder and nothing pinned by the paper (6e97dd06, Table A1).
 
 ### Functional Requirements
 
-- **FR-001**: Every registered CTest name and label MUST be free of round tokens (r5..r8, r10+ forms such as r12,
-  roundN, `round` as a segment), judged by the RP-233 whole-word rule applied to name segments split on `.` and `_`.
-- **FR-002**: A rename map file MUST list each old name exactly once with either its new name or "retired" with the
-  retiring feature id.
+- **FR-001**: Every registered CTest name and label MUST be free of round tokens. A name is split into segments at
+  each `.` and `_`; a segment is a round token when it is `round`, `round` followed only by digits, or `r` followed
+  only by digits (r5, r12). This is the RP-233 whole-word rule, whose term list is
+  `docs/lab/history-words/research-terms.txt` (MG-1184); a segment such as `background` is never a token.
+- **FR-002**: A rename map file MUST list each old name exactly once with either its new name or `retired`, and the
+  feature id in its `feature` column (MG-1165 for a rename, the retiring id such as MG-1087 for a retirement).
 - **FR-003**: Every new name MUST be unique, registered, and describe the checked capability in plain words.
-- **FR-004**: The registered test count MUST be equal before and after the rename, apart from retirements already
-  recorded by MG-1087.
-- **FR-005**: `governance.test_names_plain` MUST fail on any round-token name or label, any duplicate old name, any
-  unregistered new name and any name collision, naming each item.
-- **FR-006**: Every test name cited by a recorded gate manifest MUST resolve through the map (unresolved = 0); the
-  ledger's record and premerge checks MUST accept old names through the map.
+- **FR-004**: The registered test count after the rename MUST equal the count before it (this feature retires
+  nothing; MG-1087's retirements happen before the baseline). The before and after sorted name and label lists are kept
+  in this feature's `evidence/` folder.
+- **FR-005**: `governance.test_names_plain` (run as `mg_ledger test-names --build-dir <configured Release tree>`) MUST
+  fail on any round-token name or label, any duplicate old name, any unregistered new name and any name collision,
+  naming each item. It exits 0 with no findings, 1 with findings and 2 on a bad option or an unreadable map or tree,
+  finishes in under 30 seconds, and uses plain string steps (no regular expressions).
+- **FR-006**: Every test name cited by a recorded gate manifest (tracked manifests and those under
+  `.autonomy/evidence`) or by a ledger record MUST resolve to a registered name directly or through the map; a name
+  that does neither is listed as unresolved, and unresolved MUST be 0. The ledger's record and premerge checks MUST
+  accept old names through the map. The result is written to `evidence/manifest-resolution.tsv`.
 - **FR-007**: The rename MUST change 0 bytes in frozen records, the 23 registration paths, gated spec folders and the
-  paper pin (6e97dd06, Table A1).
+  paper pin (6e97dd06, Table A1), shown by the sha256 of each file in that set before and after
+  (`evidence/protected-set.tsv`).
 - **FR-008**: Research docs under docs/lab MUST NOT be edited by this feature; the map is the input research uses for
   RP-235.
 - **FR-009**: The rename MUST run after MG-1033's capability moves, so each test is renamed once.
@@ -136,12 +146,19 @@ spec folder and nothing pinned by the paper (6e97dd06, Table A1).
   unregistered new name, and a word that only contains "round" inside another word (passes).
 
 - **FR-011**: A new name MUST keep the area prefix and replace the round segment with the capability word(s) from the
-  MG-1163 audit row; a collision MUST be resolved with a plain qualifier word, never a number or round token.
+  MG-1163 audit row; a collision MUST be resolved with a plain qualifier word taken from that audit row, never a number
+  or round token; an unresolved collision fails the check (FR-005).
 - **FR-012**: The map MUST be the single file `tests/test-rename-map.tsv` with header `kind old new feature`, kind
   `test` or `label`, new a name or `retired`, sorted by old name.
 - **FR-013**: Ledger records and gate manifests MUST NOT be rewritten; the ledger's record, premerge and evidence
   commands MUST resolve old names through the map and show the current name beside the recorded one.
 - **FR-014**: Labels with a round token MUST be renamed in the same map (kind `label`).
+- **FR-015**: Every live place that names a test or label MUST be updated in the same change: CI workflows and their
+  known-failure lists (for example `.github/macos/known-test-failures-core.txt`), gate list and waiver files, preset
+  filters and maintained docs. Records (ledger, manifests, past `known-flaky.txt`, specs/, research docs) are not
+  updated; they resolve through the map.
+- **FR-016**: CMake helper-function identifiers that hold a round token are not test names and are out of scope here;
+  file and folder names belong to MG-1186 and MG-1188, and wording inside files to MG-1185.
 
 ### Key Entities
 
@@ -157,12 +174,12 @@ spec folder and nothing pinned by the paper (6e97dd06, Table A1).
 - **SC-002**: The rename map covers 100% of the old names exactly once.
 - **SC-003**: 0 unresolved names across all recorded gate manifests.
 - **SC-004**: 0 changed bytes in the protected file set.
-- **SC-005**: Test count before = after (minus recorded retirements).
+- **SC-005**: Test count before = after (FR-004).
 
 ## Assumptions
 
 - MG-1033 has moved the tests to capability folders and MG-1087 has relabelled and retired obsolete checks before this
-  feature implements (both X06).
+  feature implements (both X06); MG-1164's named groups exist, so presets select by label rather than by name.
 - MG-1163's every-test audit record provides each test's capability, which seeds the new names.
 - The RP-233 terms list and allow-list are the shared definition of a round token; MG-1185's
   `governance.no_round_wording` covers wording in files, this feature covers registered names and labels.

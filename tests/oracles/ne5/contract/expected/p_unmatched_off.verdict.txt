@@ -1,0 +1,3 @@
+exit=5
+verdict=fail
+failure=unmatched_off Piano 480 0 62

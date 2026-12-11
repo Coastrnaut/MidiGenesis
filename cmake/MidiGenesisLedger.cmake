@@ -1,4 +1,4 @@
-# mg_ledger expected-output harness registration (MG-837, R6-261; MG-870). The harness is
+# mg_ledger expected-output harness registration (MG-837; MG-870). The harness is
 # tests/ledger_cpp/ledger_cases.cmake (cmake -P): every case runs one mg_ledger command on a scratch copy of the pinned
 # ledger and compares a fingerprint of the run with its fixture under tests/ledger_cpp/expected/<set>/<case>.txt.
 # CTest commands are built with mg_ledger_cases_command() and registered with a literal

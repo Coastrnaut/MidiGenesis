@@ -1,5 +1,5 @@
 # Batch R6-273 (MG-849): user-guide checks; parity record tests/repo_check/parity/r6-273.json. The two song and album
-# guide tests read the live catalogues of the built tools and stay in tests/round5_song_album_guide.cmake (driver
+# guide tests read the live catalogues of the built tools and stay in tests/song_album_guide.cmake (driver
 # tests/repo_check/r6-273/song_album_driver.cmake).
 # MG-575..MG-577: Round 3 guide facts (source facts, paths, links, ADRs, claims, wording; threat-model alignment and
 # retention for privacy-security; dependency rules and ADR index for developer-architecture)

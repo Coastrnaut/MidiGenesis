@@ -1,4 +1,4 @@
-# MG-104 / MG-295 / MG-526: one REAPER run that imports every listed MIDI file (MG-865, R6-289; successor of
+# MG-104 / MG-295 / MG-526: one REAPER run that imports every listed MIDI file (MG-865; successor of
 # scripts/daw/run_reaper_import.ps1).
 #
 #   cmake -DREAPER=<reaper.exe> -DJOBS=<jobs.tsv> -DOUT_DIR=<dir> [-DRENDER="<in.mid>\t<out.wav>"] [-DTIMEOUT=300]

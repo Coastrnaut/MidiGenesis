@@ -1,4 +1,4 @@
-# MG-1014 (Round 8 F27-D / F26): tier membership manifest and reconciliation
+# MG-1014 (F27-D / F26): tier membership manifest and reconciliation
 # (specs/1014-mg-1014-test-tiers/contracts/tiers.md).
 #   cmake -DBUILD_DIR=<configured build> [-DCONFIG=Release] -DOUT=<dir> -P cmake/tier_manifest.cmake
 # Lists the tests of BUILD_DIR without running any (`ctest -N`, once unfiltered and once per tier label) and writes

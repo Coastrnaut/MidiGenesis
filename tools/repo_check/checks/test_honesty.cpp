@@ -204,6 +204,17 @@ void selfTest(Cases& c, const Context&) {
                  "a runner without the .exe suffix matches the reason listed with it");
     }
     {
+        // MG-1199: a temp_leak subject wrapped by the stamp runner keeps the program key of its own command
+        auto t = base;
+        t.push_back(testJson("core.wrapped", "C:/cmake/bin/cmake.exe",
+                             {"-DSTAMP_DIR=C:/b/temp-leak", "-DTEST=core.wrapped", "-P", "C:/src/tests/cmake/mg_test_stamp_run.cmake",
+                              "--", "C:/b/mg_core_tests.exe", "wrapped_check"},
+                             true));
+        const auto o = runCase(t, good);
+        c.expect("stamp-runner-unwrapped", o.exit == kExitOk && o.contains("test honesty: OK tests=4 reasons=2"),
+                 "a stamp-runner command is judged by the program after --");
+    }
+    {
         auto t = base;
         t.push_back(testJson("cli.planted", "C:/b/new_tool.exe", {}, true));
         const auto o = runCase(t, good);

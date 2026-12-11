@@ -27,7 +27,7 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
   `docs/lab/engineering/backlog/start-labels.tsv`, UTF-8, header line `id<TAB>label<TAB>reason`, one row per open id; the
   backlog view reads it, and nothing else in the repository copies the labels.
 - Q: In what form is the recordable list printed? → A: Plain text in three sections (open labels used, recordable,
-  held), one id per line sorted by id number, held lines as `MG-NNNN<TAB>label<TAB>reason`; a `--json` option prints the
+  held; a fourth "graph open" section was added at plan time for story 1 scenario 4), one id per line sorted by id number, held lines as `MG-NNNN<TAB>label<TAB>reason`; a `--json` option prints the
   same content as JSON. The exit code is 0 unless a label row is refused.
 - Q: Can one id be opened ahead of its label (for example an X06 id released early by the owner)? → A: No per-id override
   in the command; the lead changes that id's label row in a reviewed commit (with the owner decision in the reason), so
@@ -117,14 +117,19 @@ header names the open labels.
 - **FR-003**: Start labels MUST be read from one versioned file, `docs/lab/engineering/backlog/start-labels.tsv`
   (header `id<TAB>label<TAB>reason`, one row per open id); the label vocabulary MUST be exactly PRE, WIN, X06, T6 and AFTER-PAID-WINDOW.
 - **FR-004**: An unknown label, a duplicate id or a label row for an id not in the ledger MUST make the command exit
-  non-zero naming the row; an open id with no label MUST be held as "unlabelled".
-- **FR-005**: The open labels MUST be given per run (`--open-labels LIST`, default PRE) and named in the output header.
+  1 naming the row (line number and value) with nothing printed on stdout; an open id with no label MUST be held as
+  "unlabelled" (not an error). A usage error (for example an unknown `--open-labels` value or `--recordable` combined
+  with `--state`, `--write` or `--check`) MUST exit 2. Exit 0 means the lists were printed.
+- **FR-005**: The open labels MUST be given per run (`--open-labels LIST`, a comma-separated list of values from the
+  FR-003 vocabulary, exact case; default PRE) and named in the output header.
 - **FR-006**: The command MUST be read-only and deterministic: the same inputs give byte-equal output.
 - **FR-007**: `governance.mg_order_start_labels` MUST run on planted fixtures (graph-closed X06, T6 and PRE ids, a PRE id
-  with an open predecessor, an unknown label, a duplicate, an unlabelled id) and exit 0 only when every case behaves as
-  stated above.
-- **FR-008**: Output MUST be plain text in three sections (open labels, recordable, held), sorted by id number, held
-  lines carrying label and reason; `--json` MUST print the same content as JSON. The command MUST have no per-id override
+  with an open predecessor, an unknown label, a duplicate, a row for an id not in the ledger, an unlabelled id, and the
+  same inputs run with `--open-labels PRE,X06`) and on the real label file (which must not be refused), and exit 0 only
+  when every case behaves as stated above.
+- **FR-008**: Output MUST be plain text in four sections (open labels, recordable, held, graph open), sorted by id
+  number, held lines carrying label and reason and graph-open lines carrying the first open predecessor (story 1,
+  scenario 4); `--json` MUST print the same content as JSON. The command MUST have no per-id override
   that opens a held id.
 
 ### Key Entities
