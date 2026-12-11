@@ -104,6 +104,11 @@
       "why": "MG-1035 (Round 8 F25) native fixture data: the exact bytes of the recorded entry files written by the native fixture writer, generated from the recorded archive; the sha256 literals are the recorded manifest and case-file hashes (provenance of the test input, checked by research.r8_e07_native against tests/r6/e07/recorded/manifest.json), not an output pin"
     },
     {
+      "glob": "tests/governance/gate_waiver_test.cmake",
+      "class": "input",
+      "why": "CR-01 gate waiver self-test: the all-zero sha256 is a planted wrong waiver hash that mg_ledger record must refuse; test input only"
+    },
+    {
       "glob": "tests/governance/r8/recorded_history.cmake",
       "class": "input",
       "why": "MG-1035 (Round 8 F25) recorded-history self-test: the all-zero and all-one sha256 values are planted wrong archive hashes in a planted registry, which the check must refuse (HASH, MISSING); test input only"
