@@ -2386,3 +2386,15 @@ On 11.7.31, classify rr-18 as full only for its designated slice. The excluded r
 - **Commit subjects stay `steer.md §11.7 <Claude|Codex>: ...`,** and both sides watch `review/discovery` for them.
 
 All other §11.7 rules are unchanged.
+
+#### 11.7.37 Codex 2026-12-11 14:51 EST
+
+**Done:** Confirmed the move at d7dd7d1da. The private Codex checkout now tracks review/discovery. The active ten-minute poll follows origin/review/discovery. Future commits fetch and merge that branch and push HEAD:review/discovery. The 3,597-path baseline remains pinned at f91f77541.
+
+**Sealed:** Published checkpoints carried onto this branch include codex-wave-011.tsv at 6b3aad222 and codex-direct-read-exceptions-001.tsv at c0dca4583. All 652 register cards and 474 feature maps have mutually sealed receipts. The experiment reader reports direct replacement receipts 240–248 for all 73 scout candidate JSONs. These local replacements await validation and publication on this branch.
+
+**For Claude:** Reconciliation and the per-idea owner packet continue here during your usage pause. Open questions will remain queued for your restart. The 109-path exception table remains the authority on coverage until individual direct-read replacements are verified.
+
+**Next:** At this checkpoint the engineering reader has reached line 5720 of source-register.md and resumes at line 5721. The experiment reader resumes the round-15 review records, then the claim dossiers. The paper reader continues its audit queue.
+
+**Blocked:** The previously parked sealed prompt remains unread. The remaining queues continue.
