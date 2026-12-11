@@ -169,9 +169,13 @@ validation result, the same information P+ gets.
 - **FR-007**: `--variant` MUST accept only `plan_only`, `plan_feedback`, `tool_use` and the existing native `offline`;
   any other value MUST exit 2 with a message naming the allowed values before anything is read or sent.
 - **FR-008**: A strict `--check-draft-metric yes|no` option (default yes, today's behaviour) MUST turn off the metric
-  part of `window_check_draft` when `no`; any other value exits 2.
-- **FR-009**: The three prompt constants (shared check sentence, T-only sentence, P+ feedback sentence) MUST be quoted in
-  `result.json`, and the extended request-hash test MUST show the first request of every attempt byte-equal across the
+  part of `window_check_draft` when `no`; any other value exits 2 with a message before anything is read or sent. All
+  three strict options (`--variant`, `--issue-text-sha256`, `--check-draft-metric`) are validated first, then the
+  pinned hash is compared, all before the output folder, inputs, key file or provider are touched.
+- **FR-009**: The three prompt constants MUST be quoted in `result.json`: the shared check sentence and the T-only
+  sentence as fixed by MG-1133's matched prompts, and the P+ feedback sentence defined here verbatim (b19 §2.2): "The
+  draft was checked and has these issues: <issue lines>. Fix them and answer again.", where `<issue lines>` is the issue
+  lines joined with a newline; and the extended request-hash test MUST show the first request of every attempt byte-equal across the
   three arms once those differences are removed.
 - **FR-010**: `result.json` MUST record per window and arm the number of validation calls and drafts, which must be
   equal. A draft is an answer given as the window's result (the final text of a request in P and P+, of the tool loop
@@ -184,6 +188,8 @@ validation result, the same information P+ gets.
   `window_check_draft` tool (only offered with `--rich-tools yes`) returns its issue lines in the shared deterministic
   order of FR-005 instead of the validator's order. No recorded fixture holds those lines.
 - **FR-012**: All tests MUST use the mock adapter and the transport spy (0 real sends); no test reads a key file.
+- **FR-013**: Issue lines and recorded `fsd` fields MUST contain only fixed validator text, codes, paths, counts,
+  hashes and the quoted constants, never model text, so the new records add no private or provider content.
 
 ### Key Entities
 
@@ -197,9 +203,13 @@ validation result, the same information P+ gets.
 
 ### Measurable Outcomes
 
+SC-001 to SC-005 are measured by `fullsong.fsd_same_call_both_arms`; SC-006 by the existing fullsong tests.
+
 - **SC-001**: In the mock test, validation calls equal drafts in every arm (3 of 3 arms), with 0 real sends.
 - **SC-002**: For every planted draft, issue text is byte-equal across route, P+ feedback turn and check tool.
-- **SC-003**: 3 of 3 planted negatives (arm-specific validator, changed format, changed feedback sentence) fail the test.
+- **SC-003**: 3 of 3 planted negatives fail the test with a named signal: the arm-specific validator by the arm whose
+  issue text differs, the changed format by the issue-text hash mismatch, the changed feedback sentence by the constant
+  mismatch.
 - **SC-004**: The extended request-hash test passes for P, P+ and T on the 2-window mock form.
 - **SC-005**: Invalid `--variant` and `--check-draft-metric` values exit 2 with 0 sends (2 of 2 cases).
 - **SC-006**: Existing fullsong tests and recorded fixtures pass unchanged with no new options (FR-011, with its one

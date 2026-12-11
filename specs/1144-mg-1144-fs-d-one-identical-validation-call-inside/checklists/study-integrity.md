@@ -10,54 +10,57 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is "draft" defined for every arm, including how drafts passed to the check tool are counted? [Completeness, Spec §FR-010, Clarifications]
-- [ ] CHK002 - Are the inputs of the validation call (song version, window scope, draft) stated so that "same call" is checkable? [Completeness, Spec §FR-002]
-- [ ] CHK003 - Are all three prompt constants named, with their source and where they are quoted? [Completeness, Spec §FR-009, Plan §3]
-- [ ] CHK004 - Is the content of the new `result.json` fields and the condition under which they are written specified? [Completeness, Spec §FR-010, contracts/result-fsd.md]
-- [ ] CHK005 - Is the frozen issue-text hash defined precisely enough (what bytes are hashed, encoding, case) to be reproduced? [Completeness, Spec §FR-004, contracts/issue-text.md]
-- [ ] CHK006 - Are the outputs of `window_check_draft` with the metric part off fully enumerated? [Completeness, Spec §US4 AS1, Spec §FR-008]
+- [x] CHK001 - Is "draft" defined for every arm, including how drafts passed to the check tool are counted? [Completeness, Spec §FR-010, Clarifications]
+- [x] CHK002 - Are the inputs of the validation call (song version, window scope, draft) stated so that "same call" is checkable? [Completeness, Spec §FR-002]
+- [x] CHK003 - Are all three prompt constants named, with their source and where they are quoted? [Completeness, Spec §FR-009, Plan §3]
+- [x] CHK004 - Is the content of the new `result.json` fields and the condition under which they are written specified? [Completeness, Spec §FR-010, contracts/result-fsd.md]
+- [x] CHK005 - Is the frozen issue-text hash defined precisely enough (what bytes are hashed, encoding, case) to be reproduced? [Completeness, Spec §FR-004, contracts/issue-text.md]
+- [x] CHK006 - Are the outputs of `window_check_draft` with the metric part off fully enumerated? [Completeness, Spec §US4 AS1, Spec §FR-008]
 
 ## Requirement Clarity
 
-- [ ] CHK007 - Is the issue-line order specified unambiguously (keys, comparison, stability, when applied)? [Clarity, Spec §FR-005]
-- [ ] CHK008 - Is the 20-line cut defined relative to the sort (sort first, then cut) and is the treatment of the cut count toward the model stated? [Clarity, Spec §FR-005, Clarifications]
-- [ ] CHK009 - Is the per-attempt bound N defined by reference to its owning feature, including how the MG-1101 final turn counts inside N? [Clarity, Spec §FR-006]
-- [ ] CHK010 - Is "study mode" defined with an exact trigger list? [Clarity, Spec §FR-010]
-- [ ] CHK011 - Is the strict value domain of `--issue-text-sha256` stated (length, alphabet, case)? [Clarity, Spec §FR-004]
+- [x] CHK007 - Is the issue-line order specified unambiguously (keys, comparison, stability, when applied)? [Clarity, Spec §FR-005]
+- [x] CHK008 - Is the 20-line cut defined relative to the sort (sort first, then cut) and is the treatment of the cut count toward the model stated? [Clarity, Spec §FR-005, Clarifications]
+- [x] CHK009 - Is the per-attempt bound N defined by reference to its owning feature, including how the MG-1101 final turn counts inside N? [Clarity, Spec §FR-006]
+- [x] CHK010 - Is "study mode" defined with an exact trigger list? [Clarity, Spec §FR-010]
+- [x] CHK011 - Is the strict value domain of `--issue-text-sha256` stated (length, alphabet, case)? [Clarity, Spec §FR-004]
 
 ## Requirement Consistency (arm parity)
 
-- [ ] CHK012 - Do FR-001 (one call per draft) and FR-010 (calls equal drafts) use the same definition of a draft? [Consistency, Spec §FR-001, §FR-010]
-- [ ] CHK013 - Are the repair-turn requirements between attempts consistent across arms and with the Assumptions (codes-only, unchanged)? [Consistency, Spec §Assumptions, §US1 AS3]
-- [ ] CHK014 - Is the accepted `--variant` list consistent with the variants the product already has (including the native `offline`)? [Consistency, Spec §FR-007]
-- [ ] CHK015 - Is the byte-identity requirement consistent with the shared-formatter requirement (any default-visible change stated as an explicit exception)? [Consistency, Spec §FR-003, §FR-011]
-- [ ] CHK016 - Is the P+ feedback sentence the same text in spec, plan and the research source (b19 §2.2)? [Consistency, contracts/issue-text.md]
+- [x] CHK012 - Do FR-001 (one call per draft) and FR-010 (calls equal drafts) use the same definition of a draft? [Consistency, Spec §FR-001, §FR-010]
+- [x] CHK013 - Are the repair-turn requirements between attempts consistent across arms and with the Assumptions (codes-only, unchanged)? [Consistency, Spec §Assumptions, §US1 AS3]
+- [x] CHK014 - Is the accepted `--variant` list consistent with the variants the product already has (including the native `offline`)? [Consistency, Spec §FR-007]
+- [x] CHK015 - Is the byte-identity requirement consistent with the shared-formatter requirement (any default-visible change stated as an explicit exception)? [Consistency, Spec §FR-003, §FR-011]
+- [x] CHK016 - Is the P+ feedback sentence the same text in spec, plan and the research source (b19 §2.2)? [Consistency, contracts/issue-text.md]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK017 - Is every success criterion countable (n of n) and tied to a named test? [Measurability, Spec §SC-001..SC-006]
-- [ ] CHK018 - Does each planted negative name the expected failure signal (which arm, which mismatch)? [Measurability, Spec §US3, §SC-003]
-- [ ] CHK019 - Is the extended request-hash test defined with the exact parts removed before comparison? [Measurability, Spec §US3 AS3, §SC-004]
+- [x] CHK017 - Is every success criterion countable (n of n) and tied to a named test? [Measurability, Spec §SC-001..SC-006]
+- [x] CHK018 - Does each planted negative name the expected failure signal (which arm, which mismatch)? [Measurability, Spec §US3, §SC-003]
+- [x] CHK019 - Is the extended request-hash test defined with the exact parts removed before comparison? [Measurability, Spec §US3 AS3, §SC-004]
 
 ## Scenario & Edge Case Coverage
 
-- [ ] CHK020 - Are exception flows (provider failure, budget refusal, uncertain request) covered with "no call for an unreceived draft"? [Coverage, Spec §Edge Cases]
-- [ ] CHK021 - Are unparsable drafts, the MG-1101 invalid final reply, native-fill windows and accepted-first drafts covered? [Coverage, Spec §Edge Cases, §US2 AS3]
-- [ ] CHK022 - Is the "all drafts rejected up to N" path specified, including what happens after N? [Coverage, Spec §US2 AS2]
+- [x] CHK020 - Are exception flows (provider failure, budget refusal, uncertain request) covered with "no call for an unreceived draft"? [Coverage, Spec §Edge Cases]
+- [x] CHK021 - Are unparsable drafts, the MG-1101 invalid final reply, native-fill windows and accepted-first drafts covered? [Coverage, Spec §Edge Cases, §US2 AS3]
+- [x] CHK022 - Is the "all drafts rejected up to N" path specified, including what happens after N? [Coverage, Spec §US2 AS2]
 
 ## Refusal Before Send / Non-Functional
 
-- [ ] CHK023 - Are all exit-2 paths required to happen before anything is read or sent, and is the order of checks stated? [Completeness, Spec §FR-004, §FR-007, §FR-008, contracts/cli-fullsong-fsd.md]
-- [ ] CHK024 - Are mock-only tests, a zero-send transport spy and no key-file reads required for every test? [Coverage, Spec §FR-012]
-- [ ] CHK025 - Is it stated that issue lines carry only fixed validator text (no model text), so records add no private content? [Privacy, Plan §Constitution Check VII]
-- [ ] CHK026 - Are quiet-window pauses and the frozen bin-root exclusion stated for mock runs? [Non-Functional, Spec §Assumptions]
+- [x] CHK023 - Are all exit-2 paths required to happen before anything is read or sent, and is the order of checks stated? [Completeness, Spec §FR-004, §FR-007, §FR-008, contracts/cli-fullsong-fsd.md]
+- [x] CHK024 - Are mock-only tests, a zero-send transport spy and no key-file reads required for every test? [Coverage, Spec §FR-012]
+- [x] CHK025 - Is it stated that issue lines carry only fixed validator text (no model text), so records add no private content? [Privacy, Plan §Constitution Check VII]
+- [x] CHK026 - Are quiet-window pauses and the frozen bin-root exclusion stated for mock runs? [Non-Functional, Spec §Assumptions]
 
 ## Dependencies & Assumptions
 
-- [ ] CHK027 - Are predecessor features (MG-1133, MG-1101, MG-1127) and what each supplies documented, with implement gated on them? [Dependency, Spec §Assumptions, Plan §Technical Context]
-- [ ] CHK028 - Is ownership of the tool subset and `metrics_catalog` removal assigned to other features, so FS-D's boundary is clear? [Assumption, Spec §Assumptions]
-- [ ] CHK029 - Is the rule that a later format change needs a new MG id stated? [Assumption, Spec §Assumptions]
+- [x] CHK027 - Are predecessor features (MG-1133, MG-1101, MG-1127) and what each supplies documented, with implement gated on them? [Dependency, Spec §Assumptions, Plan §Technical Context]
+- [x] CHK028 - Is ownership of the tool subset and `metrics_catalog` removal assigned to other features, so FS-D's boundary is clear? [Assumption, Spec §Assumptions]
+- [x] CHK029 - Is the rule that a later format change needs a new MG id stated? [Assumption, Spec §Assumptions]
 
 ## Notes
 
 - Product-facing names (CLI options, `result.json` fields, test names, exit codes) and constitution constraints are not implementation details.
+- Review 2026-12-10 (agent, against spec/plan/contracts): 22 items met as written; 7 met after spec fixes in this
+  step: CHK003/CHK016 (FR-009 now names the constants' sources and quotes the P+ sentence), CHK017 (SC-to-test line),
+  CHK018 (SC-003 failure signals), CHK023 (FR-008 timing and check order), CHK025 (new FR-013, no model text in records).
