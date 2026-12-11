@@ -17,7 +17,7 @@
   (one site, `if(NOT Python3_EXECUTABLE)`, same in both builds).
 - Validation: applied to the 2007 tests of the MG-769 gate (run 20261210T001944Z), it reproduces that gate's real core
   inventory (921 tests) with 0 false inclusions and 0 false exclusions. 266 tests are newer than that gate; 177 of them
-  do not match the filter and were classified by the same rule (31 Qt-only, 146 core).
+  do not match the filter and were classified by the same rule (29 Qt-only, 148 core).
 - Result at base 3176487dc: core inventory 1078, filter keeps 632, dropped 446.
 - Confirmation: core.gate_core_step_dropped_list compares the real Qt-free build with the list on the first gate.
 - Alternatives: configuring the core preset in the slot (forbidden for agents, B6); reading gate build trees (forbidden).
