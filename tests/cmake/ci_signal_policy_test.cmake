@@ -24,8 +24,8 @@ endfunction()
 # Recorded test job timeouts (FR-008): a change needs a reasoned edit here in the same commit.
 set(_timeout_windows-ci_test 60)
 set(_timeout_linux-ci_test 60)
-set(_timeout_macos-ci_core 28)
-set(_timeout_macos-ci_qt 120)
+set(_timeout_macos-ci_core 50)  # MAC-CI-009: a cold core build (about 27 min) plus the tests (8.5-10.8 min)
+set(_timeout_macos-ci_qt 180)  # MAC-CI-010: a cold build (67 min in run 48872493092) plus about 61 min of tests and the package step
 # Jobs that must stay blocking and that are test jobs (FR-004), and the only allowed non-blocking job (FR-003).
 set(_nonblocking_allowed "macos-ci:compile")
 
