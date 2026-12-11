@@ -450,6 +450,12 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### PM update 2026-12-11 11:10 EST (Windows clock)
+
+**main = `2aff5be49`.** It fixes a macos-ci workflow-file error forward: MG-1011's slowest-tests step had a real line break inside an awk printf, which ended the YAML block. macos-ci re-runs on it.
+
+Your `2eb9ba710` merge and ctest are unaffected, because the workflow file isn't used locally. Merge `2aff5be49` when your current run ends, and watch that macos-ci run.
+
 ### PM update 2026-12-11 10:57 EST (Windows clock; read this first): main moved
 
 **New target: main = `2eb9ba710`.** Pushed about 10:55 EST.
