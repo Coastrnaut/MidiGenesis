@@ -899,7 +899,7 @@ set_tests_properties(governance.r8_resources_manifest PROPERTIES LABELS governan
 # (planted self-test first). The expected counts change in the same commit as the index.
 add_test(NAME governance.coverage_index_counts COMMAND ${CMAKE_COMMAND}
     "-DINDEX=${PROJECT_SOURCE_DIR}/docs/lab/engineering/backlog/coverage-index.tsv"
-    "-DSCRATCH=${CMAKE_BINARY_DIR}/governance/coverage_index" -DROWS=323 -DR19=40 -DREG=102 -DRP=181
+    "-DSCRATCH=${CMAKE_BINARY_DIR}/governance/coverage_index" -DROWS=424 -DR19=40 -DREG=102 -DRP=232 -DRT=50
     -P "${PROJECT_SOURCE_DIR}/tests/governance/coverage_index.cmake")
 set_tests_properties(governance.coverage_index_counts PROPERTIES LABELS governance TIMEOUT 120
     PASS_REGULAR_EXPRESSION "coverage index: OK \\(")
