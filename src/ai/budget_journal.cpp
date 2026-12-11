@@ -286,20 +286,20 @@ Result<State> replay(const fs::path& path) {
         else {
             // A partial line (torn write): its reserve amount still counts as held when it can be read from the text,
             // on its pot when that is readable too, else on every pot (the safe side: never under-counted).
-            const std::string text(line);
+            const std::string& torn = line;
             auto field = [&](const std::string& key) -> std::string {
                 const std::string k = "\"" + key + "\":";
-                const auto at = text.find(k);
+                const auto at = torn.find(k);
                 if (at == std::string::npos) return {};
                 std::size_t i = at + k.size();
-                if (i < text.size() && text[i] == '"') {
-                    const auto end = text.find('"', i + 1);
-                    return end == std::string::npos ? std::string() : text.substr(i + 1, end - i - 1);
+                if (i < torn.size() && torn[i] == '"') {
+                    const auto end = torn.find('"', i + 1);
+                    return end == std::string::npos ? std::string() : torn.substr(i + 1, end - i - 1);
                 }
                 std::size_t e = i;
-                while (e < text.size() && text[e] >= '0' && text[e] <= '9') ++e;
+                while (e < torn.size() && torn[e] >= '0' && torn[e] <= '9') ++e;
                 // a number is readable only when something follows it (a cut inside the digits is not trusted)
-                return e > i && e < text.size() ? text.substr(i, e - i) : std::string();
+                return e > i && e < torn.size() ? torn.substr(i, e - i) : std::string();
             };
             const std::string amount = field("amount_micros");
             if (field("event") == "reserve" && !amount.empty() && amount.size() <= 18) {

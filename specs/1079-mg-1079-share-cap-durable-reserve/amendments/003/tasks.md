@@ -6,17 +6,17 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Declare the API of contracts/journal.md (Rational, PotCap, JournalHeader, PriceStamp, Outcome, Totals,
+- [X] T001 Declare the API of contracts/journal.md (Rational, PotCap, JournalHeader, PriceStamp, Outcome, Totals,
   ReadOut, JournalOptions, BudgetJournal, ceilCostMicros, parseRational) in include/midigenesis/ai/budget_journal.h
-- [ ] T002 Declare `mg::platform::appendDurable(path, bytes, AppendOptions)` (codes `io.open`, `io.write`, `io.flush`,
+- [X] T002 Declare `mg::platform::appendDurable(path, bytes, AppendOptions)` (codes `io.open`, `io.write`, `io.flush`,
   `io.disk_full`; test-only `failAt` = open | write | short_write | flush | disk_full) in include/midigenesis/core/platform.h
 
 ## Phase 2: Foundational
 
-- [ ] T003 Implement appendDurable in src/platform/platform_windows.cpp (CreateFileW FILE_APPEND_DATA OPEN_ALWAYS,
+- [X] T003 Implement appendDurable in src/platform/platform_windows.cpp (CreateFileW FILE_APPEND_DATA OPEN_ALWAYS,
   WriteFile loop, FlushFileBuffers; ERROR_DISK_FULL and ERROR_HANDLE_DISK_FULL -> io.disk_full) and
   src/platform/platform_posix.cpp (open O_WRONLY|O_APPEND|O_CREAT|O_CLOEXEC, write loop, fsync; ENOSPC -> io.disk_full)
-- [ ] T004 Write the test program tests/ai/budget/budget_journal_check.cpp with child modes (`--child reserve|crash
+- [X] T004 Write the test program tests/ai/budget/budget_journal_check.cpp with child modes (`--child reserve|crash
   <point>|hold-lock`, plus `--zero-send-fixture <journal>` for T020) and the case list of quickstart step 2, each case returning a failure count; the program prints
   `sends 0` and `budget_journal_check: OK (<n> cases)` only when every case passed; register `mg_budget_journal_check`
   and CTest `core.budget_journal_faults` (timeout 900, RUN_SERIAL) in tests/core/CMakeLists.txt
@@ -25,54 +25,54 @@
 
 **Independent test**: race and boundary cases of `core.budget_journal_faults`.
 
-- [ ] T005 [US1] Implement header create/open/openOrCreate and replay in src/ai/budget_journal.cpp: header fields
+- [X] T005 [US1] Implement header create/open/openOrCreate and replay in src/ai/budget_journal.cpp: header fields
   `schema` = `mg.budget_journal/1`, `kappa` "num/den" with num >= den > 0, `global_cap_micros` >= 0, `pots` name ->
   cap >= 0 (names letters, digits, `-`, `_`, `.`), refusals `journal.header_invalid`, `journal.exists`, `journal.not_found`
-- [ ] T006 [US1] Implement the lock (NamedProcessLock named `mgjournal-<32 hex of sha256(canonical path)>`, polled every
+- [X] T006 [US1] Implement the lock (NamedProcessLock named `mgjournal-<32 hex of sha256(canonical path)>`, polled every
   10 ms for 30 s, `journal.lock_timeout`) and reserveRequest with the checked pot and global rules
   (`journal.over_pot`, `journal.over_global`, `journal.overflow`, `journal.invalid`) in src/ai/budget_journal.cpp
-- [ ] T007 [US1] Cases in tests/ai/budget/budget_journal_check.cpp: 20 races of two children for the last reservable
+- [X] T007 [US1] Cases in tests/ai/budget/budget_journal_check.cpp: 20 races of two children for the last reservable
   amount (exactly one grant each time), cap met exactly, one micro-USD short, overflow refusal, two path spellings
   share one lock
 
 ## Phase 4: User Story 2 - no reservation lost (P1)
 
-- [ ] T008 [US2] Map appendDurable failures to `journal.io_open`, `journal.io_write`, `journal.io_flush`,
+- [X] T008 [US2] Map appendDurable failures to `journal.io_open`, `journal.io_write`, `journal.io_flush`,
   `journal.disk_full`; the call fails and the caller sends nothing; a short write leaves a partial line, which the
   next open quarantines (FR-006), in src/ai/budget_journal.cpp
-- [ ] T009 [US2] Cases: each of the five planted faults returns its code, the file holds no complete new line, and the
+- [X] T009 [US2] Cases: each of the five planted faults returns its code, the file holds no complete new line, and the
   next open quarantines a planted half line, in tests/ai/budget/budget_journal_check.cpp
 
 ## Phase 5: User Story 3 - crash recovery (P1)
 
-- [ ] T010 [US3] Implement dispatch, settle (outcomes `charged`, `uncertain`, `rate_limited`, `spend_refused`,
+- [X] T010 [US3] Implement dispatch, settle (outcomes `charged`, `uncertain`, `rate_limited`, `spend_refused`,
   `not_sent`; `journal.unknown_id`, `journal.already_settled`) and quarantine to `<journal>.quarantine` (line number
   plus line; counted once per line number; readable worst case stays in H) in src/ai/budget_journal.cpp
-- [ ] T011 [US3] Cases: a child calls `terminateNow` before reserve, after reserve, after dispatch and after settle;
+- [X] T011 [US3] Cases: a child calls `terminateNow` before reserve, after reserve, after dispatch and after settle;
   the parent's read-out shows none, R, H (uncertain) and S; a second settle is refused; a corrupt line is quarantined
   and reported; a child killed while holding the lock does not block the parent, in tests/ai/budget/budget_journal_check.cpp
 
 ## Phase 6: User Story 4 - block reservations for NE6 (P1)
 
-- [ ] T012 [US4] Implement reserveBlock (pot rule with kappa, global cap, headroom >= mU + kappa x H_unresolved;
+- [X] T012 [US4] Implement reserveBlock (pot rule with kappa, global cap, headroom >= mU + kappa x H_unresolved;
   `journal.headroom`), dispatch inside a block (moves worst case from the block's R to H; more than the block's R is
   `journal.over_pot`), releaseRemainder and readOut in src/ai/budget_journal.cpp
-- [ ] T013 [US4] Cases: block grant, the three block refusals, dispatch inside a block, remainder release with a held
+- [X] T013 [US4] Cases: block grant, the three block refusals, dispatch inside a block, remainder release with a held
   request still in H, invariant read-out per pot and global, in tests/ai/budget/budget_journal_check.cpp
-- [ ] T014 [US4] Wire `openBlockJournal` in tools/evidence/ne6/driver.cpp to BudgetJournal::open(params.journalPath)
+- [X] T014 [US4] Wire `openBlockJournal` in tools/evidence/ne6/driver.cpp to BudgetJournal::open(params.journalPath)
   with an adapter for reserveBlock/releaseRemainder (journal codes passed through as `journal_code`) (MG-1150 T025)
 
 ## Phase 7: User Story 5 and 6 - prices and 429 (P2)
 
-- [ ] T015 [P] [US5] Record `price_table_date`, `price_table_sha256` and rational `prices` on every reserve line;
+- [X] T015 [P] [US5] Record `price_table_date`, `price_table_sha256` and rational `prices` on every reserve line;
   implement ceilCostMicros (checked, rounds up) in src/ai/budget_journal.cpp; case: two reservations under different
   price tables keep their own stamps and exact totals
-- [ ] T016 [P] [US6] Case: `rate_limited` charges 0 and leaves the pot open; `spend_refused` charges 0 and the
+- [X] T016 [P] [US6] Case: `rate_limited` charges 0 and leaves the pot open; `spend_refused` charges 0 and the
   read-out marks the key refused (journal line field `key_refused: true`), in tests/ai/budget/budget_journal_check.cpp
 
 ## Phase 8: Validation tool wiring (FR-013, minimal edit)
 
-- [ ] T017 In tests/tools/real_validation.cpp: a per-spend-file journal (`<spend file>.journal`, openOrCreate with one
+- [X] T017 In tests/tools/real_validation.cpp: a per-spend-file journal (`<spend file>.journal`, openOrCreate with one
   pot = the share, global cap = profile combined cap or share cap, kappa 1/1, `opening` = spend-file total); in the
   Claude branch after the existing checks: reserveRequest then dispatch before the dispatch record, settle after the
   reply (charged / uncertain / rate_limited / spend_refused / not_sent); pot refusal -> `budget.over_share`, global ->
@@ -86,9 +86,24 @@
   `governance.qt_free_core` and `^(governance|docs)\.` through the test token with `--timeout 900`
 - [ ] T020 B2 record: run the built mg_budget_journal_check with `--zero-send-fixture` and write the output to
   evidence/b2-zero-send.md in this folder (research R8)
-- [ ] T021 Add a case that every journal and quarantine line holds only the fields of data-model.md (FR-015a: no
+- [X] T021 Add a case that every journal and quarantine line holds only the fields of data-model.md (FR-015a: no
   prompt, reply, key or quote fields) in tests/ai/budget/budget_journal_check.cpp; update quickstart.md if a name changed; add pin classes and test-honesty reasons for any new hash literal
   or pass-pattern test (governance.r6_pin_manifest, governance.r6_test_honesty)
+
+## Implementation notes
+
+- T009/FR-004 wording: a refused check appends nothing; after an I/O fault the caller sends nothing and the file is
+  counted on the safe side (contracts/journal.md): open/write/disk-full leave no line, a short write leaves a torn line
+  that is quarantined with its readable reserve amount counted as held (on its pot, else on every pot), and a failed
+  flush may leave the whole line, counted as reserved until settled or released.
+- T014 also adds `BudgetJournal::blockState` (a block's remainder, release flag and held requests) for the MG-1151
+  restart, and `platform::currentProcessId`.
+- T017 deviation (minimal shared-file edit, FR-013b): the validation tool's journal header caps are open; the pot cap is
+  the run's cumulative `--cap`, passed per request (`reserveRequest(..., potCapMicros)`), and the existing spend-file and
+  combined-cap checks stay in force beside it. A pot refusal maps to `budget.over_share`; a journal I/O or lock error
+  halts the run with its own code. A failed-before-sending reply is settled as `rate_limited` (charge 0) because the
+  request was already dispatched in the journal.
+- T021: the quarantine file holds copies of journal lines only (no other fields).
 
 ## Dependencies
 

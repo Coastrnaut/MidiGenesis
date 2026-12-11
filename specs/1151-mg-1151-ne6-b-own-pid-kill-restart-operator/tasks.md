@@ -34,7 +34,7 @@ MG-1150 group branch after MG-1150's driver files exist (divergence note if MG-1
 **Goal**: every child recorded (PID, start time) before it works; stop touches only recorded children.
 **Independent Test**: contract cases 6 (decoy survives) and 7 (reused PID untouched, "PID reused" logged), plus the PID lines of cases 1-5.
 
-- [ ] T009 [US1] Add contract cases 6 and 7 and the PID-line check of cases 1-5 to tests/evidence/ne6/kill_restart_hold.cmake and register CTest `ne6.kill_restart_hold` in tests/evidence/CMakeLists.txt (quiet-window marker `.claude/worktrees/build-tokens/quiet-window` of the main checkout, or the `MG_QUIET_WINDOW` test override, checked first -> CTest skip; temporary folders under the build tree only)
+- [X] T009 [US1] Add contract cases 6 and 7 and the PID-line check of cases 1-5 to tests/evidence/ne6/kill_restart_hold.cmake and register CTest `ne6.kill_restart_hold` in tests/evidence/CMakeLists.txt (quiet-window marker `.claude/worktrees/build-tokens/quiet-window` of the main checkout, or the `MG_QUIET_WINDOW` test override, checked first -> CTest skip; temporary folders under the build tree only)
 - [X] T010 [US1] In the MG-1150 driver (tools/evidence/, files per T001) pass an `onStarted` callback that appends and flushes `{"pid","start_time","cell_id","role":"cell_child","started_utc"}` to `<run>/operator/pids.jsonl` and `child_started pid=<p> start=<t> cell=<id>` to the cell log; `pid` "> 0", `role` "cell_child (only value now)" (data-model "Run PID file")
 - [X] T011 [US1] Implement the driver stop in the same files: read pids.jsonl, call `stopRecordedProcess` for each line and log `stopped pid=<p>` / `not_alive pid=<p>` / `PID reused pid=<p>`; a missing or unparsable pids.jsonl -> `ne6.halt.unknown_children`, stop nothing, exit 7, no send (FR-002, Edge Cases)
 
@@ -43,10 +43,10 @@ MG-1150 group branch after MG-1150's driver files exist (divergence note if MG-1
 **Goal**: holds unchanged across kills; lock takeover only after a logged dead-holder check and replay; same cell resumes without a send.
 **Independent Test**: contract cases 1-5 and 8-11, 16 with spy 0 sends.
 
-- [ ] T012 [US2] Add contract cases 1-5, 8, 9, 10, 11 and 16 to tests/evidence/ne6/kill_restart_hold.cmake: open holds compared as canonical JSON of the replayed journal before and after each kill and restart; same cell id and order position; spy 0 sends; case 3 ends `stopped: held request`; case 5 log order `lock_holder_dead` < `journal_replayed` < first check line
-- [ ] T013 [US2] Add the test-only kill hook `--test-kill-at child:<point>|driver:<point>` (points `before_reserve`, `after_reserve`, `after_dispatch`, `after_settle`, `holding_lock`; inert unless given; ends the process with `platform::terminateNow`) to the driver and the mock child (research R6)
-- [ ] T014 [US2] Implement `journal.lock` (`{"pid","start_time","taken_utc"}`, create-exclusive) in the driver: live holder -> `ne6.lock_held pid=<p>`, exit 7, lock untouched, no send; dead or reused holder -> log `lock_holder_dead pid=<p> start=<t>`, replace the lock, call the MG-1079 replay from the last flushed entry, log `journal_replayed entries=<n>`, then continue; replay failure -> `ne6.halt.journal_replay`, exit 5, no send (FR-004, research R3)
-- [ ] T015 [US2] Implement resume from the MG-1150 cell log after replay per the data-model "Cell resume state" table: held request -> `cell=<id> stopped: held request`, no send, hold kept; nothing held -> continue from last checkpoint with the same cell id and order position; killed in workspace creation -> new empty workspace, same cell id and position; confirm no code path in the driver releases a hold except MG-1079 settlement or block end (FR-003, FR-005)
+- [X] T012 [US2] Add contract cases 1-5, 8, 9, 10, 11 and 16 to tests/evidence/ne6/kill_restart_hold.cmake: open holds compared as canonical JSON of the replayed journal before and after each kill and restart; same cell id and order position; spy 0 sends; case 3 ends `stopped: held request`; case 5 log order `lock_holder_dead` < `journal_replayed` < first check line
+- [X] T013 [US2] Add the test-only kill hook `--test-kill-at child:<point>|driver:<point>` (points `before_reserve`, `after_reserve`, `after_dispatch`, `after_settle`, `holding_lock`; inert unless given; ends the process with `platform::terminateNow`) to the driver and the mock child (research R6)
+- [X] T014 [US2] Implement `journal.lock` (`{"pid","start_time","taken_utc"}`, create-exclusive) in the driver: live holder -> `ne6.lock_held pid=<p>`, exit 7, lock untouched, no send; dead or reused holder -> log `lock_holder_dead pid=<p> start=<t>`, replace the lock, call the MG-1079 replay from the last flushed entry, log `journal_replayed entries=<n>`, then continue; replay failure -> `ne6.halt.journal_replay`, exit 5, no send (FR-004, research R3)
+- [X] T015 [US2] Implement resume from the MG-1150 cell log after replay per the data-model "Cell resume state" table: held request -> `cell=<id> stopped: held request`, no send, hold kept; nothing held -> continue from last checkpoint with the same cell id and order position; killed in workspace creation -> new empty workspace, same cell id and position; confirm no code path in the driver releases a hold except MG-1079 settlement or block end (FR-003, FR-005)
 
 ## Phase 5: User Story 3 - The operator log never shows Q values (P1)
 
@@ -96,8 +96,20 @@ targeted tests at the end of each story; one commit per task group.
   child may already be running. The "before any of its own code" ordering holds on Windows only, where the child
   starts suspended and is resumed after the callback. The header comment says so. Linux and macOS are built by CI,
   not in this slot.
-- US2 (T012-T015) needs the MG-1079 journal lock and replay. That surface is not in the tree (MG-1150 research D2
-  gap note), so these tasks stay open, as do contract cases 1-5, 9-11 and 16.
+- US2 (T012-T015), 2026-12-11, on the applied MG-1079 journal (amendment 003): `journal.lock` beside the journal
+  (create-exclusive; a live holder is `ne6.lock_held`, exit 7; a dead, reused or unreadable holder is logged
+  `lock_holder_dead`, the journal is replayed and logged `journal_replayed entries=<n>` before any block line; a replay
+  with a quarantined line is `ne6.halt.journal_replay`, exit 5). `--test-kill-at driver:holding_lock|child:<point>`;
+  the child gets the journal, the block reservation and the kill point in its environment (`MG_NE6_JOURNAL`,
+  `MG_NE6_BLOCK_RESERVATION`, `MG_NE6_KILL_AT`), so a real cell child needs no new option. A resume continues a
+  started block under its own reservation (never reserved twice) and skips closed or stopped cells; a leftover
+  workspace is set aside as `abandoned-<n>`; a dispatched, unsettled request is recorded on its cell as
+  `stopped` / `held request` with the hold kept, and nothing is resent. Contract cases 1-5, 9-11 and 16 are in
+  `caseRestartJournal` of `ne6.kill_restart_hold`.
+- Lead decision (reversible): the journal writes a request's reserve and dispatch lines together before the send
+  (amendment 003 FR-013), so a child killed `after_reserve` leaves a hold exactly like `after_dispatch`; both end as
+  `stopped: held request`. A killed child does not stop the driver: the cell is recorded and the run continues, and
+  the restart then changes no hold.
 - T009 and T016 are open only for the parts that need a journal-backed run: the PID lines of cases 1-5, and case 12
   on a full mock run. Cases 6, 7, 8, 13, 14 and 15 pass in `ne6.kill_restart_hold`. Case 12 passes on the operator
   output of the stop run, with Q fields in a sealed record beside it.
