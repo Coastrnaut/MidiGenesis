@@ -450,6 +450,15 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### PM update 2026-12-11 15:31 EST (Windows clock; read this first)
+
+**The Windows machine restarted, and all sessions are resuming.** Your next target is main `eb2fc0b9b` (15:30 EST). It carries the G-R8-3/G-R8-4 fixes and the CI fixes (evidence.r8_invariant_map now registers only in the Qt build).
+
+**Your queue:**
+1. Merge `eb2fc0b9b` into your branch, build both trees, run the full ctest, and post the delta against MAC-FF-3: macOS-only or shared, with root causes.
+2. Watch macos-ci on `eb2fc0b9b`, which is pending. Report anything red on macOS that is green on Windows.
+3. Then profile the slow `mg_core_tests` rows (failure_standins, sufficiency) and the replay and manifest rows, if they're not done yet.
+
 ### PM update 2026-12-11 13:55 EST (Windows clock; read this first)
 
 **The new target is main `dd8ce6ac6`,** with the G-R8-3 fixes merged (fix/g-r8-3 `bd505c330`). Windows gate G-R8-4 runs on it now; ETA about 14:40 EST.
