@@ -11,6 +11,20 @@ with the bridge, mapping turns, tool calls and stop to the loop record. Acceptan
 gives the same loop record fields as the API loop, with backend=cli. Gap analysis B3. Plus the loop turn budget (PM relay
 of research C1, 2026-12-11 evening)."
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (CLAUDE.md "Work autonomously"): recommended defaults, recorded as reversible lead decisions.
+
+- Q: Which fields does the parity comparison with the API loop cover, given that call ids differ (the CLI's `mcp-<n>`
+  against the API's tool_use ids)? → A: Final text, `ok`, tool names in order, executed and error flags, event notes,
+  handler runs, turns used and `limitReached`; ids and usage are excluded (FR-003, SC-001).
+- Q: What wall-clock limit applies when the cell sets none? → A: 900 seconds per CLI process, the same as the per-test
+  bound; a cell may lower it (Edge Cases).
+- Q: How are the turns of the fake counted? → A: One turn per distinct assistant message in the stream, the same rule as
+  the real CLI's `num_turns`; the record keeps both when the result event reports `num_turns` (FR-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 Users: the experiment lanes that run a CLI arm (started explicitly with `--backend cli`), and the research session that
