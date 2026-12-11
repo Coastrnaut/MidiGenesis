@@ -130,8 +130,8 @@ forth inside a cell), when the lane already switched, or when the attempt-1 log 
   last_key=yes`; `last_key=no` or no stop line gives `lane_switch.no_last_key_refusal`; a `rate_limit cell=<id>` line as
   the cell's last stop gives `lane_switch.rate_limit` (a 429 never switches).
 - **FR-005**: The cell specification (`mg.evidence.lane_cell/1`: `cell_id`, `row`, `brief_id`, `seed`, `settings`,
-  `order`, `attempt` 1, `backend` `api`, `mock`) MUST be for attempt 1 on the API; a CLI cell gives
-  `lane_switch.already_cli`.
+  `order`, `attempt` 1, `backend` `api`, `mock`) MUST be for attempt 1 on the API; a CLI cell or an attempt other than 1
+  gives `lane_switch.already_cli`; a file that is not this schema or lacks a field gives `lane_switch.cell`.
 - **FR-006**: An existing marker in the run folder gives `lane_switch.already_switched`; a missing attempt-1 log gives
   `lane_switch.attempt1_log_missing`.
 - **FR-007**: On success the step MUST, in this order: write `<run-dir>/cells/<safe id>/attempt-2.json` (the same cell
@@ -142,8 +142,9 @@ forth inside a cell), when the lane already switched, or when the attempt-1 log 
 - **FR-008**: `mg_evidence lane-switch guard --lane L --run-dir DIR --lane-log FILE --weekly-start P --weekly-now P
   [--started-backend cli]` MUST pass only when the lane was started with `--started-backend cli` or the marker names the
   lane, and `weekly-now - weekly-start < 5` and `weekly-now < 85` (Q3; 5 points or more, or 85 or more, stops); on pass it appends `cli_cell_guard lane=L
-  weekly_start=P weekly_now=P` to the lane log; otherwise `lane_switch.no_marker` or `lane_switch.weekly_limit`.
-- **FR-009**: Every refusal MUST exit 7 with its code and write nothing; usage errors exit 2, unreadable inputs exit 3.
+  weekly_start=P weekly_now=P` to the lane log; otherwise `lane_switch.no_marker` or `lane_switch.weekly_limit`;
+  readings that are not numbers from 0 to 100 give `lane_switch.usage`.
+- **FR-009**: The checks run in the order of contracts/lane-switch.md and the first failure is reported. Every refusal MUST exit 7 with its code and write nothing; usage errors exit 2, unreadable inputs exit 3.
 - **FR-010**: The steps MUST NOT start a program, contact a network, read environment variables or read any credential
   file (Q6); they read only the files named on the command line.
 - **FR-011**: Every test fixture MUST be synthetic and `mock: true`.
