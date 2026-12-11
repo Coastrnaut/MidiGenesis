@@ -64,3 +64,6 @@
   settlement or block end); CHK006 fixed in FR-007 (sha256 pin); CHK008, CHK021 fixed in FR-004 and Edge Cases (PID
   plus start time; live holder refused); CHK015, CHK021 fixed in contracts/ne6-restart.md (case 1-5 PID lines, case
   16 live holder); CHK025 fixed in Key Entities (PID file content). All other items met as written.
+- Re-checked 2026-12-10 after the lead decisions (one machine-wide quiet-window marker; MG-1023 exit table, driver
+  7 refusal and 5 study-level halt, scan 5 hits and 3 io): every item still met; CHK013 and CHK024 re-read against the
+  edited contract.

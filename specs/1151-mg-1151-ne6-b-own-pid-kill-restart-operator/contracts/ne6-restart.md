@@ -16,13 +16,14 @@
 |---|---|---|
 | child started | `child_started pid=<p> start=<t> cell=<id>` | PID file line flushed first |
 | driver stop | `stopped pid=<p>` / `not_alive pid=<p>` / `PID reused pid=<p>` | only recorded children |
-| PID file missing/unreadable at restart | `ne6.halt.unknown_children` | stop nothing, no send, exit 3 |
-| lock held by a live driver | `ne6.lock_held pid=<p>` | exit 3, no send |
+| PID file missing/unreadable at restart | `ne6.halt.unknown_children` | stop nothing, no send, exit 7 |
+| lock held by a live driver | `ne6.lock_held pid=<p>` | exit 7, no send |
 | lock holder dead | `lock_holder_dead pid=<p> start=<t>` then `journal_replayed entries=<n>` | then resume |
-| replay fails | `ne6.halt.journal_replay` | study-level halt, no send, exit 4 |
+| replay fails | `ne6.halt.journal_replay` | study-level halt, no send, exit 5 |
 | held request at resume | `cell=<id> stopped: held request` | no send, hold kept |
 
-Exit codes: 0 run ended normally, 3 refused to start or resume, 4 study-level halt.
+Exit codes (MG-1023 table): 0 run ended normally, 7 refused to stop, start or resume, 5 study-level halt (journal
+replay failed), 2 usage, 3 io, 1 internal error only.
 
 ## `mg_evidence ne6-operator-scan`
 
@@ -30,8 +31,8 @@ Exit codes: 0 run ended normally, 3 refused to start or resume, 4 study-level ha
 
 - Scans every regular file under `<run dir>/operator/` and the console file.
 - Hit: a whole field name from the list as a JSON object key, or followed by optional spaces and `=` or `:`.
-- rc 0, stdout `ne6-operator-scan: 0 hits in <n> files`; rc 1, one line per hit `<file>:<line>: <field>`; rc 2 when an
-  input is missing or unreadable (message names it).
+- rc 0, stdout `ne6-operator-scan: 0 hits in <n> files`; rc 5, one line per hit `<file>:<line>: <field>`; rc 2 on a
+  missing option; rc 3 when an input is missing or unreadable (message names it) (MG-1023 table).
 
 ## CTest `ne6.kill_restart_hold` cases (mock adapter, transport spy)
 
@@ -41,13 +42,14 @@ total; every started child has its PID file line and cell-log line (pid and star
 check line.
 6. decoy process with the child's program name started by the test: alive after the driver stop; every recorded child
 gone. 7. reused PID (PID file line with a wrong start time): `PID reused`, process untouched. 8. PID file removed before
-restart: `ne6.halt.unknown_children`, exit 3, 0 sends. 9. two restarts in a row: second changes no journal byte.
-10. corrupt journal before restart: `ne6.halt.journal_replay`, exit 4, 0 sends. 11. kill during workspace creation: no
+restart: `ne6.halt.unknown_children`, exit 7, 0 sends. 9. two restarts in a row: second changes no journal byte.
+10. corrupt journal before restart: `ne6.halt.journal_replay`, exit 5, 0 sends. 11. kill during workspace creation: no
 journal change, new empty workspace. 12. operator scan on the clean mock run (sealed records contain Q fields): rc 0, 0
-hits. 13. planted Q line copied into the operator folder: rc 1 naming file and line. 14. `status.json` keys equal the
+hits. 13. planted Q line copied into the operator folder: rc 5 naming file and line. 14. `status.json` keys equal the
 operator record field set. 15. q-fields.txt sha256 equals the pin. 16. restart while the
-recorded lock holder (a live test process) is alive: `ne6.lock_held`, exit 3, lock file unchanged, 0 sends.
+recorded lock holder (a live test process) is alive: `ne6.lock_held`, exit 7, lock file unchanged, 0 sends.
 
-The test checks the quiet-window marker first and skips (CTest skip code) when a quiet window is active; it uses only
+The test checks the quiet-window marker first (the machine-wide `.claude/worktrees/build-tokens/quiet-window` in
+the main checkout, or the `MG_QUIET_WINDOW` test override) and skips (CTest skip code) when a quiet window is active; it uses only
 temporary folders under the build tree. A skipped run is never evidence: it does not count as a pass for this feature
 (constitution V), and the recording gate must show the test run and passed, not skipped.

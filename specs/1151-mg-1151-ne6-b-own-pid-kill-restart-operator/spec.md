@@ -1,6 +1,6 @@
 # Feature Specification: NE6' b, own-PID kill and restart keeping the hold, operator log without Q
 
-**Feature Branch**: `round8/specs-batch2` (spec folder `specs/1151-mg-1151-ne6-b-own-pid-kill-restart-operator`)
+**Feature Branch**: `round8/specs` (spec folder `specs/1151-mg-1151-ne6-b-own-pid-kill-restart-operator`)
 
 **Created**: 2026-12-10
 
@@ -32,6 +32,14 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
 - Q: What exactly does the operator-output scan look for, and where? → A: A pinned list file of Q field names (Q1..Q11,
   the composite Q and the per-arm Q count fields), matched as whole names in JSON keys and in `name=value` or
   `name: value` text, over every file in the run's operator folder and the captured console output.
+- Lead decision 2026-12-10 (reversible): the quiet window the test checks first is the one machine-wide convention
+  (shared with MG-1145, MG-1150 and MG-1152): the marker file `.claude/worktrees/build-tokens/quiet-window` in the main
+  checkout; protected roots are listed in that file or the sibling `protected-roots.txt` (enforced by the MG-1150
+  driver). `MG_QUIET_WINDOW` and `MG_PROTECTED_ROOTS` are test overrides only.
+- Lead decision 2026-12-10 (reversible): exit codes follow the MG-1023 table. Driver: 0 run ended normally, 7 refused
+  to stop, start or resume (`ne6.halt.unknown_children`, `ne6.lock_held`), 5 study-level halt on a failed journal
+  replay (`ne6.halt.journal_replay`). Operator scan: 0 no hits, 5 hits found, 2 usage, 3 a missing or unreadable
+  input. 1 is only an internal error. This replaces the earlier driver exits 3 and 4 and the scan's rc 1 and rc 2.
 
 ## User Scenarios & Testing *(mandatory)*
 

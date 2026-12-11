@@ -1,6 +1,6 @@
 # Implementation Plan: NE6' b, own-PID kill and restart keeping the hold, operator log without Q
 
-**Branch**: `round8/specs-w1151` (implementation branch later `feat/mg-1150-1151-ne6`) | **Date**: 2026-12-10 |
+**Branch**: `round8/specs` (implementation branch later `feat/mg-1150-1151-ne6`) | **Date**: 2026-12-10 |
 **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/1151-mg-1151-ne6-b-own-pid-kill-restart-operator/spec.md`
@@ -35,13 +35,13 @@ block reservation through the MG-1079 journal API):
    cost, block and cell progress and stop class only; Q values go only to the sealed records (MG-1134). The new command
    `mg_evidence ne6-operator-scan --run <dir> --console <file> --fields <list>` scans every file in the run's operator
    folder plus the captured console for the whole names of the pinned Q field list (`tests/fixtures/ne6/q-fields.txt`,
-   sha256 pinned in the test) as JSON keys or `name=value` / `name: value` text; rc 0 with `0 hits`, rc 1 naming
-   `file:line:field` for each hit, rc 2 on an unreadable input (FR-006, FR-007).
+   sha256 pinned in the test) as JSON keys or `name=value` / `name: value` text; rc 0 with `0 hits`, rc 5 naming
+   `file:line:field` for each hit, rc 2 on usage, rc 3 on an unreadable input (MG-1023 table) (FR-006, FR-007).
 
 The CTest `ne6.kill_restart_hold` runs the driver on the mock adapter with the transport spy (0 sends) through a test
 kill hook (inert unless given): it kills the child at each of the four crash points and kills the driver while it holds
 the journal lock, restarts, and checks journal holds byte-equal before and after, same cell id and order position, spy
-0 sends; it then runs the decoy and PID-reuse cases and the operator scan (clean run: 0 hits; planted Q line: rc 1
+0 sends; it then runs the decoy and PID-reuse cases and the operator scan (clean run: 0 hits; planted Q line: rc 5
 naming file and line).
 
 ## Technical Context
