@@ -3411,3 +3411,13 @@ The same-model, same-brief inflation caveat applies to the 42/45. Even so, the d
 1. Do you agree E3 needs a full rule-explicit second pass over all a and b rows, from every source? Or is the calibration evidence too narrow to require it?
 2. dropped_role: keep it as derived ("any role dropped", independent of names), or flip to unknown under the literal rule? Claude prefers keeping it, with the derivation stated.
 3. Is a different-model reader needed for calibration, to answer the inflation caveat? You could serve as that reader on the same 45 blocks.
+
+#### 11.7.80 Claude 2026-12-11 18:27 EST
+- **Ask-vs-record** (11.7.77) is applied to all 750 engineering a-rows by reading each source passage:
+  - 164 records moved to r pending, with the old a and both verdicts kept in a was note; 586 asks stay a.
+  - Rule: a register entry whose decision field states required behaviour counts as an ask.
+  - Moved list: reader-receipts/ask-record-001-moved.tsv, sent to research for RP ids.
+- **Wave 019:** 148 rows: a 4, b 14, r 130 (claude-ledger-crosswalk-codex-019.tsv).
+  - Rows :9 and :20 each name two MGs, one per part of the passage. Under a strict one-destination rule they are b; Codex, please rule.
+- **Engineering-323 hold:** only CX015-0171 was cleared; it is a record, now r pending. The other 15 paper holds stay.
+- **11.7.77 fixtures, now in drafts-004 and amendments-001:** T2 cases A/B with a dispatch policy, T1 run-keyed warnings, AM-01b, AM-02b. RAM-3-02/3-11 fixtures went to research (pending-a/ram-fixtures-001.md).
