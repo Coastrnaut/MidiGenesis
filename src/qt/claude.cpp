@@ -25,6 +25,23 @@ QJsonValue toQJson(const Json& j) {
 }
 Result<Json> objectToJson(const QJsonObject& o) { return Json::parse(QJsonDocument(o).toJson(QJsonDocument::Compact).toStdString()); }
 std::string clip(const QString& s, int n = 300) { return (s.size() > n ? s.left(n) + "..." : s).toStdString(); }
+bool isThinkingType(const std::string& type) { return type == "thinking" || type == "redacted_thinking"; }
+// MG-1214: a preserved assistant turn is sent back verbatim only while it still matches its text and tool calls (a
+// decorator such as the privacy layer may have changed them after parsing).
+bool preservedBlocksMatch(const mg::ai::ChatTurn& t) {
+    std::string text;
+    std::size_t call = 0;
+    for (const auto& b : t.contentBlocks) {
+        const std::string type = b["type"].asString();
+        if (type == "text") text += b["text"].asString();
+        else if (type == "tool_use") {
+            if (call >= t.toolCalls.size()) return false;
+            const auto& c = t.toolCalls[call++];
+            if (b["id"].asString() != c.id || b["name"].asString() != c.name || !(b["input"] == c.input)) return false;
+        } else if (!isThinkingType(type)) return false;
+    }
+    return call == t.toolCalls.size() && text == t.text;
+}
 }  // namespace
 
 Result<QString> validateWorkspaceId(const QString& id) {
@@ -55,13 +72,25 @@ QByteArray buildMessagesBody(const mg::ai::StructuredRequest& req, const QString
     QJsonArray messages;
     for (const auto& t : req.turns) {
         QJsonArray content;
+        // MG-1214: an assistant turn with preserved blocks (it had thinking) is sent back as those blocks, unchanged and
+        // in order; if its text or tool calls changed since, its thinking blocks go first and the rest is built below.
+        // A turn without preserved blocks takes exactly the pre-MG-1214 path.
+        if (t.role == "assistant" && !t.contentBlocks.empty()) {
+            if (preservedBlocksMatch(t)) {
+                for (const auto& b : t.contentBlocks) content.append(toQJson(b));
+                messages.append(QJsonObject{{"role", QString::fromStdString(t.role)}, {"content", content}});
+                continue;
+            }
+            for (const auto& b : t.contentBlocks)
+                if (isThinkingType(b["type"].asString())) content.append(toQJson(b));
+        }
         // MG-174: tool_result blocks come first in a user turn; the assistant turn is sent back unchanged.
         for (const auto& r : t.toolResults) {
             QJsonObject b{{"type", "tool_result"}, {"tool_use_id", QString::fromStdString(r.toolUseId)}, {"content", QString::fromStdString(r.content)}};
             if (r.isError) b["is_error"] = true;
             content.append(b);
         }
-        if (!t.text.empty() || (t.toolCalls.empty() && t.toolResults.empty()))
+        if (!t.text.empty() || (t.toolCalls.empty() && t.toolResults.empty() && content.isEmpty()))
             content.append(QJsonObject{{"type", "text"}, {"text", QString::fromStdString(t.text)}});
         for (const auto& c : t.toolCalls)
             content.append(QJsonObject{{"type", "tool_use"}, {"id", QString::fromStdString(c.id)}, {"name", QString::fromStdString(c.name)},
@@ -94,6 +123,7 @@ mg::ai::StructuredResponse parseMessagesResponse(const QByteArray& data) {
         out.ok = false;
         out.text.clear();
         out.toolCalls.clear();
+        out.contentBlocks.clear();
         out.failure = makeFailure(FailureKind::MalformedResponse, "response.malformed", m, 200);
         return out;
     };
@@ -103,18 +133,28 @@ mg::ai::StructuredResponse parseMessagesResponse(const QByteArray& data) {
     const auto root = doc.object();
     if (root["type"].toString() != "message" || !root["content"].isArray()) return malformed("response is not a message with content");
     std::string text;
+    std::vector<Json> blocks;  // MG-1214: thinking, redacted_thinking, text and tool_use blocks in order
+    bool thinking = false;
     for (const auto& v : root["content"].toArray()) {
         const auto b = v.toObject();
         const QString type = b["type"].toString();
+        const bool keep = type == "text" || type == "tool_use" || type == "thinking" || type == "redacted_thinking";
         if (type == "text") text += b["text"].toString().toStdString();
         else if (type == "tool_use") {
             if (!b["input"].isObject()) return malformed("tool_use input is not an object");
             auto input = objectToJson(b["input"].toObject());
             if (!input) return malformed("tool_use input could not be read");
             out.toolCalls.push_back({b["id"].toString().toStdString(), b["name"].toString().toStdString(), input.value()});
+        } else if (type == "thinking" || type == "redacted_thinking") thinking = true;
+        // other block types (server tools, future types) are not user-visible text: ignored and not sent back. Thinking
+        // is never user-visible text either; it is only kept (opaque) so the next request can send it back (MG-1214).
+        if (keep) {
+            auto block = objectToJson(b);
+            if (!block) return malformed("a content block could not be read");
+            blocks.push_back(std::move(block.value()));
         }
-        // other block types (thinking, server tools, future types) are not user-visible text: ignored
     }
+    if (thinking) out.contentBlocks = std::move(blocks);
     if (auto f = mg::ai::validateToolCalls(out.toolCalls)) return malformed(f->message);
     out.text = text;
     out.stopReasonRaw = root["stop_reason"].toString().toStdString();
@@ -134,6 +174,7 @@ mg::ai::StructuredResponse parseMessagesResponse(const QByteArray& data) {
         const QString cat = d["category"].toString();
         out.text.clear();
         out.toolCalls.clear();
+        out.contentBlocks.clear();
         out.ok = false;
         out.failure = makeFailure(FailureKind::Refusal, "claude.refusal",
                                   cat.isEmpty() ? std::string("the model declined the request") : "the model declined the request (category: " + clip(cat, 64) + ")");

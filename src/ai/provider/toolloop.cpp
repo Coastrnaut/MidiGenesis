@@ -116,6 +116,7 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         out.stopReasonRaw = r.stopReasonRaw;
         addUsage(r);
         ChatTurn assistant{"assistant", r.text, r.toolCalls, {}};
+        assistant.contentBlocks = r.contentBlocks;  // MG-1214: thinking goes back unchanged on the next request
         switch (r.stopReason) {
             case StopReason::EndTurn:
             case StopReason::StopSequence:
@@ -245,7 +246,9 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         auto parsed = Json::parse(r.text);
         if (!parsed.ok() || validateJsonSchema(parsed.value(), *req.outputSchema)) return invalid("malformed", FailureKind::MalformedResponse);
     }
-    out.transcript.push_back(ChatTurn{"assistant", r.text, {}, {}});
+    ChatTurn last{"assistant", r.text, {}, {}};
+    last.contentBlocks = r.contentBlocks;  // MG-1214
+    out.transcript.push_back(std::move(last));
     out.text = r.text;
     out.finalTurn = FinalTurn::Answered;
     out.ok = true;
