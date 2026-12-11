@@ -1,6 +1,6 @@
 # Cluster drafts 004 (E4): truncated role answers
 
-2 MG feature drafts with 11 acceptance rows, made from research's truncation join and register item 56. No ids are
+2 MG feature drafts with 16 acceptance rows, made from research's truncation join and register item 56. No ids are
 allocated and there are no ledger edits. The owner has decided nothing on either item. The code trace for both is in
 `../tcrit/tcrit-evidence-001.md` (origin/main df11201c3). drafts-004-index.tsv has one line per source and draft.
 
@@ -15,8 +15,11 @@ the failing fixture is a planted wrong behaviour the test must reject.
 
 | draft | title | sources | AC rows |
 |---|---|---|---|
-| DRAFT-T1 | Announce and record a role's offline fallback | 3 | 6 |
-| DRAFT-T2 | Report a truncated tool call as truncation, not `response.tool_input` | 3 | 5 |
+| DRAFT-T1 | Announce and record a role's offline fallback | 4 | 8 |
+| DRAFT-T2 | Report a truncated tool call as truncation, not `response.tool_input` | 4 | 8 |
+
+Revision 2 (steer.md 11.7.77 item 3, adopted in 11.7.79): T1 AC-7/AC-8, T2 AC-6..AC-8, the `boundary-mock` fixture
+and a proposed dispatch policy for a framed tool block followed by cut-off commentary. 16 acceptance rows now.
 
 ## DRAFT-T1: Announce and record a role's offline fallback
 
@@ -55,6 +58,15 @@ relabelling the failure code (DRAFT-T2; T1 uses T2's code when present and the s
 | AC-4 | The CLI announces it. | `studio song --json` on `trunc-mock`: `warnings` contains one "offline fallback (announced)" entry naming the role and "truncation"; the text report prints it. | The JSON carries the record but `warnings` is empty, or the text report omits it: the test fails. |
 | AC-5 | The announcement survives reopen and comes from the saved record. | Reopen the session offline: the same fallback records and warning are shown; the mock counts zero sends on reopen. | Records lost after reopen, or a send on reopen: the test fails. |
 | AC-6 | The record is accurate per role, not per session. | `trunc-mock` truncates `harmonic_analyst` and `music_theorist` answers with an ordinary refusal: two records with reasons `truncation` and `refusal`; `rhythmic_analyst` has none. | Both records with the same reason, or a record on `rhythmic_analyst`: the test fails. |
+| AC-7 | A fallback is announced only when one occurred; incomplete commentary is its own field. | `boundary-mock` Case A (below) under DRAFT-T2's dispatch policy: the framed tool action is dispatched and staged, so no fallback record and no fallback warning. The role's record carries `commentary_complete: false` and `stop_reason: max_tokens`, and the report shows "commentary cut off" as a note, not as "offline fallback". | A fallback warning or `partial_offline` marking for Case A, or `commentary_complete` missing or `true`: the test fails. |
+| AC-8 | Warnings belong to their own run; nothing carries over. | The same role (`harmonic_analyst`) runs in two runs of one song: run R1 with `trunc-mock` (fallback, reason `truncation`), run R2 with a normal answer. Reopen offline: one warning keyed `{run_id: R1, role: harmonic_analyst, reason: truncation}`; R2 shows no warning and `model_contribution: full`. Swap the order (R1 normal, R2 truncated): the warning names R2 only. Zero sends on reopen. | A warning keyed by role only, R2 shown as fallback because R1 was, R1's warning lost after R2, or a send on reopen: the test fails. |
+
+**Fallback evidence versus notice (11.7.77 reasoning, adopted in 11.7.79 as a T-CRIT reporting rule).** The record
+separates four facts: (1) evidence of fallback (the fallback record), (2) durable notice available to the musician (the
+saved warning, AC-4/AC-5/AC-8), (3) lost role output (the discarded commentary, diff or cut proposal, named in the
+record), (4) a measured event change (note-level difference against a run without the fallback). The record never
+claims (4) from (1) or (3): a fallback record does not prove the notes came from a different source. AC-2's
+`partial_offline` means "a role's model contribution was lost", not "notes were replaced".
 
 **Evidence consumers.** mg_evidence and the experiment scripts that read `result.json` gain the two new fields;
 records written before the fix have neither and stay as they are (no rewrite of frozen records). Research's per-line
@@ -71,6 +83,7 @@ authorship, coordinator.cpp:312-318), MG-585 (announced offline fallback, plan l
 | truncation join | origin/research/paper docs/lab/claude-code-arm/tcrit/truncation.md §4 "Recovery after a truncation", §7 item 2 | research (read-only agent) |
 | register item 56 | docs/lab/research-review-audit/rc1-disclosure-register.md:1451-1462 | research |
 | code trace | docs/lab/engineering/idea-inventory/tcrit/tcrit-evidence-001.md §2 | engineering review lane |
+| Codex falsification review | docs/lab/engineering/steer.md 11.7.77 item 3 (review/discovery, 18:03 EST), adopted 11.7.79 | Codex / lead |
 
 ## DRAFT-T2: Report a truncated tool call as truncation, not `response.tool_input`
 
@@ -105,6 +118,38 @@ tool call is still never run (no partial execution). Out of scope: the offline-f
 | AC-3 | The stop reason survives the chain. | Through `ValidatingProvider` and `runToolLoop`, the role's reason and `tool_loop_failures` entry carry `max_tokens` and the output-token count. | A denied response with an empty `stop_reason`: the test fails. |
 | AC-4 | Nothing from a cut call runs. | `trunc-mock` with a valid-looking partial input that happens to satisfy the schema: still `response.truncated_tool_call`, zero tool executions. | The handler is called once: the test fails. |
 | AC-5 | Consumers classify the new code. | studio_toolsafety_inject.cpp classifies `response.truncated_tool_call` as "truncation" (not "schema"); the propose-only probe and its golden accept it only for the truncation fixture. | The classifier maps it to "schema" or to an unknown class: the test fails. |
+| AC-6 | Case A: a framed, valid tool block followed by cut-off commentary follows the dispatch policy. | `boundary-mock` Case A, streamed and non-streamed: the tool block is dispatched once (one staged proposal), the response records `commentary_truncated` with `stop_reason: max_tokens`, the block index and `framed: true`; no failure code. | The block is refused as `response.tool_input`, refused as `response.truncated_tool_call`, or dispatched with no truncation recorded: the test fails. |
+| AC-7 | Case B: a cut tool block whose prefix happens to validate is never executed. | `boundary-mock` Case B, streamed and non-streamed: `response.truncated_tool_call`, `framed: false`, zero handler calls, zero staged proposals. | The handler runs once, or a proposal is staged from the prefix: the test fails. |
+| AC-8 | Malformed is never inferred from truncation. | The three fixtures `malformed-mock`, Case A and Case B give three different outcomes: `response.tool_input`, dispatched with `commentary_truncated`, and `response.truncated_tool_call`. Block boundary, stop reason and disposition are kept in the record for each. | Any truncated case (A or B) labelled `response.tool_input`, or the record missing the block boundary or stop reason: the test fails. |
+
+**Boundary fixture** (11.7.77 item 3). `boundary-mock` has two cases, each scripted both as a stream (per-block
+`content_block_start`/`stop` events) and as a non-streamed message, for the `harmonic_analyst` tool loop:
+- **Case A:** block 0 is a `tool_use` for an offered propose tool with a complete input that validates against its
+  schema, and in the stream a `content_block_stop` for it. Block 1 is a `text` block of commentary cut mid-sentence.
+  `stop_reason: max_tokens`.
+- **Case B:** block 0 is text. Block 1 is a `tool_use` cut mid-input; the input prefix closed at the last complete
+  member happens to validate (all required fields present). It is the last block in both forms. In the stream it still
+  gets a `content_block_stop` before `message_delta` (a cut block is closed too, and a `message_stop` with an open
+  block is refused as `stream.protocol`, stream.cpp:195-196). `stop_reason: max_tokens`.
+- **Case B-2 (control):** Case B scripted with no `content_block_stop`: refused as `stream.protocol` before isolation,
+  zero handler calls.
+
+**Proposed dispatch policy** (for the owner to accept or change). A tool block under `stop_reason` max_tokens is
+dispatched only when all three hold:
+1. **Framed:** a later content block started after it, in the stream or in the non-streamed reply. Its own
+   `content_block_stop` is not proof under max_tokens, because a cut block is closed as well. The last block of a cut
+   reply is never framed.
+2. **Valid:** its input passes the full isolation checks against the offered schema.
+3. **The cut is after it:** stop_reason is `tool_use`, or it is `max_tokens` with the cut falling in a later block.
+
+When a block is dispatched under max_tokens, the response carries `commentary_truncated` (stop reason, block index,
+output tokens): a recorded note, not a failure. Every other tool block under max_tokens gets
+`response.truncated_tool_call` and is not run. Tools stay propose-only, so a dispatched block only stages a proposal
+that the person still approves. No block is labelled malformed because of truncation.
+Today (by reading, not observed) Case A is not run: toolloop.cpp:134-136 refuses every max_tokens turn as
+`tool.truncated`. The text/tool block order is also lost before the loop sees the response
+(stream.cpp:211-214, claude.cpp:107-114). So the policy needs a per-block `framed` flag and the block index carried in
+`ToolCall`/`StructuredResponse` (tcrit-evidence-001.md §4).
 
 **Consumers to update** (file:line at df11201c3):
 - src/cli/studio/studio_toolsafety_inject.cpp:221 (maps `response.tool_input` to "schema").
@@ -112,6 +157,7 @@ tool call is still never run (no partial execution). Out of scope: the offline-f
 - include/midigenesis/ai/response_isolation.h:11 (code list) and docs/lab/reference/guides/provider-operations.md:531 (code table).
 - src/ai/provider/resilience.cpp:100 (`adviseFailure`: add the advice for the new code).
 - tests/tools/real_validation.cpp:4212 (`tool_loop_failures`: add the stop reason).
+- src/ai/provider/stream.cpp:174-175 (a cut tool block in a max_tokens stream gets the truncation code, not `stream.malformed`; AC-7 streamed). The ordering of `stop_reason` after `content_block_stop` means this is decided at `message_stop`, not at the block.
 - Research-owned readers, to be told by message, not edited by engineering:
   docs/lab/research-review-audit/agents-1210b/b27/t2_analysis.py:19 and b31/test_paired_analysis.py:16 count
   `response.tool_input` as a failure code; they must count both codes for new records.
@@ -130,3 +176,4 @@ Readers treat `response.tool_input` with `stop_reason` max_tokens in the wire lo
 | truncation join | origin/research/paper docs/lab/claude-code-arm/tcrit/truncation.md §2, §4, §7 item 3 | research (read-only agent) |
 | backlog note | docs/lab/engineering/backlog.md:107 | lead code read 2026-12-09 |
 | code trace | docs/lab/engineering/idea-inventory/tcrit/tcrit-evidence-001.md §1 | engineering review lane |
+| Codex falsification review | docs/lab/engineering/steer.md 11.7.77 item 3 (review/discovery, 18:03 EST), adopted 11.7.79 | Codex / lead |

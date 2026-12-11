@@ -105,3 +105,29 @@ Both drafts use one offline fixture: a scripted mock provider (never counted as 
 object missing a required field, and `usage.output_tokens` equal to the request's `max_tokens` (400). A control mock
 returns the same partial input with `stop_reason: tool_use` (genuinely malformed). Expected outcomes and the failing
 variants are in drafts-004.md.
+
+## 4. Block boundaries today (for the 11.7.77 boundary fixtures)
+
+By reading at df11201c3, not observed:
+
+- **Neither parser keeps framing.** The stream accumulator closes a block on `content_block_stop` and parses a
+  tool input only then (src/ai/provider/stream.cpp:168-177). A `message_stop` with an open block is refused
+  as `stream.protocol` (:195-196). A cut block is also closed with `content_block_stop` before `message_delta`, so in
+  a max_tokens stream a closed block is not proof that it was complete. The non-streamed parser sees only the final `content` array and takes any
+  object `input` (src/qt/claude.cpp:106-116). Neither parser can tell a closed block from a cut one, except by position
+  (a block followed by another block was closed).
+- **The boundary is lost before the tool loop.** Both parsers concatenate all text blocks into `r.text` and put tool
+  calls in a separate vector (stream.cpp:211-214; claude.cpp:107-114). Block order, block index and framing do not
+  reach `isolateResponse` or `runToolLoop`.
+- **Today's outcome for the two cases.**
+  - Case A (framed valid block, then cut text) passes isolation. `runToolLoop` then refuses the whole turn as
+    `tool.truncated` and runs no tool (toolloop.cpp:134-136), and the role falls back offline (section 2). A usable,
+    complete action is dropped.
+  - Case B streamed: the cut partial JSON does not parse at `content_block_stop`, so the turn is refused as
+    `stream.malformed` (stream.cpp:174-175), which is another label that hides truncation. Case B non-streamed (the
+    API returns an object) passes isolation, because nothing there reads framing or the stop
+    reason. It is then stopped by the same `tool.truncated` branch, so it is not executed today.
+  - Case B with a prefix that fails the schema is the `response.tool_input` path of section 1.
+- **Consequence for DRAFT-T2's dispatch policy.** Before the loop can apply the policy, `ToolCall` (or
+  `StructuredResponse`) must carry a per-block `framed` flag and block index from both parsers. AC-7 (no partial
+  execution) must keep holding once Case A is dispatched.
