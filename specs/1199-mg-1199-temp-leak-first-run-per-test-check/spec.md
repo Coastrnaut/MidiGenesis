@@ -57,6 +57,18 @@ Names used below:
   start" is read as the start of the check's invocation, marked by `governance.r8_test_temp_reset` writing
   `<build>/temp-leak/invocation.start` (run id and UTC time); a stamp written before that marker counts as absent.
 
+- Q: What is the per-test root's folder name? → A: lead decision at implement (2026-12-11, reversible): `<build>/test-temp/lNN`
+  (NN = the subject's place in the default list, 01..17; `e01` for research.r6_e51) instead of the full test name,
+  because the full name made planted trees inside governance.r6_repo_check_helpers' root pass Windows' 260-character
+  path limit (8 self-test cases failed); `lNN` has the length of the old private folder `temp_leak/tmp`. The name is
+  written to `<build>/temp-leak/<subject>.root`, and the check reads each root from the subject's registered TEMP.
+  "Per-test temporary root" below means this folder.
+- Q: How is a subject's command wrapped, given that add_test cannot change a command after registration? → A: lead
+  decision at implement: each of the 18 registrations calls `mg_test_stamp_command(<test> <var> <command>...)` (tests/cmake/
+  MidiGenesisParamTests.cmake) before `add_test(NAME <test> COMMAND ${<var>})`; the stamp runner is a CMake script
+  (CMake 3.29+, evidence/stamp-runner.md); mg_repo_check's CTest listing reader looks through the wrapper so test-census
+  runner families and test-honesty program keys are unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The gate checks for temporary-folder leaks without running the subjects twice (Priority: P1)

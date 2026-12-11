@@ -748,7 +748,8 @@ endif()
 # every group seen in %TEMP% after the 2026-12-07 clean-up (repo_check TempTree self-tests, the mg_ledger round trip, the
 # MCP checks and end-to-end harness, the Round 5/6 journeys, the oracle stderr file of core.r6_theory_voice_checkers).
 # MG-1199 (gate time): the subjects no longer run twice. Each runs once in the normal suite with TEMP, TMP and TMPDIR
-# set to its own root <build>/test-temp/<name> (emptied by governance.r8_test_temp_reset, fixture mg_test_temp) and
+# set to its own root <build>/test-temp/lNN (NN = its place in the list; the name is in <build>/temp-leak/<name>.root;
+# emptied by governance.r8_test_temp_reset, fixture mg_test_temp) and
 # through the stamp runner, which writes <build>/temp-leak/<name>.ran. governance.temp_leak runs after them (DEPENDS,
 # ordering only) and judges each subject that ran in this ctest invocation from its root; a subject without a current
 # stamp (a filtered run, or the check run alone) is re-run against a private folder as before. research.r6_e51 is
@@ -874,7 +875,22 @@ if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)
                 endif()
             endforeach()
             if(NOT _has_temp)
-                set(_root "${CMAKE_BINARY_DIR}/test-temp/${_t}")
+                # A short folder name (l01..l17, e01): the full test name made paths of planted trees inside the root
+                # (repo_check self-test ADR copies) pass Windows' 260-character limit; the old private folder
+                # <build>/temp_leak/tmp had the same length as <build>/test-temp/l01.
+                list(FIND _want "${_t}" _idx)
+                if(_idx LESS 0)
+                    list(FIND _want_ext "${_t}" _idx)
+                    set(_prefix e)
+                else()
+                    set(_prefix l)
+                endif()
+                math(EXPR _idx "${_idx} + 1")
+                if(_idx LESS 10)
+                    set(_idx "0${_idx}")
+                endif()
+                set(_root "${CMAKE_BINARY_DIR}/test-temp/${_prefix}${_idx}")
+                file(WRITE "${CMAKE_BINARY_DIR}/temp-leak/${_t}.root" "${_root}\n")
                 file(MAKE_DIRECTORY "${_root}")
                 set_property(TEST "${_t}" DIRECTORY "${dir}" APPEND PROPERTY ENVIRONMENT
                              "TEMP=${_root}" "TMP=${_root}" "TMPDIR=${_root}")
