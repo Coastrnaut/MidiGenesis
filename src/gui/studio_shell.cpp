@@ -127,15 +127,10 @@ public:
         QSize m = QScrollArea::minimumSizeHint();
         if (!row_) return m;
         int margins = 0;
-#ifndef Q_OS_MACOS
-        // macOS (Mac row MG-1075/1077): its taller buttons and margins made this minimum set the window minimum to
-        // 1280x726. There the minimum is the row alone: focusing the control still scrolls it fully into view (FR-005),
-        // only the content margins scroll. Windows and Linux keep the margins, so their layout is unchanged.
         if (widget() && widget()->layout()) {
             const QMargins cm = widget()->layout()->contentsMargins();
             margins = cm.top() + cm.bottom();
         }
-#endif
         m.setHeight(row_->sizeHint().height() + margins + 2 * frameWidth());
         return m;
     }
