@@ -5,7 +5,8 @@ only these fields of every request of the study's model id, pooled, with no stat
 outcome filter:
   output_tokens  the "output_tokens" field of the request's result line;
   latency_ms     the "wall_ms" field of the same result line (the wire log's name for the request's latency);
-  effort         the "effort" field of the request's dispatch line, "absent" when the line has none.
+  effort         the "effort" field of the request's dispatch line, "absent" when the line has none (never
+                 inferred from any other field or file; research ruling 139 item 4).
 To find those it also reads, per line, only "event" (dispatch or result), "id" (pairs a result with its dispatch)
 and, on dispatch lines, "model" (the study's model id). No other field is read.
 

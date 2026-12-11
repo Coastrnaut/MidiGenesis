@@ -98,6 +98,7 @@ def build(root, negative):
     if negative:
         files["midi/M0/s4/wire.jsonl"] = wire(1, 1, 1)  # frozen binary, no key snapshot
         files["evidence/MG-1000/20261211T003829Z/wire.jsonl"] = wire(1, 1, 1)  # after the freeze, in no lane
+        files["midi/M1/y/wire.jsonl"] = wire(1, 1, 1)  # ring lane, no binary in any record
     for path, text in files.items():
         write(root, path, text)
     git = ["git", "-C", root, "-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "-c", "core.autocrlf=false"]
@@ -130,14 +131,14 @@ def main():
     record = open(results + "/roots.txt", encoding="utf-8").read()
     pairs = record.split("\n\n")[0].splitlines()[1:]
     want = [
-        "(a) key ring lane (frozen binary on a ring key): midi/M0/s1; rc1-supp/RR/RR-2; rc1-supp/RR/RR-2-a2; rp031/stage2/c-P001",
+        "(a) key ring lane (frozen binary): midi/M0/s1; midi/M0/s2; rc1-supp/RR/RR-2; rc1-supp/RR/RR-2-a2; rp031/stage2/c-P001",
         "(b) lane O: midi/O/p01_lofi-1_s1_O",
         "(c) lane P1: midi-production/P1/r001_p1-0001_s1",
         "(d) lane E44-r2-analysis (rc1/offline): rc1/offline/E44-r2-analysis/x",
-        "(d) lane MIDI M0..M6 (not the frozen ring): midi/M0/s2; midi/M0/s3",
+        "(d) lane MIDI M0..M6 (not the frozen ring): midi/M0/s3",
         "(d) lane P2 (O-ext): midi/O-ext/p01_p2-001_s1_O",
         "(d) lane P5: midi-production/P5/r01",
-        "(d) lane T2 (not the frozen ring): midi/T2/house-1_s1",
+        "(d) lane T2 (reserve build 8555d5e46; research ruling 139): midi/T2/house-1_s1",
         "(d) lane reserve-build 8555d5e46 (defaults-identity, local dispatch included): reserve-build/8555d5e46/defaults-identity/absent/out",
         "(d) lane reserve-build v2-evidence: reserve-build/v2-evidence/ref-8555/s1/out",
     ]
@@ -146,7 +147,10 @@ def main():
     if pairs != want:
         print("\n".join(pairs))
     check("class (a) cites binary and key fields", "(a) midi/M0/s1 [1 records; binary %s from midi/operator-binary.log (binary_sha256, --out midi/M0/s1); key key-3 from midi/M0/before-s1.json (key ring active)]" % FROZEN in record)
-    check("frozen binary on key-4 is not (a)", "key key-4 from midi/M0/before-s2.json" in record and "midi/M0/s2" not in pairs[0])
+    check("(a) needs only the frozen binary: key-4 run is (a) with its key cited",
+          "(a) midi/M0/s2 [1 records; binary %s" % FROZEN in record and "key key-4 from midi/M0/before-s2.json" in record)
+    check("(d) key not recorded is flagged with the files searched",
+          "flag: KEY NOT RECORDED: midi-production/P5/r01 (searched midi-production/P5/r01-spend-before.json," in record)
     check("x38 outside with the ruling's reason", "outside every class: x38 (ran 2026-12-08, before the freeze)" in record)
     check("counted 16 records, 1 late", "counted 16 in 16 run folders, at or after T_cut 1" in record)
 
@@ -175,9 +179,16 @@ def main():
     build(repo, negative=True)
     rc, _ = run("roots_record.py", "--repo", repo, "--lanes", lanes, "--t-cut", T_CUT, "--out", results + "/neg-roots.txt")
     neg = open(results + "/neg-roots.txt", encoding="utf-8").read()
-    check("negative roots record INVALID, exit 1", rc == 1 and " INVALID" in neg.splitlines()[0])
-    check("NO RUN MANIFEST for the frozen-binary run without a key", "problem: NO RUN MANIFEST: midi/M0/s4" in neg)
-    check("post-freeze evidence file is UNCLASSIFIED, not outside", "problem: UNCLASSIFIED: evidence/MG-1000/20261211T003829Z" in neg)
+    negative_pairs = neg.split("\n\n")[0].splitlines()
+    check("missing run records classify, never invalidate: exit 0", rc == 0 and " INVALID" not in negative_pairs[0])
+    check("frozen binary without a key snapshot is (a), key flagged with files searched",
+          "midi/M0/s4" in negative_pairs[1] and "flag: KEY NOT RECORDED: midi/M0/s4 (searched midi/M0/s4-spend-before.json," in neg)
+    check("ring run without a binary is (d) binary not recorded, files searched listed",
+          "(d) lane MIDI M0..M6 (binary not recorded): midi/M1/y" in negative_pairs
+          and "flag: BINARY NOT RECORDED: midi/M1/y (searched midi/operator-binary.log, rc1-supp/operator-binary.log)" in neg)
+    check("post-freeze file in no lane is classed (d), not outside",
+          "(d) lane unlisted evidence/MG-1000 (binary not recorded): evidence/MG-1000/20261211T003829Z" in negative_pairs
+          and "flag: UNLISTED LANE: evidence/MG-1000/20261211T003829Z" in neg)
     with open(os.path.join(repo, "midi/O/p01_lofi-1_s1_O/wire.jsonl"), "a", encoding="utf-8") as f:
         f.write("tampered\n")
     rc, _ = run("manifest.py", "--repo", repo, "--roots", results + "/roots.txt", "--t-cut", T_CUT, "--out", results + "/neg-manifest.txt")

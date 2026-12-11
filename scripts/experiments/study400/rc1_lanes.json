@@ -1,7 +1,7 @@
 {
-  "about": "RC1 lanes for the design v7.1 section 21 item 1 roots rule (b194-C1) under research ruling 137, read by roots_record.py. Writer: EL. Folders are relative to the MidiGenesis-out repository; a * matches inside one folder name only; the first lane whose pattern matches a run folder owns it. class \"ring\" = decided per run by binary and key (ring_rule); any other class is fixed. Same-cell reruns (-a2 and later) sit in the lanes' own folders.",
+  "about": "RC1 lanes for the design v7.1 section 21 item 1 roots rule (b194-C1) under research rulings 137 and 139, read by roots_record.py. Writer: EL. Folders are relative to the MidiGenesis-out repository; a * matches inside one folder name only; the first lane whose pattern matches a run folder owns it. class \"ring\" = decided per run by its binary (ring_rule); any other class is fixed. Same-cell reruns (-a2 and later) sit in the lanes' own folders.",
   "ring_rule": {
-    "name": "key ring lane (frozen binary on a ring key)",
+    "name": "key ring lane (frozen binary)",
     "frozen_binary_sha256": "379ee27670b00a1c5a4f3a5a7b975aa7100b87c2ead18271a77935de61eeb741",
     "source": "frozen build 3190b5597, manifest cddd8b152: the expected= field of rc1-supp/operator-binary.log",
     "ring_keys": ["key-1", "key-2", "key-3", "key-5"]
@@ -26,7 +26,7 @@
      "named_by": "MidiGenesis-out reserve-build/8555d5e46/README.md (research ruling 137 item 3)"},
     {"lane": "E44-r2-analysis", "class": "(d)", "name": "lane E44-r2-analysis (rc1/offline)", "folders": ["rc1/offline/E44-r2-analysis"],
      "named_by": "C:/GIT/MidiGenesis-tmp/e44-analysis.sh (rc1/offline) (research ruling 137 item 3)"},
-    {"lane": "T2", "class": "ring", "folders": ["midi/T2"],
+    {"lane": "T2", "class": "(d)", "name": "lane T2 (reserve build 8555d5e46; research ruling 139)", "folders": ["midi/T2"],
      "binary_record": {"file": "reserve-build/8555d5e46/bin-manifest.sha256", "line_has": "mg_qt_tests.exe"},
      "named_by": "C:/GIT/MidiGenesis-tmp/t2run.sh (midi/T2; 'on the reserve build 8555d5e46')"},
     {"lane": "RP-031 stage 1", "class": "ring", "folders": ["rp031/stage1"],
