@@ -36,3 +36,4 @@
 - Code locations cited in the Input and user-story context (file:line) describe today's behaviour for reviewers; the
   requirements themselves state behaviour only.
 - Validated in one pass after specify; no clarification markers. Re-checked after clarify (16/16). Re-checked after the research answer of design v6.9 §13 (16/16).
+- Re-checked after the checklist review fixes (FR-004, FR-006, FR-009..FR-011, SC-002): 16/16; FR-010/FR-011 are measurable through `ne6.guards`.
