@@ -27,6 +27,21 @@ fall into five kinds:
    (`docs/lab/engineering/rounds/round6/...`, `tests/repo_check/drivers/r6-269-tool-check.cmake`).
 5. Other meanings (`[math]::Round(`, "round like it", `ROUND_TRIP`, "round trip", "fix round F1").
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: What is the new name of the persisted schema string `mg.r8.integration/1`? → A: `mg.integration/2`. Writers use
+  the new string; readers accept both; one planted old-string file is loaded by a test.
+- Q: How is a comment reworded when the round wording has no MG id beside it (for example "C48-1 (Round 7, ...)" or
+  "fix round F1")? → A: Keep the chore or fix id (C48-1, F1), drop the round words, and add the MG id from the ledger
+  where one is recorded; never invent an id.
+- Q: Where do renamed test-program sub-commands get their old -> new rows? → A: In MG-1165's name map, as rows of kind
+  `subcommand` beside its `test` rows (one map for every evidence key); the old sub-command stays an alias, so recorded
+  commands still run.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are engineers reading the build and CI files, and the three CIs and the gate, which must behave exactly as
@@ -76,7 +91,7 @@ green.
   same change as or after MG-1165; until then they stay counted by the ratchet.
 - A ctest regex that names an old test must select the same tests after the rename; the plan compares the selected
   name lists before and after for every such regex.
-- Persisted schema strings (`mg.r8.integration/1`): a new version without a round marker is written, the old one is
+- Persisted schema strings (`mg.r8.integration/1`): writers move to `mg.integration/2`, the old one is
   still read, and a test loads a file with the old string.
 - Paths of kept records (docs/lab/engineering/rounds/..., registration paths) stay as they are; MG-1195 moves records
   and repoints these readers.
@@ -87,12 +102,13 @@ green.
 ### Functional Requirements
 
 - **FR-001**: Round wording and round-plan ids in comments (kind 1) in cmake/*.cmake (including cmake/owner/),
-  CMakePresets.json, the root CMakeLists.txt and .github/** MUST be removed or reworded; MG ids MUST be kept.
+  CMakePresets.json, the root CMakeLists.txt and .github/** MUST be removed or reworded; MG ids and chore or fix ids
+  (C48-1, F1) MUST be kept, and a ledger-recorded MG id MAY be added; no id is invented.
 - **FR-002**: Test names (kind 2) and test-program sub-command names (kind 3) MUST change only by MG-1165's old -> new
   map; every renamed sub-command keeps its old name as an alias; each ctest regex selects the same test list before
   and after.
-- **FR-003**: Persisted schema strings with a round marker MUST move to a new version without one; readers MUST accept
-  the old version, proven by a test that loads an old-version file.
+- **FR-003**: The persisted schema string `mg.r8.integration/1` MUST become `mg.integration/2` for writers; readers
+  MUST accept both, proven by a test that loads an old-string file.
 - **FR-004**: Paths of kept records and registration paths (kind 4) MUST NOT change here; they stay allow-listed.
 - **FR-005**: Other meanings (kind 5) MUST be classified `other-meaning` by MG-1184's phrase list (adding `round_trip`
   and `[math]::Round(` if not already there), not reworded.
@@ -103,7 +119,8 @@ green.
 
 ### Key Entities
 
-- **Sub-command map row**: old test-program sub-command, new name (old kept as alias).
+- **Sub-command map row**: kind `subcommand`, old test-program sub-command, new name (old kept as alias), held in
+  MG-1165's name map.
 
 ## Success Criteria *(mandatory)*
 
