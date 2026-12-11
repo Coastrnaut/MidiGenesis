@@ -1,9 +1,9 @@
 # Machine-wide build token (owner 2026-12-05, throughput approval C).
 #
 # Up to 7 agents may run at once, but at most SLOTS (default 4) of them may run a `cmake --build` at the same time, and
-# at most 3 a `ctest` run (POOL=test, below). An agent runs those commands through this wrapper:
+# at most 3 a `ctest` run (POOL=test, below), plus 2 short runs in the quick pool (POOL=quick, below). An agent runs those commands through this wrapper:
 #
-#   cmake [-DPOOL=build|test] [-DSLOTS=4] [-DGATE_SLOTS=3] [-DMODE=wait|try] [-DMAX_WAIT=1800] [-DTOKEN_DIR=<dir>] -P cmake/build_token.cmake -- <command> [args...]
+#   cmake [-DPOOL=build|test|quick] [-DQUICK_LIMIT=900] [-DSLOTS=4] [-DGATE_SLOTS=3] [-DMODE=wait|try] [-DMAX_WAIT=1800] [-DTOKEN_DIR=<dir>] -P cmake/build_token.cmake -- <command> [args...]
 #
 # The wrapper takes one of SLOTS token files with file(LOCK ... GUARD PROCESS), runs the command with its output
 # passed through, and exits with the command's exit code. The operating system releases the lock when this process
@@ -42,6 +42,12 @@
 # default 2 from MG_TEST_TOKEN_GATE_SLOTS, job runner copy job-run-test-N.exe. The pools never block each other, so a
 # long test tail no longer keeps builds waiting (measured 2026-12-07: four test runs held the tokens at 28% CPU while
 # four builds waited). gate.lock limits both pools; the gate takes neither and never waits.
+#
+# Quick pool (owner 2026-12-10 ~20:00 EST, lead session, "Yes, add it"): -DPOOL=quick is a third pool for short
+# targeted ctest runs (agent feature tests, research's governance/docs checks): quick-N.lock, SLOTS default 2, job
+# runner copy job-run-quick-N.exe. gate.lock does not reduce it. The time limit is enforced, not trusted: the command
+# is killed after QUICK_LIMIT seconds of wall time (default and maximum 900; a lower value is allowed) and the wrapper
+# exits 124 with a message, so long runs cannot hide in this pool. The job runner ends the whole process tree.
 #
 # TOKEN_DIR defaults to the MG_BUILD_TOKEN_DIR environment variable, otherwise to .claude/worktrees/build-tokens
 # beside the main checkout (found from the git common directory), so every slot shares the same tokens.
@@ -105,8 +111,25 @@ elseif(POOL STREQUAL "test")
     set(_default_slots 3)
     set(_gate_env MG_TEST_TOKEN_GATE_SLOTS)
     set(_default_gate_slots 2)
+elseif(POOL STREQUAL "quick")
+    set(_file_prefix "quick")
+    set(_runner_prefix "job-run-quick")
+    set(_noun "quick token")
+    set(_default_slots 2)
+    set(_gate_env "")
+    set(_default_gate_slots 0)  # 0: gate.lock does not reduce this pool
 else()
-    message(FATAL_ERROR "build_token: POOL must be build or test, got '${POOL}'")
+    message(FATAL_ERROR "build_token: POOL must be build, test or quick, got '${POOL}'")
+endif()
+set(_limit_args "")
+if(POOL STREQUAL "quick")
+    if(NOT DEFINED QUICK_LIMIT OR QUICK_LIMIT STREQUAL "")
+        set(QUICK_LIMIT 900)
+    endif()
+    if(NOT QUICK_LIMIT MATCHES "^[1-9][0-9]*$" OR QUICK_LIMIT GREATER 900)
+        message(FATAL_ERROR "build_token: QUICK_LIMIT must be a whole number of seconds from 1 to 900, got '${QUICK_LIMIT}'")
+    endif()
+    set(_limit_args TIMEOUT ${QUICK_LIMIT})
 endif()
 if(NOT DEFINED SLOTS OR SLOTS STREQUAL "")
     set(SLOTS ${_default_slots})
@@ -114,7 +137,9 @@ endif()
 if(NOT SLOTS MATCHES "^[1-9][0-9]*$")
     message(FATAL_ERROR "build_token: SLOTS must be a positive integer, got '${SLOTS}'")
 endif()
-if(NOT DEFINED GATE_SLOTS OR GATE_SLOTS STREQUAL "")
+if(POOL STREQUAL "quick")
+    set(GATE_SLOTS ${SLOTS})  # not reduced under gate.lock (owner 2026-12-10)
+elseif(NOT DEFINED GATE_SLOTS OR GATE_SLOTS STREQUAL "")
     set(GATE_SLOTS "$ENV{${_gate_env}}")
 endif()
 if(GATE_SLOTS STREQUAL "")
@@ -242,7 +267,13 @@ elseif(NOT JOB_RUNNER STREQUAL "OFF")
     endif()
 endif()
 
-execute_process(COMMAND ${_run} RESULT_VARIABLE _rc)
+execute_process(COMMAND ${_run} RESULT_VARIABLE _rc ${_limit_args})
+if(POOL STREQUAL "quick" AND NOT _rc MATCHES "^[0-9]+$" AND _rc MATCHES "timeout")
+    message(STATUS "build_token: quick pool limit: the command ran longer than ${QUICK_LIMIT} s and was stopped; "
+                   "run long tests through -DPOOL=test instead")
+    message(STATUS "build_token: ${_noun} ${_token}/${SLOTS} released (exit 124)")
+    cmake_language(EXIT 124)
+endif()
 message(STATUS "build_token: ${_noun} ${_token}/${SLOTS} released (exit ${_rc})")
 if(NOT _rc MATCHES "^[0-9]+$")
     message(STATUS "build_token: command did not run: ${_rc}")
