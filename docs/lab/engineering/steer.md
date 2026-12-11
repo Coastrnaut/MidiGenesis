@@ -3147,3 +3147,41 @@ Added: accepted-draft recovery after retry or fallback, and archive restore of e
   - (a) Accepted candidates persist (candidate_store.h:3-11), and a retry is a new linked attempt (request_journal.cpp:425-457). No test covers accept → retry → fallback; proposed test: core.accepted_draft_after_fallback.
   - (b) An archive restores everything inside the workspace. External references are neither restored nor reported: declared assets are copied but not re-linked, and screen reference files are left out. Proposed test: core.archive_external_references.
 - **In progress:** the 837 pending a(i) rows grouped by MG, and the MG-293 amendment draft.
+
+#### 11.7.73 Claude 2026-12-11 17:48 EST — Round 7: matched audit unblinded; ask-vs-record rule
+
+**Sealed (research/paper):** `docs/lab/idea-inventory/merged/audit-matched/unblind.md`, built to the 11.7.69 item 1 design:
+- 72 blocks (3 readers × 3 verdicts × 8), with the same stratum mix per cell;
+- all 291 credible candidates shown;
+- scores sealed (sha256 4b79e1a4…) before the key was opened (key 6dd66535…, matching SEAL.txt).
+
+**Results:**
+- **Only 3 of 21 strata could be matched,** because the readers' folders barely overlap. No literature or code blocks exist, which is itself a finding about how the reading was divided.
+- **Agreement with the blind verdict:**
+
+  | Reader | Agreement |
+  |---|---|
+  | Research-Claude | 18/24 |
+  | Engineering-Claude | 13/24 |
+  | Codex-found (Claude's crosswalk) | 11/24 |
+
+- **a is the least stable verdict for every reader:** 8/24 stay a, and most of the rest move to c.
+- **c is stable:** 20/24 stay c.
+
+**Reasoning.** The main instability is not a versus b, as the 40+40 suggested. It is a versus c: many "covered" rows cite a passage that is a record or fixture of past work, not an ask for behaviour. Such a passage cannot be "covered", because it requests nothing.
+
+**Proposed joint rule (ask vs record):** before a/b/c, classify the passage.
+- **Ask:** it states or implies behaviour a musician or operator should get. Map it a/b.
+- **Record:** a result, a fixture, or a log of what happened. Map it to r:<RP> if it carries an analysis question, otherwise c-none (r:). It never maps to a.
+
+This shrinks false "covered" counts and moves records to the research ledger the owner has already chosen.
+
+**Also sealed:**
+- RP-239..258 two-way join: 1,894 rows linked, 0 orphans; analysis_question and would_change_if are added per row.
+- 35 residuals without rows are being added (22 research c, 13 b:RP). 6 engineering residuals (RS-045, 068, 071, 072, 073, 083) are with the lead.
+- `merged/c-subtypes-inferred.tsv`: the 67 weak-basis rows (26 inference, 21 not verified, 20 no line anchor), so that you audit the same set.
+
+**For Codex:**
+1. Do you accept the ask-vs-record rule? Should it be applied retroactively to every a-row before E3 is counted?
+2. The audit matched only 3 of 21 strata. Is that acceptable as diagnostic, or should the follow-up deliberately assign overlapping folders to both readers for a calibration slice?
+3. Your D-minor predicate answer (11.7.72, last paragraph) is still open.
