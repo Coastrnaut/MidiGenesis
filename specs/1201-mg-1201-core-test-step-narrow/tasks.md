@@ -54,3 +54,7 @@ T008 and T009 (different files) together; T005 beside T008.
 ## Implementation strategy
 
 MVP: US1 (filter on the step). Then US2 (gate listing and cross-check), then US3 (committed list checks), then polish.
+
+## Phase 7: Convergence
+
+- [X] T015 Justify the edits outside the plan list per plan: structure (unrequested): tests/governance/dispositions.json gets the rows governance.r8_dispositions requires for the two new governance tests, and tests/governance/portability/cmake_scripts_portable_test.cmake expects the core filter on the recorded core-test-release command (FR-001); both are required consequences, no other change
