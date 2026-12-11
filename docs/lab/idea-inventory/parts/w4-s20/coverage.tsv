@@ -6,3 +6,4 @@ docs/lab/paper/evidence/literature/review-round15-stats.json	19033	2dd6433f11769
 docs/lab/paper/evidence/literature/review-round15-systems.json	24400	61fe8752692744dca520221ac8c708c76f2875f765b279c9a71435812a5a6fbd	yes (multi-line JSON as committed, 274 lines, every line read)	7
 docs/lab/paper/evidence/literature/review-round16-cc.json	26821	3f97aff4fd6213fe4fda5ef563488843043f92164596ee8f6c5a4d4bf9475c8f	yes (multi-line JSON as committed, 64 lines, long one-record lines read in full)	5
 docs/lab/paper/evidence/literature/review-round16-daw.json	23160	3cda2b368ab97ebd07e38f466879c1a114955f220c746b733e30fd22781af8f2	yes (multi-line JSON as committed, 285 lines, every line read)	7
+docs/lab/paper/evidence/literature/review-round16-law.json	28203	ff674dc2147e4dff178e083a3a811a1299dfc2ef87e0ecbc327a6b1431361741	yes (multi-line JSON as committed, 369 lines, every line read)	4
