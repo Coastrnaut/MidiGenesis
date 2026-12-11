@@ -120,6 +120,7 @@ def build(root, negative):
         files["evidence/MG-1000/20261211T003829Z/wire.jsonl"] = wire(1, 1, 1)  # after the freeze, in no lane
         files["midi/M1/y/wire.jsonl"] = wire(1, 1, 1)  # ring lane, no binary in any record
         files["evidence/MG-375/regen-20261210T170000Z/wire.jsonl"] = wire(1, 1, 1)  # ruling 144 item 3: after the freeze -> (d)
+        files["evidence/MG-642/regen-20261208T120000Z/wire.jsonl"] = wire(1, 1, 1, utc="2026-12-08T12:00:00")  # no offset
     for path, text in files.items():
         write(root, path, text)
     write(root, ".gitattributes", "* -text\n")
@@ -185,27 +186,58 @@ def extraction_cases(root, results, records):
         "b/wire.jsonl": wire(1, 55555, 555555, utc="2026-12-11T06:00:00Z") + wire(2, 2100, 21000),
         # a line with no timestamp cuts the file there: it and the 2 rows after it are left out
         "c/wire.jsonl": wire(1, 2200, 22000) + '{"event": "note"}\n' + wire(2, 44444, 444444),
+        # runbook v3 item 4: a utc with no offset is unreadable: the file is cut there (2 rows), no crash
+        "e/wire.jsonl": wire(1, 2300, 23000) + wire(2, 33333, 333333, utc="2026-12-10T17:00:00"),
+        # runbook v3 item 6: a null effort counts as "absent"
+        "f/wire.jsonl": wire(1, 2400, 24000).replace('"max_tokens": 3000', '"max_tokens": 3000, "effort": null', 1),
+        # ruling 146: a build outside the allow-list: output_tokens used, latency absent and counted by build
+        "g/wire.jsonl": wire(1, 2500, 77777),
+        # ruling 145 both labels: model label-model, 8 answered + 1 timeout + 1 cancel = 2/10 -> p90 and p99 labelled
+        "d/wire.jsonl": "".join(wire(i, 10, 100 * i, model="label-model") for i in range(1, 9))
+                        + wire(9, 0, 9, model="label-model", kind="timeout") + wire(10, 0, 9, model="label-model", kind="cancelled"),
     }
     for path, text in files.items():
         write(repo, path, text)
     write(repo, ".gitattributes", "* -text\n")
     commit(repo, OLD, "extraction cases")
     rev = git_out(repo, "rev-parse", "HEAD").strip()
+    roots = "Writer: EL. fixture roots record\n(a) r: a; b; c; d; e; f; g\n\n" + "".join(
+        "  (a) %s [1 records; binary x from y; key key-3 from z; build %s]\n" % (f, "0a05f7f21" if f == "g" else "3190b5597")
+        for f in "abcdef") + "  (a) g [1 records; binary x from y; key key-3 from z; build 0a05f7f21]\n"
+    with open(results + "/roots-extract.txt", "w", encoding="utf-8", newline="\n") as f:
+        f.write(roots)
+    roots_ref = commit_record(records, results + "/roots-extract.txt", "roots-extract.txt")
+    roots_sha = hashlib.sha256(roots.encode("utf-8")).hexdigest()
     rows = ["%s  2026-12-10T17:00:00Z  %s" % (hashlib.sha256(text.encode("utf-8")).hexdigest(), path) for path, text in sorted(files.items())]
     with open(results + "/manifest-extract.txt", "w", encoding="utf-8", newline="\n") as f:
-        f.write("Manifest (fixture, hand-written for the extraction cases)\n# output repository: %s at pinned commit %s\n# T_cut: %s\n%s\n"
-                % (repo, rev, T_CUT, "\n".join(rows)))
+        f.write("Manifest (fixture, hand-written for the extraction cases)\n# roots record: %s in %s, sha256 (git blob) %s\n"
+                "# output repository: %s at pinned commit %s\n# T_cut: %s\n%s\n" % (roots_ref, records, roots_sha, repo, rev, T_CUT, "\n".join(rows)))
     rc, out = extract(records, repo, results + "/manifest-extract.txt", MODEL, results + "/profile-extract.json")
     prof = json.load(open(results + "/profile-extract.json", encoding="utf-8"))
     cut = prof["log"]["time_cut"]
-    check("extraction cases exit 0, n = 23 (21 + b's 1 + c's 1)", rc == 0 and prof["n"] == 23)
+    check("extraction cases exit 0, n = 26 (a 21, b 1, c 1, e 1, f 1, g 1; d is another model)", rc == 0 and prof["n"] == 26)
+    check("runbook v3 item 4: utc with no offset is unreadable: file cut there, no crash",
+          33333 not in prof["output_tokens"].values() and "e/wire.jsonl" in prof["log"]["time_cut"]["files_affected"])
+    check("runbook v3 item 6: a null effort counts as absent", prof["effort_counts"] == {"absent": 26})
+    check("ruling 146: build outside the allow-list: tokens used, latency absent, counted by build",
+          prof["log"]["latency_ms_mapping"]["result_rows_absent_by_build"] == {"0a05f7f21": 1}
+          and 77777 not in prof["latency_ms"].values() and prof["log"]["files_by_build"] == {"0a05f7f21": 1, "3190b5597": 6}
+          and prof["log"]["latency_ms_mapping"]["source_by_build"]["0a05f7f21"] == "not traced; latency_ms absent")
+    check("runbook v3 item 8: the latency source is listed per build commit",
+          prof["log"]["latency_ms_mapping"]["source_by_build"]["3190b5597"].startswith("tests/tools/real_validation.cpp")
+          and prof["log"]["latency_ms_mapping"]["builds_allowed"] == ["3190b5597"])
+    rc, _ = extract(records, repo, results + "/manifest-extract.txt", "label-model", results + "/profile-labels.json")
+    labels = json.load(open(results + "/profile-labels.json", encoding="utf-8"))
+    check("ruling 145: 2 of 10 latency rows timeouts/cancels (20%): p90 and p99 labelled lower bound",
+          rc == 0 and labels["latency_timeouts_and_cancels_excluded"] == 2
+          and labels["latency_ms"]["labels"] == {"p99": "lower bound (timeouts excluded)", "p90": "lower bound (timeouts excluded)"})
     check("ruling 144 item 2: a line after T_cut is left out (its values unused)",
           55555 not in prof["output_tokens"].values() and 555555 not in prof["latency_ms"].values())
     check("ruling 144 item 2: no timestamp cuts the file at that line (later rows unused)",
           44444 not in prof["output_tokens"].values() and 444444 not in prof["latency_ms"].values())
     check("ruling 144 item 2: the log and the printout give lines left out (2 + 3) and files affected",
-          cut == {"t_cut": "2026-12-11T00:00:00-05:00", "lines_left_out": 5, "files_affected": ["b/wire.jsonl", "c/wire.jsonl"]}
-          and "time cut: 5 lines left out; files affected: b/wire.jsonl, c/wire.jsonl" in out)
+          cut["lines_left_out"] == 7 and cut["files_affected"] == ["b/wire.jsonl", "c/wire.jsonl", "e/wire.jsonl"]
+          and "time cut: 7 lines left out; files affected: b/wire.jsonl, c/wire.jsonl, e/wire.jsonl" in out)
     check("ruling 145: 1 timeout of 22 latency rows (4.5%): p99 labelled lower bound, p90 not",
           prof["latency_timeouts_and_cancels_excluded"] == 1
           and prof["latency_ms"]["labels"] == {"p99": "lower bound (timeouts excluded)"})
@@ -321,14 +353,16 @@ def main():
     published = json.dumps({k: v for k, v in profile.items() if k != "log"})
     check("ruling 144 item 2: event, id and model only select; never published",
           not any('"%s"' % f in published for f in ("event", "id", "model")) and MODEL not in published)
-    check("ruling 145: timeouts and cancels counted beside n (2 of 17 latency rows): p90 and p99 labelled lower bound",
-          profile["latency_timeouts_and_cancels_excluded"] == 2
-          and profile["latency_ms"]["labels"] == {"p99": "lower bound (timeouts excluded)", "p90": "lower bound (timeouts excluded)"})
+    check("ruling 146: rows of builds outside the allow-list counted by build, not in latency",
+          profile["log"]["latency_ms_mapping"]["result_rows_absent_by_build"] == {"65bcd68d7": 3, "8555d5e46": 1, "not recorded": 6}
+          and profile["latency_timeouts_and_cancels_excluded"] == 0 and "labels" not in profile["latency_ms"])
+    check("ruling 146: each row's build recorded from the roots record",
+          profile["log"]["files_by_build"] == {"3190b5597": 8, "65bcd68d7": 3, "8555d5e46": 2, "not recorded": 3})
     check("extraction n = 18 requests of the model (local model left out; excluded-latency requests still counted)", profile["n"] == 18)
     check("extraction nearest-rank percentiles (output_tokens, failed requests included)",
           profile["output_tokens"] == {"p50": 1000, "p90": 2000, "p99": 3000})
     check("ruling 143: latency_ms := wall_ms of answered result rows",
-          {k: profile["latency_ms"][k] for k in ("p50", "p90", "p99")} == {"p50": 21000, "p90": 30000, "p99": 40000})
+          {k: profile["latency_ms"][k] for k in ("p50", "p90", "p99")} == {"p50": 20000, "p90": 40000, "p99": 40000})
     check("ruling 143 exclusion: failed_before_sending row (wall_ms 1) left out of latency", profile["latency_ms"]["p50"] != 1 and 1 not in profile["latency_ms"].values())
     check("ruling 143 exclusion: timeout row (wall_ms 999999) left out of latency", 999999 not in profile["latency_ms"].values())
     check("ruling 143 exclusion: cancelled row (wall_ms 888888) left out of latency", 888888 not in profile["latency_ms"].values())
@@ -386,8 +420,11 @@ def main():
           "(d) lane unlisted evidence/MG-1000 (binary not recorded): evidence/MG-1000/20261211T003829Z" in negative_pairs
           and "flag: UNLISTED LANE: evidence/MG-1000/20261211T003829Z" in neg)
     check("ruling 144 item 3: MG-375 records after the freeze -> (d), flagged",
-          "(d) lane evidence MG-286/MG-375/MG-642 (records not before the freeze): evidence/MG-375/regen-20261210T170000Z" in negative_pairs
+          "(d) lane evidence MG-286/MG-375/MG-642 (records not before the freeze): evidence/MG-375/regen-20261210T170000Z" in neg
           and "flag: OUTSIDE ENTRY NOT SHOWN BEFORE THE FREEZE: evidence/MG-375/regen-20261210T170000Z" in neg)
+    check("runbook v3 item 4: utc with no offset in an outside entry -> (d), flagged, no crash",
+          "(d) lane evidence MG-286/MG-375/MG-642 (records not before the freeze): evidence/MG-375/regen-20261210T170000Z; evidence/MG-642/regen-20261208T120000Z" in negative_pairs
+          and "has no readable utc time" in neg)
     extraction_cases(root, results, records)
     print("%d checks failed" % len(failures))
     return 1 if failures else 0

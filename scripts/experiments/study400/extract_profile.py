@@ -52,6 +52,7 @@ import subprocess
 import sys
 
 FIELDS = ("output_tokens", "latency_ms", "effort")
+LATENCY_BUILDS = ("3190b5597",)  # research ruling 146: builds whose wall_ms is traced; others publish "absent"
 LATENCY_SOURCE = ("tests/tools/real_validation.cpp:472-474,517 at 3190b5597: one non-streamed HTTP POST, client-side"
                   " end-to-end (DNS/TLS/JSON included), retries and rollover outside the timer")
 LATENCY_EXCLUDED_KINDS = ("timeout", "cancelled")
@@ -82,11 +83,25 @@ def is_number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
+def read_builds(manifest_text):
+    """Run folder -> build commit, from the roots record the manifest names (checked against its blob sha256)."""
+    found = re.search(r"^# roots record: (\S+) in (.+), sha256 \(git blob\) ([0-9a-f]{64})$", manifest_text, re.MULTILINE)
+    blob = git(found.group(2), "cat-file", "blob", found.group(1))
+    if hashlib.sha256(blob).hexdigest() != found.group(3):
+        fail("the roots record differs from the sha256 the manifest names")
+    builds = {}
+    for line in blob.decode("utf-8").splitlines():
+        if line.startswith("  (") and "; build " in line:
+            builds[line.split()[1]] = line.rsplit("; build ", 1)[1].rstrip("]")
+    return builds
+
+
 def line_time(raw):
     """The line's own "utc" timestamp, or None when the line has none that can be read."""
     try:
         line = json.loads(raw)
-        return datetime.datetime.fromisoformat(line["utc"].replace("Z", "+00:00")), line
+        stamp = datetime.datetime.fromisoformat(line["utc"].replace("Z", "+00:00"))
+        return (stamp, line) if stamp.tzinfo is not None else (None, None)  # no UTC offset: unreadable
     except (ValueError, KeyError, TypeError, AttributeError):
         return None, None
 
@@ -124,7 +139,11 @@ def main():
 
     values = {"output_tokens": [], "latency_ms": []}
     effort, n = {}, 0
+    builds = read_builds(text)
+    files_by_build, absent_by_build = {}, {}
     for sha, _added, path in listed:
+        build = builds.get(path.rpartition("/")[0], "not recorded")
+        files_by_build[build] = files_by_build.get(build, 0) + 1
         data = git(a.repo, "cat-file", "blob", "%s:%s" % (rev, path))
         if hashlib.sha256(data).hexdigest() != sha:
             print("listed file does not match the manifest sha256: " + path)
@@ -144,12 +163,15 @@ def main():
                 continue
             if line.get("event") == "dispatch" and line.get("model") == a.model:
                 n += 1
-                value = str(line["effort"]) if "effort" in line else "absent"
+                value = "absent" if line.get("effort") is None else str(line["effort"])  # missing or null
                 effort[value] = effort.get(value, 0) + 1
                 open_requests[line.get("id")] = True
             elif line.get("event") == "result" and open_requests.pop(line.get("id"), None):
                 if is_number(line.get("output_tokens")):
                     values["output_tokens"].append(line["output_tokens"])
+                if build not in LATENCY_BUILDS:  # ruling 146: wall_ms of this build is not traced
+                    absent_by_build[build] = absent_by_build.get(build, 0) + 1
+                    continue
                 latency_excluded = line.get("failed_before_sending") is True or line.get("failure_kind") in LATENCY_EXCLUDED_KINDS
                 if line.get("failed_before_sending") is not True and line.get("failure_kind") in LATENCY_EXCLUDED_KINDS:
                     timeouts_and_cancels += 1
@@ -167,10 +189,15 @@ def main():
             "t_cut": a.t_cut,
             "model": a.model,
             "fields_read": list(FIELDS),
+            "files_by_build": dict(sorted(files_by_build.items())),
             "time_cut": {"t_cut": t_cut.isoformat(), "lines_left_out": left_out, "files_affected": affected},
             "latency_ms_mapping": {
                 "latency_ms": "wall_ms of wire.jsonl event:result rows only (research ruling 143)",
                 "source_and_definition": LATENCY_SOURCE,
+                "builds_allowed": list(LATENCY_BUILDS),
+                "source_by_build": {b: (LATENCY_SOURCE if b in LATENCY_BUILDS else "not traced; latency_ms absent")
+                                    for b in sorted(set(files_by_build) | set(LATENCY_BUILDS))},
+                "result_rows_absent_by_build": dict(sorted(absent_by_build.items())),
                 "excluded": ["result rows with failed_before_sending true", "result rows with failure_kind timeout or cancelled",
                              "every other wall_ms field (song, window or run totals; rows other than event:result)"],
             },

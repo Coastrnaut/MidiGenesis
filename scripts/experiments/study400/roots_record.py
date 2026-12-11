@@ -175,8 +175,10 @@ def records_predate(src, files, instant):
                 continue
             try:
                 stamp = datetime.datetime.fromisoformat(json.loads(raw)["utc"].replace("Z", "+00:00"))
+                if stamp.tzinfo is None:
+                    raise ValueError("no UTC offset")
             except (ValueError, KeyError, TypeError, AttributeError):
-                return False, "a line of %s has no utc time" % path
+                return False, "a line of %s has no readable utc time" % path
             if stamp >= instant:
                 return False, "%s has a line at %s" % (path, stamp.isoformat())
             newest = stamp if newest is None or stamp > newest else newest
@@ -248,7 +250,14 @@ def main():
             flags.append("BINARY NOT RECORDED: %s (%s)" % (run, binary_src))
         if key is None:
             flags.append("KEY NOT RECORDED: %s (%s)" % (run, key_src))
-        cite = "binary %s from %s; key %s from %s" % (binary or "not recorded", binary_src, key or "not recorded", key_src)
+        if binary == ring["frozen_binary_sha256"]:  # research ruling 146: each run's build commit
+            build = ring["frozen_build_commit"]
+        elif binary and lane.get("binary_record", {}).get("build_commit"):
+            build = lane["binary_record"]["build_commit"]
+        else:
+            build = "not recorded"
+        cite = "binary %s from %s; key %s from %s; build %s" % (binary or "not recorded", binary_src, key or "not recorded",
+                                                               key_src, build)
         if lane["class"] in ("(b)", "(c)"):
             target = (lane["class"], lane["name"])
         elif binary == ring["frozen_binary_sha256"]:

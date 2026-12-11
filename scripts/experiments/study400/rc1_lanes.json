@@ -9,7 +9,8 @@
       "key-2",
       "key-3",
       "key-5"
-    ]
+    ],
+    "frozen_build_commit": "3190b5597"
   },
   "lanes": [
     {
@@ -21,7 +22,8 @@
       ],
       "binary_record": {
         "file": "reserve-build/v2-tools-off-65bcd68d7/bin-manifest.sha256",
-        "line_has": "mg_qt_tests.exe"
+        "line_has": "mg_qt_tests.exe",
+        "build_commit": "65bcd68d7"
       },
       "named_by": "C:/GIT/MidiGenesis-tmp/o-run.sh (O=C:/GIT/MidiGenesis-out/midi/O; build 65bcd68d7); docs/lab/engineering/runs/o-protocol.md"
     },
@@ -34,7 +36,8 @@
       ],
       "binary_record": {
         "file": "reserve-build/v2p-streams-0a05f7f21/bin-manifest.sha256",
-        "line_has": "mg_qt_tests.exe"
+        "line_has": "mg_qt_tests.exe",
+        "build_commit": "0a05f7f21"
       },
       "named_by": "C:/GIT/MidiGenesis-tmp/p1b4-run.sh (midi-production/P1; build v2p-streams-0a05f7f21); docs/lab/engineering/runs/p1-protocol.md"
     },
@@ -48,7 +51,8 @@
       ],
       "binary_record": {
         "file": "reserve-build/v2-tools-off-65bcd68d7/bin-manifest.sha256",
-        "line_has": "mg_qt_tests.exe"
+        "line_has": "mg_qt_tests.exe",
+        "build_commit": "65bcd68d7"
       },
       "named_by": "C:/GIT/MidiGenesis-tmp/p2-run.sh (P2=C:/GIT/MidiGenesis-out/midi/O-ext; BUILD=65bcd68d7); docs/lab/engineering/runs/p2-protocol.md"
     },
@@ -61,7 +65,8 @@
       ],
       "binary_record": {
         "file": "reserve-build/v2-tools-off-65bcd68d7/bin-manifest.sha256",
-        "line_has": "mg_qt_tests.exe"
+        "line_has": "mg_qt_tests.exe",
+        "build_commit": "65bcd68d7"
       },
       "named_by": "C:/GIT/MidiGenesis-tmp/p5-run.sh (P5=.../midi-production/P5; build 65bcd68d7); docs/lab/engineering/runs/p5-protocol.md"
     },
@@ -83,7 +88,8 @@
       ],
       "binary_record": {
         "file": "reserve-build/8555d5e46/bin-manifest.sha256",
-        "line_has": "mg_qt_tests.exe"
+        "line_has": "mg_qt_tests.exe",
+        "build_commit": "8555d5e46"
       },
       "named_by": "MidiGenesis-out reserve-build/8555d5e46/README.md (research ruling 137 item 3)"
     },
@@ -105,7 +111,8 @@
       ],
       "binary_record": {
         "file": "reserve-build/8555d5e46/bin-manifest.sha256",
-        "line_has": "mg_qt_tests.exe"
+        "line_has": "mg_qt_tests.exe",
+        "build_commit": "8555d5e46"
       },
       "named_by": "C:/GIT/MidiGenesis-tmp/t2run.sh (midi/T2; 'on the reserve build 8555d5e46')"
     },
