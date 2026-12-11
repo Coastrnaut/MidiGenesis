@@ -1,131 +1,134 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: MG-1197 RUN_SERIAL GUI and big serial tests to RESOURCE_LOCK
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/mg-1197-serial-locks`
 
-**Created**: [DATE]
+**Created**: 2026-12-10
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Owner, PM session 19:40 EST: "get the tests rework and stripped down so the build is less than 20 or 25 minutes
+again with testing". Gate-time plan step 6a (C:/GIT/MidiGenesis-tmp/gate-time-plan.md, build engineer review item 2).
+Predecessors MG-1014 and MG-1087 (extended tier, branch round8/mg-1014-1087-tier).
+
+## Background
+
+A test marked RUN_SERIAL runs with nothing else beside it, so its whole duration adds to the gate's wall time. The
+registered test list of this branch has 172 RUN_SERIAL tests. 98 of them are Qt/GUI tests whose only stated reason is
+that they start offscreen studio windows ("serial like the other studio suites", "single transport", "activates the
+window", "changes the application font"). The offscreen platform is per process, so these programs share no display.
+What they do share across processes is:
+
+- the settings store of the test runner application (the QSettings native store; HKCU registry on Windows), which the
+  studio reads and writes when no settings file is given (keyboard map, motion preferences, window layout);
+- the QStandardPaths test-mode folders that every QtTest program uses (tests/support/mg_test_main.h turns test mode on
+  for all of them), where audits, transcripts and the key ring ledger of the studio go;
+- the machine load of many window starts at once.
+
+A shared named lock (RESOURCE_LOCK `qt-offscreen`) keeps these programs from running beside each other, exactly as
+today, while letting the rest of the parallel suite run beside them.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - GUI tests no longer stop the whole suite (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+The lead runs a batch gate. The 98 studio-window tests run one at a time among themselves, but the non-GUI tests keep
+running beside them, so the serial part of the test step shrinks by the time of those 98 tests.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: it is the largest serial block outside the extended tier and the owner's 20-25 minute target
+depends on it.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: list the registered tests and their properties before and after; run the converted tests 20
+times in a row with 24 parallel jobs through the test pool.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the registered test list before the change, **When** the list is taken after the change, **Then** the
+   names are identical and the only property differences are, for the 98 listed tests, RUN_SERIAL removed and
+   RESOURCE_LOCK `qt-offscreen` added.
+2. **Given** the 98 converted tests, **When** they run with `--repeat until-fail:20 -j 24` through the test pool,
+   **Then** every repetition passes.
+3. **Given** the neighbour set (the tests/gui studio tests that already run in parallel without RUN_SERIAL), **When** it
+   runs together with the converted tests with `-j 24`, **Then** all pass.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - The three big serial tests carry a named reason (Priority: P2)
 
-[Describe this user journey in plain language]
+cli.r6_studio_client_cli_parity (about 245 s), cli.r6_operator_authored_replay (about 118 s) and
+governance.r6_journal_kill_points_3 (about 170 s) are examined. Each gets a named RESOURCE_LOCK only where a shared
+file, folder, port or registry key can be named; otherwise it stays RUN_SERIAL and the reason is written next to it.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: they are the largest single serial items, but converting them without a named resource would
+hide a real load problem.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: read the CMake comment and this spec's decision table for each of the three tests.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a test that writes only below its own work folder and was made serial only for timeouts under load,
+   **When** it is examined, **Then** it stays RUN_SERIAL with the written reason "no shared resource; serial for CPU
+   contention" and is handed to MG-1200 (slowest tests) for splitting or lighter setup.
+2. **Given** governance.r6_journal_kill_points_3, which times kills against the live process tree, **When** it is
+   examined, **Then** it stays RUN_SERIAL (real process-tree kill timing, kept by the plan's rule) with that reason.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A converted test that fails only when run beside the non-GUI suite: it goes back to RUN_SERIAL with the observed
+  failure as its reason (recorded in the evidence file); it is not retried or given a longer timeout to pass.
+- RESOURCE_LOCK entries that governance.temp_leak appends later (one per test it reruns) must still be present after the
+  change: the lock is set before temp_leak's deferred append, so both locks hold.
+- Tests with a timing or machine-wide reason (test_sandbox CPU/wall kills, test_fluidsynth_loader load bound, perf.*
+  budgets, core.r8_reliability kill timing, Windows credential-store tests, workspace power-loss and kill tests,
+  release.offline_pre_acceptance, which starts the real studio and observes its outbound connections) are not touched;
+  they belong to MG-1198 and later.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The 98 tests listed in evidence/move1-tests.txt MUST drop RUN_SERIAL and take RESOURCE_LOCK `qt-offscreen`
+  in one change.
+- **FR-002**: Every CMake site changed MUST carry a comment with the reason (studio window programs share the runner's
+  settings store and the Qt test-mode folders; the lock keeps them from running beside each other).
+- **FR-003**: Test names, commands, labels, timeouts, environments and pass/fail expressions MUST stay unchanged; the
+  registered list before and after MUST be identical.
+- **FR-004**: No product source changes; Windows product outputs stay byte-identical.
+- **FR-005**: cli.r6_studio_client_cli_parity, cli.r6_operator_authored_replay and governance.r6_journal_kill_points_3
+  MUST each get either a named RESOURCE_LOCK for a named shared resource or stay RUN_SERIAL with a written reason in
+  both this spec and the CMake comment.
+- **FR-006**: The converted tests MUST pass 20 repetitions with 24 parallel jobs (`--repeat until-fail:20 -j 24`)
+  through the test pool, and the neighbour set MUST pass with them.
+- **FR-007**: `^(governance|docs)\.` and `build.tier*` MUST pass after the change.
+- **FR-008**: The evidence file MUST record the serial test count and the serial wall time (sum of the CTestCostData
+  average durations of the RUN_SERIAL tests) before and after.
+- **FR-009**: Comments in test sources that state "RUN_SERIAL" for a converted test are updated to name the lock.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Converted test**: one registered test whose RUN_SERIAL is replaced by RESOURCE_LOCK `qt-offscreen`.
+- **Serial wall**: sum of the average durations (CTestCostData) of all RUN_SERIAL tests in the registered list.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The RUN_SERIAL count of the registered list falls from 172 to 74 (exact figures in the evidence file).
+- **SC-002**: The serial wall falls by the sum of the converted tests' averages (recorded before and after).
+- **SC-003**: 20 of 20 repetitions of the converted tests pass with 24 parallel jobs; the neighbour set passes.
+- **SC-004**: The registered test list is identical before and after (0 names added or lost).
+
+## Decision table (move 2)
+
+| Test | Shared resource found | Decision | Reason |
+|---|---|---|---|
+| cli.r6_studio_client_cli_parity | none: writes only below its own WORK folder (tests/r6/operator/client/client_parity.cmake) | stays RUN_SERIAL | heavy sequential multi-process run that timed out under gate load (gates CE, CF, INTEG2); CPU contention, not a shared file; MG-1200 splits it |
+| cli.r6_operator_authored_replay | none: writes only below its own WORK folder (tests/r6/operator/driver/authored_replay.cmake) | stays RUN_SERIAL | same as above |
+| governance.r6_journal_kill_points_3 | none: shards share no files (chore C31) | stays RUN_SERIAL | times each kill against the live process tree (taskkill /F /T at a journal point) and failed under parallel load (chore 2026-12-08); real process-tree kill timing stays serial (plan rule) |
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The 98 tests were made serial only for the shared studio state named above; the 20-repetition run under 24 jobs is
+  the proof that no further hidden resource exists.
+- Non-GUI tests that run in parallel today do not use the runner settings store of mg_studio_tests or its test-mode
+  folders (they run under other runner names).
+- The gate runs `-j 24`; agents run the proof through the test token pool.
