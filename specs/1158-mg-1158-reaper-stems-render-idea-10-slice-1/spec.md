@@ -1,131 +1,123 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: REAPER stems render (IDEA-10 slice 1)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/specs-s45` (spec folder `specs/1158-mg-1158-reaper-stems-render-idea-10-slice-1`)
 
-**Created**: [DATE]
+**Created**: 2026-12-10
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1158 (engineering allocation draft alloc-eng.md, research table B11, origin IDEA-10 slice 1; priority
+P2; batch S5). Scope as drafted: automated per-role stems from REAPER with an explicit renderer, gain and latency
+policy. Acceptance as drafted: `daw.stems_render`: the stem set equals the pack roles; latency and gain are recorded; a
+planted missing stem fails. Predecessors: MG-1156 (DAW sandbox and writer receipt), MG-1090 (scripted DAW edit, reimport
+and delta compare). Research input (research/paper, input files, not ledger edges): RP-218 comparison C7
+(`docs/lab/research-review-audit/after-t6/rp-218-reaper-comparisons.md`): stem set equals the pack roles (names and
+count), latency and gain policy fields present, exact set, receipt from MG-1158; research review item 218-3 (major): C7
+has no fixtures yet, so this feature defines them. The existing import script can already render one file once through
+REAPER's built-in synth (ReaSynth). MG-1159 (linear-mix reconstruction) builds on this feature's policy. Owner rules: no
+manual DAW steps; the REAPER install and licence are owner-gated (allocation table E); no listening or quality claims
+(audio is measured, never judged).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are the lead (Windows operator) who runs the scripted render, research (RP-218 C7), and MG-1159, which needs
+stems rendered under a stated policy to test mix reconstruction.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - One stem per pack role, rendered by script (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+The operator runs one command on an exported MIDI pack; the scripted host step renders one audio stem per pack role
+(for example drums, bass, chords, melody) plus the full mix, and a stems manifest lists each stem with its role, file
+and sha256.
 
-[Describe this user journey in plain language]
+**Why this priority**: IDEA-10 slice 1; stems are what a producer takes into a mix.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: render the stems fixture; the manifest's stem set equals the pack's role list exactly.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the stems fixture pack, **When** the scripted render runs, **Then** one stem per role and one full mix are
+   written and the manifest's role set equals the pack's role set (names and count).
+2. **Given** a planted manifest with one role's stem missing, **Then** `daw.stems_render` fails naming the role.
+3. **Given** a planted manifest with an extra stem for a role not in the pack, **Then** the check fails naming it.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - The render policy is explicit and recorded (Priority: P1)
 
-[Describe this user journey in plain language]
+Every render records its policy: renderer (host build and synth), sample rate, bit depth, channel count, per-stem gain,
+master gain, the latency the host reports and how it was compensated, and the render start and length.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: without the policy, stems from two runs cannot be compared and MG-1159 cannot reconstruct the
+mix.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: a manifest missing any policy field fails the check.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a render, **Then** the manifest has every policy field and the receipt names the manifest as a `host`
+   output.
+2. **Given** a planted manifest without the latency field, **Then** the check fails naming the field.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - NOT RUN without a sandbox, and fixtures for C7 (Priority: P2)
 
-[Describe this user journey in plain language]
+Without a configured sandbox the check is NOT RUN (skipped); the stems fixture pack and planted manifests are written
+by a fixture step with sha256 values, closing review item 218-3 for C7.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: same host-claim rule as MG-1156; research needs the fixtures.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: run without sandbox (skipped); fixture step writes the fixture pack and planted manifests.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** no sandbox, **Then** the check prints NOT RUN, exits 77 and CTest shows skipped.
+2. **Given** the fixture step, **Then** the stems fixture pack and the planted manifests are written with sha256 values.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A role with no notes in the song: its stem is still rendered (silent) and listed, so the set stays equal to the pack.
+- Two tracks sharing one role: rendered into one stem for that role; the manifest lists both source tracks.
+- Host latency reported as zero: recorded as 0 with the compensation "none needed".
+- A render that ends early (timeout): the manifest is incomplete and the row is not_run, never partial pass.
+- Sample-rate mismatch between stems: a failure of the policy, reported by the check.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The project MUST provide one scripted command that renders one stem per pack role plus the full mix with
+  no manual step.
+- **FR-002**: A stems manifest MUST list, per stem: role, source tracks, file, sha256, length in samples.
+- **FR-003**: The manifest MUST record the render policy: host build, synth, sample rate, bit depth, channels, per-stem
+  gain, master gain, reported latency, compensation applied, render start and length.
+- **FR-004**: `daw.stems_render` MUST fail when the stem role set differs from the pack role set (missing or extra) or
+  any policy field is missing, naming each problem.
+- **FR-005**: Every render MUST produce an MG-1156 receipt listing the stems and manifest as `host` outputs.
+- **FR-006**: Without a sandbox the check MUST print NOT RUN and exit 77.
+- **FR-007**: The fixture step MUST write a stems fixture pack and planted manifests (missing stem, extra stem, missing
+  latency field) with sha256 values; a planted-manifest test MUST run without a host on every platform.
+- **FR-008**: No report or help text MUST make a listening or quality claim about the stems.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Stems manifest**: pack id and sha256, policy fields, list of stems.
+- **Stem**: role, source tracks, file, sha256, length in samples.
+- **Render policy**: host build, synth, sample rate, bit depth, channels, gains, latency and compensation, start and
+  length.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The stems fixture renders with a stem set equal to the pack roles (names and count) in 100% of runs.
+- **SC-002**: 100% of planted bad manifests are rejected with the right reason.
+- **SC-003**: 100% of policy fields present in every real render's manifest.
+- **SC-004**: 0 manual steps; without a sandbox the check is skipped in 100% of runs.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- "Pack roles" are the roles in the exported MIDI pack's role map (the production export).
+- REAPER's built-in synth is the default renderer because it needs no extra install; any other renderer is an owner
+  decision.
+- MG-1159 reads this manifest and policy to test reconstruction.
