@@ -23,6 +23,21 @@ Measured on `55de8ff06` (read-only): 22 top-level files carry a round marker, no
 ledger's recorded evidence (13 lines in `.autonomy/ledger.json`), `tests/repo_check/batches/r6-273.cmake` and
 `r6-274.cmake`, and dated records under docs/lab.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Where is the old -> new path map kept, and in what form? → A: One append-only file shared by every rename feature
+  (MG-1186, 1187, 1188, 1195): `docs/lab/history-words/path-map.tsv`, columns `old_path new_path feature`, one row per
+  moved file, rows never edited or removed. This feature appends 22 rows.
+- Q: Do the renamed files stay at the top of tests/ or move into capability folders? → A: They stay in `tests/` with
+  purpose names (fewest reader changes); MG-1033's capability layout may move them later, adding its own map rows.
+- Q: What if the `round3_ux.cmake` include in the governance folder is not active today? → A: The test count must not
+  change, so the rename repoints the include exactly as it behaves today (an inactive include stays inactive) and the
+  agent reports it as a follow-up instead of turning tests on or off here.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are engineers reading `tests/` (who should see what a file tests, not which round added it) and the gate,
@@ -86,15 +101,18 @@ map lets anyone find the new file; recorded files are not rewritten.
   r6-273.cmake`, `r6-274.cmake` and any live doc) MUST point at the new path.
 - **FR-003**: The set of registered CTest names MUST be unchanged: `ctest -N` count old = new and the sorted name lists
   identical. No CTest name or label is renamed here.
-- **FR-004**: A committed old -> new path map (two columns, one row per file, 22 rows) MUST ship with the change.
+- **FR-004**: The change MUST append 22 rows (one per file) to the shared append-only path map
+  `docs/lab/history-words/path-map.tsv` (`old_path new_path feature`).
 - **FR-005**: Recorded and frozen files MUST NOT be edited: the ledger, gate manifests, gated specs/ folders, dated
   docs/lab records and the 23 registration paths; `mg_ledger registration-unchanged` passes.
 - **FR-006**: After the change `governance.no_round_wording` MUST report 0 live matches for the paths of the 22 files
   and their include lines, and the `tests` ratchet value MUST be lowered by the number of removed live lines.
+- **FR-007**: The 22 files MUST stay in `tests/` with purpose names; an include that is inactive today MUST stay
+  inactive (reported as a follow-up), so the test count is unchanged.
 
 ### Key Entities
 
-- **Path map row**: old path, new path.
+- **Path map row**: old path, new path, feature id (shared append-only file).
 
 ## Success Criteria *(mandatory)*
 
