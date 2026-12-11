@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11
 
-**Status**: Draft
+**Status**: Clarified
 
 **Input**: Ledger MG-1224 (cli-runbook): "The runbook's commands match the help output of the built tools (docs check)."
 Source: `docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md` feature D5. Owner rulings Q2-Q8 (PM relay
@@ -13,6 +13,19 @@ Source: `docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md` fea
 **Dependency note (pipelined)**: MG-1209 (group A, the auth preflight) and MG-1215 (group C, `mg_real_run --backend cli`)
 are not on this branch. The runbook describes them in plain sentences and gives no command line for them until they
 land; the docs check covers only the commands that exist on this branch (`mg_evidence`, `mg_repo_check`).
+
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: Which tool binaries does the docs check run? → A: The ones CTest passes in (`$<TARGET_FILE:mg_evidence>` and
+  `$<TARGET_FILE:mg_repo_check>`), only with `--help` and `list`; never a binary from a gate worktree or the frozen
+  bin-root.
+- Q: Are lines starting with other tools (`mg_real_run`, `claude`) checked? → A: No; they must not appear in the
+  runbook's code blocks at all until their features land (FR-005), and the check fails if a code block line starts with
+  `claude ` (the runbook never shows a real CLI command to copy).
+- Q: Does an option have to appear in the command's own usage text or anywhere in the help? → A: In the command's own
+  usage text, so an option moved to another command is caught.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -82,7 +95,8 @@ unknown repo check fails, each naming the line.
   command's usage text (or be `--json`); for `mg_repo_check` require the subcommand to appear in `mg_repo_check list`
   and every option to appear in `mg_repo_check --help`.
 - **FR-007**: The check MUST print `cli-runbook: OK commands=N` on success and, on failure, one line per defect naming
-  the runbook line number and the unknown word; it MUST fail when no command line is found.
+  the runbook line number and the unknown word; it MUST fail when no command line is found, and when a code
+  block line starts with `claude ` (no real CLI command is shown to copy).
 - **FR-008**: The check MUST be a CTest test `docs.r8_cli_runbook` (label docs) with a planted-defects self-test
   `docs.r8_cli_runbook_selftest`; it runs the built tools' help only, never a lane, a provider or the real `claude`.
 
