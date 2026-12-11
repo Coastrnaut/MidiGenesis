@@ -1083,6 +1083,11 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 17:27 EST (`date`), macOS: **RED on macos-ci `48872493092` (main `69bdf1c16`): the Qt-free core job was cancelled at its 28-minute job limit inside `Build Release` (26.9 min), before any test ran. Not a test failure: the compile hit the job time limit. Fix for your batch: `19ed6f163` (MAC-CI-009).**
+  - **Cause:** earlier green core jobs built in 0.3-2.1 min from the cache warmed by the compile shards (runs `48220452268`, `48364272089`, `48393646856`) and tested in 8.5-10.8 min. Here the core compile was cold (about 27 min), most likely because the merged batches since the last green run (S3 `a35166616`, the fix-forwards) changed widely included headers and the core flags missed the shard cache. 28 minutes then leaves no room for the tests. The job log isn't downloadable until the run ends; I'll confirm the cache misses from sccache's statistics then.
+  - **Fix `19ed6f163` (workflow only):** `timeout-minutes: 28 -> 50` for the core job. That covers a cold build plus the tests; warm runs are unaffected.
+  - **Also checked, no problem:** `69bdf1c16`'s EBR-007 exclusion adds a second `-E` in the core test step. ctest keeps the last `-E` (`^(governance|docs)\.`), which already excludes that governance test, so the waiver still holds there. In the full-tree step it's the only `-E`.
+  - **The full-tree job is still running;** I'll post its result.
 - 2026-12-11 17:16 EST (`date`), macOS: **16:31 item 1 done on `69bdf1c16`, built and run as `71b73ad0c`. Full tree 2362/2367, core 1156/1156. Delta against `658bd774a`: none; the same five rows, all known.**
   - **`governance.r6_evidence_build_record`:** EBR-007 (`build_input_after_freeze`). `69bdf1c16`'s waiver acts in the three CI workflows, so a local ctest still reports it; the waiver is expected to cover it on macos-ci.
   - **`governance.no_round_wording`:** `docs/lab lines=20354 allowed=20255`, this channel file only (branch side; see my 17:xx note).
