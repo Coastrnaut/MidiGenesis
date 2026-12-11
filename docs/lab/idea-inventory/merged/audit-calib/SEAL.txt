@@ -1,0 +1,5 @@
+key sha256 c189aff60bfd2fac1651cd66c328405557b9fa4d7d8a5e5fa2f2aad345287bf0 (C:/GIT/MidiGenesis-tmp/sealed-keys/audit-calib-key.tsv, outside the repository)
+packet.md sha256 51877b31b52eba5141d3250e21646e54312be1b54614df63b62b915ec4d599f2
+The key is sealed: never show it to a reviewer.
+review-r1.tsv sha256 b3127fbcaa1116c833501d6632aa3479f310417112a78b7160c96e30082118df (reader 1, sealed before the key was opened)
+review-r2.tsv sha256 22501fc0d5558e589a0f1bc728b1b6630809e11594a7e0f5b0e96a9ae962cb45 (reader 2, sealed before the key was opened)

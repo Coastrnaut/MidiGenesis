@@ -1,0 +1,46 @@
+block	ask	per_candidate	verdict	best_candidate	abstain_reason	implemented	confidence	note
+K01	F41 qualification and readiness: R8F41-AC01..06 plus F42/F45 acceptance, one exact-candidate checklist with no duplicate release gates, and RR4 changed to allow a tag only with a recorded owner authorization	A=partial;B=none;C=none	b	MG-1097		no	medium	MG-1097 holds F41-AC01..06 and two F42/F45 cases only; the single checklist, gate consolidation and RR4 owner-authorized tag rule are not in its text
+K02	Claude provider notice states that requests fall under the user's own Anthropic agreement, summarises the training and ownership terms, and is checked to cite S416	A=full;B=none;C=none	a	MG-495		unclear	medium	Source record informs MG-495; the S416 citation check is a detail of its provider-specific notice test
+K03	none	A=none;B=none;C=none	none			yes	high	Lab script that renders tables from a sweep run; metric-only research tool with no ask
+K04	Cost and tokens panel must show real provider spend after composer or Compose with AI runs (or stop claiming zero spend)	A=partial;B=none;C=none;D=full	a	MG-833		unclear	high	MG-833 item 2 and its acceptance (cost panel shows summed cost) close F5-05
+K05	Paper wording fixes for listed mismatches, plus code fix for album palette/signature checks, arc templates and duplicate screen (items 2-4 already fixed)	A=partial;B=none;C=none;D=none;E=none;F=none;G=none;H=none;I=none;J=none;K=partial;L=none;M=none;N=partial;O=none;P=none;Q=full;R=none;S=none;T=none;U=none;V=none;W=none;X=none	a	MG-695		partial	low	Open code ask (item 1) is fully in MG-695; paper-side fixes are research work; items 2-4 marked fixed on main; passage cut at 40 lines
+K06	none	A=none;B=none;C=none	none			yes	high	Equivalence record (E43, MG-935) of verdicts; information only
+K07	F09 capability layout: subsystem organisation, round-name removal, dead-code audit, cohesion splits, beginner walkthrough, compatibility (R8F09-AC01..AC06)	A=none;B=partial;C=none	b	MG-1029		no	medium	MG-1029 covers AC01, AC03, AC06 only; AC02, AC04, AC05 belong to other F09 slices not shown
+K08	Verify whether library list mixes facts of two copies of one song and, if so, show counts and marks per location	A=partial;B=none	b	MG-334		no	medium	Unverified lead; MG-334 indexes versions and interrupted sessions but does not specify per-copy fact separation
+K09	Align four user-facing statements (README status, loopback wording, engines determinism scope, spec 215 soft tempo) with checks	A=none;B=none;C=full;D=none;E=none;F=none;G=none;H=none;I=none	a	MG-650		unclear	high	Generator block F(247) emits exactly the MG-650 scope
+K10	Start-screen connection explains local detection result and cancel restores the online offer (RP-178 F1-01, F1-02)	A=none;B=partial;C=full	a	MG-828		unclear	high	Generator block F(252) is MG-828; passage line cut but title and target files match
+K11	none	A=none;B=none	none			yes	high	Build guide describing the existing Qt lookup order; documentation of current behaviour
+K12	Newcombe paired interval method 10 with continuity-corrected phi and goldens (Table III, margin zero, negative phi, floor at zero)	A=none;B=full;C=none	a	MG-1129		partial	medium	Research-side test module already exists; MG-1129 carries the same goldens for the product and oracle
+K13	Harness-checked interface commitments between roles (literature-derived practice for C04)	A=none;B=none	b		none	no	low	List line from an archived re-read summary; no candidate is related; may be research-only
+K14	none	A=none;B=none;C=none;D=none;E=none	none			yes	high	Results data of an MG-621 lab sweep
+K15	Compose cleanup on empty folder, midi-export missing input exit 3, migration note always printed	A=none;B=none;C=partial;D=none;E=full	a	MG-878		unclear	high	Ledger amendment record of MG-878 scope
+K16	Lab cycle brief: run the c01..c05 strategy-band cycles	A=none;B=full;C=none	a	MG-255		yes	low	Briefs are inputs of the MG-255 discovery-lab cycles already run; could also be read as information only
+K17	none	A=none;B=none	none			unclear	medium	List of out-of-scope extensions (third-party MIDI reader replaced by in-house methods); no ask
+K18	Composer session headline counts provider-made vs offline role steps and marks provider budget exhaustion	A=none;B=partial;C=none	b	MG-1141		no	medium	MG-1141 announces truncated-reply fallback and counts per role in result files, not the GUI headline or budget_exhausted status
+K19	none	A=none;B=none	none			yes	medium	Research measurement script for within-section recurrence; no product ask
+K20	none	A=none;B=none;C=none;D=none;E=none	none			yes	medium	Frozen source list and matching rule for MG-661 style bands; record of inputs
+K21	none	A=none;B=none;C=none	none			yes	medium	Existing eng-support checker for opportunity entries; tooling code, no ask
+K22	Sonified curve and lane review plus MIDI-controller navigation for blind and low-vision producers	A=none;B=none	b		none	no	high	Round 7 backlog proposal with no matching candidate; new item needed
+K23	Add direct tests for requirements found untested (MG-615 FR-005/006, MG-621 FR-020, MG-642 FR-015) and strengthen indirect ones	A=none;B=none;C=partial;D=none;E=none	b	MG-615		partial	low	Hand-review trace data; candidates are the original features, not the test-hardening item; passage cut
+K24	Run E47 critique counterfactual fault recall as registered (tail of E46 entry also cited)	A=none;B=none;C=none;D=full;E=none;F=none;G=none;H=none;I=partial;J=none;K=none;L=none	a	MG-803		no	medium	E46 lines 845-856 are covered by MG-802 (I); passage cut
+K25	Update the MCP protocol pin in one commit (constant, doc, oracle fixture, matrix) with tests that fail on divergence	A=none;B=none	c			yes	low	Maintenance procedure already enforced by tests; no candidate is the MCP pin item
+K26	none	A=none;B=none;C=none;D=none;E=none	none			yes	high	Literature evidence entry
+K27	none	A=none;B=none;C=none;D=none	none			yes	high	Literature source entry for style bands
+K28	No-send refusal tests for the lane O paid-run wrapper	A=none;B=none	c			yes	medium	Operational run script outside the product
+K29	Fix Linux start-up segfaults in core.r6_pin_model, core.r6_album_dup_guard and cli.r6_studio_keys	A=none;B=none;C=none	b		none	unclear	medium	WSL trial finding; no Linux-platform candidate shown
+K30	Run E42 brief-paraphrase robustness of the offline parser	A=full;B=partial;C=none	a	MG-799		no	medium	Also cites the E01 title line and an inventory line; passage cut
+K31	none	A=none;B=none;C=none;D=none;E=none;F=none;G=none;H=none;I=none;J=none;K=none;L=none;M=none;N=none;O=none;P=none;Q=none;R=none;S=none;T=none;U=none;V=none;W=none;X=none;Y=none;Z=none	none			yes	medium	Deviation log of pre-run decisions; embedded follow-ups (sep/1 MG-890, seam CTest) are recorded decisions, not new asks; passage cut
+K32	Add reference pieces with independently realised section energy targets and a section-permutation degradation so energy arc fit becomes testable	A=none;B=none	b		none	no	medium	Open backlog item RB-004; no related candidate
+K33	none	A=none;B=none	none			yes	low	Output schema of the implemented mg_evidence results command (MG-912, not a candidate)
+K34	X8 analysis plan: parser-only proxies, attribute scoring and not_estimable rules	A=full;B=partial;C=none;D=none;E=none	a	RP-164		yes	high	Plan is the committed deliverable of RP-164
+K35	Visual feed v1 format with exact frame clock and cue rule and an independent timestamp alignment test	A=full;B=partial;C=none	a	MG-296		yes	medium	Guide documents the MG-296 feed; MG-861 ports its oracle
+K36	none	A=none;B=none;C=none	none			yes	medium	Paper experiment script (X5-X7); research tooling
+K37	Allow conditioning on the user's own reference material with partial regeneration, never artist imitation	A=none;B=none	b		none	unclear	low	Passage names MG-453 and MG-307 as the tests, but neither is a candidate
+K38	none	A=none;B=none;C=none	none			yes	high	Data record of lab presets promoted under MG-255
+K39	none	A=none;B=none	none			yes	high	Literature scout entry
+K40	none	A=none;B=none;C=none;D=none	none			yes	high	Literature evidence entry
+K41	Staged H1 brief grammar for research's registration, hashed at H1 and checked by RT	A=none;B=none;C=partial	c			partial	medium	Research registration material outside the product
+K42	Defer the realisation minor-mode fix past the freeze and report it as a limitation; fix later	A=partial;B=full;C=none	a	MG-1108		no	medium	MG-1108 starts after X06, matching the deferral; MG-889 only diagnoses
+K43	Monitor a run log with progress and stall lines	A=none;B=none;C=none;D=none;E=none	c			yes	medium	Operational paid-run watcher outside the product
+K44	none	A=none;B=none	none			yes	high	Lab cycle report data
+K45	none	A=none;B=none	none			yes	medium	Paper experiment script X1/X2; research tooling
