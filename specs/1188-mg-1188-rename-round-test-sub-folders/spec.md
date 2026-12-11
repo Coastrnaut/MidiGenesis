@@ -29,6 +29,21 @@ docs/lab that name the folder path, "records" are files in docs/lab and .autonom
 Top-level round folders still present before MG-1033: `tests/r6` (3,220 files), `tests/r7` (71), `tests/r8` (1; not in
 the drafted row, added here).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Where does the old -> new path map go? → A: The shared append-only file `docs/lab/history-words/path-map.tsv`
+  (`old_path new_path feature`, MG-1186's default); this feature appends one row per moved file.
+- Q: What happens to a file that a recorded hash, a `*frozen.json` or the registration list pins? → A: It stays at its
+  old path; an allow-list row (`file`, its path, reason `hash-pin`, `frozen-record` or `registration`) keeps it, and a
+  short README in its folder points to the new folder. "0 in its area" counts live matches after the allow-list, so a
+  kept file does not block the feature; the map gets no row for it.
+- Q: Is the "no top-level round test folder" guard a new CTest? → A: No. It is part of `governance.no_round_wording`
+  (path rows under tests/ are live matches), so this feature adds no test and the test count stays equal.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are engineers navigating `tests/` and the gate, which must run the same tests after the moves.
@@ -83,8 +98,8 @@ A committed old -> new path map covers every moved file; the 39 record files are
 ### Edge Cases
 
 - A file pinned by a recorded hash or named in a `*frozen.json` or on the registration list stays where it is with a
-  pointer (README naming the new folder); the allow-list keeps it with its reason. The plan lists any such file before
-  moving.
+  pointer (README naming the new folder); the allow-list keeps it with its reason, so it does not count against "0 in
+  its area". The plan lists any such file before moving.
 - CTest names registered from these folders (for example `governance.r8_*`, `research.r7_equiv_*`) are evidence keys:
   this feature does not rename them; MG-1165 does with its old -> new name map.
 - Expected-output fixtures that print their own path: the expected text changes with the path, and the change is
@@ -101,8 +116,9 @@ A committed old -> new path map covers every moved file; the 39 record files are
 - **FR-002**: Every live reader (71 at measurement) MUST point at the new paths; records (39) MUST NOT be edited.
 - **FR-003**: The registered CTest names MUST be unchanged: `ctest -N` count old = new and identical sorted lists. No
   CTest name or label is renamed here.
-- **FR-004**: A committed old -> new path map (one row per moved file) MUST ship with the change.
-- **FR-005**: The no-round-wording check MUST fail when any `tests/r5/`..`tests/r8/` or `tests/round<N>/` folder
+- **FR-004**: The change MUST append one row per moved file to the shared append-only path map
+  `docs/lab/history-words/path-map.tsv` (`old_path new_path feature`); pinned files that stay get no row.
+- **FR-005**: `governance.no_round_wording` (no new CTest) MUST fail when any `tests/r5/`..`tests/r8/` or `tests/round<N>/` folder
   exists (plain folder-name comparison against the term list), and MUST pass with 0 such folders after MG-1033.
 - **FR-006**: Registration paths, gated specs/ folders, `*frozen.json`-named and hash-pinned files MUST NOT be renamed;
   `mg_ledger registration-unchanged` passes.
@@ -110,13 +126,13 @@ A committed old -> new path map covers every moved file; the 39 record files are
 
 ### Key Entities
 
-- **Path map row**: old path, new path.
+- **Path map row**: old path, new path, feature id (shared append-only file).
 
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: 0 of the five round sub-folders remain (5 before).
 - **SC-002**: Test count and names identical (difference 0).
-- **SC-003**: 130 of 130 old paths resolve through the map; 0 record files changed.
+- **SC-003**: Every moved file (130 less any pinned file that stays) resolves through the map; 0 record files changed.
 - **SC-004**: After MG-1033, 0 top-level round test folders (3 before: r6, r7, r8).
 
 ## Assumptions

@@ -33,4 +33,4 @@
 
 - Product-facing names (test folder paths, CTest names and the path map) are not implementation details (CLAUDE.md
   Spec Kit rule).
-- Validated in one pass after specify; no clarification markers.
+- Validated in one pass after specify; no clarification markers. Re-checked after clarify (16/16).
