@@ -1,1 +1,1 @@
-last_fully_read docs/lab/paper/archive/review-wave1/agents.json:408  next 7
+last_fully_read docs/lab/paper/archive/review-wave1/ethics.json:342  next 8

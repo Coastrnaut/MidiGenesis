@@ -304,7 +304,7 @@ R-IDEA-5301	docs/lab/round6/tools/power_recheck.py:1;docs/lab/round6/tools/power
 R-IDEA-5302	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:9:e-round6-tools	a:MG-840	-
 R-IDEA-5303	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:11:e-round6-tools	c	-
 R-IDEA-5304	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:30;docs/lab/round6/tools/blocks/a13_cpp_tooling.py:34;docs/lab/round6/tools/blocks/a13_cpp_tooling.py:39:e-round6-tools	c	-
-R-IDEA-5305	docs/lab/round6/tools/build_proposal.py:1:e-round6-tools	b:MG-1191	-
+R-IDEA-5305	docs/lab/round6/tools/build_proposal.py:1:e-round6-tools	a:MG-1191	-
 R-IDEA-5306	docs/lab/round6/tools/build_proposal.py:1;docs/lab/round6/tools/r6_features.py:1:e-round6-tools	b:new	tests/governance/repo_structure/python_census.tsv:63-80
 R-IDEA-5307	docs/lab/round6/tools/r6_features.py:810;docs/lab/round6/tools/r6_features.py:823;docs/lab/round6/tools/build_proposal.py:1107:e-round6-tools	b:new	docs/lab/round6/tools/r6_features.py:810
 R-IDEA-5308	docs/lab/round6/tools/r6_features.py:293;docs/lab/round6/tools/blocks/a2_autonomous_production.py:473:e-round6-tools	b:new	docs/lab/round6/tools/r6_features.py:293
@@ -319,7 +319,7 @@ R-IDEA-5316	docs/lab/round6/tools/build_proposal.py:559:e-round6-tools	c	tests/g
 R-IDEA-5317	docs/lab/round6/tools/build_proposal.py:319:e-round6-tools	c	tests/governance/repo_structure/python_census.tsv:63-80
 R-IDEA-5318	docs/lab/round6/tools/build_proposal.py:1160:e-round6-tools	c	docs/lab/round6/tools/build_proposal.py:1160-1164
 R-IDEA-5319	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:240:e-round6-tools	b:new	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:240-242
-R-IDEA-5320	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:276:e-round6-tools	b:MG-1012	-
+R-IDEA-5320	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:276:e-round6-tools	a:MG-1012	-
 R-IDEA-5321	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:357:e-round6-tools	b:new	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:357-358
 R-IDEA-5322	docs/lab/round6/tools/r6_experiments.py:141:e-round6-tools	c	MG-783
 R-IDEA-5323	docs/lab/round6/tools/blocks/a4_redteam_stats.py:250:e-round6-tools	b:MG-1129	MG-721

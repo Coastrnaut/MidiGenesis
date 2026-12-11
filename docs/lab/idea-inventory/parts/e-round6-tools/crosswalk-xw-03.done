@@ -1,1 +1,2 @@
 e-round6-tools xw-03 done 2026-12-11 15:52 EST rows=327 a=239 b=18 c=70
+recheck 2026-12-11 15:58 against main ledger 69bdf1c16: 5305 a:MG-1191, 5320 a:MG-1012 (scope+spec cover); 5323 stays b:MG-1129 (BCa and validated list not covered); 5306 stays b:new (MG-1017 excludes docs/lab tool retirement); now a=241 b=16 c=70
