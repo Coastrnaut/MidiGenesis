@@ -23,6 +23,20 @@ amendment 2026-12-11):
 - **Research C1** (MG-1212 FR-004): every cell records its `loop_turn_budget` and who counted the turns
   (`turns_counted_by`).
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (CLAUDE.md overnight standing authorization): each answer is the recommended default, recorded as a
+reversible lead decision.
+
+- Q: Are fields beyond the contract allowed in a cell record? → A: Yes; unknown fields are ignored (producers such as
+  MG-1212's loop record carry more), except secret-like names, which are refused (FR-010).
+- Q: Does the check stop at the first defect or list all defects? → A: It stops at the first defect in input order
+  (FR-008); one typed code per refusal keeps tests and operator action simple.
+- Q: Is `mock: true` on a cell enough to excuse missing CLI fields? → A: No; mock cells carry every field. Only
+  `cli_version` may be `not_reported` on a mock cell.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Check that every cell record names its backend (Priority: P1)
