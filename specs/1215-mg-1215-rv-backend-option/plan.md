@@ -1,113 +1,49 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: real_validation backend option (MG-1215)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-1215-1219-rv-cli` | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`mg_real_run` gains `--backend api|cli`. A small CLI section in `tests/tools/real_validation.cpp` parses the CLI
+options into one `CliBackend` settings value, runs the MG-1209 auth preflight, and (1) gives `ChainBuilder` a third
+adapter configuration (`ClaudeCodeCliConfig`, entry point `experiment_cli`, a CLI wire guard as the inner guard that
+writes the wire lines and the `cli-cells.jsonl` records with no spend file) and (2) gives fullsong's tool_use windows
+and aisong's role loops the MG-1212 runner (`makeCliToolLoopRunner`) with the bridge `mg_real_run tool-bridge`. Full
+song tool loops need a runner seam in `orch::FullSongOptions` (one optional `std::function`, null = today's
+`ai::runToolLoop`). `--loop-turn-budget` sets the loop limit on both backends. `mg_cli_bridge` is linked into
+`mg_real_validation`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 | **Primary Dependencies**: mg_real_validation, mg_cli_bridge (group B), mg_qt Claude CLI
+provider (group A), Qt 6 Core | **Storage**: `<out>/result.json`, `<out>/wire.jsonl`, `<out>/cli-cells.jsonl` |
+**Testing**: new `tests/qt/test_real_validation_cli.cpp` (in-process `mgrv::run`, group A and B fakes) |
+**Target Platform**: Windows of record; Linux/macOS build | **Constraints**: never the real `claude`; no key, share or
+key ring on the CLI backend; API path byte-identical apart from the added fields | **Scale/Scope**: about 500 lines in
+real_validation.cpp, one seam line in full_song_workflow, one test file
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status |
+|---|---|
+| I Native toolchains | Pass: C++/CMake only |
+| II Offline core | Pass: mg_core gains only a std::function seam (no Qt, no network); the CLI code lives in the test tree tool |
+| III Safe integrations | Pass: CLI only with explicit `--backend cli` (Q2); no silent switch; no resend |
+| V Test-first | Pass: fake programs, `mock: true`, offline tests |
+| VII Privacy | Pass: no credential read (Q6); records hold hashes only (Q7); isolation recorded (Q8) |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tests/tools/real_validation.cpp / .h     # options, CliBackend, CLI chain, wire guard, records, tool-bridge command
+include/midigenesis/orchestration/full_song_workflow.h, src/orchestration/full_song_workflow.cpp  # loop runner seam
+tests/qt/CMakeLists.txt                  # link mg_cli_bridge; new test target defs (fake program paths)
+tests/qt/test_real_validation_cli.cpp    # MG-1215..1219 tests (one file, shared by the group)
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Item | Why | Simpler alternative rejected |
+|---|---|---|
+| Runner seam in FullSongOptions | fullsong tool loops call ai::runToolLoop directly | refusing tool_use on the CLI would leave gen-t (census wiring) out |
+| Separate CLI wire guard | the API WireGuard books worst cases to spend files | reusing it would charge the key ring (Q3, MG-1217) |
