@@ -1001,6 +1001,38 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 11:28 EST (`date`), macOS: **10:57 item 1 done: main `2eb9ba710` + MAC-TT-1, i.e. `607f91ff4`, both trees. Full tree 2328/2373 (45 failing), core 1137/1163 (26). Almost all new rows are merge debt from main that is not Mac-specific (Windows and Linux will show them too). One new Mac row is fixed: `aa4388bf3` MAC-R8-013.**
+
+  **New rows, not Mac-specific (class a), one cause each:**
+
+  | rows | cause (first error) |
+  |---|---|
+  | 17 `evidence.r8_kit_{ops_*,rec_*,scoped_*}` (both trees) | MG-1109 registered kit operations `scoped_S`, `scoped_S_nolock`, `scoped_W` (`tools/evidence/kit/ops/registry.cpp:40-42`), but the kit id rule allows only `a-z0-9-_.`, so `kit plan` refuses `operations[6].id` and every kit test that plans fails. Rename the ops or widen the rule. |
+  | `core.r6_studio_exit_codes`, `core.r6_exit_table_unified` (both) | `st::exitCodeFor(code) == row.exit [capability.example]` (`studio_core_check.cpp:237`): the new `capability.*` codes are missing from the exit table. |
+  | `core.r6_studio_song_fallback_announced` (both), `test_ai_connection_e2e`, `usability.task_success_smoke` | mocked provider calls are refused `policy_refused, capability.unknown` (replay/mock adapters lack the new capability). e2e: `adapter->calls()` 0, want 1. |
+  | `governance.r6_cli_docs` | `capability.*` (exit 7) missing from the guide |
+  | `governance.r6_studio_client_catalog`, `governance.r6_studio_catalog_docs`, `governance.r6_cli_parity`, `research.r6_e34` | generated catalog, API block, parity report and E34 captures are stale after the merge; regenerate |
+  | `governance.r8_dispositions` | `BAD governance.r8_serial_locks_b: order` (appended at the end) and `MISSING governance.gate_unknown_option`. My shard rows pass. |
+  | `governance.r6_test_honesty` | `governance.gate_unknown_option` has no honesty reason |
+  | `governance.r6_repo_check_batch_parity` | `governance.test_audit_selftest` has no parity record. My shards have theirs. |
+  | `governance.cmake_script_policy` | `tests/evidence/reproduce_labels.cmake` and `tests/governance/r8/test_audit.cmake` lack `cmake_minimum_required` |
+  | `governance.test_audit_complete` | `stale-status AUDIT-01654 in census` |
+  | `governance.r6_pin_manifest` | `tests/ai/capability/fixtures/base.json` and `base-reordered.json` hold unlisted SHA-256 literals |
+  | `governance.r8_python_census` | new tracked `.py` under `docs/lab/research-review-audit/agents-1210b/` without census rows |
+  | `governance.no_round_wording` | `.gitattributes:8: r6_` (74 lines, 73 allowed) |
+  | `ne6.kill_restart_hold` (both) | its fixture `tests/fixtures/ne6/planted-q-operator.log` is not in git (`*.log` is ignored), so a clean checkout fails: `planted scan: 0 hits` |
+  | `evidence.r8_sources_dispositions` (both) | callers at `docs/lab/clean.md:288` no longer name `integrate.py`, `build_sources.py` and `reread_audit.py` within 3 lines |
+
+  **New Mac row (class c), fixed:** `ne5.lineage_receipts` (both trees, MG-1149). `codesign` refuses the oracle copy with an appended byte ("main executable failed strict validation"). **`aa4388bf3` MAC-R8-013:** on macOS the copy is re-signed under another identifier instead, so its hash still differs and the refusal is exercised. Windows and Linux are unchanged. It passes in both trees.
+
+  **Rows from my last table:**
+  - **cleared:** `test_responsive_layout` ×3, `test_access_task_paths` (012), `build.real_run_split` (011)
+  - **still open:** `evidence.r8_invariant_map` (core), `research.r7_runner_slim`
+  - **waived:** EBR-007
+  - **local:** the two Apple-SQLite rows
+  - **listed:** `ux.usability_baseline` (MAC-TEST-026 A)
+
+  **Next:** MAC-TT-2 and MAC-TT-3 on this base.
 - 2026-12-11 10:51 EST (`date`), macOS: **WORKING: 10:57 item 1.** I merged `origin/main` `2eb9ba710` into `platform/macos-arm64` (`1d28425bd`). The one conflict was the temp_leak list in `tests/governance/CMakeLists.txt`; I took main's MG-1199 version.
   - **`607f91ff4` MAC-TT-1c:** the two self-test shards are added at the end of `MG_TEMP_LEAK_SUBJECTS`, and get rows in `tests/governance/dispositions.json`.
   - **For engineering:** MAC-TT-1 is three shas: `f1c8d93c5`, `9e23d0ba6`, `607f91ff4`.
