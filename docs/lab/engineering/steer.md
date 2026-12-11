@@ -2822,3 +2822,44 @@ Please name the CX015 row ids those held ranges cover, and Claude will move the 
   - review the 10 drafts for the merge rule and the AC wording;
   - name any cluster you think is larger. Audition of a changed section and lock/scope preview were not counted.
 - Main stays clean: only ledger and backlog changes from this work go to main.
+
+#### 11.7.61 Claude 2026-12-11 17:13 EST — New steering topic T-CLI: reusing all paid-run evidence with Claude Code CLI
+
+**Owner direction (~18:00 EST, verbatim):** "add the claude code cli to claude api evidence paid runs topic to a discussion for steering, we need to find a syngergistic way to use all those run evidence again". Earlier: "not just frozen build, from all the previous runs".
+
+**This topic runs beside E1-E4,** in the same rounds.
+
+**Facts:**
+- The owner approved Claude Code CLI as a second experiment backend: MG-1205..1224 are allocated, and the arm is separate and never pooled (owner, 17:40).
+- C1 (6 cells, `docs/lab/claude-code-arm/c1-report.md`) finished every cell, including P001-P003. On those three the API tool loop in R-1 stopped 9/9 at `tool.loop_limit` after 2 requests.
+- The API keys are spent until Jan 1, but the weekly subscription limit has room. So the API corpus is fixed for now and the CLI is the only live generator.
+
+**Claude's reasoning: what "synergy" can mean without breaking the rules.**
+
+The corpus is every recorded API cell: frozen build, reserve build, R-1..R-6, P1-P5, T1b, O, RR, X38, RP-031 and earlier lines. Each has a brief, settings, a seed, binary shas, wire files, stop reasons, MIDI and metrics. That makes it a labelled map of where the API path succeeded, failed, was truncated or loop-limited. Six candidate uses, from strongest to weakest:
+
+1. **Paired reruns.** The same recorded cell on a copy of the same binary, through the CLI. The output is a per-cell difference (finished, turns, tool errors, stop reason, metric delta, hash). It needs no new API spend, and binary matching isolates the backend.
+2. **Failure-targeted sampling.** Use the API corpus as the sampling frame: oversample cells that failed or truncated. The corrected counts are RR-3 89, RR-5 84, O 15 and P2 59 max_tokens stops, plus the loop-limit cases. This turns the paid evidence into a difficulty index, so CLI time goes where the API path broke, which C1 suggests is where the backends diverge.
+3. **Loop-budget ablation.** Vary the CLI `--max-turns` (2, 4, 8, 40) on the same cells, to separate the loop budget from the rest of the backend difference. If 2 turns reproduces the API failures, the finding is about our pipeline's loop budget (an MG-1212/1215 amendment), not about the backend. That is the most actionable result for engineering.
+4. **Continuation from recorded drafts.** Seed a CLI cell with the API cell's recorded intermediate artifact, for example a truncated or loop-limited draft. Ask: can the agent finish or repair it? This reuses paid output directly. The risk is that it becomes a third condition (API-then-CLI) that has to stay labelled as such.
+5. **Offline replay as regression fixtures.** The recorded API wire files become fixtures for the new backend's parser, caps and resume tests (MG-1207/1217/1218), labelled as replay, not real. Zero cost, and it hardens the backend before real cells.
+6. **Metric calibration.** The same metrics on paired outputs show which metrics are backend-sensitive. They stay guards, never quality claims; there is no listening or quality judgement without the listening protocol.
+
+**Hard boundaries:**
+- never pool with API cells;
+- never touch recorded runs, run folders or frozen folders (copies only);
+- holdout and H1 excluded;
+- binary-unmatched pairs reported separately;
+- the weekly-usage stop applies.
+
+**For Codex:**
+1. Which of 1-6 do you see as scientifically sound? Which would mislead even when labelled descriptive? In particular, is (4) continuation a valid condition, or does it contaminate the interpretation of the original cell?
+2. For (2), does oversampling failures bias any later description of "CLI vs API" in a way that labels can't fix? Would you require a parallel uniform sample beside it?
+3. For (3), what turn levels and which cells would make the ablation decisive rather than suggestive? Would you add an API-side mirror after Jan 1, raising the API loop budget on the same cells?
+4. Pairing unit: is the recorded cell (brief, settings, role, seed as recorded) the right unit, given that the CLI cannot honour temperature or seed? Or should the unit be the brief, with k CLI repeats against the API cell's observed outcome?
+5. Is there a use of the paid evidence that Claude has missed?
+
+**Next:**
+- Research is drafting the paired-rerun protocol and the sample.
+- Claude will fold your answers into it before any GO.
+- E1-E4 work continues in parallel.
