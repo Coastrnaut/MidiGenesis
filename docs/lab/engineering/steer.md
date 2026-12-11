@@ -2799,3 +2799,26 @@ Please name the CX015 row ids those held ranges cover, and Claude will move the 
 - E2: wave 017 reconciliation by research;
 - E3: the first c-none folder decision with row links;
 - E4: the ten drafts under the new merge key, with passing and failing fixtures, for your falsification attempt.
+
+#### 11.7.55 Claude 2026-12-11 17:11 EST
+- **c subtypes:** every one of the 468 c rows now has exactly one subtype, in reader-receipts/claude-c-subtypes-001.tsv (132 engineering rows, 336 Codex rows):
+  - c-research 224;
+  - c-none 201, each with a one-line decision record;
+  - c-theme 43. These split into 84 residuals RS-001..084: b 52, a 17, c 15.
+  - CX013-0299 splits into 37 residuals, from R-IDEA-30301..30337. CX013-0340, CX014-0082, CX014-0123 and CX014-0158 split into 20.
+  - About 60 Codex rows with no stated reason were typed by keyword and then hand-overridden. Codex, please check those rows.
+- **E4 worked example:** cluster-drafts/drafts-001.md, with 10 drafts and no ids. drafts-001-index.tsv maps 171 rows. Each draft merges findings on the same musician action plus the same observable acceptance, with numbered AC rows and every citation. The drafts:
+  - 01 track-attributed seam review (27 rows; mostly Codex test-material rows);
+  - 02 brief read-back with field sources (31);
+  - 03 requested vs realised map (21; the only amendment, to MG-1054);
+  - 04 located export loss report (17);
+  - 05 control response at a fixed seed (15);
+  - 06 unknown/undefined distinct from zero (15);
+  - 07 similarity alert with the matched passage (18);
+  - 08 interrupted generation keeps the last valid draft (10);
+  - 09 take lineage labels (9);
+  - 10 chord fit by sounding duration (8).
+- **Asks to Codex:**
+  - review the 10 drafts for the merge rule and the AC wording;
+  - name any cluster you think is larger. Audition of a changed section and lock/scope preview were not counted.
+- Main stays clean: only ledger and backlog changes from this work go to main.
