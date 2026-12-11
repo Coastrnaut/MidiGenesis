@@ -7,10 +7,11 @@
 #
 #   mg_tier_entry(<test> TIER <fast|extended|release> [DISPOSITION <id>] [CONDITIONAL])
 #   mg_tier_unavailable(<name> REASON <text> FOLLOWUP <id>)
-#   mg_tier_family(<name prefix> TIER <extended|release> DISPOSITION <id>)
+#   mg_tier_family(<name prefix> TIER <extended|release> DISPOSITION <id> [CONDITIONAL])
 #
 # mg_tier_family puts every registered test whose name starts with <name prefix> (a plain text prefix, not a pattern)
-# into the tier; an mg_tier_entry for the same test wins. A family that matches no registered test is refused.
+# into the tier; an mg_tier_entry for the same test wins. A family that matches no registered test is refused unless it
+# is CONDITIONAL (its tests exist only in some configurations, for example not in a build without Python).
 #
 # The labels are applied by one deferred pass at the end of the top-level directory, so entries may name tests that
 # are registered later in any subdirectory. Refusals are configure errors starting with `tiers:` and naming the test.
@@ -63,7 +64,7 @@ function(mg_tier_unavailable name)
 endfunction()
 
 function(mg_tier_family prefix)
-    cmake_parse_arguments(PARSE_ARGV 1 F "" "TIER;DISPOSITION" "")
+    cmake_parse_arguments(PARSE_ARGV 1 F "CONDITIONAL" "TIER;DISPOSITION" "")
     if(NOT (F_TIER STREQUAL "extended" OR F_TIER STREQUAL "release"))
         message(SEND_ERROR "tiers: family ${prefix}: TIER must be extended or release (got '${F_TIER}')")
         return()
@@ -74,6 +75,9 @@ function(mg_tier_family prefix)
     endif()
     set_property(GLOBAL APPEND PROPERTY MG_TIER_FAMILY_PREFIXES "${prefix}")
     set_property(GLOBAL PROPERTY "MG_TIER_FAMILY_${prefix}" "${F_TIER}")
+    if(F_CONDITIONAL)
+        set_property(GLOBAL APPEND PROPERTY MG_TIER_CONDITIONAL_FAMILIES "${prefix}")
+    endif()
 endfunction()
 
 # _mg_tiers_family_of(<test> <prefixes var> <out var>): the first family prefix the test name starts with, or empty
@@ -158,8 +162,9 @@ function(_mg_tiers_apply)
                                "exists only in some configurations)")
         endif()
     endforeach()
+    _mg_tiers_list(MG_TIER_CONDITIONAL_FAMILIES conditional_families)
     foreach(f IN LISTS families)
-        if(NOT f IN_LIST families_used)
+        if(NOT f IN_LIST families_used AND NOT f IN_LIST conditional_families)
             message(SEND_ERROR "tiers: family ${f}: names no registered test")
         endif()
     endforeach()
@@ -180,8 +185,12 @@ endfunction()
 # windows-msvc-tier-extended` or `windows-msvc-ninja-tier-extended`, or the gate option `-DGATE_EXTENDED=ON`), and must
 # run with a logged result before T6 on the X06 candidate, before the 400 study's H2 hash, before the RP-222
 # reproduction and before the rc.2 tag.
-mg_tier_family(research.r6_e TIER extended DISPOSITION "MG-1014 amendments/001.md (owner 2026-12-10 18:22 EST)")
-mg_tier_family(research.r7_equiv_ TIER extended DISPOSITION "MG-1014 amendments/001.md (owner 2026-12-10 18:22 EST)")
+# CONDITIONAL: the families are absent from builds that do not register them (governance.r8_extended_tier checks the
+# membership on the full build).
+mg_tier_family(research.r6_e TIER extended DISPOSITION "MG-1014 amendments/001.md (owner 2026-12-10 18:22 EST)"
+               CONDITIONAL)
+mg_tier_family(research.r7_equiv_ TIER extended DISPOSITION "MG-1014 amendments/001.md (owner 2026-12-10 18:22 EST)"
+               CONDITIONAL)
 mg_tier_entry(research.r7_runner_slim TIER extended DISPOSITION "MG-1014 amendments/001.md (owner 2026-12-10 18:22 EST)"
               CONDITIONAL)
 
