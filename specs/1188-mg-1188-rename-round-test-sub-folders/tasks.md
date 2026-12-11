@@ -27,9 +27,9 @@
 
 ## Phase 3: User Story 2 - No top-level round test folder remains (P1)
 
-**Goal**: the check guards round folders. **Independent test**: the check passes now within the ratchet and fails on a planted `tests/r9/x.txt`.
+**Goal**: the check guards round folders. **Independent test**: on a planted tree, `tests/r7/a.cmake` fails and `tests/r9x/a.cmake` passes (spec US2).
 
-- [ ] T012 [US2] Run `mg_repo_check round-wording --check` with a planted `tests/r9/x.txt` in a scratch copy (exit 1, path row named) and without it (exit 0); record in evidence/guard.md (FR-005)
+- [ ] T012 [US2] Run `mg_repo_check round-wording --check --root <scratch tree> --ratchet <scratch ratchet with tests 0 0>` on a planted tree holding `tests/r7/a.cmake` (exit 1, names `tests/r7/`) and on one holding only `tests/r9x/a.cmake` (exit 0: `r9x` is not a listed word); record both in evidence/guard.md (FR-005, US2 scenarios)
 - [ ] T013 [US2] Record in evidence/guard.md the path rows still allowed for tests/r6, tests/r7, tests/r8 (MG-1033's), so SC-004 is checked when MG-1033 lands
 
 ## Phase 4: User Story 3 - Records still resolve (P2)
