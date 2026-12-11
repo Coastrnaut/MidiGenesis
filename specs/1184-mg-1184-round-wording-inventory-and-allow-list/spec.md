@@ -28,7 +28,8 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
 
 - Q: Where does the one allow-list shared with research live, and who edits which rows? → A: One folder
   `docs/lab/history-words/` holds the shared files: `allow-list.tsv` (RP-233 format), `terms.txt` (research's 27
-  whole words, moved from the RP-233 folder unchanged), `joined-terms.txt`, `other-meanings.txt` and MG-1185's
+  whole words; research moves its RP-233 file and rows there itself, and until it does the check reads them from
+  `docs/lab/research-review-audit/rp-233/`; engineering never edits research's record folder), `joined-terms.txt`, `other-meanings.txt` and MG-1185's
   `ratchet.tsv`. Rows whose value lies under docs/lab outside docs/lab/engineering belong to research's walks (a new
   research walk replaces only those rows); all other rows are engineering's. The folder name carries no round word.
 - Q: How does a `name` row (a bare string, not a path) still name a path and a reason? → A: A `name` row is valid only
