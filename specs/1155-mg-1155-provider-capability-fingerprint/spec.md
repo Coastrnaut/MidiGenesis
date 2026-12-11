@@ -1,131 +1,126 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Provider capability fingerprint
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/specs-batch3` (spec folder `specs/1155-mg-1155-provider-capability-fingerprint`)
 
-**Created**: [DATE]
+**Created**: 2026-12-10
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1155 (allocated in 155f0642d from the engineering allocation draft; priority P2; kind new; batch S3; backlog
+row 50, IDEA-13, "after MG-1031"). Scope as drafted: "Generic fingerprint of offered schema/settings per provider/model;
+unsupported route refused. GEN census stays the study subset (IDEA-13). Prior art MG-588/657 (pass) record parameters,
+not a fingerprint." Acceptance as drafted: `ai.capability_fingerprint`: changed model metadata changes the fingerprint;
+unsupported tool setting refused before send; spy = 0. Predecessor: MG-1031 (boundary secret scanner replacing regex
+redaction). Prior art: MG-588 derives provider parameters (context window, output limit, effort, structured output, tool
+use) from model metadata; MG-657 writes the pinned model id and capability probe result into audit and run records.
+Neither gives one comparable identity for "what this provider and model were offered and accept". The GEN adapter census
+(MG-1145, study subset with projected-schema and handler digests) stays separate and is not replaced.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are a musician using Claude or a local model in the studio, CLI or MCP, and the engineering lead and research,
+who need to know whether two requests ran against the same provider capabilities, and need a request that asks for a
+setting the provider or model does not support to stop before anything is sent.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - One fingerprint per provider and model (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+For each provider and model in use, MidiGenesis computes a capability fingerprint: a hash over the capability facts it
+relies on (model id, context window, output limit, supported settings such as effort, structured output and tool use,
+and the offered tool schema set). The fingerprint is written into the audit and run records next to the pinned model id.
 
-[Describe this user journey in plain language]
+**Why this priority**: lets records say "same capabilities" or "changed" without comparing many fields by hand.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: with mock model metadata, the same metadata gives the same fingerprint twice; changing any one
+capability fact (for example the output limit or tool-use support) changes it.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the same mock metadata twice, **When** fingerprints are computed, **Then** they are byte-equal.
+2. **Given** metadata differing in one capability fact, **Then** the fingerprints differ.
+3. **Given** a run with a real-looking mock provider, **Then** the audit and run records carry the fingerprint.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Unsupported settings are refused before send (Priority: P1)
 
-[Describe this user journey in plain language]
+A request asks for a setting the provider or model does not support according to its capability facts (for example
+tool use on a model without tool support, structured output where it is unavailable, or an output limit above the
+model's limit). MidiGenesis refuses the request with a named reason before anything is sent, and does not silently drop
+the setting or switch provider.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: a silent downgrade would change what a run measures; a silent switch breaks the no-silent-switch
+rule.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: with mock metadata lacking tool support and a transport spy, a request with tools is refused with a
+named code and the spy counts 0 sends.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a model without tool support, **When** a request with tools is prepared, **Then** it is refused before send,
+   the reason names the setting and the spy counts 0.
+2. **Given** an output limit above the model's limit, **Then** it is refused before send with the limit named.
+3. **Given** a supported request, **Then** it proceeds as today.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - The study census is not replaced (Priority: P3)
 
-[Describe this user journey in plain language]
+The GEN adapter census (MG-1145) keeps its own study-subset digests. The general fingerprint is recorded beside it; one
+never stands in for the other.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: keeps the study route's evidence unchanged.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the GEN census output is byte-identical with and without this feature on the same fixture.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the GEN census fixture, **Then** its digests are unchanged by this feature.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Metadata missing a capability fact: the fact is recorded as "unknown" in the fingerprint input; a request that needs
+  that fact is refused as "capability unknown", never assumed supported.
+- Metadata field order or whitespace differences: the fingerprint is computed over a canonical form, so they do not
+  change it.
+- Local models (LM Studio) with partial metadata: same rules; no request is sent to learn missing facts unless the
+  person has already accepted that provider.
+- No key or secret value is ever part of the fingerprint input; the input passes the MG-1031 scanner check.
+- Tests use mock metadata and a transport spy only; no provider is contacted.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: MidiGenesis MUST compute a capability fingerprint per provider and model over a canonical form of its
+  capability facts (provider, model id, context window, output limit, supported settings, offered tool schema set).
+- **FR-002**: The same facts MUST give a byte-equal fingerprint; any change of one fact MUST change it.
+- **FR-003**: The fingerprint MUST be written into the audit and run records beside the pinned model id (MG-657).
+- **FR-004**: A request asking for a setting that the capability facts mark unsupported or unknown MUST be refused before
+  any send with a named reason; the setting MUST NOT be dropped silently and the provider MUST NOT be switched.
+- **FR-005**: The fingerprint input MUST contain no secret; it MUST pass the MG-1031 boundary scanner.
+- **FR-006**: The GEN census (MG-1145) MUST be unchanged by this feature.
+- **FR-007**: `ai.capability_fingerprint` MUST use mock metadata and a transport spy only and MUST show: equal facts give
+  equal fingerprints, a changed fact changes it, an unsupported tool setting is refused before send with spy = 0.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Capability facts**: provider, model id, limits, supported settings, offered tool schema set.
+- **Capability fingerprint**: hash of the canonical capability facts, with a version.
+- **Refusal**: request id, setting, reason (unsupported or unknown).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 100% of repeated computations on equal facts give equal fingerprints; 100% of single-fact changes in the
+  fixture set change it.
+- **SC-002**: 100% of planted unsupported or unknown settings are refused before send, with 0 sends counted.
+- **SC-003**: The GEN census fixture output is byte-identical with and without the feature.
+- **SC-004**: 0 secrets appear in fingerprint inputs on the scanner fixtures.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Capability facts come from what MG-588 already derives from model metadata and provider capability; this feature adds
+  no new provider call.
+- Offline default and consent are unchanged: computing a fingerprint never contacts a provider by itself.
+- Start label X06 (backlog wave 4/G18); spec work runs now on a branch, implement waits for its predecessors.
