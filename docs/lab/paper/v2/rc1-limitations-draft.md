@@ -15,9 +15,9 @@ How to read the citations: each item ends with the committed files it rests on, 
 - Not opened by the writer: `rulings-2026-12-10.md`, anything under `docs/lab/research-review-audit/steer13/`, any
   cells file, MidiGenesis-out, any lane log, room.log, `t1-report.md`, any run folder or output, any git log subject, and
   any held-out path (every search pruned it).
-- Seen while reading the cited protocols, and not used here: the RR protocol's command table quotes cost figures from
-  earlier lines as design background, and item 3 of section 9 of the RP-031 report shell states one stage 1 process fact
-  about arm B. Neither is stated, used or summarised below.
+- Seen while reading the cited protocols, and not used here: the RR protocol quotes figures from earlier lines as
+  design background (the T1 estimate and its interval in section 1, measured costs in section 3), and item 3 of
+  section 9 of the RP-031 report shell states one stage 1 process fact about arm B. Neither is stated, used or summarised below.
 
 ## 1. How each item is set out
 
@@ -35,7 +35,9 @@ such a study, if the owner ever orders one.
 - **Source.** Owner ruling of 2026-12-09 (`docs/lab/paper/v2/rp031-report-v2.md`, section 1);
   `docs/lab/research-review-audit/lanes/exploratory-closeouts.md`, opening lines and common rules;
   `docs/lab/research-review-audit/lanes/t1-t2-analysis-plan.md`; `docs/lab/research-review-audit/surplus-options/README.md`
-  (RR, P2 and P3 added after their parent line or the registered study started).
+  (P2 and P3 added after their parent line or the registered study started);
+  `docs/lab/research-review-audit/rr-replication-protocol.md`, section 4 ("Disclosure": RR samples added after the
+  registered study).
 - **Can affect.** How much any single figure can be trusted. RP-031 runs one registered Holm family of three one-sided
   tests. Beside it sit T1, T1b, T2, RR-1..RR-5, P3, O and P2, each with its own rules, verdict sentences and sensitivity
   rows. No error control spans these lanes. With this many contrasts, some will cross a threshold by chance alone. Some
@@ -119,13 +121,15 @@ such a study, if the owner ever orders one.
   different); `docs/lab/research-review-audit/lanes/p1-scale-reference-fields.md` and
   `p1-scale-reference-fields-deviation-002.md` (P1-a and P1-b differ in max_tokens);
   `CLAUDE.md`, "Paid key switching".
-- **Can affect.** Lanes ran on the frozen build 3190b5597, the reserve build 8555d5e46, the optimised build 65bcd68d7
-  and, for P1, a build labelled "65bcd68d7 + p1-stream patch"; the optimised half of the MIDI production batches takes its
+- **Can affect.** Lanes were designed to run on the frozen build 3190b5597, the reserve build 8555d5e46, the optimised
+  build 65bcd68d7 and, for P1, a build the P1 field list labels "65bcd68d7 + p1-stream patch"; the optimised half of the MIDI production batches takes its
   build from its batch records. Settings, keys and spending pots differ too. A difference between lanes mixes build,
   settings, key, brief set and time. A lane whose rows ran on two keys has two segments, and the key may stand in for
-  time of day, account state or rate limits.
-- **Cannot affect.** Comparisons inside one segment. The rules forbid cross-lane comparisons, apart from the one
-  labelled O + P2 sensitivity row (counts and USD only, and only when the five settings agree).
+  time of day, account state or rate limits. Lane O's F vs O contrast and the production-batch halves compare builds
+  by design; a difference there also mixes build with settings, time and key, and F was run earlier than O.
+- **Cannot affect.** Comparisons inside one segment. The rules forbid cross-lane comparisons, apart from those a lane's
+  own section allows and the one labelled O + P2 sensitivity row (counts and USD only, and only when the five settings
+  agree).
 - **Reading.** If a lane is reported per segment, no line-level mean or maximum exists for it, and none may be formed
   by hand. If two segments differ, the difference is not attributable to the key alone. Costs from unfrozen builds are
   not frozen-build costs.
@@ -142,12 +146,13 @@ such a study, if the owner ever orders one.
   section 4 ("cap priority for O").
 - **Can affect.** Rows that were never run or were cut short: not run (funds), not run (cap), not run (time), stopped
   mid-cell. These are not spread at random. They fall late in the window, so they hit the arms and lines that run last
-  (in RP-031, arm C and then the C2 and variance blocks; in lane O, the O-min rows skipped for cap priority). They are
+  (in RP-031, the C2 and variance blocks, then arm C, which is the first of the four compared arms to be hit;
+  fill-record deviation 001, R-2; in lane O, the O-min rows skipped for cap priority). They are
   also more likely for rows with high cost, which can go with long or hard briefs. So the rows that remain may not be a
   random sample of the rows planned: they are not "missing completely at random". If whether a row ran depends on its
   likely outcome (for example a costly route that also tends to fail or succeed more often), complete-pair figures are
   biased, and the direction cannot be known from the data alone. A censored row's cost is "at least" the cap, not a
-  known value, so cost means for the affected arm run low.
+  known value, so cost means for the affected arm run low against what uncut rows would have cost.
 - **Cannot affect.** The balance line: planned n is always accounted for by class, so a loss cannot be hidden. Classes
   3-7 are never imputed or mixed with finished rows.
 - **Reading.** If the closeouts show few or no rows in classes 3-6, this item is small. If they show many, and they
@@ -168,10 +173,12 @@ such a study, if the owner ever orders one.
   on measured cost).
 - **Can affect.** Under ITT, a cell lost to money, time or the provider scores the same 0 as a cell where the model
   failed. Because arm C runs after A, B and D and was admitted on measured cost, late stops fall on arm C first. With the
-  registered direction "C greater", such zeros can only pull arm C's ITT values down against the other arms. Fixed order
-  also confounds arm with provider drift over the run.
+  registered direction "C greater", a non-model zero in arm C pulls C's ITT value down; one in A, B or D pulls that arm
+  down instead. Because stops near the end fall on arm C first (R-2), the net push is expected to be against C, but only
+  tables T2b and T4b show where the zeros fell. Fixed order also confounds arm with provider drift over the run.
 - **Cannot affect.** The per-protocol column, which drops those cells, and the T2b and T4b tables, which count them
-  apart. Nor does it touch T1 or T2, where such cells are excluded or leave a block incomplete instead of scoring 0.
+  apart. Nor does it touch the primary analyses of T1 or T2, where such cells are excluded or leave a block incomplete
+  (T1's sensitivity row counts a last-key refusal as not accepted).
 - **Reading.** If T2b and T4b show no non-model zeros, ITT and per-protocol differ only by model failures. If they show
   several, mostly in arm C, the ITT comparison for C is conservative and the per-protocol comparison (with L6's
   selection caveat) is shown beside it; neither replaces the registered result.
@@ -231,7 +238,7 @@ such a study, if the owner ever orders one.
   better one. Nor does a 429 pause change any row.
 - **Reading.** If the closeouts list few operational attempts, this item is small. If they list many in one line, that
   line's order and time are less like the plan, and L8 and L9 apply more strongly. A gap between booked and billed USD
-  is expected and is "unreconciled, under review" until closed, never 0.
+  can arise by design, because booked is a worst case; it is "unreconciled, under review" until closed, never 0.
 - **Confirmatory study.** Pre-register the rerun rule and a cap on reruns per arm, keep reruns in the same block as the
   original, and report attempt counts per arm beside the outcome.
 
@@ -244,9 +251,9 @@ such a study, if the owner ever orders one.
   `docs/lab/research-review-audit/rr-replication-protocol.md`, sections 1-4 (RR-1 repeats T1 on new seeds only).
 - **Can affect.** Every paid line ran on one Windows machine. Offline parts (realisation, adherence, ranking) are meant
   to be deterministic, but this has not been shown on another host or platform for these runs. The paid parts cannot be
-  replayed exactly: the provider's answers vary, and the provider window has closed. RR-1's replication of T1 uses the
-  same host, model, briefs and team, with new seeds only, so it tests seed-to-seed stability, not independent
-  replication.
+  replayed exactly: the provider's answers vary, and the provider window has closed. RR-1 repeats T1 on fresh samples
+  under new seed labels, later in the window, on the same host, model, briefs and team, so it tests whether the result
+  repeats on the same setup, not independent replication.
 - **Cannot affect.** The audit trail: every figure carries its build sha, binary sha256 and log line, so a reader can
   check what was run.
 - **Reading.** If RR-1 states "T1 replicated", that means "repeated on new seed labels on the same setup". If the later
@@ -261,3 +268,22 @@ such a study, if the owner ever orders one.
 - No result, count of rows run, spend or time from any lane.
 - No claim about musical quality, listeners or the sealed holdout.
 - No rule change: where this section and a cited file differ, the cited file governs.
+
+## Fixes applied
+
+From `docs/lab/paper/v2/rc1-limitations-draft-check.md` (check of commit 735903a3d). Line numbers are those of this
+file after the fixes.
+
+| Check item | Severity | Where applied |
+|---|---|---|
+| 1. Exposure: RR protocol figures (T1 estimate and interval in section 1, costs in section 3) | Major | Lines 18-20 |
+| 2. L1 source: RR cited to the RR protocol, section 4; README for P2 and P3 only | Minor | Lines 37-40 |
+| 3. L5 tense: "were designed to run"; P1 build label from the P1 field list | Minor | Lines 124-125 |
+| 4. L5 logic: F vs O and production-batch halves; lane-section exceptions | Major | Lines 128-132 |
+| 5. L6 run order: C2 and variance blocks, then arm C (R-2) | Minor | Lines 149-150 |
+| 6. L6 cost wording: low against uncut cost | Minor | Line 155 |
+| 7. L7 logic: non-model zeros can fall in any arm; T2b and T4b show where | Major | Lines 176-178 |
+| 8. L7 scope: primary analyses of T1 and T2; T1-R11 sensitivity row | Minor | Lines 180-181 |
+| 9. L11: fresh samples under new seed labels, same setup | Minor | Lines 254-256 |
+| 10. Pass items | Pass | No change |
+| 11. L10: gap "can arise by design" | Minor | Lines 240-241 |
