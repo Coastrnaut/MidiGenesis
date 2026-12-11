@@ -154,7 +154,9 @@ named in the retirement record.
   outside this rule.
 - **FR-007**: A retirement record MUST list each removed coupling line (file, line, last commit) with the reason it is
   safe and, for each removed check, the native test that keeps its assertions (R8F35-AC06).
-- **FR-008**: Configure, build and the Release tests MUST pass with no Python interpreter on PATH.
+- **FR-008**: The gate's default steps (configure, build-release, test-release, core-configure, core-build-release,
+  core-test-release) MUST pass with no Python interpreter on PATH and `Python3_EXECUTABLE` unset; the gate log records
+  the PATH used.
 - **FR-009**: The check MUST run without Python, offline, read only the tracked tree, and never walk holdout paths.
 - **FR-010**: This feature MUST NOT delete research-owned files, frozen records or spec folders; it MUST NOT edit gated
   spec folders, `.autonomy/`, `tools/ledger/repath.cpp` or the registration list.
