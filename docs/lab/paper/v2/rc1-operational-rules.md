@@ -17,3 +17,8 @@ Sources: research rulings §150-§162 of 2026-12-10/11 (docs/lab/research-review
    - A cell is counted once, in one of the seven row classes, by its record attempt. A cancelled attempt is listed beside it.
 6. **Segments.** A lane is split into segments only when the binary, model, effort, driver or key changes.
 7. **Missing values.** No value is imputed. The one exception is RP-031's pre-registered intention-to-treat (ITT) line, which scores cells in classes 3-7 as 0. That line is always shown beside the complete-case line.
+8. **Billed versus booked** (§163; real_validation.cpp:476-487 at 3190b5597).
+   - "Billed" is charged_usd summed over result rows where usage_reported is true.
+   - "Booked, not billed" is charged_usd over rows where usage_reported is false, plus worst_usd of each dispatch with no result.
+   - Closeouts show both totals. Ledger "spent" figures include the booked part.
+9. **Timeouts.** They are counted by failure_code `provider.timeout` only. `provider.stream_idle` gets its own count, and cancels are counted separately (§2).

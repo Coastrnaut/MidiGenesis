@@ -13,8 +13,10 @@ the statement cites the research file that records it.
 
 Terms: words such as lane, line, segment, cell, record attempt, S, S0, W, C, room, ENDED mark, frozen ring, ITT,
 per-protocol, MDE, Holm family, Hodges-Lehmann, Newcombe methods 8 and 10, k*, M-batch list, batch M3, MGL, censored,
-operational pause and "cancelled (host reboot)" are defined once, in the glossary (section 8) of
-`docs/lab/paper/v2/how-to-read-the-rc1-reports.md`. This file does not restate them.
+operational pause, "cancelled (host reboot)" and rc are defined once, in the glossary (section 8) of
+`docs/lab/paper/v2/how-to-read-the-rc1-reports.md`; sections 5 and 6 below state the rules that use them. The
+operational rules (pauses, reboot-cancelled cells, spend refusals, never-sent cells, the record attempt, segments and
+the ITT line) have one home, `docs/lab/paper/v2/rc1-operational-rules.md`, and are not restated here.
 
 ## 0. Exposure statement
 
@@ -30,8 +32,8 @@ operational pause and "cancelled (host reboot)" are defined once, in the glossar
 
 ## 1. What the RC1 exploratory runs are
 
-- The owner ruled on 2026-12-09 that the RC1 freeze runs are exploratory. That covers RP-031 stage 1 and the paid
-  supplement (stage 2). (`docs/lab/paper/v2/rp031-report-v2.md`, section 1) The paid evidence supplement is one study:
+- The owner ruled on 2026-12-09 that the RC1 freeze runs are exploratory. That covers RP-031 stage 1 and stage 2.
+  (`docs/lab/paper/v2/rp031-report-v2.md`, section 1) The paid evidence supplement is one study:
   RP-031 (the 40 USD pilot) became its stage 1, and stage 2 is the registered n = 30 run. This file calls that run
   "RP-031 stage 2" and the whole study "RP-031 and the paid evidence supplement".
   (`docs/lab/paper/v2/paid-supplement-draft.md`, section 1)
@@ -50,9 +52,7 @@ operational pause and "cancelled (host reboot)" are defined once, in the glossar
 - Hard stop for every paid line: Sat 2026-12-12 23:59 EST. Most lanes add an earlier last start of 22:30 EST (22:00 for
   T1 lines). (`docs/lab/paper/v2/rp031-report-v2.md`, section 2; `docs/lab/research-review-audit/t1b-protocol.md`, section 7;
   `docs/lab/research-review-audit/midi-lane-studies-protocol.md`, section 1)
-- Operational pauses. If a lane was stopped by a host reboot or a planned pause, the lane's log carries an
-  "operational pause" line with the stop and resume times (EST). A pause uses time from the same window and does not
-  move the hard stop, so cells a paused lane could not reach before the stop are "not run (time)" (class 5).
+- Operational pauses: see `docs/lab/paper/v2/rc1-operational-rules.md` §1 and §4.
 
 ## 2. Builds
 
@@ -83,14 +83,14 @@ operational pause and "cancelled (host reboot)" are defined once, in the glossar
 ## 3. Keys per lane (as designed)
 
 - Per-lane keys (owner amendment 2026-12-10 14:58 EST): the frozen ring uses key 3, then key 5 only after its logged
-  release; P1 uses key 4 only; O, P5 and P2 use key 5. A spend refusal on a lane's last key stops that lane, and the
-  refused cell reruns only as the same cell on a later approved key. A 429 rate limit never switches keys.
+  release; P1 uses key 4 only; O, P5 and P2 use key 5. Spend refusals: see `docs/lab/paper/v2/rc1-operational-rules.md` §3. A 429 rate limit never
+  switches keys.
   (`CLAUDE.md`, "Paid key switching"; `docs/lab/research-review-audit/lanes/exploratory-closeouts.md`, common rules)
 - Key 5 reaches the frozen ring only after O, P5 and P2 have ended and been reconciled, shown by four facts the lead
   reports and research confirms. (`docs/lab/research-review-audit/lanes/p2-check-key5-release.md`, Part B)
 - Lines designed before the per-lane rule (RP-031, T1, T2, T1b and RR) were designed under the earlier automatic
-  key-switching rule: a spend refusal moves to the next key and the refused cell reruns as the same cell. For the
-  frozen ring the per-lane rule above then applied. (`docs/lab/research-review-audit/midi-lane-studies-protocol.md`,
+  key-switching rule (a spend refusal moved to the next key). For the frozen ring the per-lane rule above then
+  applied; the reports use `docs/lab/paper/v2/rc1-operational-rules.md` §3. (`docs/lab/research-review-audit/midi-lane-studies-protocol.md`,
   section 1; `docs/lab/paper/v2/rp031-protocol.md`, section 4; `docs/lab/research-review-audit/t1b-protocol.md`, section 4;
   `docs/lab/research-review-audit/rr-replication-protocol.md`, section 2; `CLAUDE.md`, "Paid key switching")
 
@@ -117,8 +117,8 @@ are defined in the glossary of `docs/lab/paper/v2/how-to-read-the-rc1-reports.md
 - **Seeds.** One request seed per cell; each plan is realised offline at engine seeds 1-5 and the cell value is the
   mean over those seeds. Two extra blocks: C2 (a second arm C sample) and a variance block (arm A at seeds 2, 3, 4).
   (`docs/lab/paper/v2/rp031-report-v2.md`, sections 2 and 5)
-- **Outcome.** Brief adherence by the E63 rule on realised notes, not on the plan's declarations. A failed, uncertain or
-  not-started cell counts 0 under intention to treat (ITT); per-protocol figures are shown beside it.
+- **Outcome.** Brief adherence by the E63 rule on realised notes, not on the plan's declarations. Scoring of cells with no adherence
+  value under the registered intention-to-treat (ITT) line: see `docs/lab/paper/v2/rc1-operational-rules.md` §7.
   (`docs/lab/paper/v2/rp031-report-v2.md`, section 5 step 9)
 - **Analysis.** A registered Holm family of three one-sided exact Wilcoxon tests (C vs A, C vs B, C vs D, alternative
   "C greater"), with Hodges-Lehmann shifts, bootstrap intervals and the achieved MDE; reported as exploratory. Paired
@@ -141,10 +141,8 @@ The frozen ring is the set of frozen-build paid lines run one at a time on key 3
 All three run on the frozen build, one paid run at a time, with MIDI batches allowed only between lines, never inside a
 line. (`docs/lab/research-review-audit/rr-replication-protocol.md`, section 2; `docs/lab/research-review-audit/t1b-protocol.md`, section 3)
 
-- **Order after a pause.** If the ring was paused (section 1, operational pauses), planned cells never sent before the
-  pause run later as ordinary attempt-1 cells, and a cell cancelled by an unplanned reboot reruns once at the end of
-  its lane (section 5). Either kind of cell can therefore sit out of the planned order; the closeout lists each one with
-  its planned and actual position.
+- **Order after a pause.** See `docs/lab/paper/v2/rc1-operational-rules.md` §2 and §4; cells sent under those rules can sit out of the
+  planned order.
 - **RR-1..RR-5 (post-RC1 replication lines).** Owner cap 150.00 USD from the research share.
   (`docs/lab/research-review-audit/rr-replication-protocol.md`, sections 3 and 6)
   - RR-1 deliberately repeats the earlier T1 contrast (tools at 6 iterations vs direct) on new seed labels 31 and 32.
@@ -153,7 +151,10 @@ line. (`docs/lab/research-review-audit/rr-replication-protocol.md`, section 2; `
     (`aisong`, seed 1, fresh checkpoints), RR-4 arm D (seed labels 21-30, one more k = 10 draw).
   - Briefs: P001-P030 only. Arm samples are reported as sensitivity rows beside RC1's own, with no tests and no p
     values, and nothing joins the registered Holm family.
-  (`docs/lab/research-review-audit/rr-replication-protocol.md`, sections 1-4 and amendment C2)
+  - Pooled view: RR-1's analysis also reports one pooled T1 + RR-1 estimate over seeds 2, 3, 31 and 32, descriptive
+    only, with no verdict. T1 belongs to the MIDI lane and RR-1 to the frozen ring.
+  (`docs/lab/research-review-audit/rr-replication-protocol.md`, sections 1-4 and amendment C2;
+  `docs/lab/research-review-audit/agents-1210b/b95/rr-plan.md`, section 3)
 - **T1b (tool-iteration limit 6 vs 12).** Engineering share, study cap 120.00 USD. Six lines in a fixed order that
   alternates by seed half: medium effort at seeds 4 and 5 at both limits (L1-L4), and a high-effort replicate at seed 4
   (L5-L6). Pair = (prompt, seed, effort). Primary estimand: the paired difference in acceptance, 12 minus 6, over
@@ -163,7 +164,8 @@ line. (`docs/lab/research-review-audit/rr-replication-protocol.md`, section 2; `
 - **P3 (RR-6+).** Further RR replicates at new seed labels 33, 34 and onward (the P3 file calls them engine seeds; as
   in RR, the request carries no seed and the bench compiles each plan at its cell's seed label), one line per seed, until its own 60.00
   USD cap stops it; same commands and briefs as RR; reported as "RR-6+, added after RR started" and never pooled into
-  RR's registered criterion. (`docs/lab/research-review-audit/surplus-options/p3-rr-more-seeds.md`)
+  RR's registered criterion. A pooled view appears only as one labelled sensitivity row, never a verdict.
+  (`docs/lab/research-review-audit/surplus-options/p3-rr-more-seeds.md`, "Reported")
 
 ### 4.3 The MIDI lane: T1, T2 and the production batches
 
@@ -254,37 +256,27 @@ as amended by `exploratory-closeouts-deviation-002.md` section 1 and `explorator
   sentence starts "Exploratory, not evidence: ". (note 001, X-3)
 - **Seven row classes.** Every planned cell (one brief, one seed, one setting; the reports also call it a row) falls in
   exactly one class, the class of its record attempt (the first attempt that produced model output, or else the last
-  attempt; the reboot rule below is the one exception):
+  attempt; after an operational stop, the attempt `docs/lab/paper/v2/rc1-operational-rules.md` §5 names):
   1. finished (rc 0, or rc 3 with a model failure code);
   2. operational (rerun), an attempt class only, never a cell's final class;
   3. not run (funds): zero-token spend refusal on the lane's last approved key, not rerun;
   4. not run (cap): refused before dispatch by a cap, room, share or C-formula check, a key-room floor, a reserve limit
      or a written ruling (each defined in section 6);
   5. not run (time): the hard stop or a lane time stop came first;
-  6. stopped mid-cell: stopped after the first dispatch, or left uncertain; never resent, except under the reboot rule
-     below;
+  6. stopped mid-cell: stopped after the first dispatch, or left uncertain; never resent, except the operational
+     reruns of `docs/lab/paper/v2/rc1-operational-rules.md` §2 and §3;
   7. provider-side: refused before any answer, or answered by a model other than the pinned one.
 
-  Classes 3-7 are never replaced or pooled with class 1. No value is imputed. The one exception is RP-031's
-  pre-registered intention-to-treat (ITT) line, which scores cells in classes 3-7 as 0; it is always shown beside the
-  complete-case line. (note 001, section 1.2; `docs/lab/research-review-audit/rp-031/fill-record-deviation-001.md`, R-2,
-  tables T2b and T4b)
+  Classes 3-7 are never replaced or pooled with class 1 (note 001, section 1.2). Missing values and RP-031's ITT line:
+  see `docs/lab/paper/v2/rc1-operational-rules.md` §7 (`docs/lab/research-review-audit/rp-031/fill-record-deviation-001.md`, R-2, tables T2b
+  and T4b, show the ITT zeros apart).
 - **Censored rows.** A row a cap refused before dispatch is class 4; a row a cap cut short after its first dispatch is
   class 6. Both are "censored" in the sense of `lanes/p2-check-key5-release.md`, section A3 (section 6 below).
-- **Cells cancelled by a host reboot.** If a cell was in flight when the host rebooted without warning, that attempt is
-  booked at its worst case ("booked, not billed"), recorded "cancelled (host reboot)", never scored, and counted in the
-  latency tables' timeout and cancel counts and in their denominators. "Cancelled (host reboot)" is an attempt class
-  only, like class 2. The cell reruns once as the same cell (attempt 2) at the end of its lane, under the lane's 2.00 USD
-  floor; attempt 2 is the record attempt and gives the cell its class (if the floor or the hard stop prevents it, the
-  cell is class 4 or class 5). A planned cell never sent before a pause is not a rerun: it runs later as an ordinary
-  attempt-1 cell.
-- **Cells refused for spend.** A cell refused for spend (a credit or usage limit) is operational, not a study failure:
-  it reruns once as the same cell on the lane's next approved key, or at the end of the lane. Only a refusal on the
-  lane's last approved key, with no rerun left, makes it class 3.
+- **Cells cancelled by a host reboot; cells refused for spend; cells never sent before a pause.** See
+  `docs/lab/paper/v2/rc1-operational-rules.md` §2, §3 and §4.
 - **Balance line.** Each filled instance shows planned n = finished + not run (funds) + not run (cap) + not run (time) +
-  stopped mid-cell + provider-side; a gap is written "unreconciled, under review", never 0. (note 001, L-6) A cell
-  cancelled by a host reboot sits in the balance line under the class of its attempt 2; the cancelled attempt is listed
-  beside the line with its booked worst case, never as a separate term of the sum.
+  stopped mid-cell + provider-side; a gap is written "unreconciled, under review", never 0. (note 001, L-6) How a cell
+  with more than one attempt is counted: `docs/lab/paper/v2/rc1-operational-rules.md` §5.
 - **Rounding.** Decisions use unrounded values. Shown values: proportions and differences to 3 decimals, p values to 4,
   USD totals to 2, USD per cell to 4, S, C, W as logged to 6, counts whole, wall time in whole seconds, clock times in
   EST to the minute. Rounding is half away from zero; a value that rounds onto a threshold gets more decimals.
@@ -292,15 +284,17 @@ as amended by `exploratory-closeouts-deviation-002.md` section 1 and `explorator
 - **Per-segment rule.** A segment shares five settings: binary sha256, model id, effort, protocol or driver version, and
   key. If all segments of a line agree on all five, line-level mean and maximum per cell are given once; if any
   differs or is unknown, they are given per segment only. A line keeps one id either way, and plain sums may be shown
-  as "line total (sum of segments)". (note 002, section 1.5; note 003, n-1) Segments split only on a change of binary,
-  model, effort, driver or key: a host reboot or other operational pause alone does not start a new segment. This
-  section is the paper's one copy of the rule; Limitations L5 and L8 cite it.
+  as "line total (sum of segments)". (note 002, section 1.5; note 003, n-1) When a lane splits into segments:
+  `docs/lab/paper/v2/rc1-operational-rules.md` §6. This section is the paper's one copy of the five-setting rule; Limitations L5 and L8 cite
+  it.
 - **Reached the model.** A cell reached the model when input plus output tokens are above 0, summed over every request of
   every attempt. This is the denominator of mean USD per cell. (note 002, section 1.6; note 001, L-4)
 - **Lead facts.** A value from the lead counts only with a path and line plus commit or sha256, or a word-for-word copy
   committed first; otherwise "unknown (lead: no checkable citation)". (note 001, section 1.3)
-- **One pooled figure.** The only pooled figure in the closeouts is the O + P2 sensitivity row, counts and USD only,
-  computed only when both lanes agree on the five settings. (note 001, L-1 and L-2; note 002, section 1.5)
+- **Pooled figures.** The only pooled figure in the closeouts is the O + P2 sensitivity row, counts and USD only,
+  computed only when both lanes agree on the five settings. (note 001, L-1 and L-2; note 002, section 1.5) Outside
+  the closeouts, two analysis files each define one labelled descriptive pooled view, neither a verdict: RR-1's pooled
+  T1 + RR-1 estimate and P3's pooled sensitivity row (section 4.2). Nothing else is pooled.
 
 ## 6. Cost and funds rules
 
@@ -315,39 +309,38 @@ S, S0, W, C and room are defined in the glossary of the reading guide; the check
   only while room is at least 2.00 USD. A row refused under this floor is "not run (cap)", never an rc 3 or a failure.
   (`docs/lab/research-review-audit/lanes/p2-check-key5-release.md`, A2; `docs/lab/research-review-audit/lanes/review-closeout-shells.md`,
   P-1; `docs/lab/research-review-audit/lanes/p1-scale-reference-fields-deviation-001.md`, field 10b) The "key-room
-  floor" of row class 4 is this floor. A reboot rerun (section 5) is sent only under it.
+  floor" of row class 4 is this floor.
 - **Reserve limit.** The reserve build's own 100 USD limit, the hard stop of T2 (section 4.3); a row it refuses before
   dispatch is class 4.
 - **Censored rows.** A row stopped by a cap is never rerun; it is reported as censored, not as an arm failure, and an
   incomplete pair is left out of the descriptive figures. Refused before dispatch it is class 4; cut after dispatch it
   is class 6 (section 5). (`docs/lab/research-review-audit/lanes/p2-check-key5-release.md`, section A3)
 - **Not run (funds).** Units not reached for money are written "not run (funds)" (class 3) or "not run (cap)" (class 4)
-  with the reason; nothing is skipped silently. Nothing is imputed (section 5 states the one ITT exception). In RP-031
+  with the reason; nothing is skipped silently. Missing values: `docs/lab/paper/v2/rc1-operational-rules.md` §7. In RP-031
   the ITT zeros are shown apart from model failures in tables T2b and T4b. (`docs/lab/research-review-audit/lanes/exploratory-closeouts.md`,
   common rules; `docs/lab/research-review-audit/rp-031/fill-record-deviation-001.md`, R-2)
 - **Spend figure.** Billed USD from the wire logs is the figure; booked USD is shown beside it, labelled. Gaps between a
   share and the ring are "unreconciled, under review", never zero. (`docs/lab/research-review-audit/lanes/exploratory-closeouts.md`, common rules)
 - **Tail alarms.** A cell or song above 6.00 USD pauses the lane after it until research writes GO; a pause is not a
   stop. T1-family lines also keep a 1.00 USD per-cell watcher that only logs. A third kind of pause is the operational
-  pause (host reboot or planned pause, section 1): logged per lane with stop and resume times, never a key switch. (`docs/lab/research-review-audit/t1b-protocol.md`,
+  pause (`docs/lab/paper/v2/rc1-operational-rules.md` §1). (`docs/lab/research-review-audit/t1b-protocol.md`,
   amendment B2; `docs/lab/research-review-audit/midi-lane-studies-protocol.md`, section 1)
-- **No resend.** An uncertain or dispatched-without-result request is never resent. A refusal before any token reruns as
-  the same cell (attempt 2, own folder); a refusal after answered calls is never resent. The one written exception is a
-  cell in flight at an unplanned host reboot: it reruns once as attempt 2 at the end of its lane (section 5). A cell
-  never sent before a pause is not a resend; its later send is attempt 1.
+- **No resend.** An uncertain or dispatched-without-result request is never resent, except the whole-cell
+  operational reruns of `docs/lab/paper/v2/rc1-operational-rules.md` §2 and §3.
   (`docs/lab/research-review-audit/lanes/exploratory-closeouts.md`, common rules; `docs/lab/paper/v2/rp031-protocol.md`, section 4)
 
 ## 7. What each closeout reports, and what it never claims
 
 - **Reports.** Process facts only: line id, protocol, driver and wrapper shas, binary sha and re-hash, key and key
   events, start and end times and pauses (tail-alarm pauses and operational pauses, each with its reason and stop and
-  resume times in EST), cells cancelled by a host reboot and their end-of-lane reruns, W, S and C, cells planned, sent and that reached the model, rc classes,
+  resume times in EST), cells cancelled by a host reboot and their reruns (`docs/lab/paper/v2/rc1-operational-rules.md` §2), W, S and C, cells planned, sent and that reached the model, rc classes,
   refusals, billed and booked spend with mean and maximum per cell, tail alarms, truncated role answers, not-run units
   with reasons, and the balance line. (`docs/lab/research-review-audit/lanes/exploratory-closeouts.md`, sections 1a, 2, 4, 5, 6)
 - **Results live elsewhere.** A closeout names the registered analysis file for its lane instead of carrying results;
   if none was named before T6, it reports no result for that lane. (`docs/lab/research-review-audit/lanes/exploratory-closeouts-deviation-001.md`, L-3)
 - **Never claims.** No musical metric; no "better", "improved", "caused", "reduced failures by" or "the model
-  can/cannot"; no quality judgement; no rate pooled across segments, lines or lanes; no comparison between lanes except
+  can/cannot"; no quality judgement; no rate pooled across segments, lines or lanes (the two pooled views of section 4.2 live in their analysis files,
+  not in a closeout); no comparison between lanes except
   those a lane's section allows; no reading of an rc 3 class as a model property; no counterfactual about other
   settings; no figure without a named log line and sha. (`docs/lab/research-review-audit/lanes/exploratory-closeouts.md`,
   common rules and per-lane "Forbidden")
@@ -420,3 +413,21 @@ From `docs/lab/paper/v2/rc1-sections-consistency-check.md`; outcome blind, wordi
   reboot alone never splits a segment (section 5); operational pauses beside tail alarms and the no-resend exception
   (section 6); pauses and reruns in the closeout report list (section 7); cells moved out of planned order in the
   frozen ring (section 4.2). The one-host disclosure now lives in Limitations L11 (D-2).
+
+## Consistency fixes round 2 (2026-12-11)
+
+From the "Re-check" section of `docs/lab/paper/v2/rc1-sections-consistency-check.md`; outcome blind, wording only. The
+operational rules now have one home, `docs/lab/paper/v2/rc1-operational-rules.md`; where the check proposed other
+wording for them (R-N1 alignment, R-N2 "delete or at the end of the lane"), that file governs instead.
+
+- R-N1, R-N2, R-N7: every restated reboot, spend-refusal, rerun and pause rule and the copy of the ITT sentence replaced
+  by a pointer to the rules file (sections 1, 3, 4.1, 4.2, 5 and 6); the 2.00 USD floor for reboot reruns removed
+  (section 6); the earlier key-switching description shortened to the fact that lines were designed under it.
+- N-1 residual: "and the paid supplement (stage 2)" removed from section 1.
+- R-N3: the cited plans define both extra pooled views (`rr-replication-protocol.md` section 4 and amendment C2;
+  `b95/rr-plan.md` section 3; `p3-rr-more-seeds.md`, "Reported"), so they are kept and stated in section 4.2, in
+  section 5 ("Pooled figures") and in section 7.
+- R-N9: rc added to the glossary terms list; "latency tables" wording now lives only in the rules file.
+- R-N10: the terms paragraph says sections 5 and 6 state the rules that use the glossary terms.
+- The first round's entry "Section 6 of the check" (reboot and refusal rules stated in sections 1, 4.2, 5, 6 and 7)
+  is superseded by these pointers.

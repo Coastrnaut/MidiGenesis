@@ -106,7 +106,8 @@ For every file a value will come from (per run folder: `result.json`, `wire.json
   n, key, folder, start EST, class, citation.
 - Record attempt: the first attempt that produced model output; if none did, the last attempt (§1.2; RP-031 R-3;
   T1/T2 deviation 001 210-8). A class 6 first attempt stays the record (002-6). Later attempts are listed, never used.
-- Exception for host reboots, see §3.4.
+- After an operational stop (host reboot or spend refusal) the record attempt is the one
+  `docs/lab/paper/v2/rc1-operational-rules.md` §5 names; see §3.4.
 
 ### 3.3 Classes (the seven row classes)
 
@@ -119,7 +120,7 @@ Assign every attempt one class and every planned cell the class of its record at
 | 3 | not run (funds) | zero-token spend refusal on the lane's last approved key, not rerun |
 | 4 | not run (cap) | refused before dispatch by a cap, room or share check, C formula, key-room floor, reserve limit or written ruling; also a same-key rerun with no dated fix note (§1.7) |
 | 5 | not run (time) | not started before the Sat 2026-12-12 23:59 EST hard stop or the lane's own time stop |
-| 6 | stopped mid-cell | stopped after the first dispatch by a spend refusal, cap or budget code, or dispatched with no result (uncertain); never resent |
+| 6 | stopped mid-cell | stopped after the first dispatch by a spend refusal, cap or budget code, or dispatched with no result (uncertain); never resent, except the operational reruns of §3.4 (`rc1-operational-rules.md` §2 and §3) |
 | 7 | provider-side | provider refused before any answer, or `response_model` differs from the dispatch `model` (C2 mismatch) |
 
 Fields: wire `ok`, `failure_code`, `failure_kind`, `http_status`, `failed_before_sending`, `input_tokens`,
@@ -129,28 +130,33 @@ notices; result.json `wire_log_totals` (`dispatched_without_result`, `refused_by
 "Reached the model" (§1.6): sum `input_tokens` + `output_tokens` over every result row of every attempt of the cell;
 above 0 means reached. A request with no usage counts as 0. Counted once per cell.
 
-### 3.4 Host-reboot classes (operational, added for host reboots)
+### 3.4 Operational stops: pauses, host reboots and spend refusals
 
-These are attempt labels inside the seven classes. They are filled only from a lead fact under §1.3 that names the
-reboot, the time and the attempt; the filler also cites the ruling reference the lead gives. Without such a fact the
-attempt is classed by §3.3 alone.
+The rules are those of `docs/lab/paper/v2/rc1-operational-rules.md` (the "rules file"), the single source; this section applies them to
+the fill in the same words and adds no rule. Where this section and that file differ, that file governs. The labels
+below are filled only from a lead fact under §1.3 that names the pause, reboot or refusal, the time and the attempt;
+the filler also cites the ruling reference the lead gives. Without such a fact the attempt is classed by §3.3 alone.
 
-| Label written | What it is | Class | USD | Latency |
+| Label written | Rule (rules file) | Class | USD | Latency |
 |---|---|---|---|---|
-| cancelled (host reboot) | an attempt stopped by a planned or unplanned host reboot | attempt class 2 when the cell was rerun (below); otherwise the cell keeps the §3.3 class of this attempt (6 if dispatched with no result, 5 or 4 if nothing was dispatched, per the stop that applied) | booked, not billed: its dispatch `worst_usd` goes in booked; billed is the sum of any `charged_usd` result rows it has, normally 0 | counted in the cancel count; its dispatched requests stay in the denominator |
-| end-of-lane rerun, attempt 2 | the same cell (row, brief, seed, settings) rerun at the end of the lane after a cancelled (host reboot) attempt | the record attempt; the cell takes this attempt's class | billed and booked as usual, added to the cell's all-attempt totals | wall time is taken from this attempt |
-| operational pause | a lane stopped at a cell boundary for the reboot and resumed | no class (not an attempt); a pause is not a stop | none | not a timeout or cancel |
+| operational pause | rules file §1: each host reboot or planned pause gets one line in the closeout of every lane it affects | no class (not an attempt) | no USD or per-row figure is adjusted | reported as wall-clock time only; no time is subtracted from any measure |
+| cancelled (host reboot) | rules file §2: attempt 1 of a cell in flight at an unplanned reboot; never scored | listed beside the cell; the cell takes the class of its record attempt (rules file §5) | booked at worst case: `charged_usd` of its result rows plus `worst_usd` of each dispatch with no result ("booked, not billed") | counted in the cancel count and in the latency denominators |
+| done check | rules file §2: attempt 1's own output is on disk (a result row plus its out files) | attempt 1 is the record; the cell is not rerun | as recorded | as recorded |
+| reboot rerun, attempt 2 | rules file §2: otherwise the cell is rerun once, whole, as the same cell (attempt 2), at the end of its lane, on that lane's key, under the lane's own funds rule | the record attempt (rules file §5); if the lane cannot fund it, the cell is "not run (funds)" | billed and booked as usual, added to the cell's all-attempt totals | wall time is taken from the record attempt |
+| spend-refusal rerun, attempt 2 | rules file §3: the refused cell is rerun once, whole, as the same cell (attempt 2), on the lane's next approved key under the per-lane key mapping; that may happen at the end of the lane; never on another lane's key | the record attempt (rules file §5); if the lane has no further approved key, the cell stays recorded and is rerun only if a later approved key is assigned to that lane, otherwise it is "not run (funds)" | billed and booked as usual | wall time is taken from the record attempt |
+| attempt 1 after a pause | rules file §4: a planned cell never sent before a pause runs later as an ordinary attempt-1 cell | its own §3.3 class | as usual | as usual |
 
-- Conflict check: if a cancelled (host reboot) attempt has any result row with tokens above 0 (model output), the
-  first-output rule of §3.2 and the "rerun is the record" rule disagree. Stop that cell (S6) and get a lead fact naming
-  the governing ruling; until then the cell reads "unknown (lead: record attempt after reboot not ruled)".
-- Operational pause line, one per pause, placed in the lane's section above its balance line and in the RP-031 §4
-  ledger notes and the T1.5/T2.6 operational lists, with no `{`:
-  "Operational pause (host reboot): <lane or line id>; paused <YYYY-MM-DD HH:MM> EST after cell <last finished cell id>;
-  resumed <YYYY-MM-DD HH:MM> EST at cell <next cell id>; cancelled attempts: <none, or cell id attempt n>; rerun at end
-  of lane as attempt 2: <none, or cell ids>; source: <§1.3 citation>."
-- Check: every cancelled (host reboot) attempt either has an attempt 2 listed or is in the cell's final class with a
-  reason; every pause line has both times; pause time is not counted in any wall time.
+- Record attempt (rules file §5): after an operational stop, the record is the attempt the done check names: attempt 1 if its
+  output is on disk, otherwise attempt 2. Attempt 2 stays the record even when attempt 1 holds partial model output.
+  "The first attempt with model output is the record" (§3.2) applies to study failures only. Non-record attempts are
+  never scored; their tokens and USD count in the cost totals and the reruns row. A cell is counted once, in one of the
+  seven row classes, by its record attempt; a cancelled attempt is listed beside it.
+- Segments (rules file §6): a lane is split into segments only when the binary, model, effort, driver or key changes.
+- Operational pause line (rules file §1), one per pause, in the closeout of every lane it affects, with no `{`:
+  "operational pause: <reason> <stop> to <resume> EST", followed by the §1.3 citation.
+- Check: every cancelled (host reboot) attempt has its done check recorded, and either is the record or has an
+  attempt 2 listed or reads "not run (funds)"; every spend-refusal rerun is on the lane's own next approved key; every
+  pause line has both times. A case `rc1-operational-rules.md` does not cover is S6.
 
 ### 3.5 Count tables
 
@@ -189,7 +195,7 @@ attempt is classed by §3.3 alone.
 | Slot group | Field and file | Computation in words | Rounding | Feeds | Check |
 |---|---|---|---|---|---|
 | Billed per cell (all reports) | wire result `charged_usd` | sum over every result row of every attempt of the cell | per cell 4 decimals | 1, 6, 7 | re-add one cell's rows |
-| Booked (closeouts "billed / booked"; RP-031 §4 totals row only; T1.5 and T2.6 "booked, not billed") | dispatch `worst_usd`; `refused` row `worst_usd` | sum for zero-token refusals and cancelled (host reboot) attempts with no result; labelled "booked, not billed" | totals 2 decimals | 2, 3, 6 | each booked item has its dispatch or refused row |
+| Booked (closeouts "billed / booked"; RP-031 §4 totals row only; T1.5 and T2.6 "booked, not billed") | dispatch `worst_usd`; `refused` row `worst_usd` | sum for zero-token refusals; cancelled (host reboot) attempts booked as `rc1-operational-rules.md` §2 states; labelled "booked, not billed" | totals 2 decimals | 2, 3, 6 | each booked item has its dispatch or refused row |
 | Line or lane total | billed per cell | sum over cells; "line total (sum of segments)" when per segment | 2 decimals | all sent | equals result.json `wire_log_totals` sum, or the gap is written "unreconciled, under review" |
 | Mean per cell (closeouts L-4) | billed | line billed total (all attempts) / cells that reached the model; per segment when any of the five settings differs or is unknown (note 002 §1.5) | 4 decimals | 1, 6, 7 reached | recompute from the per-cell list |
 | Max per cell | billed | largest per-cell all-attempt sum; per segment as above | 4 decimals | same | sort check |
@@ -206,8 +212,9 @@ The cells.jsonl `usd` field is never the figure; it is allowed only as a labelle
 ## 5. Phase P4: latency
 
 - Wall time per cell: first dispatch `utc` to last result `utc` of the record attempt (lead-confirmed; `millis` and
-  `wall_ms` are not used). After a host reboot the record attempt is the end-of-lane attempt 2, so pause time never
-  enters. Arm D: summed over the 10 plans. Rounded to whole seconds; medians by §1.1 item 5.
+  `wall_ms` are not used). After an operational stop the record attempt is the one `rc1-operational-rules.md` §5
+  names; no time is subtracted for a pause (same file, §1). Arm D: summed over the 10 plans. Rounded to whole
+  seconds; medians by §1.1 item 5.
 - Timeout and cancel counts, one plain line per line, lane, arm or T2 cell, with no `{`:
   "Timeouts and cancels: <t> timeouts, <c> cancelled (host reboot), out of <N> dispatched requests (all attempts,
   cancelled attempts included)."
@@ -277,7 +284,7 @@ ENDED or T6 reference and after the P1 pins were written.
 | S3 | a released file differs from its release record or index.csv | that figure is not filled; handoff item to the lead; for RP-031 the analysis stops until resolved |
 | S4 | wire and checkpoint dispatch counts differ in a bench folder | stop that folder's cell join; lead fact needed |
 | S5 | a field needed for a column was not named in the field line | the column reads "unknown (field not named before the fill)" |
-| S6 | a cancelled (host reboot) attempt has model output, or a reboot attempt has no lead fact | that cell reads "unknown (lead: ...)" until a §1.3 fact names the ruling |
+| S6 | a reboot, pause or spend-refusal attempt has no lead fact, or a case `rc1-operational-rules.md` does not cover | that cell reads "unknown (lead: ...)" until a §1.3 fact names the ruling |
 | S7 | a realised song returns a null `share` | that slot stops; report to the lead (R-6) |
 | S8 | a lead value has no §1.3 citation | "unknown (lead: no checkable citation)" |
 | S9 | a balance or totals sum does not hold | write "unreconciled, under review", never 0; continue |
@@ -285,3 +292,17 @@ ENDED or T6 reference and after the P1 pins were written.
 | S11 | any fill would need a forbidden sentence, pooled figure or comparison | leave it out; note it on the wording line |
 
 Nothing here permits a send, a build, a token or a change to a registered or frozen text.
+
+## Consistency fixes round 2 (2026-12-11)
+
+From `docs/lab/paper/v2/rc1-sections-consistency-check.md`, "Re-check"; outcome blind, wording only. The single
+source of the operational rules is `docs/lab/paper/v2/rc1-operational-rules.md`.
+
+- §3.4 rewritten to match `rc1-operational-rules.md` §1-§6 in the same words: pause line format and wall-clock-only
+  reporting (§1); worst-case booking, done check, one whole rerun at the end of the lane on the lane's key under the
+  lane's own funds rule, else "not run (funds)" (§2); spend-refusal reruns on the lane's next approved key (§3); never-sent
+  cells as attempt 1 (§4); record attempt by the done check, attempt 2 the record even with partial model output (§5);
+  segments (§6). No 2.00 USD floor and no class 6, 5 or 4 fallback for reboot reruns; the old conflict check and the
+  long pause line are removed because §5 rules the record attempt.
+- §3.2 record-attempt exception, class 6 "never resent", the §4 booked row, the §5 wall time and S6 now point to the rules
+  file instead of stating a reboot rule.

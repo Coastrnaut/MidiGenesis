@@ -63,9 +63,8 @@ cost per row, how much results vary) for the later 400 USD study, which as plann
   - the MIDI-lane studies T1 and T2: `docs/lab/research-review-audit/lanes/t1-t2-reports.md`, under the rules of
     `lanes/t1-t2-analysis-plan.md`;
   - the lane closeouts, process facts only, for the frozen ring (RR-1..RR-5, T1b, P3) and lanes O, P2 and P5:
-    `docs/lab/research-review-audit/lanes/exploratory-closeouts.md`. If a lane was paused (a host reboot or a planned
-    pause), its closeout lists each operational pause with stop and resume times, and any cell cancelled by a reboot
-    with its single rerun at the end of the lane (`rc1-methods-draft.md`, sections 1 and 5).
+    `docs/lab/research-review-audit/lanes/exploratory-closeouts.md`. Operational pauses, reboot-cancelled cells and
+    their reruns are reported as `docs/lab/paper/v2/rc1-operational-rules.md` §1, §2 and §5 state.
 - **Limitations** (`rc1-limitations-draft.md`, L1-L11) and **Related work** (`rc1-related-work-draft.md`,
   sections (a)-(e)).
 - A plain-language reading guide for the owner (`how-to-read-the-rc1-reports.md`).
@@ -74,10 +73,11 @@ cost per row, how much results vary) for the later 400 USD study, which as plann
 
 The report does not say that any arm, build or setting is "better", "improved" or "caused" anything, or that "the
 model can" or "cannot" do something. It makes no judgement of musical quality, and no one listened to the songs. It
-pools no rate across lanes, builds, keys or segments; the only comparisons across builds are those a lane's own
-protocol defines (lane O's F vs O; the production-batch halves), reported as cross-build contrasts. No value is imputed. The one exception is RP-031's
-pre-registered intention-to-treat (ITT) line, which scores cells in classes 3-7 as 0; it is always shown beside the
-complete-case line. It says nothing about the sealed holdout. A wide interval that
+pools no rate across lanes, builds, keys or segments, except three labelled descriptive views that the plans define,
+none a verdict: the closeouts' O + P2 sensitivity row, RR-1's pooled T1 + RR-1 view and P3's pooled sensitivity row
+(`rc1-methods-draft.md`, sections 4.2 and 5). The only comparisons across builds are those a lane's own protocol
+defines (lane O's F vs O; the production-batch halves), reported as cross-build contrasts. Missing values and RP-031's
+intention-to-treat (ITT) line: `docs/lab/paper/v2/rc1-operational-rules.md` §7. It says nothing about the sealed holdout. A wide interval that
 includes zero would mean "not distinguishable with this many rows", never "no difference". Any number in it should be
 read as a pointer for planning the next study, not as a finding.
 (`docs/lab/paper/v2/how-to-read-the-rc1-reports.md`, sections 3, 5 and 6; `docs/lab/paper/v2/rc1-methods-draft.md`,
@@ -96,3 +96,12 @@ five agree); outcome blind, wording only.
 - G-1 and G-2: the only cross-build comparisons are those a lane's protocol defines, reported as cross-build contrasts.
 - X-2: the shared ITT sentence ("No value is imputed. The one exception ...") added.
 - Section 6 of the check: the closeouts' listing of operational pauses and reboot-cancelled cells, stated as a rule.
+
+## Consistency fixes round 2 (2026-12-11)
+
+From the "Re-check" section of `docs/lab/paper/v2/rc1-sections-consistency-check.md`; outcome blind, wording only.
+
+- R-N1 and R-N7: the restated pause and rerun rule in the report list and the copy of the ITT sentence replaced by
+  pointers to the single source, `docs/lab/paper/v2/rc1-operational-rules.md` (§1, §2, §5 and §7).
+- R-N3: the cited plans define RR-1's pooled T1 + RR-1 view and P3's pooled view, so "pools no rate across lanes"
+  now names them beside the O + P2 row, with the Methods sections that cite the plans.

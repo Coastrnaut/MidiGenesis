@@ -94,11 +94,9 @@ from the reference weights (`arxiv:2410.20247`, [C11-R2]), and prompt style alon
 [C20-R4]). These sources are why the RC1 reading guide plans to report billed cost from the provider's logs, with the
 booked worst case beside it, and not to pool rows across builds or keys. How refused or interrupted paid calls should
 be counted in a study's denominator has no committed source. Nor does reporting host interruptions (for example a
-machine restart during a run) in API studies: no committed source. RC1 handles both by its own written rules: refused
-and reboot-cancelled cells are logged and rerun once as the same cell, and every operational pause is logged with
-its times (`docs/lab/paper/v2/rc1-methods-draft.md`, sections 1 and 5). No value is imputed. The one exception is
-RP-031's pre-registered intention-to-treat (ITT) line, which scores cells in classes 3-7 as 0; it is always shown
-beside the complete-case line.
+machine restart during a run) in API studies: no committed source. RC1 handles both by its own written rules, stated
+in one place: `docs/lab/paper/v2/rc1-operational-rules.md` §1-§5 for pauses, reboot-cancelled cells and refusals, and §7 for missing values
+and RP-031's ITT line.
 
 ## Consistency fixes (2026-12-11)
 
@@ -112,3 +110,10 @@ From `docs/lab/paper/v2/rc1-sections-consistency-check.md`; outcome blind, wordi
 - Section 6 of the check (host reboots): section (e) states that no committed source covers reporting host
   interruptions in API studies, and points to the RC1 rules for refused and reboot-cancelled cells and operational
   pauses; the shared ITT sentence is added there.
+
+## Consistency fixes round 2 (2026-12-11)
+
+From the "Re-check" section of `docs/lab/paper/v2/rc1-sections-consistency-check.md`; outcome blind, wording only.
+
+- R-N1 and R-N7: section (e)'s restated rerun and pause rules and its copy of the ITT sentence replaced by one pointer
+  to the single source, `docs/lab/paper/v2/rc1-operational-rules.md` (§1-§5 and §7).
