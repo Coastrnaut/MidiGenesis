@@ -22,7 +22,7 @@ in Technical Context.
 
 ## R3 What the frozen hash covers
 - Decision: SHA-256 over the formatter output for a fixed canonical issue set built into mg_core; the expected hex is a
-  constant in the test; the run records the build's value and refuses a pinned mismatch with exit 2 before any send.
+  constant in the test; the run records the build's value and refuses a pinned mismatch with exit 7 (MG-1023 table) before any send.
 - Rationale: a change to line text, order or cut changes the hash, which is what D1 must detect; it is independent of
   any model output, so it is stable across runs.
 - Alternatives: hashing the source text of the function (brittle across compilers/formatting); hashing live run issue

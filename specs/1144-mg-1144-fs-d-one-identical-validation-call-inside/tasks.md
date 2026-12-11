@@ -51,10 +51,10 @@ Abbreviations: `fsw` = src/orchestration/full_song_workflow.cpp, `fswh` = includ
 
 **Independent test**: frozen hash recorded and enforced; three planted negatives fail with named signals; extended C7 request-hash equality.
 
-- [ ] T016 [P] [US3] Write failing `qt` cases: `--issue-text-sha256` with a wrong 64-hex value exits 2 with `fullsong: issue-text format hash mismatch (build <hex>, pinned <hex>)` and spy 0; a malformed value exits 2; the recorded `fsd.issue_text_sha256` equals the frozen constant
+- [ ] T016 [P] [US3] Write failing `qt` cases: `--issue-text-sha256` with a wrong 64-hex value exits 7 with `fullsong: issue-text format hash mismatch (build <hex>, pinned <hex>)` and spy 0; a malformed value exits 2; the recorded `fsd.issue_text_sha256` equals the frozen constant
 - [ ] T017 [US3] Write the planted negatives in `qt` (SC-003): arm-specific `draftValidator` for T fails naming arm T; a changed line format fails by hash mismatch; a changed feedback sentence fails by constant mismatch against the test's frozen copy
 - [ ] T018 [US3] Write the extended C7 case in `qt` (SC-004): after removing `tools`, the T-only sentence and P+ feedback turns, the first request of every attempt is byte-equal across P, P+ and T on the 2-window mock form
-- [ ] T019 [US3] In `rv` add strict `--issue-text-sha256` (64 lower-case hex else exit 2), validated with the other strict options before any folder, input, key file or provider, then compared with `issueTextFormatSha256()` (FR-004)
+- [ ] T019 [US3] In `rv` add strict `--issue-text-sha256` (64 lower-case hex else exit 2), validated with the other strict options before any folder, input, key file or provider, then compared with `issueTextFormatSha256()`; a mismatch exits 7 with 0 sends (FR-004)
 - [ ] T020 [US3] In `rv` write `fsd.issue_text_sha256`, `fsd.issue_text_pinned` and `fsd.constants` (shared and T-only sentences from MG-1133's constants, `kPlanFeedbackSentence`) in study mode (FR-009, FR-010, FR-013: no model text)
 
 **Checkpoint**: US1-US3 pass; D1-D3 complete.

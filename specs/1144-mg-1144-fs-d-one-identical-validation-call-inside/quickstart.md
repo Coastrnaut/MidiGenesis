@@ -15,7 +15,7 @@ Cases the test checks (each must hold; each planted negative must fail):
 3. `fsd_25_issues`: feedback turn holds exactly 20 lines in sorted order; `issues_total` = 25 in `result.json`.
 4. `fsd_all_invalid`: P+ sends at most N requests per attempt, then the next repair attempt with codes-only text.
 5. Accepted first draft in P+: one request, no feedback turn.
-6. `issueTextFormatSha256()` equals the frozen constant; `--issue-text-sha256` with another value exits 2, 0 sends.
+6. `issueTextFormatSha256()` equals the frozen constant; `--issue-text-sha256` with another value exits 7, 0 sends.
 7. Extended C7: first request of every attempt byte-equal across P, P+, T after removing `tools`, the T-only sentence
    and P+ feedback turns (SC-004).
 8. Planted negatives (SC-003): arm-specific `draftValidator` for T → fails naming the arm; changed line format →

@@ -1,6 +1,6 @@
 # Implementation Plan: FS-D, one identical validation call inside the fullsong window loop
 
-**Branch**: `round8/specs-w1144` (spec folder `specs/1144-mg-1144-fs-d-one-identical-validation-call-inside`) |
+**Branch**: `round8/specs` (spec folder `specs/1144-mg-1144-fs-d-one-identical-validation-call-inside`) |
 **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/1144-mg-1144-fs-d-one-identical-validation-call-inside/spec.md`
@@ -44,7 +44,7 @@ full-song window loop, so the tools study's arms T and P+ see the same validator
      `fullsong: --variant must be one of plan_only, plan_feedback, tool_use, offline` and exits 2 before the output
      folder, key file or provider is touched (the check moves above `QDir().mkpath`).
    - `--issue-text-sha256 HEX` (64 lower-case hex, else exit 2) compared with `issueTextFormatSha256()` before the
-     chain is built; a mismatch prints `fullsong: issue-text format hash mismatch` and exits 2 with 0 sends.
+     chain is built; a mismatch prints `fullsong: issue-text format hash mismatch` and exits 7 (refused) with 0 sends.
    - `--check-draft-metric yes|no` (default `yes`; anything else exits 2). With `no`, `window_check_draft` is offered
      with only the `draft` property, a description without the metric clause, and returns `accepted`, `outcome` and
      `issues` only. With `yes` (default) the tool's schema, description and fields are unchanged.
@@ -62,7 +62,7 @@ full-song window loop, so the tools study's arms T and P+ see the same validator
    registered in `tests/qt/CMakeLists.txt`; `QT_QPA_PLATFORM=offscreen`, `TIMEOUT 300`): runs the 2-window mock form in
    P, P+ and T on the mock adapter with the transport spy, and checks every case listed in quickstart.md (counts, byte
    equality across route / P+ turn / tool, 20-line cut and order, N bound, accepted-first-draft single request, frozen
-   hash, extended C7 request-hash equality, the three planted negatives, the exit-2 cases, default byte identity).
+   hash, extended C7 request-hash equality, the three planted negatives, the exit-2 and exit-7 cases, default byte identity).
    `core.full_song_standalone` (`tests/core_standalone/full_song_check.cpp`) gains the core-only cases of the
    formatter and the P+ loop (gate-built; agents do not build core presets, B6).
 

@@ -1,6 +1,6 @@
 # Feature Specification: FS-D, one identical validation call inside the fullsong window loop
 
-**Feature Branch**: `round8/specs-p0-batch1` (spec folder `specs/1144-mg-1144-fs-d-one-identical-validation-call-inside`)
+**Feature Branch**: `round8/specs` (spec folder `specs/1144-mg-1144-fs-d-one-identical-validation-call-inside`)
 
 **Created**: 2026-12-10
 
@@ -27,7 +27,7 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
   not counted in FR-010.
 - Q: When does a build whose issue-text format hash differs from the frozen value refuse to run? → A: Only when the run
   pins the expected hash with a strict `--issue-text-sha256 HEX` option (the study protocol always sets it); then a
-  mismatch exits 2 before anything is sent. Without the option the hash is only recorded, so default runs stay
+  mismatch exits 7 (refused; exit code per the lead decision below) before anything is sent. Without the option the hash is only recorded, so default runs stay
   byte-identical (FR-011).
 - Q: What exact order do the issue lines follow? → A: A stable sort by code, then path, then message (byte order),
   applied after the validator returns, so the order does not depend on the validator's internal order; then cut to 20.
@@ -40,6 +40,11 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
   new option given), so default results stay byte-identical (FR-010, FR-011). The only default-visible change is the
   deterministic order of `window_check_draft` issue lines (FR-011 exception), because one shared formatter serves the
   route, P+ and the tool (FR-003).
+- Lead decision 2026-12-10 (reversible): exit codes follow the MG-1023 table: a malformed option value stays a usage
+  error (exit 2); a pinned `--issue-text-sha256` that differs from the build's format hash is a refusal (exit 7); 1 is
+  only an internal error. This replaces the earlier exit 2 for the hash mismatch. Mock runs pause in quiet windows
+  under the one machine-wide convention (the marker file `.claude/worktrees/build-tokens/quiet-window` in the main
+  checkout, MG-1145 and MG-1152).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -112,7 +117,7 @@ test fail.
 **Acceptance Scenarios**:
 
 1. **Given** the issue-text format of this build, **When** the run starts, **Then** `result.json` records the
-   issue-text hash, and a run pinned with `--issue-text-sha256` to a different value exits 2 with nothing sent.
+   issue-text hash, and a run pinned with `--issue-text-sha256` to a different value exits 7 with nothing sent.
 2. **Given** a planted validator that differs for one arm, **When** the test runs, **Then** it fails naming the arm.
 3. **Given** the extended request-hash test (b19 C7), **When** the `tools` list, the T-only sentence and the P+ feedback
    turns are removed, **Then** the first request of every attempt is byte-equal across P, P+ and T.
@@ -160,7 +165,7 @@ validation result, the same information P+ gets.
 - **FR-004**: The issue-text format MUST have a frozen hash (D1): the lower-case SHA-256 of the shared formatter's
   output for a fixed built-in canonical issue set, recorded in the `fsd` block of `result.json` (FR-010); when the run
   pins the expected hash with the strict `--issue-text-sha256 HEX` option (64 lower-case hex digits, else exit 2) and
-  the build's format hash differs, the run MUST exit 2 before anything is sent.
+  the build's format hash differs, the run MUST exit 7 (refused) before anything is sent.
 - **FR-005**: Each issue line MUST carry the full code, path and message; lines MUST be in a deterministic order (a stable
   byte-order sort by code, then path, then message, applied after the validator returns) and MUST be cut to the first
   20; the full issue count is recorded in `result.json` only.

@@ -47,7 +47,7 @@
 
 ## Refusal Before Send / Non-Functional
 
-- [x] CHK023 - Are all exit-2 paths required to happen before anything is read or sent, and is the order of checks stated? [Completeness, Spec §FR-004, §FR-007, §FR-008, contracts/cli-fullsong-fsd.md]
+- [x] CHK023 - Are all exit-2 (usage) and exit-7 (refused) paths required to happen before anything is read or sent, and is the order of checks stated? [Completeness, Spec §FR-004, §FR-007, §FR-008, contracts/cli-fullsong-fsd.md]
 - [x] CHK024 - Are mock-only tests, a zero-send transport spy and no key-file reads required for every test? [Coverage, Spec §FR-012]
 - [x] CHK025 - Is it stated that issue lines carry only fixed validator text (no model text), so records add no private content? [Privacy, Plan §Constitution Check VII]
 - [x] CHK026 - Are quiet-window pauses and the frozen bin-root exclusion stated for mock runs? [Non-Functional, Spec §Assumptions]
@@ -64,3 +64,5 @@
 - Review 2026-12-10 (agent, against spec/plan/contracts): 22 items met as written; 7 met after spec fixes in this
   step: CHK003/CHK016 (FR-009 now names the constants' sources and quotes the P+ sentence), CHK017 (SC-to-test line),
   CHK018 (SC-003 failure signals), CHK023 (FR-008 timing and check order), CHK025 (new FR-013, no model text in records).
+- Re-checked 2026-12-10 after the lead decision (MG-1023 table: the pinned-hash mismatch exits 7, malformed values
+  stay exit 2): CHK023 reworded and met against the edited FR-004, US3 scenario 1 and contracts/cli-fullsong-fsd.md.
