@@ -16,6 +16,31 @@ a disposition; needs check finds 0 orphans". Sources: steer.md 11.8.2 DOC-V3, 11
 **Core rule**: every still-binding legacy obligation (each FR and SC of the pilot subsystem's spec folders) gets its own
 written disposition; nothing is dropped silently, and `specs/` is only read, never changed.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: How are the pilot's spec folders chosen and their obligations listed without touching `specs/`? → A: The full folder
+  names are listed by hand, one per line, in `manual/requirements/pilot-folders.txt` and reviewed by the lead. A read-only
+  `obligations` step of the MG-1172 docs command (`python -I manual/_env/docs.py obligations`) reads each folder's
+  `spec.md` and every `amendments/*.md` through git at the pinned commit, keeps each line that starts with `- **FR-` or
+  `- **SC-` (plain string check, no regular expressions), and writes `build/docs-inputs/obligations.tsv`
+  (`folder<TAB>id<TAB>text<TAB>commit`). The pinned commit is the first line of the disposition table (`# pinned <sha>`).
+- Q: Where is the disposition table and what are its columns? → A: `manual/requirements/obligation-dispositions.tsv`,
+  columns `folder`, `id`, `alias`, `disposition`, `targets` (comma-separated record ids, or empty), `reason`, `signer`,
+  `date`. A structured file, counted apart from the 39 documents and the nine manual files.
+- Q: Who may sign a `retired` row? → A: `owner` or `lead`, with the date. A row whose obligation is about privacy,
+  security, consent, credentials or spend needs `owner` as signer (with the owner's words in `reason`); the check refuses
+  `lead` there by reading a `protected` marker the author sets on such rows.
+- Q: When is an acceptance statement "the same text" as the obligation? → A: When the two texts are equal after
+  lower-casing and joining runs of spaces into one space. Near-copies are left to review; the check does not guess.
+- Q: How does the metamodel change? → A: Version 3 with a change note naming MG-1177: `req` gains mandatory fields
+  `acceptance` and `verification` (one of the four categories); the `derives_from` minimum for system-level `req` is
+  reported under the name `orphan`; new rules `disposition-row` and `copied-acceptance`; the one rule check gains
+  `--obligations FILE` and `--dispositions FILE`, passed by the docs command's `rules` step.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the engineering lead and research, who write system requirements and dispose of legacy obligations; the
@@ -104,23 +129,28 @@ carried or merged, to one `req`.
   at least one need, an acceptance statement, a planned verification category (one of the four MG-1171 categories) and
   a lifecycle word.
 - **FR-002**: The feature MUST list every legacy obligation (each FR and SC, including amendments) of the pilot
-  subsystem's spec folders, read in place at one pinned commit, without changing `specs/`.
-- **FR-003**: The feature MUST hold one disposition table with exactly one row per listed obligation, giving folder,
+  subsystem's spec folders (named in `manual/requirements/pilot-folders.txt`), read in place through git at one pinned
+  commit by the docs command's `obligations` step, without changing `specs/`.
+- **FR-003**: The feature MUST hold one disposition table, `manual/requirements/obligation-dispositions.tsv`, with exactly one row per listed obligation, giving folder,
   obligation id, alias (MG-1171 alias form), pinned commit, disposition and target or reason.
 - **FR-004**: The allowed dispositions MUST be `carried` (to one or more `req` ids), `merged` (to one `req` id),
-  `limitation` (to one `limitation` id) and `retired` (with a reason and a signer); any other word fails.
+  `limitation` (to one `limitation` id) and `retired` (with a reason, a signer `owner` or `lead`, and a date; rows marked
+  `protected` for privacy, security, consent, credentials or spend need signer `owner`); any other word fails.
 - **FR-005**: The check MUST fail on a missing obligation row, a duplicate row, an unknown disposition, a target id that
   does not exist, or a `retired` row without reason or signer.
 - **FR-006**: The rule check MUST report as `orphan` any `req` without a `derives_from` link and any `need` that neither
   has a deriving `req` nor carries "none yet" (MG-1176), and the pilot MUST end with 0 orphans.
-- **FR-007**: A `req`'s acceptance statement MUST NOT be the same text as the obligation it carries (finding
-  `copied-acceptance`); it is written for the requirement.
+- **FR-007**: A `req`'s acceptance statement MUST NOT equal the text of the obligation it carries after lower-casing and
+  joining runs of spaces (finding `copied-acceptance`); it is written for the requirement.
 - **FR-008**: Every `req` that carries or merges an obligation MUST list that obligation's alias.
 - **FR-009**: The check MUST report counts: obligations listed, per disposition, `req` records, orphans.
 - **FR-010**: The feature MUST NOT edit, move or delete any `specs/` folder, ledger, product file or test; no product
   build, test or runtime reads the new records.
 - **FR-011**: The feature MUST ship planted fixtures: a missing row, an unknown disposition, a retired row without
   signer, a target that does not exist, an orphan `req`, a copied acceptance.
+- **FR-012**: The feature MUST raise the MG-1171 metamodel to version 3 (mandatory `req` fields `acceptance` and
+  `verification`; rules `orphan`, `disposition-row`, `copied-acceptance`) and extend the one rule check with
+  `--obligations FILE` and `--dispositions FILE`; no second checker is written.
 
 ### Key Entities
 
