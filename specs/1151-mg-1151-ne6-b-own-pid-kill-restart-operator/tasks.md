@@ -62,7 +62,7 @@ MG-1150 group branch after MG-1150's driver files exist (divergence note if MG-1
 - [X] T019 Build Release and run `ne6.kill_restart_hold` (timeout 900) through the test token outside any quiet window; all 16 cases ok, spy sends 0; a CTest "skipped" result is not a pass and is never reported as one (constitution V)
 - [X] T020 Run the regression set through the test token: `ne6.reserve_last_2u` (MG-1150), `core.util_run_bounded_*` (MG-1027), MG-1079's `core.budget_deadline`, `core.budget_profile_parse`, `core.provider_budget_concurrency`, `core.provider_budget_crash` and `test_real_validation_budget`, plus `^(governance|docs)\.` and the tests of the touched areas (cycle-time rule 2); all pass unchanged (SC-005)
 - [X] T021 [P] Add the new command and its exit codes to the mg_evidence command help text in tools/evidence/cli.cpp (operator-facing names only, no Q field names in help)
-- [ ] T022 Walk quickstart.md steps 1-4 on a mock run and record the outputs in the feature's evidence notes for the gate
+- [X] T022 Walk quickstart.md steps 1-4 on a mock run and record the outputs in the feature's evidence notes for the gate
 
 ## Dependencies
 
@@ -124,6 +124,11 @@ targeted tests at the end of each story; one commit per task group.
   core.provider_budget_concurrency, core.provider_budget_crash, core.platform_*, the test_real_validation suites
   (SC-007 at 3.4 ms) and governance/docs passed. Failures not caused by this branch: `governance.r6_evidence_build_record`
   (a build-input commit on main after the freeze) and, earlier, `governance.no_round_wording` (main's CLAUDE.md).
+
+- T022 quickstart walk (2026-12-11): steps 1, 2 and 4 are the T019/T020 runs above (core.platform_process_start_time and
+  core.platform_stop_recorded pass, ne6.kill_restart_hold lists cases 1-16 ok with 0 spy sends). Step 3, the operator
+  scan on a finished mock run with 0 hits and then the planted copy with rc 5 naming `planted-q-operator.log:2: Q3`,
+  runs as cases 12 and 13 of the same test on its own mock run.
 
 ## Phase 7: Convergence
 
