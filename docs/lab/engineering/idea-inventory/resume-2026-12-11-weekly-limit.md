@@ -80,3 +80,19 @@ Resume each by SendMessage to the agent id in ROSTER.md. If an id is gone, start
   | a6eccb9dff4449051 | crosswalk part 2 from rr-11 | inv/eng-crosswalk-2 | |
 
 - The governance/docs run on 485b9585b did not run, because the ctest regex was mis-quoted under cmd. Rerun it on main with the regex quoted.
+
+## Update ~16:50 EST: full speed
+- The owner said "keep full speed, we'll reset the limit again".
+- EBR-007 waiver: docs/lab/engineering/gates/ebr-007-waiver.json, on main at 69bdf1c16. It covers gates and CI until the fresh evidence-build record lands.
+- **G-R8-7 runs on 69bdf1c16** with that waiver file (log gate-r8-7.log). If it is cut off, rerun it on the same sha. On a pass, record the Round 8 ids plus S3 (MG-1143/1154/1155/1162/1163).
+- The engineering crosswalk is complete: 1131 rows (a 353, b 646, c 132).
+- Codex crosswalk agents (resume each with SendMessage; local branches, checkpoint commits):
+
+  | Agent | Waves | Branch | Output |
+  |---|---|---|---|
+  | a6eccb9dff4449051 | 001-008 | inv/eng-crosswalk-codex | claude-ledger-crosswalk-codex.tsv |
+  | a850f7e678a440985 | 009-010 | inv/eng-crosswalk-codex-a | claude-ledger-crosswalk-codex-009-010.tsv |
+  | a02fffca1f4e50fab | 011-012 | inv/eng-crosswalk-codex-b | claude-ledger-crosswalk-codex-011-012.tsv |
+  | a09e7ad5d6353d978 | 013-014 | inv/eng-crosswalk-codex-c | claude-ledger-crosswalk-codex-013-014.tsv |
+
+- Build agents still run: slot-3 aae805793cdebd2f9, slot-2 ae9950ab7db049df6 and slot-1 aebf76de17217d046.
