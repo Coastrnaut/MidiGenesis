@@ -50,6 +50,10 @@ Names used below:
 - Q: What does the gate do when no test-release inventory is available (for example a gate run with only core steps)?
   → A: it writes the inventory and dropped files, states in the step log that the Release cross-check was not run, and
   does not fail for that reason; the committed checks (FR-006, FR-007) still hold the list to the filter.
+- Q: Does the gate script itself compare its run's dropped tests with the committed list? → A: no (lead default,
+  autonomous clarify). The comparison is CTest core.gate_core_step_dropped_list, which runs inside the same narrowed
+  step on the same build and fails it; one comparison in one place keeps the gate script free of a second copy of the
+  rule.
 
 ## User Scenarios & Testing *(mandatory)*
 
