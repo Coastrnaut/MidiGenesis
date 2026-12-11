@@ -67,7 +67,7 @@ counts 0 sends, and the receipt JSON lists per arm the number of paths that stop
    stopped on C, the stopped path ids, and C.
 2. **Given** any run, **Then** no key file is read, no provider is built, no ledger or spend file changes and the spy
    counts 0 sends.
-3. **Given** the same inputs twice, **Then** the two receipts are byte-equal apart from the run time field.
+3. **Given** the same inputs twice, **Then** the two receipts are byte-equal apart from the run time field `run_utc`.
 
 ---
 
@@ -117,32 +117,42 @@ commit that added it.
 - C given with more precision than micro-USD: refused (exit 2); C is integer micro-USD.
 - A quiet window is active: the command does not start and says so; it never reads or writes the frozen bin-root.
 - An arm with no declared paths: refused (exit 7).
+- A path that completes its script: counted as "done"; every path ends as exactly one of ceiling stop, done or other.
+- A path run that times out, crashes, gives no readable result, is not labelled mock or reports a nonzero spy count:
+  the whole receipt is refused (exit 7, no receipt); such a run is never counted as a path end.
+- The census names a different study binary than the one given: refused (exit 7).
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: `mg_evidence f0b4-receipt --mock --out PATH` MUST run every declared synthetic path of both arms (GEN
-  tools and P+) once on the mock adapter at one ceiling C given in integer micro-USD; a path stops on C when the booked
+  tools and P+) once on its arm's mock adapter (the MG-1147 scripted GEN mock and the MG-1144 P+ mock) at one ceiling C given in integer micro-USD; a path stops on C when the booked
   worst case so far plus the next request's worst case, priced with the dated price table, would exceed C (the MG-1127
   per-song cap check). An existing file at PATH is never overwritten (exit 7); the command commits nothing.
-- **FR-002**: The command MUST read no key file, build no provider, change no ledger or spend file and send nothing
-  (spy 0); without `--mock` it MUST refuse (exit 2).
-- **FR-003**: The receipt JSON MUST record per arm: denominator, paths run, paths stopped on C, stopped path ids, other
-  ends with reasons; plus C, the price-table sha256 and date, the study binary sha256, the GEN census hash (MG-1145) and the domain file
-  record (FR-006).
+- **FR-002**: The command, and every path run it starts, MUST read no key file, build no provider, change no ledger or
+  spend file and send nothing (spy 0 in each path run and in total); without `--mock` it MUST refuse (exit 2).
+- **FR-003**: The receipt JSON MUST be labelled `mock` and MUST record per arm: denominator, paths run, paths stopped on
+  C, stopped path ids, paths done, other ends with reasons (stopped + done + other = paths run = denominator); plus C,
+  the price-table sha256 and date, the study binary sha256, the GEN census hash (MG-1145) and the domain file record
+  (FR-006). The census MUST name the same study-binary sha256 as the binary given, else exit 7.
 - **FR-004**: G1 MUST be pass only when the ceiling stops are at most 4 of 40 in each arm separately; the exit code is 0
   on pass and 5 on fail (the receipt is still written), and a fail names the arm and count.
 - **FR-005**: The denominator is fixed at 40 paths per arm; a domain with any other count per arm MUST be refused
   (exit 7) before anything runs.
-- **FR-006**: The domain file MUST be committed and unmodified; the receipt MUST record its path, sha256, blob id,
-  commit id and commit time; otherwise exit 7 and no receipt.
+- **FR-006**: The domain file and every path script and scale-reference source it names MUST be committed and
+  unmodified: tracked in the repository holding the domain, with working bytes equal to the blob at HEAD. The receipt
+  MUST record the domain's repo-relative path, sha256, blob id, the id and time of the last commit that changed it, and
+  each script's path and blob id; otherwise exit 7 and no receipt.
 - **FR-007**: P-line cost and process fields MAY appear only from a pre-fixed field list named in the domain file, labelled
   by build and route, and MUST NOT be inputs to C.
-- **FR-008**: Two runs on the same inputs MUST give byte-equal receipts apart from the run time.
-- **FR-009**: The command MUST NOT start during a quiet window and MUST NOT touch the frozen bin-root or the
-  reserve-build binaries.
+- **FR-008**: Two runs on the same inputs MUST give byte-equal receipts apart from the run time field `run_utc`.
+- **FR-009**: The command MUST NOT start while the quiet-window marker file is present (plan research R4) and MUST NOT
+  touch the frozen bin-root or the reserve-build binaries: any input or the output inside a protected root given to it
+  is refused (exit 7) before anything runs.
 - **FR-010**: All tests MUST use planted domains and the mock adapter (0 real sends).
+- **FR-011**: The receipt MUST hold no credential or key material, no absolute host path or user name and no provider
+  identity.
 
 ### Key Entities
 
@@ -158,7 +168,7 @@ commit that added it.
 - **SC-001**: On a planted domain the command exits 0 with 0 sends and a receipt holding both arms' counts.
 - **SC-002**: 2 of 2 G1 cases are classified correctly (4/4 pass; 5/0 fail naming the arm).
 - **SC-003**: 3 of 3 refusal cases (wrong denominator, uncommitted domain, modified domain) exit 7 with no receipt.
-- **SC-004**: Two runs on the same inputs give byte-equal receipts apart from the run time.
+- **SC-004**: Two runs on the same inputs give byte-equal receipts apart from the run time field `run_utc`.
 
 ## Assumptions
 
