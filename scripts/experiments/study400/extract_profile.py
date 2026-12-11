@@ -14,10 +14,13 @@ ruling 139 item 4), with ONE named mapping (research ruling 143, trace C:/GIT/Mi
   counts in n, in effort and in output_tokens. Timeouts and cancels are not dropped silently (research ruling 145):
   their count is published beside n and the percentiles, and with r = that count / (latency rows + that count), p99 is
   labelled "lower bound (timeouts excluded)" when r > 1% and p90 the same way when r > 10%.
+Builds (research ruling 146): each listed file's build commit comes from the roots record the manifest names (its
+blob sha256 is checked). latency_ms := wall_ms applies only to builds in LATENCY_BUILDS (3190b5597 for now); result rows
+of other builds give no latency and are counted per build in the log. A missing or null "effort" counts as "absent".
 "event", "id" and "model" are read only to select the study model's records; they are never published or computed
 with (research ruling 144 item 2).
 Time cut (research ruling 144 item 2): only lines whose own "utc" timestamp is at or before the manifest's T_cut are
-used. A line without a readable timestamp cuts its file there: it and every later line of that file are left out. The
+used ("utc" with no UTC offset counts as unreadable). A line without a readable timestamp cuts its file there: it and every later line of that file are left out. The
 log prints the number of lines left out and the files affected.
 
 Which lines form one request: a dispatch line whose "model" is the study's model id opens a request; the next result
