@@ -125,6 +125,7 @@ def build(root, negative):
     write(root, ".gitattributes", "* -text\n")
     commit(root, OLD, "planted")
     write(root, "midi/O/p02_pop-1_s1_O/wire.jsonl", wire(1, 1, 1))  # first added after T_cut
+    write(root, "midi/O/p01_lofi-1_s1_O/wire-late.jsonl", wire(1, 1, 1))  # under a root, first added after T_cut
     commit(root, LATE, "late")
     pinned = git_out(root, "rev-parse", "HEAD").strip()
     write(root, "midi/O/p01_lofi-1_s1_O/wire-extra.jsonl", wire(1, 5, 5))  # committed after the pin (old date)
@@ -263,7 +264,7 @@ def main():
           "  outside: evidence/MG-286/regen-20261208T183354Z/seed-7 (every record line before 2026-12-09T16:05:58-05:00; newest 2026-12-08T18:33:54+00:00)" in record
           and "evidence/MG-286" not in record.split("\n\n")[0])
     check("B5: pinned commit, first-add times: counted 17, 1 late, the post-pin file unseen",
-          "at pinned commit %s" % pinned in record and "counted 17 in 17 run folders, at or after T_cut 1" in record
+          "at pinned commit %s" % pinned in record and "counted 17 in 17 run folders, at or after T_cut 2" in record
           and "wire-extra" not in record)
 
     # B1: the manifest reads the committed roots record file; its lock value is that blob's sha256
@@ -278,7 +279,8 @@ def main():
     paths = [line.split("  ")[2] for line in manifest]
     check("manifest exit 0, 15 files listed", rc == 0 and len(manifest) == 15)
     check("check item 4: the manifest lists the late lane record as committed after T_cut",
-          "# committed after T_cut, not listed: midi/O/p02_pop-1_s1_O/wire.jsonl (first added 2026-12-11T17:00:00Z)" in text)
+          "# committed after T_cut, not listed: midi/O/p01_lofi-1_s1_O/wire-late.jsonl (first added 2026-12-11T17:00:00Z)" in text
+          and "under the roots with file time at or after T_cut: 1;" in text)
     check("B1: the header names the roots record blob sha256 (the lock value)",
           "sha256 (git blob) %s" % hashlib.sha256(blob).hexdigest() in text)
     check("B1: all four classes survive (a folder of each in the listing)",
