@@ -2,7 +2,9 @@
 #include "midigenesis/core/call_guard.h"
 
 #include <atomic>
+#include <functional>
 #include <mutex>
+#include <utility>
 
 namespace mg::core {
 

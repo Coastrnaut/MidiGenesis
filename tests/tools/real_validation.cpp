@@ -148,6 +148,8 @@
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/ai/gen_census.h"
 #include "midigenesis/ai/gen_readonly.h"
+#include "midigenesis/orchestration/gen_f16_mock.h"
+#include "midigenesis/orchestration/gen_replay.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/ai/structured.h"
 #include "midigenesis/orchestration/durable_critique.h"
@@ -2352,7 +2354,8 @@ struct GenSettings {
 // note): the constraint section whose texts the window system text states word for word. Tests may replace it.
 constexpr const char* kGenSharedFacts =
     "constraints:\nwindow.track_only: Add notes for this track only.\nwindow.no_modify: do not modify or remove notes.\n";
-std::optional<std::string> g_genSharedFactsOverride;  // mgrv::testing::setGenSharedFacts (tests only)
+std::optional<std::string> g_genSharedFactsOverride;
+const char* kGenMockNote = "GEN mock F16 run (scripted mock, no transport): not a real model result, never real evidence";  // mgrv::testing::setGenSharedFacts (tests only)
 std::string genSharedFacts() { return g_genSharedFactsOverride ? *g_genSharedFactsOverride : std::string(kGenSharedFacts); }
 
 // A strict integer option: absent gives def; anything but a plain integer in [lo, hi] is a usage error (nullopt).
@@ -2785,6 +2788,70 @@ private:
     int index_ = 0;
 };
 
+// MG-1147 (G5): `gen-replay --run DIR [--out FILE]` reruns every logged GEN tool call of a run from its receipt against
+// the run's snapshot store and compares the output sha256 (contract specs/1147-.../contracts/gen-replay-cli.md). No
+// provider, no key, no transport. Exit 0 equal, 5 mismatch, 7 guard refusal or unreadable log, 2 usage.
+int cmdGenReplay(const Args& a) {
+    const QString runDir = a.get("run");
+    const QString outFile = a.get("out", runDir.isEmpty() ? QString() : QDir(runDir).filePath("gen-replay.json"));
+    if (runDir.isEmpty()) {
+        std::fprintf(stderr, "usage: real_validation gen-replay --run DIR [--out FILE]\n");
+        return 2;
+    }
+    for (const QString& p : {runDir, outFile})
+        if (const std::string refusal = genRunRefusal(p); !refusal.empty()) {
+            std::fprintf(stderr, "%s\n", refusal.c_str());
+            return 7;
+        }
+    const auto runPath = std::filesystem::path(runDir.toStdWString());
+    auto rows = orch::readReceipts(runPath / orch::kGenToolResultLog);
+    if (!rows.ok()) {
+        std::fprintf(stderr, "%s: %s\n", rows.error().code.c_str(), rows.error().message.c_str());
+        return 7;
+    }
+    const auto rec = orch::replayReceipts(rows.value(), orch::genF16Tools(), orch::GenSnapshotStore(runPath), static_cast<std::size_t>(ai::kGenResultBytesDefault));
+    Json out = rec.toJson();
+    out["note"] = "replay of logged GEN tool calls (no provider, no send)";
+    const std::string text = out.dump();
+    writeFile(outFile, text);
+    std::printf("%s\n", text.c_str());
+    for (const auto& [order, code] : rec.mismatches) std::fprintf(stderr, "%s: receipt %d\n", code.c_str(), order);
+    return rec.ok() ? 0 : 5;
+}
+
+// MG-1147 (G6): the scripted GEN mock F16 run of `fullsong --mock yes --variant tool_use --tool-subset gen-t
+// --mock-script gen_f16 | gen_f16_fail_window --mock-fail-window K` (contract mock-f16-verdict.md; MG-1133 F16 stand-in:
+// the 16 synthetic windows of orch::genF16SyntheticWindows). Exit 0 complete, 5 incomplete / gen.input_ceiling /
+// gen.receipt_count, 7 guard refusal.
+int genF16MockRun(const QString& outDir, GenSettings& gen, const std::string& script, int failWindow) {
+    if (const std::string refusal = genRunRefusal(outDir); !refusal.empty()) {
+        std::fprintf(stderr, "%s\n", refusal.c_str());
+        return 7;
+    }
+    if (const std::string bad = loadGuardList(gen); !bad.empty()) {
+        std::fprintf(stderr, "%s\n", bad.c_str());
+        return 7;
+    }
+    orch::GenF16Options o;
+    o.script = script;
+    o.failWindow = failWindow;
+    o.inputCeilingBytes = static_cast<std::size_t>(gen.caps.requestBytes);
+    o.resultBoundBytes = static_cast<std::size_t>(gen.caps.resultBytes);
+    o.sendsReal = [] {
+        const auto c = mgrv::transportSpy();
+        return static_cast<int>(c.wireSends + c.transportAttempts);
+    };
+    const auto runPath = std::filesystem::path(outDir.toStdWString());
+    const auto run = orch::runGenF16Mock(orch::genF16SyntheticWindows(o.cellId), runPath, o);
+    Json out = run.result;
+    out["note"] = kGenMockNote;
+    const std::string text = out.dump();
+    writeFile(QDir(outDir).filePath("result.json"), text);
+    std::printf("%s\n", text.c_str());
+    if (!run.complete) std::fprintf(stderr, "%s; failed windows: %s\n", run.failure.c_str(), run.result["gen_f16"]["failed_windows"].dump().c_str());
+    return run.complete ? 0 : 5;
+}
+
 int cmdFullSong(const Args& a) {
     const QString outDir = a.get("out");
     const std::string provider = a.get("provider", "local").toStdString();
@@ -2799,7 +2866,8 @@ int cmdFullSong(const Args& a) {
     // MG-1078 T030: --mock yes runs over the scripted adapters (never a transport); --mock-script ok | local_fail.
     const bool mock = a.get("mock") == "yes";
     const std::string mockScript = a.get("mock-script", "ok").toStdString();
-    if (mockScript != "ok" && mockScript != "local_fail") return 2;
+    const bool genF16 = mockScript == "gen_f16" || mockScript == "gen_f16_fail_window";  // MG-1147
+    if (mockScript != "ok" && mockScript != "local_fail" && !genF16) return 2;
     // MG-1145: the GEN route (T arm of the tools study) only with --tool-subset gen-t on the tool_use variant.
     const auto genOpt = genSettingsFrom(a, false);
     if (!genOpt) return 2;
@@ -2807,6 +2875,16 @@ int cmdFullSong(const Args& a) {
     if (gen && variant != orch::WorkflowVariant::ToolUse) {
         std::fprintf(stderr, "usage: --tool-subset gen-t needs --variant tool_use\n");
         return 2;
+    }
+    // MG-1147: the GEN mock F16 scripts only with --mock yes on the GEN route; --mock-fail-window 1..16 only (and always)
+    // with gen_f16_fail_window.
+    if (genF16 || a.v.count("mock-fail-window")) {
+        const auto k = strictRange(a, "mock-fail-window", 0, 1, 16);
+        if (!genF16 || !mock || !gen || !k || (mockScript == "gen_f16_fail_window") != (*k > 0)) {
+            std::fprintf(stderr, "usage: --mock-script gen_f16 | gen_f16_fail_window --mock-fail-window K needs --mock yes and --tool-subset gen-t\n");
+            return 2;
+        }
+        return genF16MockRun(outDir, *gen, mockScript, static_cast<int>(*k));
     }
 
     // MG-1078 (W01): --dry-run prices every provider window from the offline reference and stops before the workspace
@@ -6169,8 +6247,8 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
     static const std::map<std::string, std::set<std::string>> rows = {
         {"resume", {"db", "effort", "key-file", "kill-ms", "kill-send", "kill-tool", "max-iterations", "max-tokens", "target", "timeout"}},
         {"resolve", {"ack", "actor", "billable", "choice", "db"}},
-        {"fullsong", {"check-draft", "checkpoint", "critique", "effort", "guard-families", "guard-families-sha256", "key-file", "max-tokens", "mock-script",
-                      "no-think", "repairs", "request-bytes", "rich-tools", "target", "timeout", "tool-result-bytes", "tool-subset", "tool-turns", "windows",
+        {"fullsong", {"check-draft", "checkpoint", "critique", "effort", "guard-families", "guard-families-sha256", "key-file", "max-tokens", "mock-fail-window",
+                      "mock-script", "no-think", "repairs", "request-bytes", "rich-tools", "target", "timeout", "tool-result-bytes", "tool-subset", "tool-turns", "windows",
                       "work", "workers"}},
         {"bench", {"a4", "arms", "checkpoint", "critique-budget", "effort", "keep-copy", "key-file", "max-tokens", "prompts", "repairs", "repo", "seeds",
                    "target", "timeout", "tool-iterations"}},
@@ -6183,6 +6261,7 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
         {"spend-total", {}},
         // MG-1145: the census's whole row (it takes none of the common names: no key, share, provider, mock or dry run).
         {"gen-census", {"guard-families", "guard-families-sha256", "model", "out", "request-bytes", "tool-result-bytes", "tool-subset", "tool-turns"}},
+        {"gen-replay", {"out", "run"}},  // MG-1147: strict row like gen-census
     };
     const auto it = rows.find(cmd);
     return it == rows.end() ? nullptr : &it->second;
@@ -6190,7 +6269,7 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
 const std::set<std::string>& optionNames() {
     static const std::set<std::string> k = [] {
         std::set<std::string> all = commonOptionNames();
-        for (const char* c : {"resume", "resolve", "fullsong", "bench", "connect", "aisong", "production", "spend-total", "gen-census"})
+        for (const char* c : {"resume", "resolve", "fullsong", "bench", "connect", "aisong", "production", "spend-total", "gen-census", "gen-replay"})
             all.insert(commandRow(c)->begin(), commandRow(c)->end());
         return all;
     }();
@@ -6199,7 +6278,7 @@ const std::set<std::string>& optionNames() {
 std::set<std::string> optionNamesFor(const std::string& command) {
     const std::set<std::string>* row = commandRow(command);
     if (!row) return {};
-    if (command == "gen-census") return *row;  // MG-1145: strict row, no common names
+    if (command == "gen-census" || command == "gen-replay") return *row;  // MG-1145/1147: strict rows, no common names
     std::set<std::string> k = commonOptionNames();
     k.insert(row->begin(), row->end());
     return k;
@@ -6240,7 +6319,8 @@ int run(const QStringList& args) {
         g_runSpend.reservedMicros = g_runSpend.spentMicros = 0;
     }
     if (cmd == "spend-total") return cmdSpendTotal(a);
-    if (cmd == "gen-census") return cmdGenCensus(a);  // MG-1145: no authorization, share, key or chain; writes one file
+    if (cmd == "gen-census") return cmdGenCensus(a);
+    if (cmd == "gen-replay") return cmdGenReplay(a);  // MG-1147: no authorization, share, key or chain  // MG-1145: no authorization, share, key or chain; writes one file
     if (const int code = authorizationGate(a, cmd); code != 0) return code;
     if (const int code = resolveShare(a); code != 0) return code;
     RingRunLock ringLock;
