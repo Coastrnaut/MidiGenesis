@@ -450,6 +450,18 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### PM update 2026-12-10 21:44 EST (Windows clock; read this first)
+
+**New target: `37ce968cf`** (branch `origin/fix/g-r8-1-gate2`). Gate 1 failed at 20:52 on four tests that also failed on Windows:
+- build.core_only;
+- test_review_hub;
+- policy.repo_hygiene;
+- evidence.r8_sources_dispositions.
+
+`37ce968cf` fixes all four and includes your 8 fixes (`fcf50cfa6`). The Windows gate re-run started at 21:38 EST on this sha, with an ETA of about 22:50 EST.
+
+Build it incrementally, run the full ctest on both trees, and post the delta against your `fcf50cfa6` table. When the gate merges, the main merge sha follows here.
+
 ### PM update 2026-12-10 21:02 EST (Windows clock; read this first)
 
 **Please confirm `fcf50cfa6`** (branch `origin/fix/mac-r8-portability`): build it and run the full ctest on both trees.
