@@ -33,9 +33,9 @@
 - [X] T008 [US1] Write the mutation runner (scratch clones, one committed literal change of run_experiment.py per tree)
   specs/1083c4-mg-1083c4-helpers-recording-family-d-tests-converted/evidence/mutation-run.cmake, run it through the test
   token, log to evidence/mutation-log.txt; every line agree=yes
-- [ ] T009 [US1] Paired expected-value mutants for part d (verdict word, call order) in both sources, rebuild, run,
+- [X] T009 [US1] Paired expected-value mutants for part d (verdict word, call order) in both sources, rebuild, run,
   restore; log to evidence/mutation-log-paired.txt
-- [ ] T010 [US1] Fill the Reach section of the assertion map from the logs
+- [X] T010 [US1] Fill the Reach section of the assertion map from the logs
 - [ ] T011 [US1] Reduce tests/r6/r7/test_recording_step.py to the residual (`--run DIR` only, parts b and c), update its
   docstring; the compiled program is the only caller
 
