@@ -1,131 +1,197 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: MG-1199 temp_leak first-run per-test check
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/gate-time-specs` (specs only; implementation waits for MG-1197 to land)
 
-**Created**: [DATE]
+**Created**: 2026-12-10
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Owner, PM session 19:40 EST: "get the tests rework and stripped down so the build is less than 20 or 25 minutes
+again with testing". Gate-time plan step 2 (C:/GIT/MidiGenesis-tmp/gate-time-plan.md) and review item 6 of
+C:/GIT/MidiGenesis-tmp/mg1200-slowest10.md (build engineer review, accepted by the lead). Predecessors MG-1014 and
+MG-1087 (extended tier).
+
+## Background
+
+`governance.temp_leak` (chores C11, C31, C49) proves that a set of 18 tests that used to leak files into the temporary
+folder no longer do. It does that by running all 18 tests a second time, one after another, against a private empty
+temporary folder and counting what is left. Those 18 tests also run in the normal suite, so the gate runs them twice;
+the second, sequential run makes `governance.temp_leak` the longest test of the default tier (343 s in gate
+MG-769/20261210T001944Z, 251 s in the cost data). One of the 18, `research.r6_e51`, belongs to the extended tier since
+MG-1014/1087 step 1 and does not run in a default gate at all, yet `governance.temp_leak` still re-runs it (~26 s).
+
+MG-1034 already gives parameterized tests their own temporary folder under `<build>/test-temp/<test name>`, emptied
+before the run by the setup test `governance.r8_test_temp_reset`. This feature applies the same idea to the 18 subject
+tests: each subject runs once, in the normal suite, with its own temporary folder, and the leak check reads those
+folders after the subjects finished instead of running the subjects again.
+
+Names used below:
+- **subject**: one of the tests on the temp_leak list in tests/governance/CMakeLists.txt (`_mg_temp_leak_tests`).
+- **per-test temporary root**: the folder `<build>/test-temp/<subject name>` that TEMP, TMP and TMPDIR point to while
+  that subject runs.
+- **leftover**: any file or folder found in a per-test temporary root after its subject finished, except the one
+  documented exception that the current check also does not count (mg_ledger's git-answer cache file for the checkout).
+- **default list / extended list**: the subjects checked in a default-tier run / only in an extended-tier run.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - The gate checks for temporary-folder leaks without running the subjects twice (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+The lead runs the batch gate. Every subject runs once in the normal parallel suite with its own temporary root, and
+`governance.temp_leak` only inspects those roots after the subjects finished, so the gate no longer pays for a second,
+sequential run of 17 tests.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: it is the gate-time saving the owner asked for (2-3 min of gate wall, the longest default-tier
+test removed from the tail).
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: run the default-tier test preset on a clean build; `governance.temp_leak` passes, its log says
+"0 re-run" and names every default subject as "checked from its first run", and its own run time is under 30 s.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a default-tier run where every default subject ran and left nothing, **When** `governance.temp_leak`
+   runs, **Then** it passes, re-runs no subject and lists each subject with "0 leftovers".
+2. **Given** a default-tier run where one subject leaves a file in its temporary root, **When** `governance.temp_leak`
+   runs, **Then** it fails and names that subject and the leftover file's relative path.
+3. **Given** the default tier, **When** the registered test list is read, **Then** `research.r6_e51` is not a subject
+   of `governance.temp_leak` and no default-tier test runs research.r6_e51.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - A planted leak still fails (Priority: P1)
 
-[Describe this user journey in plain language]
+A reviewer plants a leak to prove the check still bites: a planted subject that leaves a file behind, and a planted
+subject that leaves a child process running that keeps a file open in its temporary root.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: the check must keep its strength; a faster check that can no longer fail is worse than none.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the check's self-test registers two planted subjects in a scratch build tree and confirms each
+makes the check fail with the expected message, then confirms a clean planted subject passes.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted subject that writes `leak.txt` into its temporary root and exits 0, **When** the check runs,
+   **Then** it fails naming the planted subject and `leak.txt`.
+2. **Given** a planted subject that starts a child process which keeps a file open in the temporary root and is still
+   running when the check starts, **When** the check runs, **Then** it fails naming the planted subject and the open
+   file, and the self-test stops the child it started (its own recorded process id only).
+3. **Given** a planted subject that cleans up after itself, **When** the check runs, **Then** it passes.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - A filtered run still judges every subject (Priority: P2)
 
-[Describe this user journey in plain language]
+An agent runs `ctest -R governance.temp_leak` alone (or with a filter that excludes some subjects). Subjects that did
+not run in this invocation are re-run by the check the old way, so the result is never a vacuous pass.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: agents' targeted runs (cycle-time rule 2) include `^(governance|docs)\.`, which selects the check
+without most subjects.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: run `ctest -R "^governance\.temp_leak$"` on a built tree: the check reports every default subject
+as "re-run (not in this invocation)" and passes; plant a leak in one subject's code path and it fails as today.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a run that contains no subject, **When** the check runs, **Then** every default subject is re-run against
+   a private folder and judged exactly as the current check does.
+2. **Given** a run containing 10 of the 17 default subjects, **When** the check runs, **Then** those 10 are judged
+   from their first run, the other 7 are re-run, and the log says which is which.
 
 ---
 
-[Add more user stories as needed, each with an assigned priority]
+### User Story 4 - research.r6_e51 keeps its leak check in the extended tier (Priority: P2)
+
+Research and the lead keep the leak check for research.r6_e51 at every extended-tier run (on demand, daily, before
+each release and at research's four checkpoints).
+
+**Independent Test**: list the extended tier: `governance.temp_leak_extended` is there with research.r6_e51 as its
+subject and passes on an extended run.
+
+**Acceptance Scenarios**:
+
+1. **Given** `-DGATE_EXTENDED=ON` or the `*-tier-extended` preset, **When** the tier runs, **Then**
+   `governance.temp_leak_extended` checks research.r6_e51's temporary root from its first run in that invocation, or
+   re-runs it when it did not run.
+2. **Given** a default-tier run, **When** the tests are listed, **Then** `governance.temp_leak_extended` is not in it.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A subject fails on its first run: the check reports "cannot judge" for that subject, naming the failure, and fails
+  (as today: a failing subject makes the leak count unjudgeable).
+- A subject is missing from the build (for example the core build has few of them): it is listed as "not in this
+  build" and not counted, as today.
+- A subject already has its own TEMP (a MG-1034 family case): its existing per-test root is used; no second root.
+- `MG_KEEP_TEMP=1`: the check is skipped with the same message as today.
+- The gate's `--repeat until-pass:2` re-runs a failed check: the second attempt judges the folders again without
+  re-running subjects that ran in the invocation; a leak left by the first run still fails.
+- The subjects run in parallel with each other: each has its own root, so no subject's leftover is counted against
+  another.
+- mg_ledger's git-answer cache file for the checkout is not counted, as today (MG_LEDGER_GIT_CACHE=0 stays set for
+  the subjects).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: Every default subject MUST run with TEMP, TMP and TMPDIR pointing to its own per-test temporary root
+  `<build>/test-temp/<subject name>`, created at configure time, and MUST keep its name, command, labels, timeout and
+  pass expression unchanged.
+- **FR-002**: A setup test MUST empty every subject's per-test root and write a run stamp before any subject runs, and
+  every subject MUST require that setup (FIXTURES_REQUIRED), so a filtered run of one subject still gets an empty root.
+- **FR-003**: `governance.temp_leak` MUST keep its name and MUST run after every subject in the same invocation
+  (FIXTURES_CLEANUP of the subjects' fixture), and MUST judge each subject that ran in this invocation from its
+  per-test root without re-running it.
+- **FR-004**: The check MUST re-run, exactly as the current check does (private folder, registered command,
+  environment, working directory, timeout and pass expression), every default subject that did not run in this
+  invocation.
+- **FR-005**: The check MUST fail when any subject's root holds a leftover, naming the subject and each leftover's
+  relative path, and MUST write the full leftover list to `<build>/temp_leak/leftovers.txt` before it exits; it MUST
+  leave the leftover files in place.
+- **FR-006**: The check MUST fail with "cannot judge" when a subject failed on the run being judged, naming the subject
+  and its reason, as the current check does.
+- **FR-007**: The default subject list MUST equal today's 18 subjects minus research.r6_e51 (17), with no other change.
+- **FR-008**: `governance.temp_leak_extended`, labelled tier_extended, MUST apply the same check to research.r6_e51
+  only, and MUST NOT be in the default tier.
+- **FR-009**: The check's self-test MUST prove that a planted leaked file and a planted leaked child process holding an
+  open file each make the check fail, and that a clean planted subject passes; the self-test stops only the processes
+  it started, by their recorded process ids.
+- **FR-010**: On the current tree, the new check's leftover verdict MUST equal the old check's for every default
+  subject (old = new: both empty today; recorded side by side in the evidence).
+- **FR-011**: The per-test RESOURCE_LOCKs `temp_leak_<subject>` MUST be kept on the subjects and on the check, so the
+  re-run path never runs beside the same subject writing the same build-tree folders.
+- **FR-012**: `MG_KEEP_TEMP=1` MUST still skip the count, and `MG_LEDGER_GIT_CACHE=0` MUST still be set for the
+  subjects; the mg_ledger cache-file exception MUST stay as today.
+- **FR-013**: No timeout is lowered, no retry is added and no subject's assertions change.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Subject list**: the names in `_mg_temp_leak_tests` (default) and the extended list (research.r6_e51).
+- **Per-test temporary root**: one folder per subject, emptied by setup, read by the check.
+- **Run stamp**: a file written by setup that marks the start of the invocation the check judges.
+- **Leftover report**: `<build>/temp_leak/leftovers.txt`, one line per leftover (subject, relative path, size, time).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: In a default-tier gate, `governance.temp_leak` takes under 30 s (from 343 s) and re-runs 0 subjects.
+- **SC-002**: The planted leaked file and the planted leaked child process each fail the check (2 of 2), and the
+  clean planted subject passes (1 of 1).
+- **SC-003**: `ctest -R "^governance\.temp_leak$"` alone re-runs and judges all 17 default subjects (17 of 17).
+- **SC-004**: The default subject list has 17 entries, equal to today's 18 minus research.r6_e51; the extended check
+  has 1.
+- **SC-005**: Old and new verdicts agree for all 17 default subjects on the same commit.
+- **SC-006**: governance/docs tests and the tier checks (governance.r8_extended_tier, build.tier*) pass; the
+  registered test list differs from before only by the added `governance.temp_leak_extended` and the setup test.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- MG-1034's per-test temporary folder helper and `governance.r8_test_temp_reset` are on the base branch (they are on
+  c4d4ae694); MG-1034 itself is still pending, so this feature reuses its folder convention, not its family macro.
+- MG-1014/1087's tier labels and `-DGATE_EXTENDED=ON` are on the base (merged into the MG-1197 branch).
+- CTest writes Testing/Temporary/LastTest.log progressively during a run, so a cleanup test sees every test that
+  finished before it; if a CTest version does not, the check falls back to re-running (never a vacuous pass).
+- Implementation starts after MG-1197 lands; it touches tests/governance/temp_leak.cmake, the temp_leak block of
+  tests/governance/CMakeLists.txt and the subjects' ENVIRONMENT only, files disjoint from MG-1197 and MG-1198
+  (gate-time plan: agent 2 leaves temp_leak.cmake to this feature).
+- Tooling stays CMake (portable rule); no Python is added.
