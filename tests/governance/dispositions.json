@@ -476,6 +476,19 @@
       "reason": "checks the mg_ledger wording command (a ledger writer), not document text; kept (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.mg_order_start_labels",
+      "invariant": "MG-1143 (CR-08): mg_ledger backlog --recordable offers a graph-closed open id only when its start label in docs/lab/engineering/backlog/start-labels.tsv is open for the run; unknown labels, duplicate ids and ids not in the ledger are refused naming the row; this checkout's label file is accepted",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance",
+        "label:ledger_cpp"
+      ],
+      "mutation_group": "planted roots in tests/ledger_cpp/start_labels/ (closed X06/T6 held, refusals of unknown label, duplicate and unknown id)",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.msvc_flags_guard",
       "invariant": "Empty default MSVC flags guard (lead chore 2026-12-06): agent_slot and gate configure steps refuse such a cache.",
       "consumers": [
