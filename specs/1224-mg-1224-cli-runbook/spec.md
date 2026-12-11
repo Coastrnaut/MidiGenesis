@@ -116,5 +116,5 @@ unknown repo check fails, each naming the line.
 ## Assumptions
 
 - The tools' help output is the source of truth for names (MG-1023 help contract for mg_evidence; mg_repo_check usage
-  and `list`).
+  and its `subcommands:` line).
 - The page is engineering-owned (docs/lab/engineering/).
