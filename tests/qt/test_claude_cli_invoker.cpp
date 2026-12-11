@@ -7,6 +7,7 @@
 #include <QtTest>
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <functional>
 #include <thread>
 
@@ -164,21 +165,26 @@ private slots:
         const CliRunResult r = runClaudeCli(c, basicInvocation(), "p");
         QCOMPARE(QString::fromStdString(r.failure.code), QString("cli.idle_timeout"));
         QVERIFY(r.out.empty());
-        QVERIFY(r.elapsedMs < 2500);
+        QVERIFY(r.elapsedMs < 4000);  // the idle clock starts after the child started; total time includes the start
     }
     void cancelStopsChild() {
         QTemporaryDir tmp;
         ClaudeCliConfig c = fakeConfig(tmp.filePath("r.json"), "two_lines.jsonl", "hang");
         std::atomic<bool> cancel{false};
+        std::chrono::steady_clock::time_point cancelledAt;
         std::thread t([&] {
             std::this_thread::sleep_for(std::chrono::milliseconds(700));
+            cancelledAt = std::chrono::steady_clock::now();
             cancel = true;
         });
         const CliRunResult r = runClaudeCli(c, basicInvocation(), "p", &cancel);
+        const auto returnedAt = std::chrono::steady_clock::now();
         t.join();
         QCOMPARE(QString::fromStdString(r.failure.code), QString("cli.cancelled"));
         QCOMPARE(r.failure.kind, FailureKind::Cancelled);
-        QVERIFY(r.elapsedMs < 700 + 1000 + 500);
+        // spec 1206 US2-3: stopped within 1 s of the cancel (measured from the cancel, not from the child's start)
+        const auto afterCancelMs = std::chrono::duration_cast<std::chrono::milliseconds>(returnedAt - cancelledAt).count();
+        QVERIFY2(afterCancelMs < 1000, QByteArray::number(qint64(afterCancelMs)).constData());
     }
     void slowWithinLimitsCompletes() {
         QTemporaryDir tmp;
