@@ -1,0 +1,287 @@
+# Fill runbook: closeout shells, RP-031 v2 report and T1/T2 reports, after the lanes end
+
+Written 2026-12-11 (EST), before any slot of any shell was filled. Doc-only research record, new file; no existing file
+is edited. This runbook is a procedure: it adds no rule, threshold or class. Where it and a governing note differ, the
+governing note wins and the filler records the difference in the trace row.
+
+- Exposure statement: the writer did not open rulings-2026-12-10.md, anything under `steer13/`, any cells file,
+  result.json, wire log, checkpoint, MidiGenesis-out, any lane log, room.log, `t1-report.md`, any run folder or output,
+  and asked git for no commit subject. No held-out path was opened, listed or searched. Nothing was built, run or sent;
+  no token; 0 USD.
+- Inputs (all read at research/paper HEAD): `lanes/exploratory-closeouts.md` and its notes 001, 002 and 003;
+  `lanes/waiting-steps-2-5.md` and `lanes/waiting-steps-lead-confirmations.md`; `docs/lab/paper/v2/rp031-report-v2.md`;
+  `rp-031/fill-record.md`, its notes 001, 002 and 003 and `rp-031/skeleton-v2-record.md`; `lanes/t1-t2-analysis-plan.md`
+  with deviations 001-003; `lanes/t1-t2-reports.md` with notes 001-002.
+- Short names used below: "shared rules" = closeouts note 001 §1 as amended by note 002 §1 and note 003;
+  "§1.1" rounding, "§1.2" the seven classes, "§1.3" lead facts, "§1.6" reached the model, "§1.7" class 2 and the fix
+  note, "§1.8" waiting steps. "Field line" = the dated R-4 field line of `waiting-steps-2-5.md` step 2c, confirmed by
+  the lead. All paths are under `docs/lab/research-review-audit/` unless they start with `docs/` or are run-folder
+  patterns such as `<run folder>/wire.jsonl`.
+
+## 0. Before you start (once, by the filler)
+
+1. Confirm you may read: T6 (or the lane's ENDED reference for a closeout) exists as a committed lead fact under §1.3.
+   No value file is opened before this. Closeouts are filled one lane at a time, each after its own ENDED reference.
+2. Read nothing whose path contains "holdout". In every search, skip such folders first. If a released file list names
+   one, stop (stop condition S1).
+3. Open `fill-log` lines in the trace record you are filling (see §8 for the line format). Every file you open for a
+   value gets one "values first seen at" line, written before you read any value in it.
+4. Waiting steps (§1.8): for each step 1-5 record its file's last commit hash and commit time EST (git hash and time
+   only, no subject). Step 1 is `rp-031/fill-record-deviation-003.md`; steps 2-5 are `lanes/waiting-steps-2-5.md` with
+   `lanes/waiting-steps-lead-confirmations.md`. A step counts only if committed before Fri 2026-12-11 06:00 EST or T6,
+   whichever came first; a missed step uses its §1.8 fallback, with no later choice.
+
+## 1. Order of work (fixed)
+
+Work in this order for every report. Do not start a later phase on a report until the earlier phase of that report is
+written and its check is signed.
+
+| Phase | What | Why first |
+|---|---|---|
+| P1 Pins | re-hash every governing text, the skeleton, the method-8 pins, the binaries (lead fact) and every released file; write the header and pin lines | a value from an unpinned file is not usable |
+| P2 Counts | attempts, the class of each attempt and cell, the balance line, sends, tokens | USD and latency use the cell sets these define |
+| P3 USD | billed, booked, mean and max per cell, medians, ranges | needs the "reached the model" set from P2 |
+| P4 Latency | wall time, timeout and cancel counts | needs the record attempt from P2 |
+| P5 Analyses | the registered analyses, from the named analysis files only | needs P2-P4 inputs; never run before them |
+| P6 Wording and review | label check, wording check, non-writer check | last |
+
+## 2. Phase P1: re-hash and pin
+
+### 2.1 Governing texts and skeletons
+
+| Item | Expected value | Source of the value | How to re-hash |
+|---|---|---|---|
+| RP-031 skeleton `docs/lab/paper/v2/rp031-report-v2.md` | 9f65d7524fa9ee6be18ab203e6f3832f9577f2d6e7ccddccd5c3ee56e24f5eb7, 324 empty cells | `rp-031/fill-record-deviation-003.md`; `rp-031/skeleton-v2-record.md` §3-4 | `git show HEAD:<path>` piped to `sha256sum` |
+| RP-031 registered texts | protocol f84834c5..., supplement cbab5b65..., command file 855b2894... | `rp-031/fill-record.md` §1 | same |
+| Method-8 pins | stats.py b037dabb..., experiment_stats_proportion.cpp 01b08b87..., midigenesis_ws.exe 5d935f57... | `rp-031/fill-record.md` §3 | `git show 3190b5597:<path>` piped to `sha256sum`; the exe from the manifest line and a lead fact |
+| Closeouts shell `lanes/exploratory-closeouts.md` | blob 20a18cc9...; `{` counts 48, 25, 10, 9, 16 | closeouts note 001 §1.4 | git blob hash; count `{` characters per `##` section by hand or with a plain character count |
+| T1/T2 shell and its 11 header texts | the commit and sha256 values in `waiting-steps-2-5.md` step 5, lines 1-9, plus lines 10-11 (closeouts note 003 and `check-shell-fixes-002.md`) confirmed by the lead | `waiting-steps-lead-confirmations.md` | git blob hash at the named commit |
+| R-4 source `tests/tools/real_validation.cpp` at 3190b5597 | dae6b9f5... | field line | `git show 3190b5597:<path>` piped to `sha256sum` |
+| Analysis files of each closeout lane (L-3) | the commit and sha256 of each pointer in `waiting-steps-2-5.md` step 3 | lead confirmation of step 3 | git blob hash at the named commit |
+
+- Rounding: none (hashes are copied in full).
+- Feeds: no row class; it gates all of them.
+- Second-person check: re-runs each hash and compares character by character; recounts the 324 empty RP-031 cells
+  table by table with the hand rule of shared §1.4 (lines starting with `|`, skip separator lines and the
+  column-definition tables, count empty or space-only cells).
+- Stop: any mismatch is S2.
+
+### 2.2 Released run files
+
+For every file a value will come from (per run folder: `result.json`, `wire.jsonl`, the checkpoint file, `index.csv`,
+`cells.jsonl` for bench lines; per lane: the lane ledger or lead log the lead cites):
+
+1. Write the "values first seen at" line (§8) before opening it.
+2. Re-hash with `cmake -E sha256sum <file>` (ruled method, RP-031 §5 step 2) and compare with the release record or the
+   run's `index.csv`. For RP-031, every file of every run folder is re-checked against its `index.csv` (step 2).
+3. Record path, sha256 and the out-repo commit (RP-031) or the lead citation (closeouts) in the trace row.
+
+- Feeds: no row class; gates all.
+- Second-person check: re-hashes a sample of at least one file per run folder plus every file behind a T3, T4 or §7
+  value, and confirms the "first seen" line is earlier than any trace row that cites that file.
+- Stop: mismatch is S3; a file not in the release record is "not released" and is never estimated.
+
+### 2.3 Binary and setting pins per line (closeouts §1a, L2, O, P2, P5; RP-031 §3)
+
+- Binary sha256 and the 46/46 re-hash result: lead fact (§1.3). Never run or hash a frozen binary yourself.
+- Before any value of a segmented line is opened, cite for each segment the five settings (binary sha256, model id,
+  effort, protocol or driver version, key) with file and line (closeouts note 003 n-1). A setting with no citable source
+  is "unknown"; the line is then reported per segment (note 002 §1.5).
+- Second-person check: each of the five settings has a citation of §1.3 form 1 or 2.
+
+## 3. Phase P2: counts
+
+### 3.1 Join sends to cells
+
+- Aisong folders (RP-031 arm C, C2): one folder is one cell; its `wire.jsonl` is that cell.
+- Bench folders (arms A, B, D, var-A; T1; frozen-ring bench lines): wire rows carry no cell id. Read the checkpoint file
+  of the same folder; its dispatch rows carry `key` = "<arm>|<prompt>|<seed>#<n>" in the same order as the wire
+  dispatch rows. Match the k-th wire dispatch row to the k-th checkpoint dispatch row (lead-confirmed join).
+- Saved answers replayed from a checkpoint write no wire row and are not a new attempt.
+- Check: the number of wire dispatch rows equals the number of checkpoint dispatch rows in each folder; if not, S4.
+
+### 3.2 Attempts and the record attempt
+
+- Each attempt has its own `--out` folder and its own `wire.jsonl`. List every attempt of every cell: cell id, attempt
+  n, key, folder, start EST, class, citation.
+- Record attempt: the first attempt that produced model output; if none did, the last attempt (§1.2; RP-031 R-3;
+  T1/T2 deviation 001 210-8). A class 6 first attempt stays the record (002-6). Later attempts are listed, never used.
+- Exception for host reboots, see §3.4.
+
+### 3.3 Classes (the seven row classes)
+
+Assign every attempt one class and every planned cell the class of its record attempt (§1.2):
+
+| Class | Report name | How to tell from the files and lead facts |
+|---|---|---|
+| 1 | finished | model output, ended rc 0 or rc 3 with a model failure code |
+| 2 | operational (rerun) | attempt dispatched nothing or got only a zero-token spend refusal, and the same cell was rerun on the lane's next approved key, or after a dated fix note committed before the rerun (§1.7); attempt class only |
+| 3 | not run (funds) | zero-token spend refusal on the lane's last approved key, not rerun |
+| 4 | not run (cap) | refused before dispatch by a cap, room or share check, C formula, key-room floor, reserve limit or written ruling; also a same-key rerun with no dated fix note (§1.7) |
+| 5 | not run (time) | not started before the Sat 2026-12-12 23:59 EST hard stop or the lane's own time stop |
+| 6 | stopped mid-cell | stopped after the first dispatch by a spend refusal, cap or budget code, or dispatched with no result (uncertain); never resent |
+| 7 | provider-side | provider refused before any answer, or `response_model` differs from the dispatch `model` (C2 mismatch) |
+
+Fields: wire `ok`, `failure_code`, `failure_kind`, `http_status`, `failed_before_sending`, `input_tokens`,
+`output_tokens`, `response_model`; dispatch `model`; `refused` rows; `uncertain_not_resent` and `replay_refused`
+notices; result.json `wire_log_totals` (`dispatched_without_result`, `refused_by_cap`); the lead's attempt facts.
+
+"Reached the model" (§1.6): sum `input_tokens` + `output_tokens` over every result row of every attempt of the cell;
+above 0 means reached. A request with no usage counts as 0. Counted once per cell.
+
+### 3.4 Host-reboot classes (operational, added for host reboots)
+
+These are attempt labels inside the seven classes. They are filled only from a lead fact under §1.3 that names the
+reboot, the time and the attempt; the filler also cites the ruling reference the lead gives. Without such a fact the
+attempt is classed by §3.3 alone.
+
+| Label written | What it is | Class | USD | Latency |
+|---|---|---|---|---|
+| cancelled (host reboot) | an attempt stopped by a planned or unplanned host reboot | attempt class 2 when the cell was rerun (below); otherwise the cell keeps the §3.3 class of this attempt (6 if dispatched with no result, 5 or 4 if nothing was dispatched, per the stop that applied) | booked, not billed: its dispatch `worst_usd` goes in booked; billed is the sum of any `charged_usd` result rows it has, normally 0 | counted in the cancel count; its dispatched requests stay in the denominator |
+| end-of-lane rerun, attempt 2 | the same cell (row, brief, seed, settings) rerun at the end of the lane after a cancelled (host reboot) attempt | the record attempt; the cell takes this attempt's class | billed and booked as usual, added to the cell's all-attempt totals | wall time is taken from this attempt |
+| operational pause | a lane stopped at a cell boundary for the reboot and resumed | no class (not an attempt); a pause is not a stop | none | not a timeout or cancel |
+
+- Conflict check: if a cancelled (host reboot) attempt has any result row with tokens above 0 (model output), the
+  first-output rule of §3.2 and the "rerun is the record" rule disagree. Stop that cell (S6) and get a lead fact naming
+  the governing ruling; until then the cell reads "unknown (lead: record attempt after reboot not ruled)".
+- Operational pause line, one per pause, placed in the lane's section above its balance line and in the RP-031 §4
+  ledger notes and the T1.5/T2.6 operational lists, with no `{`:
+  "Operational pause (host reboot): <lane or line id>; paused <YYYY-MM-DD HH:MM> EST after cell <last finished cell id>;
+  resumed <YYYY-MM-DD HH:MM> EST at cell <next cell id>; cancelled attempts: <none, or cell id attempt n>; rerun at end
+  of lane as attempt 2: <none, or cell ids>; source: <§1.3 citation>."
+- Check: every cancelled (host reboot) attempt either has an attempt 2 listed or is in the cell's final class with a
+  reason; every pause line has both times; pause time is not counted in any wall time.
+
+### 3.5 Count tables
+
+| Report and slot group | Fields and file pattern | Computation in words | Rounding | Feeds classes | Second-person check |
+|---|---|---|---|---|---|
+| Closeouts §1a "cells planned / sent / reached" (each line or segment); L2 "pooled cells.jsonl rows, distinct cells"; O and P2 "rows planned / sent per arm"; P5 "rows sent per arm" | planned: protocol or order file; sent: cells with at least one wire dispatch row; reached: §1.6; lead facts citing the lane ledger | count cells, not attempts; a rerun cell counts once | whole numbers | 1-7 (planned); 1, 6, 7 (sent) | recount planned from the order file and sent from the wire dispatch rows of one line |
+| Closeouts §1a "rc classes"; O and P2 "rc 0; rc 3 by failure_code class" | result.json exit code per cell; `failure_code` of the record attempt | count rc 0; group rc 3 by `failure_code`; write "k of n rows sent, per arm"; never a rate | whole | 1, 6 | regroup one arm by hand |
+| Closeouts §1a "provider-refused cells"; O/P2 "refusals; reruns; 429s" | `output_tokens` 0 with a provider or transport `failure_code`; `http_status` 429 | list cell ids; 429s are operational, never a rerun or key switch | whole | 7, 2 | each listed id has a matching wire row |
+| Closeouts attempts row "Attempts; attempt-2 reruns; key of each attempt (note 001 L-5)" | attempt folders; lead key facts | list per §3.2, including host-reboot labels | whole | 2 and the record class | every attempt folder appears once |
+| Closeouts balance line (L-6) | class of each cell | "Balance: planned n = finished + not run (funds) + not run (cap) + not run (time) + stopped mid-cell + provider-side"; per segment too when the line is per segment | whole | 1, 3, 4, 5, 6, 7 | the sum holds; else "unreconciled, under review", never 0 |
+| Closeouts truncated role answers (all lanes) | result.json role results with ok false or stop_reason max_tokens | count per line | whole | 1 | recount one line |
+| RP-031 §3 provenance (one row per paid command line) | result.json (rc, `replayed`, `refused`, `real.uncertain`, fallback), wire dispatch rows (requests, `model`), result rows (`response_model`), `wire_log_totals.dispatched_without_result`, checkpoint, index.csv, out-repo commit | requests = dispatch rows; requested ids = distinct `model`; served ids = distinct `response_model`; C2 pass only when every id is the pinned model; uncertain = `real.uncertain` + dispatched without result | whole; hashes in full | 7 (C2 fail), 6 (uncertain) | recompute C2 for every line |
+| RP-031 §4 attempt ledger | operator log and run notes (lead facts), wire dispatch rows (sent), result.json rc | one row per attempt in time order; class string from §4 mapped by R-3; host-reboot labels as §3.4 | whole; times EST to the minute | all, through R-3 | each attempt has a class and an ITT yes/no consistent with R-3 |
+| RP-031 T2 validity, T2b, T4b | T2: cell map (step 5), validate and compile outputs; T2b: class 3-7 per arm; T4b: pairs with either arm in classes 3-6 or 7 | T2 counts per arm; class 7 and non-uncertain class 6 cells in no T2 outcome column (note 002 m-2); T2b per arm; T4b per comparison | whole | T2: 1, 3-6; T2b: 3-7; T4b: 3-7 | per arm: cells = realises + failed + uncertain + not started + (stopped mid-cell - uncertain) + provider-side; else "unreconciled, under review" |
+| T1 T1.2 paired table; T1.5 cells run, loop_limit, exclusions, wrong-model line | cells files `status`, `error`; attempts | e, f, g, h over complete pairs; exclusions per deviation 002-3 and 003-1 | whole | 1 (primary), 3 and refused-before-answer 7 (sensitivity), 4-6 listed | recount e, f, g, h |
+| T2 T2.2 blocks; T2.3 songs, completed, `budget.tokens`, reduced caps | result.json per the accepted field map at 8555d5e46 | complete blocks per T2-R5; counts over rows of complete blocks | whole | 1; 3-7 make a block incomplete | recount complete blocks |
+
+### 3.6 Tokens and calls (RP-031 T1; closeouts where the lead gives them)
+
+- Fields: `input_tokens`, `output_tokens`, `cache_read_tokens`, `cache_creation_tokens` from wire result rows; calls =
+  wire dispatch rows. Sum over every request of every attempt of the cell (note 002 m-5). For a cell with more than one
+  attempt the trace row adds "record attempt: <values>" from the record attempt's own folder.
+- Arm D: sum over its 10 plans per brief. Arm R: "n/a (offline arm, sends no request)" (R-7).
+- Medians over cells that reached the model (§1.6), by hand from the sorted list (§1.1 item 5); cache shown "read /
+  write", each with its own median.
+- Repairs: bench cell `repairs` (arms A, B, D); aisong `plan.attempt` in result.json (1 means no repair turn), as the
+  lead confirmed; record attempt only.
+- Tool-call share: cells with a result row whose `tool_calls` is above 0, out of cells with a dispatch row whose
+  `tools_offered` is above 0; "k of n (share)"; arm B always, other arms only if offered, else n/a.
+- Rounding: counts whole; medians of an even count may end in .5; share 3 decimals.
+- Feeds class 1 (and 6, 7 cells that reached the model).
+- Check: second person recomputes the medians for one arm and the tool-call share for arm B.
+
+## 4. Phase P3: USD
+
+| Slot group | Field and file | Computation in words | Rounding | Feeds | Check |
+|---|---|---|---|---|---|
+| Billed per cell (all reports) | wire result `charged_usd` | sum over every result row of every attempt of the cell | per cell 4 decimals | 1, 6, 7 | re-add one cell's rows |
+| Booked (closeouts "billed / booked"; RP-031 §4 totals row only; T1.5 and T2.6 "booked, not billed") | dispatch `worst_usd`; `refused` row `worst_usd` | sum for zero-token refusals and cancelled (host reboot) attempts with no result; labelled "booked, not billed" | totals 2 decimals | 2, 3, 6 | each booked item has its dispatch or refused row |
+| Line or lane total | billed per cell | sum over cells; "line total (sum of segments)" when per segment | 2 decimals | all sent | equals result.json `wire_log_totals` sum, or the gap is written "unreconciled, under review" |
+| Mean per cell (closeouts L-4) | billed | line billed total (all attempts) / cells that reached the model; per segment when any of the five settings differs or is unknown (note 002 §1.5) | 4 decimals | 1, 6, 7 reached | recompute from the per-cell list |
+| Max per cell | billed | largest per-cell all-attempt sum; per segment as above | 4 decimals | same | sort check |
+| RP-031 T1 charged median, range; §7 cost per cell | billed per cell | median and "min to max" over cells that reached the model; arm D per brief = sum of its 10 plans; arm R pre-filled | 4 decimals | 1, 6, 7 reached | recompute one arm by hand |
+| RP-031 §4 totals row | `RV spend-total` output (lead fact), attempt list | attempts, requests sent, charged USD, share spent before and after; booked worst cases labelled | USD 2 decimals; share copied at 6 decimals | all | totals equal the sum of §4 rows |
+| Closeouts S, C, W, study spend; P5 sub-cap | lead logs citing the driver | copied, not computed | 6 decimals as logged | none | matches the cited log line |
+| Tail alarms (> 6.00) | per-cell billed | list cells above 6.00 with times | 4 decimals | 1, 6 | each listed cell exceeds 6.00 unrounded |
+| O + P2 pooled row (L-2) | per arm counts and USD of O and P2 | only when the two lanes are equal on all five settings; "k of n rows sent"; else "not computed (settings differ: <names>)" | USD 2 decimals | 1, 3-7 | the five settings match |
+| T1 rule (c); T1.5 USD per accepted | billed per cell, complete pairs only | per arm billed / accepted cells in complete pairs; zero-accepted cases per 210-2; all-cell figure beside, labelled "all cells, not the rule (c) set" | judged unrounded; shown 4 decimals | 1 | ratio recomputed |
+| T2 billed per song; T2-R9 USD ratio | billed per row | mean over rows of complete blocks per cell; 1500 vs 400 per 210-4 | shown 4 decimals; judged unrounded | 1 | recompute one cell |
+
+The cells.jsonl `usd` field is never the figure; it is allowed only as a labelled "not G5" sensitivity (common rules).
+
+## 5. Phase P4: latency
+
+- Wall time per cell: first dispatch `utc` to last result `utc` of the record attempt (lead-confirmed; `millis` and
+  `wall_ms` are not used). After a host reboot the record attempt is the end-of-lane attempt 2, so pause time never
+  enters. Arm D: summed over the 10 plans. Rounded to whole seconds; medians by §1.1 item 5.
+- Timeout and cancel counts, one plain line per line, lane, arm or T2 cell, with no `{`:
+  "Timeouts and cancels: <t> timeouts, <c> cancelled (host reboot), out of <N> dispatched requests (all attempts,
+  cancelled attempts included)."
+  - N = wire dispatch rows of every attempt, including those of cancelled (host reboot) attempts.
+  - t = result rows whose failure the frozen source writes for a timeout. The exact `failure_code` or `failure_kind`
+    value is named in a dated line with source file and line at 3190b5597 (or 8555d5e46 for T2) before any wire log is
+    opened, like the field line; if not named, t reads "unknown (timeout value not named before the fill)".
+  - c = dispatch rows of cancelled (host reboot) attempts that have no result row.
+  - Whole numbers; no rate unless the governing report already has one.
+- Feeds: class 1 for wall time; classes 2 and 6 for the cancel count.
+- Check: second person recounts N and c for one line, and recomputes wall time for three cells from the `utc` values.
+
+## 6. Phase P5: analyses (only from the named analysis files)
+
+| Report | Analysis source | Inputs from P2-P4 | Output slots |
+|---|---|---|---|
+| RP-031 | registered §5 steps 5-16 of the report, run by the lead or offline on frozen binaries; trace cites the output file and sha256 | cell map, classes, per-cell values | T3, T3b, T4, T5, T6, T7, §7 |
+| Frozen ring RR, P3 | `agents-1210b/b95/rr-plan.md`, `b31/paired_analysis.py`, `b45/rr_samples.py` | closeout counts | L-3 pointer line only; no estimate in the closeout |
+| T1b (L1-L6, incl. L2) | `agents-1210b/b95/t1b-plan.md`, `b31/paired_analysis.py` | same | pointer line only |
+| O and P2 | `agents-1210b/b95/o-plan.md`, P2 rows apart from O | same | pointer line only |
+| P5 | none; counts and USD only, read from its records | P2-P3 | its own table |
+| T1 | plan §6.2 with the RP-208 function; method 10 at z = 1.644854, method 8 beside | T1.2 | T1.3, T1.4 |
+| T2 | plan §6.1 `t2_boot.py` (930d8ca5...), seed 20261209, 10,000 resamples | T2.3 | T2.4, T2.5 |
+
+- L-3 line per closeout section: "Results of this lane's registered analysis: <path> at <commit>, git-blob sha256
+  <value>." with the step 3 values.
+- RP-031 rounding: adherence, differences, HL shift and bounds, SD 3 decimals; p values 4 decimals ("< 0.0001");
+  achieved MDE 2 decimals; W as printed. Holm judged on unrounded adjusted p against 0.05, ITT rows only. No optional
+  median interval (R-5). No method-10 number added (R-9).
+- T1 and T2 rules judged on unrounded values (002-7); verdict sentences exactly as T1-R10 (with 210-2) and T2-R17.
+- A value that rounds onto a threshold is shown with more decimals, up to 6 (§1.1 item 4).
+- Feeds: class 1 values; ITT zeros for classes 3-7 in RP-031 (registered rule); T1/T2 per 002-3 and 003-1.
+- Check: second person re-runs each analysis command on the same input file and compares every shown value; checks
+  that the analysis file's hash equals its pin.
+
+## 7. Phase P6: wording, labels and review
+
+- Closeouts: caption "<lane or line id>, exploratory, not evidence" above every filled table; every allowed sentence
+  starts "Exploratory, not evidence: "; build and key row (L-2) and attempts row (L-5) added without `{`; section 3
+  line (L-8) added above section 4; wording check line filled. After filling, each filled section has 0 `{`.
+- RP-031: recount empty cells: total 0; status line becomes "filled <date EST>, trace in
+  docs/lab/research-review-audit/rp-031/fill-record.md"; `git diff` shows only table cells and the status line; method-8
+  pins recompute equal; review sheet by a non-writer (every number in T3, T4 and §7, every third filled T7 cell from
+  P001).
+- T1/T2: lane label verbatim on the title and every caption; RT-1..RT-10.
+- Second-person check: a non-writer runs these checks and signs the review sheet or wording line.
+
+## 8. "Values first seen at" log line
+
+One line per file, written before the first value is read from it, in the trace record of the report being filled
+(closeouts: the Facts received log or `specs/rp-207-exploratory-lane-closeout-reports/handoff.md`; RP-031: the fill
+record trace table notes; T1/T2: the T1.1 or T2.1 table notes):
+
+```
+values first seen at <YYYY-MM-DD HH:MM> EST | filler <session or agent id> | <file path, relative to its repo> | <repo and commit holding it> | sha256 <full value> | re-hash <match or mismatch> | for slots <table.row.column list> | phase <P2, P3, P4 or P5> | ENDED or T6 reference <citation>
+```
+
+The second person checks that every trace row cites a file with such a line, and that the line's time is after the
+ENDED or T6 reference and after the P1 pins were written.
+
+## 9. Stop conditions
+
+| # | Condition | Action |
+|---|---|---|
+| S1 | a path containing "holdout" is named or met | stop the fill; tell the lead; open nothing under it |
+| S2 | a governing text, skeleton or method-8 pin hash differs | stop that report; for the skeleton, recount on the new blob before any slot (spec edge case); report to the lead |
+| S3 | a released file differs from its release record or index.csv | that figure is not filled; handoff item to the lead; for RP-031 the analysis stops until resolved |
+| S4 | wire and checkpoint dispatch counts differ in a bench folder | stop that folder's cell join; lead fact needed |
+| S5 | a field needed for a column was not named in the field line | the column reads "unknown (field not named before the fill)" |
+| S6 | a cancelled (host reboot) attempt has model output, or a reboot attempt has no lead fact | that cell reads "unknown (lead: ...)" until a §1.3 fact names the ruling |
+| S7 | a realised song returns a null `share` | that slot stops; report to the lead (R-6) |
+| S8 | a lead value has no §1.3 citation | "unknown (lead: no checkable citation)" |
+| S9 | a balance or totals sum does not hold | write "unreconciled, under review", never 0; continue |
+| S10 | the filler has seen a value before writing its first-seen line or before P1 | record the exposure in the trace; the second person re-derives that value |
+| S11 | any fill would need a forbidden sentence, pooled figure or comparison | leave it out; note it on the wording line |
+
+Nothing here permits a send, a build, a token or a change to a registered or frozen text.
