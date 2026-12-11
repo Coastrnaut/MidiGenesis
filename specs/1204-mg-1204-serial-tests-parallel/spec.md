@@ -34,6 +34,12 @@ MG-1200's ×20 proofs (specs/1200-…/evidence/repeat-20-serial.md) showed:
   their neighbours (the qt-offscreen tests), with a build or gate running on the machine; plus one planted failure
   run in which every shard fails. A test that still fails stays serial, with the observed failure written as its reason.
 - Q: Timeouts? → A: Unchanged (900 s per shard, 300 s for test_review_hub). No retries.
+- Q: Which counts must add up across shards, given that the replay check counts every song file in each shard? → A:
+  Summed and compared: parity cases, both_ran, refused_before_start, identical (and the list of product_nondeterministic
+  cases, joined); replay scripts, calls_replayed, unrecorded, hazards_flagged. Replay's songs count (every song file,
+  before deduplication) is the same in every shard and is reported, not summed. (Autonomous default, lead decision.)
+- Q: What COST does a shard get? → A: Its expected seconds at the gate: one quarter of the unsharded gate time, rounded
+  up (parity 80, replay 60). The value is corrected from the first two gate manifests. (Autonomous default.)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -52,8 +58,7 @@ counts.
    and _2.._4, and cli.r6_operator_authored_replay and _2.._4. None is RUN_SERIAL. Each has PROCESSORS 6, a COST, and its
    own work folder and temporary folder.
 2. **Given** the eight shards, **When** they run, **Then** every case runs in exactly one shard. The summed counts
-   equal the unsharded counts (parity: cases, both_ran, refused_before_start, identical; replay: scripts,
-   calls_replayed, hazards_flagged).
+   equal the unsharded counts (the counts named in Clarifications).
 3. **Given** a planted failure in the first case of every shard, **When** the shards run, **Then** all eight fail.
 
 ---
