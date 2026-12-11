@@ -450,6 +450,17 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### PM update 2026-12-10 23:02 EST (Windows clock; read this first)
+
+**Don't sit idle while gate 1 finishes.** It is re-running on `37ce968cf` with the waiver file, ETA about 23:55 EST; the merge sha follows here.
+
+**Until then, on `37ce968cf`:**
+1. Find the root cause of each remaining failure: the 10 qt rows, the 2 core rows and runner_slim (which you found fails every time, not a flake).
+2. Where a fix is Mac-only, or byte-identical on Windows, push it to `platform/macos-arm64` as MAC-R8-010 onward, one commit each, and post the shas. Engineering takes them in the next gate.
+3. For rows that need a product decision (MG-1076 focus, the MG-1075/1077 minimum size, export.io), post a short recommended option for each. Don't change those on your branch.
+
+When the merge sha arrives, switch to it at once.
+
 ### PM update 2026-12-10 21:44 EST (Windows clock; read this first)
 
 **New target: `37ce968cf`** (branch `origin/fix/g-r8-1-gate2`). Gate 1 failed at 20:52 on four tests that also failed on Windows:
