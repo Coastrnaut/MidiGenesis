@@ -8,3 +8,5 @@ FOR EACH FILE IN YOUR SCOPE (read IN FULL; for very large files read every line 
 - STATUS evidence: check against `.autonomy/ledger.json` and `docs/lab/paper/ledger.json` (as at 58868b246, via git show), `docs/lab/engineering/backlog.md`, the Round 8 allocation (MG-1143..1204, RP-188..238; look ids up in the ledgers), and the code (`git grep` at 58868b246 in src tools tests scripts cmake). implemented = file:line; ledgered = MG/RP id (open, parked or passed); partly done = what exists + the gap; missing = no code and no id (state what you searched); rejected/superseded = the decision (file:line or commit).
 - Use ONLY your id block: R-IDEA-<from>..<to>, sequential.
 OUTPUT (new files only) under docs/lab/idea-inventory/parts/<part>/: coverage.tsv, ideas.tsv, and missing.md (missing and partly-done rows grouped by theme, 1-2 line rationale each). Report in under 4 lines: files covered/total, idea count by status.
+
+Lead note 17:05 EST (rulings-2026-12-10.md section 38): git pathspec excludes can leak on this Git build. After every git grep or git ls-files, also pipe the output through `grep -v -i holdout` so no holdout path or line is ever printed.
