@@ -147,6 +147,9 @@ point and sends one single-turn request.
 - **FR-010**: The budget layer MUST treat a CLI chain as not billable per token (no unpriced refusal), and the provider
   MUST never report Claude Code's cost estimate as usage cost.
 - **FR-011**: The architecture rule that only the factory constructs the HTTP adapters MUST cover the CLI provider too.
+- **FR-013**: Before starting anything the provider MUST check, in this order: request shape (FR-002), request model
+  (FR-004), consent (FR-003), a pending cancel (`cli.cancelled`); the first failing check is returned and no process is
+  started.
 - **FR-012**: Tests MUST use only the fake claude and every response and record from them MUST be marked mock.
 
 ### Key Entities
