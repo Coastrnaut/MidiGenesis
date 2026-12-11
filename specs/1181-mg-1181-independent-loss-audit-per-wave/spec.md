@@ -129,7 +129,9 @@ one audit, and the release audit at the end (wave 6) is held to the same rule.
   appear as an obligation; other kinds are listed by the auditor.
 - **FR-003**: Each obligation MUST be mapped to a successor record id that exists, or to one of the dispositions
   `superseded` (with the superseding id) or `withdrawn` (with the owner's words, time in EST and session); negative or
-  contrary results MUST NOT be `withdrawn`.
+  contrary results MUST NOT be `withdrawn`. A successor id exists when it is an MG id in the ledger, or an FR/SC id
+  (`specs/<folder>/spec.md:FR-NNN`) in a spec folder that is not retired; a manual record id (`manual:<id>`) is accepted
+  by form here and its existence is checked by the docs CI job (MG-1173), because this check never reads `manual/`.
 - **FR-004**: An audit MUST carry a signature block: auditor session, time in EST, the SHA-256 of the wave list
   audited and the statement "0 unmapped obligations".
 - **FR-005**: The auditor session MUST NOT be named as a writer, approver or applier of the wave (the wave list's
