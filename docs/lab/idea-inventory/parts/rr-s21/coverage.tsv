@@ -3,3 +3,4 @@ docs/lab/round6/tools/blocks/a3_replay_toolsafety.py	31391	5e2eabe5c92cb75ee713c
 docs/lab/round6/tools/blocks/a4_redteam_stats.py	40345	26b0d1f5e6bc39e5d5d68b4a404bc0db24c8987f4cd36f3af3f3f6912b28a6ca	yes (441 lines, every line read)	10
 docs/lab/round6/tools/blocks/a5_metamorphic_validity.py	68678	1d02462405f814edae1d64fd6fc8ef8160f58226bf82d7553990d27ce2040671	yes (740 lines, every line read)	18
 docs/lab/round6/tools/blocks/a6_cost_critique.py	48307	29ab23034b5c5a449306c66bd61173fb8b2961096e131f7b96cbde1e58cf2f03	yes (529 lines, every line read)	15
+docs/lab/round6/tools/blocks/a8_mgl_theory.py	77170	bfa4ead4eac30f47e72610cb9b005671d9b9378ea9040588fc008a93162a3044	yes (809 lines, every line read)	19
