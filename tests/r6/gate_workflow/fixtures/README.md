@@ -7,5 +7,7 @@
 - `default-step-commands.txt`: the six `command` strings of that manifest, one `<step>: <command>` line each; the
   new runner must record the same strings for the default steps (with CMAKE_BUILD_PARALLEL_LEVEL unset). Since the owner's
   rerun-once rule (2026-12-04) both runners add `--repeat until-pass:2` to the two ctest steps, so those two lines carry it.
+  Since MG-1201 (owner 2026-12-11) the core-test-release line also carries the core filter
+  `-R ^(core|unit|regression|policy|perf)\.`; the other lines are unchanged.
 
 Both are kept byte-exact (`.gitattributes`: `-text`).
