@@ -13,8 +13,8 @@ Pin: f91f77541 (research-review-audit byte-identical to 456df5f31). Branch: rese
 ## Sealed so far (before 14:20 EST)
 - a-e, w1, w2, overlap-001, exchange 2, rejected-with-authority: sealed.
 - W3 (docs/lab/research-review-audit): slices 01-20 and w3-fix sealed; w3-fix2 (rev17-edits.json, rev17-findings.csv, rp-189/inventory.tsv in full) in progress.
-- W4 (docs/lab/paper/evidence, option C): s01-s06, s08, s09 sealed; s07, s10-s13 in progress at 14:20; s14-s40 launched 14:20+.
-- Re-read (owner 14:12, 394 files credited "full" earlier): rr-s01..rr-s22; s01-s07 in progress at 14:20, s08-s22 launched 14:20+.
+- W4 (docs/lab/paper/evidence, option C): s01-s06, s08, s09, s12 sealed; s07, s10, s11, s13-s20 running at 14:30 EST; s21-s40 not started.
+- Re-read (owner 14:12, 394 files credited "full" earlier): rr-s01..rr-s22 all running at 14:30 EST.
 
 ## Restart after the Thu 2026-12-17 02:00 EST reset
 1. In C:/GIT/MidiGenesis/.claude/worktrees/research-paper: `git fetch origin && git status`; commit any uncommitted parts/ files (`git add docs/lab/idea-inventory/parts && git commit -m "idea inventory: checkpoint after reset" && git push origin research/paper`).
@@ -22,3 +22,6 @@ Pin: f91f77541 (research-review-audit byte-identical to 456df5f31). Branch: rese
 3. For each unfinished slice launch one reader agent: "Read docs/lab/idea-inventory/manifests/brief-<w4|rr|w3>.md and manifests/brief-resume.md and follow them. Work from C:/GIT/MidiGenesis/.claude/worktrees/research-paper. Slice manifest: manifests/<slice>.tsv. ID BLOCK: <block>." ID blocks: w4-sNN R-IDEA-2NN00..2NN99 (NN 01-40: 20100..24099); rr-sNN R-IDEA-3NN00..3NN99; w3-fix2 R-IDEA-13200..13299. The reader resumes from checkpoint.txt and re-reads a half-read file from line 1.
 4. Restart the checkpoint loop (commit and push parts/ every 10 minutes) and commit each slice as it reports.
 5. Then: re-read the 57 schema-only data files from W1/W2, the reconciliation pass (new columns on early parts), merged coverage/ideas/missing, final packet with the four counts; the outcome-deferred files only after the closeout fill.
+
+## Agent ids
+Agent ids do not survive a logout, so the restart never depends on them: it relaunches each unfinished slice from its manifest and checkpoint. While this session lives, the research lead resumes its own readers through SendMessage. A checkpoint loop commits and pushes parts/ every 10 minutes (from 14:22 EST), so at most about 10 minutes of reading is lost at a cut.
