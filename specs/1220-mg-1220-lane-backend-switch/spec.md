@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11
 
-**Status**: Draft
+**Status**: Clarified
 
 **Input**: Ledger MG-1220 (lane-backend-switch, depends on MG-1215): "After a spend refusal on a lane's last key, a lane
 may switch to CLI only when announced and recorded; the refused cell reruns as the same cell as attempt 2 with attempt 1
@@ -29,6 +29,20 @@ has not started. This feature implements the switch decision, the announcement a
 documented seam: the rerun specification carries the extra run arguments `--backend cli` and the attempt number, and
 the driver that launches `mg_real_run` appends them. Tests use synthetic lane logs and cell specifications
 (`mock: true`); no `mg_real_run` and no real CLI is started.
+
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: Does the switch step itself launch the attempt-2 run? → A: No. It writes the rerun specification only; the lane
+  driver launches the run (with `rerun_args`, MG-1215's `--backend cli`) after the guard passes. Keeps the step offline
+  and testable without `mg_real_run`.
+- Q: Which refusal counts when the cell has several stop lines? → A: The cell's last stop line in the log
+  (`spend_refusal` or `rate_limit`); a later `rate_limit` after a spend refusal means the switch is refused.
+- Q: Is the weekly limit compared as "risen 5 points or more" or "more than 5"? → A: 5 points or more stops
+  (`now - start >= 5`), and 85% or more stops, matching research amendment v2 §5 and owner Q3 ("+5 points or 85%").
+- Q: May the lane switch back to the API later? → A: Not inside a cell (v2 §5). This feature has no back-switch command;
+  a later return is a new lane under its own protocol.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -112,9 +126,9 @@ forth inside a cell), when the lane already switched, or when the attempt-1 log 
   naming the lane; otherwise `lane_switch.not_named` (Q4 "names it in advance").
 - **FR-003**: The lane log MUST hold a line `protocol_sha256 <hex>` equal to the protocol file's sha256 before the
   refusal line of the cell; otherwise `lane_switch.not_in_advance`.
-- **FR-004**: The lane log MUST hold a line `spend_refusal cell=<id> attempt=1 key_label=<k> last_key=yes`; a line with
-  `last_key=no` or none gives `lane_switch.no_last_key_refusal`; a `rate_limit cell=<id>` line as the cell's last stop gives
-  `lane_switch.rate_limit` (a 429 never switches).
+- **FR-004**: The cell's last stop line in the lane log MUST be `spend_refusal cell=<id> attempt=1 key_label=<k>
+  last_key=yes`; `last_key=no` or no stop line gives `lane_switch.no_last_key_refusal`; a `rate_limit cell=<id>` line as
+  the cell's last stop gives `lane_switch.rate_limit` (a 429 never switches).
 - **FR-005**: The cell specification (`mg.evidence.lane_cell/1`: `cell_id`, `row`, `brief_id`, `seed`, `settings`,
   `order`, `attempt` 1, `backend` `api`, `mock`) MUST be for attempt 1 on the API; a CLI cell gives
   `lane_switch.already_cli`.
@@ -127,7 +141,7 @@ forth inside a cell), when the lane already switched, or when the attempt-1 log 
   written.
 - **FR-008**: `mg_evidence lane-switch guard --lane L --run-dir DIR --lane-log FILE --weekly-start P --weekly-now P
   [--started-backend cli]` MUST pass only when the lane was started with `--started-backend cli` or the marker names the
-  lane, and `weekly-now - weekly-start < 5` and `weekly-now < 85` (Q3); on pass it appends `cli_cell_guard lane=L
+  lane, and `weekly-now - weekly-start < 5` and `weekly-now < 85` (Q3; 5 points or more, or 85 or more, stops); on pass it appends `cli_cell_guard lane=L
   weekly_start=P weekly_now=P` to the lane log; otherwise `lane_switch.no_marker` or `lane_switch.weekly_limit`.
 - **FR-009**: Every refusal MUST exit 7 with its code and write nothing; usage errors exit 2, unreadable inputs exit 3.
 - **FR-010**: The steps MUST NOT start a program, contact a network, read environment variables or read any credential
