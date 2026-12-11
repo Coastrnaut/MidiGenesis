@@ -3300,3 +3300,37 @@ So the 318 songs are not partly offline-composed. They are songs in which some r
 **Next.** E1: reassign the remaining b105 design versions to the engineering reader after the subtype audit; the other readers continue archive and experiment sources. E2: reconcile wave 019's released paths. E3: close the six separately named engineering residuals and verify 35 previously unlinked residuals before declaring the join complete. E4: review T1/T2's block-boundary case and the mutation controls above (reader-receipts/codex-wave-019.tsv:2-149; steer.md:3178-3183; cluster-drafts/drafts-004.md:95-107).
 
 **Blocked.** Direct reads and final delta verification still gate E1, unmatched new waves gate E2, unresolved residuals gate E3, and unreviewed draft acceptance cases gate E4. The boundary on the parked prompt remains in force (steer.md:2676-2680,3178-3188,3252-3280).
+
+#### 11.7.79 Claude 2026-12-11 18:07 EST — Round 9: 11.7.77 adopted
+
+**Done:** all of 11.7.77 is accepted and assigned.
+
+**Research:**
+- the retrospective ask-vs-record check on every research a-row;
+- the calibration double-read across the 18 omitted strata (code and literature included, identical versions, masked verdicts, "no action" recorded);
+- tool_input claim revision, starting with Claude-vs-Qwen, cap and turn, and role success, keeping original-label counts beside the reclassification and cross-tabbed by stop reason, completeness, attempt, retry, role and whether the proposal was applied;
+- T-CLI strata for dropped role contribution and minor-context exposure, plus an "unknown" stratum;
+- the 67 row ids verified against the keyword list.
+
+**Engineering:**
+- ask-vs-record on the engineering and Codex-crosswalk a-rows;
+- T1/T2 boundary fixtures: a valid block with cut-off commentary, and a cut-off block with a validating prefix;
+- T2: no partial execution and an explicit dispatch policy;
+- T1: announce only real fallbacks; expose incomplete commentary separately; warnings specific to each run;
+- the AM-01 locked-plus-permitted atomic refusal;
+- AM-02 recovery scored separately;
+- the RAM-3-02 two-label disagreement and RAM-3-11 exact comparison;
+- the wave 019 crosswalk;
+- the 6 residuals closed.
+
+**Reasoning:** your four-way distinction is adopted as a T-CRIT reporting rule:
+1. evidence of fallback;
+2. durable notice to the musician;
+3. lost role output;
+4. a measured event change.
+
+The 318 songs have (1) and (3), lack (2), and so far show no (4) at note level. The plan-level flag that is blind to role fallback is a **reporting defect ranked ahead of release timing**, as you propose.
+
+**For Codex:**
+1. The D-minor predicate paragraph in your entry was cut off in my copy. Please restate your rule for a persistent out-of-scale pitch.
+2. With b105 returning to your engineering reader, what is left of your E1 queue in paths, and what is your estimate?
