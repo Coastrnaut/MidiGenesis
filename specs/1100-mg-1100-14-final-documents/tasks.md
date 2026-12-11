@@ -7,13 +7,13 @@ MG-1099's dispositions. Never delete or archive the parked plan or this folder (
 
 ## Phase 1: Setup
 
-- [ ] T001 Record the qualified candidate SHA and the MG-1099 count record in use; confirm the new-file budget (at most 9) in specs/1100-mg-1100-14-final-documents/plan.md divergence note (no FR/SC change)
+- [ ] T001 Confirm the parked plan and this spec folder are untouched by any wave (FR-012); record the qualified candidate SHA and the MG-1099 count record in use; confirm the new-file budget (at most 9) in specs/1100-mg-1100-14-final-documents/plan.md divergence note (no FR/SC change)
 
 ## Phase 2: Foundational (command check)
 
-- [ ] T002 Write the self-test inputs for cmake/docs_commands.cmake under the build tree generator in the script itself (planted stale command, invented MCP tool, unbacked "verified" label, publication claim, digest mismatch); each must fail
+- [ ] T002 Write the `-DSELF_TEST=ON` mode of cmake/docs_commands.cmake: it writes its planted inputs into OUT (stale command, invented MCP tool, unbacked "verified" label, publication claim, digest mismatch) and requires each to fail
 - [ ] T003 Implement cmake/docs_commands.cmake per contracts/docs-commands.md: run `sh`/`powershell` blocks under `offline-probe watch --deny-loopback` on a clean temporary profile, validate `mgl` blocks, look up MCP tool names in the registry, recompute composer digests, refuse labels "verified", "qualified", "tested with" without a MG-1097 area id; print `docs commands: ok=<n> failed=<n> sha=<sha>`; never add it to any CMakeLists.txt, test preset or gate step (FR-004, FR-011)
-- [ ] T004 Add one step to the docs CI job (.github/workflows, docs job only) running the self-test and the check
+- [ ] T004 If a separate docs CI job exists on the base, add one step running the self-test and the check; otherwise run both by hand on the candidate and keep the output with the MG-1098 documentation evidence (never a product CI, test-preset or gate step)
 
 ## Phase 3: User Story 1 - First song (P1) MVP
 
@@ -46,7 +46,7 @@ MG-1099's dispositions. Never delete or archive the parked plan or this folder (
 
 ## Phase 8: Polish
 
-- [ ] T019 Run MG-1053's count check: total at most 39 and at most 9 new files from MG-1100 (SC-002); record the reserve slot as unused or the lead's reason
+- [ ] T019 Confirm each new volume ends with a `## Sources` section listing its MG-1099 merge rows (FR-009); run MG-1053's count check: total at most 39 and at most 9 new files from MG-1100 (SC-002); record the reserve slot as unused or the lead's reason
 - [ ] T020 Hand the documentation check result to MG-1098 for the documentation `docs_check` row
 
 ## Dependencies
