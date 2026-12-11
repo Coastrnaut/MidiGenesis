@@ -1,131 +1,141 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Plain test names without round prefixes
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/specs-s45` (spec folder `specs/1165-mg-1165-plain-test-names-without-round-prefixes`)
 
-**Created**: [DATE]
+**Created**: 2026-12-10
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1165 (engineering allocation draft alloc-eng.md; research B25 test names and round labels widened into
+this row by the b148 cross-review; priority P2; batch S4). Scope as drafted: a rename map from `governance.r6_*`,
+`research.r7_equiv_*`, `r8_*` and similar names to plain capability names, applied after the test moves; old names kept
+resolvable for historical records. Acceptance as drafted: `governance.test_names_plain`: 0 registered names carry a
+round prefix; the rename map covers every old name exactly once; historical gate manifests still resolve through the
+map. Guard: 0 diffs in frozen or registered files and the paper pin (6e97dd06, Table A1); research docs are reworded
+under RP-235. Also covers research B25 (about 210 `governance.r*_` names) and round labels (`r7_oracle_*` and similar).
+Predecessors: MG-1033 (capability layout moves of tests, CTest names unchanged during the moves), MG-1087 (retire
+obsolete checks and relabel, X06), MG-1163 (every-test audit record, X06); RP-233 (the shared round-wording allow-list,
+research/paper `docs/lab/research-review-audit/rp-233/`). Owner basis (PM relay 2026-12-10 18:14 EST): "remove all
+mentions of rounds and things from tests and source code and documentation"; 18:15 "All live files; frozen kept
+(Rec.)". Today about 680 distinct registered test names contain a round token (r5..r8, roundN) across the governance,
+research, cli, core, evidence and other prefixes (lead count on round8/specs-batch2; the exact baseline is taken by
+this feature).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are a contributor reading test output, who should see what a test checks rather than which round added it,
+and the lead and research, who must still resolve every old name found in gate manifests, ledger records and the
+paper.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Test names say what they check (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+After the change, every registered test and test label has a plain capability name with no round token, so
+`ctest -N` reads as a list of capabilities.
 
-[Describe this user journey in plain language]
+**Why this priority**: the owner's "no rounds" rule; test names are the most-read round wording in the repository.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: list the registered test names and labels; none contains a round token as a whole word or as a
+name segment.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the configured Release build after the rename, **When** `governance.test_names_plain` runs, **Then** it
+   reports 0 registered test names and 0 labels with a round token and passes.
+2. **Given** a planted registration named `governance.r9_example`, **Then** the check fails and names it.
+3. **Given** the test count before and after, **Then** they are equal (renames only, no test added or lost).
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Old names still resolve (Priority: P1)
 
-[Describe this user journey in plain language]
+A rename map lists every old name once with its new name. The ledger and anyone reading a historical gate manifest,
+ledger record or the paper can look up an old name and find the current test.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: recorded features cite old test names in frozen manifests that cannot be edited.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: resolve every test name found in the recorded gate manifests through the map; each resolves to a
+registered test or to a recorded retirement.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the rename map, **Then** every old name appears exactly once and every new name is unique and registered.
+2. **Given** every test name cited by recorded gate manifests, **When** resolved through the map, **Then** each
+   resolves to one current test or to a retirement entry from MG-1087; unresolved = 0.
+3. **Given** a planted map with an old name listed twice, or a new name not registered, **Then** the check fails.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Frozen and registered files are untouched (Priority: P1)
 
-[Describe this user journey in plain language]
+The rename changes no frozen record, no registered file (the 23 tools/ledger/repath.cpp registration paths), no gated
+spec folder and nothing pinned by the paper (6e97dd06, Table A1).
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: those files are evidence; editing them breaks their hashes.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: diff the protected file set before and after; 0 changed bytes.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the protected file set (frozen records, registration paths, gated specs, paper pin files), **Then** the
+   diff is empty.
+2. **Given** research docs under docs/lab that cite old names, **Then** this feature does not edit them; research
+   rewords them under RP-235 using the map.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A round token inside a capability word (for example "background", "around") is not a round token; matching uses the
+  RP-233 whole-word rule and name-segment rule (segments split on `.` and `_`).
+- Two old tests that would get the same plain name: the map gives distinct names; a collision fails the check.
+- A test retired by MG-1087 before this feature: it appears in the map as retired, not renamed.
+- Fixture paths or test data folders that contain round names: out of scope here (MG-1187, MG-1188); only test names
+  and labels change.
+- Test names that external tools or CI filter by: updated in the same change (MG-1164 named groups make this a label
+  edit, not a pattern edit).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: Every registered CTest name and label MUST be free of round tokens (r5..r8, r10+ forms such as r12,
+  roundN, `round` as a segment), judged by the RP-233 whole-word rule applied to name segments split on `.` and `_`.
+- **FR-002**: A rename map file MUST list each old name exactly once with either its new name or "retired" with the
+  retiring feature id.
+- **FR-003**: Every new name MUST be unique, registered, and describe the checked capability in plain words.
+- **FR-004**: The registered test count MUST be equal before and after the rename, apart from retirements already
+  recorded by MG-1087.
+- **FR-005**: `governance.test_names_plain` MUST fail on any round-token name or label, any duplicate old name, any
+  unregistered new name and any name collision, naming each item.
+- **FR-006**: Every test name cited by a recorded gate manifest MUST resolve through the map (unresolved = 0); the
+  ledger's record and premerge checks MUST accept old names through the map.
+- **FR-007**: The rename MUST change 0 bytes in frozen records, the 23 registration paths, gated spec folders and the
+  paper pin (6e97dd06, Table A1).
+- **FR-008**: Research docs under docs/lab MUST NOT be edited by this feature; the map is the input research uses for
+  RP-235.
+- **FR-009**: The rename MUST run after MG-1033's capability moves, so each test is renamed once.
+- **FR-010**: The check MUST have planted fixtures: a round-token name, a round-token label, a duplicate map row, an
+  unregistered new name, and a word that only contains "round" inside another word (passes).
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Rename map**: old name, new name or "retired", retiring feature id, owning area.
+- **Protected file set**: frozen records, registration paths, gated specs, paper pin files, with their hashes.
+- **Manifest resolution report**: every manifest-cited name with its resolved current name or retirement.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 0 registered test names and 0 labels carry a round token (check output).
+- **SC-002**: The rename map covers 100% of the old names exactly once.
+- **SC-003**: 0 unresolved names across all recorded gate manifests.
+- **SC-004**: 0 changed bytes in the protected file set.
+- **SC-005**: Test count before = after (minus recorded retirements).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- MG-1033 has moved the tests to capability folders and MG-1087 has relabelled and retired obsolete checks before this
+  feature implements (both X06).
+- MG-1163's every-test audit record provides each test's capability, which seeds the new names.
+- The RP-233 terms list and allow-list are the shared definition of a round token; MG-1185's
+  `governance.no_round_wording` covers wording in files, this feature covers registered names and labels.
+- No product behaviour changes; only test names, labels and the ledger's name lookup.
