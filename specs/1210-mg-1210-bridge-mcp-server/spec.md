@@ -11,6 +11,21 @@ Code CLI cell starts through its MCP configuration; it exposes exactly the cell'
 the parent run over a local pipe, with no file, shell or network access of its own. Ledger MG-1210; gap analysis
 docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md feature B1."
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (CLAUDE.md "Work autonomously"): recommended defaults, recorded as reversible lead decisions.
+
+- Q: How does the bridge identify a forwarded call to the parent, given MCP tool calls carry no tool_use id? → A: The
+  bridge numbers calls `mcp-1`, `mcp-2`, ... in arrival order and sends that id with the call; the parent uses it as the
+  call's correlation id (FR-003).
+- Q: What does the bridge answer for an unlisted tool: a JSON-RPC error or a tool result with the error flag? → A: A
+  JSON-RPC error "invalid params" (-32602) with the message "unknown tool", plus the refusal notice to the parent; the
+  parent decides whether the loop stops (MG-1211) (FR-004).
+- Q: How long does the bridge wait for the parent's answer to one call? → A: At most 120 seconds, then the CLI gets an
+  error answer and the bridge exits (FR-006); the CLI's own per-cell time cap still applies on top.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the experiment lanes that run a cell on the CLI backend (owner request 2026-12-11 ~17:00 EST: run
@@ -102,7 +117,7 @@ shows the unlisted name only as a refusal notice.
   input; for an unlisted name the parent MUST receive a refusal notice naming the tool.
 - **FR-005**: The bridge MUST have no file, shell, process or network access of its own: it talks only to its standard
   input and output and to the one local pipe it was given on its command line.
-- **FR-006**: A closed, silent or malformed pipe MUST give the CLI an error answer and end the bridge; nothing is retried
+- **FR-006**: A closed, silent (no answer within 120 seconds) or malformed pipe MUST give the CLI an error answer and end the bridge; nothing is retried
   or resent.
 - **FR-007**: Messages longer than 1 MiB on either side MUST be refused and end the bridge.
 - **FR-008**: The bridge MUST be startable both by a test program and by `mg_real_run tool-bridge --pipe NAME`; the
