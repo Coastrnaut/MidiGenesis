@@ -38,9 +38,9 @@ Names used below:
 ### Session 2026-12-10
 
 - Q: How does the leak check know that a subject actually ran in this ctest invocation, so that a filtered run is not
-  judged on empty folders? → A: the setup test writes a run stamp; a subject counts as run when CTest's running log of
-  the current invocation (Testing/Temporary/LastTest.log, which lists every finished test before the cleanup test
-  starts) names it. A subject that did not run in this invocation is re-run by the check exactly as today (the old
+  judged on empty folders? → A: a subject counts as run when CTest's running log of the current invocation
+  (Testing/Temporary/LastTest.log, recreated at the start of every invocation and appended as each test finishes)
+  names it as finished before the check starts. A subject that did not run in this invocation is re-run by the check exactly as today (the old
   path, private folder, same timeout and pass expression), so `ctest -R governance.temp_leak` alone still judges every
   subject on the list (lead default, autonomous run; reversible).
 - Q: Where do the leftovers of a failing run go before the folders are emptied again? → A: the check copies the list
@@ -142,6 +142,8 @@ subject and passes on an extended run.
   build" and not counted, as today.
 - A subject already has its own TEMP (a MG-1034 family case): its existing per-test root is used; no second root.
 - A subject writes to a hard-coded path outside TEMP: not counted (out of scope, as today).
+- A filtered run of one subject (an agent's targeted run) does not start the check; the subject still gets its own
+  emptied root.
 - `MG_KEEP_TEMP=1`: the check is skipped with the same message as today.
 - The gate's `--repeat until-pass:2` re-runs a failed check: the second attempt judges the folders again without
   re-running subjects that ran in the invocation; a leak left by the first run still fails.
@@ -157,12 +159,13 @@ subject and passes on an extended run.
 - **FR-001**: Every default subject MUST run with TEMP, TMP and TMPDIR pointing to its own per-test temporary root
   `<build>/test-temp/<subject name>`, created at configure time, and MUST keep its name, command, labels, timeout and
   pass expression unchanged.
-- **FR-002**: A setup test MUST empty every subject's per-test root and write a run stamp before any subject runs, and
-  every subject MUST require that setup (FIXTURES_REQUIRED), so a filtered run of one subject still gets an empty root.
+- **FR-002**: MG-1034's setup test `governance.r8_test_temp_reset` (fixture `mg_test_temp`) MUST empty every subject's
+  per-test root before any subject runs, and every subject MUST require that fixture (FIXTURES_REQUIRED), so a filtered
+  run of one subject still gets an empty root.
 - **FR-003**: `governance.temp_leak` MUST keep its name and MUST run after every subject in the same invocation
-  (FIXTURES_CLEANUP of the subjects' fixture), and MUST judge each subject that ran in this invocation from its
+  (DEPENDS on every subject: ordering only, so a filtered run of one subject does not pull the check in), and MUST judge each subject that ran in this invocation from its
   per-test root without re-running it; a subject counts as run in this invocation when CTest's running log of the
-  invocation (Testing/Temporary/LastTest.log, newer than the setup's run stamp) names it as finished.
+  invocation (Testing/Temporary/LastTest.log) names it as finished.
 - **FR-004**: The check MUST re-run, exactly as the current check does (private folder, registered command,
   environment, working directory, timeout and pass expression), every default subject that did not run in this
   invocation.
@@ -174,7 +177,7 @@ subject and passes on an extended run.
 - **FR-007**: The default subject list MUST equal today's 18 subjects minus research.r6_e51 (17), with no other change.
 - **FR-008**: `governance.temp_leak_extended`, labelled tier_extended, MUST apply the same check to research.r6_e51
   only, and MUST NOT be in the default tier.
-- **FR-009**: The check's self-test MUST prove that a planted leaked file and a planted leaked child process holding an
+- **FR-009**: The check's self-test (`governance.temp_leak_selftest`) MUST prove that a planted leaked file and a planted leaked child process holding an
   open file each make the check fail, and that a clean planted subject passes; the self-test stops only the processes
   it started, by their recorded process ids.
 - **FR-010**: On the current tree, the new check's leftover verdict MUST equal the old check's for every default
@@ -189,7 +192,7 @@ subject and passes on an extended run.
 
 - **Subject list**: the names in `_mg_temp_leak_tests` (default) and the extended list (research.r6_e51).
 - **Per-test temporary root**: one folder per subject, emptied by setup, read by the check.
-- **Run stamp**: a file written by setup that marks the start of the invocation the check judges.
+- **Run log**: CTest's Testing/Temporary/LastTest.log of the current invocation, read to learn which subjects ran.
 - **Leftover report**: `<build>/temp_leak/leftovers.txt`, one line per leftover (subject, relative path, size, time).
 
 ## Success Criteria *(mandatory)*
@@ -204,14 +207,14 @@ subject and passes on an extended run.
   has 1.
 - **SC-005**: Old and new verdicts agree for all 17 default subjects on the same commit.
 - **SC-006**: governance/docs tests and the tier checks (governance.r8_extended_tier, build.tier*) pass; the
-  registered test list differs from before only by the added `governance.temp_leak_extended` and the setup test.
+  registered test list differs from before only by the added `governance.temp_leak_extended` and its self-test.
 
 ## Assumptions
 
 - MG-1034's per-test temporary folder helper and `governance.r8_test_temp_reset` are on the base branch (they are on
   c4d4ae694); MG-1034 itself is still pending, so this feature reuses its folder convention, not its family macro.
 - MG-1014/1087's tier labels and `-DGATE_EXTENDED=ON` are on the base (merged into the MG-1197 branch).
-- CTest writes Testing/Temporary/LastTest.log progressively during a run, so a cleanup test sees every test that
+- CTest writes Testing/Temporary/LastTest.log progressively during a run, so the check sees every test that
   finished before it; if a CTest version does not, the check falls back to re-running (never a vacuous pass).
 - Implementation starts after MG-1197 lands; it touches tests/governance/temp_leak.cmake, the temp_leak block of
   tests/governance/CMakeLists.txt and the subjects' ENVIRONMENT only, files disjoint from MG-1197 and MG-1198

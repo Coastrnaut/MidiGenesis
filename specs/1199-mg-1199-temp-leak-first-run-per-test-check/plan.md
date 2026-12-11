@@ -1,113 +1,90 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: MG-1199 temp_leak first-run per-test check
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/gate-time-specs` (specs); implementation on a slot branch after MG-1197 lands | **Date**: 2026-12-10 |
+**Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1199-mg-1199-temp-leak-first-run-per-test-check/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Give each temp_leak subject its own temporary root under `<build>/test-temp/<name>` (MG-1034's convention and its reset
+fixture `mg_test_temp`), order `governance.temp_leak` after the subjects with DEPENDS, and change
+tests/governance/temp_leak.cmake from "re-run every subject" to "read each subject's root from its first run; re-run only
+the subjects that did not run in this invocation". research.r6_e51 moves to a new tier_extended check
+`governance.temp_leak_extended`. A CMake self-test plants a leaked file, a leaked child process holding an open file and
+a clean subject. Proof: old = new verdicts on the same commit, planted cases, timing from the next two gates.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: CMake 3.28+ script mode and test properties (portable rule: no Python, no new C++ program)
+**Primary Dependencies**: CTest (ENVIRONMENT, FIXTURES_REQUIRED, DEPENDS, RESOURCE_LOCK, LABELS), MG-1034's
+`governance.r8_test_temp_reset` and `tests/governance/r8/test_families.cmake MODE=reset`, MG-1014's tiers.cmake
+**Storage**: files under `<build>/test-temp/` and `<build>/temp_leak/` (build tree only)
+**Testing**: `governance.temp_leak_selftest` (planted cases), `ctest -R "^governance\.temp_leak$"` alone (re-run path),
+the default-tier preset (first-run path), the extended preset (r6_e51), `^(governance|docs)\.`, `build.tier`
+**Target Platform**: Windows x64 of record; Linux/macOS registrations get the same properties (TMPDIR set too)
+**Project Type**: test-suite configuration
+**Performance Goals**: governance.temp_leak < 30 s in a default gate (from 343 s); 0 re-runs
+**Constraints**: subject names, commands, labels, timeouts and pass expressions unchanged; no timeout cut, no retry;
+MG_KEEP_TEMP and MG_LEDGER_GIT_CACHE behaviour unchanged; Windows outputs byte-identical
+**Scale/Scope**: 17 default subjects + 1 extended; 2 CMake files and 1 CMake script changed, 1 self-test script added
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native toolchains: CMake only. PASS.
+- II Qt-free core: no product or mg_core change. PASS.
+- V Test-first, evidence-backed: the self-test's planted cases fail before the check change (the old check re-runs and
+  cannot see first-run leftovers of a planted subject) and pass after; old/new verdict listing in evidence/. PASS.
+- VI Honest measurement: before/after times taken from gate manifests (MG-1009), not estimated. PASS.
+- Workflow: Spec Kit steps, one commit per step, no attribution. PASS.
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1199-mg-1199-temp-leak-first-run-per-test-check/
+├── spec.md, plan.md, research.md, data-model.md, quickstart.md, tasks.md
+├── contracts/temp-leak-check.md
+├── checklists/
+└── evidence/ (old-new-verdicts.txt, selftest.log, timing.md)
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tests/governance/CMakeLists.txt        temp_leak block: subject list (17), DEPENDS, the deferred per-directory pass
+                                       adds TEMP/TMP/TMPDIR + FIXTURES_REQUIRED mg_test_temp to each subject;
+                                       governance.temp_leak_extended (tier_extended) and governance.temp_leak_selftest
+tests/governance/temp_leak.cmake       MODE first-run: read LastTest.log, judge roots, re-run missing subjects (old path)
+tests/governance/temp_leak_selftest.cmake   planted subjects in a scratch folder (file, child process, clean)
+tests/tiers.cmake                      mg_tier_entry(governance.temp_leak_extended TIER extended DISPOSITION ...)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: keep the check in its existing script and registration block; MG-1198 leaves these files to this
+feature (gate-time plan, wave A).
+
+## Design
+
+1. **Per-test roots.** The deferred `_mg_temp_leak_lock_dir` pass that already adds `temp_leak_<name>` locks to each
+   subject also sets ENVIRONMENT `TEMP|TMP|TMPDIR=<build>/test-temp/<name>` (APPEND after existing entries, replacing
+   none: a subject that already sets TEMP keeps its own value and the check reads that folder) and FIXTURES_REQUIRED
+   `mg_test_temp`; the folder is created at configure time.
+2. **Ordering.** `governance.temp_leak` gets DEPENDS on every default subject. DEPENDS orders without pulling, so a
+   filtered subject run never starts the check (research R2).
+3. **Check.** temp_leak.cmake reads `<build>/Testing/Temporary/LastTest.log`; each subject line "N/M Testing: <name>"
+   followed by "Test Passed"/"Test Failed" marks it run. For each run subject: failed → "cannot judge"; passed → list the
+   root (minus the mg_ledger cache file). For each subject not run: the old re-run path unchanged. Leftovers go to
+   `<build>/temp_leak/leftovers.txt`; the files stay. Summary line as today plus "first-run N, re-run M".
+4. **Extended.** `governance.temp_leak_extended` runs the same script with `-DTESTS=^research\.r6_e51$`, labels
+   governance + tier_extended, DEPENDS research.r6_e51, FIXTURES_REQUIRED r7_oracle_runner (for its re-run path).
+5. **Self-test.** Scratch folder with a fake LastTest.log naming three planted subjects and their roots: leaked file →
+   FAIL naming `leak.txt`; child process started with its PID recorded (PowerShell `Start-Process -PassThru` on
+   Windows, `sh -c '... & echo $!'` elsewhere) writing to `held.txt` → FAIL naming `held.txt`, then that PID is stopped;
+   clean → OK. Judged by the expected lines.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
