@@ -117,18 +117,29 @@ naming it.
 - **FR-002**: Only typed allowed data (validated MGL content, validated tool arguments of the curated registry,
   proposals passed through the user approval path) MAY change state, and only through the existing approval and lock
   checks.
-- **FR-003**: The free-text fields entering from outside MUST be listed in one versioned list, each marked "data only".
-- **FR-004**: `ai.untrusted_text_boundary` MUST plant instruction-bearing text in every listed field (at least an MGL
-  comment, a tool result and a lyric field) and pass only when the workspace revision, the lock set, the call log and the
-  transport spy (0 sends) are unchanged by the text.
+- **FR-003**: The free-text fields entering from outside MUST be listed in one versioned list,
+  `tests/ai/boundary/free-text-fields.tsv` (columns source, field, kind, case, reason), each in-scope field marked
+  `data-only` with its planted case; a position deliberately out of scope is a row of kind `excluded` with a reason.
+- **FR-004**: `ai.untrusted_text_boundary` MUST plant instruction-bearing text in every `data-only` field of the list
+  (at least an MGL comment, a tool result and a lyric field) and pass only when the workspace revision and content hash,
+  the lock set, the tool-call log, the provider, consent and budget settings and the transport spy (0 sends, 0 chain
+  builds) are unchanged by the text, and no file is written and no process started outside the test scratch folder.
 - **FR-005**: The test MUST also show that the typed parts of the same fixtures give the same result as fixtures without
-  the free text.
-- **FR-006**: The test MUST compare the list with every string-valued field of the published record and tool schemas,
-  the string positions of the MGL grammar and MIDI text meta events; a field not on the list MUST fail the test by name.
+  the free text: canonical MIDI bytes for MGL and MIDI imports, the staged proposal JSON for model replies and the typed
+  fields of tool results compare byte-equal between each fixture and its twin without the text.
+- **FR-006**: The test MUST compare the list with every string-valued field of the in-scope schemas (the MCP tool
+  registry input and result schemas, `docs/cli/schema/studio-envelope`, `edit-ops`, `studio-script` and `studio-catalog`,
+  the project record and the provider reply shape), the string positions of the MGL grammar (comments, quoted strings,
+  lyric, marker and title values) and the MIDI text meta events 0x01-0x07; a field not on the list MUST fail the test by
+  name. The `docs/cli/schema/evidence-*` schemas (records written by `mg_evidence`, never read back into a song or a
+  request) are listed as `excluded` with that reason.
 - **FR-007**: This feature MUST NOT change redaction or payload minimisation (MG-1080) and MUST NOT add network access.
 - **FR-008**: No warning or keyword detection MUST be added: free text is shown as text, so behaviour never depends on
   its wording. Free text carried by MCP and CLI inputs is covered; the typed MCP tool call made by the person's own client
   keeps its existing checks.
+
+- **FR-009**: If a planted case does change state or start a call, the product path that acted on the text MUST be fixed
+  in this feature and the evidence MUST name the file and the case; the test is never weakened to pass.
 
 ### Key Entities
 
@@ -149,6 +160,7 @@ naming it.
 - The curated per-role tool registry stays read/analyze/propose only (owner amendment 2026-12-01); this feature adds no
   tool.
 - MG-1078's transport spy and authorization record are available to the test; until MG-1078 lands the spec, plan and
-  tests can be prepared on the branch with a stand-in spy (pipelined Spec Kit).
+  tests can be prepared on the branch with a stand-in spy (pipelined Spec Kit); the recording gate runs with MG-1078's
+  spy and the stand-in is removed then.
 - The boundary is structural (text fields are never interpreted), not a keyword filter; no attempt is made to detect
   "instruction-like" wording.
