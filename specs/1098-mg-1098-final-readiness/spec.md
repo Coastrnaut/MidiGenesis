@@ -156,7 +156,8 @@ fields; no outbound call during its creation); a planted package with an outcome
   review, missing owner record, owner record for another SHA, research signoff by the wrong recorder, rerun-only gate,
   CI from another SHA, and a handoff package with an outcome; each with a hand-written expected result.
 - **FR-012**: This feature MUST NOT change the integration review, the spec-history commands or the checklist;
-  changes to those go to their owning features.
+  changes to those go to their owning features. It MUST NOT merge, tag or push anything; the merge after
+  `authorized: merge` stays a separate lead action.
 
 ### Key Entities
 
