@@ -17,6 +17,7 @@
 
 #include "approval_inbox_panel.h"
 #include "composer_tabs.h"
+#include "focus_recovery.h"
 #include "midigenesis/shell/review_hub.h"
 
 namespace mg::gui {
@@ -227,14 +228,19 @@ void ReviewHub::storePreference(const QString& id) const {
 void ReviewHub::focusActionBar(const QString& section) {
     QWidget* bar = bars_.value(section);
     if (!bar) return;
+    QWidget* target = bar;
     for (const auto* a : rv::actionsOf(section.toStdString())) {
         auto* b = actions_.value(qs(a->id))->button;
         if (b->isVisibleTo(bar) && b->isEnabled()) {
-            b->setFocus(Qt::ShortcutFocusReason);
-            return;
+            target = b;
+            break;
         }
     }
-    bar->setFocus(Qt::ShortcutFocusReason);
+    target->setFocus(Qt::ShortcutFocusReason);
+    // MG-1076: the section switch hid the control that had focus, so the shell's FocusRecovery has queued an automatic
+    // recovery; naming this target as the explicit one replaces it (otherwise it moves focus off the action bar).
+    if (auto* recovery = window()->findChild<FocusRecovery*>(QStringLiteral("focusRecovery")))
+        recovery->recoverTo(target, QStringLiteral("review_section"));
 }
 
 bool ReviewHub::adoptView(const QString& viewId, QWidget* w) {
