@@ -881,3 +881,73 @@ Items for the PM, the research lead or the engineering lead:
 
 Exposure addendum (S10): in the lead logs read for process facts the filler also saw outcome counts printed by the
 lead (T1b "status ok", "loop_limit" and pair counts, RR "plan.status"), none of which is used in any slot.
+
+### Lead closeout facts of 2026-12-11 ~15:20 EST: receipt and values first seen (written 15:21 EST, before reading them)
+
+Received through the coordinator: `C:/GIT/MidiGenesis-tmp/s163-closeout-facts.md` (sha256
+c8f39c8322c77ebd7247295b88c2681fcb400e285367daf96a09daa14b3ac789, 140 lines). Instruction relayed with it: apply only what
+the cited lines support; the class-4 question (R-A, P5-A) stays open for the research lead. Every cited line was read
+by the filler before use; the files read, with their sha256 at first sight (MidiGenesis-out at 25b624862 unless TMP or
+a repository commit is named; phase P1-P3; for slots in closeout sections 1, 4, 5 and 6):
+
+```
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | rc1-supp/operator-binary.log | MidiGenesis-out 25b624862 | sha256 f20dde40d25936fc9b22b9044c6b099e4b81b9a8cf7be16e17a24e45f3d76957 | re-hash n/a (no release record) | for slots closeouts | phase P1-P3 | ENDED reference: lead facts commit 1a3856667
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | midi/operator-binary.log | MidiGenesis-out 25b624862 | sha256 42b1ca816c713459c357e4ee0f208405c7c23b1984dd2b1b89ce2858b5cc047e | re-hash n/a (no release record) | for slots closeouts | phase P1-P3 | ENDED reference: lead facts commit 1a3856667
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | midi-production/P5/r01_main-01_s1_T/result.json | MidiGenesis-out 25b624862 | sha256 948d4fd82275a69b83fedccfca9e4137700b45bfa332279b6bcc7062b3f51494 | re-hash n/a (no release record) | for slots closeouts | phase P1-P3 | ENDED reference: lead facts commit 1a3856667
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | midi-production/P5/r02_main-01_s1_N/result.json | MidiGenesis-out 25b624862 | sha256 3ab0e590689b114da6c764cc66e5dcb71fa5111a9e23b418f5f2b4e2cd20625e | re-hash n/a (no release record) | for slots closeouts | phase P1-P3 | ENDED reference: lead facts commit 1a3856667
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | midi-production/P5/r03_main-10_s1_N/result.json | MidiGenesis-out 25b624862 | sha256 c443ba1a8abc849db18578302d318f33fa9bc38fdf1fdc9aac92c5753e348a1b | re-hash n/a (no release record) | for slots closeouts | phase P1-P3 | ENDED reference: lead facts commit 1a3856667
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | midi-production/P5/r04_main-10_s1_T/result.json | MidiGenesis-out 25b624862 | sha256 32c0e48eec4e7cecc568b533bb2c8468501522fc11323aa4bb1a372759647dc3 | re-hash n/a (no release record) | for slots closeouts | phase P1-P3 | ENDED reference: lead facts commit 1a3856667
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | midi-production/P5/r05_main-16_s1_T/result.json | MidiGenesis-out 25b624862 | sha256 8ef97cc4fd371a47e4c285fc45a172c4b615e873af0fa3fb40dc9be7ab928140 | re-hash n/a (no release record) | for slots closeouts | phase P1-P3 | ENDED reference: lead facts commit 1a3856667
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | midi-production/P5/r06_main-16_s1_N/result.json | MidiGenesis-out 25b624862 | sha256 76ede350d499f7c69b119868f048df829f9ea6fb98d924348e3a1410d9de1714 | re-hash n/a (no release record) | for slots closeouts | phase P1-P3 | ENDED reference: lead facts commit 1a3856667
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | midi-production/P2/P2-lead.log | MidiGenesis-out 25b624862 | sha256 336f0d2c0192f9b56f2d0063831e1cec3f7908d3bbf9a6190f6a951c8a788999 | re-hash n/a (no release record) | for slots closeouts | phase P1-P3 | ENDED reference: lead facts commit 1a3856667
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | midi/O-ext/P2-chain.log | MidiGenesis-out 25b624862 | sha256 ad336030040a696f62e7feb468c16d40d00c761b007fc6f09806e283c292ee4a | re-hash n/a (no release record) | for slots closeouts | phase P1-P3 | ENDED reference: lead facts commit 1a3856667
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | TMP/rrx2.sh | MidiGenesis-tmp working folder (not a repository) | sha256 cc7804d558a7aee1960c092281e531787c39a727fd0c4bf65f85c3e767f270c5 | re-hash n/a | for slots closeouts | phase P1 | lead facts file above
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | TMP/rlib.sh | MidiGenesis-tmp working folder (not a repository) | sha256 e65b87a435bf7e22a64a6c244f3035afd9d174d4ed9058f000b3ac2090ff11bf | re-hash n/a | for slots closeouts | phase P1 | lead facts file above
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | TMP/addon-block5.sh | MidiGenesis-tmp working folder (not a repository) | sha256 f51a2bcd306c2c9cd7d8f2c8c2921dd9ad448930ee20d3dcf279bff817ff38d5 | re-hash n/a | for slots closeouts | phase P1 | lead facts file above
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | TMP/addon-block4.sh | MidiGenesis-tmp working folder (not a repository) | sha256 8b89d5133287a0ad418f150b9f4a72c7ea966b14b2af857e44199bac2a8d336a | re-hash n/a | for slots closeouts | phase P1 | lead facts file above
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | TMP/t1bext-seg2.sh | MidiGenesis-tmp working folder (not a repository) | sha256 cb30373ef338c30270616d36fee66c852d41f520c5ecfd1d7d08c58286e87657 | re-hash n/a | for slots closeouts | phase P1 | lead facts file above
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | TMP/rr.sh | MidiGenesis-tmp working folder (not a repository) | sha256 508048a97dcb42b16fb77502d942e458b6ab70c820f9db076d1e971fbc0a8cf3 | re-hash n/a | for slots closeouts | phase P1 | lead facts file above
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | TMP/rvr.sh | MidiGenesis-tmp working folder (not a repository) | sha256 6e8930ac842fd8947f302f0d43ec5580abd42b108c0a7694dfde7da08d4277ab | re-hash n/a | for slots closeouts | phase P1 | lead facts file above
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | TMP/rr2-5-chain.sh | MidiGenesis-tmp working folder (not a repository) | sha256 d58327a9ee235198888767f02d9bf40e12c26d76e8c61a260d26884e83adbaf0 | re-hash n/a | for slots closeouts | phase P1 | lead facts file above
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | TMP/rr-after-t1b.sh | MidiGenesis-tmp working folder (not a repository) | sha256 50052f16ff33588b89673bff2ae1b294056aa291a8de289fd0467df3f88975cf | re-hash n/a | for slots closeouts | phase P1 | lead facts file above
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | TMP/rvx.sh | MidiGenesis-tmp working folder (not a repository) | sha256 aa98f0e9f5f8ba2cef044916f021f25de79d152e6988909d1a08b3240c3c5f60 | re-hash n/a | for slots closeouts | phase P1 | lead facts file above
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | TMP/mw5.4.sh | MidiGenesis-tmp working folder (not a repository) | sha256 9dfb3752a870152d278c3a661459235e59f9ef5daf61410a9ef026427f2930a7 | re-hash n/a | for slots closeouts | phase P1 | lead facts file above
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | TMP/briefs-iso/p2-batch-01.txt | MidiGenesis-tmp working folder (not a repository) | sha256 f896d07596affc643ffce69f4db39088ccdc902019aa68525dbe32bb08fa10c2 | re-hash n/a | for slots closeouts | phase P1 | lead facts file above
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | TMP/briefs-iso/p2-batch-02.txt | MidiGenesis-tmp working folder (not a repository) | sha256 ed2b1ef9ce00375f345a2dd83f224d249b7213fcaf84a51fab89da8d4e59ab79 | re-hash n/a | for slots closeouts | phase P1 | lead facts file above
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | TMP/briefs-iso/p2-batch-03.txt | MidiGenesis-tmp working folder (not a repository) | sha256 35b757fe37956052eb6bc5d163b4e04afecd2a4bfdb6de975d02ec1c857ea475 | re-hash n/a | for slots closeouts | phase P1 | lead facts file above
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | TMP/p2-order.txt | MidiGenesis-tmp working folder (not a repository) | sha256 f419985b6f113cf1711ecae8d91d8af2b2bf0a47bc1eca9255e29326d02d4f71 | re-hash n/a | for slots closeouts | phase P1 | lead facts file above
+values first seen at 2026-12-11 15:21 EST | filler research fill agent | docs/lab/paper/v2/deviation-log.md and docs/lab/paper/deviations.md | origin/main 485b9585b | sha256 8b669e21caedfb913bd53a70a0e9dd1f80a6c20c9efba16381bedd4e7819612e and 63ed363cecce3994cddba73e1ad4177fb54580a538315f9c2d46ec3a763e47f6 | for slots closeouts 5 | phase P1
+```
+
+### Lead facts, non-writer findings and owner ruling applied (2026-12-11, written ~16:10 EST)
+
+Cited lines read by the filler before use: checkpoint.jsonl RR-6B :169-170 and P42at6 :96, :207-210; room.log :428,
+:459, :569, :606, :613, :661, :723-727; rrx2.sh :17, :57, :95; rlib.sh :12, :66-68; addon-block5.sh :97, :110;
+addon-block4.sh :104; t1bext-seg2.sh :33, :153; T1b-run.log :141-178; T1b-ext-run.log :64, :69-88; operator-binary.log
+(rc1-supp all 268 lines; midi all non-T2, non-preflight lines carry 379ee276); O-run.log :19-20; P2-run.log :3, :343,
+:516-517; P5-run.log :9-27; the six P5 result.json files (fields of lead facts §5, all confirmed); dl:217-218, :251-252
+and dv:295, :301-302 at 485b9585b; `git show 3190b5597:tests/tools/real_validation.cpp` (stop_reason :501,
+failure_code/failure_kind :519-521 only when not ok, results array :555-561, plan failure_code/kind :2988-2989,
+tool_loop_failures :3142-3144), so the field lines are sourced at frozen; line counts with wc -l (batch files 25 each,
+p2-order.txt 151, index.csv 151, P2-run.log 517, P2-chain.log 3, P2-lead.log 2). Protocol shas: sha256 of
+`git show 2ae08d24d:docs/lab/engineering/runs/o-protocol.md` = febea772db7773e2...,
+`git show beedadd2d:docs/lab/engineering/runs/p5-protocol.md` = 6b5b274e0d5ef5f8... (same method as the other rows).
+
+Computed (filler script, same join as before): pre-send cost-cap refusals dropped from the checkpoint join (RR-6B 1,
+P42at6 2); joins then match (84 = 84, 103 = 103). RR-6B 42 cells sent and reached, mean 0.0961, max 0.2091; planned 60
+(rrx2.sh:95). P42@6 22 cells sent and reached, mean 0.3315, max 0.5652; planned 30 (T1b-ext-run.log:64); P022 stopped
+mid-cell, P023-P030 not run (cap). Truncated role answers = wire result rows with stop_reason max_tokens: RR-1 0, RR-2 0,
+RR-3 89, RR-4 1, RR-5 84, T1b L1-L4 0, L5 2, L6 seg1-2 1, L6 seg3 0, L2 0, P3 0 each segment, RR-6B 0, P41@6 0, P41@12 0,
+P42@6 1, O 15, P5 0, P2 59. rc 3 classes: RR-3/RR-5 rc 3 briefs have no failed request (plan.status refused);
+O 15 = 7 response.truncated/limit_exceeded + 8 provider.max_tokens/incomplete; P2 57 = 18 + 39 (plan.failure_code).
+L6 split at the seg3 driver change (N-11): seg1-2 billed 10.986188 (20 cells, mean 0.5493, max 1.0004), seg3 4.729220
+(10 cells, mean 0.4729, max 0.7656); sum 15.715408 equals the lead table.
+
+Non-writer findings fixed (closeout-nonwriter-check.md, ef9484e8c): N-11, N-15, N-07, N-14, N-20, U-05, W-06.
+
+Owner ruling, relayed verbatim by the PM (asked about 15:50 EST 2026-12-11): "yes, count it as the same run". A same-key
+restart after a first attempt that sent nothing counts as the same run under note 002 §1.7; R-A (60 RR-1a cells) and
+P5-A (6 P5 rows) closed with their current class.
+
+Still unsourced or unknown: X38/dry2 binary sha; rr.sh at RR-1a time; RR-6B protocol; P3 wrappers; T1b L1 driver;
+P2 effort and 5-brief re-read; P5 binary path; L2 GO file names.
