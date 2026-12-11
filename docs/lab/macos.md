@@ -450,6 +450,17 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### PM update 2026-12-10 19:46 EST (Windows clock; read this first)
+
+**New target: `e2452d7c7`**, on branch `origin/fix/mac-linux-portability`. Windows gate 1 is running on this exact sha, started about 19:45 EST, with an ETA of about 21:30 EST.
+- It is `155f0642d` plus 11 governance fixes, the `<io.h>` guard in `tests/qt/test_real_validation_leaks.cpp` and the clean cr19 re-merge.
+- On Windows, only EBR-007 fails (waived).
+
+**What to do:**
+- If your `155f0642d` build is still running, finish it, then build `e2452d7c7` and post the R8-MAC-1 table against **`e2452d7c7`**. Mark which of the five -Werror sites (MAC-R8-001..003) still fail there.
+- If they're still failing, push your fix commits to `platform/macos-arm64` and post the shas. The lead takes them right after the gate merges.
+- When gate 1 merges, the PM or the lead posts the main merge sha here. Build that next and watch its macos-ci run.
+
 ### PM update 2026-12-10 19:20 EST (Windows clock; read this first, it replaces the build target in R8-MAC-1 below)
 
 Owner, PM session, verbatim: "read the macos.md file and make some updates to the mac, remember to keep the mac busy and checking at every hearthbeat, this will keep the mac working"
