@@ -1,0 +1,22 @@
+# MG-1148 f01_basic: format 1, three tracks, division 480. Conductor without a name or notes; "Piano" ch 0 with two
+# identical notes 60/90 [0,480), a note 64/80 ended by a velocity-0 note-on, a note 67/70 in window w02; "Bass" ch 1.
+4D 54 68 64 00 00 00 06 00 01 00 03 01 E0                   # MThd format 1, 3 tracks, division 480
+4D 54 72 6B 00 00 00 0B                                     # MTrk 0, length 11
+00 FF 51 03 07 A1 20                                        # d0 t0 tempo 500000
+00 FF 2F 00                                                 # d0 t0 end of track
+4D 54 72 6B 00 00 00 31                                     # MTrk 1, length 49
+00 FF 03 05 50 69 61 6E 6F                                  # d0 t0 name "Piano"
+00 90 3C 5A                                                 # d0 t0 note-on ch0 60 vel 90
+00 90 3C 5A                                                 # d0 t0 note-on ch0 60 vel 90 (identical)
+83 60 80 3C 40                                              # d480 t480 note-off ch0 60
+00 80 3C 40                                                 # d0 t480 note-off ch0 60
+00 90 40 50                                                 # d0 t480 note-on ch0 64 vel 80
+83 60 90 40 00                                              # d480 t960 note-on ch0 64 vel 0 = note-off
+87 40 90 43 46                                              # d960 t1920 note-on ch0 67 vel 70
+83 60 80 43 40                                              # d480 t2400 note-off ch0 67
+00 FF 2F 00                                                 # d0 t2400 end of track
+4D 54 72 6B 00 00 00 15                                     # MTrk 2, length 21
+00 FF 03 04 42 61 73 73                                     # d0 t0 name "Bass"
+00 91 24 64                                                 # d0 t0 note-on ch1 36 vel 100
+83 60 81 24 40                                              # d480 t480 note-off ch1 36
+00 FF 2F 00                                                 # d0 t480 end of track

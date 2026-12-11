@@ -40,3 +40,12 @@ add_test(NAME ne5.link_check COMMAND ${CMAKE_COMMAND}
     "-DPLANTED=${MG_NE5_DIR}/link_planted" "-DWORK=${CMAKE_BINARY_DIR}/oracles/ne5_link"
     -P "${MG_NE5_DIR}/LinkCheck.cmake")
 set_tests_properties(ne5.link_check PROPERTIES TIMEOUT 120)
+
+# ne5.independent_multiset: hand-typed fixtures against hand-written expected multisets and verdicts, planted failure
+# songs, two-run byte equality and the overwrite and protected-path refusals. Judged by exit code (FATAL_ERROR on any
+# failure, no pass pattern, so governance.r6_test_honesty needs no entry).
+add_test(NAME ne5.independent_multiset COMMAND ${CMAKE_COMMAND}
+    "-DNE5=$<TARGET_FILE:mg_oracle_ne5>" "-DSMF=$<TARGET_FILE:mg_oracle_smf>" "-DDIR=${MG_NE5_DIR}/contract"
+    "-DROOT=${CMAKE_CURRENT_SOURCE_DIR}/oracles" "-DWORK=${CMAKE_BINARY_DIR}/oracles/ne5"
+    -P "${MG_NE5_DIR}/Ne5Multiset.cmake")
+set_tests_properties(ne5.independent_multiset PROPERTIES TIMEOUT 300)

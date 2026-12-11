@@ -103,27 +103,27 @@ with their named codes.
 
 ### Fixtures and expected outputs for User Story 2 (hand-written before code)
 
-- [ ] T014 [P] [US2] Hand-type `tests/oracles/ne5/contract/hex/f01_basic.hex` (format 1, division 480: conductor track
+- [X] T014 [P] [US2] Hand-type `tests/oracles/ne5/contract/hex/f01_basic.hex` (format 1, division 480: conductor track
   without a name or notes; track "Piano" ch 0 with two identical notes 60/90 [0,480) and one note ended by a
   velocity-0 note-on; track "Bass" ch 1), `f02_two_channels.hex` (one track, same pitch on channels 0 and 1),
   `f03_division96.hex` (division 96, two windows covered), with per-event delta and absolute tick comments
-- [ ] T015 [P] [US2] Hand-type the planted listings `tests/oracles/ne5/contract/hex/p_unclosed.hex`,
+- [X] T015 [P] [US2] Hand-type the planted listings `tests/oracles/ne5/contract/hex/p_unclosed.hex`,
   `p_unmatched_off.hex`, `p_unmapped.hex` (a note track "Lead" missing from the role map), `p_dup_name.hex` (two
   note tracks named "Piano") and `p_no_name.hex` (a note track without a name)
-- [ ] T016 [US2] Produce `tests/oracles/ne5/contract/mid/*.mid` once with `mg_oracle_smf --hex2mid` and write
+- [X] T016 [US2] Produce `tests/oracles/ne5/contract/mid/*.mid` once with `mg_oracle_smf --hex2mid` and write
   `contract/manifest.sha256` (one line per `.mid`, plus the reused `../../fileformat/planted/corrupt_truncated_chunk.mid`
   and `corrupt_smpte.mid`)
-- [ ] T017 [P] [US2] Write song inputs `tests/oracles/ne5/contract/songs/*.json` in the `ne5-song-v1` form
+- [X] T017 [P] [US2] Write song inputs `tests/oracles/ne5/contract/songs/*.json` in the `ne5-song-v1` form
   (contracts/ne5-reports.md; `song_id` matches `[A-Za-z0-9_-]`, 1-64 characters; each window `0 <= start_tick <
   end_tick`): f01..f03 passing; `p_missing_window` (f01 with a third window [3840, 5760) holding no note);
   `p_empty_track` (f01 with an extra role map entry "Strings": "pad" naming a track that has no notes in the SMF);
   `p_corrupt` (corrupt_truncated_chunk.mid); `p_smpte` (corrupt_smpte.mid); `p_missing_record` (no `windows`);
   `p_division` (division 960 for f01); and one each for p_unclosed, p_unmatched_off, p_unmapped, p_dup_name, p_no_name
-- [ ] T018 [P] [US2] Hand-write `tests/oracles/ne5/contract/expected/f01_basic.multiset.tsv`,
+- [X] T018 [P] [US2] Hand-write `tests/oracles/ne5/contract/expected/f01_basic.multiset.tsv`,
   `f02_two_channels.multiset.tsv`, `f03_division96.multiset.tsv` (column line plus event lines, without the header
   line; f01 has count 2 for the identical pair) and `expected/<case>.verdict.txt` for every case (`exit=`, `verdict=`,
   `failure=<code> <key field>` lines, as in contracts/ne5-reports.md), before any code
-- [ ] T019 [US2] Write `tests/oracles/ne5/contract/cases.txt` (`case <name> <song json> <expected stem>`;
+- [X] T019 [US2] Write `tests/oracles/ne5/contract/cases.txt` (`case <name> <song json> <expected stem>`;
   `refuse <name> overwrite|path` rows) and `tests/oracles/ne5/Ne5Multiset.cmake`: re-derive each `.mid` from hex and
   check `manifest.sha256`; per case run the endpoint into a fresh `WORK/<case>`; compare exit code, verdict and
   failure codes; compare the TSV after line 1 byte for byte; check line 1's `endpoint_hash=` equals `--identity`;
@@ -131,29 +131,29 @@ with their named codes.
   `p_corrupt`/`p_smpte`; check the overwrite refusal (second run into the same folder exits 7 and leaves both files
   unchanged) and the path refusal (an `--out` path with a `r6-holdout` component under WORK exits 7 and creates
   nothing); FATAL_ERROR on any failure; print `ne5 independent multiset: N/N cases`
-- [ ] T020 [US2] Register `ne5.independent_multiset` in `tests/oracles/ne5/Register.cmake`
+- [X] T020 [US2] Register `ne5.independent_multiset` in `tests/oracles/ne5/Register.cmake`
   (`-DNE5=$<TARGET_FILE:mg_oracle_ne5> -DSMF=$<TARGET_FILE:mg_oracle_smf> -DDIR=... -DWORK=${CMAKE_BINARY_DIR}/oracles/ne5`,
   TIMEOUT 300, judged by exit code) and confirm it fails before T021-T023 exist
 
 ### Implementation for User Story 2
 
-- [ ] T021 [US2] In `tests/oracles/ne5/ne5.cpp` read the song input with `metric_family/json.cpp`: schema
+- [X] T021 [US2] In `tests/oracles/ne5/ne5.cpp` read the song input with `metric_family/json.cpp`: schema
   `ne5-song-v1`, `song_id` (`[A-Za-z0-9_-]`, 1-64 characters, else refusal exit 7), `smf` relative to the song file,
   `division`, `windows` (absent, empty or malformed -> `missing_record`; each `0 <= start_tick < end_tick`),
   `role_map` (absent or malformed -> `missing_record`); apply the path rules (no `MidiGenesis-out` or `r6-holdout`
   component) to every input and output path
-- [ ] T022 [US2] In `tests/oracles/ne5/ne5.cpp` build the multiset: `oracle::parseSmf` (refusal -> `smf_refused` with
+- [X] T022 [US2] In `tests/oracles/ne5/ne5.cpp` build the multiset: `oracle::parseSmf` (refusal -> `smf_refused` with
   reason, offset, track, status; no TSV), `division_mismatch`, per track `oracle::pairNotes` (flags ->
   `unclosed_note`/`unmatched_off`, each reported once from the pairing flag; a pair with `closedAtEnd` is left out
   of the multiset, never kept as closed; notes of a track missing from the role map stay in the multiset with role
   `unmapped` and add one `unmapped_role` failure per track, data-model.md "Unpaired notes"), track name =
   first FF 03 text, `track_id_ambiguous`, `unmapped_role`, `empty_track` (role-mapped names with no notes or no such
   track), `ignored_tracks`, `missing_window` (no on tick in [start, end)); canonical events in raw ticks with counts
-- [ ] T023 [US2] In `tests/oracles/ne5/ne5.cpp` write the reports (contracts/ne5-reports.md): TSV header line with
+- [X] T023 [US2] In `tests/oracles/ne5/ne5.cpp` write the reports (contracts/ne5-reports.md): TSV header line with
   `endpoint_hash`, `smf_sha256`, `song_sha256`, column line, sorted event lines (role and track byte-wise, others
   numeric), LF; JSON with the fixed key order, sorted failures, verdict; refuse when either file exists; no time stamp,
   host name or absolute path; exit 0/5 by verdict
-- [ ] T024 [US2] Build through the build token and run `ctest -R "^ne5\."` through the test token until it passes
+- [X] T024 [US2] Build through the build token and run `ctest -R "^ne5\."` through the test token until it passes
 
 **Checkpoint**: US1 and US2 pass.
 

@@ -1,0 +1,3 @@
+{"schema": "ne5-song-v1", "song_id": "p_unclosed", "smf": "../mid/p_unclosed.mid", "division": 480,
+ "windows": [{"id": "w01", "start_tick": 0, "end_tick": 1920}],
+ "role_map": {"Piano": "harmony"}}
