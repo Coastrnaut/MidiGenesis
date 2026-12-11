@@ -14,6 +14,9 @@ BRIEFS = HERE.parent / "paper/exp/briefs.json"
 MODEL = "claude-opus-5-5"
 KEY_VARS = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")
 TIME_LIMIT_S = 1800
+# Plugins shipped inside Claude Code 2.1.332 (init "path": "builtin"); turned off per run.
+BUILTIN_PLUGINS = ("cc-plugin-agents-md@builtin", "cc-plugin-telemetry@builtin", "cc-plugin-privacy@builtin",
+                   "cc-plugin-plugin-authoring@builtin")
 MAX_TURNS = 40
 
 
@@ -36,6 +39,10 @@ def void_reason(init, allowed_prefix="mcp__midigenesis__"):
     servers = [s.get("name") for s in init.get("mcp_servers", [])]
     if servers != ["midigenesis"]:
         return "mcp servers: " + ",".join(map(str, servers))
+    if init.get("skills"):
+        return "skills loaded: " + ",".join(map(str, init["skills"]))
+    if init.get("apiKeySource") not in (None, "none"):
+        return "API key source " + str(init["apiKeySource"])
     if init.get("model") and not str(init["model"]).startswith(MODEL):
         return "model " + str(init["model"])
     return ""
@@ -71,16 +78,17 @@ def main():
         sys.exit(f"workspace create failed rc={rc}: {err}")
     prompt = (HERE / "task-prompt.txt").read_text(encoding="utf-8") + brief["prose"] + "\n"
     mcp = {"mcpServers": {"midigenesis": {"command": str(o.bin / "midigenesis_ws_mcp.exe"),
-                                          "args": ["--workspace", str(project)]}}}
+                                          "args": ["--workspace", str(project), "--grant-propose"]}}}
     (cell / "mcp.json").write_text(json.dumps(mcp, indent=1), encoding="utf-8")
     env = {k: v for k, v in os.environ.items() if k not in KEY_VARS}
-    env.update(CLAUDE_CODE_DISABLE_CLAUDE_MDS="1", CLAUDE_CODE_DISABLE_AUTO_MEMORY="1")
+    env.update(CLAUDE_CODE_DISABLE_CLAUDE_MDS="1", CLAUDE_CODE_DISABLE_AUTO_MEMORY="1",
+               CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS="1")
     cmd = ["claude", "-p", prompt, "--model", MODEL,
            "--strict-mcp-config", "--mcp-config", str(cell / "mcp.json"),
            "--tools", "", "--allowedTools", "mcp__midigenesis__*",
            "--disallowedTools", "Agent", "Skill",
            "--disable-slash-commands", "--setting-sources", "project,local",
-           "--settings", json.dumps({"disableAllHooks": True}),
+           "--settings", json.dumps({"disableAllHooks": True, "enabledPlugins": {b: False for b in BUILTIN_PLUGINS}}),
            "--permission-mode", "dontAsk", "--no-session-persistence", "--max-turns", str(MAX_TURNS),
            "--max-budget-usd", "3", "--output-format", "stream-json", "--verbose", "--include-hook-events"]
     rec.update(auth="subscription", prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest(),
@@ -113,7 +121,8 @@ def main():
     p.wait()
     (cell / "stderr.txt").write_text(p.stderr.read() if p.stderr else "", encoding="utf-8")
     rec.update(exit_code=p.returncode, duration_s=round(time.time() - t0, 1),
-               init_tools=init.get("tools"), init_model=init.get("model"),
+               init_tools=init.get("tools"), init_model=init.get("model"), init_plugins=init.get("plugins"),
+               init_agents=init.get("agents"), init_skills=init.get("skills"), api_key_source=init.get("apiKeySource"),
                served_models=sorted((result.get("modelUsage") or {}).keys()) or "unverified",
                num_turns=result.get("num_turns"), model_usage=result.get("modelUsage"),
                cost_estimate_usd=result.get("total_cost_usd"), permission_denials=result.get("permission_denials"),
@@ -127,19 +136,34 @@ def main():
             outcome = "tool_refused"
         elif p.returncode != 0 or not result:
             outcome = "cli_error"
-    rc_h, hist, _ = ws(o.bin, "history", str(project), "--json")
-    rec["history_rc"] = rc_h
-    (cell / "history.json").write_text(hist, encoding="utf-8")
-    rc_v, val, _ = ws(o.bin, "validate", str(project), "--json")
-    songs = run_dir / "songs"; songs.mkdir(exist_ok=True)
-    mid, mgp = songs / f"cell-{o.cell:02d}.mid", songs / f"cell-{o.cell:02d}.mgproj"
-    rc_e, _, _ = ws(o.bin, "export", str(project), "--out", str(mid), "--format", "mid")
-    ws(o.bin, "export", str(project), "--out", str(mgp), "--format", "mgproj")
+    # Proposals land on draft branches (approval stays with the person); the harness takes the newest head.
     rc_i, info, _ = ws(o.bin, "info", str(project), "--json")
     (cell / "info.json").write_text(info, encoding="utf-8")
-    rec.update(validate_rc=rc_v, export_rc=rc_e)
+    try:
+        branches = json.loads(info).get("branches", [])
+    except ValueError:
+        branches = []
+    created = json.loads(info).get("latest", {}).get("id") if rc_i == 0 and branches else None
+    heads = sorted(branches, key=lambda b: b.get("createdAt", ""))
+    head = heads[-1]["head"] if heads else None
+    rec.update(branches=[(b.get("name"), b.get("kind"), b.get("head")) for b in branches])
+    songs = run_dir / "songs"; songs.mkdir(exist_ok=True)
+    mid, mgp = songs / f"cell-{o.cell:02d}.mid", songs / f"cell-{o.cell:02d}.mgproj"
+    only_created = len(branches) <= 1 and head == created
+    rc_v, rc_e = None, None
+    if head and not only_created:
+        rc_v, _, _ = ws(o.bin, "validate", str(project), "--json")
+        rc_e, _, _ = ws(o.bin, "export", str(project), "--out", str(mid), "--revision", head, "--format", "mid")
+        ws(o.bin, "export", str(project), "--out", str(mgp), "--revision", head, "--format", "mgproj")
+    rec.update(validate_rc=rc_v, export_rc=rc_e, exported_revision=head if not only_created else None,
+               mid_bytes=mid.stat().st_size if mid.exists() else 0)
     if outcome is None:
-        outcome = "finished" if rc_v == 0 and rc_e == 0 and mid.exists() else ("invalid" if mid.exists() else "no_revision")
+        if only_created or not head:
+            outcome = "no_revision"
+        elif rc_e == 0 and rec["mid_bytes"] > 100:
+            outcome = "finished"
+        else:
+            outcome = "invalid"
     rec["outcome"] = outcome
     rec["end"] = time.strftime("%Y-%m-%d %H:%M:%S")
     with open(run_dir / "cells.jsonl", "a", encoding="utf-8") as f:
