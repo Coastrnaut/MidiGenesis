@@ -16,7 +16,8 @@ Then a blank line and the signature block, one `key<TAB>value` per line: `audito
 `statement` (exactly `0 unmapped obligations`).
 
 Rules: `negative-result` rows never map to `withdrawn`; every FR/SC line of each retired spec.md appears; successor ids
-exist in the successor records or the ledger.
+exist as an MG id in the ledger or as `specs/<folder>/spec.md:FR-NNN` in a folder that is not retired; `manual:<id>`
+is accepted by form (the docs CI job checks it).
 
 ## Wave list additions
 

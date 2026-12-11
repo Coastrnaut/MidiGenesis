@@ -63,7 +63,6 @@ specs/1181-mg-1181-independent-loss-audit-per-wave/
 ```text
 tools/repo_check/checks/wave_audit.cpp       # new subcommand
 tools/repo_check/CMakeLists.txt              # source added (edited)
-tests/fixtures/wave_audits/README-free       # (no README; folder holds only TSV audits and planted/)
 tests/fixtures/wave_audits/planted/<case>/   # one planted tree per failure kind
 tests/repo_check/wave_audit.cmake            # driver for the real tree and the planted trees
 tests/repo_check/CMakeLists.txt              # two registrations (edited)

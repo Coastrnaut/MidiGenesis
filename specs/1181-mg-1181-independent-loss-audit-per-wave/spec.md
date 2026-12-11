@@ -123,7 +123,7 @@ one audit, and the release audit at the end (wave 6) is held to the same rule.
 - **FR-001**: Each wave list (files under `tests/fixtures/r8_waves/` for documentation waves and the spec retirement
   wave lists of MG-1086, each carrying a `writers` line) (MG-1086 spec retirement waves, MG-1125 documentation waves, and the wave 6 release
   check) MUST have exactly one audit record, `tests/fixtures/wave_audits/<wave-id>.tsv`.
-- **FR-002**: An audit record MUST list every obligation in the material the wave retires, merges or moves: each
+- **FR-002**: An audit record MUST list every obligation in the material the wave retires, merges or moves (here "material" means exactly these kinds): each
   functional requirement, success criterion, limitation, qualification and negative or contrary result, with its
   source record and id. For every retired spec folder, each line of its spec.md starting `- **FR-` or `- **SC-` MUST
   appear as an obligation; other kinds are listed by the auditor.
@@ -139,7 +139,7 @@ one audit, and the release audit at the end (wave 6) is held to the same rule.
 - **FR-006**: An audit check (`mg_repo_check wave-audit`, CTest `governance.wave_loss_audit` with the negative companion
   `governance.wave_loss_audit_negative`) MUST fail on: a wave without an audit, an unmapped obligation, a successor id that does
   not exist, a disallowed disposition, a missing or incomplete signature, an auditor who is a writer, and a wave list
-  whose SHA-256 differs from the signed one.
+  whose SHA-256 differs from the signed one. Each failure carries its finding code from `data-model.md`.
 - **FR-007**: Every failure MUST name the wave, the source record and the obligation (if any) in plain words; the check
   MUST use plain string steps (no regular expressions).
 - **FR-008**: The audit check MUST exit 0 with no findings, 1 with findings and 2 on a bad option or unreadable input,
@@ -155,7 +155,7 @@ one audit, and the release audit at the end (wave 6) is held to the same rule.
   negative result), text.
 - **Mapping**: obligation, successor id or disposition, meaning note (if reworded).
 - **Audit record**: wave id, obligations with mappings, signature block.
-- **Finding**: wave, source record, obligation, plain message.
+- **Finding**: code, wave, source record, obligation (if any), plain message.
 
 ## Success Criteria *(mandatory)*
 
@@ -173,3 +173,5 @@ one audit, and the release audit at the end (wave 6) is held to the same rule.
   retirement wave (backlog wave 3).
 - MG-1180's catalog names the retired records; MG-1125's wave files name the documentation waves.
 - Sessions are named consistently (lead, PM, research, named agents), so writer and auditor can be compared by name.
+  Names compare as exact strings; a misspelled writer name could hide a writer, so the lead copies session names from
+  the roster when writing a `writers` line.
