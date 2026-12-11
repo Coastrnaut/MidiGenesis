@@ -1,113 +1,86 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Round wording inventory and allow-list
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/specs` (spec folder `specs/1184-mg-1184-round-wording-inventory-and-allow-list`) | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1184-mg-1184-round-wording-inventory-and-allow-list/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add the read-only `mg_repo_check round-wording` subcommand (`--inventory`, `--summary`, `--write-baseline`). It lists
+tracked text files from git, matches two plain word lists by string comparison (no regex), classes every match as
+`kept`, `other-meaning` or `live`, and prints a tab-separated table and per-area counts. The word lists and allow-lists
+live in the shared folder `docs/lab/history-words/` (research/paper d797758c1): research owns `research-terms.txt` and
+`research-allow-list.tsv`; engineering adds `engineering-joined-terms.txt`, `engineering-other-meanings.txt` and
+`engineering-allow-list.tsv` (same three-column format). The allow-list the command uses is the union of the two
+allow-list files. The 23 registration paths come from a new read-only `mg_ledger registration-paths` command, never
+from a copy.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 in `mg_repo_check` (standard library only); one read-only command added to `mg_ledger`
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: `git ls-files -z` (tracked list) through the existing process helper; `tools/ledger/repath.h` `registrationPaths()` behind `mg_ledger registration-paths`
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: shared plain files under `docs/lab/history-words/` (engineering-* files written by this feature; research-* files read only)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `governance.round_wording_inventory` (planted tree; registered in tests/governance/CMakeLists.txt) plus a real-tree run comparing counts with the plain recount
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS CI
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: repository check tool
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: full tree (about 25,000 tracked files) under 30 s
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: read-only (FR-009), no regex (FR-002), never lists or opens a path containing the holdout folder name, binary files skipped, registration paths never edited (CLAUDE.md registration rule)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: one subcommand, three engineering data files, one ledger read command, one test with a planted tree
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status | Note |
+|---|---|---|
+| I Native toolchains | PASS | C++20, no platform code (git is already a tool dependency) |
+| II Deterministic | PASS | sorted rows, byte-identical output on one checkout (FR-009) |
+| III Safe integrations | N/A | |
+| IV MIDI correctness | N/A | |
+| V Test-first evidence | PASS | planted rows of each class must be reported exactly before the real tree is counted |
+| VI Honest claims | PASS | counts recomputable by a plain `git grep` line (FR-010) |
+| VII Provenance | PASS | every kept row has a reason; registration files untouched |
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1184-mg-1184-round-wording-inventory-and-allow-list/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/round-wording-inventory.md
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/repo_check/checks/round_wording.cpp        # inventory, summary, baseline (shared reader used by MG-1185)
+tools/ledger/main.cpp, tools/ledger/repath.*     # `mg_ledger registration-paths` (read-only print)
+docs/lab/history-words/engineering-joined-terms.txt
+docs/lab/history-words/engineering-other-meanings.txt
+docs/lab/history-words/engineering-allow-list.tsv
+tests/governance/r8/round_wording/ (planted tree), tests/governance/r8/round_wording.cmake
+tests/governance/r8/repo_check_subcommands.txt   # round-wording added
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: one subcommand file holding the matcher and the allow-list reader so MG-1185's check reuses
+them; data in the shared folder so research and engineering read the same files.
+
+## Phase 0 and Phase 1 outputs
+
+[research.md](research.md), [data-model.md](data-model.md), [contracts/round-wording-inventory.md](contracts/round-wording-inventory.md), [quickstart.md](quickstart.md)
+
+## Post-design Constitution Check
+
+Unchanged, all PASS.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
