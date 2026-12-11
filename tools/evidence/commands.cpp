@@ -11,6 +11,7 @@ namespace mgevidence {
 Command cleanroomCommand();  // cleanroom.cpp (MG-953)
 Command reproduceCommand();  // reproduce.cpp (MG-954)
 Command releaseCommand();    // release.cpp (MG-955)
+std::vector<Command> hashCommands();  // hash_commands.cpp (study400 sha256, lane-files)
 
 std::vector<Command> builtinCommands() {
     std::vector<Command> all = {canonCommand()};
@@ -30,6 +31,7 @@ std::vector<Command> builtinCommands() {
     all.push_back(releaseCommand());                                        // MG-955 (release.cpp)
     all.push_back(op::opCommand());                                         // MG-956..959 (op.h)
     for (auto& c : op::opToolCommands()) all.push_back(std::move(c));      // MG-963 (op_tools.cpp)
+    for (auto& c : hashCommands()) all.push_back(std::move(c));            // hash_commands.cpp
     all.push_back(fixturesE32Command());                                    // chore C59 (fixtures_e32.cpp)
     return all;
 }
