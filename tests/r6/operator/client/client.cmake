@@ -34,9 +34,16 @@ if(Python3_FOUND)
             set_property(TEST ${_name} APPEND PROPERTY ENVIRONMENT "MG_EVIDENCE=$<TARGET_FILE:mg_evidence>")
         endif()
         if(_name STREQUAL "cli.r6_operator_authored_replay" OR _name STREQUAL "cli.r6_studio_client_cli_parity")
-            # Heavy multi-process runs that timed out under gate load (CE, CF, INTEG2): run them alone. MG-1197 review: kept
-            # RUN_SERIAL; each writes only below its own WORK folder and shares no file, folder, port or registry key, so
-            # no named RESOURCE_LOCK applies. The reason is CPU contention; MG-1200 (slowest tests) splits or lightens them.
+            # Heavy multi-process runs, RUN_SERIAL since gates CE/CF/INTEG2 for "CPU contention" (MG-1197 review: each
+            # writes only below its own WORK folder and shares no file, folder, port or registry key). MG-1200 (FR-019):
+            # each also gets its own temporary root, so nothing it or its children write is shared with a neighbour, and
+            # runs beside the rest (proof: specs/1200-.../evidence/repeat-20-serial.md).
+            set(_tmp "${CMAKE_CURRENT_BINARY_DIR}/mg752_${_work}_tmp")
+            file(MAKE_DIRECTORY "${_tmp}")
+            set_property(TEST ${_name} APPEND PROPERTY ENVIRONMENT "TEMP=${_tmp};TMP=${_tmp};TMPDIR=${_tmp}")
+            # MG-1200 proofs beside the -j 24 x20 runs: cli_parity passed in 612 s and 366 s, then timed out at 900 s;
+            # authored_replay passed 9 times (113-538 s), then timed out at 900 s beside a gate. CPU contention is
+            # observed, not assumed: both stay RUN_SERIAL (own TEMP roots kept); no longer timeout used.
             set_property(TEST ${_name} PROPERTY RUN_SERIAL TRUE)
         endif()
         if(_name STREQUAL "governance.r6_studio_client_catalog")

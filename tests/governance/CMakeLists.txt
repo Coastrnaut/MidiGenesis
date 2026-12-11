@@ -112,8 +112,10 @@ if(Python3_FOUND)
         ALLOW_LINKS mg_r6_testkit
         OLD_HARNESS tests/r6/corpus/test_corpus_loader.py
         SUBPROCESS_SCRIPTS tests/governance/r7/corpus_single_reader_test.cmake)
-    add_test(NAME governance.r6_corpus_loader COMMAND mg_core_tests corpus_loader_check "$<TARGET_FILE:midigenesis_studio_core>"
+    # MG-1199: run through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+    mg_test_stamp_command(governance.r6_corpus_loader _mg_stamped_cmd mg_core_tests corpus_loader_check "$<TARGET_FILE:midigenesis_studio_core>"
              "${CMAKE_COMMAND}" "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_corpus_loader")
+    add_test(NAME governance.r6_corpus_loader COMMAND ${_mg_stamped_cmd})
     set_tests_properties(governance.r6_corpus_loader PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "corpus loader: OK" TIMEOUT 300)
     # MG-664 (R6-220): source census regenerated from the committed evidence equals the committed census; X8 counts
     # MG-974 (Round 7 HC): converted from Python to C++; subject `studio corpus census|read` (MG-913) as subprocesses; the
@@ -289,8 +291,10 @@ if(Python3_FOUND)
     add_test(NAME governance.r6_stats_tost COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_tost.py"
              --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-708/tost-selftest.json")
     set_tests_properties(governance.r6_stats_tost PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_stats_tost: OK" TIMEOUT 600)
-    add_test(NAME governance.r6_null_wording COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_null_wording.py"
+    # MG-1199: run through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+    mg_test_stamp_command(governance.r6_null_wording _mg_stamped_cmd ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_null_wording.py"
              --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-708/wording-selftest.json")
+    add_test(NAME governance.r6_null_wording COMMAND ${_mg_stamped_cmd})
     set_tests_properties(governance.r6_null_wording PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_null_wording: OK" TIMEOUT 600)
     # MG-714 (R6-125): multiverse and specification-curve engine (stats.py multiverse) on the planted tables of
     # tests/r6/stats/multiverse_reference.json: robust, fragile, mixed labels, no write outside the results folder.
@@ -340,9 +344,11 @@ if(Python3_FOUND)
     endforeach()
     # MG-1083b (Round 8): converted from tests/r6/runner/test_unvalidated_method.py to the r6_runner_harness case
     # unvalidated_method (same evidence record).
-    add_test(NAME governance.r6_runner_refuses_unvalidated_method COMMAND mg_core_tests r6_runner_harness unvalidated_method
+    # MG-1199: run through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+    mg_test_stamp_command(governance.r6_runner_refuses_unvalidated_method _mg_stamped_cmd mg_core_tests r6_runner_harness unvalidated_method
              --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}" --git "${_mg_r6_git}" ${_mg_r6_runner_bins}
              --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-721/runner-refusal.json")
+    add_test(NAME governance.r6_runner_refuses_unvalidated_method COMMAND ${_mg_stamped_cmd})
     set_tests_properties(governance.r6_runner_refuses_unvalidated_method PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_runner_refuses_unvalidated_method: OK" TIMEOUT 900)
     # MG-140 governance.research_register: mg_repo_check research-register; RP-174 governance.source_register_duplicates
@@ -741,30 +747,39 @@ if(Python3_FOUND AND TARGET midigenesis_ws)
                              PASS_REGULAR_EXPRESSION "r6_validity_cards_cite_results: OK" FAIL_REGULAR_EXPRESSION "(^|[\r\n])FAIL " TIMEOUT 600)
     endif()
 endif()
-# Chore C11 (2026-12-06): governance.temp_leak runs formerly leaking tests (C++ temporary workspaces, the MCP fixture,
-# the job-driven round6-migration self-test, Python harnesses with planted git roots) against a private temporary folder
-# and fails when anything is left in it (tests/governance/temp_leak.cmake). It starts about 18 tests itself; with
-# -E temp_leak it is skipped, and MG_KEEP_TEMP=1 skips its count. Chore C31 (2026-12-07): instead of RUN_SERIAL, one
-# RESOURCE_LOCK per test it reruns (shared with that test), so it never runs beside the same test writing the same
-# build-tree folders, and the rest of the suite runs on (as a serial test it held the suite for 113-153 s).
-# Chore C49 (2026-12-07, temp hygiene): the subset grows to every group seen in %TEMP% after the 2026-12-07 clean-up
-# (about 6900 mg* entries, 5.1 GB): repo_check (all TempTree self-tests), ledger (mg_ledger round trip), mcp (the
-# authoring and workspace checks, the Python end-to-end harness), journeys (Round 5 core and Round 6 CLI/MCP) and the
-# oracle stderr file of core.r6_theory_voice_checkers. A test missing from a build is not run (the core build has few).
-set(_mg_temp_leak_tests core.r6_studio_plan_apply core.round5_journeys core.mcp_usability_standalone core.melody_guards
-    governance.round6_migration governance.r6_corpus_loader governance.r6_null_wording governance.r6_bundle_canonical
-    governance.r6_runner_refuses_unvalidated_method governance.r6_journal_resume research.r6_e51
-    governance.r6_repo_check_helpers governance.r6_ledger_cpp_roundtrip core.mcp_authoring_standalone core.mcp_standalone
-    mcp.end_to_end cli.r6_journeys core.r6_theory_voice_checkers)
+# Chore C11 (2026-12-06): governance.temp_leak checks that formerly leaking tests (C++ temporary workspaces, the MCP
+# fixture, the job-driven round6-migration self-test, harnesses with planted git roots) leave nothing in their temporary
+# folder (tests/governance/temp_leak.cmake); MG_KEEP_TEMP=1 skips the count. Chore C31 (2026-12-07): one RESOURCE_LOCK
+# per subject (shared with that subject) instead of RUN_SERIAL. Chore C49 (2026-12-07, temp hygiene): the subjects cover
+# every group seen in %TEMP% after the 2026-12-07 clean-up (repo_check TempTree self-tests, the mg_ledger round trip, the
+# MCP checks and end-to-end harness, the Round 5/6 journeys, the oracle stderr file of core.r6_theory_voice_checkers).
+# MG-1199 (gate time): the subjects no longer run twice. Each runs once in the normal suite with TEMP, TMP and TMPDIR
+# set to its own root <build>/test-temp/lNN (NN = its place in the list; the name is in <build>/temp-leak/<name>.root;
+# emptied by governance.r8_test_temp_reset, fixture mg_test_temp) and
+# through the stamp runner, which writes <build>/temp-leak/<name>.ran. governance.temp_leak runs after them (DEPENDS,
+# ordering only) and judges each subject that ran in this ctest invocation from its root; a subject without a current
+# stamp (a filtered run, or the check run alone) is re-run against a private folder as before. research.r6_e51 is
+# extended-tier (MG-1014/1087), so its check is governance.temp_leak_extended in that tier. The subject lists
+# MG_TEMP_LEAK_SUBJECTS and MG_TEMP_LEAK_EXTENDED_SUBJECTS are in tests/cmake/MidiGenesisParamTests.cmake. A subject
+# missing from a build is not judged (the core build has few).
+set(_mg_temp_leak_tests ${MG_TEMP_LEAK_SUBJECTS})
 list(JOIN _mg_temp_leak_tests "|" _mg_temp_leak_re)
 string(REPLACE "." "\." _mg_temp_leak_re "${_mg_temp_leak_re}")
 add_test(NAME governance.temp_leak COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD=${CMAKE_BINARY_DIR}"
          "-DCONFIG=$<CONFIG>" "-DWORK=${CMAKE_BINARY_DIR}/temp_leak" "-DROOT=${CMAKE_SOURCE_DIR}" "-DTESTS=^(${_mg_temp_leak_re})$"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/temp_leak.cmake")
-set(_mg_temp_leak_locks "")
-foreach(_mg_tl IN LISTS _mg_temp_leak_tests)
-    list(APPEND _mg_temp_leak_locks "temp_leak_${_mg_tl}")
-endforeach()
+add_test(NAME governance.temp_leak_extended COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}"
+         "-DBUILD=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>" "-DWORK=${CMAKE_BINARY_DIR}/temp_leak_extended"
+         "-DROOT=${CMAKE_SOURCE_DIR}" "-DTESTS=^research\.r6_e51$"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/temp_leak.cmake")
+# (tier entry: tests/tiers.cmake, extended)
+# MG-1199 US2: planted subjects (a leaked file, a leaked child process holding a file open, a clean one, a stale stamp)
+add_test(NAME governance.temp_leak_selftest COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}"
+         "-DWORK=${CMAKE_BINARY_DIR}/temp_leak_selftest" "-DROOT=${CMAKE_SOURCE_DIR}"
+         "-DCHECK=${CMAKE_CURRENT_SOURCE_DIR}/governance/temp_leak.cmake"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/temp_leak_selftest.cmake")
+set_tests_properties(governance.temp_leak_selftest PROPERTIES LABELS governance TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "temp_leak_selftest: OK")
 # MG-963 T015 (Round 7): tests whose old side or moved runner names (validate, Run.raw_tables, the deviation report,
 # render_md) come from the pre-MG-963 run_experiment.py of the evidence.r7_oracle_runner export (tests/evidence); the
 # repository's run_experiment.py forwards to mg_evidence. Load path only (tests/r6/runner/oracle_runner.py). Deferred to
@@ -819,29 +834,83 @@ else()  # no cross-directory test properties before CMake 3.28: the tests define
         endif()
     endforeach()
 endif()
+foreach(_mg_tlc governance.temp_leak governance.temp_leak_extended)
+    # FIXTURES_REQUIRED mg_test_temp: the reset writes invocation.start before the check, so a check run alone sees
+    # only stale stamps and re-runs every subject (never judges an earlier invocation's roots)
+    set_tests_properties(${_mg_tlc} PROPERTIES LABELS governance TIMEOUT 1800 PASS_REGULAR_EXPRESSION "temp_leak: OK"
+                         FIXTURES_REQUIRED mg_test_temp)
+endforeach()
 if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)
-    set_tests_properties(governance.temp_leak PROPERTIES LABELS governance TIMEOUT 1800 RESOURCE_LOCK "${_mg_temp_leak_locks}"
-                         PASS_REGULAR_EXPRESSION "temp_leak: OK")
-    # The rerun tests live in several directories, some processed after this one: once the top-level directory is
-    # done, walk every directory and give each rerun test its lock (set_property TEST ... DIRECTORY, CMake 3.28).
-    set_property(GLOBAL PROPERTY MG_TEMP_LEAK_TESTS "${_mg_temp_leak_tests}")
+    # The subjects live in several directories, some processed after this one: once the top-level directory is done,
+    # walk every directory and prepare each subject (set_property TEST ... DIRECTORY, CMake 3.28).
+    set_property(GLOBAL PROPERTY MG_TEMP_LEAK_TESTS "${MG_TEMP_LEAK_SUBJECTS}")
+    set_property(GLOBAL PROPERTY MG_TEMP_LEAK_EXTENDED_TESTS "${MG_TEMP_LEAK_EXTENDED_SUBJECTS}")
     set_property(GLOBAL PROPERTY MG_TEMP_LEAK_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
     function(_mg_temp_leak_lock_dir dir)
         get_property(_want GLOBAL PROPERTY MG_TEMP_LEAK_TESTS)
+        get_property(_want_ext GLOBAL PROPERTY MG_TEMP_LEAK_EXTENDED_TESTS)
+        get_property(_tl_dir GLOBAL PROPERTY MG_TEMP_LEAK_DIR)
         get_property(_tests DIRECTORY "${dir}" PROPERTY TESTS)
         foreach(_t IN LISTS _tests)
             if(_t IN_LIST _want)
-                set_property(TEST "${_t}" DIRECTORY "${dir}" APPEND PROPERTY RESOURCE_LOCK "temp_leak_${_t}")
-                set_property(GLOBAL APPEND PROPERTY MG_TEMP_LEAK_LOCKED "${_t}")
-                # Chore 2026-12-08: temp_leak runs this test itself, so it needs the same fixtures (for example the
-                # oracle export evidence.r7_oracle_e51 that research.r6_e51 reads); without them a filtered or
-                # reordered run started research.r6_e51 before its export existed.
-                get_property(_fx TEST "${_t}" DIRECTORY "${dir}" PROPERTY FIXTURES_REQUIRED)
-                if(_fx)
-                    get_property(_tl_dir GLOBAL PROPERTY MG_TEMP_LEAK_DIR)
-                    set_property(TEST governance.temp_leak DIRECTORY "${_tl_dir}" APPEND PROPERTY FIXTURES_REQUIRED ${_fx})
-                endif()
+                set(_check governance.temp_leak)
+            elseif(_t IN_LIST _want_ext)
+                set(_check governance.temp_leak_extended)
+            else()
+                continue()
             endif()
+            set_property(GLOBAL APPEND PROPERTY MG_TEMP_LEAK_LOCKED "${_t}")
+            # C31: the check and its subject never run at the same time (the re-run path writes the same folders)
+            set_property(TEST "${_t}" DIRECTORY "${dir}" APPEND PROPERTY RESOURCE_LOCK "temp_leak_${_t}")
+            set_property(TEST ${_check} DIRECTORY "${_tl_dir}" APPEND PROPERTY RESOURCE_LOCK "temp_leak_${_t}")
+            # Chore 2026-12-08: the check may re-run this subject, so it needs the same fixtures (for example the
+            # oracle export evidence.r7_oracle_e51 that research.r6_e51 reads)
+            get_property(_fx TEST "${_t}" DIRECTORY "${dir}" PROPERTY FIXTURES_REQUIRED)
+            if(_fx)
+                set_property(TEST ${_check} DIRECTORY "${_tl_dir}" APPEND PROPERTY FIXTURES_REQUIRED ${_fx})
+            endif()
+            # MG-1199: the check runs after the subject when both are in the run (DEPENDS orders, never pulls in)
+            set_property(TEST ${_check} DIRECTORY "${_tl_dir}" APPEND PROPERTY DEPENDS "${_t}")
+            # MG-1199: the subject's own temporary root, emptied by the reset fixture before it runs (FR-001, FR-002).
+            # A subject that already sets TEMP keeps it; the check reads the TEMP of the registered environment.
+            get_property(_env TEST "${_t}" DIRECTORY "${dir}" PROPERTY ENVIRONMENT)
+            set(_has_temp FALSE)
+            foreach(_e IN LISTS _env)
+                if(_e MATCHES "^TEMP=")
+                    set(_has_temp TRUE)
+                endif()
+            endforeach()
+            if(NOT _has_temp)
+                # A short folder name (l01..l17, e01): the full test name made paths of planted trees inside the root
+                # (repo_check self-test ADR copies) pass Windows' 260-character limit; the old private folder
+                # <build>/temp_leak/tmp had the same length as <build>/test-temp/l01.
+                list(FIND _want "${_t}" _idx)
+                if(_idx LESS 0)
+                    list(FIND _want_ext "${_t}" _idx)
+                    set(_prefix e)
+                else()
+                    set(_prefix l)
+                endif()
+                math(EXPR _idx "${_idx} + 1")
+                if(_idx LESS 10)
+                    set(_idx "0${_idx}")
+                endif()
+                set(_root "${CMAKE_BINARY_DIR}/test-temp/${_prefix}${_idx}")
+                file(WRITE "${CMAKE_BINARY_DIR}/temp-leak/${_t}.root" "${_root}\n")
+                file(MAKE_DIRECTORY "${_root}")
+                set_property(TEST "${_t}" DIRECTORY "${dir}" APPEND PROPERTY ENVIRONMENT
+                             "TEMP=${_root}" "TMP=${_root}" "TMPDIR=${_root}")
+            endif()
+            # C49: mg_ledger's git-answer cache stays off for the subjects (FR-012)
+            set_property(TEST "${_t}" DIRECTORY "${dir}" APPEND PROPERTY ENVIRONMENT "MG_LEDGER_GIT_CACHE=0")
+            set_property(TEST "${_t}" DIRECTORY "${dir}" APPEND PROPERTY FIXTURES_REQUIRED mg_test_temp)
+            # MG-1199: the stamp runner judges "pass" with the registered pass expressions, one per line
+            get_property(_pass TEST "${_t}" DIRECTORY "${dir}" PROPERTY PASS_REGULAR_EXPRESSION)
+            set(_pass_text "")
+            foreach(_re IN LISTS _pass)
+                string(APPEND _pass_text "${_re}\n")
+            endforeach()
+            file(WRITE "${CMAKE_BINARY_DIR}/temp-leak/${_t}.pass_re" "${_pass_text}")
         endforeach()
         get_property(_subs DIRECTORY "${dir}" PROPERTY SUBDIRECTORIES)
         foreach(_s IN LISTS _subs)
@@ -851,18 +920,18 @@ if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)
     function(_mg_temp_leak_lock_all)
         _mg_temp_leak_lock_dir("${CMAKE_SOURCE_DIR}")
         get_property(_want GLOBAL PROPERTY MG_TEMP_LEAK_TESTS)
+        get_property(_want_ext GLOBAL PROPERTY MG_TEMP_LEAK_EXTENDED_TESTS)
         get_property(_done GLOBAL PROPERTY MG_TEMP_LEAK_LOCKED)
-        foreach(_t IN LISTS _want)
+        foreach(_t IN LISTS _want _want_ext)
             if(NOT _t IN_LIST _done)
-                # (the Qt-free core build defines only some of them; temp_leak itself reports a missing test when run)
-                message(STATUS "governance.temp_leak: rerun test ${_t} is not defined in this build; no lock needed")
+                # (the Qt-free core build defines only some of them; the check reports a missing test when run)
+                message(STATUS "governance.temp_leak: subject ${_t} is not defined in this build; nothing to prepare")
             endif()
         endforeach()
     endfunction()
     cmake_language(DEFER DIRECTORY "${CMAKE_SOURCE_DIR}" CALL _mg_temp_leak_lock_all)
-else()  # no cross-directory test properties before CMake 3.28: run alone as before
-    set_tests_properties(governance.temp_leak PROPERTIES LABELS governance RUN_SERIAL TRUE TIMEOUT 1800
-                         PASS_REGULAR_EXPRESSION "temp_leak: OK")
+else()  # no cross-directory test properties before CMake 3.28: run alone as before (every subject is re-run)
+    set_tests_properties(governance.temp_leak governance.temp_leak_extended PROPERTIES RUN_SERIAL TRUE)
 endif()
 
 # MG-1004 (Round 8 F03-a, R8F03): the disposition table tests/governance/dispositions.json covers every registered

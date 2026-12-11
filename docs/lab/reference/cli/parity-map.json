@@ -1195,6 +1195,28 @@
         }
       ]
     },
+    "listen packet": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_listen.cpp",
+          "calls": [
+            "L::drawPacket"
+          ]
+        }
+      ]
+    },
+    "listen unblind": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_listen_sheet.cpp",
+          "calls": [
+            "parseSheet"
+          ]
+        }
+      ]
+    },
     "lab seam-table": {
       "kind": "cli_only",
       "cli": [

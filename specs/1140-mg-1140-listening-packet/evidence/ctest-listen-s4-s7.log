@@ -1,0 +1,55 @@
+-- build_token: token 1/4 taken
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja
+    Start 2011: listen.cli_packet
+    Start 2012: listen.cli_unblind
+    Start 2010: listen.cli_inputs
+1/9 Test #2010: listen.cli_inputs ................   Passed    1.97 sec
+    Start 1710: listen.excerpt_audio
+2/9 Test #2012: listen.cli_unblind ...............   Passed    2.97 sec
+    Start 1711: listen.loudness_bs1770
+3/9 Test #1710: listen.excerpt_audio .............   Passed    1.01 sec
+    Start 1707: listen.draw_unit
+4/9 Test #1707: listen.draw_unit .................   Passed    0.02 sec
+    Start 1709: listen.excerpt_start
+5/9 Test #1709: listen.excerpt_start .............   Passed    0.02 sec
+    Start 1708: listen.draw_oracle
+6/9 Test #1708: listen.draw_oracle ...............   Passed    0.03 sec
+    Start 2013: listen.cli_check
+7/9 Test #1711: listen.loudness_bs1770 ...........   Passed    0.62 sec
+8/9 Test #2011: listen.cli_packet ................   Passed   13.90 sec
+9/9 Test #2013: listen.cli_check .................***Failed   21.73 sec
+-- FAIL: check hash: exit 0 (want 5 listen.check.provenance): {
+  "command": "listening-check",
+  "ok": true,
+  "result": {
+    "leaks": 0,
+    "not_scannable": [
+      "arm",
+      "lane",
+      "seed_label"
+    ],
+    "packet_files": 14,
+    "schema": "mg.evidence.listening_check/1",
+    "targets": 64
+  },
+  "schema": "mg.evidence.cli/1"
+}
+
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/tests/cli/studio/listen/listen_cli.cmake:518 (message):
+  listen_cli check: 1 failure(s)
+
+
+
+
+89% tests passed, 1 tests failed out of 9
+
+Label Time Summary:
+listen       =  42.28 sec*proc (9 tests)
+tier_gate    =  42.28 sec*proc (9 tests)
+
+Total Test time (real) =  25.30 sec
+
+The following tests FAILED:
+	2013 - listen.cli_check (Failed)                         listen tier_gate
+Errors while running CTest
+-- build_token: token 1/4 released (exit 8)

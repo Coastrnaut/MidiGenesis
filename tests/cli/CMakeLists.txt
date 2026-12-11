@@ -734,13 +734,18 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     mg_test_program(mg_qt_tests r6_studio_script_kill_census cli/studio/script/kill_census.cpp)
     target_link_libraries(r6_studio_script_kill_census PRIVATE mg_core mg_ws_cli Qt6::Core)
     mg_apply_flags(r6_studio_script_kill_census)
-    add_test(NAME cli.r6_studio_script_kill_census COMMAND mg_qt_tests r6_studio_script_kill_census "${PROJECT_SOURCE_DIR}"
-             "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_script_kill_census")
-    # Chore C31 (2026-12-07): not RUN_SERIAL. Every project folder, script and report is under its own work dir
-    # (r6_studio_script_kill_census in this binary dir) and the children only read the census folder they run in, so
-    # it shares no file; as a serial test it held the whole suite for 148-197 s.
-    set_tests_properties(cli.r6_studio_script_kill_census PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_script_kill_census: OK"
-        TIMEOUT 1800 ENVIRONMENT "${_mg_script_env}")
+    # Chore C31 (2026-12-07): not RUN_SERIAL; every project folder, script and report is under the test's own work dir.
+    # MG-1200 (FR-009): four shards of six songs, each its own work dir; the old name runs songs 1-6, _2/_3/_4 run 7-12,
+    # 13-18, 19-24 (map: specs/1200-mg-1200-slowest-default-tier-tests-journal-census-catalog/evidence/test-name-map.md).
+    foreach(_kc "|1-6" "_2|7-12" "_3|13-18" "_4|19-24")
+        string(REPLACE "|" ";" _kc "${_kc}")
+        list(GET _kc 0 _kc_sfx)
+        list(GET _kc 1 _kc_songs)
+        add_test(NAME cli.r6_studio_script_kill_census${_kc_sfx} COMMAND mg_qt_tests r6_studio_script_kill_census
+                 "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_script_kill_census${_kc_sfx}" --songs ${_kc_songs})
+        set_tests_properties(cli.r6_studio_script_kill_census${_kc_sfx} PROPERTIES
+            PASS_REGULAR_EXPRESSION "r6_studio_script_kill_census: OK" TIMEOUT 1800 ENVIRONMENT "${_mg_script_env}")
+    endforeach()
 endif()
 # MG-716 (R6-142) cli.r6_brief_robustness: the brief-perturbation robustness harness on the plan path through
 # `midigenesis_ws studio song create` (offline arm on main-01 and main-08 with their paraphrases, labelled mock arm on
@@ -885,11 +890,12 @@ endif()
 # MG-683 (R6-059): Round 6 scripted journeys, command line and MCP, offline from brief to promote; step summaries against
 # goldens under tests/journeys/r6/goldens (cmake -P; the goldens are rewritten only by a direct run with UPDATE_GOLDENS).
 if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AND TARGET midigenesis)
-    add_test(NAME cli.r6_journeys
-        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DMCP=$<TARGET_FILE:midigenesis_ws_mcp>"
+    # MG-1199: run through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+    mg_test_stamp_command(cli.r6_journeys _mg_stamped_cmd ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DMCP=$<TARGET_FILE:midigenesis_ws_mcp>"
                 "-DLEGACY=$<TARGET_FILE:midigenesis>" "-DREPO=${PROJECT_SOURCE_DIR}"
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_journeys"
                 -P "${PROJECT_SOURCE_DIR}/tests/journeys/r6/journeys.cmake")
+    add_test(NAME cli.r6_journeys COMMAND ${_mg_stamped_cmd})
     set_tests_properties(cli.r6_journeys PROPERTIES PASS_REGULAR_EXPRESSION "r6_journeys: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

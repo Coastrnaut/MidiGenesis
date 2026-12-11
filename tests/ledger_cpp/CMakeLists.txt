@@ -6,9 +6,10 @@ include("${PROJECT_SOURCE_DIR}/cmake/MidiGenesisLedger.cmake")
 set(_mg_ledger_dir "${CMAKE_CURRENT_LIST_DIR}")
 set(_mg_ledger_pass "ledger_cases.cmake: all [0-9]+ cases match")
 
-add_test(NAME governance.r6_ledger_cpp_roundtrip
-    COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DREPO=${PROJECT_SOURCE_DIR}"
+# MG-1199: run through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+mg_test_stamp_command(governance.r6_ledger_cpp_roundtrip _mg_stamped_cmd ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DREPO=${PROJECT_SOURCE_DIR}"
             "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/roundtrip" -P "${_mg_ledger_dir}/roundtrip.cmake")
+add_test(NAME governance.r6_ledger_cpp_roundtrip COMMAND ${_mg_stamped_cmd})
 set_tests_properties(governance.r6_ledger_cpp_roundtrip PROPERTIES TIMEOUT 300 LABELS "governance;ledger_cpp")
 
 add_test(NAME governance.r6_ledger_cpp_negative

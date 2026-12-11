@@ -38,8 +38,7 @@ function(mg_add_repo_check)
         list(APPEND arg_defs "-DMG_RC_ARG${i}=${arg}")
         math(EXPR i "${i} + 1")
     endforeach()
-    add_test(NAME ${RC_NAME}
-        COMMAND ${CMAKE_COMMAND}
+    set(_cmd ${CMAKE_COMMAND}
             "-DMG_RC_EXE=$<TARGET_FILE:mg_repo_check>"
             "-DMG_RC_CHECK=${RC_CHECK}"
             "-DMG_RC_ROOT=${root}"
@@ -48,6 +47,11 @@ function(mg_add_repo_check)
             "-DMG_RC_ARGC=${i}"
             ${arg_defs}
             -P "${PROJECT_SOURCE_DIR}/cmake/RepoCheckDriver.cmake")
+    # MG-1199: a temp_leak subject runs through the stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+    if(COMMAND mg_test_stamp_command)
+        mg_test_stamp_command(${RC_NAME} _cmd ${_cmd})
+    endif()
+    add_test(NAME ${RC_NAME} COMMAND ${_cmd})
     set_tests_properties(${RC_NAME} PROPERTIES TIMEOUT 300)
     if(RC_WILL_FAIL)
         set_tests_properties(${RC_NAME} PROPERTIES WILL_FAIL TRUE)

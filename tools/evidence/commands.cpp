@@ -35,6 +35,7 @@ std::vector<Command> builtinCommands() {
     for (auto& c : auditCommands()) all.push_back(std::move(c));           // MG-1110 (audit/audit_commands.cpp)
     for (auto& c : kitCommands()) all.push_back(std::move(c));             // MG-1042 (kit/kit_commands.cpp)
     for (auto& c : sourcesCommands()) all.push_back(std::move(c));         // MG-1017 (sources.h)
+    all.push_back(listeningCheckCommand());                                 // MG-1140 (listening_check.cpp)
     return all;
 }
 

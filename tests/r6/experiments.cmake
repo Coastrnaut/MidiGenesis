@@ -209,7 +209,9 @@ mg_r7_converted_test(
     ALLOW_LINKS hb_test_support
     FIXTURES tests/r6/pipeline/bundle/golden-manifest.json tests/r6/pipeline/bundle/fixture-run
     OLD_HARNESS tests/r6/pipeline/bundle/test_bundle_canonical.py)
-add_test(NAME governance.r6_bundle_canonical COMMAND mg_core_tests r6_bundle_canonical ${_mg_hb_args})
+# MG-1199: run through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+mg_test_stamp_command(governance.r6_bundle_canonical _mg_stamped_cmd mg_core_tests r6_bundle_canonical ${_mg_hb_args})
+add_test(NAME governance.r6_bundle_canonical COMMAND ${_mg_stamped_cmd})
 set_tests_properties(governance.r6_bundle_canonical PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_bundle_canonical: OK" TIMEOUT 900)
 mg_r7_converted_test(
     NAME governance.r6_bundle_verify
@@ -321,26 +323,52 @@ mg_r7_converted_test(
     ALLOW_LINKS hb_test_support
     FIXTURES tests/r6/pipeline/orchestrator/fixtures
     OLD_HARNESS tests/r6/pipeline/resume/test_journal_kill_points.py)
+# MG-1200 (gate time): governance.r6_journal_reference plants the three-entry root once, runs the reference run once
+# and KPT-005 once (it fails itself on KPT-005); the kill-point shards and governance.r6_journal_atomic adopt a copy of
+# its template (--fixture) instead of planting and running their own reference. It has no old Python harness, so it is
+# declared with mg_test_program, not mg_r7_converted_test.
+mg_test_program(mg_core_tests r6_journal_reference "${CMAKE_CURRENT_LIST_DIR}/pipeline/resume/journal_reference.cpp")
+target_link_libraries(r6_journal_reference PRIVATE mg_test_harness hb_test_support)
+target_include_directories(r6_journal_reference PRIVATE "${MG_TEST_HARNESS_DIR}")
+mg_apply_flags(r6_journal_reference)
+set(_mg_journal_fixture "${CMAKE_CURRENT_BINARY_DIR}/r6_journal_reference")
+add_test(NAME governance.r6_journal_reference COMMAND mg_core_tests r6_journal_reference ${_mg_hb_args}
+         --work "${_mg_journal_fixture}")
+set_tests_properties(governance.r6_journal_reference PROPERTIES LABELS governance FIXTURES_SETUP r6_journal_reference
+                     PASS_REGULAR_EXPRESSION "r6_journal_reference: OK" TIMEOUT 900)
 foreach(_mg_jn IN ITEMS atomic resume torn_record)
-    add_test(NAME governance.r6_journal_${_mg_jn} COMMAND mg_core_tests r6_journal_${_mg_jn} ${_mg_hb_args})
+    # MG-1199: governance.r6_journal_resume runs through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+    set(_mg_jn_args ${_mg_hb_args})
+    if(_mg_jn STREQUAL "atomic")  # MG-1200: reuses the journal reference fixture
+        list(APPEND _mg_jn_args --fixture "${_mg_journal_fixture}")
+    endif()
+    mg_test_stamp_command(governance.r6_journal_${_mg_jn} _mg_stamped_cmd mg_core_tests r6_journal_${_mg_jn} ${_mg_jn_args})
+    add_test(NAME governance.r6_journal_${_mg_jn} COMMAND ${_mg_stamped_cmd})
     set_tests_properties(governance.r6_journal_${_mg_jn} PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_journal_${_mg_jn}: OK" TIMEOUT 900)
 endforeach()
-foreach(_mg_kps RANGE 1 4)
+set_tests_properties(governance.r6_journal_atomic PROPERTIES FIXTURES_REQUIRED r6_journal_reference)
+# MG-1200: 8 shards on the shared fixture (old-to-new map: specs/1200-mg-1200-slowest-default-tier-tests-journal-
+# census-catalog/evidence/test-name-map.md). Shard 3 runs exactly old shard 3/4's 15 points; the other 45 are dealt to
+# the other seven. MG_R6_JOURNAL_SHARDS=4 restores the 4-shard layout (same names and point lists as before MG-1200).
+set(MG_R6_JOURNAL_SHARDS 8 CACHE STRING "governance.r6_journal_kill_points shard count (8, or 4 as before MG-1200)")
+foreach(_mg_kps RANGE 1 ${MG_R6_JOURNAL_SHARDS})
     if(_mg_kps EQUAL 1)
         set(_mg_kpn governance.r6_journal_kill_points)
     else()
         set(_mg_kpn governance.r6_journal_kill_points_${_mg_kps})
     endif()
-    add_test(NAME ${_mg_kpn} COMMAND mg_core_tests r6_journal_kill_points ${_mg_hb_args} --shard ${_mg_kps}/4)
-    set_tests_properties(${_mg_kpn} PROPERTIES LABELS governance PROCESSORS 2
+    add_test(NAME ${_mg_kpn} COMMAND mg_core_tests r6_journal_kill_points ${_mg_hb_args}
+             --shard ${_mg_kps}/${MG_R6_JOURNAL_SHARDS} --fixture "${_mg_journal_fixture}")
+    set_tests_properties(${_mg_kpn} PROPERTIES LABELS governance PROCESSORS 2 FIXTURES_REQUIRED r6_journal_reference
                          PASS_REGULAR_EXPRESSION "r6_journal_kill_points: OK" TIMEOUT 3600)
 endforeach()
 # Chore 2026-12-08 (test robustness, lead queue): shard 3 runs alone. Each kill is timed against the live process
 # tree (taskkill /F /T at a journal point) and this shard failed under parallel suite load; RUN_SERIAL removes the
 # contention for this shard only (about 420 s at gate CG). The shards share no files with each other (chore C31).
 # MG-1197 review: kept RUN_SERIAL. No shared file, folder, port or registry key to lock; the reason is the kill timing
-# against the live process tree, which the gate-time plan keeps serial (MG-1200 may shard it further).
+# against the live process tree, which the gate-time plan keeps serial. MG-1200: still the only serial shard, with the
+# same 15 points (and no planting or reference run of its own now).
 set_tests_properties(governance.r6_journal_kill_points_3 PROPERTIES RUN_SERIAL TRUE)
 endif()
 
@@ -1124,7 +1152,9 @@ mg_r7_converted_test(
     ALLOW_LINKS r7_entry_cases
     FIXTURES tests/r6/e51/recorded
     OLD_HARNESS tests/r6/e51/test_e51.py)
-add_test(NAME research.r6_e51 COMMAND mg_core_tests r6_e51 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e51")
+# MG-1199: run through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+mg_test_stamp_command(research.r6_e51 _mg_stamped_cmd mg_core_tests r6_e51 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e51")
+add_test(NAME research.r6_e51 COMMAND ${_mg_stamped_cmd})
 set_tests_properties(research.r6_e51 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e51: OK" TIMEOUT 600
                      FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)

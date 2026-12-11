@@ -157,6 +157,7 @@ add_library(mg_evidence_lib STATIC
     kit/promote/promote.cpp
     kit/promote/report.cpp
     sources.cpp  # Round 8 F36 (MG-1017): sources check
+    listening_check.cpp  # Round 8 MG-1140: listening-check
     # Round 8 MG-1069: recipe lifecycle decisions and caller maps
     kit/recipes/recipe_decide.cpp
     # Round 8 MG-1103: the 0 USD negative and positive controls (kit controls generate | compare)

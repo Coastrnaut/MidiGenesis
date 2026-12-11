@@ -1430,6 +1430,66 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.r6_journal_kill_points_5",
+      "invariant": "passes only when the output matches `r6_journal_kill_points: OK`",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "none",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r6_journal_kill_points_6",
+      "invariant": "passes only when the output matches `r6_journal_kill_points: OK`",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "none",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r6_journal_kill_points_7",
+      "invariant": "passes only when the output matches `r6_journal_kill_points: OK`",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "none",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r6_journal_kill_points_8",
+      "invariant": "passes only when the output matches `r6_journal_kill_points: OK`",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "none",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r6_journal_reference",
+      "invariant": "MG-1200: the journal reference fixture (one planting, reference run and KPT-005 for the kill-point shards and governance.r6_journal_atomic); passes only when the output matches `r6_journal_reference: OK`",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "none",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.r6_journal_resume",
       "invariant": "passes only when the output matches `r6_journal_resume: OK`",
       "consumers": [
@@ -4427,13 +4487,37 @@
     },
     {
       "test": "governance.temp_leak",
-      "invariant": "Chore C11 (2026-12-06) CTest governance.temp_leak: tests leave nothing in the temporary folder. %TEMP% had about 200,000 MidiGenesis test leftovers (tens of GB). This driver runs a representative set of tests that used to leak (C++ checks with temporary workspaces, the MCP fixture, the job-driven round6-migration se...",
+      "invariant": "Chore C11 / MG-1199: the formerly leaking subjects leave nothing in their own temporary roots (judged from their first run, re-run when they did not run in this invocation)",
       "consumers": [
         "gate",
         "ci",
         "label:governance"
       ],
-      "mutation_group": "planted cases in tests/governance/temp_leak.cmake",
+      "mutation_group": "governance.temp_leak_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.temp_leak_extended",
+      "invariant": "MG-1199: research.r6_e51 (extended tier) leaves nothing in its temporary folder; extended-tier copy of governance.temp_leak",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "governance.temp_leak_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.temp_leak_selftest",
+      "invariant": "MG-1199: governance.temp_leak's first-run mode fails on a planted leaked file and a planted leaked child process, passes a clean subject and re-runs a stale stamp",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "governance.temp_leak_selftest",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },

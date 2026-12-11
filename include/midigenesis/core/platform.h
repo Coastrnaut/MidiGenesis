@@ -136,7 +136,12 @@ PipeResult runShellPipe(const std::string& commandLine);
 struct CommandOptions {
     std::optional<std::string> stdinText;            // fed through a temp file; otherwise inherited
     bool captureStderr = true;                        // false: discarded (temp file, removed)
-    std::optional<std::filesystem::path> workingDirectory;  // switched for the call and restored (single-threaded)
+    // MG-1200: the child's working directory and environment overrides are given to the child's own shell (a `cd`
+    // and `set`/`env` prefix of the command line), never by changing this process's current directory or environment,
+    // so runCommand may be called from several threads at once. A missing directory, or a name or value the shell
+    // cannot carry (NUL, CR, LF, '=' in a name; on Windows also '"' and '%'), is "not started" (-1).
+    std::optional<std::filesystem::path> workingDirectory;
+    std::vector<std::pair<std::string, std::string>> environment;  // added to (or replacing in) the inherited env
 };
 struct CommandResult {
     int exitCode = -1;  // -1: not started (unquotable argument, temp file or working directory failure)
