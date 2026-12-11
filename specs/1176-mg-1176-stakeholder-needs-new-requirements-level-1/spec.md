@@ -18,6 +18,34 @@ levels + optional (Rec.)"), read at 3294afcef; `docs/lab/engineering/backlog.md`
 as observed, inferred or proposed and never becomes a need just because it exists. Nothing in `specs/`, the ledgers,
 the product or its tests is changed.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Where are the needs, workflows and recovery inventory kept? → A: The needs as `need` records in one manual page,
+  `manual/requirements/stakeholder-needs.md` (read in place); the workflows as one plain table
+  `manual/requirements/workflows.tsv` (`workflow<TAB>step number<TAB>step in plain words<TAB>need ids`); the recovery
+  inventory as one plain table `manual/requirements/recovery-inventory.tsv` (`subsystem<TAB>source location<TAB>behaviour
+  <TAB>class<TAB>need id or "no need"<TAB>reason`). The two tables are structured files, counted apart from the 39
+  documents and the nine manual files.
+- Q: How does the rule check know about the coverage note and the two tables? → A: MG-1176 raises the MG-1171
+  metamodel to version 2 with a change note: `need` gains the optional field `coverage` whose only allowed value is
+  `none yet`, and three rules are added: `need-uncovered` (no deriving `req` and no note), `need-coverage-stale` (note
+  and a deriving `req`) and `need-source` (source kind not one of FR-002). The MG-1171 rule check reads the two tables
+  with new options `--workflows FILE` and `--inventory FILE` (rules `workflow-step` and `inventory-row`), and the
+  MG-1172 docs command's `rules` step passes them. No second checker is written.
+- Q: Which subsystem is the Wave 1 pilot for the recovery inventory? → A: MIDI input and output (import, export and
+  the MIDI file contract), unless the Wave 1 consumer audit finds a reader that makes it unsafe, in which case the MGL
+  parser is used; the choice and the audit result are recorded in the inventory's first row note and the commit.
+- Q: How are source kinds written so the check can tell them apart? → A: The `source` field starts with one of the
+  words `owner:` (then the quoted words, date and session), `claude-md:` (then the section), `constitution:` (then the
+  principle number), `research:` (then the RP id and file), `decision:` (then the OD id). Any other start, or a source
+  that names only a code or test path, is refused.
+- Q: Is there a target number of needs? → A: No quota. The count is reported honestly (steer 11.10 Q7); FR-004's goal
+  areas must each have at least one need.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the owner (whose goals the needs state), the engineering lead and research (who derive system
@@ -102,19 +130,20 @@ and what a need asks for that the code does not do.
 ### Functional Requirements
 
 - **FR-001**: The manual MUST hold the product's stakeholder needs as `need` records at level `stakeholder` (MG-1171
-  metamodel), each with id, title, source, owner and a short statement of the need in plain words.
-- **FR-002**: Every need's source MUST be one of: owner words (quoted, with date and session), a CLAUDE.md rule, a
-  constitution principle, a research input (RP id and file), or a recorded owner decision (OD id); a source that is only
-  code or a test is refused.
-- **FR-003**: Every need MUST have at least one `req` record deriving from it, or the coverage note "none yet"; a need
-  with neither, or with both, MUST fail the rule check with a named finding.
+  metamodel, raised to version 2) in `manual/requirements/stakeholder-needs.md`, each with id, title, source, owner and a short statement of the need in plain words.
+- **FR-002**: Every need's source MUST start with one of `owner:` (quoted words, date and session), `claude-md:`
+  (section), `constitution:` (principle), `research:` (RP id and file) or `decision:` (OD id); any other start, or a
+  source naming only a code or test path, MUST fail with the finding `need-source`.
+- **FR-003**: Every need MUST have at least one `req` record deriving from it, or the field `coverage = "none yet"`; a
+  need with neither MUST fail with `need-uncovered`, and with both with `need-coverage-stale`.
 - **FR-004**: The needs MUST cover at least the owner's mission goals (offline start, quick listening, meaningful
   alternatives, protected material, full arrangement, DAW-ready export), the safety and privacy goals (offline default,
   consent before any outbound connection, no silent fallback, credential safety, spend limits) and the research goals
   (honest evidence, no fabricated listening).
-- **FR-005**: The manual MUST describe the intended workflows, each as ordered steps, and every step MUST name at least
-  one need id.
-- **FR-006**: The feature MUST hold a recovery inventory for the Wave 1 pilot subsystem: one row per behaviour found in
+- **FR-005**: The intended workflows MUST be listed in `manual/requirements/workflows.tsv`, each as numbered steps, and
+  every step MUST name at least one existing need id (finding `workflow-step` otherwise).
+- **FR-006**: The feature MUST hold a recovery inventory, `manual/requirements/recovery-inventory.tsv`, for the Wave 1
+  pilot subsystem (MIDI input and output, or the MGL parser if the consumer audit rules MIDI I/O out): one row per behaviour found in
   its code, CLI/MCP and tests, with source location, class (`observed`, `inferred`, `proposed`) and a need id or "no
   need" with a reason.
 - **FR-007**: The rule check MUST report the counts: needs, needs with a deriving `req`, needs marked "none yet",
@@ -123,6 +152,9 @@ and what a need asks for that the code does not do.
   the manual refers to them (steer 11.10 Q9).
 - **FR-009**: The feature MUST NOT change `specs/`, the ledgers, product code, tests or test registration, and the needs
   MUST NOT be read by any product build, test or runtime.
+- **FR-011**: The feature MUST raise the metamodel to version 2 with a change note (optional `need` field `coverage`,
+  rules `need-uncovered`, `need-coverage-stale`, `need-source`, `workflow-step`, `inventory-row`) and extend the MG-1171
+  rule check with `--workflows FILE` and `--inventory FILE`; no second checker is written.
 - **FR-010**: The feature MUST ship planted fixtures: a need without source, a need with neither link nor note, a need
   with both, a workflow step naming no need, an inventory row without class.
 
@@ -146,6 +178,7 @@ and what a need asks for that the code does not do.
 ## Assumptions
 
 - Parked: starts only after rc.2, the owner's unpark and Wave 0 acceptance (MG-1171..MG-1175).
-- The pilot subsystem is chosen in Wave 1 after a consumer audit (steer 11.8.4: MIDI I/O or the MGL parser).
+- The pilot subsystem is MIDI input and output by default; the Wave 1 consumer audit may switch it to the MGL parser
+  (steer 11.8.4).
 - MG-1177 writes the `req` records; until then most needs are "none yet", which is allowed.
 - No human study or listening is planned; needs that would need one say so.
