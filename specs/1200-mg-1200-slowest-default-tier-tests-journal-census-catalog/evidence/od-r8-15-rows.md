@@ -10,3 +10,4 @@
 | governance.r6_journal_kill_points_5 .. _8 | new shards, 6 points each, parallel | the 45 non-serial points spread over 7 parallel shards | from old shards 1, 2 and 4 (map) |
 | governance.r6_journal_atomic | `--fixture`: adopts a copy of the template, reads labels and reference root | its own planting and reference run (about 90 s) | governance.r6_journal_reference; JAT ids unchanged |
 | core.platform_run_command_threads | new test | FR-017: runCommand no longer changes process-wide state, so several threads may call it | none (new) |
+| cli.r6_studio_script_kill_census (_2, _3, _4 new) | 4 shards of 6 songs; one import per song into template-NN, copy per case, first copy checked against a fresh import | 240-317 s, one import per case (264 imports) | summed counts equal the old run's (evidence/census-counts.md) |

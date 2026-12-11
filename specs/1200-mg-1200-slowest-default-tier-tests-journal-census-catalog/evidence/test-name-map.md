@@ -84,3 +84,12 @@ table in evidence/repeat-20.md). KPT-005 moved from every shard to governance.r6
 Union: 60 of 60 indexes, each exactly once. Unchanged names: governance.r6_journal_kill_points, _2, _3, _4;
 new names: _5, _6, _7, _8 and the fixture governance.r6_journal_reference. governance.r6_journal_atomic keeps its
 name and JAT-001..010 and reads the fixture.
+
+## cli.r6_studio_script_kill_census family (MG-1200 US2)
+
+| songs | old test | new test |
+|---|---|---|
+| main-01..06 | cli.r6_studio_script_kill_census | cli.r6_studio_script_kill_census (`--songs 1-6`) |
+| main-07..12 | cli.r6_studio_script_kill_census | cli.r6_studio_script_kill_census_2 (`--songs 7-12`) |
+| main-13..18 | cli.r6_studio_script_kill_census | cli.r6_studio_script_kill_census_3 (`--songs 13-18`) |
+| main-19..24 | cli.r6_studio_script_kill_census | cli.r6_studio_script_kill_census_4 (`--songs 19-24`) |

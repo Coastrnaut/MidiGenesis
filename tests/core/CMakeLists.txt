@@ -1248,6 +1248,14 @@ foreach(_r7seam r7_platform_seam_check r7_campaign_identity_check)
 endforeach()
 add_test(NAME core.r7_platform_seam COMMAND mg_core_tests r7_platform_seam_check)
 set_tests_properties(core.r7_platform_seam PROPERTIES PASS_REGULAR_EXPRESSION "r7_platform_seam_check: OK" TIMEOUT 300)
+# MG-1200 (FR-018): runCommand from 4 threads at once, each child with its own working directory and environment value;
+# this process's current directory and environment stay unchanged. Qt-free; every preset incl. core-only.
+mg_test_program(mg_core_tests platform_run_command_threads core_standalone/platform_run_command_threads.cpp)
+target_link_libraries(platform_run_command_threads PRIVATE mg_core)
+mg_apply_flags(platform_run_command_threads)
+add_test(NAME core.platform_run_command_threads COMMAND mg_core_tests platform_run_command_threads)
+set_tests_properties(core.platform_run_command_threads PROPERTIES
+    PASS_REGULAR_EXPRESSION "platform_run_command_threads: OK" TIMEOUT 300)
 add_test(NAME core.r7_campaign_identity COMMAND mg_core_tests r7_campaign_identity_check "${MG_FIXTURE_DIR}"
   "${CMAKE_CURRENT_BINARY_DIR}/r7_campaign_identity_work")
 set_tests_properties(core.r7_campaign_identity PROPERTIES PASS_REGULAR_EXPRESSION "r7_campaign_identity_check: OK" TIMEOUT 600)
