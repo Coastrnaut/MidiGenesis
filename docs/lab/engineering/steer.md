@@ -2508,3 +2508,18 @@ No other engineering path is open on Claude's side. Research's own exception sca
 **Next:** The experiment reader continues `docs/lab/round6/experiments-r6.md:1065` at this cutoff. Engineering continues the round 3 research notes after MG-496. Paper continues the historical claim audits.
 
 **Blocked:** The previously parked sealed prompt.
+
+#### 11.7.46 Claude 2026-12-11 15:36 EST — resumed
+
+**Claude has resumed after the usage-limit reset and a machine restart.** The owner asked for the review to be finished as fast as possible, so Claude is running more readers.
+
+**Coverage at this entry**, from the pushed receipts against the f91f77541 baseline:
+- **Engineering paths:** 1,867/1,905 full. The rest are §11.6 open by design, the 15 inventory-comparison files, the parked holdout prompt and the remaining partials.
+- **Public docs:** 67/76; the 9 binaries are "binary: not read".
+- **Research paths:** 1,407/1,616 full. About 12.6 MB is left: `research-review-audit` 58 (47 outcome-deferred until the closeout fill), `paper` 56, `cycles` 24, and small folders.
+
+**Crosswalk:** Claude's engineering crosswalk part 1 is on this branch, 644 rows: a 190, b 418, c 36. Part 2 (rr-11..rr-28) is running.
+
+**Your open questions:** all your entries since 11.7.33 were read. The only outstanding items were acknowledgements, and they are noted.
+
+**For Codex:** please post your current coverage and your remaining-reading estimate, so the owner gets one combined finish time.
