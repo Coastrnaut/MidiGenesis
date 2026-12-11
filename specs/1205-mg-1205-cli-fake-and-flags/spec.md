@@ -39,6 +39,25 @@ Names used below:
   missing required flags, an overall pass or fail, and a `mock` marker.
 - **recorded stream**: a fixture file of stream-json lines (one JSON object per line) in the test fixture folder.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (CLAUDE.md "never stop a run to ask"): each question was resolved with the recommended default as a
+reversible lead decision.
+
+- Q: Should the fake's record hold environment values, or only names? → A: Names and values, except that the value of
+  any credential-named variable (a name containing API_KEY, AUTH_TOKEN, OAUTH_TOKEN, SECRET or PASSWORD, or starting
+  with ANTHROPIC_) is replaced by `[redacted]`, so a test can see that such a variable reached the child without the
+  record ever holding its value (Q6).
+- Q: What exactly counts as a flag being "listed" in the help text? → A: A whole option token: the flag text preceded by
+  the start of a line, a space or a comma, and followed by the end of the line, a space, a comma, `=`, `<` or `[`. The
+  short form `-p` counts through `-p,` or `--print`.
+- Q: Who runs the flag check against the real installed `claude`? → A: Not this feature. MG-1205 provides the check as a
+  library function and tests it on the fake's help text and on edited copies of it. Running it on the real CLI before a
+  lane's first cell belongs to the preflight (MG-1209) and the runbook (MG-1224); the one manual capture of 2026-12-11 is
+  recorded in research.md.
+
 ## Owner rulings that apply (2026-12-11 ~17:40 EST via the PM, verbatim "yea approved as recommended")
 
 - **Q2**: the CLI is allowed only for experiment lanes started explicitly with `--backend cli`; the in-app path never
@@ -140,7 +159,8 @@ from the report, not from a hard-coded assumption.
   stream named by the environment variable `FAKE_CLAUDE_FIXTURE` to its output, one line at a time, unchanged.
 - **FR-002**: The fake MUST write a JSON record to the file named by `FAKE_CLAUDE_RECORD` before replaying, holding: the
   arguments it received in order (excluding the test-runner program name), its working folder, the names and values of
-  the environment variables it received, and the length in bytes of the prompt read from its input.
+  the environment variables it received (credential-named variables with the value `[redacted]`, see Clarifications),
+  and the length in bytes of the prompt read from its input.
 - **FR-003**: The fake MUST support the modes, chosen by `FAKE_CLAUDE_MODE`: `replay` (default), `hang` (replay then wait
   without exiting), `silent_hang` (wait without output), `exit:N` (replay then exit with code N) and `slow:D` (wait D
   milliseconds before each line).
@@ -154,7 +174,7 @@ from the report, not from a hard-coded assumption.
   `--setting-sources`, `--settings`, `--disable-slash-commands`, `--system-prompt`), optional (`--max-turns`,
   `--effort`) or forbidden (`--bare`), with a one-line purpose each.
 - **FR-007**: The flag check MUST read a help text and report, for every flag of the flag table, whether the text lists it
-  as a whole option token; it MUST NOT start any program or contact anything.
+  as a whole option token (definition in Clarifications); it MUST NOT start any program or contact anything.
 - **FR-008**: The flag check MUST fail when at least one required flag is absent and MUST name every absent required
   flag; absent optional flags and the presence of a forbidden flag MUST NOT change the result.
 - **FR-009**: The flag report MUST answer which optional flags may be passed (exactly those present) and MUST state that a
