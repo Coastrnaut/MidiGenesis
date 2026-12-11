@@ -6,10 +6,14 @@
 #include <QStringList>
 
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <set>
 #include <string>
 #include <vector>
+
+#include "midigenesis/ai/gen_census.h"
+#include "midigenesis/ai/toolloop.h"
 
 namespace mgrv {
 // Hard total Claude spend cap of every real run of this tool across the shared spend ledger, in USD. Owner approval
@@ -65,6 +69,23 @@ void setAuthorizationClock(std::optional<std::optional<std::int64_t>> utcMillis)
 // The provider pin of the wire guard: true when a request for requestModel reaching Claude (or not) is refused as
 // auth.provider_swap in a run of runProvider/runModel.
 bool providerPinRefuses(const std::string& runProvider, const std::string& runModel, bool requestReachesClaude, const std::string& requestModel);
+// MG-1145 (tests only): a planted T-arm tool set per role for gen-census and the GEN run's census check (empty function =
+// the real T arm); the binary the census hashes (empty = the running executable); the build-tokens folder holding the
+// quiet-window marker and protected-roots.txt (nullopt = the main checkout's .claude/worktrees/build-tokens).
+void plantGenTools(std::function<std::vector<mg::ai::ClientTool>(const std::string& role)> tools);
+void setCensusBinaryPath(const QString& path);
+void setBuildTokenDir(std::optional<QString> dir);
+// MG-1145: one tool loop over a scripted mock that always calls probe_tool (returning resultBytes bytes), behind the GEN
+// request gate with `caps`; the loop's maxIterations and resultBoundBytes as given and a system text of systemBytes. code
+// = the loop's failure code ("ok" when it ended); innerSends = requests that passed the gate; toolResults = the
+// tool_result blocks the mock received ("ok: "/"error: " + the first 200 bytes).
+struct GenGateProbe {
+    std::string code;
+    std::int64_t innerSends = 0;
+    int requests = 0;
+    std::vector<std::string> toolResults;
+};
+GenGateProbe genGateProbe(const mg::ai::GenCaps& caps, int loopIterations, std::size_t resultBoundBytes, std::size_t resultBytes, std::size_t systemBytes);
 }  // namespace testing
 
 // Round 6 shares (chore C15, owner 2026-12-05; amounts owner 2026-12-07, chore C32): real Claude runs charge the MG-871

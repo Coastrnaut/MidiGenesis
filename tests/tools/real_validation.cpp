@@ -77,6 +77,9 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QStringList>
 #include <QTemporaryDir>
 #include <QUrl>
@@ -136,6 +139,9 @@
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/toolloop.h"
+#include "midigenesis/ai/gen_census.h"
+#include "midigenesis/ai/structured.h"
+#include "midigenesis/orchestration/durable_critique.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/evolution/comparative_benchmark.h"
@@ -2308,6 +2314,377 @@ void plantedDryRunSend();  // MG-1078 planted defect (tests only), defined after
 
 void installMockAdapters(qt::ProviderFactory& factory, const std::string& script);
 
+// ---------------- MG-1145 GEN route: G1 census and G2 caps ----------------
+// The tools study's T arm (`--tool-subset gen-t`, a stand-in for MG-1133's selector; plan.md divergence note) offers the
+// three MG-374 evaluation tools and the harness window tools above. `gen-census` lists them per (role, stage) with the
+// digests of the request as serialized for the wire; a GEN run checks every request with the same ai::checkGenRequest
+// before it leaves the window (GenRequestGate). Contract: specs/1145-mg-1145-gen-adapter-a-g1-census-g2-caps/contracts/.
+struct GenTestHooks {
+    std::function<std::vector<ai::ClientTool>(const std::string& role)> tools;  // planted T-arm set (tests only)
+    QString binaryPath;                                                          // census binary (tests only)
+    std::optional<QString> tokenDir;                                             // build-tokens folder (tests only)
+} g_genHooks;
+struct GenRunState {
+    std::mutex m;
+    std::vector<std::string> refusals;  // the gate's refusal codes, in order (each one is that attempt's stop reason)
+    std::int64_t adapterSendsAtFirstRefusal = -1;
+} g_genRun;
+
+struct GenSettings {
+    std::string toolSubset = "gen-t";
+    ai::GenCaps caps;
+};
+
+// A strict integer option: absent gives def; anything but a plain integer in [lo, hi] is a usage error (nullopt).
+std::optional<std::int64_t> strictRange(const Args& a, const std::string& key, std::int64_t def, std::int64_t lo, std::int64_t hi) {
+    if (!a.v.count(key)) return def;
+    bool ok = false;
+    const QString v = a.get(key);
+    const qlonglong n = v.toLongLong(&ok);
+    if (ok && v == QString::number(n) && n >= lo && n <= hi) return static_cast<std::int64_t>(n);
+    std::fprintf(stderr, "usage: --%s takes an integer in %lld..%lld (got '%s')\n", key.c_str(), static_cast<long long>(lo), static_cast<long long>(hi),
+                 v.toStdString().c_str());
+    return std::nullopt;
+}
+
+// The GEN options: outer nullopt = usage error (printed); inner nullopt = no GEN route (fullsong without --tool-subset).
+std::optional<std::optional<GenSettings>> genSettingsFrom(const Args& a, bool census) {
+    const bool any = a.v.count("tool-subset") || a.v.count("tool-turns") || a.v.count("request-bytes") || a.v.count("tool-result-bytes");
+    if (!census && !any) return std::optional<GenSettings>();
+    if (!census && !a.v.count("tool-subset")) {
+        std::fprintf(stderr, "usage: --tool-turns, --request-bytes and --tool-result-bytes need --tool-subset gen-t\n");
+        return std::nullopt;
+    }
+    GenSettings g;
+    g.toolSubset = a.get("tool-subset", "gen-t").toStdString();
+    if (g.toolSubset != "gen-t") {
+        std::fprintf(stderr, "usage: --tool-subset gen-t (got '%s')\n", g.toolSubset.c_str());
+        return std::nullopt;
+    }
+    const auto turns = strictRange(a, "tool-turns", ai::kGenTurnBoundDefault, 1, 32);
+    const auto request = strictRange(a, "request-bytes", ai::kGenRequestBytesDefault, 1024, 8388608);
+    const auto result = strictRange(a, "tool-result-bytes", ai::kGenResultBytesDefault, ai::kGenResultBytesMin, ai::kGenResultBytesMax);
+    if (!turns || !request || !result) return std::nullopt;
+    g.caps.turnBound = static_cast<int>(*turns);
+    g.caps.requestBytes = *request;
+    g.caps.resultBytes = *result;
+    static_assert(ai::kGenToolsPerRole == static_cast<int>(orch::kMaxRoleTools), "one request carries one role's tools");
+    return std::optional<GenSettings>(g);
+}
+
+// The main checkout of the git checkout that contains `start` (a linked worktree resolves through its commondir).
+QString mainCheckoutFrom(const QString& start) {
+    QDir d(QFileInfo(start).absoluteFilePath());
+    for (int i = 0; i < 64; ++i) {
+        const QFileInfo gi(d.filePath(".git"));
+        if (gi.isDir()) return d.absolutePath();
+        if (gi.isFile()) {
+            QFile f(gi.absoluteFilePath());
+            if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return {};
+            const QString line = QString::fromUtf8(f.readLine()).trimmed();
+            if (!line.startsWith("gitdir:")) return {};
+            const QString gitdir = QDir::cleanPath(d.absoluteFilePath(line.mid(7).trimmed()));
+            QString common = gitdir;
+            QFile cd(QDir(gitdir).filePath("commondir"));
+            if (cd.open(QIODevice::ReadOnly | QIODevice::Text)) common = QDir::cleanPath(QDir(gitdir).absoluteFilePath(QString::fromUtf8(cd.readLine()).trimmed()));
+            return QFileInfo(common).absolutePath();
+        }
+        if (!d.cdUp()) break;
+    }
+    return {};
+}
+std::vector<QString> genTokenDirs() {
+    if (g_genHooks.tokenDir) return {*g_genHooks.tokenDir};
+    std::vector<QString> dirs;
+    for (const QString& start : {QDir::currentPath(), QCoreApplication::applicationDirPath()}) {
+        const QString main = mainCheckoutFrom(start);
+        if (main.isEmpty()) continue;
+        const QString dir = QDir(main).filePath(".claude/worktrees/build-tokens");
+        if (std::find(dirs.begin(), dirs.end(), dir) == dirs.end()) dirs.push_back(dir);
+    }
+    return dirs;
+}
+// The canonical form of a path that may not exist yet: the nearest existing ancestor resolved, the rest appended.
+QString resolvedPath(const QString& p) {
+    QString abs = QDir::cleanPath(QFileInfo(p).absoluteFilePath());
+    QString rest;
+    while (!abs.isEmpty() && !QFileInfo::exists(abs)) {
+        const QFileInfo fi(abs);
+        rest = rest.isEmpty() ? fi.fileName() : fi.fileName() + "/" + rest;
+        const QString parent = fi.absolutePath();
+        if (parent == abs) break;
+        abs = parent;
+    }
+    const QString canon = QFileInfo(abs).canonicalFilePath();
+    const QString base = canon.isEmpty() ? abs : canon;
+    return rest.isEmpty() ? base : QDir::cleanPath(base + "/" + rest);
+}
+// Under a protected root (case-insensitive everywhere: a false match refuses, it never lets a run through).
+bool underRoot(const QString& path, const QString& root) {
+    const QString p = resolvedPath(path), r = resolvedPath(root);
+    return p.compare(r, Qt::CaseInsensitive) == 0 || p.startsWith(r.endsWith('/') ? r : r + "/", Qt::CaseInsensitive);
+}
+// Refusal before anything is written (FR-005): quiet window or protected path; empty = allowed.
+std::string genRunRefusal(const QString& out) {
+    const auto dirs = genTokenDirs();
+    for (const QString& d : dirs) {
+        const QString marker = QDir(d).filePath("quiet-window");
+        if (QFileInfo::exists(marker)) return "gen.quiet_window: " + marker.toStdString() + "; nothing was run";
+    }
+    if (!qEnvironmentVariable("MG_QUIET_WINDOW").isEmpty()) return "gen.quiet_window: MG_QUIET_WINDOW (test override); nothing was run";
+    std::vector<QString> roots;
+    if (qEnvironmentVariableIsSet("MG_PROTECTED_ROOTS")) {
+        for (const QString& r : qEnvironmentVariable("MG_PROTECTED_ROOTS").split(';', Qt::SkipEmptyParts)) roots.push_back(r.trimmed());
+    } else {
+        for (const QString& d : dirs)
+            for (const char* name : {"quiet-window", "protected-roots.txt"}) {
+                QFile f(QDir(d).filePath(name));
+                if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) continue;
+                while (!f.atEnd()) {
+                    const QString line = QString::fromUtf8(f.readLine()).trimmed();
+                    if (!line.isEmpty() && !line.startsWith('#') && QDir::isAbsolutePath(line)) roots.push_back(line);
+                }
+            }
+    }
+    const QString exe = g_genHooks.binaryPath.isEmpty() ? QCoreApplication::applicationFilePath() : g_genHooks.binaryPath;
+    for (const QString& r : roots) {
+        if (!out.isEmpty() && underRoot(out, r)) return "gen.protected_path: --out is under a protected root; nothing was run";
+        if (underRoot(exe, r)) return "gen.protected_path: the running executable is under a protected root; nothing was run";
+    }
+    return {};
+}
+
+const mcp::ToolRegistry& genRegistry() {
+    static const mcp::ToolRegistry registry = mcp::inAppRegistry();
+    return registry;
+}
+// The T arm's tools for one window, in the order the workflow offers them (the MG-374 evaluation tools, then the window
+// tools); a planted set replaces them in tests.
+std::vector<ai::ClientTool> genArmTools(std::shared_ptr<const Composition> base, const orch::StudyWindow& w, const orch::IngestScope& scope) {
+    if (g_genHooks.tools) return g_genHooks.tools(w.role);
+    auto tools = orch::critiqueClientTools(orch::CritiqueToolContext{base.get(), nullptr});
+    for (auto& t : tools) {
+        auto inner = t.handler;
+        t.handler = [base, inner](const Json& in) { return inner(in); };  // keeps the composition alive
+        t.identity = {"core_song_tool", t.definition.name, kCritiqueToolsBehaviourVersion, "analyze", "draft_branch"};
+    }
+    auto more = windowTools(genRegistry(), base, w, scope);
+    tools.insert(tools.end(), std::make_move_iterator(more.begin()), std::make_move_iterator(more.end()));
+    return tools;
+}
+std::string hexSha256(const QByteArray& bytes) { return QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex().toStdString(); }
+
+// The census of one build and setting (data-model.md "Census"); null Json on an internal error.
+Json buildGenCensus(const GenSettings& gs, const std::string& model, const std::string& effort, int maxTokens) {
+    auto refR = orch::offlineReference();
+    if (!refR.ok()) return Json();
+    const auto base = std::make_shared<const Composition>(refR.value());
+    const auto windows = orch::studyWindows(*base);
+    std::map<std::string, orch::StudyWindow> firstByRole;  // the fixed census window of each role: its first window
+    for (const auto& w : windows) firstByRole.emplace(w.role, w);
+    Json entries = Json::array(), notOffer = Json::array(), failed = Json::array();
+    auto fail = [&](const std::string& code, const std::string& limit, std::int64_t count, std::int64_t cap, const std::string& role,
+                    const std::string& stage, const std::string& tool) {
+        Json f = Json::object();
+        f["code"] = code;
+        f["limit"] = limit;
+        f["count"] = count;
+        f["cap"] = cap;
+        f["role"] = role;
+        f["stage"] = stage;
+        if (!tool.empty()) f["tool"] = tool;
+        failed.push(f);
+    };
+    for (const auto& [role, w] : firstByRole) {
+        const orch::IngestScope scope = orch::windowScope(*base, w);
+        for (const char* stage : {"critique", "draft", "repair"}) {  // sorted; the same tools at every stage (plan.md note)
+            const std::string st = stage;
+            const std::string text = st == "draft"    ? orch::windowRequestText(w, 0)
+                                     : st == "repair" ? orch::windowRequestText(w, 1, {"ingest.json"})
+                                                      : orch::windowRequestText(w, 1, {"critique.finding"});
+            const auto tools = genArmTools(base, w, scope);
+            std::set<std::string> names;
+            std::vector<const ai::ClientTool*> offer;
+            for (const auto& t : tools) {
+                std::string reason;
+                if (!names.insert(t.definition.name).second) reason = "duplicate_name";
+                else if (t.definition.strict) {
+                    const auto rep = ai::checkProviderSchema(t.definition.inputSchema);
+                    if (!rep.ok) reason = "not_projectable: " + rep.problems.front();
+                }
+                if (reason.empty()) {
+                    offer.push_back(&t);
+                    continue;
+                }
+                Json n = Json::object();
+                n["role"] = role;
+                n["stage"] = st;
+                n["name"] = t.definition.name;
+                n["reason"] = reason;
+                notOffer.push(n);
+                fail("gen.not_offerable", "offerable", 1, 0, role, st, t.definition.name);
+            }
+            ai::StructuredRequest req;
+            req.model = model;
+            req.system = windowSystemText(*base, w);
+            req.turns = {{"user", text, {}, {}}};
+            req.maxTokens = maxTokens;
+            for (const auto* t : offer) req.tools.push_back(t->definition);
+            const QByteArray body = qt::buildMessagesBody(req, QString::fromStdString(model), false, QString::fromStdString(effort));
+            const QJsonArray qtools = QJsonDocument::fromJson(body).object().value("tools").toArray();
+            auto parsed = Json::parse(body.toStdString());
+            if (!parsed.ok() || qtools.size() != static_cast<qsizetype>(offer.size())) return Json();
+            const Json& mbody = parsed.value();
+            const auto counts = ai::countGenRequest(mbody, body.size());
+            Json rows = Json::array();
+            for (std::size_t i = 0; i < offer.size(); ++i) {
+                const QJsonObject qt = qtools[static_cast<qsizetype>(i)].toObject();
+                const Json& schema = mbody["tools"].asArray()[i]["input_schema"];
+                const auto rep = ai::checkProviderSchema(schema);
+                const ai::ToolIdentity& id = offer[i]->identity;
+                Json r = Json::object();
+                r["name"] = qt.value("name").toString().toStdString();
+                r["source"] = id.source;
+                r["handler_entry"] = id.handlerEntry;
+                r["behaviour_version"] = id.behaviourVersion;
+                r["projected_schema_sha256"] = hexSha256(QJsonDocument(qt.value("input_schema").toObject()).toJson(QJsonDocument::Compact));
+                r["description_sha256"] = hexSha256(qt.value("description").toString().toUtf8());
+                r["handler_digest"] = ai::handlerDigest(id.source, id.handlerEntry, id.behaviourVersion);
+                r["side_effect"] = id.sideEffect;
+                r["snapshot_read"] = id.snapshotRead;
+                r["required_parameters"] = static_cast<std::int64_t>(schema["required"].isArray() ? schema["required"].size() : 0);
+                r["optional_parameters"] = rep.optionalParameters;
+                r["union_parameters"] = rep.unionParameters;
+                rows.push(r);
+            }
+            Json c = Json::object();
+            c["tools"] = counts.tools;
+            c["strict_tools"] = counts.strictTools;
+            c["optional_parameters"] = counts.optionalParameters;
+            c["union_parameters"] = counts.unionParameters;
+            c["request_bytes"] = counts.requestBytes;
+            Json e = Json::object();
+            e["role"] = role;
+            e["stage"] = st;
+            e["counts"] = c;
+            e["tools"] = rows;
+            entries.push(e);
+            for (const auto& f : ai::genCapFailures(counts, gs.caps)) fail(f.code, f.limit, f.count, f.cap, role, st, "");
+        }
+    }
+    Json settings = Json::object();
+    settings["variant"] = "tool_use";
+    settings["tool_subset"] = gs.toolSubset;
+    settings["tool_turns"] = gs.caps.turnBound;
+    settings["tool_result_bytes"] = gs.caps.resultBytes;
+    settings["request_bytes"] = gs.caps.requestBytes;
+    settings["model"] = model;
+    settings["effort"] = effort;
+    settings["max_tokens"] = maxTokens;
+    Json caps = Json::object();
+    caps["tools_per_role"] = gs.caps.toolsPerRole;
+    caps["strict_tools"] = gs.caps.strictTools;
+    caps["optional_parameters"] = gs.caps.optionalParameters;
+    caps["union_parameters"] = gs.caps.unionParameters;
+    caps["result_bytes"] = gs.caps.resultBytes;
+    caps["request_bytes"] = gs.caps.requestBytes;
+    caps["turn_bound"] = gs.caps.turnBound;
+    QFile exe(g_genHooks.binaryPath.isEmpty() ? QCoreApplication::applicationFilePath() : g_genHooks.binaryPath);
+    if (!exe.open(QIODevice::ReadOnly)) return Json();
+    QCryptographicHash h(QCryptographicHash::Sha256);
+    if (!h.addData(&exe)) return Json();
+    Json doc = Json::object();
+    doc["schema"] = "mg.gen.census/1";
+    doc["binary_sha256"] = h.result().toHex().toStdString();
+    doc["settings"] = settings;
+    doc["caps"] = caps;
+    doc["entries"] = entries;
+    doc["not_offerable"] = notOffer;
+    doc["failed_conditions"] = failed;
+    doc["census_sha256"] = ai::censusSha256(doc);
+    return doc;
+}
+
+// `real_validation gen-census --out FILE [--tool-subset gen-t] [--tool-turns N] [--request-bytes N]
+// [--tool-result-bytes N] [--model ID]`: no key, no chain, no send. Exit 0 written and every limit met, 5 written with a
+// failed condition, 7 refused before start (nothing written), 2 usage, 1 internal error (MG-1023 table).
+int cmdGenCensus(const Args& a) {
+    const QString out = a.get("out");
+    if (out.isEmpty()) {
+        std::fprintf(stderr, "usage: real_validation gen-census --out FILE [--tool-subset gen-t] [--tool-turns N] [--request-bytes N] "
+                             "[--tool-result-bytes N] [--model ID]\n");
+        return 2;
+    }
+    const auto gs = genSettingsFrom(a, true);
+    if (!gs) return 2;
+    if (const std::string refusal = genRunRefusal(out); !refusal.empty()) {
+        std::fprintf(stderr, "%s\n", refusal.c_str());
+        return 7;
+    }
+    const std::string model = a.get("model", "claude-opus-5-5").toStdString();
+    const Json doc = buildGenCensus(**gs, model, "low", 3000);
+    if (!doc.isObject()) {
+        std::fprintf(stderr, "gen.internal: the census request could not be built\n");
+        return 1;
+    }
+    QDir().mkpath(QFileInfo(out).absolutePath());
+    if (!writeFile(out, doc.dump() + "\n")) {
+        std::fprintf(stderr, "gen.internal: %s could not be written\n", out.toStdString().c_str());
+        return 1;
+    }
+    const auto& failed = doc["failed_conditions"].asArray();
+    std::printf("gen-census: %zu entries, %zu failed conditions, census_sha256 %s; nothing was sent\n", doc["entries"].size(), failed.size(),
+                doc["census_sha256"].asString().c_str());
+    for (const auto& f : failed)
+        std::printf("  %s: %s %lld > %lld (role %s, stage %s)\n", f["code"].asString().c_str(), f["limit"].asString().c_str(),
+                    static_cast<long long>(f["count"].asInt()), static_cast<long long>(f["cap"].asInt()), f["role"].asString().c_str(),
+                    f["stage"].asString().c_str());
+    return failed.empty() ? 0 : 5;
+}
+
+// GEN request gate (G2): serializes each request with the adapter's own body builder, checks it with
+// ai::checkGenRequest and refuses before the inner send. A request with only the first user turn starts a new attempt
+// (the window loop's first request), which resets the request index.
+class GenRequestGate : public ai::ModelProvider {
+public:
+    GenRequestGate(std::unique_ptr<ai::ModelProvider> owned, ai::ModelProvider* shared, ai::GenCaps caps, std::string effort)
+        : owned_(std::move(owned)), p_(owned_ ? owned_.get() : shared), caps_(caps), effort_(std::move(effort)) {}
+    std::string name() const override { return p_->name(); }
+    bool isMock() const override { return p_->isMock(); }
+    ai::ProviderCapabilities capabilities() const override { return p_->capabilities(); }
+    void cancel() override { p_->cancel(); }
+    void beginAttempt() { index_ = 0; }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        if (req.turns.size() <= 1) beginAttempt();
+        ++index_;
+        std::string role = "unknown", stage = "draft";
+        if (!req.turns.empty())
+            if (auto j = Json::parse(req.turns.front().text); j.ok() && j.value().isObject()) {
+                if (j.value()["role"].isString()) role = j.value()["role"].asString();
+                if (j.value().contains("repair")) stage = "repair";
+            }
+        const QByteArray body = qt::buildMessagesBody(req, QString::fromStdString(req.model), false, QString::fromStdString(effort_));
+        auto parsed = Json::parse(body.toStdString());
+        std::optional<ai::ProviderFailure> f =
+            parsed.ok() ? ai::checkGenRequest(parsed.value(), body.size(), caps_, role, stage, index_)
+                        : std::optional<ai::ProviderFailure>(ai::makeFailure(ai::FailureKind::InvalidRequest, "gen.request_bytes", "the serialized request could not be read"));
+        if (f) {
+            std::lock_guard<std::mutex> lk(g_genRun.m);
+            g_genRun.refusals.push_back(f->code);
+            if (g_genRun.adapterSendsAtFirstRefusal < 0) g_genRun.adapterSendsAtFirstRefusal = g_spy.adapterSends.load();
+            return ai::failedResponse(*this, *f);
+        }
+        return p_->send(req);
+    }
+
+private:
+    std::unique_ptr<ai::ModelProvider> owned_;
+    ai::ModelProvider* p_;
+    ai::GenCaps caps_;
+    std::string effort_;
+    int index_ = 0;
+};
+
 int cmdFullSong(const Args& a) {
     const QString outDir = a.get("out");
     const std::string provider = a.get("provider", "local").toStdString();
@@ -2323,6 +2700,14 @@ int cmdFullSong(const Args& a) {
     const bool mock = a.get("mock") == "yes";
     const std::string mockScript = a.get("mock-script", "ok").toStdString();
     if (mockScript != "ok" && mockScript != "local_fail") return 2;
+    // MG-1145: the GEN route (T arm of the tools study) only with --tool-subset gen-t on the tool_use variant.
+    const auto genOpt = genSettingsFrom(a, false);
+    if (!genOpt) return 2;
+    const std::optional<GenSettings> gen = *genOpt;
+    if (gen && variant != orch::WorkflowVariant::ToolUse) {
+        std::fprintf(stderr, "usage: --tool-subset gen-t needs --variant tool_use\n");
+        return 2;
+    }
 
     // MG-1078 (W01): --dry-run prices every provider window from the offline reference and stops before the workspace
     // store, the checkpoint, the chain and the wire log; nothing is sent (it was ignored before).
@@ -2370,6 +2755,41 @@ int cmdFullSong(const Args& a) {
         j["price_source"] = provider == "claude" ? std::string(kPriceSource) : std::string("local model, no price");
         if (g_spy.plantDryRunSend) plantedDryRunSend();
         return finishDryRun(outDir, j, cells, runWorst, reasons, provider, mock);
+    }
+
+    // MG-1145: a GEN run never starts in a quiet window or under a protected root (nothing written), and stops before its
+    // first send when its own census breaks a cap (FR-006: exit 7, no retry, no narrowed set).
+    Json genRecord;
+    if (gen) {
+        if (const std::string refusal = genRunRefusal(outDir); !refusal.empty()) {
+            std::fprintf(stderr, "%s\n", refusal.c_str());
+            return 7;
+        }
+        {
+            std::lock_guard<std::mutex> lk(g_genRun.m);
+            g_genRun.refusals.clear();
+            g_genRun.adapterSendsAtFirstRefusal = -1;
+        }
+        const Json census = buildGenCensus(*gen, model, a.get("effort", provider == "claude" ? "low" : "").toStdString(),
+                                           a.num("max-tokens", provider == "local" ? 8192 : 3000));
+        if (!census.isObject()) return 1;
+        genRecord = Json::object();
+        genRecord["settings"] = census["settings"];
+        genRecord["census_sha256"] = census["census_sha256"];
+        if (!census["failed_conditions"].asArray().empty()) {
+            const Json& f = census["failed_conditions"].asArray().front();
+            std::fprintf(stderr, "%s: %s %lld > %lld (role %s, stage %s); the run stopped before its first send\n", f["code"].asString().c_str(),
+                         f["limit"].asString().c_str(), static_cast<long long>(f["count"].asInt()), static_cast<long long>(f["cap"].asInt()),
+                         f["role"].asString().c_str(), f["stage"].asString().c_str());
+            Json out = Json::object();
+            out["command"] = "fullsong";
+            out["variant"] = variantName;
+            out["error"] = f["code"];
+            genRecord["failed_conditions"] = census["failed_conditions"];
+            out["gen"] = genRecord;
+            writeFile(QDir(outDir).filePath("result.json"), out.dump());
+            return 7;
+        }
     }
 
     // The study project is rebuilt by every process (a resumed run replays the saved answers into a fresh project).
@@ -2435,10 +2855,19 @@ int cmdFullSong(const Args& a) {
         for (const auto& k : selection.mid(5).split(',', Qt::SkipEmptyParts)) keys->insert(k.toStdString());
         o.providerWindows = [keys](const orch::StudyWindow& w) { return keys->count(w.key) > 0; };
     }
-    if (richTools)
+    if (richTools || gen)
         o.extraWindowTools = [](const ws::Snapshot& b, const orch::StudyWindow& w, const orch::IngestScope& scope) {
             return windowTools(registry, std::make_shared<const Composition>(b.envelope.score), w, scope);
         };
+    if (gen) {  // MG-1145: the turn bound and the result-byte bound of the GEN route
+        o.toolLoop.maxIterations = gen->caps.turnBound;
+        o.toolLoop.resultBoundBytes = static_cast<std::size_t>(gen->caps.resultBytes);
+    }
+    const std::string genEffort = cb.effort.toStdString();
+    auto gated = [&](std::unique_ptr<ai::ModelProvider> owned, ai::ModelProvider* shared) -> std::unique_ptr<ai::ModelProvider> {
+        if (!gen) return owned;
+        return std::make_unique<GenRequestGate>(std::move(owned), shared, gen->caps, genEffort);
+    };
     if (variant != orch::WorkflowVariant::Offline) {
         if (provider == "claude") {
             auto c = cb.build(remaining);
@@ -2451,7 +2880,9 @@ int cmdFullSong(const Args& a) {
             o.workers = 1;  // one pre-built chain (consent store is main-thread only), used by one worker at a time
             o.providers = [&]() -> std::unique_ptr<ai::ModelProvider> {
                 ai::ModelProvider* p = sharedReplay ? static_cast<ai::ModelProvider*>(sharedReplay.get()) : sharedChain.get();
-                auto w = std::make_unique<WindowContextProvider>(nullptr, p, reference, windows, model);
+                auto g = gated(nullptr, p);
+                auto w = g ? std::make_unique<WindowContextProvider>(std::move(g), nullptr, reference, windows, model)
+                           : std::make_unique<WindowContextProvider>(nullptr, p, reference, windows, model);
                 w->systemSuffix_ = systemSuffix;
                 return w;
             };
@@ -2463,8 +2894,8 @@ int cmdFullSong(const Args& a) {
                     ++buildFailures;
                     return nullptr;
                 }
-                auto owned = std::make_unique<ChainWithReplay>(std::move(c).take(), checkpoint, cb.wire, windowKeyOf);
-                auto w = std::make_unique<WindowContextProvider>(std::move(owned), nullptr, reference, windows, model);
+                std::unique_ptr<ai::ModelProvider> owned = std::make_unique<ChainWithReplay>(std::move(c).take(), checkpoint, cb.wire, windowKeyOf);
+                auto w = std::make_unique<WindowContextProvider>(gated(std::move(owned), nullptr), nullptr, reference, windows, model);
                 w->systemSuffix_ = systemSuffix;
                 return w;
             };
@@ -2513,9 +2944,19 @@ int cmdFullSong(const Args& a) {
     out["wire"] = wireSummary(*cb.wire);
     out["wire_log_totals"] = wireLogTotals(cb.wire->wireLog);
     out["checkpoint"] = checkpointSummary(checkpoint);
+    bool genCapBeforeFirstSend = false;
+    if (gen) {  // MG-1145: the gate's refusals are the stop reasons of their attempts
+        std::lock_guard<std::mutex> lk(g_genRun.m);
+        Json refusals = Json::array();
+        for (const auto& c : g_genRun.refusals) refusals.push(Json(c));
+        genRecord["refusals"] = refusals;
+        out["gen"] = genRecord;
+        genCapBeforeFirstSend = !g_genRun.refusals.empty() && g_genRun.refusals.front() == "gen.cap_exceeded" && g_genRun.adapterSendsAtFirstRefusal == 0;
+    }
     const std::string text = out.dump();
     writeFile(QDir(outDir).filePath("result.json"), text);
     std::printf("%s\n", text.c_str());
+    if (genCapBeforeFirstSend) return 7;
     return r.ok() && !cb.wire->halted ? 0 : 3;
 }
 
@@ -5613,8 +6054,8 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
     static const std::map<std::string, std::set<std::string>> rows = {
         {"resume", {"db", "effort", "key-file", "kill-ms", "kill-send", "kill-tool", "max-iterations", "max-tokens", "target", "timeout"}},
         {"resolve", {"ack", "actor", "billable", "choice", "db"}},
-        {"fullsong", {"check-draft", "checkpoint", "critique", "effort", "key-file", "max-tokens", "mock-script", "no-think", "repairs", "rich-tools",
-                      "target", "timeout", "windows", "work", "workers"}},
+        {"fullsong", {"check-draft", "checkpoint", "critique", "effort", "key-file", "max-tokens", "mock-script", "no-think", "repairs", "request-bytes",
+                      "rich-tools", "target", "timeout", "tool-result-bytes", "tool-subset", "tool-turns", "windows", "work", "workers"}},
         {"bench", {"a4", "arms", "checkpoint", "critique-budget", "effort", "keep-copy", "key-file", "max-tokens", "prompts", "repairs", "repo", "seeds",
                    "target", "timeout", "tool-iterations"}},
         {"connect", {"claude", "key-file", "local", "local-url", "pin-model"}},
@@ -5624,6 +6065,8 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
                         "local-timeout", "local-url", "mock-claude-limit-usd", "mock-script", "qwen-model", "resolve", "seeds", "stop-at", "target",
                         "timeout", "work"}},
         {"spend-total", {}},
+        // MG-1145: the census's whole row (it takes none of the common names: no key, share, provider, mock or dry run).
+        {"gen-census", {"model", "out", "request-bytes", "tool-result-bytes", "tool-subset", "tool-turns"}},
     };
     const auto it = rows.find(cmd);
     return it == rows.end() ? nullptr : &it->second;
@@ -5631,7 +6074,7 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
 const std::set<std::string>& optionNames() {
     static const std::set<std::string> k = [] {
         std::set<std::string> all = commonOptionNames();
-        for (const char* c : {"resume", "resolve", "fullsong", "bench", "connect", "aisong", "production", "spend-total"})
+        for (const char* c : {"resume", "resolve", "fullsong", "bench", "connect", "aisong", "production", "spend-total", "gen-census"})
             all.insert(commandRow(c)->begin(), commandRow(c)->end());
         return all;
     }();
@@ -5640,6 +6083,7 @@ const std::set<std::string>& optionNames() {
 std::set<std::string> optionNamesFor(const std::string& command) {
     const std::set<std::string>* row = commandRow(command);
     if (!row) return {};
+    if (command == "gen-census") return *row;  // MG-1145: strict row, no common names
     std::set<std::string> k = commonOptionNames();
     k.insert(row->begin(), row->end());
     return k;
@@ -5647,7 +6091,7 @@ std::set<std::string> optionNamesFor(const std::string& command) {
 
 int run(const QStringList& args) {
     if (args.size() < 2) {
-        std::fprintf(stderr, "usage: real_validation resume|resolve|fullsong|bench|connect|aisong|production|spend-total --key value ...\n");
+        std::fprintf(stderr, "usage: real_validation resume|resolve|fullsong|bench|connect|aisong|production|spend-total|gen-census --key value ...\n");
         return 2;
     }
     // MG-1078: the command's row of the option table (common names + the names that command reads); an unknown name, a
@@ -5680,6 +6124,7 @@ int run(const QStringList& args) {
         g_runSpend.reservedMicros = g_runSpend.spentMicros = 0;
     }
     if (cmd == "spend-total") return cmdSpendTotal(a);
+    if (cmd == "gen-census") return cmdGenCensus(a);  // MG-1145: no authorization, share, key or chain; writes one file
     if (const int code = authorizationGate(a, cmd); code != 0) return code;
     if (const int code = resolveShare(a); code != 0) return code;
     RingRunLock ringLock;
@@ -5871,6 +6316,71 @@ std::string wireSendEcho(const QStringList& options, const std::string& system, 
     return resp.ok ? std::string("ok") : resp.failure.code;
 }
 void setAuthorizationClock(std::optional<std::optional<std::int64_t>> utcMillis) { g_testClock = utcMillis; }
+void plantGenTools(std::function<std::vector<mg::ai::ClientTool>(const std::string& role)> tools) { g_genHooks.tools = std::move(tools); }
+void setCensusBinaryPath(const QString& path) { g_genHooks.binaryPath = path; }
+void setBuildTokenDir(std::optional<QString> dir) { g_genHooks.tokenDir = std::move(dir); }
+GenGateProbe genGateProbe(const mg::ai::GenCaps& caps, int loopIterations, std::size_t resultBoundBytes, std::size_t resultBytes, std::size_t systemBytes) {
+    // A scripted tool-capable mock (never a transport) that always asks for probe_tool; the gate sits in front of it as on
+    // the GEN route, and the loop runs with the GEN result bound.
+    class AlwaysToolUse : public ai::ModelProvider {
+    public:
+        explicit AlwaysToolUse(GenGateProbe& p) : p_(p) {}
+        std::string name() const override { return "gen-probe-mock"; }
+        bool isMock() const override { return true; }
+        ai::ProviderCapabilities capabilities() const override {
+            auto c = ai::claudeCapabilities();
+            c.toolUse = true;
+            return c;
+        }
+        void cancel() override {}
+        ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+            ++p_.innerSends;
+            if (!r.turns.empty())
+                for (const auto& tr : r.turns.back().toolResults) p_.toolResults.push_back((tr.isError ? "error: " : "ok: ") + tr.content.substr(0, 200));
+            ai::StructuredResponse out;
+            out.providerName = name();
+            out.providerKind = ai::ProviderKind::Claude;
+            out.isMock = true;
+            out.model = r.model;
+            out.ok = true;
+            out.usage.reported = true;
+            out.toolCalls = {ai::ToolCall{"probe-" + std::to_string(p_.innerSends), "probe_tool", Json::object()}};
+            out.stopReason = ai::StopReason::ToolUse;
+            out.stopReasonRaw = "tool_use";
+            return out;
+        }
+
+    private:
+        GenGateProbe& p_;
+    };
+    GenGateProbe probe;
+    {
+        std::lock_guard<std::mutex> lk(g_genRun.m);
+        g_genRun.refusals.clear();
+        g_genRun.adapterSendsAtFirstRefusal = -1;
+    }
+    AlwaysToolUse inner(probe);
+    GenRequestGate gate(nullptr, &inner, caps, "low");
+    ai::StructuredRequest req;
+    req.model = "claude-opus-5-5";
+    req.system = std::string(systemBytes, 's');
+    req.turns = {{"user", R"({"role":"probe_role","task":"probe@1-8"})", {}, {}}};
+    req.maxTokens = 1024;
+    Json schema = Json::object();
+    schema["type"] = "object";
+    schema["properties"] = Json::object();
+    schema["required"] = Json::array();
+    schema["additionalProperties"] = false;
+    const std::string big(resultBytes, 'r');
+    std::vector<ai::ClientTool> tools{{{"probe_tool", "Returns a planted result (probe).", schema, true}, [big](const Json&) { return ai::ToolOutcome{true, big}; }}};
+    ai::ToolLoopOptions opts;
+    opts.maxIterations = loopIterations;
+    opts.resultBoundBytes = resultBoundBytes;
+    const auto res = ai::runToolLoop(gate, req, tools, opts);
+    probe.code = res.ok ? "ok" : res.failure.code;
+    probe.requests = res.iterations;
+    return probe;
+}
 bool providerPinRefuses(const std::string& runProvider, const std::string& runModel, bool requestReachesClaude, const std::string& requestModel) {
     return pinRefuses(runProvider, runModel, requestReachesClaude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible, requestModel);
 }
