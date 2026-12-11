@@ -64,11 +64,15 @@ shows the link; no CMake or test file changes.
 
 1. **Given** a mapping line from a stable test key to a requirement id, **When** the docs build runs, **Then** the
    requirement shows that test as a verifier.
-2. **Given** a mapping line whose test key matches no test in the result files of the chosen run, **When** the adapter
-   runs, **Then** it reports "unmapped test: unknown test key" naming the line.
-3. **Given** a mapping line naming a requirement id that is not in the manual, **When** the adapter runs, **Then** it
+2. **Given** a mapping line whose test key is absent from a configuration whose results in the chosen run are complete
+   (every shard the manifest lists is present), **When** the adapter runs, **Then** it reports "unknown test key"
+   naming the line.
+3. **Given** a test in the chosen run's results that no mapping line names, **When** the adapter runs, **Then** it
+   lists it as an "unmapped test" notice in the coverage summary (a notice, not a failure, since most tests are not
+   mapped in the first waves).
+4. **Given** a mapping line naming a requirement id that is not in the manual, **When** the adapter runs, **Then** it
    reports "unknown requirement id" naming the line and the id.
-4. **Given** two lines that map the same test key to the same requirement, **When** the adapter runs, **Then** it
+5. **Given** two lines that map the same test key to the same requirement, **When** the adapter runs, **Then** it
    reports the duplicate.
 
 ---
@@ -124,7 +128,8 @@ MG-1172 gains the tool only on pass.
 - A result file with external entities or an oversized document: the adapter refuses it (bounded, safe reading).
 - Result text that holds absolute paths, captured output or other machine detail: stripped from anything shown in the
   manual.
-- No run named: the adapter shows every mapped test as "unavailable" and the build still succeeds.
+- No run named, or a run with no artifacts: the adapter shows every mapped test as "unavailable", adds a notice naming
+  the reason, and the build still succeeds.
 
 ## Requirements *(mandatory)*
 
@@ -137,19 +142,24 @@ MG-1172 gains the tool only on pass.
 - **FR-003**: The adapter (`docs.py trace`) MUST read only the JUnit result files and manifest summaries of one exact
   product CI run named by its run id in `manual/trace/run.txt`, fetched by the separate `fetch-results` step into
   `build/docs-inputs/run-<id>/` (or given locally with `--results DIR`); it MUST NOT run, build or schedule any test.
+  `build/docs-inputs/` is on the MG-1173 input allowlist. `fetch-results` and MG-1172's wheel `fetch` are the only steps
+  that download, both started on purpose; the `build` and `trace` steps never download.
 - **FR-004**: The adapter MUST work on a derived copy and MUST leave the original result files byte-identical.
-- **FR-005**: The adapter MUST report: a mapping line with an unknown test key, a mapping line with an unknown
+- **FR-005**: The adapter MUST report as findings: a mapping line with an unknown test key (absent from a
+  configuration whose results in the run are complete), a mapping line with an unknown
   requirement id, a duplicate mapping line, two results for one key in one run, and a result file whose revision,
-  configuration or source does not match its manifest.
+  configuration or source does not match its manifest. It MUST list every test in the run's results that no mapping
+  line names as an "unmapped test" notice in the coverage summary, without failing.
 - **FR-006**: For each mapped test the view MUST show one of passed, failed, skipped, disabled, retried, unknown,
-  unavailable (no result in the run) or stale (the run's revision is not the commit being built; the view shows both
+  unavailable (no result because no run is named, the run has no artifacts, or the key's configuration or shard is
+  missing from the run) or stale (the run's revision is not the commit being built; the view shows both
   revisions and how many commits behind), with the run's revision and
   configuration; unavailable and stale MUST never be shown as passed.
 - **FR-007**: The adapter MUST refuse any result file over 50 MiB or with a document type or entity declaration, and MUST strip absolute paths and captured output from anything shown.
 - **FR-008**: Sphinx-Test-Reports MUST be added to the MG-1172 lock only after its fixture pilot passes RP-228's
   criteria; the pilot result MUST be recorded either way.
-- **FR-009**: The feature MUST ship planted fixtures for: an unmapped (unknown) test key, an unknown requirement id, a
-  duplicate mapping line, a missing result, a stale result and a mismatched result file.
+- **FR-009**: The feature MUST ship 7 planted fixtures: an unknown test key, an unmapped test, an unknown requirement
+  id, a duplicate mapping line, a missing result (missing shard), a stale result and a mismatched result file.
 - **FR-010**: The adapter MUST run only in the docs environment and the docs CI job and MUST NOT write the ledgers or
   any product file.
 
@@ -165,8 +175,8 @@ MG-1172 gains the tool only on pass.
 
 ### Measurable Outcomes
 
-- **SC-001**: Each of the 6 planted fixtures of FR-009 produces its own finding or status (unknown key, unknown id,
-  duplicate, unavailable, stale, mismatch).
+- **SC-001**: Each of the 7 planted fixtures of FR-009 produces its own finding, notice or status (unknown key,
+  unmapped-test notice, unknown id, duplicate, unavailable, stale, mismatch).
 - **SC-002**: 0 mapped tests with no result or an older result are shown as passed.
 - **SC-003**: 0 changes to CTest registration, labels, properties, CMake files or test sources in the feature's diff.
 - **SC-004**: The original result files' digests are equal before and after the adapter runs.

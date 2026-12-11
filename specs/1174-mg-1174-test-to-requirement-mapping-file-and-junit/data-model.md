@@ -20,5 +20,6 @@
   behind).
 
 ## Trace finding
+- Notices (never failures): unmapped-test, no-run, no-artifacts.
 - source (map line or result file), kind (unknown-key, unknown-id, duplicate-line, duplicate-result, mismatch,
   refused-file), plain message.

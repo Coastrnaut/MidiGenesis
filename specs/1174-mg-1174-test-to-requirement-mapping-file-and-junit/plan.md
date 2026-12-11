@@ -38,7 +38,7 @@ allowlist); the product workflows' existing per-shard JUnit artifacts and manife
 byte-identical); FR-006 (unavailable and stale never shown as pass); FR-007 (50 MiB limit, no document type or entity
 declarations); FR-010 (no ledger or product writes)
 
-**Scale/Scope**: a few hundred mapping lines in the first pilot subsystem; 6 planted fixtures
+**Scale/Scope**: a few hundred mapping lines in the first pilot subsystem; 7 planted fixtures
 
 ## Constitution Check
 
@@ -46,7 +46,7 @@ declarations); FR-010 (no ledger or product writes)
 |---|---|---|
 | I Native toolchains | PASS (named exception) | docs Python adapter only; product test tooling unchanged |
 | II Offline default | PASS | only the explicit `fetch-results` step in docs CI downloads, from this repository's own CI |
-| V Test-first evidence | PASS | 6 planted fixtures |
+| V Test-first evidence | PASS | 7 planted fixtures |
 | VI Honest measurement | PASS | missing and stale results never shown as pass |
 | VII Provenance and privacy | PASS | originals unchanged; paths and captured output stripped |
 
@@ -61,7 +61,7 @@ specs/1174-mg-1174-test-to-requirement-mapping-file-and-junit/
 manual/trace/test-map.tsv
 manual/trace/run.txt
 manual/_env/docs.py                (adds fetch-results and trace steps)
-manual/_env/fixtures/trace/{unknown-key/, unknown-id/, duplicate-line/, missing-result/, stale-result/, mismatch/}
+manual/_env/fixtures/trace/{unknown-key/, unmapped-test/, unknown-id/, duplicate-line/, missing-result/, stale-result/, mismatch/}
 .github/workflows/docs-ci.yml      (adds the fetch-results step before build)
 ```
 
