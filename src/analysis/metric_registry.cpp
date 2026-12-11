@@ -4,6 +4,7 @@
 // unchanged in analysis.cpp; this file only describes and snapshots it. Later families append specs.
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/metric_catalog.h"
+#include "midigenesis/core/call_guard.h"
 
 #include <algorithm>
 #include <cmath>
@@ -248,7 +249,7 @@ const std::vector<CardOverride>& cardOverrides() {
         {"melody.interval_entropy", EvidenceStatus::Unchecked, "",
          "X6 misassigned it to the should-drop list (it rises under a pitch shuffle, as an entropy should; docs/lab/paper/experiments.md X6); no known-groups pass recorded"},
         {"rhythm.accent_alignment", EvidenceStatus::Unchecked, "",
-         "X6 misassigned it to the should-drop list (a rhythm metric; docs/lab/paper/deviations.md item 10); not invariant to velocity scaling x0.82 in X6 (13 of 24 pieces moved more than 0.05)"},
+         "X6 misassigned it to the should-drop list (a rhythm metric; docs/lab/paper/deviations.md item 10); not invariant to velocity scaling x0.82 in X6 (13 of 24 pieces moved more than 0.05): velocity scaling moves the value toward 0.5 and changes it by more than 0.05 whenever the on-beat minus off-beat mean velocity gap exceeds 17.8 (MG-1058 relation: does not move away from 0.5); the clamp hides changes once the gap reaches 32; drum tracks are included in both means; in 6/8 the eighth grid has no off-beat notes and gives 0.5 with confidence 0.2"},
         {"interval.gap_fill", EvidenceStatus::Unchecked, "",
          "not measurable through the CLI in X6 (39 of 110 metrics reported; docs/lab/paper/deviations.md item 5); no check recorded"},
     };
@@ -334,6 +335,8 @@ namespace detail {
 // MG-272: the values of one round-2 family, computed exactly as computeExtendedMetrics computes it (same
 // settings read from the composition). The audio family is not dispatched (it renders the whole piece).
 std::vector<MetricValue> computeFamilyMetrics(const Composition& c, const std::string& family) {
+    // MG-1146: the seam-frozen families are guarded at their callers (see computeExtendedMetrics).
+    if ((family == "pitch" || family == "interval" || family == "seam") && core::guardMetricFamily(family)) return {};
     if (family == "pitch") return computePitchMetrics(c);
     if (family == "interval") return computeIntervalMetrics(c);
     if (family == "harmony.ext") return computeHarmonicMetrics(c, harmonicSettingsFrom(c));
@@ -351,9 +354,16 @@ std::vector<MetricValue> computeFamilyMetrics(const Composition& c, const std::s
 }
 }  // namespace detail
 
+// MG-1146: the pitch, interval and seam families are guarded here, at their callers, because their sources are under
+// the seam-contract freeze (tests/r6/seams/seam_contract_frozen.cmake); every other family guards its own entry.
+namespace {
+bool deniedInGenCall(const char* family) { return core::guardMetricFamily(family); }
+}  // namespace
+
 std::vector<MetricValue> computeExtendedMetrics(const Composition& c) {
-    std::vector<MetricValue> out = detail::computePitchMetrics(c);  // MG-258
-    for (auto& v : detail::computeIntervalMetrics(c)) out.push_back(std::move(v));  // MG-259
+    std::vector<MetricValue> out = deniedInGenCall("pitch") ? std::vector<MetricValue>{} : detail::computePitchMetrics(c);  // MG-258
+    if (!deniedInGenCall("interval"))
+        for (auto& v : detail::computeIntervalMetrics(c)) out.push_back(std::move(v));  // MG-259
     for (auto& v : detail::computeHarmonicMetrics(c, harmonicSettingsFrom(c))) out.push_back(std::move(v));  // MG-260
     for (auto& v : detail::computeVoiceMetrics(c)) out.push_back(std::move(v));  // MG-261
     for (auto& v : detail::computeTensionMetrics(c)) out.push_back(std::move(v));  // MG-262
@@ -365,7 +375,8 @@ std::vector<MetricValue> computeExtendedMetrics(const Composition& c) {
     for (auto& v : detail::computeExpressiveMetrics(c)) out.push_back(std::move(v));  // MG-268
     for (auto& v : detail::computeAudioMetrics(c)) out.push_back(std::move(v));  // MG-269
     for (auto& v : detail::computeSongMetrics(c)) out.push_back(std::move(v));   // MG-623
-    for (auto& v : detail::computeSeamMetrics(c)) out.push_back(std::move(v));   // MG-756
+    if (!deniedInGenCall("seam"))
+        for (auto& v : detail::computeSeamMetrics(c)) out.push_back(std::move(v));   // MG-756
     return out;
 }
 

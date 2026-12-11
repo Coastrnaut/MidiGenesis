@@ -1,0 +1,8263 @@
+{
+ "schema": "mg.oracle.stats.parity_cases/1",
+ "note": "MG-1048 three-way parity cases: every MG-721 reference case of the 13 oracle methods with an MG-721 file, plus R7 captures and test_stats_parity synthetic cases. One product call per entry; rows map product result paths to oracle fields. Bootstrap rows compare the estimate only: the product exports no resample indices (research R10). bca_ci and hodges_lehmann_ci have no product counterpart rows (PROTOCOL.md Not in the oracle). MG-1083j: association rows of spearman, mann_whitney_auc, cliffs_delta, cluster_mean_t, cohen_kappa; mcnemar_odds_ratio and newcombe_unpaired_score rows on the paired and independent proportion entries; a power group (design_effect, effective_n); spearman bootstrap row compares the estimate only. MG-1083k: paired permutation rows (exact branch, at most 16 non-zero differences; the sampled branch is not compared, research R10), power rows of power_mcnemar and the wilson, newcombe and spearman half-widths, association known-groups rows (estimate only, research R10). MG-1129: the product's default paired rows compare with newcombe_paired_score_m8 (Newcombe 1998 method 8, plain phi); newcombe_m10/* entries call the command with newcombe_method 10 and compare with newcombe_paired_score (method 10, corrected phi), phi included.",
+ "planted": [
+  {
+   "group": "paired",
+   "entry": "wilcoxon/diffs_0",
+   "path": "test_result/p_two_sided",
+   "value": 0.5123
+  },
+  {
+   "group": "proportion",
+   "entry": "binomial/k7_n20_p0.5",
+   "path": "binomial/p_two_sided",
+   "value": 0.5123
+  },
+  {
+   "group": "adjust",
+   "entry": "holm/family_0",
+   "path": "rows/0/adjusted_p",
+   "value": 0.777
+  },
+  {
+   "group": "bootstrap",
+   "entry": "percentile/six_units_mean",
+   "path": "row/estimate",
+   "value": 9.75
+  },
+  {
+   "group": "association",
+   "entry": "icc/shrout_fleiss_1979",
+   "path": "row/estimate",
+   "value": 0.0123
+  },
+  {
+   "group": "association",
+   "entry": "spearman/ties",
+   "path": "estimate",
+   "value": 0.5
+  },
+  {
+   "group": "association",
+   "entry": "cluster_mean_t/clusters_0",
+   "path": "test/p_greater",
+   "value": 0.0201
+  },
+  {
+   "group": "proportion",
+   "entry": "r7/proportion-paired",
+   "path": "odds_ratio/estimate",
+   "value": 3.6
+  },
+  {
+   "group": "proportion",
+   "entry": "r7/proportion-independent",
+   "path": "risk_difference/estimate",
+   "value": 0.36
+  },
+  {
+   "group": "power",
+   "entry": "design_effect/m17_icc03",
+   "path": "row/value",
+   "value": 5.9
+  },
+  {
+   "group": "paired",
+   "entry": "permutation/exact_branch",
+   "path": "test_result/p_two_sided",
+   "value": 0.0478515625
+  },
+  {
+   "group": "power",
+   "entry": "power_mcnemar/two_sided_n26",
+   "path": "row/power",
+   "value": 0.6301
+  },
+  {
+   "group": "power",
+   "entry": "spearman_halfwidth/n30_rho03",
+   "path": "row/value",
+   "value": 0.3391
+  },
+  {
+   "group": "association",
+   "entry": "known_groups/auc_songs",
+   "path": "known_groups/auc/estimate",
+   "value": 0.76
+  }
+ ],
+ "entries": [
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "wilcoxon/diffs_0",
+   "source": "MG-721 wilcoxon_signed_rank_exact",
+   "params": {
+    "diffs": [
+     1.5,
+     -0.5,
+     2.0,
+     3.1,
+     0.7,
+     -1.2,
+     2.2,
+     1.1,
+     0.9,
+     1.8
+    ]
+   },
+   "rows": [
+    {
+     "method": "wilcoxon_signed_rank_exact",
+     "args": {
+      "diffs": [
+       1.5,
+       -0.5,
+       2.0,
+       3.1,
+       0.7,
+       -1.2,
+       2.2,
+       1.1,
+       0.9,
+       1.8
+      ]
+     },
+     "fields": {
+      "w_plus": {
+       "path": "test_result/w_plus",
+       "tol": "exact"
+      },
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "test_result/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "test_result/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilcoxon/diffs_0"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "wilcoxon/diffs_1",
+   "source": "MG-721 wilcoxon_signed_rank_exact",
+   "params": {
+    "diffs": [
+     2,
+     2,
+     -1,
+     3,
+     0,
+     1,
+     1,
+     -2,
+     4
+    ]
+   },
+   "rows": [
+    {
+     "method": "wilcoxon_signed_rank_exact",
+     "args": {
+      "diffs": [
+       2,
+       2,
+       -1,
+       3,
+       0,
+       1,
+       1,
+       -2,
+       4
+      ]
+     },
+     "fields": {
+      "w_plus": {
+       "path": "test_result/w_plus",
+       "tol": "exact"
+      },
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "test_result/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "test_result/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilcoxon/diffs_1"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "wilcoxon/diffs_2",
+   "source": "MG-721 wilcoxon_signed_rank_exact",
+   "params": {
+    "diffs": [
+     -0.3,
+     -1.1,
+     -0.4,
+     -2.0,
+     0.6,
+     -0.9,
+     -1.5
+    ]
+   },
+   "rows": [
+    {
+     "method": "wilcoxon_signed_rank_exact",
+     "args": {
+      "diffs": [
+       -0.3,
+       -1.1,
+       -0.4,
+       -2.0,
+       0.6,
+       -0.9,
+       -1.5
+      ]
+     },
+     "fields": {
+      "w_plus": {
+       "path": "test_result/w_plus",
+       "tol": "exact"
+      },
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "test_result/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "test_result/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilcoxon/diffs_2"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "wilcoxon/diffs_3",
+   "source": "MG-721 wilcoxon_signed_rank_exact",
+   "params": {
+    "diffs": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "rows": [
+    {
+     "method": "wilcoxon_signed_rank_exact",
+     "args": {
+      "diffs": [
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     "fields": {
+      "w_plus": {
+       "path": "test_result/w_plus",
+       "tol": "exact"
+      },
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "test_result/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "test_result/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilcoxon/diffs_3"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "sign/diffs_9_6pos",
+   "source": "MG-721 sign_test",
+   "params": {
+    "diffs": [
+     1,
+     2,
+     -1,
+     3,
+     0,
+     4,
+     5,
+     -2,
+     1
+    ],
+    "test": "sign"
+   },
+   "rows": [
+    {
+     "method": "sign_test",
+     "args": {
+      "diffs": [
+       1,
+       2,
+       -1,
+       3,
+       0,
+       4,
+       5,
+       -2,
+       1
+      ]
+     },
+     "fields": {
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "test_result/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "test_result/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "sign/diffs_9_6pos"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "sign/diffs_4_1pos",
+   "source": "MG-721 sign_test",
+   "params": {
+    "diffs": [
+     -1,
+     -2,
+     -3,
+     1
+    ],
+    "test": "sign"
+   },
+   "rows": [
+    {
+     "method": "sign_test",
+     "args": {
+      "diffs": [
+       -1,
+       -2,
+       -3,
+       1
+      ]
+     },
+     "fields": {
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "test_result/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "test_result/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "sign/diffs_4_1pos"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "sign/diffs_6_6pos",
+   "source": "MG-721 sign_test",
+   "params": {
+    "diffs": [
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ],
+    "test": "sign"
+   },
+   "rows": [
+    {
+     "method": "sign_test",
+     "args": {
+      "diffs": [
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5
+      ]
+     },
+     "fields": {
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "test_result/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "test_result/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "sign/diffs_6_6pos"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "sign/diffs_4_1pos",
+   "source": "MG-721 sign_test",
+   "params": {
+    "diffs": [
+     1,
+     -1,
+     0,
+     0
+    ],
+    "test": "sign"
+   },
+   "rows": [
+    {
+     "method": "sign_test",
+     "args": {
+      "diffs": [
+       1,
+       -1,
+       0,
+       0
+      ]
+     },
+     "fields": {
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "test_result/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "test_result/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "sign/diffs_4_1pos"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "hl/diffs_0",
+   "source": "MG-721 hodges_lehmann",
+   "params": {
+    "diffs": [
+     1.5,
+     -0.5,
+     2.0,
+     3.1,
+     0.7,
+     -1.2,
+     2.2,
+     1.1
+    ],
+    "hl": true,
+    "resamples": 2000
+   },
+   "rows": [
+    {
+     "method": "hodges_lehmann",
+     "args": {
+      "diffs": [
+       1.5,
+       -0.5,
+       2.0,
+       3.1,
+       0.7,
+       -1.2,
+       2.2,
+       1.1
+      ]
+     },
+     "fields": {
+      "estimate": {
+       "path": "hl/estimate",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "hl/diffs_0"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "hl/diffs_1",
+   "source": "MG-721 hodges_lehmann",
+   "params": {
+    "diffs": [
+     0,
+     2,
+     2,
+     -1,
+     3,
+     0,
+     5
+    ],
+    "hl": true,
+    "resamples": 2000
+   },
+   "rows": [
+    {
+     "method": "hodges_lehmann",
+     "args": {
+      "diffs": [
+       0,
+       2,
+       2,
+       -1,
+       3,
+       0,
+       5
+      ]
+     },
+     "fields": {
+      "estimate": {
+       "path": "hl/estimate",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "hl/diffs_1"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "hl/diffs_2",
+   "source": "MG-721 hodges_lehmann",
+   "params": {
+    "diffs": [
+     4.0
+    ],
+    "hl": true,
+    "resamples": 2000
+   },
+   "rows": [
+    {
+     "method": "hodges_lehmann",
+     "args": {
+      "diffs": [
+       4.0
+      ]
+     },
+     "fields": {
+      "estimate": {
+       "path": "hl/estimate",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "hl/diffs_2"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "synthetic/ties_zeros_hl",
+   "source": "synthetic (test_stats_parity paired_cases)",
+   "params": {
+    "diffs": [
+     0.5,
+     -0.5,
+     0.5,
+     0.0,
+     1.0,
+     -1.0,
+     1.0,
+     0.0,
+     0.25,
+     2.0,
+     -0.25,
+     0.5
+    ],
+    "hl": true,
+    "resamples": 2000
+   },
+   "rows": [
+    {
+     "method": "wilcoxon_signed_rank_exact",
+     "args": {
+      "diffs": [
+       0.5,
+       -0.5,
+       0.5,
+       0.0,
+       1.0,
+       -1.0,
+       1.0,
+       0.0,
+       0.25,
+       2.0,
+       -0.25,
+       0.5
+      ]
+     },
+     "fields": {
+      "w_plus": {
+       "path": "test_result/w_plus",
+       "tol": "exact"
+      },
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "test_result/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "test_result/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/ties_zeros_hl/wilcoxon_signed_rank_exact"
+    },
+    {
+     "method": "hodges_lehmann",
+     "args": {
+      "diffs": [
+       0.5,
+       -0.5,
+       0.5,
+       0.0,
+       1.0,
+       -1.0,
+       1.0,
+       0.0,
+       0.25,
+       2.0,
+       -0.25,
+       0.5
+      ]
+     },
+     "fields": {
+      "estimate": {
+       "path": "hl/estimate",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/ties_zeros_hl/hodges_lehmann"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "synthetic/pratt_greater",
+   "source": "synthetic (test_stats_parity paired_cases)",
+   "params": {
+    "diffs": [
+     0.5,
+     -0.5,
+     0.5,
+     0.0,
+     1.0,
+     -1.0,
+     1.0,
+     0.0,
+     0.25,
+     2.0,
+     -0.25,
+     0.5
+    ],
+    "zero_method": "pratt",
+    "alternative": "greater"
+   },
+   "rows": [
+    {
+     "method": "wilcoxon_signed_rank_exact",
+     "args": {
+      "diffs": [
+       0.5,
+       -0.5,
+       0.5,
+       0.0,
+       1.0,
+       -1.0,
+       1.0,
+       0.0,
+       0.25,
+       2.0,
+       -0.25,
+       0.5
+      ],
+      "zero_method": "pratt"
+     },
+     "fields": {
+      "w_plus": {
+       "path": "test_result/w_plus",
+       "tol": "exact"
+      },
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "test_result/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "test_result/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/pratt_greater"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "synthetic/sign_ties",
+   "source": "synthetic",
+   "params": {
+    "diffs": [
+     0.5,
+     -0.5,
+     0.5,
+     0.0,
+     1.0,
+     -1.0,
+     1.0,
+     0.0,
+     0.25,
+     2.0,
+     -0.25,
+     0.5
+    ],
+    "test": "sign"
+   },
+   "rows": [
+    {
+     "method": "sign_test",
+     "args": {
+      "diffs": [
+       0.5,
+       -0.5,
+       0.5,
+       0.0,
+       1.0,
+       -1.0,
+       1.0,
+       0.0,
+       0.25,
+       2.0,
+       -0.25,
+       0.5
+      ]
+     },
+     "fields": {
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "test_result/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "test_result/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/sign_ties"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "r7/paired-wilcoxon",
+   "source": "R7 capture paired-wilcoxon (cases/paired.txt)",
+   "params": {
+    "diffs": [
+     0.4,
+     -0.1,
+     0.7,
+     0.2,
+     0.0,
+     0.5,
+     0.9,
+     -0.3,
+     0.6,
+     0.25
+    ],
+    "hl": true,
+    "resamples": 2000
+   },
+   "rows": [
+    {
+     "method": "wilcoxon_signed_rank_exact",
+     "args": {
+      "diffs": [
+       0.4,
+       -0.1,
+       0.7,
+       0.2,
+       0.0,
+       0.5,
+       0.9,
+       -0.3,
+       0.6,
+       0.25
+      ]
+     },
+     "fields": {
+      "w_plus": {
+       "path": "test_result/w_plus",
+       "tol": "exact"
+      },
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "test_result/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "test_result/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "r7/paired-wilcoxon/wilcoxon_signed_rank_exact"
+    },
+    {
+     "method": "hodges_lehmann",
+     "args": {
+      "diffs": [
+       0.4,
+       -0.1,
+       0.7,
+       0.2,
+       0.0,
+       0.5,
+       0.9,
+       -0.3,
+       0.6,
+       0.25
+      ]
+     },
+     "fields": {
+      "estimate": {
+       "path": "hl/estimate",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "r7/paired-wilcoxon/hodges_lehmann"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "binomial/k7_n20_p0.5",
+   "source": "MG-721 exact_binomial",
+   "params": {
+    "k": 7,
+    "n": 20,
+    "p0": 0.5
+   },
+   "rows": [
+    {
+     "method": "exact_binomial",
+     "args": {
+      "k": 7,
+      "n": 20,
+      "p0": 0.5
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "binomial/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "binomial/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "binomial/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "binomial/k7_n20_p0.5/exact_binomial"
+    },
+    {
+     "method": "clopper_pearson_ci",
+     "args": {
+      "k": 7,
+      "n": 20
+     },
+     "fields": {
+      "low": {
+       "path": "clopper_pearson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "clopper_pearson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "binomial/k7_n20_p0.5/clopper_pearson_ci"
+    },
+    {
+     "method": "wilson_ci",
+     "args": {
+      "k": 7,
+      "n": 20
+     },
+     "fields": {
+      "low": {
+       "path": "wilson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "wilson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "binomial/k7_n20_p0.5/wilson_ci"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "binomial/k3_n25_p0.05",
+   "source": "MG-721 exact_binomial",
+   "params": {
+    "k": 3,
+    "n": 25,
+    "p0": 0.05
+   },
+   "rows": [
+    {
+     "method": "exact_binomial",
+     "args": {
+      "k": 3,
+      "n": 25,
+      "p0": 0.05
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "binomial/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "binomial/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "binomial/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "binomial/k3_n25_p0.05/exact_binomial"
+    },
+    {
+     "method": "clopper_pearson_ci",
+     "args": {
+      "k": 3,
+      "n": 25
+     },
+     "fields": {
+      "low": {
+       "path": "clopper_pearson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "clopper_pearson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "binomial/k3_n25_p0.05/clopper_pearson_ci"
+    },
+    {
+     "method": "wilson_ci",
+     "args": {
+      "k": 3,
+      "n": 25
+     },
+     "fields": {
+      "low": {
+       "path": "wilson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "wilson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "binomial/k3_n25_p0.05/wilson_ci"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "binomial/k18_n20_p0.7",
+   "source": "MG-721 exact_binomial",
+   "params": {
+    "k": 18,
+    "n": 20,
+    "p0": 0.7
+   },
+   "rows": [
+    {
+     "method": "exact_binomial",
+     "args": {
+      "k": 18,
+      "n": 20,
+      "p0": 0.7
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "binomial/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "binomial/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "binomial/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "binomial/k18_n20_p0.7/exact_binomial"
+    },
+    {
+     "method": "clopper_pearson_ci",
+     "args": {
+      "k": 18,
+      "n": 20
+     },
+     "fields": {
+      "low": {
+       "path": "clopper_pearson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "clopper_pearson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "binomial/k18_n20_p0.7/clopper_pearson_ci"
+    },
+    {
+     "method": "wilson_ci",
+     "args": {
+      "k": 18,
+      "n": 20
+     },
+     "fields": {
+      "low": {
+       "path": "wilson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "wilson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "binomial/k18_n20_p0.7/wilson_ci"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "binomial/k0_n10_p0.2",
+   "source": "MG-721 exact_binomial",
+   "params": {
+    "k": 0,
+    "n": 10,
+    "p0": 0.2
+   },
+   "rows": [
+    {
+     "method": "exact_binomial",
+     "args": {
+      "k": 0,
+      "n": 10,
+      "p0": 0.2
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "binomial/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "binomial/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "binomial/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "binomial/k0_n10_p0.2/exact_binomial"
+    },
+    {
+     "method": "clopper_pearson_ci",
+     "args": {
+      "k": 0,
+      "n": 10
+     },
+     "fields": {
+      "low": {
+       "path": "clopper_pearson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "clopper_pearson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "binomial/k0_n10_p0.2/clopper_pearson_ci"
+    },
+    {
+     "method": "wilson_ci",
+     "args": {
+      "k": 0,
+      "n": 10
+     },
+     "fields": {
+      "low": {
+       "path": "wilson/0",
+       "tol": "exact"
+      },
+      "high": {
+       "path": "wilson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "binomial/k0_n10_p0.2/wilson_ci"
+    },
+    {
+     "method": "rule_of_three",
+     "args": {
+      "events": 0,
+      "n": 10
+     },
+     "fields": {
+      "upper": {
+       "path": "rule_of_three/upper",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "binomial/k0_n10_p0.2/rule_of_three"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "binomial/k10_n10_p0.5",
+   "source": "MG-721 exact_binomial",
+   "params": {
+    "k": 10,
+    "n": 10,
+    "p0": 0.5
+   },
+   "rows": [
+    {
+     "method": "exact_binomial",
+     "args": {
+      "k": 10,
+      "n": 10,
+      "p0": 0.5
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "binomial/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "binomial/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "binomial/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "binomial/k10_n10_p0.5/exact_binomial"
+    },
+    {
+     "method": "clopper_pearson_ci",
+     "args": {
+      "k": 10,
+      "n": 10
+     },
+     "fields": {
+      "low": {
+       "path": "clopper_pearson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "clopper_pearson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "binomial/k10_n10_p0.5/clopper_pearson_ci"
+    },
+    {
+     "method": "wilson_ci",
+     "args": {
+      "k": 10,
+      "n": 10
+     },
+     "fields": {
+      "low": {
+       "path": "wilson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "wilson/1",
+       "tol": "exact"
+      }
+     },
+     "name": "binomial/k10_n10_p0.5/wilson_ci"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "wilson/k81_n263",
+   "source": "MG-721 wilson_ci",
+   "params": {
+    "k": 81,
+    "n": 263
+   },
+   "rows": [
+    {
+     "method": "exact_binomial",
+     "args": {
+      "k": 81,
+      "n": 263
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "binomial/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "binomial/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "binomial/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson/k81_n263/exact_binomial"
+    },
+    {
+     "method": "clopper_pearson_ci",
+     "args": {
+      "k": 81,
+      "n": 263
+     },
+     "fields": {
+      "low": {
+       "path": "clopper_pearson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "clopper_pearson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson/k81_n263/clopper_pearson_ci"
+    },
+    {
+     "method": "wilson_ci",
+     "args": {
+      "k": 81,
+      "n": 263
+     },
+     "fields": {
+      "low": {
+       "path": "wilson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "wilson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson/k81_n263/wilson_ci"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "wilson/k15_n148",
+   "source": "MG-721 wilson_ci",
+   "params": {
+    "k": 15,
+    "n": 148
+   },
+   "rows": [
+    {
+     "method": "exact_binomial",
+     "args": {
+      "k": 15,
+      "n": 148
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "binomial/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "binomial/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "binomial/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson/k15_n148/exact_binomial"
+    },
+    {
+     "method": "clopper_pearson_ci",
+     "args": {
+      "k": 15,
+      "n": 148
+     },
+     "fields": {
+      "low": {
+       "path": "clopper_pearson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "clopper_pearson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson/k15_n148/clopper_pearson_ci"
+    },
+    {
+     "method": "wilson_ci",
+     "args": {
+      "k": 15,
+      "n": 148
+     },
+     "fields": {
+      "low": {
+       "path": "wilson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "wilson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson/k15_n148/wilson_ci"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "wilson/k0_n20",
+   "source": "MG-721 wilson_ci",
+   "params": {
+    "k": 0,
+    "n": 20
+   },
+   "rows": [
+    {
+     "method": "exact_binomial",
+     "args": {
+      "k": 0,
+      "n": 20
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "binomial/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "binomial/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "binomial/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson/k0_n20/exact_binomial"
+    },
+    {
+     "method": "clopper_pearson_ci",
+     "args": {
+      "k": 0,
+      "n": 20
+     },
+     "fields": {
+      "low": {
+       "path": "clopper_pearson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "clopper_pearson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson/k0_n20/clopper_pearson_ci"
+    },
+    {
+     "method": "wilson_ci",
+     "args": {
+      "k": 0,
+      "n": 20
+     },
+     "fields": {
+      "low": {
+       "path": "wilson/0",
+       "tol": "exact"
+      },
+      "high": {
+       "path": "wilson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson/k0_n20/wilson_ci"
+    },
+    {
+     "method": "rule_of_three",
+     "args": {
+      "events": 0,
+      "n": 20
+     },
+     "fields": {
+      "upper": {
+       "path": "rule_of_three/upper",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson/k0_n20/rule_of_three"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "wilson/k20_n20",
+   "source": "MG-721 wilson_ci",
+   "params": {
+    "k": 20,
+    "n": 20
+   },
+   "rows": [
+    {
+     "method": "exact_binomial",
+     "args": {
+      "k": 20,
+      "n": 20
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "binomial/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "binomial/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "binomial/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson/k20_n20/exact_binomial"
+    },
+    {
+     "method": "clopper_pearson_ci",
+     "args": {
+      "k": 20,
+      "n": 20
+     },
+     "fields": {
+      "low": {
+       "path": "clopper_pearson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "clopper_pearson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson/k20_n20/clopper_pearson_ci"
+    },
+    {
+     "method": "wilson_ci",
+     "args": {
+      "k": 20,
+      "n": 20
+     },
+     "fields": {
+      "low": {
+       "path": "wilson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "wilson/1",
+       "tol": "exact"
+      }
+     },
+     "name": "wilson/k20_n20/wilson_ci"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "wilson/k40_n80",
+   "source": "MG-721 wilson_ci",
+   "params": {
+    "k": 40,
+    "n": 80
+   },
+   "rows": [
+    {
+     "method": "exact_binomial",
+     "args": {
+      "k": 40,
+      "n": 80
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "binomial/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "binomial/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "binomial/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson/k40_n80/exact_binomial"
+    },
+    {
+     "method": "clopper_pearson_ci",
+     "args": {
+      "k": 40,
+      "n": 80
+     },
+     "fields": {
+      "low": {
+       "path": "clopper_pearson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "clopper_pearson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson/k40_n80/clopper_pearson_ci"
+    },
+    {
+     "method": "wilson_ci",
+     "args": {
+      "k": 40,
+      "n": 80
+     },
+     "fields": {
+      "low": {
+       "path": "wilson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "wilson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson/k40_n80/wilson_ci"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "rule_of_three/zero_in_30",
+   "source": "MG-721 rule_of_three",
+   "params": {
+    "k": 0,
+    "n": 30
+   },
+   "rows": [
+    {
+     "method": "exact_binomial",
+     "args": {
+      "k": 0,
+      "n": 30
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "binomial/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "binomial/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "binomial/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "rule_of_three/zero_in_30/exact_binomial"
+    },
+    {
+     "method": "clopper_pearson_ci",
+     "args": {
+      "k": 0,
+      "n": 30
+     },
+     "fields": {
+      "low": {
+       "path": "clopper_pearson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "clopper_pearson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "rule_of_three/zero_in_30/clopper_pearson_ci"
+    },
+    {
+     "method": "wilson_ci",
+     "args": {
+      "k": 0,
+      "n": 30
+     },
+     "fields": {
+      "low": {
+       "path": "wilson/0",
+       "tol": "exact"
+      },
+      "high": {
+       "path": "wilson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "rule_of_three/zero_in_30/wilson_ci"
+    },
+    {
+     "method": "rule_of_three",
+     "args": {
+      "events": 0,
+      "n": 30
+     },
+     "fields": {
+      "upper": {
+       "path": "rule_of_three/upper",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "rule_of_three/zero_in_30/rule_of_three"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "rule_of_three/zero_in_300",
+   "source": "MG-721 rule_of_three",
+   "params": {
+    "k": 0,
+    "n": 300
+   },
+   "rows": [
+    {
+     "method": "exact_binomial",
+     "args": {
+      "k": 0,
+      "n": 300
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "binomial/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "binomial/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "binomial/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "rule_of_three/zero_in_300/exact_binomial"
+    },
+    {
+     "method": "clopper_pearson_ci",
+     "args": {
+      "k": 0,
+      "n": 300
+     },
+     "fields": {
+      "low": {
+       "path": "clopper_pearson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "clopper_pearson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "rule_of_three/zero_in_300/clopper_pearson_ci"
+    },
+    {
+     "method": "wilson_ci",
+     "args": {
+      "k": 0,
+      "n": 300
+     },
+     "fields": {
+      "low": {
+       "path": "wilson/0",
+       "tol": "exact"
+      },
+      "high": {
+       "path": "wilson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "rule_of_three/zero_in_300/wilson_ci"
+    },
+    {
+     "method": "rule_of_three",
+     "args": {
+      "events": 0,
+      "n": 300
+     },
+     "fields": {
+      "upper": {
+       "path": "rule_of_three/upper",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "rule_of_three/zero_in_300/rule_of_three"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "rule_of_three/events_observed",
+   "source": "MG-721 rule_of_three",
+   "params": {
+    "k": 0,
+    "n": 30
+   },
+   "rows": [
+    {
+     "method": "exact_binomial",
+     "args": {
+      "k": 0,
+      "n": 30
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "binomial/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "binomial/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "binomial/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "rule_of_three/events_observed/exact_binomial"
+    },
+    {
+     "method": "clopper_pearson_ci",
+     "args": {
+      "k": 0,
+      "n": 30
+     },
+     "fields": {
+      "low": {
+       "path": "clopper_pearson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "clopper_pearson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "rule_of_three/events_observed/clopper_pearson_ci"
+    },
+    {
+     "method": "wilson_ci",
+     "args": {
+      "k": 0,
+      "n": 30
+     },
+     "fields": {
+      "low": {
+       "path": "wilson/0",
+       "tol": "exact"
+      },
+      "high": {
+       "path": "wilson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "rule_of_three/events_observed/wilson_ci"
+    },
+    {
+     "method": "rule_of_three",
+     "args": {
+      "events": 0,
+      "n": 30
+     },
+     "fields": {
+      "upper": {
+       "path": "rule_of_three/upper",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "rule_of_three/events_observed/rule_of_three"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "rule_of_three/no_units",
+   "source": "MG-721 rule_of_three",
+   "params": {
+    "k": 0,
+    "n": 0
+   },
+   "rows": [
+    {
+     "method": "exact_binomial",
+     "args": {
+      "k": 0,
+      "n": 0
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "binomial/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "binomial/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "binomial/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "rule_of_three/no_units/exact_binomial"
+    },
+    {
+     "method": "clopper_pearson_ci",
+     "args": {
+      "k": 0,
+      "n": 0
+     },
+     "fields": {
+      "low": {
+       "path": "clopper_pearson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "clopper_pearson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "rule_of_three/no_units/clopper_pearson_ci"
+    },
+    {
+     "method": "wilson_ci",
+     "args": {
+      "k": 0,
+      "n": 0
+     },
+     "fields": {
+      "low": {
+       "path": "wilson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "wilson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "rule_of_three/no_units/wilson_ci"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "mcnemar/b9_c2_two_sided",
+   "source": "MG-721 exact_mcnemar",
+   "params": {
+    "a": 3,
+    "b": 9,
+    "c": 2,
+    "d": 4,
+    "alternative": "two-sided"
+   },
+   "rows": [
+    {
+     "method": "exact_mcnemar",
+     "args": {
+      "b": 9,
+      "c": 2,
+      "alternative": "two-sided"
+     },
+     "fields": {
+      "p": {
+       "path": "mcnemar/p",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b9_c2_two_sided/exact_mcnemar"
+    },
+    {
+     "method": "newcombe_paired_score_m8",
+     "args": {
+      "a": 3,
+      "b": 9,
+      "c": 2,
+      "d": 4
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b9_c2_two_sided/newcombe_paired_score_m8"
+    },
+    {
+     "method": "mcnemar_odds_ratio",
+     "args": {
+      "b": 9,
+      "c": 2
+     },
+     "fields": {
+      "estimate": {
+       "path": "odds_ratio/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "odds_ratio/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "odds_ratio/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b9_c2_two_sided/odds_ratio"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "mcnemar/b9_c2_greater",
+   "source": "MG-721 exact_mcnemar",
+   "params": {
+    "a": 3,
+    "b": 9,
+    "c": 2,
+    "d": 4,
+    "alternative": "greater"
+   },
+   "rows": [
+    {
+     "method": "exact_mcnemar",
+     "args": {
+      "b": 9,
+      "c": 2,
+      "alternative": "greater"
+     },
+     "fields": {
+      "p": {
+       "path": "mcnemar/p",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b9_c2_greater/exact_mcnemar"
+    },
+    {
+     "method": "newcombe_paired_score_m8",
+     "args": {
+      "a": 3,
+      "b": 9,
+      "c": 2,
+      "d": 4
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b9_c2_greater/newcombe_paired_score_m8"
+    },
+    {
+     "method": "mcnemar_odds_ratio",
+     "args": {
+      "b": 9,
+      "c": 2
+     },
+     "fields": {
+      "estimate": {
+       "path": "odds_ratio/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "odds_ratio/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "odds_ratio/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b9_c2_greater/odds_ratio"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "mcnemar/b5_c5_two_sided",
+   "source": "MG-721 exact_mcnemar",
+   "params": {
+    "a": 3,
+    "b": 5,
+    "c": 5,
+    "d": 4,
+    "alternative": "two-sided"
+   },
+   "rows": [
+    {
+     "method": "exact_mcnemar",
+     "args": {
+      "b": 5,
+      "c": 5,
+      "alternative": "two-sided"
+     },
+     "fields": {
+      "p": {
+       "path": "mcnemar/p",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b5_c5_two_sided/exact_mcnemar"
+    },
+    {
+     "method": "newcombe_paired_score_m8",
+     "args": {
+      "a": 3,
+      "b": 5,
+      "c": 5,
+      "d": 4
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b5_c5_two_sided/newcombe_paired_score_m8"
+    },
+    {
+     "method": "mcnemar_odds_ratio",
+     "args": {
+      "b": 5,
+      "c": 5
+     },
+     "fields": {
+      "estimate": {
+       "path": "odds_ratio/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "odds_ratio/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "odds_ratio/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b5_c5_two_sided/odds_ratio"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "mcnemar/b5_c5_greater",
+   "source": "MG-721 exact_mcnemar",
+   "params": {
+    "a": 3,
+    "b": 5,
+    "c": 5,
+    "d": 4,
+    "alternative": "greater"
+   },
+   "rows": [
+    {
+     "method": "exact_mcnemar",
+     "args": {
+      "b": 5,
+      "c": 5,
+      "alternative": "greater"
+     },
+     "fields": {
+      "p": {
+       "path": "mcnemar/p",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b5_c5_greater/exact_mcnemar"
+    },
+    {
+     "method": "newcombe_paired_score_m8",
+     "args": {
+      "a": 3,
+      "b": 5,
+      "c": 5,
+      "d": 4
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b5_c5_greater/newcombe_paired_score_m8"
+    },
+    {
+     "method": "mcnemar_odds_ratio",
+     "args": {
+      "b": 5,
+      "c": 5
+     },
+     "fields": {
+      "estimate": {
+       "path": "odds_ratio/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "odds_ratio/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "odds_ratio/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b5_c5_greater/odds_ratio"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "mcnemar/b0_c7_two_sided",
+   "source": "MG-721 exact_mcnemar",
+   "params": {
+    "a": 3,
+    "b": 0,
+    "c": 7,
+    "d": 4,
+    "alternative": "two-sided"
+   },
+   "rows": [
+    {
+     "method": "exact_mcnemar",
+     "args": {
+      "b": 0,
+      "c": 7,
+      "alternative": "two-sided"
+     },
+     "fields": {
+      "p": {
+       "path": "mcnemar/p",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b0_c7_two_sided/exact_mcnemar"
+    },
+    {
+     "method": "newcombe_paired_score_m8",
+     "args": {
+      "a": 3,
+      "b": 0,
+      "c": 7,
+      "d": 4
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b0_c7_two_sided/newcombe_paired_score_m8"
+    },
+    {
+     "method": "mcnemar_odds_ratio",
+     "args": {
+      "b": 0,
+      "c": 7
+     },
+     "fields": {
+      "estimate": {
+       "path": "odds_ratio/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "odds_ratio/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "odds_ratio/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b0_c7_two_sided/odds_ratio"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "mcnemar/b0_c7_greater",
+   "source": "MG-721 exact_mcnemar",
+   "params": {
+    "a": 3,
+    "b": 0,
+    "c": 7,
+    "d": 4,
+    "alternative": "greater"
+   },
+   "rows": [
+    {
+     "method": "exact_mcnemar",
+     "args": {
+      "b": 0,
+      "c": 7,
+      "alternative": "greater"
+     },
+     "fields": {
+      "p": {
+       "path": "mcnemar/p",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b0_c7_greater/exact_mcnemar"
+    },
+    {
+     "method": "newcombe_paired_score_m8",
+     "args": {
+      "a": 3,
+      "b": 0,
+      "c": 7,
+      "d": 4
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b0_c7_greater/newcombe_paired_score_m8"
+    },
+    {
+     "method": "mcnemar_odds_ratio",
+     "args": {
+      "b": 0,
+      "c": 7
+     },
+     "fields": {
+      "estimate": {
+       "path": "odds_ratio/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "odds_ratio/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "odds_ratio/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b0_c7_greater/odds_ratio"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "mcnemar/b12_c3_two_sided",
+   "source": "MG-721 exact_mcnemar",
+   "params": {
+    "a": 3,
+    "b": 12,
+    "c": 3,
+    "d": 4,
+    "alternative": "two-sided"
+   },
+   "rows": [
+    {
+     "method": "exact_mcnemar",
+     "args": {
+      "b": 12,
+      "c": 3,
+      "alternative": "two-sided"
+     },
+     "fields": {
+      "p": {
+       "path": "mcnemar/p",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b12_c3_two_sided/exact_mcnemar"
+    },
+    {
+     "method": "newcombe_paired_score_m8",
+     "args": {
+      "a": 3,
+      "b": 12,
+      "c": 3,
+      "d": 4
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b12_c3_two_sided/newcombe_paired_score_m8"
+    },
+    {
+     "method": "mcnemar_odds_ratio",
+     "args": {
+      "b": 12,
+      "c": 3
+     },
+     "fields": {
+      "estimate": {
+       "path": "odds_ratio/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "odds_ratio/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "odds_ratio/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b12_c3_two_sided/odds_ratio"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "mcnemar/b12_c3_greater",
+   "source": "MG-721 exact_mcnemar",
+   "params": {
+    "a": 3,
+    "b": 12,
+    "c": 3,
+    "d": 4,
+    "alternative": "greater"
+   },
+   "rows": [
+    {
+     "method": "exact_mcnemar",
+     "args": {
+      "b": 12,
+      "c": 3,
+      "alternative": "greater"
+     },
+     "fields": {
+      "p": {
+       "path": "mcnemar/p",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b12_c3_greater/exact_mcnemar"
+    },
+    {
+     "method": "newcombe_paired_score_m8",
+     "args": {
+      "a": 3,
+      "b": 12,
+      "c": 3,
+      "d": 4
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b12_c3_greater/newcombe_paired_score_m8"
+    },
+    {
+     "method": "mcnemar_odds_ratio",
+     "args": {
+      "b": 12,
+      "c": 3
+     },
+     "fields": {
+      "estimate": {
+       "path": "odds_ratio/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "odds_ratio/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "odds_ratio/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "mcnemar/b12_c3_greater/odds_ratio"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "fisher/fisher_tea_tasting",
+   "source": "MG-721 fisher_exact",
+   "params": {
+    "k1": 3,
+    "n1": 4,
+    "k2": 1,
+    "n2": 4
+   },
+   "rows": [
+    {
+     "method": "fisher_exact",
+     "args": {
+      "a": 3,
+      "b": 1,
+      "c": 1,
+      "d": 3
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "fisher/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "fisher/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "fisher/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "fisher/fisher_tea_tasting"
+    },
+    {
+     "method": "newcombe_unpaired_score",
+     "args": {
+      "k1": 3,
+      "n1": 4,
+      "k2": 1,
+      "n2": 4
+     },
+     "fields": {
+      "estimate": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "fisher/fisher_tea_tasting/risk_difference"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "fisher/table_8_2_1_5",
+   "source": "MG-721 fisher_exact",
+   "params": {
+    "k1": 8,
+    "n1": 10,
+    "k2": 1,
+    "n2": 6
+   },
+   "rows": [
+    {
+     "method": "fisher_exact",
+     "args": {
+      "a": 8,
+      "b": 2,
+      "c": 1,
+      "d": 5
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "fisher/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "fisher/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "fisher/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "fisher/table_8_2_1_5"
+    },
+    {
+     "method": "newcombe_unpaired_score",
+     "args": {
+      "k1": 8,
+      "n1": 10,
+      "k2": 1,
+      "n2": 6
+     },
+     "fields": {
+      "estimate": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "fisher/table_8_2_1_5/risk_difference"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "fisher/table_0_5_6_1",
+   "source": "MG-721 fisher_exact",
+   "params": {
+    "k1": 0,
+    "n1": 5,
+    "k2": 6,
+    "n2": 7
+   },
+   "rows": [
+    {
+     "method": "fisher_exact",
+     "args": {
+      "a": 0,
+      "b": 5,
+      "c": 6,
+      "d": 1
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "fisher/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "fisher/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "fisher/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "fisher/table_0_5_6_1"
+    },
+    {
+     "method": "newcombe_unpaired_score",
+     "args": {
+      "k1": 0,
+      "n1": 5,
+      "k2": 6,
+      "n2": 7
+     },
+     "fields": {
+      "estimate": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "fisher/table_0_5_6_1/risk_difference"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "fisher/table_2_7_8_2",
+   "source": "MG-721 fisher_exact",
+   "params": {
+    "k1": 2,
+    "n1": 9,
+    "k2": 8,
+    "n2": 10
+   },
+   "rows": [
+    {
+     "method": "fisher_exact",
+     "args": {
+      "a": 2,
+      "b": 7,
+      "c": 8,
+      "d": 2
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "fisher/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "fisher/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "fisher/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "fisher/table_2_7_8_2"
+    },
+    {
+     "method": "newcombe_unpaired_score",
+     "args": {
+      "k1": 2,
+      "n1": 9,
+      "k2": 8,
+      "n2": 10
+     },
+     "fields": {
+      "estimate": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "fisher/table_2_7_8_2/risk_difference"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "fisher/table_4_0_0_4",
+   "source": "MG-721 fisher_exact",
+   "params": {
+    "k1": 4,
+    "n1": 4,
+    "k2": 0,
+    "n2": 4
+   },
+   "rows": [
+    {
+     "method": "fisher_exact",
+     "args": {
+      "a": 4,
+      "b": 0,
+      "c": 0,
+      "d": 4
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "fisher/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "fisher/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "fisher/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "fisher/table_4_0_0_4"
+    },
+    {
+     "method": "newcombe_unpaired_score",
+     "args": {
+      "k1": 4,
+      "n1": 4,
+      "k2": 0,
+      "n2": 4
+     },
+     "fields": {
+      "estimate": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "fisher/table_4_0_0_4/risk_difference"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "r7/proportion-single",
+   "source": "R7 capture proportion-single",
+   "params": {
+    "k": 3,
+    "n": 10
+   },
+   "rows": [
+    {
+     "method": "exact_binomial",
+     "args": {
+      "k": 3,
+      "n": 10
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "binomial/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "binomial/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "binomial/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "r7/proportion-single/exact_binomial"
+    },
+    {
+     "method": "clopper_pearson_ci",
+     "args": {
+      "k": 3,
+      "n": 10
+     },
+     "fields": {
+      "low": {
+       "path": "clopper_pearson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "clopper_pearson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "r7/proportion-single/clopper_pearson_ci"
+    },
+    {
+     "method": "wilson_ci",
+     "args": {
+      "k": 3,
+      "n": 10
+     },
+     "fields": {
+      "low": {
+       "path": "wilson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "wilson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "r7/proportion-single/wilson_ci"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "synthetic/n200_level_90",
+   "source": "synthetic (test_stats_parity proportion_cases)",
+   "params": {
+    "k": 37,
+    "n": 200,
+    "p0": 0.25,
+    "level": 0.9
+   },
+   "rows": [
+    {
+     "method": "exact_binomial",
+     "args": {
+      "k": 37,
+      "n": 200,
+      "p0": 0.25
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "binomial/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "binomial/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "binomial/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/n200_level_90/exact_binomial"
+    },
+    {
+     "method": "clopper_pearson_ci",
+     "args": {
+      "k": 37,
+      "n": 200,
+      "level": 0.9
+     },
+     "fields": {
+      "low": {
+       "path": "clopper_pearson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "clopper_pearson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/n200_level_90/clopper_pearson_ci"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "synthetic/n1000_less",
+   "source": "synthetic (test_stats_parity proportion_cases)",
+   "params": {
+    "k": 480,
+    "n": 1000,
+    "alternative": "less"
+   },
+   "rows": [
+    {
+     "method": "exact_binomial",
+     "args": {
+      "k": 480,
+      "n": 1000
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "binomial/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "binomial/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "binomial/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/n1000_less/exact_binomial"
+    },
+    {
+     "method": "clopper_pearson_ci",
+     "args": {
+      "k": 480,
+      "n": 1000
+     },
+     "fields": {
+      "low": {
+       "path": "clopper_pearson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "clopper_pearson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/n1000_less/clopper_pearson_ci"
+    },
+    {
+     "method": "wilson_ci",
+     "args": {
+      "k": 480,
+      "n": 1000
+     },
+     "fields": {
+      "low": {
+       "path": "wilson/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "wilson/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/n1000_less/wilson_ci"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "r7/proportion-paired",
+   "source": "R7 capture proportion-paired",
+   "params": {
+    "a": 10,
+    "b": 7,
+    "c": 2,
+    "d": 11
+   },
+   "rows": [
+    {
+     "method": "exact_mcnemar",
+     "args": {
+      "b": 7,
+      "c": 2,
+      "alternative": "two-sided"
+     },
+     "fields": {
+      "p": {
+       "path": "mcnemar/p",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "r7/proportion-paired/exact_mcnemar"
+    },
+    {
+     "method": "newcombe_paired_score_m8",
+     "args": {
+      "a": 10,
+      "b": 7,
+      "c": 2,
+      "d": 11
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "r7/proportion-paired/newcombe_paired_score_m8"
+    },
+    {
+     "method": "mcnemar_odds_ratio",
+     "args": {
+      "b": 7,
+      "c": 2
+     },
+     "fields": {
+      "estimate": {
+       "path": "odds_ratio/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "odds_ratio/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "odds_ratio/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "r7/proportion-paired/odds_ratio"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "synthetic/paired_c0_level_90",
+   "source": "synthetic (test_stats_parity proportion_cases)",
+   "params": {
+    "a": 4,
+    "b": 5,
+    "c": 0,
+    "d": 3,
+    "level": 0.9,
+    "alternative": "greater"
+   },
+   "rows": [
+    {
+     "method": "exact_mcnemar",
+     "args": {
+      "b": 5,
+      "c": 0,
+      "alternative": "greater"
+     },
+     "fields": {
+      "p": {
+       "path": "mcnemar/p",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/paired_c0_level_90"
+    },
+    {
+     "method": "mcnemar_odds_ratio",
+     "args": {
+      "b": 5,
+      "c": 0,
+      "level": 0.9
+     },
+     "fields": {
+      "estimate": {
+       "path": "odds_ratio/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "odds_ratio/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "odds_ratio/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/paired_c0_level_90/odds_ratio"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "synthetic/paired_large",
+   "source": "synthetic (test_stats_parity proportion_cases)",
+   "params": {
+    "a": 900,
+    "b": 260,
+    "c": 205,
+    "d": 1100
+   },
+   "rows": [
+    {
+     "method": "exact_mcnemar",
+     "args": {
+      "b": 260,
+      "c": 205,
+      "alternative": "two-sided"
+     },
+     "fields": {
+      "p": {
+       "path": "mcnemar/p",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/paired_large/exact_mcnemar"
+    },
+    {
+     "method": "newcombe_paired_score_m8",
+     "args": {
+      "a": 900,
+      "b": 260,
+      "c": 205,
+      "d": 1100
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/paired_large/newcombe_paired_score_m8"
+    },
+    {
+     "method": "mcnemar_odds_ratio",
+     "args": {
+      "b": 260,
+      "c": 205
+     },
+     "fields": {
+      "estimate": {
+       "path": "odds_ratio/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "odds_ratio/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "odds_ratio/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/paired_large/odds_ratio"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "r7/proportion-independent",
+   "source": "synthetic (test_stats_parity proportion_cases)",
+   "params": {
+    "k1": 12,
+    "n1": 20,
+    "k2": 5,
+    "n2": 20
+   },
+   "rows": [
+    {
+     "method": "fisher_exact",
+     "args": {
+      "a": 12,
+      "b": 8,
+      "c": 5,
+      "d": 15
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "fisher/p_two_sided",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "fisher/p_greater",
+       "tol": "rel:1e-12"
+      },
+      "p_less": {
+       "path": "fisher/p_less",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "r7/proportion-independent"
+    },
+    {
+     "method": "newcombe_unpaired_score",
+     "args": {
+      "k1": 12,
+      "n1": 20,
+      "k2": 5,
+      "n2": 20
+     },
+     "fields": {
+      "estimate": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "r7/proportion-independent/risk_difference"
+    }
+   ]
+  },
+  {
+   "group": "adjust",
+   "command": "adjust",
+   "name": "holm/family_0",
+   "source": "MG-721 holm",
+   "params": {
+    "correction": "holm",
+    "p": [
+     0.01,
+     0.04,
+     0.03,
+     0.005
+    ]
+   },
+   "rows": [
+    {
+     "method": "holm",
+     "args": {
+      "p": [
+       0.01,
+       0.04,
+       0.03,
+       0.005
+      ]
+     },
+     "fields": {
+      "adjusted_p": {
+       "path": "rows/*/adjusted_p",
+       "tol": "rel:1e-12"
+      },
+      "rejected": {
+       "path": "count:rows/*/rejected",
+       "tol": "exact"
+      }
+     },
+     "name": "holm/family_0"
+    }
+   ]
+  },
+  {
+   "group": "adjust",
+   "command": "adjust",
+   "name": "holm/family_1",
+   "source": "MG-721 holm",
+   "params": {
+    "correction": "holm",
+    "p": [
+     0.2,
+     0.001,
+     0.049,
+     0.5,
+     0.012
+    ]
+   },
+   "rows": [
+    {
+     "method": "holm",
+     "args": {
+      "p": [
+       0.2,
+       0.001,
+       0.049,
+       0.5,
+       0.012
+      ]
+     },
+     "fields": {
+      "adjusted_p": {
+       "path": "rows/*/adjusted_p",
+       "tol": "rel:1e-12"
+      },
+      "rejected": {
+       "path": "count:rows/*/rejected",
+       "tol": "exact"
+      }
+     },
+     "name": "holm/family_1"
+    }
+   ]
+  },
+  {
+   "group": "adjust",
+   "command": "adjust",
+   "name": "bh/benjamini_hochberg_1995",
+   "source": "MG-721 bh_fdr",
+   "params": {
+    "correction": "bh",
+    "p": [
+     0.0001,
+     0.0004,
+     0.0019,
+     0.0095,
+     0.0201,
+     0.0278,
+     0.0298,
+     0.0344,
+     0.0459,
+     0.324,
+     0.4262,
+     0.5719,
+     0.6528,
+     0.759,
+     1.0
+    ]
+   },
+   "rows": [
+    {
+     "method": "bh_fdr",
+     "args": {
+      "p": [
+       0.0001,
+       0.0004,
+       0.0019,
+       0.0095,
+       0.0201,
+       0.0278,
+       0.0298,
+       0.0344,
+       0.0459,
+       0.324,
+       0.4262,
+       0.5719,
+       0.6528,
+       0.759,
+       1.0
+      ]
+     },
+     "fields": {
+      "adjusted_p": {
+       "path": "rows/*/adjusted_p",
+       "tol": "rel:1e-12"
+      },
+      "rejected": {
+       "path": "count:rows/*/rejected",
+       "tol": "exact"
+      }
+     },
+     "name": "bh/benjamini_hochberg_1995"
+    }
+   ]
+  },
+  {
+   "group": "adjust",
+   "command": "adjust",
+   "name": "bh/family_0",
+   "source": "MG-721 bh_fdr",
+   "params": {
+    "correction": "bh",
+    "p": [
+     0.01,
+     0.04,
+     0.03,
+     0.005
+    ]
+   },
+   "rows": [
+    {
+     "method": "bh_fdr",
+     "args": {
+      "p": [
+       0.01,
+       0.04,
+       0.03,
+       0.005
+      ]
+     },
+     "fields": {
+      "adjusted_p": {
+       "path": "rows/*/adjusted_p",
+       "tol": "rel:1e-12"
+      },
+      "rejected": {
+       "path": "count:rows/*/rejected",
+       "tol": "exact"
+      }
+     },
+     "name": "bh/family_0"
+    }
+   ]
+  },
+  {
+   "group": "adjust",
+   "command": "adjust",
+   "name": "bh/family_1",
+   "source": "MG-721 bh_fdr",
+   "params": {
+    "correction": "bh",
+    "p": [
+     0.2,
+     0.001,
+     0.049,
+     0.5,
+     0.012
+    ]
+   },
+   "rows": [
+    {
+     "method": "bh_fdr",
+     "args": {
+      "p": [
+       0.2,
+       0.001,
+       0.049,
+       0.5,
+       0.012
+      ]
+     },
+     "fields": {
+      "adjusted_p": {
+       "path": "rows/*/adjusted_p",
+       "tol": "rel:1e-12"
+      },
+      "rejected": {
+       "path": "count:rows/*/rejected",
+       "tol": "exact"
+      }
+     },
+     "name": "bh/family_1"
+    }
+   ]
+  },
+  {
+   "group": "adjust",
+   "command": "adjust",
+   "name": "bh/family_2",
+   "source": "MG-721 bh_fdr",
+   "params": {
+    "correction": "bh",
+    "p": [
+     0.0001,
+     0.0004,
+     0.0019,
+     0.0095,
+     0.0201,
+     0.0278,
+     0.0298,
+     0.0344,
+     0.0459,
+     0.324,
+     0.4262,
+     0.5719,
+     0.6528,
+     0.759,
+     1.0
+    ]
+   },
+   "rows": [
+    {
+     "method": "bh_fdr",
+     "args": {
+      "p": [
+       0.0001,
+       0.0004,
+       0.0019,
+       0.0095,
+       0.0201,
+       0.0278,
+       0.0298,
+       0.0344,
+       0.0459,
+       0.324,
+       0.4262,
+       0.5719,
+       0.6528,
+       0.759,
+       1.0
+      ]
+     },
+     "fields": {
+      "adjusted_p": {
+       "path": "rows/*/adjusted_p",
+       "tol": "rel:1e-12"
+      },
+      "rejected": {
+       "path": "count:rows/*/rejected",
+       "tol": "exact"
+      }
+     },
+     "name": "bh/family_2"
+    }
+   ]
+  },
+  {
+   "group": "adjust",
+   "command": "adjust",
+   "name": "r7/adjust-bh",
+   "source": "R7 capture adjust-bh (cases/adjust.txt)",
+   "params": {
+    "correction": "bh",
+    "p": [
+     0.01,
+     0.04,
+     0.03,
+     0.005,
+     0.04
+    ],
+    "q": 0.1
+   },
+   "rows": [
+    {
+     "method": "bh_fdr",
+     "args": {
+      "p": [
+       0.01,
+       0.04,
+       0.03,
+       0.005,
+       0.04
+      ],
+      "q": 0.1
+     },
+     "fields": {
+      "adjusted_p": {
+       "path": "rows/*/adjusted_p",
+       "tol": "rel:1e-12"
+      },
+      "rejected": {
+       "path": "count:rows/*/rejected",
+       "tol": "exact"
+      }
+     },
+     "name": "r7/adjust-bh"
+    }
+   ]
+  },
+  {
+   "group": "adjust",
+   "command": "adjust",
+   "name": "synthetic/holm_tied_alpha_10",
+   "source": "synthetic",
+   "params": {
+    "correction": "holm",
+    "p": [
+     0.02,
+     0.01,
+     0.02,
+     0.04
+    ],
+    "alpha": 0.1
+   },
+   "rows": [
+    {
+     "method": "holm",
+     "args": {
+      "p": [
+       0.02,
+       0.01,
+       0.02,
+       0.04
+      ],
+      "alpha": 0.1
+     },
+     "fields": {
+      "adjusted_p": {
+       "path": "rows/*/adjusted_p",
+       "tol": "rel:1e-12"
+      },
+      "rejected": {
+       "path": "count:rows/*/rejected",
+       "tol": "exact"
+      }
+     },
+     "name": "synthetic/holm_tied_alpha_10"
+    }
+   ]
+  },
+  {
+   "group": "adjust",
+   "command": "adjust",
+   "name": "synthetic/bh_tied",
+   "source": "synthetic",
+   "params": {
+    "correction": "bh",
+    "p": [
+     0.02,
+     0.01,
+     0.02,
+     0.04
+    ]
+   },
+   "rows": [
+    {
+     "method": "bh_fdr",
+     "args": {
+      "p": [
+       0.02,
+       0.01,
+       0.02,
+       0.04
+      ]
+     },
+     "fields": {
+      "adjusted_p": {
+       "path": "rows/*/adjusted_p",
+       "tol": "rel:1e-12"
+      },
+      "rejected": {
+       "path": "count:rows/*/rejected",
+       "tol": "exact"
+      }
+     },
+     "name": "synthetic/bh_tied"
+    }
+   ]
+  },
+  {
+   "group": "bootstrap",
+   "command": "bootstrap",
+   "name": "percentile/six_units_mean",
+   "source": "MG-721 percentile_bootstrap_ci",
+   "params": {
+    "method": "percentile",
+    "units": [
+     0.3,
+     1.1,
+     2.0,
+     2.4,
+     3.7,
+     5.2
+    ],
+    "resamples": 200
+   },
+   "rows": [
+    {
+     "method": "percentile_bootstrap_ci",
+     "args": {
+      "units": [
+       0.3,
+       1.1,
+       2.0,
+       2.4,
+       3.7,
+       5.2
+      ],
+      "mc": {
+       "seed": 20261209,
+       "stream": 54,
+       "resamples": 200
+      }
+     },
+     "fields": {
+      "estimate": {
+       "path": "row/estimate",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "percentile/six_units_mean"
+    }
+   ]
+  },
+  {
+   "group": "bootstrap",
+   "command": "bootstrap",
+   "name": "cluster/four_clusters_of_two_mean",
+   "source": "MG-721 cluster_bootstrap_ci",
+   "params": {
+    "method": "cluster",
+    "clusters": [
+     [
+      0.2,
+      1.0
+     ],
+     [
+      2.5,
+      3.1
+     ],
+     [
+      -0.4,
+      0.8
+     ],
+     [
+      1.7,
+      4.0
+     ]
+    ],
+    "resamples": 200
+   },
+   "rows": [
+    {
+     "method": "cluster_bootstrap_ci",
+     "args": {
+      "clusters": [
+       [
+        0.2,
+        1.0
+       ],
+       [
+        2.5,
+        3.1
+       ],
+       [
+        -0.4,
+        0.8
+       ],
+       [
+        1.7,
+        4.0
+       ]
+      ],
+      "mc": {
+       "seed": 20261209,
+       "stream": 54,
+       "resamples": 200
+      }
+     },
+     "fields": {
+      "estimate": {
+       "path": "row/estimate",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "cluster/four_clusters_of_two_mean"
+    }
+   ]
+  },
+  {
+   "group": "bootstrap",
+   "command": "bootstrap",
+   "name": "r7/bootstrap-percentile",
+   "source": "R7 capture bootstrap-percentile",
+   "params": {
+    "method": "percentile",
+    "units": [
+     0.5,
+     1.2,
+     2.0,
+     2.4,
+     3.1,
+     5.5
+    ],
+    "resamples": 200
+   },
+   "rows": [
+    {
+     "method": "percentile_bootstrap_ci",
+     "args": {
+      "units": [
+       0.5,
+       1.2,
+       2.0,
+       2.4,
+       3.1,
+       5.5
+      ],
+      "mc": {
+       "seed": 20261209,
+       "stream": 54,
+       "resamples": 200
+      }
+     },
+     "fields": {
+      "estimate": {
+       "path": "row/estimate",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "r7/bootstrap-percentile"
+    }
+   ]
+  },
+  {
+   "group": "bootstrap",
+   "command": "bootstrap",
+   "name": "synthetic/cluster_unequal",
+   "source": "synthetic",
+   "params": {
+    "method": "cluster",
+    "clusters": [
+     [
+      0.2,
+      1.0
+     ],
+     [
+      2.5,
+      3.1,
+      2.9
+     ],
+     [
+      -0.4
+     ],
+     [
+      1.7,
+      4.0
+     ]
+    ],
+    "resamples": 200
+   },
+   "rows": [
+    {
+     "method": "cluster_bootstrap_ci",
+     "args": {
+      "clusters": [
+       [
+        0.2,
+        1.0
+       ],
+       [
+        2.5,
+        3.1,
+        2.9
+       ],
+       [
+        -0.4
+       ],
+       [
+        1.7,
+        4.0
+       ]
+      ],
+      "mc": {
+       "seed": 20261209,
+       "stream": 54,
+       "resamples": 200
+      }
+     },
+     "fields": {
+      "estimate": {
+       "path": "row/estimate",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/cluster_unequal"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "icc/shrout_fleiss_1979",
+   "source": "MG-721 icc_oneway",
+   "params": {
+    "method": "icc",
+    "groups": [
+     [
+      9,
+      2,
+      5,
+      8
+     ],
+     [
+      6,
+      1,
+      3,
+      2
+     ],
+     [
+      8,
+      4,
+      6,
+      8
+     ],
+     [
+      7,
+      1,
+      2,
+      6
+     ],
+     [
+      10,
+      5,
+      6,
+      9
+     ],
+     [
+      6,
+      2,
+      4,
+      7
+     ]
+    ],
+    "resamples": 200
+   },
+   "rows": [
+    {
+     "method": "icc_oneway",
+     "args": {
+      "groups": [
+       [
+        9,
+        2,
+        5,
+        8
+       ],
+       [
+        6,
+        1,
+        3,
+        2
+       ],
+       [
+        8,
+        4,
+        6,
+        8
+       ],
+       [
+        7,
+        1,
+        2,
+        6
+       ],
+       [
+        10,
+        5,
+        6,
+        9
+       ],
+       [
+        6,
+        2,
+        4,
+        7
+       ]
+      ]
+     },
+     "fields": {
+      "icc": {
+       "path": "row/estimate",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "icc/shrout_fleiss_1979"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "icc/shrout_fleiss_1979_enumerated",
+   "source": "MG-721 icc_oneway",
+   "params": {
+    "method": "icc",
+    "groups": [
+     [
+      9,
+      2,
+      5,
+      8
+     ],
+     [
+      6,
+      1,
+      3,
+      2
+     ],
+     [
+      8,
+      4,
+      6,
+      8
+     ],
+     [
+      7,
+      1,
+      2,
+      6
+     ],
+     [
+      10,
+      5,
+      6,
+      9
+     ],
+     [
+      6,
+      2,
+      4,
+      7
+     ]
+    ],
+    "resamples": 200
+   },
+   "rows": [
+    {
+     "method": "icc_oneway",
+     "args": {
+      "groups": [
+       [
+        9,
+        2,
+        5,
+        8
+       ],
+       [
+        6,
+        1,
+        3,
+        2
+       ],
+       [
+        8,
+        4,
+        6,
+        8
+       ],
+       [
+        7,
+        1,
+        2,
+        6
+       ],
+       [
+        10,
+        5,
+        6,
+        9
+       ],
+       [
+        6,
+        2,
+        4,
+        7
+       ]
+      ]
+     },
+     "fields": {
+      "icc": {
+       "path": "row/estimate",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "icc/shrout_fleiss_1979_enumerated"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "icc/unbalanced",
+   "source": "MG-721 icc_oneway",
+   "params": {
+    "method": "icc",
+    "groups": [
+     [
+      1.0,
+      1.4,
+      0.8
+     ],
+     [
+      2.1,
+      2.5
+     ],
+     [
+      0.3,
+      0.9,
+      0.4,
+      0.6
+     ],
+     [
+      1.8,
+      1.2
+     ]
+    ],
+    "resamples": 200
+   },
+   "rows": [
+    {
+     "method": "icc_oneway",
+     "args": {
+      "groups": [
+       [
+        1.0,
+        1.4,
+        0.8
+       ],
+       [
+        2.1,
+        2.5
+       ],
+       [
+        0.3,
+        0.9,
+        0.4,
+        0.6
+       ],
+       [
+        1.8,
+        1.2
+       ]
+      ]
+     },
+     "fields": {
+      "icc": {
+       "path": "row/estimate",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "icc/unbalanced"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "synthetic/icc_unbalanced",
+   "source": "synthetic",
+   "params": {
+    "method": "icc",
+    "groups": [
+     [
+      1.0,
+      1.4,
+      0.8
+     ],
+     [
+      2.1,
+      2.5
+     ],
+     [
+      0.3,
+      0.9,
+      0.4,
+      0.6
+     ],
+     [
+      1.8,
+      1.2
+     ]
+    ],
+    "resamples": 200
+   },
+   "rows": [
+    {
+     "method": "icc_oneway",
+     "args": {
+      "groups": [
+       [
+        1.0,
+        1.4,
+        0.8
+       ],
+       [
+        2.1,
+        2.5
+       ],
+       [
+        0.3,
+        0.9,
+        0.4,
+        0.6
+       ],
+       [
+        1.8,
+        1.2
+       ]
+      ]
+     },
+     "fields": {
+      "icc": {
+       "path": "row/estimate",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/icc_unbalanced"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "spearman/no_ties",
+   "source": "MG-721 spearman",
+   "params": {
+    "method": "spearman",
+    "x": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "y": [
+     2.0,
+     1.0,
+     4.0,
+     3.0,
+     6.0,
+     5.0,
+     8.0,
+     7.0
+    ]
+   },
+   "rows": [
+    {
+     "method": "spearman",
+     "args": {
+      "x": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "y": [
+       2.0,
+       1.0,
+       4.0,
+       3.0,
+       6.0,
+       5.0,
+       8.0,
+       7.0
+      ]
+     },
+     "fields": {
+      "rho": {
+       "path": "estimate",
+       "tol": "rel:1e-12"
+      },
+      "n": {
+       "path": "n",
+       "tol": "exact"
+      }
+     },
+     "name": "spearman/no_ties"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "spearman/ties",
+   "source": "MG-721 spearman",
+   "params": {
+    "method": "spearman",
+    "x": [
+     1,
+     2,
+     2,
+     3,
+     4,
+     4,
+     4,
+     5,
+     6
+    ],
+    "y": [
+     1,
+     3,
+     2,
+     2,
+     5,
+     4,
+     6,
+     6,
+     5
+    ]
+   },
+   "rows": [
+    {
+     "method": "spearman",
+     "args": {
+      "x": [
+       1,
+       2,
+       2,
+       3,
+       4,
+       4,
+       4,
+       5,
+       6
+      ],
+      "y": [
+       1,
+       3,
+       2,
+       2,
+       5,
+       4,
+       6,
+       6,
+       5
+      ]
+     },
+     "fields": {
+      "rho": {
+       "path": "estimate",
+       "tol": "rel:1e-12"
+      },
+      "n": {
+       "path": "n",
+       "tol": "exact"
+      }
+     },
+     "name": "spearman/ties"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "synthetic/spearman_row",
+   "source": "synthetic (bootstrap row: estimate only, research R10)",
+   "params": {
+    "method": "spearman",
+    "x": [
+     1,
+     2,
+     2,
+     3,
+     4,
+     4,
+     4,
+     5,
+     6
+    ],
+    "y": [
+     1,
+     3,
+     2,
+     2,
+     5,
+     4,
+     6,
+     6,
+     5
+    ],
+    "interval": true,
+    "resamples": 200,
+    "seed": 7
+   },
+   "rows": [
+    {
+     "method": "spearman",
+     "args": {
+      "x": [
+       1,
+       2,
+       2,
+       3,
+       4,
+       4,
+       4,
+       5,
+       6
+      ],
+      "y": [
+       1,
+       3,
+       2,
+       2,
+       5,
+       4,
+       6,
+       6,
+       5
+      ]
+     },
+     "fields": {
+      "rho": {
+       "path": "row/estimate",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/spearman_row"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "synthetic/spearman_constant",
+   "source": "synthetic",
+   "params": {
+    "method": "spearman",
+    "x": [
+     1,
+     1,
+     1
+    ],
+    "y": [
+     1,
+     2,
+     3
+    ]
+   },
+   "rows": [
+    {
+     "method": "spearman",
+     "args": {
+      "x": [
+       1,
+       1,
+       1
+      ],
+      "y": [
+       1,
+       2,
+       3
+      ]
+     },
+     "fields": {
+      "rho": {
+       "path": "estimate",
+       "tol": "exact"
+      },
+      "n": {
+       "path": "n",
+       "tol": "exact"
+      }
+     },
+     "name": "synthetic/spearman_constant"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "synthetic/spearman_reversed",
+   "source": "synthetic",
+   "params": {
+    "method": "spearman",
+    "x": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "y": [
+     5,
+     4,
+     3,
+     2,
+     1.5
+    ]
+   },
+   "rows": [
+    {
+     "method": "spearman",
+     "args": {
+      "x": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "y": [
+       5,
+       4,
+       3,
+       2,
+       1.5
+      ]
+     },
+     "fields": {
+      "rho": {
+       "path": "estimate",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/spearman_reversed"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "auc/groups_0",
+   "source": "MG-721 mann_whitney_auc",
+   "params": {
+    "method": "auc",
+    "high": [
+     3,
+     5,
+     7,
+     9
+    ],
+    "low": [
+     1,
+     4,
+     5,
+     6,
+     2
+    ]
+   },
+   "rows": [
+    {
+     "method": "mann_whitney_auc",
+     "args": {
+      "high": [
+       3,
+       5,
+       7,
+       9
+      ],
+      "low": [
+       1,
+       4,
+       5,
+       6,
+       2
+      ]
+     },
+     "fields": {
+      "auc": {
+       "path": "estimate",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "auc/groups_0"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "cliff/groups_0",
+   "source": "MG-721 mann_whitney_auc inputs",
+   "params": {
+    "method": "cliff",
+    "high": [
+     3,
+     5,
+     7,
+     9
+    ],
+    "low": [
+     1,
+     4,
+     5,
+     6,
+     2
+    ]
+   },
+   "rows": [
+    {
+     "method": "cliffs_delta",
+     "args": {
+      "high": [
+       3,
+       5,
+       7,
+       9
+      ],
+      "low": [
+       1,
+       4,
+       5,
+       6,
+       2
+      ]
+     },
+     "fields": {
+      "delta": {
+       "path": "estimate",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "cliff/groups_0"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "auc/groups_1",
+   "source": "MG-721 mann_whitney_auc",
+   "params": {
+    "method": "auc",
+    "high": [
+     1.0,
+     1.0,
+     2.0
+    ],
+    "low": [
+     1.0,
+     1.0,
+     0.5
+    ]
+   },
+   "rows": [
+    {
+     "method": "mann_whitney_auc",
+     "args": {
+      "high": [
+       1.0,
+       1.0,
+       2.0
+      ],
+      "low": [
+       1.0,
+       1.0,
+       0.5
+      ]
+     },
+     "fields": {
+      "auc": {
+       "path": "estimate",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "auc/groups_1"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "cliff/groups_1",
+   "source": "MG-721 mann_whitney_auc inputs",
+   "params": {
+    "method": "cliff",
+    "high": [
+     1.0,
+     1.0,
+     2.0
+    ],
+    "low": [
+     1.0,
+     1.0,
+     0.5
+    ]
+   },
+   "rows": [
+    {
+     "method": "cliffs_delta",
+     "args": {
+      "high": [
+       1.0,
+       1.0,
+       2.0
+      ],
+      "low": [
+       1.0,
+       1.0,
+       0.5
+      ]
+     },
+     "fields": {
+      "delta": {
+       "path": "estimate",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "cliff/groups_1"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "synthetic/auc_separated",
+   "source": "synthetic",
+   "params": {
+    "method": "auc",
+    "high": [
+     1,
+     2
+    ],
+    "low": [
+     3,
+     4,
+     5
+    ]
+   },
+   "rows": [
+    {
+     "method": "mann_whitney_auc",
+     "args": {
+      "high": [
+       1,
+       2
+      ],
+      "low": [
+       3,
+       4,
+       5
+      ]
+     },
+     "fields": {
+      "auc": {
+       "path": "estimate",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/auc_separated"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "synthetic/cliff_separated",
+   "source": "synthetic",
+   "params": {
+    "method": "cliff",
+    "high": [
+     1,
+     2
+    ],
+    "low": [
+     3,
+     4,
+     5
+    ]
+   },
+   "rows": [
+    {
+     "method": "cliffs_delta",
+     "args": {
+      "high": [
+       1,
+       2
+      ],
+      "low": [
+       3,
+       4,
+       5
+      ]
+     },
+     "fields": {
+      "delta": {
+       "path": "estimate",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/cliff_separated"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "synthetic/auc_empty_low",
+   "source": "synthetic",
+   "params": {
+    "method": "auc",
+    "high": [
+     1,
+     2
+    ],
+    "low": []
+   },
+   "rows": [
+    {
+     "method": "mann_whitney_auc",
+     "args": {
+      "high": [
+       1,
+       2
+      ],
+      "low": []
+     },
+     "fields": {
+      "auc": {
+       "path": "estimate",
+       "tol": "exact"
+      }
+     },
+     "name": "synthetic/auc_empty_low"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "synthetic/cliff_empty_low",
+   "source": "synthetic",
+   "params": {
+    "method": "cliff",
+    "high": [
+     1,
+     2
+    ],
+    "low": []
+   },
+   "rows": [
+    {
+     "method": "cliffs_delta",
+     "args": {
+      "high": [
+       1,
+       2
+      ],
+      "low": []
+     },
+     "fields": {
+      "delta": {
+       "path": "estimate",
+       "tol": "exact"
+      }
+     },
+     "name": "synthetic/cliff_empty_low"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "synthetic/auc_ten_by_eight",
+   "source": "synthetic",
+   "params": {
+    "method": "auc",
+    "high": [
+     0.3,
+     1.2,
+     1.2,
+     2.5,
+     0.0,
+     3.3,
+     2.2,
+     1.9,
+     0.8,
+     1.2
+    ],
+    "low": [
+     0.1,
+     1.2,
+     0.4,
+     2.5,
+     -0.3,
+     0.9,
+     1.0,
+     0.0
+    ]
+   },
+   "rows": [
+    {
+     "method": "mann_whitney_auc",
+     "args": {
+      "high": [
+       0.3,
+       1.2,
+       1.2,
+       2.5,
+       0.0,
+       3.3,
+       2.2,
+       1.9,
+       0.8,
+       1.2
+      ],
+      "low": [
+       0.1,
+       1.2,
+       0.4,
+       2.5,
+       -0.3,
+       0.9,
+       1.0,
+       0.0
+      ]
+     },
+     "fields": {
+      "auc": {
+       "path": "estimate",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/auc_ten_by_eight"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "synthetic/cliff_ten_by_eight",
+   "source": "synthetic",
+   "params": {
+    "method": "cliff",
+    "high": [
+     0.3,
+     1.2,
+     1.2,
+     2.5,
+     0.0,
+     3.3,
+     2.2,
+     1.9,
+     0.8,
+     1.2
+    ],
+    "low": [
+     0.1,
+     1.2,
+     0.4,
+     2.5,
+     -0.3,
+     0.9,
+     1.0,
+     0.0
+    ]
+   },
+   "rows": [
+    {
+     "method": "cliffs_delta",
+     "args": {
+      "high": [
+       0.3,
+       1.2,
+       1.2,
+       2.5,
+       0.0,
+       3.3,
+       2.2,
+       1.9,
+       0.8,
+       1.2
+      ],
+      "low": [
+       0.1,
+       1.2,
+       0.4,
+       2.5,
+       -0.3,
+       0.9,
+       1.0,
+       0.0
+      ]
+     },
+     "fields": {
+      "delta": {
+       "path": "estimate",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/cliff_ten_by_eight"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "cluster_mean_t/student_sleep_data",
+   "source": "MG-721 cluster_mean_t",
+   "params": {
+    "method": "cluster_mean_t",
+    "clusters": [
+     [
+      1.2
+     ],
+     [
+      2.4
+     ],
+     [
+      1.3
+     ],
+     [
+      1.3
+     ],
+     [
+      0.0
+     ],
+     [
+      1.0
+     ],
+     [
+      1.8
+     ],
+     [
+      0.8
+     ],
+     [
+      4.6
+     ],
+     [
+      1.4
+     ]
+    ]
+   },
+   "rows": [
+    {
+     "method": "cluster_mean_t",
+     "args": {
+      "clusters": [
+       [
+        1.2
+       ],
+       [
+        2.4
+       ],
+       [
+        1.3
+       ],
+       [
+        1.3
+       ],
+       [
+        0.0
+       ],
+       [
+        1.0
+       ],
+       [
+        1.8
+       ],
+       [
+        0.8
+       ],
+       [
+        4.6
+       ],
+       [
+        1.4
+       ]
+      ]
+     },
+     "fields": {
+      "t": {
+       "path": "test/t",
+       "tol": "rel:1e-12"
+      },
+      "df": {
+       "path": "test/df",
+       "tol": "exact"
+      },
+      "clusters": {
+       "path": "test/clusters",
+       "tol": "exact"
+      },
+      "mean": {
+       "path": "test/mean",
+       "tol": "rel:1e-12"
+      },
+      "sd": {
+       "path": "test/sd",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "test/p_greater",
+       "tol": "rel:1e-10"
+      },
+      "p_less": {
+       "path": "test/p_less",
+       "tol": "rel:1e-10"
+      },
+      "p_two_sided": {
+       "path": "test/p_two_sided",
+       "tol": "rel:1e-10"
+      }
+     },
+     "name": "cluster_mean_t/student_sleep_data"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "cluster_mean_t/clusters_0",
+   "source": "MG-721 cluster_mean_t",
+   "params": {
+    "method": "cluster_mean_t",
+    "clusters": [
+     [
+      0.2,
+      0.5,
+      0.1
+     ],
+     [
+      0.9,
+      1.4
+     ],
+     [
+      0.3,
+      0.6,
+      0.8,
+      0.2
+     ],
+     [
+      1.1,
+      0.7
+     ]
+    ],
+    "mu": 0.0
+   },
+   "rows": [
+    {
+     "method": "cluster_mean_t",
+     "args": {
+      "clusters": [
+       [
+        0.2,
+        0.5,
+        0.1
+       ],
+       [
+        0.9,
+        1.4
+       ],
+       [
+        0.3,
+        0.6,
+        0.8,
+        0.2
+       ],
+       [
+        1.1,
+        0.7
+       ]
+      ],
+      "mu": 0.0
+     },
+     "fields": {
+      "t": {
+       "path": "test/t",
+       "tol": "rel:1e-12"
+      },
+      "df": {
+       "path": "test/df",
+       "tol": "exact"
+      },
+      "clusters": {
+       "path": "test/clusters",
+       "tol": "exact"
+      },
+      "mean": {
+       "path": "test/mean",
+       "tol": "rel:1e-12"
+      },
+      "sd": {
+       "path": "test/sd",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "test/p_greater",
+       "tol": "rel:1e-10"
+      },
+      "p_less": {
+       "path": "test/p_less",
+       "tol": "rel:1e-10"
+      },
+      "p_two_sided": {
+       "path": "test/p_two_sided",
+       "tol": "rel:1e-10"
+      }
+     },
+     "name": "cluster_mean_t/clusters_0"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "cluster_mean_t/clusters_1",
+   "source": "MG-721 cluster_mean_t",
+   "params": {
+    "method": "cluster_mean_t",
+    "clusters": [
+     [
+      -0.5,
+      0.1
+     ],
+     [
+      0.4
+     ],
+     [
+      0.2,
+      -0.1,
+      0.3
+     ],
+     [
+      -0.8,
+      -0.2
+     ],
+     [
+      0.6,
+      0.9
+     ]
+    ],
+    "mu": 0.1
+   },
+   "rows": [
+    {
+     "method": "cluster_mean_t",
+     "args": {
+      "clusters": [
+       [
+        -0.5,
+        0.1
+       ],
+       [
+        0.4
+       ],
+       [
+        0.2,
+        -0.1,
+        0.3
+       ],
+       [
+        -0.8,
+        -0.2
+       ],
+       [
+        0.6,
+        0.9
+       ]
+      ],
+      "mu": 0.1
+     },
+     "fields": {
+      "t": {
+       "path": "test/t",
+       "tol": "rel:1e-12"
+      },
+      "df": {
+       "path": "test/df",
+       "tol": "exact"
+      },
+      "clusters": {
+       "path": "test/clusters",
+       "tol": "exact"
+      },
+      "mean": {
+       "path": "test/mean",
+       "tol": "rel:1e-12"
+      },
+      "sd": {
+       "path": "test/sd",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "test/p_greater",
+       "tol": "rel:1e-10"
+      },
+      "p_less": {
+       "path": "test/p_less",
+       "tol": "rel:1e-10"
+      },
+      "p_two_sided": {
+       "path": "test/p_two_sided",
+       "tol": "rel:1e-10"
+      }
+     },
+     "name": "cluster_mean_t/clusters_1"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "synthetic/cluster_t_mu",
+   "source": "synthetic",
+   "params": {
+    "method": "cluster_mean_t",
+    "clusters": [
+     [
+      0.2,
+      0.5
+     ],
+     [
+      1.0
+     ],
+     [
+      0.1,
+      0.3,
+      0.4
+     ],
+     [
+      0.9
+     ]
+    ],
+    "mu": 0.25
+   },
+   "rows": [
+    {
+     "method": "cluster_mean_t",
+     "args": {
+      "clusters": [
+       [
+        0.2,
+        0.5
+       ],
+       [
+        1.0
+       ],
+       [
+        0.1,
+        0.3,
+        0.4
+       ],
+       [
+        0.9
+       ]
+      ],
+      "mu": 0.25
+     },
+     "fields": {
+      "t": {
+       "path": "test/t",
+       "tol": "rel:1e-12"
+      },
+      "df": {
+       "path": "test/df",
+       "tol": "exact"
+      },
+      "clusters": {
+       "path": "test/clusters",
+       "tol": "exact"
+      },
+      "mean": {
+       "path": "test/mean",
+       "tol": "rel:1e-12"
+      },
+      "sd": {
+       "path": "test/sd",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "test/p_greater",
+       "tol": "rel:1e-10"
+      },
+      "p_less": {
+       "path": "test/p_less",
+       "tol": "rel:1e-10"
+      },
+      "p_two_sided": {
+       "path": "test/p_two_sided",
+       "tol": "rel:1e-10"
+      }
+     },
+     "name": "synthetic/cluster_t_mu"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "synthetic/cluster_t_negative",
+   "source": "synthetic",
+   "params": {
+    "method": "cluster_mean_t",
+    "clusters": [
+     [
+      -0.4,
+      -0.2
+     ],
+     [
+      0.1
+     ],
+     [
+      -0.9,
+      -0.5,
+      -0.6
+     ],
+     [
+      -0.3
+     ],
+     [
+      -1.2,
+      0.2
+     ]
+    ]
+   },
+   "rows": [
+    {
+     "method": "cluster_mean_t",
+     "args": {
+      "clusters": [
+       [
+        -0.4,
+        -0.2
+       ],
+       [
+        0.1
+       ],
+       [
+        -0.9,
+        -0.5,
+        -0.6
+       ],
+       [
+        -0.3
+       ],
+       [
+        -1.2,
+        0.2
+       ]
+      ]
+     },
+     "fields": {
+      "t": {
+       "path": "test/t",
+       "tol": "rel:1e-12"
+      },
+      "df": {
+       "path": "test/df",
+       "tol": "exact"
+      },
+      "clusters": {
+       "path": "test/clusters",
+       "tol": "exact"
+      },
+      "mean": {
+       "path": "test/mean",
+       "tol": "rel:1e-12"
+      },
+      "sd": {
+       "path": "test/sd",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "test/p_greater",
+       "tol": "rel:1e-10"
+      },
+      "p_less": {
+       "path": "test/p_less",
+       "tol": "rel:1e-10"
+      },
+      "p_two_sided": {
+       "path": "test/p_two_sided",
+       "tol": "rel:1e-10"
+      }
+     },
+     "name": "synthetic/cluster_t_negative"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "synthetic/cluster_t_large_df",
+   "source": "synthetic",
+   "params": {
+    "method": "cluster_mean_t",
+    "clusters": [
+     [
+      -0.3
+     ],
+     [
+      0.4000000000000001
+     ],
+     [
+      5.551115123125783e-17
+     ],
+     [
+      0.7
+     ],
+     [
+      0.3000000000000001
+     ],
+     [
+      -0.09999999999999998
+     ],
+     [
+      0.6000000000000001
+     ],
+     [
+      0.2
+     ],
+     [
+      -0.19999999999999998
+     ],
+     [
+      0.5
+     ],
+     [
+      0.10000000000000003
+     ],
+     [
+      -0.3
+     ],
+     [
+      0.4000000000000001
+     ],
+     [
+      5.551115123125783e-17
+     ],
+     [
+      0.7
+     ],
+     [
+      0.3000000000000001
+     ],
+     [
+      -0.09999999999999998
+     ],
+     [
+      0.6000000000000001
+     ],
+     [
+      0.2
+     ],
+     [
+      -0.19999999999999998
+     ],
+     [
+      0.5
+     ],
+     [
+      0.10000000000000003
+     ],
+     [
+      -0.3
+     ],
+     [
+      0.4000000000000001
+     ],
+     [
+      5.551115123125783e-17
+     ],
+     [
+      0.7
+     ],
+     [
+      0.3000000000000001
+     ],
+     [
+      -0.09999999999999998
+     ],
+     [
+      0.6000000000000001
+     ],
+     [
+      0.2
+     ],
+     [
+      -0.19999999999999998
+     ],
+     [
+      0.5
+     ],
+     [
+      0.10000000000000003
+     ],
+     [
+      -0.3
+     ],
+     [
+      0.4000000000000001
+     ],
+     [
+      5.551115123125783e-17
+     ],
+     [
+      0.7
+     ],
+     [
+      0.3000000000000001
+     ],
+     [
+      -0.09999999999999998
+     ],
+     [
+      0.6000000000000001
+     ]
+    ]
+   },
+   "rows": [
+    {
+     "method": "cluster_mean_t",
+     "args": {
+      "clusters": [
+       [
+        -0.3
+       ],
+       [
+        0.4000000000000001
+       ],
+       [
+        5.551115123125783e-17
+       ],
+       [
+        0.7
+       ],
+       [
+        0.3000000000000001
+       ],
+       [
+        -0.09999999999999998
+       ],
+       [
+        0.6000000000000001
+       ],
+       [
+        0.2
+       ],
+       [
+        -0.19999999999999998
+       ],
+       [
+        0.5
+       ],
+       [
+        0.10000000000000003
+       ],
+       [
+        -0.3
+       ],
+       [
+        0.4000000000000001
+       ],
+       [
+        5.551115123125783e-17
+       ],
+       [
+        0.7
+       ],
+       [
+        0.3000000000000001
+       ],
+       [
+        -0.09999999999999998
+       ],
+       [
+        0.6000000000000001
+       ],
+       [
+        0.2
+       ],
+       [
+        -0.19999999999999998
+       ],
+       [
+        0.5
+       ],
+       [
+        0.10000000000000003
+       ],
+       [
+        -0.3
+       ],
+       [
+        0.4000000000000001
+       ],
+       [
+        5.551115123125783e-17
+       ],
+       [
+        0.7
+       ],
+       [
+        0.3000000000000001
+       ],
+       [
+        -0.09999999999999998
+       ],
+       [
+        0.6000000000000001
+       ],
+       [
+        0.2
+       ],
+       [
+        -0.19999999999999998
+       ],
+       [
+        0.5
+       ],
+       [
+        0.10000000000000003
+       ],
+       [
+        -0.3
+       ],
+       [
+        0.4000000000000001
+       ],
+       [
+        5.551115123125783e-17
+       ],
+       [
+        0.7
+       ],
+       [
+        0.3000000000000001
+       ],
+       [
+        -0.09999999999999998
+       ],
+       [
+        0.6000000000000001
+       ]
+      ]
+     },
+     "fields": {
+      "t": {
+       "path": "test/t",
+       "tol": "rel:1e-12"
+      },
+      "df": {
+       "path": "test/df",
+       "tol": "exact"
+      },
+      "clusters": {
+       "path": "test/clusters",
+       "tol": "exact"
+      },
+      "mean": {
+       "path": "test/mean",
+       "tol": "rel:1e-12"
+      },
+      "sd": {
+       "path": "test/sd",
+       "tol": "rel:1e-12"
+      },
+      "p_greater": {
+       "path": "test/p_greater",
+       "tol": "rel:1e-10"
+      },
+      "p_less": {
+       "path": "test/p_less",
+       "tol": "rel:1e-10"
+      },
+      "p_two_sided": {
+       "path": "test/p_two_sided",
+       "tol": "rel:1e-10"
+      }
+     },
+     "name": "synthetic/cluster_t_large_df"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "synthetic/cluster_t_one",
+   "source": "synthetic",
+   "params": {
+    "method": "cluster_mean_t",
+    "clusters": [
+     [
+      1.0,
+      2.0
+     ]
+    ]
+   },
+   "rows": [
+    {
+     "method": "cluster_mean_t",
+     "args": {
+      "clusters": [
+       [
+        1.0,
+        2.0
+       ]
+      ]
+     },
+     "fields": {
+      "t": {
+       "path": "test/t",
+       "tol": "exact"
+      },
+      "p_two_sided": {
+       "path": "test/p_two_sided",
+       "tol": "exact"
+      },
+      "df": {
+       "path": "test/df",
+       "tol": "exact"
+      },
+      "mean": {
+       "path": "test/mean",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/cluster_t_one"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "kappa/raters_0",
+   "source": "MG-721 cohen_kappa",
+   "params": {
+    "method": "kappa",
+    "rater1": [
+     "a",
+     "a",
+     "b",
+     "b",
+     "c",
+     "a",
+     "b",
+     "c",
+     "a",
+     "b"
+    ],
+    "rater2": [
+     "a",
+     "b",
+     "b",
+     "b",
+     "c",
+     "a",
+     "b",
+     "c",
+     "a",
+     "a"
+    ]
+   },
+   "rows": [
+    {
+     "method": "cohen_kappa",
+     "args": {
+      "rater1": [
+       "a",
+       "a",
+       "b",
+       "b",
+       "c",
+       "a",
+       "b",
+       "c",
+       "a",
+       "b"
+      ],
+      "rater2": [
+       "a",
+       "b",
+       "b",
+       "b",
+       "c",
+       "a",
+       "b",
+       "c",
+       "a",
+       "a"
+      ]
+     },
+     "fields": {
+      "kappa": {
+       "path": "kappa/kappa",
+       "tol": "rel:1e-12"
+      },
+      "po": {
+       "path": "kappa/po",
+       "tol": "rel:1e-12"
+      },
+      "pe": {
+       "path": "kappa/pe",
+       "tol": "rel:1e-12"
+      },
+      "n": {
+       "path": "kappa/n",
+       "tol": "exact"
+      }
+     },
+     "name": "kappa/raters_0"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "kappa/raters_1",
+   "source": "MG-721 cohen_kappa",
+   "params": {
+    "method": "kappa",
+    "rater1": [
+     "y",
+     "y",
+     "y",
+     "y",
+     "n",
+     "n",
+     "n",
+     "n",
+     "y",
+     "y"
+    ],
+    "rater2": [
+     "y",
+     "y",
+     "y",
+     "n",
+     "n",
+     "n",
+     "n",
+     "y",
+     "y",
+     "y"
+    ]
+   },
+   "rows": [
+    {
+     "method": "cohen_kappa",
+     "args": {
+      "rater1": [
+       "y",
+       "y",
+       "y",
+       "y",
+       "n",
+       "n",
+       "n",
+       "n",
+       "y",
+       "y"
+      ],
+      "rater2": [
+       "y",
+       "y",
+       "y",
+       "n",
+       "n",
+       "n",
+       "n",
+       "y",
+       "y",
+       "y"
+      ]
+     },
+     "fields": {
+      "kappa": {
+       "path": "kappa/kappa",
+       "tol": "rel:1e-12"
+      },
+      "po": {
+       "path": "kappa/po",
+       "tol": "rel:1e-12"
+      },
+      "pe": {
+       "path": "kappa/pe",
+       "tol": "rel:1e-12"
+      },
+      "n": {
+       "path": "kappa/n",
+       "tol": "exact"
+      }
+     },
+     "name": "kappa/raters_1"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "kappa/one_category",
+   "source": "MG-721 cohen_kappa",
+   "params": {
+    "method": "kappa",
+    "rater1": [
+     "a",
+     "a",
+     "a",
+     "a"
+    ],
+    "rater2": [
+     "a",
+     "a",
+     "a",
+     "a"
+    ]
+   },
+   "rows": [
+    {
+     "method": "cohen_kappa",
+     "args": {
+      "rater1": [
+       "a",
+       "a",
+       "a",
+       "a"
+      ],
+      "rater2": [
+       "a",
+       "a",
+       "a",
+       "a"
+      ]
+     },
+     "fields": {
+      "kappa": {
+       "path": "kappa/kappa",
+       "tol": "rel:1e-12"
+      },
+      "po": {
+       "path": "kappa/po",
+       "tol": "rel:1e-12"
+      },
+      "pe": {
+       "path": "kappa/pe",
+       "tol": "rel:1e-12"
+      },
+      "n": {
+       "path": "kappa/n",
+       "tol": "exact"
+      }
+     },
+     "name": "kappa/one_category"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "synthetic/kappa_three",
+   "source": "synthetic",
+   "params": {
+    "method": "kappa",
+    "rater1": [
+     "1",
+     "2",
+     "2",
+     "3",
+     "1",
+     "1",
+     "2"
+    ],
+    "rater2": [
+     "1",
+     "2",
+     "3",
+     "3",
+     "2",
+     "1",
+     "2"
+    ]
+   },
+   "rows": [
+    {
+     "method": "cohen_kappa",
+     "args": {
+      "rater1": [
+       "1",
+       "2",
+       "2",
+       "3",
+       "1",
+       "1",
+       "2"
+      ],
+      "rater2": [
+       "1",
+       "2",
+       "3",
+       "3",
+       "2",
+       "1",
+       "2"
+      ]
+     },
+     "fields": {
+      "kappa": {
+       "path": "kappa/kappa",
+       "tol": "rel:1e-12"
+      },
+      "po": {
+       "path": "kappa/po",
+       "tol": "rel:1e-12"
+      },
+      "pe": {
+       "path": "kappa/pe",
+       "tol": "rel:1e-12"
+      },
+      "n": {
+       "path": "kappa/n",
+       "tol": "exact"
+      }
+     },
+     "name": "synthetic/kappa_three"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "synthetic/paired_b0_c0",
+   "source": "synthetic",
+   "params": {
+    "a": 5,
+    "b": 0,
+    "c": 0,
+    "d": 6
+   },
+   "rows": [
+    {
+     "method": "mcnemar_odds_ratio",
+     "args": {
+      "b": 0,
+      "c": 0
+     },
+     "fields": {
+      "estimate": {
+       "path": "odds_ratio/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "odds_ratio/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "odds_ratio/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/paired_b0_c0/odds_ratio"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "synthetic/paired_level_99",
+   "source": "synthetic",
+   "params": {
+    "a": 30,
+    "b": 14,
+    "c": 5,
+    "d": 40,
+    "level": 0.99
+   },
+   "rows": [
+    {
+     "method": "mcnemar_odds_ratio",
+     "args": {
+      "b": 14,
+      "c": 5,
+      "level": 0.99
+     },
+     "fields": {
+      "estimate": {
+       "path": "odds_ratio/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "odds_ratio/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "odds_ratio/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/paired_level_99/odds_ratio"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "synthetic/independent_empty_arm",
+   "source": "synthetic",
+   "params": {
+    "k1": 0,
+    "n1": 0,
+    "k2": 3,
+    "n2": 9
+   },
+   "rows": [
+    {
+     "method": "newcombe_unpaired_score",
+     "args": {
+      "k1": 0,
+      "n1": 0,
+      "k2": 3,
+      "n2": 9
+     },
+     "fields": {
+      "estimate": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/independent_empty_arm/risk_difference"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "synthetic/independent_k0_kn",
+   "source": "synthetic",
+   "params": {
+    "k1": 15,
+    "n1": 15,
+    "k2": 0,
+    "n2": 12
+   },
+   "rows": [
+    {
+     "method": "newcombe_unpaired_score",
+     "args": {
+      "k1": 15,
+      "n1": 15,
+      "k2": 0,
+      "n2": 12
+     },
+     "fields": {
+      "estimate": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/independent_k0_kn/risk_difference"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "synthetic/independent_level_90",
+   "source": "synthetic",
+   "params": {
+    "k1": 56,
+    "n1": 70,
+    "k2": 48,
+    "n2": 80,
+    "level": 0.9
+   },
+   "rows": [
+    {
+     "method": "newcombe_unpaired_score",
+     "args": {
+      "k1": 56,
+      "n1": 70,
+      "k2": 48,
+      "n2": 80,
+      "level": 0.9
+     },
+     "fields": {
+      "estimate": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/independent_level_90/risk_difference"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "design_effect/m17_icc03",
+   "source": "synthetic (test_stats_parity power design)",
+   "params": {
+    "design": {
+     "test": "design_effect",
+     "cluster_size": 17,
+     "icc": 0.3
+    }
+   },
+   "rows": [
+    {
+     "method": "design_effect",
+     "args": {
+      "cluster_size": 17,
+      "icc": 0.3
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "design_effect/m17_icc03"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "design_effect/m4_default_icc",
+   "source": "synthetic (test_stats_parity power design)",
+   "params": {
+    "design": {
+     "test": "design_effect",
+     "cluster_size": 4
+    }
+   },
+   "rows": [
+    {
+     "method": "design_effect",
+     "args": {
+      "cluster_size": 4
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "design_effect/m4_default_icc"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "design_effect/m51_icc002",
+   "source": "synthetic (test_stats_parity power design)",
+   "params": {
+    "design": {
+     "test": "design_effect",
+     "cluster_size": 51,
+     "icc": 0.02
+    }
+   },
+   "rows": [
+    {
+     "method": "design_effect",
+     "args": {
+      "cluster_size": 51,
+      "icc": 0.02
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "design_effect/m51_icc002"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "effective_n/units50_m17",
+   "source": "synthetic (test_stats_parity power design)",
+   "params": {
+    "design": {
+     "test": "effective_n",
+     "units": 50,
+     "cluster_size": 17,
+     "icc": 0.3
+    }
+   },
+   "rows": [
+    {
+     "method": "effective_n",
+     "args": {
+      "units": 50,
+      "cluster_size": 17,
+      "icc": 0.3
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "effective_n/units50_m17"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "effective_n/units40_defaults",
+   "source": "synthetic (test_stats_parity power design)",
+   "params": {
+    "design": {
+     "test": "effective_n",
+     "units": 40
+    }
+   },
+   "rows": [
+    {
+     "method": "effective_n",
+     "args": {
+      "units": 40
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "effective_n/units40_defaults"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "effective_n/units51_m17_icc02",
+   "source": "synthetic (test_stats_parity power design)",
+   "params": {
+    "design": {
+     "test": "effective_n",
+     "units": 51,
+     "cluster_size": 17,
+     "icc": 0.2
+    }
+   },
+   "rows": [
+    {
+     "method": "effective_n",
+     "args": {
+      "units": 51,
+      "cluster_size": 17,
+      "icc": 0.2
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "effective_n/units51_m17_icc02"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "permutation/exact_branch",
+   "source": "MG-721 permutation_test (exact branch)",
+   "params": {
+    "diffs": [
+     1.5,
+     -0.5,
+     2.0,
+     3.1,
+     0.7,
+     -1.2,
+     2.2,
+     1.1,
+     0.0,
+     0.9
+    ],
+    "test": "permutation"
+   },
+   "rows": [
+    {
+     "method": "permutation_test_exact",
+     "args": {
+      "diffs": [
+       1.5,
+       -0.5,
+       2.0,
+       3.1,
+       0.7,
+       -1.2,
+       2.2,
+       1.1,
+       0.0,
+       0.9
+      ]
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "exact"
+      },
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "mean": {
+       "path": "test_result/mean",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "permutation/exact_branch"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "synthetic/permutation_three_positive",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "diffs": [
+     1,
+     2,
+     3
+    ],
+    "test": "permutation"
+   },
+   "rows": [
+    {
+     "method": "permutation_test_exact",
+     "args": {
+      "diffs": [
+       1,
+       2,
+       3
+      ]
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "exact"
+      },
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "mean": {
+       "path": "test_result/mean",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/permutation_three_positive"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "synthetic/permutation_all_zero",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "diffs": [
+     0,
+     0,
+     0
+    ],
+    "test": "permutation"
+   },
+   "rows": [
+    {
+     "method": "permutation_test_exact",
+     "args": {
+      "diffs": [
+       0,
+       0,
+       0
+      ]
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "exact"
+      },
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "mean": {
+       "path": "test_result/mean",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/permutation_all_zero"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "synthetic/permutation_cancelling",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "diffs": [
+     1,
+     -1,
+     2,
+     -2
+    ],
+    "test": "permutation"
+   },
+   "rows": [
+    {
+     "method": "permutation_test_exact",
+     "args": {
+      "diffs": [
+       1,
+       -1,
+       2,
+       -2
+      ]
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "exact"
+      },
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "mean": {
+       "path": "test_result/mean",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/permutation_cancelling"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "synthetic/permutation_sixteen_nonzero",
+   "source": "synthetic (MG-1083k; exact limit of the product)",
+   "params": {
+    "diffs": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     -16
+    ],
+    "test": "permutation"
+   },
+   "rows": [
+    {
+     "method": "permutation_test_exact",
+     "args": {
+      "diffs": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       -16
+      ]
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "exact"
+      },
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "mean": {
+       "path": "test_result/mean",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/permutation_sixteen_nonzero"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "synthetic/permutation_mixed_decimals",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "diffs": [
+     0.3,
+     -0.1,
+     -0.4,
+     -0.1,
+     -0.5,
+     0.9,
+     -0.2,
+     -0.6
+    ],
+    "test": "permutation"
+   },
+   "rows": [
+    {
+     "method": "permutation_test_exact",
+     "args": {
+      "diffs": [
+       0.3,
+       -0.1,
+       -0.4,
+       -0.1,
+       -0.5,
+       0.9,
+       -0.2,
+       -0.6
+      ]
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "exact"
+      },
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "mean": {
+       "path": "test_result/mean",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/permutation_mixed_decimals"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "synthetic/permutation_float_tie",
+   "source": "synthetic (MG-1083k; 0.5 + 1.2 against 1.7)",
+   "params": {
+    "diffs": [
+     0.5,
+     1.2,
+     -1.7,
+     0.4,
+     0.0
+    ],
+    "test": "permutation"
+   },
+   "rows": [
+    {
+     "method": "permutation_test_exact",
+     "args": {
+      "diffs": [
+       0.5,
+       1.2,
+       -1.7,
+       0.4,
+       0.0
+      ]
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "exact"
+      },
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "mean": {
+       "path": "test_result/mean",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/permutation_float_tie"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "power_mcnemar/reference_7",
+   "source": "power_reference.json (MG-903)",
+   "params": {
+    "design": {
+     "test": "mcnemar",
+     "n": 30,
+     "p_b": 0.3,
+     "p_c": 0.1,
+     "alpha": 0.05
+    }
+   },
+   "rows": [
+    {
+     "method": "power_mcnemar",
+     "args": {
+      "n": 30,
+      "p_b": 0.3,
+      "p_c": 0.1,
+      "alpha": 0.05
+     },
+     "fields": {
+      "power": {
+       "path": "row/power",
+       "tol": "rel:1e-12"
+      },
+      "n": {
+       "path": "row/n",
+       "tol": "exact"
+      }
+     },
+     "name": "power_mcnemar/reference_7"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "power_mcnemar/reference_8",
+   "source": "power_reference.json (MG-903)",
+   "params": {
+    "design": {
+     "test": "mcnemar",
+     "n": 60,
+     "p_b": 0.2,
+     "p_c": 0.1,
+     "alpha": 0.05
+    }
+   },
+   "rows": [
+    {
+     "method": "power_mcnemar",
+     "args": {
+      "n": 60,
+      "p_b": 0.2,
+      "p_c": 0.1,
+      "alpha": 0.05
+     },
+     "fields": {
+      "power": {
+       "path": "row/power",
+       "tol": "rel:1e-12"
+      },
+      "n": {
+       "path": "row/n",
+       "tol": "exact"
+      }
+     },
+     "name": "power_mcnemar/reference_8"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "power_mcnemar/reference_9",
+   "source": "power_reference.json (MG-903)",
+   "params": {
+    "design": {
+     "test": "mcnemar",
+     "n": 20,
+     "p_b": 0.1,
+     "p_c": 0.1,
+     "alpha": 0.05
+    }
+   },
+   "rows": [
+    {
+     "method": "power_mcnemar",
+     "args": {
+      "n": 20,
+      "p_b": 0.1,
+      "p_c": 0.1,
+      "alpha": 0.05
+     },
+     "fields": {
+      "power": {
+       "path": "row/power",
+       "tol": "rel:1e-12"
+      },
+      "n": {
+       "path": "row/n",
+       "tol": "exact"
+      }
+     },
+     "name": "power_mcnemar/reference_9"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "wilson_halfwidth/reference_10",
+   "source": "power_reference.json (MG-903)",
+   "params": {
+    "design": {
+     "test": "wilson_halfwidth",
+     "n": 50,
+     "p": 0.5
+    }
+   },
+   "rows": [
+    {
+     "method": "wilson_halfwidth",
+     "args": {
+      "n": 50,
+      "p": 0.5
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson_halfwidth/reference_10"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "wilson_halfwidth/reference_11",
+   "source": "power_reference.json (MG-903)",
+   "params": {
+    "design": {
+     "test": "wilson_halfwidth",
+     "n": 600,
+     "p": 0.05
+    }
+   },
+   "rows": [
+    {
+     "method": "wilson_halfwidth",
+     "args": {
+      "n": 600,
+      "p": 0.05
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson_halfwidth/reference_11"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "wilson_halfwidth/reference_12",
+   "source": "power_reference.json (MG-903)",
+   "params": {
+    "design": {
+     "test": "wilson_halfwidth",
+     "n": 263,
+     "p": 0.30798479087452474
+    }
+   },
+   "rows": [
+    {
+     "method": "wilson_halfwidth",
+     "args": {
+      "n": 263,
+      "p": 0.30798479087452474
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson_halfwidth/reference_12"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "wilson_halfwidth/reference_19",
+   "source": "power_reference.json (MG-903)",
+   "params": {
+    "design": {
+     "test": "wilson_halfwidth",
+     "n": 263,
+     "p": 0.30798479087452474
+    }
+   },
+   "rows": [
+    {
+     "method": "wilson_halfwidth",
+     "args": {
+      "n": 263,
+      "p": 0.30798479087452474
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson_halfwidth/reference_19"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "power_mcnemar/no_discordance",
+   "source": "synthetic (test_stats_parity power design)",
+   "params": {
+    "design": {
+     "test": "mcnemar",
+     "n": 22,
+     "p_b": 0.0,
+     "p_c": 0.0
+    }
+   },
+   "rows": [
+    {
+     "method": "power_mcnemar",
+     "args": {
+      "n": 22,
+      "p_b": 0.0,
+      "p_c": 0.0
+     },
+     "fields": {
+      "power": {
+       "path": "row/power",
+       "tol": "rel:1e-12"
+      },
+      "n": {
+       "path": "row/n",
+       "tol": "exact"
+      }
+     },
+     "name": "power_mcnemar/no_discordance"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "power_mcnemar/two_sided_n26",
+   "source": "synthetic (test_stats_parity power design)",
+   "params": {
+    "design": {
+     "test": "mcnemar",
+     "n": 26,
+     "p_b": 0.35,
+     "p_c": 0.05,
+     "alternative": "two-sided"
+    }
+   },
+   "rows": [
+    {
+     "method": "power_mcnemar",
+     "args": {
+      "n": 26,
+      "p_b": 0.35,
+      "p_c": 0.05,
+      "alternative": "two-sided"
+     },
+     "fields": {
+      "power": {
+       "path": "row/power",
+       "tol": "rel:1e-12"
+      },
+      "n": {
+       "path": "row/n",
+       "tol": "exact"
+      }
+     },
+     "name": "power_mcnemar/two_sided_n26"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "power_mcnemar/less_alpha01",
+   "source": "synthetic (test_stats_parity power design)",
+   "params": {
+    "design": {
+     "test": "mcnemar",
+     "n": 14,
+     "p_b": 0.1,
+     "p_c": 0.4,
+     "alternative": "less",
+     "alpha": 0.1
+    }
+   },
+   "rows": [
+    {
+     "method": "power_mcnemar",
+     "args": {
+      "n": 14,
+      "p_b": 0.1,
+      "p_c": 0.4,
+      "alternative": "less",
+      "alpha": 0.1
+     },
+     "fields": {
+      "power": {
+       "path": "row/power",
+       "tol": "rel:1e-12"
+      },
+      "n": {
+       "path": "row/n",
+       "tol": "exact"
+      }
+     },
+     "name": "power_mcnemar/less_alpha01"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "power_mcnemar/greater_default_n10",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "design": {
+     "test": "mcnemar",
+     "n": 10,
+     "p_b": 0.5,
+     "p_c": 0.1
+    }
+   },
+   "rows": [
+    {
+     "method": "power_mcnemar",
+     "args": {
+      "n": 10,
+      "p_b": 0.5,
+      "p_c": 0.1
+     },
+     "fields": {
+      "power": {
+       "path": "row/power",
+       "tol": "rel:1e-12"
+      },
+      "n": {
+       "path": "row/n",
+       "tol": "exact"
+      }
+     },
+     "name": "power_mcnemar/greater_default_n10"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "power_mcnemar/no_concordant_n6",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "design": {
+     "test": "mcnemar",
+     "n": 6,
+     "p_b": 0.75,
+     "p_c": 0.25
+    }
+   },
+   "rows": [
+    {
+     "method": "power_mcnemar",
+     "args": {
+      "n": 6,
+      "p_b": 0.75,
+      "p_c": 0.25
+     },
+     "fields": {
+      "power": {
+       "path": "row/power",
+       "tol": "rel:1e-12"
+      },
+      "n": {
+       "path": "row/n",
+       "tol": "exact"
+      }
+     },
+     "name": "power_mcnemar/no_concordant_n6"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "wilson_halfwidth/n17_p0",
+   "source": "synthetic (test_stats_parity power design)",
+   "params": {
+    "design": {
+     "test": "wilson_halfwidth",
+     "n": 17,
+     "p": 0
+    }
+   },
+   "rows": [
+    {
+     "method": "wilson_halfwidth",
+     "args": {
+      "n": 17,
+      "p": 0
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson_halfwidth/n17_p0"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "wilson_halfwidth/n1_p05",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "design": {
+     "test": "wilson_halfwidth",
+     "n": 1,
+     "p": 0.5
+    }
+   },
+   "rows": [
+    {
+     "method": "wilson_halfwidth",
+     "args": {
+      "n": 1,
+      "p": 0.5
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson_halfwidth/n1_p05"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "newcombe_halfwidth/n40_n35",
+   "source": "synthetic (test_stats_parity power design)",
+   "params": {
+    "design": {
+     "test": "newcombe_halfwidth",
+     "n1": 40,
+     "p1": 0.3,
+     "n2": 35,
+     "p2": 0.2
+    }
+   },
+   "rows": [
+    {
+     "method": "newcombe_halfwidth",
+     "args": {
+      "n1": 40,
+      "p1": 0.3,
+      "n2": 35,
+      "p2": 0.2
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "newcombe_halfwidth/n40_n35"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "newcombe_halfwidth/boundary_z25",
+   "source": "synthetic (test_stats_parity power design)",
+   "params": {
+    "design": {
+     "test": "newcombe_halfwidth",
+     "n1": 9,
+     "p1": 1,
+     "n2": 9,
+     "p2": 0,
+     "z": 2.5
+    }
+   },
+   "rows": [
+    {
+     "method": "newcombe_halfwidth",
+     "args": {
+      "n1": 9,
+      "p1": 1,
+      "n2": 9,
+      "p2": 0,
+      "z": 2.5
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "newcombe_halfwidth/boundary_z25"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "newcombe_halfwidth/unequal_n",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "design": {
+     "test": "newcombe_halfwidth",
+     "n1": 12,
+     "p1": 0.75,
+     "n2": 60,
+     "p2": 0.05
+    }
+   },
+   "rows": [
+    {
+     "method": "newcombe_halfwidth",
+     "args": {
+      "n1": 12,
+      "p1": 0.75,
+      "n2": 60,
+      "p2": 0.05
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "newcombe_halfwidth/unequal_n"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "spearman_halfwidth/n3",
+   "source": "synthetic (test_stats_parity power design)",
+   "params": {
+    "design": {
+     "test": "spearman_halfwidth",
+     "n": 3,
+     "rho": 0.4
+    }
+   },
+   "rows": [
+    {
+     "method": "spearman_halfwidth",
+     "args": {
+      "n": 3,
+      "rho": 0.4
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "spearman_halfwidth/n3"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "spearman_halfwidth/rho_minus_one",
+   "source": "synthetic (test_stats_parity power design)",
+   "params": {
+    "design": {
+     "test": "spearman_halfwidth",
+     "n": 25,
+     "rho": -1,
+     "level": 0.9
+    }
+   },
+   "rows": [
+    {
+     "method": "spearman_halfwidth",
+     "args": {
+      "n": 25,
+      "rho": -1,
+      "level": 0.9
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "spearman_halfwidth/rho_minus_one"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "spearman_halfwidth/n30_rho03",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "design": {
+     "test": "spearman_halfwidth",
+     "n": 30,
+     "rho": 0.3
+    }
+   },
+   "rows": [
+    {
+     "method": "spearman_halfwidth",
+     "args": {
+      "n": 30,
+      "rho": 0.3
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "spearman_halfwidth/n30_rho03"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "spearman_halfwidth/n25_level09",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "design": {
+     "test": "spearman_halfwidth",
+     "n": 25,
+     "rho": -0.5,
+     "level": 0.9
+    }
+   },
+   "rows": [
+    {
+     "method": "spearman_halfwidth",
+     "args": {
+      "n": 25,
+      "rho": -0.5,
+      "level": 0.9
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "spearman_halfwidth/n25_level09"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "known_groups/auc_songs",
+   "source": "synthetic (test_stats_parity auc-songs)",
+   "params": {
+    "method": "auc",
+    "songs": [
+     [
+      [
+       3,
+       5
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      [
+       7
+      ],
+      [
+       4,
+       5
+      ]
+     ],
+     [
+      [
+       9,
+       6
+      ],
+      [
+       6
+      ]
+     ]
+    ],
+    "resamples": 200
+   },
+   "rows": [
+    {
+     "method": "known_groups_estimate",
+     "args": {
+      "songs": [
+       [
+        [
+         3,
+         5
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       [
+        [
+         7
+        ],
+        [
+         4,
+         5
+        ]
+       ],
+       [
+        [
+         9,
+         6
+        ],
+        [
+         6
+        ]
+       ]
+      ]
+     },
+     "fields": {
+      "auc": {
+       "path": "known_groups/auc/estimate",
+       "tol": "rel:1e-12"
+      },
+      "cliffs_delta": {
+       "path": "known_groups/cliffs_delta/estimate",
+       "tol": "rel:1e-12"
+      },
+      "n_units": {
+       "path": "known_groups/auc/n_units",
+       "tol": "exact"
+      }
+     },
+     "name": "known_groups/auc_songs"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "known_groups/cliff_songs_empty",
+   "source": "synthetic (test_stats_parity cliff-songs-empty)",
+   "params": {
+    "method": "cliff",
+    "songs": [
+     [
+      [],
+      []
+     ],
+     [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    ],
+    "resamples": 30
+   },
+   "rows": [
+    {
+     "method": "known_groups_estimate",
+     "args": {
+      "songs": [
+       [
+        [],
+        []
+       ],
+       [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      ]
+     },
+     "fields": {
+      "auc": {
+       "path": "known_groups/auc/estimate",
+       "tol": "rel:1e-12"
+      },
+      "cliffs_delta": {
+       "path": "known_groups/cliffs_delta/estimate",
+       "tol": "rel:1e-12"
+      },
+      "n_units": {
+       "path": "known_groups/auc/n_units",
+       "tol": "exact"
+      }
+     },
+     "name": "known_groups/cliff_songs_empty"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "known_groups/one_side_empty",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "method": "auc",
+    "songs": [
+     [
+      [
+       3
+      ],
+      []
+     ],
+     [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    ],
+    "resamples": 20
+   },
+   "rows": [
+    {
+     "method": "known_groups_estimate",
+     "args": {
+      "songs": [
+       [
+        [
+         3
+        ],
+        []
+       ],
+       [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      ]
+     },
+     "fields": {
+      "auc": {
+       "path": "known_groups/auc/estimate",
+       "tol": "rel:1e-12"
+      },
+      "cliffs_delta": {
+       "path": "known_groups/cliffs_delta/estimate",
+       "tol": "rel:1e-12"
+      },
+      "n_units": {
+       "path": "known_groups/auc/n_units",
+       "tol": "exact"
+      }
+     },
+     "name": "known_groups/one_side_empty"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "known_groups/pooled_low_empty",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "method": "auc",
+    "songs": [
+     [
+      [
+       1,
+       2
+      ],
+      []
+     ],
+     [
+      [
+       3
+      ],
+      []
+     ]
+    ],
+    "resamples": 20
+   },
+   "rows": [
+    {
+     "method": "known_groups_estimate",
+     "args": {
+      "songs": [
+       [
+        [
+         1,
+         2
+        ],
+        []
+       ],
+       [
+        [
+         3
+        ],
+        []
+       ]
+      ]
+     },
+     "fields": {
+      "auc": {
+       "path": "known_groups/auc/estimate",
+       "tol": "rel:1e-12"
+      },
+      "cliffs_delta": {
+       "path": "known_groups/cliffs_delta/estimate",
+       "tol": "rel:1e-12"
+      },
+      "n_units": {
+       "path": "known_groups/auc/n_units",
+       "tol": "exact"
+      }
+     },
+     "name": "known_groups/pooled_low_empty"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "newcombe_m10/20_12_2_16",
+   "source": "MG-1129 rulings 36 (Newcombe 1998 paired Table III, method 10)",
+   "params": {
+    "a": 20,
+    "b": 12,
+    "c": 2,
+    "d": 16,
+    "newcombe_method": 10
+   },
+   "rows": [
+    {
+     "method": "newcombe_paired_score",
+     "args": {
+      "a": 20,
+      "b": 12,
+      "c": 2,
+      "d": 16
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      },
+      "phi": {
+       "path": "risk_difference/phi",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "newcombe_m10/20_12_2_16/newcombe_paired_score"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "newcombe_m10/35_14_0_1",
+   "source": "MG-1129 rulings 36 (Newcombe 1998 paired Table III, method 10)",
+   "params": {
+    "a": 35,
+    "b": 14,
+    "c": 0,
+    "d": 1,
+    "newcombe_method": 10
+   },
+   "rows": [
+    {
+     "method": "newcombe_paired_score",
+     "args": {
+      "a": 35,
+      "b": 14,
+      "c": 0,
+      "d": 1
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      },
+      "phi": {
+       "path": "risk_difference/phi",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "newcombe_m10/35_14_0_1/newcombe_paired_score"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "newcombe_m10/1_98_0_1",
+   "source": "MG-1129 rulings 36 (Newcombe 1998 paired Table III, method 10)",
+   "params": {
+    "a": 1,
+    "b": 98,
+    "c": 0,
+    "d": 1,
+    "newcombe_method": 10
+   },
+   "rows": [
+    {
+     "method": "newcombe_paired_score",
+     "args": {
+      "a": 1,
+      "b": 98,
+      "c": 0,
+      "d": 1
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      },
+      "phi": {
+       "path": "risk_difference/phi",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "newcombe_m10/1_98_0_1/newcombe_paired_score"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "newcombe_m10/27_0_0_27",
+   "source": "MG-1129 rulings 36 (Newcombe 1998 paired Table III, method 10)",
+   "params": {
+    "a": 27,
+    "b": 0,
+    "c": 0,
+    "d": 27,
+    "newcombe_method": 10
+   },
+   "rows": [
+    {
+     "method": "newcombe_paired_score",
+     "args": {
+      "a": 27,
+      "b": 0,
+      "c": 0,
+      "d": 27
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      },
+      "phi": {
+       "path": "risk_difference/phi",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "newcombe_m10/27_0_0_27/newcombe_paired_score"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "newcombe_m10/54_0_0_0",
+   "source": "MG-1129 rulings 36 (Newcombe 1998 paired Table III, method 10)",
+   "params": {
+    "a": 54,
+    "b": 0,
+    "c": 0,
+    "d": 0,
+    "newcombe_method": 10
+   },
+   "rows": [
+    {
+     "method": "newcombe_paired_score",
+     "args": {
+      "a": 54,
+      "b": 0,
+      "c": 0,
+      "d": 0
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      },
+      "phi": {
+       "path": "risk_difference/phi",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "newcombe_m10/54_0_0_0/newcombe_paired_score"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "newcombe_m10/0_30_0_0",
+   "source": "MG-1129 rulings 36 (Newcombe 1998 paired Table III, method 10)",
+   "params": {
+    "a": 0,
+    "b": 30,
+    "c": 0,
+    "d": 0,
+    "newcombe_method": 10
+   },
+   "rows": [
+    {
+     "method": "newcombe_paired_score",
+     "args": {
+      "a": 0,
+      "b": 30,
+      "c": 0,
+      "d": 0
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      },
+      "phi": {
+       "path": "risk_difference/phi",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "newcombe_m10/0_30_0_0/newcombe_paired_score"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "newcombe_m10/2_97_1_0",
+   "source": "MG-1129 rulings 36 (Newcombe 1998 paired Table III, method 10)",
+   "params": {
+    "a": 2,
+    "b": 97,
+    "c": 1,
+    "d": 0,
+    "newcombe_method": 10
+   },
+   "rows": [
+    {
+     "method": "newcombe_paired_score",
+     "args": {
+      "a": 2,
+      "b": 97,
+      "c": 1,
+      "d": 0
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      },
+      "phi": {
+       "path": "risk_difference/phi",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "newcombe_m10/2_97_1_0/newcombe_paired_score"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "newcombe_m10/10_7_2_11",
+   "source": "MG-1129 (the r7 paired table under method 10)",
+   "params": {
+    "a": 10,
+    "b": 7,
+    "c": 2,
+    "d": 11,
+    "newcombe_method": 10
+   },
+   "rows": [
+    {
+     "method": "newcombe_paired_score",
+     "args": {
+      "a": 10,
+      "b": 7,
+      "c": 2,
+      "d": 11
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      },
+      "phi": {
+       "path": "risk_difference/phi",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "newcombe_m10/10_7_2_11/newcombe_paired_score"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+# T013 paired expected-value mutants for the tracks labels (slot-5, 2026-12-10 17:56:01 EST): one expected label/cause changed in a scratch copy of reproduce_check.py and in repro_harness.cpp, mg_core_tests rebuilt through the build token, both run (--tracks / --case tracks), repro_harness.cpp restored with git checkout; restore build 0, tree clean
+PT1: within tolerance label reproduced_within_tolerance -> reproduced_within_toleranceX
+PT2: changed input hash cause input_drift -> input_driftX
+PT3: after the input hash case label reproduced -> reproducedX
+PT1 build=0 old_exit=1 old=[FAILED (1 of 51 checks)] new_exit=1 new=[FAILED (1 of 51 checks)] new_ids=[FAIL RT-020 ] old_msgs=[FAIL within tolerance (Track B): label reproduced_within_tolerance causes ['float_order'], want reproduced_within_tolera|]
+PT2 build=0 old_exit=1 old=[FAILED (1 of 51 checks)] new_exit=1 new=[FAILED (1 of 51 checks)] new_ids=[FAIL RT-032 ] old_msgs=[FAIL changed input hash (Track B): label failed causes ['input_drift'], want failed input_driftX: |]
+PT3 build=0 old_exit=1 old=[FAILED (1 of 51 checks)] new_exit=1 new=[FAILED (1 of 51 checks)] new_ids=[FAIL RT-035 ] old_msgs=[FAIL after the input hash case|]
+restore build=0
+agree: 3 of 3 (each side fails exactly the one check)

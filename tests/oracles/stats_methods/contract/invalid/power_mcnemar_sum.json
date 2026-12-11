@@ -1,0 +1,15 @@
+{
+ "method": "power_mcnemar",
+ "expect_exit": 5,
+ "expect_field": "p_c",
+ "cases": [
+  {
+   "name": "sum_above_one",
+   "args": {
+    "n": 5,
+    "p_b": 0.7,
+    "p_c": 0.4
+   }
+  }
+ ]
+}

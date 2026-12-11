@@ -1,4 +1,4 @@
-# MG-521 / MG-523 MIDI device check with the studio's own Windows MIDI path (MG-865, R6-289; successor of
+# MG-521 / MG-523 MIDI device check with the studio's own Windows MIDI path (MG-865; successor of
 # scripts/owner/midi-device-check.ps1).
 #
 #   cmake [-DKIND=physical|virtual] [-DOUTPUT_PORT="<name>"] [-DINPUT_PORT="<name>"] [-DLISTEN_SECONDS=20]

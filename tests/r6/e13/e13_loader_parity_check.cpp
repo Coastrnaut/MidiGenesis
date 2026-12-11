@@ -112,7 +112,7 @@ std::vector<std::string> fileReads(const std::string& source) {
 
 std::vector<std::string> singleReader(const Args& a, const fs::path& root, const fs::path& work) {
     const r6t::Proc p = r6t::run(a.cmake, {"-DROOT=" + r6t::text(root), "-DWORK=" + r6t::text(work), "-P",
-                                           r6t::text(a.tools.repo / "tests/governance/r7/corpus_single_reader_test.cmake")});
+                                           r6t::text(a.tools.repo / "tests/governance/portability/corpus_single_reader_test.cmake")});
     std::vector<std::string> out;
     std::istringstream in(p.out + "\n" + p.err);
     std::string line;

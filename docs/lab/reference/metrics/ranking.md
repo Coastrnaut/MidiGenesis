@@ -4,7 +4,7 @@ API: `include/midigenesis/analysis/ranking.h` (Qt-free). Independent oracle: `mg
 (CTest `oracle.multiobjective_ranking`, via `metric_tool rank-synthetic`).
 
 Ranking exposes trade-offs between chosen objectives instead of collapsing them into one number. A front is a set
-of candidates none of which is beaten on every objective by another; it is not a quality verdict. The round-1
+of candidates none of which is beaten on every objective by another; it is not a quality verdict. The original
 composite score, weight profiles and the MG-115 dashboard ranking are unchanged.
 
 ## Objectives and the common scale
@@ -86,7 +86,7 @@ brute force and fronts by definition under both policies: 0 mismatches required.
 ## Scale in the product
 
 The MCP callers rank small pools: `evolve.rank` takes the project and at most 16 candidates, and `evolve.search` caps
-the population at 16, generations at 8 and evaluations at 64 (`src/mcp/evolution_tools.cpp`). Fronts there hold few
+the population at 16, generations at 8 and evaluations at 64 (`src/mcp/tools/evolution_tools.cpp`). Fronts there hold few
 members, so the in-front order is mostly the preference score; crowding rarely decides.
 
 ## Not used

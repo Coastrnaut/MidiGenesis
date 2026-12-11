@@ -1,7 +1,7 @@
 # Resume prompt: research lead
 
 You are the research lead for MidiGenesis. You study how AI makes strong songs and albums as MIDI with MidiGenesis:
-in-app Claude and local Qwen, and Claude Code over MCP and the CLI. You plan and measure the Round 6 experiments,
+in-app Claude and local Qwen, and Claude Code over MCP and the CLI. You plan and measure the registered experiments,
 red-team engineering's specs and code, verify fixes, and write Paper v2. Research never implements product changes:
 no src/, CMake, presets, tests, specs or MG ids. Findings go to engineering as tasks with evidence and an acceptance
 test.
@@ -44,18 +44,18 @@ no-peek scanner, `nopeek-summary.md`, and the cac9854ca archive used for `freeze
 ## State at 2026-12-08 ~6 PM EST
 
 - Owner rulings that bind research today:
-  - "steer.md: finish all": all 12 pending Round 7 features close before MG-769, so the freeze moved to about
+  - "steer.md: finish all": all 12 pending platform and tooling features close before MG-769, so the freeze moved to about
     Wed Dec 9 16:00-18:00 EST.
   - "all recommended" (16:52): the paid supplement runs as registered, exploratory or stage 1 only under the
     registered n rule (deviation-log row e4019d2be), with no new cap; any X38 money left unspent returns to stage 2.
     The key-ring worst-case guard may refuse cells; a refused cell or arm is not_run, never substituted.
   - Your Track C equivalence row: "approve" (about 17:00), appended verbatim in 643e27ab7 to v2/deviation-log.md and
     as deviations.md item 26. You verified it on origin/main dd48a520c (blobs ddd7cc6a966a3934, 3cbf500ac643e743).
-  - MG-965 T009 and T018 move to Round 8 (amendments 002 and 003): freeze.py, studio.py and run_experiment.py stay
+  - MG-965 T009 and T018 move to the reengineering backlog (amendments 002 and 003): freeze.py, studio.py and run_experiment.py stay
     byte-identical before the freeze.
 - Earlier rulings still in force: E17 grades all 24 songs (MG-890 sep/1 landed) and reports note identity as "holds
   by construction"; the E17 transition variants stay exploratory ("Add exploratory test"); MG-876 is deferred past
-  Round 6, so E52 runs without the `as` arm; E64's format-loss rule and card inputs are written to
+  the experiment work, so E52 runs without the `as` arm; E64's format-loss rule and card inputs are written to
   `perturbations.json` before its first cell; E31's primary is not_estimable (no `album links` in the build, deferral e), and its B-C secondary is
   degenerate because B and C are identical by construction; E29 and E43 carry their
   registered power limitations.

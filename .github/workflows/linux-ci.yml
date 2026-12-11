@@ -1,4 +1,4 @@
-# Linux CI (MG-993, Round 7 L4). Linux x64 is the second platform (owner amendment 2026-12-06): GCC, Release, the
+# Linux CI (MG-993, L4). Linux x64 is the second platform (owner amendment 2026-12-06): GCC, Release, the
 # Release test suite on dev fixtures only. The run of record stays on Windows (windows-ci.yml, unchanged).
 # GitHub-hosted ubuntu-latest only (no paid, larger or self-hosted runner); no secrets are used or required.
 # Build tools, sccache and Qt are installed inside these jobs only; the product build itself downloads nothing. Qt comes
@@ -30,9 +30,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# MG-1011: a push or pull-request run is superseded by a newer one on the same ref (one group per ref); a manual run
+# (workflow_dispatch, used for record and candidate commits) gets a group of its own and is never cancelled.
 concurrency:
-  group: linux-ci-${{ github.ref }}
-  cancel-in-progress: true  # C54: a newer push supersedes a running one, as in windows-ci and macos-ci
+  group: linux-ci-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 jobs:
   build-release:
     runs-on: ubuntu-latest
@@ -171,7 +173,7 @@ jobs:
           name: MidiGenesis-linux-x64
           path: build/linux-gcc/package/MidiGenesis-*-linux-x64.tar.gz
           retention-days: 14
-      # Determinism criterion 4 (round7-plan.md section 3 (c)): the dev fixtures' note hashes equal the pinned Windows
+      # Determinism criterion 4 (platform plan, section 3 (c)): the dev fixtures' note hashes equal the pinned Windows
       # hashes, so a sort tie or a library difference shows up on its own before the full suite. The shards leave
       # these three out.
       - name: Dev-fixture note identity and portable-source scans
@@ -186,6 +188,24 @@ jobs:
         run: |
           cat build/linux-gcc/windows_only/registry.tsv
           ctest --preset linux-gcc-release -N -L windows_only
+      # MG-1011: the runner's C runtime and whether a committed runtime pin set covers it. Information only:
+      # a new glibc on the runner image is reported, never a failure and never an RC1 veto (the run of record is Windows).
+      - name: Runner C runtime (glibc) vs the Linux pin sets (information only)
+        if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}
+        continue-on-error: true
+        run: |
+          echo "glibc: $(ldd --version | head -1)"
+          rt=$(build/linux-gcc/tests/Release/mg_core_tests r7_stats_check math_runtime 2>/dev/null || echo unknown)
+          echo "math runtime: $rt"
+          set=$(grep -l "\"$rt\"" tests/fixtures/runtime-pins/*/runtime.json 2>/dev/null | head -1 || true)
+          if [ -n "$set" ]; then
+            msg="pin set present: $(basename "$(dirname "$set")")"
+          else
+            msg="no pin set for this runtime (information only; reported, never a failure)"
+          fi
+          echo "$msg"
+          { echo "### Linux runtime (information only)"; echo; echo "- glibc: $(ldd --version | head -1)"; echo "- math runtime: $rt"; echo "- $msg"; } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
       - name: Upload the identity-check log
         if: always() && steps.build.outcome != 'skipped'
         uses: actions/upload-artifact@v4
@@ -329,6 +349,10 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # MG-1011: read access to this run's job records for the queue-facts step only (job-level, least privilege).
+    permissions:
+      contents: read
+      actions: read
     steps:
       - name: Download the test logs
         uses: actions/download-artifact@v4
@@ -383,3 +407,25 @@ jobs:
         with:
           path: ~/ci-test-cost
           key: linux-ctest-cost-${{ github.run_id }}
+      # MG-1011: per job of this run, the wait for a runner (start minus creation) and the run time (completion minus start),
+      # read from GitHub's own job records of this run; nothing is sampled. Information only: it never fails the run.
+      - name: Job queue and run times of this run (information only)
+        if: always()
+        continue-on-error: true
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $raw = gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs?per_page=100"
+          if ($LASTEXITCODE -ne 0 -or -not $raw) { Write-Host "::warning::job records of this run not readable; no queue facts"; exit 0 }
+          $jobs = ($raw | Out-String | ConvertFrom-Json).jobs
+          $out = @("## Job queue and run times (information only, from this run's job records)", "",
+                   "| job | queue wait (min) | run time (min) |", "|---|---|---|")
+          foreach ($j in ($jobs | Sort-Object created_at)) {
+            $q = if ($j.started_at -and $j.created_at) { [math]::Round(([datetime]$j.started_at - [datetime]$j.created_at).TotalMinutes, 1) } else { 'not started' }
+            $r = if ($j.completed_at -and $j.started_at) { [math]::Round(([datetime]$j.completed_at - [datetime]$j.started_at).TotalMinutes, 1) } else { 'running' }
+            $out += "| $($j.name) | $q | $r |"
+          }
+          $out | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          $out | Write-Host
+          exit 0

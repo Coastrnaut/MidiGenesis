@@ -1,0 +1,25 @@
+# MG-1035 open entries (FR-010): the 22 archives not converted by this pilot; each stays in place, history-proven by
+# governance.r8_recorded_history, and pinned by tests/fixtures/pins-manifest.json (glob tests/r6/*/recorded/*).
+entry	archive	bytes	files	reason
+e01	tests/r6/e01/recorded.tar.gz	18365	37	not converted (pilot E07 only); archive pinned by tests/fixtures/pins-manifest.json; frozen-run input
+e03	tests/r6/e03/recorded.tar.gz	535547	524	not converted (pilot E07 only); archive pinned by tests/fixtures/pins-manifest.json; frozen-run input
+e04	tests/r6/e04/recorded.tar.gz	788570	770	not converted (pilot E07 only); archive pinned by tests/fixtures/pins-manifest.json; frozen-run input
+e08	tests/r6/e08/recorded.tar.gz	1419407	5104	not converted (pilot E07 only); archive pinned by tests/fixtures/pins-manifest.json; frozen-run input
+e11	tests/r6/e11/recorded.tar.gz	87116	90	not converted (pilot E07 only); archive pinned by tests/fixtures/pins-manifest.json; frozen-run input
+e15	tests/r6/e15/recorded.tar.gz	6678	55	not converted (pilot E07 only); archive pinned by tests/fixtures/pins-manifest.json; frozen-run input
+e17	tests/r6/e17/recorded.tar.gz	635234	3138	not converted (pilot E07 only); archive pinned by tests/fixtures/pins-manifest.json; frozen-run input
+e31	tests/r6/e31/recorded.tar.gz	278658	41	not converted (pilot E07 only); archive pinned by tests/fixtures/pins-manifest.json; frozen-run input
+e32	tests/r6/e32/recorded.tar.gz	169708	200	not converted (pilot E07 only); archive pinned by tests/fixtures/pins-manifest.json; frozen-run input
+e39	tests/r6/e39/recorded.tar.gz	5577	48	not converted (pilot E07 only); archive pinned by tests/fixtures/pins-manifest.json; frozen-run input
+e42	tests/r6/e42/recorded.tar.gz	102585	368	not converted (pilot E07 only); archive pinned by tests/fixtures/pins-manifest.json; frozen-run input
+e44	tests/r6/e44/recorded.tar.gz	336021	1116	not converted (pilot E07 only); archive pinned by tests/fixtures/pins-manifest.json; frozen-run input
+e47	tests/r6/e47/recorded.tar.gz	36046	164	not converted (pilot E07 only); archive pinned by tests/fixtures/pins-manifest.json; frozen-run input
+e48	tests/r6/e48/recorded.tar.gz	123036	678	not converted (pilot E07 only); archive pinned by tests/fixtures/pins-manifest.json; frozen-run input
+e49	tests/r6/e49/recorded.tar.gz	68704	332	not converted (pilot E07 only); archive pinned by tests/fixtures/pins-manifest.json; frozen-run input
+e50	tests/r6/e50/recorded.tar.gz	245485	934	not converted (pilot E07 only); archive pinned by tests/fixtures/pins-manifest.json; frozen-run input
+e51	tests/r6/e51/recorded.tar.gz	117080	392	not converted (pilot E07 only); archive pinned by tests/fixtures/pins-manifest.json; frozen-run input
+e52	tests/r6/e52/recorded.tar.gz	437260	222	not converted (pilot E07 only); archive pinned by tests/fixtures/pins-manifest.json; frozen-run input
+e56	tests/r6/e56/recorded.tar.gz	50695	167	not converted (pilot E07 only); archive pinned by tests/fixtures/pins-manifest.json; frozen-run input
+e57	tests/r6/e57/recorded.tar.gz	77474	234	not converted (pilot E07 only); archive pinned by tests/fixtures/pins-manifest.json; frozen-run input
+e58	tests/r6/e58/recorded.tar.gz	12229	60	not converted (pilot E07 only); archive pinned by tests/fixtures/pins-manifest.json; frozen-run input
+e64	tests/r6/e64/recorded.tar.gz	21483	85	not converted (pilot E07 only); archive pinned by tests/fixtures/pins-manifest.json; frozen-run input

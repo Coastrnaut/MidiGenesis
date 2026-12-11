@@ -1,0 +1,19 @@
+{
+ "method": "cohen_kappa",
+ "expect_exit": 5,
+ "expect_field": "rater2",
+ "cases": [
+  {
+   "name": "length_mismatch",
+   "args": {
+    "rater1": [
+     "a",
+     "b"
+    ],
+    "rater2": [
+     "a"
+    ]
+   }
+  }
+ ]
+}

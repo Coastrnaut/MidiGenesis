@@ -1,0 +1,2 @@
+{"window": 1, "request_id": "r1", "attempt": 1, "bytes_file": "answers/1.txt", "response_sha256": "686404256464fa6916e67a5e19ffef1eb8295af51f8220ffee45d8d8046e28b2", "accepted": true, "answer_source": "provider"}
+{"window": 2, "request_id": "r2", "attempt": 1, "bytes_file": "answers/2.txt", "response_sha256": "64ebaab4d2ed0b481170b9357e0ab6b5fcf47efe2b2e9f17bc5e285acd55a14b", "accepted": true, "answer_source": "provider"}

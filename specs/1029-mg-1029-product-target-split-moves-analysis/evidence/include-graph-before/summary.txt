@@ -1,0 +1,4 @@
+# mg_repo_check dep-graph (MG-1006, R8F05-AC06)
+units=5482 edges=13594 headers=1469 unresolved-includes=478
+graph-digest=204c551df3c8562b
+graph.tsv sha256 204c551df3c8562b755038135bb6264a9e07c9c81102c7656eeebbd60efd890d bytes 1969625 (full file kept at C:/GIT/MidiGenesis-tmp/mg-1028-1030-split/m29/include-graph-before/graph.tsv)

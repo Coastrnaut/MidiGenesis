@@ -10,6 +10,7 @@
 #include <utility>
 
 #include "metric_families.h"
+#include "midigenesis/core/call_guard.h"
 
 namespace mg::analysis {
 
@@ -136,6 +137,8 @@ std::vector<MetricSpec> formSpecs() {
 }
 
 std::vector<MetricValue> computeFormMetrics(const Composition& c) {
+    if (core::guardMetricFamily("form")) return {};  // MG-1146: a denied family is never computed in a GEN tool call
+
     std::vector<MetricValue> out;
     const auto specs = formSpecs();
     const FormData f = build(c);

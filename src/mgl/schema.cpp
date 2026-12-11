@@ -4,6 +4,7 @@
 
 #include "midigenesis/mgl/ast.h"
 
+#include <deque>
 #include <map>
 #include <optional>
 #include <regex>
@@ -176,13 +177,117 @@ bool typeMatches(const std::string& t, const Json& v) {
     return false;
 }
 
+// MG-1032 (FR-007): the retained data-supplied `pattern` regex is bounded. Patterns over 256 bytes, with a back-reference or
+// with a repeated group that can repeat without consuming a required atom are refused before compiling; checked values are
+// at most 4,096 bytes; the per-thread compiled cache keeps at most 64 patterns (the oldest is dropped).
+constexpr std::size_t kMaxPatternBytes = 256;
+constexpr std::size_t kMaxPatternValueBytes = 4096;
+constexpr std::size_t kMaxCachedPatterns = 64;
+
+// 0: no quantifier at i; 1: bounded (?, {n}, {n,m}); 2: unbounded (*, +, {n,}). Advances i past it and a lazy '?'.
+int quantifierAt(const std::string& p, std::size_t& i) {
+    if (i >= p.size()) return 0;
+    int q = 0;
+    if (p[i] == '*' || p[i] == '+') { q = 2; ++i; }
+    else if (p[i] == '?') { q = 1; ++i; }
+    else if (p[i] == '{') {
+        std::size_t j = i + 1, digits = 0;
+        while (j < p.size() && p[j] >= '0' && p[j] <= '9') { ++j; ++digits; }
+        if (digits == 0) return 0;
+        bool open = false;
+        if (j < p.size() && p[j] == ',') {
+            ++j;
+            std::size_t more = 0;
+            while (j < p.size() && p[j] >= '0' && p[j] <= '9') { ++j; ++more; }
+            open = more == 0;
+        }
+        if (j >= p.size() || p[j] != '}') return 0;  // a literal brace
+        q = open ? 2 : 1;
+        i = j + 1;
+    }
+    if (q && i < p.size() && p[i] == '?') ++i;
+    return q;
+}
+
+// Scans the alternatives from i up to the matching ')' (or the end). Returns true when some alternative has at least one
+// atom and every top-level atom of it carries a quantifier. Sets *risky for an unbounded group of that kind and *backRef for
+// \1..\9 or \k< outside a class.
+bool scanAlternatives(const std::string& p, std::size_t& i, bool* risky, bool* backRef) {
+    bool anyAllQuantified = false, allQuantified = true;
+    int atoms = 0;
+    while (i < p.size() && p[i] != ')') {
+        const char c = p[i];
+        if (c == '|') {
+            anyAllQuantified = anyAllQuantified || (atoms > 0 && allQuantified);
+            atoms = 0;
+            allQuantified = true;
+            ++i;
+            continue;
+        }
+        if (c == '^' || c == '$') { ++i; continue; }  // anchors are not atoms
+        bool group = false, groupAll = false;
+        if (c == '\\') {
+            if (i + 1 < p.size() && ((p[i + 1] >= '1' && p[i + 1] <= '9') || (p[i + 1] == 'k' && i + 2 < p.size() && p[i + 2] == '<')))
+                *backRef = true;
+            i += i + 1 < p.size() ? 2 : 1;
+        } else if (c == '[') {
+            ++i;
+            if (i < p.size() && p[i] == '^') ++i;
+            if (i < p.size() && p[i] == ']') ++i;
+            while (i < p.size() && p[i] != ']') i += (p[i] == '\\' && i + 1 < p.size()) ? 2 : 1;
+            if (i < p.size()) ++i;
+        } else if (c == '(') {
+            ++i;
+            if (i < p.size() && p[i] == '?') {
+                ++i;
+                if (i < p.size() && p[i] == '<') ++i;
+                if (i < p.size() && (p[i] == ':' || p[i] == '=' || p[i] == '!')) ++i;
+            }
+            group = true;
+            groupAll = scanAlternatives(p, i, risky, backRef);
+            if (i < p.size()) ++i;  // ')'
+        } else {
+            ++i;
+        }
+        const int q = quantifierAt(p, i);
+        if (group && q == 2 && groupAll) *risky = true;
+        ++atoms;
+        // A plain group whose content is itself only quantified atoms (`((a+))*`) counts as quantified (lead default).
+        if (q == 0 && !(group && groupAll)) allQuantified = false;
+    }
+    return anyAllQuantified || (atoms > 0 && allQuantified);
+}
+
+// The refusal message for a pattern the validator will not run; empty when it may run.
+std::string patternRefusal(const std::string& p) {
+    if (p.size() > kMaxPatternBytes) return "pattern is longer than " + std::to_string(kMaxPatternBytes) + " characters";
+    bool risky = false, backRef = false;
+    for (std::size_t i = 0; i < p.size();) {
+        scanAlternatives(p, i, &risky, &backRef);
+        if (i < p.size()) ++i;  // an unbalanced ')': keep scanning (the compiler refuses it)
+    }
+    if (backRef || risky) return "pattern may take unbounded time";
+    return {};
+}
+
+struct PatternCache {
+    std::map<std::string, std::optional<std::regex>> compiled;
+    std::deque<std::string> order;  // insertion order, oldest first
+};
+thread_local PatternCache tPatternCache;
+
 const std::regex* compiled(const std::string& p) {
-    thread_local std::map<std::string, std::optional<std::regex>> cache;
-    auto it = cache.find(p);
-    if (it == cache.end()) {
+    auto& cache = tPatternCache;
+    auto it = cache.compiled.find(p);
+    if (it == cache.compiled.end()) {
+        if (cache.compiled.size() >= kMaxCachedPatterns) {
+            cache.compiled.erase(cache.order.front());
+            cache.order.pop_front();
+        }
         std::optional<std::regex> re;
-        try { re.emplace(p, std::regex::ECMAScript); } catch (const std::regex_error&) {}
-        it = cache.emplace(p, std::move(re)).first;
+        try { re = std::regex(p, std::regex::ECMAScript); } catch (const std::regex_error&) {}  // the reviewed retained regex (MG-1032)
+        it = cache.compiled.emplace(p, std::move(re)).first;
+        cache.order.push_back(p);
     }
     return it->second ? &*it->second : nullptr;
 }
@@ -239,8 +344,12 @@ public:
             if (s.contains("maxLength") && codePoints(str) > static_cast<std::size_t>(s["maxLength"].asInt()))
                 error("mgl.jsonschema.length", "longer than " + std::to_string(s["maxLength"].asInt()) + " characters", path);
             if (s.contains("pattern")) {
-                const std::regex* re = compiled(s["pattern"].asString());
-                if (!re) error("mgl.jsonschema.unsupported", "pattern is not a valid ECMAScript regular expression", path);
+                const std::string refusal = patternRefusal(s["pattern"].asString());
+                const std::regex* re = refusal.empty() ? compiled(s["pattern"].asString()) : nullptr;
+                if (!refusal.empty()) error("mgl.jsonschema.unsupported", refusal, path);
+                else if (!re) error("mgl.jsonschema.unsupported", "pattern is not a valid ECMAScript regular expression", path);
+                else if (str.size() > kMaxPatternValueBytes)
+                    error("mgl.jsonschema.pattern_bound", "value is longer than " + std::to_string(kMaxPatternValueBytes) + " bytes for a pattern check", path);
                 else if (!std::regex_search(str, *re)) error("mgl.jsonschema.pattern", "value does not match " + s["pattern"].asString(), path);
             }
         }
@@ -319,6 +428,8 @@ Json mglJsonSchema() {
 }
 
 std::string mglSchemaText() { return mglJsonSchema().dump(2) + "\n"; }
+
+std::size_t schemaPatternCacheSize() { return tPatternCache.compiled.size(); }
 
 std::vector<Diagnostic> validateJsonSchema(const Json& schema, const Json& value, std::size_t maxDiagnostics) {
     Validator v(schema, maxDiagnostics == 0 ? 1 : maxDiagnostics);

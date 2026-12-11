@@ -20,8 +20,8 @@
 #include <utility>
 #include <vector>
 
-#include "../../../tests/oracles/fileformat/sha256.h"
-#include "checks/r6_277_jobs.h"
+#include "midigenesis/core/project.h"  // MG-1026: product SHA-256 (was the oracle copy)
+#include "checks/doc_jobs.h"
 #include "helpers/py_json.h"
 #include "repo_check.h"
 
@@ -81,7 +81,7 @@ struct Res {
 
 class Runner {
 public:
-    Runner(r277::Jobs& jobs, string prefix) : jobs_(jobs), prefix_(std::move(prefix)) {}
+    Runner(docjobs::Jobs& jobs, string prefix) : jobs_(jobs), prefix_(std::move(prefix)) {}
     string nextId() const { return id(n_ + 1); }
     bool started() const { return jobs_.has(id(1)); }
     bool nextDone() const { return jobs_.has(nextId()); }
@@ -99,7 +99,7 @@ public:
         std::map<string, string> out;
         std::error_code ec;
         if (fs::exists(memo, ec)) {
-            for (const auto& line : r277::splitNl(r277::readBytes(memo))) {
+            for (const auto& line : docjobs::splitNl(docjobs::readBytes(memo))) {
                 const auto tab = line.find('\t');
                 if (tab != string::npos) out[line.substr(0, tab)] = line.substr(tab + 1);
             }
@@ -107,16 +107,16 @@ public:
         }
         if (fs::is_directory(root, ec))
             for (const auto& e : fs::recursive_directory_iterator(root, ec))
-                if (e.is_regular_file(ec)) out[relPosix(root, e.path())] = oracle::sha256Hex(r277::readBytes(e.path()));
+                if (e.is_regular_file(ec)) out[relPosix(root, e.path())] = mg::sha256Hex(std::string(docjobs::readBytes(e.path())));
         string text;
         for (const auto& [k, v] : out) text += k + "\t" + v + "\n";
-        r277::writeBytes(memo, text);
+        docjobs::writeBytes(memo, text);
         return out;
     }
 
 private:
     string id(int n) const { return prefix_ + "-" + (n < 10 ? "0" : "") + std::to_string(n); }
-    r277::Jobs& jobs_;
+    docjobs::Jobs& jobs_;
     string prefix_;
     int n_ = 0;
 };
@@ -228,7 +228,7 @@ void modeCore(const Args& a, const Value& schema, Runner& r) {
                 if (it == other->end() || it->second != v) diff.push_back("(" + py::reprString(k) + ", " + py::reprString(v) + ")");
             }
         std::sort(diff.begin(), diff.end());
-        throw Fail{"dry run changed project files: [" + r277::join(diff, ", ") + "]"};
+        throw Fail{"dry run changed project files: [" + docjobs::join(diff, ", ") + "]"};
     }
     // the branch does not exist after the dry run; the real run creates it with the same exit code
     res = r.run({a.ws, "studio", "do", "branch.list", "--project", proj, "--json"});
@@ -271,9 +271,9 @@ void modeCore(const Args& a, const Value& schema, Runner& r) {
     }
     // existing output: 7, file unchanged; output inside the project: 7
     const fs::path existing = work / "exists.mid";
-    if (!r.nextDone()) r277::writeBytes(existing, "keep");  // written once, before the run that must refuse to overwrite it
+    if (!r.nextDone()) docjobs::writeBytes(existing, "keep");  // written once, before the run that must refuse to overwrite it
     res = r.run({a.ws, "studio", "snapshot", "--project", proj, "--out", native(existing), "--json"});
-    expect(res.code == 7 && errorCode(envelope(res.out, schema)) == "studio.output.exists" && r277::readBytes(existing) == "keep",
+    expect(res.code == 7 && errorCode(envelope(res.out, schema)) == "studio.output.exists" && docjobs::readBytes(existing) == "keep",
            "existing output not refused");
     res = r.run({a.ws, "studio", "snapshot", "--project", proj, "--out", native(work / "Song" / "inside.mid"), "--json"});
     expect(res.code == 7 && errorCode(envelope(res.out, schema)) == "studio.output.inside_project", "output inside project not refused");
@@ -318,8 +318,8 @@ void modeDeterministic(const Args& a, const Value& schema, Runner& r) {
                 envelope(res.out, schema);
                 ro.outs.push_back(res.out);
             }
-            ro.score = r277::readBytes(d / "score.json");
-            ro.mid = r277::readBytes(d / "song.mid");
+            ro.score = docjobs::readBytes(d / "score.json");
+            ro.mid = docjobs::readBytes(d / "song.mid");
             runs.push_back(ro);
         }
         const auto& o1 = runs[0].outs;
@@ -332,8 +332,8 @@ void modeDeterministic(const Args& a, const Value& schema, Runner& r) {
                host + ": timestamps are not taken from --clock");
         string joined;
         for (const auto& o : o1) joined += o;
-        lines.push_back(host + ": 2 runs x 5 commands, stdout sha256 " + oracle::sha256Hex(joined) + ", score.json sha256 " +
-                        oracle::sha256Hex(runs[0].score) + ", song.mid sha256 " + oracle::sha256Hex(runs[0].mid) + ": identical");
+        lines.push_back(host + ": 2 runs x 5 commands, stdout sha256 " + mg::sha256Hex(std::string(joined)) + ", score.json sha256 " +
+                        mg::sha256Hex(std::string(runs[0].score)) + ", song.mid sha256 " + mg::sha256Hex(std::string(runs[0].mid)) + ": identical");
     }
     // Two read runs on one persistent project are identical too.
     const string proj = native(work / "Song");
@@ -354,7 +354,7 @@ void modeDeterministic(const Args& a, const Value& schema, Runner& r) {
         expect(py::startsWith(errorCode(envelope(res.out, schema)), "studio.usage."), "invalid " + shown + " code");
     }
     lines.push_back("invalid --clock/--seed: exit 2, nothing written (4 cases)");
-    r277::writeBytes(pathFromUtf8(a.transcript), r277::join(lines, "\n") + "\n");
+    docjobs::writeBytes(pathFromUtf8(a.transcript), docjobs::join(lines, "\n") + "\n");
     std::cout << "studio_cli_check: OK deterministic\n";
 }
 
@@ -367,7 +367,7 @@ void modeParity(const Args& a, const Value& schema, Runner& r) {
                                 "--seed", "11"});
         expect(res.code == 0, host + " realise exit " + std::to_string(res.code) + ": " + bytesRepr(res.err));
         envelope(res.out, schema);
-        outs[host] = {res.out, r277::readBytes(target)};
+        outs[host] = {res.out, docjobs::readBytes(target)};
     }
     expect(outs["ws"].first == outs["core"].first, "stdout of the realise command differs between the two hosts");
     expect(outs["ws"].second == outs["core"].second, "SMF of the realise command differs between the two hosts");
@@ -396,7 +396,7 @@ void usage() {
 
 int run(const Context& ctx) {
     vector<string> args = ctx.args;
-    r277::Jobs jobs = r277::Jobs::fromArgs(args);
+    docjobs::Jobs jobs = docjobs::Jobs::fromArgs(args);
     Args a;
     std::map<string, string*> opts = {{"--ws", &a.ws},         {"--core", &a.core},       {"--song", &a.song},
                                       {"--schema", &a.schemaPath}, {"--scratch", &a.scratch}, {"--transcript", &a.transcript}};
@@ -466,11 +466,11 @@ void selfTest(Cases& c, const Context& ctx) {
         "  \"content_hash\": null,\n  \"warnings\": [],\n  \"dry_run\": false\n}\n";
     c.expect("valid envelope", verdict(good) == "ok", verdict(good));
     c.expect("trailing newline", verdict(good.substr(0, good.size() - 1)) == "stdout must be one JSON document with one trailing newline");
-    c.expect("const", verdict(r277::replaceAll(good, "mg.studio.cli/1", "mg.studio.cli/2")) == "$.schema: const mismatch");
-    c.expect("unexpected key", verdict(r277::replaceAll(good, "\"ok\": true,", "\"ok\": true,\n  \"extra\": 1,")) == "$: unexpected key extra");
-    c.expect("wrong type", verdict(r277::replaceAll(good, "\"warnings\": []", "\"warnings\": [1]")) == "$.warnings[0]: wrong type");
-    c.expect("missing", verdict(r277::replaceAll(good, "  \"dry_run\": false\n", "  \"dry_run\": false,\n  \"x\": 0\n")) != "ok");
-    c.expect("exclusivity", verdict(r277::replaceAll(good, "\"ok\": true", "\"ok\": false")) == "ok/result/error exclusivity");
+    c.expect("const", verdict(docjobs::replaceAll(good, "mg.studio.cli/1", "mg.studio.cli/2")) == "$.schema: const mismatch");
+    c.expect("unexpected key", verdict(docjobs::replaceAll(good, "\"ok\": true,", "\"ok\": true,\n  \"extra\": 1,")) == "$: unexpected key extra");
+    c.expect("wrong type", verdict(docjobs::replaceAll(good, "\"warnings\": []", "\"warnings\": [1]")) == "$.warnings[0]: wrong type");
+    c.expect("missing", verdict(docjobs::replaceAll(good, "  \"dry_run\": false\n", "  \"dry_run\": false,\n  \"x\": 0\n")) != "ok");
+    c.expect("exclusivity", verdict(docjobs::replaceAll(good, "\"ok\": true", "\"ok\": false")) == "ok/result/error exclusivity");
     c.expect("bytes repr", bytesRepr("a'\n\x01") == "b\"a'\\n\\x01\"", bytesRepr("a'\n\x01"));
 }
 

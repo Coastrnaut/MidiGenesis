@@ -1,9 +1,13 @@
 #include "simple_compose_page.h"
 
+#include "midigenesis/shell/recovery.h"
+
 #include <QAccessible>
+#include <QDebug>
 #include <QAction>
 #include <QFileInfo>
 #include <QKeyEvent>
+#include <QShortcut>
 #include <QShowEvent>
 #include <QStatusBar>
 #include <QComboBox>
@@ -21,6 +25,7 @@
 #include "keymap.h"
 #include "mainwindow.h"
 #include "document.h"
+#include "midigenesis/export/package.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/workspace/durability.h"
 #include "midigenesis/theory/theory.h"
@@ -36,6 +41,13 @@ constexpr int kLengthUnset = mg::shell::kMinSeconds - 1;
 SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWidget(parent), w_(window) {
     setObjectName(QStringLiteral("composePage"));
     auto* lay = new QVBoxLayout(this);
+#ifdef Q_OS_MACOS
+    // MAC-R8-012 (MG-1075/1077 Mac row): the macOS system font makes each of the page's rows taller than on Windows,
+    // so with the default 6 px spacing the Create page (AI card, this page, the Develop row with its margins) raised
+    // the window minimum to 1280x736 against the required 1280x720. 2 px between rows keeps it inside, while the
+    // Develop row keeps its margins (MG-1076 FR-005). Windows and Linux keep the style's spacing.
+    lay->setSpacing(2);
+#endif
     auto* title = new QLabel(tr("Create a song"), this);
     QFont f = title->font();
     f.setPointSizeF(f.pointSizeF() * 1.4);
@@ -112,6 +124,11 @@ SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWid
     next_->setObjectName(QStringLiteral("simpleNext"));
     alt_ = new QPushButton(this);
     alt_->setObjectName(QStringLiteral("simpleAltNext"));
+    // MG-1074: created after the next actions so it follows them in the Tab order.
+    exportBtn_ = new QPushButton(tr("Export MIDI"), this);
+    exportBtn_->setObjectName(QStringLiteral("simpleExportMidi"));
+    exportBtn_->setAccessibleName(tr("Export MIDI"));
+    exportBtn_->setToolTip(tr("Writes the song as MIDI files into a folder you choose, as File > Export production MIDI does"));
     saveBtn_ = new QPushButton(tr("Save song"), this);
     saveBtn_->setObjectName(QStringLiteral("simpleSave"));
     saveBtn_->setAccessibleName(tr("Save song"));
@@ -124,6 +141,7 @@ SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWid
     row->addWidget(cancel_);
     row->addWidget(next_);
     row->addWidget(alt_);
+    row->addWidget(exportBtn_);
     row->addWidget(saveBtn_);
     row->addStretch(1);
     row->addWidget(more_);
@@ -132,6 +150,10 @@ SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWid
     progress_->setObjectName(QStringLiteral("simpleProgress"));
     progress_->setWordWrap(true);
     lay->addWidget(progress_);
+    exportState_ = new QLabel(this);
+    exportState_->setObjectName(QStringLiteral("simpleExportState"));
+    exportState_->setWordWrap(true);
+    lay->addWidget(exportState_);
     save_ = new QLabel(this);
     save_->setObjectName(QStringLiteral("simpleSaveState"));
     save_->setWordWrap(true);
@@ -150,6 +172,18 @@ SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWid
     connect(cancel_, &QPushButton::clicked, this, [this] { cancelJob(); });
     connect(next_, &QPushButton::clicked, this, [this] { runNext(); });
     connect(alt_, &QPushButton::clicked, this, [this] { runAlternative(); });
+    connect(exportBtn_, &QPushButton::clicked, this, [this] { (void)exportMidi(); });
+    // MG-1074: a page key (not a window-wide shortcut, the MG-527 panel-key pattern): active only while the keyboard is
+    // in this page; listed and rebindable in the key map with the page as its scope.
+    auto* exportKey = new QShortcut(QKeySequence(Qt::ALT | Qt::Key_X), this);
+    exportKey->setContext(Qt::WidgetWithChildrenShortcut);
+    exportKey->setProperty("mgKeyId", QStringLiteral("compose.export"));
+    exportKey->setProperty("mgKeyLabel", tr("Export MIDI"));
+    exportKey->setProperty("mgKeyScope", QStringLiteral("panel:composePage"));
+    exportKey->setProperty("mgKeyButton", QVariant::fromValue<QObject*>(exportBtn_));
+    connect(exportKey, &QShortcut::activated, this, [this] {
+        if (exportBtn_->isVisible() && exportBtn_->isEnabled()) (void)exportMidi();
+    });
     connect(saveBtn_, &QPushButton::clicked, this, [this] {
         (void)w_->saveCommand();  // the same command as File > Save
         refresh();
@@ -182,6 +216,7 @@ void SimpleComposePage::briefChanged() {
     const auto s = settings();
     flow_.setBrief(!prompt_->toPlainText().trimmed().isEmpty(), s.genre || s.tempo || s.seconds || s.key);
     refusal_.clear();
+    refusalDetail_.clear();
     refresh();
 }
 
@@ -190,18 +225,26 @@ bool SimpleComposePage::create() {
     mg::gen::PresetResolution resolution;
     auto req = mg::shell::simpleRequest(prompt_->toPlainText().toStdString(), s, &resolution);
     if (!req) {
-        refusal_ = QString::fromStdString(req.error().message);
-        refresh();
+        // MG-1077: the catalogue's cause and action; the typed brief stays and the description gets focus.
+        mg::shell::RecoveryFacts facts;
+        const std::string& code = req.error().code;
+        if (code == "shell.simple.tempo" && s.tempo) facts = {std::to_string(*s.tempo), std::to_string(mg::shell::kMinTempo) + "-" + std::to_string(mg::shell::kMaxTempo), {}};
+        if (code == "shell.simple.length" && s.seconds)
+            facts = {std::to_string(*s.seconds), std::to_string(mg::shell::kMinSeconds) + "-" + std::to_string(mg::shell::kMaxSeconds), {}};
+        if (code == "shell.simple.genre" && s.genre) facts.name = *s.genre;
+        showRefusal(mg::shell::recoveryMessage(code, facts), QString::fromStdString(req.error().message));
+        prompt_->setFocus(Qt::OtherFocusReason);
         return false;
     }
     const int id = w_->composeAsync(req.value());
     if (auto st = flow_.start(id); !st) {
-        refusal_ = QString::fromStdString(st.error().message);
-        refresh();
+        showRefusal(mg::shell::recoveryMessage(st.error().code), QString::fromStdString(st.error().message));
         return false;
     }
     ++seed_;  // Try again gives a different song for the same brief
     refusal_.clear();
+    refusalDetail_.clear();
+    exportState_->clear();
     presetNote_ = tr("Style: %1.").arg(QString::fromStdString(resolution.announcement));  // a fallback is announced, never silent
     poll_->start();
     refresh();
@@ -265,8 +308,49 @@ void SimpleComposePage::refreshGuide() {
     };
     const auto steps = mg::shell::keyboardGuide(QKeySequence(Qt::CTRL | Qt::Key_Return).toString(QKeySequence::NativeText).replace(
                                                     QStringLiteral("Return"), QStringLiteral("Enter")).toStdString(),
-                                                keyOf("actionSave"), keyOf("actionKeyboardReference"));
+                                                keyOf("actionSave"), keyOf("actionKeyboardReference"), keyOf("compose.export"));
     guide_->setText(QString::fromStdString(mg::shell::guideText(steps)));
+}
+
+void SimpleComposePage::showRefusal(const mg::shell::RecoveryMessage& m, const QString& message) {
+    refusal_ = QString::fromStdString(mg::shell::recoveryText(m));
+    refusalDetail_ = QStringLiteral("%1 (%2: %3)").arg(refusal_, QString::fromStdString(m.code), message);
+    qInfo().noquote() << "Compose page refusal:" << refusalDetail_;
+    refresh();
+}
+
+bool SimpleComposePage::exportMidi() {
+    if (flow_.state() == mg::shell::FlowState::Creating) {
+        exportState_->setText(tr("Not exported: a song is being created; export once it is done."));
+        return false;
+    }
+    if (!flow_.exportAvailable()) {
+        exportState_->setText(tr("Not exported: create a song first."));
+        return false;
+    }
+    const QString folder = exportFolder_ ? exportFolder_() : w_->chooseExportFolder(tr("Export MIDI into"));
+    if (folder.isEmpty()) {
+        exportState_->setText(tr("Export cancelled; nothing was written."));
+        return false;
+    }
+    const std::string title = w_->document()->comp().title;
+    const Status st = w_->exportProductionMidiTo(folder, QString::fromStdString(title));
+    if (!st) {
+        // MG-1077: the catalogue's cause and action (names only); the code and full message go to the tooltip and log.
+        mg::shell::RecoveryFacts facts;
+        if (st.error().code == "production.no_parent") facts.name = folder.toStdString();
+        if (st.error().code == "production.exists") facts.name = exporter::safeFileName(title);
+        const auto m = mg::shell::recoveryMessage(st.error().code, facts);
+        const QString text = QString::fromStdString(mg::shell::recoveryText(m));
+        const QString detail = QStringLiteral("%1 (%2: %3)").arg(text, QString::fromStdString(st.error().code), QString::fromStdString(st.error().message));
+        exportState_->setText(text);
+        exportState_->setToolTip(detail);
+        exportState_->setAccessibleDescription(detail);
+        qInfo().noquote() << "Compose Export MIDI:" << detail;
+        return false;
+    }
+    exportState_->setText(tr("Exported %1 to the folder you chose.").arg(QString::fromStdString(exporter::safeFileName(title) + ".mid")));
+    return true;
 }
 
 void SimpleComposePage::perform(const std::string& id) {
@@ -295,7 +379,8 @@ void SimpleComposePage::refresh() {
     using mg::shell::FlowState;
     const FlowState st = flow_.state();
     state_->setText(refusal_.isEmpty() ? QString::fromStdString(flow_.statusText()) + (presetNote_.isEmpty() ? QString() : " " + presetNote_)
-                                       : tr("Not started: %1.").arg(refusal_));
+                                       : refusal_);
+    state_->setToolTip(refusalDetail_);
     const bool creating = st == FlowState::Creating;
     create_->setEnabled(!creating && st != FlowState::Empty);
     cancel_->setVisible(creating);
@@ -307,6 +392,7 @@ void SimpleComposePage::refresh() {
     next_->setDefault(showNext);
     create_->setDefault(!showNext);
     alt_->setVisible(!n.altId.empty());
+    exportBtn_->setVisible(flow_.exportAvailable());
     alt_->setText(QString::fromStdString(n.altLabel));
     alt_->setAccessibleName(QString::fromStdString(n.altLabel));
     if (creating) progress_->setText(tr("Job %1: %2.").arg(flow_.jobId()).arg(w_->jobs()->state(flow_.jobId())));
@@ -337,7 +423,7 @@ void SimpleComposePage::refresh() {
     // MG-539: a changed journey state is announced politely without moving focus (no sound needed).
     if (state_->text() != lastState_) {
         lastState_ = state_->text();
-        state_->setAccessibleDescription(lastState_);
+        state_->setAccessibleDescription(refusalDetail_.isEmpty() ? lastState_ : refusalDetail_);
         if (QAccessible::isActive()) {
             QAccessibleAnnouncementEvent ev(state_, lastState_);
             ev.setPoliteness(QAccessible::AnnouncementPoliteness::Polite);

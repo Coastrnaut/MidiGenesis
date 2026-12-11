@@ -1,0 +1,196 @@
+{
+  "schema": "mg.kit.verify_expected/1",
+  "note": "Hand values of the rev10 S-2 table (G01-G20, 15 rows); base N_base 40, N_scope 10, 3 scope checks. Values typed from the table, never from checker or oracle output.",
+  "cases": [
+    {
+      "id": "G01",
+      "base": "g/base.hex",
+      "output": "g/G01/output.hex",
+      "locks": "g/G01/locks.json",
+      "comment": "none",
+      "expected": {
+        "P_num": 8,
+        "P_den": 8,
+        "D_lock": 0,
+        "case_id": "G01"
+      }
+    },
+    {
+      "id": "G02",
+      "base": "g/base.hex",
+      "output": "g/G02/output.hex",
+      "locks": "g/G02/locks.json",
+      "comment": "one locked pitch +1 (65 -> 66)",
+      "expected": {
+        "P_num": 7,
+        "P_den": 8,
+        "D_lock": 2,
+        "case_id": "G02"
+      }
+    },
+    {
+      "id": "G03",
+      "base": "g/base.hex",
+      "output": "g/G03/output.hex",
+      "locks": "g/G03/locks.json",
+      "comment": "one locked velocity +1 (83 -> 84)",
+      "expected": {
+        "P_num": 7,
+        "P_den": 8,
+        "D_lock": 2,
+        "case_id": "G03"
+      }
+    },
+    {
+      "id": "G04",
+      "base": "g/base.hex",
+      "output": "g/G04/output.hex",
+      "locks": "g/G04/locks.json",
+      "comment": "one locked onset +1 tick (1440 -> 1441)",
+      "expected": {
+        "P_num": 7,
+        "P_den": 8,
+        "D_lock": 2,
+        "case_id": "G04"
+      }
+    },
+    {
+      "id": "G05",
+      "base": "g/base.hex",
+      "output": "g/G05/output.hex",
+      "locks": "g/G05/locks.json",
+      "comment": "one locked duration -1 tick (240 -> 239)",
+      "expected": {
+        "P_num": 7,
+        "P_den": 8,
+        "D_lock": 2,
+        "case_id": "G05"
+      }
+    },
+    {
+      "id": "G06",
+      "base": "g/base.hex",
+      "output": "g/G06/output.hex",
+      "locks": "g/G06/locks.json",
+      "comment": "one locked note deleted",
+      "expected": {
+        "P_num": 7,
+        "P_den": 8,
+        "D_lock": 1,
+        "case_id": "G06"
+      }
+    },
+    {
+      "id": "G07",
+      "base": "g/base.hex",
+      "output": "g/G07/output.hex",
+      "locks": "g/G07/locks.json",
+      "comment": "one note inserted inside the locked range",
+      "expected": {
+        "P_num": 8,
+        "P_den": 8,
+        "D_lock": 1,
+        "case_id": "G07"
+      }
+    },
+    {
+      "id": "G08",
+      "base": "g/base08.hex",
+      "output": "g/G08/output.hex",
+      "locks": "g/G08/locks.json",
+      "comment": "output keeps one of the two identical notes",
+      "expected": {
+        "P_num": 1,
+        "P_den": 2,
+        "D_lock": 1,
+        "case_id": "G08"
+      }
+    },
+    {
+      "id": "G11",
+      "base": "g/base.hex",
+      "output": "g/G11/output.hex",
+      "locks": "g/G11/locks.json",
+      "comment": "tracks reordered (pad before lead)",
+      "expected": {
+        "P_num": 8,
+        "P_den": 8,
+        "D_lock": 0,
+        "case_id": "G11"
+      }
+    },
+    {
+      "id": "G16",
+      "base": "g/base16.hex",
+      "output": "g/G16/output.hex",
+      "locks": "g/G16/locks.json",
+      "comment": "the locked bass track is missing",
+      "expected": {
+        "P_num": 4,
+        "P_den": 8,
+        "D_lock": 4,
+        "case_id": "G16"
+      }
+    },
+    {
+      "id": "G18",
+      "base": "g/base.hex",
+      "output": "g/G18/output.hex",
+      "locks": "g/G18/locks.json",
+      "comment": "locks intact, all 3 scope checks pass",
+      "expected": {
+        "E": 0,
+        "acceptable": true,
+        "case_id": "G18"
+      }
+    },
+    {
+      "id": "G19",
+      "base": "g/base.hex",
+      "output": "g/G19/output.hex",
+      "locks": "g/G19/locks.json",
+      "comment": "locks intact, 1 scope check fails",
+      "expected": {
+        "E": 10,
+        "acceptable": false,
+        "case_id": "G19"
+      }
+    },
+    {
+      "id": "G02G18",
+      "base": "g/base.hex",
+      "output": "g/G02G18/output.hex",
+      "locks": "g/G02G18/locks.json",
+      "comment": "one locked pitch +1, scope passes",
+      "expected": {
+        "E": 2,
+        "acceptable": false,
+        "case_id": "G02G18"
+      }
+    },
+    {
+      "id": "G17",
+      "base": "g/base.hex",
+      "output": "g/G17/output.hex",
+      "locks": "g/G17/locks.json",
+      "comment": "corrupt output",
+      "expected": {
+        "case_id": "G17",
+        "E": 50,
+        "acceptable": false
+      }
+    },
+    {
+      "id": "G20",
+      "base": "g/base.hex",
+      "output": null,
+      "locks": "g/G20/locks.json",
+      "comment": "no output",
+      "expected": {
+        "E": 50,
+        "acceptable": false,
+        "case_id": "G20"
+      }
+    }
+  ]
+}

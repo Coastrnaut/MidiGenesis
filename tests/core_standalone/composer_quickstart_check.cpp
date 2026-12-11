@@ -93,6 +93,16 @@ MG_TEST_MAIN(composer_quickstart_check) {
         CHECK(proposeFolderName("COM1") == "COM1 song");
         CHECK(proposeFolderName("LPT9") == "LPT9 song");
         CHECK(proposeFolderName("Console") == "Console");
+        // MG-1093c: the shared device-name rule of MG-1093b (COM0/LPT0, CONIN$/CONOUT$, superscript digits).
+        CHECK(proposeFolderName("COM0") == "COM0 song");
+        CHECK(proposeFolderName("lpt0") == "lpt0 song");
+        CHECK(proposeFolderName("CONIN$") == "CONIN$ song");
+        CHECK(proposeFolderName("CONOUT$.mid") == "CONOUT$ song.mid");
+        CHECK(proposeFolderName("conin$ .mid") == "conin$  song.mid");
+        CHECK(checkLocation("C:\\Music", proposeFolderName("conin$ .mid"), {}).ok());
+        CHECK(proposeFolderName("COM\xC2\xB9") == "COM\xC2\xB9 song");
+        for (const char* t : {"COM0", "LPT0", "CONIN$", "CONOUT$", "conout$.txt", "Com0 .mid", "COM\xC2\xB3", "LPT\xC2\xB2"})
+            CHECK(checkLocation("C:\\Music", proposeFolderName(t), {}).ok());
         const std::string longest = proposeFolderName(std::string(200, 'x'));
         CHECK(longest.size() == kMaxFolderChars);
         CHECK(proposeFolderName("Caf\xC3\xA9 song") == "Caf\xC3\xA9 song");
@@ -116,6 +126,13 @@ MG_TEST_MAIN(composer_quickstart_check) {
         CHECK(hasCode(checkLocation("C:\\Music", "Song.", none).problems, "composer.location.chars"));
         CHECK(hasCode(checkLocation("C:\\Music", "AUX", none).problems, "composer.location.reserved"));
         CHECK(hasCode(checkLocation("C:\\NUL\\x", "Song", none).problems, "composer.location.reserved"));
+        // MG-1093c: the newly covered device forms are refused as the folder and as a parent component.
+        for (const char* f : {"COM0", "LPT0", "CONIN$", "conout$ .txt", "lpt0.mid"})
+            CHECK(hasCode(checkLocation("C:\\Music", f, none).problems, "composer.location.reserved"));
+        CHECK(hasCode(checkLocation("C:\\COM0\\x", "Song", none).problems, "composer.location.reserved"));
+        CHECK(hasCode(checkLocation("C:\\Music\\CONIN$", "Song", none).problems, "composer.location.reserved"));
+        for (const char* f : {"COM10", "CONIN", "CONOUT$x", "Console", "COM\xE2\x81\xB4"})
+            CHECK(!hasCode(checkLocation("C:\\Music", f, none).problems, "composer.location.reserved"));
         CHECK(hasCode(checkLocation("C:\\Music\\..\\x", "Song", none).problems, "composer.location.relative"));
         // docs/lab/macos.md MAC-RUN-013: POSIX absolute parents are full locations off Windows (joined with '/'); on
         // Windows they stay relative. POSIX relative and dotted parents are refused everywhere.

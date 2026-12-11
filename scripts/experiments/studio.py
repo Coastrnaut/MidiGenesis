@@ -737,7 +737,8 @@ class api:
     """api.<command>(client, *words, <params>, **host options) -> Result; see Client.call."""
 
     @staticmethod
-    def adherence(client, *words, branch: str = None, brief: str = None, plan: str = None, **host) -> Result:
+    def adherence(client, *words, branch: str = None, brief: str = None, findings: bool = None, plan: str = None,
+                  **host) -> Result:
         return client.call("adherence", *words, **given(locals()))
 
     @staticmethod
@@ -891,7 +892,8 @@ class api:
         return client.call("consent show", *words, **given(locals()))
 
     @staticmethod
-    def corpus_attributes(client, *words, root: str = None, sources: str = None, write: bool = None, **host) -> Result:
+    def corpus_attributes(client, *words, holdout_prompts: str = None, preregistration: str = None, root: str = None,
+                          sources: str = None, tuning_prompts: str = None, write: bool = None, **host) -> Result:
         return client.call("corpus attributes", *words, **given(locals()))
 
     @staticmethod
@@ -900,7 +902,7 @@ class api:
         return client.call("corpus census", *words, **given(locals()))
 
     @staticmethod
-    def corpus_holdout_verify(client, *words, root: str = None, **host) -> Result:
+    def corpus_holdout_verify(client, *words, evidence_build: str = None, root: str = None, **host) -> Result:
         return client.call("corpus holdout-verify", *words, **given(locals()))
 
     @staticmethod
@@ -1063,6 +1065,17 @@ class api:
     @staticmethod
     def lab_seam_table(client, *words, branch: str = None, mode: str = None, seeds: str = None, **host) -> Result:
         return client.call("lab seam-table", *words, **given(locals()))
+
+    @staticmethod
+    def listen_packet(client, *words, bin_manifest: str = None, branch: str = None, build_branch: str = None,
+                      build_commit: str = None, config: str = None, key_dir: str = None, packet: str = None,
+                      renderer: str = None, **host) -> Result:
+        return client.call("listen packet", *words, **given(locals()))
+
+    @staticmethod
+    def listen_unblind(client, *words, branch: str = None, key_dir: str = None, locked_sha256: str = None,
+                       of_record: bool = None, packet_id: str = None, sheet: str = None, **host) -> Result:
+        return client.call("listen unblind", *words, **given(locals()))
 
     @staticmethod
     def lock_add(client, *words, branch: str = None, chord: str = None, end_bar: str = None, kind: str = None,
@@ -1315,12 +1328,13 @@ class api:
         return client.call("theory export-notes", *words, **given(locals()))
 
     @staticmethod
-    def theory_fixtures_check(client, *words, no_regenerate: bool = None, root: str = None, self_test: bool = None,
-                              **host) -> Result:
+    def theory_fixtures_check(client, *words, definitions: str = None, no_regenerate: bool = None, root: str = None,
+                              self_test: bool = None, **host) -> Result:
         return client.call("theory fixtures check", *words, **given(locals()))
 
     @staticmethod
-    def theory_fixtures_check_definitions(client, *words, root: str = None, self_test: bool = None, **host) -> Result:
+    def theory_fixtures_check_definitions(client, *words, definitions: str = None, root: str = None,
+                                          self_test: bool = None, **host) -> Result:
         return client.call("theory fixtures check-definitions", *words, **given(locals()))
 
     @staticmethod
@@ -1329,8 +1343,8 @@ class api:
         return client.call("theory fixtures generate", *words, **given(locals()))
 
     @staticmethod
-    def theory_fixtures_write_manifest(client, *words, out: str = None, overwrite: bool = None, root: str = None,
-                                       **host) -> Result:
+    def theory_fixtures_write_manifest(client, *words, definitions: str = None, out: str = None, overwrite: bool = None,
+                                       root: str = None, **host) -> Result:
         return client.call("theory fixtures write-manifest", *words, **given(locals()))
 
     @staticmethod

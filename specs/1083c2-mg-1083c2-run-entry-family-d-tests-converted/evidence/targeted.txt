@@ -1,0 +1,19 @@
+# MG-1083c2 targeted tests (T016), slot-5, 2026-12-10 EST
+
+Run 1 (ead5b32c3): ctest --preset agent-ninja-release --tests-from-file <459 tests: ^(governance|docs)\., ^evidence\.r7_, research.r7_runner_context, r6_runner_harness cases> -j 4, test token.
+99% tests passed, 5 tests failed out of 459
+The following tests FAILED:
+	 16 - governance.r7_tests_no_holdout_names (Failed)     governance tier_fast tier_gate
+	1002 - governance.r6_evidence_build_record (Failed)      governance tier_fast tier_gate
+	1101 - governance.r8_dispositions (Failed)               governance tier_fast tier_gate
+	1293 - governance.r8_spec_readers (Failed)               tier_fast tier_gate
+	1300 - governance.r8_loc_census (Failed)                 tier_fast tier_gate
+Errors while running CTest
+
+Known failures on the branch base (brief list, not fixed here): r6_evidence_build_record, r8_dispositions, r8_spec_readers, r8_loc_census.
+New failure: governance.r7_tests_no_holdout_names flagged a comment in tests/r6/r7/run_harness.cpp:16 that named the sealed folder.
+Fix: comment reworded (no code change). Rerun of that test alone, test token, -j 4, --timeout 900:
+100% tests passed out of 1
+
+Converted tests in run 1: evidence.r7_run_entry, evidence.r7_run_rendering, research.r7_runner_context and evidence.r7_oracle_runner passed; the 12 governance.r6_runner_* harness cases passed.
+Result: 455/459 pass; the 4 remaining failures are the known ones.

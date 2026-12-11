@@ -4,13 +4,16 @@
 #include "entries/entry.h"
 #include "journal.h"
 #include "op.h"
+#include "reproduce_label.h"
 #include "run.h"
+#include "sources.h"
 
 namespace mgevidence {
 
 Command cleanroomCommand();  // cleanroom.cpp (MG-953)
 Command reproduceCommand();  // reproduce.cpp (MG-954)
 Command releaseCommand();    // release.cpp (MG-955)
+std::vector<Command> hashCommands();  // hash_commands.cpp (study400 sha256, lane-files)
 
 std::vector<Command> builtinCommands() {
     std::vector<Command> all = {canonCommand()};
@@ -27,10 +30,19 @@ std::vector<Command> builtinCommands() {
     all.push_back(runall::runAllCommand());                                 // MG-950 (journal.h)
     all.push_back(cleanroomCommand());                                      // MG-953 (cleanroom.cpp)
     all.push_back(reproduceCommand());                                      // MG-954 (reproduce.cpp)
+    all.push_back(reproduceLabelCommand());                                 // MG-1162 (reproduce_label.cpp)
     all.push_back(releaseCommand());                                        // MG-955 (release.cpp)
     all.push_back(op::opCommand());                                         // MG-956..959 (op.h)
     for (auto& c : op::opToolCommands()) all.push_back(std::move(c));      // MG-963 (op_tools.cpp)
+    for (auto& c : hashCommands()) all.push_back(std::move(c));            // hash_commands.cpp
     all.push_back(fixturesE32Command());                                    // chore C59 (fixtures_e32.cpp)
+    for (auto& c : auditCommands()) all.push_back(std::move(c));           // MG-1110 (audit/audit_commands.cpp)
+    for (auto& c : kitCommands()) all.push_back(std::move(c));             // MG-1042 (kit/kit_commands.cpp)
+    for (auto& c : sourcesCommands()) all.push_back(std::move(c));         // MG-1017 (sources.h)
+    all.push_back(listeningCheckCommand());                                 // MG-1140 (listening_check.cpp)
+    all.push_back(ne6Command());                                            // MG-1150 (ne6/commands.cpp)
+    all.push_back(ne6OperatorScanCommand());                                // MG-1151 (ne6_operator_scan.cpp)
+    all.push_back(tokenBoundCommand());                                     // MG-1153 (token_bound.cpp)
     return all;
 }
 

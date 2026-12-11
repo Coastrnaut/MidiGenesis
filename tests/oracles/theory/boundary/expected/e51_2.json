@@ -1,0 +1,15 @@
+{
+ "entry": "E51",
+ "working": "definitions 11 worked example 11a: V -> I in root position, top C5: PAC; no voice-leading finding (T B3 -> C4 resolves the leading tone; contrary and oblique moves only)",
+ "findings": [
+  {
+   "rule_id": "cad.type",
+   "tick": 1920,
+   "voices": [
+    "S",
+    "B"
+   ],
+   "subtype": "PAC"
+  }
+ ]
+}

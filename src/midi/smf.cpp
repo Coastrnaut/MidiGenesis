@@ -1,5 +1,7 @@
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/core/call_guard.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/theory/theory.h"
 
 #include <algorithm>
@@ -23,15 +25,21 @@ void writeVlq(std::vector<std::uint8_t>& out, std::uint32_t value) {
     while (n > 0) out.push_back(buf[--n]);
 }
 
+namespace {
+// MG-1038 (R8F11-AC05 product side): every reader refusal ends with " at offset N", the 0-based file offset by the
+// rule of the independent SMF oracle (MG-1037); error codes are unchanged.
+std::string atOffset(const std::string& msg, std::size_t off) { return msg + " at offset " + std::to_string(off); }
+}  // namespace
+
 Result<std::uint32_t> readVlq(const std::vector<std::uint8_t>& b, std::size_t& pos, std::size_t end) {
     std::uint32_t v = 0;
     for (int i = 0; i < 4; ++i) {
-        if (pos >= end) return Result<std::uint32_t>::fail("midi.truncated", "truncated variable-length quantity");
+        if (pos >= end) return Result<std::uint32_t>::fail("midi.truncated", atOffset("truncated variable-length quantity", end));
         std::uint8_t c = b[pos++];
         v = (v << 7) | (c & 0x7Fu);
         if (!(c & 0x80)) return v;
     }
-    return Result<std::uint32_t>::fail("midi.bad_vlq", "variable-length quantity longer than 4 bytes");
+    return Result<std::uint32_t>::fail("midi.bad_vlq", atOffset("variable-length quantity longer than 4 bytes", pos));
 }
 
 bool ImportReport::hasWarning(const std::string& code) const {
@@ -56,30 +64,30 @@ int dataBytesFor(std::uint8_t status) {
 
 Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& lim) {
     using R = Result<SmfFile>;
-    if (b.size() > lim.maxFileBytes) return R::fail("midi.too_large", "file exceeds size limit");
-    if (b.size() < 14) return R::fail("midi.truncated", "file shorter than MThd header");
-    if (!(b[0] == 'M' && b[1] == 'T' && b[2] == 'h' && b[3] == 'd')) return R::fail("midi.bad_header", "missing MThd chunk");
+    if (b.size() > lim.maxFileBytes) return R::fail("midi.too_large", atOffset("file exceeds size limit", 0));
+    if (b.size() < 14) return R::fail("midi.truncated", atOffset("file shorter than MThd header", 0));
+    if (!(b[0] == 'M' && b[1] == 'T' && b[2] == 'h' && b[3] == 'd')) return R::fail("midi.bad_header", atOffset("missing MThd chunk", 0));
     std::uint32_t hlen = be32(b, 4);
-    if (hlen < 6 || 8ull + hlen > b.size()) return R::fail("midi.bad_header", "invalid MThd length");
+    if (hlen < 6 || 8ull + hlen > b.size()) return R::fail("midi.bad_header", atOffset("invalid MThd length", 4));
     SmfFile f;
     f.format = be16(b, 8);
     std::uint16_t ntrks = be16(b, 10);
     std::uint16_t div = be16(b, 12);
-    if (f.format > 2) return R::fail("midi.bad_format", "unsupported SMF format " + std::to_string(f.format));
-    if (f.format == 2) return R::fail("midi.unsupported_format", "SMF format 2 (sequential patterns) is not supported");
-    if (div & 0x8000) return R::fail("midi.smpte_division", "SMPTE time division is not supported");
-    if (div == 0) return R::fail("midi.bad_division", "zero ticks-per-quarter division");
-    if (ntrks > lim.maxTracks) return R::fail("midi.too_many_tracks", "track count exceeds limit");
-    if (f.format == 0 && ntrks != 1) return R::fail("midi.bad_format", "format 0 must contain exactly one track");
+    if (f.format > 2) return R::fail("midi.bad_format", atOffset("unsupported SMF format " + std::to_string(f.format), 8));
+    if (f.format == 2) return R::fail("midi.unsupported_format", atOffset("SMF format 2 (sequential patterns) is not supported", 8));
+    if (div & 0x8000) return R::fail("midi.smpte_division", atOffset("SMPTE time division is not supported", 12));
+    if (div == 0) return R::fail("midi.bad_division", atOffset("zero ticks-per-quarter division", 12));
+    if (ntrks > lim.maxTracks) return R::fail("midi.too_many_tracks", atOffset("track count exceeds limit", 10));
+    if (f.format == 0 && ntrks != 1) return R::fail("midi.bad_format", atOffset("format 0 must contain exactly one track", 10));
     f.division = div;
     std::size_t pos = 8 + hlen;
     std::size_t totalEvents = 0;
     while (f.tracks.size() < ntrks) {
-        if (pos + 8 > b.size()) return R::fail("midi.truncated", "missing track chunk " + std::to_string(f.tracks.size()));
+        if (pos + 8 > b.size()) return R::fail("midi.truncated", atOffset("missing track chunk " + std::to_string(f.tracks.size()), pos));
         std::uint32_t clen = be32(b, pos + 4);
         bool isTrack = b[pos] == 'M' && b[pos + 1] == 'T' && b[pos + 2] == 'r' && b[pos + 3] == 'k';
         pos += 8;
-        if (clen > b.size() - pos) return R::fail("midi.truncated", "chunk length exceeds file size");
+        if (clen > b.size() - pos) return R::fail("midi.truncated", atOffset("chunk length exceeds file size", pos - 8));
         std::size_t end = pos + clen;
         if (!isTrack) { pos = end; continue; }  // unknown chunk: skip per SMF spec
         RawTrack tr;
@@ -87,24 +95,26 @@ Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& li
         std::uint8_t running = 0;
         bool sawEot = false;
         while (pos < end) {
+            const std::size_t eventStart = pos;
             auto d = readVlq(b, pos, end);
             if (!d) return d.error();
             tick += d.value();
-            if (tick > lim.maxTick) return R::fail("midi.tick_overflow", "absolute tick exceeds limit");
-            if (pos >= end) return R::fail("midi.truncated", "event missing after delta time");
-            if (++totalEvents > lim.maxEventsTotal) return R::fail("midi.too_many_events", "event count exceeds limit");
+            if (tick > lim.maxTick) return R::fail("midi.tick_overflow", atOffset("absolute tick exceeds limit", eventStart));
+            if (pos >= end) return R::fail("midi.truncated", atOffset("event missing after delta time", end));
+            if (++totalEvents > lim.maxEventsTotal) return R::fail("midi.too_many_events", atOffset("event count exceeds limit", eventStart));
             RawEvent e;
             e.tick = tick;
             std::uint8_t s = b[pos];
             if (s == 0xFF) {
                 ++pos;
-                if (pos >= end) return R::fail("midi.truncated", "truncated meta event");
+                if (pos >= end) return R::fail("midi.truncated", atOffset("truncated meta event", end));
                 e.status = 0xFF;
                 e.metaType = b[pos++];
+                const std::size_t lenAt = pos;
                 auto len = readVlq(b, pos, end);
                 if (!len) return len.error();
-                if (len.value() > lim.maxMetaBytes) return R::fail("midi.meta_too_large", "meta event exceeds size limit");
-                if (len.value() > end - pos) return R::fail("midi.truncated", "meta length exceeds track");
+                if (len.value() > lim.maxMetaBytes) return R::fail("midi.meta_too_large", atOffset("meta event exceeds size limit", lenAt));
+                if (len.value() > end - pos) return R::fail("midi.truncated", atOffset("meta length exceeds track", end));
                 e.data.assign(b.begin() + static_cast<std::ptrdiff_t>(pos), b.begin() + static_cast<std::ptrdiff_t>(pos + len.value()));
                 pos += len.value();
                 running = 0;  // meta/sysex cancel running status
@@ -115,30 +125,34 @@ Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& li
             if (s == 0xF0 || s == 0xF7) {
                 ++pos;
                 e.status = s;
+                const std::size_t lenAt = pos;
                 auto len = readVlq(b, pos, end);
                 if (!len) return len.error();
-                if (len.value() > lim.maxMetaBytes) return R::fail("midi.sysex_too_large", "SysEx exceeds size limit");
-                if (len.value() > end - pos) return R::fail("midi.truncated", "SysEx length exceeds track");
+                if (len.value() > lim.maxMetaBytes) return R::fail("midi.sysex_too_large", atOffset("SysEx exceeds size limit", lenAt));
+                if (len.value() > end - pos) return R::fail("midi.truncated", atOffset("SysEx length exceeds track", end));
                 e.data.assign(b.begin() + static_cast<std::ptrdiff_t>(pos), b.begin() + static_cast<std::ptrdiff_t>(pos + len.value()));
                 pos += len.value();
                 running = 0;
                 tr.events.push_back(std::move(e));
                 continue;
             }
-            if (s >= 0xF1) return R::fail("midi.bad_status", "system common/real-time byte not allowed in SMF track");
+            if (s >= 0xF1) return R::fail("midi.bad_status", atOffset("system common/real-time byte not allowed in SMF track", pos));
             if (s & 0x80) { running = s; ++pos; }
-            else if (running == 0) return R::fail("midi.running_status", "data byte without running status");
+            else if (running == 0) return R::fail("midi.running_status", atOffset("data byte without running status", pos));
             e.status = running;
             int n = dataBytesFor(running);
-            if (pos + static_cast<std::size_t>(n) > end) return R::fail("midi.truncated", "truncated channel event");
+            if (pos + static_cast<std::size_t>(n) > end) return R::fail("midi.truncated", atOffset("truncated channel event", end));
             for (int i = 0; i < n; ++i) {
+                const std::size_t dataAt = pos;
                 std::uint8_t db = b[pos++];
-                if (db & 0x80) return R::fail("midi.bad_data", "data byte has high bit set");
+                if (db & 0x80) return R::fail("midi.bad_data", atOffset("data byte has high bit set", dataAt));
                 e.data.push_back(db);
             }
             tr.events.push_back(std::move(e));
         }
-        if (!sawEot) return R::fail("midi.missing_eot", "track " + std::to_string(f.tracks.size()) + " lacks End Of Track");
+        if (!sawEot) return R::fail("midi.missing_eot", atOffset("track " + std::to_string(f.tracks.size()) + " lacks End Of Track", end));
+        if (lim.refuseDataAfterEot && pos != end)
+            return R::fail("midi.data_after_eot", atOffset("data after End Of Track in track " + std::to_string(f.tracks.size()), pos));
         pos = end;
         f.tracks.push_back(std::move(tr));
     }
@@ -734,44 +748,43 @@ std::string describeImportWarning(const ImportWarning& w) {
     return s;
 }
 
+// MG-1025: both forward to the shared platform routines and keep their own codes and messages (research R4).
 Result<std::vector<std::uint8_t>> readFileBytes(const std::string& path, std::size_t maxBytes) {
     using R = Result<std::vector<std::uint8_t>>;
-    std::error_code ec;
-    auto size = std::filesystem::file_size(mg::pathFromUtf8(path), ec);
-    if (ec) return R::fail("io.not_found", "cannot stat '" + path + "': " + ec.message());
-    if (size > maxBytes) return R::fail("io.too_large", "file exceeds size limit");
-    std::ifstream in(mg::pathFromUtf8(path), std::ios::binary);
-    if (!in) return R::fail("io.open", "cannot open '" + path + "'");
-    std::vector<std::uint8_t> data(static_cast<std::size_t>(size));
-    if (size) in.read(reinterpret_cast<char*>(data.data()), static_cast<std::streamsize>(size));
-    if (!in && size) return R::fail("io.read", "short read on '" + path + "'");
-    return data;
+    const std::filesystem::path p = mg::pathFromUtf8(path);
+    auto r = platform::readLimited(p, maxBytes);
+    if (!r.ok()) {
+        const Error& e = r.error();
+        if (e.code == "io.not_found") {
+            // A folder: the old code's result (T025): MSVC reports a size (0), then the open failed.
+            std::error_code ec;
+            if (std::filesystem::is_directory(p, ec)) {
+                [[maybe_unused]] const auto size = std::filesystem::file_size(p, ec);
+                if (!ec) return R::fail("io.open", "cannot open '" + path + "'");
+                return R::fail("io.not_found", "cannot stat '" + path + "': " + ec.message());
+            }
+            const std::string prefix = "cannot read '" + mg::pathToUtf8(p) + "'";
+            const std::string rest = e.message.rfind(prefix, 0) == 0 ? e.message.substr(prefix.size()) : ": " + e.message;
+            return R::fail("io.not_found", "cannot stat '" + path + "'" + rest);
+        }
+        if (e.code == "io.too_large") return R::fail("io.too_large", "file exceeds size limit");
+        if (e.code == "io.open") return R::fail("io.open", "cannot open '" + path + "'");
+        return R::fail("io.read", "short read on '" + path + "'");
+    }
+    const std::string& s = r.value();
+    return std::vector<std::uint8_t>(s.begin(), s.end());
 }
 
 Status writeFileAtomic(const std::string& path, const std::vector<std::uint8_t>& bytes) {
-    namespace fs = std::filesystem;
-    fs::path target = mg::pathFromUtf8(path);
-    fs::path tmp = target;
-    tmp += ".tmp";
-    {
-        std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
-        if (!out) return Status::fail("io.open", "cannot write temporary file for '" + path + "'");
-        out.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
-        out.flush();
-        if (!out) {
-            out.close();
-            std::error_code ec;
-            fs::remove(tmp, ec);
-            return Status::fail("io.write", "write failed for '" + path + "'");
-        }
-    }
-    std::error_code ec;
-    fs::rename(tmp, target, ec);  // MSVC: MoveFileExW(MOVEFILE_REPLACE_EXISTING)
-    if (ec) {
-        fs::remove(tmp, ec);
-        return Status::fail("io.rename", "atomic rename failed for '" + path + "'");
-    }
-    return okStatus();
+    // MG-1146: no file write inside a GEN tool call (SMF saves and every export writer pass here).
+    if (core::guardWrite("file.save")) return Status::fail("gen.not_read_only", "a GEN tool call may not write files");
+    auto st = platform::saveAtomic(mg::pathFromUtf8(path),
+                                   std::string_view(reinterpret_cast<const char*>(bytes.data()), bytes.size()));
+    if (st.ok()) return st;
+    const std::string& code = st.error().code;
+    if (code == "io.open") return Status::fail("io.open", "cannot write temporary file for '" + path + "'");
+    if (code == "io.write") return Status::fail("io.write", "write failed for '" + path + "'");
+    return Status::fail("io.rename", "atomic rename failed for '" + path + "'");
 }
 
 }  // namespace mg::midi

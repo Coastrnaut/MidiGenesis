@@ -16,16 +16,28 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/core/exit_codes.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/core/text.h"
 
 namespace mg::repo_check {
 
 namespace fs = std::filesystem;
 
-// Exit codes of every subcommand.
+// Exit codes of every subcommand. A separate table from the canonical one (MG-1023): CTest relies on 1 = defects
+// found, so the checker does not use the canonical 1 = internal.
 inline constexpr int kExitOk = 0;
 inline constexpr int kExitDefects = 1;
 inline constexpr int kExitError = 2;
+static_assert(mg::exitcode::kRepoCheckTable[0].code == kExitOk && mg::exitcode::kRepoCheckTable[0].key == "ok" &&
+              mg::exitcode::kRepoCheckTable[1].code == kExitDefects &&
+              mg::exitcode::kRepoCheckTable[1].key == "defects" &&
+              mg::exitcode::kRepoCheckTable[2].code == kExitError && mg::exitcode::kRepoCheckTable[2].key == "error");
+
+// MG-1023: the one mapping of a helper error (mg::err registry) to this tool's exit code: always kExitError, never a
+// defect verdict and never success.
+inline int exitForHelperError(const mg::Error&) { return kExitError; }
 
 // Owner 2026-12-05: gate and run evidence under .autonomy/evidence/ is local only (gitignored, not in git). A recorded
 // path there whose file is absent from this checkout (fresh clone, CI) is not a defect; checks verify such files only
@@ -93,8 +105,8 @@ std::optional<fs::path> findRoot(const fs::path& start);
 std::string pySuffix(std::string_view path);
 // Python str.splitlines() on UTF-8 text (LF, CR, CRLF, VT, FF, FS, GS, RS, NEL, LS, PS).
 std::vector<std::string> splitLines(std::string_view text);
-std::string asciiLower(std::string_view s);
-std::string trim(std::string_view s);  // ASCII whitespace
+using mg::text::asciiLower;  // MG-1028: the shared helpers (identical behaviour, MG-1023 contract)
+using mg::text::trim;        // ASCII whitespace
 
 // ---- files (helpers/files.cpp) ----
 // Sorted unique repository-relative posix paths of existing regular files: from the list file (NUL or newline
@@ -144,6 +156,23 @@ private:
 // ---- JSON ----
 // Parses a JSON file; nullopt plus an error message when it cannot be read or parsed.
 std::optional<mg::Json> readJson(const fs::path& p, std::string* error);
+
+// ---- CTest listing (helpers/ctest_json.cpp, MG-1005) ----
+// Value after the first `name` argument (empty when absent) and every value of a repeatable option, in order.
+std::string optionValue(const Context& ctx, std::string_view name);
+std::vector<std::string> optionValues(const Context& ctx, std::string_view name);
+// Reads a `ctest --show-only=json-v1` listing: nullopt plus an error when the file cannot be read or parsed, its
+// `kind` is not "ctestInfo" or it has no `tests` array.
+std::optional<mg::Json> readCtestListing(const fs::path& p, std::string* error);
+// Program key of a CTest command: the script after -P for cmake, the first non-option argument for python, otherwise
+// the executable file name; lower-case (".exe" kept). Empty when the command is absent.
+mg::Json ctestRealCommand(const mg::Json& command);  // MG-1199: the command without the stamp-runner prefix
+std::string ctestProgramKey(const mg::Json& command);
+// Registration chain of a test, innermost first, as "<file>:<line>" (files as listed). resolved is false when the
+// backtrace index or a parent index is out of range.
+std::vector<std::string> ctestBacktrace(const mg::Json& listing, const mg::Json& test, bool* resolved);
+// A test property by name, or nullptr.
+const mg::Json* ctestProperty(const mg::Json& test, std::string_view name);
 
 // ---- self-test support (helpers/selftest.cpp) ----
 class TempTree {

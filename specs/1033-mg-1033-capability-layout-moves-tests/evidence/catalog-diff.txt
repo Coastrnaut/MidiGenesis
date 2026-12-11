@@ -1,0 +1,72 @@
+# MG-1033 catalog effect of the moves: before = catalog of the pre-move listing with the pre-move taxonomy (912d9e941); after = catalog of the post-move listing with this branch's taxonomy. Columns: name, capability, origin.
+# Origins: identical for all 51 moved tests (governance.r6_multikey_redaction needed a name row: its registration file moved out of tests/r6/).
+# Capabilities: 20 tests move from the round buckets (r7-evidence, r6-experiments) to their capability (cli, theory, ai-provider), the purpose of F24-b.
+## taxonomy rows added
++reg:tests/cli/studio/analyze_outputs/	cli	r7
++reg:tests/theory/fixtures/	theory	r7
++reg:tests/ai/multikey/	ai-provider	r6
++name:governance.r6_multikey_redaction	governance-tooling	r6
+## diff before -> after
+2c2
+< cli.r7_auto_trace	r7-evidence	r7
+---
+> cli.r7_auto_trace	cli	r7
+5,6c5,6
+< cli.r7_form_score	r7-evidence	r7
+< cli.r7_lab_attributes	r7-evidence	r7
+---
+> cli.r7_form_score	cli	r7
+> cli.r7_lab_attributes	cli	r7
+8c8
+< cli.r7_lock_cases	r7-evidence	r7
+---
+> cli.r7_lock_cases	cli	r7
+11c11
+< cli.r7_seam_table	r7-evidence	r7
+---
+> cli.r7_seam_table	cli	r7
+14,15c14,15
+< cli.r7_theory_fixtures	r7-evidence	r7
+< cli.r7_theory_fixtures_generate	r7-evidence	r7
+---
+> cli.r7_theory_fixtures	theory	r7
+> cli.r7_theory_fixtures_generate	theory	r7
+22,25c22,25
+< core.r6_multikey_caps	r6-experiments	r6
+< core.r6_multikey_hard_stop	r6-experiments	r6
+< core.r6_multikey_no_resend	r6-experiments	r6
+< core.r6_multikey_rollover	r6-experiments	r6
+---
+> core.r6_multikey_caps	ai-provider	r6
+> core.r6_multikey_hard_stop	ai-provider	r6
+> core.r6_multikey_no_resend	ai-provider	r6
+> core.r6_multikey_rollover	ai-provider	r6
+34c34
+< core.r7_auto_trace	r7-evidence	r7
+---
+> core.r7_auto_trace	cli	r7
+37,38c37,38
+< core.r7_form_score	r7-evidence	r7
+< core.r7_lab_attributes	r7-evidence	r7
+---
+> core.r7_form_score	cli	r7
+> core.r7_lab_attributes	cli	r7
+41c41
+< core.r7_lock_cases	r7-evidence	r7
+---
+> core.r7_lock_cases	cli	r7
+44,45c44,45
+< core.r7_seam_table	r7-evidence	r7
+< core.r7_seam_table_mg766_null	r7-evidence	r7
+---
+> core.r7_seam_table	cli	r7
+> core.r7_seam_table_mg766_null	cli	r7
+48,50c48,50
+< core.r7_theory_fixtures_check	r7-evidence	r7
+< core.r7_theory_fixtures_v1	r7-evidence	r7
+< core.r7_theory_fixtures_v2	r7-evidence	r7
+---
+> core.r7_theory_fixtures_check	theory	r7
+> core.r7_theory_fixtures_v1	theory	r7
+> core.r7_theory_fixtures_v2	theory	r7
+## T014: taxonomy rows for the 10 remaining new folders added; catalog of the moved tests unchanged (they hold no registration file, so the rows are inert and record the folder's capability and origin for later registrations)

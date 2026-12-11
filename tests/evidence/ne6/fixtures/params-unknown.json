@@ -1,0 +1,1 @@
+{"schema": "mg.ne6_params/1", "pot": "study", "U_micros": 250000, "U_dev_micros": 50000, "V_micros": 400000, "verified_headroom_micros": 100000000, "journal_path": "journal.jsonl", "extra_field": 1}

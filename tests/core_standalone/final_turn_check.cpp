@@ -1,0 +1,292 @@
+// MG-1101 final turn without tools at the tool-loop limit (Qt-free). Scripted mock providers only; nothing is sent
+// anywhere. Cases:
+//   answered    always-tool script, limit 4: 5 sends, the 5th with 0 tools and the same model/system/schema/maxTokens;
+//               a text reply is accepted with limitReached and finalTurn Answered; an early answer sends no final turn;
+//               limit 1; the option off still ends with tool.loop_limit after N sends (finalTurn NotSent)
+//   invalid     final reply as tool call, max tokens, schema-invalid text, refusal, provider failure: invalid with the
+//               reason (or the provider code), no tool run, exactly N+1 sends
+//   journal     beforeSend refusing iteration N+1 (reserve shortfall stub): N sends, Refused, failure = that code; an
+//               accepting journal records the dispatch before the send
+//   resume      journal holding dispatch N+1 without an answer: 0 sends, stops with the journal's uncertain code; a
+//               journal holding answer N+1: replayed, 0 sends
+#include "mg_test_main.h"
+
+#include <cstdio>
+#include <functional>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/toolloop.h"
+
+namespace {
+
+using namespace mg;
+using namespace mg::ai;
+int g_fail = 0;
+void expect(bool ok, const std::string& what) {
+    if (!ok) {
+        ++g_fail;
+        std::printf("FAIL %s\n", what.c_str());
+    }
+}
+
+// Always answers with one tool call while tools are offered; without tools it answers `finalReply`.
+class ScriptProvider : public ModelProvider {
+public:
+    std::function<StructuredResponse(const StructuredRequest&, int)> finalReply;
+    bool answerEarlyAt = false;
+    int earlyAt = 0;
+    std::vector<StructuredRequest> sent;
+    std::string name() const override { return "scripted-final-turn-mock"; }
+    bool isMock() const override { return true; }
+    ProviderCapabilities capabilities() const override {
+        ProviderCapabilities c;
+        c.toolUse = true;
+        c.structuredOutput = true;
+        return c;
+    }
+    void cancel() override {}
+    StructuredResponse send(const StructuredRequest& r) override {
+        sent.push_back(r);
+        const int n = static_cast<int>(sent.size());
+        StructuredResponse out;
+        out.ok = true;
+        out.isMock = true;
+        out.model = r.model;
+        out.usage.reported = true;
+        out.usage.inputTokens = 10;
+        out.usage.outputTokens = 5;
+        if (r.tools.empty() && finalReply) return finalReply(r, n);
+        if (answerEarlyAt && n == earlyAt) {
+            out.stopReason = StopReason::EndTurn;
+            out.stopReasonRaw = "end_turn";
+            out.text = "{\"answer\":\"early\"}";
+            return out;
+        }
+        out.stopReason = StopReason::ToolUse;
+        out.stopReasonRaw = "tool_use";
+        out.toolCalls = {ToolCall{"call-" + std::to_string(n), "probe_tool", Json::object()}};
+        return out;
+    }
+};
+
+StructuredResponse textReply(const std::string& text, StopReason sr = StopReason::EndTurn, const std::string& raw = "end_turn") {
+    StructuredResponse out;
+    out.ok = true;
+    out.isMock = true;
+    out.stopReason = sr;
+    out.stopReasonRaw = raw;
+    out.text = text;
+    out.usage.reported = true;
+    return out;
+}
+
+Json answerSchema() {
+    auto j = Json::parse(R"({"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"],"additionalProperties":false})");
+    return j.value();
+}
+
+StructuredRequest baseRequest() {
+    StructuredRequest r;
+    r.model = "mock-model";
+    r.system = "mock system text";
+    r.maxTokens = 777;
+    r.outputSchema = answerSchema();
+    r.turns = {ChatTurn{"user", "do the task", {}, {}}};
+    return r;
+}
+
+int g_toolRuns = 0;
+std::vector<ClientTool> tools() {
+    ClientTool t;
+    t.definition.name = "probe_tool";
+    t.definition.description = "a probe tool";
+    t.definition.inputSchema = Json::parse(R"({"type":"object","properties":{},"additionalProperties":false})").value();
+    t.handler = [](const Json&) {
+        ++g_toolRuns;
+        return ToolOutcome{true, "probe result"};
+    };
+    return {t};
+}
+
+ToolLoopOptions opts(int limit, bool on, ToolLoopJournal* j = nullptr) {
+    ToolLoopOptions o;
+    o.maxIterations = limit;
+    o.finalTurnWithoutTools = on;
+    o.journal = j;
+    return o;
+}
+
+void answeredCase() {
+    ScriptProvider p;
+    p.finalReply = [](const StructuredRequest&, int) { return textReply("{\"answer\":\"final\"}"); };
+    const auto r = runToolLoop(p, baseRequest(), tools(), opts(4, true));
+    expect(p.sent.size() == 5, "limit 4: 5 sends");
+    expect(r.ok && r.limitReached && r.finalTurn == FinalTurn::Answered, "final text accepted");
+    expect(r.text == "{\"answer\":\"final\"}", "final text returned");
+    expect(r.providerCalls == 5 && r.iterations == 5, "counts");
+    if (p.sent.size() == 5) {
+        const auto& f = p.sent[4];
+        const auto& last = p.sent[3];
+        expect(f.tools.empty() && !last.tools.empty(), "final request has 0 tools");
+        expect(f.model == last.model && f.system == last.system && f.maxTokens == last.maxTokens, "same model/system/maxTokens");
+        expect(f.outputSchema && last.outputSchema && f.outputSchema->dump() == last.outputSchema->dump(), "same schema");
+        expect(f.turns.size() == last.turns.size() + 2, "the whole conversation plus the last tool results, nothing else");
+        expect(f.turns.back().role == "user" && !f.turns.back().toolResults.empty() && f.turns.back().text.empty(), "no added prompt text");
+    }
+    // Early answer: no final turn.
+    ScriptProvider e;
+    e.answerEarlyAt = true;
+    e.earlyAt = 2;
+    e.finalReply = [](const StructuredRequest&, int) { return textReply("{\"answer\":\"never\"}"); };
+    const auto re = runToolLoop(e, baseRequest(), tools(), opts(4, true));
+    expect(re.ok && !re.limitReached && re.finalTurn == FinalTurn::None && e.sent.size() == 2, "early answer: no final turn");
+    // Limit 1.
+    ScriptProvider one;
+    one.finalReply = [](const StructuredRequest&, int) { return textReply("{\"answer\":\"one\"}"); };
+    const auto r1 = runToolLoop(one, baseRequest(), tools(), opts(1, true));
+    expect(r1.ok && one.sent.size() == 2 && r1.finalTurn == FinalTurn::Answered, "limit 1: 2 sends, answered");
+    // Option off: unchanged (tool.loop_limit after N sends, nothing without tools).
+    ScriptProvider off;
+    off.finalReply = [](const StructuredRequest&, int) { return textReply("{\"answer\":\"never\"}"); };
+    const auto ro = runToolLoop(off, baseRequest(), tools(), opts(4, false));
+    expect(!ro.ok && ro.failure.code == "tool.loop_limit" && off.sent.size() == 4, "option off: tool.loop_limit after 4");
+    expect(ro.limitReached && ro.finalTurn == FinalTurn::NotSent, "option off: NotSent");
+    for (const auto& s : off.sent) expect(!s.tools.empty(), "option off: every request offers the tools");
+}
+
+void invalidCase() {
+    struct C {
+        const char* name;
+        std::function<StructuredResponse(const StructuredRequest&, int)> reply;
+        std::string reason;
+    };
+    const std::vector<C> cases = {
+        {"tool_call",
+         [](const StructuredRequest&, int n) {
+             auto r = textReply("", StopReason::ToolUse, "tool_use");
+             r.toolCalls = {ToolCall{"call-final-" + std::to_string(n), "probe_tool", Json::object()}};
+             return r;
+         },
+         "tool_call"},
+        {"max_tokens", [](const StructuredRequest&, int) { return textReply("{\"answer\":\"cut", StopReason::MaxTokens, "max_tokens"); }, "truncated"},
+        {"schema", [](const StructuredRequest&, int) { return textReply("not json at all"); }, "malformed"},
+        {"refusal", [](const StructuredRequest&, int) { return textReply("", StopReason::Refusal, "refusal"); }, "refusal"},
+        {"provider_failure",
+         [](const StructuredRequest&, int) {
+             StructuredResponse r;
+             r.failure = makeFailure(FailureKind::Overloaded, "http.529", "mock overloaded");
+             return r;
+         },
+         "http.529"},
+    };
+    for (const auto& c : cases) {
+        ScriptProvider p;
+        p.finalReply = c.reply;
+        g_toolRuns = 0;
+        const auto r = runToolLoop(p, baseRequest(), tools(), opts(3, true));
+        const std::string n = c.name;
+        expect(!r.ok && r.limitReached && r.finalTurn == FinalTurn::Invalid, n + ": invalid");
+        expect(r.finalTurnReason == c.reason, n + ": reason " + r.finalTurnReason);
+        const std::string code = c.reason == "http.529" ? "http.529" : "tool.final_turn_invalid";
+        expect(r.failure.code == code, n + ": code " + r.failure.code);
+        expect(p.sent.size() == 4, n + ": exactly N+1 sends");
+        expect(g_toolRuns == 3, n + ": no tool from the final turn runs");
+    }
+}
+
+// In-memory journal: optional refusal of one iteration's send, an optional saved answer, a record of the order.
+class Journal : public ToolLoopJournal {
+public:
+    int refuseIteration = 0;
+    std::string refuseCode;
+    std::map<int, StructuredResponse> saved;
+    std::vector<std::string> events;
+    std::optional<StructuredResponse> savedResponse(int iteration) override {
+        auto it = saved.find(iteration);
+        if (it == saved.end()) return std::nullopt;
+        events.push_back("replay " + std::to_string(iteration));
+        return it->second;
+    }
+    std::optional<ProviderFailure> beforeSend(int iteration, const StructuredRequest&) override {
+        if (iteration == refuseIteration) return makeFailure(FailureKind::LimitExceeded, refuseCode, "refused by the journal (mock)");
+        events.push_back("dispatch " + std::to_string(iteration));
+        return std::nullopt;
+    }
+    std::optional<ProviderFailure> afterResponse(int iteration, const StructuredResponse&) override {
+        events.push_back("answer " + std::to_string(iteration));
+        return std::nullopt;
+    }
+    std::optional<ToolOutcome> savedToolResult(int, const ToolCall&) override { return std::nullopt; }
+    std::optional<ProviderFailure> beforeTool(int, const ToolCall&) override { return std::nullopt; }
+    std::optional<ProviderFailure> afterTool(int, const ToolCall&, const ToolOutcome&) override { return std::nullopt; }
+};
+
+void journalCase() {
+    ScriptProvider p;
+    p.finalReply = [](const StructuredRequest&, int) { return textReply("{\"answer\":\"final\"}"); };
+    Journal j;
+    j.refuseIteration = 4;
+    j.refuseCode = "budget.over_share";
+    const auto r = runToolLoop(p, baseRequest(), tools(), opts(3, true, &j));
+    expect(p.sent.size() == 3, "reserve shortfall at N+1: N sends");
+    expect(!r.ok && r.finalTurn == FinalTurn::Refused && r.failure.code == "budget.over_share", "Refused with the journal's code");
+    ScriptProvider q;
+    q.finalReply = [](const StructuredRequest&, int) { return textReply("{\"answer\":\"final\"}"); };
+    Journal k;
+    const auto r2 = runToolLoop(q, baseRequest(), tools(), opts(3, true, &k));
+    expect(r2.ok && r2.finalTurn == FinalTurn::Answered, "accepting journal: answered");
+    const std::vector<std::string> tail(k.events.end() - 2, k.events.end());
+    expect(tail.size() == 2 && tail[0] == "dispatch 4" && tail[1] == "answer 4", "dispatch N+1 recorded before the send, answer after");
+}
+
+void resumeCase() {
+    // The journal holds the answers of iterations 1..3 and the dispatch of 4 without an answer: it refuses the send
+    // with its uncertain code; nothing is sent.
+    auto toolAnswer = [](int n) {
+        auto r = textReply("", StopReason::ToolUse, "tool_use");
+        r.toolCalls = {ToolCall{"call-" + std::to_string(n), "probe_tool", Json::object()}};
+        return r;
+    };
+    ScriptProvider p;
+    p.finalReply = [](const StructuredRequest&, int) { return textReply("{\"answer\":\"never\"}"); };
+    Journal j;
+    for (int i = 1; i <= 3; ++i) j.saved[i] = toolAnswer(i);
+    j.refuseIteration = 4;
+    j.refuseCode = "real.uncertain";
+    const auto r = runToolLoop(p, baseRequest(), tools(), opts(3, true, &j));
+    expect(p.sent.empty(), "resume with an uncertain final dispatch: 0 sends");
+    expect(!r.ok && r.failure.code == "real.uncertain" && r.finalTurn == FinalTurn::Refused, "stops with the journal's uncertain code");
+    // The journal also holds the final answer: replayed, 0 sends.
+    ScriptProvider q;
+    q.finalReply = [](const StructuredRequest&, int) { return textReply("{\"answer\":\"never\"}"); };
+    Journal k;
+    for (int i = 1; i <= 3; ++i) k.saved[i] = toolAnswer(i);
+    k.saved[4] = textReply("{\"answer\":\"saved final\"}");
+    const auto r2 = runToolLoop(q, baseRequest(), tools(), opts(3, true, &k));
+    expect(q.sent.empty(), "replayed final answer: 0 sends");
+    expect(r2.ok && r2.finalTurn == FinalTurn::Answered && r2.text == "{\"answer\":\"saved final\"}", "replayed final answer accepted");
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(final_turn_check, int argc, char** argv) {
+    const std::string which = argc > 1 ? argv[1] : "";
+    if (which == "all") {
+        answeredCase();
+        invalidCase();
+        journalCase();
+        resumeCase();
+    } else if (which == "answered") answeredCase();
+    else if (which == "invalid") invalidCase();
+    else if (which == "journal") journalCase();
+    else if (which == "resume") resumeCase();
+    else {
+        std::printf("usage: final_turn_check all|answered|invalid|journal|resume\n");
+        return 2;
+    }
+    if (g_fail) return 1;
+    std::printf("final_turn_check: OK (%s)\n", which.c_str());
+    return 0;
+}

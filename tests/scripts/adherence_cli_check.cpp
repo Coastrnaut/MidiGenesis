@@ -256,6 +256,54 @@ int body(const std::string& exe, const fs::path& work) {
         fail("ADH-012", "mgl brief " + r.out.substr(0, 300));
     }
 
+    // MG-1055: --findings adds the findings document and changes nothing else; exit 0 even with hard findings; the
+    // option given twice is a usage error.
+    {
+        const Out plain = run(exe, {"adherence", text(mid), "--brief", text(bad)});
+        const Out with = run(exe, {"adherence", text(mid), "--brief", text(bad), "--findings"});
+        if (plain.code != 0 || with.code != 0) {
+            fail("ADH-F01", "findings rc=" + std::to_string(with.code) + " " + with.err);
+        }
+        JsonValue a = parse(plain.out, "ADH-F02", "findings plain");
+        JsonValue b = parse(with.out, "ADH-F02", "findings flag");
+        if (a.find("findings")) {
+            fail("ADH-F03", "findings present without --findings");
+        }
+        const JsonValue& f = member(b, "findings", "ADH-F04");
+        if (member(f, "schema", "ADH-F04").text != "midigenesis.findings/1" || !truthy(member(f, "findings", "ADH-F04")) ||
+            number(member(member(f, "counts", "ADH-F04"), "hard", "ADH-F04"), "ADH-F04") < 1.0) {
+            fail("ADH-F04", "findings document " + mgh::canonical(f).substr(0, 300));
+        }
+        bool hanging = false;
+        for (const auto& x : member(f, "findings", "ADH-F04").items) {
+            const JsonValue* code = x.find("code");
+            hanging = hanging || (code && code->text == "note.hanging");
+        }
+        if (hanging) {
+            fail("ADH-F05", "note.hanging reported on a generated MIDI file that closes every note");
+        }
+        b.members.erase("findings");
+        if (const auto d = mgh::firstDifference(a, b)) {
+            fail("ADH-F06", "--findings changed the adherence document: " + *d);
+        }
+        const Out twice = run(exe, {"adherence", text(mid), "--brief", text(bad), "--findings", "--findings"});
+        if (twice.code != 2) {
+            fail("ADH-F07", "repeated --findings rc=" + std::to_string(twice.code));
+        }
+        // A project input has no import report: the hanging-note check is not estimable, never skipped.
+        const Out proj1 = run(exe, {"adherence", text(proj), "--brief", text(good), "--findings"});
+        const JsonValue pf = parse(proj1.out, "ADH-F08", "findings project");
+        bool notEstimable = false;
+        for (const auto& x : member(member(pf, "findings", "ADH-F08"), "findings", "ADH-F08").items) {
+            const JsonValue* code = x.find("code");
+            const JsonValue* status = x.find("status");
+            notEstimable = notEstimable || (code && code->text == "note.hanging" && status && status->text == "not_estimable");
+        }
+        if (proj1.code != 0 || !notEstimable) {
+            fail("ADH-F08", "project input: note.hanging not_estimable missing");
+        }
+    }
+
     const fs::path unknown = (work / "unknown.json").make_preferred();
     writeText(unknown, "{\"tempo\": 120, \"actor\": \"user\"}");
     struct Case {

@@ -118,7 +118,7 @@ const std::vector<Reason>& reasons() {
         // ---- velocity_scale (MG-287 velocity x0.82) ----
         {"vel0", I, "", 1e-9, "reads no note velocity; MG-287's velocity scaling x0.82 changes nothing the formula reads"},
         {"mg287_vel", I, "", 1e-9, "reads no note velocity; MG-287 tested invariance under velocity x0.82 with tolerance 1e-9"},
-        {"mg287_vel_acc", I, "", 0.05, "on-beat minus off-beat mean velocity / 64 shrinks with the scale; MG-287 tested it as near-invariant under velocity x0.82 with tolerance 0.05"},
+        {"mg287_vel_acc_toward_half", K, "does not move away from 0.5", 0.0, "0.5 + d/64 clamped, d = on-beat minus off-beat mean velocity; MG-287's velocity x0.82 scales each velocity before integer rounding and clamping, so |d| does not grow and |value - 0.5| does not increase; the value moves by up to 0.18 |d| / 64, more than 0.05 once |d| > 17.8 (MG-1058, R12 3.5 fixture A1: 0.875 to 0.796875)"},
         {"v_corr", I, "", 0.02, "a correlation or variance share is scale-free; integer rounding and clamping of the scaled velocities perturb it slightly (tolerance 0.02)"},
         {"v_range", K, "falls", 0.0, "velocity spreads in velocity steps shrink by the factor 0.82"},
         {"v_energy", U, "", 0.0, "doubt: mean velocity / 127 is one of three summed energy terms and the min-max normalised curve is not scale-free"},
@@ -166,7 +166,7 @@ const std::vector<Row>& table() {
         MG_R("rhythm.diversity", "notpitch", "tick", "bar", "ioi_t", "ord", "chan", "resp", "x_seq", "vel0"),
         MG_R("rhythm.density_consistency", "notpitch", "tick", "b_densecons", "t_barwin", "ord", "chan", "resp", "x_bars", "vel0"),
         MG_R("rhythm.groove_consistency", "notpitch", "tick", "b_groove", "t_grid", "ord", "chan", "resp", "x_seq", "vel0"),
-        MG_R("rhythm.accent_alignment", "notpitch", "mg287_tempo", "bar", "t_grid", "ord", "chan", "resp", "x_pos", "mg287_vel_acc"),
+        MG_R("rhythm.accent_alignment", "notpitch", "mg287_tempo", "bar", "t_grid", "ord", "chan", "resp", "x_pos", "mg287_vel_acc_toward_half"),
         MG_R("arrangement.register_collisions", "relpitch", "tick", "bar", "pitchdur_t", "ord", "chan", "resp", "x_sim", "vel0"),
         MG_R("arrangement.role_separation", "relpitch", "tick", "bar", "pitchdur_t", "ord", "chan", "resp", "x_pool", "vel0"),
         MG_R("arrangement.density_balance", "notpitch", "tick", "bar", "pitchdur_t", "ord", "chan", "resp", "x_pool", "vel0"),

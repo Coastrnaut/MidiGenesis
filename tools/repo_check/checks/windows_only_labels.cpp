@@ -2,7 +2,7 @@
 // `windows_only` label and a named reason (test property MG_SKIP_REASON), run unchanged on Windows and are disabled
 // (reported "Not Run (Disabled)", never passed) everywhere else. tests/windows_only.cmake is the one registry.
 //   mg_repo_check windows-only-labels --ctest-json FILE --registry FILE --platform windows|posix
-// FILE is the output of `ctest --show-only=json-v1` (tests/governance/r7/windows_only_labels_test.cmake writes it; this
+// FILE is the output of `ctest --show-only=json-v1` (tests/governance/portability/windows_only_labels_test.cmake writes it; this
 // program starts no process). The registry file is <build>/windows_only/registry.tsv (`<name>\t<reason>\t<present>`).
 // Defects (`DEFECT <file>:<line> <text>`, exit 1): the label without a reason, a reason without the label, a reason
 // shorter than 10 characters, a windows_only test disabled on Windows, a windows_only test not disabled off Windows,
@@ -18,12 +18,6 @@ namespace mg::repo_check {
 namespace {
 
 constexpr std::size_t kMinReason = 10;
-
-std::string argValue(const Context& ctx, std::string_view name) {
-    for (std::size_t i = 0; i + 1 < ctx.args.size(); ++i)
-        if (ctx.args[i] == name) return ctx.args[i + 1];
-    return {};
-}
 
 struct TestInfo {
     std::string name;
@@ -58,17 +52,17 @@ TestInfo readTest(const mg::Json& t) {
 }
 
 int run(const Context& ctx) {
-    const std::string ctestArg = argValue(ctx, "--ctest-json");
-    const std::string registryArg = argValue(ctx, "--registry");
-    const std::string platform = argValue(ctx, "--platform");
+    const std::string ctestArg = optionValue(ctx, "--ctest-json");
+    const std::string registryArg = optionValue(ctx, "--registry");
+    const std::string platform = optionValue(ctx, "--platform");
     if (ctestArg.empty() || registryArg.empty() || (platform != "windows" && platform != "posix")) {
         std::cout << "windows-only-labels: --ctest-json FILE --registry FILE --platform windows|posix are required\n";
         return kExitError;
     }
     const bool windows = platform == "windows";
     std::string err;
-    const auto ctest = readJson(pathFromUtf8(ctestArg), &err);
-    if (!ctest || !(*ctest)["tests"].isArray()) {
+    const auto ctest = readCtestListing(pathFromUtf8(ctestArg), &err);  // shared reader (MG-1005)
+    if (!ctest) {
         std::cout << "windows-only-labels: cannot read the CTest list " << ctestArg << " " << err << "\n";
         return kExitError;
     }

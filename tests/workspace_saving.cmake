@@ -41,7 +41,7 @@ mg_apply_flags(workspace_shutdown_core_check)
 add_test(NAME core.workspace_shutdown_standalone COMMAND mg_core_tests workspace_shutdown_core_check)
 set_tests_properties(core.workspace_shutdown_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_shutdown_check: OK")
 if(TARGET test_studio_shutdown)
-    set_tests_properties(test_studio_shutdown PROPERTIES RUN_SERIAL TRUE)
+    set_tests_properties(test_studio_shutdown PROPERTIES RESOURCE_LOCK qt-offscreen)
 endif()
 
 # Integration (MG-340/341 x MG-357/359): the request journal moves orchestration tasks only through lifecycle
@@ -60,7 +60,7 @@ mg_apply_flags(workspace_recovery_core_check)
 add_test(NAME core.workspace_recovery_standalone COMMAND mg_core_tests workspace_recovery_core_check)
 set_tests_properties(core.workspace_recovery_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_recovery_check: OK")
 if(TARGET test_studio_recovery)
-    set_tests_properties(test_studio_recovery PROPERTIES RUN_SERIAL TRUE)
+    set_tests_properties(test_studio_recovery PROPERTIES RESOURCE_LOCK qt-offscreen)
 endif()
 
 # MG-351: process termination at every statement boundary of a save (helper terminates itself from the statement
@@ -89,7 +89,7 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     set_tests_properties(test_workspace_disk_faults PROPERTIES RUN_SERIAL TRUE)
 endif()
 if(TARGET test_studio_disk_fault)
-    set_tests_properties(test_studio_disk_fault PROPERTIES RUN_SERIAL TRUE)
+    set_tests_properties(test_studio_disk_fault PROPERTIES RESOURCE_LOCK qt-offscreen)
 endif()
 
 # MG-349: restore verification - schema, folder, hash, integrity, summary and every version decoded before anything
@@ -114,7 +114,7 @@ mg_apply_flags(workspace_backup_schedule_core_check)
 add_test(NAME core.workspace_backup_schedule_standalone COMMAND mg_core_tests workspace_backup_schedule_core_check)
 set_tests_properties(core.workspace_backup_schedule_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_backup_schedule_check: OK")
 if(TARGET test_studio_backup)
-    set_tests_properties(test_studio_backup PROPERTIES RUN_SERIAL TRUE)
+    set_tests_properties(test_studio_backup PROPERTIES RESOURCE_LOCK qt-offscreen)
 endif()
 
 # MG-347: backup creation - manifest codec, snapshot summary, staged publish with verification, no overwrite, failures

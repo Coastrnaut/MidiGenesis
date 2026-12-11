@@ -7,7 +7,7 @@
 #   - the key estimator (estimateKey): the engine uses the plan's declared key only (M2).
 # Tier A, the engine sources (src/generators/**, include/midigenesis/generators/**): every pattern, plus cadenceMet.
 # Tier B, the path that runs the engine (src/mgl/compiler.cpp, src/mgl/replay.cpp, src/cli/mgl_cli.cpp,
-# src/cli/studio_reproduce.cpp): every pattern except cadenceMet, which compiler.cpp calls for the MG-673 cadence
+# src/cli/studio/studio_reproduce.cpp): every pattern except cadenceMet, which compiler.cpp calls for the MG-673 cadence
 # diagnostic only; its result is never passed to the boundary step.
 # US3-1 real sources; US3-2 one planted self-test per pattern (scratch files in the build tree) plus a no-call negative;
 # US3-3 every held-out function is still declared in a product header. Exit code decides (FATAL_ERROR on any failure).
@@ -50,7 +50,7 @@ endfunction()
 
 # US3-1: the real sources.
 file(GLOB_RECURSE _tier_a "${ROOT}/src/generators/*.cpp" "${ROOT}/src/generators/*.h" "${ROOT}/include/midigenesis/generators/*.h")
-set(_tier_b "${ROOT}/src/mgl/compiler.cpp" "${ROOT}/src/mgl/replay.cpp" "${ROOT}/src/cli/mgl_cli.cpp" "${ROOT}/src/cli/studio_reproduce.cpp")
+set(_tier_b "${ROOT}/src/mgl/compiler.cpp" "${ROOT}/src/mgl/replay.cpp" "${ROOT}/src/cli/mgl_cli.cpp" "${ROOT}/src/cli/studio/studio_reproduce.cpp")
 list(LENGTH _tier_a _na)
 if(_na EQUAL 0)
     message("FAIL no generator sources found under ${ROOT}")

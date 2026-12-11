@@ -1,12 +1,25 @@
-# Gate runner in CMake (MG-841, R6-265): the portable successor of scripts/run-gates.ps1.
+# Gate runner in CMake (MG-841): the portable successor of scripts/run-gates.ps1.
 #
 # Two ways in:
 #   cmake --workflow --preset gate          (inputs from MG_GATE_* environment variables, see CMakePresets.json)
 #   cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-NNN [-DGATE_STEPS=a,b] [-DGATE_RESUME=<run id>] [-DGATE_COMMIT=<rev>]
-#         [-DGATE_WORKTREE=ON|<path>] [-DGATE_TEST_REGEX=<rx>] -P cmake/gate.cmake
+#         [-DGATE_WORKTREE=ON|<path>] [-DGATE_TEST_REGEX=<rx>] [-DGATE_WAIVER_FILE=<repo path>] [-DGATE_EXTENDED=ON] -P cmake/gate.cmake
+#
+# Waiver (chore CR-01, EBR-007): GATE_WAIVER_FILE names a waiver JSON committed at the gated commit
+# ({"schema": "mg-gate-waiver/1", "gate_feature": "MG-NNN", "tests": ["<one exact test name>"], "owner_words": ...}).
+# Its one test is excluded from the full test steps by an anchored, escaped `-E ^name$` (nothing else is narrowed;
+# GATE_TEST_REGEX together with a waiver is refused). Before each test step the gate lists that step's ctest inventory
+# (<step>-inventory.txt in the run folder); the name must be listed exactly once there (a core step that does not list
+# it is left unchanged), and afterwards the step's "out of N" must equal the inventory minus one with the name absent
+# from the log. The manifest's "waiver" block records the test, the file's sha256 and the inventory's sha256;
+# `mg_ledger record` re-checks all of it.
+#   Any other -DGATE_* option is refused before any step, naming it (_GATE_KNOWN_OPTIONS, governance.gate_unknown_option).
 #
 # Default steps (owner, 2026-12-04): configure, build-release, test-release, core-configure, core-build-release,
-# core-test-release (no Debug; CI keeps the Debug compile check). Each run writes
+# core-test-release (no Debug; CI keeps the Debug compile check). The extended test tier (MG-1014 amendments/001.md,
+# owner 2026-12-10 18:22 EST: the historical r6_e*/r7_equiv_* comparisons and r7_runner_slim) is not in test-release;
+# -DGATE_EXTENDED=ON (or MG_GATE_EXTENDED=ON for the workflow) adds the step test-extended after test-release
+# (`ctest --preset <family>-tier-extended`), or name test-extended in GATE_STEPS. Each run writes
 # .autonomy/evidence/<feature>/<run id>/{<step>.log, manifest.json}. The manifest keeps the keys, key order and
 # log_sha256 meaning of run-gates.ps1 manifests (`mg_ledger record` reads them): a step is passed only with exit code 0
 # and a log whose SHA-256 (lowercase, of the raw log bytes) is recorded. Resume re-runs only missing or failed steps
@@ -22,7 +35,7 @@
 cmake_minimum_required(VERSION 3.25)
 set(_GATE_SCRIPT "${CMAKE_CURRENT_LIST_FILE}")
 include("${CMAKE_CURRENT_LIST_DIR}/msvc_flags_guard.cmake")
-# MG-988 (Round 7 L2): host rule (cmake/host_platform.cmake). Step presets come from the preset family: GATE_PRESET_FAMILY,
+# MG-988 (L2): host rule (cmake/host_platform.cmake). Step presets come from the preset family: GATE_PRESET_FAMILY,
 # else the host's (windows-msvc on Windows, so every Windows step command is unchanged; linux-gcc elsewhere, MG-983
 # names: <family>, <family>-debug, -release, -core, -core-debug, -core-release, -install).
 include("${CMAKE_CURRENT_LIST_DIR}/host_platform.cmake" OPTIONAL RESULT_VARIABLE _mg_host_rule)
@@ -63,12 +76,24 @@ endif()
 # 0xc0000142 error boxes (2026-12-08). Set for the gate's child processes only; no machine-wide setting.
 set(ENV{MSBUILDDISABLENODEREUSE} 1)
 set(_GATE_DEFAULT_STEPS configure build-release test-release core-configure core-build-release core-test-release)
-set(_GATE_KNOWN_STEPS configure build-debug test-debug build-release test-release core-configure core-build core-test
-    core-build-release core-test-release install stage cpack preflight repro ledger package-check zip-check
-    pass-probe fail-probe test-probe)
+# GATE_EXTENDED=ON (MG_GATE_EXTENDED in the workflow driver): the extended tier runs too, right after test-release.
+set(_gate_extended_value "${GATE_EXTENDED}")
+if("${_gate_extended_value}" STREQUAL "")
+    set(_gate_extended_value "${MG_GATE_EXTENDED}")
+endif()
+string(TOUPPER "${_gate_extended_value}" _gate_extended_value)
+if(_gate_extended_value STREQUAL "ON" OR _gate_extended_value STREQUAL "1" OR _gate_extended_value STREQUAL "TRUE"
+   OR _gate_extended_value STREQUAL "YES")
+    set(_GATE_DEFAULT_STEPS configure build-release test-release test-extended core-configure core-build-release
+        core-test-release)
+endif()
+unset(_gate_extended_value)
+set(_GATE_KNOWN_STEPS configure build-debug test-debug build-release test-release test-extended core-configure
+    core-build core-test core-build-release core-test-release install stage cpack preflight repro ledger package-check
+    zip-check pass-probe fail-probe test-probe)
 # Test steps: ctest reruns a failure once (--repeat until-pass:2) and their logs feed known-flaky.txt. test-probe is the
 # self-test step (governance.r6_gate_known_flaky): a probe that prints planted ctest result lines.
-set(_GATE_TEST_STEPS_RX "^(test-debug|test-release|core-test|core-test-release|test-probe)$")
+set(_GATE_TEST_STEPS_RX "^(test-debug|test-release|test-extended|core-test|core-test-release|test-probe)$")
 set(_GATE_FEATURE_RX "^MG-[0-9][0-9][0-9]+$")
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -459,6 +484,8 @@ function(_gate_step_command step repo out_display out_argv)
         set(disp cmake --build --preset ${_GATE_FAMILY}-release -j ${jobs})
     elseif(step STREQUAL "test-release")
         set(disp ctest --preset ${_GATE_FAMILY}-release)
+    elseif(step STREQUAL "test-extended")
+        set(disp ctest --preset ${_GATE_FAMILY}-tier-extended)
     elseif(step STREQUAL "core-configure")
         set(disp cmake --preset ${_GATE_FAMILY}-core)
     elseif(step STREQUAL "core-build")
@@ -493,7 +520,7 @@ function(_gate_step_command step repo out_display out_argv)
         set(disp cmake -DGATE_ACTION=probe -DGATE_PROBE_EXIT=7 -P cmake/gate.cmake)
         set(argv ${self} -DGATE_ACTION=probe -DGATE_PROBE_EXIT=7 ${selfp})
     elseif(step STREQUAL "package-check")
-        # MG-856 (R6-281): package check in CMake + mg_repo_check check-package (no Python).
+        # MG-856: package check in CMake + mg_repo_check check-package (no Python).
         set(disp cmake -DMG_PKG_PREFIX=build/stage -DMG_PKG_MANIFEST=build/package-manifest.json -DMG_PKG_LAUNCH=ON
             -P cmake/check_package.cmake)
     elseif(step STREQUAL "zip-check")
@@ -547,7 +574,7 @@ function(_gate_step_command step repo out_display out_argv)
     endif()
     # Owner 2026-12-07 ("Yes, use 24"): the gate's release test steps run 24 tests at once (presets keep jobs 16 for
     # agents and CI); GATE_TEST_JOBS overrides.
-    if(step MATCHES "^(test-release|core-test-release)$")
+    if(step MATCHES "^(test-release|test-extended|core-test-release)$")
         if("${GATE_TEST_JOBS}" STREQUAL "")
             set(GATE_TEST_JOBS 24)
         endif()
@@ -558,14 +585,108 @@ function(_gate_step_command step repo out_display out_argv)
         list(APPEND disp -R "${GATE_TEST_REGEX}")
         list(APPEND argv -R "${GATE_TEST_REGEX}")
     endif()
+    # CR-01: the waived test, set by _gate_do_step only for a test step whose inventory lists it exactly once.
+    if(NOT "${_gate_waive_rx}" STREQUAL "" AND step MATCHES "${_GATE_TEST_STEPS_RX}")
+        list(APPEND disp -E "${_gate_waive_rx}")
+        list(APPEND argv -E "${_gate_waive_rx}")
+    endif()
     # C38: Ninja family steps (and the repro rebuilds) run inside the MSVC developer environment.
-    if(_GATE_ENV_WRAP AND step MATCHES "^(configure|build-debug|test-debug|build-release|test-release|core-.*|repro)$")
+    if(_GATE_ENV_WRAP AND step MATCHES
+       "^(configure|build-debug|test-debug|build-release|test-release|test-extended|core-.*|repro)$")
         list(PREPEND disp cmake -P cmake/msvc_env.cmake --)
         list(PREPEND argv "${CMAKE_COMMAND}" -P "${repo}/cmake/msvc_env.cmake" --)
     endif()
     string(REPLACE ";" " " disp "${disp}")
     set(${out_display} "${disp}" PARENT_SCOPE)
     set(${out_argv} "${argv}" PARENT_SCOPE)
+endfunction()
+
+# ---------------------------------------------------------------------------------------------------------------
+# Waiver (chore CR-01)
+# ---------------------------------------------------------------------------------------------------------------
+# Checks GATE_WAIVER_FILE in the executing checkout and sets GATE_WAIVER_TEST, GATE_WAIVER_SHA and GATE_WAIVER_WORDS.
+function(_gate_waiver_load repo)
+    set(f "${GATE_WAIVER_FILE}")
+    if(IS_ABSOLUTE "${f}" OR f MATCHES "[.][.]")
+        _gate_fail("Waiver refused: GATE_WAIVER_FILE '${f}' must be a path inside the repository")
+    endif()
+    if(NOT "${GATE_TEST_REGEX}" STREQUAL "")
+        _gate_fail("Waiver refused: GATE_TEST_REGEX narrows the run; a waiver gate runs the full suite less the one waived test")
+    endif()
+    if(NOT EXISTS "${repo}/${f}")
+        _gate_fail("Waiver refused: ${f} is not in the gated checkout ${repo}")
+    endif()
+    _gate_git(o -C "${repo}" ls-files --error-unmatch -- "${f}")
+    _gate_git(st -C "${repo}" status --porcelain -- "${f}")
+    if(NOT o_RC EQUAL 0 OR NOT st STREQUAL "")
+        _gate_fail("Waiver refused: ${f} is not committed unchanged at the gated commit")
+    endif()
+    _gate_read_json(j "${repo}/${f}")
+    string(JSON schema ERROR_VARIABLE e GET "${j}" schema)
+    if(NOT e STREQUAL "NOTFOUND" OR NOT schema STREQUAL "mg-gate-waiver/1")
+        _gate_fail("Waiver refused: ${f} is not an mg-gate-waiver/1 file")
+    endif()
+    string(JSON feature ERROR_VARIABLE e GET "${j}" gate_feature)
+    if(NOT feature STREQUAL GATE_FEATURE)
+        _gate_fail("Waiver refused: ${f} is for gate ${feature}, not ${GATE_FEATURE}")
+    endif()
+    string(JSON n ERROR_VARIABLE e LENGTH "${j}" tests)
+    if(NOT e STREQUAL "NOTFOUND" OR NOT n EQUAL 1)
+        _gate_fail("Waiver refused: ${f} must name exactly one test")
+    endif()
+    string(JSON test GET "${j}" tests 0)
+    if(NOT test MATCHES "^[A-Za-z0-9_.]+$")
+        _gate_fail("Waiver refused: '${test}' is not one plain test name (no wildcard or regex)")
+    endif()
+    string(JSON words ERROR_VARIABLE e GET "${j}" owner_words)
+    if(NOT e STREQUAL "NOTFOUND" OR words STREQUAL "")
+        _gate_fail("Waiver refused: ${f} has no owner_words")
+    endif()
+    file(SHA256 "${repo}/${f}" sha)
+    set(GATE_WAIVER_TEST "${test}" PARENT_SCOPE)
+    set(GATE_WAIVER_SHA "${sha}" PARENT_SCOPE)
+    set(GATE_WAIVER_WORDS "${words}" PARENT_SCOPE)
+endfunction()
+
+# Lists the ctest inventory of a test step into <run>/<step>-inventory.txt (sorted names). out_count: how often the
+# waived name is listed; out_total: the number of tests.
+function(_gate_waiver_inventory step out_count out_total)
+    if(step STREQUAL "test-debug")
+        set(preset ${_GATE_FAMILY}-debug)
+    elseif(step STREQUAL "test-release")
+        set(preset ${_GATE_FAMILY}-release)
+    elseif(step STREQUAL "core-test")
+        set(preset ${_GATE_FAMILY}-core-debug)
+    else()
+        set(preset ${_GATE_FAMILY}-core-release)
+    endif()
+    set(ctest "${CMAKE_CTEST_COMMAND}")
+    if(NOT ctest)
+        get_filename_component(bin "${CMAKE_COMMAND}" DIRECTORY)
+        set(ctest "${bin}/ctest${CMAKE_EXECUTABLE_SUFFIX}")
+    endif()
+    execute_process(COMMAND "${ctest}" --preset ${preset} -N WORKING_DIRECTORY "${GATE_EXEC_REPO}"
+                    OUTPUT_VARIABLE o ERROR_VARIABLE e RESULT_VARIABLE rc)
+    string(REGEX MATCHALL "Test +#[0-9]+: [^\r\n]+" lines "${o}")
+    set(names "")
+    set(count 0)
+    foreach(l IN LISTS lines)
+        string(REGEX REPLACE "^Test +#[0-9]+: " "" name "${l}")
+        string(STRIP "${name}" name)
+        list(APPEND names "${name}")
+        if(name STREQUAL GATE_WAIVER_TEST)
+            math(EXPR count "${count} + 1")
+        endif()
+    endforeach()
+    list(SORT names)
+    list(LENGTH names total)
+    string(REPLACE ";" "\n" text "${names}")
+    if(total GREATER 0)
+        string(APPEND text "\n")
+    endif()
+    file(WRITE "${GATE_RUN_DIR}/${step}-inventory.txt" "${text}")
+    set(${out_count} ${count} PARENT_SCOPE)
+    set(${out_total} ${total} PARENT_SCOPE)
 endfunction()
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -682,11 +803,25 @@ macro(_gate_prepare)
     else()
         set(GATE_DIRTY true)
     endif()
+    set(GATE_WAIVER_TEST "")
+    set(GATE_WAIVER_SHA "")
+    set(GATE_WAIVER_WORDS "")
+    if(NOT "${GATE_WAIVER_FILE}" STREQUAL "")
+        _gate_waiver_load("${GATE_EXEC_REPO}")
+        message("[gate] waiver ${GATE_WAIVER_FILE}: excludes exactly ${GATE_WAIVER_TEST} (sha256 ${GATE_WAIVER_SHA})")
+    endif()
     if(NOT "${GATE_RESUME}" STREQUAL "" AND EXISTS "${GATE_RUN_DIR}/manifest.json")
         _gate_read_json(_gate_mj "${GATE_RUN_DIR}/manifest.json")
         string(JSON _gate_rev GET "${_gate_mj}" source_revision)
         if(NOT _gate_rev STREQUAL GATE_HEAD)
             _gate_fail("Resume refused: run ${GATE_RUN_ID} tested ${_gate_rev} but HEAD is ${GATE_HEAD} (stale source).")
+        endif()
+        string(JSON _gate_wsha ERROR_VARIABLE _gate_e GET "${_gate_mj}" waiver file_sha256)
+        if(NOT _gate_e STREQUAL "NOTFOUND")
+            set(_gate_wsha "")
+        endif()
+        if(NOT _gate_wsha STREQUAL GATE_WAIVER_SHA)
+            _gate_fail("Resume refused: run ${GATE_RUN_ID} was started with waiver sha256 '${_gate_wsha}' but the waiver now is '${GATE_WAIVER_SHA}'.")
         endif()
         _gate_manifest_steps(_gate_recorded "${_gate_mj}")
         _gate_join(_gate_rj _gate_recorded)
@@ -733,7 +868,8 @@ endmacro()
 function(_gate_write_state path)
     set(t "# gate state (MG-841), written by gate.prepare\n")
     foreach(v GATE_MAIN_REPO GATE_EXEC_REPO GATE_FEATURE GATE_RUN_ID GATE_MAIN_RUN_DIR GATE_RUN_DIR GATE_USE_WT
-              GATE_WT_FIELD GATE_HEAD GATE_DIRTY GATE_STEP_LIST GATE_TEST_REGEX GATE_ENV_OS GATE_ENV_MACHINE
+              GATE_WT_FIELD GATE_HEAD GATE_DIRTY GATE_STEP_LIST GATE_TEST_REGEX GATE_WAIVER_FILE GATE_WAIVER_TEST
+              GATE_WAIVER_SHA GATE_WAIVER_WORDS GATE_ENV_OS GATE_ENV_MACHINE
               GATE_ENV_CMAKE GATE_ENV_GIT GATE_ENV_POWERSHELL GATE_ENV_HAS_CACHE GATE_ENV_CXX GATE_ENV_QT)
         string(APPEND t "set(${v} [==[${${v}}]==])\n")
     endforeach()
@@ -800,6 +936,23 @@ macro(_gate_write_manifest)
         string(APPEND _t "    \"powershell\": ${_q}\n")
     endif()
     string(APPEND _t "  },\n")
+    if(NOT "${GATE_WAIVER_TEST}" STREQUAL "")
+        string(APPEND _t "  \"waiver\": {\n")
+        _gate_json_str(_q "${GATE_WAIVER_FILE}")
+        string(APPEND _t "    \"file\": ${_q},\n")
+        _gate_json_str(_q "${GATE_WAIVER_TEST}")
+        string(APPEND _t "    \"test\": ${_q},\n")
+        _gate_json_str(_q "${GATE_WAIVER_WORDS}")
+        string(APPEND _t "    \"owner_words\": ${_q},\n")
+        string(APPEND _t "    \"file_sha256\": \"${GATE_WAIVER_SHA}\",\n")
+        if(EXISTS "${GATE_RUN_DIR}/test-release-inventory.txt")
+            file(SHA256 "${GATE_RUN_DIR}/test-release-inventory.txt" _gate_isha)
+            string(APPEND _t "    \"inventory_sha256\": \"${_gate_isha}\",\n")
+        else()
+            string(APPEND _t "    \"inventory_sha256\": null,\n")
+        endif()
+        string(APPEND _t "    \"excluded_count\": 1\n  },\n")
+    endif()
     string(APPEND _t "  \"requested_steps\": [")
     set(_sep "")
     foreach(_s IN LISTS GATE_STEP_LIST)
@@ -874,6 +1027,19 @@ macro(_gate_do_step _step)
     endif()
     if(NOT _gate_skip)
         list(REMOVE_ITEM GATE_DONE "${_step}")
+        set(_gate_waive_rx "")
+        set(_gate_waive_problem "")
+        if(NOT "${GATE_WAIVER_TEST}" STREQUAL "" AND "${_step}" MATCHES "${_GATE_TEST_STEPS_RX}"
+           AND NOT "${_step}" STREQUAL "test-probe")
+            _gate_waiver_inventory("${_step}" _gate_wcount _gate_wtotal)
+            if(_gate_wcount EQUAL 1)
+                string(REPLACE "." "\\." _gate_waive_rx "^${GATE_WAIVER_TEST}$")
+            elseif(_gate_wcount GREATER 1 OR "${_step}" MATCHES "^test-")
+                set(_gate_waive_problem "waived test ${GATE_WAIVER_TEST} is listed ${_gate_wcount} times in the ${_step} inventory (${_gate_wtotal} tests), expected 1")
+            else()
+                message("[gate] waiver: ${GATE_WAIVER_TEST} is not in the ${_step} inventory; nothing excluded there")
+            endif()
+        endif()
         _gate_step_command("${_step}" "${GATE_EXEC_REPO}" _gate_disp _gate_argv)
         set(_gate_log "${GATE_RUN_DIR}/${_step}.log")
         message("[run ] ${_gate_disp}")
@@ -886,14 +1052,39 @@ macro(_gate_do_step _step)
         endif()
         _gate_now(_gate_s0 _gate_u0 _gate_iso)
         file(REMOVE "${_gate_log}")
-        execute_process(COMMAND ${_gate_argv} WORKING_DIRECTORY "${GATE_EXEC_REPO}"
-                        OUTPUT_FILE "${_gate_log}" ERROR_FILE "${_gate_log}" RESULT_VARIABLE _gate_res)
+        if(_gate_waive_problem STREQUAL "")
+            execute_process(COMMAND ${_gate_argv} WORKING_DIRECTORY "${GATE_EXEC_REPO}"
+                            OUTPUT_FILE "${_gate_log}" ERROR_FILE "${_gate_log}" RESULT_VARIABLE _gate_res)
+        else()
+            file(WRITE "${_gate_log}" "gate: not run\n")  # the waiver problem is appended below
+            set(_gate_res 1)
+        endif()
         _gate_now(_gate_s1 _gate_u1 _gate_iso)
         if("${_gate_res}" MATCHES "^-?[0-9]+$")
             set(_gate_rc "${_gate_res}")
         else()
             set(_gate_rc 1)
             file(APPEND "${_gate_log}" "\ngate: ${_gate_res}\n")
+        endif()
+        # CR-01: the run must hold every inventory test but the waived one, and never the waived one.
+        if(NOT _gate_waive_rx STREQUAL "" AND EXISTS "${_gate_log}")
+            file(READ "${_gate_log}" _gate_wlog)
+            math(EXPR _gate_wwant "${_gate_wtotal} - 1")
+            string(REGEX MATCHALL "(passed|failed) out of [0-9]+" _gate_wsum "${_gate_wlog}")
+            list(POP_BACK _gate_wsum _gate_wlast)
+            string(REGEX REPLACE "^.* " "" _gate_wran "${_gate_wlast}")
+            string(REPLACE "^" "" _gate_wname_rx "${_gate_waive_rx}")
+            string(REPLACE "$" "" _gate_wname_rx "${_gate_wname_rx}")
+            if(NOT "${_gate_wran}" STREQUAL "${_gate_wwant}" OR _gate_wwant LESS 1)
+                set(_gate_waive_problem "the waiver run held '${_gate_wran}' tests, expected ${_gate_wwant} (inventory ${_gate_wtotal} less the waived test)")
+            elseif(_gate_wlog MATCHES "Test +#[0-9]+: ${_gate_wname_rx} ")
+                set(_gate_waive_problem "the waived test ${GATE_WAIVER_TEST} ran in ${_step}")
+            endif()
+        endif()
+        if(NOT _gate_waive_problem STREQUAL "")
+            file(APPEND "${_gate_log}" "\ngate: waiver: ${_gate_waive_problem}\n")
+            message("gate: waiver: ${_gate_waive_problem}")
+            set(_gate_rc 1)
         endif()
         # A configure step that left a cache with empty default MSVC flags fails here (cmake/msvc_flags_guard.cmake).
         if(_gate_rc EQUAL 0 AND "${_step}" MATCHES "^(core-)?configure$")
@@ -1163,7 +1354,7 @@ function(gate_driver_register)
     add_test(NAME gate.prepare COMMAND "${CMAKE_COMMAND}" ${common} -DGATE_ACTION=prepare
              "-DGATE_STEPS=${explicit}" "-DGATE_RESUME=${MG_GATE_RESUME}" "-DGATE_COMMIT=${MG_GATE_COMMIT}"
              "-DGATE_WORKTREE=${MG_GATE_WORKTREE}" "-DGATE_TEST_REGEX=${MG_GATE_TEST_REGEX}"
-             "-DGATE_REGISTERED_STEPS=${registered}" -P "${_GATE_SCRIPT}")
+             "-DGATE_REGISTERED_STEPS=${registered}" "-DGATE_EXTENDED=${MG_GATE_EXTENDED}" -P "${_GATE_SCRIPT}")
     set_tests_properties(gate.prepare PROPERTIES FIXTURES_SETUP gate_prepare RUN_SERIAL ON TIMEOUT 600)
     set(required gate_prepare)
     foreach(s IN LISTS steps)
@@ -1183,6 +1374,36 @@ if(NOT CMAKE_SCRIPT_MODE_FILE OR NOT CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRE
     return()
 endif()
 cmake_minimum_required(VERSION 3.25)
+# Chore gate-unknown-option (lead decision 2026-12-11, PM ask): every GATE_* variable given on the command line must be
+# an option this script reads; any other refuses the run before any step, naming the option. Lesson: gate G-R8-1c ran
+# from a gate.cmake without waiver support, GATE_WAIVER_FILE was ignored without a word and about 2 h of gate time was
+# lost. Add each new -DGATE_* option to this list in the change that adds its support. governance.gate_unknown_option.
+set(_GATE_KNOWN_OPTIONS
+    GATE_ACTION GATE_FEATURE GATE_STEPS GATE_RESUME GATE_COMMIT GATE_WORKTREE GATE_TEST_REGEX GATE_TEST_JOBS
+    GATE_PRESET_FAMILY GATE_REPO GATE_TOKEN_DIR GATE_JOB_RUNNER GATE_PRUNE_TEMP
+    # chore CR-01 waiver gate, from fix/g-r8-1-gate2 at G-R8-1e; listed ahead of its merge, lead 2026-12-11
+    GATE_WAIVER_FILE
+    # MG-1014 extended test tier, merged at gate/c-r8-2
+    GATE_EXTENDED
+    # the gate workflow preset driver and its steps; no parentheses in these comments, the test reads this list
+    GATE_RUN_ID GATE_STATE GATE_STEP GATE_CTEST_DRIVER GATE_REGISTERED_STEPS
+    # other actions: probe, redact, preflight, repro, commands
+    GATE_PROBE_EXIT GATE_PROBE_CTEST GATE_LOG GATE_OUT GATE_PREFLIGHT_DIR GATE_PREFLIGHT_GENERATOR GATE_PREFLIGHT_NO_QT
+    GATE_REPRO_DIR GATE_REPRO_PRESET GATE_REPRO_TARGETS)
+get_cmake_property(_gate_all_vars VARIABLES)
+set(_gate_unknown "")
+foreach(_gate_v IN LISTS _gate_all_vars)
+    if(_gate_v MATCHES "^GATE_" AND NOT _gate_v IN_LIST _GATE_KNOWN_OPTIONS)
+        list(APPEND _gate_unknown "${_gate_v}")
+    endif()
+endforeach()
+if(_gate_unknown)
+    string(REPLACE ";" ", " _gate_unknown "${_gate_unknown}")
+    string(REPLACE ";" " " _gate_known_txt "${_GATE_KNOWN_OPTIONS}")
+    message(FATAL_ERROR "gate.cmake refused: unknown option(s) ${_gate_unknown}. This gate.cmake does not support "
+                        "them, so the run would silently ignore them. Check the option name, or run from a checkout "
+                        "whose gate.cmake supports it. Known options: ${_gate_known_txt}")
+endif()
 if(NOT DEFINED GATE_ACTION)
     set(GATE_ACTION run)
 endif()

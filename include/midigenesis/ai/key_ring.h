@@ -53,6 +53,8 @@ Result<std::string> validateKeySecret(std::string_view raw);
 // True when `utcNow` ("YYYY-MM-DDTHH:MM:SS[.mmm]Z") is at or after kKeyRingHardStopUtc. Fails closed: text that is
 // not in that form counts as reached.
 bool keyRingHardStopReached(std::string_view utcNow);
+// MG-1079b: the same check against another stop instant `stopUtc` (same text shape as kKeyRingHardStopUtc).
+bool keyRingHardStopReached(std::string_view utcNow, std::string_view stopUtc);
 
 // "12.345678 USD" (six decimals, never rounded up or down beyond the micro unit).
 std::string formatMicrosUsd(std::int64_t micros);
@@ -184,6 +186,9 @@ public:
     // Chore C32 hard stop on the session clock: keyring.hard_stop (announced as a stop notice, nothing recorded or
     // changed in the ledger) at or after kKeyRingHardStopUtc.
     Status checkHardStop();
+    // MG-1079b: a budget profile's end replaces the compiled hard stop for this session (`utc` in the
+    // kKeyRingHardStopUtc shape, `personText` as shown in notices). Unset: the compiled hard stop.
+    void setHardStop(std::string utc, std::string personText);
     // Moves the reservation: charged = actual cost (reported) or the worst case (unknown/uncertain); released when
     // `released` is true (the request was refused before it was billed).
     Status settle(const std::string& label, std::int64_t worstMicros, std::optional<std::int64_t> chargedMicros, bool released, bool keepReserved);
@@ -198,6 +203,8 @@ private:
     NoticeSink noticeSink_;
     Clock clock_;
     HasCredential has_;
+    std::string hardStopUtc_ = kKeyRingHardStopUtc;    // MG-1079b setHardStop
+    std::string hardStopText_ = kKeyRingHardStopText;
     std::vector<KeyRingNotice> notices_;
     std::vector<RolloverRecord> journal_;
 

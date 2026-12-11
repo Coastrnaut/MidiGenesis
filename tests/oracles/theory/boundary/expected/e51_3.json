@@ -1,0 +1,14 @@
+{
+ "entry": "E51",
+ "working": "S C4 under B E4 at pair onsets 0 and 480: crossing run of 2 at 0 (definitions 6, D1)",
+ "findings": [
+  {
+   "rule_id": "vl.voice_crossing",
+   "tick": 0,
+   "voices": [
+    "S",
+    "B"
+   ]
+  }
+ ]
+}

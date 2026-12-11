@@ -1,0 +1,18 @@
+collision_no_replace bundle.exists old_unchanged
+collision_replace ok new_bundle no_helpers
+user_folders ok song.partial_untouched song.previous_untouched no_helpers
+fail_after_swap bundle.swap old_restored no_helpers
+write_failure bundle.io old_unchanged no_helpers
+target_file bundle.exists file_unchanged
+name_reserved ok _CON
+name_reserved_ext ok _aux.txt
+name_unicode ok Café Ünïcode
+name_invalid ok a_b_c
+name_separator ok AC_DC
+traversal_backslash bundle.unsafe_name nothing_written
+traversal_slash bundle.unsafe_name nothing_written
+traversal_dots bundle.unsafe_name nothing_written
+missing_parent bundle.no_parent nothing_written
+readonly_parent bundle.io nothing_written
+repeat_identity ok mid_json_musicxml_identical wav_reported_separately identity_block
+planted_byte_change detected

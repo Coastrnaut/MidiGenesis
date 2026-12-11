@@ -1,0 +1,103 @@
+{
+ "method": "newcombe_unpaired_score",
+ "cases": [
+  {
+   "name": "k12_20_k5_20",
+   "args": {
+    "k1": 12,
+    "n1": 20,
+    "k2": 5,
+    "n2": 20
+   },
+   "expect": {
+    "estimate": 0.35,
+    "low": 0.04442262896591806,
+    "high": 0.5778448205440446
+   },
+   "tol": {
+    "estimate": "rel:1e-12",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12"
+   },
+   "working": "Wilson limits at z = 1.959963984540054 of 12/20 and 5/20; d = 0.35; low = d - sqrt((p1-l1)^2 + (u2-p2)^2), high = d + sqrt((u1-p1)^2 + (p2-l2)^2) at 60 digits"
+  },
+  {
+   "name": "k0_10_k3_10",
+   "args": {
+    "k1": 0,
+    "n1": 10,
+    "k2": 3,
+    "n2": 10
+   },
+   "expect": {
+    "estimate": -0.3,
+    "low": -0.6032218525388546,
+    "high": 0.03759243457905064
+   },
+   "tol": {
+    "estimate": "rel:1e-12",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12"
+   },
+   "working": "k1 = 0: l1 = 0 exactly"
+  },
+  {
+   "name": "k15_15_k0_12",
+   "args": {
+    "k1": 15,
+    "n1": 15,
+    "k2": 0,
+    "n2": 12
+   },
+   "expect": {
+    "estimate": 1.0,
+    "low": 0.6831850008206896,
+    "high": 1.0
+   },
+   "tol": {
+    "estimate": "rel:1e-12",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12"
+   },
+   "working": "u1 = 1 and l2 = 0 exactly: high = 1"
+  },
+  {
+   "name": "k56_70_k48_80",
+   "args": {
+    "k1": 56,
+    "n1": 70,
+    "k2": 48,
+    "n2": 80
+   },
+   "expect": {
+    "estimate": 0.2,
+    "low": 0.0524314724023649,
+    "high": 0.33387265403690597
+   },
+   "tol": {
+    "estimate": "rel:1e-12",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12"
+   },
+   "working": "as above"
+  },
+  {
+   "name": "empty_arm",
+   "args": {
+    "k1": 0,
+    "n1": 0,
+    "k2": 3,
+    "n2": 9
+   },
+   "expect": {
+    "estimate": null,
+    "low": null
+   },
+   "tol": {
+    "estimate": "exact",
+    "low": "exact"
+   },
+   "working": "n1 = 0: undefined"
+  }
+ ]
+}

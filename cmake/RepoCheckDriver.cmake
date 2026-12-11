@@ -1,4 +1,4 @@
-# CTest driver for mg_add_repo_check (MG-836, R6-260); run as `cmake -P`.
+# CTest driver for mg_add_repo_check (MG-836); run as `cmake -P`.
 # Inputs: MG_RC_EXE, MG_RC_CHECK, MG_RC_ROOT, MG_RC_LIST (empty: no file list), MG_RC_GIT, MG_RC_ARGC and MG_RC_ARG0..N (one argument each).
 # The repository file list comes from git (tracked plus untracked files that are not ignored), so the C++ program
 # starts no process. Portable: execute_process only; no cmd or powershell.

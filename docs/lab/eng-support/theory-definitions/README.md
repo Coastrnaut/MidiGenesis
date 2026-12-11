@@ -2,7 +2,7 @@
 
 **Status:** done 2026-12-05 (research input; feature dir `specs/rp-183-theory-definitions-input`). Not the frozen spec.
 
-**What it is.** Literature-sourced input for the Round 6 engineering feature MG-725 (R6-176, frozen theory definitions
+**What it is.** Literature-sourced input for the engineering feature MG-725 (R6-176, frozen theory definitions
 spec and constructed labelled fixtures) and its downstream readers MG-728, MG-736, MG-742 and MG-753:
 
 - [definitions.md](definitions.md): operational definitions of the 9 rules and the key-finding procedure, each with

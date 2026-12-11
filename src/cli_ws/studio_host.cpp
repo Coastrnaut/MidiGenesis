@@ -1,5 +1,5 @@
 // midigenesis_ws studio ... (MG-662, R6-061): the persistent host of the Qt-free studio command family. The command
-// table, envelope and exit codes live in mg_studio_cli (src/cli/studio_core.*); this file only injects the persistent
+// table, envelope and exit codes live in mg_studio_cli (src/cli/studio/studio_core.*); this file only injects the persistent
 // SQLite store:
 //   read commands   the database opened read-only, without the project lock (never migrates, never writes)
 //   write commands  the project lock (refused with ws.cli.in_use while another session holds it) and the health guard
@@ -38,9 +38,14 @@
 #include "midigenesis/core/platform.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/core/fs.h"
+#ifndef _WIN32
+#include <dlfcn.h>
+#endif
 #include "midigenesis/workspace/health.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/export/fluidsynth.h"
 
 namespace mg::wscli {
 
@@ -552,6 +557,75 @@ Result<studio::KeyRingAccess> openKeyRing() {
 #endif
 }
 
+// MG-1140: the FluidSynth render path of `studio listen packet` (MG-294 approval rules; no search, no download, no
+// fallback). The wscli layer may not include midigenesis/qt (dependency rule wscli-no-gui-network), so the library is
+// opened here with the platform loader from its absolute path; the entry points, version floor and SoundFont approval are
+// the core's MG-294 checks. Every failure is listen.renderer_unavailable with the reason.
+struct ListenFluidLibrary {
+    exporter::FluidApi api;
+    void* module = nullptr;
+    ~ListenFluidLibrary() {
+#ifdef _WIN32
+        if (module) FreeLibrary(static_cast<HMODULE>(module));
+#else
+        if (module) dlclose(module);
+#endif
+    }
+};
+
+Result<studio::ListenRenderer> openListenFluidSynth(const studio::ListenRendererRequest& r) {
+    using R = Result<studio::ListenRenderer>;
+    auto refuse = [](const std::string& why) { return R::fail("listen.renderer_unavailable", why); };
+    if (r.library.empty() || r.soundFont.empty() || r.approvalManifest.empty())
+        return refuse("the config names no FluidSynth library, SoundFont or approval manifest");
+    if (!fs::path(r.library).is_absolute()) return refuse("the FluidSynth library path must be absolute");
+    auto libSha = sha256File(r.library);
+    if (!libSha) return refuse("the FluidSynth library cannot be read: " + libSha.error().message);
+    std::string want = r.librarySha256;
+    std::transform(want.begin(), want.end(), want.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    if (libSha.value().first != want) return refuse("the FluidSynth library's sha256 differs from fluidsynth_sha256 in the config");
+    auto lib = std::make_shared<ListenFluidLibrary>();
+#ifdef _WIN32
+    DWORD oldMode = 0;
+    SetThreadErrorMode(SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX, &oldMode);
+    HMODULE h = LoadLibraryExW(fs::path(r.library).wstring().c_str(), nullptr, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
+    SetThreadErrorMode(oldMode, nullptr);
+    if (!h) return refuse("the FluidSynth library could not be loaded");
+    lib->module = h;
+    exporter::bindFluidApi(lib->api, [h](const char* name) { return reinterpret_cast<void*>(GetProcAddress(h, name)); });
+#else
+    void* h = dlopen(r.library.c_str(), RTLD_NOW | RTLD_LOCAL);
+    if (!h) return refuse("the FluidSynth library could not be loaded");
+    lib->module = h;
+    exporter::bindFluidApi(lib->api, [h](const char* name) { return dlsym(h, name); });
+#endif
+    if (!lib->api.missing().empty()) return refuse("the library does not export the FluidSynth entry points");
+    const char* v = lib->api.versionStr();
+    if (exporter::fluidMajorVersion(v ? v : "") < exporter::kMinFluidMajor) return refuse("FluidSynth 2.0 or newer is required");
+    const std::shared_ptr<const exporter::FluidApi> api(lib, &lib->api);
+    auto sf = exporter::inspectSoundFont(r.soundFont);
+    if (!sf) return refuse(sf.error().code + ": " + sf.error().message);
+    auto manifestText = readText(r.approvalManifest, 4u * 1024u * 1024u);
+    if (!manifestText) return refuse("the approval manifest cannot be read");
+    auto manifest = exporter::parseSoundFontManifest(manifestText.value());
+    if (!manifest) return refuse("the approval manifest does not parse: " + manifest.error().message);
+    const auto* entry = exporter::findApproval(manifest.value(), sf.value().sha256);
+    if (!entry) return refuse("the SoundFont is not approved by sha256 in the approval manifest");
+    if (auto probe = exporter::probeSoundFont(*api, sf.value().path); !probe) return refuse(probe.error().message);
+    exporter::FluidSynthConfig cfg;
+    cfg.libraryPath = r.library;
+    cfg.soundFontPath = sf.value().path;
+    cfg.gain = 0.6;
+    auto backend = std::make_shared<exporter::FluidSynthBackend>(api, cfg, sf.value().sha256);
+    studio::ListenRenderer out;
+    out.name = backend->name();
+    out.version = backend->version();
+    out.librarySha256 = libSha.value().first;
+    out.soundFontSha256 = sf.value().sha256;
+    out.backend = backend;
+    return out;
+}
+
 }  // namespace
 
 const studio::Host& studioHost() {
@@ -561,6 +635,7 @@ const studio::Host& studioHost() {
         h.openProject = openStudioProject;
         h.storeOpener = sqliteStoreOpener();  // MG-691: portable archive of the project
         h.keyRing = openKeyRing;  // MG-872
+        h.fluidSynth = openListenFluidSynth;  // MG-1140
         return h;
     }();
     return host;

@@ -1,0 +1,14 @@
+T003 2026-12-10: plant port moved to tests/harness/plant_root.h; Release build ok; the 12 tests running mg_core_tests r6_runner_harness (test token, -j 4):
+ 1/12 Test  #872: governance.r6_runner ..............................   Passed   31.31 sec
+ 2/12 Test  #875: governance.r6_runner_wrong_build ..................   Passed   42.03 sec
+ 3/12 Test  #877: governance.r6_claim_table_rules_frozen ............   Passed   24.55 sec
+ 4/12 Test #1016: governance.r6_deviation_report ....................   Passed   23.94 sec
+ 5/12 Test  #873: governance.r6_runner_method_gate ..................   Passed   37.14 sec
+ 6/12 Test  #878: governance.r6_runner_refuses_changed_hash .........   Passed   32.96 sec
+ 7/12 Test  #876: governance.r6_runner_bin_root .....................   Passed  110.49 sec
+ 8/12 Test  #879: governance.r6_runner_null_report ..................   Passed   28.69 sec
+ 9/12 Test  #874: governance.r6_runner_raw_p_only ...................   Passed   24.56 sec
+10/12 Test #1031: governance.r6_runner_refuses_unvalidated_method ...   Passed   53.72 sec
+11/12 Test  #880: evidence.r7_runner_failure_standins ...............   Passed  149.25 sec
+12/12 Test #1015: governance.r6_deviation_planted ...................   Passed   33.58 sec
+100% tests passed out of 12

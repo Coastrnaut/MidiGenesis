@@ -1,0 +1,46 @@
+# MG-1029 T014 move map (data-model.md minus blockers: none). No public header moves (include/ untouched); no file moves twice.
+# Updated after T025: 4 ai files stay at their old paths (blocker checked-doc, blockers.tsv); 39 files moved.
+old	new	folder	blocker
+src/analysis/album_duplicates.cpp	src/analysis/album/album_duplicates.cpp	analysis/album	-
+src/analysis/album_motif_map.cpp	src/analysis/album/album_motif_map.cpp	analysis/album	-
+src/analysis/album_relations.cpp	src/analysis/album/album_relations.cpp	analysis/album	-
+src/analysis/album_sequence.cpp	src/analysis/album/album_sequence.cpp	analysis/album	-
+src/analysis/experiment_stats_adjust.cpp	src/analysis/stats/experiment_stats_adjust.cpp	analysis/stats	-
+src/analysis/experiment_stats_association.cpp	src/analysis/stats/experiment_stats_association.cpp	analysis/stats	-
+src/analysis/experiment_stats_base.cpp	src/analysis/stats/experiment_stats_base.cpp	analysis/stats	-
+src/analysis/experiment_stats_int.cpp	src/analysis/stats/experiment_stats_int.cpp	analysis/stats	-
+src/analysis/experiment_stats_multiverse.cpp	src/analysis/stats/experiment_stats_multiverse.cpp	analysis/stats	-
+src/analysis/experiment_stats_paired.cpp	src/analysis/stats/experiment_stats_paired.cpp	analysis/stats	-
+src/analysis/experiment_stats_power.cpp	src/analysis/stats/experiment_stats_power.cpp	analysis/stats	-
+src/analysis/experiment_stats_proportion.cpp	src/analysis/stats/experiment_stats_proportion.cpp	analysis/stats	-
+src/analysis/experiment_stats_validate.cpp	src/analysis/stats/experiment_stats_validate.cpp	analysis/stats	-
+src/analysis/paired_stats.cpp	src/analysis/stats/paired_stats.cpp	analysis/stats	-
+src/analysis/blind_listening.cpp	src/analysis/listening/blind_listening.cpp	analysis/listening	-
+src/analysis/human_study.cpp	src/analysis/listening/human_study.cpp	analysis/listening	-
+src/analysis/listening.cpp	src/analysis/listening/listening.cpp	analysis/listening	-
+src/analysis/preference.cpp	src/analysis/listening/preference.cpp	analysis/listening	-
+src/analysis/preference_loop.cpp	src/analysis/listening/preference_loop.cpp	analysis/listening	-
+src/analysis/structure_adherence.cpp	src/analysis/adherence/structure_adherence.cpp	analysis/adherence	-
+src/analysis/brief_adherence.cpp	src/analysis/adherence/brief_adherence.cpp	analysis/adherence	-
+src/ai/claude_connect.cpp	src/ai/provider/claude_connect.cpp	ai/provider	-
+src/ai/connection_status.cpp	src/ai/provider/connection_status.cpp	ai/provider	-
+src/ai/failover_policy.cpp	src/ai/provider/failover_policy.cpp	ai/provider	-
+src/ai/fault_injection_provider.cpp	src/ai/provider/fault_injection_provider.cpp	ai/provider	-
+src/ai/local_server_log.cpp	src/ai/provider/local_server_log.cpp	ai/provider	-
+src/ai/model_parameters.cpp	src/ai/provider/model_parameters.cpp	ai/provider	-
+src/ai/online_offer.cpp	src/ai/provider/online_offer.cpp	ai/provider	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/ai/provider.cpp	src/ai/provider/provider.cpp	ai/provider	-
+src/ai/provider_profile.cpp	src/ai/provider/provider_profile.cpp	ai/provider	-
+src/ai/resilience.cpp	src/ai/provider/resilience.cpp	ai/provider	-
+src/ai/response_isolation.cpp	src/ai/provider/response_isolation.cpp	ai/provider	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/ai/stream.cpp	src/ai/provider/stream.cpp	ai/provider	-
+src/ai/structured.cpp	src/ai/provider/structured.cpp	ai/provider	-
+src/ai/toolloop.cpp	src/ai/provider/toolloop.cpp	ai/provider	-
+src/ai/audit.cpp	src/ai/consent/audit.cpp	ai/consent	-
+src/ai/consent_policy.cpp	src/ai/consent/consent_policy.cpp	ai/consent	-
+src/ai/context_scope.cpp	src/ai/consent/context_scope.cpp	ai/consent	-
+src/ai/privacy.cpp	src/ai/consent/privacy.cpp	ai/consent	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/ai/privacy_summary.cpp	src/ai/consent/privacy_summary.cpp	ai/consent	-
+src/ai/budget.cpp	src/ai/keys/budget.cpp	ai/keys	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/ai/key_ring.cpp	src/ai/keys/key_ring.cpp	ai/keys	-
+src/ai/keyfile.cpp	src/ai/keys/keyfile.cpp	ai/keys	-

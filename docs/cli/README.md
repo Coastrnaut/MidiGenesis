@@ -86,7 +86,7 @@ Importing or checking a MIDI file (`midigenesis validate`, `midigenesis_ws impor
 ## Adherence
 
 ```text
-midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT)
+midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT) [--findings]
 ```
 
 Compares the piece with a brief and prints one `midigenesis.adherence/1` JSON document: the prompt items (tempo, key,
@@ -98,12 +98,19 @@ estimated from the notes.
 The brief is either a JSON object (`schema` `midigenesis.brief/1`, all fields optional: `prompt`, `tempo`, `key` such
 as `"D minor"`, `meter` such as `"3/4"`, `duration_seconds`, `genre`, `instruments`, `plan` (a song plan object),
 `sections` (`label`, `bars`, `energy`, `required_roles`, `excluded_roles`, `motif_return`, `key`), `required_roles`,
-`excluded_roles`, `excluded_pitch_classes`, `energy_tolerance`) or an MGL plan file (its KEY, TEMPO, METER, SECTIONs and
+`excluded_roles`, `excluded_pitch_classes`, `energy_tolerance`, `role_ranges` (`[{role, low, high}]`), `chromaticism`
+(`none`, `passing`, `free`), and `silent` in a section) or an MGL plan file (its KEY, TEMPO, METER, SECTIONs and
 track ROLEs). `--prompt TEXT` checks a prompt alone; the prompt is compiled offline and nothing contacts a model.
 
 Violations are reported in the JSON with exit 0. Exit 2 means usage, 3 an unreadable file, 4 a malformed brief, 5 an
 invalid brief value (for example an unknown field, `adherence.brief.field`). Over MCP the same check is
 `evaluate.adherence`.
+
+`--findings` adds a `findings` member (`midigenesis.findings/1`): each finding names its code, hard or advisory, status,
+requested and actual values and its location (`T<track>:<bar.beat.tick> [<start>,<end>)` or `song:...`). It holds the
+brief checks on the actual notes and event maps (key, tempo, metre, register and roles, form, pitch) and the inspector
+checks (hanging notes from a MIDI file's import report, advisory register clashes). Without the flag the output is
+unchanged.
 
 ## `midigenesis_ws` commands
 
@@ -370,6 +377,8 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio lab retry` | experimental research command: the retry runner over the scripted fault-injection mock (mg.mock_script v1); never a real provider, 0 USD | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-retry) |
 | `studio lab seam-table` | experimental research command: E17 per-boundary rows and realisation checks of an MGL plan per seed (--input PLAN.mgl --seeds S --mode default or boundary-aware) | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-seam-table) |
 | `studio lab lock-cases` | experimental research command: the frozen E06 lock or E60 stale-base case set as make_cases() draws it, with cases_sha256 (--mode e06 or e60) | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-lock-cases) |
+| `studio listen packet` | experimental research command: the blind listening packet of b5 Revision 3 (draw, excerpts, WAVs, sheet) with the key outside the folder | [catalog](../lab/reference/cli/command-catalog.md#studio-listen-packet) |
+| `studio listen unblind` | experimental research command: join a locked listening sheet with the key; counts only (no test statistic) | [catalog](../lab/reference/cli/command-catalog.md#studio-listen-unblind) |
 | `studio lab attributes` | experimental research command: E56, E57 or E63 attribute verdicts of a realised song against a brief (--score --brief --mode) | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-attributes) |
 | `studio theory check` | theory checker reports for the song (--rules all/<id>,...; voice, metric, cadence) | [catalog](../lab/reference/cli/command-catalog.md#studio-theory-check) |
 | `studio theory key` | key estimate with a chosen mode, profile and bass weight (MG-736 key module) | [catalog](../lab/reference/cli/command-catalog.md#studio-theory-key) |
@@ -492,6 +501,15 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | orch.session.* | 7 |
 | orch.controls.* | 7 |
 | orch.cancel.* | 7 |
+| listen.usage | 2 |
+| listen.io | 3 |
+| listen.validation | 5 |
+| listen.pool_mismatch | 5 |
+| listen.input_hash | 5 |
+| listen.clipping | 5 |
+| listen.render_failed | 5 |
+| listen.sheet | 5 |
+| listen.* | 7 |
 | studio.consent.* | 8 |
 | studio.budget.* | 9 |
 | studio.provider.* | 10 |

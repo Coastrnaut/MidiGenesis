@@ -1,0 +1,454 @@
+# RP-227 regex sites in tracked .py under scripts/experiments and docs/lab, commit b5f1fae94b6c4283dff5e3dc050940b4e373281a, 2026-12-10 EST; no pattern text; method in README.md
+path	line	call	owner_area	disposition	route
+docs/lab/eng-support/tools/check_opportunities.py	36	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/check_opportunities.py	37	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/check_opportunities.py	38	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/check_opportunities.py	39	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/check_opportunities.py	40	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/check_opportunities.py	41	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/check_opportunities.py	42	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/check_opportunities.py	43	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/check_opportunities.py	44	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/check_opportunities.py	45	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/check_opportunities.py	46	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/check_opportunities.py	47	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/check_opportunities.py	201	search	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp166_gate_profile.py	23	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp166_gate_profile.py	24	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp166_gate_profile.py	35	sub	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp166_gate_profile.py	56	sub	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp166_gate_profile.py	132	sub	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp166_gate_profile.py	161	sub	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp166_gate_profile.py	225	finditer	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp166_gate_profile.py	226	finditer	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp166_gate_profile.py	230	fullmatch	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp166_gate_profile.py	235	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp166_gate_profile.py	235	escape	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp166_gate_profile.py	235	sub	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp166_gate_profile.py	429	findall	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp166_gate_profile.py	430	search	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp166_gate_profile.py	434	search	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp166_gate_profile.py	435	search	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_check.py	19	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_check.py	36	match	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_check.py	38	match	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_check.py	40	match	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_check.py	44	search	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_check.py	53	search	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_check.py	73	search	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_check.py	78	split	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_mine.py	22	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_mine.py	23	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_mine.py	24	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_mine.py	25	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_mine.py	26	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_mine.py	27	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_mine.py	41	findall	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_mine.py	45	findall	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_mine.py	301	search	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_mine.py	320	search	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_mine.py	322	search	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_mine.py	323	search	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_mine.py	324	match	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_mine.py	325	search	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_mine.py	326	match	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_mine.py	327	match	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_mine.py	328	search	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp167_mine.py	336	match	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp169_report.py	212	split	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp169_report.py	215	findall	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp169_report.py	223	findall	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp170_golden_churn.py	21	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp170_golden_churn.py	22	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp170_golden_churn.py	23	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp170_golden_churn.py	29	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp170_golden_churn.py	32	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp170_golden_churn.py	51	search	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp170_golden_churn.py	111	sub	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp170_golden_churn.py	125	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	26	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	31	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	32	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	35	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	36	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	140	findall	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	146	findall	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	148	findall	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	149	search	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	151	findall	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	154	findall	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	171	findall	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	182	search	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	186	search	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	189	search	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	205	match	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	232	findall	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	238	findall	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	266	findall	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	404	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	463	findall	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	469	finditer	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	475	findall	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	480	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	500	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	500	escape	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	509	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp173_trace.py	510	escape	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp174_layout.py	31	search	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp174_replay.py	173	search	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp174_replay.py	185	sub	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp174_validate.py	25	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp174_validate.py	26	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp174_validate.py	27	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp174_validate.py	28	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp174_validate.py	29	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp174_validate.py	30	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp174_validate.py	54	sub	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp174_validate.py	110	match	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp174_validate.py	138	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp174_validate.py	139	compile	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp174_validate.py	188	fullmatch	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/eng-support/tools/rp174_validate.py	290	fullmatch	docs/lab	engineering-owned	MG-1166 (B15) if it reads docs/lab, else engineering MG-1099 map
+docs/lab/ep-pilot/build.py	31	fullmatch	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/ep-pilot/build.py	36	fullmatch	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/keep_songs.py	60	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/keep_songs.py	81	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/mg621-sentence/sentence_lab.py	57	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/mg621-sentence/sentence_lab.py	58	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/mg621-sentence/sentence_lab.py	59	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/mg621-sentence/sentence_lab.py	66	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/posthoc_x5_losses.py	97	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x3_run.py	90	finditer	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	28	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	29	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	198	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	199	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	200	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	201	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	202	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	203	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	204	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	205	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	206	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	209	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	210	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	211	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	212	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	213	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	214	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	215	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	216	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	217	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	218	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	240	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	457	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_analyze.py	458	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/exp/x8_run.py	111	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/build_sources.py	63	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/build_sources.py	76	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/build_sources.py	82	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/build_sources.py	103	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/build_sources.py	135	finditer	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/build_sources.py	136	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/build_sources.py	153	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/build_sources.py	154	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/build_sources.py	155	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/build_sources.py	156	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/build_sources.py	296	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/build_sources.py	334	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/build_sources.py	334	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/build_sources.py	337	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/build_sources.py	339	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/build_sources.py	342	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/build_sources.py	513	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/build_sources.py	517	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/build_sources.py	539	match	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/build_sources.py	552	escape	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/build_sources.py	552	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/build_sources.py	556	escape	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/build_sources.py	556	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/citation_health.py	56	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/citation_health.py	67	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/citation_health.py	68	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/citation_health.py	73	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/downloads.py	130	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/downloads.py	164	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/integrate.py	25	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/integrate.py	51	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/integrate.py	52	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/integrate.py	53	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/integrate.py	54	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/integrate.py	55	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/integrate.py	75	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/integrate.py	90	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/integrate.py	101	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/integrate.py	288	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/integrate.py	289	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/reread_audit.py	37	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/reread_audit.py	38	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/reread_audit.py	39	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/reread_audit.py	76	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/reread_audit.py	105	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/reread_audit.py	105	escape	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/reread_audit.py	106	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/paper/tools/reread_audit.py	106	escape	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/params/sweep.py	56	fullmatch	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/params/sweep.py	65	match	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/params/sweep.py	93	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/params/sweep.py	104	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/params/sweep.py	105	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/params/sweep.py	180	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	47	sub	docs/lab	replace (research)	RP-227 plain-string rewrite, blocked with RP-225 edits
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	55	search	docs/lab	replace (research)	RP-227 plain-string rewrite, blocked with RP-225 edits
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	114	match	docs/lab	replace (research)	RP-227 plain-string rewrite, blocked with RP-225 edits
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	121	sub	docs/lab	replace (research)	RP-227 plain-string rewrite, blocked with RP-225 edits
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	123	findall	docs/lab	replace (research)	RP-227 plain-string rewrite, blocked with RP-225 edits
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	126	findall	docs/lab	replace (research)	RP-227 plain-string rewrite, blocked with RP-225 edits
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	137	match	docs/lab	replace (research)	RP-227 plain-string rewrite, blocked with RP-225 edits
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	246	match	docs/lab	replace (research)	RP-227 plain-string rewrite, blocked with RP-225 edits
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	251	search	docs/lab	replace (research)	RP-227 plain-string rewrite, blocked with RP-225 edits
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	252	search	docs/lab	replace (research)	RP-227 plain-string rewrite, blocked with RP-225 edits
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	254	findall	docs/lab	replace (research)	RP-227 plain-string rewrite, blocked with RP-225 edits
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	271	sub	docs/lab	replace (research)	RP-227 plain-string rewrite, blocked with RP-225 edits
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	290	compile	docs/lab	replace (research)	RP-227 plain-string rewrite, blocked with RP-225 edits
+docs/lab/research-review-audit/agents-1210b/b31/paired_analysis.py	65	search	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	14	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	15	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	18	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	19	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	20	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	21	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	22	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	23	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	24	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	25	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	26	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	27	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	28	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	29	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	30	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	31	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	32	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	33	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	34	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	35	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	41	match	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	80	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	81	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	85	split	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	94	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	94	escape	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	104	escape	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	104	match	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	152	findall	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b52/sweep.py	17	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b52/sweep.py	18	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b52/sweep.py	19	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b52/sweep.py	20	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b52/sweep.py	21	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b52/sweep.py	23	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/research-review-audit/agents-1210b/b56/verify_index_hashes.py	92	compile	docs/lab	replace (research)	RP-227 plain-string rewrite, blocked with RP-225 edits
+docs/lab/research-review-audit/agents-1210b/b56/verify_index_hashes.py	93	compile	docs/lab	replace (research)	RP-227 plain-string rewrite, blocked with RP-225 edits
+docs/lab/research-review-audit/agents-1210b/b56/verify_index_hashes.py	162	match	docs/lab	replace (research)	RP-227 plain-string rewrite, blocked with RP-225 edits
+docs/lab/research-review-audit/agents-1210b/b64/draw_codes.py	25	compile	docs/lab	frozen, kept	record pins the bytes; explained in words in the inventory
+docs/lab/round6/tools/build_proposal.py	47	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/build_proposal.py	60	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/build_proposal.py	64	escape	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/build_proposal.py	183	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/build_proposal.py	390	fullmatch	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/build_proposal.py	522	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/build_proposal.py	526	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/build_proposal.py	527	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/build_proposal.py	770	match	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/build_proposal.py	779	match	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/build_proposal.py	805	match	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/power_recheck.py	258	finditer	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/power_recheck.py	579	split	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/power_recheck.py	580	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/power_recheck.py	587	finditer	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/power_recheck.py	749	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/power_recheck.py	753	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	69	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	71	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	80	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	81	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	87	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	88	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	89	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	93	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	95	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	98	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	99	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	136	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	139	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	160	match	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	163	match	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	179	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	191	fullmatch	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	200	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	292	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	294	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	295	compile	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	304	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	322	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	332	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	343	match	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	354	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	360	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	393	fullmatch	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	565	finditer	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	566	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	576	finditer	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	636	split	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	640	escape	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	640	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	643	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	649	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	664	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	665	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	675	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	677	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	682	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	689	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	691	sub	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	712	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	733	split	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	744	escape	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	744	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	752	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	755	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	758	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	779	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	797	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	824	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	896	escape	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	896	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	897	escape	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	897	finditer	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/round6/tools/validate_round6.py	928	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/songs2/build.py	140	match	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/songs2/build.py	157	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/songs2/build.py	158	search	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/songs2/build.py	165	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+docs/lab/songs2/build.py	235	findall	docs/lab	port-list	Round 8 R8F33/R8F35/R8F36 (ported or retired, not edited)
+scripts/experiments/citations.py	212	search	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/citations.py	235	match	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/citations.py	273	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/citations.py	274	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/citations.py	276	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/citations.py	277	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/citations.py	278	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/citations.py	282	sub	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/citations.py	288	sub	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/citations.py	293	finditer	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/citations.py	294	findall	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/corpus.py	432	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/corpus.py	433	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/corpus.py	458	escape	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/corpus.py	458	search	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/corpus.py	489	fullmatch	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/corpus.py	543	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/corpus.py	571	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/corpus.py	572	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/corpus.py	573	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/corpus.py	760	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/corpus.py	761	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/corpus.py	762	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/corpus.py	808	fullmatch	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/corpus.py	826	search	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/corpus.py	840	search	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/corpus.py	842	search	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/corpus.py	848	search	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/corpus.py	886	fullmatch	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/e02/analysis.py	25	sub	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/e02/analysis.py	53	sub	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/e31/analysis.py	26	search	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/e31/analysis.py	27	search	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/e63/analysis.py	14	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/evidence.py	63	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/evidence.py	282	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/evidence.py	283	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/evidence.py	288	match	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/evidence.py	328	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/evidence.py	329	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/evidence.py	380	search	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/evidence.py	382	search	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/freeze.py	52	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/freeze.py	53	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/freeze.py	54	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/freeze.py	59	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/freeze.py	60	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/freeze.py	61	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/freeze.py	62	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/freeze.py	66	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/freeze.py	69	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/freeze.py	70	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/freeze.py	86	match	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/freeze.py	121	escape	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/freeze.py	121	search	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/run_experiment.py	503	sub	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/run_experiment.py	980	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/run_experiment.py	981	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/run_experiment.py	982	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/run_experiment.py	983	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/run_experiment.py	984	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/run_experiment.py	1307	fullmatch	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/stats.py	1032	search	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/stats.py	1260	fullmatch	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/studio.py	48	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/studio.py	54	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/studio.py	54	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/studio.py	54	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/studio.py	55	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/studio.py	56	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/studio.py	57	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/studio.py	368	fullmatch	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/studio.py	379	search	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/studio.py	499	fullmatch	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/studio.py	552	fullmatch	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/studio.py	554	search	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/studio.py	554	search	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/studio.py	554	search	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/studio.py	563	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/studio.py	607	match	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/studio.py	689	sub	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/theory_reference/test_theory_reference.py	600	match	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/theory_reference/test_theory_reference.py	632	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/theory_reference/test_theory_reference.py	636	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/theory_reference/test_theory_reference.py	636	escape	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/theory_reference/test_theory_reference.py	637	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2567	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2572	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2586	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2596	sub	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2598	sub	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2609	escape	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2609	sub	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2614	sub	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2622	sub	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2623	sub	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2627	sub	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2639	sub	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2641	sub	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2646	escape	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2646	sub	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2672	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2672	escape	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2680	findall	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2683	escape	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2683	findall	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2685	findall	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2702	compile	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2702	escape	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2835	escape	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2835	search	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2838	escape	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2838	search	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2959	search	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2965	search	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2981	search	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	2993	search	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	3126	sub	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	3334	search	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	3441	match	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)
+scripts/experiments/validity.py	3450	sub	scripts/experiments	engineering-owned	MG-1170 (B14) from RP-226 findings; checker parts MG-1166 (B15)

@@ -1,0 +1,5 @@
+role	channel	track	on	off	pitch	velocity	count
+bass	1	Bass	0	480	36	100	1
+harmony	0	Piano	0	480	60	90	2
+harmony	0	Piano	480	960	64	80	1
+harmony	0	Piano	1920	2400	67	70	1

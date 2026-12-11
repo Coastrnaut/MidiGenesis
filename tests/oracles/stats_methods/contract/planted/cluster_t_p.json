@@ -1,0 +1,52 @@
+{
+ "method": "cluster_mean_t",
+ "planted_field": "clusters_0_df3.p_greater",
+ "cases": [
+  {
+   "name": "clusters_0_df3",
+   "args": {
+    "clusters": [
+     [
+      0.2,
+      0.5,
+      0.1
+     ],
+     [
+      0.9,
+      1.4
+     ],
+     [
+      0.3,
+      0.6,
+      0.8,
+      0.2
+     ],
+     [
+      1.1,
+      0.7
+     ]
+    ],
+    "mu": 0.0
+   },
+   "expect": {
+    "t": 3.486369304930058,
+    "mean": 0.6979166666666666,
+    "sd": 0.40036875363705504,
+    "df": 3,
+    "p_greater": 0.0199356212,
+    "p_less": 0.9800643788150828,
+    "p_two_sided": 0.039871242369834484
+   },
+   "tol": {
+    "t": "rel:1e-12",
+    "mean": "rel:1e-12",
+    "sd": "rel:1e-12",
+    "df": "exact",
+    "p_greater": "rel:1e-10",
+    "p_less": "rel:1e-10",
+    "p_two_sided": "rel:1e-10"
+   },
+   "working": "cluster means 4/15, 23/20, 19/40, 9/10 (exact fractions); df = 3: A(t|3) = 2/pi (theta + sin theta cos theta), theta = atan(t / sqrt 3); evaluated at 60 digits"
+  }
+ ]
+}

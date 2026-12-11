@@ -255,7 +255,7 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
         auto wipe = [&secret](std::string& s) {  // MG-169: explicit key plus key-like tokens and auth header forms
             s = redactSecrets(QString::fromStdString(s), {QString::fromStdString(secret)}).toStdString();
         };
-        wipe(r.failure.message);
+        r.failure.message = scrubFailureMessage(r.failure.message, {QString::fromStdString(secret)});  // MG-1080: then the privacy redaction
         wipe(r.failure.code);
         wipe(r.requestId);
         return r;

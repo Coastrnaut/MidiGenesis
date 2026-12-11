@@ -40,6 +40,9 @@ struct ReadLimits {
     std::size_t maxEventsTotal = 4'000'000;
     std::size_t maxMetaBytes = 1u * 1024u * 1024u;
     Tick maxTick = Tick(1) << 40;
+    // Scoring path only (MG-1045 kit check, S-6 G17): refuse bytes after a track's End Of Track inside its declared
+    // chunk length (`midi.data_after_eot`). Off by default: the app's import stays tolerant and ignores such bytes.
+    bool refuseDataAfterEot = false;
 };
 
 Result<SmfFile> readSmf(const std::vector<std::uint8_t>& bytes, const ReadLimits& limits = {});

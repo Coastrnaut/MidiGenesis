@@ -1,0 +1,17 @@
+# mutation-log-2 (slot-5 c1e48d937, 2026-12-10 16:56:46 EST): the claim_header rerun (release did not start in log 1, 0xc0000142) and the four second-set mutants
+case m_claim_header reproduce old=fail(14 failed) new=fail(14 failed) agree=yes new_fail_ids=RP-010;RP-011;RP-012;RP-013;RP-015;RP-023;RP-024;RP-025;RP-026;RP-030;RP-033;RP-034;RP-038;RP-039
+case m_claim_header tracks old=fail(4 failed) new=fail(4 failed) agree=yes new_fail_ids=RT-010;RT-013;RT-016;RT-021
+case m_claim_header release old=fail(2 failed) new=fail(2 failed) agree=yes new_fail_ids=RL-014
+case m_wrong_build reproduce old=fail(1 failed) new=fail(1 failed) agree=yes new_fail_ids=RP-054
+case m_wrong_build tracks old=pass(0 failed checks=51) new=pass(0 failed checks=51) agree=yes new_fail_ids=
+case m_wrong_build release old=pass(0 failed checks=76) new=pass(0 failed checks=76) agree=yes new_fail_ids=
+case m_timing_class reproduce old=fail(2 failed) new=fail(2 failed) agree=yes new_fail_ids=RP-028;RP-029
+case m_timing_class tracks old=pass(0 failed checks=51) new=pass(0 failed checks=51) agree=yes new_fail_ids=
+case m_timing_class release old=pass(0 failed checks=76) new=pass(0 failed checks=76) agree=yes new_fail_ids=
+case m_hash_mismatch reproduce old=pass(0 failed checks=53) new=pass(0 failed checks=53) agree=yes new_fail_ids=
+case m_hash_mismatch tracks old=pass(0 failed checks=51) new=pass(0 failed checks=51) agree=yes new_fail_ids=
+case m_hash_mismatch release old=fail(3 failed) new=fail(3 failed) agree=yes new_fail_ids=RL-049;RL-054;RL-074
+case m_claim_mismatch reproduce old=pass(0 failed checks=53) new=pass(0 failed checks=53) agree=yes new_fail_ids=
+case m_claim_mismatch tracks old=pass(0 failed checks=51) new=pass(0 failed checks=51) agree=yes new_fail_ids=
+case m_claim_mismatch release old=fail(1 failed) new=fail(1 failed) agree=yes new_fail_ids=RL-074
+disagreements=0

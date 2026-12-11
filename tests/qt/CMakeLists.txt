@@ -137,6 +137,36 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(governance.workspace_sqlite_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_sqlite_oracle: OK"
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
+    # MG-1083h: native form of the oracle above (D2 conditions a, b, d), registered beside it until research reviews it;
+    # the Python oracle stays until then. The planted runs pass only on the oracle's FAILED line.
+    if(TARGET Qt6::Sql)
+        mg_r7_converted_test(
+            NAME governance.workspace_sqlite_oracle_native
+            PROGRAM workspace_sqlite_oracle_native RUNNER mg_qt_tests
+            SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_sqlite_oracle_native.cpp"
+            SUBJECT_HEADERS midigenesis/workspace_qt/sqlite_store.h
+            SUBJECT_LIBS mg_workspace_qt mg_core
+            ALLOW_INCLUDES QByteArray QCoreApplication QJsonDocument QJsonObject QJsonValue QProcess QSqlDatabase QSqlQuery
+                           QSqlRecord QString QStringList QVariant
+            ALLOW_LINKS Qt6::Core Qt6::Sql
+            OLD_HARNESS tests/scripts/test_workspace_sqlite_oracle.py)
+        foreach(_wso_case IN ITEMS "" schema corrupt)
+            set(_wso_name governance.workspace_sqlite_oracle_native)
+            set(_wso_args)
+            set(_wso_pass "workspace_sqlite_oracle_native: OK")
+            if(_wso_case)
+                set(_wso_name ${_wso_name}_planted_${_wso_case})
+                set(_wso_args --plant ${_wso_case})
+                set(_wso_pass "workspace_sqlite_oracle_native: FAILED")
+            endif()
+            add_test(NAME ${_wso_name} COMMAND mg_qt_tests workspace_sqlite_oracle_native $<TARGET_FILE:mg_qt_tests>
+                     "${CMAKE_CURRENT_BINARY_DIR}/${_wso_name}" --program workspace_sqlite_fixture ${_wso_args})
+            set_tests_properties(${_wso_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_wso_pass}" TIMEOUT 300
+                ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        endforeach()
+        set_tests_properties(governance.workspace_sqlite_oracle_native_planted_schema PROPERTIES
+            PASS_REGULAR_EXPRESSION "FAIL WSO-080")
+    endif()
 
     # MG-128: hybrid composition harness. hybrid_run needs a live local server and an owner-chosen model, so it is
     # never run by CTest; its evidence writer/parser is covered by test_hybrid_run against the 127.0.0.1 mock.
@@ -164,15 +194,36 @@ if(MIDIGENESIS_BUILD_QT)
     add_library(mg_real_validation STATIC tools/real_validation.cpp tools/real_validation.h)
     target_link_libraries(mg_real_validation PUBLIC mg_provider_smoke mg_workspace_qt mg_mcp Qt6::Core Qt6::Network)
     mg_apply_flags(mg_real_validation)
-    mg_test_program(mg_qt_tests real_validation tools/real_validation_main.cpp)
-    target_link_libraries(real_validation PRIVATE mg_real_validation)
-    mg_apply_flags(real_validation)
+    # MG-1081: the paid-run client is its own executable (mg_real_run <command> ...), never a program of a test runner, so
+    # no test can start it (the tier check and the runner guard refuse it); no install rule.
+    if(MIDIGENESIS_BUILD_REAL_RUN)
+        add_executable(mg_real_run tools/real_validation_main.cpp)
+        set_target_properties(mg_real_run PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
+        target_include_directories(mg_real_run PRIVATE "${MG_TEST_SUPPORT_DIR}")
+        target_link_libraries(mg_real_run PRIVATE mg_real_validation)
+        mg_apply_flags(mg_real_run)
+    endif()
     target_link_libraries(test_real_validation_connect PRIVATE mg_real_validation)
     # Uses the real Windows Credential Manager (unique test target) and the shared tool code: serial.
     set_tests_properties(test_real_validation_connect PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
     # MG-642: the real song production mode of the same tool, mock adapters only (shares the tool code: serial).
     target_link_libraries(test_real_song_production PRIVATE mg_real_validation)
     set_tests_properties(test_real_song_production PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    # MG-1078: authorization record, dry runs and option refusal of the same tool, mocks and dry runs only (serial).
+    target_link_libraries(test_real_validation_authz PRIVATE mg_real_validation)
+    set_tests_properties(test_real_validation_authz PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    target_compile_definitions(test_real_validation_authz PRIVATE MG_RV_SOURCE="${CMAKE_CURRENT_SOURCE_DIR}/tools/real_validation.cpp")
+    # MG-1079: money limits (reservation, cumulative cap vs allowance, deadlines, truncation) of the same tool, mocks only.
+    target_link_libraries(test_real_validation_budget PRIVATE mg_real_validation)
+    set_tests_properties(test_real_validation_budget PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    # MG-1081 SC-004: usage and spend-total of the command library equal the base outputs (tests/fixtures/mg1081), on a
+    # temporary absent mock ledger, in process; never starts mg_real_run (serial: shares the tool code).
+    target_link_libraries(test_real_run_parity PRIVATE mg_real_validation)
+    target_compile_definitions(test_real_run_parity PRIVATE MG1081_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures/mg1081")
+    set_tests_properties(test_real_run_parity PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
+    # MG-1080: payload minimisation and leak checks of the same tool (planted fake values, mocks only, serial).
+    target_link_libraries(test_real_validation_leaks PRIVATE mg_real_validation)
+    set_tests_properties(test_real_validation_leaks PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
     # RP-173 integrity (MG-642 FR-015): resuming a real song production run commits the selected song exactly once.
     # Same tool code with mock adapters only (serial, like test_real_song_production).
     mg_test_program(mg_qt_tests real_song_resume_commits_once integrity/real_song_resume_commits_once.cpp)
@@ -182,6 +233,25 @@ if(MIDIGENESIS_BUILD_QT)
     mg_apply_flags(real_song_resume_commits_once)
     add_test(NAME qt.real_song_resume_commits_once COMMAND mg_qt_tests real_song_resume_commits_once)
     set_tests_properties(qt.real_song_resume_commits_once PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1145 (GEN adapter a): the G1 census digests and the G2 caps on the serialized request; MG-1146 (GEN adapter b):
+    # the read-only context and refusals (gen.readonly_context; gen.no_hidden_constraint is one slot of the same program);
+    # MG-1147 (GEN adapter c): replay with no output cache (gen.replay_no_cache) and the mock F16 verdict with receipts
+    # (gen.mock_f16_complete).
+    # Same tool code, planted tool sets and fixtures, scripted mock adapters and the transport spy only (no key, no
+    # transport; serial like the tests above).
+    foreach(_gen IN ITEMS census_digests serialized_caps readonly_context replay_no_cache mock_f16_complete)
+        mg_test_program(mg_qt_tests gen_${_gen} qt/gen/gen_${_gen}.cpp)
+        target_link_libraries(gen_${_gen} PRIVATE mg_real_validation mg_core Qt6::Test Qt6::Core)
+        target_compile_definitions(gen_${_gen} PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}")
+        set_target_properties(gen_${_gen} PROPERTIES AUTOMOC ON)
+        mg_apply_flags(gen_${_gen})
+        add_test(NAME gen.${_gen} COMMAND mg_qt_tests gen_${_gen})
+        set_tests_properties(gen.${_gen} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    add_test(NAME gen.no_hidden_constraint COMMAND mg_qt_tests gen_readonly_context hiddenConstraintCheck)
+    set_tests_properties(gen.no_hidden_constraint PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 
     file(GLOB _gui_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/gui/test_*.cpp")
@@ -202,7 +272,7 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _mg828 0 _mg828_name)
         list(GET _mg828 1 _mg828_slot)
         add_test(NAME gui.r6_connect_${_mg828_name} COMMAND mg_studio_tests r6_connect_flow ${_mg828_slot})
-        set_tests_properties(gui.r6_connect_${_mg828_name} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+        set_tests_properties(gui.r6_connect_${_mg828_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-730 (R6-199) ux.r6_metric_tooltip: the Compare metrics view shows each metric's registry card text as the first
@@ -212,7 +282,7 @@ if(MIDIGENESIS_BUILD_QT)
     set_target_properties(test_r6_metric_tooltip PROPERTIES AUTOMOC ON)
     mg_apply_flags(test_r6_metric_tooltip)
     add_test(NAME ux.r6_metric_tooltip COMMAND mg_studio_tests test_r6_metric_tooltip)
-    set_tests_properties(ux.r6_metric_tooltip PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+    set_tests_properties(ux.r6_metric_tooltip PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-832 (R6-256, RP-178 F5-02): composer Cancel and close stop the provider request in flight within 2 s (scripted
     # slow provider, offscreen, no network). Named test gui.r6_composer_cancel_stops_request.
@@ -222,7 +292,7 @@ if(MIDIGENESIS_BUILD_QT)
     set_target_properties(test_r6_composer_cancel_stops_request PROPERTIES AUTOMOC ON)
     mg_apply_flags(test_r6_composer_cancel_stops_request)
     add_test(NAME gui.r6_composer_cancel_stops_request COMMAND mg_studio_tests test_r6_composer_cancel_stops_request)
-    set_tests_properties(gui.r6_composer_cancel_stops_request PROPERTIES RUN_SERIAL TRUE TIMEOUT 120 ENVIRONMENT
+    set_tests_properties(gui.r6_composer_cancel_stops_request PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 120 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-833 (R6-257, RP-178 F5-04/F5-05/F5-06): Provider Studio limits and prices hold on the composer session and the AI
     # song flow chain; spend is recorded in the song's ledger and shown in the Cost and tokens panel (scripted priced
@@ -236,7 +306,7 @@ if(MIDIGENESIS_BUILD_QT)
              limitRequestsHoldsExactly limitUnlimitedControl flowChainUsesStricterLimits saveFailurePausesComposer)
     add_test(NAME gui.r6_cost_panel_shows_spend COMMAND mg_studio_tests test_r6_spend_safety costPanelShowsSummedSpend
              costPanelUncertainAfterReopen costPanelKeyboardAndNames)
-    set_tests_properties(gui.r6_composer_respects_session_limits gui.r6_cost_panel_shows_spend PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
+    set_tests_properties(gui.r6_composer_respects_session_limits gui.r6_cost_panel_shows_spend PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-834 (R6-258, RP-178 F5-07): the Run controls' Promote draft merges the draft into main (main edits made after
     # the draft was created are kept; conflicts refuse with the items listed). Offscreen, scripted MOCK candidates only.
@@ -246,7 +316,7 @@ if(MIDIGENESIS_BUILD_QT)
     set_target_properties(test_r6_promote_merges_main_edits PROPERTIES AUTOMOC ON)
     mg_apply_flags(test_r6_promote_merges_main_edits)
     add_test(NAME gui.r6_promote_merges_main_edits COMMAND mg_studio_tests test_r6_promote_merges_main_edits)
-    set_tests_properties(gui.r6_promote_merges_main_edits PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+    set_tests_properties(gui.r6_promote_merges_main_edits PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-530/MG-537: these suites turn accessibility on through the platform accessibility object (as Qt's own
     # accessibility tests do); QAccessible::setActive(true) does not make QAccessible::isActive() true in Qt 6.8.
@@ -260,13 +330,18 @@ if(MIDIGENESIS_BUILD_QT)
     endif()
     target_link_libraries(test_accessible_alerts PRIVATE Qt6::GuiPrivate)
     target_link_libraries(test_layered_roll_accessibility PRIVATE Qt6::GuiPrivate)
-    # MG-512: suites that start the studio window and drive its single transport run serially.
-    set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition test_layered_roll_audition_bridge PROPERTIES RUN_SERIAL TRUE)
-    # test_studio failed under parallel load and passed on the rerun (chore 2026-12-05): serial already, so an explicit
+    # MG-512: suites that start the studio window and drive its single transport.
+    # MG-1197 (gate-time plan 6a): studio-window tests take RESOURCE_LOCK qt-offscreen instead of RUN_SERIAL. The offscreen
+    # platform is per process (no shared display); what these programs share across processes is the runner's settings
+    # store (QSettings() without a settings file: the registry under HKCU on Windows), the QStandardPaths test-mode folders
+    # (tests/support/mg_test_main.h) and the load of window starts. The lock keeps them from running beside each other, as
+    # RUN_SERIAL did, while the non-GUI suite runs beside them. Every other qt-offscreen site in tests/ uses this reason.
+    set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition test_layered_roll_audition_bridge PROPERTIES RESOURCE_LOCK qt-offscreen)
+    # test_studio failed under parallel load and passed on the rerun (chore 2026-12-05): under the qt-offscreen lock (MG-1197), so an explicit
     # wider bound for its window starts under machine-wide load (other slots and gates).
     set_tests_properties(test_studio PROPERTIES TIMEOUT 900)
 
-    set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition test_midi_input test_midi_recording test_midi_output test_export_assistant test_playback_accessibility PROPERTIES RUN_SERIAL TRUE)
+    set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition test_midi_input test_midi_recording test_midi_output test_export_assistant test_playback_accessibility PROPERTIES RESOURCE_LOCK qt-offscreen)
 
     # MG-521/523: real-port MIDI probe for the owner's virtual-port and physical-device runs (cmake/owner). CTest
     # runs only the MOCK loopback self-check (comparison logic) and the API enumeration; neither is device evidence.
@@ -281,57 +356,67 @@ if(MIDIGENESIS_BUILD_QT)
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 
     # MG-526: the audio integration gate starts studio windows (transport, mock MIDI devices, guided export).
-    set_tests_properties(test_audio_integration PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    set_tests_properties(test_audio_integration PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600)
     # MG-531: arrangement timeline views and the overlay panel over an on-disk workspace (one window activates focus).
-    set_tests_properties(test_accessible_arrangement PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    set_tests_properties(test_accessible_arrangement PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 180)
     # MG-533: studio windows switch themes and audit the live palette.
-    set_tests_properties(test_contrast_audit PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    set_tests_properties(test_contrast_audit PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 180)
     # MG-534: the DPI suite runs once per display scale (toolkit scale factor on the offscreen platform); the glob's
     # plain registration is the 100% run.
-    set_tests_properties(test_dpi_scaling PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:1")
+    set_tests_properties(test_dpi_scaling PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:1")
     foreach(_scale "125;1.25" "150;1.5" "200;2")
         list(GET _scale 0 _pct)
         list(GET _scale 1 _factor)
         add_test(NAME test_dpi_scaling_${_pct} COMMAND mg_studio_tests test_dpi_scaling)
-        set_tests_properties(test_dpi_scaling_${_pct} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
+        set_tests_properties(test_dpi_scaling_${_pct} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
             ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:${_factor}")
     endforeach()
 
     # MG-527: builds and activates the studio window and drives menus with key events; must not share focus with others.
-    set_tests_properties(test_keyboard_action_map PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
+    set_tests_properties(test_keyboard_action_map PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 120)
     # MG-528: activates the studio window and its dialogs and drives Tab/F6 through every control.
-    set_tests_properties(test_focus_traversal PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    set_tests_properties(test_focus_traversal PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 180)
     # MG-529: builds the studio window and its dialogs and scans every widget's accessible name.
-    set_tests_properties(test_accessible_naming PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    set_tests_properties(test_accessible_naming PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 180)
     # Host-independent system preferences: builds studio windows and changes the application font.
-    set_tests_properties(test_system_prefs PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
+    set_tests_properties(test_system_prefs PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 120)
     # MG-535: starts the studio window and changes the application font (text size).
-    set_tests_properties(test_text_scale PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    set_tests_properties(test_text_scale PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 180)
     # MG-536: starts studio windows and changes application-wide widget effects.
-    set_tests_properties(test_reduced_motion PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    set_tests_properties(test_reduced_motion PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 180)
     # MG-537: starts studio windows (real workspace, offline composer session) and installs an accessibility handler.
-    set_tests_properties(test_accessible_alerts PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    set_tests_properties(test_accessible_alerts PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
     # MG-538: starts studio windows and installs a Qt translator (application-wide).
-    set_tests_properties(test_shortcut_help PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    set_tests_properties(test_shortcut_help PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 180)
     # MG-387: the history search test starts the studio window (Edit > Search history).
-    set_tests_properties(test_studio_history_search PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    set_tests_properties(test_studio_history_search PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 180)
     # MG-388: the promotion test starts the studio window (Edit > Promote candidate).
-    set_tests_properties(test_studio_promotion PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    set_tests_properties(test_studio_promotion PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 180)
     # MG-389: the storage test starts the studio window (Tools > Storage and cleanup).
-    set_tests_properties(test_studio_storage PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    set_tests_properties(test_studio_storage PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 180)
     # MG-539: activates studio windows and drives the first-song journey with key events only.
-    set_tests_properties(test_first_run_accessibility PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    set_tests_properties(test_first_run_accessibility PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
     # MG-540: builds both shells and compares the review document's expected announcements with the live studio.
-    set_tests_properties(test_accessibility_review PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    set_tests_properties(test_accessibility_review PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 180)
     # MG-541: activates both shells and drives Tab, Shift+Tab and Space through every control.
-    set_tests_properties(test_accessibility_gate PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    set_tests_properties(test_accessibility_gate PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600)
     # MG-608: Round 4 accessibility gate over every new or moved Round 4 surface (MOCK providers; offscreen).
-    set_tests_properties(test_round4_accessibility_gate PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    set_tests_properties(test_round4_accessibility_gate PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600)
     target_compile_definitions(test_accessibility_review PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
     # MG-568: drives the W7 keyboard-only journey in both shells and compares failures with the document's register.
-    set_tests_properties(test_keyboard_journey PROPERTIES RUN_SERIAL TRUE TIMEOUT 400)
+    set_tests_properties(test_keyboard_journey PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 400)
     target_compile_definitions(test_keyboard_journey PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+    # MG-1074: drives the first-song path (describe, create, Export MIDI) with key events only; compares the page and
+    # menu routes and checks the Professional surface against the recorded before-list.
+    set_tests_properties(test_first_song_task_path PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+    target_compile_definitions(test_first_song_task_path PRIVATE MG_MG1074_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/r8/mg1074")
+    # MG-1075: imports an owned synthetic hook, locks it, adds bass and drums, accepts, undoes; stale accept refused.
+    set_tests_properties(test_develop_idea_task_path PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+    # MG-1076: keyboard journeys of the G17 paths, focus recovery cases and 1280x720 layout cells at 100/150/200% text.
+    set_tests_properties(test_access_task_paths PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600)
+    # MG-1077: recovery messages for brief refusals and export faults (four routes x four faults), one catalogue.
+    set_tests_properties(test_recovery_messages PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
 
     # MG-492: transcript controls dialog over a real SQLite workspace (tests/gui glob adds the target).
     target_link_libraries(test_transcript_controls PRIVATE mg_workspace_qt Qt6::Sql)
@@ -411,7 +496,7 @@ if(MIDIGENESIS_BUILD_QT)
 
     # MG-314: usability baseline (automated measurement, not user research). ux_baseline replays the MG-303 journeys on
     # the real studio window offscreen with QTest input; mg_repo_check ux-baseline (MG-845) checks counts against the
-    # committed docs/lab/engineering/rounds/round3/ux/usability-baseline.json (timings only against ceilings). RUN_SERIAL: it starts studio windows.
+    # committed docs/lab/engineering/rounds/round3/ux/usability-baseline.json (timings only against ceilings). RESOURCE_LOCK qt-offscreen: it starts studio windows (MG-1197).
     mg_test_program(mg_studio_tests ux_baseline tools/ux_baseline.cpp)
     target_link_libraries(ux_baseline PRIVATE mg_gui Qt6::Widgets Qt6::Network Qt6::Test)
     set_target_properties(ux_baseline PROPERTIES AUTOMOC ON)
@@ -421,13 +506,13 @@ if(MIDIGENESIS_BUILD_QT)
         TOOL $<TARGET_FILE:mg_studio_tests> TOOL_ARGS ux_baseline --plan "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl" --runs 3
         ARGS check --runs 3
         PASS_REGULAR_EXPRESSION "usability baseline: 12 plans, 5 probes, 3 runs, 0 defects" TIMEOUT 300)
-    set_tests_properties(ux.usability_baseline PROPERTIES RUN_SERIAL TRUE ENVIRONMENT
+    set_tests_properties(ux.usability_baseline PROPERTIES RESOURCE_LOCK qt-offscreen ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-394: Studio 2.0 first-song journey (Simple mode) after project setup, <= 3 primary actions, 3 stable runs.
     # Separate tool mode so the committed classic baseline above is unchanged. Automated measurement, not user research.
     add_test(NAME ux.studio2_first_song COMMAND mg_studio_tests ux_baseline --plan "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl"
              --runs 3 --shell studio2)
-    set_tests_properties(ux.studio2_first_song PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
+    set_tests_properties(ux.studio2_first_song PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300
         PASS_REGULAR_EXPRESSION "first song \\(studio2 simple\\): primary=[0-3] outcome=completed runs=3 stable=yes" ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 

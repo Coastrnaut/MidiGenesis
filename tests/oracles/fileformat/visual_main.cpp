@@ -44,10 +44,6 @@ const JValue& at(const JValue& o, const std::string& k) {
     if (!o.has(k)) throw Fail("KeyError", "'" + k + "'");
     return o[k];
 }
-const JValue& idx(const JValue& a, std::size_t i) {
-    if (a.kind != JValue::Kind::Array || i >= a.arr.size()) throw Fail("IndexError", "list index out of range");
-    return a.arr[i];
-}
 double D(const JValue& v) {
     if (v.kind != JValue::Kind::Number && v.kind != JValue::Kind::Bool) throw Fail("TypeError", "unsupported operand type");
     return v.d();

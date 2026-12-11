@@ -6,6 +6,7 @@
 
 #include "files.h"
 #include "hb_evidence.h"
+#include "hb_zip.h"
 
 #include <functional>
 #include <stdexcept>
@@ -54,6 +55,22 @@ inline std::pair<fs::path, fs::path> pair(const hb::Bins& bins, const fs::path& 
         out.push_back(bundle(bins, d));
     }
     return {out[0], out[1]};
+}
+
+// A copy of bundle `src` at `dst`, entry `drop` left out and the first "run" of entry `change` written "rUn"
+// (test_cleanroom_planted_diff.rewrite; MG-1083c5 moved it here from cleanroom_planted_diff.cpp unchanged).
+inline void rewrite(const fs::path& src, const fs::path& dst, const std::string& change, const std::string& drop) {
+    const auto a = hb::zip::read(src);
+    std::vector<hb::zip::Entry> out;
+    for (auto e : a.entries) {
+        if (e.name == drop) continue;
+        if (!change.empty() && e.name == change) {
+            const auto at = e.data.find("run");
+            if (at != std::string::npos) e.data.replace(at, 3, "rUn");
+        }
+        out.push_back(e);
+    }
+    mgh::writeBytes(dst, hb::zip::write(out));
 }
 
 }  // namespace cleanroom

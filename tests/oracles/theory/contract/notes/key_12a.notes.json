@@ -1,0 +1,63 @@
+{
+ "schema": "mg.theory.notes/1",
+ "passage_id": "key_12a",
+ "ppq": 480,
+ "meter": [
+  4,
+  4
+ ],
+ "voices": [
+  {
+   "name": "S",
+   "range": [
+    0,
+    127
+   ],
+   "notes": [
+    {
+     "tick": 0,
+     "dur": 480,
+     "pitch": 60
+    },
+    {
+     "tick": 480,
+     "dur": 480,
+     "pitch": 62
+    },
+    {
+     "tick": 960,
+     "dur": 480,
+     "pitch": 64
+    },
+    {
+     "tick": 1440,
+     "dur": 480,
+     "pitch": 65
+    },
+    {
+     "tick": 1920,
+     "dur": 480,
+     "pitch": 67
+    },
+    {
+     "tick": 2400,
+     "dur": 480,
+     "pitch": 69
+    },
+    {
+     "tick": 2880,
+     "dur": 480,
+     "pitch": 71
+    },
+    {
+     "tick": 3360,
+     "dur": 960,
+     "pitch": 72
+    }
+   ]
+  }
+ ],
+ "key": null,
+ "chords": [],
+ "phrase_ends": []
+}

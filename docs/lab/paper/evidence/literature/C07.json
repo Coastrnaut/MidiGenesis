@@ -6,7 +6,7 @@
   {
    "id": "C07-R1",
    "text": "Because revision checks detect stale edits.",
-   "revised_text": "Because a commit-time check against the revision a proposal was based on refuses proposals prepared before an intervening commit (the counted support is database concurrency control, and the one music-editor study refuses constructed fingerprint mismatches, not observed concurrent staleness), it detects staleness only for what it compares: the shipped check compares the whole branch head, so it also refuses a part written against a since-changed harmony on the same branch, but it refuses valid disjoint proposals too (rate unmeasured), and semantic dependencies across units are not checked when draft branches are merged (a check over declared dependencies, such as a part against the harmony it was written for, is the finer alternative; in program merges textual checks miss semantic conflicts, Sousa et al. 2018). Every edit, manual ones included, passes this one compare-and-commit check, so an agent proposal prepared against a head that a human commit has since moved is refused; agents cannot commit to main and work on draft branches, whose promotion to a moved branch uses a three-way merge whose conflict behaviour under interleaved editing is untested. The guarantee is therefore designed for turn-taking or branch-based work, not continuous co-editing. With paid model proposals, each refused valid proposal also discards billed inference; agent concurrency preprints show this direction (CoAgent: optimistic aborts cost 1.83 times serial tokens on workloads where an abort restarts the whole agent run), but MidiGenesis refuses one proposal and does not resend it, so that multiplier does not transfer and the MidiGenesis cost is unmeasured.",
+   "revised_text": "Because a commit-time check against the revision a proposal was based on refuses proposals prepared before an intervening commit (the counted support is database concurrency control, and the one music-editor study refuses constructed fingerprint mismatches, not observed concurrent staleness), it detects staleness only for what it compares: the shipped check compares the whole branch head, so it also refuses a part written against a since-changed harmony on the same branch, but it refuses valid disjoint proposals too (rate unmeasured), and semantic dependencies across units are not checked when draft branches are merged (a check over declared dependencies, such as a part against the harmony it was written for, is the finer alternative; in program merges textual checks miss semantic conflicts, Sousa et al. 2018). Every edit, manual ones included, passes this one compare-and-commit check, so an agent proposal prepared against a head that a human commit has since moved is refused; agents cannot commit to main and work on draft branches, whose promotion to a moved branch uses a three-way merge whose conflict behaviour under interleaved editing is untested. The guarantee is therefore designed for turn-taking or branch-based work, not continuous co-editing. With paid model proposals, each refused valid proposal also discards billed inference; agent concurrency preprints show this direction (CoAgent: optimistic aborts cost 1.83 times serial tokens on workloads where an abort restarts the whole agent run), but MidiGenesis refuses one proposal and does not resend it, so that multiplier does not transfer and the MidiGenesis cost is unmeasured. The evidence is thin: one counted link is direct (an LLM music editor tested with constructed faults), and the other three are database background from outside music, so the reason rests mainly on design rationale.",
    "status": "narrowed (red team RP-144)",
    "links": [
     {
@@ -127,7 +127,7 @@
      "entailment": "Shows a base-version binding and a derivation-time conflict filter in a music-score editor; it does not show commit-time detection of a proposal invalidated by an intervening commit.",
      "context": "MOODS, a synchronous cooperative music-score editor for orchestras (electronic lecterns per part, a central master score, command lists); validated in rehearsals with musicians of the Fiesole school and orchestras, demonstrated at La Scala",
      "limitations": "Multi-user human orchestra editing from 2002, not AI proposals; validation is questionnaire-based usability, with no measured conflict, loss or refusal rates; persistence/crash behaviour not studied; conflicting commands are dropped silently during filtering rather than refused back to the proposer",
-     "directness": "direct",
+     "directness": "indirect",
      "counterevidence": "Sec 3.3 p. 209: the authors chose single-symbol granularity because a lockable music section is hard to define, so conflicts are detected only at symbol level",
      "cache_sha256": "f3d3da67373611e0744fcaf7792effaebcbd000123adf0e622a0dc14dd58ddf3",
      "cache_path": "out/paper-cache/bellini2002-moods-tochi.pdf",
@@ -462,7 +462,7 @@
   {
    "id": "C07-R2",
    "text": "Because atomic commit avoids partial changes.",
-   "revised_text": "Because atomic commit, as designed, applies all of a proposal or none of it, a refused or failed proposal is never written to the committed store and previously accepted state stays unchanged (former R4, now a corollary). This is a design property: MidiGenesis implements it in memory and on a SQLite-backed save path that no paper experiment has crash-tested, storage studies find such update protocols commonly broken in mature systems, so crash-time atomicity is not claimed, and effects outside the store are not covered.",
+   "revised_text": "Because atomic commit, as designed, applies all of a proposal or none of it, a refused or failed proposal is never written to the committed store and previously accepted state stays unchanged (former R4, now a corollary). This is a design property: MidiGenesis implements it in memory and on a SQLite-backed save path that no paper experiment has crash-tested, storage studies find such update protocols commonly broken in mature systems, so crash-time atomicity is not claimed, and effects outside the store are not covered. The evidence is thin: one counted link is direct (an LLM music editor, in memory), and the other four are database background from outside music.",
    "status": "conceded to a design property (red team RP-144); absorbs former R4",
    "links": [
     {
@@ -851,7 +851,7 @@
   {
    "id": "C07-R3",
    "text": "Because track locks constrain edits.",
-   "revised_text": "Because locks enforced by the workspace at commit time refuse any proposal from an agent actor (in-app roles and MCP) that changes a locked unit as the check defines it, whether or not the model honours them, locked material stays as accepted at that grain (for a locked section the commit compares the section record, not the notes in its bars; those notes are protected only by MGL region operations, which refuse edits overlapping a locked section, or by a region lock, so an envelope-level proposal that changes them is accepted). Only the person may change locks, and the person is identified by host, not authenticated: the command line and GUI always act as the person, so a script or model driving the command line can clear a lock and change the unit in one lock_change commit recorded as the person's (a fix is planned after the pin). The grain of the lock (section, track, bar region, note or chord) sets how many valid proposals are also refused, that false-refusal rate is unmeasured, and no evaluation of user-set locks in music software was found in the logged search (RP-064): the counted support is by analogy from database and groupware concurrency control, and no counted study tests locks in music or AI co-creation tools.",
+   "revised_text": "Because locks enforced by the workspace at commit time refuse any proposal from an agent actor (in-app roles and MCP) that changes a locked unit as the check defines it, whether or not the model honours them, locked material stays as accepted at that grain (for a locked section the commit compares the section record, not the notes in its bars; those notes are protected only by MGL region operations, which refuse edits overlapping a locked section, or by a region lock, so an envelope-level proposal that changes them is accepted). Only the person may change locks, and the person is identified by host, not authenticated: the command line and GUI always act as the person, so a script or model driving the command line can clear a lock and change the unit in one lock_change commit recorded as the person's (a fix is planned after the pin). The grain of the lock (section, track, bar region, note or chord) sets how many valid proposals are also refused, that false-refusal rate is unmeasured, and no evaluation of user-set locks in music software was found in the logged search (RP-064): the counted support is by analogy from database and groupware concurrency control, and no counted study tests locks in music or AI co-creation tools. This is design rationale: REV-02 rates none of the three counted links direct, and all three are database and groupware background from outside music.",
    "status": "narrowed (red team RP-144)",
    "links": [
     {
@@ -941,14 +941,14 @@
      "entailment": "Context only for R3: a score editor that enforces configured edit permissions per role and symbol type; it does not freeze specific accepted units, and nothing about locked material staying as accepted is measured (questionnaire assessment only).",
      "context": "MOODS, a synchronous cooperative music-score editor for orchestras (electronic lecterns per part, a central master score, command lists); validated in rehearsals with musicians of the Fiesole school and orchestras, demonstrated at La Scala",
      "limitations": "Multi-user human orchestra editing from 2002, not AI proposals; validation is questionnaire-based usability, with no measured conflict, loss or refusal rates; persistence/crash behaviour not studied; access control is per role and part, configured in advance, rather than user-set locks on tracks or notes",
-     "directness": "direct",
+     "directness": "indirect",
      "counterevidence": "Sec 6 p. 232: orchestra etiquette sometimes needs more permissive profiles, so fixed protections can block wanted edits",
      "cache_sha256": "f3d3da67373611e0744fcaf7792effaebcbd000123adf0e622a0dc14dd58ddf3",
      "cache_path": "out/paper-cache/bellini2002-moods-tochi.pdf",
      "source_url": "https://www.disit.org/sites/default/files/documents/p194-bellini.pdf (authors' lab copy of the published article)",
      "revision": 3,
      "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review; reviewed (review-round4-C07)",
-     "directness_scope": "direct by the C07 domain rule (a score editor used in rehearsals) but partial for R3: role and symbol-type permissions set by the archivist, not person-set unit locks (review-round4-C07)",
+     "directness_scope": "indirect for R3 (directness audit 2026-12-09): role and symbol-type permissions set in advance by the archivist, not person-set locks on accepted units (review-round4-C07)",
      "review_decision": "2026-12-03 review-round4-C07: the RP-064 rebuttal (MOODS profiles are the same kind of protection as MidiGenesis locks) is rejected and accepted here; MOODS is partial for R3 and not counted (verified: Sec 4 profiles set by the archivist per instrument and task; p.232 musicians may change other lecterns where etiquette allows)",
      "review_status": "reviewed (review-round4-C07)",
      "music_domain": true
@@ -1238,7 +1238,7 @@
      "arxiv": "2301.12525",
      "openalex": "W4318752072",
      "url": "https://arxiv.org/abs/2301.12525",
-     "version": "published",
+     "version": "published (ISMIR 2023 proceedings; DataCite DOI 10.5281/zenodo.10265291 is the version DOI of Zenodo record 10265291, issued 2023-11-04, IsVersionOf the concept DOI 10.5281/zenodo.10265290; OpenAlex W6930077522 indexes the concept DOI and resolves both to it; Crossref has no record because the DOI is DataCite-registered). Edition read: arXiv 2301.12525v2 (14 Jul 2023), OpenAlex W4318752072; the Zenodo proceedings PDF was not read.",
      "access": "full_text",
      "locator": "Sec 1 (PDF p.1); Sec 6 and Table 1 (PDF pp.5-6); Sec 7 and Table 2 (PDF p.6) (arXiv v2 PDF)",
      "finding": "A T5-style model rewrites arbitrary deleted track-measures inside a slice of a MIDI file while all other track-measures stay as context; it beat MMM on 16 of 18 objective infilling comparisons (Wilcoxon, p<0.01). In a 25-listener ranking test its infills were preferred over MMM (p<0.05), but real music was preferred over both.",
@@ -1297,6 +1297,103 @@
      "source_url": "https://arxiv.org/pdf/1612.01010",
      "cache_file": "docs/pdf/arxiv-1612.01010.pdf",
      "provenance_check": "2026-12-03 RP-065: source_url downloaded; sha256 be2bf8c5... equals docs/pdf/arxiv-1612.01010.pdf and cache_sha256"
+    },
+    {
+     "work_key": "arxiv:2611.29283",
+     "title": "ARRANGE: Agentic Skills for Layering Vocals",
+     "authors": "Henry Tan; Eidee Tan",
+     "year": 2026,
+     "venue": "arXiv preprint (comment: accepted for oral presentation at the HUMANE-LLM workshop, ACM IUI 2027)",
+     "doi": "10.48550/arxiv.2611.29283",
+     "arxiv": "2611.29283",
+     "openalex": "W7239354358",
+     "url": "https://arxiv.org/abs/2611.29283",
+     "version": "arXiv preprint (v2, 2026-12-08); workshop acceptance stated in the arXiv comment only",
+     "access": "full_text",
+     "access_note": "arXiv HTML full text (v2) read through a text extraction; no PDF downloaded or cached",
+     "locator": "Sec 3 (typed operations validated and applied by script); Sec 5.1 and Table 2 (16 frozen revision requests x 3 draws x 4 conditions x 5 models, 960 draws); Sec 6-7 (limitations)",
+     "finding": "Typed local operations, validated and applied to the existing arrangement plan by a deterministic script, reached exact-change correctness 0.83-0.98 across five LLMs, against 0.33-0.69 for whole-plan rewriting without documentation (0.38-0.73 with documentation); Sonnet's rewrites changed a mean of 19.9 and 22.1 unrelated fields per draw, and the documented rewrite gave 11 invalid outputs of 48; typed operations changed protected composer-owned fields twice (both Qwen) and Haiku's typed edits still changed unrelated fields.",
+     "entailment": "supports R4: typed, scoped edits applied by a script left unrelated material in place far more often than model-written rewrites, which leaked changes into non-target fields. Typed operations did not remove semantic mistakes.",
+     "context": "LLM agent skills for layering vocals over a composer's piano recording; edits are to an arrangement plan (layers, entries, syllables), not to notes in a score; models Claude Sonnet, Opus and Haiku 5.5, Gemma 4 31B, Qwen 3.5 27B.",
+     "limitations": "Preprint (workshop acceptance stated in the arXiv comment only); small benchmark of 16 requests (7 from real plans, 9 synthetic), project-curated; two pieces and one composer who is also the author; tests exploratory and unadjusted; plan fields rather than score bars.",
+     "directness": "direct",
+     "directness_note": "REV-02 rule: tests the reason's mechanism (typed scoped edits vs model-written rewrites, with collateral change measured) in LLM-driven music; plan-level, not score-level.",
+     "counterevidence": "Typed operations do not eliminate semantic mistakes (Sec 5.1); protected fields changed twice under typed operations (Qwen).",
+     "music_domain": true,
+     "review_status": "unreviewed (lit sweep 2026-12 integration); not counted: no independent review and no cached PDF hash",
+     "verified": {
+      "identity": "arXiv API (2611.29283v2, updated 2026-12-08; Henry Tan, Eidee Tan; comment: HUMANE-LLM workshop, ACM IUI 2027); OpenAlex W7239354358 (preprint)",
+      "hash_match": false,
+      "locator_read": "Sec 3, Sec 4.1, Sec 5.1 with Table 2, Sec 6-7 located in the HTML text (v2)",
+      "date": "2026-12-09",
+      "by": "research agent, lit sweep 2026-12 integration (no PDF downloaded or cached)"
+     },
+     "revision": 4
+    },
+    {
+     "work_key": "arxiv:2604.15597",
+     "title": "LLMs Corrupt Your Documents When You Delegate",
+     "authors": "Philippe Laban; Tobias Schnabel; Jennifer Neville",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "doi": "10.48550/arxiv.2604.15597",
+     "arxiv": "2604.15597",
+     "openalex": "W7154980156",
+     "url": "https://arxiv.org/abs/2604.15597",
+     "version": "arXiv preprint (v1, 2026-04-17)",
+     "access": "full_text",
+     "access_note": "arXiv HTML full text (v1) read through a text extraction; no PDF downloaded or cached",
+     "locator": "Abstract; Sec 4.1 and Table 1 (end-of-simulation reconstruction); Sec 5, Table 9 and Fig 7 (critical failures; deletion vs corruption)",
+     "finding": "In 20 delegated round-trip edits per document, frontier models (Gemini 3.1 Pro, Claude 4.6 Opus, GPT 5.4) ended at 80.9, 73.1 and 71.5 reconstruction, about 25% of content corrupted; critical failures of 10 or more points in one round-trip made up about 80% of the loss; weaker models mostly deleted content, frontier models mostly corrupted it.",
+     "entailment": "supports R4 by analogy: when the model rewrites the whole document and nothing enforces scope, content that each edit should have left unchanged is damaged. It does not test a scoped or enforced edit arm.",
+     "context": "Domain-general document delegation benchmark, 52 domains with music notation among them, 19 LLMs, round-trip forward and inverse edits scored by a parsing-based similarity.",
+     "limitations": "Preprint; round-trip reconstruction, not per-edit non-target change; no scoped-edit or enforcement arm; no separate music result; documents of 3-5k tokens.",
+     "directness": "indirect",
+     "directness_note": "REV-02 rule: not symbolic music specifically and no scoped-edit arm; damage measured by round-trip reconstruction, not the exact non-target property.",
+     "music_domain": false,
+     "review_status": "unreviewed (lit sweep 2026-12 integration); not counted: no independent review and no cached PDF hash",
+     "verified": {
+      "identity": "arXiv API (2604.15597v1); OpenAlex W7154980156 (preprint)",
+      "hash_match": false,
+      "locator_read": "Abstract, Sec 4.1 with Table 1, Sec 5 with Table 9 and Fig 7 located in the HTML text",
+      "date": "2026-12-09",
+      "by": "research agent, lit sweep 2026-12 integration (no PDF downloaded or cached)"
+     },
+     "revision": 4
+    },
+    {
+     "work_key": "doi:10.5281/zenodo.14877367",
+     "title": "Composer's Assistant 2: Interactive Multi-Track MIDI Infilling with Fine-Grained User Control",
+     "authors": "Martin E. Malandro",
+     "year": 2024,
+     "venue": "Proceedings of the 25th International Society for Music Information Retrieval Conference (ISMIR 2024)",
+     "doi": "10.5281/zenodo.14877367",
+     "arxiv": "2407.14700",
+     "openalex": "W4406072155",
+     "url": "https://arxiv.org/abs/2407.14700",
+     "version": "published (ISMIR 2024 proceedings; DataCite DOI 10.5281/zenodo.14877367 is the version DOI of Zenodo record 14877367, ISMIR community, issued 2024-11-10, file 000047.pdf of 434,045 bytes, IsVersionOf the concept DOI 10.5281/zenodo.14877366. A second ISMIR-community record with the same title and issue date, version DOI 10.5281/zenodo.14877074 (concept 10.5281/zenodo.14877073), holds a 226-byte file of the same name and is not used. Neither DOI is indexed in OpenAlex or Crossref (DataCite-registered)). Edition read: arXiv 2407.14700v1 (19 Jul 2024, only version; comment 'To be published in ISMIR 2024'), OpenAlex W4406072155; the Zenodo proceedings PDF was not read.",
+     "access": "full_text",
+     "access_note": "arXiv HTML full text (v1) read through a text extraction; no PDF downloaded or cached",
+     "context": "Multi-track MIDI infilling of selected track-measures inside the REAPER DAW; T5-like encoder-decoder trained on public-domain and permissively licensed MIDI; Lakh folders used only for validation and test.",
+     "music_domain": true,
+     "review_status": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash",
+     "verified": {
+      "identity": "DataCite 10.5281/zenodo.14877367 (ConferencePaper, Malandro, ISMIR 2024, issued 2024-11-10, cc-by-4.0, IsVersionOf 10.5281/zenodo.14877366) and Zenodo record 14877367 (ISMIR community, meeting ISMIR 2024, 000047.pdf 434,045 bytes); duplicate record 14877074 (226-byte file) noted, not used; arXiv/DataCite 10.48550/arxiv.2407.14700 (v1 2024-07-19, cc-by-4.0); OpenAlex W4406072155 (preprint)",
+      "hash_match": false,
+      "locator_read": "Sec 1, 3-5 with Table 1 and Table 2, Fig 2 caption and Sec 7 located in the HTML text (v1)",
+      "date": "2026-12-09",
+      "by": "research agent, R08 register integration (no PDF downloaded or cached)"
+     },
+     "source_note": "research-review-audit/r08-full-reads.md (full read 2026-12-09); identity rechecked 2026-12-09 against the arXiv API, DataCite, Crossref, OpenAlex and the Zenodo ISMIR community records (no key); no PDF downloaded",
+     "revision": 4,
+     "locator": "Fig 2 caption, Sec 1 and Sec 4 (selected track-measures infilled; unmasked track-measures form the encoder prompt; unselected items stay unchanged in the DAW); Sec 5.1 and Table 1; Sec 5.3 and Table 2 (listening study)",
+     "finding": "Composer's Assistant 2 infills only the track-measures a user selects in REAPER; the unmasked track-measures form the prompt and unselected items stay unchanged in the DAW. A listening study (18 snippets, 28 volunteers) found no significant real vs co-created difference after Holm-Bonferroni correction, which the author attributes possibly to low power.",
+     "entailment": "Region-scoped regeneration of selected track-measures keeps the rest of a multi-track MIDI piece in place by construction of the host workflow; preservation is not measured.",
+     "limitations": "Single-author paper; preservation of unselected material is a property of the host workflow and is not counted; learned model; occasional failure to follow prompted rhythms (Sec 5.1); subjective results depend on the composer.",
+     "directness": "indirect",
+     "directness_note": "mechanism only, as for Composer's Assistant (ISMIR 2023) under this reason: unselected measures are held by the DAW workflow; no count of preserved notes.",
+     "directness_scope": "mechanism only: region infilling inside the REAPER DAW keeps unselected track-measures unchanged; preservation of non-target material is not measured",
+     "counterevidence": "none on preservation; the author notes imperfect control understanding (Sec 5.2)."
     }
    ],
    "contrary": [
@@ -1508,7 +1605,18 @@
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; An absence claim rests on a logged search, not on a demonstrated absence; MOODS (2002) had role-based edit permissions (partial, not counted).): reasons[C07-R3] revised_text was: 'and user-set locks have not been evaluated in music software:'; now: 'and no evaluation of user-set locks in music software was found in the logged search (RP-064):'",
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; The unqualified generic overstates two development-scale studies; the numbers are from counted links 168 and 169.): reasons[C07-R4] revised_text was: 'whereas model-written rewrites leak changes into non-target material;'; now: 'whereas model-written rewrites leaked changes into some non-target material in two music studies (17 of 105 full rewrites in SeraEdit; 157 of 9,043 compared non-target bars in an ABC-editing study);'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; REV-08 overstated: the paper does not say textual merge reported no conflict for those units; 99 units from 54 merge scenarios, manual ground truth (2310.04269.pdf PDF pp.4,6)): reasons[id=C07-R1].contrary[work_key=doi:10.48550/arxiv.2310.04269].finding was: '33 of the 99 units had semantic interference that textual merge did not report;'; now: 'By manual analysis, 33 of the 99 experimental units (from 54 merge scenarios) had semantic interference;'",
-  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; REV-08 overstated: the paper says control then serves rare conflicts and is needed when integrity matters (greenberg1994.pdf PDF pp.5-6)): reasons[id=C07-R3].contrary[work_key=doi:10.1145/192844.193011][0].finding was: 'so computer-mediated concurrency control may be largely unnecessary.'; now: 'so when concurrency control is used it becomes a way of avoiding or recovering from rare conflicts, and some control is still needed where data integrity must be maintained.'"
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; REV-08 overstated: the paper says control then serves rare conflicts and is needed when integrity matters (greenberg1994.pdf PDF pp.5-6)): reasons[id=C07-R3].contrary[work_key=doi:10.1145/192844.193011][0].finding was: 'so computer-mediated concurrency control may be largely unnecessary.'; now: 'so when concurrency control is used it becomes a way of avoiding or recovering from rare conflicts, and some control is still needed where data integrity must be maintained.'",
+  "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md; C07-R1: padded: one direct work, the minimum met by background items): reasons[C07-R1] revised_text was: 'Because a commit-time check against the revision a proposal was based on refuses proposals prepared before an intervening commit (the counted support is database concurrency control, and the one music-editor study refuses constructed fingerprint mismatches, not observed concurrent staleness), it detects staleness only for what it compares: the shipped check compares the whole branch head, so it also refuses a part written against a since-changed harmony on the same branch, but it refuses valid disjoint proposals too (rate unmeasured), and semantic dependencies across units are not checked when draft branches are merged (a check over declared dependencies, such as a part against the harmony it was written for, is the finer alternative; in program merges textual checks miss semantic conflicts, Sousa et al. 2018). Every edit, manual ones included, passes this one compare-and-commit check, so an agent proposal prepared against a head that a human commit has since moved is refused; agents cannot commit to main and work on draft branches, whose promotion to a moved branch uses a three-way merge whose conflict behaviour under interleaved editing is untested. The guarantee is therefore designed for turn-taking or branch-based work, not continuous co-editing. With paid model proposals, each refused valid proposal also discards billed inference; agent concurrency preprints show this direction (CoAgent: optimistic aborts cost 1.83 times serial tokens on workloads where an abort restarts the whole agent run), but MidiGenesis refuses one proposal and does not resend it, so that multiplier does not transfer and the MidiGenesis cost is unmeasured.'; now: 'Because a commit-time check against the revision a proposal was based on refuses proposals prepared before an intervening commit (the counted support is database concurrency control, and the one music-editor study refuses constructed fingerprint mismatches, not observed concurrent staleness), it detects staleness only for what it compares: the shipped check compares the whole branch head, so it also refuses a part written against a since-changed harmony on the same branch, but it refuses valid disjoint proposals too (rate unmeasured), and semantic dependencies across units are not checked when draft branches are merged (a check over declared dependencies, such as a part against the harmony it was written for, is the finer alternative; in program merges textual checks miss semantic conflicts, Sousa et al. 2018). Every edit, manual ones included, passes this one compare-and-commit check, so an agent proposal prepared against a head that a human commit has since moved is refused; agents cannot commit to main and work on draft branches, whose promotion to a moved branch uses a three-way merge whose conflict behaviour under interleaved editing is untested. The guarantee is therefore designed for turn-taking or branch-based work, not continuous co-editing. With paid model proposals, each refused valid proposal also discards billed inference; agent concurrency preprints show this direction (CoAgent: optimistic aborts cost 1.83 times serial tokens on workloads where an abort restarts the whole agent run), but MidiGenesis refuses one proposal and does not resend it, so that multiplier does not transfer and the MidiGenesis cost is unmeasured. The evidence is thin: one counted link is direct (an LLM music editor tested with constructed faults), and the other three are database background from outside music, so the reason rests mainly on design rationale.'",
+  "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md; C07-R2: padded: one direct work, the minimum met by background items): reasons[C07-R2] revised_text was: 'Because atomic commit, as designed, applies all of a proposal or none of it, a refused or failed proposal is never written to the committed store and previously accepted state stays unchanged (former R4, now a corollary). This is a design property: MidiGenesis implements it in memory and on a SQLite-backed save path that no paper experiment has crash-tested, storage studies find such update protocols commonly broken in mature systems, so crash-time atomicity is not claimed, and effects outside the store are not covered.'; now: 'Because atomic commit, as designed, applies all of a proposal or none of it, a refused or failed proposal is never written to the committed store and previously accepted state stays unchanged (former R4, now a corollary). This is a design property: MidiGenesis implements it in memory and on a SQLite-backed save path that no paper experiment has crash-tested, storage studies find such update protocols commonly broken in mature systems, so crash-time atomicity is not claimed, and effects outside the store are not covered. The evidence is thin: one counted link is direct (an LLM music editor, in memory), and the other four are database background from outside music.'",
+  "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md; C07-R3: no direct work and padded: all three counted works are background): reasons[C07-R3] revised_text was: 'Because locks enforced by the workspace at commit time refuse any proposal from an agent actor (in-app roles and MCP) that changes a locked unit as the check defines it, whether or not the model honours them, locked material stays as accepted at that grain (for a locked section the commit compares the section record, not the notes in its bars; those notes are protected only by MGL region operations, which refuse edits overlapping a locked section, or by a region lock, so an envelope-level proposal that changes them is accepted). Only the person may change locks, and the person is identified by host, not authenticated: the command line and GUI always act as the person, so a script or model driving the command line can clear a lock and change the unit in one lock_change commit recorded as the person's (a fix is planned after the pin). The grain of the lock (section, track, bar region, note or chord) sets how many valid proposals are also refused, that false-refusal rate is unmeasured, and no evaluation of user-set locks in music software was found in the logged search (RP-064): the counted support is by analogy from database and groupware concurrency control, and no counted study tests locks in music or AI co-creation tools.'; now: 'Because locks enforced by the workspace at commit time refuse any proposal from an agent actor (in-app roles and MCP) that changes a locked unit as the check defines it, whether or not the model honours them, locked material stays as accepted at that grain (for a locked section the commit compares the section record, not the notes in its bars; those notes are protected only by MGL region operations, which refuse edits overlapping a locked section, or by a region lock, so an envelope-level proposal that changes them is accepted). Only the person may change locks, and the person is identified by host, not authenticated: the command line and GUI always act as the person, so a script or model driving the command line can clear a lock and change the unit in one lock_change commit recorded as the person's (a fix is planned after the pin). The grain of the lock (section, track, bar region, note or chord) sets how many valid proposals are also refused, that false-refusal rate is unmeasured, and no evaluation of user-set locks in music software was found in the logged search (RP-064): the counted support is by analogy from database and groupware concurrency control, and no counted study tests locks in music or AI co-creation tools. This is design rationale: REV-02 rates none of the three counted links direct, and all three are database and groupware background from outside music.'",
+  "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md): argument-nodes/C07.md was: 'Crash-time atomicity, persistent user locks,'; now: 'R1-R3 rest mainly on database and groupware background from outside music; R3 has no direct link (design rationale). Crash-time atomicity, persistent user locks,'",
+  "2026-12-09 directness audit (research-review-audit/directness-disagreements.md): reasons[C07-R3] doi:10.1145/568513.568515 directness was: 'direct'; now: 'indirect'",
+  "2026-12-09 directness audit (research-review-audit/directness-disagreements.md): reasons[C07-R3] doi:10.1145/568513.568515 directness_scope was: 'direct by the C07 domain rule (a score editor used in rehearsals) but partial for R3: role and symbol-type permissions set by the archivist, not person-set unit locks (review-round4-C07)'; now: 'indirect for R3 (directness audit 2026-12-09): role and symbol-type permissions set in advance by the archivist, not person-set locks on accepted units (review-round4-C07)'",
+  "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C07-R1] doi:10.1145/568513.568515 directness was: 'direct'; now: 'indirect'",
+  "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C07-R4].links added arxiv:2611.29283 (ARRANGE: Agentic Skills for Layering Vocals; directness direct; not counted: no independent review and no cached PDF hash)",
+  "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C07-R4].links added arxiv:2604.15597 (LLMs Corrupt Your Documents When You Delegate; directness indirect; not counted: no independent review and no cached PDF hash)",
+  "2026-12-09 register identity fix (research-review-audit/register-identity-fixes.md): reasons[id=C07-R4].links[work_key=doi:10.5281/zenodo.10265291].version was: 'published'; now: edition note (identity checked against arXiv, OpenReview, DataCite and OpenAlex; title and DOI unchanged)",
+  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C07-R4].links added doi:10.5281/zenodo.14877367 (Composer's Assistant 2: Interactive Multi-Track MIDI Infilling with Fine-Grained User Control; directness indirect; not counted: no independent review and no cached PDF hash)"
  ],
  "displaced_reasons": [
   {

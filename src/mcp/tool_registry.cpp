@@ -1,5 +1,6 @@
 // MG-183 MCP tool registry (see header).
 #include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/core/call_guard.h"
 
 #include <algorithm>
 #include <cctype>
@@ -7,6 +8,7 @@
 #include <stdexcept>
 #include <set>
 
+#include "midigenesis/core/text.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/permissions.h"
 #include "midigenesis/mcp/quotas.h"
@@ -18,11 +20,7 @@ namespace mg::mcp {
 
 namespace {
 
-std::string lower(std::string_view s) {
-    std::string out(s);
-    for (auto& c : out) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    return out;
-}
+std::string lower(std::string_view s) { return mg::text::asciiLower(s); }  // MG-1023: shared helper
 
 bool cleanText(const std::string& s, std::size_t maxBytes) {
     if (s.empty() || s.size() > maxBytes) return false;
@@ -232,6 +230,9 @@ Json ToolRegistry::exportDocument() const {
 std::optional<ToolOutcome> ToolRegistry::call(std::string_view name, const Json& args, ToolContext& ctx) const {
     const ToolSpec* spec = find(name);
     if (!spec) return std::nullopt;
+    // MG-1146: inside a GEN tool call only read-only tools run (refused before anything else); the guard records the inner handler.
+    if (spec->sideEffect != SideEffect::ReadOnly && core::guardWrite("registry:" + spec->name))
+        return errorOutcome("gen.not_read_only: " + spec->name + " is not read-only and may not run inside a GEN tool call");
     if (auto issues = validate(spec->inputSchema, args); !issues.empty()) return issuesOutcome("mcp.tool.invalid_arguments: invalid arguments for " + spec->name, issues);
     ToolOutcome out;
     try {
@@ -267,6 +268,7 @@ ToolRegistry builtinRegistry() {
     registerWorkspaceTools(r);
     registerInspectionTools(r);
     registerGeneratorTools(r);
+    registerRecipeTools(r);  // MG-1068
     registerHarmonyTools(r);
     registerMelodyTools(r);
     registerRhythmTools(r);

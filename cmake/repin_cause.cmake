@@ -1,4 +1,4 @@
-# Every fixture re-pin states its cause (MG-651, RP-170 P4; ported from scripts/repin_cause_check.py by MG-859, R6-284).
+# Every fixture re-pin states its cause (MG-651, RP-170 P4; ported from scripts/repin_cause_check.py by MG-859).
 #
 #   cmake -DRANGE=A..B [-DREPO=DIR] [-DJSON=ON] [-DREPO_CHECK=mg_repo_check] [-DWORK=DIR] -P cmake/repin_cause.cmake
 #

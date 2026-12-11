@@ -1,0 +1,22 @@
+# MG-1034 T007: the 17 cases before (after MG-1033) and after the conversion; ctest --show-only=json-v1
+# names: before 2108, after 2108; added []; removed []
+# expected change only: ENVIRONMENT = TEMP, TMP, TMPDIR = <build>/test-temp/<name> followed by the unchanged earlier entries;
+# FIXTURES_REQUIRED mg_test_temp and the DEPENDS on governance.r8_test_temp_reset that CTest derives from it
+core.r6_album_arc_shuffle	same	env=TEMP/TMP/TMPDIR+3 earlier	OK
+core.r6_album_dup_screen	same	env=TEMP/TMP/TMPDIR+3 earlier	OK
+core.r6_album_palette	same	env=TEMP/TMP/TMPDIR+3 earlier	OK
+core.r6_cap_hits	same	env=TEMP/TMP/TMPDIR+3 earlier	OK
+core.r6_multikey_caps	same	env=TEMP/TMP/TMPDIR+3 earlier	OK
+core.r6_multikey_hard_stop	same	env=TEMP/TMP/TMPDIR+3 earlier	OK
+core.r6_multikey_no_resend	same	env=TEMP/TMP/TMPDIR+3 earlier	OK
+core.r6_multikey_rollover	same	env=TEMP/TMP/TMPDIR+3 earlier	OK
+core.r6_plan_brief_conflict	same	env=TEMP/TMP/TMPDIR+3 earlier	OK
+core.r6_plan_brief_scripted_approval	same	env=TEMP/TMP/TMPDIR+3 earlier	OK
+core.r6_plan_budget_precheck	same	env=TEMP/TMP/TMPDIR+3 earlier	OK
+core.r6_recheck_gate	same	env=TEMP/TMP/TMPDIR+3 earlier	OK
+core.r6_requested_form	same	env=TEMP/TMP/TMPDIR+3 earlier	OK
+core.r7_lab_control	same	env=TEMP/TMP/TMPDIR+3 earlier	OK
+core.r7_lab_perturb	same	env=TEMP/TMP/TMPDIR+3 earlier	OK
+core.r7_smf_dump	same	env=TEMP/TMP/TMPDIR+3 earlier	OK
+core.r7_smf_write	same	env=TEMP/TMP/TMPDIR+3 earlier	OK
+# 17 cases, 0 not as expected

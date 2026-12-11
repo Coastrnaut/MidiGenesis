@@ -23,19 +23,7 @@ namespace {
 namespace fs = std::filesystem;
 using hb::Bins;
 
-void rewrite(const fs::path& src, const fs::path& dst, const std::string& change, const std::string& drop) {
-    const auto a = hb::zip::read(src);
-    std::vector<hb::zip::Entry> out;
-    for (auto e : a.entries) {
-        if (e.name == drop) continue;
-        if (!change.empty() && e.name == change) {
-            const auto at = e.data.find("run");
-            if (at != std::string::npos) e.data.replace(at, 3, "rUn");
-        }
-        out.push_back(e);
-    }
-    mgh::writeBytes(dst, hb::zip::write(out));
-}
+using cleanroom::rewrite;  // MG-1083c5: moved unchanged into cleanroom_common.h (shared with r7_pipeline_harness)
 
 mgh::JsonValue diff(const std::string& path, const std::string& kind, const std::string& offset = "") {
     mgh::JsonValue d = hb::jobject();

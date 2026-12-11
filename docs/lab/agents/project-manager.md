@@ -52,11 +52,11 @@ yourself. You:
 ## State at 2026-12-08 ~6 PM EST
 
 - Ledger on origin/main: 993 features, 918 pass, 72 pending, 3 blocked (MG-010 withdrawn, MG-135 release, MG-876
-  deferred past Round 6).
+  deferred past the experiment work).
 - Owner decisions today, quoted:
   - Release: "yea use recommended tag" (v0.1.0-rc.1, annotated, on the freeze commit after MG-135 is recorded);
     "i approve the tag and prerelease"; packages for Windows, Linux (C55) and macOS (C56) are on main.
-  - Freeze precedence: "steer.md: finish all". All 12 pending Round 7 features (MG-944/947, 963/964/965, 976..982)
+  - Freeze precedence: "steer.md: finish all". All 12 pending platform and tooling features (MG-944/947, 963/964/965, 976..982)
     are finished and recorded in dependency order before MG-769. This replaced "tonight" and the earlier plan to freeze
     without MG-976..982.
   - Work shape: "build them all quickly in one big sweep for the lead, combine 979 through 982 into another agent
@@ -66,7 +66,7 @@ yourself. You:
     supplement accepted as registered, exploratory or stage 1 only, with no new cap; agent cap 2; D08 mapping left
     unresolved; research's deviation rows approved tonight.
   - E32 routes, "as recommended": option A with a third agent (cap 3), chore C57 on slot-2.
-  - MG-965 T018, "as recommenended" (sic): option A, amendment 003, moved to Round 8.
+  - MG-965 T018, "as recommenended" (sic): option A, amendment 003, moved to the reengineering backlog.
   - Research's Track C deviation row: "approve" (about 17:00), appended verbatim in 643e27ab7 and verified by research.
   - macOS branch retirement plan (Mac note 6ad5f17e6): "confirmed" at 17:20, the plan only. Deleting the old branch
     needs a separate confirmation later.

@@ -10,6 +10,10 @@ mg_add_repo_check(NAME governance.ia_catalogue CHECK ia-catalogue
     PASS_REGULAR_EXPRESSION "ia catalogue: [0-9]+ items, [0-9]+ inventory ids covered, 0 orphans, 0 defects")
 mg_add_repo_check(NAME governance.ia_catalogue_negative CHECK ia-catalogue ARGS --self-test
     PASS_REGULAR_EXPRESSION "ia catalogue selftest: all [0-9]+ defects detected")
+# MG-1021 (R8F03-AC02): the two critical tests above read typed data only (catalogue, inventory JSON, GUI/source
+# scan, ledger Round 4 ids); the docs view of the catalogue is checked here, in the docs-view class.
+mg_add_repo_check(NAME docs.ia_catalogue_view CHECK ia-catalogue ARGS --docs-view
+    PASS_REGULAR_EXPRESSION "ia catalogue: [0-9]+ items, [0-9]+ inventory ids covered, 0 orphans, 0 defects")
 # MG-302: baseline UX inventory (was scripts/ux_inventory.py). Needs the studio enumeration tool, so it exists only in
 # builds with the Qt studio tests, as before. ux.inventory_drift runs the tool offscreen three times through
 # r6-268/ux_inventory_driver.cmake (never shown, no network, temporary settings) and fails on any drift of
@@ -24,7 +28,7 @@ if(MIDIGENESIS_BUILD_QT)  # same guard as the Qt studio tests (tests/qt); the ru
             "-DROOT=${PROJECT_SOURCE_DIR}"
             "-DWORK=${CMAKE_BINARY_DIR}/repo_check/ux_inventory_drift"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/repo_check/r6-268/ux_inventory_driver.cmake")
-    set_tests_properties(ux.inventory_drift PROPERTIES RUN_SERIAL TRUE TIMEOUT 120 ENVIRONMENT
+    set_tests_properties(ux.inventory_drift PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 120 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     set_property(GLOBAL APPEND PROPERTY MG_REPO_CHECK_REGISTRATIONS "ux.inventory_drift\tux-inventory")
 endif()

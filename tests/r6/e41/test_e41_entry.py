@@ -64,7 +64,7 @@ def scenarios(_old):
 
 
 def missing_id(run_dir, lines):
-    """The catalog reply with a command entry without `id`: required (src/cli/studio_catalog.cpp:95)."""
+    """The catalog reply with a command entry without `id`: required (src/cli/studio/studio_catalog.cpp:95)."""
     line = next(x for x in lines if x["argv"][2:] == ["--help"])
     env = json.loads((run_dir / line["path"]).read_bytes())
     env["result"]["commands"][0].pop("id")

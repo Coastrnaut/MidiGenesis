@@ -1,0 +1,12 @@
+# MG-1071 US1 hand-written hook (owned, synthetic, written for this test): the highest note per onset of the two-voice
+# Lead track in bars 1-4 (480 PPQ, 4/4). Lines "note Lead <pitch> <onset> <duration> <velocity>".
+scope 0 7680
+note Lead 72 0 480 96
+note Lead 74 480 480 90
+note Lead 76 960 960 100
+note Lead 77 1920 480 88
+note Lead 76 2400 480 88
+note Lead 74 2880 960 92
+note Lead 72 3840 960 90
+note Lead 71 4800 960 90
+note Lead 72 5760 1920 96

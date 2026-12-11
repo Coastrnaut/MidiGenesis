@@ -1,0 +1,49 @@
+{
+  "schema": "mg.kit.definition/1",
+  "id": "dev-scoped",
+  "question": "Scoped paid route arms S, W and S-nolock on two synthetic dev briefs (MG-1109, mock or dry-run only, no preference claim).",
+  "brief_set": {
+    "id": "dev-scoped",
+    "version": 1
+  },
+  "seeds": [
+    3
+  ],
+  "design": {
+    "unit": "brief_seed",
+    "pairing": "brief_seed"
+  },
+  "arms": [
+    {
+      "id": "s",
+      "operation": "scoped_S",
+      "version": 1,
+      "params": {}
+    },
+    {
+      "id": "w",
+      "operation": "scoped_W",
+      "version": 1,
+      "params": {}
+    },
+    {
+      "id": "s-nolock",
+      "operation": "scoped_S_nolock",
+      "version": 1,
+      "params": {}
+    }
+  ],
+  "checks": [
+    "lock-distance"
+  ],
+  "analysis": {
+    "primary": "lock-distance",
+    "method": "paired-difference"
+  },
+  "outputs": {
+    "midi": true,
+    "blind_packet": false
+  },
+  "requested_mode": "MODE",
+  "requested_budget_usd": "0"
+}

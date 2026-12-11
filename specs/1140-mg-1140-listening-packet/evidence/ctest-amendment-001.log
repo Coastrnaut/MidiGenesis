@@ -1,0 +1,650 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 2013
+      Start 2013: listen.cli_check
+
+2013: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DWS=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/midigenesis_ws.exe" "-DCORE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/midigenesis_studio_core.exe" "-DMAKE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_core_tests.exe" "-DEVID=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_evidence.exe" "-DFAKE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests/fake_fluidsynth/Release/fake_fluidsynth/fake_fluidsynth.dll" "-DPART=check" "-DWORK=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests/listen_cli_check" "-P" "C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/tests/cli/studio/listen/listen_cli.cmake"
+2013: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests
+2013: Environment variables: 
+2013:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja
+2013:  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\HostX64\x64
+2013:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\VCPackages
+2013:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TestWindow
+2013:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer
+2013:  C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\bin\Roslyn
+2013:  C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64;C:\Program Files\Microsoft Visual Studio\18\Community\Team Tools\DiagnosticsHub\Collector
+2013:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\Extensions\Microsoft\CodeCoverage.Console
+2013:  C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\\x64
+2013:  C:\Program Files (x86)\Windows Kits\10\bin\\x64
+2013:  C:\Program Files\Microsoft Visual Studio\18\Community\\MSBuild\Current\Bin\amd64
+2013:  C:\Windows\Microsoft.NET\Framework64\v4.0.30319
+2013:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\Tools;C:\Users\rpanc\bin
+2013:  C:\Program Files\Git\mingw64\bin
+2013:  C:\Program Files\Git\usr\local\bin
+2013:  C:\Program Files\Git\usr\bin
+2013:  C:\Program Files\Git\usr\bin
+2013:  C:\Program Files\Git\mingw64\bin
+2013:  C:\Program Files\Git\usr\bin
+2013:  C:\Users\rpanc\bin
+2013:  C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+2013:  C:\WINDOWS\system32
+2013:  C:\WINDOWS
+2013:  C:\WINDOWS\System32\Wbem
+2013:  C:\WINDOWS\System32\WindowsPowerShell\v1.0
+2013:  C:\WINDOWS\System32\OpenSSH
+2013:  C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+2013:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+2013:  C:\Program Files\Git\cmd
+2013:  C:\Program Files\CMake\bin
+2013:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit
+2013:  C:\Development\ghidra_12.2_PUBLIC\support
+2013:  C:\Development\craft-anything
+2013:  C:\Program Files\GitHub CLI
+2013:  C:\Program Files\dotnet
+2013:  C:\Program Files\WSL
+2013:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Scripts
+2013:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+2013:  C:\Users\rpanc\AppData\Local\Programs\Python\Launcher
+2013:  C:\Users\rpanc\.cargo\bin
+2013:  C:\Users\rpanc\.local\bin
+2013:  C:\Users\rpanc\AppData\Local\hermes\bin
+2013:  C:\Users\rpanc\AppData\Local\Microsoft\WindowsApps
+2013:  C:\Users\rpanc\AppData\Local\GitHubDesktop\bin
+2013:  C:\Users\rpanc\.lmstudio\bin
+2013:  C:\Users\rpanc\AppData\Local\hermes\node
+2013:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+2013:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+2013:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+2013:  C:\Users\rpanc\AppData\Local\Programs\MiKTeX\miktex\bin\x64
+2013:  C:\Users\rpanc\AppData\Local\Programs\Cua\cua-driver\bin
+2013:  C:\AMDDesignTools\2026.1\Vivado\bin
+2013:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+2013:  C:\Users\rpanc\.dotnet\tools
+2013:  C:\Users\rpanc\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+2013:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+2013:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Links
+2013:  C:\Users\rpanc\AppData\Local\Programs\Python\Python313
+2013:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+2013:  C:\Program Files\Git\mingw64\bin
+2013:  C:\Program Files\GitHub CLI
+2013:  C:\Program Files\Git\usr\bin\vendor_perl
+2013:  C:\Program Files\Git\usr\bin\core_perl
+2013:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin
+2013:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja
+2013:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\Linux\bin\ConnectionManagerExe
+2013:  C:\Program Files\Microsoft Visual Studio\18\Community\VC\vcpkg
+2013:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+2013:  QT_QPA_PLATFORM=offscreen
+2013:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+2013:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_evidence.exe
+2013:  PYTHONDONTWRITEBYTECODE=1
+2013: Environment variable modifications: 
+2013:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+2013: Test timeout computed to be: 900
+test 2011
+      Start 2011: listen.cli_packet
+
+2011: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DWS=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/midigenesis_ws.exe" "-DCORE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/midigenesis_studio_core.exe" "-DMAKE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_core_tests.exe" "-DEVID=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_evidence.exe" "-DFAKE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests/fake_fluidsynth/Release/fake_fluidsynth/fake_fluidsynth.dll" "-DPART=packet" "-DWORK=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests/listen_cli_packet" "-P" "C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/tests/cli/studio/listen/listen_cli.cmake"
+2011: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests
+2011: Environment variables: 
+2011:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja
+2011:  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\HostX64\x64
+2011:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\VCPackages
+2011:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TestWindow
+2011:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer
+2011:  C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\bin\Roslyn
+2011:  C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64;C:\Program Files\Microsoft Visual Studio\18\Community\Team Tools\DiagnosticsHub\Collector
+2011:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\Extensions\Microsoft\CodeCoverage.Console
+2011:  C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\\x64
+2011:  C:\Program Files (x86)\Windows Kits\10\bin\\x64
+2011:  C:\Program Files\Microsoft Visual Studio\18\Community\\MSBuild\Current\Bin\amd64
+2011:  C:\Windows\Microsoft.NET\Framework64\v4.0.30319
+2011:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\Tools;C:\Users\rpanc\bin
+2011:  C:\Program Files\Git\mingw64\bin
+2011:  C:\Program Files\Git\usr\local\bin
+2011:  C:\Program Files\Git\usr\bin
+2011:  C:\Program Files\Git\usr\bin
+2011:  C:\Program Files\Git\mingw64\bin
+2011:  C:\Program Files\Git\usr\bin
+2011:  C:\Users\rpanc\bin
+2011:  C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+2011:  C:\WINDOWS\system32
+2011:  C:\WINDOWS
+2011:  C:\WINDOWS\System32\Wbem
+2011:  C:\WINDOWS\System32\WindowsPowerShell\v1.0
+2011:  C:\WINDOWS\System32\OpenSSH
+2011:  C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+2011:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+2011:  C:\Program Files\Git\cmd
+2011:  C:\Program Files\CMake\bin
+2011:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit
+2011:  C:\Development\ghidra_12.2_PUBLIC\support
+2011:  C:\Development\craft-anything
+2011:  C:\Program Files\GitHub CLI
+2011:  C:\Program Files\dotnet
+2011:  C:\Program Files\WSL
+2011:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Scripts
+2011:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+2011:  C:\Users\rpanc\AppData\Local\Programs\Python\Launcher
+2011:  C:\Users\rpanc\.cargo\bin
+2011:  C:\Users\rpanc\.local\bin
+2011:  C:\Users\rpanc\AppData\Local\hermes\bin
+2011:  C:\Users\rpanc\AppData\Local\Microsoft\WindowsApps
+2011:  C:\Users\rpanc\AppData\Local\GitHubDesktop\bin
+2011:  C:\Users\rpanc\.lmstudio\bin
+2011:  C:\Users\rpanc\AppData\Local\hermes\node
+2011:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+2011:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+2011:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+2011:  C:\Users\rpanc\AppData\Local\Programs\MiKTeX\miktex\bin\x64
+2011:  C:\Users\rpanc\AppData\Local\Programs\Cua\cua-driver\bin
+2011:  C:\AMDDesignTools\2026.1\Vivado\bin
+2011:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+2011:  C:\Users\rpanc\.dotnet\tools
+2011:  C:\Users\rpanc\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+2011:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+2011:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Links
+2011:  C:\Users\rpanc\AppData\Local\Programs\Python\Python313
+2011:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+2011:  C:\Program Files\Git\mingw64\bin
+2011:  C:\Program Files\GitHub CLI
+2011:  C:\Program Files\Git\usr\bin\vendor_perl
+2011:  C:\Program Files\Git\usr\bin\core_perl
+2011:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin
+2011:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja
+2011:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\Linux\bin\ConnectionManagerExe
+2011:  C:\Program Files\Microsoft Visual Studio\18\Community\VC\vcpkg
+2011:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+2011:  QT_QPA_PLATFORM=offscreen
+2011:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+2011:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_evidence.exe
+2011:  PYTHONDONTWRITEBYTECODE=1
+2011: Environment variable modifications: 
+2011:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+2011: Test timeout computed to be: 900
+test 2012
+      Start 2012: listen.cli_unblind
+
+2012: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DWS=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/midigenesis_ws.exe" "-DCORE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/midigenesis_studio_core.exe" "-DMAKE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_core_tests.exe" "-DEVID=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_evidence.exe" "-DFAKE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests/fake_fluidsynth/Release/fake_fluidsynth/fake_fluidsynth.dll" "-DPART=unblind" "-DWORK=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests/listen_cli_unblind" "-P" "C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/tests/cli/studio/listen/listen_cli.cmake"
+2012: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests
+2012: Environment variables: 
+2012:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja
+2012:  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\HostX64\x64
+2012:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\VCPackages
+2012:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TestWindow
+2012:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer
+2012:  C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\bin\Roslyn
+2012:  C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64;C:\Program Files\Microsoft Visual Studio\18\Community\Team Tools\DiagnosticsHub\Collector
+2012:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\Extensions\Microsoft\CodeCoverage.Console
+2012:  C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\\x64
+2012:  C:\Program Files (x86)\Windows Kits\10\bin\\x64
+2012:  C:\Program Files\Microsoft Visual Studio\18\Community\\MSBuild\Current\Bin\amd64
+2012:  C:\Windows\Microsoft.NET\Framework64\v4.0.30319
+2012:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\Tools;C:\Users\rpanc\bin
+2012:  C:\Program Files\Git\mingw64\bin
+2012:  C:\Program Files\Git\usr\local\bin
+2012:  C:\Program Files\Git\usr\bin
+2012:  C:\Program Files\Git\usr\bin
+2012:  C:\Program Files\Git\mingw64\bin
+2012:  C:\Program Files\Git\usr\bin
+2012:  C:\Users\rpanc\bin
+2012:  C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+2012:  C:\WINDOWS\system32
+2012:  C:\WINDOWS
+2012:  C:\WINDOWS\System32\Wbem
+2012:  C:\WINDOWS\System32\WindowsPowerShell\v1.0
+2012:  C:\WINDOWS\System32\OpenSSH
+2012:  C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+2012:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+2012:  C:\Program Files\Git\cmd
+2012:  C:\Program Files\CMake\bin
+2012:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit
+2012:  C:\Development\ghidra_12.2_PUBLIC\support
+2012:  C:\Development\craft-anything
+2012:  C:\Program Files\GitHub CLI
+2012:  C:\Program Files\dotnet
+2012:  C:\Program Files\WSL
+2012:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Scripts
+2012:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+2012:  C:\Users\rpanc\AppData\Local\Programs\Python\Launcher
+2012:  C:\Users\rpanc\.cargo\bin
+2012:  C:\Users\rpanc\.local\bin
+2012:  C:\Users\rpanc\AppData\Local\hermes\bin
+2012:  C:\Users\rpanc\AppData\Local\Microsoft\WindowsApps
+2012:  C:\Users\rpanc\AppData\Local\GitHubDesktop\bin
+2012:  C:\Users\rpanc\.lmstudio\bin
+2012:  C:\Users\rpanc\AppData\Local\hermes\node
+2012:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+2012:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+2012:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+2012:  C:\Users\rpanc\AppData\Local\Programs\MiKTeX\miktex\bin\x64
+2012:  C:\Users\rpanc\AppData\Local\Programs\Cua\cua-driver\bin
+2012:  C:\AMDDesignTools\2026.1\Vivado\bin
+2012:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+2012:  C:\Users\rpanc\.dotnet\tools
+2012:  C:\Users\rpanc\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+2012:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+2012:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Links
+2012:  C:\Users\rpanc\AppData\Local\Programs\Python\Python313
+2012:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+2012:  C:\Program Files\Git\mingw64\bin
+2012:  C:\Program Files\GitHub CLI
+2012:  C:\Program Files\Git\usr\bin\vendor_perl
+2012:  C:\Program Files\Git\usr\bin\core_perl
+2012:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin
+2012:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja
+2012:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\Linux\bin\ConnectionManagerExe
+2012:  C:\Program Files\Microsoft Visual Studio\18\Community\VC\vcpkg
+2012:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+2012:  QT_QPA_PLATFORM=offscreen
+2012:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+2012:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_evidence.exe
+2012:  PYTHONDONTWRITEBYTECODE=1
+2012: Environment variable modifications: 
+2012:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+2012: Test timeout computed to be: 900
+test 1143
+      Start 1143: governance.temp_cleanup
+
+1143: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DMG_RC_EXE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_repo_check.exe" "-DMG_RC_CHECK=temp-cleanup" "-DMG_RC_ROOT=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140" "-DMG_RC_LIST=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/repo_check/governance.temp_cleanup.files" "-DMG_RC_GIT=C:/Program Files/Git/mingw64/bin/git.exe" "-DMG_RC_ARGC=0" "-P" "C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/cmake/RepoCheckDriver.cmake"
+1143: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests
+1143: Environment variables: 
+1143:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1143:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_evidence.exe
+1143:  PYTHONDONTWRITEBYTECODE=1
+1143: Environment variable modifications: 
+1143:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1143: Test timeout computed to be: 300
+test 2010
+      Start 2010: listen.cli_inputs
+
+2010: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DWS=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/midigenesis_ws.exe" "-DCORE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/midigenesis_studio_core.exe" "-DMAKE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_core_tests.exe" "-DEVID=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_evidence.exe" "-DFAKE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests/fake_fluidsynth/Release/fake_fluidsynth/fake_fluidsynth.dll" "-DPART=inputs" "-DWORK=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests/listen_cli_inputs" "-P" "C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/tests/cli/studio/listen/listen_cli.cmake"
+2010: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests
+2010: Environment variables: 
+2010:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja
+2010:  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\HostX64\x64
+2010:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\VCPackages
+2010:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TestWindow
+2010:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer
+2010:  C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\bin\Roslyn
+2010:  C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64;C:\Program Files\Microsoft Visual Studio\18\Community\Team Tools\DiagnosticsHub\Collector
+2010:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\Extensions\Microsoft\CodeCoverage.Console
+2010:  C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\\x64
+2010:  C:\Program Files (x86)\Windows Kits\10\bin\\x64
+2010:  C:\Program Files\Microsoft Visual Studio\18\Community\\MSBuild\Current\Bin\amd64
+2010:  C:\Windows\Microsoft.NET\Framework64\v4.0.30319
+2010:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\Tools;C:\Users\rpanc\bin
+2010:  C:\Program Files\Git\mingw64\bin
+2010:  C:\Program Files\Git\usr\local\bin
+2010:  C:\Program Files\Git\usr\bin
+2010:  C:\Program Files\Git\usr\bin
+2010:  C:\Program Files\Git\mingw64\bin
+2010:  C:\Program Files\Git\usr\bin
+2010:  C:\Users\rpanc\bin
+2010:  C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+2010:  C:\WINDOWS\system32
+2010:  C:\WINDOWS
+2010:  C:\WINDOWS\System32\Wbem
+2010:  C:\WINDOWS\System32\WindowsPowerShell\v1.0
+2010:  C:\WINDOWS\System32\OpenSSH
+2010:  C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+2010:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+2010:  C:\Program Files\Git\cmd
+2010:  C:\Program Files\CMake\bin
+2010:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit
+2010:  C:\Development\ghidra_12.2_PUBLIC\support
+2010:  C:\Development\craft-anything
+2010:  C:\Program Files\GitHub CLI
+2010:  C:\Program Files\dotnet
+2010:  C:\Program Files\WSL
+2010:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Scripts
+2010:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+2010:  C:\Users\rpanc\AppData\Local\Programs\Python\Launcher
+2010:  C:\Users\rpanc\.cargo\bin
+2010:  C:\Users\rpanc\.local\bin
+2010:  C:\Users\rpanc\AppData\Local\hermes\bin
+2010:  C:\Users\rpanc\AppData\Local\Microsoft\WindowsApps
+2010:  C:\Users\rpanc\AppData\Local\GitHubDesktop\bin
+2010:  C:\Users\rpanc\.lmstudio\bin
+2010:  C:\Users\rpanc\AppData\Local\hermes\node
+2010:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+2010:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+2010:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+2010:  C:\Users\rpanc\AppData\Local\Programs\MiKTeX\miktex\bin\x64
+2010:  C:\Users\rpanc\AppData\Local\Programs\Cua\cua-driver\bin
+2010:  C:\AMDDesignTools\2026.1\Vivado\bin
+2010:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+2010:  C:\Users\rpanc\.dotnet\tools
+2010:  C:\Users\rpanc\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+2010:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+2010:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Links
+2010:  C:\Users\rpanc\AppData\Local\Programs\Python\Python313
+2010:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+2010:  C:\Program Files\Git\mingw64\bin
+2010:  C:\Program Files\GitHub CLI
+2010:  C:\Program Files\Git\usr\bin\vendor_perl
+2010:  C:\Program Files\Git\usr\bin\core_perl
+2010:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin
+2010:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja
+2010:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\Linux\bin\ConnectionManagerExe
+2010:  C:\Program Files\Microsoft Visual Studio\18\Community\VC\vcpkg
+2010:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+2010:  QT_QPA_PLATFORM=offscreen
+2010:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+2010:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_evidence.exe
+2010:  PYTHONDONTWRITEBYTECODE=1
+2010: Environment variable modifications: 
+2010:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+2010: Test timeout computed to be: 900
+test 1710
+      Start 1710: listen.excerpt_audio
+
+1710: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-mg1140\build\windows-msvc-ninja\Release\mg_core_tests.exe "blind_listening_ext_check"
+1710: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests
+1710: Environment variables: 
+1710:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1710:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_evidence.exe
+1710:  PYTHONDONTWRITEBYTECODE=1
+1710: Environment variable modifications: 
+1710:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1710: Test timeout computed to be: 300
+test 1144
+      Start 1144: governance.temp_cleanup_selftest
+
+1144: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DMG_RC_EXE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_repo_check.exe" "-DMG_RC_CHECK=temp-cleanup" "-DMG_RC_ROOT=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140" "-DMG_RC_LIST=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/repo_check/governance.temp_cleanup_selftest.files" "-DMG_RC_GIT=C:/Program Files/Git/mingw64/bin/git.exe" "-DMG_RC_ARGC=1" "-DMG_RC_ARG0=--self-test" "-P" "C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/cmake/RepoCheckDriver.cmake"
+1144: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests
+1144: Environment variables: 
+1144:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1144:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_evidence.exe
+1144:  PYTHONDONTWRITEBYTECODE=1
+1144: Environment variable modifications: 
+1144:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1144: Test timeout computed to be: 300
+test 1711
+      Start 1711: listen.loudness_bs1770
+
+1711: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-mg1140\build\windows-msvc-ninja\Release\mg_core_tests.exe "loudness_bs1770_check"
+1711: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests
+1711: Environment variables: 
+1711:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1711:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_evidence.exe
+1711:  PYTHONDONTWRITEBYTECODE=1
+1711: Environment variable modifications: 
+1711:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1711: Test timeout computed to be: 120
+1711: 44.1k shelf b0: got 1.5308412300503478 want 1.53084123005035 (tol 1e-12)
+1711: 44.1k shelf b1: got -2.6509799951547297 want -2.6509799951547302 (tol 1e-12)
+1711: 44.1k shelf b2: got 1.1690790799215871 want 1.16907907992159 (tol 1e-12)
+1711: 44.1k shelf a1: got -1.6636551132560204 want -1.66365511325602 (tol 1e-12)
+1711: 44.1k shelf a2: got 0.7125954280732254 want 0.71259542807322995 (tol 1e-12)
+1711: 44.1k hp b0: got 1 want 1 (tol 0)
+1711: 44.1k hp b1: got -2 want -2 (tol 0)
+1711: 44.1k hp b2: got 1 want 1 (tol 0)
+1711: 44.1k hp a1: got -1.9891696736297959 want -1.9891696736297999 (tol 1e-12)
+1711: 44.1k hp a2: got 0.98919903578703927 want 0.98919903578704005 (tol 1e-12)
+1711: 48k shelf b0 (Table 1): got 1.5351248595869702 want 1.53512485958697 (tol 5.1e-15)
+1711: 48k shelf b1 (Table 1): got -2.6916961894063807 want -2.6916961894063798 (tol 5.1e-15)
+1711: 48k shelf b2 (Table 1): got 1.1983928108528501 want 1.1983928108528501 (tol 5.1e-15)
+1711: 48k shelf a1 (Table 1): got -1.6906592931824103 want -1.69065929318241 (tol 5.1e-15)
+1711: 48k shelf a2 (Table 1): got 0.73248077421585012 want 0.73248077421585001 (tol 5.1e-15)
+1711: 48k hp a1 (Table 2): got -1.9900474548339797 want -1.9900474548339799 (tol 5.1e-15)
+1711: 48k hp a2 (Table 2): got 0.99007225036620994 want 0.99007225036621005 (tol 5.1e-15)
+1711: test 16 float LUFS: got -22.990539787389938 want -23 (tol 0.1)
+1711: test 16 pcm16 LUFS: got -22.990798647135289 want -23 (tol 0.1)
+1711: test 17 LUFS (absolute gate): got -23.023231058023221 want -23 (tol 0.1)
+1711: test 17 blocks total: got 397 want 397 (tol 0)
+1711: test 17 blocks kept: got 200 want 200 (tol 0)
+1711: test 18 LUFS (relative gate): got -23.02257625206315 want -23 (tol 0.1)
+1711: test 18 blocks total: got 397 want 397 (tol 0)
+1711: test 18 blocks kept: got 200 want 200 (tol 0)
+1711: test 19 blocks total: got 447 want 447 (tol 0)
+1711: test 21 no block kept: got 0 want 0 (tol 0)
+1711: test 22 60 Hz vs 2 kHz difference (logged): got 5.9699999999999998 want 1.5 (tol 10)
+1711: mono tone is 3 dB lower: got -26.000839744029751 want -26.010000000000002 (tol 0.1)
+1711: loudness_bs1770_check: OK
+ 1/12 Test #1711: listen.loudness_bs1770 .............   Passed    0.65 sec
+test 2014
+      Start 2014: listen.g7_render_paths
+
+2014: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-mg1140\build\windows-msvc-ninja\Release\mg_core_tests.exe "listening_g7_render_check" "C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests/fake_fluidsynth/Release/fake_fluidsynth/fake_fluidsynth.dll"
+2014: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests
+2014: Environment variables: 
+2014:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+2014:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_evidence.exe
+2014:  PYTHONDONTWRITEBYTECODE=1
+2014: Environment variable modifications: 
+2014:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+2014: Test timeout computed to be: 300
+1144: temp-cleanup self-test: OK (11 cases)
+ 2/12 Test #1144: governance.temp_cleanup_selftest ...   Passed    0.73 sec
+test 1708
+      Start 1708: listen.draw_oracle
+
+1708: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-mg1140\build\windows-msvc-ninja\Release\mg_core_tests.exe "listening_draw_check" "oracle" "C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/tests/analysis/listening/fixtures/draw_codes"
+1708: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests
+1708: Environment variables: 
+1708:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1708:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_evidence.exe
+1708:  PYTHONDONTWRITEBYTECODE=1
+1708: Environment variable modifications: 
+1708:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1708: Test timeout computed to be: 120
+1708: draw_codes.py sha256 a58c07ce00520aa81f98dd31a31ee076efd48988aa97c642ba9a6bdcb98e3837 at research commit f04fdd5d5b2159287a8aae3b7b9710c145032f26
+1708: set A: n=18 m=10 selection_sha256=95a5f9231cdeca30581273b4a7e792701f4cb97b9aac92e6f11a3cc70a392c6e mapping_sha256=dac92107acfa46529e3dd8007ac2f979cd86e363e03579a5558d7ce93ade6a52
+1708: set B: n=20 m=10 selection_sha256=d2a55bdf0fc4381d3f17f7981d48d2581a044f348ab8e4f23c7f00a189af681c mapping_sha256=0f179fc120bdc18fff439d82e3bea10735db5c9b3a833b2d548ac97b53fa0a75
+1708: set C: n=18 m=10 selection_sha256=95a5f9231cdeca30581273b4a7e792701f4cb97b9aac92e6f11a3cc70a392c6e mapping_sha256=dac92107acfa46529e3dd8007ac2f979cd86e363e03579a5558d7ce93ade6a52
+1708: set D: n=3 m=6 selection_sha256=23e9057855ed02006dbff0a4668b4aae8337658e0b65ea057fa495ec7324c146 mapping_sha256=f54180de5c50b80992650f5cfcf64c345df2cfbecbace3438f88ea34a96cc4f8
+1708: set G3: n=18 m=10 selection_sha256=95a5f9231cdeca30581273b4a7e792701f4cb97b9aac92e6f11a3cc70a392c6e mapping_sha256=53707f26a4f5c229bb63ba7b85eb9b9386821a59abb29601f82e97494d5e56d6
+1708: set G5: n=0 m=10 selection_sha256=a3b479665efba1ee79c0784fe2f633af0adab7e6f944cadb5e73952def5d0914 mapping_sha256=c55c3a73fb5e0983aaafef112db297c20d0cce162e01141396a381a48fb8cfc2
+1708: set X5: refused listen.validation (draw_codes.py exit 5)
+1708: set X5L: refused listen.validation (draw_codes.py exit 5)
+1708: set X7: refused listen.forbidden_path (draw_codes.py exit 7)
+1708: listening_draw_check: OK
+ 3/12 Test #1708: listen.draw_oracle .................   Passed    0.04 sec
+test 1707
+      Start 1707: listen.draw_unit
+
+1707: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-mg1140\build\windows-msvc-ninja\Release\mg_core_tests.exe "listening_draw_check" "unit"
+1707: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests
+1707: Environment variables: 
+1707:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1707:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_evidence.exe
+1707:  PYTHONDONTWRITEBYTECODE=1
+1707: Environment variable modifications: 
+1707:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1707: Test timeout computed to be: 120
+1707: listening_draw_check: OK
+ 4/12 Test #1707: listen.draw_unit ...................   Passed    0.05 sec
+test 1709
+      Start 1709: listen.excerpt_start
+
+1709: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-mg1140\build\windows-msvc-ninja\Release\mg_core_tests.exe "listening_excerpt_check"
+1709: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests
+1709: Environment variables: 
+1709:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1709:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_evidence.exe
+1709:  PYTHONDONTWRITEBYTECODE=1
+1709: Environment variable modifications: 
+1709:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1709: Test timeout computed to be: 300
+2014: G7 osc 44100 Hz fade-in frames = 662
+2014: G7 osc 44100 Hz (a) |first sample| = 0
+2014: G7 osc 44100 Hz (b) env block 0 = 0.0113415
+2014: G7 osc 44100 Hz (b) env block 1 = 0.0415656
+2014: G7 osc 44100 Hz (b) env block 2 = 0.117025
+2014: G7 osc 44100 Hz (b) env block 3 = 0.230963
+2014: G7 osc 44100 Hz (b) env block 4 = 0.34013
+2014: G7 osc 44100 Hz (b) env block 5 = 0.416824
+2014: G7 osc 44100 Hz (b) env block 6 = 0.492565
+2014: G7 osc 44100 Hz (b) env block 7 = 0.567717
+2014: G7 osc 44100 Hz (b) env block 8 = 0.644164
+2014: G7 osc 44100 Hz (b) env block 9 = 0.718628
+2014: G7 osc 44100 Hz (b) env block 10 = 0.794062
+2014: G7 osc 44100 Hz (b) env block 11 = 0.869649
+2014: G7 osc 44100 Hz (b) env block 12 = 0.942651
+2014: G7 osc 44100 Hz (b) env block 13 = 1.01871
+2014: G7 osc 44100 Hz (b) env block 14 = 1.09323
+2014: G7 osc 44100 Hz (b) envelope drops in the first 15 ms = 0
+2014: G7 osc 44100 Hz (b) env at 16 ms / steady = 1.1208
+2014: G7 osc 44100 Hz (c) max step first 15 ms = 0.171331
+2014: G7 osc 44100 Hz (c) max step steady = 0.15854
+2014: G7 osc 44100 Hz (c') max step first 15 ms without the fade = 0.177913
+2014: G7 osc 44100 Hz env at 16 ms / steady = 1.1208
+2014: G7 osc 44100 Hz (c) not applicable (self-decaying tone), measured above steady; (c') pass (replaces (c), amendment 001)
+2014: G7 osc 48000 Hz fade-in frames = 720
+2014: G7 osc 48000 Hz (a) |first sample| = 0
+2014: G7 osc 48000 Hz (b) env block 0 = 0.0120618
+2014: G7 osc 48000 Hz (b) env block 1 = 0.0417046
+2014: G7 osc 48000 Hz (b) env block 2 = 0.11699
+2014: G7 osc 48000 Hz (b) env block 3 = 0.231205
+2014: G7 osc 48000 Hz (b) env block 4 = 0.340795
+2014: G7 osc 48000 Hz (b) env block 5 = 0.416523
+2014: G7 osc 48000 Hz (b) env block 6 = 0.492709
+2014: G7 osc 48000 Hz (b) env block 7 = 0.568411
+2014: G7 osc 48000 Hz (b) env block 8 = 0.643504
+2014: G7 osc 48000 Hz (b) env block 9 = 0.719573
+2014: G7 osc 48000 Hz (b) env block 10 = 0.793228
+2014: G7 osc 48000 Hz (b) env block 11 = 0.869715
+2014: G7 osc 48000 Hz (b) env block 12 = 0.943797
+2014: G7 osc 48000 Hz (b) env block 13 = 1.01853
+2014: G7 osc 48000 Hz (b) env block 14 = 1.09345
+2014: G7 osc 48000 Hz (b) envelope drops in the first 15 ms = 0
+2014: G7 osc 48000 Hz (b) env at 16 ms / steady = 1.12045
+2014: G7 osc 48000 Hz (c) max step first 15 ms = 0.1577
+2014: G7 osc 48000 Hz (c) max step steady = 0.145855
+2014: G7 osc 48000 Hz (c') max step first 15 ms without the fade = 0.163736
+2014: G7 osc 48000 Hz env at 16 ms / steady = 1.12045
+2014: G7 osc 48000 Hz (c) not applicable (self-decaying tone), measured above steady; (c') pass (replaces (c), amendment 001)
+2014: G7 fluidsynth-substitute 44100 Hz fade-in frames = 662
+2014: G7 fluidsynth-substitute 44100 Hz (a) |first sample| = 0
+2014: G7 fluidsynth-substitute 44100 Hz (b) env block 0 = 0.0516793
+2014: G7 fluidsynth-substitute 44100 Hz (b) env block 1 = 0.118449
+2014: G7 fluidsynth-substitute 44100 Hz (b) env block 2 = 0.18571
+2014: G7 fluidsynth-substitute 44100 Hz (b) env block 3 = 0.252946
+2014: G7 fluidsynth-substitute 44100 Hz (b) env block 4 = 0.320227
+2014: G7 fluidsynth-substitute 44100 Hz (b) env block 5 = 0.387909
+2014: G7 fluidsynth-substitute 44100 Hz (b) env block 6 = 0.454365
+2014: G7 fluidsynth-substitute 44100 Hz (b) env block 7 = 0.522659
+2014: G7 fluidsynth-substitute 44100 Hz (b) env block 8 = 0.589939
+2014: G7 fluidsynth-substitute 44100 Hz (b) env block 9 = 0.656517
+2014: G7 fluidsynth-substitute 44100 Hz (b) env block 10 = 0.725056
+2014: G7 fluidsynth-substitute 44100 Hz (b) env block 11 = 0.791756
+2014: G7 fluidsynth-substitute 44100 Hz (b) env block 12 = 0.859035
+2014: G7 fluidsynth-substitute 44100 Hz (b) env block 13 = 0.927372
+2014: G7 fluidsynth-substitute 44100 Hz (b) env block 14 = 0.993315
+2014: G7 fluidsynth-substitute 44100 Hz (b) envelope drops in the first 15 ms = 0
+2014: G7 fluidsynth-substitute 44100 Hz (b) env at 16 ms / steady = 0.999792
+2014: G7 fluidsynth-substitute 44100 Hz (c) max step first 15 ms = 0.0463481
+2014: G7 fluidsynth-substitute 44100 Hz (c) max step steady = 0.0473845
+2014: G7 fluidsynth-substitute 44100 Hz (c') max step first 15 ms without the fade = 0.0473252
+2014: G7 fluidsynth-substitute 44100 Hz (c) pass, (c') pass
+2014: G7 fluidsynth-substitute 48000 Hz fade-in frames = 720
+2014: G7 fluidsynth-substitute 48000 Hz (a) |first sample| = 0
+2014: G7 fluidsynth-substitute 48000 Hz (b) env block 0 = 0.0517219
+2014: G7 fluidsynth-substitute 48000 Hz (b) env block 1 = 0.118531
+2014: G7 fluidsynth-substitute 48000 Hz (b) env block 2 = 0.185905
+1709: listening_excerpt_check: OK
+ 5/12 Test #1709: listen.excerpt_start ...............   Passed    0.09 sec
+2014: G7 fluidsynth-substitute 48000 Hz (b) env block 3 = 0.252913
+2014: G7 fluidsynth-substitute 48000 Hz (b) env block 4 = 0.32075
+2014: G7 fluidsynth-substitute 48000 Hz (b) env block 5 = 0.387796
+2014: G7 fluidsynth-substitute 48000 Hz (b) env block 6 = 0.455555
+2014: G7 fluidsynth-substitute 48000 Hz (b) env block 7 = 0.52294
+2014: G7 fluidsynth-substitute 48000 Hz (b) env block 8 = 0.590078
+2014: G7 fluidsynth-substitute 48000 Hz (b) env block 9 = 0.658106
+2014: G7 fluidsynth-substitute 48000 Hz (b) env block 10 = 0.724149
+2014: G7 fluidsynth-substitute 48000 Hz (b) env block 11 = 0.793054
+2014: G7 fluidsynth-substitute 48000 Hz (b) env block 12 = 0.859847
+2014: G7 fluidsynth-substitute 48000 Hz (b) env block 13 = 0.927544
+2014: G7 fluidsynth-substitute 48000 Hz (b) env block 14 = 0.99539
+2014: G7 fluidsynth-substitute 48000 Hz (b) envelope drops in the first 15 ms = 0
+2014: G7 fluidsynth-substitute 48000 Hz (b) env at 16 ms / steady = 0.999964
+2014: G7 fluidsynth-substitute 48000 Hz (c) max step first 15 ms = 0.0425904
+2014: G7 fluidsynth-substitute 48000 Hz (c) max step steady = 0.0435402
+2014: G7 fluidsynth-substitute 48000 Hz (c') max step first 15 ms without the fade = 0.0434857
+2014: G7 fluidsynth-substitute 48000 Hz (c) pass, (c') pass
+2014: listening_g7_render_check: OK
+ 6/12 Test #2014: listen.g7_render_paths .............   Passed    0.26 sec
+1710: test 6 rms_after_dbfs = -23.0000003
+1710: G7 44100 Hz (a) |first sample| = 0
+1710: G7 44100 Hz fade-in frames = 662
+1710: G7 44100 Hz (b) env block 0 = 0.050914464
+1710: G7 44100 Hz (b) env block 1 = 0.117012495
+1710: G7 44100 Hz (b) env block 2 = 0.183308908
+1710: G7 44100 Hz (b) env block 3 = 0.249763364
+1710: G7 44100 Hz (b) env block 4 = 0.316335511
+1710: G7 44100 Hz (b) env block 5 = 0.38298504
+1710: G7 44100 Hz (b) env block 6 = 0.449671424
+1710: G7 44100 Hz (b) env block 7 = 0.516354152
+1710: G7 44100 Hz (b) env block 8 = 0.582992825
+1710: G7 44100 Hz (b) env block 9 = 0.649546895
+1710: G7 44100 Hz (b) env block 10 = 0.715975705
+1710: G7 44100 Hz (b) env block 11 = 0.782239077
+1710: G7 44100 Hz (b) env block 12 = 0.848296463
+1710: G7 44100 Hz (b) env block 13 = 0.914107391
+1710: G7 44100 Hz (b) env block 14 = 0.980640117
+1710: G7 44100 Hz (b) env at 16 ms / steady = 0.998173607
+1710: G7 44100 Hz (c) max step first 15 ms = 0.0138734523
+1710: G7 44100 Hz (c) max step steady = 0.0143608153
+1710: G7 48000 Hz (a) |first sample| = 0
+1710: G7 48000 Hz fade-in frames = 720
+1710: G7 48000 Hz (b) env block 0 = 0.050979422
+1710: G7 48000 Hz (b) env block 1 = 0.117045585
+1710: G7 48000 Hz (b) env block 2 = 0.183333338
+1710: G7 48000 Hz (b) env block 3 = 0.25
+1710: G7 48000 Hz (b) env block 4 = 0.316666662
+1710: G7 48000 Hz (b) env block 5 = 0.38333336
+1710: G7 48000 Hz (b) env block 6 = 0.450000022
+1710: G7 48000 Hz (b) env block 7 = 0.516666684
+1710: G7 48000 Hz (b) env block 8 = 0.583333383
+1710: G7 48000 Hz (b) env block 9 = 0.650000007
+1710: G7 48000 Hz (b) env block 10 = 0.716666743
+1710: G7 48000 Hz (b) env block 11 = 0.783333331
+1710: G7 48000 Hz (b) env block 12 = 0.849999993
+1710: G7 48000 Hz (b) env block 13 = 0.916666654
+1710: G7 48000 Hz (b) env block 14 = 0.983333316
+1710: G7 48000 Hz (b) env at 16 ms / steady = 1
+1710: G7 48000 Hz (c) max step first 15 ms = 0.0128879473
+1710: G7 48000 Hz (c) max step steady = 0.0131674847
+1710: blind_listening_ext_check: OK
+ 7/12 Test #1710: listen.excerpt_audio ...............   Passed    1.15 sec
+2010: -- listen_cli inputs: OK
+ 8/12 Test #2010: listen.cli_inputs ..................   Passed    1.97 sec
+1143: ALLOWED tests/ledger_cpp/cases/record/09-record-manifest-outside.cmake:4 [cmake-no-cleanup] $ENV{TEMP} (one fixed-name file (mg838-outside-manifest.json) outside the repository by design, overwritten by every run; it never accumulates)
+1143: temp cleanup: OK (2760 files, 1 allowlisted hits)
+ 9/12 Test #1143: governance.temp_cleanup ............   Passed    2.64 sec
+2012: -- listen_cli unblind: OK
+10/12 Test #2012: listen.cli_unblind .................   Passed    3.24 sec
+2011: -- listen_cli packet: OK
+11/12 Test #2011: listen.cli_packet ..................   Passed   12.24 sec
+2013: -- listen_cli check: OK
+12/12 Test #2013: listen.cli_check ...................   Passed   20.29 sec
+
+The following tests passed:
+	listen.loudness_bs1770
+	governance.temp_cleanup_selftest
+	listen.draw_oracle
+	listen.draw_unit
+	listen.excerpt_start
+	listen.g7_render_paths
+	listen.excerpt_audio
+	listen.cli_inputs
+	governance.temp_cleanup
+	listen.cli_unblind
+	listen.cli_packet
+	listen.cli_check
+
+100% tests passed out of 12
+
+Label Time Summary:
+listen       =  39.98 sec*proc (10 tests)
+tier_fast    =   3.37 sec*proc (2 tests)
+tier_gate    =  43.36 sec*proc (12 tests)
+
+Total Test time (real) =  20.47 sec

@@ -1,0 +1,189 @@
+{
+ "method": "newcombe_paired_score_m8",
+ "cases": [
+  {
+   "name": "no_discordant",
+   "args": {
+    "a": 7,
+    "b": 0,
+    "c": 0,
+    "d": 3
+   },
+   "expect": {
+    "diff": 0.0,
+    "low": -0.11101311994515568,
+    "high": 0.11101311994515568,
+    "phi": 1.0
+   },
+   "tol": {
+    "diff": "exact",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12",
+    "phi": "rel:1e-12"
+   },
+   "working": "Newcombe 1998 method 8: n = 10, theta = (b - c)/n = 0.00000000000000000000; p1 = 0.70000000000000000000 Wilson (0.39677814746114535211, 0.89220873259369896608); p2 = 0.70000000000000000000 Wilson (0.39677814746114535211, 0.89220873259369896608); eh - fg = 21; margin product 441; phi = 1.00000000000000000000; low = theta - delta = -0.11101311994515568181, high = theta + epsilon = 0.11101311994515568181 (exact rationals, 60-digit square roots, z = 1.959963984540054)",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "one_sided_c0",
+   "args": {
+    "a": 3,
+    "b": 4,
+    "c": 0,
+    "d": 3
+   },
+   "expect": {
+    "diff": 0.4,
+    "low": 0.07584220446191878,
+    "high": 0.6054797783176202,
+    "phi": 0.42857142857142855
+   },
+   "tol": {
+    "diff": "rel:1e-12",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12",
+    "phi": "rel:1e-12"
+   },
+   "working": "Newcombe 1998 method 8: n = 10, theta = (b - c)/n = 0.40000000000000000000; p1 = 0.70000000000000000000 Wilson (0.39677814746114535211, 0.89220873259369896608); p2 = 0.30000000000000000000 Wilson (0.10779126740630103392, 0.60322185253885464789); eh - fg = 9; margin product 441; phi = 0.42857142857142857143; low = theta - delta = 0.07584220446191877544, high = theta + epsilon = 0.60547977831762027610 (exact rationals, 60-digit square roots, z = 1.959963984540054)",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "zero_marginal",
+   "args": {
+    "a": 0,
+    "b": 0,
+    "c": 3,
+    "d": 7
+   },
+   "expect": {
+    "diff": -0.3,
+    "low": -0.6032218525388546,
+    "high": 0.03759243457905064,
+    "phi": 0.0
+   },
+   "tol": {
+    "diff": "rel:1e-12",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12",
+    "phi": "exact"
+   },
+   "working": "Newcombe 1998 method 8: n = 10, theta = (b - c)/n = -0.30000000000000000000; p1 = 0.00000000000000000000 Wilson (0.00000000000000000000, 0.27753279986288920453); p2 = 0.30000000000000000000 Wilson (0.10779126740630103392, 0.60322185253885464789); eh - fg = 0; margin product 0 (0: phi = 0); phi = 0.00000000000000000000; low = theta - delta = -0.60322185253885464789, high = theta + epsilon = 0.03759243457905064454 (exact rationals, 60-digit square roots, z = 1.959963984540054)",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "general",
+   "args": {
+    "a": 10,
+    "b": 7,
+    "c": 2,
+    "d": 11
+   },
+   "expect": {
+    "diff": 0.16666666666666666,
+    "low": -0.019434504291916208,
+    "high": 0.3327911708079221,
+    "phi": 0.4393880291048718
+   },
+   "tol": {
+    "diff": "rel:1e-12",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12",
+    "phi": "rel:1e-12"
+   },
+   "working": "Newcombe 1998 method 8: n = 30, theta = (b - c)/n = 0.16666666666666666667; p1 = 0.56666666666666666667 Wilson (0.39197307000813607605, 0.72622514423533475729); p2 = 0.40000000000000000000 Wilson (0.24590628116801853540, 0.57679639746677521459); eh - fg = 96; margin product 47736; phi = 0.43938802910487177959; low = theta - delta = -0.01943450429191620991, high = theta + epsilon = 0.33279117080792210000 (exact rationals, 60-digit square roots, z = 1.959963984540054)",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "table3_20_12_2_16",
+   "args": {
+    "a": 20,
+    "b": 12,
+    "c": 2,
+    "d": 16
+   },
+   "expect": {
+    "diff": 0.2,
+    "low": 0.061804758234899504,
+    "high": 0.3241622931390557,
+    "phi": 0.4969241611489845
+   },
+   "tol": {
+    "diff": "rel:1e-12",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12",
+    "phi": "rel:1e-12"
+   },
+   "working": "Newcombe 1998 method 8: n = 50, theta = (b - c)/n = 0.20000000000000000000; p1 = 0.64000000000000000000 Wilson (0.50141016876112694557, 0.75861250348153261455); p2 = 0.44000000000000000000 Wilson (0.31162199211257163748, 0.57693971978343140818); eh - fg = 296; margin product 354816; phi = 0.49692416114898451738; low = theta - delta = 0.06180475823489950461, high = theta + epsilon = 0.32416229313905569515 (exact rationals, 60-digit square roots, z = 1.959963984540054)",
+   "published_anchor": "Newcombe 1998 Table III (pp. 2641-2642), method 8, 95%: 0.0618, 0.3242"
+  },
+  {
+   "name": "table3_35_14_0_1",
+   "args": {
+    "a": 35,
+    "b": 14,
+    "c": 0,
+    "d": 1
+   },
+   "expect": {
+    "diff": 0.28,
+    "low": 0.1573198533053431,
+    "high": 0.4148715569202408,
+    "phi": 0.2182178902359924
+   },
+   "tol": {
+    "diff": "rel:1e-12",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12",
+    "phi": "rel:1e-12"
+   },
+   "working": "Newcombe 1998 method 8: n = 50, theta = (b - c)/n = 0.28000000000000000000; p1 = 0.98000000000000000000 Wilson (0.89504556410362186764, 0.99646074072835376706); p2 = 0.70000000000000000000 Wilson (0.56249649535546598961, 0.80896446499119052485); eh - fg = 35; margin product 25725; phi = 0.21821789023599238127; low = theta - delta = 0.15731985330534309567, high = theta + epsilon = 0.41487155692024078231 (exact rationals, 60-digit square roots, z = 1.959963984540054)",
+   "published_anchor": "Newcombe 1998 Table III (pp. 2641-2642), method 8, 95%: 0.1573, 0.4149"
+  },
+  {
+   "name": "table3_27_0_0_27",
+   "args": {
+    "a": 27,
+    "b": 0,
+    "c": 0,
+    "d": 27
+   },
+   "expect": {
+    "diff": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "phi": 1.0
+   },
+   "tol": {
+    "diff": "exact",
+    "low": "published:4",
+    "high": "published:4",
+    "phi": "rel:1e-12"
+   },
+   "working": "Newcombe 1998 method 8: n = 54, theta = (b - c)/n = 0.00000000000000000000; p1 = 0.50000000000000000000 Wilson (0.37114583040225630175, 0.62885416959774369825); p2 = 0.50000000000000000000 Wilson (0.37114583040225630175, 0.62885416959774369825); eh - fg = 729; margin product 531441; phi = 1.00000000000000000000; p1 = p2 = 1/2 makes the Wilson interval symmetric, so delta = epsilon = |(p - l) - (u - p)| = 0 exactly: low = high = 0 (the 60-digit residue is below 1e-30); tolerance published:4, the printed Table III value, because double rounding of l and u leaves a residue near 1e-17",
+   "published_anchor": "Newcombe 1998 Table III (pp. 2641-2642), method 8, 95%: 0.0, 0.0"
+  },
+  {
+   "name": "n_zero",
+   "args": {
+    "a": 0,
+    "b": 0,
+    "c": 0,
+    "d": 0
+   },
+   "expect": {
+    "diff": null,
+    "low": null,
+    "high": null,
+    "phi": null
+   },
+   "tol": {
+    "diff": "exact",
+    "low": "exact",
+    "high": "exact",
+    "phi": "exact"
+   },
+   "working": "n = 0: undefined, null with reason \"n is 0\"",
+   "published_anchor": "not reached"
+  }
+ ]
+}

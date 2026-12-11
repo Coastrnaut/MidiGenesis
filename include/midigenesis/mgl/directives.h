@@ -49,6 +49,9 @@ using ThemeItem = std::pair<std::optional<int>, Tick>;
 // (lengths x2), diminution (lengths / 2, at least 1 tick), fragmentation (first ceil(n/2) items). sequential moves every
 // statement by (statement mod 3) scale steps. none and unknown values: unchanged. Pitches are folded into 0..127.
 std::vector<ThemeItem> developStatement(const std::vector<ThemeItem>& items, std::string_view development, int statement, const KeySignature& key);
+// MG-1071: the same, counting into `*folded` (when not null) the pitches that were moved by octaves into 0..127.
+std::vector<ThemeItem> developStatement(const std::vector<ThemeItem>& items, std::string_view development, int statement,
+                                        const KeySignature& key, int* folded);
 
 // Section TENSION (research mismatch item 14): the shared song-engine helper gen::applyTension (generators/tension.h);
 // the MGL compiler applies it to ENGINE cells of sections with TENSION, composeSong to sections with a declared tension.

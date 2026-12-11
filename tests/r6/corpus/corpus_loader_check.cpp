@@ -7,7 +7,7 @@
 // single-reader rule with a planted violation.
 // Converted to C++ by MG-974 (Round 7 HC; was test_corpus_loader.py, which imported corpus.py in process). Subjects
 // (subprocesses): `midigenesis_studio_core studio corpus read|census|attributes` (MG-913, the loader after G6) and the
-// single-reader scan behind governance.r7_corpus_single_reader (tests/governance/r7/corpus_single_reader_test.cmake, run
+// single-reader scan behind governance.r7_corpus_single_reader (tests/governance/portability/corpus_single_reader_test.cmake, run
 // with cmake -P on the repository and on the planted root). The holdout prompt hash is recomputed with the test-only
 // sha256 (LF-normalised text against preregistration-v1.json holdout_sha256). Prints "corpus loader: OK" only when
 // every check passes.
@@ -88,7 +88,7 @@ long long numL(const JsonValue* v) { return static_cast<long long>(r6t::numOf(v,
 // The FAIL lines of the single-reader scan run on root: the repository-relative files that break the rule.
 std::vector<std::string> singleReader(const Ctx& x, const fs::path& root, const fs::path& work, int* exitCode) {
     const r6t::Proc p = r6t::run(x.cmake, {"-DROOT=" + r6t::text(root), "-DWORK=" + r6t::text(work), "-P",
-                                           r6t::text(x.repo / "tests/governance/r7/corpus_single_reader_test.cmake")});
+                                           r6t::text(x.repo / "tests/governance/portability/corpus_single_reader_test.cmake")});
     if (exitCode != nullptr) {
         *exitCode = p.code;
     }
@@ -304,7 +304,10 @@ int body(const Ctx& x) {
     }
 
     {  // Sidecars.test_regenerates_and_pins
-        const r6t::Studio a = r6t::studio(x.studio, {"corpus", "attributes", "--root", r6t::text(x.repo)});
+        const r6t::Studio a = r6t::studio(x.studio, {"corpus", "attributes", "--root", r6t::text(x.repo), "--tuning-prompts",
+                                                     r6t::text(x.repo / kTuningPrompts), "--holdout-prompts",
+                                                     r6t::text(x.repo / kHoldoutPrompts), "--preregistration",
+                                                     r6t::text(x.repo / kPrereg)});
         c.check(a.ok() && a.proc.code == 0 && r6t::isStr(at(a.result(), "outcome"), "equal"), "LD-043",
                 "attributes regenerate and match the pins: " + a.proc.out + a.proc.err);
     }
@@ -316,7 +319,10 @@ int body(const Ctx& x) {
         }
         const fs::path p = tmp / kTuningSidecar;
         r6t::writeFile(p, r6t::replaceAll(r6t::lf(r6t::readFile(p)), "\"6/8\"", "\"3/4\""));
-        const r6t::Studio a = r6t::studio(x.studio, {"corpus", "attributes", "--root", r6t::text(tmp)});
+        const r6t::Studio a = r6t::studio(x.studio, {"corpus", "attributes", "--root", r6t::text(tmp), "--tuning-prompts",
+                                                     r6t::text(tmp / kTuningPrompts), "--holdout-prompts",
+                                                     r6t::text(tmp / kHoldoutPrompts), "--preregistration",
+                                                     r6t::text(tmp / kPrereg)});
         c.check(r6t::isStr(at(a.result(), "outcome"), "differs"), "LD-044", "a hand edit is reported: " + a.proc.out + a.proc.err);
         c.check(contains(a.proc.out + a.proc.err, "prompt_attributes.json"), "LD-045", "the edited sidecar is named");
     }

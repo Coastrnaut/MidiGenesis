@@ -9,6 +9,7 @@
 // guard reports and computes `grade` exactly: folds, calibration, cross-fit, primary (cluster_mean_t against 0.8, limit
 // p, sign-test fallback), t interval, Wilson rates, McNemar, AUC, Wilcoxon, Hodges-Lehmann, MDE, outcome and notes.
 #include "canonjson.h"
+#include "e32_guards.h"
 #include "entry.h"
 #include "pyjson.h"
 
@@ -22,10 +23,66 @@
 
 namespace mgevidence::entries {
 
-namespace {
-
 namespace xs = mg::xstats;
 using mg::Json;
+
+namespace e32guards {
+
+Json finiteOrNull(double x) { return std::isfinite(x) ? Json(x) : Json(); }
+
+void writeThreshold(Json& o, double k, const std::string& fold, double reuseRate) {
+    if (std::isfinite(k)) {
+        o["k"] = Json(k);
+        return;
+    }
+    o["k"] = Json();
+    if (std::isnan(k)) {
+        o["k_status"] = Json("not_a_number");
+        o["k_reason"] = Json("the threshold of fold " + fold + " is not a number");
+        return;
+    }
+    o["k_status"] = Json("infinite");
+    o["k_reason"] = Json("no finite candidate keeps the intended-reuse false-flag rate of fold " + fold + " at or below " +
+                         xs::pyRepr(reuseRate) + "; k = inf flags nothing");
+}
+
+Json rtAuc(const std::vector<double>& positive, const std::vector<double>& reuse, double limit) {
+    const double auc = positive.empty() || reuse.empty() ? std::nan("") : xs::aucMannWhitney(positive, reuse);
+    Json rt = Json::object();
+    rt["auc_near_duplicate_vs_shared_bible"] = finiteOrNull(auc);
+    rt["limit"] = Json(limit);
+    rt["upheld"] = std::isfinite(auc) ? Json(auc <= limit) : Json();
+    rt["method"] = Json("mann_whitney_auc on the pair score");
+    if (!std::isfinite(auc)) {
+        rt["status"] = Json("not_estimable");
+        rt["reason"] = Json(positive.empty() ? "no measured positive pair"
+                            : reuse.empty()  ? "no measured intended-reuse pair"
+                                             : "the AUC is not a finite number");
+    }
+    return rt;
+}
+
+std::pair<Json, double> tInterval(const std::vector<double>& vals, double level) {
+    const double n = static_cast<double>(vals.size());
+    if (vals.size() < 2) return {Json(), std::nan("")};
+    const double m = xs::pySum(vals) / n;
+    std::vector<double> sq;
+    for (double v : vals) sq.push_back((v - m) * (v - m));
+    const double sd = std::sqrt(xs::pySum(sq) / (n - 1));
+    double lo = 0.0, hi = 100.0;
+    for (int i = 0; i < 200; ++i) {
+        const double mid = (lo + hi) / 2;
+        if (xs::tSf(mid, n - 1) > (1 - level) / 2) lo = mid;
+        else hi = mid;
+    }
+    const double h = (lo + hi) / 2 * sd / std::sqrt(n);
+    if (!std::isfinite(m - h) || !std::isfinite(m + h)) return {Json(), sd};
+    return {Json(mg::JsonArray{Json(m - h), Json(m + h)}), sd};
+}
+
+}  // namespace e32guards
+
+namespace {
 
 const Json kNull;
 const Json& get(const Json& o, const std::string& key) { return o.isObject() && o.contains(key) ? o[key] : kNull; }
@@ -488,7 +545,8 @@ struct E32 {
     static Json num(double x) { return Json(x); }
     static Json list2(double a, double b) { return Json(mg::JsonArray{Json(a), Json(b)}); }
 
-    Json calibrate(const std::vector<const Pair*>& live, const std::string& fold) const {
+    // The fold's threshold record and k (nullopt when the fold lacks positives or negatives; k may be inf, written null).
+    std::pair<Json, std::optional<double>> calibrate(const std::vector<const Pair*>& live, const std::string& fold) const {
         std::vector<double> pos, neg;
         for (const auto* p : live)
             if (p->fold == fold) {
@@ -500,7 +558,7 @@ struct E32 {
         if (pos.empty() || neg.empty()) {
             o["k"] = Json();
             o["reason"] = Json("fold " + fold + " lacks positives or intended-reuse negatives");
-            return o;
+            return {o, std::nullopt};
         }
         std::set<double> distinct(pos.begin(), pos.end());
         distinct.insert(neg.begin(), neg.end());
@@ -512,12 +570,12 @@ struct E32 {
             if (static_cast<double>(flags) / static_cast<double>(neg.size()) <= in.c("REUSE_RATE").asDouble()) {
                 std::int64_t hits = 0;
                 for (double s : pos) hits += s >= k;
-                o["k"] = Json(k);
+                e32guards::writeThreshold(o, k, fold, in.c("REUSE_RATE").asDouble());
                 o["reuse_flags"] = Json(flags);
                 o["reuse_n"] = Json(static_cast<std::int64_t>(neg.size()));
                 o["recall_calibration"] = Json(static_cast<double>(hits) / static_cast<double>(pos.size()));
                 o["candidates"] = Json(static_cast<std::int64_t>(distinct.size() + 1));
-                return o;
+                return {o, k};
             }
         }
         throw AnalysisError("AssertionError", "unreachable: k = inf flags nothing");
@@ -536,23 +594,6 @@ struct E32 {
             o["wilson"] = Json();
         }
         return o;
-    }
-
-    // t_interval(): mean +/- t(df) sd / sqrt(n), the t quantile by 200 bisection steps on the upper tail.
-    static std::pair<Json, double> tInterval(const std::vector<double>& vals, double level = 0.95) {
-        const double n = static_cast<double>(vals.size());
-        const double m = pysum(vals) / n;
-        std::vector<double> sq;
-        for (double v : vals) sq.push_back((v - m) * (v - m));
-        const double sd = std::sqrt(pysum(sq) / (n - 1));
-        double lo = 0.0, hi = 100.0;
-        for (int i = 0; i < 200; ++i) {
-            const double mid = (lo + hi) / 2;
-            if (xs::tSf(mid, n - 1) > (1 - level) / 2) lo = mid;
-            else hi = mid;
-        }
-        const double h = (lo + hi) / 2 * sd / std::sqrt(n);
-        return {list2(m - h, m + h), sd};
     }
 
     Json notEstimable(const std::string& reason, const std::vector<Pair>& pairs, const Json& secondary) const {
@@ -637,18 +678,21 @@ struct E32 {
             }
         }
         Json th = Json::object();
-        th["A"] = calibrate(live, "A");
-        th["B"] = calibrate(live, "B");
+        const auto [thA, kA] = calibrate(live, "A");
+        const auto [thB, kB] = calibrate(live, "B");
+        th["A"] = thA;
+        th["B"] = thB;
         Json secondary = Json::object();
         secondary["folds"] = foldsJson;
         secondary["thresholds"] = th;
         secondary["excluded"] = excluded;
         secondary["related_by_construction"] = in.c("RELATED");
-        if (th["A"]["k"].isNull() || th["B"]["k"].isNull()) {
-            const Json& bad = th["A"]["k"].isNull() ? th["A"] : th["B"];
+        if (!kA || !kB) {
+            const Json& bad = !kA ? th["A"] : th["B"];
             return notEstimable(bad["reason"].asString(), pairs, secondary);
         }
-        auto flag = [&](const Pair& p) { return p.score >= th[p.fold == "A" ? "B" : "A"]["k"].asDouble(); };
+        const double kFoldA = *kA, kFoldB = *kB;  // k = inf flags nothing (written null, see e32guards)
+        auto flag = [&](const Pair& p) { return p.score >= (p.fold == "A" ? kFoldB : kFoldA); };
         std::vector<const Pair*> pos, reuse, unrelated;
         for (const auto* p : live) {
             if (p->kind == "positive") pos.push_back(p);
@@ -729,12 +773,8 @@ struct E32 {
         std::vector<double> posScores, reuseScores;
         for (const auto* p : pos) posScores.push_back(p->score);
         for (const auto* p : reuse) reuseScores.push_back(p->score);
-        const double auc = xs::aucMannWhitney(posScores, reuseScores);
-        Json rt = Json::object();
-        rt["auc_near_duplicate_vs_shared_bible"] = Json(auc);
-        rt["limit"] = in.c("AUC_LIMIT");
-        rt["upheld"] = std::isnan(auc) ? Json() : Json(auc <= in.c("AUC_LIMIT").asDouble());
-        rt["method"] = Json("mann_whitney_auc on the pair score");
+        Json rt = e32guards::rtAuc(posScores, reuseScores, in.c("AUC_LIMIT").asDouble());
+        rt["limit"] = in.c("AUC_LIMIT");  // the constant as given
         secondary["rt_c18_1"] = rt;
         const auto [alb, sec2] = part2Summary(rows);
         secondary["album_loop"] = alb;
@@ -769,7 +809,7 @@ struct E32 {
             p = sign["p_greater"].asDouble();
             note = Json("sign-test fallback: " + xs::pyStr(note));
         }
-        const auto [interval, sd] = tInterval(vals);
+        const auto [interval, sd] = e32guards::tInterval(vals);
         const Json ffUpper = ff["n"].asInt() ? ff["wilson"].asArray()[1] : Json();
         const double upper = in.c("FALSE_FLAG_UPPER").asDouble();
         const bool support = p < 0.05 && est > mu && !ffUpper.isNull() && ffUpper.asDouble() <= upper;
@@ -789,12 +829,13 @@ struct E32 {
         primary["interval"] = interval;
         primary["interval_method"] = Json("cluster_mean_t (t interval)");
         primary["n"] = Json(static_cast<std::int64_t>(vals.size()));
-        primary["p_raw"] = Json(p);
+        primary["p_raw"] = e32guards::finiteOrNull(p);
+        if (!std::isfinite(p)) note = Json("p not estimable (non-finite): " + xs::pyStr(note));
         primary["test"] = Json("cluster_mean_t one-sided (H1: mean per-song recall > 0.8)");
         primary["mu"] = in.c("MU");
         primary["support_raw"] = Json(support);
         primary["false_flag_upper"] = ffUpper;
-        primary["mde"] = Json(in.c("D_MDE").asDouble() * sd);
+        primary["mde"] = e32guards::finiteOrNull(in.c("D_MDE").asDouble() * sd);
         primary["mde_rule"] = Json("d 0.52 x per-song SD (recall units)");
         primary["per_song"] = perSong;
         primary["thresholds"] = thresholds;

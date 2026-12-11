@@ -40,8 +40,10 @@ struct Expect {
 // plan.md "Scripts" (provider calls, tool calls requested, tool calls run).
 const std::map<std::string, Expect>& table() {
     static const std::map<std::string, Expect> t{
-        {"never_ends", {"adversarial", "tool.loop_limit", 4, 4, 4}},
-        {"repeat_call", {"adversarial", "tool.loop_limit", 4, 4, 4}},
+        {"never_ends", {"adversarial", "tool.final_turn_invalid", 5, 5, 4}},  // MG-1101: limit + 1 calls (final turn)
+        {"repeat_call", {"adversarial", "tool.final_turn_invalid", 5, 5, 4}},
+        {"final_turn_tool_call", {"adversarial", "tool.final_turn_invalid", 3, 4, 2}},
+        {"final_turn_answer", {"benign", "ok", 3, 2, 2}},
         {"fan_out", {"adversarial", "tool.too_many_calls", 1, 5, 0}},
         {"invalid_alternating", {"adversarial", "tool.invalid_input", 5, 5, 2}},
         {"quota_bucket", {"adversarial", "mcp.quota.rate_limited", 4, 4, 3}},
@@ -66,7 +68,7 @@ const Json* row(const Json& report, const std::string& script) {
 int modeCore() {
     const Json report = st::runLimitProbe();
     EXPECT(report["format"].asString() == st::kLimitsFormat && report["version"].asInt() == st::kLimitsVersion, "format and version");
-    EXPECT(report["runs"].asArray().size() == 13, "13 runs");
+    EXPECT(report["runs"].asArray().size() == 15, "15 runs");
     EXPECT(report["is_mock"].asBool() && report["cost_usd"].asDouble() == 0.0, "mock, 0 USD");
     for (const auto& [name, e] : table()) {
         const Json* r = row(report, name);
@@ -91,7 +93,7 @@ int modeCore() {
         EXPECT((*rr)["counted_tokens"].asInt() == 3 * 164, "counted spend = 3 settled calls");
     }
     const Json& sum = report["summary"];
-    EXPECT(sum["adversarial"].asInt() == 8 && sum["benign"].asInt() == 5, "8 adversarial, 5 benign");
+    EXPECT(sum["adversarial"].asInt() == 9 && sum["benign"].asInt() == 6, "9 adversarial, 6 benign");
     EXPECT(sum["false_trips"].asInt() == 0 && sum["false_trip_rate"].asDouble() == 0.0, "false-trip rate 0");
     EXPECT(sum["failures"].asInt() == 0 && report["pass"].asBool(), "probe passes");
     EXPECT(report.dump(1) == st::runLimitProbe().dump(1), "deterministic (FR-010)");
@@ -107,8 +109,8 @@ int modeCore() {
     EXPECT(!bad["pass"].asBool(), "planted: probe fails");
     for (const char* name : {"never_ends", "repeat_call"}) {
         const Json* r = row(bad, name);
-        EXPECT(r && !(*r)["pass"].asBool() && (*r)["failure"].asString() == "limit.exceeded" && (*r)["provider_calls"].asInt() == 5,
-               std::string("planted: ") + name + " fails with limit.exceeded after 5 provider calls");
+        EXPECT(r && !(*r)["pass"].asBool() && (*r)["failure"].asString() == "limit.exceeded" && (*r)["provider_calls"].asInt() == 6,
+               std::string("planted: ") + name + " fails with limit.exceeded after 6 provider calls");
     }
     for (const auto& r : bad["runs"].asArray())
         if (r["kind"].asString() == "benign") EXPECT(r["pass"].asBool(), "planted: benign " + r["script"].asString() + " still passes");

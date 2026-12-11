@@ -20,8 +20,10 @@ mg_add_oracle_target(mg_oracle_metric_family SOURCES
 set(MG_FF "${CMAKE_CURRENT_SOURCE_DIR}/oracles/fileformat")
 set(MG_FF_JSON "${CMAKE_CURRENT_SOURCE_DIR}/oracles/metric_family/json.cpp")
 mg_add_oracle_target(mg_oracle_smf SOURCES "${MG_FF}/smf_main.cpp" "${MG_FF}/production.cpp" "${MG_FF}/smf.cpp"
-    "${MG_FF}/sha256.cpp" "${MG_FF}/pyval.cpp" "${MG_FF_JSON}")
+    "${MG_FF}/tuples.cpp" "${MG_FF}/sha256.cpp" "${MG_FF}/pyval.cpp" "${MG_FF_JSON}")
 mg_add_oracle_target(mg_oracle_tempo_map SOURCES "${MG_FF}/tempo_map_main.cpp" "${MG_FF_JSON}")
+# MG-1068: independent check of MIDI files composed from first-sketch recipes (hand-written expectations).
+mg_add_oracle_target(mg_oracle_recipe SOURCES "${MG_FF}/recipe_main.cpp" "${MG_FF}/smf.cpp" "${MG_FF_JSON}")
 mg_add_oracle_target(mg_oracle_visual SOURCES "${MG_FF}/visual_main.cpp" "${MG_FF}/smf.cpp" "${MG_FF}/wav.cpp"
     "${MG_FF}/sha256.cpp" "${MG_FF}/pyval.cpp" "${MG_FF_JSON}")
 mg_add_oracle_target(mg_oracle_bundle SOURCES "${MG_FF}/bundle_main.cpp" "${MG_FF}/smf.cpp" "${MG_FF}/wav.cpp"
@@ -33,6 +35,21 @@ target_link_libraries(mg_oracle_planted_link PRIVATE mg_core)
 mg_add_oracle_target(mg_oracle_planted_include LIST planted EXCLUDE_FROM_ALL SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/oracles/planted/include_case/planted_include.cpp")
 target_include_directories(mg_oracle_planted_include PRIVATE "${PROJECT_SOURCE_DIR}/include")
+# MG-1047 (R8F33): planted cases of the strict-folder rules (forbidden header name, shared constant, no PROTOCOL.md).
+mg_add_oracle_target(mg_oracle_planted_header_name LIST planted EXCLUDE_FROM_ALL SOURCES
+    "${CMAKE_CURRENT_SOURCE_DIR}/oracles/planted/strict_header/planted_header.cpp")
+mg_add_oracle_target(mg_oracle_planted_constant LIST planted EXCLUDE_FROM_ALL SOURCES
+    "${CMAKE_CURRENT_SOURCE_DIR}/oracles/planted/strict_constant/planted_constant.cpp")
+mg_add_oracle_target(mg_oracle_planted_no_protocol LIST planted EXCLUDE_FROM_ALL SOURCES
+    "${CMAKE_CURRENT_SOURCE_DIR}/oracles/planted/strict_noprotocol/planted_noprotocol.cpp")
+# MG-1049 (R8F34): planted case of the theory header-name rule (a strict folder includes a key_estimate.h stub).
+mg_add_oracle_target(mg_oracle_planted_theory_header LIST planted EXCLUDE_FROM_ALL SOURCES
+    "${CMAKE_CURRENT_SOURCE_DIR}/oracles/planted/strict_theory_header/planted_theory_header.cpp")
+# MG-1148: planted NE5' endpoint variant (links mg_core and includes a product header).
+mg_add_oracle_target(mg_oracle_planted_ne5 LIST planted EXCLUDE_FROM_ALL SOURCES
+    "${CMAKE_CURRENT_SOURCE_DIR}/oracles/planted/ne5_link/planted_ne5.cpp")
+target_link_libraries(mg_oracle_planted_ne5 PRIVATE mg_core)
+target_include_directories(mg_oracle_planted_ne5 PRIVATE "${PROJECT_SOURCE_DIR}/include")
 
 add_test(NAME governance.oracle_independence COMMAND ${CMAKE_COMMAND}
     "-DCHECK=${PROJECT_SOURCE_DIR}/cmake/OracleIndependence.cmake"
@@ -42,7 +59,7 @@ add_test(NAME governance.oracle_independence COMMAND ${CMAKE_COMMAND}
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/oracle_independence"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/oracles/OracleIndependenceTest.cmake")
 set_tests_properties(governance.oracle_independence PROPERTIES TIMEOUT 300
-    PASS_REGULAR_EXPRESSION "oracle independence test: real list clean, 3/3 planted cases detected")
+    PASS_REGULAR_EXPRESSION "oracle independence test: real list clean, 8/8 planted cases detected")
 
 add_test(NAME governance.r6_oracle_metric_family_parity COMMAND ${CMAKE_COMMAND}
     "-DORACLE=$<TARGET_FILE:mg_oracle_metric_family>" "-DTOOL=$<TARGET_FILE:mg_core_tests>" -DPROGRAM=metric_tool
@@ -75,5 +92,22 @@ set_tests_properties(governance.r6_oracle_smf_parity PROPERTIES TIMEOUT 600
     FIXTURES_REQUIRED "production_midi_pkg;visual_feed_pkg;cli_bundle"
     PASS_REGULAR_EXPRESSION "oracle smf parity: 23/23 cases")
 
+# MG-1037 (Round 8 F11-1): SMF oracle contract. Hand-typed byte fixtures (contract/hex, pinned contract/mid and
+# manifest.sha256), hand-written expected outputs, planted wrong expectations and a fixed-seed mutation run; refusals
+# name offset, track and status; S-1 note tuples at 480 PPQ with flags. No product code involved.
+add_test(NAME oracle.smf_contract COMMAND ${CMAKE_COMMAND}
+    "-DSMF=$<TARGET_FILE:mg_oracle_smf>" "-DFF=${MG_FF}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/oracle_smf_contract"
+    -P "${MG_FF}/SmfContract.cmake")
+# Judged by its exit code (the driver stops with FATAL_ERROR on any failure), so no test-honesty reason is needed.
+set_tests_properties(oracle.smf_contract PROPERTIES TIMEOUT 300)
+
 # MG-863 (R6-287): statistics, ranking and small oracles in C++ (target mg_oracle_stats and its tests).
 include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/stats/Register.cmake")
+# MG-1047 (R8F33): independent statistics methods oracle (mg_oracle_stats_methods) and oracle.stats_methods_contract.
+include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/stats_methods/Register.cmake")
+# MG-1049 (R8F34): independent theory oracle (mg_oracle_theory) and oracle.theory_contract.
+include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/theory/Register.cmake")
+# MG-1102: independent locked-material and edit-cost oracle (O2/O3, S-6 cases G01-G22) and its contract test.
+include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/lock/Register.cmake")
+# MG-1148: independent NE5' endpoint (mg_oracle_ne5), ne5.link_check and ne5.independent_multiset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/ne5/Register.cmake")

@@ -34,6 +34,16 @@ struct PlantOptions {
 class PipelineRoot {
 public:
     PipelineRoot(const Bins& bins, std::vector<std::string> ids, Deps deps = {}, PlantOptions opt = {});
+    // MG-1200: adopts a copy of an already planted root (`templateRoot`, the `root` folder of an earlier planting)
+    // instead of planting: the copy goes into a new unique temporary folder (file modification times kept), is refused
+    // when the template holds an absolute .git path (a worktree `.git` file, objects/info/alternates), and must match
+    // the template's freeze manifest hash (sha256 of scripts/experiments/frozen.json) and `git rev-parse HEAD`;
+    // otherwise error() names the difference. The copy is owned and removed like a planted root.
+    static std::unique_ptr<PipelineRoot> adoptCopy(const Bins& bins, const fs::path& templateRoot);
+    // MG-1200: copies root() to `to` (modification times kept); false and `error` on failure.
+    bool copyRootTo(const fs::path& to, std::string& error) const;
+    // MG-1200: sha256 of scripts/experiments/frozen.json under `root` ("" when missing).
+    static std::string freezeManifestHash(const fs::path& root);
     ~PipelineRoot();
     PipelineRoot(const PipelineRoot&) = delete;
     PipelineRoot& operator=(const PipelineRoot&) = delete;
@@ -61,6 +71,8 @@ public:
     const Bins& bins() const { return bins_; }
 
 private:
+    struct AdoptTag {};
+    PipelineRoot(const Bins& bins, AdoptTag);
     void plant();
     const Bins& bins_;
     std::vector<std::string> ids_;

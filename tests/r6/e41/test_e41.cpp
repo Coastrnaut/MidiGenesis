@@ -451,7 +451,7 @@ MG_TEST_MAIN_ARGS(r6_e41, int argc, char** argv) {
                  "registered mode refuses test overrides: " + reg.env.brief());
     }
     {
-        // condition 10: a catalog command without its required `id` (src/cli/studio_catalog.cpp); `runs` and
+        // condition 10: a catalog command without its required `id` (src/cli/studio/studio_catalog.cpp); `runs` and
         // `counterexample` are optional (old defaults [] and {})
         he::Run run(a, work / "missing-key", "E41", "r7-e41");
         const long long help = run.studio({"--help"}, he::Exit::of(0), ok("{\"commands\": [{\"name\": \"validity metamorphic\"}]}"));

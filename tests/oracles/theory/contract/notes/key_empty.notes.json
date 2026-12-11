@@ -1,0 +1,22 @@
+{
+ "schema": "mg.theory.notes/1",
+ "passage_id": "key_empty",
+ "ppq": 480,
+ "meter": [
+  4,
+  4
+ ],
+ "voices": [
+  {
+   "name": "S",
+   "range": [
+    0,
+    127
+   ],
+   "notes": []
+  }
+ ],
+ "key": null,
+ "chords": [],
+ "phrase_ends": []
+}

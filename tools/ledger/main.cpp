@@ -13,12 +13,22 @@
 //                                 once every recorded NEW is replaced by its OLD; experiment registration is refused
 //   mg_ledger [--root DIR] registration-unchanged --base REV [--head REV]   frozen.json, every file it pins and the
 //                                 deviation logs are byte-identical between REV and HEAD (run after a folder move)
+//   mg_ledger [--root DIR] registration-paths   print the registration paths at HEAD, one per line (MG-1184; read
+//                                 only; exit 2 when the list is empty)
 //   mg_ledger [--root DIR] lint [--before FILE | --base REV] [--from N] [--no-frozen]
 //   mg_ledger [--root DIR] extend --round N [--dry-run] [--baseline-rev REV] [--manifest P]
 //                                 [--write-manifest | --check-manifest]
 //   mg_ledger [--root DIR] current ID        set the active feature
 //   mg_ledger [--root DIR] real ID STATE [--note T] [--evidence FILE] [--kind K]   real-validation sub-gate state
 //   mg_ledger [--root DIR] summary           state counts and planned, not appended ids
+//   mg_ledger [--root DIR] backlog [--state S]   the open features with predecessors and labels (CR-19, backlog.h)
+//                                 --recordable: ids recordable under the open start labels (MG-1143, backlog.h)
+//   mg_ledger [--root DIR] allocate [--count N] | --apply --name T --slug S --deps L --scope T --acceptance T --note T
+//                                 the next free MG id; dry run by default (CR-19, backlog.h)
+//   mg_ledger [--root DIR] spec-history map|show|verify|audit ...   reachable spec history (MG-1003, spec_history.h)
+//   mg_ledger [--root DIR] spec-lifecycle status|plan|dry-run|apply ...   feature lifecycle, staged spec deletion
+//                                                                   (MG-1086, spec_lifecycle.h; apply needs an owner
+//                                                                   authorization record, refused otherwise)
 //
 // Exit codes: 0 ok / valid, 1 violations or an internal error (nothing on stdout, reason on stderr), 2 usage error
 // (and the exit codes 2 of lint and extend). Environment: MG_LEDGER_PATH, MG_PLAN_PATH, MG_ID_MAP_PATH;
@@ -26,6 +36,7 @@
 // HEAD (tests only).
 // Option parsing follows argparse for the documented spellings (`--opt VALUE`, `--opt=VALUE`, options between
 // positionals); argparse's prefix abbreviations are not reproduced (plan A3).
+#include "backlog.h"
 #include "commands.h"
 #include "ledger.h"
 #include "output.h"
@@ -33,6 +44,8 @@
 #include "repath.h"
 #include "part4_cli.h"
 #include "reports_cli.h"
+#include "spec_history.h"
+#include "spec_lifecycle.h"
 #include "text.h"
 #include "validate.h"
 
@@ -56,9 +69,14 @@ int usage(const std::string& why) {
                          "       mg_ledger [--root DIR] wording ID --note TEXT\n"
                          "       mg_ledger [--root DIR] repath --from OLD --to NEW --note TEXT\n"
                          "       mg_ledger [--root DIR] registration-unchanged --base REV [--head REV]\n"
+                         "       mg_ledger [--root DIR] registration-paths\n"
                          "       mg_ledger [--root DIR] lint [--before FILE | --base REV] [--from N] [--no-frozen]\n"
                          "       mg_ledger [--root DIR] extend --round N [--dry-run] [--baseline-rev REV] [--manifest P]"
-                         " [--write-manifest | --check-manifest]\n", why.c_str());
+                         " [--write-manifest | --check-manifest]\n"
+                         "       mg_ledger [--root DIR] backlog [--state S | --write | --check] [--out FILE]\n"
+                         "       mg_ledger [--root DIR] backlog --recordable [--open-labels LIST] [--json]\n"
+                         "       mg_ledger [--root DIR] allocate [--count N] [--apply --name T --slug S --deps LIST"
+                         " --scope T --acceptance T --note T [--phase T] [--manifest P]]\n", why.c_str());
     return 2;
 }
 
@@ -215,6 +233,16 @@ int runCommand(const std::string& cmd, const std::vector<std::string>& rest, con
         if (!base) return usage("registration-unchanged: the following arguments are required: --base");
         return cmdRegistrationUnchanged(paths, *base, opt(*p, "--head").value_or("HEAD"));
     }
+    if (cmd == "registration-paths") {  // MG-1184: read-only print for mg_repo_check round-wording
+        if (!rest.empty()) return usage("registration-paths takes no arguments");
+        const std::vector<std::string> reg = registrationPaths(paths.root, "HEAD");
+        if (reg.empty()) {
+            std::fprintf(stderr, "mg_ledger: registration-paths: the list is empty\n");
+            return 2;
+        }
+        for (const auto& r : reg) std::printf("%s\n", r.c_str());
+        return 0;
+    }
     if (cmd == "lint") {
         auto p = parseSub(rest, {"--before", "--base", "--from"}, {"--no-frozen"}, 0, why);
         if (!p) return usage("lint: " + why);
@@ -266,6 +294,10 @@ int runCommand(const std::string& cmd, const std::vector<std::string>& rest, con
         if (auto k = opt(*p, "--kind")) a.kind = *k;
         return cmdReal(paths, a);
     }
+    if (cmd == "spec-history") return cmdSpecHistory(paths, rest);  // MG-1003
+    if (cmd == "spec-lifecycle") return cmdSpecLifecycle(paths, rest);  // MG-1086
+    if (cmd == "backlog") return cmdBacklog(paths, rest);    // CR-19
+    if (cmd == "allocate") return cmdAllocate(paths, rest);  // CR-19
     if (cmd == "summary") {  // MG-870
         auto p = parseSub(rest, {}, {}, 0, why);
         if (!p) return usage("summary: " + why);
@@ -303,7 +335,7 @@ int main(int argc, char** argv) {
         if (rest.size() != 2) return usage("roundtrip needs IN and OUT");
         return cmdRoundtrip(rest[0], rest[1]);
     }
-    static const std::set<std::string> kCommands = {"record", "set", "wording", "repath", "registration-unchanged", "lint", "extend", "current", "real", "summary"};
+    static const std::set<std::string> kCommands = {"record", "set", "wording", "repath", "registration-unchanged", "registration-paths", "lint", "extend", "current", "real", "summary", "spec-history", "spec-lifecycle", "backlog", "allocate"};
     if (!kCommands.count(cmd)) return usage("unknown command " + cmd);
     auto paths = mgledger::resolvePaths(root);
     if (!paths) return internalError("no repository root (no .git above the working directory); use --root");

@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 138
+Catalog version: mg.studio.catalog/1 minor 140
 
-Commands: 138. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 140. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -1251,7 +1251,7 @@ Output schema (`result`):
 
 ## studio consent show
 
-the consent records of the song for the provider scopes mock and replay
+the consent records of the song for the provider scopes mock and replay, and the provider grants of the per-user consent store
 
 - Side effect: read
 - Needs: consent no, budget no, base revision none, persistent project no
@@ -1294,10 +1294,41 @@ Output schema (`result`):
         "type": "object"
       },
       "type": "array"
+    },
+    "provider_grants": {
+      "items": {
+        "properties": {
+          "actor": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "recorded_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "destination",
+          "model",
+          "actor",
+          "recorded_at"
+        ],
+        "type": "object"
+      },
+      "type": "array"
     }
   },
   "required": [
-    "consents"
+    "consents",
+    "provider_grants"
   ],
   "type": "object"
 }
@@ -1305,7 +1336,7 @@ Output schema (`result`):
 
 ## studio consent record
 
-record consent for one provider scope; only with --i-agree (non-interactive, stored in the song)
+record consent for one provider scope; only with --i-agree (non-interactive, stored in the per-user consent store for this song)
 
 - Side effect: write
 - Needs: consent no, budget no, base revision none, persistent project yes
@@ -3748,6 +3779,10 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "findings": {
+      "description": "MG-1055: add located findings (midigenesis.findings/1)",
+      "type": "boolean"
+    },
     "plan": {
       "description": "the song's MGL plan (.mgl or MGL .json)",
       "maxLength": 4096,
@@ -3782,6 +3817,10 @@ Output schema (`result`):
         "type": "string"
       },
       "type": "array"
+    },
+    "findings": {
+      "description": "with --findings: midigenesis.findings/1 {schema, counts, findings}",
+      "type": "object"
     },
     "inputs": {
       "description": "plan and brief: {file, sha256}",
@@ -11084,7 +11123,7 @@ the MG-725 fixture manifest check from C++ (validity.py `theory check` problems;
 
 Examples:
 
-- `studio theory fixtures check --root {outdir}/missing --json` -> exit 3: a root without the committed fixtures is studio.io.inputs
+- `studio theory fixtures check --root {outdir}/missing --definitions {outdir}/definitions.md --json` -> exit 3: a root without the committed fixtures is studio.io.inputs
 
 Parameter schema:
 
@@ -11092,12 +11131,18 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "definitions": {
+      "description": "required (--definitions FILE): the frozen version 1 theory definitions",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
     "no_regenerate": {
       "description": "check the committed files only (no regeneration of the dev and test splits)",
       "type": "boolean"
     },
     "root": {
-      "description": "repository root holding tests/r6/theory/fixtures and the frozen definitions (default: the working directory)",
+      "description": "repository root holding tests/r6/theory/fixtures (default: the working directory)",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
@@ -11192,7 +11237,7 @@ the frozen theory definitions check from C++ (validity.py `theory check-definiti
 
 Examples:
 
-- `studio theory fixtures check-definitions --root {outdir}/missing --json` -> exit 3: a root without the frozen definitions is studio.io.inputs
+- `studio theory fixtures check-definitions --root {outdir}/missing --definitions {outdir}/definitions.md --json` -> exit 3: a root without the version 1 manifest is studio.io.inputs
 
 Parameter schema:
 
@@ -11200,8 +11245,14 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "definitions": {
+      "description": "required (--definitions FILE): the frozen version 1 theory definitions",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
     "root": {
-      "description": "repository root holding the frozen definitions and the version 1 manifest (default: the working directory)",
+      "description": "repository root holding the version 1 manifest (default: the working directory)",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
@@ -11296,7 +11347,7 @@ the MG-725 version 1 dev files and manifest from C++ under --out (validity.py `t
 
 Examples:
 
-- `studio theory fixtures write-manifest --root {outdir}/missing --out {outdir} --json` -> exit 3: a root without the existing manifest is studio.io.inputs
+- `studio theory fixtures write-manifest --root {outdir}/missing --definitions {outdir}/definitions.md --out {outdir} --json` -> exit 3: a root without the existing manifest is studio.io.inputs
 
 Parameter schema:
 
@@ -11304,6 +11355,12 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "definitions": {
+      "description": "required (--definitions FILE): the frozen version 1 theory definitions",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
     "out": {
       "description": "existing folder; dev files under <out>/dev/, the manifest as <out>/manifest.json",
       "maxLength": 4096,
@@ -11315,7 +11372,7 @@ Parameter schema:
       "type": "boolean"
     },
     "root": {
-      "description": "repository root holding the existing manifest and the frozen definitions (default: the working directory)",
+      "description": "repository root holding the existing manifest (default: the working directory)",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
@@ -15474,6 +15531,242 @@ Output schema (`result`):
 }
 ```
 
+## studio listen packet
+
+experimental research command: the blind listening packet of b5 Revision 3 (draw, excerpts, WAVs, sheet) with the key outside the folder
+
+- Side effect: write
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio listen packet --config lp-config.json --packet {outdir}/holdout/packet --key-dir {outdir}/key --bin-manifest bin-manifest.txt --build-branch round8/integ --build-commit 0123456789ab --json` -> exit 7: a forbidden folder in any path is refused before anything is read (listen.forbidden_path)
+- `studio listen packet --json` -> exit 2: the paths are required
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "bin_manifest": {
+      "description": "MG-1012 release-folder manifest that must list this executable's sha256",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "branch": {
+      "description": "unused: the packet depends on no song",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "build_branch": {
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "build_commit": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "config": {
+      "description": "lp-config.json (pairs, lanes, seeds, renderer, limitation and report files)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "key_dir": {
+      "description": "the key folder, outside the packet folder",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "packet": {
+      "description": "the listener folder (must be empty or absent)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "renderer": {
+      "enum": [
+        "fluidsynth",
+        "osc"
+      ],
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "config_sha256": {
+      "type": "string"
+    },
+    "draw_seed": {
+      "type": "integer"
+    },
+    "duplicates_dropped": {
+      "type": "integer"
+    },
+    "key_sha256": {
+      "type": "string"
+    },
+    "label": {
+      "type": "string"
+    },
+    "lanes_present": {
+      "type": "integer"
+    },
+    "mapping_sha256": {
+      "type": "string"
+    },
+    "o_on_side_a": {
+      "type": "integer"
+    },
+    "order_seed": {
+      "type": "integer"
+    },
+    "packet_id": {
+      "type": "string"
+    },
+    "packet_manifest_sha256": {
+      "type": "string"
+    },
+    "part_a_n": {
+      "type": "integer"
+    },
+    "part_b_n": {
+      "type": "integer"
+    },
+    "renderer": {
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.listen.packet/1"
+      ],
+      "type": "string"
+    },
+    "selection_sha256": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "label",
+    "packet_id",
+    "selection_sha256",
+    "mapping_sha256",
+    "key_sha256",
+    "packet_manifest_sha256"
+  ],
+  "type": "object"
+}
+```
+
+## studio listen unblind
+
+experimental research command: join a locked listening sheet with the key; counts only (no test statistic)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio listen unblind --packet-id lp1-0123456789abcdef --key-dir {outdir}/holdout/key --sheet sheet.csv --locked-sha256 0000000000000000000000000000000000000000000000000000000000000000 --json` -> exit 7: a forbidden folder in any path is refused before anything is read (listen.forbidden_path)
+- `studio listen unblind --json` -> exit 2: the packet id, key folder, sheet and locked sha256 are required
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "unused: unblinding depends on no song",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "key_dir": {
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "locked_sha256": {
+      "description": "the sheet sha256 research locked before unblinding",
+      "maxLength": 64,
+      "minLength": 64,
+      "type": "string"
+    },
+    "of_record": {
+      "description": "refuse anything but an owner-run sheet",
+      "type": "boolean"
+    },
+    "packet_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "sheet": {
+      "description": "the returned sheet.csv (sheet v2)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "counts_sha256": {
+      "type": "string"
+    },
+    "label": {
+      "type": "string"
+    },
+    "packet_id": {
+      "type": "string"
+    },
+    "results_sha256": {
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.listen.unblind/1"
+      ],
+      "type": "string"
+    },
+    "synthetic": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "label",
+    "synthetic",
+    "packet_id"
+  ],
+  "type": "object"
+}
+```
+
 ## studio smf dump
 
 the events of a Standard MIDI File as smf.py reads them (tracks, events, ppq; --notes, --maps for notes and tempo/metre maps)
@@ -16760,7 +17053,7 @@ regenerate the frozen prompt attribute sidecars by rule r6-attr-1 and compare th
 
 Examples:
 
-- `studio corpus attributes --root {outdir} --json` -> exit 3: a root without the prompt sets is studio.io.corpus
+- `studio corpus attributes --root {outdir} --json` -> exit 2: without --tuning-prompts, --holdout-prompts and --preregistration is studio.usage.input_missing
 - `studio corpus attributes --write --json` -> exit 2: --write is refused: the sidecars are frozen
 
 Parameter schema:
@@ -16777,6 +17070,18 @@ Parameter schema:
       "maxItems": 0,
       "type": "array"
     },
+    "holdout_prompts": {
+      "description": "required (--holdout-prompts FILE): the holdout prompt set",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "preregistration": {
+      "description": "required (--preregistration FILE): the preregistration record holding holdout_sha256",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
     "root": {
       "description": "the repository root the corpus paths are relative to (default .)",
       "maxLength": 4096,
@@ -16785,6 +17090,12 @@ Parameter schema:
     },
     "sources": {
       "description": "the source list (default <root>/scripts/experiments/corpus_sources.json)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "tuning_prompts": {
+      "description": "required (--tuning-prompts FILE): the tuning prompt set",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
@@ -16863,7 +17174,7 @@ the MGL diagnostic taxonomy of the recorded attempts (MG-739): codes, locators a
 
 Examples:
 
-- `studio corpus taxonomy --root {outdir} --json` -> exit 5: a root without a source list is studio.validation.corpus.source
+- `studio corpus taxonomy --root {outdir} --p1 none --json` -> exit 5: a root without a source list is studio.validation.corpus.source
 - `studio corpus taxonomy --check --json` -> exit 2: --check without --json-out or --md is studio.usage.corpus
 
 Parameter schema:
@@ -16901,13 +17212,13 @@ Parameter schema:
       "type": "boolean"
     },
     "p1": {
-      "description": "the P1 results file (default <root>/docs/lab/p1/RESULTS.md) or none",
+      "description": "required (--p1 FILE|none): the P1 results file, or none for no P1 rows",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
     },
     "registry": {
-      "description": "the diagnostic registry (default <root>/docs/mgl/grammar/diagnostics.json)",
+      "description": "the diagnostic registry (default <root>/resources/mgl/diagnostics.json)",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
@@ -17012,7 +17323,7 @@ verify the unsealed holdout set in tests/fixtures/r6/holdout against sealed.sha2
 
 Examples:
 
-- `studio corpus holdout-verify --root {outdir} --json` -> exit 3: a root without sealed.sha256 is studio.io.corpus
+- `studio corpus holdout-verify --root {outdir} --evidence-build {outdir}/evidence-build.json --json` -> exit 3: a root without sealed.sha256 is studio.io.corpus
 
 Parameter schema:
 
@@ -17027,6 +17338,12 @@ Parameter schema:
       },
       "maxItems": 0,
       "type": "array"
+    },
+    "evidence_build": {
+      "description": "required (--evidence-build FILE): the evidence-build record whose source_commit the unseal record must name",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
     },
     "root": {
       "description": "the repository root the corpus paths are relative to (default .)",
@@ -18101,7 +18418,8 @@ Examples:
 - `studio stats power --params {"design": {"test": "retrodesign", "true_effect": 0.2, "se": 0.1}} --json` -> exit 0: Gelman-Carlin power, type S and type M of a design
 - `studio stats power --params {"units_text": "n = 24 songs, Wilcoxon signed-rank, one-sided alpha 0.05, d 0.6", "searches": false} --reps 2000 --json` -> exit 0: sizes an entry's units text as the freeze gate does
 - `studio stats power --params {"design": {"test": "ttest", "n": 3}} --json` -> exit 2: an unknown design test is refused
-- `studio stats power --entry E-x --json` -> exit 2: an entry id that is not E-NN is refused
+- `studio stats power --entry E-x --experiments {outdir}/experiments.md --json` -> exit 2: an entry id that is not E-NN is refused
+- `studio stats power --entry E02 --json` -> exit 2: the entry form without --experiments is studio.usage.input_missing
 
 Parameter schema:
 
@@ -18122,7 +18440,7 @@ Parameter schema:
       "type": "string"
     },
     "experiments": {
-      "description": "entry form only (--experiments): the experiments file, default docs/lab/round6/experiments-r6.md (read only)",
+      "description": "entry form only, required there (--experiments FILE): the experiments table (read only)",
       "type": "string"
     },
     "reps": {

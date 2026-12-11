@@ -6,17 +6,30 @@
 // Switching keeps the musical position and the play state, happens at a transport boundary (stop -> load -> seek ->
 // play), reuses rendered audio of exactly the same material, never leaves the old side sounding (external: safe reset
 // before the other side's first note), refuses stale material after invalidate, and the panel drives it by keyboard.
+// MG-1073 (R8F20-AC03, UI part; the core part is MG-1072's core.audition_align): a start bar puts both sides (different
+// tempo maps) at that bar's first beat; a switch releases the outgoing side's sounding notes before the other side
+// starts (MOCK port log); Stop releases every note, sends all-notes-off on every channel of the pair and returns to the
+// start bar; Cancel unloads the pair (play refused with ab.not_loaded, "cleared"); a start bar beyond the end is
+// refused and the previous bar kept; the panel's Start at bar, Stop and Cancel preview controls (Escape) and the
+// compare dock's side A choice. [LOGICAL]/[MOCK] only; no listening is claimed.
 #include "mg_test_main.h"
 #include <QCryptographicHash>
+#include <QLabel>
 #include <QPushButton>
 #include <QSignalSpy>
 #include <QtTest>
 #include <algorithm>
 #include <memory>
 
+#include <QComboBox>
+#include <QSpinBox>
+
 #include "ab_audition_controller.h"
 #include "ab_audition_panel.h"
 #include "accessible_naming.h"
+#include "compare_dock.h"
+#include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/midi/output_schedule.h"
 #include "midigenesis/qt/midi_devices.h"
 #include "midigenesis/qt/transport.h"
@@ -55,6 +68,44 @@ Composition candidateOf(const Composition& a) {
     b.tracks[0].program = 34;                         // replaced by A's for the audition
     return b;
 }
+
+// MG-1073: 8 bars of quarter notes (bass channel 1, lead channel 0) at 120 BPM.
+Composition longSong() {
+    Composition c;
+    c.title = "Aligned";
+    Track bass;
+    bass.id = c.allocateId();
+    bass.name = "Bass";
+    bass.channel = 1;
+    Track lead;
+    lead.id = c.allocateId();
+    lead.name = "Lead";
+    for (int i = 0; i < 32; ++i) {
+        bass.notes.push_back({c.allocateId(), Tick(i) * 480, 400, 40 + i % 5, 90});
+        lead.notes.push_back({c.allocateId(), Tick(i) * 480, 400, 72 + i % 3, 90});
+    }
+    c.tracks = {bass, lead};
+    return c;
+}
+
+// The candidate: other notes and another tempo map (90 BPM from the start).
+Composition slowerCandidate(const Composition& a) {
+    Composition b = a;
+    b.timeMap.setTempo(0, 90.0);
+    for (auto& n : b.tracks[1].notes) n.pitch += 5;
+    return b;
+}
+
+// Within the first beat of the bar (0.1 ms of slack: the player's position is sample-quantized, far below a tick).
+bool atBarStart(const Composition& c, double seconds, int bar1) {
+    const auto pos = c.timeMap.positionAtSeconds(seconds + 1e-4);
+    return pos.bar + 1 == bar1 && pos.beat == 0;
+}
+
+int statusOf(std::uint32_t m) { return int(m & 0xF0u); }
+int channelOf(std::uint32_t m) { return int(m & 0x0Fu); }
+int data1(std::uint32_t m) { return int((m >> 8) & 0x7Fu); }
+int data2(std::uint32_t m) { return int((m >> 16) & 0x7Fu); }
 
 std::string pcmHash(const QByteArray& pcm) { return QCryptographicHash::hash(pcm, QCryptographicHash::Sha256).toHex().toStdString(); }
 
@@ -209,6 +260,250 @@ private slots:
         QVERIFY(panel.findChild<QPushButton*>("abAuditionHearB")->isChecked());
         QTest::keyClick(toggle, Qt::Key_Space);
         QCOMPARE(ab.active(), AbSide::A);
+    }
+
+    // MG-1073 in-app: start bar, aligned switch, stop to the start bar, refusal, cancel.
+    void alignedStartSwitchStopCancel() {
+        qt::TransportService t(false);
+        AbAuditionController ab(&t);
+        const Composition a = longSong(), b = slowerCandidate(a);
+        QCOMPARE(ab.stateWord(), QString("not loaded"));
+        QCOMPARE(ab.setStartBar(5).error().code, std::string("ab.not_loaded"));
+        QVERIFY(ab.load(a, b, {}, "tokA", "candB").ok());
+        QCOMPARE(ab.stateWord(), QString("stopped"));
+        QCOMPARE(ab.startBar(), 1);
+        QVERIFY(ab.setStartBar(5).ok());
+        QCOMPARE(ab.startBar(), 5);
+        QVERIFY(ab.play().ok());
+        QCOMPARE(ab.stateWord(), QString("playing"));
+        QVERIFY2(atBarStart(ab.pair()->a, ab.position(), 5), qPrintable(QString::number(ab.position())));
+        // Switch: B continues at the same bar and beat through its own (slower) tempo map; the plan's releases are
+        // the outgoing side's sounding notes (bass and lead at bar 5 beat 1).
+        const std::vector<const Composition*> sides{&ab.pair()->a, &ab.pair()->b};
+        const auto plan = exporter::planAlignedAudition(sides, 5).take();
+        const auto sw = exporter::planAlignedSwitch(plan, sides, 0, 1, ab.position(), true).take();
+        QVERIFY(ab.switchTo(AbSide::B).ok());
+        QCOMPARE(ab.lastReleaseCount(), int(sw.release.size()));
+        QCOMPARE(ab.lastReleaseCount(), 2);
+        QVERIFY2(atBarStart(ab.pair()->b, ab.position(), 5), qPrintable(QString::number(ab.position())));
+        QVERIFY(std::abs(ab.position() - plan.originSeconds[1]) < 1e-3);  // sample-quantized player position
+        QVERIFY(std::abs(plan.originSeconds[1] - plan.originSeconds[0]) > 1.0);  // different tempo maps
+        // Switching to the side already playing releases nothing and restarts nothing.
+        const std::size_t ev = t.events().size();
+        QVERIFY(ab.switchTo(AbSide::B).ok());
+        QCOMPARE(t.events().size(), ev);
+        // Stop: every note released, all-notes-off on every channel of the pair, back to the start bar.
+        const auto st = exporter::planAlignedStop(plan, sides, 1, ab.position()).take();
+        ab.stop();
+        QCOMPARE(ab.stateWord(), QString("stopped"));
+        QVERIFY(!t.isPlaying());
+        QCOMPARE(ab.lastReleaseCount(), int(st.release.size()));
+        QCOMPARE(ab.lastAllNotesOff(), std::vector<int>({0, 1}));
+        QVERIFY(atBarStart(ab.pair()->b, ab.position(), 5));
+        // A start bar beyond the end is refused; the previous bar is kept.
+        QCOMPARE(ab.setStartBar(99).error().code, std::string("ab.align.bar"));
+        QCOMPARE(ab.startBar(), 5);
+        QVERIFY(ab.play().ok());
+        QVERIFY(atBarStart(ab.pair()->b, ab.position(), 5));
+        // Cancel: stopped, unloaded, the transport released; play and switch refused until a new load.
+        ab.cancel();
+        QVERIFY(!ab.loaded());
+        QCOMPARE(ab.stateWord(), QString("cleared"));
+        QVERIFY(!t.isOwner(TransportOwner::CandidateAudition));
+        const auto refused = ab.play();
+        QCOMPARE(refused.error().code, std::string("ab.not_loaded"));
+        QVERIFY(QString::fromStdString(refused.error().message).contains("nothing loaded"));
+        QCOMPARE(ab.switchTo(AbSide::A).error().code, std::string("ab.not_loaded"));
+        QVERIFY(ab.describe().contains("cleared"));
+        // Stale while playing: stop and cancel still release and clear.
+        QVERIFY(ab.load(a, b, {}, "tokA", "candB").ok());
+        QVERIFY(ab.play().ok());
+        ab.invalidate();
+        ab.stop();
+        QCOMPARE(ab.stateWord(), QString("stopped"));
+        ab.cancel();
+        QCOMPARE(ab.stateWord(), QString("cleared"));
+        qInfo().noquote() << QString("R8F20-AC03 [LOGICAL] in-app: start bar 5 at %1 s (A) and %2 s (B), switch released %3, stop released %4")
+                                 .arg(plan.originSeconds[0])
+                                 .arg(plan.originSeconds[1])
+                                 .arg(sw.release.size())
+                                 .arg(st.release.size());
+    }
+
+    // MG-1073 external MIDI output (MOCK port log): note-offs before the other side, all-notes-off on stop, unplug.
+    void alignedExternalReleasesAndAllNotesOff() {
+        std::int64_t now = 0;
+        auto port = std::make_unique<qt::MockMidiOutputPort>();
+        port->setDevices({"Synth A"});
+        port->setClock([&now] { return now; });
+        auto* raw = port.get();
+        auto log = port->log();
+        qt::MidiOutputService midi(std::move(port));
+        midi.setClock([&now] { return now; });
+        QVERIFY(midi.choose("Synth A").ok());
+        qt::TransportService t(false);
+        AbAuditionController ab(&t, &midi);
+        ab.setClock([&now] { return now; });
+        const Composition a = longSong(), b = slowerCandidate(a);
+        QVERIFY(ab.load(a, b, {}, "tokA", "candB").ok());
+        QVERIFY(ab.setOutput(AbAuditionController::Output::ExternalMidi).ok());
+        QVERIFY(ab.setStartBar(5).ok());
+        QVERIFY(ab.play().ok());
+        QVERIFY(atBarStart(ab.pair()->a, ab.position(), 5));
+        now = 100;
+        midi.pump();
+        QCOMPARE(midi.soundingNotes(), std::size_t(2));  // bass and lead of bar 5 beat 1
+        const std::size_t beforeSwitch = log->sent.size();
+        QVERIFY(ab.switchTo(AbSide::B).ok());
+        QCOMPARE(ab.lastReleaseCount(), 2);
+        QVERIFY(atBarStart(ab.pair()->b, ab.position(), 5));
+        now = 900;  // B continues mid-note at the same position; its next notes start one quarter later
+        midi.pump();
+        // Note-offs for both sounding notes (bass 41 on channel 1, lead 73 on channel 0 at index 16) come before the
+        // first note-on of the other side.
+        std::size_t firstOn = SIZE_MAX;
+        bool offBass = false, offLead = false;
+        for (std::size_t i = beforeSwitch; i < log->sent.size(); ++i) {
+            const auto m = log->sent[i].packed;
+            const bool off = statusOf(m) == 0x80 || (statusOf(m) == 0x90 && data2(m) == 0);
+            if (statusOf(m) == 0x90 && data2(m) > 0) {
+                firstOn = i;
+                break;
+            }
+            if (off && channelOf(m) == 1 && data1(m) == 40 + 16 % 5) offBass = true;
+            if (off && channelOf(m) == 0 && data1(m) == 72 + 16 % 3) offLead = true;
+        }
+        QVERIFY(offBass && offLead);
+        QVERIFY(firstOn != SIZE_MAX);
+        {
+            const auto m = log->sent[firstOn].packed;
+            QVERIFY2(channelOf(m) == 1 || data1(m) >= 77, "the first note after the switch is B's");
+        }
+        // Switching to the active side sends nothing.
+        const std::size_t beforeSame = log->sent.size();
+        QVERIFY(ab.switchTo(AbSide::B).ok());
+        QCOMPARE(log->sent.size(), beforeSame);
+        // Stop: all-notes-off (CC 123) on every channel of the pair, nothing left sounding, back to bar 5.
+        const std::size_t beforeStop = log->sent.size();
+        ab.stop();
+        QCOMPARE(ab.stateWord(), QString("stopped"));
+        QCOMPARE(midi.soundingNotes(), std::size_t(0));
+        QCOMPARE(ab.lastAllNotesOff(), std::vector<int>({0, 1}));
+        for (int ch : ab.lastAllNotesOff()) {
+            bool found = false;
+            for (std::size_t i = beforeStop; i < log->sent.size(); ++i) {
+                const auto m = log->sent[i].packed;
+                if (statusOf(m) == 0xB0 && channelOf(m) == ch && data1(m) == 123) found = true;
+            }
+            QVERIFY2(found, qPrintable(QString("all-notes-off on channel %1").arg(ch)));
+        }
+        QVERIFY(atBarStart(ab.pair()->b, ab.position(), 5));
+        // The output is unplugged while playing: the stop still completes and names the output error; cancel clears.
+        QVERIFY(ab.play().ok());
+        now = 300;
+        midi.pump();
+        raw->unplug();
+        ab.stop();
+        QCOMPARE(ab.stateWord(), QString("stopped"));
+        QVERIFY2(!ab.lastOutputError().isEmpty(), "the output error is named");
+        ab.cancel();
+        QCOMPARE(ab.stateWord(), QString("cleared"));
+        QVERIFY(!ab.loaded());
+        qInfo().noquote() << QString("R8F20-AC03 [MOCK] external: %1 messages; stop sent all-notes-off on channels 0 and 1; unplugged stop: %2")
+                                 .arg(log->sent.size())
+                                 .arg(ab.lastOutputError());
+    }
+
+    // MG-1073 panel: Start at bar, Stop, Cancel preview (Escape), state words.
+    void alignedPanelControls() {
+        qt::TransportService t(false);
+        AbAuditionController ab(&t);
+        AbAuditionPanel panel(&ab);
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        auto* start = panel.findChild<QSpinBox*>("abAuditionStartBar");
+        auto* stop = panel.findChild<QPushButton*>("abAuditionStop");
+        auto* cancel = panel.findChild<QPushButton*>("abAuditionCancel");
+        QVERIFY(start && stop && cancel);
+        QCOMPARE(stop->text(), QString("&Stop"));
+        QCOMPARE(cancel->text(), QString("&Quit preview"));
+        QCOMPARE(cancel->accessibleName(), QString("Cancel preview"));
+        QVERIFY(!stop->isEnabled() && !cancel->isEnabled() && !start->isEnabled());
+        const Composition a = longSong(), b = slowerCandidate(a);
+        QVERIFY(ab.load(a, b, {}, "tokA", "candB").ok());
+        const auto defects = namingDefects(&panel);
+        for (const auto& d : defects) qWarning() << d.rule << d.path << d.name << d.detail;
+        QVERIFY(defects.isEmpty());
+        bool labelled = false;
+        for (auto* l : panel.findChildren<QLabel*>())
+            if (l->text() == QLatin1String("Start at bar n&umber") && l->buddy() == start) labelled = true;
+        QVERIFY2(labelled, "Start at bar has a labelled buddy with Alt+U");
+        start->setValue(5);
+        QCOMPARE(ab.startBar(), 5);
+        QVERIFY2(panel.stateText().contains("From bar 5"), qPrintable(panel.stateText()));
+        QVERIFY(panel.stateText().contains("stopped"));
+        start->setValue(99);  // refused: the previous bar is kept and the reason is stated
+        QCOMPARE(ab.startBar(), 5);
+        QCOMPARE(start->value(), 5);
+        QVERIFY2(panel.stateText().contains("Start bar not changed"), qPrintable(panel.stateText()));
+        QVERIFY(ab.play().ok());
+        QVERIFY(panel.stateText().contains("playing"));
+        stop->setFocus();
+        QTest::keyClick(stop, Qt::Key_Space);
+        QVERIFY(panel.stateText().contains("stopped"));
+        QVERIFY2(panel.stateText().contains("Released"), qPrintable(panel.stateText()));
+        // Escape while the panel has focus cancels the preview.
+        QTest::keyClick(stop, Qt::Key_Escape);
+        QVERIFY(!ab.loaded());
+        QVERIFY2(panel.stateText().contains("cleared"), qPrintable(panel.stateText()));
+        QVERIFY(panel.stateText().contains("nothing loaded"));
+        QVERIFY(!panel.findChild<QPushButton*>("abAuditionPlay")->isEnabled());
+    }
+
+    // MG-1073 compare dock: side A = the base version or another candidate of the same task; labels say which.
+    void compareDockSideA() {
+        ws::MemoryWorkspaceStore store;
+        auto s = ws::WorkspaceService::create(store, "dock").take();
+        auto person = ws::DocumentBridge::attach(s).take();
+        Composition base = longSong();
+        base.tracks.pop_back();  // bass only
+        QVERIFY(person.edit(base, "seed").ok());
+        const auto task = ws::processIdGenerator().next<ws::IdKind::Task>().take();
+        const auto snap = s.snapshot("main").value();
+        auto store1 = [&](std::vector<orch::NoteAdd> adds) {
+            orch::NotePatch p;
+            p.add = std::move(adds);
+            const auto r = orch::checkNotePatch(snap.envelope.score, orch::IngestScope::bars("bass_specialist", 3, 6, {"Bass"}), p);
+            return orch::storeIngestedCandidate(s, ws::processIdGenerator(), task,
+                                                orch::CandidateProvenance{"bass_specialist", "pp_fake0123456789", "qwen-label", true}, snap, r,
+                                                ws::UtcTime{1700000000000})
+                .take();
+        };
+        const orch::NoteAdd x{"Bass", 43, 2 * 1920 + 960, 240, 90}, y{"Bass", 47, 2 * 1920 + 960, 240, 90}, z{"Bass", 50, 3 * 1920, 240, 90};
+        const auto c1 = store1({x, y});
+        const auto c2 = store1({y, x});  // same notes, another patch and record
+        const auto c3 = store1({z});
+        QVERIFY(c1.recordHash != c2.recordHash && c2.recordHash != c3.recordHash);
+        qt::TransportService t(false);
+        CompareDock dock([&s] { return &s; }, &t, nullptr);
+        const QString h1 = QString::fromStdString(c1.recordHash), h2 = QString::fromStdString(c2.recordHash),
+                      h3 = QString::fromStdString(c3.recordHash);
+        QVERIFY(!dock.setSideA(h3));  // nothing opened yet
+        QVERIFY2(dock.openCandidate(h2), qPrintable(dock.statusText()));
+        QVERIFY2(dock.statusText().contains("same notes as candidate " + h1.left(16)), qPrintable(dock.statusText()));
+        QCOMPARE(dock.sideLabelText(), "A = base version, B = candidate " + h2.left(16));
+        QVERIFY(dock.abController()->describe().contains("A = base version"));
+        auto* choice = dock.findChild<QComboBox*>("compareSideA");
+        QVERIFY(choice && choice->isEnabled() && choice->count() == 3);  // base, c1, c3
+        QVERIFY(!choice->accessibleName().isEmpty() && !choice->accessibleDescription().isEmpty());
+        QVERIFY2(dock.setSideA(h3), qPrintable(dock.statusText()));
+        QCOMPARE(dock.sideLabelText(), "A = candidate " + h3.left(16) + ", B = candidate " + h2.left(16));
+        QVERIFY(dock.abController()->loaded());
+        QVERIFY(!dock.setSideA(h2));  // side B itself
+        QVERIFY(dock.setSideA(QString()));
+        QCOMPARE(dock.sideLabelText(), "A = base version, B = candidate " + h2.left(16));
+        QVERIFY(dock.openCandidate(h3));
+        QVERIFY(!dock.statusText().contains("same notes"));
     }
 };
 

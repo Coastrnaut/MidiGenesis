@@ -153,10 +153,48 @@ int journey() {
 }
 }  // namespace
 
+// MG-1074: export is offered once a song exists (also after listening or failed playback), never before or after a
+// failed or cancelled job; the guide names the Export MIDI step after create, with the page key only when bound.
+int exportStep() {
+    FirstSongFlow f;
+    CHECK(!f.exportAvailable());  // Empty
+    f.setBrief(true, false);
+    CHECK(!f.exportAvailable());  // Ready
+    CHECK(f.start(1).ok());
+    CHECK(!f.exportAvailable());  // Creating
+    f.finished(1, "done");
+    CHECK(f.state() == FlowState::Created && f.exportAvailable());
+    const auto next = f.next();
+    f.playbackUnavailable("no output device");
+    CHECK(f.exportAvailable());
+    f.listened();
+    CHECK(f.state() == FlowState::Listened && f.exportAvailable());
+    FirstSongFlow failed;
+    failed.setBrief(true, false);
+    CHECK(failed.start(2).ok());
+    failed.finished(2, "failed", "engine error");
+    CHECK(failed.state() == FlowState::Failed && !failed.exportAvailable());
+    FirstSongFlow cancelled;
+    cancelled.setBrief(true, false);
+    CHECK(cancelled.start(3).ok());
+    cancelled.finished(3, "cancelled");
+    CHECK(cancelled.state() == FlowState::Cancelled && !cancelled.exportAvailable());
+    // next() is unchanged by the export step: Created still offers Listen with Open in Edit beside it
+    CHECK(next.id == "listen" && next.altId == "edit");
+    const auto unbound = keyboardGuide("Ctrl+Enter", "Ctrl+S", "F1");
+    CHECK(unbound.size() == 5 && unbound[2].id == "export" && unbound[2].key.empty());
+    CHECK(unbound[2].text == "Then Tab to Export MIDI and press Space to write a MIDI file; listening is optional.");
+    const auto bound = keyboardGuide("Ctrl+Enter", "Ctrl+S", "F1", "Alt+X");
+    CHECK(bound[2].key == "Alt+X" && bound[2].text.find("Press Alt+X (or Tab to Export MIDI and press Space)") == 0);
+    CHECK(guideText(bound).find("Alt+X") != std::string::npos);
+    return 0;
+}
+
 MG_TEST_MAIN(shell_simple_check) {
     if (brief()) return 1;
     if (flowTable()) return 1;
     if (journey()) return 1;
+    if (exportStep()) return 1;
     std::printf("shell_simple_check: OK\n");
     return 0;
 }

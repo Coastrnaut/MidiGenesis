@@ -12,6 +12,7 @@ add_library(mg_evidence_lib STATIC
     commands.cpp
     canon.cpp
     fixtures_e32.cpp  # chore C59: E32 album fixtures generator
+    hash_commands.cpp  # sha256 and lane-files (study400 scripts)
     refusals.cpp
     secret.cpp
     experiments.cpp
@@ -55,6 +56,7 @@ add_library(mg_evidence_lib STATIC
     # Round 7 OB: clean room (MG-953)
     cleanroom.cpp
     reproduce.cpp
+    reproduce_label.cpp  # Round 8 MG-1162: reproduce label
     reproduce_track.cpp
     release.cpp
     # Round 7 OC: mg_evidence op (MG-956..959, the studio.py operator)
@@ -121,8 +123,69 @@ add_library(mg_evidence_lib STATIC
     entries/e41.cpp
     entries/e65.cpp
     entries/e46.cpp
-    entries/e06.cpp)  # Round 7 M9 (MG-931)
+    entries/e06.cpp  # Round 7 M9 (MG-931)
+    # Round 8 MG-1110: the brief overlap audit (mg_evidence audit measure | overlap | fingerprint)
+    audit/audit_rules.cpp
+    audit/audit_text.cpp
+    audit/audit_melody.cpp
+    audit/audit_readers.cpp
+    audit/audit_commands.cpp
+    # Round 8 MG-1042: typed kit definitions (mg_evidence kit validate | migrate | map | scaffold)
+    kit/definition.cpp
+    kit/migrate.cpp
+    kit/kit_commands.cpp
+    # Round 8 MG-1043: kit operation registry, plan, run, parity, overhead
+    kit/ops/registry.cpp
+    kit/ops/operations.cpp
+    kit/ops/regen_arms.cpp
+    kit/ops/scoped/store.cpp
+    kit/ops/scoped/apply.cpp
+    kit/run/plan.cpp
+    kit/run/run.cpp
+    kit/run/report.cpp
+    # Round 8 MG-1044: kit attempt records (lineage, verify, sanitize, recover, curate, replay, fidelity)
+    kit/records/record.cpp
+    kit/records/lineage.cpp
+    kit/records/integrity.cpp
+    kit/records/sanitize.cpp
+    kit/records/replay.cpp
+    kit/records/fidelity.cpp
+    # Round 8 MG-1045: kit paired checks (check, compare, paired) and the blind listening packet
+    kit/verify/check.cpp
+    kit/verify/compare.cpp
+    kit/verify/paired.cpp
+    kit/packet/packet.cpp
+    # Round 8 MG-1046: kit dev corpus, regress, promotion record and grouped report
+    kit/promote/corpus.cpp
+    kit/promote/regress.cpp
+    kit/promote/promote.cpp
+    kit/promote/report.cpp
+    sources.cpp  # Round 8 F36 (MG-1017): sources check
+    listening_check.cpp  # Round 8 MG-1140: listening-check
+    # Round 8 MG-1069: recipe lifecycle decisions and caller maps
+    kit/recipes/recipe_decide.cpp
+    # Round 8 MG-1103: the 0 USD negative and positive controls (kit controls generate | compare)
+    kit/controls/generate.cpp
+    kit/controls/derange.cpp
+    kit/controls/compare.cpp
+    # Round 8 MG-1150: NE6' pair driver (mg_evidence ne6 check-order | run)
+    ne6/order.cpp
+    ne6/params.cpp
+    ne6/workspace.cpp
+    ne6/driver.cpp
+    ne6/commands.cpp
+    ne6_operator_scan.cpp  # MG-1151: operator-output Q scan
+    token_bound.cpp)  # MG-1153: token-bound --check
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+# MG-1017: the counting rule data (sources/rule-v1.json) embedded as a raw string, LF only, so the command needs no
+# source tree; --rule FILE replaces it for one run.
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/sources/rule-v1.json" MG_SOURCES_RULE_V1)
+string(REPLACE "
+" "
+" MG_SOURCES_RULE_V1 "${MG_SOURCES_RULE_V1}")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/sources/rule-v1.json")
+configure_file("${CMAKE_CURRENT_SOURCE_DIR}/sources/rule_v1.h.in" "${CMAKE_CURRENT_BINARY_DIR}/generated/sources_rule_v1.h" @ONLY)
+target_include_directories(mg_evidence_lib PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(mg_evidence_lib PUBLIC cxx_std_20)
 target_link_libraries(mg_evidence_lib PUBLIC mg_core mg_ledger_lib)
 mg_apply_flags(mg_evidence_lib)
