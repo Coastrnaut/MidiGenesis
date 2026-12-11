@@ -108,18 +108,21 @@ code before any send; a planted over-bound tool result and a request beyond the 
 ### Functional Requirements
 
 - **FR-001**: A no-send census, started by the subcommand `real_validation gen-census` (never a mode of `fullsong`),
-  MUST list per role and stage every tool offered to the T arm with name, source, handler
+  MUST list per role and stage (the window-loop steps that send a request with tools: draft, repair and critique)
+  every tool offered to the T arm with name, source (registry, core song tool or harness), handler
   entry, projected-schema sha256, description sha256, handler digest, side-effect class, snapshot read and its
   required/optional/union parameter counts.
 - **FR-002**: The projected-schema sha256 MUST be computed over the exact bytes of the tool's schema as placed in the
-  serialized request.
+  serialized request, as produced by the same serializer the Claude adapter uses to send it.
 - **FR-003**: The handler digest MUST be the sha256 of the tool's source, handler entry name and declared behaviour
-  version; it MUST change when any of them changes and MUST be stable otherwise (byte-equal census on rerun).
+  version; it MUST change when any of them changes and MUST be stable otherwise (byte-equal census on rerun; the document holds no timestamp and no file path).
 - **FR-004**: The census document MUST carry its own sha256, the study binary sha256 and the arm settings it was taken
   with, so the protocol can pin it.
 - **FR-005**: The census MUST read no key file, build no provider, send nothing (spy 0), and MUST NOT run during a quiet
-  window or touch the frozen bin-root or reserve-build binaries.
-- **FR-006**: The limits 16 tools per role, 20 strict tools, 24 optional and 16 union-typed parameters per request MUST
+  window or touch the frozen bin-root or reserve-build binaries: in a quiet window it refuses with `gen.quiet_window`,
+  and with an output or executable under a protected root (frozen bin-root, freeze worktree, reserve builds, run
+  folders) it refuses with `gen.protected_path`; both exit 3 before anything is written and name the reason on stderr.
+- **FR-006**: The limits 16 tools per role (one request carries one role's tools), 20 strict tools, 24 optional and 16 union-typed parameters per request MUST
   be checked on the serialized request; a request over any limit MUST be refused before send with `gen.cap_exceeded`
   naming the limit, the count, the role and the stage; a run whose fixed tool set breaks a cap MUST stop before its
   first send with exit 3, with no retry and no tool set narrowed on the fly.
@@ -131,6 +134,12 @@ code before any send; a planted over-bound tool result and a request beyond the 
 - **FR-009**: The census MUST list tools that cannot be projected or that collide by name as not offerable with a reason.
 - **FR-010**: Runs without the GEN route MUST be byte-identical to the build before this feature.
 - **FR-011**: All tests MUST use planted tool sets, the mock adapter and the transport spy (0 real sends).
+- **FR-012**: `real_validation gen-census` MUST exit 0 when the census is written and every limit and offerability
+  condition holds, 3 when the census is written with a failed condition (listed in the document) or the run was
+  refused before start (FR-005), and 2 on a usage error; it MUST refuse every option outside its own row, including
+  key-file, share, provider, mock and dry-run options.
+- **FR-013**: The census MUST hold names, counts, settings and hashes only: no prompt text, no key material and no
+  file path.
 
 ### Key Entities
 
@@ -138,6 +147,8 @@ code before any send; a planted over-bound tool result and a request beyond the 
   digests; its own hash.
 - **Projected schema**: a tool's strict-subset schema as serialized in the request.
 - **Handler digest**: a hash identifying the code path that answers a tool call and its declared behaviour version.
+- **GEN route**: the fullsong T arm selected by MG-1133's fixed tool-subset option; every request outside it is
+  unchanged (FR-010).
 - **Caps**: 16 tools per role; 20 strict tools, 24 optional and 16 union-typed parameters per request; result-byte
   bound; turn bound; request-byte bound.
 

@@ -10,54 +10,54 @@ refusal codes, byte-identity and test coverage
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are all census fields per tool (name, source, handler entry, both digests, description hash, side-effect class, snapshot read, three parameter counts) listed in one requirement? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Is the content of the census header (own hash, study binary hash, arm settings) specified? [Completeness, Spec §FR-004]
-- [ ] CHK003 - Are the inputs of the handler digest fully enumerated? [Completeness, Spec §FR-003, Clarifications]
-- [ ] CHK004 - Is the set of values for "source" and "snapshot read" defined? [Completeness, Spec §US1-1, Edge Cases]
-- [ ] CHK005 - Are the stages that the census enumerates per role named? [Gap, Spec §US1]
-- [ ] CHK006 - Is the exit behaviour of the census command (success, failed condition, refusal, usage) specified? [Gap, Spec §FR-001, §FR-006]
-- [ ] CHK007 - Is the census command's accepted option set, and the refusal of key and share options, specified? [Completeness, Clarifications]
+- [x] CHK001 - Are all census fields per tool (name, source, handler entry, both digests, description hash, side-effect class, snapshot read, three parameter counts) listed in one requirement? [Completeness, Spec §FR-001]
+- [x] CHK002 - Is the content of the census header (own hash, study binary hash, arm settings) specified? [Completeness, Spec §FR-004]
+- [x] CHK003 - Are the inputs of the handler digest fully enumerated? [Completeness, Spec §FR-003, Clarifications]
+- [x] CHK004 - Is the set of values for "source" and "snapshot read" defined? [Completeness, Spec §US1-1, Edge Cases]
+- [x] CHK005 - Are the stages that the census enumerates per role named? [Gap, Spec §US1]
+- [x] CHK006 - Is the exit behaviour of the census command (success, failed condition, refusal, usage) specified? [Gap, Spec §FR-001, §FR-006]
+- [x] CHK007 - Is the census command's accepted option set, and the refusal of key and share options, specified? [Completeness, Clarifications]
 
 ## Requirement Clarity
 
-- [ ] CHK008 - Is "the exact bytes of the tool's schema as placed in the serialized request" unambiguous about which serializer defines those bytes? [Clarity, Spec §FR-002]
-- [ ] CHK009 - Is "per request" versus "per role" clear for each of the four limits? [Clarity, Spec §FR-006]
-- [ ] CHK010 - Is the result-byte bound defined in bytes with its default and valid range? [Clarity, Spec §FR-007]
-- [ ] CHK011 - Is "turn bound N" defined, including whether the MG-1101 final turn counts inside N? [Clarity, Spec §US2-4]
-- [ ] CHK012 - Is "the GEN route" defined so that FR-010's byte-identity boundary is unambiguous? [Ambiguity, Spec §FR-008, §FR-010]
+- [x] CHK008 - Is "the exact bytes of the tool's schema as placed in the serialized request" unambiguous about which serializer defines those bytes? [Clarity, Spec §FR-002]
+- [x] CHK009 - Is "per request" versus "per role" clear for each of the four limits? [Clarity, Spec §FR-006]
+- [x] CHK010 - Is the result-byte bound defined in bytes with its default and valid range? [Clarity, Spec §FR-007]
+- [x] CHK011 - Is "turn bound N" defined, including whether the MG-1101 final turn counts inside N? [Clarity, Spec §US2-4]
+- [x] CHK012 - Is "the GEN route" defined so that FR-010's byte-identity boundary is unambiguous? [Ambiguity, Spec §FR-008, §FR-010]
 
 ## Requirement Consistency
 
-- [ ] CHK013 - Is the cap-refusal behaviour (stop before first send, exit 3) consistent between Clarifications and FR-006? [Consistency]
-- [ ] CHK014 - Is the result-bound refusal (model receives it, window continues) consistent between US2-3, FR-007 and Clarifications? [Consistency]
-- [ ] CHK015 - Are the limit values 16/20/24/16 stated identically in US2, FR-006, Key Entities and SC-003? [Consistency]
-- [ ] CHK016 - Does the census-hash change rule in US1-2 agree with FR-004's self-hash definition? [Consistency, Spec §US1-2, §FR-004]
+- [x] CHK013 - Is the cap-refusal behaviour (stop before first send, exit 3) consistent between Clarifications and FR-006? [Consistency]
+- [x] CHK014 - Is the result-bound refusal (model receives it, window continues) consistent between US2-3, FR-007 and Clarifications? [Consistency]
+- [x] CHK015 - Are the limit values 16/20/24/16 stated identically in US2, FR-006, Key Entities and SC-003? [Consistency]
+- [x] CHK016 - Does the census-hash change rule in US1-2 agree with FR-004's self-hash definition? [Consistency, Spec §US1-2, §FR-004]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK017 - Can "byte-equal census on rerun" be objectively verified (no timestamps or paths in the document)? [Measurability, Spec §SC-001, §FR-003]
-- [ ] CHK018 - Is SC-003 measurable as exactly four at-cap and four cap + 1 cases? [Measurability, Spec §SC-003]
-- [ ] CHK019 - Does each success criterion map to a named test? [Traceability, Spec §US1, §US2]
+- [x] CHK017 - Can "byte-equal census on rerun" be objectively verified (no timestamps or paths in the document)? [Measurability, Spec §SC-001, §FR-003]
+- [x] CHK018 - Is SC-003 measurable as exactly four at-cap and four cap + 1 cases? [Measurability, Spec §SC-003]
+- [x] CHK019 - Does each success criterion map to a named test? [Traceability, Spec §US1, §US2]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK020 - Are refusal requirements defined for every cap and bound (four caps, result, turn, request bytes)? [Coverage, Spec §SC-003, §SC-004]
-- [ ] CHK021 - Are non-projectable tools and name collisions covered with a stated outcome? [Edge Case, Spec §FR-009]
-- [ ] CHK022 - Is the quiet-window and protected-path behaviour specified with an observable outcome ("say so")? [Edge Case, Spec §FR-005]
-- [ ] CHK023 - Is the workspace-session reader case scoped (listed, not refused, here) so it does not overlap MG-1146? [Coverage, Spec Edge Cases]
+- [x] CHK020 - Are refusal requirements defined for every cap and bound (four caps, result, turn, request bytes)? [Coverage, Spec §SC-003, §SC-004]
+- [x] CHK021 - Are non-projectable tools and name collisions covered with a stated outcome? [Edge Case, Spec §FR-009]
+- [x] CHK022 - Is the quiet-window and protected-path behaviour specified with an observable outcome ("say so")? [Edge Case, Spec §FR-005]
+- [x] CHK023 - Is the workspace-session reader case scoped (listed, not refused, here) so it does not overlap MG-1146? [Coverage, Spec Edge Cases]
 
 ## Non-Functional: No-Send, Privacy, Safety
 
-- [ ] CHK024 - Are the no-send guarantees (no key file read, no provider built, spy 0) stated for the census and for every test? [Completeness, Spec §FR-005, §FR-011]
-- [ ] CHK025 - Is it specified that cap and bound refusals happen before the send and are never retried or narrowed on the fly? [Clarity, Spec §FR-006, §FR-008]
-- [ ] CHK026 - Is it specified that the census holds no prompt text or secrets (hashes and names only)? [Gap, Constitution VII]
-- [ ] CHK027 - Is the Qt-free core constraint respected by where the counting and digest logic is placed? [Constitution II, Plan]
+- [x] CHK024 - Are the no-send guarantees (no key file read, no provider built, spy 0) stated for the census and for every test? [Completeness, Spec §FR-005, §FR-011]
+- [x] CHK025 - Is it specified that cap and bound refusals happen before the send and are never retried or narrowed on the fly? [Clarity, Spec §FR-006, §FR-008]
+- [x] CHK026 - Is it specified that the census holds no prompt text or secrets (hashes and names only)? [Gap, Constitution VII]
+- [x] CHK027 - Is the Qt-free core constraint respected by where the counting and digest logic is placed? [Constitution II, Plan]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK028 - Are the predecessor contributions (MG-1127 mock and request-byte bound, MG-1133 subset and turn bound) stated as assumptions rather than re-specified? [Assumption, Spec §Assumptions]
-- [ ] CHK029 - Is the split with MG-1146 (G3, G4) and MG-1147 (G5-G7) explicit? [Dependency, Spec §Assumptions]
-- [ ] CHK030 - Is it stated that research, not engineering, decides GEN qualification from the census? [Assumption, Spec §Assumptions]
+- [x] CHK028 - Are the predecessor contributions (MG-1127 mock and request-byte bound, MG-1133 subset and turn bound) stated as assumptions rather than re-specified? [Assumption, Spec §Assumptions]
+- [x] CHK029 - Is the split with MG-1146 (G3, G4) and MG-1147 (G5-G7) explicit? [Dependency, Spec §Assumptions]
+- [x] CHK030 - Is it stated that research, not engineering, decides GEN qualification from the census? [Assumption, Spec §Assumptions]
 
 ## Notes
 
