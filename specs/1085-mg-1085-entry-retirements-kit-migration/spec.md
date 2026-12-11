@@ -20,6 +20,30 @@ Measured on `2aff5be49` (read-only): 42 registered entries, each in up to three 
 (E03, E07, E26, E32, E59, E65), 18 invariant-tests, 15 retire (E02, E09, E10, E11, E13, E29, E31, E39, E43, E44,
 E46, E56, E57, E58, E63; E43 and E63 sealed and never run), 3 research-decides (E47, E48, E50).
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Where is the retirement record kept and what checks it? → A: `tests/evidence/entries/crosswalk/retired.tsv`
+  beside MG-1015's crosswalk, checked by CTest `evidence.r8_retired_history` (with a planted self-test
+  `evidence.r8_retired_history_selftest`); when Git history is unavailable (no Git, not a work tree, shallow clone) the
+  history part reports "not verified", as MG-1015's check does, never a pass with missing data.
+- Q: May a retired entry's file be removed when it is a registration path (repath.cpp's list or a path a tracked
+  frozen.json names)? → A: No. Such a file stays in place, marked retired in the record (not run, not registered as a
+  test); `mg_ledger registration-unchanged --base <before>` must pass. Removing registration paths needs its own
+  owner-approved amendment after X06 (conservative default; repath.cpp is never edited).
+- Q: What is the parity reference for a migrated kit operation? → A: The entry's Round 7 equivalence record values
+  (`docs/lab/engineering/rounds/round7/equivalence/eNN.md`, or its new path through MG-1195's path map), copied by hand
+  into the operation's test fixture with the source path and commit cited; the product never computes the expected
+  values.
+- Q: Which process does the recovery test kill? → A: `mg_evidence kit run` on a planted two-request operation against
+  a loopback stand-in provider, killed at the journal pause hooks of MG-1044 (after send before record, after record
+  before terminal line), then `kit recover` and a rerun; the uncertain request is marked, never resent automatically.
+- Q: What happens to `evidence_registry.json` rows of retired ids? → A: The row stays (it is read by registration
+  hashing) and gains nothing; the retired state lives in `retired.tsv`, and the registry readers join it (FR-004).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are research (who approves each disposition and later reads history), engineers who maintain the evidence
@@ -87,6 +111,7 @@ kills a real process on a planted run and checks that the resumed run sends noth
 
 ### Edge Cases
 
+- A retired id whose step-list file is a registration path: the file stays in place marked retired (Clarifications).
 - A `research-decides` row (E47, E48, E50) still undecided at implement: not touched; the feature records it as
   waiting.
 - An `invariant-tests` row: not retired here unless research changes it to `retire`; its live files stay with the
@@ -108,20 +133,23 @@ kills a real process on a planted run and checks that the resumed run sends noth
   disposition `retire`, approval `approved` with reviewer and date, historical commit resolves); every other id is
   left unchanged.
 - **FR-002**: For each retired id the change MUST remove its step-list folder, its entry-only native analysis, its
-  entry-only harnesses and its test registrations, and MUST keep any file still used by a kept entry or operation.
-- **FR-003**: A retirement record MUST list per retired id: removed paths, the sha256 of each removed file, the
+  entry-only harnesses and its test registrations, and MUST keep any file still used by a kept entry or operation and
+  any registration path (repath.cpp's list or a path a tracked frozen.json names), which stays marked retired;
+  `mg_ledger registration-unchanged --base <before>` MUST pass.
+- **FR-003**: A retirement record (`tests/evidence/entries/crosswalk/retired.tsv`, checked by
+  `evidence.r8_retired_history` and its planted self-test) MUST list per retired id: removed paths, the sha256 of each removed file, the
   historical commit, and the frozen sha256 from `frozen.json`; a check MUST verify each removed path exists at the
-  historical commit with the recorded sha256.
+  historical commit with the recorded sha256, reporting "not verified" when Git history is unavailable.
 - **FR-004**: The registry readers MUST report a retired id as `retired` with its commit (never as missing), and the
   entry-registration hashing MUST stay correct for the kept entries.
 - **FR-005**: Each of the six `kit-operation` entries MUST be registered as a versioned operation in the kit's operation
   registry with its source entry id, and its entry form retired under FR-001..FR-003 once the operation passes
   FR-006.
 - **FR-006**: Each migrated operation MUST have a parity test on dev, synthetic or planted inputs against the entry's
-  recorded equivalence output, or a redesign note approved by research; each MUST have a planted negative that it
+  Round 7 equivalence record values (copied by hand into the fixture with source path and commit), or a redesign note approved by research; each MUST have a planted negative that it
   refuses.
-- **FR-007**: A recovery test MUST kill a real process mid-run on a planted offline run with a loopback stand-in
-  provider, restart it, and prove each request reached the stand-in exactly once (R8F31-AC06); a mutation that
+- **FR-007**: A recovery test MUST kill a real `mg_evidence kit run` process at each journal pause point on a planted
+  offline run with a loopback stand-in provider, run `kit recover`, restart it, and prove each request reached the stand-in exactly once (R8F31-AC06); a mutation that
   resends MUST be shown to fail it once (mutant not committed).
 - **FR-008**: `frozen.json`, the out-repo manifests, recorded evidence, gated spec folders, `.autonomy/`,
   `tools/ledger/repath.cpp` and holdout paths MUST NOT be edited, deleted, read or walked by this feature.
