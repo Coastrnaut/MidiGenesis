@@ -1,3 +1,4 @@
 path	bytes	sha256	read_in_full	ideas_found
 docs/lab/paper/archive/review-wave2/daw.json	28155	94d4d005b43157749179b8a209859fe52de69c47eee35b4d1b37db9379729101	yes (multi-line JSON as committed, 367 lines, every line read)	12
 docs/lab/paper/archive/review-wave2/fact-audit-A.json	45612	aaf856a6441356c83ca4acb0f876e25d284f6e5083ed28eff8f874863d19ac33	yes (multi-line JSON as committed, 1347 lines, every line read)	2
+docs/lab/paper/archive/review-wave2/fact-audit-B.json	41215	fc4605dea0caf10f2119996f0edb1072e33ae8c4c9fb166a5fb5db85ab880e3f	yes (multi-line JSON as committed, 1141 lines, every line read)	19
