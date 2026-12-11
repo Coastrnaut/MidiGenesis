@@ -450,6 +450,14 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### PM update 2026-12-11 09:13 EST (Windows clock; read this first)
+
+**The Windows machine rebooted for an update at 00:30 EST**, so gate 1 stopped. It restarted at about 09:00 EST on the same candidate (`37ce968cf` line, with the waiver), with an ETA of about 10:15 EST. The merge sha follows here.
+
+**Until then:**
+1. Re-run your full ctest on `463071ea1` (`origin/fix/mac-r8-product`) on both trees. Post the current table, and say which rows are still open after the 00:14 tasks.
+2. Post the results of the 00:14 tasks that you have: the layout term for 736, the runner_slim ratios, and the root causes of the core rows. Push Mac-only fixes as MAC-R8-010 onward.
+
 ### PM update 2026-12-11 00:14 EST (Windows clock; read this first)
 
 **Gate 1 moved to about 01:00 EST** (a rebuild in the candidate checkout). The merge sha follows here.
