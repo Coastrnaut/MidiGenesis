@@ -16,9 +16,25 @@ exactly one signed row with all required columns; planted missing/duplicate row 
 table for every governance check: invariant, consumers, mutation group). OD-R8-15 (backlog.md): "Every registered test
 individually reviewed and signed off per applicable configuration. Generate rows from actual registrations; work slowest
 first; grouping is scheduling only. Unknown/mixed retains current membership." MG-1014 FR-003 names the audit row id as
-the disposition reference for any test moved out of the gate tier (example `R8-AUDIT-0123`) and leaves its existence
+the disposition reference for any test moved out of the gate tier (example `R8-AUDIT-0123`; this feature uses `AUDIT-NNNNN`, see Clarifications) and leaves its existence
 check to the audit tooling. The MG-1087 amendment (owner 18:22) writes audit rows for the r6_e*/r7_equiv_* tests it moves
 in the same change.
+
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: What command and file hold the audit table? → A: `mg_repo_check test-audit` with `--write` (generate or update),
+  `--check` (completeness) and `--slowest` (listing), over one tab-separated file `tests/test-audit.tsv` (UTF-8, one
+  header line, one row per test x configuration); the census file is passed with `--census FILE`.
+- Q: What do audit row ids look like? → A: `AUDIT-NNNNN` (five digits), given in order of first appearance and never
+  reused, so ids carry no round name; MG-1014's `R8-AUDIT-0123` was an example only, and its tier entries use these ids.
+- Q: When does a missing sign-off fail the check? → A: The table header line `signoff_required: no|yes` decides. With
+  `no` (the delivery state) the check fails only on structural defects and prints the unsigned count; the lead switches
+  it to `yes` in a reviewed commit when the review is done, and from then on an unsigned row fails. A sign-off is
+  `<reviewer> <YYYY-MM-DD>`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -104,12 +120,18 @@ unknown audit row id fails the check.
 - **FR-003**: The review columns MUST be assertions, consumers, mutation group, disposition and sign-off; generation MUST
   never write them.
 - **FR-004**: `governance.test_audit_complete` MUST fail, naming the pair or row, on a missing pair, a duplicate row, an
-  empty required column or a missing sign-off, and pass on a complete signed table.
+  empty required column or (under FR-010) a missing sign-off, and pass on a complete signed table.
 - **FR-005**: The check MUST fail when a MG-1014 tier entry names an audit row id not in the table.
 - **FR-006**: The tool MUST list rows slowest first by wall time for scheduling.
 - **FR-007**: "unknown" MUST be an allowed disposition that keeps the test's current tier membership.
 - **FR-008**: Governance-check rows MUST take their invariant, consumers and mutation group from MG-1004's disposition
   table rather than a second copy.
+- **FR-009**: The tool MUST be `mg_repo_check test-audit` (`--write`, `--check`, `--slowest`, `--census FILE`) over the
+  single file `tests/test-audit.tsv`; audit row ids MUST be `AUDIT-NNNNN`, assigned in order of first appearance and never
+  reused.
+- **FR-010**: A missing sign-off MUST fail the check only when the table header says `signoff_required: yes`; with `no`
+  the check MUST print the unsigned count and fail only on structural defects. A sign-off MUST be `<reviewer>
+  <YYYY-MM-DD>`.
 
 ### Key Entities
 
@@ -134,6 +156,5 @@ unknown audit row id fails the check.
 - The census format and its test x configuration key come from MG-1005; this feature reads its output and does not
   change it.
 - Sign-off is a reviewer name and date in the row; who may sign is the lead's rule, recorded in the table header.
-- Until every row is signed, `governance.test_audit_complete` runs in a report mode that lists unsigned rows and fails
-  only on structural defects (missing, duplicate, unknown tier reference); the full check is switched on when the
-  review is complete (see Clarifications if changed).
+- Until every row is signed, the table header says `signoff_required: no`; the lead switches it to `yes` when the review
+  is complete (see Clarifications).
