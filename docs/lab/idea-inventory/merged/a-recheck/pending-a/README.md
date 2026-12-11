@@ -24,3 +24,9 @@ This mirrors engineering's pending-a pass 001 (review/discovery docs/lab/enginee
 - MG-1132: its ledger acceptance only, with no spec folder.
 
 Where engineering already covered the same MG and behaviour, the row cites engineering's by-mg-001 line instead of repeating it.
+
+**Lead's scope calls (2026-12-11):** each is recorded in the placement note of its amendment row.
+- RAM-3-02: a new b item in export/provenance (nearest DRAFT-04), not an amendment to MG-774.
+- RAM-3-11: a new b item that depends on MG-1012. It reads the bin-root manifest only, and runs only after the runs of record.
+- RAM-2-09: goes to MG-1150. The refusal is logged through the MG-1079 journal API.
+- RAM-1-13: folds in at MG-1132's specify step.
