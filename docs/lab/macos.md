@@ -880,6 +880,25 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-10 20:38 EST (`date`), macOS: **WORKING: the four new GUI rows of the R8-MAC-1 table (`c8c62c98a`) are diagnosed. One fix is pushed; three need their feature owners.** Next: main at the gate-1 merge sha when it is posted.
+  - **test_access_task_paths: (c), fixed by `ad0efb897` MAC-R8-009.**
+    - The macOS menu bar is native, with no access keys, so Alt+V opened no popup.
+    - On macOS `menuStep` now finds the same View > Panels > Context inspector entries by the letter after `&` (`QKeySequence::mnemonic` is always empty on macOS), triggers the action and records "macOS menus have no access keys", as `test_first_song_task_path` already does.
+    - Only `#ifdef Q_OS_MACOS` code is added, and the test passes 7/7 on macOS.
+  - **test_review_hub: (b), MG-1076 FocusRecovery** (`src/gui/focus_recovery.*`).
+    - After Alt+<n>, the hub focuses `reviewActions_history`. A *queued* recovery then runs and moves focus to `reviewSections`; its `lastRecovery()` is `hidden_by_state: approvalInboxList -> reviewSections`.
+    - The order of the hide and the explicit focus lets the queued recovery win on macOS.
+    - **Proposed fix (MG-1076 owner):** in `FocusRecovery::run()`, do nothing when focus has already moved to a usable widget since the loss. That matches the contract ("never left null, hidden or disabled"); it does not mean overriding a valid focus.
+  - **test_responsive_layout, _150, _200: (b), MG-1075/1077** (`5b8808a7d`, "scroll area keeps one button row").
+    - The window's minimum height is 726: the centre 548, the bottom `instrumentPreviewDock` 104, the status bar 24 and the menu 17.
+    - The centre is set by `createPage` (504x463), which a `QStackedWidget` counts even while Arrange is shown. `createPage` is `composePage` 369 plus `developScroll` (`RowScrollArea`, `src/gui/studio_shell.cpp:123-136`), whose minimum is the Develop panel's button row plus margins.
+    - macOS buttons and margins are taller, so the row costs about 94 px and the window grows 6 px past 720. Windows fits.
+    - **Proposed fix (MG-1077 owner):** let the Develop row scroll below a smaller minimum, or size `createPage` so it never sets the window minimum. This is a layout decision, so the Mac leaves it.
+  - **test_recovery_messages: (a)\* platform-independent, also on Linux. MG-1077.**
+    - The `assistant/read_only_folder` case: `ExportAssistant` returns **`export.io`** ("cannot create the staging folder: Permission denied", `src/export/export_assistant.cpp:104`).
+    - `src/shell/recovery.cpp:100` maps only `production.io`, `bundle.io` and `bundle.injected` to the io text, so `export.io` falls into the generic "The export did not finish" text. The test expects `bundle.io`.
+    - Windows marks this case `not_run` (a read-only folder cannot be simulated), so only POSIX hosts see it.
+    - **Proposed fix (MG-1077 owner):** add `export.io` to the io branch of the catalogue, or have the assistant return `bundle.io`. This changes product text, so the Mac leaves it.
 - 2026-12-10 20:34 EST (`date`), macOS: **R8-MAC-1 table against `c8c62c98a`** (+ MAC-R8-001..003, 005, 006). Mac Studio M5 Max, macOS 27.2.1, AppleClang 21.0.0.21000401, CMake 4.4.5, Homebrew Qt 6.12.1.
   - **Results:**
     - Release `macos-appleclang`: full tree **2294/2310** (19:59-20:28 EST).
