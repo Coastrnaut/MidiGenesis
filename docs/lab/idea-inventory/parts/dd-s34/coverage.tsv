@@ -1,0 +1,5 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/exp/x8-results.json	88341	187e59fdacd5c819f786f6bb2e8103f4e2bccd76ae3c9c0d89f9c256f0b1cce9	yes (lines 1-2951, consecutive ranges, every record)	R-IDEA-43400..R-IDEA-43410
+docs/lab/research-review-audit/lanes/t1-t2-reports-deviation-001.md	4175	af7754e8364f5d9f62a988694da1d00ec72668e84278bd857fbb903641b877d8	yes (lines 1-64)	R-IDEA-43412; R-IDEA-43413
+docs/lab/cycles/c06_lead_leap_band/report.md	3403	6300f089e0a75c0ea9f4ef1b4ee7e04b6ac7378afa70d1db9d96d3da8778e9c1	yes (lines 1-54)	R-IDEA-43411
+docs/lab/research-review-audit/steer13/s0-engineering-input.md	2780	dcbf05c78551b559befbdc8f69ec30311ea13bc34e1e488c1654ba7bf82d0afd	yes (lines 1-29)	R-IDEA-43414..R-IDEA-43419
