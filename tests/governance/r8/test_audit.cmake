@@ -1,3 +1,4 @@
+cmake_minimum_required(VERSION 3.25)
 # MG-1163 (OD-R8-15): CTest governance.test_audit_complete. Runs the planted cases of test_audit/ (README table) and then
 # the real tests/test-audit.tsv against a census of this build (the `ctest --show-only=json-v1` listing, as
 # governance.r8_test_census) and the build's tiers/entries.tsv (FR-013).

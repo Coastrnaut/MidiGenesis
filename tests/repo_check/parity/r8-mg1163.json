@@ -1,0 +1,15 @@
+{
+  "batch": "R8-MG1163",
+  "mg": "MG-1163",
+  "note": "Round 8 MG-1163: a new check only (no Python or script replaced), so no old/new parity cases",
+  "checks": [
+    {
+      "check": "test-audit",
+      "tests": [
+        "governance.test_audit_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    }
+  ]
+}
