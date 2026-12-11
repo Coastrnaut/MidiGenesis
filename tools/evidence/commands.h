@@ -21,5 +21,6 @@ Command fixturesE32Command();             // chore C59 (fixtures_e32.cpp: E32 al
 std::vector<Command> auditCommands();     // MG-1110 (audit/audit_commands.cpp: brief overlap audit)
 std::vector<Command> kitCommands();       // MG-1042 (kit/kit_commands.cpp: kit definitions)
 Command listeningCheckCommand();          // MG-1140 (listening_check.cpp)
+Command ne6Command();                     // MG-1150 (ne6/commands.cpp: NE6' pair driver)
 
 }  // namespace mgevidence

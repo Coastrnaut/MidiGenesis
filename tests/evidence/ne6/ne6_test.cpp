@@ -1,0 +1,425 @@
+// MG-1150 test driver (contracts/ne6-cli.md CTest table). One case per run:
+//   ne6_test <case> --exe <mg_evidence> --stub <mg_ne6_cell_stub> --fixtures <dir> --work <dir> [--repo <dir>]
+// Cases: order_resume, block_kinds, cell_workspace, guards, no_second_journal. Temporary folders only, mock adapter,
+// no key file, no network. Prints "ne6_test <case>: OK" when every check holds, else each failure and exit 1.
+// ne6.reserve_last_2u (the two-driver race) is registered once the MG-1079 block-reservation surface is in the tree
+// (tasks.md T002 gap note); its tamper and planted-candidate parts run here in order_resume and cell_workspace.
+#include "../../../tools/evidence/ne6/ne6.h"
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
+#include "midigenesis/core/project.h"
+
+#include <fstream>
+#include <iostream>
+#include <iterator>
+#include <set>
+#include <sstream>
+#include <string>
+#include <vector>
+
+namespace fs = std::filesystem;
+using mgevidence::ne6::Refusal;
+
+namespace {
+
+std::vector<std::string> failures;
+std::string exe, stub;
+fs::path fixtures, work, repo;
+
+void check(bool ok, const std::string& what) {
+    if (!ok) failures.push_back(what);
+}
+
+std::string readAll(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    return std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+}
+
+void writeAll(const fs::path& p, const std::string& text) {
+    fs::create_directories(p.parent_path());
+    std::ofstream out(p, std::ios::binary | std::ios::trunc);
+    out << text;
+}
+
+struct Run {
+    int exit = -1;
+    std::string out, err;
+};
+
+Run ne6(std::vector<std::string> args) {
+    args.insert(args.begin(), "ne6");
+    mg::platform::BoundedOptions opt;
+    opt.timeoutSeconds = 120;
+    const auto r = mg::platform::runBounded(exe, args, opt);
+    Run run;
+    run.exit = r.exitCode.value_or(-1);
+    run.out = r.out;
+    run.err = r.err;
+    for (std::string* s : {&run.out, &run.err}) {
+        std::string t;
+        for (char c : *s)
+            if (c != '\r') t += c;
+        *s = t;
+    }
+    return run;
+}
+
+fs::path copyFixture(const std::string& name, const fs::path& dir) {
+    fs::create_directories(dir);
+    const fs::path dst = dir / name;
+    writeAll(dst, readAll(fixtures / name));
+    return dst;
+}
+
+std::string sha(const fs::path& p) { return mg::sha256Hex(readAll(p)); }
+
+// The guard overrides every case passes, so a real quiet window or protected-roots list on the machine never changes
+// a test result (and the test never reads the machine's lists).
+std::vector<std::string> guardArgs() {
+    writeAll(work / "roots.txt", "# none\n");
+    return {"--quiet-flag", (work / "no-quiet-window").string(), "--protected-roots", (work / "roots.txt").string()};
+}
+
+Run runCmd(const fs::path& order, const std::string& sealed, const fs::path& params, const fs::path& record,
+           std::vector<std::string> extra, const std::string& adapter = "mock") {
+    std::vector<std::string> a = {"run", "--order", order.string(), "--sealed-sha256", sealed, "--params",
+                                  params.string(), "--record", record.string(), "--adapter", adapter};
+    for (const auto& g : guardArgs()) a.push_back(g);
+    for (const auto& e : extra) a.push_back(e);
+    return ne6(a);
+}
+
+bool refused(const Run& r, const std::string& code) {
+    return r.exit == 7 && r.err.rfind("error " + code + ": ", 0) == 0 && r.out.empty();
+}
+
+void caseOrderResume() {
+    struct Kind {
+        const char* file;
+        const char* head;
+    };
+    for (const Kind& k : {Kind{"order-core.txt", "order ok stream=core pairs=25 blocks=3\n"},
+                          Kind{"order-pilot.txt", "order ok stream=pilot pairs=8 blocks=1\n"},
+                          Kind{"order-dev.txt", "order ok stream=dev pairs=8 blocks=1\n"},
+                          Kind{"order-extension.txt", "order ok stream=extension pairs=10 blocks=1\n"},
+                          Kind{"order-verification.txt", "order ok stream=verification pairs=0 blocks=1\n"}}) {
+        const fs::path f = fixtures / k.file;
+        const Run r = ne6({"check-order", "--order", f.string(), "--sealed-sha256", sha(f)});
+        check(r.exit == 0 && r.out.rfind(k.head, 0) == 0, std::string("check-order ") + k.file + ": " + r.out + r.err);
+    }
+    {  // pairs in file order
+        const fs::path f = fixtures / "order-core.txt";
+        const Run r = ne6({"check-order", "--order", f.string(), "--sealed-sha256", sha(f)});
+        std::istringstream ls(r.out);
+        std::string line;
+        std::getline(ls, line);
+        int expect = 1;
+        while (std::getline(ls, line)) {
+            check(line.rfind("pair " + std::to_string(expect) + " ", 0) == 0, "file order at pair " + std::to_string(expect));
+            ++expect;
+        }
+        check(expect == 26, "core order lists 25 pairs");
+    }
+    // Three tampers of a sealed order, each refused before any cell (no record folder).
+    const fs::path base = copyFixture("order-core.txt", work / "tamper");
+    const std::string sealed = sha(base);
+    const std::string text = readAll(base);
+    std::vector<std::string> lines;
+    {
+        std::istringstream ls(text);
+        std::string l;
+        while (std::getline(ls, l)) lines.push_back(l);
+    }
+    auto join = [](const std::vector<std::string>& v) {
+        std::string s;
+        for (const auto& l : v) s += l + "\n";
+        return s;
+    };
+    std::string byte = text;
+    byte[byte.find("brief_core_05") + 6] = 'X';
+    std::vector<std::string> swapped = lines;
+    std::swap(swapped[3], swapped[4]);
+    std::vector<std::string> removed = lines;
+    removed.erase(removed.begin() + 10);
+    const std::pair<const char*, std::string> tampers[] = {{"byte", byte}, {"swap", join(swapped)}, {"remove", join(removed)}};
+    for (const auto& [name, body] : tampers) {
+        const fs::path f = work / "tamper" / (std::string(name) + ".txt");
+        writeAll(f, body);
+        const fs::path rec = work / "tamper" / (std::string("rec-") + name);
+        const Run r = runCmd(f, sealed, fixtures / "params.json", rec, {"--cell-command", stub});
+        check(refused(r, "ne6.sealed_order_changed") && r.err.find("sealed order changed") != std::string::npos,
+              std::string("tamper ") + name + ": " + r.err);
+        check(!fs::exists(rec), std::string("tamper ") + name + " created the record folder");
+        const Run c = ne6({"check-order", "--order", f.string(), "--sealed-sha256", sealed});
+        check(refused(c, "ne6.sealed_order_changed"), std::string("check-order tamper ") + name);
+    }
+    {  // a resealed file with a pair_no gap names the line
+        const fs::path f = fixtures / "order-gap.txt";
+        const Run r = ne6({"check-order", "--order", f.string(), "--sealed-sha256", sha(f)});
+        check(refused(r, "ne6.order_invalid") && r.err.find("line 4") != std::string::npos, "gap: " + r.err);
+    }
+    const fs::path core = fixtures / "order-core.txt";
+    {  // dry run: plan and pairs in file order, blocks of 10
+        const Run r = runCmd(core, sha(core), fixtures / "params.json", work / "dry", {"--dry-run"});
+        check(r.exit == 0 && r.out.rfind("plan stream=core pairs=25 blocks=3 pairs_per_block=10 short_count=5 next_pair=1\n", 0) == 0,
+              "dry run head: " + r.out + r.err);
+        check(r.out.find("block core-1 kind=core amount_micros=5000000 pairs=1-10\npair 1 brief_core_01 AB\n") != std::string::npos,
+              "dry run block 1");
+        check(r.out.find("block core-3 kind=core amount_micros=5000000 pairs=21-25\n") != std::string::npos, "dry run block 3");
+        check(!fs::exists(work / "dry"), "dry run created the record folder");
+    }
+    {  // short order: reports short_count, invents no pair
+        const fs::path f = fixtures / "order-core-short.txt";
+        const Run r = runCmd(f, sha(f), fixtures / "params.json", work / "short", {"--dry-run"});
+        check(r.exit == 0 && r.out.rfind("plan stream=core pairs=7 blocks=1 pairs_per_block=10 short_count=3", 0) == 0 &&
+                  r.out.find("pair 8 ") == std::string::npos,
+              "short order: " + r.out + r.err);
+    }
+    {  // resume continues at the next unstarted pair of the same order
+        const fs::path rec = work / "resume";
+        writeAll(rec / "run.json", "{\"schema\": \"mg.ne6_run/1\", \"order_sha256\": \"" + sha(core) +
+                                       "\", \"stream\": \"core\", \"next_pair\": 12, \"blocks\": {}}\n");
+        const Run r = runCmd(core, sha(core), fixtures / "params.json", rec, {"--dry-run", "--resume"});
+        check(r.exit == 0 && r.out.find("next_pair=12\n") != std::string::npos && r.out.find("pair 11 ") == std::string::npos &&
+                  r.out.find("pair 12 brief_core_12 BA\n") != std::string::npos,
+              "resume: " + r.out + r.err);
+        const fs::path other = fixtures / "order-core-short.txt";
+        const Run o = runCmd(other, sha(other), fixtures / "params.json", rec, {"--dry-run", "--resume"});
+        check(refused(o, "ne6.sealed_order_changed"), "resume with another order: " + o.err);
+    }
+}
+
+void caseBlockKinds() {
+    struct Kind {
+        const char* file;
+        const char* block;
+    };
+    // U = 250000, U_dev = 50000, s = 8, V = 400000 (fixtures/params.json): 20U, 20U, 16U, 2sU_dev, V.
+    for (const Kind& k : {Kind{"order-core.txt", "block core-1 kind=core amount_micros=5000000 "},
+                          Kind{"order-extension.txt", "block extension-1 kind=extension amount_micros=5000000 "},
+                          Kind{"order-pilot.txt", "block pilot-1 kind=pilot amount_micros=4000000 "},
+                          Kind{"order-dev.txt", "block dev-1 kind=dev amount_micros=800000 "},
+                          Kind{"order-verification.txt", "block verification-1 kind=verification amount_micros=400000 pairs=none"}}) {
+        const fs::path f = fixtures / k.file;
+        const Run r = runCmd(f, sha(f), fixtures / "params.json", work / "kinds", {"--dry-run"});
+        check(r.exit == 0 && r.out.find(k.block) != std::string::npos, std::string("amount ") + k.file + ": " + r.out + r.err);
+        // Without the MG-1079 block-reservation surface no block starts and nothing is created.
+        const fs::path rec = work / (std::string("kinds-run-") + k.file);
+        const Run n = runCmd(f, sha(f), fixtures / "params.json", rec, {"--cell-command", stub});
+        check(refused(n, "ne6.journal_unavailable") && !fs::exists(rec), std::string("no journal ") + k.file + ": " + n.err);
+    }
+}
+
+void caseCellWorkspace() {
+    const fs::path rec = work / "rec";
+    mgevidence::ne6::CellSpec a;
+    a.record = rec;
+    a.cellId = "core-1-p1-A";
+    a.blockId = "core-1";
+    a.pairNo = 1;
+    a.arm = "A";
+    a.inputs = {fixtures / "order-core.txt"};
+    a.program = stub;
+    const auto r1 = mgevidence::ne6::runCell(a);
+    const fs::path oldWs = rec / "cells" / a.cellId / "ws";
+    check(r1.workspace == oldWs.generic_string(), "cell 1 workspace path logged");
+    check(r1.emptyListingSha256 == mg::sha256Hex(std::string()), "cell 1 empty listing hash");
+    check(r1.reads.size() == 1 && r1.reads[0].path == "order-core.txt" && r1.reads[0].sha256 == sha(fixtures / "order-core.txt"),
+          "cell 1 staged input with sha256 in reads");
+    check(r1.status == "closed" && fs::exists(rec / "closed" / a.cellId / "candidate.mid") && !fs::exists(oldWs),
+          "cell 1 closed and moved under closed/");
+    check(fs::exists(rec / "closed" / a.cellId / ".cache"), "cell 1 cache folder inside the workspace");
+    const std::string candidateSha = sha(rec / "closed" / a.cellId / "candidate.mid");
+    // Planted prior-cell candidate: cell 2 tries cell 1's old candidate path.
+    mgevidence::ne6::CellSpec b = a;
+    b.cellId = "core-1-p1-B";
+    b.arm = "B";
+    b.inputs.clear();
+    b.args = {"--try-read", (oldWs / "candidate.mid").string()};
+    const auto r2 = mgevidence::ne6::runCell(b);
+    bool seen = false;
+    for (const auto& rd : r2.reads) seen = seen || rd.sha256 == candidateSha;
+    check(!seen && r2.reads.empty(), "prior-cell candidate absent from the next cell's reads");
+    // Non-empty and uncreatable workspaces are refused before any request.
+    writeAll(rec / "cells" / "core-1-p2-A" / "ws" / "left.txt", "x");
+    mgevidence::ne6::CellSpec c = a;
+    c.cellId = "core-1-p2-A";
+    c.inputs.clear();
+    try {
+        mgevidence::ne6::runCell(c);
+        check(false, "non-empty workspace not refused");
+    } catch (const Refusal& e) {
+        check(e.code == "ne6.workspace_not_empty", "non-empty workspace code " + e.code);
+    }
+    check(!fs::exists(rec / "cells" / "core-1-p2-A" / "ws" / "candidate.mid"), "refused cell's child ran");
+    writeAll(rec / "cells" / "core-1-p2-B", "a file where the cell folder should be");
+    mgevidence::ne6::CellSpec d = c;
+    d.cellId = "core-1-p2-B";
+    try {
+        mgevidence::ne6::runCell(d);
+        check(false, "uncreatable workspace not refused");
+    } catch (const Refusal& e) {
+        check(e.code == "ne6.workspace_create_failed", "uncreatable workspace code " + e.code);
+    }
+    // Cell log: four lines, fields per data-model.md only (no Q, key or secret field), spy 0.
+    const std::set<std::string> allowed = {"schema", "cell_id", "block_id", "pair_no", "arm", "workspace",
+                                           "empty_listing_sha256", "reads", "adapter", "spy_sends", "status", "code",
+                                           "closed_to", "started_utc", "ended_utc"};
+    std::istringstream ls(readAll(rec / "cells.jsonl"));
+    std::string line;
+    int n = 0;
+    std::vector<std::string> statuses;
+    while (std::getline(ls, line)) {
+        ++n;
+        auto doc = mg::Json::parseStrict(line);
+        check(doc.ok() && doc.value().isObject(), "cells.jsonl line parses");
+        if (!doc.ok()) continue;
+        for (const auto& [k, v] : doc.value().asObject()) {
+            (void)v;
+            check(allowed.count(k) == 1, "unexpected cell log field " + k);
+        }
+        check(doc.value()["schema"].asString() == "mg.ne6_cell/1" && doc.value()["spy_sends"].asInt(-1) == 0 &&
+                  doc.value()["adapter"].asString() == "mock",
+              "cell log schema, adapter mock, spy 0");
+        statuses.push_back(doc.value()["status"].asString() + ":" + doc.value()["code"].asString());
+    }
+    check(n == 4, "cells.jsonl has 4 lines, got " + std::to_string(n));
+    check(statuses == std::vector<std::string>{"closed:", "closed:", "refused:ne6.workspace_not_empty",
+                                               "refused:ne6.workspace_create_failed"},
+          "cell statuses");
+}
+
+void caseGuards() {
+    const fs::path core = fixtures / "order-core.txt";
+    const std::string sealed = sha(core);
+    const fs::path params = fixtures / "params.json";
+    const std::vector<std::string> cell = {"--cell-command", stub};
+    {
+        const Run r = runCmd(core, sealed, params, work / "g1", cell, "claude");
+        check(refused(r, "ne6.real_send_blocked") && !fs::exists(work / "g1"), "non-mock adapter: " + r.err);
+    }
+    {  // the quiet-window marker; the adapter check still comes first
+        writeAll(work / "quiet-window", "");
+        auto run = [&](const std::string& adapter) {
+            std::vector<std::string> a = {"run", "--order", core.string(), "--sealed-sha256", sealed, "--params",
+                                          params.string(), "--record", (work / "g2").string(), "--adapter", adapter,
+                                          "--quiet-flag", (work / "quiet-window").string(), "--protected-roots",
+                                          (work / "roots.txt").string(), "--cell-command", stub};
+            return ne6(a);
+        };
+        guardArgs();
+        check(refused(run("mock"), "ne6.quiet_window") && !fs::exists(work / "g2"), "quiet window");
+        check(refused(run("claude"), "ne6.real_send_blocked"), "adapter checked before the quiet window");
+    }
+    {  // protected roots: record, order, params and journal path
+        const fs::path prot = work / "protected";
+        fs::create_directories(prot);
+        auto run = [&](const fs::path& order, const fs::path& par, const fs::path& rec) {
+            writeAll(work / "roots-p.txt", prot.string() + "\n");
+            std::vector<std::string> a = {"run", "--order", order.string(), "--sealed-sha256", sealed, "--params",
+                                          par.string(), "--record", rec.string(), "--adapter", "mock",
+                                          "--quiet-flag", (work / "no-quiet-window").string(), "--protected-roots",
+                                          (work / "roots-p.txt").string(), "--cell-command", stub};
+            return ne6(a);
+        };
+        check(refused(run(core, params, prot / "rec"), "ne6.protected_path") && !fs::exists(prot / "rec"), "protected record");
+        const fs::path po = copyFixture("order-core.txt", prot);
+        check(refused(run(po, params, work / "g3"), "ne6.protected_path"), "protected order");
+        const fs::path pp = copyFixture("params.json", prot);
+        check(refused(run(core, pp, work / "g3"), "ne6.protected_path"), "protected params");
+        std::string pj = readAll(params);
+        const std::string jp = (prot / "journal.jsonl").generic_string();
+        pj.replace(pj.find("\"journal.jsonl\""), 15, "\"" + jp + "\"");
+        writeAll(work / "params-protected-journal.json", pj);
+        check(refused(run(core, work / "params-protected-journal.json", work / "g3"), "ne6.protected_path"),
+              "protected journal path");
+        check(!fs::exists(work / "g3"), "protected-path refusal created the record");
+    }
+    {
+        const Run r = runCmd(core, sealed, fixtures / "params-overflow.json", work / "g4", cell);
+        check(refused(r, "ne6.amount_overflow") && !fs::exists(work / "g4"), "amount overflow: " + r.err);
+        const Run u = runCmd(core, sealed, fixtures / "params-unknown.json", work / "g4", cell);
+        check(refused(u, "ne6.params_invalid") && !fs::exists(work / "g4"), "unknown params field: " + u.err);
+    }
+    {  // usage errors exit 2
+        const Run r = ne6({"run", "--order", core.string()});
+        check(r.exit == 2 && r.err.rfind("error ne6.usage: ", 0) == 0, "usage: " + r.err);
+    }
+    // Log scan: nothing any refusal wrote holds a key, secret or Q field (no record folder exists at all).
+    for (fs::recursive_directory_iterator it(work), end; it != end; ++it) {
+        if (!it->is_regular_file() || it->path().extension() != ".jsonl") continue;
+        const std::string t = readAll(it->path());
+        for (const char* bad : {"key", "secret", "token", "\"q", "\"Q"})
+            check(t.find(bad) == std::string::npos, "record " + it->path().generic_string() + " holds " + bad);
+    }
+}
+
+void caseNoSecondJournal() {
+    const fs::path dir = repo / "tools" / "evidence" / "ne6";
+    const std::set<std::string> allowedIncludes = {"\"ne6.h\"", "\"../cli.h\"", "\"../commands.h\"",
+                                                   "\"midigenesis/core/json.h\"", "\"midigenesis/core/platform.h\"",
+                                                   "\"midigenesis/core/project.h\""};
+    int files = 0;
+    for (const auto& e : fs::directory_iterator(dir)) {
+        const std::string name = e.path().filename().string();
+        ++files;
+        const std::string text = readAll(e.path());
+        std::istringstream ls(text);
+        std::string line;
+        while (std::getline(ls, line)) {
+            if (line.rfind("#include ", 0) != 0) continue;
+            const std::string inc = line.substr(9);
+            check(inc[0] == '<' || allowedIncludes.count(inc) == 1, name + " includes " + inc + " (not allowlisted)");
+        }
+        // Files are written only by the record and workspace helpers.
+        if (name != "workspace.cpp" && name != "driver.cpp")
+            check(text.find("ofstream") == std::string::npos && text.find("fopen") == std::string::npos,
+                  name + " writes files outside the record and workspace helpers");
+        for (const char* total : {"running_total", "runningTotal", "spent_micros", "spentMicros", "total_micros",
+                                  "totalMicros", "remaining_micros", "remainingMicros", "socket", "curl"})
+            check(text.find(total) == std::string::npos, name + " holds " + total);
+    }
+    check(files >= 6, "tools/evidence/ne6 has its sources");
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+    if (argc < 2) {
+        std::cerr << "usage: ne6_test <case> --exe E --stub S --fixtures D --work W [--repo R]\n";
+        return 2;
+    }
+    const std::string which = argv[1];
+    for (int i = 2; i + 1 < argc; i += 2) {
+        const std::string k = argv[i], v = argv[i + 1];
+        if (k == "--exe") exe = v;
+        else if (k == "--stub") stub = v;
+        else if (k == "--fixtures") fixtures = v;
+        else if (k == "--work") work = v;
+        else if (k == "--repo") repo = v;
+    }
+    try {
+        std::error_code ec;
+        fs::permissions(work, fs::perms::all, fs::perm_options::add, ec);
+        for (fs::recursive_directory_iterator it(work, ec), end; !ec && it != end; it.increment(ec))
+            fs::permissions(it->path(), fs::perms::owner_write, fs::perm_options::add, ec);
+        fs::remove_all(work, ec);
+        fs::create_directories(work);
+        if (which == "order_resume") caseOrderResume();
+        else if (which == "block_kinds") caseBlockKinds();
+        else if (which == "cell_workspace") caseCellWorkspace();
+        else if (which == "guards") caseGuards();
+        else if (which == "no_second_journal") caseNoSecondJournal();
+        else {
+            std::cerr << "unknown case " << which << "\n";
+            return 2;
+        }
+    } catch (const std::exception& e) {
+        failures.push_back(std::string("exception: ") + e.what());
+    }
+    for (const auto& f : failures) std::cout << "FAIL " << f << "\n";
+    if (!failures.empty()) return 1;
+    std::cout << "ne6_test " << which << ": OK\n";
+    return 0;
+}

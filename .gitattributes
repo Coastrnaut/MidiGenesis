@@ -191,3 +191,4 @@ docs/lab/engineering/backlog/coverage-index.tsv -text
 tests/analysis/listening/fixtures/draw_codes/** -text
 # MG-1149 NE5' Q10 fixtures: research input copies, answer bytes and records are pinned by sha256 (byte-exact)
 tests/oracles/ne5/q10/** -text
+tests/evidence/ne6/fixtures/** -text

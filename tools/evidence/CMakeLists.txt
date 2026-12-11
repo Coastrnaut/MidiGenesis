@@ -163,7 +163,13 @@ add_library(mg_evidence_lib STATIC
     # Round 8 MG-1103: the 0 USD negative and positive controls (kit controls generate | compare)
     kit/controls/generate.cpp
     kit/controls/derange.cpp
-    kit/controls/compare.cpp)
+    kit/controls/compare.cpp
+    # Round 8 MG-1150: NE6' pair driver (mg_evidence ne6 check-order | run)
+    ne6/order.cpp
+    ne6/params.cpp
+    ne6/workspace.cpp
+    ne6/driver.cpp
+    ne6/commands.cpp)
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 # MG-1017: the counting rule data (sources/rule-v1.json) embedded as a raw string, LF only, so the command needs no
 # source tree; --rule FILE replaces it for one run.

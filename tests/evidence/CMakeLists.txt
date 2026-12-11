@@ -430,3 +430,6 @@ if(TARGET midigenesis)
         set_tests_properties(evidence.r8_kit_recipe_${_mg_rcp} PROPERTIES LABELS evidence TIMEOUT 600)
     endforeach()
 endif()
+
+# MG-1150: NE6' pair driver (label ne6).
+include("${CMAKE_CURRENT_LIST_DIR}/ne6/ne6.cmake")
