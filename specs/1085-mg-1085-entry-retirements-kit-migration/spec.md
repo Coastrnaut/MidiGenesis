@@ -63,7 +63,7 @@ historical commit still holds the removed bytes with the recorded sha256.
 **Acceptance Scenarios**:
 
 1. **Given** an approved `retire` row, **When** retirement runs, **Then** the entry's step list folder, its entry-only
-   native analysis and its entry-only harnesses are removed, and the crosswalk row's historical commit holds each
+   native analysis and its entry-only harnesses are removed (registration paths and shared files excepted, FR-002), and the crosswalk row's historical commit holds each
    removed file whose sha256 equals the recorded one.
 2. **Given** a row that is not approved, not `retire`, or whose commit does not resolve, **When** retirement is
    asked, **Then** nothing is removed and the query's named reason is reported.

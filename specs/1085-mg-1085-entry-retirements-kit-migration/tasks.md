@@ -15,14 +15,14 @@ Offline only; loopback stand-in only; no registered run, provider call, `real_va
 
 - [ ] T003 Add `tools/evidence/retired_history.cpp` and the `mg_evidence entry retired [--verify-history]` command (contracts/retirement.md): reads `tests/evidence/entries/crosswalk/retired.tsv` (columns `entry path sha256 historical_commit frozen_sha256 state`, state `removed` or `kept-registration`, commit 40 hex digits); per row `ok`, `mismatch`, `missing` or `not-verified` (no Git, not a work tree, shallow); exit 0/1/2
 - [ ] T004 Register `evidence.r8_retired_history` and `evidence.r8_retired_history_selftest` (planted rows: wrong sha256, missing path at commit, short commit, unknown entry, frozen sha256 mismatch) in `tests/evidence/CMakeLists.txt`
-- [ ] T005 Make the registry readers in `tools/evidence/experiments.cpp` join `retired.tsv` so a retired id lists as `retired <commit>` and the scripts-tree hash still covers the kept entries
+- [ ] T005 Make the registry readers in `tools/evidence/experiments.cpp` join `retired.tsv` so a retired id lists as `retired <commit>` and the scripts-tree hash still covers the kept entries; any comparison of that hash with a frozen value is made against the tree at the frozen commit (history), never the live tree, so removals cannot change a frozen comparison
 
 ## Phase 3: User Story 1 - approved entries retire (P1)
 
 **Independent test**: `evidence.r8_retired_history` passes; removed files gone; registration list unchanged.
 
 - [ ] T006 [US1] For each `remove` row of T001 delete the file with `git rm` and drop its test registrations (`tests/r6/CMakeLists.txt`, `tests/evidence/entries/CMakeLists.txt`); leave `keep-shared` and `kept-registration` rows in place
-- [ ] T007 [US1] Write one `retired.tsv` row per file of each retired id (sha256 from commit `3190b5597e03c27e7654af6060f7b9c455e4675c`, frozen sha256 from `scripts/experiments/frozen.json`); set each retired crosswalk row's successor to MG-1085 only through the crosswalk's own update rule, keeping `evidence.r8_crosswalk` passing
+- [ ] T007 [US1] Write one `retired.tsv` row per file of each retired id (sha256 from commit `3190b5597e03c27e7654af6060f7b9c455e4675c`, frozen sha256 from `scripts/experiments/frozen.json`); confirm each retired crosswalk row already names MG-1085 as successor (MG-1015 FR-005) and `evidence.r8_crosswalk` passes (FR-010)
 - [ ] T008 [US1] Run `mg_ledger registration-unchanged --base <T002 commit>`; for E43 and E63 confirm no holdout path appears in any command line or log
 
 ## Phase 4: User Story 2 - kit-operation migration (P1)
@@ -42,7 +42,7 @@ Offline only; loopback stand-in only; no registered run, provider call, `real_va
 
 ## Phase 6: Polish
 
-- [ ] T014 Build Release; through the test token run `ctest -R "^evidence\.r8_|^(governance|docs)\."` and the tests of touched folders; all pass; `git diff --stat <T002 commit>` shows no change to `frozen.json`, `.autonomy/`, other `specs/` folders or holdout paths; write quickstart results to `evidence/quickstart.txt`
+- [ ] T014 Build Release; confirm `evidence.r8_recovery_no_resend` finishes under 60 s; through the test token run `ctest -R "^evidence\.r8_|^(governance|docs)\."` and the tests of touched folders; all pass; `git diff --stat <T002 commit>` shows no change to `frozen.json`, `.autonomy/`, other `specs/` folders or holdout paths; write quickstart results to `evidence/quickstart.txt`
 
 ## Dependencies
 
