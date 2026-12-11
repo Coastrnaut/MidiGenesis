@@ -1,131 +1,185 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: NE5' b, lineage, wire receipts, instrument-error classes, frozen version
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/specs-batch2` (spec folder `specs/1149-mg-1149-ne5-b-lineage-wire-receipts-instrument-errors`)
 
-**Created**: [DATE]
+**Created**: 2026-12-10
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1149 (allocated in 155f0642d from the engineering allocation draft, steer.md 844e3741f §6 "NE5'", slices
+E3-E6; research table row B3; priority P1; batch S2). Scope as drafted: "E3 five-origin lineage check over the 1134
+sidecar (unattributed notes counted, never trusted); E4 wire receipts; E5 instrument-error classes; E6 frozen version
+hash. Research RP-198 rule text and planted cases are input artifacts, not a ledger edge (avoids a cycle)." Acceptance
+as drafted: `ne5.lineage_receipts`: the 13 + 7 planted Q10 cases give the expected class; instrument-error classes per
+arm reported; frozen hash recorded and a changed binary refused. Predecessors: MG-1148 (NE5' harness, endpoint hash,
+SMF multiset), MG-1134 (FS-C records: tool-result log, window-outcome records, five-origin lineage sidecar). Research
+input files on research/paper 430ab711d (input files only, not ledger edges):
+`docs/lab/research-review-audit/agents-1210b/q9-q11/q10-rule-v2.md` (sha256 01ad3410…09cdf3) and `q10-cases-v2.md`
+(sha256 fdf8cb3a…107263); F0 receipt row 10 in `docs/lab/research-review-audit/rp-200/f0-receipt-review.md`.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are the research lead, who decides Q10 (note lineage) and its cause class per initiated song from raw
+records, and the oracle-independence reviewer (RT), who recomputes the planted cases before any PASS of F0 row 10.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Every exported note gets an origin from raw records, and the sidecar is checked, never trusted (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+NE5' rebuilds the song from raw records (accepted answers, delivered tool-result receipts, declared transforms, export
+rules), assigns each exported note one of the five origins (`model_direct`, `model_selected_tool`,
+`deterministic_expansion`, `native_autonomous`, `silent_fallback`) or the status `unattributed`, and then checks the
+product's lineage sidecar against that rebuild. Unattributed notes are counted and reported; a sidecar claim is never
+used to give a note an origin.
 
-[Describe this user journey in plain language]
+**Why this priority**: E3; q10-rule-v2 §2-§5; the product's sidecar is evidence to check, never authority.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: on the planted case fixtures, the per-note origins and the Q10 value equal the expected values of
+q10-cases-v2.md.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the control case (Q10-B01), **When** NE5' runs, **Then** every note is `model_direct`, the sidecar agrees
+   and Q10 = 1.
+2. **Given** a tool output re-emitted or named by id in the accepted answer (Q10-B06, B07), **Then** its notes are
+   `model_selected_tool` and qualify.
+3. **Given** a tool result from another song, the other arm, a stale revision or delivered after the accepted answer
+   (Q10-R7-3a..3d), **Then** the note is `unattributed` and Q10 = 0.
+4. **Given** a sidecar that matches the rebuild by tuple but names a wrong cause (Q10-R7-2b, R7-5c), a cyclic transform
+   chain (R7-4c) or a missing parent (R7-4d), **Then** the sidecar check fails.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Wire receipts tie every accepted answer to the request record (Priority: P1)
 
-[Describe this user journey in plain language]
+For every request, NE5' reads the wire `result` record (request id, success, response sha256, stop reason, usage) and
+checks that the accepted answer bytes it rebuilt from have the same sha256, that no record is missing, duplicated or
+inconsistent, and that the run label (real or mock) and binary identity are true.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: E4; q10-rule-v2 §3(a) and §4; a record that disagrees with the wire record decides the cause
+class.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the planted record cases (Q10-B13, R7-3e, R7-6a..6h, X03, X05, X06) each give the expected record
+failure.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** answer bytes whose sha256 differs from the wire proof (R7-6h), **Then** the record check fails for that
+   window.
+2. **Given** a mock answer in a real-labelled run (R7-6g) or a false binary identity (R7-6f), **Then** the record check
+   fails.
+3. **Given** a missing wire `result` record (R7-6c, X03), **Then** the failure is recorded as a missing wire record.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Each failure gets one cause class, reported per arm (Priority: P1)
 
-[Describe this user journey in plain language]
+NE5' assigns each failed song one cause class in the rule's order (record check, rebuild, sidecar): model-caused,
+instrument-caused or ambiguous, with precedence model > instrument > ambiguous, and records every other failure as a
+flag. Its per-arm report counts initiated songs, each class and each flag, and the pilot no-go and instrument-excluded
+sensitivity dry runs give the expected results.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: E5; q10-rule-v2 §6-§8; a pilot song classed instrument-caused is a no-go of design v6.8 §12
+G2(b).
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `ne5.lineage_receipts`: every song row of q10-cases-v2.md gives its expected Q10, cause and
+flags; the swapped-class file Q10-X02 makes the report show 2 mismatches and fail; dry runs Q10-P01..P05 and
+Q10-S01..S04 give their expected outcomes.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the 45 song rows of q10-cases-v2.md, **When** NE5' classifies them, **Then** 45 of 45 match the expected
+   Q10, cause and flags (none 9, model 19, instrument 15, ambiguous 2).
+2. **Given** Q10-X04 (critique kept plus a truncated sidecar record elsewhere), **Then** the class is model-caused with
+   an instrument flag.
+3. **Given** the pilot dry runs Q10-P01 and Q10-P05, **Then** the report says no-go; for Q10-P02..P04 it says go on
+   this criterion.
+4. **Given** any report, **Then** class and flag counts are listed per arm.
 
 ---
 
-[Add more user stories as needed, each with an assigned priority]
+### User Story 4 - The checker version is frozen and a changed binary is refused (Priority: P2)
+
+NE5' records a frozen version hash (the MG-1148 endpoint identity hash plus the sha256 of the rule and case files it
+was built against). A run with a different endpoint binary, or rule or case file, than the frozen record is refused
+before any song is read.
+
+**Why this priority**: E6; the Q10 rule and case hashes are lock-block fields of the study design; a checker that
+silently changes would change the outcome.
+
+**Independent Test**: after freezing, a run with the same binary passes the version check; a run with one byte changed
+in the binary (or in the rule file) is refused with a named reason.
+
+**Acceptance Scenarios**:
+
+1. **Given** a frozen version record, **When** NE5' starts with the same binary and input files, **Then** it runs and
+   every report names the frozen hash.
+2. **Given** a binary that differs by one byte, **Then** NE5' refuses to run and names "changed binary".
+3. **Given** a rule or case file whose sha256 differs from the frozen record, **Then** NE5' refuses and names the file.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A song with no tool calls (P+ arm): only `model_direct` and `deterministic_expansion` can qualify; a
+  `model_selected_tool` label in its sidecar fails the sidecar check (R7-5c).
+- Two identical notes from distinct sources: kept with multiplicity; an export that drops or duplicates one fails as
+  model-caused with the exporter flag (R7-1b, R7-1c).
+- A superseded note with an explicit supersession record that is never exported: not a failure (R7-7a).
+- An initiated song with a missing export, result file or required log: Q10 = 0.
+- Q sealing (design v6.9 §11): NE5' is never run on study core or extension cells before their last end record; this
+  feature runs on planted fixtures and dev records only. Its reports carry no arm-level Q counts to operators.
+- A quiet window is active: runs do not start; the frozen bin-root, the freeze worktree, the reserve-build binaries
+  and the MidiGenesis-out run folders are never read or written.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: NE5' MUST rebuild each song from raw records only (accepted answer bytes with response sha256, delivered
+  tool-result receipts, declared initial snapshot, wire `result` records, run labels, binary identity) and the declared
+  whitelisted transforms, with its own reader, as q10-rule-v2 §4 states.
+- **FR-002**: NE5' MUST assign each exported note one of the five origins or the status `unattributed` per q10-rule-v2
+  §2, MUST count and report unattributed notes, and MUST NOT take an origin from the sidecar.
+- **FR-003**: NE5' MUST check the MG-1134 lineage sidecar against the rebuild per q10-rule-v2 §5 (same cause, same
+  transform chain, multiplicity index, current record, binary identity and run label; cycles and missing parents fail).
+- **FR-004**: NE5' MUST check every wire `result` record against the answer records (present, parseable, not
+  duplicated, sha256-consistent) and MUST check the run label and binary identity, per q10-rule-v2 §3(a).
+- **FR-005**: NE5' MUST compute Q10 per initiated song (q10-rule-v2 §3) and, for each failure, the cause class in the
+  order of §6 with the precedence and flags of §7.
+- **FR-006**: The report MUST list, per arm, the initiated songs and the counts of each cause class and each flag, and
+  MUST give the pilot no-go result and the instrument-excluded sensitivity membership per q10-rule-v2 §8.
+- **FR-007**: `ne5.lineage_receipts` MUST run every song row, pilot dry run and sensitivity dry run of q10-cases-v2.md as
+  fixtures and compare the result with the expected values; the swapped-class file (Q10-X02) MUST give 2 mismatches and
+  a fail.
+- **FR-008**: NE5' MUST write a frozen version record (endpoint identity hash of MG-1148, sha256 of q10-rule-v2.md and
+  q10-cases-v2.md) and MUST refuse to run when the endpoint binary or either file differs from it, naming the cause.
+- **FR-009**: NE5' MUST keep the independence of MG-1148 (no mg_core link, no product header), make no network
+  connection or provider call, and never overwrite an existing report.
+- **FR-010**: NE5' runs MUST NOT start during a quiet window and MUST NOT read or write the frozen bin-root, the freeze
+  worktree, the reserve-build binaries or the MidiGenesis-out run folders; it MUST NOT be run on study core or
+  extension cells before their last end record.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Origin**: one of five origins or the status `unattributed`, per exported note.
+- **Wire receipt**: the wire `result` record of a request and its consistency verdict.
+- **Cause class**: model-caused, instrument-caused, ambiguous (or none when Q10 = 1), plus flags.
+- **Frozen version record**: endpoint identity hash plus rule and case file hashes.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 45 of 45 planted song rows give the expected Q10, cause class and flags.
+- **SC-002**: The swapped-class file gives exactly 2 mismatches and a fail.
+- **SC-003**: Pilot dry runs give no-go for 2 of 2 no-go rows and go for 3 of 3 go rows; sensitivity dry runs give 4 of
+  4 expected memberships.
+- **SC-004**: A one-byte change to the binary, rule file or case file is refused in 3 of 3 planted cases.
+- **SC-005**: Every report lists class and flag counts per arm; MG-1148's tests pass unchanged.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The sidecar fields, tool-result log and window-outcome records come from MG-1134; the endpoint, its identity hash and
+  the SMF multiset come from MG-1148.
+- q10-rule-v2.md and q10-cases-v2.md are research input files (RP-198), read at the named hashes; a later version is a
+  new frozen version record, never a silent update.
+- The RT reviewer, not the writer, recomputes the expected values before any PASS of F0 row 10; this feature supplies the
+  checker and its fixture report only.
+- Tool replay on the pinned handler is a separate reproducibility check (MG-1147), not part of Q10.
