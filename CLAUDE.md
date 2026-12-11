@@ -397,6 +397,14 @@ class names in a spec are.
 - Steering through the PM (owner 2026-12-08): all steering runs through the PM session under steer.md §10. Research
   reports to the PM (owner 2026-12-09: "resume full working with 6 to 8 agents", doc-only agents, no builds or tokens during the runs). It keeps its own verdicts: certificate B on the exact
   candidate SHA, the FZ rulings and the run-readiness matrix. Approvals are still relayed verbatim with the time.
+- Never look idle (owner 2026-12-11 13:30 EST, relayed verbatim by the PM: "are research and engineering both idling? why
+  are we working towards the documents audit and engineering towards the next gate? learn the lesson and remember it and
+  commit it to claude"). Lesson: research ran one or two background agents and ended its turns while they worked, so the
+  session showed "waiting for input" and looked idle. Research's main line (now the documents audit) runs back to back
+  in parallel with engineering's gates: the next batch is launched in the same turn the last one lands, the lead itself
+  works an unblocked item (a ruling, a check, a merge request, a draft) instead of ending a turn only to wait, and the
+  agent count is paced by the token-budget rule toward about 100% of each window, not held at one. Questions go to the
+  PM at once; everything else is decided on best judgement and recorded.
 
 ## Resume
 Read `.autonomy/ledger.json` → `current` feature and `next_action`, the latest
