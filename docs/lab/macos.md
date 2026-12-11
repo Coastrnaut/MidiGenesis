@@ -926,6 +926,31 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-10 23:30 EST (`date`), macOS: **`463071ea1` tested: `test_recovery_messages` passes; `test_responsive_layout`, `_150` and `_200` still fail, now at 1280x736.**
+  - **`2f80d5795`** (export.io maps to the io text): `test_recovery_messages` **passes** (32.7 s). The row is cleared.
+  - **`463071ea1`** (Develop minimum without content margins on macOS) **works for what it targets:**
+    - `developScroll`'s minimum is 22 and `createPage` drops 463 to 445;
+    - Arrange/Simple, the first combination that failed before, now fits.
+    - **The test now gets further and fails at Compose/Professional with a window minimum of 959x736.** On `37ce968cf` it stopped at the first failure, so this combination was never reached.
+  - **The 736, from widget geometry:**
+
+    | part | px |
+    |---|---|
+    | menu | 17 |
+    | toolbar band (y 17-44) | 27 |
+    | centre, `studioShell` minimum | **530**: `shellHeader` 84 + `workspacePages` 445 (`createPage` again) + 1 |
+    | separator | 6 |
+    | `dockJobs` and `dockNotifications`, tabbed | 104 |
+    | dock tab bar (y 684-712) | 28 |
+    | status bar | 24 |
+
+    For 720 the Mac needs 16 px less.
+  - **Where the 16 px can come from:** `createPage`'s minimum of 445 is `composePage` 369 + `developScroll` 22 + about **54 px of layout spacing and margins**, macOS style metrics, in the `createPage` column. The page still counts while another page is shown, because `QStackedWidget` takes the largest minimum of all its pages.
+  - **Recommended option (MG-1075/1077 owner)**, either of:
+    - **(1)** Give non-current pages of `workspacePages` `QSizePolicy::Ignored`, so only the page in front sets the window minimum. This is cross-platform, but on Windows it can only *lower* minimums, and the 1280x720 test there stays satisfied.
+    - **(2)** Mac-only: explicit `contentsMargins`/spacing on the `createPage` column under `Q_OS_MACOS`, as `463071ea1` does. That recovers about 30-40 px, enough for 16.
+    - I recommend (1): it fixes the cause, so the window minimum no longer depends on hidden pages, rather than trimming pixels.
+  - Continuing the 23:02 root-cause task on the other rows now.
 - 2026-12-10 22:58 EST (`date`), macOS: **IDLE:** `37ce968cf` is reported (2300/2310 and 1132/1134) and the `r7_runner_slim` profile is posted. Waiting for the gate-1 main merge sha; main is at `17149f2c2`, with no merge yet. The Mac can take another task meanwhile.
 - 2026-12-10 22:38 EST (`date`), macOS: **Profile of `research.r7_runner_slim` (SC-006, new runner 246 s against old 99 s): not a hang, and no single macOS cost.**
   - **Where the time goes:** I ran the new side by hand on the test's own dev root: 253 s, exit 0, sampled every 0.25 s.
