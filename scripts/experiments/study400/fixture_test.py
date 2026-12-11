@@ -1,13 +1,13 @@
 """Planted-fixture test of roots_record.py, manifest.py and extract_profile.py (design v7.1 section 21 item 1,
 research rulings 137-145 and the runbook-v2 check items, red team of the H1 step B1, B2, B3, B5). It builds a small git repository shaped like MidiGenesis-out under --root, runs the three
 scripts on it and compares the results with the planted answer. Nothing is sent and the real output repository is
-never read.
+never read. Every expected hash comes from `mg_evidence sha256 --stdin`, the program the scripts use (MG_EVIDENCE names
+it or its folder; the scripts inherit it).
 
-Usage: python -I fixture_test.py --root C:/GIT/MidiGenesis-tmp/study400/fixture
+Usage: MG_EVIDENCE=<mg_evidence> python -I fixture_test.py --root C:/GIT/MidiGenesis-tmp/study400/fixture
 Exit: 0 every check passed; 1 a check failed (printed).
 """
 import argparse
-import hashlib
 import json
 import os
 import shutil
@@ -34,6 +34,14 @@ LATENCY_EXCLUSIONS = "".join(json.dumps(dict(x, utc=UTC)) + "\n" for x in (
     {"event": "song_total", "wall_ms": 777777},
     {"event": "window", "id": 1, "wall_ms": 666666},
 ))
+
+
+def digest(data):
+    """sha256 hex of the bytes, from `mg_evidence sha256 --stdin` (MG_EVIDENCE)."""
+    tool = os.environ.get("MG_EVIDENCE", "")
+    if os.path.isdir(tool):
+        tool = os.path.join(tool, "mg_evidence.exe" if os.name == "nt" else "mg_evidence")
+    return subprocess.run([tool, "sha256", "--stdin"], input=data, capture_output=True, check=True).stdout.decode("utf-8").strip()
 
 
 def check(name, ok):
@@ -211,8 +219,8 @@ def extraction_cases(root, results, records):
     with open(results + "/roots-extract.txt", "w", encoding="utf-8", newline="\n") as f:
         f.write(roots)
     roots_ref = commit_record(records, results + "/roots-extract.txt", "roots-extract.txt")
-    roots_sha = hashlib.sha256(roots.encode("utf-8")).hexdigest()
-    rows = ["%s  2026-12-10T17:00:00Z  %s" % (hashlib.sha256(text.encode("utf-8")).hexdigest(), path) for path, text in sorted(files.items())]
+    roots_sha = digest(roots.encode("utf-8"))
+    rows = ["%s  2026-12-10T17:00:00Z  %s" % (digest(text.encode("utf-8")), path) for path, text in sorted(files.items())]
     with open(results + "/manifest-extract.txt", "w", encoding="utf-8", newline="\n") as f:
         f.write("Manifest (fixture, hand-written for the extraction cases)\n# roots record: %s in %s, sha256 (git blob) %s\n"
                 "# output repository: %s at pinned commit %s\n# T_cut: %s\n%s\n" % (roots_ref, records, roots_sha, repo, rev, T_CUT, "\n".join(rows)))
@@ -259,6 +267,8 @@ def main():
     root = os.path.abspath(ap.parse_args().root).replace("\\", "/")
     if "/MidiGenesis-tmp/study400/" not in root + "/":
         sys.exit("--root must be under C:/GIT/MidiGenesis-tmp/study400/")
+    if not os.environ.get("MG_EVIDENCE"):
+        sys.exit("set MG_EVIDENCE to the mg_evidence program or its folder")
     repo, results, records = root + "/repo", root + "/results", root + "/records"
     for folder in (repo, results, records):
         fresh(folder)
@@ -313,7 +323,7 @@ def main():
     roots_ref = commit_record(records, results + "/roots.txt", "roots-record.txt")
     blob = subprocess.run(["git", "-C", records, "cat-file", "blob", roots_ref], capture_output=True, check=True).stdout
     check("B1/B2: committed roots record blob = the bytes roots_record.py wrote, under autocrlf=true",
-          blob == record_bytes and hashlib.sha256(blob).hexdigest() in out)
+          blob == record_bytes and digest(blob) in out)
     margs = ["--repo", repo, "--rev", pinned, "--roots-repo", records, "--roots", roots_ref, "--t-cut", T_CUT]
     rc, _ = run("manifest.py", *margs, "--out", results + "/manifest.txt")
     text = open(results + "/manifest.txt", encoding="utf-8").read()
@@ -324,7 +334,7 @@ def main():
           "# committed after T_cut, not listed: midi/O/p01_lofi-1_s1_O/wire-late.jsonl (first added 2026-12-11T17:00:00Z)" in text
           and "under the roots with file time at or after T_cut: 1;" in text)
     check("B1: the header names the roots record blob sha256 (the lock value)",
-          "sha256 (git blob) %s" % hashlib.sha256(blob).hexdigest() in text)
+          "sha256 (git blob) %s" % digest(blob) in text)
     check("B1: all four classes survive (a folder of each in the listing)",
           all(any(p.startswith(f + "/") for p in paths) for f in
               ("rc1-supp/RR/RR-2", "midi/O/p01_lofi-1_s1_O", "midi-production/P1/r001_p1-0001_s1", "midi-production/P5/r01", "midi/T2/house-1_s1")))
@@ -341,7 +351,7 @@ def main():
     check("check item 3: the run record prints PIN and T_cut",
           profile["log"]["pin"] == pinned and profile["log"]["t_cut"] == T_CUT)
     check("check item 2: the extraction hashes the manifest's git blob",
-          profile["log"]["manifest_sha256_git_blob"] == hashlib.sha256(text.encode("utf-8")).hexdigest())
+          profile["log"]["manifest_sha256_git_blob"] == digest(text.encode("utf-8")))
     for bad, why in (("2026-12-11T00:00:00Z", "not the -05:00 form"), ("2026-12-11T01:00:00-05:00", "differs from the manifest")):
         rc, _ = extract(records, repo, results + "/manifest.txt", MODEL, results + "/bad-tcut.json", t_cut=bad)
         check("check item 1: --t-cut %s -> exit 2, nothing written" % why, rc == 2 and not os.path.exists(results + "/bad-tcut.json"))

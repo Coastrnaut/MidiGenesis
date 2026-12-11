@@ -37,16 +37,17 @@ Rules, in order:
      present), or "absent" when no request carries the field; and the count of requests per effort value, "absent"
      counted as "absent".
   4. Fallback (section 21 item 1) only when n = 0: output 3000 tokens, latency p99 120,000 ms.
+Every hash comes from mg_evidence (`sha256 --git-blob` for this script and the manifest, `sha256 --stdin` for the
+bytes of each listed file as read); MG_EVIDENCE names that program or its folder.
 The output also logs, outside the published values, the script hash, the manifest REV:PATH and blob sha256, PIN
 (the pinned output-repository commit), T_cut, the model id and the fields read, for the RT extraction check.
 
-Usage: python -I extract_profile.py --repo DIR --manifest-repo DIR --manifest REV:PATH --t-cut T --model <lock-field model id> --out FILE
+Usage: MG_EVIDENCE=<mg_evidence> python -I extract_profile.py --repo DIR --manifest-repo DIR --manifest REV:PATH --t-cut T --model <lock-field model id> --out FILE
 Exit: 0 profile written; 1 the manifest is INVALID or a listed file does not match it; 2 usage error, including a
 script that differs from its committed blob.
 """
 import argparse
 import datetime
-import hashlib
 import json
 import math
 import os
@@ -72,7 +73,22 @@ def git(repo, *args):
     return subprocess.run(["git", "-C", repo] + list(args), capture_output=True, check=True).stdout
 
 
-def committed_self_sha256():
+def evidence(*args, data=None):
+    """stdout of `mg_evidence <args>` (stdin: data); MG_EVIDENCE names the program or its folder."""
+    tool = os.environ.get("MG_EVIDENCE", "")
+    if os.path.isdir(tool):
+        tool = os.path.join(tool, "mg_evidence.exe" if os.name == "nt" else "mg_evidence")
+    if not os.path.isfile(tool):
+        fail("set MG_EVIDENCE to the mg_evidence program or its folder")
+    return subprocess.run([tool] + list(args), input=data, capture_output=True, check=True).stdout.decode("utf-8").strip()
+
+
+def blob_hash(repo, spec):
+    """The sha256 of the raw git blob REV:PATH (mg_evidence sha256 --git-blob)."""
+    return evidence("sha256", "--git-blob", repo, spec)
+
+
+def committed_self_hash():
     here = os.path.dirname(os.path.abspath(__file__))
     top = git(here, "rev-parse", "--show-toplevel").decode().strip()
     rel = os.path.relpath(os.path.abspath(__file__), top).replace("\\", "/")
@@ -80,7 +96,7 @@ def committed_self_sha256():
     with open(__file__, "rb") as f:
         if f.read() != blob:
             fail("this script differs from its committed blob at HEAD; commit it (eol=lf) before running")
-    return hashlib.sha256(blob).hexdigest()
+    return blob_hash(top, "HEAD:" + rel)
 
 
 def is_number(value):
@@ -91,7 +107,7 @@ def read_builds(manifest_text):
     """Run folder -> build commit, from the roots record the manifest names (checked against its blob sha256)."""
     found = re.search(r"^# roots record: (\S+) in (.+), sha256 \(git blob\) ([0-9a-f]{64})$", manifest_text, re.MULTILINE)
     blob = git(found.group(2), "cat-file", "blob", found.group(1))
-    if hashlib.sha256(blob).hexdigest() != found.group(3):
+    if blob_hash(found.group(2), found.group(1)) != found.group(3):
         fail("the roots record differs from the sha256 the manifest names")
     builds = {}
     for line in blob.decode("utf-8").splitlines():
@@ -125,7 +141,7 @@ def main():
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
-    script_sha = committed_self_sha256()
+    script_sha = committed_self_hash()
     if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:00-05:00", a.t_cut):
         fail("--t-cut must have the form YYYY-MM-DDTHH:MM:00-05:00")
     manifest_bytes = git(a.manifest_repo, "cat-file", "blob", a.manifest)
@@ -149,7 +165,7 @@ def main():
         build = builds.get(path.rpartition("/")[0], "not recorded")
         files_by_build[build] = files_by_build.get(build, 0) + 1
         data = git(a.repo, "cat-file", "blob", "%s:%s" % (rev, path))
-        if hashlib.sha256(data).hexdigest() != sha:
+        if evidence("sha256", "--stdin", data=data) != sha:
             print("listed file does not match the manifest sha256: " + path)
             return 1
         open_requests = {}  # id -> effort of a dispatch of the study's model still waiting for its result line
@@ -188,7 +204,7 @@ def main():
             "writer": "EL",
             "extraction_script_sha256_git_blob": script_sha,
             "manifest": a.manifest,
-            "manifest_sha256_git_blob": hashlib.sha256(manifest_bytes).hexdigest(),
+            "manifest_sha256_git_blob": blob_hash(a.manifest_repo, a.manifest),
             "pin": rev,
             "t_cut": a.t_cut,
             "model": a.model,

@@ -5,10 +5,12 @@ It turns the RC1 lane list (rc1_lanes.json) into the roots record. EL commits th
 H1 lock-block field "manifest roots" holds the sha256 of that committed file's git blob (B1), which this script prints.
 It reads paths, first-add commit times, and from each run's records only two fields: the binary sha256 and the
 active key. It never reads request content. Everything comes from one pinned commit of the output repository (B5),
-never from a working tree.
+never from a working tree. The file list, the first-add times and the record's hash come from mg_evidence (`lane-files`,
+which leaves holdout folders out by name before the listing descends, and `sha256`); MG_EVIDENCE names that program or
+its folder.
 
 Rules, in order:
-  1. Request-record files are the files of the pinned commit (`git ls-tree -r <rev>`) named "wire.jsonl" or
+  1. Request-record files are the files of the pinned commit (`mg_evidence lane-files`) named "wire.jsonl" or
      "wire-<anything>.jsonl", the same names as manifest.py. Holdout folders are skipped by name. Only files whose file
      time (committer time of the first commit that added the path, as in manifest.py) is before T_cut count.
   2. A record's run folder is the folder that holds it. Its lane is the first lane in rc1_lanes.json with a folder
@@ -29,13 +31,12 @@ Rules, in order:
      folder. A class with no counted record gets the root "none". Classes come in the order (a), (b), (c), (d).
   6. Only a request-record path with no first-add commit makes the record INVALID (exit 1). Flags do not.
 
-Usage: python -I roots_record.py --repo DIR --rev SHA --lanes rc1_lanes.json --t-cut 2026-12-11T03:00:00-05:00 --out FILE
+Usage: MG_EVIDENCE=<mg_evidence> python -I roots_record.py --repo DIR --rev SHA --lanes rc1_lanes.json --t-cut 2026-12-11T03:00:00-05:00 --out FILE
 Exit: 0 record written and valid; 1 record written but INVALID (see its problem lines); 2 usage error.
 """
 import argparse
 import datetime
 import fnmatch
-import hashlib
 import json
 import os
 import re
@@ -49,10 +50,6 @@ def fail(text):
     """Usage error or blob mismatch: print the reason, exit 2."""
     print(text)
     sys.exit(2)
-
-
-def is_request_record(name):
-    return name == "wire.jsonl" or (name.startswith("wire-") and name.endswith(".jsonl"))
 
 
 def match_folder(folder, pattern):
@@ -84,18 +81,19 @@ class Source:
         return data.decode("utf-8", errors="replace")
 
 
-def first_add_times(repo, rev):
-    """path -> committer time (seconds) of the first commit up to rev that added it, for request-record names."""
-    out = git(repo, "-c", "core.quotepath=off", "log", "--reverse", "--diff-filter=A", "--format=@%ct", "--name-only",
-              rev, "--", ":(glob)**/wire.jsonl", ":(glob)**/wire-*.jsonl",
-              ":(exclude,glob)**/holdout/**", ":(exclude,glob)**/r6-holdout/**").decode("utf-8")
-    times, current = {}, None
-    for line in out.splitlines():
-        if line.startswith("@"):
-            current = int(line[1:])
-        elif line and line not in times:
-            times[line] = current
-    return times
+def evidence(*args):
+    """stdout of `mg_evidence <args>`; MG_EVIDENCE names the program or its folder."""
+    tool = os.environ.get("MG_EVIDENCE", "")
+    if os.path.isdir(tool):
+        tool = os.path.join(tool, "mg_evidence.exe" if os.name == "nt" else "mg_evidence")
+    if not os.path.isfile(tool):
+        fail("set MG_EVIDENCE to the mg_evidence program or its folder")
+    return subprocess.run([tool] + list(args), capture_output=True, check=True).stdout.decode("utf-8")
+
+
+def lane_files(repo, rev, *options):
+    """[{path, ...}] of the pinned commit, holdout folders left out (mg_evidence lane-files --root .)."""
+    return json.loads(evidence("lane-files", "--repo", repo, "--rev", rev, "--root", ".", "--json", *options))["result"]["files"]
 
 
 def operator_log_lines(src, paths):
@@ -200,27 +198,25 @@ def main():
     with open(a.lanes, encoding="utf-8") as f:
         cfg = json.load(f)
     rev = git(a.repo, "rev-parse", "--verify", a.rev + "^{commit}").decode().strip()
-    committed = [p for p in git(a.repo, "ls-tree", "-r", "-z", "--name-only", rev).decode("utf-8").split("\0") if p]
+    committed = [f["path"] for f in lane_files(a.repo, rev)]
     committed_set = set(committed)
     src = Source(a.repo, rev)
-    times = first_add_times(a.repo, rev)
+    records = lane_files(a.repo, rev, "--name", "wire.jsonl", "--name", "wire-*.jsonl", "--first-add")
     log_lines = operator_log_lines(src, committed)
     ring = cfg["ring_rule"]
 
     runs, run_files, late, problems, late_files = {}, {}, 0, [], []  # run folder -> record count, record paths
-    for path in committed:
-        parts = path.split("/")
-        if "holdout" in parts[:-1] or "r6-holdout" in parts[:-1] or not is_request_record(parts[-1]):
-            continue
-        if times.get(path) is None:
+    for record in records:
+        path, added = record["path"], record["first_add"]
+        if added is None:
             problems.append("no first-add commit found: " + path)
-        elif datetime.datetime.fromtimestamp(times[path], datetime.timezone.utc) < t_cut:
-            run = "/".join(parts[:-1])
+        elif datetime.datetime.fromtimestamp(added, datetime.timezone.utc) < t_cut:
+            run = path.rpartition("/")[0]
             runs[run] = runs.get(run, 0) + 1
             run_files.setdefault(run, []).append(path)
         else:
             late += 1
-            late_files.append("%s (first added %s)" % (path, datetime.datetime.fromtimestamp(times[path], datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
+            late_files.append("%s (first added %s)" % (path, datetime.datetime.fromtimestamp(added, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
 
     order = ["(a)", "(b)", "(c)", "(d)"]
     classes = {}  # (class, name) -> {run folder: citation}
@@ -307,7 +303,7 @@ def main():
     for k in keys:
         print("%s %s: %d run folders" % (k[0], k[1], len(classes[k])))
     print("counted %d, late %d, flags %d, problems %d -> %s" % (sum(runs.values()), late, len(flags), len(problems), a.out))
-    print("record sha256 (equals its git blob once committed under eol=lf): " + hashlib.sha256(data).hexdigest())
+    print("record sha256 (equals its git blob once committed under eol=lf): " + evidence("sha256", a.out).strip())
     return 1 if problems else 0
 
 

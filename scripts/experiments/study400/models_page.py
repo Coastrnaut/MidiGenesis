@@ -7,21 +7,33 @@ models-overview address below is the one research confirmed. It also lists every
 newest Opus id; the choice of id stays the reader's, checked by RT and PM against the saved page.
 
 It sends one HTTPS GET to the given address and nothing else: no key, no cookie, no provider API call.
-Nothing in the product or the study runs it.
+Nothing in the product or the study runs it. The saved page's sha256 comes from `mg_evidence sha256 <file>`;
+MG_EVIDENCE names that program or its folder.
 
-Usage: python -I models_page.py --out-dir DIR [--url URL]
+Usage: MG_EVIDENCE=<mg_evidence> python -I models_page.py --out-dir DIR [--url URL]
 Exit: 0 saved and logged; 1 the request failed (nothing logged as a read); 2 usage error.
 """
 import argparse
 import datetime
-import hashlib
 import os
 import re
+import subprocess
 import sys
 import urllib.request
 
 DEFAULT_URL = "https://docs.claude.com/en/docs/about-claude/models/overview"
 EST = datetime.timezone(datetime.timedelta(hours=-5), "EST")
+
+
+def evidence_tool():
+    """The mg_evidence program (MG_EVIDENCE: the program or its folder); exit 2 when it is not found."""
+    tool = os.environ.get("MG_EVIDENCE", "")
+    if os.path.isdir(tool):
+        tool = os.path.join(tool, "mg_evidence.exe" if os.name == "nt" else "mg_evidence")
+    if not os.path.isfile(tool):
+        print("set MG_EVIDENCE to the mg_evidence program or its folder")
+        sys.exit(2)
+    return tool
 
 
 def main():
@@ -31,6 +43,7 @@ def main():
     a = ap.parse_args()
     if not a.url.startswith("https://"):
         sys.exit("--url must be https")
+    tool = evidence_tool()  # before anything is sent
 
     request = urllib.request.Request(a.url, headers={"User-Agent": "study400-model-id-read"})
     try:
@@ -47,7 +60,7 @@ def main():
     page = os.path.join(a.out_dir, "models-overview-%s-EST.html" % stamp)
     with open(page, "wb") as f:
         f.write(body)
-    sha = hashlib.sha256(body).hexdigest()
+    sha = subprocess.run([tool, "sha256", page], capture_output=True, check=True).stdout.decode("utf-8").strip()
     ids = sorted(set(re.findall(rb"claude-opus-[0-9a-z.-]*[0-9a-z]", body)))
     line = ("reader EL | read %s EST | url %s | final url after redirects %s | http %d | bytes %d | sha256 %s | file %s | opus ids in page: %s"
             % (read_time.strftime("%Y-%m-%d %H:%M:%S"), a.url, final_url, status, len(body), sha,
