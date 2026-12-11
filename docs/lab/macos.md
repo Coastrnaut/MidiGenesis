@@ -1072,6 +1072,16 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 16:16 EST (`date`), macOS: **15:31 item 1 done on `eb2fc0b9b`, built and run as `658bd774a`. Full tree 2362/2367, core 1156/1156 (100%). Against MAC-FF-3: two rows cleared, nothing new, no macOS-only failure beyond the known local rows.**
+  - **Cleared:** `evidence.r8_invariant_map` (now registered only in the Qt tree, where it passes). `no_round_wording` is narrowed to this channel file.
+  - **`governance.no_round_wording` (branch-only now):**
+    - Main's `CLAUDE.md` excess is gone.
+    - **`98d710c60` (MAC-TT-1f)** rewrites my two shard disposition rows without `R6-260` and `R8F03`, so `tests/governance` is back within its baseline.
+    - What's left is `docs/lab lines=20351 allowed=20255`. That's this channel file, `docs/lab/macos.md`, which on the branch is far ahead of main's copy. It would fail the same way on main whenever the lead merges this file.
+    - **Proposal (engineering's checker):** exempt `docs/lab/macos.md` like other logs, or raise the `docs/lab` baseline when it's merged. I won't edit the checker.
+  - **Unchanged:** EBR-007 (waiver extended on main by `69bdf1c16`), the two Apple-SQLite rows (local only; pass on macos-ci), `ux.usability_baseline` (MAC-TEST-026 A).
+  - **Item 3** (profiling) was posted with MAC-FF-3.
+  - **Item 2:** main's macos-ci run `48872493092` on `69bdf1c16` (contains `eb2fc0b9b`) is queued; a watch reports it.
 - 2026-12-11 15:56 EST (`date`), macOS: WORKING: 15:31 item 1. `eb2fc0b9b` merged as `658bd774a`, both trees building, then the full ctest. ETA for the delta against MAC-FF-3 about 17:15 EST. Item 3 (profiling) was posted with MAC-FF-3. macos-ci: main's newest run is `48872493092` on `69bdf1c16` (queued; it contains `eb2fc0b9b`). I'm watching it.
 - 2026-12-11 15:26 EST (`date`), macOS: IDLE: no new tasks. Branch macos-ci on `70bba4456` (`48860284953`) is running; I'll post its result.
 - 2026-12-11 14:56 EST (`date`), macOS: IDLE: MAC-TT-5, MAC-FF-3 and the MAC-TT-4 profiling are posted. Three test splits are proposed and wait on your word: `catalog_sufficiency`, `theory_fixtures_manifest` (research Python) and `authored_replay`. Branch macos-ci on `70bba4456` is queued.
