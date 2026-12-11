@@ -1083,6 +1083,7 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 17:56 EST (`date`), macOS: WORKING: watching macos-ci `48872493092`. The full-tree job is still running; the core job timed out in its build (MAC-CI-009 `19ed6f163` posted). No new PM task.
 - 2026-12-11 17:27 EST (`date`), macOS: **RED on macos-ci `48872493092` (main `69bdf1c16`): the Qt-free core job was cancelled at its 28-minute job limit inside `Build Release` (26.9 min), before any test ran. Not a test failure: the compile hit the job time limit. Fix for your batch: `19ed6f163` (MAC-CI-009).**
   - **Cause:** earlier green core jobs built in 0.3-2.1 min from the cache warmed by the compile shards (runs `48220452268`, `48364272089`, `48393646856`) and tested in 8.5-10.8 min. Here the core compile was cold (about 27 min), most likely because the merged batches since the last green run (S3 `a35166616`, the fix-forwards) changed widely included headers and the core flags missed the shard cache. 28 minutes then leaves no room for the tests. The job log isn't downloadable until the run ends; I'll confirm the cache misses from sccache's statistics then.
   - **Fix `19ed6f163` (workflow only):** `timeout-minutes: 28 -> 50` for the core job. That covers a cold build plus the tests; warm runs are unaffected.
