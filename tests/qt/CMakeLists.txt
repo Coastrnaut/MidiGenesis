@@ -268,6 +268,20 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(fullsong.fsa_${_fsa_name} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-1133 FS-B: fullsong study inputs (planted briefs, scripted mock adapters, transport spy; no key, no transport).
+    mg_test_program(mg_qt_tests fsb_inputs qt/fs/fsb_inputs.cpp)
+    target_link_libraries(fsb_inputs PRIVATE mg_real_validation mg_core Qt6::Test Qt6::Core)
+    target_compile_definitions(fsb_inputs PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}")
+    set_target_properties(fsb_inputs PROPERTIES AUTOMOC ON)
+    mg_apply_flags(fsb_inputs)
+    foreach(_fsb IN ITEMS brief:brief tool_turns:toolTurns form:form matched_prompts:matchedPrompts)
+        string(REPLACE ":" ";" _fsb_pair "${_fsb}")
+        list(GET _fsb_pair 0 _fsb_name)
+        list(GET _fsb_pair 1 _fsb_slot)
+        add_test(NAME fullsong.fsb_${_fsb_name} COMMAND mg_qt_tests fsb_inputs ${_fsb_slot})
+        set_tests_properties(fullsong.fsb_${_fsb_name} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
 
     file(GLOB _gui_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/gui/test_*.cpp")
     foreach(src IN LISTS _gui_tests)

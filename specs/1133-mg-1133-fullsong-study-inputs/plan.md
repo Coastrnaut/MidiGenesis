@@ -70,5 +70,6 @@ None.
 ## Divergence notes
 
 - MG-1145 introduced `--tool-turns` as a GEN-only stand-in; this feature generalizes it (same name, range and default),
-  so MG-1145's tests keep passing; the GEN-only usage message is dropped for `--tool-turns`.
+  so GEN runs behave the same; the GEN-only usage message is dropped for `--tool-turns`, and MG-1145's test
+  `gen.serialized_caps` (d) moves its "GEN option without --tool-subset" case from `--tool-turns 4` to `--request-bytes 4096`.
 - `--context chords|none` (b9 C7) is split out (rule 7), see spec Assumptions.
