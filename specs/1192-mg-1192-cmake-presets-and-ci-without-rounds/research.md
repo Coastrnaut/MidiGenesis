@@ -15,8 +15,10 @@
 - **Finding**: `mg.r8.integration/1` is read only by cmake/integration_review.cmake:62 and written only by the tests in
   tests/governance/r8/integration_common.cmake:85 and integration_allowed_paths.cmake:61; no tracked review file holds it.
 - **Decision**: the reader accepts `mg.integration/2` and `mg.r8.integration/1` (same fields); test writers use the new
-  string; one test case keeps writing the old string and must pass. The old string stays in the reader as a kept name
-  (allow-list `name` row, reason `kept-name`).
+  string; one test case writes the old string and must pass. The old string lives in one line of
+  `cmake/integration_review_legacy_schema.txt`, read by the reader and by that test, and kept by an allow-list `file`
+  row (reason `kept-name`); an allow-list `name` row cannot hold it because MG-1184 requires a name row to be a path
+  part.
 
 ## R4. Other meanings (kind 5)
 - **Decision**: add `round_trip`, `[math]::round(` and `round like` to `docs/lab/history-words/engineering-other-meanings.txt`

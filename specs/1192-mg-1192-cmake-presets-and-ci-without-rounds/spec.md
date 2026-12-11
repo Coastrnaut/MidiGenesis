@@ -25,7 +25,8 @@ fall into five kinds:
 3. Test-program sub-command names (`r7_stats_check`, `r6_studio_catalog_check`).
 4. Persisted schema strings (`mg.r8.integration/1`, 4 lines) and paths of kept records
    (`docs/lab/engineering/rounds/round6/...`, `tests/repo_check/drivers/r6-269-tool-check.cmake`).
-5. Other meanings (`[math]::Round(`, "round like it", `ROUND_TRIP`, "round trip", "fix round F1").
+5. Other meanings (`[math]::Round(`, "round like it", `ROUND_TRIP`, "round trip"). ("fix round F1" is round wording,
+   kind 1, reworded per the Clarifications.)
 
 ## Clarifications
 
@@ -103,19 +104,28 @@ green.
 
 - **FR-001**: Round wording and round-plan ids in comments (kind 1) in cmake/*.cmake (including cmake/owner/),
   CMakePresets.json, the root CMakeLists.txt and .github/** MUST be removed or reworded; MG ids and chore or fix ids
-  (C48-1, F1) MUST be kept, and a ledger-recorded MG id MAY be added; no id is invented.
+  (C48-1, F1) MUST be kept, and an MG id MAY be added only when `.autonomy/ledger.json` records that MG id for the
+  change the comment describes; no id is invented.
 - **FR-002**: Test names (kind 2) and test-program sub-command names (kind 3) MUST change only by MG-1165's old -> new
-  map; every renamed sub-command keeps its old name as an alias; each ctest regex selects the same test list before
-  and after.
-- **FR-003**: The persisted schema string `mg.r8.integration/1` MUST become `mg.integration/2` for writers; readers
-  MUST accept both, proven by a test that loads an old-string file.
+  map; every renamed sub-command keeps its old name as an alias. Every ctest regex, serial list and known-failure list
+  in the four areas (including `.github/macos/known-test-failures-core.txt`) MUST select, after the change, exactly the
+  map's images of the names it selected before (`ctest -N -R` lists compared).
+- **FR-003**: The persisted schema string `mg.r8.integration/1` MUST become `mg.integration/2` for writers (the test
+  writers in tests/governance/r8/integration_common.cmake and integration_allowed_paths.cmake, or their MG-1188
+  folder); the one reader, cmake/integration_review.cmake, MUST accept both and refuse any other value with a message
+  naming both. The old string is kept in one line of one data file, `cmake/integration_review_legacy_schema.txt`, read
+  by the reader and by the test that loads an old-string file; that file is kept by an allow-list `file` row with
+  reason `kept-name`.
 - **FR-004**: Paths of kept records and registration paths (kind 4) MUST NOT change here; they stay allow-listed.
-- **FR-005**: Other meanings (kind 5) MUST be classified `other-meaning` by MG-1184's phrase list (adding `round_trip`
-  and `[math]::Round(` if not already there), not reworded.
+- **FR-005**: Other meanings (kind 5) MUST be classified `other-meaning` by MG-1184's phrase list
+  `docs/lab/history-words/engineering-other-meanings.txt` (adding `round_trip`, `[math]::round(` and `round like` if
+  not already there), not reworded.
 - **FR-006**: Preset names, workflow file names, job names and build outputs MUST be unchanged; `ctest -N` count old =
   new with identical names.
 - **FR-007**: windows-ci, linux-ci and macos-ci MUST be green on the change before it is merged.
-- **FR-008**: After the change the ratchet values for the four areas MUST be 0.
+- **FR-008**: After the change the ratchet values for the four areas MUST be lowered to the measured live counts
+  (`--lower-ratchet`): 0 when MG-1165 has landed; otherwise only the kind 2 and 3 lines remain, and they reach 0 in the
+  change that applies MG-1165's map here.
 
 ### Key Entities
 
@@ -124,15 +134,20 @@ green.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: 0 live round matches in the four areas (raw baseline 154 lines in 47 files).
+- **SC-001**: 0 live round matches in the four areas once MG-1165's map is applied (raw baseline 154 lines in 47
+  files); before that, only kind 2 and 3 lines remain live.
 - **SC-002**: Test count and names identical; preset names identical (difference 0).
-- **SC-003**: 3 of 3 CIs green on the change.
-- **SC-004**: An old-version integration review file still loads (1 planted test passes).
+- **SC-003**: 3 of 3 CIs (windows-ci, linux-ci, macos-ci) green on the change's head commit.
+- **SC-004**: An old-version integration review file (written by the test from
+  `cmake/integration_review_legacy_schema.txt`) still loads (1 planted test passes).
 
 ## Assumptions
 
-- MG-1165 lands before or with this feature; if it has not, kinds 2 and 3 wait and the feature ships kinds 1, 3
-  (aliases), 4 and 5, leaving those lines on the ratchet.
+- MG-1165 lands before or with this feature; if it has not, kinds 2 and 3 wait and the feature ships kinds 1, 4 and 5,
+  leaving the kind 2 and 3 lines on the ratchet (FR-008).
 - MG-1164's ownership of round-named readers in engineering docs is not affected; this feature edits only the four
   areas.
-- Build outputs are byte-identical because only comments, descriptions and string constants with aliases change.
+- Compiled binaries are byte-identical unless a sub-command alias is added (kind 3, with MG-1165); the CMake scripts,
+  preset descriptions and workflow comments change, and the schema reader gains one accepted value.
+- Depends on MG-1184 (word lists, other-meaning file), MG-1185 (check, ratchet), MG-1165 (name map) and MG-1188 (the
+  folder that holds the integration review tests).
