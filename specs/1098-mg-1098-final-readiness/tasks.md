@@ -30,7 +30,7 @@
 
 - [ ] T010 [US2] Add planted sets no_owner, owner_other_sha, research_wrong_recorder, ci_other_sha, rerun_only_gate and a full passing set
 - [ ] T011 [US2] Implement `-DMODE=signoff`: validate signoff.json; `research_signoff` only with role research; decline -> blocker with the words; owner authorization files pass through unchanged in MG-1051 format (FR-005, FR-006, FR-007)
-- [ ] T012 [US2] Implement `-DMODE=record`: run release_candidate.cmake -DMODE=evaluate with ACTION merge; write readiness.txt (areas, evidence files, decision, reopen list of stale records with their bound SHA) into .autonomy/evidence/MG-1098/<sha>/; pass the evaluation exit code through; never merge, tag or push (FR-008, FR-012)
+- [ ] T012 [US2] Implement `-DMODE=record`: first copy the MG-1097 qualification records from .autonomy/evidence/MG-1097/<sha>/ into the MG-1098 evidence folder unchanged (records for another SHA stay and evaluate as stale, entering the reopen list); then run release_candidate.cmake -DMODE=evaluate with ACTION merge; write readiness.txt (areas, evidence files, decision, reopen list of stale records with their bound SHA) into .autonomy/evidence/MG-1098/<sha>/; pass the evaluation exit code through; never merge, tag or push (FR-008, FR-012)
 
 ## Phase 5: User Story 3 - Science review and protocol handoff (P2)
 
@@ -44,7 +44,7 @@
 
 - [ ] T016 Run `governance.r8_final_readiness` and `^(governance|docs)\.` through the test token (cycle-time rule 2)
 - [ ] T017 Confirm no change to cmake/integration_review.cmake, tools/ledger, cmake/release_candidate.cmake or tools/release/checklist.json (FR-012)
-- [ ] T018 On the X06 candidate: run lineage, integration, ci; collect PM, QA and research signoffs and the owner merge authorization; run handoff and give the package to research; run record and report the decision to the PM
+- [ ] T018 On the X06 candidate: bind the documentation `docs_check` from the MG-1053 count and link check log of MG-1100's final documents (engineering recorder, via release_candidate.cmake -DMODE=bind); run lineage, integration, ci; collect PM, QA and research signoffs and the owner merge authorization; run handoff and give the package to research; run record and report the decision to the PM
 
 ## Dependencies
 
