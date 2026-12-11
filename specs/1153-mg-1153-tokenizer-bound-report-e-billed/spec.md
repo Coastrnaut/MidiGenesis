@@ -16,6 +16,21 @@ request bytes), MG-1134 (FS-C: per-request booked tokens in the records). Feeds 
 billed", BLOCKED-UNKNOWN; ST reviewer) in `docs/lab/research-review-audit/rp-200/f0-receipt-review.md` on research/paper,
 and design v6.9 §13 m12 ("w_ue uses a proven bound on the exact serialized input with the pinned tokenizer").
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: E bounds the request's input; which billed number is it compared with? → A: The billed input-side total (input +
+  cache-read + cache-write tokens). Output tokens are listed in the report but not part of the E check, because output
+  is bounded separately by the request's max_tokens.
+- Q: In what format is the usage file? → A: Tab-separated text with one header line naming exactly the pre-fixed
+  columns, UTF-8, one row per request.
+- Q: How does the command know a lane has ended? → A: From an ended-lanes list given by `--ended-lanes FILE` (lane id
+  and the sha256 of its end record per line); a row whose lane is not on the list refuses the input. Fixtures use a
+  planted list.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the ST money reviewer, who needs evidence that the pre-dispatch token estimate E never falls below what
@@ -92,8 +107,10 @@ command has no option that writes any bound, price or setting.
 
 ### Functional Requirements
 
-- **FR-001**: `mg_evidence token-bound --check --in FILE --out FILE` MUST compare, per row, the estimate E with the
-  billed token total and report E, billed and margin (E - billed) for every row.
+- **FR-001**: `mg_evidence token-bound --check --in FILE --ended-lanes FILE --out FILE` MUST read a tab-separated usage
+  file (one header line naming exactly the pre-fixed columns) and compare, per row, the estimate E with the billed
+  input-side total (input + cache-read + cache-write tokens), reporting E, billed, margin (E - billed) and, for
+  information only, the output tokens for every row.
 - **FR-002**: The command MUST exit 0 only when E >= billed on every compared row, and exit 1 otherwise, naming every
   failing row by request id.
 - **FR-003**: The command MUST read only a pre-fixed field list (request id, lane, E, billed input, cache-read,
@@ -104,7 +121,8 @@ command has no option that writes any bound, price or setting.
 - **FR-005**: The report MUST state the field list, input sha256 values, the bound version named in the rows, the
   minimum margin and its row, the counts of compared and excluded rows, and the label "scale reference, not tuning".
 - **FR-006**: The command MUST NOT write or change any bound, price table or setting, MUST make no network connection
-  or provider call, and MUST refuse input from a lane that has not ended.
+  or provider call, and MUST refuse input from a lane that is not on the `--ended-lanes` list (lane id and end-record
+  sha256 per line).
 - **FR-007**: Tests MUST use planted fixtures only (a pass file, a one-row-fail file, a tie, an extra outcome column, a
   missing column, an unended lane, an overflow).
 

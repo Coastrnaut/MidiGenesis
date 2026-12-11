@@ -35,4 +35,4 @@
   constraints (Qt-free core, mock-only tests, offline default) are not implementation details (CLAUDE.md Spec Kit rule).
 - Code locations cited in the Input and user-story context (file:line) describe today's behaviour for reviewers; the
   requirements themselves state behaviour only.
-- Validated in one pass after specify; no clarification markers.
+- Validated in one pass after specify; no clarification markers. Re-checked after clarify (16/16).
