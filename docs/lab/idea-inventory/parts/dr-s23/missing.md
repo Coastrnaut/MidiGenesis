@@ -1,9 +1,9 @@
 # dr-s23 missing and partly-done ideas
 
-Slice: six docs/lab/research-review-audit files, read directly at f91f77541. Four are partial: midi-tooluse-evidence.md
-(1-68), midi-tooluse-traces.md (1-18), rc1-disclosure-register.md (1-473) and rc1-supplement-block-checks.md (1-433).
-Each stops at the first RC1 paid-run outcome line; the rest is deferred until fill. Both REV-04 files were read in full.
-They hold paper v1 X8 counts, not RC1 results, and no value was copied.
+Slice: six docs/lab/research-review-audit files, read directly at f91f77541, all now read in full. The four RC1 files
+were finished after the closeout fill (bd38525d0): midi-tooluse-evidence.md from 69, midi-tooluse-traces.md from 19,
+rc1-disclosure-register.md from 474 and rc1-supplement-block-checks.md from 434. No result value was copied. The
+REV-04 files hold paper v1 X8 counts, not RC1 results.
 
 ## Tool use and generation routes
 - R-IDEA-42300 (partly done): fullsong takes `--tool-turns` only on the GEN route. MG-1133 adds a bound on every arm.
@@ -51,3 +51,26 @@ They hold paper v1 X8 counts, not RC1 results, and no value was copied.
 
 ## Code documentation
 - R-IDEA-42301 (missing): the role_tools.cpp:3 comment still claims an MG-375 benefit. It is a backlog chore with no id.
+
+## Added after the fill (R-IDEA-42352..42381)
+- R-IDEA-42353 (missing): cost comparisons per finished song, not per attempt (add to the RP-190 analysis plan).
+- R-IDEA-42354 (missing): aisong per-role tool-turn option on main (backlog.md:108, no id).
+- R-IDEA-42355 (missing): role output limit is a code literal; make it an option (backlog.md:107, no id).
+- R-IDEA-42357 (partly done): role tools cannot change notes in aisong; read the tool arm as commentary-level.
+- R-IDEA-42359 (missing): protocol command files should name run ids and folders per stage.
+- R-IDEA-42360 (missing): per-request reservation journal and one worst-case estimator (backlog.md:110, no id).
+- R-IDEA-42361 (missing): driver liveness by own PID or image path, never by process name.
+- R-IDEA-42362 (missing): each offline attempt into its own new folder.
+- R-IDEA-42363 (missing): operator log records real concurrency and prints no outcomes.
+- R-IDEA-42364 (missing): split large run bundles into hashed parts with a sidecar.
+- R-IDEA-42368 (missing): refuse under-clustered designs at registration.
+- R-IDEA-42369 (missing): analysis errors carry message and input line (backlog.md:109, no id).
+- R-IDEA-42373 (partly done): song-level form check against a brief table (MG-678 checks plans only).
+- R-IDEA-42374 (missing): merge the aisong tools-off option from the reserve branch into main.
+- R-IDEA-42375 (missing): long-path failure in the archive writer's parity test; no id.
+- R-IDEA-42376 (missing): driver end lines print planned and launched counts.
+- R-IDEA-42377 (missing): a status reader that never prints outcome fields.
+- R-IDEA-42378 (partly done): per-role offline-fallback flag and an all-model-written flag (MG-1141 counts only).
+- R-IDEA-42379 (partly done): analysis-only rerun mode on recorded calls into a new folder.
+- R-IDEA-42380 (partly done): a block-check command (tallies from logs, delta equals wire).
+- R-IDEA-42381 (missing): spend-total prints the reserve share on every build.

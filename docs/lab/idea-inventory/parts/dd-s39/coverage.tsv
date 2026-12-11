@@ -1,1 +1,3 @@
 path	bytes	sha256	read_in_full	ideas_found
+docs/lab/cycles/c05_arpeggio_register/report.json	28020	c81c068ac6127e3a81c3d5d63780539da560efdd4eefaebfac3e47642a24b47a	yes (lines 1-1465, consecutive ranges, every candidate record and field)	R-IDEA-43900; R-IDEA-43901
+docs/lab/research-review-audit/rc1-supplement-block-checks.md	45905	8fa92bd67336a3be4d22c41fae94a1fe5dea57450cc633deb119fb589f0c8ecf	yes (lines 1-492, consecutive ranges)	R-IDEA-43902..R-IDEA-43907

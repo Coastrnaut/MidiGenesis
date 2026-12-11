@@ -1,0 +1,13 @@
+path	bytes	sha256_of_blob_bytes	read_in_full	ideas_found
+docs/lab/cycles/c04_sequence_stepwise/report.json	22403	7d044dfcc19ff06ea0537dc3ac688c6a6ecbdb0855bb4fc8cc58089fb31a02be	yes (1105 lines, direct read at f91f77541 in 1 consecutive range)	3
+docs/lab/cycles/c07_bass_interval_band/report.json	12067	c842b6518c70a66272362976043d759e7f3ba3d5e2a6609c78654d9e49afe730	yes (562 lines, direct read at f91f77541 in 1 consecutive range)	2
+docs/lab/research-review-audit/agents-1210b/b32-disclosure-items-35plus.md	26490	90b4e838272157babba2d00879e93e8afdae7e19813beea0910e2eda93d141c9	yes (321 lines, direct read at f91f77541 in 1 consecutive range)	10
+docs/lab/research-review-audit/lanes/review-closeout-shells.md	21826	7c4ce6e1a1e060b584430c10399c681b97bc6b3beb9e8c30dba50c4debe358d4	yes (287 lines, direct read at f91f77541 in 1 consecutive range)	9
+docs/lab/research-review-audit/lanes/t1-t2-analysis-plan.md	15124	75715233d34f50b01175c146778bb9ca49fec62400c40a8fb755ca43e96eed37	yes (209 lines, direct read at f91f77541 in 1 consecutive range)	4
+docs/lab/research-review-audit/agents-1210b/t2-result/t2-analysis.md	12497	0f2e67ac7a3857c35411cd9325504ed59a51ad87742ea658f2ae8c33cbdcff07	yes (156 lines, direct read at f91f77541 in 1 consecutive range)	2
+docs/lab/research-review-audit/steer13/s5-methods-validity.md	10781	04f2d850839b1d9c0eda7b58f91c56577825fb1d7b78e6616d74df6aaf699a82	yes (138 lines, direct read at f91f77541 in 1 consecutive range)	6
+docs/lab/research-review-audit/steer13/s1-rc1-evidence.md	9674	d46227e2e3a56bce2b479d8b6f6df4443389df06edc4eb980bf9295e9c956166	yes (119 lines, direct read at f91f77541 in 1 consecutive range)	3
+docs/lab/research-review-audit/lanes/p2-check-key5-release.md	8100	24fad2c6eec124ace07aba5eddc8a8b3268e4f7406e8771cd0b751b68acf42ff	yes (100 lines, direct read at f91f77541 in 1 consecutive range)	2
+docs/lab/cycles/c05_arpeggio_register/report.md	3371	1abe7647f2790f136eb2b4e8c28950bda55deb7c497bda867c2996d35151b6ec	yes (55 lines, direct read at f91f77541 in 1 consecutive range)	2
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-wrongseed/cells.jsonl	7860	7dcd61a1a953e82373cc6b7a748f0e7ced17c79495c388b4b2059703cd8456ed	yes (30 lines, direct read at f91f77541 in 1 consecutive range)	1
+docs/lab/cycles/c07_bass_interval_band/review.json	510	2a56078ef71fe973022d1f258eff8ac04a8f549bbc2796e332301fe4693f33f8	yes (18 lines, direct read at f91f77541 in 1 consecutive range)	1
