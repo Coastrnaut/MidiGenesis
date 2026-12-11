@@ -156,7 +156,10 @@ jobs:
     needs: compile
     if: ${{ !cancelled() }}
     runs-on: macos-26
-    timeout-minutes: 28
+    # MAC-CI-009: run 48872493092 (main 69bdf1c16) hit 28 min in Build Release (26.9 min, a cold compile after a wide
+    # header change) before any test ran; warm builds take 0.3-2.1 min and the tests 8.5-10.8 min, a cold build about
+    # 27 min, so 50 min covers a cold build plus the tests.
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
         with:
