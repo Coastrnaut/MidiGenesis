@@ -1,1 +1,1 @@
-last_fully_read docs/lab/process/scripts-consolidation-plan.md:140  next 8
+last_fully_read docs/lab/process/stale-script-refs-rp181.md:109  next 10
