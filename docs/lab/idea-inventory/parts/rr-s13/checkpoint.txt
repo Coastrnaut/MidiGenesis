@@ -1,1 +1,1 @@
-last_fully_read docs/lab/prompt-kit/04-s1-mgl-plan.md:75  next 14
+last_fully_read docs/lab/prompt-kit/06-s5-critique-diff.md:102  next 16
