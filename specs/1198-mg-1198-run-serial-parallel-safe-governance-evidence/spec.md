@@ -120,7 +120,7 @@ evidence.r6_fz01_freeze_tools and evidence.r7_run_entry stay RUN_SERIAL with the
 
 ### Functional Requirements
 
-- **FR-001**: The nine tests marked "convert" in the decision table (six registration sites: the multiplicity loop, the
+- **FR-001**: The nine tests marked "convert" in the decision table (five registration sites: the multiplicity loop, the
   credential-store line, premerge_freshness, endpoint_poller and offline_pre_acceptance) MUST drop RUN_SERIAL and take
   the lock named there (none for governance.r6_premerge_freshness and evidence.r7_endpoint_poller).
 - **FR-002**: Every changed registration MUST carry a comment with the reason it was serial and the resource now locked

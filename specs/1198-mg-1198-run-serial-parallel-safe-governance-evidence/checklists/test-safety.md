@@ -47,5 +47,5 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item met; `/s
 ## Review (2026-12-11, lead agent, before analyze)
 
 20/20 ticked after fixes: CHK006 FR-010 added (dispositions/census rows for the new check); CHK007 FR-001 now "nine
-tests at six registration sites" (was "six tests"); CHK015 FR-011 and an edge case added (unregistered converted tests
+tests at five registration sites" (was "six tests"); CHK015 FR-011 and an edge case added (unregistered converted tests
 are skipped, none at all fails); CHK001 edge case names tests/ledger_cpp (already one shared RESOURCE_LOCK).
