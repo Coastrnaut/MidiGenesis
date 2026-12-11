@@ -28,7 +28,12 @@
 //            TerminateProcess inside the N-th tool handler (after its acknowledged tool_started record) or while the
 //            N-th request is in flight (after its acknowledged turn_dispatched record).
 //   resolve  MG-494: the person's decision on an unknown turn (retry with the duplicate-charge acknowledgement, or abandon).
-//   fullsong MG-375: one full-song workflow variant against a real provider.
+//   fullsong MG-375: one full-song workflow variant against a real provider. MG-1127: strict option values (exit 2),
+//            --dry-run prices each window from its real first request, --song-cap-usd USD (required on Claude key-ring
+//            runs), the 800 USD ring credit gate, Claude mock runs on a mock key ring only (no key file). MG-1133: study
+//            mode --brief-file PATH --brief-sha256 HEX --brief-id ID --seed N (mg.fullsong.brief/1; exit 4 on a bad
+//            brief) chooses the song, its form and the window text; --tool-turns N (1..32, default 8) bounds every T
+//            attempt; with a brief, --check-draft yes gives both arms one shared sentence and T one more.
 //   bench    MG-286: the real-model arms of the comparative benchmark (matched budgets) against one real provider.
 //   connect  MG-607: the studio's one-step Claude connect (model list, newest Opus, derived parameters, consent) with a
 //            test-scoped Credential Manager target that is deleted and verified absent, and the studio's local detect.
@@ -123,6 +128,8 @@
 #include "midigenesis/ai/model_parameters.h"
 #include "midigenesis/composer/ai_song_flow.h"
 #include "midigenesis/composer/brief.h"
+#include "midigenesis/generators/genre_profiles.h"
+#include "midigenesis/theory/theory.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/examples.h"
@@ -419,7 +426,15 @@ struct WireState {
     std::int64_t wallMs = 0;
     std::vector<Json> results;
     std::function<void(int)> beforeSend;  // kill hook (send index, 1-based)
+    // MG-1127 (fullsong only; unset elsewhere, so other commands are unchanged): the per-song cap on this process's
+    // charged + in-flight + worst case, this process's charged micro-USD, and the 800 USD ring credit gate.
+    std::optional<std::int64_t> songCapMicros;
+    std::int64_t chargedMicrosThisRun = 0;
+    bool creditGate = false;
 };
+// MG-1127: the ring credit gate of the fullsong lanes (owner lane rule, deviations items 43/48: "inside the 800 USD on
+// keys 2-5 under the credit gate"); fixed, never an option (raising it needs an owner amendment).
+inline constexpr std::int64_t kFullsongCreditGateMicros = 800'000'000;
 
 // ---------------- Round 6 shares and the key ring (chore C15) ----------------
 struct ShareConfig {
@@ -708,6 +723,24 @@ public:
                     appendLine(s_->wireLog, r);
                     return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, capCode, capWhy));
                 }
+                // MG-1127 FR-004: the per-song cap on this process's charged + in-flight + this request's worst case.
+                if (s_->songCapMicros && s_->chargedMicrosThisRun + s_->inflightMicros + worstMicros > *s_->songCapMicros) {
+                    s_->halted = true;
+                    s_->haltReason = "song_cap";
+                    Json r = Json::object();
+                    r["event"] = "refused";
+                    r["code"] = "real.song_cap";
+                    r["target"] = s_->target;
+                    r["worst_usd"] = worst;
+                    r["committed_usd"] = static_cast<double>(s_->chargedMicrosThisRun) / 1e6;
+                    r["inflight_usd"] = s_->inflight;
+                    r["cap_usd"] = static_cast<double>(*s_->songCapMicros) / 1e6;
+                    r["utc"] = nowUtc();
+                    appendLine(s_->wireLog, r);
+                    return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.song_cap",
+                                                                     "the worst case would exceed this song's cap of " +
+                                                                         usd6(static_cast<double>(*s_->songCapMicros) / 1e6) + " USD; nothing was sent"));
+                }
                 // MG-1079b: with a budget profile, this profile's own spend (all its share files, spent plus open
                 // reservations at their worst case) plus this request's worst case stays within its combined cap.
                 if (g_share.ring && g_profile) {
@@ -752,6 +785,23 @@ public:
                         appendLine(s_->wireLog, r);
                         return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.over_combined",
                                                                          "the worst case would exceed the combined key-ring cap; nothing was sent"));
+                    }
+                    // MG-1127 FR-005: the 800 USD credit gate of the fullsong lanes (this request's reservation included).
+                    if (s_->creditGate && combinedMicros > kFullsongCreditGateMicros) {
+                        s_->halted = true;
+                        s_->haltReason = "credit_gate";
+                        Json r = Json::object();
+                        r["event"] = "refused";
+                        r["code"] = "budget.credit_gate";
+                        r["target"] = s_->target;
+                        r["worst_usd"] = worst;
+                        r["committed_usd"] = static_cast<double>(combinedMicros - worstMicros) / 1e6;
+                        r["inflight_usd"] = s_->inflight;
+                        r["cap_usd"] = static_cast<double>(kFullsongCreditGateMicros) / 1e6;
+                        r["utc"] = nowUtc();
+                        appendLine(s_->wireLog, r);
+                        return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.credit_gate",
+                                                                         "the worst case would bring the key ring above the 800 USD credit gate; nothing was sent"));
                     }
                 }
                 // MG-1079 run allowance (--allowance-usd): this run's own reserved + spent amount, every wire of the run.
@@ -820,6 +870,7 @@ public:
                 charged = worst;  // sent without reported usage: charged at the worst case
             }
             s_->chargedThisRun += charged;
+            s_->chargedMicrosThisRun += worstMicrosOf(charged);
             journalSettle(s_->spendFile, journalId, r, worstMicrosOf(charged));  // MG-1079 amendment 003
             std::lock_guard<std::mutex> rl(g_runSpend.m);
             g_runSpend.reservedMicros -= worstMicros;
@@ -1597,6 +1648,15 @@ int finishDryRun(const QString& outDir, Json j, const Json& cells, double runWor
     j["cells"] = cells;
     j["run_worst_usd"] = runWorst;
     j["caps"] = dryCaps(provider, runWorst, mock, reasons);
+    if (j.contains("credit_gate")) {  // MG-1127 FR-005: the ring credit gate is one of the caps
+        Json caps = j["caps"];
+        caps["credit_gate"] = j["credit_gate"];
+        Json moved = Json::object();
+        for (const auto& [k, v] : j.asObject())
+            if (k != "credit_gate") moved[k] = v;
+        moved["caps"] = caps;
+        j = moved;
+    }
     if (g_share.allowanceMicros) {
         j["limits"] = limitReport();
         if (worstMicrosOf(runWorst) > *g_share.allowanceMicros)
@@ -2056,6 +2116,66 @@ std::string windowSystemText(const Composition& reference_, const orch::StudyWin
     return s;
 }
 
+// MG-1133 (FS-B): a pinned study brief (file mg.fullsong.brief/1 + --brief-sha256 + --brief-id + --seed) chooses the
+// song request; the workflow, the harness windows and the system text all use that one request.
+struct StudyBrief {
+    gen::ComposeRequest request;
+    std::string prompt, id, sha256, briefHash, path;
+    std::uint64_t seed = 0;
+    double durationSeconds = 300;
+    QByteArray bytes;
+};
+inline constexpr const char* kFullsongCheckShared =
+    "Before answering: draft the window, check the draft against the rules above, fix the problems you find, then give the final answer.";
+inline constexpr const char* kFullsongCheckToolsOnly =
+    "Tools are offered: window_check_draft runs the same validation as the final answer and measures metrics; the evaluation and score "
+    "tools show the song you are writing against.";
+
+std::string keyLabel(const KeySignature& k) {
+    static const char* names[12] = {"C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"};
+    return std::string(names[((k.tonic % 12) + 12) % 12]) + " " + k.scale;
+}
+std::string bpmLabel(double bpm) {
+    const double r = std::round(bpm * 100.0) / 100.0;
+    std::string t = std::to_string(r);
+    while (!t.empty() && t.back() == '0') t.pop_back();
+    if (!t.empty() && t.back() == '.') t.pop_back();
+    return t;
+}
+
+// The study-mode window text: the same contract as windowSystemText, with the song facts read from the composed brief
+// request (preset, key, tempo, meter, tracks) and the brief prompt quoted unchanged.
+std::string studyWindowSystemText(const Composition& song, const StudyBrief& b, const orch::StudyWindow& w) {
+    const auto& tm = song.timeMap;
+    const Tick barTicks = tm.barToTick(1) - tm.barToTick(0);
+    const Tick from = tm.barToTick(w.fromBar - 1), to = tm.barToTick(w.toBar);
+    const auto& sec = song.sections[static_cast<std::size_t>(w.section)];
+    const auto meter = tm.meterAtBar(0);
+    const double bpm = tm.tempos().empty() ? 120.0 : tm.tempos().front().bpm();
+    int bars = 0;
+    for (const auto& x : song.sections) bars = std::max(bars, x.startBar + x.bars);
+    bool drums = false;
+    for (const auto& t : song.tracks)
+        if (t.name == w.track) drums = t.role == TrackRole::Drums;
+    orch::NotePatch example;
+    example.add.push_back(orch::NoteAdd{w.track, drums ? 36 : 62, from, barTicks / meter.numerator, 96});
+    std::string s = "You are the " + w.role + " of MidiGenesis. You compose one window of an original " + std::to_string(bars) + "-bar, " +
+                    std::to_string(song.tracks.size()) + "-track " + b.request.preset + " song in " + keyLabel(song.key) + " at " + bpmLabel(bpm) +
+                    " BPM, " + std::to_string(meter.numerator) + "/" + std::to_string(meter.denominator) + " time, " +
+                    std::to_string(tm.ppq()) + " ticks per quarter note (" + std::to_string(barTicks) + " ticks per bar). Brief: " + b.prompt +
+                    "\nTracks: ";
+    for (std::size_t i = 0; i < song.tracks.size(); ++i) s += (i ? ", " : "") + song.tracks[i].name;
+    s += ". This window: track \"" + w.track + "\", section \"" + (sec.label.empty() ? std::string("section") : sec.label) + "\" (bars " +
+         std::to_string(sec.startBar + 1) + "-" + std::to_string(sec.startBar + sec.bars) + "), bars " + std::to_string(w.fromBar) + "-" +
+         std::to_string(w.toBar) + " = ticks [" + std::to_string(from) + ", " + std::to_string(to) + ").";
+    if (drums) s += " This is a drum track: use General MIDI percussion pitches.";
+    s += " Add notes for this track only. Every note must start at a tick in [" + std::to_string(from) + ", " + std::to_string(to) +
+         ") and end by tick " + std::to_string(to) + "; pitch 0-127, velocity 1-127, duration > 0; do not modify or remove notes. "
+         "Answer with exactly one JSON document and nothing else (no prose, no code fences) that matches this JSON schema: " +
+         orch::roleResultSchema().dump() + " Example (one note): " + orch::roleResultDocument("one note", {}, example).dump();
+    return s;
+}
+
 // Adds the role contract the harness supplies for every window (identical in both variants): the study context, the
 // window's tick range and the published mg.role.result/1 schema with a one-note example.
 class WindowContextProvider : public ai::ModelProvider {
@@ -2077,9 +2197,12 @@ public:
         return p_->send(req);
     }
     std::string systemSuffix_;  // e.g. " /no_think" (Qwen3 soft switch), identical for every window and variant
+    const StudyBrief* study_ = nullptr;  // MG-1133: study mode (brief-built text); null = the fixed study text
 
 private:
-    std::string systemFor(const orch::StudyWindow& w) const { return windowSystemText(reference_, w); }
+    std::string systemFor(const orch::StudyWindow& w) const {
+        return study_ ? studyWindowSystemText(reference_, *study_, w) : windowSystemText(reference_, w);
+    }
     std::unique_ptr<ai::ModelProvider> owned_;
     ai::ModelProvider* p_;
     const Composition& reference_;
@@ -2419,7 +2542,7 @@ Json checkpointSummary(const std::shared_ptr<Checkpoint>& cp) {
 
 void plantedDryRunSend();  // MG-1078 planted defect (tests only), defined after the scripted mock adapter
 
-void installMockAdapters(qt::ProviderFactory& factory, const std::string& script);
+void installMockAdapters(qt::ProviderFactory& factory, const std::string& script, std::shared_ptr<const Composition> reference = nullptr);
 
 // ---------------- MG-1145 GEN route: G1 census and G2 caps ----------------
 // The tools study's T arm (`--tool-subset gen-t`, a stand-in for MG-1133's selector; plan.md divergence note) offers the
@@ -2467,11 +2590,12 @@ std::optional<std::int64_t> strictRange(const Args& a, const std::string& key, s
 
 // The GEN options: outer nullopt = usage error (printed); inner nullopt = no GEN route (fullsong without --tool-subset).
 std::optional<std::optional<GenSettings>> genSettingsFrom(const Args& a, bool census) {
-    const bool any = a.v.count("tool-subset") || a.v.count("tool-turns") || a.v.count("request-bytes") || a.v.count("tool-result-bytes") ||
-                     a.v.count("guard-families") || a.v.count("guard-families-sha256");
+    // MG-1133: --tool-turns is the general T-arm bound (FullsongOptions), so it alone does not select the GEN route.
+    const bool any = a.v.count("tool-subset") || a.v.count("request-bytes") || a.v.count("tool-result-bytes") || a.v.count("guard-families") ||
+                     a.v.count("guard-families-sha256");
     if (!census && !any) return std::optional<GenSettings>();
     if (!census && !a.v.count("tool-subset")) {
-        std::fprintf(stderr, "usage: --tool-turns, --request-bytes, --tool-result-bytes and --guard-families need --tool-subset gen-t\n");
+        std::fprintf(stderr, "usage: --request-bytes, --tool-result-bytes and --guard-families need --tool-subset gen-t\n");
         return std::nullopt;
     }
     GenSettings g;
@@ -2953,22 +3077,322 @@ int genF16MockRun(const QString& outDir, GenSettings& gen, const std::string& sc
     return run.complete ? 0 : 5;
 }
 
+// MG-1127 FR-006: every fullsong option value, checked once before anything is built or written (exit 2 on a bad,
+// unknown or conflicting value). Defaults are the values the command used before (FR-008).
+struct FullsongOptions {
+    orch::WorkflowVariant variant = orch::WorkflowVariant::PlanOnly;
+    std::string variantName = "plan_only";
+    int repairs = 2, critique = 1, workers = 1, maxTokens = 3000, timeout = 300;
+    bool checkDraft = false, richTools = false, noThink = false, mock = false, dryRun = false;
+    QString windows = "all";
+    std::set<std::string> keys;  // --windows keys:...
+    std::string mockScript = "ok";
+    std::optional<std::int64_t> songCapMicros;
+    int toolTurns = 8;  // MG-1133 FR-005: requests per T attempt (1..32)
+    QString briefFile, briefSha256;
+    std::string briefId;
+    std::uint64_t seed = 0;
+    bool study = false;  // MG-1133: all four brief options given
+};
+const std::set<std::string>& fullsongMockScripts() {
+    static const std::set<std::string> k = {"ok", "local_fail", "gen_f16", "gen_f16_fail_window", "window_ok", "window_repair", "window_tools", "window_loop",
+                                            "window_uncertain"};
+    return k;
+}
+std::optional<FullsongOptions> fullsongOptions(const Args& a, const std::string& provider) {
+    FullsongOptions o;
+    const bool local = provider == "local";
+    auto usage = [](const std::string& m) -> std::optional<FullsongOptions> {
+        std::fprintf(stderr, "usage: %s; nothing was done\n", m.c_str());
+        return std::nullopt;
+    };
+    o.variantName = a.get("variant", "plan_only").toStdString();
+    if (o.variantName == "tool_use") o.variant = orch::WorkflowVariant::ToolUse;
+    else if (o.variantName == "offline") o.variant = orch::WorkflowVariant::Offline;
+    else if (o.variantName != "plan_only") return usage("--variant plan_only|tool_use|offline (got '" + o.variantName + "')");
+    const auto range = [&](const char* name, int def, int lo, int hi, int& into) {
+        const auto v = strictRange(a, name, def, lo, hi);
+        if (!v) return false;
+        into = static_cast<int>(*v);
+        return true;
+    };
+    if (!range("repairs", 2, 0, 4, o.repairs) || !range("critique", 1, 0, 3, o.critique) || !range("workers", 1, 1, 16, o.workers) ||
+        !range("max-tokens", local ? 8192 : 3000, 1, 128000, o.maxTokens) || !range("timeout", local ? 900 : 300, 1, 3600, o.timeout))
+        return std::nullopt;
+    for (auto [name, into] : {std::pair<const char*, bool*>{"check-draft", &o.checkDraft}, {"rich-tools", &o.richTools}, {"no-think", &o.noThink},
+                              {"mock", &o.mock}, {"dry-run", &o.dryRun}}) {
+        const auto v = strictYesNo(a, name, false);
+        if (!v) return std::nullopt;
+        *into = *v;
+    }
+    if (o.richTools && o.variant != orch::WorkflowVariant::ToolUse) return usage("--rich-tools yes needs --variant tool_use");
+    o.windows = a.get("windows", "all");
+    if (o.windows.startsWith("keys:")) {  // known keys are checked once the song is known (fullsongCheckKeys)
+        for (const auto& k : o.windows.mid(5).split(',', Qt::SkipEmptyParts)) o.keys.insert(k.toStdString());
+        if (o.keys.empty()) return usage("--windows keys: needs at least one window key");
+    } else if (o.windows != "all" && o.windows != "first-window-per-track") {
+        return usage("--windows all|first-window-per-track|keys:K1,K2,... (got '" + o.windows.toStdString() + "')");
+    }
+    o.mockScript = a.get("mock-script", "ok").toStdString();
+    if (!fullsongMockScripts().count(o.mockScript)) return usage("--mock-script names an unknown script '" + o.mockScript + "'");
+    if (a.v.count("mock-script") && !o.mock) return usage("--mock-script needs --mock yes");
+    if (a.v.count("song-cap-usd")) {
+        o.songCapMicros = ai::parseUsdMicros(a.get("song-cap-usd").toStdString());
+        if (!o.songCapMicros || *o.songCapMicros <= 0) return usage("--song-cap-usd USD (> 0, a decimal with at most six fraction digits)");
+        if (provider != "claude" || o.variant == orch::WorkflowVariant::Offline)
+            return usage("--song-cap-usd applies to a Claude run of plan_only or tool_use only");
+    }
+    // MG-1133 FR-005: the per-attempt request bound of the T arm (GEN or not).
+    if (a.v.count("tool-turns") && o.variant != orch::WorkflowVariant::ToolUse) return usage("--tool-turns N needs --variant tool_use");
+    const auto turns = strictRange(a, "tool-turns", ai::kGenTurnBoundDefault, 1, 32);
+    if (!turns) return std::nullopt;
+    o.toolTurns = static_cast<int>(*turns);
+    // MG-1133 FR-001: the four brief options together or not at all.
+    const int given = int(a.v.count("brief-file")) + int(a.v.count("brief-sha256")) + int(a.v.count("brief-id")) + int(a.v.count("seed"));
+    if (given != 0 && given != 4) return usage("--brief-file PATH --brief-sha256 HEX --brief-id ID --seed N go together");
+    if (given == 4) {
+        o.study = true;
+        o.briefFile = a.get("brief-file");
+        o.briefSha256 = a.get("brief-sha256").toLower();
+        bool hex = o.briefSha256.size() == 64;
+        for (const QChar c : o.briefSha256) hex = hex && ((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'));
+        if (!hex) return usage("--brief-sha256 needs 64 hex digits");
+        const QString id = a.get("brief-id");
+        bool ok = !id.isEmpty() && id.size() <= 64 && id.at(0).isLetterOrNumber();
+        for (const QChar c : id) ok = ok && c.unicode() < 128 && (c.isLetterOrNumber() || c == '_' || c == '-');
+        if (!ok) return usage("--brief-id ID (letters, digits, '_' and '-', at most 64)");
+        o.briefId = id.toStdString();
+        const QString sv = a.get("seed");
+        bool sok = !sv.isEmpty() && sv.size() <= 16;
+        for (const QChar c : sv) sok = sok && c >= '0' && c <= '9';
+        const qulonglong n = sok ? sv.toULongLong(&sok) : 0;
+        if (!sok || n > (1ull << 53) - 1) return usage("--seed N (decimal, 0..9007199254740991)");
+        o.seed = n;
+    }
+    return o;
+}
+
+// MG-1133 FR-002: read, pin and check the study brief; nullopt = refused (message printed, exit 4, nothing written).
+std::optional<StudyBrief> loadStudyBrief(const FullsongOptions& o) {
+    auto bad = [](const std::string& m) -> std::optional<StudyBrief> {
+        std::fprintf(stderr, "brief: %s; nothing was written or sent\n", m.c_str());
+        return std::nullopt;
+    };
+    QFile f(o.briefFile);
+    if (!f.open(QIODevice::ReadOnly)) return bad("cannot read " + o.briefFile.toStdString());
+    StudyBrief b;
+    b.bytes = f.readAll();
+    b.sha256 = QCryptographicHash::hash(b.bytes, QCryptographicHash::Sha256).toHex().toStdString();
+    if (b.sha256 != o.briefSha256.toStdString()) return bad("sha256 " + b.sha256 + " does not match --brief-sha256");
+    auto parsed = Json::parse(b.bytes.toStdString());
+    if (!parsed.ok() || !parsed.value().isObject()) return bad("not one JSON object");
+    const Json& j = parsed.value();
+    static const std::set<std::string> keys = {"schema", "prompt", "genre", "tempo", "key", "form", "roles", "title", "duration_seconds"};
+    for (const auto& [k, v] : j.asObject())
+        if (!keys.count(k)) return bad("unknown field '" + k + "'");
+    if (!j["schema"].isString() || j["schema"].asString() != "mg.fullsong.brief/1") return bad("schema must be mg.fullsong.brief/1");
+    if (!j["prompt"].isString() || j["prompt"].asString().empty() || j["prompt"].asString().size() > 4000) return bad("prompt: 1..4000 bytes");
+    b.prompt = j["prompt"].asString();
+    gen::ComposeRequest req = orch::referenceStudyRequest();
+    composer::SongBrief hashed;
+    hashed.prompt = b.prompt;
+    if (j.contains("genre")) {  // the song.compose_draft rule: the preset's own roles, tempo, key and meter
+        if (!j["genre"].isString() || !gen::findGenreProfile(j["genre"].asString()).ok() || !gen::findPreset(j["genre"].asString()).ok())
+            return bad("genre: a known genre profile that is also a preset");
+        req.preset = j["genre"].asString();
+        req.roles.clear();
+        req.tempo.reset();
+        req.key.reset();
+        req.meterNumerator = 4;
+        req.meterDenominator = 4;
+        if (auto gp = gen::findGenreProfile(req.preset); gp.ok()) {
+            const auto pr = gen::profileRequest(gp.value(), req.seed);
+            req.meterNumerator = pr.meterNumerator;
+            req.meterDenominator = pr.meterDenominator;
+        }
+        hashed.genre = req.preset;
+    }
+    if (j.contains("tempo")) {
+        if (!j["tempo"].isNumber() || j["tempo"].asDouble() < 40 || j["tempo"].asDouble() > 200) return bad("tempo: 40..200");
+        req.tempo = j["tempo"].asDouble();
+        hashed.tempo = *req.tempo;
+    }
+    if (j.contains("key")) {
+        if (!j["key"].isString()) return bad("key: NOTE[:scale]");
+        const std::string k = j["key"].asString();
+        const auto colon = k.find(':');
+        auto tonic = theory::pitchClassFromName(k.substr(0, colon));
+        if (!tonic.ok()) return bad("key: NOTE[:scale], e.g. A:minor");
+        req.key = KeySignature{tonic.value(), colon == std::string::npos ? "major" : k.substr(colon + 1)};
+    }
+    if (j.contains("form")) {
+        if (!j["form"].isString() || j["form"].asString().empty()) return bad("form: a template id or label:bars,...");
+        req.form = j["form"].asString();
+    }
+    if (j.contains("roles")) {
+        if (!j["roles"].isArray() || j["roles"].asArray().empty() || j["roles"].asArray().size() > 16) return bad("roles: 1..16 role names");
+        req.roles.clear();
+        for (const auto& r : j["roles"].asArray()) {
+            auto role = r.isString() ? roleFromName(r.asString()) : Result<TrackRole>::fail("x", "x");
+            if (!role.ok() || std::find(req.roles.begin(), req.roles.end(), role.value()) != req.roles.end())
+                return bad("roles: known role names, no repeats");
+            req.roles.push_back(role.value());
+        }
+    }
+    if (j.contains("title")) {
+        if (!j["title"].isString() || j["title"].asString().empty() || j["title"].asString().size() > 120) return bad("title: 1..120 bytes");
+        req.title = j["title"].asString();
+    }
+    if (j.contains("duration_seconds")) {
+        if (!j["duration_seconds"].isNumber() || j["duration_seconds"].asDouble() < 2 || j["duration_seconds"].asDouble() > 1200)
+            return bad("duration_seconds: 2..1200");
+        b.durationSeconds = j["duration_seconds"].asDouble();
+    }
+    hashed.durationSeconds = b.durationSeconds;
+    req.seed = o.seed;
+    auto song = gen::composeSong(req);
+    if (!song.ok()) return bad("the song request does not compose: " + song.error().code);
+    b.request = req;
+    b.id = o.briefId;
+    b.seed = o.seed;
+    b.path = o.briefFile.toStdString();
+    b.briefHash = composer::briefHash(hashed);
+    return b;
+}
+
+Json studyBriefRecord(const StudyBrief& b) {
+    Json j = Json::object();
+    j["id"] = b.id;
+    j["sha256"] = b.sha256;
+    j["brief_hash"] = b.briefHash;
+    j["path"] = b.path;
+    j["duration_seconds"] = b.durationSeconds;
+    return j;
+}
+
+Json formRecord(const Composition& song, std::size_t windows) {
+    int bars = 0;
+    for (const auto& x : song.sections) bars = std::max(bars, x.startBar + x.bars);
+    Json f = Json::object();
+    f["tracks"] = static_cast<std::int64_t>(song.tracks.size());
+    f["bars"] = static_cast<std::int64_t>(bars);
+    f["sections"] = static_cast<std::int64_t>(song.sections.size());
+    f["windows"] = static_cast<std::int64_t>(windows);
+    return f;
+}
+
+// The study song (brief request) or the MG-060 reference.
+Result<Composition> fullsongReference(const std::optional<StudyBrief>& study) {
+    return study ? gen::composeSong(study->request) : orch::offlineReference();
+}
+
+bool fullsongCheckKeys(const FullsongOptions& o, const std::vector<orch::StudyWindow>& windows) {
+    std::set<std::string> known;
+    for (const auto& w : windows) known.insert(w.key);
+    for (const auto& k : o.keys)
+        if (!known.count(k)) {
+            std::fprintf(stderr, "usage: --windows keys: names an unknown window '%s'; nothing was done\n", k.c_str());
+            return false;
+        }
+    return true;
+}
+
+// MG-1127 FR-003: the first request of one provider window exactly as the run builds it (system text + suffix, user turn,
+// max tokens, and in T the offered tool definitions), for the dry run's worst case.
+ai::StructuredRequest fullsongFirstRequest(const Composition& reference, const Composition& skeleton, const orch::StudyWindow& w, const FullsongOptions& o,
+                                           const std::string& model, const std::string& systemSuffix, const std::optional<GenSettings>& gen,
+                                           const StudyBrief* study) {
+    static const mcp::ToolRegistry registry = mcp::inAppRegistry();
+    ai::StructuredRequest req;
+    req.model = model;
+    req.maxTokens = o.maxTokens;
+    req.system = (study ? studyWindowSystemText(reference, *study, w) : windowSystemText(reference, w)) + systemSuffix;
+    req.turns = {{"user", orch::windowRequestText(w), {}, {}}};
+    if (o.variant == orch::WorkflowVariant::ToolUse) {
+        const auto score = std::make_shared<const Composition>(skeleton);
+        const orch::IngestScope scope = orch::windowScope(reference, w);
+        std::vector<ai::ClientTool> tools;
+        if (gen) {
+            for (auto& t : genArmTools(genWindowContext(score, std::string(), w), w, scope, gen->deniedFamilies))
+                if (ai::genNotOfferableReason(t).empty()) tools.push_back(std::move(t));
+        } else {
+            tools = orch::critiqueClientTools(orch::CritiqueToolContext{score.get(), nullptr});
+            if (o.richTools) {
+                auto more = windowTools(registry, score, w, scope);
+                tools.insert(tools.end(), std::make_move_iterator(more.begin()), std::make_move_iterator(more.end()));
+            }
+        }
+        for (const auto& t : tools) req.tools.push_back(t.definition);
+    }
+    return req;
+}
+
+std::string fullsongSystemSuffix(const FullsongOptions& o) {
+    std::string systemSuffix = o.noThink ? std::string(" /no_think") : std::string();
+    if (o.study) {  // MG-1133 FR-006: the frozen matched sentences (the arms differ by the T-only sentence and the tools)
+        if (o.checkDraft) systemSuffix += std::string(" ") + kFullsongCheckShared;
+        if (o.checkDraft && o.variant == orch::WorkflowVariant::ToolUse) systemSuffix += std::string(" ") + kFullsongCheckToolsOnly;
+        return systemSuffix;
+    }
+    // Owner, 2026-12-02: tell the model to check its draft; the same instruction in both variants, minus the tools.
+    if (o.checkDraft && o.variant == orch::WorkflowVariant::ToolUse)
+        systemSuffix += " Before answering: draft the window, check the draft with the tools (window_check_draft runs the same validation "
+                        "as the final answer and measures metrics; the evaluation and score tools show the song you are writing against), "
+                        "fix the problems the tools report, then give the final answer.";
+    else if (o.checkDraft)
+        systemSuffix += " Before answering: draft the window, check your draft against the rules above, fix the problems you find, then "
+                        "give the final answer.";
+    return systemSuffix;
+}
+
+// MG-1127 FR-005: the credit-gate row of a ring run (spent + reserved of the key ring against 800 USD).
+Json creditGateRow(double runWorst, Json& reasons) {
+    Json g = Json::object();
+    g["gate_usd"] = static_cast<double>(kFullsongCreditGateMicros) / 1e6;
+    auto l = ai::loadKeyRingLedger(g_share.ledgerPath.toStdString());
+    if (!l.ok()) {
+        g["key_ring_error"] = l.error().code;
+        return g;
+    }
+    const std::int64_t used = l.value().combinedSpentMicros() + l.value().combinedReservedMicros();
+    g["used_usd"] = static_cast<double>(used) / 1e6;
+    g["room_usd"] = static_cast<double>(std::max<std::int64_t>(0, kFullsongCreditGateMicros - used)) / 1e6;
+    if (used + worstMicrosOf(runWorst) > kFullsongCreditGateMicros)
+        reasons.push(Json("budget.credit_gate: the key ring's " + usd6(static_cast<double>(used) / 1e6) + " USD plus the run's worst case " + usd6(runWorst) +
+                          " USD exceeds the 800 USD credit gate"));
+    return g;
+}
+
 int cmdFullSong(const Args& a) {
     const QString outDir = a.get("out");
     const std::string provider = a.get("provider", "local").toStdString();
     const std::string model = a.get("model", provider == "local" ? kQwenModel : "claude-opus-5-5").toStdString();
-    const std::string variantName = a.get("variant", "plan_only").toStdString();
     if (outDir.isEmpty()) return 2;
+    const auto parsed = fullsongOptions(a, provider);  // MG-1127: strict, before anything is built or written
+    if (!parsed) return 2;
+    const FullsongOptions& fo = *parsed;
+    std::optional<StudyBrief> study;  // MG-1133: before the output folder or anything else is written
+    if (fo.study) {
+        study = loadStudyBrief(fo);
+        if (!study) return 4;
+    }
+    const StudyBrief* studyPtr = study ? &*study : nullptr;
+    if (!fo.keys.empty()) {  // known window keys of this song, still before anything is written
+        auto song = fullsongReference(study);
+        if (!song.ok()) return 4;
+        if (!fullsongCheckKeys(fo, orch::studyWindows(song.value()))) return 2;
+    }
+    const std::string variantName = fo.variantName;
+    const orch::WorkflowVariant variant = fo.variant;
     QDir().mkpath(outDir);
-    orch::WorkflowVariant variant = orch::WorkflowVariant::PlanOnly;
-    if (variantName == "tool_use") variant = orch::WorkflowVariant::ToolUse;
-    else if (variantName == "offline") variant = orch::WorkflowVariant::Offline;
-    else if (variantName != "plan_only") return 2;
+    if (study) {  // MG-1133 FR-007: the brief bytes as read, before the store, the chain or any request
+        QFile bf(QDir(outDir).filePath("brief.json"));
+        if (!bf.open(QIODevice::WriteOnly) || bf.write(study->bytes) != study->bytes.size()) return 4;
+    }
     // MG-1078 T030: --mock yes runs over the scripted adapters (never a transport); --mock-script ok | local_fail.
-    const bool mock = a.get("mock") == "yes";
-    const std::string mockScript = a.get("mock-script", "ok").toStdString();
+    const bool mock = fo.mock;
+    const std::string mockScript = fo.mockScript;
     const bool genF16 = mockScript == "gen_f16" || mockScript == "gen_f16_fail_window";  // MG-1147
-    if (mockScript != "ok" && mockScript != "local_fail" && !genF16) return 2;
     // MG-1145: the GEN route (T arm of the tools study) only with --tool-subset gen-t on the tool_use variant.
     const auto genOpt = genSettingsFrom(a, false);
     if (!genOpt) return 2;
@@ -2987,33 +3411,36 @@ int cmdFullSong(const Args& a) {
         }
         return genF16MockRun(outDir, *gen, mockScript, static_cast<int>(*k));
     }
+    const bool claudeRun = provider == "claude" && variant != orch::WorkflowVariant::Offline;
+    const double shareRoom = g_share.cap - (provider == "claude" ? spendTotal(g_share.spendFile) : 0.0);
+    const std::string systemSuffix = fullsongSystemSuffix(fo);
+    const int iterationBound = fo.toolTurns;  // MG-1133: the same bound on the GEN route and the plain T arm
 
-    // MG-1078 (W01): --dry-run prices every provider window from the offline reference and stops before the workspace
-    // store, the checkpoint, the chain and the wire log; nothing is sent (it was ignored before).
-    const auto dryRun = strictYesNo(a, "dry-run", false);
-    if (!dryRun) return 2;
-    if (*dryRun) {
-        auto refDry = orch::offlineReference();
+    // MG-1078 (W01): --dry-run prices every provider window and stops before the workspace store, the checkpoint, the
+    // chain and the wire log; nothing is sent (it was ignored before). MG-1127 FR-003: each cell is priced from the
+    // window's real first request.
+    if (fo.dryRun) {
+        auto refDry = fullsongReference(study);
         if (!refDry.ok()) return 4;
+        const Composition skeleton = orch::studySkeleton(refDry.value());
         const auto all = orch::studyWindows(refDry.value());
-        const QString sel = a.get("windows", "all");
-        std::set<std::string> keys;
-        if (sel.startsWith("keys:"))
-            for (const auto& k : sel.mid(5).split(',', Qt::SkipEmptyParts)) keys.insert(k.toStdString());
+        if (!fullsongCheckKeys(fo, all)) return 2;
+        const QString sel = fo.windows;
         Json reasons = Json::array();
         const auto price = provider == "claude" ? claudePrice(model) : std::optional<Price>(Price{});
         if (!price) reasons.push(Json("no confirmed official price for " + model + ": the price table refuses an unknown model id"));
-        const int maxTokens = a.num("max-tokens", provider == "local" ? 8192 : 3000);
-        const int repairs = a.num("repairs", 2), critique = a.num("critique", 1);
+        const int maxTokens = fo.maxTokens;
+        const int repairs = fo.repairs, critique = fo.critique;
         const bool toolUse = variant == orch::WorkflowVariant::ToolUse;
-        const int requests = (1 + repairs) * (1 + critique) * (toolUse ? ai::ToolLoopOptions{}.maxIterations : 1);
-        const std::int64_t first = 4000 + 400;  // o.inputTokenEstimate of the run, plus the wire guard's margin
+        const int requests = (1 + repairs) * (1 + critique) * (toolUse ? iterationBound : 1);
         Json cells = Json::array();
         double runWorst = 0;
         if (variant != orch::WorkflowVariant::Offline)
             for (const auto& w : all) {
                 if (sel == "first-window-per-track" && !(w.section == 0 && w.index == 0)) continue;
-                if (sel.startsWith("keys:") && !keys.count(w.key)) continue;
+                if (sel.startsWith("keys:") && !fo.keys.count(w.key)) continue;
+                const auto req = fullsongFirstRequest(refDry.value(), skeleton, w, fo, model, systemSuffix, gen, studyPtr);
+                const std::int64_t first = ai::estimateInputTokensUpperBound(req) + 400;  // the wire guard's margin
                 const double worst = price ? dryCellUsd(first, requests, maxTokens, *price) : 0.0;
                 runWorst += worst;
                 Json c = Json::object();
@@ -3031,9 +3458,39 @@ int cmdFullSong(const Args& a) {
         j["max_tokens"] = maxTokens;
         j["repairs"] = repairs;
         j["critique"] = critique;
+        j["iteration_bound"] = toolUse ? iterationBound : 1;
+        j["song_cap_usd"] = fo.songCapMicros ? Json(static_cast<double>(*fo.songCapMicros) / 1e6) : Json();
+        if (study) {  // MG-1133 FR-007
+            j["brief"] = studyBriefRecord(*study);
+            j["seed"] = static_cast<std::int64_t>(study->seed);
+        }
+        j["form"] = formRecord(refDry.value(), all.size());
+        if (price) {
+            Json pj = Json::object();
+            pj["input_per_mtok_max"] = std::max(price->in, price->cacheWrite);
+            pj["output_per_mtok"] = price->out;
+            j["price"] = pj;
+        }
         j["price_source"] = provider == "claude" ? std::string(kPriceSource) : std::string("local model, no price");
+        if (fo.songCapMicros && g_share.ring && usdMicros(shareRoom) < *fo.songCapMicros)
+            reasons.push(Json("budget.song_cap_over_room: the song cap is above the share's room of " + usd6(shareRoom) + " USD"));
+        if (provider == "claude" && g_share.ring) j["credit_gate"] = creditGateRow(runWorst, reasons);
         if (g_spy.plantDryRunSend) plantedDryRunSend();
         return finishDryRun(outDir, j, cells, runWorst, reasons, provider, mock);
+    }
+    // MG-1127 FR-002 / FR-004: start refusals before the workspace, the checkpoint and any chain.
+    if (claudeRun && mock && !g_share.ring) {
+        std::fprintf(stderr, "usage: a Claude mock fullsong run uses the mock key ring: give --share and --key-ring-ledger (no key file); nothing was done\n");
+        return 2;
+    }
+    if (claudeRun && g_share.ring && !fo.songCapMicros) {
+        std::fprintf(stderr, "usage: a Claude fullsong run on the key ring needs --song-cap-usd USD; nothing was done\n");
+        return 2;
+    }
+    if (fo.songCapMicros && g_share.ring && usdMicros(shareRoom) < *fo.songCapMicros) {
+        std::fprintf(stderr, "budget.song_cap_over_room: the song cap %s USD is above the share's room of %s USD; nothing was sent\n",
+                     usd6(static_cast<double>(*fo.songCapMicros) / 1e6).c_str(), usd6(shareRoom).c_str());
+        return 3;
     }
 
     // MG-1145: a GEN run never starts in a quiet window or under a protected root (nothing written), and stops before its
@@ -3054,7 +3511,7 @@ int cmdFullSong(const Args& a) {
             g_genRun.adapterSendsAtFirstRefusal = -1;
         }
         const Json census = buildGenCensus(*gen, model, a.get("effort", provider == "claude" ? "low" : "").toStdString(),
-                                           a.num("max-tokens", provider == "local" ? 8192 : 3000));
+                                           fo.maxTokens);
         if (!census.isObject()) return 1;
         genRecord = Json::object();
         genRecord["settings"] = census["settings"];
@@ -3088,21 +3545,24 @@ int cmdFullSong(const Args& a) {
     auto svcR = ws::WorkspaceService::create(*store, "real full song");
     if (!svcR.ok()) return 4;
     ws::WorkspaceService svc = std::move(svcR).take();
-    auto refR = orch::offlineReference();
+    auto refR = fullsongReference(study);
     if (!refR.ok()) return 4;
     const Composition reference = refR.value();
     const auto windows = orch::studyWindows(reference);
-    const QString selection = a.get("windows", "all");
+    if (!fullsongCheckKeys(fo, windows)) return 2;
+    const QString selection = fo.windows;
 
     ChainBuilder cb;
     cb.provider = provider;
     cb.model = model;
-    cb.maxTokens = a.num("max-tokens", provider == "local" ? 8192 : 3000);
+    cb.maxTokens = fo.maxTokens;
     cb.effort = a.get("effort", provider == "claude" ? "low" : "");
-    cb.timeoutSeconds = a.num("timeout", provider == "local" ? 900 : 300);
+    cb.timeoutSeconds = fo.timeout;
     cb.wire = makeWire(a, provider, model, outDir);
-    if (mock) installMockAdapters(cb.factory, mockScript);
-    if (variant != orch::WorkflowVariant::Offline && !cb.init(a.get("key-file"))) {
+    cb.wire->songCapMicros = fo.songCapMicros;               // MG-1127 FR-004
+    cb.wire->creditGate = claudeRun && g_share.ring;         // MG-1127 FR-005
+    if (mock) installMockAdapters(cb.factory, mockScript, study ? std::make_shared<const Composition>(reference) : nullptr);
+    if (variant != orch::WorkflowVariant::Offline && !cb.init(QString())) {  // MG-1127: never a key file on fullsong
         std::fprintf(stderr, "blocked: %s\n", cb.error.c_str());
         return 3;
     }
@@ -3114,21 +3574,14 @@ int cmdFullSong(const Args& a) {
     orch::FullSongOptions o;
     o.variant = variant;
     o.providersAreMocks = false;
-    o.workers = a.num("workers", 1);  // LM Studio failed parallel requests (speculative batch error), so one at a time
-    std::string systemSuffix = a.get("no-think") == "yes" ? std::string(" /no_think") : std::string();
-    // Owner, 2026-12-02: tell the model to check its draft; the same instruction in both variants, minus the tools.
-    const bool checkDraft = a.get("check-draft") == "yes";
-    if (checkDraft && variant == orch::WorkflowVariant::ToolUse)
-        systemSuffix += " Before answering: draft the window, check the draft with the tools (window_check_draft runs the same validation "
-                        "as the final answer and measures metrics; the evaluation and score tools show the song you are writing against), "
-                        "fix the problems the tools report, then give the final answer.";
-    else if (checkDraft)
-        systemSuffix += " Before answering: draft the window, check your draft against the rules above, fix the problems you find, then "
-                        "give the final answer.";
+    o.workers = fo.workers;  // LM Studio failed parallel requests (speculative batch error), so one at a time
+    const bool checkDraft = fo.checkDraft;
     static const mcp::ToolRegistry registry = mcp::inAppRegistry();
-    const bool richTools = a.get("rich-tools") == "yes" && variant == orch::WorkflowVariant::ToolUse;
-    o.maxRepairs = a.num("repairs", 2);
-    o.critiqueRounds = a.num("critique", 1);
+    const bool richTools = fo.richTools;
+    o.maxRepairs = fo.repairs;
+    o.critiqueRounds = fo.critique;
+    if (study) o.request = study->request;  // MG-1133 FR-003: the workflow composes the brief's song
+    if (variant == orch::WorkflowVariant::ToolUse) o.toolLoop.maxIterations = fo.toolTurns;  // MG-1133 FR-005
     o.maxOutputTokens = cb.maxTokens;
     o.inputTokenEstimate = 4000;
     if (selection == "first-window-per-track") o.providerWindows = [](const orch::StudyWindow& w) { return w.section == 0 && w.index == 0; };
@@ -3236,6 +3689,7 @@ int cmdFullSong(const Args& a) {
                 auto w = g ? std::make_unique<WindowContextProvider>(std::move(g), nullptr, reference, windows, model)
                            : std::make_unique<WindowContextProvider>(nullptr, p, reference, windows, model);
                 w->systemSuffix_ = systemSuffix;
+                w->study_ = studyPtr;
                 return w;
             };
         } else {
@@ -3249,6 +3703,7 @@ int cmdFullSong(const Args& a) {
                 std::unique_ptr<ai::ModelProvider> owned = std::make_unique<ChainWithReplay>(std::move(c).take(), checkpoint, cb.wire, windowKeyOf);
                 auto w = std::make_unique<WindowContextProvider>(gated(std::move(owned), nullptr), nullptr, reference, windows, model);
                 w->systemSuffix_ = systemSuffix;
+                w->study_ = studyPtr;
                 return w;
             };
         }
@@ -3331,6 +3786,22 @@ int cmdFullSong(const Args& a) {
         out["gen"] = genRecord;
         genCapBeforeFirstSend = !g_genRun.refusals.empty() && g_genRun.refusals.front() == "gen.cap_exceeded" && g_genRun.adapterSendsAtFirstRefusal == 0;
     }
+    // MG-1127 FR-009: the spend-path fields (mock label, song cap, this process's charge, credit gate, stop reason).
+    // MG-1133 FR-007: the study inputs.
+    if (study) {
+        out["brief"] = studyBriefRecord(*study);
+        out["seed"] = static_cast<std::int64_t>(study->seed);
+        out["instruction_shared"] = fo.checkDraft ? std::string(kFullsongCheckShared) : std::string();
+        out["instruction_tools_only"] = fo.checkDraft && variant == orch::WorkflowVariant::ToolUse ? std::string(kFullsongCheckToolsOnly) : std::string();
+    }
+    out["form"] = formRecord(reference, windows.size());
+    if (variant == orch::WorkflowVariant::ToolUse) out["tool_turns"] = fo.toolTurns;
+    out["final_turn_without_tools"] = false;
+    out["mock"] = mock;
+    out["song_cap_usd"] = fo.songCapMicros ? Json(static_cast<double>(*fo.songCapMicros) / 1e6) : Json();
+    out["charged_usd"] = cb.wire->chargedThisRun;
+    out["credit_gate_usd"] = cb.wire->creditGate ? Json(static_cast<double>(kFullsongCreditGateMicros) / 1e6) : Json();
+    out["stop_reason"] = cb.wire->halted ? (cb.wire->haltReason.empty() ? std::string("halted") : cb.wire->haltReason) : std::string("none");
     const std::string text = out.dump();
     writeFile(QDir(outDir).filePath("result.json"), text);
     std::printf("%s\n", text.c_str());
@@ -3342,9 +3813,12 @@ int cmdFullSong(const Args& a) {
 // Mocks for `--mock yes` (tests only; every result of such a run is labelled mock and never counts as real evidence).
 struct MockAdapterState {
     std::string script = "ok";  // ok | plan_fail | plan_always (bench: every request without tools gets the plan) | local_fail
+                                // | MG-1127 fullsong window scripts (window_ok, window_repair, window_tools, window_loop,
+                                // window_uncertain)
     std::atomic<int> calls{0};
     std::mutex m;
     bool planSent = false;
+    std::shared_ptr<const Composition> reference;  // MG-1127: the offline reference (window answers), built once
 };
 
 std::string mockPlanMgl() {
@@ -3379,6 +3853,7 @@ public:
         out.isMock = true;
         out.model = r.model;
         out.requestId = "mock-" + std::to_string(s_->calls.load());
+        if (s_->script.rfind("window_", 0) == 0) return windowAnswer(r, std::move(out));  // MG-1127
         if (s_->script == "local_fail" && kind_ != ai::ProviderKind::Claude) {  // MG-1078 T030: the local provider fails
             out.failure = ai::makeFailure(ai::FailureKind::ServerError, "http.500", "scripted local failure (mock)", 500);
             return out;
@@ -3408,14 +3883,77 @@ public:
     }
 
 private:
+    // MG-1127 FR-001: a fullsong window request (its first user turn names the window in `task`) is answered with the
+    // native engine's patch of that window, so the answer always passes ingestion. window_repair: the first attempt (no
+    // `repair` field) gets non-JSON text; window_tools: with tools offered and no tool result yet, one call of the first
+    // offered tool; window_loop: with tools offered, always a call; window_uncertain: the run's second adapter request
+    // fails with a timeout after its dispatch (outcome unknown). Any other request gets a valid commentary document.
+    ai::StructuredResponse windowAnswer(const ai::StructuredRequest& r, ai::StructuredResponse out) {
+        if (s_->script == "window_uncertain" && s_->calls.load() == 2) {
+            out.failure = ai::makeFailure(ai::FailureKind::Timeout, "transport.timeout", "scripted timeout after dispatch (mock)");
+            return out;
+        }
+        out.ok = true;
+        out.usage.inputTokens = 100;
+        out.usage.outputTokens = 20;
+        out.usage.reported = true;
+        out.stopReason = ai::StopReason::EndTurn;
+        out.stopReasonRaw = "end_turn";
+        Json task;
+        if (!r.turns.empty())
+            if (auto j = Json::parse(r.turns.front().text); j.ok() && j.value().isObject()) task = j.value();
+        const bool followUp = !r.turns.empty() && !r.turns.back().toolResults.empty();
+        const bool callTool = !r.tools.empty() && ((s_->script == "window_tools" && !followUp) || s_->script == "window_loop");
+        if (callTool) {
+            // The first offered tool, called with the smallest input its schema accepts (the response check refuses
+            // arguments that do not match the offered schema).
+            const auto& tool = r.tools.front();
+            Json input = Json::object();
+            if (tool.inputSchema.contains("required"))
+                for (const auto& req : tool.inputSchema["required"].asArray()) {
+                    const std::string k = req.asString();
+                    const Json prop = tool.inputSchema["properties"][k];
+                    const std::string type = prop["type"].isString() ? prop["type"].asString() : std::string("string");
+                    if (prop.contains("enum") && !prop["enum"].asArray().empty()) input[k] = prop["enum"].asArray().front();
+                    else if (type == "integer") input[k] = std::int64_t(prop.contains("minimum") ? prop["minimum"].asInt() : 1);
+                    else if (type == "number") input[k] = prop.contains("minimum") ? prop["minimum"].asDouble() : 1.0;
+                    else if (type == "boolean") input[k] = false;
+                    else if (type == "array") input[k] = Json::array();
+                    else if (type == "object") input[k] = Json::object();
+                    else input[k] = std::string("pitch");
+                }
+            out.toolCalls = {ai::ToolCall{"call-" + std::to_string(s_->calls.load()), tool.name, input}};
+            out.stopReason = ai::StopReason::ToolUse;
+            out.stopReasonRaw = "tool_use";
+            return out;
+        }
+        if (s_->script == "window_repair" && task.isObject() && !task.contains("repair")) {
+            out.text = "not a JSON document (scripted mock, first attempt)";
+            return out;
+        }
+        if (!s_->reference) {
+            auto ref = orch::offlineReference();
+            if (ref.ok()) s_->reference = std::make_shared<const Composition>(ref.value());
+        }
+        if (s_->reference && task.isObject())
+            for (const auto& w : orch::studyWindows(*s_->reference))
+                if (w.key == task["task"].asString()) {
+                    out.text = orch::roleResultDocument("scripted mock window", {}, orch::windowPatch(*s_->reference, w)).dump();
+                    return out;
+                }
+        out.text = R"({"commentary":"scripted mock, not a window request"})";
+        return out;
+    }
+
     ai::ProviderKind kind_;
     std::shared_ptr<MockAdapterState> s_;
 };
 
 // MG-1078 T030: a mock fullsong run builds its provider chains over the scripted adapters (never a transport).
-void installMockAdapters(qt::ProviderFactory& factory, const std::string& script) {
+void installMockAdapters(qt::ProviderFactory& factory, const std::string& script, std::shared_ptr<const Composition> reference) {
     auto state = std::make_shared<MockAdapterState>();
     state->script = script;
+    state->reference = std::move(reference);  // MG-1133: the study song's windows (null = the MG-060 reference)
     factory.setAdapterBuilder([state](const qt::AdapterSpec& s) -> std::unique_ptr<ai::ModelProvider> { return std::make_unique<MockAdapter>(s.kind, state); });
 }
 
@@ -6016,6 +6554,8 @@ int authorizationGate(Args& a, const QString& cmd) {
     // Usage errors come before the authorization: test seams exist only in mock mode (each command refuses them too).
     for (const char* seam : {"stop-at", "mock-script", "mock-claude-limit-usd"})
         if (!mock && !a.get(seam).isEmpty()) return 2;
+    // MG-1127: a bad --dry-run value is a usage error (exit 2), never read as "not a dry run" (which needs an authorization).
+    if (!strictYesNo(a, "dry-run", false)) return 2;
     const bool dry = a.get("dry-run") == "yes" || a.get("preflight") == "yes" || a.get("variant") == "offline";
     const bool required = mock ? *requireOpt : !dry && !(cmd == "resolve" && a.get("retry") != "yes");
     const QString file = a.get("authorization");
@@ -6433,9 +6973,10 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
     static const std::map<std::string, std::set<std::string>> rows = {
         {"resume", {"db", "effort", "key-file", "kill-ms", "kill-send", "kill-tool", "max-iterations", "max-tokens", "target", "timeout"}},
         {"resolve", {"ack", "actor", "billable", "choice", "db"}},
-        {"fullsong", {"check-draft", "checkpoint", "critique", "effort", "guard-families", "guard-families-sha256", "key-file", "max-tokens", "mock-fail-window",
-                      "mock-script", "no-think", "repairs", "request-bytes", "rich-tools", "target", "timeout", "tool-result-bytes", "tool-subset", "tool-turns", "windows",
-                      "work", "workers"}},
+        // MG-1127: no key-file on fullsong (FR-002); song-cap-usd (FR-004).
+        {"fullsong", {"brief-file", "brief-id", "brief-sha256", "check-draft", "checkpoint", "critique", "effort", "guard-families", "guard-families-sha256",
+                      "max-tokens", "mock-fail-window", "mock-script", "no-think", "repairs", "request-bytes", "rich-tools", "seed", "song-cap-usd", "target",
+                      "timeout", "tool-result-bytes", "tool-subset", "tool-turns", "windows", "work", "workers"}},
         {"bench", {"a4", "arms", "checkpoint", "critique-budget", "effort", "keep-copy", "key-file", "max-tokens", "prompts", "repairs", "repo", "seeds",
                    "target", "timeout", "tool-iterations"}},
         {"connect", {"claude", "key-file", "local", "local-url", "pin-model"}},
