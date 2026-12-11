@@ -1,21 +1,21 @@
 path	bytes	sha256_of_blob_bytes	read_in_full	ideas_found
 docs/lab/round6/tools/blocks/__init__.py	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	yes	1
-docs/lab/round6/tools/blocks/a0_studio_cli.py	54244	6f3646232ac5f5f69816755b74e4621b002b19716e92f25cb670fd4608ed6495	no	17
-docs/lab/round6/tools/blocks/a10_recorded_llm.py	68029	6628bb079b52240e6cf83836fb4f85d223921b57fcc3579f753c83cd0a4b3894	no	16
-docs/lab/round6/tools/blocks/a11_claims_alignment.py	18108	d7d63d4d906efa8142295eb130c26eaf33c94eb6521215e9c08a0f564ce471cb	no	8
-docs/lab/round6/tools/blocks/a12_end_user_fixes.py	19564	688d886f037b691c3d22b51426a98e6893d3de2adc195387d86d7b57b964dc34	no	9
-docs/lab/round6/tools/blocks/a13_cpp_tooling.py	55729	33b698ba714dfa67449a7a578a469c954ab35844755002d636c380c2b9a9e53f	no	38
-docs/lab/round6/tools/blocks/a1_evidence_pipeline.py	54146	d15b6082462e3266e22147da0d5184b847507bf133fd6fedaaca149d3c41ef81	no	18
-docs/lab/round6/tools/blocks/a2_autonomous_production.py	64751	0cdce2b70787b0d773c519f1d42f2160c74f3e0780cd98414f2603a8a6a9822b	no	19
-docs/lab/round6/tools/blocks/a3_replay_toolsafety.py	31391	5e2eabe5c92cb75ee713cff7de963c3530e8b6ed1ea47fce97e79b2b35ed4199	no	10
-docs/lab/round6/tools/blocks/a4_redteam_stats.py	40345	26b0d1f5e6bc39e5d5d68b4a404bc0db24c8987f4cd36f3af3f3f6912b28a6ca	no	12
-docs/lab/round6/tools/blocks/a5_metamorphic_validity.py	68678	1d02462405f814edae1d64fd6fc8ef8160f58226bf82d7553990d27ce2040671	no	17
-docs/lab/round6/tools/blocks/a6_cost_critique.py	48307	29ab23034b5c5a449306c66bd61173fb8b2961096e131f7b96cbde1e58cf2f03	no	15
-docs/lab/round6/tools/blocks/a8_mgl_theory.py	77170	bfa4ead4eac30f47e72610cb9b005671d9b9378ea9040588fc008a93162a3044	no	20
-docs/lab/round6/tools/blocks/a9_agent_session_harness.py	42601	185c3675a3b77bcfdbf8b8cc70478bf9cf6c77e5e7ec31331c6a65ff849c5c5d	no	13
-docs/lab/round6/tools/build_proposal.py	81174	00b554ed797ffc950a22863f80d5c72460cb507d250d9804ed69e3d906b4f3a9	no	17
-docs/lab/round6/tools/power_recheck.py	42465	4756361ef647ecb06acb292464bd1cc6848bdf1b945164110fd22ccd01a1bc6d	no	1
-docs/lab/round6/tools/r6_experiments.py	48946	e6c1459d4ecead73d8741222ad32769bad7a27931a00de0f2864dd6018852a31	no	22
-docs/lab/round6/tools/r6_features.py	121724	a9205926ef4336e95f0376055ef2932b1e60523af87cb229a8c0078ff0f26140	no	68
-docs/lab/round6/tools/r6_themes.py	11350	7d0de23dbb52514f9223639e6168377da6786f06142468ae884d198e275d26ed	no	16
-docs/lab/round6/tools/validate_round6.py	55978	4ff60dc11dfacb72388fe9d0833ad7f9625bc78c2d4fc5f7dadbcc9dc3e241c4	no	7
+docs/lab/round6/tools/blocks/a0_studio_cli.py	54244	6f3646232ac5f5f69816755b74e4621b002b19716e92f25cb670fd4608ed6495	yes (byte-identical to ledger, machine-compared)	18
+docs/lab/round6/tools/blocks/a10_recorded_llm.py	68029	6628bb079b52240e6cf83836fb4f85d223921b57fcc3579f753c83cd0a4b3894	yes (byte-identical to ledger, machine-compared)	17
+docs/lab/round6/tools/blocks/a11_claims_alignment.py	18108	d7d63d4d906efa8142295eb130c26eaf33c94eb6521215e9c08a0f564ce471cb	yes (byte-identical to ledger, machine-compared)	8
+docs/lab/round6/tools/blocks/a12_end_user_fixes.py	19564	688d886f037b691c3d22b51426a98e6893d3de2adc195387d86d7b57b964dc34	yes (byte-identical to ledger, machine-compared)	9
+docs/lab/round6/tools/blocks/a13_cpp_tooling.py	55729	33b698ba714dfa67449a7a578a469c954ab35844755002d636c380c2b9a9e53f	yes (byte-identical to ledger, machine-compared)	39
+docs/lab/round6/tools/blocks/a1_evidence_pipeline.py	54146	d15b6082462e3266e22147da0d5184b847507bf133fd6fedaaca149d3c41ef81	yes (byte-identical to ledger, machine-compared)	22
+docs/lab/round6/tools/blocks/a2_autonomous_production.py	64751	0cdce2b70787b0d773c519f1d42f2160c74f3e0780cd98414f2603a8a6a9822b	yes (byte-identical to ledger, machine-compared)	21
+docs/lab/round6/tools/blocks/a3_replay_toolsafety.py	31391	5e2eabe5c92cb75ee713cff7de963c3530e8b6ed1ea47fce97e79b2b35ed4199	yes (byte-identical to ledger, machine-compared)	10
+docs/lab/round6/tools/blocks/a4_redteam_stats.py	40345	26b0d1f5e6bc39e5d5d68b4a404bc0db24c8987f4cd36f3af3f3f6912b28a6ca	yes (byte-identical to ledger, machine-compared)	13
+docs/lab/round6/tools/blocks/a5_metamorphic_validity.py	68678	1d02462405f814edae1d64fd6fc8ef8160f58226bf82d7553990d27ce2040671	yes (byte-identical to ledger, machine-compared)	17
+docs/lab/round6/tools/blocks/a6_cost_critique.py	48307	29ab23034b5c5a449306c66bd61173fb8b2961096e131f7b96cbde1e58cf2f03	yes (byte-identical to ledger, machine-compared)	17
+docs/lab/round6/tools/blocks/a8_mgl_theory.py	77170	bfa4ead4eac30f47e72610cb9b005671d9b9378ea9040588fc008a93162a3044	yes (byte-identical to ledger, machine-compared)	20
+docs/lab/round6/tools/blocks/a9_agent_session_harness.py	42601	185c3675a3b77bcfdbf8b8cc70478bf9cf6c77e5e7ec31331c6a65ff849c5c5d	yes (byte-identical to ledger, machine-compared)	13
+docs/lab/round6/tools/build_proposal.py	81174	00b554ed797ffc950a22863f80d5c72460cb507d250d9804ed69e3d906b4f3a9	yes	21
+docs/lab/round6/tools/power_recheck.py	42465	4756361ef647ecb06acb292464bd1cc6848bdf1b945164110fd22ccd01a1bc6d	yes	1
+docs/lab/round6/tools/r6_experiments.py	48946	e6c1459d4ecead73d8741222ad32769bad7a27931a00de0f2864dd6018852a31	yes	23
+docs/lab/round6/tools/r6_features.py	121724	a9205926ef4336e95f0376055ef2932b1e60523af87cb229a8c0078ff0f26140	yes (byte-identical to ledger, machine-compared)	75
+docs/lab/round6/tools/r6_themes.py	11350	7d0de23dbb52514f9223639e6168377da6786f06142468ae884d198e275d26ed	yes	16
+docs/lab/round6/tools/validate_round6.py	55978	4ff60dc11dfacb72388fe9d0833ad7f9625bc78c2d4fc5f7dadbcc9dc3e241c4	yes	7
