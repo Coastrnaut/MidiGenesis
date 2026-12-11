@@ -129,7 +129,8 @@ while the plan is parked.
   (exact words). A wave path P touches a protected path Q when Q equals P or Q starts with P followed by `/`. Any other
   disposition (for example an in-place reader re-point) is allowed when the path still exists afterwards. When no wave
   list exists yet, there are zero rows to check and this rule passes.
-- **FR-003**: The check MUST fail when a protected path is missing from the head tree, when commit 3294afcef is
+- **FR-003**: The check MUST fail when a protected path is missing from the head tree, when a protected spec folder has
+  no `spec.md`, when commit 3294afcef is
   unreachable or its `docs/lab/engineering/steer.md` has no line starting `## 11`, or when backlog.md holds neither the
   range `DV-01..DV-12` nor each handle `DV-01` to `DV-12` (either form counts as 12 of 12 DV handles).
 - **FR-004**: The check MUST fail when a parked-phase ledger feature (its `phase` field starts with
