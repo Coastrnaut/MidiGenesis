@@ -1,0 +1,2 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/screening.csv	278313	ce753d783a91488ff62edcf41c198de4f20ae219c804ee2d900471434bb1ee0b	yes (1209 lines, direct read at f91f77541 in ranges 1-125, 126-285, 286-455, 456-625, 626-795, 796-965, 966-1095, 1096-1209; every row and field)	R-IDEA-41900; R-IDEA-41901; R-IDEA-41902; R-IDEA-41903; R-IDEA-41904; R-IDEA-41905; R-IDEA-41906; R-IDEA-41907; R-IDEA-41908; R-IDEA-41909; R-IDEA-41910
