@@ -107,7 +107,8 @@ is never started.
 - **FR-001**: The preflight MUST take the parent environment and the caller's extra variables as name/value pairs and list every API-key variable by name
   (sorted, without case-sensitive duplicates), never reading or returning values.
 - **FR-002**: When any API-key variable is present, the preflight MUST fail with `cli.api_key_env` (policy refused)
-  naming the variables; the invoker MUST run the preflight first and start nothing on failure.
+  naming the variables; the invoker MUST run the preflight after its argument checks and before creating the cell folder or
+  starting anything, and start nothing on failure (order in contracts/preflight.md).
 - **FR-003**: When none is present, the preflight MUST return auth mode `subscription (no API-key variables set)`.
 - **FR-004**: The preflight MUST compute the SHA-256 of the executable file (cached by path, size and modification time)
   and fail with `cli.binary_unreadable` when it cannot be read.
