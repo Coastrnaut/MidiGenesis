@@ -112,14 +112,17 @@ evidence.r6_fz01_freeze_tools and evidence.r7_run_entry stay RUN_SERIAL with the
   tests/ai/multikey/multikey.cmake beside governance.r6_multikey_redaction; it changes there, in the same line.
 - Tests in tests/cli (cli.r6_* small serial tests), governance.r6_journal_kill_points_3 (MG-1200, kill timing),
   research.r7_runner_slim (extended tier) and tests/governance/temp_leak.cmake (MG-1199) are not touched.
-- The ledger tests and the other repo_check batches have no RUN_SERIAL test left; nothing changes there.
+- The ledger tests (tests/ledger_cpp, already one shared RESOURCE_LOCK since 2026-12-08) and the other repo_check batches
+  have no RUN_SERIAL test left; nothing changes there.
+- A converted test missing from a build (Qt, Python or platform guard off) is skipped by the check (FR-011).
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The six tests marked "convert" in the decision table MUST drop RUN_SERIAL and take the lock named there
-  (none for governance.r6_premerge_freshness and evidence.r7_endpoint_poller).
+- **FR-001**: The nine tests marked "convert" in the decision table (six registration sites: the multiplicity loop, the
+  credential-store line, premerge_freshness, endpoint_poller and offline_pre_acceptance) MUST drop RUN_SERIAL and take
+  the lock named there (none for governance.r6_premerge_freshness and evidence.r7_endpoint_poller).
 - **FR-002**: Every changed registration MUST carry a comment with the reason it was serial and the resource now locked
   (or why none is needed).
 - **FR-003**: Test names, commands, labels, timeouts, environments, fixtures and pass/fail expressions MUST stay
@@ -134,6 +137,12 @@ evidence.r6_fz01_freeze_tools and evidence.r7_run_entry stay RUN_SERIAL with the
   expected locks, and fail, naming the
   test and the lock, when a converted test is neither RUN_SERIAL nor holding its decision-table lock; it MUST also run a
   planted listing with the multiplicity lock removed and require that to fail.
+- **FR-010**: governance.r8_serial_locks_b MUST get the bookkeeping every new governance test needs (its row in
+  tests/governance/dispositions.json and any census or family row the governance checks require), so the existing
+  governance checks stay green.
+- **FR-011**: A converted test that the build does not register (its Qt, Python or platform guard is off) MUST be
+  reported as skipped by the check, not as a failure; the check fails if the real listing has none of the converted
+  tests at all.
 - **FR-008**: The serial count and serial wall (CTestCostData averages, all registered and default tier) MUST be recorded
   before and after in evidence/serial-before.txt and evidence/serial-after.txt.
 - **FR-009**: A converted test that fails in the proof MUST go back to RUN_SERIAL with the observed failure as its reason.
