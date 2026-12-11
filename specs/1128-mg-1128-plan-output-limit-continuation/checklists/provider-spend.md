@@ -10,42 +10,45 @@
 
 ## Limits
 
-- [ ] CHK001 Is the plan limit's default quantified per provider, with its cap at the model limit? [Clarity, Spec §Clarifications, §US1]
-- [ ] CHK002 Is it stated which requests carry the plan limit (first, repair, continuation) and which carry the role limit? [Completeness, Spec §FR-001]
-- [ ] CHK003 Is the refusal for a plan limit above the model limit defined as before any send? [Edge Case, Spec §US1 scenario 3]
+- [x] CHK001 Is the plan limit's default quantified per provider, with its cap at the model limit? [Clarity, Spec §Clarifications, §US1]
+- [x] CHK002 Is it stated which requests carry the plan limit (first, repair, continuation) and which carry the role limit? [Completeness, Spec §FR-001]
+- [x] CHK003 Is the refusal for a plan limit above the model limit defined as before any send? [Edge Case, Spec §US1 scenario 3]
 
 ## Reservation and spend
 
-- [ ] CHK004 Is the continuation's worst-case cost defined (input with margin plus plan limit at the output price)? [Clarity, Spec §US2 scenario 1]
-- [ ] CHK005 Is the reservation required before the send, and the shortfall outcome (no send, one code) defined? [Completeness, Spec §FR-004]
-- [ ] CHK006 Is the dry run's plan request count stated to include the continuation? [Consistency, Spec §FR-002]
+- [x] CHK004 Is the continuation's worst-case cost defined (input with margin plus plan limit at the output price)? [Clarity, Spec §US2 scenario 1]
+- [x] CHK005 Is the reservation required before the send, and the shortfall outcome (no send, one code) defined? [Completeness, Spec §FR-004]
+- [x] CHK006 Is the dry run's plan request count stated to include the continuation? [Consistency, Spec §FR-002]
 
 ## No resend and bounded turns
 
-- [ ] CHK007 Is "at most one continuation" bounded per chain, with repairs excluded? [Clarity, Spec §FR-003]
-- [ ] CHK008 Is the uncertain continuation's handling defined for both the live run and resume? [Recovery, Spec §FR-005, §Edge Cases]
-- [ ] CHK009 Is the interaction between continuation and the single repair turn defined in both directions? [Consistency, Spec §US2 scenario 5]
-- [ ] CHK010 Is the continuation's content limited (no new brief or plan text)? [Coverage, Spec §FR-003a]
+- [x] CHK007 Is "at most one continuation" bounded per chain, with repairs excluded? [Clarity, Spec §FR-003]
+- [x] CHK008 Is the uncertain continuation's handling defined for both the live run and resume? [Recovery, Spec §FR-005, §Edge Cases]
+- [x] CHK009 Is the interaction between continuation and the single repair turn defined in both directions? [Consistency, Spec §US2 scenario 5]
+- [x] CHK010 Is the continuation's content limited (no new brief or plan text)? [Coverage, Spec §FR-003a]
 
 ## Single stop code
 
-- [ ] CHK011 Is the code for every plan stop reason listed, including the empty-text max-token case? [Completeness, Spec §FR-007]
-- [ ] CHK012 Is the scope of the single-code rule (plan calls and run record, not role calls) stated? [Scope, Spec §Clarifications]
+- [x] CHK011 Is the code for every plan stop reason listed, including the empty-text max-token case? [Completeness, Spec §FR-007]
+- [x] CHK012 Is the scope of the single-code rule (plan calls and run record, not role calls) stated? [Scope, Spec §Clarifications]
 
 ## Observability
 
-- [ ] CHK013 Are all result.json fields named with their meaning, including the role value for plan calls? [Completeness, Spec §FR-008]
-- [ ] CHK014 Is the record's versioning and compatibility for old readers stated? [Clarity, Spec §FR-008]
+- [x] CHK013 Are all result.json fields named with their meaning, including the role value for plan calls? [Completeness, Spec §FR-008]
+- [x] CHK014 Is the record's versioning and compatibility for old readers stated? [Clarity, Spec §FR-008]
 
 ## Tests and safety
 
-- [ ] CHK015 Is each acceptance id (A1-A4, L1-L2) mapped to what it proves? [Traceability, Spec §FR-010]
-- [ ] CHK016 Is it stated that mock tests make no network use and live tests need an owner-approved cap, otherwise recorded not run? [Coverage, Spec §FR-009]
-- [ ] CHK017 Is it stated that consent, keys, provider selection and role truncation (MG-1141) are unchanged? [Scope, Spec §FR-009]
-- [ ] CHK018 Is the start rule (after experiments, never on the frozen build) stated? [Dependency, Spec §Status, §Assumptions]
-- [ ] CHK019 Can every success criterion be measured with mock runs alone, except the live L1 item? [Measurability, Spec §SC-001..005]
+- [x] CHK015 Is each acceptance id (A1-A4, L1-L2) mapped to what it proves? [Traceability, Spec §FR-010]
+- [x] CHK016 Is it stated that mock tests make no network use and live tests need an owner-approved cap, otherwise recorded not run? [Coverage, Spec §FR-009]
+- [x] CHK017 Is it stated that consent, keys, provider selection and role truncation (MG-1141) are unchanged? [Scope, Spec §FR-009]
+- [x] CHK018 Is the start rule (after experiments, never on the frozen build) stated? [Dependency, Spec §Status, §Assumptions]
+- [x] CHK019 Can every success criterion be measured with mock runs alone, except the live L1 item? [Measurability, Spec §SC-001..005]
 
 ## Notes
+
+- Review 2026-12-11 (lead agent): 19/19 met after one fix: CHK017 FR-009 now states the continuation goes to the
+  same consented provider and model (no silent switch).
 
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - Leave items unchecked when they still require clarification, correction, or reviewer evaluation

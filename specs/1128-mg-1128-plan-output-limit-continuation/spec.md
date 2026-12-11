@@ -136,7 +136,8 @@ window, budget refusal) each yield one code; the run's result.json carries the o
   max_tokens of every call; the `--plan-max-tokens` value; and the continuation count. The record gains
   `"schema": "mg.real.aisong/1"`; existing fields are kept unchanged.
 - **FR-009**: The feature MUST NOT change role-loop truncation handling (MG-1141), provider selection, consent or
-  key handling, and MUST NOT add any network use: mocks A1-A4 run offline; live L1-L2 run only under an owner-approved
+  key handling, and MUST NOT add any network use (the continuation goes to the same consented provider and model
+  as the cut-off request, never to another one): mocks A1-A4 run offline; live L1-L2 run only under an owner-approved
   cap and are recorded as not run otherwise.
 - **FR-010**: The tests for each acceptance item MUST be named: A1 plan limit apart from role limits; A2 one
   continuation with reserve before send; A3 reserve shortfall refuses before send and uncertain continuation not
