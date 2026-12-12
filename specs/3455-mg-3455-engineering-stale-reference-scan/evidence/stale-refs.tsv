@@ -14,6 +14,7 @@ fixed	docs/lab/engineering/security/security.md	79	1	docs/guides/provider-operat
 fixed	src/cli/studio/studio_toolsafety_inject.cpp	229	1	src/ai/structured.cpp	now src/ai/provider/structured.cpp
 fixed	tests/repo_check/batches/r6-277.cmake	6	1	tools/repo_check/checks/r6_277_jobs.h	now checks/doc_jobs.h
 fixed	tests/repo_check/batches/r6-282.cmake	10	1	tools/repo_check/checks/offline_probe_os.cpp	now offline_probe_os_windows.cpp
+noted	docs/lab/engineering/autocreator.md	52	1	scripts/speckit_feature.py	the command is now mg_ledger bind; preserved plan text, not edited
 noted	docs/lab/engineering/licenses-review/review-register.md	8	1	scripts/sbom.py	the status note at the top of the page names the command to use today
 noted	docs/lab/engineering/licenses-review/review-register.md	16	1	scripts/sbom.py	the status note at the top of the page names the command to use today
 noted	docs/lab/engineering/licenses-review/review-register.md	17	1	scripts/sbom.py	the status note at the top of the page names the command to use today
@@ -42,6 +43,16 @@ noted	docs/lab/engineering/release/release-readiness.md	62	1	scripts/owner/hyper
 noted	docs/lab/engineering/release/release-readiness.md	63	1	scripts/owner/gpu-console-check.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
 noted	docs/lab/engineering/release/release-readiness.md	65	1	scripts/owner/midi-device-check.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
 noted	docs/lab/engineering/release/release-readiness.md	66	1	scripts/owner/midi-device-check.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
+noted	docs/lab/engineering/reports/feature-evidence.md	333	1	scripts/owner/hyperv-clean-vm.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
+noted	docs/lab/engineering/reports/feature-evidence.md	385	1	scripts/owner/hyperv-clean-vm.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
+noted	docs/lab/engineering/reports/feature-evidence.md	463	1	scripts/owner/gpu-console-check.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
+noted	docs/lab/engineering/reports/feature-evidence.md	555	1	scripts/owner/midi-device-check.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
+noted	docs/lab/engineering/reports/feature-evidence.md	557	1	scripts/owner/midi-device-check.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
+noted	docs/lab/engineering/rounds/round2/owner-review.md	25	1	scripts/owner/hyperv-clean-vm.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
+noted	docs/lab/engineering/rounds/round2/owner-review.md	28	1	scripts/owner/hyperv-clean-vm.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
+noted	docs/lab/engineering/rounds/round2/owner-review.md	29	1	scripts/owner/gpu-console-check.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
+noted	docs/lab/engineering/rounds/round2/owner-review.md	31	1	scripts/owner/midi-device-check.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
+noted	docs/lab/engineering/rounds/round2/owner-review.md	32	1	scripts/owner/midi-device-check.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
 noted	docs/lab/engineering/rounds/round6/process-rules.md	4	1	scripts/ledger.py	the status note at the top of the page names the command to use today
 noted	docs/lab/engineering/rounds/round6/process-rules.md	4	1	scripts/speckit_feature.py	the status note at the top of the page names the command to use today
 noted	docs/lab/engineering/rounds/round6/process-rules.md	5	1	scripts/feature_evidence.py	the status note at the top of the page names the command to use today
@@ -71,7 +82,7 @@ record	cmake/qt_attribution.cmake	-	1	-	says which deleted or moved file this co
 record	cmake/release_regression.cmake	-	2	-	says which deleted or moved file this code came from
 record	cmake/repin_cause.cmake	-	1	-	says which deleted or moved file this code came from
 record	docs/lab/engineering/README.md	-	30	-	old path column of the move table
-record	docs/lab/engineering/autocreator.md	-	73	-	dated steering or preserved plan text
+record	docs/lab/engineering/autocreator.md	-	72	-	dated steering or preserved plan text
 record	docs/lab/engineering/backlog.md	-	24	-	plan text: state when written, or files still to be created or moved
 record	docs/lab/engineering/backlog/backlog.md	-	10	-	plan text: state when written, or files still to be created or moved
 record	docs/lab/engineering/backlog/claude-md-proposal.md	-	2	-	plan text: state when written, or files still to be created or moved
@@ -87,7 +98,7 @@ record	docs/lab/engineering/protocol/preregistration-v2.json	-	3	-	preregistrati
 record	docs/lab/engineering/release/final-reconciliation.json	-	17	-	dated or generated report
 record	docs/lab/engineering/release/final-reconciliation.md	-	19	-	dated or generated report
 record	docs/lab/engineering/release/offline-regression.md	-	2	-	sentence that says what the script was replaced by
-record	docs/lab/engineering/reports/feature-evidence.md	-	163	-	dated or generated report
+record	docs/lab/engineering/reports/feature-evidence.md	-	158	-	dated or generated report
 record	docs/lab/engineering/reports/final-report.md	-	2	-	dated or generated report
 record	docs/lab/engineering/research/register/feature-map/MG-140.json	-	1	-	register or research entry with its verification date
 record	docs/lab/engineering/research/register/sources/S1000.json	-	1	-	register or research entry with its verification date
@@ -170,7 +181,7 @@ record	docs/lab/engineering/rounds/archive/autocreator-round3.md	-	5	-	dated pla
 record	docs/lab/engineering/rounds/archive/autocreator-round4.md	-	16	-	dated plan, report, research note or ledger copy of a closed campaign
 record	docs/lab/engineering/rounds/archive/autocreator-round5.md	-	23	-	dated plan, report, research note or ledger copy of a closed campaign
 record	docs/lab/engineering/rounds/post-experiments-sweep.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
-record	docs/lab/engineering/rounds/round2/owner-review.md	-	1598	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round2/owner-review.md	-	1593	-	dated plan, report, research note or ledger copy of a closed campaign
 record	docs/lab/engineering/rounds/round3/adr/0001-workspace.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
 record	docs/lab/engineering/rounds/round3/handoff.md	-	7	-	dated plan, report, research note or ledger copy of a closed campaign
 record	docs/lab/engineering/rounds/round3/migration.md	-	4	-	dated plan, report, research note or ledger copy of a closed campaign
