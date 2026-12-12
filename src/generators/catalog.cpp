@@ -182,6 +182,8 @@ const ParamSpec kRest{"rest", 0.0, 0.5, 0.1, "probability of a rest at each grid
 // Not marked integer (MG-621): historical MGL fixtures and saved plans use fractional values (e.g. 2.5, read as 2).
 // Marked truncated (mismatch item 15): the rounding stays, but MGL validation warns mgl.sem.param_truncated.
 const ParamSpec kDensity{"density", 1.0, 4.0, 2.0, "notes per beat, a whole number; a fraction is rounded down (2.5 plays as 2)", false, false, true};
+// MG-1263: an opt-in continuous density for the contour family (default 0 leaves density in charge, outputs unchanged).
+const ParamSpec kDensityLevel{"density_level", 0.0, 1.0, 0.0, "density as a level from 0 to 1: 1 + 3 x level notes per beat on average, fractions spread evenly over the beats (0 = off, density decides)", false, true};
 // MG-621: scale degrees the contour covers, centred in the register (0 = the whole register, the original behaviour).
 const ParamSpec kSpan{"span", 0.0, 14.0, 0.0, "scale degrees the contour spans, centred in the register (0 = whole register)", true, true};
 
@@ -240,7 +242,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
     for (auto [shape, nm] : contours) {
         add(r, S(std::string("contour_") + nm, std::string("Contour phrase (") + nm + ")", "melody", kLead,
                  std::string("Grid melody whose pitch follows a ") + nm + " contour over each two-bar phrase, snapping strong beats to chord tones.",
-                 "Melodic contour theory (e.g. Huron's contour typology); original implementation", {kRest, kDensity, kSpan}),
+                 "Melodic contour theory (e.g. Huron's contour typology); original implementation", {kRest, kDensity, kSpan, kDensityLevel}),
             [shape](const StrategyInput& in, RandomStream& rng) -> R {
                 V out;
                 for (int b = in.startBar; b < in.startBar + in.bars; b += 2) {
@@ -248,6 +250,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
                     s.contour = shape; s.startBar = b; s.bars = std::min(2, in.startBar + in.bars - b);
                     s.low = in.low; s.high = in.high; s.restProbability = in.param("rest"); s.notesPerBeat = static_cast<int>(in.param("density"));
                     s.spanDegrees = static_cast<int>(in.param("span"));
+                    s.densityLevel = in.param("density_level");
                     auto p = generatePhrase(s, in.ctx, rng);
                     if (!p) return p;
                     out.insert(out.end(), p.value().begin(), p.value().end());
