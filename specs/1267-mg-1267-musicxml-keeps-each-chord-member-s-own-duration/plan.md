@@ -1,113 +1,83 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: MusicXML keeps each chord member's own duration
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-1266-1269-musicxml` | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1267-mg-1267-musicxml-keeps-each-chord-member-s-own-duration/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The MusicXML writer (MG-102, `toMusicXml` in `src/export/package.cpp`) groups a track's notes by quantized onset and
+writes each group as one chord at its longest length (MG-648 reports `chord_duration`). This feature splits each onset
+group into voice layers: the longest quantized length keeps voice 1 (the current notation, byte for byte), and every
+shorter length becomes one more layer, written as voice 2, 3, ... after voice 1 in each measure, preceded by a
+`<backup>` to the measure start and with `<forward>` over its silent spans. MG-1268 reuses the same layers for doubled
+pitches. The `chord_duration` report item disappears.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC on Windows of record; GCC/Clang/Apple Clang development platforms)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: none new; mg_core only (Qt-free)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: N/A (writes `score.musicxml` text as before)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest; new Qt-free check `core.musicxml_voices` (`tests/core_standalone/musicxml_voices_check.cpp`, links
+mg_core, registered in `tests/core/CMakeLists.txt` through `mg_test_program(mg_core_tests ...)`); updated
+`core.r6_export_drop_report`, `cli.r6_export_report` (golden fixture `tests/fixtures/r6_export/planted.export_report.json`);
+schema check `export.musicxml_xsd` unchanged and expected to pass.
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux and macOS (development)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: desktop application with CLI and core library
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: export time unchanged in order (one extra pass over each onset group)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: offline, deterministic; voice 1 bytes unchanged for onsets with one length; Qt-free core
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: one function (`toMusicXml`) and its tests
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|-----------|--------|
+| I Native toolchains | Pass: plain C++20 in mg_core, no platform code |
+| II Offline deterministic core | Pass: no network, no randomness; same song gives same bytes |
+| III Modular engines | Pass: change stays inside the export module |
+| IV Verified MIDI correctness | Pass: MIDI writer untouched; score read back by the test |
+| V Test-first evidence | Pass: `core.musicxml_voices` fails on the current writer (longest-length notation) |
+| VI Honest quality | Pass: no quality claim; notation fidelity only |
+| VII Provenance/privacy/license | Pass: no new dependency |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (Pass on all).
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1267-mg-1267-musicxml-keeps-each-chord-member-s-own-duration/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/musicxml-voices.md
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+src/export/package.cpp                         # toMusicXml: voice layers, per-voice measure writer
+tests/core_standalone/musicxml_voices_check.cpp  # new: core.musicxml_voices
+tests/core/CMakeLists.txt                       # registers core.musicxml_voices
+tests/core_standalone/r6_export_drop_report_check.cpp  # MG-648 planted list without chord_duration
+tests/scripts/r6_export_report_check.cpp        # planted kinds without chord_duration
+tests/fixtures/r6_export/planted.export_report.json   # golden report regenerated (explicit version change)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: single function change in the existing export module plus one new core check; no new public
+header symbols.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
