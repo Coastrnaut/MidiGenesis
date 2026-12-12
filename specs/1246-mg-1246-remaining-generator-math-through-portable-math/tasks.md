@@ -32,6 +32,10 @@
 
 - [ ] T011 Add audit rows for the new tests to tests/test-audit.tsv (and dispositions if required); run `^(governance|docs)\.` (run deferred to the final test run: audit row not written (it needs the ctest listing) and checks not run)
 
+## Phase 6: Review follow-up
+
+- [X] T012 Move `canon_at_octave` to the "rounded" group of the engine table in research.md: its leader uses `Contour::Wave`, which calls `pmath::sin`
+
 ## Dependencies
 
 T001-T002 before T005-T007 (baseline). T003 before T005-T007. T009 after T005-T007 (the tree must be clean). T011 last.
