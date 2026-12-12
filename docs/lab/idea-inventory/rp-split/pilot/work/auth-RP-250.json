@@ -1,0 +1,151 @@
+[
+{"id":"P-001","t":"aisong result.json records per-loop and per-call fields for every failure class","q":"Which run-record fields are missing for analysts to measure plan-token, tool-loop, billing, repair and measurement failures without inference?","act":"mg","acc":"A test aisong run writes turns and outcome per role loop, send role, budget.tokens refusal count, granted max_tokens per call and --plan-max-tokens; each failure class maps to a requirement and an MG id.","f":[
+["i43301|i43731|i44011|i43503","result.json lacks turns/outcome per role loop, role of each send, budget.tokens refusals, granted max_tokens and the plan limit; analysts rebuilt caps from wire logs; one max-token stop is logged under two codes."],
+["i44131","Before the next study, map each failure class (plan tokens, tool-loop limit, billing, repair, measurement) to a requirement and an MG id or 'new', with source and denominator."]]},
+{"id":"P-002","t":"Plan call gets its own output-token limit and one bounded continuation","q":"Does a full song still fail when the plan stops at its output-token limit?","act":"mg","acc":"A plan-limit fixture: --plan-max-tokens above --max-tokens is accepted, one bounded continuation runs with reserved worst case and no resend, one stop code per reason.","f":[
+["i43300|i43414|i43732|i43817|i44239","Whole songs fail at the default limit with no repair; one option sizes plan, role calls and session together, and a plan limit above the session limit is refused unsent. Needs own limit, one continuation, one stop code."]]},
+{"id":"P-003","t":"Tool loop sends one final tools-withheld turn at the loop limit","q":"Does a role that reaches tool.loop_limit still return an answer?","act":"mg","acc":"Fixture at --tool-iterations 2 returns a plan after the limit via one turn with tools withheld; the loop-limit value itself stays a study setting.","f":[
+["i43502|i43604|i44034|i44304","At tool.loop_limit the role ends with no answer; arm B at --tool-iterations 2 hit it in every stage-1 cell, so its intent-to-treat zero measures a route limit, not adherence. Main failure at the larger cap."]]},
+{"id":"P-004","t":"Announce and count offline fallback after truncated role answers","q":"Can a song recorded as model-written contain silently offline parts?","act":"mg","acc":"A max_tokens-truncated role yields a per-role truncation count, all_roles_model_written=false and an announced fallback in result.json.","f":[
+["i43303|i43603|i43730|i43903","Role answers stopping at max_tokens are kept and offline generators fill in silently; songs end rc 0 though partly offline; today counted only per brief. Count per role, flag and announce."]]},
+{"id":"P-005","t":"Auto album writes an album revision readable by album commands and logs","q":"Do album checks and logs see the album that auto album made?","act":"mg","acc":"auto album saves mg.album/1; album duplicates reads it; studio auto log opens auto-album/run-N; an empty E31 arm writes null.","f":[
+["i43306|i43721|i44112|i44228","Auto album leaves only draft track branches and no album revision, so the near-duplicate guard has nothing to read; E32 part 2 was declared not run for this reason."],
+["i43307|i43718","studio auto log looks up auto/run-N but auto album writes auto-album/run-N, so an album run's decision log cannot be read."],
+["i43308","Register a new E31 entry version reading the album log through the album-aware selector; leave the registered version and frozen records untouched."],
+["i43309|i43719","E31 summary writes 0 via meanOr0 for an arm with no values (false zero); write null with no source."]]},
+{"id":"P-006","t":"fullsong --dry-run and --mock really send nothing","q":"Is there a no-send probe for the full-song validation route?","act":"mg","acc":"Transport-spy test: real_validation fullsong --dry-run and --mock make zero sends.","f":[
+["i61|i43907|i44119|i44229","real_validation fullsong ignores --dry-run and sends real requests (a pricing check did); --mock builds the real adapter; only bench and aisong honour --dry-run. Never use it as a no-send probe."]]},
+{"id":"P-007","t":"Relabel paired Newcombe interval as method 8 and add true method 10","q":"Is the paired risk-difference interval labelled with the method it computes?","act":"mg","acc":"Method 8 and a true continuity-corrected method 10 in Python and C++ match published goldens; the stats oracle no longer repeats method 8 under the method-10 label.","f":[
+["i43313|i43610|i44006","The interval labelled method 10 computes method 8 (plain phi) in stats.py, its C++ port, tost_paired_proportions, studio stats proportion and the cycle-8 oracle."]]},
+{"id":"P-008","t":"Composite scores and metric reporting are named, complete and never default to zero","q":"Do composite names, renormalisation and missing values mislead a reader of the metrics?","act":"mg","acc":"Distinct composite names with the old name refused; planted repeated-note case loses to a varied melody; unknown weights reported; analyze lists all registered metrics; missing values are unknown, not 0.","f":[
+["i43625|i43703","'Composite' names two quantities (4-metric fitness mean and weight-profile composite); a repeated note must not outscore a varied melody."],
+["i43704","On SMF input the weight composite silently renormalises over known metrics; flat energy or one track score defaults (energy_arc_fit middle, role_separation max)."],
+["i44223","studio analyze lacked the legacy composite; add an opt-in composite equal to the legacy value."],
+["i43715","Only interval.gap_fill has an independent recomputation; port the composite member metrics independently."],
+["i44105|i41347","analyze printed 39 of 110 registered metrics, so gap fill could not be measured; report every metric."],
+["i42021","Missing or undefined metric values (empty track, no chord map) must be unknown, never 0, in ranking."]]},
+{"id":"P-009","t":"Metric scope rules for melody, cadence, humanisation and references","q":"Which notes and references do the melody, cadence and repetition metrics score?","act":"mg","acc":"Fixtures: multi-lead songs scored on all melody tracks under one rule; chord tracks voice-separated for cadence; unhumanised realisation scored with note identity checked.","f":[
+["i43709|i44136|i44316","Two melody-line rules (MG-617 line vs Lead track or highest mean pitch) feed different families and read only the first lead, though verse, chorus and bridge sit on separate tracks."],
+["i44224","Cadence checker marks chord-track songs polyphonic and out of scope; separate voices first."],
+["i44215","Default grooved, humanised output moves onsets off grid and out of checker scope; score an unhumanised realisation of the same plan and seed."],
+["i41661","Use soft, overlapping genre-matched reference bands; closeness to the matched reference, not higher-is-better, no universal target."],
+["i42019","Check section-level repetition against a ceiling so songs do not loop one section."],
+["i41668","Test planned-motif containment against the chance rate of that contour appearing unplanned."]]},
+{"id":"P-010","t":"MGL compile realises declared mode, energy, cadence and form or flags them","q":"Which validated plan fields does the compiler ignore when it writes notes?","act":"mg","acc":"Fixtures: declared minor stays minor; each ENERGY step changes velocities; unrealised fields raise declared-not-realised; tempo/metre conflict with the brief is reported.","f":[
+["i43713|i44221","Declared minor plans sounded a raised third; some lab arms realised major though the constraint set said minor."],
+["i43936","Compile accepted plans whose energy-ramp ends and cadence goals were validated but not generated (mgl.compile.unrealized)."],
+["i44222|i44321","Section ENERGY left exported MIDI unchanged over part of its range though the grammar says it ramps velocity; EP pilot energy stored but unrealised."],
+["i43938","Plan tempo and metre are taken as written and never checked against the brief."],
+["i41123","Make development/variation constructs and section tension change notes, or narrow the form claim to sequence, recurrence, boundaries, length."],
+["i44300","Note-level chord snapping of an engine lead lowered motif recurrence vs snap-off; snap each motif statement as a whole."],
+["i40707|i40814","Validation only admits a plan (StruSpec 81.03% compiled vs 15.98% met all constraints; compliance 0.630 to 0.044); report realised satisfaction separately."]]},
+{"id":"P-011","t":"MIDI and MGL round trips are lossless and the grammar is published","q":"Does MIDI to MGL and back keep every note, and is the accepted grammar documented?","act":"mg","acc":"compile-decompile-compile and SMF export-reimport keep all notes, tempo and metre maps; overlap rewrites counted; EBNF generated from or tested against the parser.","f":[
+["i4173|i43937|i44100|i41352","Decompile drops same-pitch overlapping notes (mgl.decompile.overlap) with only a warning; keep them in overflow lanes."],
+["i40503|i41322","The SMF writer shortens same-pitch overlaps; overlap_rewrites is reported but the lost overlap is not recoverable from the .mid."],
+["i44101","The planned MIDI export/re-import roundtrip (note events, tempo, metre maps) was left not run in X5."],
+["i4171|i41401","Publish one MGL grammar (EBNF) covering all lexer keywords, generated from or tested against the parser, and state what the validator enforces."]]},
+{"id":"P-012","t":"Prompt parsing and parameter controls act as documented","q":"Do the offline parser and parameter controls silently drop what the person asked for?","act":"mg","acc":"Parser fixtures read 'F-sharp', 'B-flat', 'in G' and prose genre names with an announced fallback; fractional and dead-zone parameter values are rejected or warned.","f":[
+["i43935|i41331","Offline parser misses hyphenated accidentals and bare tonics that an LLM front end reads."],
+["i41330","Genre names in a prose brief are not recognised; most pieces silently become progressive_trance."],
+["i44104|i41111","Fractional values on integer parameters truncate silently; drum energy 0-0.5 changed nothing and did not move velocity."],
+["i43813","Prompt kit: ask for a bass track, REGISTER on every melodic track, a hook THEME as long as its loop, and 8-16 bar sections."],
+["i43811","Keep a refused plan's MGL next to its refusal reasons for study and hand repair."]]},
+{"id":"P-013","t":"Provider calls: no resend, fair budgets, pinned model, redaction, consent","q":"Which provider-safety gaps remain open in the published claims?","act":"mg","acc":"Tests: uncertain request is read back, never resent; served model equals requested dated model; tool results redacted; local server bound to loopback; consent text names retention and sent content.","f":[
+["i40919|i41657","After an uncertain failure the caller cannot know whether the call ran; never resend automatically, read back first."],
+["i40920","Use per-role shares instead of request-count limits so one heavy role cannot use up the shared budget."],
+["i41315","Compare requested and served model every call; pin a dated model instead of silently taking the newest Opus."],
+["i41317","Tool results song.summary and song.notes can leak withheld track names and notes; redact."],
+["i41313","Check the local model server is bound to loopback, not only that the host is loopback."],
+["i40909","A local model server may keep a plaintext prompt log, and free text leaks inferable attributes; minimise what is sent."],
+["i41030","At consent, say what the provider does with unreleased material (retention, training) and that tool roles send track names and notes."]]},
+{"id":"P-014","t":"Workspace edits are scoped, atomic and portable","q":"Can AI edits or exports damage or lose a musician's material?","act":"mg","acc":"Fault-injection, stale-but-disjoint, section-lock, region-scope, archive-reopen and long-path export tests pass.","f":[
+["i40813","Stale-revision check refuses proposals touching nothing changed; no false-refusal measure (SeraEdit: 34 of 110 refusals erroneous)."],
+["i41300","Keep a refused pending proposal staged and rebase it after a same-branch commit when it does not conflict."],
+["i41035","Edits should name a track, bar range or notes, with locks a whole-score proposal cannot clear."],
+["i41329","Section locks protect only the section record, not its notes; add tests."],
+["i41635","Prove atomic commit by crashing mid-mutation and showing no partial edit after recovery."],
+["i42011","Check a portable archive reopens on another machine with score, history and tasks; no prior transfer study found."],
+["i43750|i43311","Archive export verify fails on long Windows folder paths (~159 chars, ws.archive.io; parity test e057)."]]},
+{"id":"P-015","t":"Evidence tooling keeps full diagnostics, pinned inputs and build identity","q":"Can every reported figure be re-derived from committed, pinned inputs?","act":"mg","acc":"daw_reaper check reports not run when evidence is missing; reproduce reads rules by commit+sha; manifests carry compiler, build type, machine; logs keep full diagnostics.","f":[
+["i43312","governance.daw_reaper_reports passes when its evidence is missing; it should report not run."],
+["i43322","Compute N_base, N_scope and scope verdicts in a named product component, not as kit inputs."],
+["i43328","mg_evidence reproduce reads reproduction-rules.md from a fixed working-tree path; pin commit and sha."],
+["i41333","Record compiler version, build type and machine in every build and evidence manifest."],
+["i41702","Move X1 briefs.json into tests/fixtures unchanged, or read it by pinned commit."],
+["i44109|i43508","Short log tails cut the warning explaining every lost note and led to a wrong first explanation; repair turns sent only codes, the X8 harness sent fuller hints."],
+["i43940|i41351","Bench kept only outcomes and a MIDI hash; A0-A4 arms and adherence scorers were dev-only, so recorded-arm adherence could not be estimated; re-derive offline, expose scorers."]]},
+{"id":"P-016","t":"Blind listening packet tool on the single render path","q":"Is there a tool that builds and unblinds a fair listening packet?","act":"mg","acc":"studio listen packet/unblind and mg_evidence listening-check produce a BS.1770-5 matched packet with fixed seeded draws, mapping_sha256, 15 ms fade-in and key outside the folder.","f":[
+["i43326|i43747","Packet needs loudness matching and logging, short fade-in, recorded excerpt section, per-trial times and seeded draws with the key kept outside."]]},
+{"id":"P-017","t":"Generation-strategy and album design studies","q":"Which search and planning designs should be tested at matched cost?","act":"study","acc":"Each design has a registered comparison (best-of-n vs plan-first, plan vs no plan, album order vs sampled orders) or a recorded reason not to run.","f":[
+["i40401","Ship at least 250 runnable strategies (page lists 292 in 36 categories) and enforce the target in a check."],
+["i41601","Verifier-ranked best-of-n as a named alternative to plan-first, compared at matched cost."],
+["i42020","Keep a small archive of feasible, distinct candidates instead of one greedy best."],
+["i40713","Literature (C02-R4): self-critique without external feedback fails; drive repair by deterministic checks."],
+["i41675","Coordinate distant sections through the plan and test plan vs no plan on the same brief."],
+["i41681","Reuse an album motif with transformations and detect them, accepting listeners may not notice."],
+["i41682","Test a named album order profile against all or sampled orders, not against zero."],
+["i4068","Claim-free E17 secondary: each c6-004 plan plus one TRANSITION LEAD track (7 engines rotating, tr_drum_fill out), sha256-pinned."]]},
+{"id":"P-018","t":"One docs/lab inventory decides the cleanup, with pattern readers counted","q":"Would the cleanup delete files that tools read by folder pattern?","act":"rule","acc":"Inventory lists bytes, blob, commit, class, owner and reader counts; pattern-read files are not classed orphaned.","f":[
+["i40300","Keep one inventory of every docs/lab file as the input deciding keep, merge, move or retire."],
+["i40301","474 feature-map and ~652 source files show 0 code and 0 doc readers though the register checker reads them by pattern; 0/0 is not orphaned."]]},
+{"id":"P-019","t":"Research record integrity and correction practice","q":"Do research records stay correct, traceable and verifiable after raw files are lost or moved?","act":"rule","acc":"A written record rule covers each finding below, and a spot check of five records passes it.","f":[
+["i44250","A registered reproduction-rules line calls a file sha256 a git blob sha256; add a dated correction beside it, do not edit."],
+["i41760","Done paper-ledger records must read as done: no open progress text, counts matching the closing review, full titles."],
+["i42343|i42350","Counts quoted from raw runs must go into a committed generated file; if the lost raw record returns, check its hashes and re-verify."],
+["i10429","Evidence-build test counts come from the ledger entry because gate logs are not committed; say so."],
+["i10609","Number deviation entries when appended, one amendment place per study, fix RC1 vs post-RC1 exploratory wording, shorter rulings."],
+["i11204","History locator table: each deleted path, last SHA and new home, so frozen records stay resolvable."],
+["i41336","Keep independent verification reports in the repository beside the record, not in a scratchpad."],
+["i42854","Research ledger option C: v2 schema with spec commit, closed-by receipt with sha256, ids mirrored with engineering, read-only check."],
+["i7609","At each merge of main, carry deviation items after 35 into the manuscript."],
+["i6514","Resume paused reviews REV-03, 12, 15, 16 and post-run REV items after REV-17."]]},
+{"id":"P-020","t":"Paper v2 manuscript fixes before submission","q":"Which manuscript text and tooling fixes remain before the results sections close?","act":"rule","acc":"Each listed fix is applied or rejected with reason, integrate.py rerun, and the four-lens red team answered.","f":[
+["i44141","Fill the regrade worksheet only from verified results; reasons with no cycle-6 entry stay unmoved."],
+["i4067","Drop the 'at least ten reasons' statement; expect 6-8 non-trivial passes after fixing trivial nulls."],
+["i30585|i30765","integrate.py prints no_direct_search as a raw dict (C03); apply listed reviewer and code-fact fixes and rerun."],
+["i31220","Draft names the old Python reproduce command; use mg_evidence reproduce."],
+["i7656","Blind four-lens red team (stats, MIR, systems, agents) on filled results, every objection answered."],
+["i11719","Each test request of the advisory review (C01-C20, R1-R4, sections 5-8) gets done, deferred-with-id or rejected-with-reason."],
+["i41124|i7818","Add a first-person practice account (one composer, one brief, session record); plan-then-realise is one strategy, not how composers work."],
+["i42439","Songwriter guide rules link process, note or owner evidence; no universal rule from one experiment."]]},
+{"id":"P-021","t":"Publication and archival deposit path","q":"What is published, where, with which persistent identifier and which legal statements?","act":"decide","acc":"Owner ruling recorded for venue split, deposit (identifier, manifest, anonymisation), clean-VM check and AI Act statement.","f":[
+["i6552|i10834","Paper v2 covers architecture and offline evaluation; later papers (multi-agent, symbolic eval, planning, governance, metric validity) only if results justify."],
+["i7795|i7870|i41689.r2","Deposit pinned source, binaries, briefs and all run outputs with a persistent identifier (Zenodo or Software Heritage, BagIt/RO-Crate), anonymised for review."],
+["i47.r1","Frozen bin-root release folder, build record and freeze-env.json are copied with run outputs to the private results repo."],
+["i31416.r1","A person checks the packaged ZIP launches on a clean Windows VM without Qt or Visual Studio."],
+["i41308.r2","State whether EU AI Act Art. 50(2) applies."]]},
+{"id":"P-022","t":"Research studies with no id yet","q":"Which proposed research studies get an RP id, a protocol slot or a rejection?","act":"decide","acc":"Each listed CS row gets an RP id, a named protocol step, or a rejection reason.","f":[
+["c109|c110|c111|c112|c113|c114","rev14 candidate studies with no id; one ties to E29 (MG-787), one to T1/T2 (RP-210), CS-9 parts are MG-1088..1091 pending."],
+["c139|c145|c146","Cycle 7 hypotheses S1-S10 and design proposals, not activated (c146 is a second reading)."],
+["c58|c59","MG-1109 holds the arm-D planner path until the A5 pilot; a protocol step at P06 after X06 (base_sha256 already in kit)."],
+["c125|c195|c204","Studies with no id: C11 node study, real-run effect measurement, and scoring completion as well as protection."]]},
+{"id":"P-023","t":"Research document and tool upkeep with no id","q":"Who fixes the research-owned documents and scripts flagged in the crosswalk?","act":"rule","acc":"Each item fixed with a commit or rejected with reason on research/paper.","f":[
+["c134","docs/lab/params/refine.py uses SONGS_KEPT uninitialised."],
+["c136","Engine cookbook: underpopulated comparisons, same engine in both top and avoid lists."],
+["c137|c70","Songwriter guide wording (proposed vs realised per build, C_W vs C_F naming is MG-1104); a section waits on lane O closeout."],
+["c65|c83|c89|c93|c132","Argument-node wording, technical report labels, integrate.py, x8 re-measurement report, C01 record upkeep."],
+["c87","Research archive backup is an owner step."]]},
+{"id":"P-024","t":"Evidence schemas and research tools pass adversarial checks","q":"Do evidence schemas and research tools reject the cases that would mislead a reader?","act":"study","acc":"One fixture per finding run against the named schema or tool, with result recorded.","f":[
+["c354|c355|c356","rp174 tools: two claims sharing an id, altered field under identical ids after merge, four-digit feature map and absent source id."],
+["c359","Evidence-bundle union may wrongly reject a valid manifest through multiple matches; mismatch verdict differs from exit code."],
+["c365","Check ok=true with a failure verdict and an ok-only empty report against consumers."],
+["c368|c373|c378|c380","Sentinel disclosure check; claim table changed after assembly; registry rows need outcome and failures; a completed two-call run still needs a kept song file."],
+["c381","Load the transcript schema with an independent JSON parser first."],
+["c357|c358","Copied vs minted same-id song consent in one profile; a check verdict is provenance, not measured song equivalence."],
+["c329","Check whether CLI event/map diff and trace already answer 'how did this edit change my song'."]]},
+{"id":"P-025","t":"Reporting tooling keeps denominators, lineage and table integrity","q":"Do research reports keep denominators, row classes and lineage through processing?","act":"rule","acc":"Report tools validate table arity, escape separators, show computed vs if-support grades and keep absent vs zero.","f":[
+["c438","Regrade tooling must separate a computed grade from the if-support column (E47 fixture)."],
+["c440|c458","Validate table arity or escape enum and pipe separators (MG-823; W3-01 row); report denominators."],
+["c437","Compare reporting metadata and formulas with CLI semantics per build (denominator, retry, row class)."],
+["c411|c425","Absent timing is not zero; keep lineage when deduplicating; version replay outputs and mark stopped or exploratory profiles."],
+["c415","Keep unresolved source discrepancies beside reported figures."]]},
+{"id":"P-026","t":"Claim discipline: verification is not musical effect","q":"Does any reported check get read as evidence of musical quality?","act":"rule","acc":"Wording rule added to the claim guide; each listed case checked in the manuscript.","f":[
+["c308|c399","Trace claims to raw results; handoffs record existence, not musical delta; same version can hide engine or config differences."],
+["c312","Split failure-probe subclaims; same-control acceptance and one undo show an applied edit only (MG-552)."],
+["c395|c401|c405","Bibliographic integrity is not musical effectiveness; separate possession, edition, declaration and reading; audit exit 0 can hide a missing source."],
+["c398|c416","Query a no-result row with its later run; say whether evidence is an artifact, an aggregate or an editorial check."],
+["c402","DAW handoff seen on only four examples; investigate with explicit counts (MG-1103)."],
+["c404|c446","Synthetic pass counts do not attest answer content; counters existing is not a downstream note effect."],
+["c413","Tie recommended settings to measured capability, not a blanket ban on five genres or 'more turns sound better'."]]},
+{"id":"P-027","act":"archive","t":"Crosswalk pointer rows with no content","f":[["c470|c492"]]}
+]
