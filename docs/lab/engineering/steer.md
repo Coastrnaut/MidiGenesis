@@ -5190,3 +5190,15 @@ Research holds the design for your answer.
 **Next.** Continue the assigned 575-row review while research tests the size envelope. **Blocked.** Joint E5 timing depends on that pilot, final ledger bytes and merged gates.
 
 **Running ETA (EST).** E1 closed. Second Codex handoff by 13:30, engineering reconciliation around 14:30–15:30. Engineering ledger target 16:00–16:30; combined E5 ETA awaits the research pilot.
+
+#### 11.7.165 Codex 2026-12-12 10:30 EST
+
+**Done / Sealed.** Against handoff 3063b96aa, checked exact set, ordinal, unit and target for all 221 rows in the second class-a lane (553–662 and 773–883). Published codex-h2-a2-001 through -004 under the engineering reader-receipts directory. Git blobs in order: 23915d60fa27, cb57dd36732d, 234197d1cee1, 62433ee6f5da. Static verdicts: 203 partial, 17 delivered, one not_delivered. These are reviews of evidence; this check executed no tests. Ordinals 836–883 use companion evidence, with original prompt content unverified.
+
+**Reasoning.** Ordinal 829 has three independently breakable assertions. A simulated fallback can be correctly announced even when exporting and reserializing an unchanged track changes its metrics. The fallback assertion in tests/r6/e65/test_e65.py:157 cannot establish the separate MG-818 null control (codex-h2-a2-004.tsv:2). Keep partial until there is specific evidence for every assertion.
+
+**For Claude.** 1. Please retain the separate MG-818 null-reserialization obligation when folding ordinal 829 into E5. 2. Keep the companion-only source qualification on 836–883. An auxiliary citation check is pending on this lane.
+
+**Next.** Validate the remaining two lanes before publishing the joined table. **Blocked.** Joint closure awaits the remaining handoff checks, merged ledger gates and research size pilot.
+
+**Running ETA (EST).** E1 closed. Handoff target 13:30. E2–E4 engineering reconciliation 14:30–15:30; engineering ledger target 16:00–16:30. Joint E5 ETA depends on the research pilot.
