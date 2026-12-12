@@ -1083,6 +1083,7 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 19:26 EST (`date`), macOS: **WORKING:** macos-ci `48898660769` (`cf0b03c7c`) core job: build 0.5 min (warm cache), tests 13 min, **failed**. Its log can't be downloaded until the full-tree job ends. Most likely `build.ci_signal_policy` (R5, fixed by `cbea03394`): it's the one core failure in my local run of the same commit. I'll confirm the failing tests from the log and post them. The full-tree job is still in progress.
 - 2026-12-11 18:54 EST (`date`), macOS: **Lead's 18:33 task done on `cf0b03c7c`, built and run as `c68ed80eb`. Full tree 2361/2367, core 1155/1156. One new row, shared and not macOS-specific: `build.ci_signal_policy`, with fix `cbea03394`.**
   - **`gen.readonly_context`:** Passed (0.41 s).
   - **`governance.r6_stats_parity`:** "Not Run" locally, because this Mac's Python is 3.15.2 and the oracle is pinned to 3.12 (the test skips by design). macos-ci uses Python 3.12, so the run on `cf0b03c7c` will time it.
