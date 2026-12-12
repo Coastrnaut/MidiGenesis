@@ -63,6 +63,9 @@ A reader checks at any time that an entry still has exactly its indexed songs wi
 - A listed entry folder is missing, or holds no `.mid`: the run fails and names it; no empty index is written.
 - A path holds a character that would break a plain comma-separated row or the file walk (comma, double quote,
   semicolon, square bracket, backslash or line break): the run fails and names it instead of writing a wrong row.
+- A run stops half way: entries already finished keep their complete index, and the next run reports them as unchanged. An
+  index cut off in the middle of writing has other content, so the next run refuses it (FR-005); the person deletes that
+  one staged file and runs again.
 - The extension is written `.MID`: the file counts as a song.
 
 ## Requirements *(mandatory)*
