@@ -1,4 +1,4 @@
-# Mutation catalog (MG-277, `mg.mutations.v1`)
+# Mutation catalog (MG-277, `mg.mutations.v2`)
 
 Qt-free API: `include/midigenesis/evolution/mutation_catalog.h`. Tests: `tests/unit/test_mutation_catalog.cpp`.
 
@@ -70,6 +70,19 @@ preservation.
 - **Keys** are those at the place an operator writes to, so after a key change the new key holds. A chord that is moved or
   copied over a key change gets the Roman numeral of its new place.
 - The operators that follow these rules have version 2. In x/4 songs with one key they give the same notes as version 1.
+  Songs in 2/2 now vary differently, because their beat is the half note.
+
+## The first operator set is gone
+
+`mg.mutations.v1` can no longer be run. Since MG-1507 the set is `mg.mutations.v2`, and work that is recorded for later names
+its set:
+
+- The request that `evolve.refine_keep` returns as `replay` has `operators_version`.
+- The `checkpoint.json` of a staged campaign has `operatorsVersion`.
+
+A request or a checkpoint with another set, or with none, is refused (`mcp.evolve.operators_version`,
+`campaign.operators_version`). Start the refinement or the campaign again. Songs made so far stay valid, and
+`exportFinalists` still exports the finished songs of such a campaign.
 
 ## Limitations
 
@@ -227,4 +240,4 @@ MG-129 campaign (`campaign.h`) and its checkpoint format are unchanged; staged c
   score, MIDI hash and the lineage entry. Scores are composite metric scores, not a measure of musical quality.
 - **Errors**: `campaign.config_invalid`, `campaign.config_mismatch`, `campaign.no_campaign`,
   `campaign.no_checkpoint`, `campaign.checkpoint_corrupt`, `campaign.lineage_broken`, `campaign.artifact_mismatch`,
-  `campaign.bad_config`, `campaign.no_finalists`.
+  `campaign.operators_version`, `campaign.bad_config`, `campaign.no_finalists`.

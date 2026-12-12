@@ -634,7 +634,7 @@ private slots:
         for (auto& [f, n] : fam) QVERIFY2(n >= 5, mutationFamilyName(f).c_str());
         QVERIFY(findMutationOp("motif.nope") == nullptr);
         QCOMPARE(cat.size(), std::size_t(66));
-        QCOMPARE(std::string(kMutationCatalogVersion), std::string("mg.mutations.v1"));
+        QCOMPARE(std::string(kMutationCatalogVersion), std::string("mg.mutations.v2"));
     }
 
     void everyOperatorDeterministicPostconditionAndValid() {
