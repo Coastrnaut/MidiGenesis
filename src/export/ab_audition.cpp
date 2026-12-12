@@ -78,6 +78,36 @@ AbSwitch planAbSwitch(const Composition& from, const Composition& to, double pos
     return s;
 }
 
+// ---------------- MG-1381 elapsed-time switch ----------------
+
+const char* abAlignmentName(AbAlignment a) { return a == AbAlignment::ElapsedTime ? "same elapsed time" : "same bar and beat"; }
+
+AbSwitch planElapsedSwitch(const Composition& to, double positionSeconds, bool playing, AbSide target, double originSeconds, double loopStart,
+                           double loopEnd) {
+    AbSwitch s;
+    s.resume = playing;
+    s.toSeconds = std::max(0.0, positionSeconds);
+    std::string limit;
+    if (const double end = endSeconds(to); s.toSeconds > end) {
+        s.toSeconds = end;
+        limit = std::string("; moved to the end of ") + abSideName(target);
+    }
+    if (s.toSeconds < originSeconds) {
+        s.toSeconds = originSeconds;
+        limit = "; moved to the start bar";
+    }
+    if (loopEnd > loopStart && (s.toSeconds < loopStart || s.toSeconds >= loopEnd)) {
+        s.toSeconds = loopStart;
+        limit = "; moved to the start of the loop";
+    }
+    const auto pos = to.timeMap.positionAtSeconds(s.toSeconds);
+    char seconds[32];
+    std::snprintf(seconds, sizeof seconds, "%.1f", s.toSeconds);
+    s.text = std::string("Switched to ") + abSideName(target) + " at " + seconds + " s, bar " + std::to_string(pos.bar + 1) + " beat " +
+             std::to_string(pos.beat + 1) + (playing ? " (playing)" : " (paused)") + limit;
+    return s;
+}
+
 // ---------------- MG-1072 aligned audition ----------------
 
 namespace {

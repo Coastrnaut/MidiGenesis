@@ -66,6 +66,10 @@ public:
     // Words for the two sides in describe() (defaults "original" and "candidate"); kept across loads.
     void setSideLabels(const QString& a, const QString& b);
     QString sideLabel(exporter::AbSide side) const { return side == exporter::AbSide::A ? labelA_ : labelB_; }
+    // MG-1381: what a switch keeps (the same bar and beat, or the same elapsed time). Only this call changes it: load,
+    // stop, cancel, the start bar and switches leave it as set. It touches no playback and applies from the next switch.
+    void setAlignment(exporter::AbAlignment alignment);
+    exporter::AbAlignment alignment() const { return alignment_; }
     // Switch at the transport boundary; keeps the musical position and the play state. Errors: ab.not_loaded,
     // ab.stale, transport/render errors.
     Status switchTo(exporter::AbSide side);
@@ -104,6 +108,7 @@ private:
     const exporter::SynthBackend* backend_ = nullptr;
     std::optional<exporter::AbPair> pair_;
     exporter::AbSide active_ = exporter::AbSide::A;
+    exporter::AbAlignment alignment_ = exporter::AbAlignment::BarBeat;
     Output output_ = Output::InApp;
     bool stale_ = false;
     double externalFrom_ = 0.0;      // seconds where external playback started

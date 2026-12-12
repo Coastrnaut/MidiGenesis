@@ -103,6 +103,7 @@ public:
     bool isCurrentFor(const Composition& song) const { return songFingerprint(song) == fingerprint_; }
 
 private:
+    friend Result<Timeline> timeCopy(const Timeline& tl);  // MG-1386, time_axis.h
     Timeline() = default;  // only build() constructs
     std::vector<SectionEntry> sections_;
     std::vector<Region> regions_;

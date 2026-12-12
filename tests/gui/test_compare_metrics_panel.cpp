@@ -1,10 +1,14 @@
 // MG-502 compare metrics panel (offscreen): spoken names; Compare (keyboard) fills one row per symbolic metric with a
 // base column and two candidate columns; unknown cells read "unknown"; the changed-only filter and the metric filter
 // reduce the rows; findings are listed; the provenance names the fingerprint and the disclaimer; nothing is written.
+// MG-1385: values by section for both versions; a silent section reads "unmeasured (reason)" and has no drawn point;
+// sections without a change keep equal values; the selected rows choose the metrics; at most eight are shown.
 #include "mg_test_main.h"
 #include <QCheckBox>
 #include <QPushButton>
+#include <QTableWidget>
 #include <QtTest>
+#include <algorithm>
 
 #include "../core_standalone/session_mode_fixture.h"
 #include "accessible_naming.h"
@@ -80,6 +84,85 @@ private slots:
         panel.setCandidates({});
         QVERIFY(!panel.compare());
         QVERIFY(panel.statusText().startsWith("Not compared"));
+    }
+
+    void sectionTrajectoryUnmeasured() {
+        ws::MemoryWorkspaceStore store;
+        ws::IdGenerator ids;
+        auto song = ws::WorkspaceService::create(store, "sections", ids).take();
+        auto person = ws::DocumentBridge::attach(song).take();
+        Composition seed = mgtest::modeSong();  // intro 1-4, verse 5-12, chorus 13-20
+        auto& bass = seed.tracks[0].notes;      // the verse is silent
+        bass.erase(std::remove_if(bass.begin(), bass.end(),
+                                  [](const Note& note) { return note.start >= 4 * mgtest::kModeBar && note.start < 12 * mgtest::kModeBar; }),
+                   bass.end());
+        QVERIFY(person.edit(seed, "seed").ok());
+        SessionService sessions(store, ids, mgtest::StepClock{});
+        const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
+        auto candidate = mgtest::produceCandidate(song, sessions, sid, "bass@s01", "main", 55).take();  // changes the intro only
+        const auto events = store.read().value()->events(100000).value().size();
+
+        CompareMetricsPanel panel(song);
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        QVERIFY(panel.sectionNoteText().contains("compare candidates first"));
+        panel.setCandidates({QString::fromStdString(candidate.recordHash)});
+        QVERIFY2(panel.compare(), qPrintable(panel.statusText()));
+
+        // Before a choice: the metrics that changed most, for both versions, one entry per section in song order.
+        {
+            const auto& lines = panel.sections();
+            QCOMPARE(lines.sections.size(), std::size_t(3));
+            QCOMPARE(lines.sections[0].text(), std::string("intro, bars 1-4"));
+            QCOMPARE(lines.sections[1].text(), std::string("verse, bars 5-12"));
+            QCOMPARE(lines.sections[2].text(), std::string("chorus, bars 13-20"));
+            QVERIFY(!lines.lines.empty());
+            QCOMPARE(lines.lines.size(), panel.comparison().localizedMetrics.size() * 2);
+            int measured = 0, drawn = 0;
+            for (std::size_t r = 0; r < lines.lines.size(); ++r) {
+                const auto& line = lines.lines[r];
+                QCOMPARE(line.values.size(), std::size_t(3));
+                QVERIFY(!line.values[1].measured);
+                QCOMPARE(line.values[1].reason, std::string("no notes in this section"));
+                QCOMPARE(panel.sectionCellText(int(r), 3), QString("unmeasured (no notes in this section)"));
+                for (std::size_t s = 0; s < 3; ++s) {
+                    const bool known = line.values[s].measured;
+                    measured += known ? 1 : 0;
+                    drawn += known && line.metric == lines.lines[0].metric ? 1 : 0;
+                    QVERIFY(known || !line.values[s].reason.empty());
+                    QCOMPARE(panel.sectionCellText(int(r), int(s) + 2).startsWith("unmeasured ("), !known);
+                }
+            }
+            QVERIFY(measured > 0);
+            // Only the intro differs: the chorus values of both versions are equal.
+            for (std::size_t r = 0; r + 1 < lines.lines.size(); r += 2) QVERIFY(lines.lines[r].values[2] == lines.lines[r + 1].values[2]);
+            // The drawing has one point per measured value of its metric and says the gap in words.
+            QCOMPARE(panel.sectionDrawing()->pointCount(), drawn);
+            QVERIFY(panel.sectionDrawing()->accessibleDescription().contains("verse, bars 5-12: unmeasured (no notes in this section)"));
+        }
+        const auto defects = namingDefects(&panel);
+        for (const auto& d : defects) qWarning() << d.rule << d.path << d.name << d.detail;
+        QVERIFY(defects.isEmpty());
+
+        // The selected rows of the upper table choose the metrics, with the keyboard alone; at most eight at once.
+        auto* table = panel.findChild<QTableWidget*>("compareMetricsTable");
+        QVERIFY(table);
+        table->setFocus();
+        table->clearSelection();
+        table->setCurrentCell(0, 0);
+        QCOMPARE(panel.sections().lines.size(), std::size_t(2));
+        QCOMPARE(panel.sectionCellText(0, 0), panel.cellText(0, 0));
+        for (int i = 0; i < 9; ++i) QTest::keyClick(table, Qt::Key_Down, Qt::ShiftModifier);
+        QCOMPARE(panel.sections().lines.size(), std::size_t(16));
+        QCOMPARE(panel.sections().leftOut, std::size_t(2));
+        QVERIFY2(panel.sectionNoteText().contains("2 more selected"), qPrintable(panel.sectionNoteText()));
+
+        // A refused comparison clears the section values; reading wrote nothing.
+        panel.setCandidates({});
+        QVERIFY(!panel.compare());
+        QVERIFY(panel.sections().lines.empty());
+        QCOMPARE(panel.sectionDrawing()->pointCount(), 0);
+        QCOMPARE(store.read().value()->events(100000).value().size(), events);
     }
 };
 
