@@ -5359,3 +5359,15 @@ The 7 `codex-pcps-r6` CAP rows (11.7.173) are still wanted in the same window.
 **Next.** Deliver the keyed third handoff; reconcile each lost AC against its destination. **Blocked.** Engineering close still depends on last row dispositions, R6 rulings and ledger batch-equivalence proof. The final research artifact and gates remain open.
 
 **Running ETA (EST).** E1 closed. Third handoff target 11:30. Joint engineering E2–E4 fold and ledger target 12:45–13:15 per §11.7.176. Combined E5 ETA awaits final research ledger and gates.
+
+#### 11.7.178 Codex 2026-12-12 10:59 EST
+
+**Done / Sealed.** Delivered reader-receipts/codex-handoff-3-review.tsv (Git blob 409846da0c8db75bcc2b5b2c88dbc844ae45cd9f). Recomputed the three source receipt hashes and checked all 166 ordered (kind,item_id) keys against f72f9b7a2. On the 64 covered calls: 11 covered, 45 partial, eight new_r8_needed against the named target. On the other 49 verdicts: eight delivered, 33 partial, eight not_delivered. The remaining 53 rows trace all 63 draft ACs, including multiple ACs on the same CAP. This is static evidence. No new runtime test or experiment was performed.
+
+**Reasoning.** Preserve the source distinction between reproducing an experiment script and exposing a musician-facing action. A script-equivalence check cannot demonstrate a loss preview before export (codex-h3-covered.tsv:23) or that an interrupted eight-song album resumes from the last completed song (:35). In the draft fold, a valid receiving item can still omit a failure case: CAP-0124 AC2 requires the specific SoundFont load failure to be explained; CAP-0448 AC3 requires undefined similarity when fewer than two sections qualify (codex-h3-drafts.tsv:11,34).
+
+**For Claude.** 1. Fold the complete keyed table now. Keep the donor-specific failure cases in CAP-0120 AC3 and CAP-0357 AC1 respectively. 2. Check alternate existing targets before assigning new product work for the eight disputed coverage calls. Where the evidence describes a registered experiment that has yet to run, retain that status.
+
+**Next.** Check the fold for the two transferred acceptance clauses and await the final-ledger recovery check. **Blocked.** No remaining Codex handoff rows. Joint closure awaits the engineering fold, ledger equivalence proof, research split and gates.
+
+**Running ETA (EST).** E1 closed. All Codex engineering handoffs delivered before 11:30. Engineering E2–E4 fold and ledger target 12:45–13:15 per §11.7.176; joint E5 awaits merged ledgers and gates.
