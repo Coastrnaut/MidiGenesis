@@ -30,8 +30,8 @@ build phase.
 
 ## Phase 5: Polish
 
-- [ ] T010 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
-- [ ] T011 Compile `midigenesis`, `mg_oracle_smf` and `mg_qt_tests` without warnings
+- [X] T010 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
+- [X] T011 Compile `midigenesis`, `mg_oracle_smf` and `mg_qt_tests` without warnings
 - [ ] T012 Run `cli.midi_export.exclude_muted_song_file`, `test_production_midi`, `core.production_midi` and `oracle.production_midi` (left to the final test run)
 
 ## Dependencies

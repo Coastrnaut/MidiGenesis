@@ -30,8 +30,8 @@ build phase.
 ## Phase 5: Polish
 
 - [X] T009 [P] Describe the options in `docs/cli/README.md`
-- [ ] T010 Add a row to `tests/test-audit.tsv`
-- [ ] T011 Compile `midigenesis` and `mg_core_tests` without warnings
+- [X] T010 Add a row to `tests/test-audit.tsv`
+- [X] T011 Compile `midigenesis` and `mg_core_tests` without warnings
 - [ ] T012 Run `core.loop_region.lead_in_first_pass_and_transpose` and `core.loop_region` (left to the final test run)
 
 ## Dependencies
