@@ -1,0 +1,19 @@
+Relation table: the 124 existing metric ids are unchanged (MG-1248..MG-1252, branch feat/mg-1248-1252-metrics).
+Method: the canonical text (id|relation|kind|map|tolerance|reason, %.17g tolerance, LF) is rebuilt from src/analysis/metric_relations_data.cpp at origin/main 9fa123984 and on this branch by a scratch script. The rebuild reproduces both recorded hashes, so it matches the product's canonical text.
+origin/main: rows 1116, sha256 fbb14729409eecda0176825d2ab27e3c9bc5e3299802395bc1f615d07b075155 (recorded fbb14729409eecda0176825d2ab27e3c9bc5e3299802395bc1f615d07b075155)
+branch:      rows 1188, sha256 dbace90dc1c7c08ea409428ffebc68a4c4c944900eac19c1f3efaa4393d0a478 (recorded dbace90dc1c7c08ea409428ffebc68a4c4c944900eac19c1f3efaa4393d0a478)
+branch rows restricted to the 124 origin/main ids: rows 1116, sha256 fbb14729409eecda0176825d2ab27e3c9bc5e3299802395bc1f615d07b075155
+diff origin/main canonical text vs branch restricted to existing ids: 0 differing lines
+New rows (72 = 8 ids x 9 relations), all ids new to the registry:
+  form.structureness_long
+  form.structureness_mid
+  form.structureness_short
+  harmony.melodic_anchoring_index
+  harmony.melody_onset_chord_tone_ratio
+  rhythm.cross_track_beat_dispersion
+  rhythm.cross_track_beat_sync
+  rhythm.measured_swing_ratio
+Reason dictionary: unchanged (no line of the reasons() table differs between the two revisions).
+Registry entries (docs/metrics/metric-registry.json): 124 existing entries identical between origin/main and the branch; only count and distinct_after_dedup change (124 -> 132).
+Metric values: no source of an existing family changed (the diff touches metric_registry.cpp hooks and the new metric_literature.cpp/.h only); core.metric_baseline, the oracle family parity tests and the e43 capture (existing values identical, only new ids, registry size and relation hash added) pass.
+Result: 0 differences. Research rulings §170 (research/paper 4c72ce0a8): MG-1058 treatment, no deviations.md item.
