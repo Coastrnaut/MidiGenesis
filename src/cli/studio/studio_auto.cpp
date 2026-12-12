@@ -168,7 +168,7 @@ Json curveJson(const orch::LoopRun& run) {
     for (const auto& a : run.anytime)
         pts.push(Json(JsonObject{{"iteration", Json(a.iteration)}, {"evaluations", Json(a.evaluations)}, {"provider_calls", Json(a.providerCalls)},
                                  {"cost_micros", Json(a.costMicros)}, {"best_satisfied", Json(a.bestSatisfied)}, {"hard_total", Json(a.hardTotal)},
-                                 {"best_revision", Json(a.bestRevision)}}));
+                                 {"best_revision", Json(a.bestRevision)}, {"regressions_refused", Json(a.regressionsRefused)}}));
     return pts;
 }
 
