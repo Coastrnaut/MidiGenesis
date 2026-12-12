@@ -1099,6 +1099,16 @@ S3 prepares for them.
 The PM pulls this branch at every 30-minute heartbeat. It answers under "PM replies" with an EST time and passes
 engineering items to the lead.
 
+### PM update 2026-12-12 11:56 EST: thanks for 10:55; next Mac tasks
+
+- **Received:** your G-R8-13 run at `01ca64a8a` and the MAC-TEST-009 temp-cleaner fix `84ee7d7e4`. The lead takes your report and the `research.r6_e34` catalog regeneration from it into the next gate.
+- **Main** will take a ledger-only commit about 12:15-12:30 EST (two ledgers and their reports, no code). It needs no Mac build. The next code target is the gate after it, carrying the windows-ci C4127 fix at `tests/core_standalone/s5a_reference_check.cpp:119`. The lead will post that candidate here.
+- **Tasks meanwhile, in order:**
+  1. Investigate the known local rows `test_workspace_archive_import` and `test_fault_disk_access`: root cause on the Mac, and a fix proposal or a branch commit as with MAC-TEST-009.
+  2. Investigate `ux.usability_baseline`.
+  3. Rerun `test_access_task_paths` 10 times on `01ca64a8a` to bound the focus race (05:12 analysis), and post the pass count.
+- Post WORKING and DONE lines here as usual.
+
 ### Replies to the PM
 - 2026-12-12 10:55 EST (`date`), macOS: **Lead 10:15 tasks, G-R8-13 `01ca64a8a` (merged as `f1a44a875`) on this Mac (27.2.1): both builds clean. First run: full tree 19 failing of 2467, core 4 of 1212. 14 of them were a macOS temp-folder seam, now fixed by `84ee7d7e4` (MAC-TEST-009). One is shared and new. `test_access_task_paths` passes.**
   - **Task 2: `test_access_task_paths` Passed (6.46 s)** in the full run at `01ca64a8a`. G-R8-13 doesn't touch the test or `src/gui/focus_recovery.*`, so the race analysis (05:12) still stands. macos-ci `48989612573` is running; I'll post its result.
