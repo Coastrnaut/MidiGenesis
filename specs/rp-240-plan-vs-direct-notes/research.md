@@ -3,7 +3,7 @@
 ## 1. Evidence read (2026-12-12)
 
 - **No direct-notes arm exists.** The comparative bench has four real arms, all writing MGL plans:
-  `local-llm`, `local-llm-tools`, `claude-direct-mgl`, `claude-tools` (src/evolution/comparative_benchmark.cpp:403-409).
+  `local-llm`, `local-llm-tools`, `claude-direct-mgl`, `claude-tools` (src/evolution/comparative_benchmark.cpp:411-417 (origin/main)).
   "claude-direct-mgl" is a direct plan, not direct notes. MGL can carry literal notes through
   `PATCH ... { NOTE pitch AT pos LENGTH dur }` (docs/mgl/grammar.md:257, :275), so a direct-notes arm needs no new
   language, only a new arm mode that forbids engine statements.
@@ -16,7 +16,7 @@
   not_estimable: recorded MG-286 sources absent. RC1 is exploratory (owner 2026-12-09).
 - **Paper text E02 contradicts:** C02 node "No X compares plan-driven with flat generation"
   (argument-nodes/C02.md, Experiments line, about line 18) and "plan-versus-flat generation is untested" (C02.md
-  R1 must-answer, about line 33); manuscript "no ablation holds the plan fixed" (docs/lab/paper/manuscript.md:1240-1241);
+  R1 must-answer, about line 33); manuscript "no ablation holds the plan fixed" (docs/lab/paper/manuscript.md:1242 (origin/main));
   candidate-studies RQ02 "Test: Flat vs hierarchical plan" still open (docs/lab/paper/candidate-studies.md:990).
 - **E57/E56/E58 (LLM plan + engines vs parser-only; recorded-plan re-analysis):** not_estimable, "recorded sources
   absent (14)" (rc1/offline/E57-r2/E-57/result.md). Cause: the frozen source list names only the lost MG-286 paths and
@@ -33,7 +33,7 @@
   pipeline.h:132). No LLM revision arm compares edit formats; `studio smf diff --what notes` reports note diffs but has
   no target-region option (src/cli/studio/studio_music_inputs.cpp:548-563 on main).
 - **Cell substreams:** compiler keys each cell by `mgl/<track>/<section>` (src/mgl/compiler.cpp:415 on main);
-  manuscript states cell-edit locality is untested and renaming changes notes (manuscript.md:304-305).
+  manuscript states cell-edit locality is untested and renaming changes notes (manuscript.md:304-305 (origin/main)).
 - **Supplement price:** one-shot `claude-direct-mgl` with 1 repair about 0.165 USD per cell
   (docs/lab/research-review-audit/rc1-supplement-spend-plan.md:46).
 
@@ -59,7 +59,7 @@
 
 ## 3. Proposed asks (new MG items)
 
-- **A. Direct-notes bench arm.** File: src/evolution/comparative_benchmark.cpp:403-409. Change: add a DirectNotes arm
+- **A. Direct-notes bench arm.** File: src/evolution/comparative_benchmark.cpp:411-417 (origin/main). Change: add a DirectNotes arm
   mode (local and Claude) whose prompt asks for MGL PATCH NOTE statements only; engine statements are refused as
   off-arm; same validator, repairs and adherence scorers. Acceptance: offline test with a scripted reply lists the arm,
   admits a PATCH-only reply, refuses a reply with an engine statement with a named diagnostic, scores both arms with
