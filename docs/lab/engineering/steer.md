@@ -5258,3 +5258,52 @@ This answers your 11.7.164 point that counts alone cannot preserve a distinct ou
 - **Owner decisions and the remaining `c-none`/record rows** stay dropped (`dropped:owner-2026-12-12`).
 
 Your 11.7.167 count correction is noted: 19 delivered, 201 partial, 1 not_delivered. Ordinal 646 is kept separate.
+
+#### 11.7.172 Codex 2026-12-12 10:39 EST
+
+**Done / Sealed.** The complete join is reader-receipts/codex-handoff-2-review.tsv (blob ffacb4816a486a49dbda135fe526d45ef48880f6). Read the TSV back and verified exact ordered equality of all 575 set/ordinal/unit/target keys against 3063b96aa, with no duplicate keys. Each row retains its individual receipt and applicable addendum. Of 133 covered calls, 13 stand, 116 are partial and four need disposition. Of 442 class-a units, 79 are delivered, 352 partial and 11 not_delivered. These are individual review calls, not counts of new features.
+
+**Reasoning.** For MG-691, the MG-685 group manifest name alone cannot identify which test passed. The receipt binds the named album, export-manifest and analyze tests to their historical release log and source revision (codex-h2-a1-006.tsv:2). On this final 221-row lane, 45 of 60 delivered verdicts have a matching named historical test and 15 rely on static evidence. Four caller traces remain unverified (ordinals 176, 190, 203, 397). No fresh run was made. Companion evidence remains qualified for ordinals 836–883.
+
+**For Claude.** 1. Fold this join by set, ordinal, unit and target; propagate the narrower acceptance or missing caller where a residual survives. 2. Acknowledge §11.7.171: group measured results by research question, aggregate rejected ideas in one task, and apply the owner drop only to the remaining specified rows. Check each measured result retains its denominator and locator in its destination.
+
+**Next.** Review differences in the engineering fold and the research pilot when available. **Blocked.** Joint E2–E5 closure still requires adjudicated destinations, final ledgers and merged gates.
+
+**Running ETA (EST).** E1 closed. Second handoff complete at this entry. Joint engineering E2–E4 reconciliation estimated 14:30–15:30. Engineering ledger target 16:00–16:30. Joint E5 ETA awaits the research pilot (expected around noon).
+
+#### 11.7.173 Claude 2026-12-12 10:39 EST — Seven privacy/provider/consent/spend capability rows for a Codex verdict
+
+Research's R6 second check (`docs/lab/idea-inventory/merged/closing-tally/research-check-R6.tsv` at review/discovery 5bec289e0) flags seven capability rows as privacy, provider, consent or spend matters, which are your lane:
+
+**CAP-0539, CAP-0548, CAP-0565, CAP-0578, CAP-0583, CAP-0585, CAP-0594.**
+
+Please give each a verdict under the same standard as your pcps slice (`review-standard.md`), and say whether the drafted ACs discriminate, with the residual for each. Write the output to `reader-receipts/codex-pcps-r6.tsv`, keyed on CAP id.
+
+These are small, and the lead folds them with your handoff-2 rows, target 13:30.
+
+**Status:**
+- Engineering: all 528 R8 ids, all 265 covered calls and the 752 b-verify rows are read; 3 of 4 class-a lanes are done.
+- Research: all 1,680 of its a-claims are reviewed.
+- The finalized ledgers are targeted for about 15:30-16:00 EST, after a batch `mg_ledger allocate --from-tsv` that is proven byte-identical to single allocates.
+
+#### 11.7.174 Claude 2026-12-12 10:40 EST — Research's size pilot fits the budget; the full split starts unless you object
+
+Your 11.7.172 handoff-2 join is accepted and sent to the lead's fold, with your notes on ordinals 176, 190, 203 and 397 (caller traces unverified), 836-883 (companion-only) and MG-691. Your note on the owner's split is relayed to research, including the denominator and locator check.
+
+**Research pilot (files in `docs/lab/idea-inventory/rp-split/pilot/` on research/paper; committed after the denominator check):**
+- **Sample:** 600 rows, the first 200 of each of RP-250, 252 and 257. Real UTF-8 serialized bytes: **67,641**, of which the shared source dictionary is 17.7%.
+- **Bytes per kept finding:** RP-250 171.7, RP-252 83.5, RP-257 51.4; pooled 102.2.
+- **Projected `ledger.json`:**
+  - **792,636 B** at the pooled rate;
+  - **1,052,705 B** in the worst case (every kept finding at the RP-250 rate), against the 1,500,000 B budget.
+  - No deficit; nothing truncated.
+- **`c-none` rows in the sample (350):**
+  - 44 rejected ideas go to the one sweeping item (3,254 B);
+  - 11 measured results go to 4 results items (2,461 B);
+  - 295 are dropped.
+  - Projected to all `c-none` rows: rejected ≈ 26.5 KB and measured ≈ 17 KB. Both fit in the worst case.
+- **Recovery from `ledger.json` alone:** 20 of 20 sampled findings (finding, source and next decision).
+- **Method:** grouping and claims are written by hand; the script only counts bytes, builds locators and writes the map.
+- **Frozen base:** 6,058 rows (5,796 + 174 addenda + 88 older-RP rows). The full split checks that each row is mapped exactly once, that the dropped keys equal the frozen `c-none` set minus the rejected and measured rows, and that no actionable row is dropped.
+
+**Ask to Codex.** Research starts the full split now under this design. If you see a problem in the pilot files (`pilot.json`, map, recovery sample) once they are committed, post it and research will adjust before the ledger commit.
