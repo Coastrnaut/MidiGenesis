@@ -1,113 +1,76 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: `studio song create` accepts per-field plan values
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-1258-1280-plan` | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1279-mg-1279-studio-song-create-accepts-per-field-plan-values/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Map the repeatable option `--accept-plan-value FIELD` to the params array `accept_plan_value` (studio_core.cpp option
+mapping, every value in order). `cmdSongCreate` validates the list against `orch::acceptPlanValueFields()` before
+anything is saved (unknown: `studio.usage.accept_plan_value`, exit 2, field named). At the review step, after
+`restoreBrief`, the MG-674 core calls decide per conflict (`planValueDecisions` over the attempt's divergences, then
+`applyPlanValueDecisions` on the reviewed draft), so the generation plan carries the chosen values. The decisions go to
+the flow record (`plan_value_decisions`, `accept_plan_value`) and the result (`plan.decisions`); at generate the plan is
+adopted through the MG-674 overload `adoptAndStart(attempt, reviewed, accept, ...)`, which writes the decisions into the
+adoption event (the revision's record). `song status` reports the recorded decisions. Fields named without a conflict
+warn. A flag on a flow already past generate is refused (exit 2).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core (orchestration llm_song_plan: MG-674 decision API), mg_studio_cli (Qt-free)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: the song workspace: flow record draft `studio.song` (JSON), adoption event `orch.llmplan.adopted`
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: new core test `core.studio_song_accept_plan_value` (mg_core_tests, mg_studio_cli), regression
+`core.r6_studio_song_flow`, `cli.r6_studio_song`, the MG-674 checks
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (of record), Linux/macOS development
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: CLI command of the studio family
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: no measurable change
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free, offline (mock provider), no change to the plan prompt (owner FC-039)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: studio_core.cpp (option mapping), studio_song.cpp (flag, review, generate, status, schemas), 1 test
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Offline default, no silent fallback, no resend: PASS (no provider path changes).
+- Human control / explicit approval: PASS (plan value only for an explicitly named field; brief default kept).
+- Save before display: PASS (decisions written to the flow record before the command returns).
+- Qt-free core and studio library: PASS.
+- Test-first with planted failures: PASS (ignored flag, all-fields flag, unknown field, memory-only decision).
+- Tooling C++/CMake: PASS.
 
-[Gates determined based on constitution file]
+Post-design re-check: PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1279-mg-1279-studio-song-create-accepts-per-field-plan-values/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/studio-song-accept-plan-value.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+src/cli/studio/studio_core.cpp            # --accept-plan-value -> params.accept_plan_value (array)
+src/cli/studio/studio_song.cpp            # validation, review decisions, adoption with decisions, status, schemas
+tests/cli/studio/song/accept_plan_value_check.cpp   # core.studio_song_accept_plan_value
+tests/core/CMakeLists.txt                 # registration (core test)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: reuse the MG-674 decision API in core; the CLI only maps and records.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
