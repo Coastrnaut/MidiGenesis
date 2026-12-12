@@ -2704,18 +2704,18 @@ research	R-IDEA-5310	not-a-feature	RP-249	docs/lab/round6/tools/blocks/a2_autono
 research	R-IDEA-5311	not-a-feature	RP-249	docs/lab/round6/tools/blocks/a6_cost_critique.py:108:research:R-IDEA-5311	added	default critique commentary guard after e48 (critique guard default): default switched only on E48 evidence
 research	R-IDEA-5321	not-a-feature	RP-250	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:357:research:R-IDEA-5321	added	add drift markers to manuscript (manuscript): numbers carry r6 markers; drift check covers them
 research	R-IDEA-30122	not-a-feature	RP-250	docs/lab/design/orchestration/percussion-specialist.md:71-73:research:R-IDEA-30122	added	verify gm percussion key table against source (gm percussion key table record): recorded check matches the official Gene
-research	R-IDEA-30140	not-a-feature	RP-249	docs/lab/agents/steering/2026-12-06.md:30	UNLINKED	reproduce frozen build on other hosts (reproduction report): note events and manifests compared; repeatability, cross-ho
+research	R-IDEA-30140	not-a-feature	RP-249	docs/lab/agents/steering/2026-12-06.md:30:research:R-IDEA-30140#e5	added	reproduce frozen build on other hosts (reproduction report): note events and manifests compared; repeatability, cross-ho
 research	R-IDEA-30146	not-a-feature	RP-249	docs/lab/owner/owner-validation.md:104-106	added	measure midi timing under load and power loss (timing and durability report): jitter and power-loss outcomes measured on
 research	R-IDEA-30221	not-a-feature	RP-250	docs/lab/paper/SOURCES.md:21-958, :981-1067:research:R-IDEA-30221	added	clean source register metadata (source register records): one record per work and no malformed author fields
 research	R-IDEA-30222	not-a-feature	RP-250	docs/lab/paper/SOURCES.md:5-17, :981-1067:research:R-IDEA-30222	added	resolve missing cached works and licences (source register records): no unexplained missing hash; licence recorded or ex
-research	R-IDEA-30338	not-a-feature	RP-249	docs/lab/paper/archive/review-wave1/agents.md:35	UNLINKED	compare grammar-constrained decoding with post-hoc validation (decoding comparison report): failed plans prevented count
+research	R-IDEA-30338	not-a-feature	RP-249	docs/lab/paper/archive/review-wave1/agents.md:35:research:R-IDEA-30338#e5	added	compare grammar-constrained decoding with post-hoc validation (decoding comparison report): failed plans prevented count
 research	R-IDEA-30370	not-a-feature	RP-249	docs/lab/paper/archive/review-wave2/cc.md:122:research:R-IDEA-30370	added	measure plan sensitivity against seed variance (plan sensitivity report): between-plan and between-seed distances report
 research	R-IDEA-30417	not-a-feature	RP-249	docs/lab/paper/archive/review-wave2/rse.md:116-147, :214-215	added	package study artifact with persistent identifier (paper artifact manifest): generated manifest has relative paths, comm
 research	R-IDEA-30453	not-a-feature	RP-249	docs/lab/paper/argument-nodes/C20.md:2-5:research:R-IDEA-30453	added	test local qwen repeatability (repeatability report): identical inputs give identical or quantified-different outputs
-research	R-IDEA-30502	not-a-feature	RP-249	docs/lab/paper/assertionoutline.md:17	UNLINKED	compare grammar-constrained decoding with post-hoc validation (decoding comparison report): failed plans prevented count
+research	R-IDEA-30502	not-a-feature	RP-249	docs/lab/paper/assertionoutline.md:17:research:R-IDEA-30502#e5	added	compare grammar-constrained decoding with post-hoc validation (decoding comparison report): failed plans prevented count
 research	R-IDEA-30524	not-a-feature	RP-249	docs/lab/paper/assertionoutline.md:169	added	compare role agents with single agent (multi-agent comparison report): coordination measures compared across the arms
 research	R-IDEA-30539	not-a-feature	RP-249	docs/lab/paper/assertionoutline.md:353	added	test draft-branch merge under interleaved editing (merge interference report): conflict and semantic-interference rates 
-research	R-IDEA-30554	not-a-feature	RP-249	docs/lab/paper/assertionoutline.md:549	UNLINKED	compare models crossed with harnesses (model-harness comparison report): model and harness effects separated; same weigh
+research	R-IDEA-30554	not-a-feature	RP-249	docs/lab/paper/assertionoutline.md:549:research:R-IDEA-30554#e5	added	compare models crossed with harnesses (model-harness comparison report): model and harness effects separated; same weigh
 research	R-IDEA-30568	not-a-feature	RP-249	docs/lab/paper/assertionoutline.md:774:research:R-IDEA-30568	added	measure effect of unknown objective values on ranking (ranking unknowns report): unknown rate per pool and ranking chang
 research	R-IDEA-30583	not-a-feature	RP-249	docs/lab/paper/assertionoutline.md:1024	added	package study artifact with persistent identifier (paper artifact manifest): generated manifest has relative paths, comm
 research	R-IDEA-30613	not-a-feature	RP-249	docs/lab/paper/candidate-studies.md:520-523	added	add ai-planned scoped edit arm (study arm d): only the scope planner differs between arms c and d
@@ -2758,7 +2758,7 @@ research	R-IDEA-6242	not-a-feature	RP-257	docs/lab/reference/guides/provider-pri
 research	R-IDEA-6246	not-a-feature	RP-249	docs/lab/reference/guides/provider-privacy-notice.md:75-77:research:R-IDEA-6246	added	measure lm studio prompt logging on windows (lm studio privacy measurement): windows prompt-log behaviour recorded
 research	R-IDEA-6273	not-a-feature	RP-257	docs/lab/reference/guides/quickstart.md:12-13	added	capture round 4 studio screenshots (quickstart screenshots): screenshots captured for the round 4 screens
 research	R-IDEA-6308	not-a-feature	RP-257	docs/lab/reference/guides/troubleshooting.md:46-47:research:R-IDEA-6308	added	run installed package on clean windows vm (package launch record): package launches on a clean vm with the shipped runti
-research	R-IDEA-6390	not-a-feature	RP-250	docs/lab/reference/mcp/end-to-end.md:15,61-67	UNLINKED	record real claude desktop mcp session (mcp session record): handshake and tool session recorded as evidence
+research	R-IDEA-6390	not-a-feature	RP-250	docs/lab/reference/mcp/end-to-end.md:15,61-67:research:R-IDEA-6390#e5	added	record real claude desktop mcp session (mcp session record): handshake and tool session recorded as evidence
 research	R-IDEA-6594	not-a-feature	RP-257	docs/lab/design/orchestration/percussion-specialist.md:69-76:research:R-IDEA-6594	added	verify gm percussion table against official source (gm percussion key table): table checked against the official general
 research	R-IDEA-7009	not-a-feature	RP-249	docs/lab/paper/README.md:24-38:research:R-IDEA-7009	added	label manuscript paragraphs with evidence types (manuscript paragraphs): every paragraph carries an evidence label with 
 research	R-IDEA-7033	not-a-feature	RP-249	docs/lab/paper/deviations.md:209:research:R-IDEA-7033	added	recheck tool-safety fuzz overflow on release build (fuzz check record): release-build fuzz result recorded
@@ -2786,15 +2786,15 @@ research	R-IDEA-8049	not-a-feature	RP-249	docs/lab/research-review-audit/rc1-cor
 research	R-IDEA-8054	not-a-feature	RP-249	docs/lab/research-review-audit/rc1-supplement-spend-plan.md:126-133:research:R-IDEA-8054	added	add engine-seed realisation variance row (sensitivity row): seeds 6-10 reported as a separate sensitivity row
 research	R-IDEA-8056	not-a-feature	RP-250	docs/lab/research-review-audit/rev01-archive-reconciliation.md:68-100:research:R-IDEA-8056	added	back up archive files and record link hashes (source register): 22 files backed up, 11 hashes recorded, neto2026 resolve
 research	R-IDEA-8062	not-a-feature	RP-249	docs/lab/research-review-audit/rev04-x8-disclosure.md:296-305:research:R-IDEA-8062	added	report x8 re-measurement repair split (x8 report): new split reported beside the original as a new sample
-research	R-IDEA-8065	not-a-feature	RP-250	docs/lab/research-review-audit/rev09-manuscript-proposals.md:69-71	UNLINKED	write link reviews for unreviewed links (link review files): every counted link has a review
+research	R-IDEA-8065	not-a-feature	RP-250	docs/lab/research-review-audit/rev09-manuscript-proposals.md:69-71:research:R-IDEA-8065#e5	added	write link reviews for unreviewed links (link review files): every counted link has a review
 research	R-IDEA-8080	not-a-feature	RP-244	docs/lab/research-review-audit/rev12-metric-validity.md:447-475	linked	run metric-validity study on outside material (validity study report): known-groups and invariance evidence for each unt
 research	R-IDEA-8084	not-a-feature	RP-249	docs/lab/research-review-audit/rev12-metric-validity.md:469-470:research:R-IDEA-8084	added	test resistant metrics under strong optimiser (study report): resistance verdict holds under a strong optimiser
 research	R-IDEA-8085	not-a-feature	RP-249	docs/lab/research-review-audit/rev12-metric-validity.md:471-472:research:R-IDEA-8085	added	report per-metric reliability from seed variance (reliability report): reliability coefficient per metric across briefs
-research	R-IDEA-8091	not-a-feature	RP-249	docs/lab/research-review-audit/rev14-candidate-studies.md:79-95	UNLINKED	compare plan-then-compile with direct llm notes (study report): paired outcomes reported for both arms under the same ch
+research	R-IDEA-8091	not-a-feature	RP-249	docs/lab/research-review-audit/rev14-candidate-studies.md:79-95:research:R-IDEA-8091#e5	added	compare plan-then-compile with direct llm notes (study report): paired outcomes reported for both arms under the same ch
 research	R-IDEA-8092	not-a-feature	RP-249	docs/lab/research-review-audit/rev14-candidate-studies.md:96-112:research:R-IDEA-8092	added	decompose song variance into plan, seed, engine (study report): variance shares for plan, seed and engine reported
-research	R-IDEA-8093	not-a-feature	RP-249	docs/lab/research-review-audit/rev14-candidate-studies.md:113-129	UNLINKED	compare located repair with best-of-n resampling (study report): acceptance compared between repair and resampling arms
+research	R-IDEA-8093	not-a-feature	RP-249	docs/lab/research-review-audit/rev14-candidate-studies.md:113-129:research:R-IDEA-8093#e5	added	compare located repair with best-of-n resampling (study report): acceptance compared between repair and resampling arms
 research	R-IDEA-8094	not-a-feature	RP-249	docs/lab/research-review-audit/rev14-candidate-studies.md:130-147:research:R-IDEA-8094	added	compare no tools, supplied facts, interactive tools (study report): outcomes compared across the three grounding arms
-research	R-IDEA-8095	not-a-feature	RP-249	docs/lab/research-review-audit/rev14-candidate-studies.md:148-163	UNLINKED	compare role agents with one generalist agent (study report): cross-track misalignment and overlapping edits compared pe
+research	R-IDEA-8095	not-a-feature	RP-249	docs/lab/research-review-audit/rev14-candidate-studies.md:148-163:research:R-IDEA-8095#e5	added	compare role agents with one generalist agent (study report): cross-track misalignment and overlapping edits compared pe
 research	R-IDEA-8100	not-a-feature	RP-249	docs/lab/research-review-audit/rev14-new-study-protocol-draft.md:783-796:research:R-IDEA-8100	added	run volunteer blind keep/edit listening study (listening record): keep or edit judgements recorded blind with answer key
 research	R-IDEA-8102	not-a-feature	RP-250	docs/lab/research-review-audit/rev15-artifact-manifest.md:148-172:research:R-IDEA-8102	added	record licences for cited works and dependencies (licence register): every cited work, stub and provider term has a lice
 research	R-IDEA-8104	not-a-feature	RP-257	docs/lab/research-review-audit/rev15-fixture-scan.md:1-200:research:R-IDEA-8104	added	scan fixtures for secrets and local paths (fixture scan report): no secrets, absolute paths or user names in packaged fi
@@ -2888,7 +2888,7 @@ eng	RR18-0020	r	RP-201-addenda	docs/lab/engineering/steer.md:266:eng:RR18-0020	l
 eng	RR19-0018	r	RP-249	docs/lab/eng-support/opportunities-c.md:119-145:eng:RR19-0018	added	Under p(win) = 0.5 with a look after every pair up to 200, rejection <= 0.05 over 10,000 runs; fixed-n re-testing contro
 eng	RR19-0029	r	RP-173-addenda	docs/lab/eng-support/rp173-data.json:7455-7475:eng:RR19-0029	linked	A 10-section fixture with the chorus theme in 3 sections reports 0.3; imported MIDI with no motifs reports unknown with 
 eng	R-IDEA-8000	r	RP-255	docs/lab/research-review-audit/rev02-fixes-C01.md:3-26	linked	diff a claim JSON link against review-round17-rev02.json: any verdict field not reflected shows the fix missing
-eng	R-IDEA-8001	r	RP-188	docs/lab/research-review-audit/rev02-fixes-C01.md:27-33	UNLINKED	find a weak reason whose manuscript text still states the unnarrowed form
+eng	R-IDEA-8001	r	RP-188	docs/lab/research-review-audit/rev02-fixes-C01.md:27-33:eng:R-IDEA-8001#e5	added	find a weak reason whose manuscript text still states the unnarrowed form
 eng	R-IDEA-8002	r	RP-255	docs/lab/research-review-audit/lp1-copy-out-inputs.md:15-21:eng:R-IDEA-8002	linked	run mg_evidence listening-check on an LP1 folder: exit 0 with provenance naming the round8 build means met
 eng	R-IDEA-8003	r	RP-210	docs/lab/research-review-audit/t2-order.txt:1-98:eng:R-IDEA-8003	added	a T2 report with all 96 cells in the pre-logged order shows it done
 eng	R-IDEA-8004	r	RP-255	docs/lab/research-review-audit/money-wording-pass.md:3-45:eng:R-IDEA-8004	linked	grep the manuscript for a dollar sign: any hit shows it unmet
@@ -2898,7 +2898,7 @@ eng	R-IDEA-8007	r	RP-222-addenda	docs/lab/research-review-audit/repro-order-word
 eng	R-IDEA-8008	r	RP-255	docs/lab/research-review-audit/tr-x2-hashscope-proposals.md:14-51:eng:R-IDEA-8008	linked	manuscript.md:627 and :1722 already carry the notes
 eng	R-IDEA-8009	r	RP-255	docs/lab/research-review-audit/tr-x2-hashscope-proposals.md:53-60:eng:R-IDEA-8009	linked	rev13-reproduction-plan.md:90 now separates file sha256 from the Git blob
 eng	R-IDEA-8010	r	RP-255	docs/lab/research-review-audit/rev07-manuscript-edits.json:1-62:eng:R-IDEA-8010	linked	git grep 'closest work' in manuscript.md returns no unscoped hit
-eng	R-IDEA-8011	r	RP-244	docs/lab/research-review-audit/continuity-oracle-proposal.md:17-32	UNLINKED	an edited span that copies its neighbour reversed passes PCO and SJ: the copy guard must flag it
+eng	R-IDEA-8011	r	RP-244	docs/lab/research-review-audit/continuity-oracle-proposal.md:17-32:eng:R-IDEA-8011#e5	added	an edited span that copies its neighbour reversed passes PCO and SJ: the copy guard must flag it
 eng	R-IDEA-8013	r	RP-250	docs/lab/research-review-audit/design-gap-routes.md:121-249:eng:R-IDEA-8013	added	a D request with declared_context identical to the native C arm's context bytes would show the route exists
 eng	R-IDEA-8014	r	RP-250	docs/lab/research-review-audit/design-gap-routes.md:347-361:eng:R-IDEA-8014	added	a brief manifest listing base_plan sha256 compiled at the brief seed shows it met
 eng	R-IDEA-8015	r	RP-190	docs/lab/research-review-audit/h3-lock-literature.md:1-189:eng:R-IDEA-8015	added	a cited study that tests locks against instruction-only scope would settle H3's premise
@@ -2913,19 +2913,19 @@ eng	R-IDEA-8025	r	RP-255	docs/lab/research-review-audit/manuscript-tonight-revie
 eng	R-IDEA-8026	r	RP-255	docs/lab/research-review-audit/directness-disagreements.md:1-40:eng:R-IDEA-8026	linked	a link marked direct in a claim JSON but indirect in REV-02
 eng	R-IDEA-8029	r	RP-207	docs/lab/research-review-audit/midi-frozen-vs-optimised-draft.md:12-200:eng:R-IDEA-8029	added	a lane O closeout report comparing the two builds on the same briefs
 eng	R-IDEA-8030	r	RP-250	docs/lab/research-review-audit/midi-frozen-vs-optimised-draft.md:147:eng:R-IDEA-8030	added	grep the guide for a best-MIDI-files section
-eng	R-IDEA-8031	r	RP-210	docs/lab/research-review-audit/midi-lane-studies-protocol.md:16-200	UNLINKED	T1 and T2 reports under RP-210
+eng	R-IDEA-8031	r	RP-210	docs/lab/research-review-audit/midi-lane-studies-protocol.md:16-200:eng:R-IDEA-8031#e5	added	T1 and T2 reports under RP-210
 eng	R-IDEA-8034	r	RP-255	docs/lab/research-review-audit/midi-tooluse-evidence.md:1-200	linked	a trace record where a role loop staged a proposal would contradict the note
-eng	R-IDEA-8035	r	RP-190	docs/lab/research-review-audit/option3-400-proposal.md:1-700	UNLINKED	a registered protocol with arms B, C, S, W and S-nolock on one sealed brief set
+eng	R-IDEA-8035	r	RP-190	docs/lab/research-review-audit/option3-400-proposal.md:1-700:eng:R-IDEA-8035#e5	added	a registered protocol with arms B, C, S, W and S-nolock on one sealed brief set
 eng	R-IDEA-8036	r	RP-255	docs/lab/research-review-audit/option3-400-redteam.md:1-300:eng:R-IDEA-8036	linked	an RT finding with no disposition in the later revision
 eng	R-IDEA-8041	r	RP-188	docs/lab/research-review-audit/paper-package-manifest.md:1-320:eng:R-IDEA-8041	added	a package record listing 109 files with sidecars
 eng	R-IDEA-8042	r	RP-189	docs/lab/research-review-audit/paper-readme-draft.md:1-180:eng:R-IDEA-8042	added	README lists the 11 files and a locator table
-eng	R-IDEA-8043	r	RP-190	docs/lab/research-review-audit/r08-novelty-prep.md:1-230	UNLINKED	a prior work doing scoped LLM MIDI edits under locks with oracle-counted preservation would cut the novelty
-eng	R-IDEA-8045	r	RP-190	docs/lab/research-review-audit/r14-brief-authoring.md:30-480	UNLINKED	a sealed brief set in mg.study400.brief/1 with the seeded order
-eng	R-IDEA-8046	r	RP-245	docs/lab/research-review-audit/r14-corpus-licences.md:1-95	UNLINKED	fingerprint files for OpenEWLD and Mutopia under an untracked out/corpus
+eng	R-IDEA-8043	r	RP-190	docs/lab/research-review-audit/r08-novelty-prep.md:1-230:eng:R-IDEA-8043#e5	added	a prior work doing scoped LLM MIDI edits under locks with oracle-counted preservation would cut the novelty
+eng	R-IDEA-8045	r	RP-190	docs/lab/research-review-audit/r14-brief-authoring.md:30-480:eng:R-IDEA-8045#e5	added	a sealed brief set in mg.study400.brief/1 with the seeded order
+eng	R-IDEA-8046	r	RP-245	docs/lab/research-review-audit/r14-corpus-licences.md:1-95:eng:R-IDEA-8046#e5	added	fingerprint files for OpenEWLD and Mutopia under an untracked out/corpus
 eng	R-IDEA-8047	r	RP-244	docs/lab/research-review-audit/r8-key-profile-sources.md:144-185:eng:R-IDEA-8047	added	Krumhansl 1990 p.30 values differing from the oracle table
-eng	R-IDEA-8050	r	RP-192	docs/lab/research-review-audit/rc1-disclosure-register.md:1-300	UNLINKED	a filled sheet whose caveat codes differ from the register
+eng	R-IDEA-8050	r	RP-192	docs/lab/research-review-audit/rc1-disclosure-register.md:1-300:eng:R-IDEA-8050#e5	added	a filled sheet whose caveat codes differ from the register
 eng	R-IDEA-8051	r	RP-250	docs/lab/research-review-audit/rc1-fill-fixes.md:97-110:eng:R-IDEA-8051	added	compare TR 7.2 labels with rc1-fill-fixes.md section 4.1
-eng	R-IDEA-8053	r	RP-193	docs/lab/research-review-audit/rc1-supplement-spend-plan.md:1-215	UNLINKED	RP-193 report covering R-1..R-6 blocks
+eng	R-IDEA-8053	r	RP-193-addenda	docs/lab/research-review-audit/rc1-supplement-spend-plan.md:1-215:eng:R-IDEA-8053#e5	added	RP-193 report covering R-1..R-6 blocks
 eng	R-IDEA-8054	r	RP-249	docs/lab/research-review-audit/rc1-supplement-spend-plan.md:126-133:eng:R-IDEA-8054	added	a sensitivity row with seeds 6-10 in an RC1 report
 eng	R-IDEA-8055	r	RP-255	docs/lab/research-review-audit/register-identity-fixes.md:1-80	linked	FIGARO and Composer's Assistant rows show the corrected identity
 eng	R-IDEA-8056	r	RP-250	docs/lab/research-review-audit/rev01-archive-reconciliation.md:68-100:eng:R-IDEA-8056	added	sources records for the 11 links with cache_sha256 filled
@@ -2935,13 +2935,13 @@ eng	R-IDEA-8059	r	RP-255	docs/lab/research-review-audit/rev-status-2026-12-09.md
 eng	R-IDEA-8060	r	RP-255	docs/lab/research-review-audit/rev02-source-audit.md:1-195	linked	a counted link with no REV-02 verdict
 eng	R-IDEA-8061	r	RP-255	docs/lab/research-review-audit/rev04-x8-disclosure.md:1-310	linked	Table 7 rows with source cells naming the lost raw record
 eng	R-IDEA-8062	r	RP-250	docs/lab/research-review-audit/rev04-x8-disclosure.md:296-305:eng:R-IDEA-8062	added	a committed X8 re-measurement with a labelled repair-turn split
-eng	R-IDEA-8063	r	RP-188	docs/lab/research-review-audit/rev06-16-internal-paper-plan.md:1-470	UNLINKED	manuscript states the registered question is not answered here
+eng	R-IDEA-8063	r	RP-188	docs/lab/research-review-audit/rev06-16-internal-paper-plan.md:1-470:eng:R-IDEA-8063#e5	added	manuscript states the registered question is not answered here
 eng	R-IDEA-8064	r	RP-255	docs/lab/research-review-audit/rev09-evidence-separation.md:1-320	linked	a reason counted as direct in the manuscript but indirect in the matrix
-eng	R-IDEA-8065	r	RP-247	docs/lab/research-review-audit/rev09-manuscript-proposals.md:69-71	UNLINKED	validation report showing 0 links without review
+eng	R-IDEA-8065	r	RP-247	docs/lab/research-review-audit/rev09-manuscript-proposals.md:69-71:eng:R-IDEA-8065#e5	added	validation report showing 0 links without review
 eng	R-IDEA-8066	r	RP-255	docs/lab/research-review-audit/rev10-fidelity-and-oracles.md:45-190:eng:R-IDEA-8066	linked	an entry scored by product code with no caveat code
-eng	R-IDEA-8067	r	RP-190	docs/lab/research-review-audit/rev10-fidelity-and-oracles.md:192-345	UNLINKED	a protocol section listing oracles, controls and blind analysis
+eng	R-IDEA-8067	r	RP-190	docs/lab/research-review-audit/rev10-fidelity-and-oracles.md:192-345:eng:R-IDEA-8067#e5	added	a protocol section listing oracles, controls and blind analysis
 eng	R-IDEA-8077	r	RP-255	docs/lab/research-review-audit/rev10-round8-handoff.md:386-418	linked	an exported SMF containing chord-symbol text events would contradict the ruling
-eng	R-IDEA-8078	r	RP-192	docs/lab/research-review-audit/rev11-fill-sheets.md:1-1200	UNLINKED	a filled sheet value with no verified result file
+eng	R-IDEA-8078	r	RP-192	docs/lab/research-review-audit/rev11-fill-sheets.md:1-1200:eng:R-IDEA-8078#e5	added	a filled sheet value with no verified result file
 eng	R-IDEA-8080	r	RP-244	docs/lab/research-review-audit/rev12-metric-validity.md:447-475	linked	known-groups results for more than 8 registry metrics
 eng	R-IDEA-8081	r	RP-244	docs/lab/research-review-audit/rev12-metric-validity.md:454-456:eng:R-IDEA-8081	added	compare energy_arc_fit before and after an SMF round trip of one song
 eng	R-IDEA-8082	r	RP-244	docs/lab/research-review-audit/rev12-metric-validity.md:457-459:eng:R-IDEA-8082	added	accent_alignment velocity tolerance contradicted by its formula
@@ -2952,11 +2952,11 @@ eng	R-IDEA-8086	r	RP-255	docs/lab/research-review-audit/rev12-metric-validity.md
 eng	R-IDEA-8087	r	RP-255	docs/lab/research-review-audit/rev12-manuscript-proposals.md:1-103:eng:R-IDEA-8087	linked	R12-M1 text present in manuscript Section 3.7
 eng	R-IDEA-8088	r	RP-222-addenda	docs/lab/research-review-audit/rev13-reproduction-plan.md:1-350:eng:R-IDEA-8088	linked	a Linux A-L2 report on the stored outputs
 eng	R-IDEA-8090	r	RP-190	docs/lab/research-review-audit/rev13-status-2026-12-09.md:83-146:eng:R-IDEA-8090	added	protocol rev g section 15 names the three steps
-eng	R-IDEA-8091	r	RP-250	docs/lab/research-review-audit/rev14-candidate-studies.md:79-95	UNLINKED	an arm where the LLM writes notes directly, run on the same briefs
+eng	R-IDEA-8091	r	RP-250	docs/lab/research-review-audit/rev14-candidate-studies.md:79-95:eng:R-IDEA-8091#e5	added	an arm where the LLM writes notes directly, run on the same briefs
 eng	R-IDEA-8092	r	RP-250	docs/lab/research-review-audit/rev14-candidate-studies.md:96-112:eng:R-IDEA-8092	added	a variance decomposition table for plan, seed and engine
-eng	R-IDEA-8093	r	RP-250	docs/lab/research-review-audit/rev14-candidate-studies.md:113-129	UNLINKED	an equal-budget best-of-N arm beside located repair
+eng	R-IDEA-8093	r	RP-250	docs/lab/research-review-audit/rev14-candidate-studies.md:113-129:eng:R-IDEA-8093#e5	added	an equal-budget best-of-N arm beside located repair
 eng	R-IDEA-8094	r	RP-250	docs/lab/research-review-audit/rev14-candidate-studies.md:130-147:eng:R-IDEA-8094	added	a run with no tools vs supplied facts vs tools on the same briefs
-eng	R-IDEA-8095	r	RP-250	docs/lab/research-review-audit/rev14-candidate-studies.md:148-163	UNLINKED	a budget-matched single-agent arm with per-role token accounting
+eng	R-IDEA-8095	r	RP-250	docs/lab/research-review-audit/rev14-candidate-studies.md:148-163:eng:R-IDEA-8095#e5	added	a budget-matched single-agent arm with per-role token accounting
 eng	R-IDEA-8096	r	RP-250	docs/lab/research-review-audit/rev14-candidate-studies.md:182-194:eng:R-IDEA-8096	added	a reimport compare of a scripted DAW edit with exact comparator
 eng	R-IDEA-8097	r	RP-248	docs/lab/research-review-audit/rev14-candidate-studies.md:195-209:eng:R-IDEA-8097	added	a fault map listing every injected fault and the recovered state
 eng	R-IDEA-8098	r	RP-190	docs/lab/research-review-audit/rev14-new-study-protocol-draft.md:1-1080:eng:R-IDEA-8098	added	a registered protocol file with sha256
