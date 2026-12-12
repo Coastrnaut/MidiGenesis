@@ -698,6 +698,10 @@ add_test(NAME cli.r6_param_integrity COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FI
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_param_integrity" "-DLOG=${CMAKE_CURRENT_BINARY_DIR}/r6_param_integrity.log"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/r6_param_integrity.cmake")
 set_tests_properties(cli.r6_param_integrity PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_param_integrity: OK")
+# MG-1263: the opt-in density_level moves the contour strategies' note count in the set direction (preview and MGL).
+add_test(NAME cli.density_level_direction COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/density_level" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/density_level.cmake")
+set_tests_properties(cli.density_level_direction PROPERTIES PASS_REGULAR_EXPRESSION "density_level_direction: OK 6 strategies")
 
 # MG-894: `studio export --input PLAN --format mid` velocities rise strictly with section ENERGY on the hand-built grid
 # (tests/fixtures/mgl/energy); the exported means equal the core-compiled song (r6_energy_velocity_monotone_check smf).
