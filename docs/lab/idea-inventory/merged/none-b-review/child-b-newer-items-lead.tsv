@@ -1,0 +1,57 @@
+# lead newer-item check for the 55 Part B child b rows of receipt-v1.tsv, 2026-12-11: each child read against .autonomy/ledger.json MG-1000..MG-1224 (MG-994..999 are not allocated; MG-1201..1224 read from origin/records/g-r8-7 9cfb4d2f1, the rest from review/discovery 957e3803e), their R8Fnn-AC text in docs/lab/engineering/backlog.md Part B and specs/NNNN-mg-NNNN-*/spec.md where present; covered = an item in range specifies the observable and would fail the counterexample
+row	nearest_mg	coverage	reason
+R-IDEA-21010	MG-1054	covered	spec 1054 US4: form check on actual note extent gives form.truncated/extra_bars and form.required_role_missing against the brief (R8F13-AC04), independent of how the reply ended; older MG-678 (pass) also compares a normally ended plan with requested sections
+R-IDEA-43405	MG-1108	no	MG-1108 keeps the declared mode in plan-to-MGL realisation; no item in MG-994..1224 fixes the offline prompt-text key parser (P007/P008 stated key misread); MG-1054 US5 only covers a brief that states no key
+R-IDEA-22011	none	no	no item in range lets the musician choose or turn off the album order profile for sequencing; older MG-702 (pass) offers --order-profile and "no profile chosen" on the arc check command only; MG-1161 is a stage contract
+R-IDEA-22300	none	no	no item in range touches the reference-overlap screen report; nearest older MG-669 (pass, originality screen as a product command); MG-1041 only bundles an existing originality_screen file
+R-IDEA-22444	MG-1059	partial	R8F14-AC01 (spec 1059) rejects a planted outside-scope change under scoped regeneration and MG-1102 is an independent locked-material oracle; neither changes the commit-time section lock that compares the Section record, not the notes, for an agent envelope proposal
+R-IDEA-22508	none	no	no item in range; the bind check is MG-660 (pass: non-loopback bind raises a warning), so the child is likely already met before this range
+R-IDEA-43202	none	no	no item in range reports bar-copy share, longest exact repeat or consecutive copies; MG-1056 hook checks repetition inside 2-4 bar hooks only
+R-IDEA-44000	MG-1072	partial	MG-1072 (pending, R8F20-AC02; spec 1072 US1) collapses or marks variants with equal canonical events across seeds in the compose/variant path, not in the discovery-lab cycle report (older MG-255/MG-743); nothing says whether the seed changed output
+R-IDEA-43407	MG-1088	partial	DAW run manifests already carry smf_export_version (spec 1088 run directory); run-manifest rows with midi_sha256 for experiments are not given the export version by any item in range (MG-1219 is hash parity for CLI cells)
+R-IDEA-44002	none	no	no item in range prints raw semitones beside normalised lab bands
+R-IDEA-20702	none	no	no item in range flags harmony interference at draft promotion; MG-1059 stale-revision refusal is whole-proposal, not semantic interference
+R-IDEA-20712	none	no	no item in range writes MusicXML dynamics from velocities (MG-1041 is bundle staging and byte identity)
+R-IDEA-21204	MG-1062	no	R8F15-AC03 (MG-1062) checks motif identity from notes in context regeneration, but no item changes the within-song theme check that counts tagged notes
+R-IDEA-21304	MG-1064	partial	R8F18-AC03 (MG-1064) applies a velocity curve to accompaniment; no item makes an MGL section ENERGY a TO b ramp raise velocities
+R-IDEA-21403	MG-1041	partial	spec 1041 records engineVersion, build and compiler per export bundle (generation_settings.json); no item records a per-revision engine/build version in the workspace
+R-IDEA-22052	MG-1063	partial	R8F18-AC05 (spec 1063 US3) gives observable energy/space differences for the guided bass only; drum energy 0..0.5 and fractional density warning are not in range (older MG-653 pass)
+R-IDEA-22063	MG-1155	partial	MG-1155 fingerprints offered model metadata (limits, supported settings) next to the pinned model id; actual sampler values per call, weights checksum and runtime version are not recorded (lead step 2 keeps codex-wave-009:480 as b amend MG-1155 for this)
+R-IDEA-22336	none	no	same as row R-IDEA-20712: no MusicXML dynamics item in range
+R-IDEA-22424	none	no	no item in range on the originality screen report (detector, threshold, reference set); nearest older MG-669 (pass)
+R-IDEA-22436	MG-1059	partial	R8F14-AC03 (MG-1059) refuses a stale proposal with a rebase/regenerate path; it neither admits a disjoint proposal after re-check nor names the conflicting units
+R-IDEA-22500	none	no	no item in range keeps MusicXML chord member durations, doubled pitches or a percussion part
+R-IDEA-22526	MG-1062	no	as R-IDEA-21204: motif checks on notes exist only for context regeneration (R8F15-AC03); the within-song theme check is untouched
+R-IDEA-22537	none	no	no item in range adds an absolute shared-run rule to the overlap screen
+R-IDEA-22611	none	no	no item in range realises section TENSION or warns declared-not-realised; older MG-673 nearest
+CX008-0042|claude-ledger-crosswalk-codex.tsv:297	MG-1072	partial	MG-1072 (pending, R8F20-AC02; spec 1072 US1) collapses or marks variants with equal canonical events across seeds in the compose/variant path, not in the discovery-lab cycle report (older MG-255/MG-743)
+R-IDEA-21404	none	no	no item in range; nearest older MG-669 (pass)
+R-IDEA-22002	none	no	no item in range writes a text or copyright meta event in exported SMF (spec 1038 FR-009 forbids changing exported bytes); lead step 2 proposes the same behaviour as a child of CX013-0339
+R-IDEA-22303	none	no	no item in range screens references inside the diversity search
+R-IDEA-22501	MG-1038	covered	spec 1038 US1: same-pitch overlaps never vanish on export and the product rewrite report names every shortened note per track (R8F11-AC03)
+R-IDEA-22538	none	no	no item in range stores threshold, detector identity and reference label in the screen report
+R-IDEA-22612	MG-1054	covered	spec 1054 US2 (key verdict from the notes, declared key separate, R8F13-AC01) and US3 (tempo.mismatch and metre.mismatch against the brief target, located, R8F13-AC02)
+R-IDEA-22627	MG-1128	no	MG-1128 adds per-call granted max_tokens, turns and stop codes to result.json; no item in range records per-call wall time or time to first token (MG-1008 times builds and generation, not provider calls)
+R-IDEA-44117	MG-1072	partial	MG-1072 (pending, R8F20-AC02; spec 1072 US1) collapses or marks variants with equal canonical events across seeds in the compose/variant path, not in the discovery-lab cycle report (older MG-255/MG-743); nothing stops a duplicate fingerprint from consuming a lab evaluation
+R-IDEA-22054	MG-1144	partial	MG-1144 D2 (strict P+ flag) passes full issue code, path and message inside the fullsong window loop, but its spec keeps the repair turn codes-only and does not send the rejected plan text
+R-IDEA-22415	MG-1063	no	R8F18-AC05 covers bass energy/space only; generator density 0.4 vs 0.6 identical output (X3 truncation) is not addressed in range (older MG-653)
+R-IDEA-22514	MG-1079	partial	spec 1079 FR-007 (uncertain request never resent automatically) applies to the paid route of real_validation; the studio local plan path (ai.cpp requestPlan resend) is not in its files
+R-IDEA-43400	MG-1038	partial	spec 1038 keeps both overlapping notes on export with a report; preservation through decompile/import of an LLM plan (overlap_notes_dropped_total) is not asserted
+R-IDEA-43600	none	no	no item in range warns that a calibrated band was measured on whole arrangements (MG-1117 only moves the style-band sources file)
+R-IDEA-44200	MG-1072	partial	MG-1072 (pending, R8F20-AC02; spec 1072 US1) collapses or marks variants with equal canonical events across seeds in the compose/variant path, not in the discovery-lab cycle report (older MG-255/MG-743); no-effect seeds/params are not listed
+R-IDEA-43401	MG-1054	partial	spec 1054 US3 reports tempo.mismatch and metre.mismatch against the brief target as findings; compile output itself still reports nothing
+R-IDEA-21959	MG-1155	partial	MG-1155 fingerprints model metadata next to the pinned model id; no item compares the served model id in each response with the requested id and stops on mismatch
+R-IDEA-22031	MG-1162	partial	MG-1162 labels each reproduction leg with SHA, OS and toolchain and an exact/tolerance/unavailable outcome; no item asserts byte-identical chaotic-engine output across runtime-library builds
+R-IDEA-22056	MG-1059	partial	R8F14-AC01 keeps events outside a regenerated scope exact (and MG-1061 SC-001 outside-selection preservation); recompiling a whole plan after editing one cell is not covered
+R-IDEA-22330	MG-1059	partial	R8F14-AC01 rejects a planted outside-scope change for scoped regeneration; MG-1130 computes scope-check verdicts for the study kit; no item refuses an agent proposal commit whose declared scope misses a change
+R-IDEA-22518	none	no	no item in range; MG-671 (pass) applies the MCP guards to campaign and staged campaign, so the child is likely already met
+R-IDEA-22603	MG-1079	partial	as R-IDEA-22514: FR-007 no automatic resend covers the paid route only, not planWithFallback on the local plan path
+R-IDEA-20105	none	no	no item in range reports density truncation to a whole number (older MG-653 pass)
+R-IDEA-20707	none	no	no item in range asserts identical notes after a pure track or section rename
+R-IDEA-21960	MG-1079	partial	FR-001 reserves each paid request worst case before send; refusal of a request with no positive max_tokens is not named, and only the paid route is in scope
+R-IDEA-22007	MG-1059	partial	same as R-IDEA-22330
+R-IDEA-43403	MG-1043	partial	R8F30-AC03 (MG-1043) requires the real executable at the CLI boundary for kit operations; shipped CLI arms A0-A4 with stated-attribute adherence are not named
+R-IDEA-43801	MG-1072	partial	MG-1072 (pending, R8F20-AC02; spec 1072 US1) collapses or marks variants with equal canonical events across seeds in the compose/variant path, not in the discovery-lab cycle report (older MG-255/MG-743)
+R-IDEA-21200	none	no	no item in range derives a style band from a human corpus with its source reported
+R-IDEA-22009	none	no	no item in range lists dropped MusicXML tempo/key changes or unified chord durations
+CX008-0024|claude-ledger-crosswalk-codex.tsv:279	MG-1072	partial	MG-1072 (pending, R8F20-AC02; spec 1072 US1) collapses or marks variants with equal canonical events across seeds in the compose/variant path, not in the discovery-lab cycle report (older MG-255/MG-743)
