@@ -1,4 +1,0 @@
-{
-  "sources": [],
-  "rationale": "No external source needed: composition state is an internal immutable data model over the existing canonical score."
-}
