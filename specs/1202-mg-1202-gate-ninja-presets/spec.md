@@ -115,7 +115,8 @@ differing pins-digest line, or a missing property-check test fails with that dif
 
 ### Functional Requirements
 
-- **FR-001**: A gate run whose preset family differs from the host default family MUST record it as a top-level
+- **FR-001**: A gate run whose preset family differs from the host default family (`windows-msvc` on Windows,
+  `linux-gcc` elsewhere, as cmake/host_platform.cmake defines it) MUST record it as a top-level
   manifest key `preset_family` (string) placed right after `kind`; a run on the host default family MUST write the
   manifest with today's keys and order.
 - **FR-002**: Resuming a run MUST refuse, before any step, when the recorded family (`preset_family`, or the host
@@ -143,13 +144,13 @@ differing pins-digest line, or a missing property-check test fails with that dif
 - **FR-011**: The documentation MUST state that a Ninja gate is invoked from a checkout at the candidate commit (the
   gate's steps come from the invoking checkout), give the exact Ninja gate command and the parity command, and cite the
   G-R8-10 precondition.
+- **FR-012**: New CTests MUST cover FR-001..FR-009 and FR-013 with planted inputs (no real build), including a negative case for
+  each refusal and difference class.
 - **FR-013**: The recorded-gate check (`mg_repo_check gate-evidence`, CTest governance.gate_evidence) MUST accept a
   manifest that records `preset_family` `windows-msvc-ninja` when its required steps ran the matching
   `windows-msvc-ninja*` presets, matching its test logs against the `ctest -N` lists of the same-named VS presets (the
   test names are the same), and MUST report a finding for a manifest that records another family or whose Ninja-family
   steps ran VS presets. Manifests without the key are checked exactly as today.
-- **FR-012**: New CTests MUST cover FR-001..FR-009 and FR-013 with planted inputs (no real build), including a negative case for
-  each refusal and difference class.
 
 ### Key Entities
 
@@ -170,6 +171,8 @@ differing pins-digest line, or a missing property-check test fails with that dif
   test, revision mismatch, failed step, wrong family) makes the comparison fail: 7 of 7 negatives.
 - **SC-004**: Default-family manifests are unchanged: the existing manifest key-order test passes unmodified.
 - **SC-005**: Install and cpack step commands under the Ninja family name the VS family: 2 of 2.
+- **SC-006**: The recorded-gate check accepts a planted Ninja-family manifest with Ninja step commands and refuses 2 of 2
+  planted negatives (Ninja family with VS step commands; an unknown family).
 
 ## Assumptions
 
