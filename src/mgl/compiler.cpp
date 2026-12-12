@@ -823,6 +823,23 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
 }
 }  // namespace
 
+Result<midi::doc::BarScope> planCellBars(const Document& doc, const std::string& track, const std::string& section) {
+    using R = Result<midi::doc::BarScope>;
+    if (std::none_of(doc.tracks.begin(), doc.tracks.end(), [&](const TrackStmt& t) { return t.name == track; }))
+        return R::fail("smf.scope.unknown_cell", "the plan has no TRACK " + track);
+    const auto timeline = buildTimeline(doc);
+    if (!timeline.ok()) return R::fail(timeline.diagnostics.front().code, timeline.diagnostics.front().message);
+    int bar = 1;  // MGL bar of the section's first bar
+    for (const auto& s : doc.sections) {
+        if (s.name == section) {
+            const int first = timeline.timeline->scoreBar(bar) + 1;  // score bars count from 0, file bars from 1
+            return midi::doc::BarScope{track, first, first + s.bars - 1};
+        }
+        bar += s.bars;
+    }
+    return R::fail("smf.scope.unknown_cell", "the plan has no SECTION " + section);
+}
+
 RequestProjection toComposeRequest(const Document& doc, std::uint64_t seed) {
     RequestProjection out;
     auto& ds = out.diagnostics;
