@@ -8,6 +8,8 @@
 //   hook note (start, duration, pitch, velocity, channel) equal to the file; Undo restores the pre-proposal song.
 // - Stale: a proposal, then an unrelated edit through the document; Accept refused with the stale words, song unchanged,
 //   Make a new proposal offered.
+// - Stale harmony (MG-1623): a chord changed in the proposal's bars is named in the refusal; a chord outside them is not;
+//   no version is added by either refusal.
 // - Every panel control is reachable with Tab and named; 0 pointer events; no network object.
 // - Writes midigenesis.develop_idea_task/1 to MG_DEVELOP_IDEA_REPORT when set and re-reads it.
 #include "mg_test_main.h"
@@ -205,6 +207,7 @@ private slots:
     void staleAcceptRefused();  // first: its measured facts go into the developIdea task log
     void developIdea();
     void importRefusals();
+    void staleHarmonyNamed();
 };
 
 void TestDevelopIdeaTaskPath::developIdea() {
@@ -472,6 +475,47 @@ void TestDevelopIdeaTaskPath::staleAcceptRefused() {
     QVERIFY(press(panel->reproposeButton(), keys));
     QCOMPARE(panel->proposalState(), QStringLiteral("pending"));
     QCOMPARE(QString::fromStdString(panel->proposal()->baseToken), moved);
+}
+
+void TestDevelopIdeaTaskPath::staleHarmonyNamed() {
+    QTemporaryDir d, ws;
+    MainWindow w(opts(d, ws.path()));
+    showActive(w);
+    StudioDocument* doc = w.document();
+    auto setChord = [&](int bar, const char* symbol, int root) {
+        return doc->apply(QStringLiteral("chord"), [=](Composition& c) -> Status {
+            ChordEvent e;
+            e.start = c.timeMap.barToTick(bar);
+            e.duration = c.timeMap.ticksPerBar(bar);
+            e.symbol = symbol;
+            e.root = root;
+            e.pitchClasses = {root % 12, (root + 4) % 12, (root + 7) % 12};
+            std::erase_if(c.chords, [&](const ChordEvent& old) { return old.start == e.start; });
+            c.chords.push_back(e);
+            std::sort(c.chords.begin(), c.chords.end(), [](const ChordEvent& a, const ChordEvent& b) { return a.start < b.start; });
+            return okStatus();
+        });
+    };
+    QVERIFY(doc->apply(QStringLiteral("hook"), [](Composition& c) -> Status {
+        c = hookComposition();
+        return okStatus();
+    }));
+    for (int b = 0; b < 8; ++b) QVERIFY(setChord(b, "C", 0));
+    DevelopIdeaPanel* panel = w.studioShell()->developIdeaPanel();
+    auto refusal = [&](int bar) {  // one proposal over bars 1-4, one chord edit, one refused Accept
+        if (!panel->accompany() || !setChord(bar, "F", 5)) return QString();
+        const QString head = doc->revisionToken();
+        const auto versions = doc->historyEntries().size();
+        if (panel->acceptProposal() || panel->proposalState() != QStringLiteral("out_of_date")) return QString();
+        if (doc->revisionToken() != head || doc->historyEntries().size() != versions) return QString();
+        return panel->statusLabel()->text();
+    };
+    const QString inside = refusal(2);
+    QVERIFY2(inside.startsWith("Not accepted: the song changed after this proposal was made") &&
+                 inside.endsWith("The harmony under this part changed after it was prepared: chords bars 3."),
+             qPrintable(inside));
+    const QString outside = refusal(6);
+    QVERIFY2(outside.startsWith("Not accepted: the song changed") && !outside.contains("harmony"), qPrintable(outside));
 }
 
 MG_QTEST_MAIN(test_develop_idea_task_path, TestDevelopIdeaTaskPath)

@@ -12,6 +12,7 @@
 #include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/shell/develop_idea.h"
+#include "midigenesis/workspace/stale_edit.h"
 
 namespace mg::gui {
 
@@ -167,22 +168,28 @@ bool DevelopIdeaPanel::accompany() {
     return true;
 }
 
+void DevelopIdeaPanel::refuseOutOfDate(const edit::ScopedProposal& p) {
+    StudioDocument* doc = w_->document();
+    outOfDate_ = true;
+    if (doc->revisionToken().toStdString() == p.baseToken) (void)doc->followCommittedHead();  // another window made the change
+    std::string text = shell::staleMessage(p.baseToken, doc->revisionToken().toStdString()).value_or(std::string());
+    if (const auto harmony = ws::harmonyWarning(p.base, doc->comp(), p.scope.begin, p.scope.end); !harmony.empty()) text += " " + harmony;
+    status_->setText(QString::fromStdString(text));
+}
+
 bool DevelopIdeaPanel::acceptProposal() {
     const edit::ScopedProposal* p = proposal();
     if (!p || proposalState() != QStringLiteral("pending")) return false;
     StudioDocument* doc = w_->document();
-    const QString now = doc->revisionToken();
-    if (const auto stale = shell::staleMessage(p->baseToken, now.toStdString())) {
-        outOfDate_ = true;
-        status_->setText(QString::fromStdString(*stale));
+    if (doc->revisionToken().toStdString() != p->baseToken) {
+        refuseOutOfDate(*p);
         refresh();
         return false;
     }
     QString err;
     if (!doc->approve(p->result, QString::fromStdString(p->baseToken), tr("Add bass and drums"), &err)) {
         if (doc->lastErrorCode() == QStringLiteral("ws.service.stale")) {
-            outOfDate_ = true;
-            status_->setText(QString::fromStdString(*shell::staleMessage(p->baseToken, doc->revisionToken().toStdString())));
+            refuseOutOfDate(*p);
         } else {
             status_->setText(tr("Not accepted: %1. Nothing was changed.").arg(err));
         }

@@ -48,6 +48,7 @@ private slots:
     void panelRecreationKeepsSession();
     void reopenRestoresAndApprovesExactly();
     void restoredProposalStaleAfterEdit();
+    void staleHarmonyNamed();
 };
 
 void TestSessionWorkspace::panelRecreationKeepsSession() {
@@ -181,6 +182,62 @@ void TestSessionWorkspace::restoredProposalStaleAfterEdit() {
     QCOMPARE(asked, 2);
     waitIdle(svc2);
     QVERIFY(svc2.coordinator() != nullptr && !svc2.restoredRecord().has_value());
+}
+
+// MG-1623: chords rewritten after the session prepared its changes are named when a change of notes is approved, in the
+// running session and after a restore; nothing is applied. A title edit alone gives no harmony warning.
+void TestSessionWorkspace::staleHarmonyNamed() {
+    QTemporaryDir dir;
+    const QString words = QStringLiteral("The harmony under this part changed after it was prepared: chords bars");
+    // Approves every open change once; true when all are refused as stale and at least one names changed chords.
+    auto refusedAndNamed = [&](ComposerSessionService& svc, StudioDocument& doc, bool& named) {
+        const QString head = doc.revisionToken();
+        named = false;
+        const auto rows = svc.proposalRows();
+        for (int i = 0; i < static_cast<int>(rows.size()); ++i) {
+            if (!rows[static_cast<std::size_t>(i)].approvable) continue;
+            if (svc.approveRow(i) || !svc.statusText().contains("ws.service.stale")) return false;
+            named = named || svc.statusText().contains(words);
+        }
+        return doc.revisionToken() == head;
+    };
+    auto rewriteChords = [](Composition& c) -> Status {
+        for (auto& ch : c.chords) {
+            ch.symbol = "Eb";
+            ch.root = 3;
+            ch.pitchClasses = {3, 7, 10};
+        }
+        return c.chords.empty() ? Status::fail("test", "the fixture has no chords") : okStatus();
+    };
+    bool named = false;
+    {
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(dir.path()).ok());
+        ComposerSessionService svc(&doc);
+        svc.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+        QVERIFY(svc.startFromPlan({}));
+        waitIdle(svc);
+        if (svc.coordinator()->status() == orch::SessionStatus::AwaitingApproval) {
+            QVERIFY(svc.approveRow(firstApprovable(svc)));
+            waitIdle(svc);
+        }
+        QVERIFY2(firstApprovable(svc) >= 0, "fixture staged no change");
+        QVERIFY(doc.apply("title", [](Composition& c) {
+            c.title += " (edited)";
+            return okStatus();
+        }));
+        QVERIFY(refusedAndNamed(svc, doc, named));
+        QVERIFY(!named);
+        QVERIFY(doc.apply("chords", rewriteChords));
+        QVERIFY(refusedAndNamed(svc, doc, named));
+        QVERIFY(named);
+    }
+    StudioDocument doc2;
+    QVERIFY(doc2.attachWorkspace(dir.path()).ok());
+    ComposerSessionService svc2(&doc2);
+    QVERIFY(svc2.restoreFromWorkspace());
+    QVERIFY(refusedAndNamed(svc2, doc2, named));
+    QVERIFY(named);
 }
 
 MG_QTEST_MAIN(test_session_workspace, TestSessionWorkspace)

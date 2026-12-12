@@ -3,6 +3,7 @@
 // as one scoped proposal (shown in words: what changes, what is protected, which strategies), then accept, reject or
 // undo it. The window's document is the only writer: Accept goes through StudioDocument::approve with the proposal's
 // base token (a moved song is refused, nothing resent or merged); Undo runs the window's Undo command. Offline only.
+// MG-1623: a refused Accept also names the bars whose chords or key changed under the proposal (workspace/stale_edit.h).
 // Contract: specs/1075-mg-1075-develop-idea-task-path/contracts/develop-idea.md.
 #include <QWidget>
 #include <optional>
@@ -62,6 +63,7 @@ private:
     bool outOfDate_ = false;
     QString acceptedToken_;  // revision token right after the accepted commit (Undo is offered while it is current)
     std::uint64_t seed_ = 1;
+    void refuseOutOfDate(const edit::ScopedProposal& p);  // the refusal text with its MG-1623 harmony warning
     void refresh();
     void refreshTracks();
 };
