@@ -46,5 +46,5 @@ T001 -> T002; T003 -> T004; T005 -> T006; all before T009. MVP: all three storie
 - [X] T013 Say in `docs/lab/reference/evolution/mutation-catalog.md` that the first set is gone, what is refused, and that 2/2 songs vary differently (FR-012).
 - [X] T014 [US3] Write `tests/unit/test_mutation_recorded_songs.cpp` with ten operators and empty places for their hashes, failing while one is empty (FR-013), and add its row to `tests/test-audit.tsv`.
 - [ ] T015 Record the ten hashes at `c1d3f0447` with the command in the header of `tests/unit/test_mutation_recorded_songs.cpp`. Open: never from the code of this feature.
-- [ ] T016 Regenerate the pages and fingerprints of the tool list that name `evolve.refine_keep`.
+- [X] T016 Regenerate the tool list page, its fingerprints and the tool safety census (`tests/resources/generated/mcp/tool-catalog.md`, `tests/fixtures/mcp/interop/tools.catalog.txt`, `tests/cli/studio/toolsafety/census.golden.json`). Only `evolve.refine_keep` changes.
 - [ ] T017 Run `test_mcp_evolution`, `test_staged_campaign`, `test_mutation_recorded_songs` and the tests of T009. Run deferred to the final test run.
