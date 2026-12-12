@@ -271,8 +271,9 @@ if(_have_branch EQUAL 0)
     elseif(RESET_BRANCH)
         set(_branch_mode reset)
     else()
-        _slot_fail("agent_slot: branch ${BRANCH} has commits that ${BASE} does not contain; refusing to move it "
-                   "(pass -DRESET_BRANCH=ON to reset it to ${BASE})")
+        _slot_git(_ahead -C "${_root}" rev-list --count "${BASE}..refs/heads/${BRANCH}")
+        _slot_fail("agent_slot: branch ${BRANCH} has ${_ahead} commit(s) that ${BASE} does not contain; refusing to "
+                   "move it (pass -DRESET_BRANCH=ON to reset it to ${BASE})")
     endif()
 endif()
 

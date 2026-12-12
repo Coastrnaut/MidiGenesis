@@ -62,7 +62,7 @@ git_out("${R}" rm_before rev-parse refs/heads/feat/reset-me)
 state("${R}" 1 st_before)
 slot("${R}" rc o e SLOT=1 BRANCH=feat/reset-me NO_CONFIGURE=ON)
 check("NOT rc EQUAL 0" "MG-3441: an existing branch with an unmerged commit is refused without RESET_BRANCH")
-check("e MATCHES \"branch feat/reset-me has commits that main does not contain; refusing to move it\""
+check("e MATCHES \"branch feat/reset-me has 1 commit.s. that main does not contain\" AND e MATCHES \"RESET_BRANCH=ON\""
       "MG-3441: the refusal names the branch and RESET_BRANCH: [${e}]")
 git_out("${R}" rm_after rev-parse refs/heads/feat/reset-me)
 check("rm_after STREQUAL rm_before" "MG-3441: the refused branch keeps its commit (${rm_after})")
