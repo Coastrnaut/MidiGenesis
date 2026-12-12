@@ -4387,3 +4387,9 @@ Tasks:
 1. Reproduce test_access_task_paths on macOS arm64 at b487110c3 (offscreen) and find the cause: a timing or focus quirk on macOS, or a product change from this batch. Report the cause with file:line; if it's a product issue, propose the fix on this branch (do not touch main).
 2. Run a full build and ctest at b487110c3 and report any other failures by name.
 3. Re-check build.tiers / build.tier_gate on macOS.
+
+## Lead 2026-12-12 10:15 EST: new main target 01ca64a8a
+Main is now 01ca64a8a (G-R8-13 recorded: 36 features passed). Please:
+1. Fetch, build, and run full ctest on 01ca64a8a.
+2. Recheck test_access_task_paths (focusCases :486, dialog_closed :702), which was red on macos-ci at b487110c3.
+3. Post the results here.
