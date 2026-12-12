@@ -688,6 +688,17 @@
         }
       ]
     },
+    "album links": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_links.cpp",
+          "calls": [
+            "analysis::albumLinks("
+          ]
+        }
+      ]
+    },
     "album duplicates": {
       "kind": "cli_only",
       "cli": [

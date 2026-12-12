@@ -246,6 +246,7 @@ void addBuiltinCommands(Registry& r) {
     addMglCommands(r);       // MG-751
     addAlbumArcCommand(r);   // MG-702
     addAlbumMotifMapCommand(r);  // MG-703
+    addAlbumLinksCommand(r);  // MG-1234
     addAlbumDuplicatesCommand(r);  // MG-746
     addAlbumSequenceCommand(r);  // MG-765
     addAutoCommands(r);      // MG-767

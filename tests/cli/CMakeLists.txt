@@ -984,6 +984,17 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.studio_analyze_reports PROPERTIES PASS_REGULAR_EXPRESSION "studio_analyze_reports: OK" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-1234: `studio album links` on planted albums (above and within chance, held-out bible motif, not_measured, refusals,
+# byte-identical rerun); midigenesis_ws only, like the other album commands.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_album_links
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DALBUMS=${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_motif/fixtures" "-DSONGS=${MG_FIXTURE_DIR}/r6/main/songs"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_album_links"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/studio_album_links.cmake")
+    set_tests_properties(cli.studio_album_links PROPERTIES PASS_REGULAR_EXPRESSION "studio_album_links: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-746 (R6-102): `studio album duplicates` (flagged copy pair, clear with masked motif uses, too_few_songs, refusals,
 # byte-identical rerun, source check of the guard files); midigenesis_ws only.
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)

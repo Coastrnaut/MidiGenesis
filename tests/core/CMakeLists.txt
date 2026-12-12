@@ -101,7 +101,7 @@ endforeach()
 
 # MG-1264, MG-1270, MG-1233, MG-1234: bar repetition of leads, theme check, groove baselines and album links, planted known
 # answers and planted failures (Qt-free).
-foreach(_mg_analysis IN ITEMS lead_repetition theme_check groove_baseline)
+foreach(_mg_analysis IN ITEMS lead_repetition theme_check groove_baseline album_links)
     mg_test_program(mg_core_tests ${_mg_analysis}_check core_standalone/${_mg_analysis}_check.cpp)
     target_link_libraries(${_mg_analysis}_check PRIVATE mg_core)
     mg_apply_flags(${_mg_analysis}_check)
