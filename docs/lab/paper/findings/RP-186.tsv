@@ -1,0 +1,2 @@
+row_key	reader	source_path	lines	summary	subtype	rationale	reopen_if	analysis_question	would_change_if
+docs/lab/process/rp186-engineering-followup.md:3-10:research:R-IDEA-6023	research	docs/lab/process/rp186-engineering-followup.md	3-10	Repository layout: move non-public docs pages into docs/lab/reference and trim the public docs set	c-research	research or information finding	the record is shown to ask for new behaviour	Does this information-only finding still hold, and is it a missed MG ask?	the finding is shown to be a product ask or wrong

@@ -1,0 +1,4 @@
+# pin f91f77541; reader: claude e1-gap assign-1c job 5
+# method: git show f91f77541:<path> printed in consecutive line ranges of about 300 lines (lines over 2,000 chars folded at 2000: L1497, L1499), every line read; source-file reading only
+pin	path	blob	bytes	physical_lines	line_ranges_read	credit	ideas
+f91f77541	docs/lab/paper/evidence/literature/C08.json	2a4cb1633b5acd9713c3f6532ec297bbcb25c50a	192176	1597	1-300;301-600;601-900;901-1200;1201-1496;1497-1499;1500-1597	range-full:1-1597	L4 "bundle MusicXML export writes only the first tempo and one key ... a fix is planned" (also L1560) | L945 "reader fidelity is future work" (third-party MusicXML re-import) | L1432 "MidiGenesis would apply similar canonicalization to export roundtrips" | inference (not an ask): L945 also implies running checkMusicXmlStructure on package export
