@@ -23,7 +23,7 @@ because tests, scripts and frozen records read them by name. Do not move or rena
 
 ## How to read a claim: evidence labels
 
-Every paragraph of the manuscript carries one of these labels in its text.
+Paragraphs of the manuscript that state a result or a claim carry one of these labels where its absence could mislead.
 
 | Label | Meaning | It can say | It never says |
 |---|---|---|---|
@@ -33,6 +33,7 @@ Every paragraph of the manuscript carries one of these labels in its text.
 | **Literature** | Another work's finding, with a locator and its directness (direct or indirect). | reports, found, in [setting] | that it supports MidiGenesis |
 | **Post-hoc explanation** | A reason offered after the result was seen. | may explain, is consistent with | "because" as a fact |
 | **Untested hypothesis** | A claim no run has tested. | we expect, is untested, would be tested by | any result verb |
+| **Not run / not estimable** | A registered entry, arm or part did not run, or ran without the data its primary needs. | was not run (reason), was not estimable (reason) | "null", "no effect" |
 
 Registered entries keep their registered names, such as "primary" or "family". Those names are facts about the
 registration. Their RC1 results are still exploratory.

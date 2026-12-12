@@ -299,3 +299,4 @@ Q-R8-1).
   session before the 400 USD study). XC-21 done (Slot I). XC-22 done (items 70 to 72 added). XC-24 done (candidate-studies.md section 1.1.1). XC-25 done (rulings §201). XC-27: all 164 file paths cited in the two papers resolve,
   by path on main or research/paper, at the commit named beside them, or in the results repository; the rights part is left for the final read. **Left before sign-off (XC-29):** the owner's three answers, Slot K, the final
   read, and the README closeout record. The reproduction (XC-17, XC-19, XC-32) comes after it.
+- 2026-12-12 ~15:54 EST (research lead): **XC-20 and XC-27 done** (rulings §205, §208, §209). Left before XC-29: the owner's three answers and the final numbers of the README closeout record.

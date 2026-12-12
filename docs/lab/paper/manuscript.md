@@ -8,10 +8,10 @@ Recorded LLM-Written Plans". Repository: MidiGenesis (internal). Licence: MIT.
 **Status.** Internal report. It will not be submitted. It is not peer reviewed: every review of it was a simulated,
 AI-assisted pass. One team, one Windows host and no human participants. No listening result is reported here; no listening session was held, and none is planned before the 400 USD study (Section 6.4, Slot L). Everything from runs is
 exploratory and descriptive. By the owner's decision of 2026-12-09, RC1 is registered exploratory: its entries were registered and frozen before the runs, but the freeze and the runs were a dry run of the machinery and the MIDI production system, to develop a strategy for later research worth peer review. Registration fixes what ran and how it is analysed; it makes no result confirmatory. Studies started after the freeze are separate exploratory studies (Section 6.4). The registered primary question is not answered here. The later study planned under a 400
-USD hard cap (the "400 USD study") does not take it up either. It asks narrower questions about scoped regeneration
-under locks and about declared context (Section 10.3). It is the next study; its primary is not yet decided (Section 10.3). The 400 USD study is a draft (not registered, not sealed), planned as a pre-specified exploratory study on development briefs
-written by the project's research session (an AI agent), not on a withheld set, so it will make no confirmatory claim. A
-paid pilot of up to 28 USD comes first. Any further paid spending is planned, subject to the owner's funding decision: a
+USD hard cap (the "400 USD study") does not take it up either. Its latest draft asks a narrower question: whether typed musical
+tools help against the same plan-only workflow (Section 10.3). It is the next study. It is a draft (not registered, not sealed), the owner held it on
+2026-12-11, and no part of it has started. It is planned as a pre-specified exploratory study on briefs written by an AI agent session, so it will make no
+confirmatory claim. A paid pilot comes first. Any further paid spending is planned, subject to the owner's funding decision: a
 separate, dated owner decision on fixed arithmetic. It cites this report only as design rationale, never as evidence.
 Section 9 lists the claims this report does not make.
 
@@ -32,7 +32,7 @@ against one-shot plans designed to match its median cost (arm D), is exploratory
 This exploratory comparison did not show higher adherence for arm C (shift 0.000, 95% interval 0.000 to 0.500, Holm-adjusted
 p = 0.117, 30 briefs), which does not show that the arms are equal. Arm C always ran last, only its planning step is
 compared, failed cells count 0, and the score is mostly one check, whether the song is in the named key (Section 6, Slot G). The later 400 USD study asks a narrower question, on
-scoped regeneration and declared context; its primary is not yet decided (Section 10.3). The question this report
+typed musical tools against a plan-only workflow; it is a draft, not registered and not started (Section 10.3). The question this report
 does answer is descriptive: what one system's deterministic substrate did with plans it was given.
 
 In the open-source system MidiGenesis, a language model (Claude or a local Qwen) writes a song plan in a schema- and range-validated
@@ -94,8 +94,8 @@ design; they are not evidence that it works.
   advantages or disadvantages arise from combining general-purpose LLM agents, MGL and deterministic symbolic
   engines?" This report does not answer it. No arm compares plans with direct note writing, or models with each other,
   at a matched budget. The question stays open, with its wording unchanged. The later 400 USD study, which comes next, does not test it
-  either. Its written design asks about scoped regeneration under locks and declared context; its primary is not
-  yet decided (Section 10.3).
+  either. Its latest draft asks whether typed musical tools help against a plan-only workflow; it is not registered
+  and has not started (Section 10.3).
 - **Registered contrast reported in RC1 (exploratory).** The one contrast of roles against one-shot plans registered as a
   matched-budget contrast (paid supplement arm C against arm D) is part of RC1; it is reported in Section 6, Slot G. It does not
   turn the open question into an answered one. This exploratory comparison did not show higher adherence for arm C (shift 0.000, 95% interval 0.000 to 0.500, Holm-adjusted
@@ -160,7 +160,7 @@ changed under a control that should leave them unchanged (E64). 8 of 898 declare
 73 were not checked (E41). The parser rejected 4 generated sentences that the grammar allows (E49). The paid tool
 arm, with its registered bound of 2 tool turns, gave no accepted plan in 119 counted cells (Slot C).
 
-The scope is narrow by choice: no listening study with participants and no user study (the owner's own blind session is limited evidence, Section 6.4), no claim about musical quality, and no test of whether
+The scope is narrow by choice: no listening study with participants and no user study (the owner's own blind session was not held, Section 6.4), no claim about musical quality, and no test of whether
 plans beat direct note writing, whether roles or tools help, or how models compare (Sections 9 and 10).
 
 ### Contributions
@@ -246,7 +246,7 @@ them; technical report Section 2 gives that provenance, the repository gate and 
 ### 3.1 Architecture
 
 The core library (plan language, engines, analysis, evolution, export) is free of Qt and networking by design;
-provider transport and the MCP server live outside it. Every front end acts on one durable song workspace, the single
+provider transport and the MCP (Model Context Protocol) server live outside it. Every front end acts on one durable song workspace, the single
 authority for the score. In the AI song flow, a brief becomes plan-prompt text; the selected
 provider writes an MGL plan; the plan is validated, with one repair turn and then refusal (no silent offline
 fallback); seeded engines compile it; role tasks may stage proposals; and accepted changes are committed as new
@@ -355,7 +355,7 @@ minimised (Herremans and Sörensen 2013).
 
 A provider-neutral factory serves Claude through its official API and a local Qwen model through LM Studio on the
 loopback interface; model versions are recorded, not pinned, and recorded names can be aliases (pinned snapshots
-exist but the connect step did not use them at the pin; RC1 pinned its model by id, item 35; Abraham and Bucknall 2026 score how providers disclose post-deployment updates).
+exist but the connect step did not use them at the pin; RC1 pinned its model by id, deviation item 35; Abraham and Bucknall 2026 score how providers disclose post-deployment updates).
 The layer is designed for an offline default, recorded consent, a host allowlist, minimised payloads, redacted logs,
 caps on reserved spend (the money bound is an estimate and an overrun is recorded after the call), no automatic resend
 of an uncertain request by the application (at the pin the HTTP library below it could resend on HTTP/1.1, untested; the RC1 build sends the body only once) and no silent
@@ -492,7 +492,7 @@ all 46 frozen release files.
 21:09:26 EST to 2026-12-12 at 04:56:12 EST. The first eight offline starts that evening (E03, E04, E08, E15, E17,
 E31, E32, E52) refused themselves as `wrong_build`, and a second E15 start refused a `dirty_tree`; nothing was
 executed in them. The offline runs of record date from 2026-12-10 01:00:27 EST. E15, E06, E29, E41, E46 and E49 ran
-in one window without paid lines, 2026-12-12 from 00:36:50 to 04:55:49 EST. Engineering builds and tests overlapped
+in one window without paid lines (the "quiet window"), 2026-12-12 from 00:36:50 to 04:55:49 EST. Engineering builds and tests overlapped
 its E15 part, from 00:46 to 02:40 EST (item 65); before each later entry the operator log shows no compiler, build
 or test process. Most of the other offline entries ran while a paid lane was sending (Section 8.3, item 21), and engineering builds and tests ran in the same period (Section 8.3, item 4). The last request of any lane,
 RC1 or not, was sent on 2026-12-11 at 13:13:12 EST.
@@ -508,7 +508,7 @@ the log first gave a wrong reason for E15 (item 69). Sources: `rc1/offline/opera
 in the private results repository (commit 2dcf0545b); `closing-records-2026-12-12.md` at 2932ea03a;
 `research-review-audit/xc07-provenance.tsv` and `xc08-10-checks.md`.
 
-The pass record of the freeze feature was reopened and re-recorded the same evening, as a correction of the ledger
+The pass record of the freeze feature was reopened and re-recorded on the evening of 2026-12-09, as a correction of the ledger
 only. No frozen input, binary or registration changed.
 
 ### 4.3 Briefs and fixtures
@@ -600,34 +600,18 @@ that the margin rule can only lower, arm C admitted on measured cost, and the mo
 (the RC1 exploratory supplement, reported apart and never pooled) and 37 (the MIDI-lane reallocation, not evidence) were
 appended on main on 2026-12-09. Items 38-40 fix the planned reproduction route and its first order (item 70 later put the Linux step first): step W, a same-host
 recomputation on Windows, then Linux Track A on the same host, then the macOS A-ind leg on a second host of the same
-team (reproducibility statement). The Linux step began on 2026-12-12, none has been reviewed, and none of these items reports an RC1 result. Item 41 lets the next engineering round merge into the main branch once RP-031 stage 2, the paid supplement blocks R-1 to R-6
-and all 40 RC1 offline entries are recorded and research rules in writing that the last evidence line has ended, while the MIDI lane still runs. On 2026-12-10 the owner moved this start forward (PM session, about 13:20
-EST; the amendment in the repository's `CLAUDE.md`): consolidation into the main branch and its gates run beside the
-paid runs, pause in the quiet windows and never touch the frozen binary folder. Build and gate load beside offline
+team (reproducibility statement). The Linux step began on 2026-12-12, none has been reviewed, and none of these items reports an RC1 result. Item 41 allowed engineering merges into the main branch, from 2026-12-10 beside the paid runs (Table 11). Build and gate load beside offline
 entries is a limitation (Section 8.3, item 4). Evidence and reproduction use only the frozen commit, its binaries and
 the stored outputs. Item 42 runs the recorded-corpus entries as frozen, with no route to the regenerated corpus; their
-recorded-corpus parts are reported with a coverage table. Items 43 (T2), 44 (T1b) and 45 (RR) register three later
-exploratory studies on 2026-12-10, and item 48 a fourth, protocol O (the frozen build against an optimised build, with a
-tools-off pilot arm): none is an RC1 entry, none is pooled with RC1, and the MIDI-lane studies (T2, T1b, O) are "not
-evidence" by their own entries. Items 47 and 50 change only how two lines are sent, after the frozen build's dry-run gate
-refused each whole line before any send: RR-1 runs as one line per seed, and T1b line 2 as consecutive segments of about
-10 cells, with the same cells, settings, order, analysis and caps; item 50 also stops the lane-process check from
-counting lane O's binary. Item 51 records the P1 production lane on key 4 (Section 6.4). Item 52 discloses that the
-frozen runner runs E39's registered dependency closure as sub-runs, against its registered "no new CLI run"; E39-r2 was
-stopped before any E43 or E63 sub-run (Slot D). Items 53 and 54 follow up items 51 and 52: P1's funds rule as run and
-its 195.00 USD cap (raised later, item 64), and how E39 is rerun as a single entry over staged records and why E26 is not run (Slot D,
-Slot H). Items 46 and 49 each re-run one entry's analysis step alone on its recorded results, with no
-studio call and no spend: E32's on a corrected analysis build (Section 6.2, Slot E), and E44's unchanged on the frozen
-tool with the same 900 s bound (Slot D; one run only; a longer bound would be a new deviation, and no second rerun is
-made, rulings §79); each is reported beside the frozen record, never in its place. Protocol O and
-plan16k are described in Section 6.4.
+recorded-corpus parts are reported with a coverage table. Items 43-45, 47, 48, 50, 51 and 53
+concern only the later studies and production lanes of Section 6.4. None of these is an RC1 entry or pooled with RC1, and Table 11
+gives each item. Items 46, 49, 52 and 54 touch RC1 entries. Items 46 and 49 each re-run one entry's analysis step alone on
+its recorded results, with no studio call and no spend: E32's on a corrected analysis build (Section 6.2, Slot E), and
+E44's unchanged with the same 900 s bound (Slot D; one run only, rulings §79). Each is reported beside the frozen
+record, never in its place. Items 52 and 54 say how E39 was run and why E26 was not (Slots D and H).
 
-Items 55-63 (2026-12-10 and 2026-12-11) change only later lines, not RC1. Items 55, 57, 61 and 62 concern P1: a
-higher output limit from row 74, after 22 of 69 cells had failed, which splits P1 into two segments; a lower send
-floor; and two driver copies that accept named dry-run refusals. Items 56 and 58 fix the P5 and P2 lines on key 5,
-and items 59, 60 and 63 the add-on lines on the frozen ring (T1b pairs, P3 seeds and RR lines). Item 64 with its
-seven addenda records the host's unplanned restart on 2026-12-11 at 00:30:50 EST, the two later-line cells in flight
-then, their single reruns, the rule for billed and booked cost, and the end of the P1 and frozen-ring lines. Items
+Items 55-64 (2026-12-10 and 2026-12-11) change only later lines, not RC1 (Table 11). Item 64 also records the host's
+unplanned restart on 2026-12-11 at 00:30:50 EST; no RC1 line was running then. Items
 65 to 69 touch RC1 itself. Item 65: E15's fourth attempt is not run, because its evidence bundle could not be
 written. Item 66: the owner ended the experiments early, on 2026-12-12 at about 13:20 EST; no run was in flight, and
 no registered entry or analysis changed. Item 67: E52 is not run, because it had 10 clusters and its method needs at
@@ -1006,7 +990,7 @@ An offline result is used only after a per-run check that every recorded call na
 and program. This check stands in for a missing mutation test; it is not one. A p value or interval end that falls at a decision threshold is reported as such, with a higher-precision value
 beside it.
 
-For the paid lines whose route asks several roles, the text states how many role answers were cut at the token limit (rulings §186; here and below, "rulings §N" is section N of the research rulings file `docs/lab/research-review-audit/rulings-2026-12-10.md`, at 3d217dd64 on branch `research/paper`, which holds §1-§200; §1-§99 are unchanged from 5c8c3bcf6. "T6" is the T6 closeout, research's final review step at which these slots are filled, not the technical report's Table T6. MDE is the minimum detectable effect. OD-R8-1 is a recorded owner decision). An earlier suffix said that such songs may contain parts written by the offline generator because of the cuts. The count showed that this is wrong, so the suffix is withdrawn (Section 8.2, item 19).
+For the paid lines whose route asks several roles, the text states how many role answers were cut at the token limit (rulings §186; here and below, "rulings §N" is section N of the research rulings file `docs/lab/research-review-audit/rulings-2026-12-10.md`, at 15ae95786 on branch `research/paper`, which holds §1-§208; §1-§99 are as at 5c8c3bcf6, plus one dated correction note. "T6" is the T6 closeout, research's final review step at which these slots are filled, not the technical report's Table T6. MDE is the minimum detectable effect. OD-R8-1 is a recorded owner decision). An earlier suffix said that such songs may contain parts written by the offline generator because of the cuts. The count showed that this is wrong, so the suffix is withdrawn (Section 8.2, item 19).
 
 ### 6.2 Slots C-H
 
@@ -1077,7 +1061,7 @@ wire logs' charge basis, of which the research share is 368.330323 USD (rulings 
 wire log with a different file name, so earlier records show a lower total.
 
 *Early end.* The owner ended the experiments on 2026-12-12 at about 13:20 EST. No RC1 cell was cut off by it. Only
-units that had never started are not run for that reason: T2 blocks 7-24 (72 songs) and a later study, H1. Neither
+units that had never started are not run for that reason: T2 blocks 7-24 (72 songs) and the 400 USD study (H1 in the records). Neither
 is RC1 (item 66; rulings §174-§175).
 
 **Slot D. Product tests and censuses.** These 22 entries cannot raise a claim and have no registered p value; three of them (E41, E49, E64) narrow the wording of a reason. Three of them
@@ -1206,7 +1190,7 @@ corrected-build re-analysis of the same records (E32-r3-analysis, `envelope.json
 deviation and not a frozen-build result: mean recall per song 0.496 [0.282, 0.710] against the registered 0.8, raw p
 0.9963 (exploratory, unadjusted), n 24 songs, MDE 0.264, upper end of the false-flag rate 0.064. The registered
 criterion is not met. In one of the two folds the fitted threshold was "flag nothing". (3) A later exploratory rerun
-after the album-route fix: planned, no result. E32's conclusion rests on line 1.
+after the album-route fix has not run; it is a backlog item (Section 10.2, item 6). E32's conclusion rests on line 1.
 
 Secondary results are adjusted by Benjamini-Hochberg within each entry and stay exploratory; none is used here. The
 registration text names Holm for secondary results and the frozen registry names Benjamini-Hochberg; the registry
@@ -1244,6 +1228,7 @@ only which cells have a valid plan. Briefs with at least one valid plan: arm A 1
 - *Direction.* The registration says one-sided but names no direction. "C greater" was ruled on 2026-12-09, after the first six briefs had shown which
   plans were accepted and before any adherence value. The two-sided p values are 0.0006 (C against A) and 0.2344 (C against D).
 - *Plan ranking in R-5* has already run and is not repeated.
+
 *Results, filled on 2026-12-12* (full tables: `paper/v2/rp031-report-v2.md`).
 
 | Arm | Briefs with a value | Median adherence, all 30 briefs | Median, briefs with a value | Range | Median cost per brief, USD |
@@ -1259,14 +1244,14 @@ counted 0. Among the cells that gave a song at all five seeds it was 1.000 (13 c
 groups hold different briefs, so their medians are not compared. Arm R, the offline engine with no model, had a median of 1.000 at one seed. It is context only and part of no analysis.
 The final songs of arm C's route had the same median as its plans (1.000). This does not show that the edits changed nothing.
 
-**C against A (one plan, at most one repair call).** Counting every brief, adherence was higher for arm C's plans than for arm A's
+**C against A (one plan, at most one repair call).** *Exploratory association.* Counting every brief, adherence was higher for arm C's plans than for arm A's
 (Hodges-Lehmann shift 0.500, 95% bootstrap interval 0.100 to 0.500; one-sided exact Wilcoxon W+ = 157, raw p = 0.0003, Holm-adjusted p = 0.0006, m = 3; 30 briefs, of which 12 had no difference and were dropped by the test). Arm A had no accepted plan in 17 of 30 briefs and arm C in 2. After the five engine seeds, 17 cells of arm A
 and 2 of arm C count as failed. In the 11 briefs where both arms have a value, the shift was 0.000 (95% interval 0.000
 to 0.000; raw p = 1.0000, a sensitivity row outside the Holm family). Where both arms have a value, arm C's shift was not above 0. The difference
 over all briefs therefore comes from failed cells, not from closer following of the brief.
 Post hoc and descriptive: arm C scored higher in 16 briefs, lower in 2 and the same in 12, and in all 16 arm A had no accepted plan.
 
-**C against D (the highest ranked of ten plans, designed to match arm C's median cost).** Counting every brief, the test did not show higher adherence for arm C's plans than for the plan ranked first of
+**C against D (the highest ranked of ten plans, designed to match arm C's median cost).** *Exploratory association.* Counting every brief, the test did not show higher adherence for arm C's plans than for the plan ranked first of
 ten in arm D (Hodges-Lehmann shift 0.000, 95% bootstrap interval 0.000 to 0.500; one-sided exact Wilcoxon W+ = 40.5, raw p = 0.1172, Holm-adjusted p = 0.1172, m = 3; 30 briefs, of which 20 had no difference and were dropped by the test). This does not show that the arms are equal. For 30 briefs the detectable standardised shift was about 0.48 (80% power, one-sided alpha 0.05 before the Holm step).
 That figure depends only on the number of briefs. Only 10 briefs had a difference, so the test was less sensitive than it suggests.
 The measured median cost per brief was 0.579 USD for arm C and 0.682 USD for arm D, so the match is approximate. Arm C's
@@ -1279,7 +1264,7 @@ Post hoc and descriptive: arm C scored higher in 7 briefs, lower in 3 and the sa
 arm C's songs were read as the major key three semitones above the named tonic, which can be an error of the key estimate or of the plan.
 The p rests on few cells: if one more arm D value were 0, the raw p would lie between 0.049 and 0.090, depending on the brief.
 
-**C against B (tool loop, at most two tool turns).** Counting every brief, adherence was higher for arm C's plans than for arm B (Hodges-Lehmann shift 1.000, 95% bootstrap interval 0.600 to 1.000; one-sided exact Wilcoxon W+ = 351, raw p < 0.0001, Holm-adjusted p < 0.0001, m = 3; 30 briefs, of which 4 had no difference and were dropped by the test). Arm B gave no accepted plan in any of
+**C against B (tool loop, at most two tool turns).** *Exploratory association.* Counting every brief, adherence was higher for arm C's plans than for arm B (Hodges-Lehmann shift 1.000, 95% bootstrap interval 0.600 to 1.000; one-sided exact Wilcoxon W+ = 351, raw p < 0.0001, Holm-adjusted p < 0.0001, m = 3; 30 briefs, of which 4 had no difference and were dropped by the test). Arm B gave no accepted plan in any of
 its 30 cells, because each one stopped at the registered limit of two tool turns. Every arm B value is therefore 0, and the
 result shows only that arm B failed at that limit. It is no evidence against tools in general. There is no per-protocol row, because arm B has no value (rulings §20.7).
 
@@ -1354,7 +1339,8 @@ part not run is not counted as an exclusion unless registered as one.
 
 **Table 11.** Disclosures to report beside the RC1 slots (short summaries; `deviations.md` keeps the full text and approvals).
 Item 43's number was reserved in item 44, so the file order is 42, 44, 45, 43, 46; the table follows the item numbers. Item 24
-(the funding source of item 23's reruns) is cited by no entry and has no row:
+(the funding source of item 23's reruns) is cited by no entry and has no row. Words used in the table: a *lane* is a series of runs with its own order and spending rules; *key 1* to *key 5* are the
+project's five provider keys; the *frozen ring* is the lane that ran the frozen build; *room* is the money left under a cap:
 
 | Item | What must be said | Beside |
 |---|---|---|
@@ -1376,7 +1362,7 @@ Item 43's number was reserved in item 44, so the file order is 42, 44, 45, 43, 4
 | 38 | Reproduction, Track A redefined (owner-approved): a Linux build of the frozen commit (GCC or Clang preset, no patch) on the evidence PC under WSL2 re-derives the RC1 offline results from the saved inputs and stored outputs with zero paid calls, under tolerances fixed before any output; a same-host, cross-platform recomputation, never called an independent-host reproduction; adds no RC1 estimate | Reproducibility statement (planned reproduction order); SLOT I's sentence on which reproduction steps ran |
 | 39 | Reproduction, A-ind (owner-approved): the owner's Mac (macOS arm64), a separate computer, builds the frozen commit with no patch and re-derives the RC1 offline results with zero paid calls; labelled "independent host, cross-platform, same project team", not an independent-group reproduction; floating-point values compared under cross-architecture tolerances fixed before any output, counts, ids, labels, categories, signs and decisions exactly; a build that needs a patch makes the leg "not reproduced (platform patch needed)"; adds no RC1 estimate | Reproducibility statement (planned reproduction order); SLOT I's sentence on which reproduction steps ran |
 | 40 | Reproduction order Windows, then Linux, then macOS (owner-approved; changed by item 70, which puts the Linux step first): step W, a same-host recomputation with the frozen binaries requiring exact equality, comes first, is reported as a repeatability check and never as an independent reproduction, and is reviewed by research before the Linux leg starts; it replaces the earlier "Windows recompute check (diagnostic)" label; adds no RC1 estimate | Reproducibility statement (planned reproduction order); SLOT I's sentence on which reproduction steps ran |
-| 41 | The next engineering round may merge into the main branch, and gating may resume, once RP-031 stage 2, supplement blocks R-1 to R-6 and all 40 RC1 offline entries are recorded and research rules in writing that the last evidence line has ended, while the MIDI lane (item 37) still runs (owner-approved); no engineering build or gate writes into the frozen binary folder or runs in the quiet window, and reproduction (items 38-40) uses only the frozen commit, its binaries and the stored outputs, never the main branch; no evidence input changes. On 2026-12-10 the owner moved the start forward: consolidation into main and its gates run beside the paid runs, outside the quiet windows and never on the frozen binary folder (`CLAUDE.md` amendment, PM session about 13:20 EST; Section 8.3, item 4) | Reproducibility statement |
+| 41 | The next engineering round may merge into the main branch, and gating may resume, once RP-031 stage 2, supplement blocks R-1 to R-6 and all 40 RC1 offline entries are recorded and research rules in writing that the last evidence line has ended, while the MIDI lane (item 37) still runs (owner-approved); no engineering build or gate writes into the frozen binary folder or runs in the quiet window, and reproduction (items 38-40) uses only the frozen commit, its binaries and the stored outputs, never the main branch; no evidence input changes. On 2026-12-10 the owner moved the start forward: consolidation into main and its gates run beside the paid runs, outside the quiet windows and never on the frozen binary folder (owner amendment in `CLAUDE.md`, about 13:20 EST; Section 8.3, item 4) | Reproducibility statement |
 | 42 | The recorded-corpus entries ran as frozen, with no route to the regenerated corpus (item 23); their recorded-corpus parts are reported with the coverage table | E02, E04, E07, E13, E29, E44, E48, E56, E57, E58, E59 |
 | 43 | T2: a later MIDI-lane exploratory study on the unfrozen reserve build 8555d5e46; not evidence, not RC1, not pooled | Section 6.4 |
 | 44 | T1b: a later MIDI-lane exploratory study on the frozen bench (tool iterations 6 against 12); not evidence, not RC1, not pooled | Section 6.4 |
@@ -1401,9 +1387,9 @@ Item 43's number was reserved in item 44, so the file order is 42, 44, 45, 43, 4
 | 63 | P3: a driver copy accepts dry-run refusals for the cumulative cap, the research cap or the key's room under the 2.00 USD floor; a line halted by its cap is censored; not evidence, not RC1, not pooled | Section 6.4; SLOT K |
 | 64 | The host restarted at 00:30:50 EST on 2026-12-11 (operating-system update); two cells in flight (P1 row 175 and one P3 seed-33 cell) were booked, not billed, and each was rerun once as attempt 2. With its seven addenda: P3 seed 33 ran in two parts (45 and 15 cells); a P3 seed-34 cell refused for credit was rerun as the same cell; billed and booked cost are reported side by side; P1's cap was raised to 200.00 USD, and P1 ended at row 189, with later rows not run (funds); T1b pair 42 and one RR line were censored by caps, and the remaining add-on lines not run (funds). No RC1 entry or evidence line was running; not evidence, not RC1, not pooled | Section 6.4; SLOT K; Section 8.3, items 22 and 23 |
 | 65 | E15: the fourth attempt is not run; every step completed, then the evidence bundle could not be written (it needs a larger archive format than the frozen tool writes); engineering load overlapped the attempt from 00:46 to 02:40 EST on 2026-12-12 and is disclosed, not named as the cause | E15; SLOT D; SLOT H; SLOT J |
-| 66 | The owner ended the experiments early, on 2026-12-12 at about 13:20 EST; nothing was in flight and no cell was censored by it; only T2 blocks 7-24 (72 songs) and the unestablished H1 study are not run for that reason; registered entries and analyses are unchanged; the spend total in the item is superseded by the corrected totals (rulings §177) | SLOT A; SLOT C; SLOT H; SLOT K |
+| 66 | The owner ended the experiments early, on 2026-12-12 at about 13:20 EST; nothing was in flight and no cell was censored by it; only T2 blocks 7-24 (72 songs) and the 400 USD study (H1), which the owner had already held, are not run for that reason; registered entries and analyses are unchanged; the spend total in the item is superseded by the corrected totals (rulings §177) | SLOT A; SLOT C; SLOT H; SLOT K |
 | 67 | E52 was attempted and is not run: the registered guard found 10 clusters and the method needs at least 12; no rerun and no estimate; it keeps p = 1 in Holm | E52; SLOT E; SLOT H |
-| 68 | RP-031's arm R is a context-only reference and part of no analysis; it had not run when the item was written; it is to be produced offline from a copy of the frozen binary, shown as context and counted nowhere (rulings §177) | SLOT C; SLOT G |
+| 68 | RP-031's arm R is a context-only reference and part of no analysis; it had not run when the item was written; it was then produced offline from a copy of the frozen binary; it is shown as context in Slot G and counted nowhere (rulings §177, §200) | SLOT C; SLOT G |
 | 69 | E15: an appended line corrects the reason in the operator log from "runner timeout" to the bundle failure of item 65; E15 stays not run | E15; SLOT H |
 | 70 | Reproduction order changed by the owner on 2026-12-12 at about 14:25 EST: the Linux step (item 38) runs first; Windows (item 40) and macOS (item 39) stay owed; no patch, no paid call, tolerances and labels unchanged; written before any Linux leg started | Reproducibility statement (planned reproduction order) |
 | 71 | E44: item 49 gives 491 recorded calls; the run recorded 481. 491 is the sequence number of the last call, which also counts ten check and analysis lines; the outcome is unchanged (rulings §187) | E44; SLOT H |
@@ -1419,6 +1405,9 @@ cites them as design input only (Section 10.3). Paired intervals printed by the 
 phi numerator; Newcombe 1998) is given, it is recomputed from the same counts outside the RC1 code, labelled as that
 recomputation and placed beside the method-8 row; it does not replace it. Bootstrap intervals of shifts, medians, AUC and ICC use the same code as those of means, but their coverage was not checked. Cost is billed USD from the wire logs, with booked but not
 billed USD beside it.
+
+The list below gives each study's plan. Slot K says which estimates exist: only T1 and T2 have a stored primary result
+(rulings §205).
 
 - **T1** (protocol `research-review-audit/midi-lane-studies-protocol.md` Section 2, frozen at 0568fe356 on 2026-12-09
   with amendments A1 and A2 before the first T1 send; the same file holds T2's protocol, which item 43 cites; T1 has
@@ -1445,7 +1434,7 @@ billed USD beside it.
   while P1's room is at least 2.00 USD (rulings §89, §92; deviation items 51 and 53). P1's max_tokens was raised
   partway through by the owner (2026-12-10 ~17:41 EST, "Raise the token limit now"), so P1 is reported as two
   labelled segments, P1-a and P1-b, never pooled into one rate). P2 extends protocol O (O/O-min pairs, batches 01-03, 75 pairs; key 5; line cap 90.00 USD, item 58, which replaces the two batches and 60 USD first set in rulings §99); it is reported
-  apart from O and never pooled into O's primary (one labelled pooled sensitivity row only, §99). P3 runs RR with more seeds on key 3 (cap 60 USD). P5 is a 5 USD cost and API
+  apart from O and never pooled into O's primary (one labelled pooled sensitivity row only, §99). P3 ran RR with more seeds, on key 3 until a credit refusal moved one line to key 5 (cap 60 USD). P5 is a 5 USD cost and API
   pilot on key 5, a pricing input only, on the optimised build, so its costs may not hold for the frozen build. All
   four are exploratory production and cost records, not evidence and not RC1; they test no hypothesis and are never
   pooled with RC1 or with each other, and never with any study above except P2's one labelled pooled sensitivity row
@@ -1480,7 +1469,7 @@ How to read the table:
 | P1-a, production, output limit 8,192 | Rows 1-73 of 300 | 73 | 73: 48 songs, 25 plans cut off at the output limit | none | 58.44 (0) | None |
 | P1-b, production, output limit 16,384 | Rows 74-300 of 300 | 116 | 116 songs | 111 songs (rows 190-300) not run (funds) | 140.13 (0.12) | None |
 | P5, cost pilot | 6 songs and 1 API probe | 6 songs | 6 songs | The probe: no built program could run it | 3.80 (0) | None |
-| H1, the later 400 USD study | not registered | 0 | 0 | Never started: held by the owner on 2026-12-11, then the early end (item 66) | 0 (0) | None |
+| H1, the later 400 USD study | not registered | 0 | 0 | Never started: held by the owner on 2026-12-11, then the early end (item 66). It stays planned (Section 10.3) | 0 (0) | None |
 
 *Notes on the table.*
 
@@ -1503,7 +1492,7 @@ How to read the table:
 The closeout records count the role answers that were cut at the token limit (for example 89 in RR-3 and 84 in RR-5). Which
 of them were lost, and from which songs, was not traced in these studies (Section 8.2, item 19; rulings §186).
 
-**Owner listening (limited evidence).** The project owner may listen blind in one session of at most 60 minutes
+**Owner listening (planned, not held).** This is the plan as written; Slot L below says what became of it. The project owner was to listen blind in one session of at most 60 minutes
 (protocol O amendments O4 and O8; gated on the packet tool, Section 8.3 item 9): 20 frozen-against-optimised pairs of fixed 45 s excerpts, then a 10-excerpt garbage
 screen. Loudness is matched by RMS; integrated loudness is logged as a check only. One recorded seed draws the songs and
 a second sets the side, the order and the blind file codes. The answer key stays outside the listening folder until
@@ -1883,7 +1872,8 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
    ran in three segments, and two MIDI-lane songs ran inside its pause. Offline entries ran beside paid lines and
    development agents working on other branches, and from 2026-12-10 beside main-branch builds and gates outside the
    quiet windows (CLAUDE.md owner amendment, ~13:20 EST; item 41); timing entries were moved to a quiet window after
-   E15's third attempt timed out under load. The stopped E39-r2 attempt sub-ran E06 and E29, both quiet-window
+   E15's third attempt ended under load with a logged timeout; the real cause was the bundle failure that also ended the fourth
+   attempt (item 69; rulings §172). The stopped E39-r2 attempt sub-ran E06 and E29, both quiet-window
    entries, beside the paid lanes; those sub-runs are not records of either entry (rulings §94-§96).
 5. **Arms that do not differ as registered.** In E31, arms B and C realise the same songs and both carry a bible, so B
    equals C by construction; the registered shared-bible contrast cannot be produced. In the later O line, O changes
@@ -1892,11 +1882,11 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
 6. **One model id, one route per line.** Paid lines used one pinned model id (`claude-opus-5-5`, as listed on
    2026-12-09) and one route and template per line. Results may not hold for other models, versions, routes or
    effort settings.
-7. **The next study's endpoint is not settled.** An earlier draft of the 400 USD study used the share of eight-bar
+7. **The next study is not registered.** An earlier draft of the 400 USD study used the share of eight-bar
    windows accepted on the first attempt. That rate is computed by the product's own validator, which the tool arm
-   also calls, so it partly measures compliance with the grader. The study is a draft, not registered and not sealed
-   (Section 10.3); research's review proposes an endpoint scored on the exported MIDI by a check independent of the
-   product, under one equal resource ceiling for all arms. This is research's position, not an owner decision. RC1
+   also calls, so it partly measures compliance with the grader. The latest draft scores the exported MIDI with a check
+   independent of the product, under one equal resource ceiling for all arms. It is a draft, not registered and not
+   sealed (Section 10.3). RC1
    and the earlier pilots used the older, grader-based framing and cannot answer a complete-song question.
 
 **Measurement**
@@ -1988,8 +1978,8 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
 23. **Booked cost differs from billed cost, and a gap is unreconciled.** The spend ledger books worst cases, and the
     key ring and the share book failed results differently. We report billed cost from the wire logs, with
     booked-not-billed amounts beside it. The research, engineering and reserve shares exceed the key-ring total by
-    about 12.57 USD: about 4.20 is T2's 22 zero-token credit refusals, booked but never billed; about 6.40 USD is
-    still unexplained; and the remaining about 1.97 USD is unexplained too. It is reported as "unreconciled, under review", never as zero (rulings §62). The gaps per key in
+    about 12.57 USD: about 4.20 is T2's 22 zero-token credit refusals, booked but never billed; the other
+    about 8.37 USD is unexplained (two parts, about 6.40 and about 1.97 USD). It is reported as "unreconciled, under review", never as zero (rulings §62). The gaps per key in
     Section 8.2, item 20(j), compare the wire total with each key's ledger. They measure something else and do not contradict this figure (rulings §183).
 24. **Lost or overwritten attempts and false stops.** Earlier R-5 rank attempts wrote the same folders as the final
     run and were overwritten. R-3 had one 39 s false stop, and T2 one false stop with nothing sent; both came from
@@ -2070,11 +2060,11 @@ higher adherence, and it compares only the plan step, so it is not a test of rol
 21. That the later exploratory studies (T1, T1b, T2, RR, protocol O with its O-min pilot, plan16k) and the production
     and cost lanes P1, P2, P3 and P5 confirm, replicate as a
     test, or extend any RC1 result. They are separate studies and are never pooled with RC1.
-22. That the owner's blind listening is general listener evidence or a measure of musical quality. It is one listener's
-    counts from one session of at most 60 minutes.
+22. Any listening result. The owner's blind session was not held (Slot L); one listener's counts would not be general
+    listener evidence or a measure of musical quality.
 23. That E32's corrected-build re-analysis or its planned rerun is a frozen-build result. The run of record stays as
     recorded beside them.
-24. That the 400 USD study's primary is decided. The study is a draft, not registered and not sealed; its primary is being re-scoped toward typed musical tool access on full songs (Section 10.3).
+24. That the 400 USD study is registered or has any result. It is a draft, held by the owner on 2026-12-11 and not started (Section 10.3).
 25. That the registered reproduction check (E26) ran or supports any reproducibility claim. It was not run, for the
     reason given in Slot H.
 
@@ -2085,7 +2075,7 @@ The "400 USD study" is the later study named in the abstract. Technical report S
 ## 10. Open tests and the planned 400 USD study
 
 Sections 10.1 and 10.2 list tests this report could not run. The planned 400 USD study, as written, does not run these arms or reruns
-(Section 10.3). If its primary is re-scoped to typed musical tool access on full songs, it would add a tools-on against tools-off
+(Section 10.3). Its latest draft has a tools-on against tools-off
 contrast, which is not the tool-grounded diagnosis arm of Section 10.1. It scores its own endpoints on realised notes, which touches Section 10.2, item 3 only for its own
 briefs. The tests stay open for later work under a separate approval.
 
@@ -2104,7 +2094,7 @@ blocked.
 
 1. Run the blocked provider arms (direct notes, roles, tool-grounded diagnosis, model comparison) under a separately
    approved cap. Use matched budgets, several runs per cell, pinned model versions and the product's repair limit. The
-   400 USD study as written does not include them; the re-scoping under discussion (Section 10.3) would not add them either.
+   400 USD study does not include them (Section 10.3).
 2. Run the parts of Table 10 that RC1 did not cover (Section 5.9) under a new plan committed before the runs, and extend X6 and X7 to X8's recorded plans
    and to a random floor as outside reference groups.
 3. Score realised (not declared) attributes and the sections and chords a brief requests.
@@ -2118,6 +2108,14 @@ blocked.
 
 ### 10.3 Candidate questions
 
+**Status on 2026-12-12.** Families F1 and F2, the 28 USD pilot and the funding-trigger rule described in this
+subsection, its table included, belong to an earlier draft and are kept as a record. On 2026-12-10 the owner answered the open choices of a newer
+draft and confirmed that the old funding rule does not apply to it (rulings §107, §123). The newer draft
+(`research-review-audit/agents-1210b/b105/part-1-design-v7.1.md`) asks one question: on fresh briefs, does access to typed
+musical tools raise the share of songs that pass independent checks, against the same plan-only workflow under equal
+maximum resources? It is labelled exploratory and has its own pilot and funding rules. It is not registered. The owner held
+it on 2026-12-11, and it had not started when the experiments ended (item 66).
+
 The questions in this subsection are untested hypotheses. The design facts below describe a plan; no part of the study
 has run. The study is a draft: its design and primary are not registered and not sealed, and its primary is being
 reconsidered (below). What is sealed is only the funding-trigger rule (`research-review-audit/study400-funding-triggers.md`
@@ -2126,18 +2124,17 @@ No money is committed. The owner approved a cap of up to 28 USD for a
 paid pilot, to be spent only after budget activation (O17, the owner's separate budget activation in the readiness
 tracker, `candidate-studies.md` Section 7). The owner approved a staged plan with two families on one
 set of fresh briefs, then chose to run it as a pre-specified exploratory study on development briefs (2026-12-09). On 2026-12-10, after RC1 was declared a dry run,
-the owner steered the study toward typed musical tool access: whether the product's in-process song tools improve full MIDI songs. Research proposes,
+the owner steered the study toward typed musical tool access: whether the product's in-process song tools improve full MIDI songs. Research proposed,
 as a candidate single primary, tools against plan-only on full songs with the same model, briefs, budget and seeds,
-after the tool route's loop-limit failure is fixed and qualified in the next engineering round. This is not decided. No
-primary is sealed; any change is recorded in a dated amendment before any outcome is read or any study money is spent. Until then the F1 and F2 design
-below is the written design; if the change is made, F2's scoped-regeneration question becomes a secondary or a later
+after the tool route's loop-limit failure is fixed and qualified in the next engineering round. The newer draft follows this steer. No
+primary is registered; any change is recorded in a dated amendment before any outcome is read or any study money is spent. The F1 and F2 design
+below is the earlier draft; its scoped-regeneration question is left for a later
 study. The O-min pilot and the T1b and RR bench lines are design input only (Section 6.4). There
 is no withheld set. Every brief is written by the project's research session, an AI agent session (Claude Code) that
 also wrote the request templates. That agent is of the same model family as the model under test, so briefs and answers
 may share wording habits, and it wrote this report, knows the planned engineering backlog changes and will write the briefs
 knowing both; the direction of either effect is unknown. Before the freeze the briefs will be checked for overlap with RC1's tuning prompts, the
-product's prompt kit and the request templates, but not with RC1's holdout prompts, which nobody handles before its runs
-of record allow it. The session freezes the list by its sha256 before the free pilot A5 (the free engine-only pilot below) if the list is ready, and in any
+product's prompt kit and the request templates, but not with RC1's holdout prompts, which stay sealed. The session freezes the list by its sha256 before the free pilot A5 (the free engine-only pilot below) if the list is ready, and in any
 case before it reads any A5 output and before the first paid pilot call; the report gives the freeze date against A5.
 The list order comes from a hash of the frozen list. The author could compute that hash before freezing, so it could in
 principle have reworded briefs to change the order or which briefs fall inside n; nothing prevents this. F1 (CS-11)
@@ -2172,12 +2169,12 @@ nested in it, and endpoints would be measured on realised notes by an independen
 | CS-9 MIDI interoperability | Do exports read back identically through independent parsers and named applications, and which events are lost? | Candidate; 0 USD |
 | CS-10 Workspace integrity | Under crashes, stale revisions and concurrent edits, does the workspace refuse what it should, accept legal edits and recover every committed revision? | Candidate; 0 USD |
 | CS-11 Basic vs contextual regeneration | With identical locks and the same generator, does contextual regeneration do the requested edit better than basic lock-and-replace? | Family F1 (0 USD), exploratory, endpoint chosen after A5; paid arm D held until A5 and added last, by fixed rules |
-| CS-12 Tool use on full songs | With the same model, briefs, budget and seeds, do full songs made with the product's MCP tools meet more independently checked constraints than plan-only songs? | Proposed as the study's primary (owner's steer of 2026-12-10); not decided and not registered |
+| CS-12 Tool use on full songs | With the same model, briefs, budget and seeds, do full songs made with the product's MCP tools meet more independently checked constraints than plan-only songs? | Close to the question of the newer draft (status note above); not registered, not started |
 
 **Rejected designs.** The register rejects pooling RC1 with the new study or using RC1 effects as confirmatory evidence;
 choosing questions by RC1 p values or by attractive songs; reusing RC1 tuning or holdout prompts as evaluation briefs;
 counting seeds, files or repair turns as independent units; product metrics as primary endpoints without an independent
-checker; an LLM judge as the primary endpoint; human listening as a confirmatory primary (the owner's own blind listening, at most 60 minutes, is limited evidence reported apart, never a primary); an album study (about 45 USD
+checker; an LLM judge as the primary endpoint; human listening as a confirmatory primary (a later blind listening by the owner is a private check and is not cited); an album study (about 45 USD
 per album pair, so 10 album pairs, about 450 USD, exceed the cap); any design under 60 briefs; n above 150; a second paid study beside the
 chosen design; and using any outcome of the study itself to decide whether to fund its paid family, beyond the pilot's
 trigger values (cost, technical failure, the within-arm noise count T3 and the lock-refusal share T4; none is a contrast
@@ -2216,7 +2213,7 @@ same-machine repeatability. Technical report Section 11 gives the continuous-int
 the source of every counted link in the hashed working cache. The review and audit records cited here are named by commit. The planned documentation cut may remove them from
 the working tree; Git keeps them.
 
-**What is stored for RC1.** The private results repository holds, with sha256 lists that were checked at commit 7f0a854c2, the 46 frozen release files, the build record, the recorded calls and songs of the 35 offline entries with a result, the scripts that ran them, and the request logs, scores and statistics of RP-031. Two things are missing. For 29 offline entries the log does not name the outer script. The 71 paid lines of RP-031 have no program hash or key label per call; the program is known from its fixed path and from equal file checks before and after. The two scripts that ran stage 1's arm C are stored at commit 030eb1f09. From these files one number was derived again for each of 11 reason families, and the three RP-031 tests; all equal the stored results (`research-review-audit/record-trace.md`). The record lets the authors run each step again. It is not yet enough for an outsider, who has no access to it.
+**What is stored for RC1.** The private results repository holds, with sha256 lists that were checked at commit 7f0a854c2, the 46 frozen release files, the build record, the recorded calls and songs of the 35 offline entries that ended with a valid outcome (Slot C), the scripts that ran them, and the request logs, scores and statistics of RP-031. Two things are missing. For 29 offline entries the log does not name the outer script. The 71 paid lines of RP-031 have no program hash or key label per call; the program is known from its fixed path and from equal file checks before and after. The two scripts that ran stage 1's arm C are stored at commit 030eb1f09. From these files one number was derived again for each of 11 reason families, and the three RP-031 tests; all equal the stored results (`research-review-audit/record-trace.md`). The record lets the authors run each step again. It is not yet enough for an outsider, who has no access to it.
 
 **Planned reproduction order.** The RC1 build is not byte-reproducible: a rebuild of the same commit gave different bytes for 7 of 8 tool binaries (the T017 rebuild,
 `paper/v2/reproduction-rules.md:76`).
@@ -2258,8 +2255,7 @@ generated content, such as Article 50 of the EU AI Act, apply to plans and MIDI 
 which we give no legal view. Third, model-written motifs can carry
 melodies from the models' training data (Section 9). The genre profiles and metrics encode Western tonal idioms
 (Section 8), so defaults and metric guards can steer revisions toward them. We ran no study with participants. The
-project owner's own blind listening (one listener, at most 60 minutes, counts only; Section 6.4) is not a participant
-study and collects no third-party data.
+project owner's own blind listening session was not held (Section 6.4, Slot L).
 
 ## Statement on AI assistance
 
