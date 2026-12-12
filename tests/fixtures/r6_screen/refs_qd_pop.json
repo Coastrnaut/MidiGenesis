@@ -1,0 +1,6 @@
+{
+ "schema": "midigenesis.screen_references/1",
+ "sources": [
+  {"label": "pop", "provenance": "original", "file": "../mgl/genres/pop.mgl"}
+ ]
+}

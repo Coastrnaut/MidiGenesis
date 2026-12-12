@@ -25,8 +25,8 @@
 
 - [ ] T006 [US3] Pass references and policy through `labcmd::qd` (defaults keep existing callers) in include/midigenesis/evolution/lab_commands.h and src/evolution/lab_commands.cpp
 - [ ] T007 [US3] Expose the manifest loader as `loadScreenReferences` in src/cli/studio/studio_core.h and src/cli/studio/studio_screen.cpp; add `--references`, `--reference-policy` (`studio.usage.reference_policy`, exit 2) and the catalog schema to `lab qd` in src/cli/studio/studio_lab.cpp
-- [ ] T008 [P] [US3] Add tests/fixtures/r6_screen/refs_qd_unrelated.json (unrelated.mgl as the only source), refs_qd_bad.json (song.mgl with provenance "scraped") and a README line
-- [ ] T009 [US3] Add case `qd_reference` to tests/cli/studio/screen/screen_modes.cmake (refs.json: identical reruns, flagged not empty; exclude: no flagged id in final_set; unrelated: none flagged; bad policy and policy without references exit 2; refs_background_bad-style refused provenance via refs_qd_bad.json exits 5) and the foreach list in tests/cli/CMakeLists.txt
+- [ ] T008 [P] [US3] Add tests/fixtures/r6_screen/refs_qd_unrelated.json (unrelated.mgl as the only source), refs_qd_bad.json (song.mgl with provenance "scraped"), refs_qd_pop.json (the project-owned mgl/genres/pop.mgl, provenance original) and a README line
+- [ ] T009 [US3] Add case `qd_reference` to tests/cli/studio/screen/screen_modes.cmake (refs_qd_pop.json approving mgl/genres/pop.mgl, the searched song: identical reruns, flagged not empty; exclude: no flagged id in final_set; unrelated: none flagged; bad policy (studio.usage.params) and policy without references (studio.usage.reference_policy) exit 2; refs_background_bad-style refused provenance via refs_qd_bad.json exits 5) and the foreach list in tests/cli/CMakeLists.txt
 
 ## Phase 6: Polish
 

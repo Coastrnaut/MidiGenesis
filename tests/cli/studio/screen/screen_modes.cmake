@@ -11,10 +11,12 @@
 #               (share-only rule) but shared_run of at least 8 notes and 8 beats and run_hit true, outcome hit.
 #   passage   - MG-1244: quote_song.mgl against refs_long.json: identical reruns; the match's passage is located with
 #               song bars [3, 4] and reference bars [9, 10].
-#   qd_reference - MG-1245: `studio lab qd --song song.mgl --references refs.json`: identical reruns, a
-#               report.reference_screen with policy flag and at least one flagged candidate; --reference-policy exclude
-#               keeps no flagged id in final_set; refs_qd_unrelated.json flags none; without --references there is no
-#               reference_screen; a bad policy and a policy without references exit 2; refs_qd_bad.json exits 5.
+#   qd_reference - MG-1245: `studio lab qd --song mgl/genres/pop.mgl --references refs_qd_pop.json` (the song itself
+#               approved): identical reruns, a report.reference_screen with policy flag and at least one flagged
+#               candidate; --reference-policy exclude keeps no flagged id in final_set and counts them; refs_qd_unrelated.json
+#               flags none; without --references there is no reference_screen; a bad policy value (schema check,
+#               params/reference_policy) and a policy without references (studio.usage.reference_policy) exit 2;
+#               refs_qd_bad.json (refused provenance) exits 5.
 # Inputs: -DWS=<midigenesis_ws> -DFIXTURES=<tests/fixtures/r6_screen> -DWORK=<dir> -DCASE=<case>
 cmake_minimum_required(VERSION 3.25)
 
@@ -167,14 +169,14 @@ elseif(CASE STREQUAL "passage")
     endif()
 elseif(CASE STREQUAL "qd_reference")
     function(run_qd out_var rc_var)
-        execute_process(COMMAND "${WS}" studio lab qd --song "${FIXTURES}/song.mgl" --seed 3 --evaluations 16 ${ARGN} --json
+        execute_process(COMMAND "${WS}" studio lab qd --song "${FIXTURES}/../mgl/genres/pop.mgl" --seed 3 --evaluations 16 ${ARGN} --json
                         OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc)
         string(REPLACE "\r\n" "\n" _out "${_out}")
         set(${out_var} "${_out}" PARENT_SCOPE)
         set(${rc_var} "${_rc}" PARENT_SCOPE)
     endfunction()
-    run_qd(q1 rc1 --references "${FIXTURES}/refs.json")
-    run_qd(q2 rc2 --references "${FIXTURES}/refs.json")
+    run_qd(q1 rc1 --references "${FIXTURES}/refs_qd_pop.json")
+    run_qd(q2 rc2 --references "${FIXTURES}/refs_qd_pop.json")
     if(NOT rc1 EQUAL 0 OR NOT q1 STREQUAL q2)
         fail("qd_reference: exit ${rc1}, reruns identical? (${q1})")
     endif()
@@ -185,7 +187,7 @@ elseif(CASE STREQUAL "qd_reference")
     if(NOT _pol STREQUAL "flag" OR NOT _nf GREATER 0 OR NOT _ni EQUAL _nfs)
         fail("qd_reference: policy '${_pol}' flagged ${_nf} items ${_ni} final_set ${_nfs}")
     endif()
-    run_qd(qx rcx --references "${FIXTURES}/refs.json" --reference-policy exclude)
+    run_qd(qx rcx --references "${FIXTURES}/refs_qd_pop.json" --reference-policy exclude)
     string(JSON _xpol ERROR_VARIABLE _e GET "${qx}" result report reference_screen policy)
     string(JSON _xn ERROR_VARIABLE _e GET "${qx}" result report reference_screen excluded)
     string(JSON _xflagged ERROR_VARIABLE _e GET "${qx}" result report reference_screen flagged)
@@ -214,15 +216,16 @@ elseif(CASE STREQUAL "qd_reference")
     if(NOT rcn EQUAL 0 OR _rse STREQUAL "NOTFOUND")
         fail("qd_reference: without references exit ${rcn}, reference_screen present ('${_rse}')")
     endif()
-    run_qd(qb rcb --references "${FIXTURES}/refs.json" --reference-policy nosuch)
+    run_qd(qb rcb --references "${FIXTURES}/refs_qd_pop.json" --reference-policy nosuch)
     run_qd(qp rcp --reference-policy exclude)
     run_qd(qr rcr --references "${FIXTURES}/refs_qd_bad.json")
     if(NOT rcb EQUAL 2 OR NOT rcp EQUAL 2 OR NOT rcr EQUAL 5)
         fail("qd_reference errors: bad policy ${rcb}, policy without references ${rcp}, refused provenance ${rcr}")
     endif()
-    string(FIND "${qb}" "studio.usage.reference_policy" _code)
-    if(_code EQUAL -1)
-        fail("qd_reference: bad policy does not name studio.usage.reference_policy (${qb})")
+    string(FIND "${qb}" "params/reference_policy" _code)
+    string(FIND "${qp}" "studio.usage.reference_policy" _code2)
+    if(_code EQUAL -1 OR _code2 EQUAL -1)
+        fail("qd_reference: bad policy (${qb}) or policy without references (${qp}) not named")
     endif()
 else()
     fail("unknown case '${CASE}'")

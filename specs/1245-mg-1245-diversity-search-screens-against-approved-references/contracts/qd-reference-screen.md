@@ -6,7 +6,7 @@ report carries `reference_screen` (data-model.md); a reference refused by the sc
 
 CLI: `studio lab qd --song S [--references MANIFEST] [--reference-policy flag|exclude]`.
 - `--references`: the MG-669 manifest (`midigenesis.screen_references/1`); sources only.
-- `--reference-policy` other than flag|exclude, or given without `--references`: `studio.usage.reference_policy`
+- `--reference-policy` other than flag|exclude: refused by the command schema (`studio.usage.params`, naming `params/reference_policy`); given without `--references`: `studio.usage.reference_policy`
   (exit 2).
 - Manifest errors map as in `studio screen` (parse 3 / usage 2 / io 4); a refused provenance exits 5.
 - Without `--references` the output is unchanged.

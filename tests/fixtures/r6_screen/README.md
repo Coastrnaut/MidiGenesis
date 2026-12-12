@@ -15,4 +15,4 @@ semitones higher between low quarter notes, so the share of the reference is sma
 
 MG-1245 (diversity search screen): `refs_qd_unrelated.json` lists only the unrelated melody, so a search from
 `song.mgl` flags nothing; `refs_qd_bad.json` lists `song.mgl` with the refused provenance `scraped`, so `studio lab qd
---references` stops with exit 5 before the search. `refs.json` (the song itself approved) flags the near copies.
+--references` stops with exit 5 before the search. `refs_qd_pop.json` approves the project-owned `../mgl/genres/pop.mgl`, so a search from that song flags its near copies.
