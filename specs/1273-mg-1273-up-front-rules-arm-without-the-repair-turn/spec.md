@@ -15,6 +15,14 @@ repair turn: the first request asks for a plan, and only a failed plan gets a se
 fair test of "is the repair turn worth it" needs a second arm that gives the model the same rules in the first request
 and never repairs. If the two arms state the rules differently, the comparison measures the wording, not the turn.
 
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: Does today's repair turn already carry the full rule list? → A: No: it carries the failed checks, their hints and a lint report of the failing plan, not the whole rule set. So the repair arm's repair request adds the full rule block after that content; its first request stays today's request byte for byte (FR-002).
+- Q: Which judgement decides that a first reply failed, so the repair arm repairs? → A: The planner's own plan check (the same check today's planner uses); the arm only decides whether a second turn is allowed.
+- Q: Where does the upfront arm put the rule block? → A: At the end of the first user turn, after the planner's own text, under the same marker line, so the read-back compares like with like (FR-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Plan both arms with identical rule text (Priority: P1)
