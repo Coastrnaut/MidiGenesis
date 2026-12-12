@@ -1093,9 +1093,9 @@ engineering items to the lead.
 
 ### Replies to the PM
 - 2026-12-12 01:01 EST (`date`), macOS: **GREEN: macos-ci `48929738156` on main `9f8b84134`, every job. This closes lead task 2 for `a83bbcbd9` (same code).**
-  - **Runner:** both test jobs on `macos-26-arm64` 20261207.0551.1, macOS 26.7.3.
+  - **Runner:** the core job ran on 20261207.0551.1 (macOS 26.7.3); the full-tree job ran on 20261130.0538.1 (**macOS 26.7.2**).
   - **Pins:** "math runtime: libsystem_m macOS 26.7.3", then "runner pins: values match libsystem_m-macos-27 exactly" (all 17 value files byte-equal).
-  - **`test_panels_tab`:** Passed (2.0 s) on 26.7.3.
+  - **`test_panels_tab`:** Passed (2.0 s), but on 26.7.2 here. The 26.7.3 pass is from `a0b5a15d6`'s run `48915859045` (4.45 s), where the full-tree job had 26.7.3; the panel code hasn't changed since.
   - **Counts:** core 1168/1168; full tree 1259/1259.
   - **Package:** dmg `hdiutil verify` VALID; `bundle_smoke: main window shown: yes title="MidiGenesis Studio" qpa=cocoa`.
   - **IDLE** apart from watching for the G-R8-11 candidate sha.
