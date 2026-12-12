@@ -57,7 +57,7 @@ Autonomous run: each answer is the recommended reversible default.
   refused with `bundle.interrupted`, and the message names every such folder and says how to continue.
 - Q: How is a second export at the same moment kept from "recovering" a replace that is still running? → A: Both moves,
   and every decision to put a bundle back, happen while holding one lock per parent folder that the system releases when
-  its holder ends. The second export waits up to 30 s, then refuses with `bundle.busy` and changes nothing.
+  its holder ends. The second export waits up to 30 s (the Studio 2 s), then refuses with `bundle.busy` and changes nothing.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -195,7 +195,7 @@ identity contract.
 - **FR-010**: When several previous folders of ours exist, or the only one is incomplete, and the target is missing, the
   export MUST change nothing, MUST return `bundle.interrupted` and MUST name every such folder in the message.
 - **FR-011**: Both moves of a replace and every decision of FR-009 and FR-010 MUST happen under one lock per parent folder,
-  released by the system when its holder ends. A second export that cannot get it within 30 s MUST return
+  released by the system when its holder ends. A second export that cannot get it within 30 s (the Studio: 2 s) MUST return
   `bundle.busy` and change nothing. Where the lock cannot reach (another computer or another user on a shared folder),
   the moves themselves MUST still never mix two bundles or lose one.
 - **FR-012**: Every file of a bundle MUST come from the one revision handed to the export.
