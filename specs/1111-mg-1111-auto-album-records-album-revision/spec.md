@@ -138,8 +138,12 @@ without it (older recordings), and grades both the same.
 - **SC-002**: After the seam-1-2 scripted run, t2's album branch is the accepted repair branch.
 - **SC-003**: The existing album-loop tests (`core.r6_auto_album_loop`, `core.r6_auto_album_locality`,
   `cli.r6_auto_album`, `cli.r6_studio_c57_e32_routes`) pass, with the core loop's rerun equality unchanged.
-- **SC-004**: The E32 replay accepts step lists with and without the album step and grades them the same
-  (`evidence.e32*` tests and the new replay case); `^(governance|docs)\.` passes.
+- **SC-004**: The E32 replay accepts step lists with and without the album step and grades them the same: new block
+  E32-070..E32-072 of `research.r6_e32` (tests/r6/e32/test_e32.cpp) plants album calls into the built part-2 case
+  (E32-070 result equal to the case without them, E32-071 a refused album call is excluded as `<unit>|album` and changes
+  nothing else in the grade, E32-072 an album call out of place is refused as a step-list mismatch); the E32 equivalence
+  test `research.r7_equiv_e32` (its simulator answers `album check`; argv compared without the new album calls) and
+  passes.
 
 ## Assumptions
 
