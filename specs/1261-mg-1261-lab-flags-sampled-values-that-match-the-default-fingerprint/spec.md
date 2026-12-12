@@ -11,6 +11,21 @@ lab/candidate output flags a sampled parameter value that yields the same finger
 ambient_pulse energy 0.6998 vs 0.7 sharing fingerprint f9413db5 is flagged no_effect [pass: c03 replay fixture / fail:
 no flag]. Nearest passed: MG-653.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Should the flag change the cycle's counts of valid candidates or remove flagged rows from the ranked tables? →
+  A: No. Flagged candidates stay valid and ranked; the flag and a `noEffect` count are added beside them (removing them
+  would change ranks and break reproduction of promotions).
+- Q: Do the Markdown candidate tables mark flagged rows? → A: No; a separate section lists them, so the existing table
+  columns stay stable. The JSON carries the flag on the candidate.
+- Q: What is the AC fixture exactly? → A: The c03 brief replayed by the check (`docs/lab/cycles/c03_drums_electronic/brief.json`);
+  the expected flagged pairs (-002 against -000, -003 against -001) are the c03 candidates whose recorded fingerprints
+  already coincide in the committed report.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are researchers reading a lab cycle report: a sampled parameter value that produces exactly the same notes as
