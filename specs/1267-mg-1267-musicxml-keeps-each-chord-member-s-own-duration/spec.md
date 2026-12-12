@@ -1,131 +1,96 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: MusicXML keeps each chord member's own duration
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1266-1269-musicxml`
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-1267: MusicXML export keeps each chord member's own duration (voices) instead of
+notating the onset group at its longest length. AC-1: A chord with a half and a quarter note exports two voices with
+their own durations and no chord_duration drop. [pass: planted chord / fail: longest-length notation]. Source PG-43;
+nearest MG-648, MG-102."
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Notes that start together keep their own lengths in the score (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person exports a song to MusicXML (`score.musicxml` in the package, or `studio export --format musicxml`) and opens it
+in a notation program. A track has notes that start together but end at different times, for example a held half note
+under a quarter note. Today the score notates the whole group at the longest length, so the quarter note reads as a half
+note, and the export report lists a `chord_duration` change. After this feature each length is kept: the notes of the
+longest length stay in the part's first voice exactly as before, and each shorter length is written in its own further
+voice of the same part, so the score shows both lengths and the export report no longer lists a `chord_duration` item.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: it is the whole feature; wrong note lengths in the score are a silent musical error for anyone
+reading or printing the export.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: export a planted song with one onset holding a half note and a quarter note and read the score
+back; `core.musicxml_voices`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a track with a half note (C4) and a quarter note (E4) starting together on beat 1, **When** the song is
+   exported to MusicXML, **Then** the part holds C4 as a half note in voice 1 and E4 as a quarter note in voice 2 of the
+   same measure, and the export report has no `chord_duration` item.
+2. **Given** a song in which every onset's notes share one length, **When** it is exported, **Then** the score is
+   byte-identical to the score the exporter wrote before this feature (no voice 2, no `<backup>`).
+3. **Given** a voice-2 note that is held across a bar line, **When** it is exported, **Then** it is tied across the bar
+   in voice 2 with its full length.
+4. **Given** a chord with three different lengths at one onset, **When** it is exported, **Then** it is written in three
+   voices (longest in voice 1, then each shorter length in its own voice, longer before shorter).
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A shorter note that would still sound when the next onset of the track starts is clipped at that onset, as voice 1
+  already is (the existing `overlap_truncated` rule and report item stay unchanged).
+- Lengths are compared after the existing quantization to 1/32 notes; two notes whose quantized lengths are equal stay
+  one chord in one voice.
+- A measure in which an extra voice has no note gets no entry for that voice (the voice is written only in measures
+  where it sounds); gaps inside a measure are skipped with forward moves, not written as rests.
+- The score's structure check (the `musicxmlStructure` block of the export report) and the MusicXML 4.0 schema validation keep passing with the
+  extra voices.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The MusicXML export MUST notate each note of an onset group at its own quantized length. Notes of the
+  longest length at an onset form voice 1 (the existing notation); each shorter length forms one further voice,
+  numbered 2, 3, ... from longer to shorter.
+- **FR-002**: Every further voice of a measure MUST be written after voice 1 of that measure, preceded by a move back to
+  the start of the measure, with forward moves over its silent spans and ties for notes crossing a bar line.
+- **FR-003**: A further-voice note MUST be clipped at the track's next onset exactly when voice 1 is clipped there; no
+  new report kind is added for it.
+- **FR-004**: The export report MUST no longer list a `chord_duration` item for any note (the length is kept). The
+  report's schema and version stay unchanged; the kind name stays documented as no longer produced.
+- **FR-005**: A song with no onset of mixed lengths MUST export a byte-identical score to the score written before this
+  feature.
+- **FR-006**: The exported score MUST pass the MusicXML structure check with no issues and validate against the MusicXML
+  4.0 schema where the schema test runs.
+- **FR-007**: The export MUST stay offline, deterministic (same song, same bytes) and free of Qt in the core.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Voice layer**: the notes of one onset that share one quantized length; layer k of an onset is written in voice k of
+  its part.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: For the planted half-plus-quarter chord, 2 of 2 notes are read back from the score with their own
+  lengths (half, quarter) and 0 `chord_duration` items are reported.
+- **SC-002**: For songs without mixed-length onsets, 100% of exported scores are byte-identical to the scores before
+  this feature (existing export goldens unchanged).
+- **SC-003**: 0 structure-check issues on every exported score of the feature's tests.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Owner start: the group was started by the lead brief of 2026-12-12 (feature group MG-1225, MG-1266..1269).
+- The existing quantization (1/32 notes) and clipping rules of the MusicXML exporter (MG-102, MG-648) are kept; this
+  feature changes only how mixed lengths at one onset are notated.
+- MG-648's `chord_duration` kind was a report of this loss; once the loss is gone the item disappears. MG-648's spec is
+  not edited; its tests are updated with this feature.
+- MG-1268 (doubled pitches) uses the same voice layers; MG-1266 and MG-1269 build on the same writer.
+- No provider contact, no spend, no new file format.
