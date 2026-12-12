@@ -26,7 +26,7 @@ Json albumLinksToJson(const AlbumLinks& l);
 }
 ```
 
-Keys appear in this order; counts are integers. `status` is `measured` or `not_applicable`.
+Keys are serialized sorted (the project `Json` object is an ordered map); counts are integers. `status` is `measured` or `not_applicable`.
 
 ## studio album check (requested from the CLI lane)
 
