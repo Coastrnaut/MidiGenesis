@@ -2,7 +2,8 @@
 //   archive_replace_check replace  <work>   core.archive_replace_existing: exportArchive with `replace`; a failed replace
 //                                           keeps the old archive and gives the system's reason
 //   archive_replace_check manifest <work>   core.archive_manifest_not_saved: `studio export --overwrite`; when the new
-//                                           manifest is not saved the old one is removed, never before the replace
+//                                           manifest is not saved the old one is removed, never before the replace,
+//                                           and a new manifest that is in place always stays
 // Prints "archive_replace_check: OK <mode>". Offline, 0 USD.
 #include <QCoreApplication>
 
@@ -153,7 +154,7 @@ int manifestCase(const fs::path& work) {
     // The manifest save fails after the replace: the same.
     plantOld();
     host.exportFaults = {};
-    host.exportFaults.manifestSave = true;
+    host.exportFaults.manifestSave = SaveStep::Write;
     r = run("archive", true);
     R6A_CHECK(r.code == 3 && r.error == "studio.io.output");
     R6A_CHECK(has(r.message, notSaved) && has(r.message, "the old manifest was removed"));
@@ -166,11 +167,65 @@ int manifestCase(const fs::path& work) {
     R6A_CHECK(r.code == 3 && has(r.message, notSaved) && !has(r.message, "old manifest"));
     R6A_CHECK(fs::exists(archive) && !fs::exists(manifest));
 
+    // The message has file names only and does not say that an original was preserved (FR-013).
+    const auto clean = [&](const RunOut& x) {
+        return !has(x.message, "original preserved") && !has(x.message, mg::pathToUtf8(work)) && !has(x.message, mg::pathToGenericUtf8(work));
+    };
+    R6A_CHECK(clean(r));
+
     // The other formats follow the same rule.
     r6a::writeAll(out / "song.mid.manifest.json", kOldManifest);
     r = run("mid", true);
     R6A_CHECK(r.code == 3 && has(r.message, "the export was written but its manifest was not"));
     R6A_CHECK(fs::exists(out / "song.mid") && !fs::exists(out / "song.mid.manifest.json"));
+
+    // The same when the song file is in place and only its folder was not flushed (FR-014).
+    r6a::writeAll(out / "song.mid.manifest.json", kOldManifest);
+    host.exportFaults = {};
+    host.exportFaults.outputSave = SaveStep::FolderFlush;
+    r = run("mid", true);
+    R6A_CHECK(r.code == 3 && r.error == "studio.io.folder_flush" && clean(r));
+    R6A_CHECK(has(r.message, "the export was written but its manifest was not") && has(r.message, "the old manifest was removed"));
+    R6A_CHECK(fs::exists(out / "song.mid") && !fs::exists(out / "song.mid.manifest.json"));
+
+    // The song file was not saved at all: nothing was replaced, so the old manifest stays.
+    r6a::writeAll(out / "song.mid.manifest.json", kOldManifest);
+    host.exportFaults.outputSave = SaveStep::Write;
+    r = run("mid", true);
+    R6A_CHECK(r.code == 3 && r.error == "studio.io.output");
+    R6A_CHECK(r6a::readAll(out / "song.mid.manifest.json") == kOldManifest);
+
+    // The new manifest is in place and only its folder was not flushed (FR-012): it stays and lists the new archive.
+    plantOld();
+    host.exportFaults = {};
+    host.exportFaults.manifestSave = SaveStep::FolderFlush;
+    r = run("archive", true);
+    R6A_CHECK(r.code == 3 && r.error == "studio.io.folder_flush" && clean(r));
+    R6A_CHECK(has(r.message, "the archive and its manifest were written") && !has(r.message, "old manifest"));
+    const auto flushed = mg::sha256File(mg::pathToUtf8(archive));
+    R6A_CHECK(flushed.ok() && has(r6a::readAll(manifest), flushed->first));
+
+    // Also when the new manifest has the same bytes as the old one (the same song exported twice).
+    host.exportFaults = {};
+    R6A_CHECK(run("mid", true).code == 0);
+    const std::string midManifest = r6a::readAll(out / "song.mid.manifest.json");
+    host.exportFaults.manifestSave = SaveStep::FolderFlush;
+    R6A_CHECK(run("mid", true).error == "studio.io.folder_flush");
+    R6A_CHECK(!midManifest.empty() && r6a::readAll(out / "song.mid.manifest.json") == midManifest);
+
+    // A real failure on Windows: the old manifest is held open, so it can be neither replaced nor removed.
+    if constexpr (mg::platform::kWindows) {
+        plantOld();
+        host.exportFaults = {};
+        {
+            std::ifstream hold(manifest, std::ios::binary);
+            R6A_CHECK(hold.good());
+            r = run("archive", true);
+        }
+        R6A_CHECK(r.code == 3 && r.error == "studio.io.output" && clean(r));
+        R6A_CHECK(has(r.message, notSaved) && has(r.message, "could not be removed and does not describe the new files"));
+        R6A_CHECK(r6a::readAll(archive) != kOldArchive && r6a::readAll(manifest) == kOldManifest);
+    }
 
     // No fault: both files are new.
     plantOld();

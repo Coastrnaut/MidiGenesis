@@ -101,11 +101,11 @@ std::vector<std::filesystem::path> restoreSqliteSidecarWriteAccess(const std::fi
 // the target's folder, flushes it to the device (Windows: FlushFileBuffers on the handle; POSIX: fsync), optionally
 // copies the old target to `<target>.bak` (overwriting an older one; nothing when the target does not exist), then
 // replaces the target (Windows: MoveFileExW REPLACE_EXISTING | WRITE_THROUGH; POSIX: rename, then fsync of the
-// folder). On every failure the temporary file is removed and the old target is left as it was. Codes: io.open (the
-// temporary file cannot be created), io.write (write or flush failed), io.backup, io.rename (replace failed; POSIX also
-// when the folder flush fails after the replace, message "replaced, but the folder could not be flushed: <path>").
-// Messages name the path; a system message, if any, follows ": ". Never throws.
-enum class SaveStep { None, Create, Write, Flush, Backup, Replace, FolderFlush };  // FolderFlush: replaceFile only
+// folder). On every failure but io.folder_flush the temporary file is removed and the old target is left as it was.
+// Codes: io.open (the temporary file cannot be created), io.write (write or flush failed), io.backup, io.rename (nothing
+// replaced), io.folder_flush (POSIX: the new file is in place, but the folder could not be flushed; MG-1282).
+// Messages name the path, except io.folder_flush; a system message, if any, follows ": ". Never throws.
+enum class SaveStep { None, Create, Write, Flush, Backup, Replace, FolderFlush };  // FolderFlush: replaced, then fails
 struct SaveOptions {
     bool keepBackup = false;
     // Test switches only (no product caller sets them): fail at this step as if the system call had failed, or block

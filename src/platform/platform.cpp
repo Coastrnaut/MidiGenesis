@@ -247,11 +247,11 @@ mg::Status saveAtomic(const std::filesystem::path& target, std::string_view byte
         return mg::Status::fail("io.rename", "cannot replace '" + where + "'");
     }
     switch (detail::replaceDurably(tmp, target, sys)) {
-        case 0: return mg::okStatus();
+        case 0:
+            if (options.failAt != SaveStep::FolderFlush) return mg::okStatus();
+            return mg::Status::fail("io.folder_flush", "replaced, but the folder could not be flushed");
         case 1: discard(); return mg::Status::fail("io.rename", withSystem("cannot replace '" + where + "'", sys));
-        default:
-            return mg::Status::fail("io.rename", withSystem("replaced, but the folder could not be flushed: " +
-                                                                nativeUtf8(target.parent_path()), sys));
+        default: return mg::Status::fail("io.folder_flush", withSystem("replaced, but the folder could not be flushed", sys));
     }
 }
 

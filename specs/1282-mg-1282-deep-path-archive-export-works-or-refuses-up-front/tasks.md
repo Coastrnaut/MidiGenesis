@@ -46,11 +46,11 @@
 
 ## Phase 8: Review follow-ups 2 (FR-011..FR-014)
 
-- [ ] T018 `io.folder_flush` from saveAtomic (src/platform/platform.cpp, platform.h) and writeTextAtomic (src/core/project.cpp), `studio.io.folder_flush` from `Invocation::writeOutput` (src/cli/studio/studio_core.cpp); a case in tests/core/util/file_io_check.cpp
-- [ ] T019 One manifest rule for every export format and the album export: old bytes compared before the removal, file names only, no "original preserved" (src/cli/studio/studio_album_export.cpp)
-- [ ] T020 Planted cases in tests/core/r6_archive/archive_replace_check.cpp: new manifest in place and folder flush failed, old manifest held open, exported file in place and folder flush failed, album export
-- [ ] T021 Audit rows AUDIT-02538 `core.archive_replace_existing` and AUDIT-02539 `core.archive_manifest_not_saved` in tests/test-audit.tsv
-- [ ] T022 Runs of `core.util_save_atomic_faults`, `core.archive_replace_existing` and `core.archive_manifest_not_saved` (run deferred to the final test run)
+- [X] T018 `io.folder_flush` from saveAtomic (src/platform/platform.cpp, platform.h) and writeTextAtomic (src/core/project.cpp), `studio.io.folder_flush` from `Invocation::writeOutput` (src/cli/studio/studio_core.cpp); a case in tests/core/util/file_io_check.cpp
+- [X] T019 One manifest rule for every export format and the album export: old bytes compared before the removal, file names only, no "original preserved" (src/cli/studio/studio_album_export.cpp)
+- [X] T020 Planted cases in tests/core/r6_archive/archive_replace_check.cpp: new manifest in place and folder flush failed, old manifest held open, exported file in place and folder flush failed; the album export in tests/cli/studio/album_export/studio_album_export_check.cpp (written, not run)
+- [X] T021 Audit rows AUDIT-02538 `core.archive_replace_existing` and AUDIT-02539 `core.archive_manifest_not_saved` in tests/test-audit.tsv (fingerprint `unknown` until the next census write)
+- [ ] T022 Runs of `core.util_save_atomic_faults`, `core.r6_studio_album`, `core.archive_replace_existing` and `core.archive_manifest_not_saved` (run deferred to the final test run)
 
 ## Dependencies
 
