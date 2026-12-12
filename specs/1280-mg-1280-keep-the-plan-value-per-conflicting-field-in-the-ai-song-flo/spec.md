@@ -13,6 +13,23 @@ keeps the brief's value; the difference is appended as a sentence to the step st
 plan's value is to type it into the Plan editor. MG-674 added per-field decisions with a recorded source to the planner,
 and MG-1279 offers them on the command line. This feature gives the musician the same per-field choice in the studio.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Resolved by the lead agent under the autonomous-run rule (documented reversible defaults; no question was asked).
+
+- Q: Where is the per-field choice shown? → A: In the "Compose with AI" step panel, under the status line, at plan
+  review only (FR-001).
+- Q: What wins when the Plan editor holds the plan's tempo but the choice is off? → A: The per-field choice; the brief's
+  value is used and the status says so (US3 scenario 2, FR-002).
+- Q: Which source is recorded for a studio choice? → A: `accept_plan_value`, the same source as the CLI flag, so CLI and
+  studio records read alike (FR-003).
+- Q: Is the choice remembered when the song is reopened before approval? → A: No; it starts off again (nothing is
+  adopted until approval) (Edge Cases).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only in tests (scripted mock),
+  zero outbound connections, 0 USD; the plan prompt is unchanged (owner FC-039) (FR-005, FR-006).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See each conflict with its own choice before approving (Priority: P1)
