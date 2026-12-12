@@ -44,6 +44,11 @@ Autonomous run: each question resolved with the recommended default (reversible 
   point to the same ask.
 - Q: What counts as "the named analysis is done" when no offline run is made? → A: The re-read of recorded plans,
   repair logs and literature notes, written per row in the evidence and note columns, with the gap named.
+- Q: A row asks for something the product or an existing MG or RP item already does or owns. Which outcome? → A:
+  `closed`, citing the product file:line or the owning MG/RP entry; no duplicate ask is raised.
+- Q: A row is a "research ask" from an engineering or Codex reader that only routes a measurement to research (no
+  product change named). Which outcome? → A: `closed` when the measurement is owned by a recorded or pending
+  experiment entry (cite it), `owner` when the measurement needs a paid arm that no approved cap covers.
 
 ## User Scenarios & Testing *(mandatory)*
 
