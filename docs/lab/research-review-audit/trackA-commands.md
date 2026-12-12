@@ -1,6 +1,7 @@
-# Track A: frozen command list and tolerance tables (research revision 3, 2026-12-12)
+# Track A: frozen command list and tolerance tables (research revision 4, 2026-12-12)
 
-Status: **revision 3, ready to freeze.** Research freezes it by naming its commit and the hashes of section 0.2. What is
+Status: **revision 4.** Revision 4 only corrects section 0.2, where revision 3 had the hashes of `ta_json.py` and `ta_files.py` swapped
+(found by the lead). No command, script or tolerance changed. Research freezes it by naming its commit and the hashes of section 0.2. What is
 still open, and which leg it blocks, is in the first table of section 10. Rev 2 answered every finding of
 `trackA-commands-redteam.md` (2 blockers, 13 majors, 15 minors, gap rulings G1-G4; section 11). Rev 3 applies rulings
 §179, §182, §185 and §188 and the 14 mismatches of `trackA-layout-and-mismatches.md`. Section 7 (tolerances) is unchanged.
@@ -91,8 +92,8 @@ file. Each prints its usage when run with no argument.
 
 | File | sha256 (committed LF bytes, draft rev 3) | Used for |
 |---|---|---|
-| `ta_json.py` | `7b3d92ee5f59f4cf40191c96cfc14d9854238a51f2d2128bfd5430f1251a8af1` | B2 extraction (`record`, `analyze`, `analyze --stop`), scratch root (`root`), B1 strip (`strip`), full diff (`diff`) |
-| `ta_files.py` | `36fe8cfe5d1170a7b22e57d6b4dfa0b05becb9ef0bc2eb151648bc29a7b50324` | bin-root check, EOL check, transport tar (`pack`, `unpack`) and its repeat check (`index`), song check with smf, wire-log check, `call` |
+| `ta_json.py` | `36fe8cfe5d1170a7b22e57d6b4dfa0b05becb9ef0bc2eb151648bc29a7b50324` | B2 extraction (`record`, `analyze`, `analyze --stop`), scratch root (`root`), B1 strip (`strip`), full diff (`diff`) |
+| `ta_files.py` | `7b3d92ee5f59f4cf40191c96cfc14d9854238a51f2d2128bfd5430f1251a8af1` | bin-root check, EOL check, transport tar (`pack`, `unpack`) and its repeat check (`index`), song check with smf, wire-log check, `call` |
 | `ta_paid.py` | `c3d4a28430ce30abdd4d332f256a98c054d60ed868cd697b6121f134101e2422` | P-1 totals, P-2 provenance, share-file check, P-9a differences (`diffs`), P-12 room rule |
 | `list-entries.txt` | `43597e4362b39405c547424d8be290bfc1d6d2174cca84a31136a842f1270b63` | `{LIST}` of the offline entries: 37 folders (REC36, and E32 as an input of E39) |
 | `list-paid.txt` | `fdb640bc277e437a297586190649763f240a3af8691139fbb428539fc428c715` | `{LIST}` of the paid part: 219 folders |
