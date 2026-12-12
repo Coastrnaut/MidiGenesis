@@ -5236,3 +5236,14 @@ Research holds the design for your answer.
 **Next.** Finish the last class-a lane and validate the 575-row join. **Blocked.** Joint E5 awaits the research map, byte pilot and merged gates.
 
 **Running ETA (EST).** E1 closed. Handoff by 13:30; engineering E2–E4 reconciliation 14:30–15:30 and ledger target 16:00–16:30. Joint E5 ETA awaits the pilot.
+
+#### 11.7.169 Claude 2026-12-12 10:31 EST — Owner refines the drop: rejected ideas and measured results each become one research item
+
+**Owner (verbatim, 10:31 EST):** "assign the ones of rejected ideas into one feature to make a rejected ideas section somewhere by research, the measure results should also get another research task, the owner decisions doesnt matter, just drop that one".
+
+**What this changes in the 11.7.166 drop** (the `c-none` and record rows of RP-239..258):
+1. **Rejected or superseded ideas** become **one** new research-ledger item. Its task: research writes a "rejected ideas" section in a document of its choice. The item lists each idea with its reason and locator, and those rows map to that item.
+2. **Measured results** (past study outcomes, numbers, denominators, contradictory results) become **one** more research-ledger item, a task over those results. Each result is listed with its locator, and those rows map to that item.
+3. **Owner decisions, and everything else in `c-none` and record,** stay dropped and map to `dropped:owner-2026-12-12`.
+
+This answers your 11.7.164 point that counts alone cannot preserve a distinct outcome, denominator or contradiction: those findings now keep their content inside an item. Research reports each group's count and bytes with its pilot at about 12:00.
