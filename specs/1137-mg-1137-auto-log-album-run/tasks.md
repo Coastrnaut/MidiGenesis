@@ -21,8 +21,8 @@ contracts/auto-log-album-run.md, quickstart.md). **Tests**: requested (SC-001..S
 
 ## Phase 4: Polish
 
-- [ ] T008 Build; run `^(cli\.r6_auto_log_album_run|cli\.r6_auto_.*|core\.r6_auto_album_.*)$`, the CLI catalog/registry tests and `^(governance|docs)\.` through the test token; record totals below
-- [ ] T009 Tick tasks, commit `MG-1137 implement: ...`
+- [X] T008 Build; run `^(cli\.r6_auto_log_album_run|cli\.r6_auto_.*|core\.r6_auto_album_.*)$`, the CLI catalog/registry tests and `^(governance|docs)\.` through the test token; record totals below
+- [X] T009 Tick tasks, commit `MG-1137 implement: ...`
 
 ## Dependencies
 
@@ -37,3 +37,7 @@ MVP = US1 (the album log can be read). US2 hardens the selectors and adds the ru
   list) besides the handler; found by the first run of cli.auto_log_album_run (all selector cases failed).
 - Catalog docs (docs/lab/reference/cli/command-catalog.md, docs/cli/README.md, scripts/experiments/studio.py client
   block) are generated files: left to the lead's regen on main (cmake/regen_generated.cmake, generated-staleness).
+- T008 results 2026-12-12 (after `git merge origin/main`): 615 of 621 targeted tests pass (governance, docs, evidence,
+  cli.auto_*, cli.r6_auto_*, core.r6_auto_album_*, cli.r6_lab_arm_*, test_math, cli.r6_studio_c57_e32_routes); the
+  6 others are the generated catalog/CLI-reference/studio.py client files left to the lead's regen (5, incl.
+  r6_test_honesty's client-catalog case) and the EBR-007 waiver (governance.r6_evidence_build_record), plus 2 skipped.

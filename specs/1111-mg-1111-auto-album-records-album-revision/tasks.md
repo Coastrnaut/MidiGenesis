@@ -30,8 +30,8 @@ contracts/auto-album-saves-album.md, quickstart.md)
 
 ## Phase 4: Polish
 
-- [ ] T011 Build; run the T001 regex plus `cli\.r6_auto_album_saves_album`, the album CLI suites `^cli\.(r6_album|album|r6_auto).*`, `^evidence\.` and `^(governance|docs)\.` through the test token; record totals below
-- [ ] T012 Tick tasks, commit `MG-1111 implement: ...`
+- [X] T011 Build; run the T001 regex plus `cli\.r6_auto_album_saves_album`, the album CLI suites `^cli\.(r6_album|album|r6_auto).*`, `^evidence\.` and `^(governance|docs)\.` through the test token; record totals below
+- [X] T012 Tick tasks, commit `MG-1111 implement: ...`
 
 ## Dependencies
 
