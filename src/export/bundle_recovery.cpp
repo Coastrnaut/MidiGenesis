@@ -154,7 +154,7 @@ bool acquireWithin(platform::NamedProcessLock& lock, int waitMs) {
 }
 
 Error busyError(const BundleTarget& target) {
-    return Error{"bundle.busy", "another export is replacing a bundle in the folder of '" + target.safe + "'; nothing was changed, export again when it has finished"};
+    return Error{"bundle.busy", "another export is replacing a bundle in the folder of '" + target.safe + "'; this export wrote nothing, export again when it has finished"};
 }
 
 Result<BundleRecovery> putBackPreviousBundle(const BundleTarget& target) {
@@ -178,19 +178,37 @@ Result<BundleRecovery> putBackPreviousBundle(const BundleTarget& target) {
         return R::fail("bundle.swap", "an earlier export of '" + target.safe + "' was interrupted; its previous bundle is in '" + previous + "' and could not be put back");
     }
     out.restored = true;
-    out.note = "an earlier export was interrupted; the previous bundle '" + target.safe + "' was put back";
     const std::string partial = target.safe + ".partial-" + tokens.value().front();
-    if (isRealFolder(target.parent / pathFromUtf8(partial))) out.note += " (the unfinished new copy is in '" + partial + "')";
+    if (isRealFolder(target.parent / pathFromUtf8(partial))) out.unfinishedCopy = partial;
+    out.note = putBackNote(target, out.unfinishedCopy, false);
     return out;
 }
 
-std::string keptCopiesNote(const BundleTarget& target) {
-    const auto tokens = previousTokens(target);
-    if (!tokens || tokens.value().empty()) return {};
-    return "an older copy of this bundle was kept: " + joinedNames(target.safe, tokens.value()) + "; delete it when you no longer need it";
+std::string putBackNote(const BundleTarget& target, const std::string& unfinishedCopy, bool thenReplaced) {
+    std::string note = "a copy of '" + target.safe + "' left by an earlier export was put back";
+    if (thenReplaced) note += " and then replaced";
+    if (!unfinishedCopy.empty()) note += " (the unfinished new copy is in '" + unfinishedCopy + "')";
+    return note;
+}
+
+std::string keptCopiesNote(const BundleTarget& target, const std::string& except) {
+    const auto listed = previousTokens(target);
+    if (!listed) return {};
+    std::vector<std::string> tokens;
+    for (const std::string& token : listed.value())
+        if (previousName(target.safe, token) != except) tokens.push_back(token);
+    if (tokens.empty()) return {};
+    return "an older copy of this bundle was kept: " + joinedNames(target.safe, tokens) + "; delete it when you no longer need it";
 }
 
 }  // namespace detail
+
+std::string keptBundleCopies(const std::string& parentDir, const std::string& name) {
+    const auto target = detail::bundleTarget(parentDir, name);
+    if (!target) return {};
+    const auto tokens = previousTokens(target.value());
+    return tokens ? joinedNames(target.value().safe, tokens.value()) : std::string();
+}
 
 Result<BundleRecovery> recoverInterruptedBundle(const std::string& parentDir, const std::string& name, int waitMs) {
     const auto target = detail::bundleTarget(parentDir, name);

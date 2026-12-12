@@ -35,7 +35,11 @@ Error busyError(const BundleTarget& target);
 // bundle is there. Codes: bundle.interrupted (several, or an incomplete one), bundle.io, bundle.swap.
 Result<BundleRecovery> putBackPreviousBundle(const BundleTarget& target);
 
-// One sentence naming the previous folders still beside an existing bundle; empty when there is none.
-std::string keptCopiesNote(const BundleTarget& target);
+// The sentence about a put-back bundle, for an export that left it there or for one that then replaced it.
+std::string putBackNote(const BundleTarget& target, const std::string& unfinishedCopy, bool thenReplaced);
+
+// One sentence naming the previous folders still beside an existing bundle, without the folder `except`; empty when
+// there is none.
+std::string keptCopiesNote(const BundleTarget& target, const std::string& except);
 
 }  // namespace mg::exporter::detail

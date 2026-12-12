@@ -8,6 +8,8 @@
 //   existing_destination, write_failure (injected after the first file) and read_only_folder (POSIX permission bits;
 //   Windows: not_run with the reason): catalogue text, song hash and revision unchanged, destination listing (names
 //   and sizes) unchanged with no staging folder left, exportAttempts() +1 and still +1 after 2 s of events.
+// - interruptedExport (MG-1041): a bundle left aside by a stopped export is renamed back and Cancel says so; two such
+//   folders are refused and the visible message names both.
 // - The same code reads the same on every route that raises it (production.no_parent: compose, file, assistant).
 // - Writes midigenesis.recovery_report/1 to MG_RECOVERY_REPORT when set (last test function) and re-reads it.
 #include "mg_test_main.h"
@@ -105,6 +107,14 @@ QStringList listing(const QString& root) {
     return out;
 }
 
+// A folder the exporter takes for a complete bundle: the manifest and the one file it lists.
+bool plantBundle(const QString& folder) {
+    if (!QDir().mkpath(folder)) return false;
+    QFile song(folder + "/full_composition.mid"), manifest(folder + "/manifest.json");
+    return song.open(QIODevice::WriteOnly) && song.write("old export") > 0 && manifest.open(QIODevice::WriteOnly) &&
+           manifest.write(R"({"schema": "midigenesis.bundle", "files": {"full_composition.mid": "-"}})") > 0;
+}
+
 struct BriefCase {
     QString surface, code, message, outcome, reason;
     bool kept = false, focused = false, songUnchanged = false;
@@ -124,6 +134,7 @@ private slots:
     void briefRefusals();
     void wizardRefusals();
     void exportFaults();
+    void interruptedExport();
     void report();
 };
 
@@ -347,6 +358,42 @@ void TestRecoveryMessages::exportFaults() {
     QCOMPARE(noParentText.size(), 3);
     QCOMPARE(noParentText.value("compose_export"), noParentText.value("file_production"));
     QCOMPARE(noParentText.value("file_production"), noParentText.value("assistant"));
+}
+
+void TestRecoveryMessages::interruptedExport() {
+    QTemporaryDir d, ws, root;
+    MainWindow w(opts(d.path(), ws.path()));
+    QVERIFY(showActive(w));
+    const QString safe = QString::fromStdString(exporter::safeFileName(w.document()->comp().title));
+    QString folder = root.filePath(QStringLiteral("one"));
+    w.setExportFolderProvider([&] { return folder; });
+    const QString first = safe + QStringLiteral(".previous-1a2b-123456789abc-1"), second = safe + QStringLiteral(".previous-1a2b-123456789abd-2");
+    auto* action = w.findChild<QAction*>(QStringLiteral("actionExportBundle"));
+    QVERIFY(action);
+
+    QVERIFY(plantBundle(folder + "/" + first));
+    QString question;
+    QTimer::singleShot(0, &w, [&] {
+        QTRY_VERIFY(QApplication::activeModalWidget() != nullptr);
+        if (auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) question = box->text();
+        QTest::keyClick(QApplication::activeModalWidget(), Qt::Key_Escape);
+    });
+    action->trigger();
+    settle();
+    QVERIFY2(question.contains(QStringLiteral("was put back")), qPrintable(question));
+    shell::RecoveryFacts back = named(safe);
+    back.putBack = true;
+    QCOMPARE(w.statusBar()->currentMessage(), catalogueText("bundle.cancelled", back));
+    QCOMPARE(QDir(folder).entryList(QDir::Dirs | QDir::NoDotAndDotDot), QStringList{safe});
+
+    folder = root.filePath(QStringLiteral("two"));
+    QVERIFY(plantBundle(folder + "/" + first) && plantBundle(folder + "/" + second));
+    const QStringList before = listing(folder);
+    action->trigger();  // refused without a question
+    settle();
+    const QString message = w.statusBar()->currentMessage();
+    QVERIFY2(message.contains(first) && message.contains(second) && message.contains(QStringLiteral("move these folders away")), qPrintable(message));
+    QCOMPARE(listing(folder), before);
 }
 
 void TestRecoveryMessages::report() {

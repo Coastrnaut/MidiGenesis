@@ -175,7 +175,39 @@ void runCases(const std::string& runner, const fs::path& root, std::vector<std::
         (void)stopAt(runner, p, "between_moves");
         const auto next = exportSong(p, second, true);
         got.push_back("put_back_then_replace " + codeOf(next) + (tree(p / "song") == newFiles ? " new_at_target" : " not_new") +
-                      (has(allNotes(next), "was put back") ? " says_put_back" : " silent") + (marked(p, ".previous-").empty() ? " no_previous" : " previous_left"));
+                      (has(allNotes(next), "was put back") ? " says_put_back" : " silent") + (has(allNotes(next), "was put back and then replaced") ? " and_replaced" : "") + (marked(p, ".previous-").empty() ? " no_previous" : " previous_left"));
+    }
+    // The same stop, and the next export fails while writing: the old bundle is in place and the error says so.
+    {
+        const fs::path p = folderWith(root, "between_write_failure", &first);
+        (void)stopAt(runner, p, "between_moves");
+        auto bo = options(true);
+        bo.failAfterFile = "chord_progression.json";
+        const auto r = exporter::exportBundle(second, nullptr, pathToUtf8(p), "song", bo);
+        got.push_back("put_back_then_write_failure " + codeOf(r) + (tree(p / "song") == oldFiles ? " old_byte_for_byte" : " old_changed") +
+                      (has(allNotes(r), "was put back") ? " says_put_back" : " silent"));
+    }
+    // The replaced bundle cannot be fully removed: the export succeeds and names the folder with what is left.
+    {
+        const fs::path p = folderWith(root, "rest", &first);
+        auto bo = options(true);
+        std::ifstream held;  // Windows: an open file cannot be removed; elsewhere: a folder without write permission
+        fs::path tracks;
+        bo.onSwapStep = [&](const char* at) {
+            if (std::string(at) != "after_moves") return;
+            const auto old = marked(p, ".previous-");
+            if (old.size() != 1) throw std::runtime_error("rest: no previous folder");
+            tracks = old.front() / "tracks";
+            if (platform::kWindows) held.open(old.front() / "composition.json", std::ios::binary);
+            else fs::permissions(tracks, fs::perms::owner_read | fs::perms::owner_exec);
+        };
+        const auto r = exporter::exportBundle(second, nullptr, pathToUtf8(p), "song", bo);
+        held.close();
+        if (!platform::kWindows) fs::permissions(tracks, fs::perms::owner_all);
+        const auto left = marked(p, ".previous-");
+        got.push_back("replaced_not_fully_removed " + codeOf(r) + (tree(p / "song") == newFiles ? " new_at_target" : " not_new") +
+                      (left.size() == 1 && has(allNotes(r), "could not be fully removed; what is left is in '" + pathToUtf8(left.front().filename()) + "'") ? " names_rest" : " silent") +
+                      (has(allNotes(r), "older copy") ? " called_a_kept_copy" : ""));
     }
     // The same stop, and a caller only checks (what the Studio does before it asks).
     {

@@ -845,7 +845,6 @@ std::string helperToken() {
 }  // namespace
 
 Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeRequest* request, const std::string& parentDir, const std::string& name, const BundleOptions& opt) {
-    using R = Result<BundleResult>;
     const auto target = detail::bundleTarget(parentDir, name);
     if (!target) return target.error();
     const std::string& safe = target.value().safe;
@@ -853,29 +852,30 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     const fs::path& finalDir = target.value().folder;
     std::error_code ec;
     // MG-1041 amendment 001 (FR-009): an old bundle left aside by an interrupted replace goes back first.
-    std::vector<std::string> recoveryNotes;
+    BundleRecovery putBack;
     {
-        const auto earlier = recoverInterruptedBundle(parentDir, name, opt.swapWaitMs);
+        auto earlier = recoverInterruptedBundle(parentDir, name, opt.swapWaitMs);
         if (!earlier) return earlier.error();
-        if (!earlier.value().note.empty()) recoveryNotes.push_back(earlier.value().note);
+        putBack = std::move(earlier.value());
     }
-    auto withNotes = [&recoveryNotes](std::string message) {
-        for (const auto& n : recoveryNotes) message += "; " + n;
-        return message;
+    // Every error from here on also says that the old bundle was put back.
+    auto failed = [&putBack](Error e) {
+        if (putBack.restored) e.message += "; " + putBack.note;
+        return e;
     };
     const bool hadOld = fs::exists(finalDir, ec);
-    if (hadOld && !opt.replace) return R::fail("bundle.exists", withNotes("a bundle named '" + safe + "' already exists (pass replace to replace it)"));
-    if (hadOld && !fs::is_directory(finalDir, ec)) return R::fail("bundle.exists", "'" + safe + "' exists and is not a bundle folder (never replaced)");
+    if (hadOld && !opt.replace) return failed(Error{"bundle.exists", "a bundle named '" + safe + "' already exists (pass replace to replace it)"});
+    if (hadOld && !fs::is_directory(finalDir, ec)) return failed(Error{"bundle.exists", "'" + safe + "' exists and is not a bundle folder (never replaced)"});
     const std::string token = helperToken();
     fs::path staging = parent / pathFromUtf8(safe + ".partial-" + token);
-    if (fs::exists(staging, ec)) return R::fail("bundle.io", "the staging folder name is already taken");
+    if (fs::exists(staging, ec)) return failed(Error{"bundle.io", "the staging folder name is already taken"});
     bool stagingOk = fs::create_directory(staging, ec) && !ec;
     stagingOk = stagingOk && fs::create_directory(staging / "tracks", ec) && !ec;
     stagingOk = stagingOk && fs::create_directory(staging / "variations", ec) && !ec;
     if (!stagingOk) {
         std::error_code e2;
         if (fs::exists(staging, e2)) fs::remove_all(staging, e2);
-        return R::fail("bundle.io", "cannot create staging directory");
+        return failed(Error{"bundle.io", "cannot create staging directory"});
     }
     Json files = Json::object();
     std::vector<std::string> written;
@@ -892,7 +892,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     };
     auto writeText = [&](const std::string& rel, const std::string& text) { return writeBytes(rel, std::vector<std::uint8_t>(text.begin(), text.end())); };
 // MG-1041 (FR-008): a failed file write is bundle.io (the cause stays in the message); this call's staging is removed.
-#define MG_TRY(expr) do { auto _st = (expr); if (!_st) { cleanup(); return R::fail("bundle.io", "[" + _st.error().code + "] " + _st.error().message); } } while (0)
+#define MG_TRY(expr) do { auto _st = (expr); if (!_st) { cleanup(); return failed(Error{"bundle.io", "[" + _st.error().code + "] " + _st.error().message}); } } while (0)
     midi::SmfExportReport midiReport;
     const AiProvenanceMark* mark = opt.aiProvenance ? &*opt.aiProvenance : nullptr;  // MG-1225 (opt-in)
     auto marked = [mark](midi::SmfFile f) {
@@ -948,7 +948,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     std::optional<MusicXmlReport> musicXml;
     if (opt.includeMusicXml) {
         auto mx = toMusicXml(c, mark);
-        if (!mx) { cleanup(); return mx.error(); }
+        if (!mx) { cleanup(); return failed(mx.error()); }
         musicXml = std::move(mx).take();
         Json uns = Json::array(); for (auto& u : musicXml->unsupported) uns.push(u);
         q["musicxmlUnsupported"] = uns;
@@ -959,7 +959,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     Json audioInfo = Json::object();
     if (opt.renderAudio) {
         auto buf = opt.audioBackend ? opt.audioBackend->render(c, opt.audio) : audio::render(c, opt.audio);
-        if (!buf) { cleanup(); return buf.error(); }
+        if (!buf) { cleanup(); return failed(buf.error()); }
         MG_TRY(writeBytes("preview.wav", audio::encodeWav16(buf.value())));
         audioInfo["sampleRate"] = buf.value().sampleRate;
         audioInfo["seconds"] = buf.value().seconds();
@@ -976,7 +976,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     // MG-669 (R6-008): opt-in near-literal screen report (the GUI export sets it).
     if (opt.originalityScreen) {
         auto screen = analysis::originalityScreenJson(c, opt.screenSources);
-        if (!screen) { cleanup(); return screen.error(); }
+        if (!screen) { cleanup(); return failed(screen.error()); }
         MG_TRY(writeText("originality_screen.json", screen.value().dump(1) + "\n"));
     }
     std::size_t notes = 0;
@@ -1006,28 +1006,28 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     std::string manText = manifest.dump(1) + "\n";
     {
         auto st = midi::writeFileAtomic(pathToUtf8(staging / "manifest.json"), std::vector<std::uint8_t>(manText.begin(), manText.end()));
-        if (!st) { cleanup(); return R::fail("bundle.io", "[" + st.error().code + "] " + st.error().message); }
+        if (!st) { cleanup(); return failed(Error{"bundle.io", "[" + st.error().code + "] " + st.error().message}); }
     }
 #undef MG_TRY
     // MG-1041 (FR-002, FR-003): the target is checked again (it may have appeared meanwhile); the previous bundle moves
     // to a folder of this call only after the new one is complete and is removed only after the new one is in place.
     // Amendment 001 (FR-011): all of it under one lock, so no other export takes the gap between the moves for a stop.
     platform::NamedProcessLock swapLock(detail::swapLockName(parent));
-    if (!detail::acquireWithin(swapLock, opt.swapWaitMs)) { cleanup(); return detail::busyError(target.value()); }
+    if (!detail::acquireWithin(swapLock, opt.swapWaitMs)) { cleanup(); return failed(detail::busyError(target.value())); }
     {
-        const auto earlier = detail::putBackPreviousBundle(target.value());  // another export may have stopped meanwhile
-        if (!earlier) { cleanup(); return earlier.error(); }
-        if (!earlier.value().note.empty()) recoveryNotes.push_back(earlier.value().note);
+        auto earlier = detail::putBackPreviousBundle(target.value());  // another export may have stopped meanwhile
+        if (!earlier) { cleanup(); return failed(earlier.error()); }
+        if (earlier.value().restored) putBack = std::move(earlier.value());
     }
     auto swapStep = [&opt](const char* step) { if (opt.onSwapStep) opt.onSwapStep(step); };
     const bool oldNow = fs::exists(finalDir, ec);
     if (oldNow && (!opt.replace || !fs::is_directory(finalDir, ec))) {
         cleanup();
-        return R::fail("bundle.exists", withNotes("'" + safe + "' appeared during export (never replaced)"));
+        return failed(Error{"bundle.exists", "'" + safe + "' appeared during export (never replaced)"});
     }
     fs::path old = parent / pathFromUtf8(safe + ".previous-" + token);
     swapStep("before_moves");
-    if (oldNow) { fs::rename(finalDir, old, ec); if (ec) { cleanup(); return R::fail("bundle.swap", "cannot move existing bundle aside; it was not changed"); } }
+    if (oldNow) { fs::rename(finalDir, old, ec); if (ec) { cleanup(); return failed(Error{"bundle.swap", "cannot move existing bundle aside; it was not changed"}); } }
     swapStep("between_moves");
     if (opt.failAfterSwap) ec = std::make_error_code(std::errc::io_error);
     else fs::rename(staging, finalDir, ec);
@@ -1035,15 +1035,25 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         bool restored = true;
         if (oldNow) { std::error_code e3; fs::rename(old, finalDir, e3); restored = !e3 || (fs::exists(finalDir, e3) && !fs::exists(old, e3)); }  // or an exporter outside the lock did it
         cleanup();
-        return R::fail("bundle.swap", oldNow ? (restored ? "cannot move new bundle into place; previous bundle restored"
+        return failed(Error{"bundle.swap", oldNow ? (restored ? "cannot move new bundle into place; previous bundle restored"
                                                          : "cannot move new bundle into place; previous bundle NOT restored, it is in " + pathToUtf8(old))
-                                             : "cannot move new bundle into place");
+                                             : "cannot move new bundle into place"});
     }
     swapStep("after_moves");
-    if (oldNow) fs::remove_all(old, ec);
-    if (std::string kept = detail::keptCopiesNote(target.value()); !kept.empty()) recoveryNotes.push_back(std::move(kept));
+    std::vector<std::string> notes;
+    if (putBack.restored) aboutEarlier.push_back(detail::putBackNote(target.value(), putBack.unfinishedCopy, oldNow));
+    std::string notRemoved;  // FR-014: what is left of the replaced bundle, when another program holds a file of it
+    if (oldNow) {
+        std::error_code removeError, e4;
+        fs::remove_all(old, removeError);
+        if (removeError || fs::exists(old, e4)) {
+            notRemoved = pathToUtf8(old.filename());
+            aboutEarlier.push_back("the replaced bundle could not be fully removed; what is left is in '" + notRemoved + "'");
+        }
+    }
+    if (std::string kept = detail::keptCopiesNote(target.value(), notRemoved); !kept.empty()) aboutEarlier.push_back(std::move(kept));
     written.push_back("manifest.json");
-    return BundleResult{pathToUtf8(finalDir), written, sha256Hex(manText), musicXml ? musicXml->unsupported : std::vector<std::string>{}, midiReport.describe(), std::move(dropReport), std::move(recoveryNotes)};
+    return BundleResult{pathToUtf8(finalDir), written, sha256Hex(manText), musicXml ? musicXml->unsupported : std::vector<std::string>{}, midiReport.describe(), std::move(dropReport), std::move(aboutEarlier)};
 }
 
 }  // namespace mg::exporter

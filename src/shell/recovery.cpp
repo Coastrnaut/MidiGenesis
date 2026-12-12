@@ -109,12 +109,14 @@ RecoveryMessage recoveryMessage(std::string_view code, const RecoveryFacts& f) {
     else if (code == "bundle.swap")
         set("The new export could not be moved into place; any previous export was kept.", "Close programs using that folder, then export again.");
     else if (code == "bundle.interrupted")
-        set("An earlier export was interrupted and left copies only you can choose between, so nothing was changed.",
-            "In the chosen folder, rename the copy you want to keep to the song's name, then export again.");
+        set("An earlier export left " + (name.empty() ? "copies" : name) + " and only you can choose what to keep, so nothing was changed.",
+            "In the chosen folder, rename the copy you want to keep to the song's name or move these folders away, then export again.");
     else if (code == "bundle.busy")
-        set("Another export is still replacing a bundle in that folder, so nothing was changed.", "Wait for it to finish, then export again.");
+        set("Another export is still replacing a bundle in that folder, so this export wrote nothing.", "Wait for it to finish, then export again.");
     else if (code == "bundle.cancelled")
-        set("The export was cancelled, so nothing was written and the existing folder was not changed.", "Choose another folder, or export again and confirm replacing it.");
+        set(f.putBack ? "The export was cancelled; the copy left by an earlier export was renamed back to " + (name.empty() ? "the song's name" : name) + "."
+                      : std::string("The export was cancelled, so nothing was written and the existing folder was not changed."),
+            "Choose another folder, or export again and confirm replacing it.");
     else {
         m.generic = true;
         if (exportCode(code)) set("The export did not finish.", "Nothing was changed. Try again, or choose another folder.");

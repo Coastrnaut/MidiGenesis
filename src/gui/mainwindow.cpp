@@ -1576,11 +1576,15 @@ Status MainWindow::saveProjectAs(const QString& path) {
     return st;
 }
 
-void MainWindow::showExportFailure(const Error& e, const QString& parentDir, const QString& name) {
+void MainWindow::showExportFailure(const Error& e, const QString& parentDir, const QString& name, bool putBack) {
     mg::shell::RecoveryFacts facts;
     if (e.code == "production.no_parent" || e.code == "bundle.no_parent") facts.name = parentDir.toStdString();
     if (e.code == "production.exists" || e.code == "bundle.exists" || e.code == "bundle.cancelled") facts.name = exporter::safeFileName(name.toStdString());
-    const QString text = QString::fromStdString(mg::shell::recoveryText(mg::shell::recoveryMessage(e.code, facts)));
+    // MG-1041: the folders the person has to choose between are in the message itself.
+    if (e.code == "bundle.interrupted") facts.name = exporter::keptBundleCopies(parentDir.toStdString(), name.toStdString());
+    facts.putBack = putBack;
+    QString text = QString::fromStdString(mg::shell::recoveryText(mg::shell::recoveryMessage(e.code, facts)));
+    if (putBack && e.code != "bundle.cancelled") text += QLatin1Char(' ') + tr("A copy left by an earlier export was put back.");
     const QString detail = QStringLiteral("%1 (%2: %3)").arg(text, QString::fromStdString(e.code), QString::fromStdString(e.message));
     statusBar()->showMessage(text);
     statusBar()->setToolTip(detail);
@@ -1594,11 +1598,14 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     exporter::BundleOptions opt = bo;
     if (opt.failAfterFile.empty()) opt.failAfterFile = std::exchange(nextExportFail_, std::string());
     // MG-1041 amendment 001 (FR-013): an old bundle left aside by an interrupted replace goes back before the question.
-    QString putBack;
+    // The window waits for another export, so it waits 2 s at most; then bundle.busy asks the person to try again.
+    constexpr int kWindowWaitMs = 2000;
+    opt.swapWaitMs = std::min(opt.swapWaitMs, kWindowWaitMs);
+    bool putBack = false;
     {
-        const auto earlier = exporter::recoverInterruptedBundle(parentDir.toStdString(), name.toStdString());
+        const auto earlier = exporter::recoverInterruptedBundle(parentDir.toStdString(), name.toStdString(), opt.swapWaitMs);
         if (!earlier) { showExportFailure(earlier.error(), parentDir, name); return earlier.error(); }
-        if (earlier.value().restored) putBack = tr("An earlier export was interrupted; the previous bundle was put back.");
+        putBack = earlier.value().restored;
     }
     // MG-1041 (FR-004): an existing bundle is replaced only after the person agrees (default Cancel); Cancel writes
     // nothing. A caller that already passes replace (bo.replace) has made that choice.
@@ -1606,7 +1613,7 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
         const QString safe = QString::fromStdString(exporter::safeFileName(name.toStdString()));
         if (QFileInfo::exists(QDir(parentDir).filePath(safe))) {
             QMessageBox box(QMessageBox::Question, tr("Replace bundle"),
-                            (putBack.isEmpty() ? QString() : putBack + QLatin1Char(' ')) +
+                            (putBack ? tr("A copy left by an earlier export was put back.") + QLatin1Char(' ') : QString()) +
                             tr("A bundle named %1 already exists in %2. Replace it? The old bundle is removed only after the new one is complete.")
                                 .arg(safe, QDir::toNativeSeparators(parentDir)),
                             QMessageBox::NoButton, this);
@@ -1616,7 +1623,7 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
             box.exec();
             if (box.clickedButton() != replaceButton) {
                 const Error cancelled{"bundle.cancelled", "export cancelled; the existing bundle was not changed"};
-                showExportFailure(cancelled, parentDir, name);
+                showExportFailure(cancelled, parentDir, name, putBack);
                 return cancelled;
             }
             opt.replace = true;
@@ -1626,7 +1633,7 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     auto backend = instrumentPreview_->backend();  // MG-294: keeps the loaded library alive during the export
     if (!opt.audioBackend && instrumentPreview_->resolution().usingFluidSynth) opt.audioBackend = backend.get();
     auto r = exporter::exportBundle(doc_->comp(), req ? &*req : nullptr, parentDir.toStdString(), name.toStdString(), opt);
-    if (!r) { showExportFailure(r.error(), parentDir, name); return r.error(); }
+    if (!r) { showExportFailure(r.error(), parentDir, name, putBack); return r.error(); }
     statusBar()->setToolTip(QString());
     QString dir = QDir::cleanPath(QDir::fromNativeSeparators(QString::fromStdString(r.value().directory)));
     indexInLibrary(doc_->path().isEmpty() ? dir + "/composition.json" : QDir::cleanPath(doc_->path()), "exported");
@@ -1641,7 +1648,7 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
                               ? QString()
                               : tr("; %n export difference(s) listed in export_report.json", nullptr, static_cast<int>(r.value().dropReport.items.size()));
     // MG-1041 amendment 001: an earlier interrupted export, or an older copy that was kept (empty for a normal export).
-    QString leftovers = putBack.isEmpty() ? QString() : QStringLiteral("; ") + putBack;
+    QString leftovers = putBack ? QStringLiteral("; ") + tr("a copy left by an earlier export was put back and then replaced") : QString();
     for (const auto& n : r.value().notes) leftovers += QStringLiteral("; ") + QString::fromStdString(n);
     statusBar()->showMessage(tr("Exported to %1%2%3%4").arg(dir, req ? tr(" (compose request recorded for reproduction)") : tr(" (no compose request: not reproducible)"), fidelity, drops) +
                              leftovers);

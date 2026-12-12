@@ -77,6 +77,18 @@ MG_TEST_MAIN(shell_recovery_check) {
     CHECK(recoveryMessage("production.exists", n).cause == "A folder named my-song is already there, so nothing was replaced.");
     n.name = "Lofi";
     CHECK(recoveryMessage("shell.simple.genre", n).cause == "The style Lofi is not one the studio knows.");
+    // MG-1041: the folders of an interrupted export are in the message, and Cancel after a put-back says what was renamed
+    RecoveryFacts kept;
+    kept.name = "'song.previous-1a2b-123456789abc-1', 'song.previous-1a2b-123456789abd-2'";
+    const auto interrupted = recoveryMessage("bundle.interrupted", kept);
+    CHECK(interrupted.cause == "An earlier export left 'song.previous-1a2b-123456789abc-1', 'song.previous-1a2b-123456789abd-2' and only you can choose what to keep, so nothing was changed.");
+    CHECK(interrupted.action == "In the chosen folder, rename the copy you want to keep to the song's name or move these folders away, then export again.");
+    RecoveryFacts back;
+    back.name = "song";
+    back.putBack = true;
+    CHECK(recoveryMessage("bundle.cancelled", back).cause == "The export was cancelled; the copy left by an earlier export was renamed back to song.");
+    back.name.reset();
+    CHECK(oneSentence(recoveryMessage("bundle.cancelled", back).cause));
     CHECK(displayName("plain") == "plain" && displayName("a/b\\c") == "c");
     std::printf("shell_recovery_check: OK (%zu codes)\n", codes.size());
     return 0;

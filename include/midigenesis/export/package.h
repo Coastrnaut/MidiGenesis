@@ -135,8 +135,11 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
 // before it looks for an existing bundle.
 // Codes: bundle.interrupted (several such folders, or an incomplete one: nothing changed, all named), bundle.busy (another
 // export is replacing a bundle there), bundle.unsafe_name, bundle.no_parent, bundle.io, bundle.swap.
-struct BundleRecovery { bool restored = false; std::string note; };
+// unfinishedCopy: the folder name of the stopped export's own copy when it is still there, else empty.
+struct BundleRecovery { bool restored = false; std::string note; std::string unfinishedCopy; };
 Result<BundleRecovery> recoverInterruptedBundle(const std::string& parentDir, const std::string& name, int waitMs = 30000);
+// The names of those kept folders, quoted and separated by commas, for a message about bundle.interrupted; may be empty.
+std::string keptBundleCopies(const std::string& parentDir, const std::string& name);
 // MG-830 (R6-254): the export report of one written MIDI file as every MIDI export path shows it (contracts in
 // specs/830-.../contracts/export-report.md). Lines: "midi_rewritten: <SmfExportReport::describe() line>" per rewrite,
 // "midi_key_approximated: <the bundle's export_report.json detail>" per key approximation, then

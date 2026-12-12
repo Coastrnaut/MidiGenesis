@@ -22,7 +22,9 @@ stopped_before_moves child_stopped old_at_target one_partial
 stopped_before_moves_next ok new_at_target no_notes
 stopped_between_moves child_stopped target_missing one_previous
 put_back_without_replace bundle.exists old_byte_for_byte says_put_back no_previous
-put_back_then_replace ok new_at_target says_put_back no_previous
+put_back_then_replace ok new_at_target says_put_back and_replaced no_previous
+put_back_then_write_failure bundle.io old_byte_for_byte says_put_back
+replaced_not_fully_removed ok new_at_target names_rest
 put_back_by_check ok restored old_byte_for_byte
 put_back_second_check ok nothing_to_do
 stopped_after_moves child_stopped new_at_target one_previous
