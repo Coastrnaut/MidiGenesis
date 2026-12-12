@@ -173,7 +173,7 @@ version `mg-746/1`, the provisional thresholds, the outcome names, and the recor
   `tests/unit/test_orch_revision.cpp` checks only on kept candidates: "notes outside the window changed", "the window is
   (almost) unchanged", "too close to an accepted variant" and "does not reduce the deviation of".
 - Change: look for each reason in `rejected`. An engine that ignores the seed gives the two near-copy reasons (distance
-  under `kMinRevisionDistance`, 0.1). For the deviation reason, hand in a critique whose finding has a tiny deviation.
+  under `kMinRevisionDistance`, 0.1). Which engine does so was not confirmed; find one first. For the deviation reason, hand in a critique whose finding has a tiny deviation.
 - "Notes outside the window changed" cannot be reached through the normal engine, because `regenerate_phrase` stays in
   its window. Move `outsideUnchanged` and `jaccardDistance` to a small internal header and test them directly.
 - Edge cases: distance exactly 0.1 is kept; two empty windows have distance 0; a note that starts before the window and
