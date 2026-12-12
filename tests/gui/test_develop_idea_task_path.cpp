@@ -10,6 +10,8 @@
 //   Make a new proposal offered.
 // - Stale harmony (MG-1623): a chord changed in the proposal's bars is named in the refusal; a chord outside them is not;
 //   no version is added by either refusal.
+// - MG-1633: after an edit on another track the same part can be prepared on the current song; nothing is committed until
+//   Accept, both versions are named in the history, Undo keeps the other edit. No offer after an overlapping edit.
 // - Every panel control is reachable with Tab and named; 0 pointer events; no network object.
 // - Writes midigenesis.develop_idea_task/1 to MG_DEVELOP_IDEA_REPORT when set and re-reads it.
 #include "mg_test_main.h"
@@ -34,6 +36,7 @@
 #include <QTimer>
 #include <QtTest>
 #include <algorithm>
+#include <functional>
 #include <map>
 #include <tuple>
 
@@ -208,6 +211,8 @@ private slots:
     void developIdea();
     void importRefusals();
     void staleHarmonyNamed();
+    void staleEditPreparedAgain();
+    void noOfferWhenOverlapping();
 };
 
 void TestDevelopIdeaTaskPath::developIdea() {
@@ -516,6 +521,131 @@ void TestDevelopIdeaTaskPath::staleHarmonyNamed() {
              qPrintable(inside));
     const QString outside = refusal(6);
     QVERIFY2(outside.startsWith("Not accepted: the song changed") && !outside.contains("harmony"), qPrintable(outside));
+}
+
+namespace {
+bool setHook(StudioDocument* doc) {
+    return doc->apply(QStringLiteral("hook"), [](Composition& c) -> Status {
+        c = hookComposition();
+        return okStatus();
+    });
+}
+bool addSketch(StudioDocument* doc, int pitch, TrackRole role = TrackRole::Other) {
+    return doc->apply(QStringLiteral("sketch"), [=](Composition& c) -> Status {
+        Track t;
+        t.id = c.allocateId();  // the same number the proposal gave its bass track
+        t.name = "Sketch " + std::to_string(pitch);
+        t.role = role;
+        Note n;
+        n.id = c.allocateId();
+        n.start = 0;
+        n.duration = 240;
+        n.pitch = pitch;
+        t.notes.push_back(n);
+        c.tracks.push_back(t);
+        return okStatus();
+    });
+}
+}  // namespace
+
+void TestDevelopIdeaTaskPath::staleEditPreparedAgain() {
+    QTemporaryDir d, ws;
+    MainWindow w(opts(d, ws.path()));
+    showActive(w);
+    StudioDocument* doc = w.document();
+    QVERIFY(setHook(doc));
+    DevelopIdeaPanel* panel = w.studioShell()->developIdeaPanel();
+    QVERIFY(panel->accompany() && !panel->reapplyButton()->isVisible());
+    const QString madeOn = doc->historyEntries(1).front().revision;
+    const auto bass = trackNotes(panel->proposal()->result, "Bass"), drums = trackNotes(panel->proposal()->result, "Drums");
+    QVERIFY(!bass.empty() && !drums.empty());
+    const StableId bassId = panel->proposal()->scope.tracks.front();
+    QVERIFY(addSketch(doc, 100));
+    QCOMPARE(doc->comp().tracks.back().id, bassId);  // the number is taken by another track now
+
+    int keys = 0;
+    QVERIFY(press(panel->acceptButton(), keys));
+    QCOMPARE(panel->proposalState(), QStringLiteral("out_of_date"));
+    QVERIFY2(panel->reapplyButton()->isVisible(), qPrintable(panel->statusLabel()->text()));
+    QVERIFY(reachedAndNamed(panel->reapplyButton(), panel->reapplyButton()->text()));
+    const QString edited = doc->revisionToken(), placedOn = doc->historyEntries(1).front().revision;
+    const std::string editedHash = edit::canonicalEventHash(doc->comp());
+    const auto versions = doc->historyEntries().size();
+    QVERIFY(press(panel->reapplyButton(), keys));
+    QCOMPARE(panel->proposalState(), QStringLiteral("pending"));
+    QCOMPARE(doc->revisionToken(), edited);  // only staged
+    QCOMPARE(doc->historyEntries().size(), versions);
+    const QString report = panel->statusLabel()->text();
+    QVERIFY2(report.contains(madeOn) && report.contains(placedOn) && report.contains("Nothing is changed until you accept it.") &&
+                 report.contains(QStringLiteral("%1 notes added, 0 removed").arg(bass.size() + drums.size())),
+             qPrintable(report));
+    QVERIFY(panel->scopeLabel()->text().contains("Changes: Bass and Drums in bars 1-4.") && panel->scopeLabel()->text().contains("Strategies: "));
+
+    // the song moves once more: the prepared part is refused like any other, and can be prepared again
+    QVERIFY(addSketch(doc, 103));
+    QVERIFY(!panel->acceptProposal());
+    QCOMPARE(panel->proposalState(), QStringLiteral("out_of_date"));
+    QVERIFY(panel->reapply());
+    const std::string beforeAccept = edit::canonicalEventHash(doc->comp());
+    const QString placedLast = doc->historyEntries(1).front().revision;
+    QVERIFY(press(panel->acceptButton(), keys));
+    QCOMPARE(panel->proposalState(), QStringLiteral("accepted"));
+    QCOMPARE(doc->historyEntries().size(), versions + 2);  // the second sketch and the part
+    const QString entry = doc->historyEntries(1).front().text;
+    QVERIFY2(entry.contains("made on " + madeOn) && entry.contains("placed on " + placedLast), qPrintable(entry));
+    QCOMPARE(trackNotes(doc->comp(), "Bass"), bass);
+    QCOMPARE(trackNotes(doc->comp(), "Drums"), drums);
+    QCOMPARE(static_cast<int>(trackNotes(doc->comp(), "Sketch 100").size()), 1);
+    QCOMPARE(static_cast<int>(trackNotes(doc->comp(), "Sketch 103").size()), 1);
+    QCOMPARE(static_cast<int>(trackNotes(doc->comp(), "Lead").size()), 16);
+    panel->undoAccepted();
+    QCOMPARE(edit::canonicalEventHash(doc->comp()), beforeAccept);
+    QVERIFY(beforeAccept != editedHash);
+}
+
+void TestDevelopIdeaTaskPath::noOfferWhenOverlapping() {
+    const std::vector<std::pair<QString, std::function<bool(StudioDocument*)>>> edits = {
+        {QStringLiteral("hook note"), [](StudioDocument* doc) {
+             return doc->apply(QStringLiteral("hook note"), [](Composition& c) -> Status {
+                 c.tracks[0].notes[5].pitch += 2;
+                 return okStatus();
+             });
+         }},
+        {QStringLiteral("chord"), [](StudioDocument* doc) {
+             return doc->apply(QStringLiteral("chord"), [](Composition& c) -> Status {
+                 ChordEvent e;
+                 e.start = c.timeMap.barToTick(1);
+                 e.duration = c.timeMap.ticksPerBar(1);
+                 e.symbol = "F";
+                 e.root = 5;
+                 e.pitchClasses = {5, 9, 0};
+                 c.chords.push_back(e);
+                 return okStatus();
+             });
+         }},
+        {QStringLiteral("own bass"), [](StudioDocument* doc) { return addSketch(doc, 36, TrackRole::Bass); }},
+    };
+    for (const auto& [name, change] : edits) {
+        QTemporaryDir d, ws;
+        MainWindow w(opts(d, ws.path()));
+        showActive(w);
+        StudioDocument* doc = w.document();
+        QVERIFY(setHook(doc));
+        DevelopIdeaPanel* panel = w.studioShell()->developIdeaPanel();
+        QVERIFY(panel->accompany());
+        QVERIFY(addSketch(doc, 100));
+        QVERIFY(!panel->acceptProposal());
+        QVERIFY2(panel->reapplyButton()->isVisible(), qPrintable(panel->statusLabel()->text()));
+        QVERIFY2(change(doc), qPrintable(name));  // the offer goes away with its reason
+        const QString head = doc->revisionToken();
+        QVERIFY2(!panel->reapplyButton()->isVisible(), qPrintable(name));
+        QVERIFY2(panel->statusLabel()->text().startsWith("The same part can no longer be placed on the current song:"),
+                 qPrintable(panel->statusLabel()->text()));
+        QVERIFY(panel->reproposeButton()->isVisible());
+        QVERIFY(!panel->reapply());
+        QCOMPARE(panel->proposalState(), QStringLiteral("out_of_date"));
+        QCOMPARE(doc->revisionToken(), head);
+    }
 }
 
 MG_QTEST_MAIN(test_develop_idea_task_path, TestDevelopIdeaTaskPath)
