@@ -8,11 +8,13 @@
 // "&Quit preview" (the cancel, Alt+Q, or Escape while the panel has focus: stops and unloads the pair; Alt+T and Alt+N
 // are the Tools and Transport menu-bar access keys, so they are not used here); the state text says
 // "from bar N", the state word (playing, paused, stopped, cleared) and "released K notes" after a switch or stop.
+// MG-1381: "&Keep when switching" (Alt+K) chooses what a switch keeps: the same bar and beat, or the same elapsed time.
 #include <QString>
 #include <QWidget>
 
 #include "ab_audition_controller.h"
 
+class QComboBox;
 class QKeyEvent;
 class QLabel;
 class QPlainTextEdit;
@@ -40,6 +42,7 @@ private:
     QPushButton* hearB_ = nullptr;
     QPushButton* toggle_ = nullptr;
     QLabel* state_ = nullptr;
+    QComboBox* alignment_ = nullptr;  // MG-1381
     // MG-501 loop region: bars, lead-in/out, apply and clear.
     QSpinBox* loopFrom_ = nullptr;
     QSpinBox* loopTo_ = nullptr;

@@ -1,6 +1,7 @@
 // MG-500 A/B audition panel.
 #include "ab_audition_panel.h"
 
+#include <QComboBox>
 #include <QHBoxLayout>
 #include <QKeyEvent>
 #include <QKeySequence>
@@ -57,6 +58,14 @@ AbAuditionPanel::AbAuditionPanel(AbAuditionController* controller, QWidget* pare
     startBar_->setAccessibleName(tr("Start at bar"));
     startBar_->setAccessibleDescription(tr("Both sides start at the first beat of this bar"));
     startForm->addRow(tr("Start at bar n&umber"), startBar_);
+    alignment_ = new QComboBox(this);
+    alignment_->setObjectName("abAuditionAlignment");
+    alignment_->addItem(tr("Same bar and beat"), int(exporter::AbAlignment::BarBeat));
+    alignment_->addItem(tr("Same elapsed time"), int(exporter::AbAlignment::ElapsedTime));
+    alignment_->setAccessibleName(tr("Keep when switching"));
+    alignment_->setAccessibleDescription(
+        tr("What stays the same when you switch between A and B: the bar and beat, or the time since the start of the song. It applies from the next switch."));
+    startForm->addRow(tr("&Keep when switching"), alignment_);
     root->addLayout(startForm);
     state_ = new QLabel(this);
     state_->setObjectName("abAuditionState");
@@ -126,6 +135,8 @@ AbAuditionPanel::AbAuditionPanel(AbAuditionController* controller, QWidget* pare
             refresh();
         }
     });
+    connect(alignment_, qOverload<int>(&QComboBox::currentIndexChanged), this,
+            [this](int i) { ab_->setAlignment(static_cast<exporter::AbAlignment>(alignment_->itemData(i).toInt())); });
     connect(ab_, &AbAuditionController::stateChanged, this, &AbAuditionPanel::refresh);
     exposeLabelTextTree(this);
     refresh();
@@ -140,6 +151,10 @@ void AbAuditionPanel::refresh() {
     {
         const QSignalBlocker block(startBar_);
         startBar_->setValue(ab_->startBar());
+    }
+    {
+        const QSignalBlocker block(alignment_);
+        alignment_->setCurrentIndex(alignment_->findData(int(ab_->alignment())));
     }
     const int bars = ready ? std::max(1, ab_->activeSong().totalBars()) : 1;
     loopFrom_->setMaximum(bars);

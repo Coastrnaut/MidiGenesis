@@ -602,4 +602,12 @@ if(MIDIGENESIS_BUILD_QT)
     if(TARGET test_cloud_regression)
         target_link_libraries(test_cloud_regression PRIVATE mg_mcp)
     endif()
+    # A/B player acceptance tests (MG-1381, MG-1382, MG-1384): one ctest per QTest slot of the same program.
+    foreach(_ab "alignment_mode_kept_on_return;alignmentModeKeptOnReturn")
+        list(GET _ab 0 _ab_name)
+        list(GET _ab 1 _ab_slot)
+        add_test(NAME gui.ab_audition.${_ab_name} COMMAND mg_studio_tests test_ab_audition ${_ab_slot})
+        set_tests_properties(gui.ab_audition.${_ab_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
 endif()

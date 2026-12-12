@@ -12,6 +12,8 @@
 // start bar; Cancel unloads the pair (play refused with ab.not_loaded, "cleared"); a start bar beyond the end is
 // refused and the previous bar kept; the panel's Start at bar, Stop and Cancel preview controls (Escape) and the
 // compare dock's side A choice. [LOGICAL]/[MOCK] only; no listening is claimed.
+// MG-1381: "Keep when switching" with the same elapsed time lands at the same second, stays chosen over switches, stop,
+// cancel and a new pair, and names the limit that moved a landing; the bar and beat rule stays the first choice.
 #include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QLabel>
@@ -458,6 +460,83 @@ private slots:
         QVERIFY2(panel.stateText().contains("cleared"), qPrintable(panel.stateText()));
         QVERIFY(panel.stateText().contains("nothing loaded"));
         QVERIFY(!panel.findChild<QPushButton*>("abAuditionPlay")->isEnabled());
+    }
+
+    // MG-1381: the chosen rule stays as set and both directions land at the same second.
+    void alignmentModeKeptOnReturn() {
+        qt::TransportService t(false);
+        AbAuditionController ab(&t);
+        AbAuditionPanel panel(&ab);
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        auto* choice = panel.findChild<QComboBox*>("abAuditionAlignment");
+        QVERIFY(choice);
+        QCOMPARE(choice->count(), 2);
+        QCOMPARE(choice->currentText(), QString("Same bar and beat"));
+        QCOMPARE(choice->accessibleName(), QString("Keep when switching"));
+        bool labelled = false;
+        for (auto* l : panel.findChildren<QLabel*>())
+            if (l->text() == QLatin1String("&Keep when switching") && l->buddy() == choice) labelled = true;
+        QVERIFY2(labelled, "the list has a label with Alt+K");
+        const Composition a = longSong(), b = slowerCandidate(a);
+        QVERIFY(ab.load(a, b, {}, "tokA", "candB").ok());
+        // First the rule of today: the same bar and beat, which is another second in the slower song.
+        QVERIFY(ab.play().ok());
+        t.seek(10.0);  // bar 6 beat 1 of A at 120 BPM
+        QVERIFY(ab.switchTo(AbSide::B).ok());
+        QVERIFY(atBarStart(ab.pair()->b, ab.position(), 6));
+        QVERIFY(std::abs(ab.position() - 10.0) > 1.0);
+        QVERIFY(ab.switchTo(AbSide::A).ok());
+        // Chosen with the keyboard; the playback stays where it is.
+        const double before = ab.position();
+        const std::size_t events = t.events().size();
+        choice->setFocus();
+        QTest::keyClick(choice, Qt::Key_Down);
+        QCOMPARE(choice->currentText(), QString("Same elapsed time"));
+        QCOMPARE(ab.alignment(), exporter::AbAlignment::ElapsedTime);
+        QCOMPARE(t.events().size(), events);
+        QVERIFY(std::abs(ab.position() - before) < 1e-9);
+        // 10.0 seconds of A is 10.0 seconds of B (90 BPM: bar 4 beat 4), and back, four switches in a row.
+        t.seek(10.0);
+        for (const AbSide side : {AbSide::B, AbSide::A, AbSide::B, AbSide::A}) {
+            QVERIFY(ab.switchTo(side).ok());
+            QVERIFY(ab.playing());
+            QVERIFY2(std::abs(ab.position() - 10.0) <= 0.01, qPrintable(QString::number(ab.position())));
+            QCOMPARE(ab.alignment(), exporter::AbAlignment::ElapsedTime);
+            QCOMPARE(choice->currentText(), QString("Same elapsed time"));
+            QVERIFY2(panel.stateText().contains("at 10.0 s, bar "), qPrintable(panel.stateText()));
+        }
+        // Stop, a new start bar, cancel and a new pair leave the choice alone.
+        ab.stop();
+        QVERIFY(ab.setStartBar(3).ok());
+        QCOMPARE(ab.alignment(), exporter::AbAlignment::ElapsedTime);
+        QVERIFY(ab.setStartBar(1).ok());
+        ab.cancel();
+        QCOMPARE(choice->currentText(), QString("Same elapsed time"));
+        QVERIFY(ab.load(a, b, {}, "tokA2", "candB2").ok());
+        QCOMPARE(ab.alignment(), exporter::AbAlignment::ElapsedTime);
+        QCOMPARE(choice->currentText(), QString("Same elapsed time"));
+    }
+
+    // MG-1381: the three limits of the same elapsed time, each named in the sentence.
+    void elapsedTimeLimits() {
+        const Composition a = longSong(), b = slowerCandidate(a);
+        const double endA = a.timeMap.tickToSeconds(31 * 480 + 400);
+        const auto plain = exporter::planElapsedSwitch(b, 10.0, true, AbSide::B);
+        QCOMPARE(QString::fromStdString(plain.text), QString("Switched to B at 10.0 s, bar 4 beat 4 (playing)"));
+        QVERIFY(plain.resume);
+        const auto late = exporter::planElapsedSwitch(a, 20.0, false, AbSide::A);  // A is the shorter song
+        QVERIFY(std::abs(late.toSeconds - endA) < 1e-9);
+        QVERIFY2(QString::fromStdString(late.text).endsWith("; moved to the end of A"), late.text.c_str());
+        const auto early = exporter::planElapsedSwitch(b, 1.0, true, AbSide::B, 5.0);
+        QCOMPARE(early.toSeconds, 5.0);
+        QVERIFY2(QString::fromStdString(early.text).endsWith("; moved to the start bar"), early.text.c_str());
+        const auto loop = exporter::planElapsedSwitch(b, 10.0, true, AbSide::B, 0.0, 2.0, 6.0);
+        QCOMPARE(loop.toSeconds, 2.0);
+        QVERIFY2(QString::fromStdString(loop.text).endsWith("; moved to the start of the loop"), loop.text.c_str());
+        const auto inside = exporter::planElapsedSwitch(b, 3.0, true, AbSide::B, 0.0, 2.0, 6.0);
+        QCOMPARE(inside.toSeconds, 3.0);
+        QVERIFY(!QString::fromStdString(inside.text).contains("moved to"));
     }
 
     // MG-1073 compare dock: side A = the base version or another candidate of the same task; labels say which.

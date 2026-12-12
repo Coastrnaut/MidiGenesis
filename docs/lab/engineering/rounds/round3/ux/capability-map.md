@@ -652,6 +652,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `abAuditionStartBar` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab (Alt+U) | 2 | MG-1073 both sides start at this bar's first beat |
 | `abAuditionStop` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab (Alt+S) | 2 | MG-1073 releases every note, all-notes-off, back to the start bar |
 | `abAuditionCancel` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab (Alt+Q or Escape) | 2 | MG-1073 cancel: stop and unload the pair |
+| `abAuditionAlignment` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab (Alt+K) | 2 | MG-1381 what a switch keeps: the same bar and beat, or the same elapsed time |
 
 | `compareMetricsPanel` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-502 Compare metrics panel |
 | `compareMetricsInputs` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-502 candidates being compared |
