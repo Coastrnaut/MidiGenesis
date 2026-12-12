@@ -36,3 +36,12 @@ Rules: no commits. Never open steer.md, docs/lab/owner/**, codex files, reader-r
 - FE-100 (part-of PG-02, so not a C feature; fixed in research-features-v2.tsv): the acceptance is reversed. A lock clear plus an edit of the protected material in one commit is refused unless the real acting person may unlock (owner PG-02). Atomic acceptance is now the planted failure.
 - FA-043 (merged with FA-082 in v2): the merge holds only because the fixture exercises transposition, rhythmic augmentation, offset and a negative control with explicit tolerances. The anchor is corrected to b85r6/part-4-10.md:51.
 - FE-090: the anchor is corrected to part-4-10.md:43 (T12). The AC is now "declared effect on a stated observable, or an explicit invariant".
+
+## PG-extension de-duplication (2026-12-11)
+There are 27 extends features over 22 PG ids.
+- **PG-47:** CC-002, CE-035 and CE-037 merged into CC-002, actor musician, 3 ACs. They are the same ask: a local edit, rename or bar insertion leaves untouched cells' notes unchanged. The earlier actor tags differed only by agent.
+- **Kept apart:**
+  - PG-05: CB-001 (researcher study arm) vs CD-047 (musician export check). The actor differs, but both use an independent-reader reparse. The lead may fold CB-001 into CD-047's test harness.
+  - PG-30: CE-034 (operator, provider structured output) vs CF-017 (local model, privacy-provider). The risk class differs.
+  - PG-40: CA-002 (degenerate-loop flag) vs CA-006 (repetition per role). The acceptances differ.
+- **Result:** 25 extends features, 238 capability features in total, plus the CC-037 rejected record.
