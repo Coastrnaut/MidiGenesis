@@ -357,7 +357,9 @@ int cmdCompile(const Args& a) {
     }
     exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);
     if (a.has("project")) {
-        auto ps = saveProject(a.get("project"), c);
+        // MG-1398: the project keeps the plan it comes from, so `mgl decompile` can return it.
+        const auto plan = mgl::formatText(*doc);
+        auto ps = saveProject(a.get("project"), c, plan.ok() ? *plan.text : std::string());
         if (!ps) {
             std::cerr << "error: cannot write '" << a.get("project") << "': " << ps.error().message << "\n";
             return code(CliExit::Io);
@@ -522,7 +524,8 @@ int cmdDecompile(const Args& a) {
     if (endsWith(in, ".mgproj")) {
         auto c = loadComposition(in, ec);
         if (!c) return ec;
-        r = mgl::decompile(*c);
+        auto plan = projectPlan(in);  // MG-1398: the plan a compiled project comes from; --notes asks for the notes
+        r = !a.has("notes") && plan && !plan.value().empty() ? mgl::decompile(*c, plan.value()) : mgl::decompile(*c);
     } else {
         std::error_code fec;
         if (!std::filesystem::is_regular_file(pathFromUtf8(in), fec)) {
@@ -692,6 +695,16 @@ int runMglCommand(int argc, char** argv) {
         if (!g.error.empty()) return usage(g.error);
         return cmdGrammar(g);
     }
+    if (sub == "decompile") {  // MG-1398: own option set (--notes)
+        Args d = parseArgs(argc, argv, 3, {"out"}, {"json", "notes"});
+        if (!d.error.empty()) return usage(d.error);
+        return cmdDecompile(d);
+    }
+    if (sub == "import") {  // MG-1600: own option set
+        Args i = parseArgs(argc, argv, 3, {"out", "format", "project"}, {});
+        if (!i.error.empty()) return usage(i.error);
+        return cmdImport(i);
+    }
     const std::set<std::string> valued = {"out", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode"};
     const std::set<std::string> boolean = {"json", "check", "dry-run", "lint"};
     Args a = parseArgs(argc, argv, 3, valued, boolean);
@@ -702,7 +715,6 @@ int runMglCommand(int argc, char** argv) {
     if (sub == "inspect") return cmdInspect(a);
     if (sub == "revision") return cmdRevision(a);
     if (sub == "patch") return cmdPatch(a);
-    if (sub == "decompile") return cmdDecompile(a);
     if (sub == "schema") return cmdGenerated(a, "schema", mgl::mglSchemaText());
     if (sub == "examples") return cmdGenerated(a, "examples", mgl::modelReference());
     if (sub == "coverage") return cmdGenerated(a, "coverage", mgl::coverageMatrix());

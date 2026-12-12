@@ -47,7 +47,7 @@ add_test(NAME cli.mgl_compile_deterministic_project COMMAND ${CMAKE_COMMAND} -E 
 set_tests_properties(cli.mgl_compile_deterministic_midi cli.mgl_compile_deterministic_project PROPERTIES FIXTURES_REQUIRED mgl_compiled)
 mg_mgl_cli(compile_validates_midi 0 "validate|${MG_MGL_OUT}/a.mid")
 mg_mgl_cli(decompile_midi 0 "mgl|decompile|${MG_MGL_OUT}/a.mid|--out|${MG_MGL_OUT}/a.decompiled.mgl")
-mg_mgl_cli(decompile_project 0 "mgl|decompile|${MG_MGL_OUT}/a.mgproj|--json" "-DREGEX=patches")
+mg_mgl_cli(decompile_project 0 "mgl|decompile|${MG_MGL_OUT}/a.mgproj|--notes|--json" "-DREGEX=patches")
 set_tests_properties(cli.mgl_compile_validates_midi cli.mgl_decompile_midi cli.mgl_decompile_project PROPERTIES FIXTURES_REQUIRED mgl_compiled)
 set_tests_properties(cli.mgl_decompile_midi PROPERTIES FIXTURES_SETUP mgl_decompiled)
 mg_mgl_cli(validate_decompiled 0 "mgl|validate|${MG_MGL_OUT}/a.decompiled.mgl")
@@ -116,6 +116,9 @@ target_link_libraries(note_import_check PRIVATE mg_core)
 mg_apply_flags(note_import_check)
 add_test(NAME backlog.cap_0220.ac01_abc_json_import_via_mgl COMMAND mg_core_tests note_import_check)
 set_tests_properties(backlog.cap_0220.ac01_abc_json_import_via_mgl PROPERTIES PASS_REGULAR_EXPRESSION "note_import_check: OK")
+# MG-1398: a project compiled from a plan decompiles to that plan; --notes and edited songs give the exact-note plan.
+add_test(NAME mgl.decompile.plan_level_roundtrip COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+         "-DPLAN=${MG_MGL_FX}/compile/reference.mgl" "-DDIR=${MG_MGL_OUT}/plan_level" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_plan_level_roundtrip.cmake")
 # MG-1396: the genre of a plan is checked, recorded in the project and compared with a brief; it changes no MIDI byte.
 add_test(NAME mgl.genre.kept_and_checked COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${MG_MGL_OUT}/genre"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_genre.cmake")

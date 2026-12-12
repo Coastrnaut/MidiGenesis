@@ -150,17 +150,48 @@ Result<std::string> readText(const std::string& path, std::size_t maxBytes) {
 }
 
 // ---------------- project ----------------
-std::string projectText(const Composition& c) {
+namespace {
+std::string projectTextWith(const Composition& c, const std::string& mglPlan) {
     std::string body = toJson(c).dump(1);
     Json wrapper = Json::object();
     wrapper["format"] = "midigenesis.project";
     wrapper["formatVersion"] = 1;
     wrapper["contentSha256"] = sha256Hex(body);
+    if (!mglPlan.empty()) wrapper["mglPlan"] = mglPlan;  // MG-1398
     std::string header = wrapper.dump();
     return header + "\n" + body + "\n";
 }
 
+// The header object of a project file's text; `bodyStart` is the first byte after the header line.
+Result<Json> projectHeader(const std::string& s, std::size_t& bodyStart) {
+    const auto nl = s.find('\n');
+    if (nl == std::string::npos) return Result<Json>::fail("project.corrupt", "missing project header");
+    auto header = Json::parse(std::string_view(s).substr(0, nl));
+    if (!header) return Result<Json>::fail("project.corrupt", "invalid project header: " + header.error().message);
+    if (header.value()["format"].asString() != "midigenesis.project")
+        return Result<Json>::fail("project.wrong_format", "not a MidiGenesis project");
+    if (header.value()["formatVersion"].asInt() != 1)
+        return Result<Json>::fail("project.unknown_version", "unsupported project format version");
+    bodyStart = nl + 1;
+    return header;
+}
+}  // namespace
+
+std::string projectText(const Composition& c) { return projectTextWith(c, {}); }
+
 Status saveProject(const std::string& path, const Composition& c) { return writeTextAtomic(path, projectText(c)); }
+Status saveProject(const std::string& path, const Composition& c, const std::string& mglPlan) {
+    return writeTextAtomic(path, projectTextWith(c, mglPlan));
+}
+
+Result<std::string> projectPlan(const std::string& path) {
+    auto text = readText(path, kMaxProjectFileBytes);
+    if (!text) return text.error();
+    std::size_t bodyStart = 0;
+    auto header = projectHeader(text.value(), bodyStart);
+    if (!header) return header.error();
+    return header.value()["mglPlan"].asString();
+}
 
 Json::Limits projectJsonLimits() {
     Json::Limits lim;
@@ -174,15 +205,10 @@ Result<Composition> loadProject(const std::string& path) {
     auto text = readText(path, kMaxProjectFileBytes);
     if (!text) return text.error();
     const std::string& s = text.value();
-    auto nl = s.find('\n');
-    if (nl == std::string::npos) return Result<Composition>::fail("project.corrupt", "missing project header");
-    auto header = Json::parse(std::string_view(s).substr(0, nl));
-    if (!header) return Result<Composition>::fail("project.corrupt", "invalid project header: " + header.error().message);
-    if (header.value()["format"].asString() != "midigenesis.project")
-        return Result<Composition>::fail("project.wrong_format", "not a MidiGenesis project");
-    if (header.value()["formatVersion"].asInt() != 1)
-        return Result<Composition>::fail("project.unknown_version", "unsupported project format version");
-    std::string body = s.substr(nl + 1);
+    std::size_t bodyStart = 0;
+    auto header = projectHeader(s, bodyStart);
+    if (!header) return header.error();
+    std::string body = s.substr(bodyStart);
     if (!body.empty() && body.back() == '\n') body.pop_back();
     if (sha256Hex(body) != header.value()["contentSha256"].asString())
         return Result<Composition>::fail("project.hash_mismatch", "project content hash mismatch (corrupted or truncated)");

@@ -5,12 +5,15 @@
 
 #include <algorithm>
 #include <cctype>
+#include <charconv>
 #include <map>
 #include <numeric>
 #include <set>
 #include <sstream>
 
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/lexer.h"
 #include "midigenesis/mgl/patch.h"
 #include "midigenesis/mgl/semantic.h"
@@ -570,10 +573,43 @@ std::string RoundtripProjection::describe() const {
     return o.str();
 }
 
+namespace {
+// MG-1398: the plan of a compiled project when it still describes the song, else a result without a document.
+DecompileResult planOfSong(const Composition& c, std::string_view plan) {
+    DecompileResult r;
+    auto loaded = loadPlanSource(plan);
+    const auto seed = c.metadata.find("mgl.seed");
+    if (!loaded.document || seed == c.metadata.end()) return r;
+    CompileOptions o;
+    const std::string& digits = seed->second;
+    const auto [end, ec] = std::from_chars(digits.data(), digits.data() + digits.size(), o.seed);
+    if (ec != std::errc() || end != digits.data() + digits.size()) return r;
+    const auto song = compile(*loaded.document, o);
+    if (!song.ok() || toJson(*song.composition).dump() != toJson(c).dump()) return r;  // any edit, also a name or a lock
+    for (const auto& t : loaded.document->tracks) r.trackNames.push_back(t.name);
+    for (const auto& s : loaded.document->sections) r.sectionNames.push_back(s.name);
+    r.document = std::move(loaded.document);
+    return r;
+}
+}  // namespace
+
 // MG-166: results of the public entry points carry bounded, sanitized diagnostics.
 DecompileResult decompile(const Composition& c) {
     DecompileResult r = decompileImpl(c);
     boundDiagnostics(r.diagnostics);
+    return r;
+}
+
+DecompileResult decompile(const Composition& c, std::string_view plan) {
+    DecompileResult r = planOfSong(c, plan);
+    if (r.ok()) return r;
+    r = decompile(c);
+    Diagnostic d;
+    d.severity = Severity::Note;
+    d.code = "mgl.decompile.plan_not_used";
+    d.message = "the project's own plan no longer gives this song; the plan below holds the exact notes instead";
+    d.hint = "a song compiled with mgl compile and not edited afterwards returns its original plan";
+    r.diagnostics.insert(r.diagnostics.begin(), std::move(d));
     return r;
 }
 
