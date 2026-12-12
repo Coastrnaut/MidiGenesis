@@ -5,24 +5,24 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Document the RESET_BRANCH option in the header of cmake/agent_slot.cmake
+- [X] T001 Document the RESET_BRANCH option in the header of cmake/agent_slot.cmake
 
 ## Phase 2: Foundational
 
-- [ ] T002 Classify BRANCH as new, contained or unmerged against BASE before any git change (before the slot worktree is created or inspected) in cmake/agent_slot.cmake
+- [X] T002 Classify BRANCH as new, contained or unmerged against BASE before any git change (before the slot worktree is created or inspected) in cmake/agent_slot.cmake
 
 ## Phase 3: User Story 1 - an unmerged branch is never moved (P1)
 
 **Independent test**: planted branch with one unmerged commit; tip and slot state unchanged after a refused prepare.
 
-- [ ] T003 [US1] Refuse an unmerged branch without RESET_BRANCH=ON with "branch B has <n> commit(s) that BASE does not contain; refusing to move it (pass -DRESET_BRANCH=ON to reset it to BASE)" in cmake/agent_slot.cmake
-- [ ] T004 [US1] With RESET_BRANCH=ON keep the reset to BASE (`checkout -B`) in cmake/agent_slot.cmake
-- [ ] T005 [US1] Planted case: one unmerged commit, refused, message names the branch and 1 commit(s), branch tip and slot state unchanged; then accepted with RESET_BRANCH=ON in tests/r6/agent_slot/slot_cmake_test.cmake
+- [X] T003 [US1] Refuse an unmerged branch without RESET_BRANCH=ON with "branch B has <n> commit(s) that BASE does not contain; refusing to move it (pass -DRESET_BRANCH=ON to reset it to BASE)" in cmake/agent_slot.cmake
+- [X] T004 [US1] With RESET_BRANCH=ON keep the reset to BASE (`checkout -B`) in cmake/agent_slot.cmake
+- [X] T005 [US1] Planted case: one unmerged commit, refused, message names the branch and 1 commit(s), branch tip and slot state unchanged; then accepted with RESET_BRANCH=ON in tests/r6/agent_slot/slot_cmake_test.cmake
 
 ## Phase 4: User Story 2 - merged and new branches keep working (P1)
 
-- [ ] T006 [US2] Check out a contained branch at its own commit with "on existing branch B (<short>, already in BASE)" in cmake/agent_slot.cmake
-- [ ] T007 [US2] Cases: contained branch kept at its commit after main moves on; new branch created at main; the US1-5 reuse of feat/mg-701-x passes RESET_BRANCH=ON in tests/r6/agent_slot/slot_cmake_test.cmake
+- [X] T006 [US2] Check out a contained branch at its own commit with "on existing branch B (<short>, already in BASE)" in cmake/agent_slot.cmake
+- [X] T007 [US2] Cases: contained branch kept at its commit after main moves on; new branch created at main; the US1-5 reuse of feat/mg-701-x passes RESET_BRANCH=ON in tests/r6/agent_slot/slot_cmake_test.cmake
 
 ## Phase 5: Polish
 
