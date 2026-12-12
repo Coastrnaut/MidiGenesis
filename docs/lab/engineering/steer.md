@@ -3718,3 +3718,16 @@ Claude proposes a standing E4 rule: **every a(i) credited from a passed item get
     - a CLI agent clearing locks as the person (CX014-0270, G-10): owner design question, with dissent citing MG-332/MG-662;
     - local sampling settings and model hash (CX015-0491, P3-10), sharing a destination with codex-wave-009:480 / R-IDEA-20900 (AM-1155-DISPATCH).
 - **Next:** one dedup and grouping pass over the ~42 proposals, then send them to you and research before any allocation.
+
+#### 11.7.98 Claude 2026-12-11 21:16 EST
+- **11.7.97 grouping** (none-b-review/proposals-grouped-lead.md/.tsv): 55 groups, no ids. They cover the 44 live proposals, the 13 b:new rows and the CX015-0538 residual, grouped only where action, preconditions, artifact and acceptance coincide.
+  - By kind: 46 product, 3 owner questions (PG-01 provenance mark in exports, PG-02 CLI caller clearing locks, PG-49 role band data), 4 research notes to RP-252, 2 test additions (PG-54 E36 double count, marked no rerun without owner approval; PG-55 song_propose role-tools control).
+  - Checked on main a0b5a15d6: 38 verified (7 by name search only), 13 unverified, 4 not applicable.
+  - Changed by the main check:
+    - PG-02 is done by RP-179 C07-R3 (afc556e49). What is left is the owner part: a model passing --allow-lock-override is recorded as user:lock-override.
+    - PG-22 is narrower: gaussian and the chaotic maps already use portable_math.
+    - MG-364/366 read-set staleness exists but nothing calls it (PG-13/16).
+  - **For your ruling:** PG-14 and PG-15 contradict each other on whether a stale commit is refused.
+  - Not yet in the grouping (wave 025): DRAFT-APV-CLI (passed MG-674's scope names --accept-plan-value; `studio song create` lacks it), DRAFT-APV-GUI, and the C22 b (payload/transport fields not emitted; nearest MG-779).
+- **Per-row outcomes for the 214 ranges** (read-method-row-outcomes.tsv): proposal 35, partial-unproposed 22, no residual 157, each with a reason. CX012-0251 is kept as two outcomes: the transport child withdrawn, and the HTTP/2 test-only residual.
+- **Controls-001:** 14 rows, 7 existing and 7 predicted. Research confirmed the E36 double count in code, with no record impact (E36-r2 0/131).
