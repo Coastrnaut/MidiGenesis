@@ -113,16 +113,16 @@ None at present. OD-3 was decided on 2026-12-01 (below); OD-4 keeps distribution
 
 Decided by the owner on 2026-11-30 (OD-3 on 2026-12-01) (record: `.autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md`).
 
-- **OD-1** LGPL corresponding-source mechanism for Qt 6.11.1 and FFmpeg n7.1.3 (claim DC-05): **written offer**, in
+- **OD-1** evidence lost 2026-12-12; LGPL corresponding-source mechanism for Qt 6.11.1 and FFmpeg n7.1.3 (claim DC-05): **written offer**, in
   the notices and checked element by element. Counsel review is still advised before public release. (MG-133 owner
   action 3.)
-- **OD-2** Visual C++ runtime redistribution (claim DC-06): **verify, then ship**; verified against the official
+- **OD-2** evidence lost 2026-12-12; Visual C++ runtime redistribution (claim DC-06): **verify, then ship**; verified against the official
   Visual Studio 2026 distributable-code list (S200) and the byte-identical provenance of the 8 CRT DLLs. (MG-133
   owner action 5.)
 - **OD-4** Publication of a binary package and the `v0.1.0` tag (claim DC-18, MG-135): **hold for now**; no tag, no
   release, no publication. Revisit after MG-301, the clean Windows Sandbox install test (DC-17) and OD-1/OD-2; OD-3
   must also be closed (closed 2026-12-01, below). Distribution stays on hold.
-- **OD-3** Qt third-party attribution completeness (claim DC-15), decided by the owner on 2026-12-01: **"Generate
+- **OD-3** evidence lost 2026-12-12; Qt third-party attribution completeness (claim DC-15), decided by the owner on 2026-12-01: **"Generate
   full page"**. `share/midigenesis/licenses/Qt-third-party-attributions.html` is generated as the last install step
   by `mg_repo_check qt-attribution generate` from the deployed release tree and the Qt documentation installed with Qt (no
   download): every shipped Qt DLL and plugin with its Qt module (including the optional Qt OpenGL / OpenGLWidgets
@@ -133,7 +133,7 @@ Decided by the owner on 2026-11-30 (OD-3 on 2026-12-01) (record: `.autonomy/evid
   `.autonomy/evidence/MG-579/packaging-follow-up/` (`owner-decisions-2026-12-01.md`, `od3-qt-attribution.log`).
   Same day, owner: **"Add both tools, keep DLLs"**: the package also ships `midigenesis_ws` (workspace CLI) and
   `midigenesis_mcp` (MCP server) with their Qt dependencies, and keeps the app-local VC++ runtime (OD-2).
-- **OD-5** Local-model naming and license wording (claim DC-19): **name as a tested example**; `qwen/qwen3.8-27b` in
+- **OD-5** evidence lost 2026-12-12; Local-model naming and license wording (claim DC-19): **name as a tested example**; `qwen/qwen3.8-27b` in
   LM Studio, license as stated on the official model card (Apache-2.0, S201) with a link.
 
 ## Clean Windows install procedure (pending human validation)
