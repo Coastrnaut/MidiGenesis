@@ -110786,13 +110786,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T04:14:07+00:00",
+      "updated_utc": "2026-12-12T17:30:22+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-52 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-286."
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-52 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-286.",
+        "Research ask RP-331 A (specs/rp-239-roles-vs-single-agent on research/paper): one agent with the same role partition, tools and budget limits as the role agents; mock-model test shows identical tool list and limits and one agent. Fold into this id at specify."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -169446,9 +169447,191 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3435",
+      "name": "Comparative benchmark direct-notes arm",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3435-benchmark-direct-notes-arm",
+      "spec_path": "specs/3435-mg-3435-benchmark-direct-notes-arm",
+      "scope": "src/evolution/comparative_benchmark.cpp arms",
+      "acceptance": "AC-1: the comparative benchmark lists a direct-notes arm in which the model writes notes, not an MGL plan. | AC-2: the arm runs offline on the dev fixtures with a mock model and is recorded in the run manifest; a test fails if the arm is missing",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:30:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ask RP-333 (specs/rp-240-* on research/paper)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3436",
+      "name": "Plan cell edit recompiles other cells byte-identically",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3436-plan-cell-edit-isolation",
+      "spec_path": "specs/3436-mg-3436-plan-cell-edit-isolation",
+      "scope": "src/mgl/compiler.cpp",
+      "acceptance": "AC-1: a test edits one plan cell and recompiles; the SMF outside the edited cell is byte-identical to the unedited compile, and a planted change outside the cell fails the test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:30:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ask RP-334 (specs/rp-240-*)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3437",
+      "name": "smf diff --target TRACK:BARS out-of-scope change count",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3437-smf-diff-target-scope",
+      "spec_path": "specs/3437-mg-3437-smf-diff-target-scope",
+      "scope": "src/cli smf diff",
+      "acceptance": "AC-1: smf diff --target TRACK:BARS reports the number of note changes outside the edited bars. | AC-2: 0 on a scoped edit fixture; greater than 0 on a planted out-of-scope change",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:30:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ask RP-335 (specs/rp-240-*)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3438",
+      "name": "MGL schema accepted by the provider schema checker",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3438-mgl-schema-provider-check",
+      "spec_path": "specs/3438-mg-3438-mgl-schema-provider-check",
+      "scope": "src/ai/provider/structured.cpp checkProviderSchema; docs/mgl/mgl-1.schema.json",
+      "acceptance": "AC-1: a core test calls checkProviderSchema on docs/mgl/mgl-1.schema.json and asserts the result. | AC-2: if the schema is refused, the schema or the checker is fixed so the shipped schema is accepted, with a planted unsupported keyword still refused",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:30:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ask RP-336 (manual reading, unverified)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3439",
+      "name": "Offline critic-guided vs random search with paired test",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3439-critic-vs-random-search-offline",
+      "spec_path": "specs/3439-mg-3439-critic-vs-random-search-offline",
+      "scope": "src/evolution search; experiment pipeline",
+      "acceptance": "AC-1: an offline run compares critic-guided and random search on the frozen dev song set with a paired significance test. | AC-2: the effect and its confidence interval are recorded on dev data; no paid run",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:30:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ask RP-338 (specs/rp-241-*)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3440",
+      "name": "Uncoordinated-roles offline arm",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3440-uncoordinated-roles-arm",
+      "spec_path": "specs/3440-mg-3440-uncoordinated-roles-arm",
+      "scope": "src/orchestration/parallel_roles.cpp arms",
+      "acceptance": "AC-1: an offline arm runs the role agents with no coordinating plan, at 0 USD with a mock model, on the dev fixtures. | AC-2: the arm is recorded in the run manifest; a test fails if the arm uses a coordinating plan",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:30:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ask RP-331 B (specs/rp-239-roles-vs-single-agent)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3441",
+      "name": "agent_slot refuses to reset an existing branch with unmerged commits",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3441-agent-slot-no-branch-reset",
+      "spec_path": "specs/3441-mg-3441-agent-slot-no-branch-reset",
+      "scope": "cmake/agent_slot.cmake; tests for it",
+      "acceptance": "AC-1: cmake/agent_slot.cmake with BRANCH naming an existing branch that has commits not on main refuses (non-zero exit, message naming the branch and the count) and leaves the branch and slot unchanged, unless an explicit flag (for example -DRESET_BRANCH=ON) is passed. | AC-2: an existing branch is checked out as-is when it is already contained in main or when the flag is given; a new branch is still created from main. | AC-3: a test plants a branch with one unmerged commit and fails if agent_slot moves it",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:31:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lesson 2026-12-12: agent_slot reset feat/mg-1248-1252-metrics a87843031 to main (restored from reflog); PM ask."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-12T17:22:07+00:00",
+  "updated_utc": "2026-12-12T17:31:04+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -169634,13 +169817,13 @@
   "round8": {
     "baseline_revision": "ceb5804e46eb5aff1e2a21d32af81c0daaaf23b0",
     "baseline_count": 993,
-    "new_count": 2435,
+    "new_count": 2442,
     "baseline_records_sha256": "2326fe64d55ce8f862c2b0c7209749c4a9219c7f43cad62dc9bdeaffdc4041a9",
     "plan": "docs/lab/engineering/rounds/round8/round8-plan.md",
     "historical_plan": "docs/lab/engineering/autocreator.md",
     "append_manifest": "docs/lab/engineering/rounds/round8/ledger-append.json",
     "owner_plan": "docs/lab/engineering/rounds/round8/round8-master-plan.md",
-    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 2435 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
+    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 2442 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
     "first_id": "MG-1000",
     "reserved_ids": "MG-994..MG-999"
   }

@@ -9175,3 +9175,31 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3434 — One consolidated backlog: allocate stops writing round manifests
 
 **Dependency:** none. **Spec slug:** mg-3434-consolidated-backlog-no-round-manifest. **Scope:** tools/ledger allocate (single and --from-tsv); docs/lab/engineering/rounds/round8/ledger-append.json; governance and ledger_cpp tests. **Acceptance:** AC-1: mg_ledger allocate, single and --from-tsv, writes new ids only to .autonomy/ledger.json and the consolidated backlog (backlog/plan.md, backlog.md) and writes no round manifest; a test fails if a round manifest changes on allocate. | AC-2: rounds/round8/ledger-append.json holds exactly its real Round 8 ids MG-1000..MG-1286 (287); the 2,147 full-review ids MG-1287..MG-3433 are removed from it in the same change. | AC-3: historical round manifests 4-6 are byte-unchanged. | AC-4: governance and ledger_cpp tests (including r6_readme_status breakdown and owner_review) are updated and pass.
+
+#### MG-3435 — Comparative benchmark direct-notes arm
+
+**Dependency:** none. **Spec slug:** mg-3435-benchmark-direct-notes-arm. **Scope:** src/evolution/comparative_benchmark.cpp arms. **Acceptance:** AC-1: the comparative benchmark lists a direct-notes arm in which the model writes notes, not an MGL plan. | AC-2: the arm runs offline on the dev fixtures with a mock model and is recorded in the run manifest; a test fails if the arm is missing.
+
+#### MG-3436 — Plan cell edit recompiles other cells byte-identically
+
+**Dependency:** none. **Spec slug:** mg-3436-plan-cell-edit-isolation. **Scope:** src/mgl/compiler.cpp. **Acceptance:** AC-1: a test edits one plan cell and recompiles; the SMF outside the edited cell is byte-identical to the unedited compile, and a planted change outside the cell fails the test.
+
+#### MG-3437 — smf diff --target TRACK:BARS out-of-scope change count
+
+**Dependency:** none. **Spec slug:** mg-3437-smf-diff-target-scope. **Scope:** src/cli smf diff. **Acceptance:** AC-1: smf diff --target TRACK:BARS reports the number of note changes outside the edited bars. | AC-2: 0 on a scoped edit fixture; greater than 0 on a planted out-of-scope change.
+
+#### MG-3438 — MGL schema accepted by the provider schema checker
+
+**Dependency:** none. **Spec slug:** mg-3438-mgl-schema-provider-check. **Scope:** src/ai/provider/structured.cpp checkProviderSchema; docs/mgl/mgl-1.schema.json. **Acceptance:** AC-1: a core test calls checkProviderSchema on docs/mgl/mgl-1.schema.json and asserts the result. | AC-2: if the schema is refused, the schema or the checker is fixed so the shipped schema is accepted, with a planted unsupported keyword still refused.
+
+#### MG-3439 — Offline critic-guided vs random search with paired test
+
+**Dependency:** none. **Spec slug:** mg-3439-critic-vs-random-search-offline. **Scope:** src/evolution search; experiment pipeline. **Acceptance:** AC-1: an offline run compares critic-guided and random search on the frozen dev song set with a paired significance test. | AC-2: the effect and its confidence interval are recorded on dev data; no paid run.
+
+#### MG-3440 — Uncoordinated-roles offline arm
+
+**Dependency:** none. **Spec slug:** mg-3440-uncoordinated-roles-arm. **Scope:** src/orchestration/parallel_roles.cpp arms. **Acceptance:** AC-1: an offline arm runs the role agents with no coordinating plan, at 0 USD with a mock model, on the dev fixtures. | AC-2: the arm is recorded in the run manifest; a test fails if the arm uses a coordinating plan.
+
+#### MG-3441 — agent_slot refuses to reset an existing branch with unmerged commits
+
+**Dependency:** none. **Spec slug:** mg-3441-agent-slot-no-branch-reset. **Scope:** cmake/agent_slot.cmake; tests for it. **Acceptance:** AC-1: cmake/agent_slot.cmake with BRANCH naming an existing branch that has commits not on main refuses (non-zero exit, message naming the branch and the count) and leaves the branch and slot unchanged, unless an explicit flag (for example -DRESET_BRANCH=ON) is passed. | AC-2: an existing branch is checked out as-is when it is already contained in main or when the flag is given; a new branch is still created from main. | AC-3: a test plants a branch with one unmerged commit and fails if agent_slot moves it.
