@@ -9,6 +9,20 @@ cannot tell a fully model-written song from one with offline parts. Source: rese
 (research/paper `docs/lab/research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md`), rulings section 70,
 crosswalk T02. Not MG-1128 (plan stage only). Placed before the full-song study ids (MG-1133, MG-1134).
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: Which callers get the fallback announcement? → A: The coordinator writes the `fallback` session-log event for
+  every caller; the JSON warning and the record fields are in the AI song run record (`real_validation aisong`);
+  other subcommands adopt them in later ids.
+- Q: When is an offline role outcome a fallback? → A: When it consulted a provider (calls above 0) or carries a
+  fallback reason; an offline outcome with neither is "not consulted": not a fallback and not model-written.
+- Q: How is Q11 run? → A: As a standalone independent oracle program taking a run record and a wire log, printing
+  `q11: pass` or `q11: fail <reason>`, exit 0 pass, 1 fail, 2 usage.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every role fallback is counted and named in the run record (Priority: P1)
@@ -87,8 +101,8 @@ skip, a flag/wire disagreement or a missing `role` field fail.
   refused or non-JSON answer with `refusal` or `invalid_answer`; any other provider failure with `provider_failure`.
 - A truncated answer recovered by a later accepted answer of the same role (`truncated_responses` above 0,
   `fallback` false) does not fail Q11; it is reported as a process field.
-- A role that never consults a provider (offline by configuration, no reason) is not a fallback but is not
-  model-written either.
+- A role that never consults a provider (calls 0 and no fallback reason) is "not consulted": not a fallback and not
+  model-written.
 - Wire-log totals count distinct result ids, so an appended wire log of a resumed run counts one truncated send once.
 - Older run records without the new fields still parse; Q11 fails closed on them.
 
@@ -108,7 +122,8 @@ skip, a flag/wire disagreement or a missing `role` field fail.
   `fallback_announced`; at top level `warnings`; under `wire_log_totals`: `results_truncated`,
   `results_context_exhausted`, `results_truncated_by_role`. The final song block MUST carry
   `all_roles_model_written` too. Every field is additive.
-- **FR-004**: Every fallback MUST be announced once in the session log (event `fallback`, with role, stage, reason
+- **FR-004**: Every fallback (an offline outcome that consulted a provider or carries a fallback reason) MUST be
+  announced once in the session log, for every caller of the coordinator, (event `fallback`, with role, stage, reason
   code, reason text and raw stop reason) and once as a warning `offline fallback (announced): role <role>: <reason>`;
   every outcome of a step with several outcomes is considered, not only the first.
 - **FR-005**: A truncated role answer MUST NOT be retried or resent automatically; exit codes MUST stay unchanged.
@@ -120,7 +135,8 @@ skip, a flag/wire disagreement or a missing `role` field fail.
   only when the record's `all_roles_model_written` is true, `roles_fallback` is 0, every role's last wire result is
   ok with a stop reason outside {`max_tokens`, `length`, `model_context_window_exceeded`, `refusal`}, and the two
   agree; it MUST fail closed on any missing field, unreadable log or wire result without a role. The oracle shares no
-  code with the product.
+  code with the product; it is a standalone program taking the record and the wire log, printing `q11: pass` or
+  `q11: fail <reason>`, exit 0 on pass, 1 on fail, 2 on a usage error.
 - **FR-009**: Tests MUST be named per acceptance item: `core.role_fallback_outcomes` (outcome fields and codes, the
   second-provenance event, no resend), `test_real_validation_role_outcomes` (run record, warnings, wire totals,
   clean-run byte identity), `oracle.q11_planted` (Q11 on planted cells).
