@@ -14,6 +14,7 @@
 
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
@@ -298,6 +299,129 @@ void otherBlock(mgh::Report& r, const r7e::Args& a) {
     r.check(autos == 24 && offline, "E32-064", "24 album-loop runs (4 x 2 x 3), offline provider, guard named");
 }
 
+
+// MG-1111: the E32 step list's album step (`album check` on the run's project after a successful `auto album`, unit
+// <unit>|album, step album). Planted into the built part-2 case (recorded before the step existed): one album call after
+// every auto_album call that is followed by its duplicates call, as new recorded calls numbered after the last. A step
+// list with the album step grades as the one without it; a refused album call is one more exclusion and nothing else;
+// an album call before its auto_album is a step-list mismatch.
+mgh::JsonValue jText(const std::string& t, mgh::JsonValue::Kind k = mgh::JsonValue::Kind::String) {
+    mgh::JsonValue v;
+    v.kind = k;
+    v.text = t;
+    return v;
+}
+
+// Plants the album calls; refuse: the 0-based album call answered with exit 7; early: the first album call goes before
+// its auto_album. Returns the number of album calls planted.
+int plantAlbumSteps(const fs::path& run, int refuse, bool early) {
+    mgh::JsonValue steps = mgh::parseJson(mgh::readBytes(run / "steps.json"));
+    auto& calls = steps.members["calls"].items;
+    std::vector<mgh::JsonValue> rows;
+    {
+        const std::string t = mgh::readBytes(run / "recorded" / "index.jsonl");
+        std::size_t at = 0;
+        while (at < t.size()) {
+            auto nl = t.find('\n', at);
+            if (nl == std::string::npos) nl = t.size();
+            std::string line = t.substr(at, nl - at);
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            if (!line.empty()) rows.push_back(mgh::parseJson(line));
+            at = nl + 1;
+        }
+    }
+    long long last = 0;
+    for (const auto& c : calls) last = std::max(last, std::stoll(c.find("call")->text));
+    std::vector<mgh::JsonValue> out;
+    int planted = 0;
+    for (std::size_t i = 0; i < calls.size(); ++i) {
+        const auto& c = calls[i];
+        const std::string unit = c.find("unit")->text;
+        const bool album = c.find("step")->text == "auto_album" && i + 1 < calls.size() &&
+                           calls[i + 1].find("unit")->text == unit + "|duplicates";
+        if (!album) {
+            out.push_back(c);
+            continue;
+        }
+        const long long n = ++last;
+        mgh::JsonValue a;
+        a.kind = mgh::JsonValue::Kind::Object;
+        a.members["call"] = jText(std::to_string(n), mgh::JsonValue::Kind::Number);
+        a.members["step"] = jText("album");
+        a.members["unit"] = jText(unit + "|album");
+        if (early && planted == 0) {
+            out.push_back(a);
+            out.push_back(c);
+        } else {
+            out.push_back(c);
+            out.push_back(a);
+        }
+        // the index row: the auto_album row's form with the album check argv on the same project
+        mgh::JsonValue row;
+        for (const auto& r : rows)
+            if (r.find("call") && r.find("call")->text == c.find("call")->text) row = r;
+        std::string project;
+        const auto& argv = row.members["argv"].items;
+        for (std::size_t k = 0; k + 1 < argv.size(); ++k)
+            if (argv[k].text == "--project") project = argv[k + 1].text;
+        mgh::JsonValue av;
+        av.kind = mgh::JsonValue::Kind::Array;
+        for (const char* x : {"midigenesis_ws", "studio", "album", "check", "--project"}) av.items.push_back(jText(x));
+        av.items.push_back(jText(project));
+        const std::string path = "recorded/call-" + std::to_string(n) + ".json";
+        const bool refused = planted == refuse;
+        const std::string bytes = refused ? R"({"ok": false, "error": {"code": "ws.album.none"}})" : R"({"ok": true, "result": {"outcome": "pass"}})";
+        mgh::writeBytes(run / path, bytes);
+        row.members["argv"] = av;
+        row.members["call"] = jText(std::to_string(n), mgh::JsonValue::Kind::Number);
+        row.members["seq"] = jText(std::to_string(n), mgh::JsonValue::Kind::Number);
+        row.members["exit"] = jText(refused ? "7" : "0", mgh::JsonValue::Kind::Number);
+        row.members["path"] = jText(path);
+        row.members["sha256"] = jText(mgh::sha256Hex(bytes));
+        rows.push_back(row);
+        ++planted;
+    }
+    calls = out;
+    mgh::writeBytes(run / "steps.json", mgh::canonical(steps));
+    std::string idx;
+    for (const auto& r : rows) idx += mgh::canonical(r) + "\n";
+    mgh::writeBytes(run / "recorded" / "index.jsonl", idx);
+    return planted;
+}
+
+std::string canonAt(const Envelope& e, const std::string& ptr) {
+    const auto* v = e.at(ptr);
+    return v ? mgh::canonical(*v) : std::string("(missing)");
+}
+
+void albumStepBlock(mgh::Report& r, const r7e::Args& a) {
+    const r7e::Entry e = r7e::rootedEntry(a, "E32", "part-2");
+    const Envelope plain = e.run("part-2", "alb-plain");
+    const fs::path ok = e.build("part-2", "alb-ok");
+    const int n = plantAlbumSteps(ok, -1, false);
+    const Envelope withStep = e.analyzeCase("part-2", ok);
+    r.check(plain.exit == 0 && withStep.exit == 0 && n == 23 && canonAt(withStep, "/result/result") == canonAt(plain, "/result/result") &&
+                canonAt(withStep, "/result/exclusions") == canonAt(plain, "/result/exclusions"),
+            "E32-070", "a step list with " + std::to_string(n) + " album steps grades as the one without them: " + withStep.brief());
+    const fs::path ref = e.build("part-2", "alb-refused");
+    (void)plantAlbumSteps(ref, 0, false);
+    const Envelope refused = e.analyzeCase("part-2", ref);
+    const auto* ex0 = plain.at("/result/exclusions");
+    const auto* ex1 = refused.at("/result/exclusions");
+    bool oneMore = ex0 && ex1 && ex1->items.size() == ex0->items.size() + 1;
+    bool albumUnit = false;
+    if (ex1)
+        for (const auto& x : ex1->items)
+            albumUnit = albumUnit || (x.find("unit") && contains(x.find("unit")->text, "|album") &&
+                                      x.find("reason") && contains(x.find("reason")->text, "refused exit 7"));
+    r.check(refused.exit == 0 && oneMore && albumUnit && canonAt(refused, "/result/result") == canonAt(plain, "/result/result"),
+            "E32-071", "a refused album step is one more exclusion (<unit>|album) and the grade is unchanged: " + refused.brief());
+    const fs::path early = e.build("part-2", "alb-early");
+    (void)plantAlbumSteps(early, -1, true);
+    const Envelope bad = e.analyzeCase("part-2", early);
+    r.check(bad.exit != 0 && bad.errorCode() == "entry.validation.steps", "E32-072",
+            "an album step before its auto_album is a step-list mismatch: " + bad.brief());
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_e32, int argc, char** argv) {
@@ -312,6 +436,7 @@ MG_TEST_MAIN_ARGS(r6_e32, int argc, char** argv) {
     supportBlock(r, a);
     otherBlock(r, a);
     routeBlock(r, a);
+    albumStepBlock(r, a);
     std::printf("retired old sites: %zu\n", sizeof kRetired / sizeof kRetired[0]);
     return r.finish();
 }
