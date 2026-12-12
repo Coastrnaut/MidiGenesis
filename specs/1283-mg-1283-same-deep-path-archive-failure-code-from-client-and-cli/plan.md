@@ -28,7 +28,7 @@ test script in the existing client test family (CLAUDE.md experiments exception 
 
 ```text
 src/workspace/archive.cpp                         # reclassify path-length failures at snapshot / extraction
-tests/r6/operator/client/archive_deep_path.cmake  # new client vs CLI test
+tests/r6/operator/client/client_archive_deep_path.cmake  # new client vs CLI test
 tests/r6/operator/client/client.cmake or CMakeLists # registration (Qt builds with Python)
 ```
 

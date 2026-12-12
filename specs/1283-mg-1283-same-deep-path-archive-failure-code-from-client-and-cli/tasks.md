@@ -4,7 +4,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Write tests/r6/operator/client/archive_deep_path.cmake: planted deep project per side, padded so both target folders have equal absolute length and both TEMP folders are equally deep; run the export through the studio Client and directly through `midigenesis_ws studio export --format archive`; Windows: same exit, `error.code` = `ws.archive.path_too_long` on both, messages contain "characters" and "259" and neither "permission" nor "extracted"; elsewhere both export; print `client_archive_deep_path: OK`; register `cli.studio_client_archive_deep_path` beside the MG-752 client tests
+- [ ] T001 Write tests/r6/operator/client/client_archive_deep_path.cmake: planted deep project per side, padded so both target folders have equal absolute length and both TEMP folders are equally deep; run the export through the studio Client and directly through `midigenesis_ws studio export --format archive`; Windows: same exit, `error.code` = `ws.archive.path_too_long` on both, messages contain "characters" and "259" and neither "permission" nor "extracted"; elsewhere both export; print `studio_client_archive_deep_path: OK`; register `cli.studio_client_archive_deep_path` beside the MG-752 client tests
 
 ## Phase 2: Foundational
 
