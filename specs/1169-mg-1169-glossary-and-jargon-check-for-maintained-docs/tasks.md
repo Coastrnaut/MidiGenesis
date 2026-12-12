@@ -60,4 +60,4 @@ MVP is US1 with the planted test; US2 adds the README rule and the README edits;
 
 ## Phase 7: Convergence
 
-- [ ] T017 Record in plan.md the registration point actually used (the include at the end of tests/repo_check/CMakeLists.txt, so no other registration line moves and tests/test-audit.tsv gains only three rows) per plan: project structure (contradicts)
+- [X] T017 Record in plan.md the registration point actually used (the include at the end of tests/repo_check/CMakeLists.txt, so no other registration line moves and tests/test-audit.tsv gains only three rows) per plan: project structure (contradicts)

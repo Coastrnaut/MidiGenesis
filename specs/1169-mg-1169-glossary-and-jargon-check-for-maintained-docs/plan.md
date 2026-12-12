@@ -52,7 +52,7 @@ specs/1169-mg-1169-glossary-and-jargon-check-for-maintained-docs/
 docs/glossary.md
 tools/repo_check/checks/jargon.cpp
 tests/docs/jargon/{maintained-docs.txt, allowed-words.txt, jargon.cmake, planted/}
-tests/CMakeLists.txt (one include line)
+tests/repo_check/CMakeLists.txt (one include line at its end, so no other registration line moves; implement-time change from tests/CMakeLists.txt)
 tests/governance/repo_structure/repo_check_subcommands.txt (adds `jargon`)
 ```
 
