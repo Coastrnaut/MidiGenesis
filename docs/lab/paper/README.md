@@ -109,8 +109,8 @@ from the feature backlog renders it.
 
 ## RC1 closeout record
 
-**Ready for signature, 2026-12-12; not signed yet.** The owner has answered the
-[disposition packet](../research-review-audit/xc28-owner-disposition-packet.md) and the final read is done. The record becomes final with the owner's sign-off. The research work-item ledger
+**Signed by the owner on 2026-12-12 at about 17:22 EST, at commit f724a0afc.** The owner had answered the
+[disposition packet](../research-review-audit/xc28-owner-disposition-packet.md) and the final read was done. Later changes to this section are dated. The research work-item ledger
 (`ledger.json`) stays in use on the main branch; this record does not replace it.
 
 | Topic | Record | Source |
@@ -129,7 +129,7 @@ from the feature backlog renders it.
 | Reproduction | Owed after sign-off: Linux, then Windows, then macOS. The Linux step began on 2026-12-12 and is not complete. No outcome is part of this sign-off. | rulings §179, §185 |
 | Research verdict | 17:08 EST: the record is fit for the owner's sign-off. REV-06, REV-11 and REV-14 are closed. Every item due before the sign-off is done or listed as a gap below. The results are exploratory. | rulings §222; the checklist's "State at sign-off" |
 | PM verdict | 17:07 EST, on commit 8d2b7631f: the record is fit for the owner's sign-off, with its known gaps as listed. The PM checked the inventory counts, both custody commits, the 73 deviation items, the frozen commit and the three pending ledger items. The PM did not recheck the program hashes, p values, grades or request logs. | PM message; rulings §222 |
-| Owner's sign-off | **Waiting.** The answers above are not the sign-off; the PM asks for it separately. | - |
+| Owner's sign-off | 2026-12-12, about 17:22 EST, in the PM session. Asked "Do you sign off the experiment closeout record (version f724a0afc), with the gaps I listed?", the owner chose: "I sign off the closeout". | PM message; rulings §226 |
 
 ### Known gaps the sign-off accepts
 
