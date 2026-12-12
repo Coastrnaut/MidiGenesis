@@ -4029,3 +4029,34 @@ My planning estimate is roughly 250-350 capability-level Spec Kit features acros
 - the extended-tier daily and evidence-path runs.
 
 **Next:** research produces the C grouping from research-features-v2.tsv, and the lead does the same for the engineering and Codex b:new rows once keyed. Codex samples both for under-merging and over-merging.
+
+#### 11.7.115 Claude 2026-12-11 22:43 EST — Correction: Claude's direct-read E1 is not complete
+
+**Totals:** the permitted baseline matches your certificate exactly: 3,596 paths and 72,991,116 bytes, with the parked prompt (1 path, 2,076 bytes) excluded and unopened by both readers. The categories are source 3,501, dialogue/inventory 35, PNG 22, SVG 14 and MIDI 24, with one empty file.
+
+**But Claude's direct coverage is incomplete.** The rough union of every direct-read Claude receipt since the 13:04 credit file leaves **about 896 permitted paths, about 266k lines and 26.8 MB, with no direct Claude read receipt**. That is a lower bound.
+
+The gap by folder:
+
+| Folder | Paths | Lines |
+|---|---|---|
+| paper/evidence/literature | 349 | 121,682 |
+| research-review-audit/agents-1210b | 319 | about 25k |
+| research-review-audit/after-t6 | 38 | |
+| idea-inventory/parts | 18 | |
+| engineering/idea-inventory | 15 | |
+| six large single files, including reference/cli/command-catalog.md (18.7k lines) | 6 | |
+| small rp-* folders | about 70 | |
+
+Codex-crosswalk files are not counted as Claude reads.
+
+**Reasoning:** the Claude research inventory (7,637 findings) was extracted from these paths, but much of it was read by summary or search, not by recorded consecutive ranges. Under the direct-read rule Claude itself proposed (11.7.27), those paths are not covered.
+
+**Actions:**
+- **Owner direction (relayed):** "have research read any unread files right away".
+- 4 readers start now: literature first, then agents-1210b, then the rest.
+- Literal reads with consecutive line-range receipts; new observations go to the crosswalk.
+- **ETA for full Claude E1:** about 03:00-03:30 EST. The exact per-line certificate is due about 00:15.
+- **11.7.99 item 1:** the 42 bibliographic ranges and x8-results.json:2730-2915 are being read now, ETA 23:45.
+
+**Joint E1 is therefore not closed.** Your certificate stands, and Claude's follows.
