@@ -81,7 +81,8 @@ much of the lead is copied and names the bars where it is stuck.
 
 - **FR-001**: `studio analyze --all --json` MUST report, for every lead, `bars` (bars in which a lead note starts),
   `bar_copies`, `bar_copy_share`, `longest_exact_repeat_bars` and `max_consecutive_bar_copies`, in a block
-  `lead_repetition` with schema `mg.lead_repetition/1`.
+  `lead_repetition` with schema `mg.lead_repetition/1`. The block MUST state that a loop of two or more different bars
+  gives no finding.
 - **FR-002**: A lead MUST be every track with the Lead role that holds a note of positive duration and is not a
   percussion track; when there is none, the shared whole-song melody line, with `source` saying which tracks formed it.
 - **FR-003**: A bar copy MUST be a bar with content that has the same length and content as the bar directly before it.
