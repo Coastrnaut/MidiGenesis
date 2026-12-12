@@ -85,3 +85,18 @@ The register now counts 392 of 501 links. One reason of 80 is under three counte
 - The note in `C14.json` says C14-R1 has one direct link; the register has two.
 
 Remains: add the sentence, correct the note, refresh the ledger tallies.
+
+## RP-627: records consistent with the ledger
+
+| Check | Result |
+|---|---|
+| Proposed against effective verdict | 30 links: the label says supports or include, the review says partial. None is counted, so no total changes |
+| Missing source_url | 186 links; 175 can be filled from `sources.json`, 11 have no URL there |
+| Directness vocabulary | All 501 links are direct or indirect. Two contrary entries use other text and 162 have no rating |
+| Paper status phrases | None contradicts the ledger. "Work not yet gated" (manuscript line 920) is a citation rule, and the "not yet gated" at technical report line 2735 is corrected three lines below |
+
+`verdict_proposed` holds about 20 free-text values. Proposed rule for the integrator: accept only supports, partial and
+contrary; print a line when the review differs; print a line for a missing source_url; accept only direct, indirect or
+"not rated".
+
+Remains: that rule (tool change) and the fills.
