@@ -68,6 +68,8 @@ crash); the rerun starts no process for the uncertain loop or the answered ones.
 
 ### Edge Cases
 
+- A checkpoint without a `checkpoint_backend` line (written before this feature) counts as `api`; an API run resumes it
+  unchanged and a CLI run refuses it.
 - A torn last checkpoint line (crash while writing) is ignored, as on the API backend.
 - A loop that failed before its process started (`loop_failed` with `before_start: true`) is not uncertain and may run
   again on resume.
