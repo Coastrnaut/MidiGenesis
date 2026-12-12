@@ -5,7 +5,7 @@
 //   r6_studio_catalog_check docs        <tests/resources/generated/reference/cli/command-catalog.md> [--write]                      governance.r6_studio_catalog_docs
 //   r6_studio_catalog_check covers      <repo root> <planted dir> [--report FILE]                    governance.r6_studio_catalog_covers_entries
 //   r6_studio_catalog_check sufficiency <midigenesis_ws> <midigenesis_studio_core> <song> <work dir> cli.r6_studio_catalog_sufficiency
-//   r6_studio_catalog_check cli_reference <tests/resources/generated/engineering/rounds/round6/evidence-release/cli.md> [--write]
+//   r6_studio_catalog_check cli_reference <docs/lab/engineering/rounds/round6/evidence-release/cli.md> [--write]
 //                                       (MG-916: the evidence pack's CLI reference; governance.r6_studio_cli_reference)
 // Prints "r6_studio_catalog_check: OK <mode>" on success. Offline: the only processes started are the two studio hosts
 // (help_json, sufficiency); no network, no provider, 0 USD. Paths are never written into reports.
@@ -479,14 +479,14 @@ int modeCliReference(const fs::path& file, bool write) {
     std::error_code ec;
     if (!fs::is_regular_file(file, ec)) {
         std::printf("r6_studio_catalog_check: FAIL stale cli.md is missing; regenerate: mg_core_tests r6_studio_catalog_check "
-                    "cli_reference tests/resources/generated/engineering/rounds/round6/evidence-release/cli.md --write\n");
+                    "cli_reference docs/lab/engineering/rounds/round6/evidence-release/cli.md --write\n");
         return 1;
     }
     std::string why;
     const int d = firstDiff(noCr(readFile(file)), text, &why);
     if (d != 0) {
         std::printf("r6_studio_catalog_check: FAIL stale cli.md differs from a fresh rendering at line %d (%s); regenerate: "
-                    "mg_core_tests r6_studio_catalog_check cli_reference tests/resources/generated/engineering/rounds/round6/evidence-release/cli.md --write\n",
+                    "mg_core_tests r6_studio_catalog_check cli_reference docs/lab/engineering/rounds/round6/evidence-release/cli.md --write\n",
                     d, why.c_str());
         return 1;
     }

@@ -19,7 +19,7 @@ add_test(NAME governance.r6_studio_catalog_docs COMMAND mg_core_tests r6_studio_
          "${PROJECT_SOURCE_DIR}/tests/resources/generated/reference/cli/command-catalog.md")
 # MG-916: the evidence pack's CLI reference from the same catalog (written by the goldens catalogs class).
 add_test(NAME governance.r6_studio_cli_reference COMMAND mg_core_tests r6_studio_catalog_check cli_reference
-         "${PROJECT_SOURCE_DIR}/tests/resources/generated/engineering/rounds/round6/evidence-release/cli.md")
+         "${PROJECT_SOURCE_DIR}/docs/lab/engineering/rounds/round6/evidence-release/cli.md")
 set_tests_properties(governance.r6_studio_cli_reference PROPERTIES LABELS governance
                      PASS_REGULAR_EXPRESSION "r6_studio_catalog_check: OK cli_reference")
 add_test(NAME governance.r6_studio_catalog_covers_entries COMMAND mg_core_tests r6_studio_catalog_check covers

@@ -12,8 +12,6 @@ docs/lab/engineering/rounds/round4/panel-reference.md	tests/resources/generated/
 docs/lab/engineering/rounds/round4/role-toolsets.md	tests/resources/generated/engineering/rounds/round4/role-toolsets.md	moved
 docs/lab/engineering/rounds/round4/scripted-journeys.md	tests/resources/generated/engineering/rounds/round4/scripted-journeys.md	moved
 docs/lab/engineering/rounds/round4/ux/ia-catalogue.md	tests/resources/generated/engineering/rounds/round4/ux/ia-catalogue.md	moved
-docs/lab/engineering/rounds/round6/evidence-release/citation-integrity.md	-	untracked
-docs/lab/engineering/rounds/round6/evidence-release/cli.md	tests/resources/generated/engineering/rounds/round6/evidence-release/cli.md	moved
 docs/lab/engineering/rounds/round6/metric-relations.md	tests/resources/generated/engineering/rounds/round6/metric-relations.md	moved
 docs/lab/engineering/rounds/round6/metric-validity.md	tests/resources/generated/engineering/rounds/round6/metric-validity.md	moved
 docs/lab/engineering/rounds/round6/mgl-diagnostic-quality.md	tests/resources/generated/engineering/rounds/round6/mgl-diagnostic-quality.md	moved
@@ -32,6 +30,8 @@ docs/mcp/tool-catalog.md	tests/resources/generated/mcp/tool-catalog.md	moved
 docs/lab/engineering/rounds/round6/metric-cards/	tests/resources/generated/engineering/rounds/round6/metric-cards/	moved
 docs/lab/cycles/	tests/fixtures/lab/cycles/	moved
 docs/lab/promoted.json	tests/fixtures/lab/promoted.json	moved
+docs/lab/engineering/rounds/round6/evidence-release/citation-integrity.md	-	residual:hold list, stays until the reproduction runs are reviewed (2026-12-12)
+docs/lab/engineering/rounds/round6/evidence-release/cli.md	-	residual:hold list, stays until the reproduction runs are reviewed (2026-12-12)
 docs/lab/engineering/reports/feature-evidence.md	-	residual:amendment-b-pending (CLAUDE.md names the path; count-record section 11 b)
 docs/lab/engineering/rounds/round2/owner-review.md	-	residual:amendment-b-pending (CLAUDE.md names the path; count-record section 11 b)
 docs/lab/engineering/rounds/round6/round6-plan.md	-	residual:CLAUDE.md names the path; its generator was retired (record)

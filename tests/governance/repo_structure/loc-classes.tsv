@@ -20,7 +20,7 @@ cmake/	config	CMake modules and -P scripts (build tooling)
 docs/	docs	
 docs/lab/engineering/reports/feature-evidence.md	generated	mg_ledger evidence
 docs/lab/engineering/rounds/round2/owner-review.md	generated	mg_ledger owner-review --write
-tests/resources/generated/engineering/rounds/round6/evidence-release/cli.md	generated	cmake/regen_generated.cmake (MG-964)
+docs/lab/engineering/rounds/round6/evidence-release/cli.md	generated	cmake/regen_generated.cmake (MG-964)
 tests/resources/generated/reference/cli/command-catalog.md	generated	cmake/regen_generated.cmake
 docs/lab/reference/cli/parity-map.json	generated	cmake/regen_generated.cmake
 tests/resources/generated/reference/cli/parity-report.md	generated	cmake/regen_generated.cmake

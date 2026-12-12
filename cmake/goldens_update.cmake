@@ -247,7 +247,7 @@ foreach(_cls IN LISTS _gu_classes)
         get_filename_component(_ws_dir "${_gu_p_ws_exe}" DIRECTORY)
         set(_steps
             "command catalog|${_gu_p_tests_exe}|r6_studio_catalog_check|docs|${ROOT}/tests/resources/generated/reference/cli/command-catalog.md|--write"
-            "cli reference|${_gu_p_tests_exe}|r6_studio_catalog_check|cli_reference|${ROOT}/tests/resources/generated/engineering/rounds/round6/evidence-release/cli.md|--write"
+            "cli reference|${_gu_p_tests_exe}|r6_studio_catalog_check|cli_reference|${ROOT}/docs/lab/engineering/rounds/round6/evidence-release/cli.md|--write"
             "studio action audit|${CMAKE_COMMAND}|-DMG_EXE=${_gu_p_mg_exe}|-DMG_WS_EXE=${_gu_p_ws_exe}|-DRC_EXE=${REPO_CHECK}|-DROOT=${ROOT}|-DWORK=${_gu_work}/audit|-DMODE=write|-P|${ROOT}/tests/cli/studio/audit/studio_action_audit.cmake"
             "client api|${CMAKE_COMMAND}|-E|env|QT_QPA_PLATFORM=offscreen|${PYTHON}|-I|${ROOT}/scripts/experiments/studio.py|client-api|write|--bin|${_ws_dir}")
         foreach(_step IN LISTS _steps)
@@ -262,7 +262,7 @@ ${out}${err}")
                 return()
             endif()
         endforeach()
-        foreach(_f tests/resources/generated/reference/cli/command-catalog.md tests/resources/generated/engineering/rounds/round6/evidence-release/cli.md
+        foreach(_f tests/resources/generated/reference/cli/command-catalog.md docs/lab/engineering/rounds/round6/evidence-release/cli.md
                    tests/resources/generated/reference/cli/studio-action-audit.json
                    tests/resources/generated/reference/cli/studio-action-audit.md scripts/experiments/studio.py)
             file(APPEND "${_gu_written}" "${_f}
