@@ -13,6 +13,7 @@
 #include "motion_prefs.h"
 #include "accessible_alerts.h"
 #include "pianoroll_raster.h"
+#include "promotion_notice.h"
 #include "button_space_guard.h"
 #include "shortcut_help.h"
 #include "context_ai_actions.h"
@@ -1974,11 +1975,14 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
                                      .arg(staged->merge.conflicts.size()));
         return false;
     }
-    if (mode.isEmpty() &&
-        QMessageBox::question(this, tr("Promote candidate"),
-                              tr("Changes taken from the candidate: %1.\n\nAccept them into branch %2?")
-                                  .arg(staged->merge.applied.size()).arg(doc_->activeBranch())) != QMessageBox::Yes)
-        return false;
+    if (mode.isEmpty()) {
+        QString text = tr("Changes taken from the candidate: %1.").arg(staged->merge.applied.size());
+        if (!staged->interference.empty())  // MG-1240
+            text += "\n" + tr("The song's chords have changed since this draft was written; its notes may not fit in: %1.")
+                               .arg(interferencePlacesText(staged->interference));
+        text += "\n\n" + tr("Accept them into branch %1?").arg(doc_->activeBranch());
+        if (QMessageBox::question(this, tr("Promote candidate"), text) != QMessageBox::Yes) return false;
+    }
     if (!doc_->acceptPromotion(*staged, tr("promote candidate"), &why)) {
         statusBar()->showMessage(tr("Not accepted (%1): %2").arg(doc_->lastErrorCode(), why));
         return false;
