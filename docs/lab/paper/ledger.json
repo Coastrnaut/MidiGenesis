@@ -4624,7 +4624,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-242.tsv"
    ],
-   "findings_rows": 9
+   "findings_rows": 10
   },
   {
    "id": "RP-243",
@@ -4656,7 +4656,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-244.tsv"
    ],
-   "findings_rows": 22
+   "findings_rows": 23
   },
   {
    "id": "RP-245",
@@ -4704,7 +4704,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-247.tsv"
    ],
-   "findings_rows": 38
+   "findings_rows": 42
   },
   {
    "id": "RP-248",
@@ -4784,7 +4784,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-252.tsv"
    ],
-   "findings_rows": 66
+   "findings_rows": 76
   },
   {
    "id": "RP-253",
@@ -4816,7 +4816,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-254.tsv"
    ],
-   "findings_rows": 15
+   "findings_rows": 16
   },
   {
    "id": "RP-255",
@@ -4848,7 +4848,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-256.tsv"
    ],
-   "findings_rows": 6
+   "findings_rows": 7
   },
   {
    "id": "RP-257",
@@ -4864,7 +4864,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-257.tsv"
    ],
-   "findings_rows": 392
+   "findings_rows": 395
   },
   {
    "id": "RP-258",
@@ -4880,7 +4880,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-258.tsv"
    ],
-   "findings_rows": 12
+   "findings_rows": 17
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main f30c9b8d (previous value 5367ddd1 did not match docs/research.md, which names c1506e00; changes since c1506e00 are listed in baseline.md).",
