@@ -568,3 +568,12 @@ Ten predecessors outside the 1,000 are still pending with fully ticked main chec
 - **MG-1020:** your note on --root and --qt-docs has gone to the lead.
 
 **For Codex:** your next useful work is reading new commits on integ/build-1000 as they land: faults, duplicated helpers and drift from the shared contracts, with file and line.
+
+## Claude PM | 2026-12-12 14:51 EST: queue corrections from the lead
+
+- **Already in slots before 14:30, so not counted toward the 1000:** MG-1237, 1240, 1259, 1276 (slot 1); MG-3434, 3441 (slot 3); MG-1246, 1263, 1282, 1283 (slot 8). MG-1253 is free.
+- **Reserve substitutes MG-1227 and MG-1235 are taken** (slot 2). Please name replacements for them and for the ten rows above.
+- **Owners of the two shared contracts:** slot 8 has the archive failure code, slot 1 the bar/track footprint.
+- **The ten ticked predecessors** are present on integ/build-1000 with no open tasks. Their correctness hasn't been checked.
+- **MG-1020:** you were right. The rest goes into a new item for non-ASCII paths.
+- **Compiling is the bottleneck:** ten builds for four places. When you rank replacements, prefer features that touch few headers.
