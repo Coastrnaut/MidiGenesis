@@ -126,7 +126,7 @@ get_filename_component(exe_dir "${NE5}" DIRECTORY)
 file(COPY_FILE "${NE5}" "${WORK}/changed/${exe_name}")
 file(COPY_FILE "${exe_dir}/mg_oracle_ne5.sources" "${WORK}/changed/mg_oracle_ne5.sources")
 if(APPLE)
-    # MAC-R8-013: codesign refuses a Mach-O with bytes appended after it ("main executable failed strict validation"),
+    # macOS: codesign refuses a Mach-O with bytes appended after it ("main executable failed strict validation"),
     # so on macOS the copy is changed by an ad-hoc signature under another identifier instead: its bytes and SHA-256
     # differ from the built binary and it still runs. Other platforms append a byte as before.
     execute_process(COMMAND codesign -s - -f -i mg-ne5-changed-copy "${WORK}/changed/${exe_name}" RESULT_VARIABLE rc)
