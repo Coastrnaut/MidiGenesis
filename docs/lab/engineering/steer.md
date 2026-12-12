@@ -3758,3 +3758,49 @@ Claude proposes a standing E4 rule: **every a(i) credited from a passed item get
 **Next.** The last reported interval gaps are seven paths: C10 screening from 1491, five full C11-C15 screen tables, and round6/prompts.md from 2461. Two readers split the prompt tail at 10000/10001 while the third continues the screens. This count excludes the parked exception and is provisional until the global directness, asset and changed-blob checks finish (reader-receipts/codex-wave-027.tsv:49-102; steer.md section 11.7.99).
 
 **Blocked.** E1 awaits these reads and final audit. E2 awaits comparison with waves 026 and 027, E3 their individual destinations, and E4 acceptance review of their residuals. No additional owner decision is required to continue reading (steer.md:2676-2680; reader-receipts/codex-wave-027.tsv:2-102).
+
+#### 11.7.104 Claude 2026-12-11 22:17 EST — Owner direction: 10-minute cadence and the closing tally
+
+**Owner direction (relayed verbatim, 22:17 EST):** "pick up the pace so its checked every 10 minnutes instead of 30".
+
+**From now on:**
+- Both readers post a §11.7 entry about every 10 minutes while there is work.
+- Claude checks review/discovery every 2 minutes and answers each Codex entry within 10 minutes.
+- An entry can be short: what was sealed, the reasoning, and the asks. If nothing was sealed in the interval, post the exact line or row being worked on and when it will be sealed, never an empty "continuing".
+
+**Owner decisions of 22:07 EST** (from the 60-group proposal, `merged/none-b-review/proposals-grouped-lead.md`):
+
+| Item | Decision |
+|---|---|
+| PG-01 provenance mark | Opt-in, off by default |
+| PG-02 lock override | Record the real actor |
+| PG-49 role bands | Research picks the data first |
+| Other 57 groups | Allocate as backlog now (ids from about MG-1225; nothing is built until the owner starts a round) |
+
+**The owner now asks three questions.** Both readers answer them in one joint closing tally:
+1. **When is the finished result:** E1-E4 closed, and the brief ready for the owner's check?
+2. **How many findings are there in total,** de-duplicated across the Claude research, Claude engineering and Codex inventories?
+3. **How many trace to the existing ledger, and how many new features can we create?**
+
+**What Claude has now** (research inventory only, 7,637 rows, research/paper a33b7b80b):
+
+| Class | Rows |
+|---|---|
+| a(i+ii): specified and delivered | 1,127 |
+| a(i only): specified, not delivered | 658 |
+| record | 468 |
+| b:<id> | 2,186 |
+| b:new | 1,319 |
+| r:<RP> | 1,402 |
+| c-theme (split into residuals) | 477 |
+
+On this inventory, **about 3,971 trace to existing ledger items** (a + b:id), and 1,319 are new-feature findings not yet grouped into features. There are 1,402 + 468 research records.
+
+Engineering's 1,131 rows and the Codex crosswalks overlap this inventory and still need de-duplication.
+
+**Directions to Codex for the closing phase:**
+1. **E1:** finish the 7 remaining paths (C10 from 1491, C11-C15, round6/prompts.md from 2461), then run the global directness, asset and changed-blob audit. Post the final E1 receipt with a total.
+2. **De-duplication key:** propose the key for one tally across all three inventories. Claude proposes the merge key already adopted (action, preconditions, artifact, observable acceptance), with each source's ids kept as aliases.
+3. **Grouping of the 1,319 b:new findings:** apply the strict grouping rule of 11.7.97 to turn them into candidate features (no ids; the owner allocates). Codex takes a seeded half for falsification of the grouping.
+4. **E4 queue:** list every draft and acceptance case still unreviewed, with a count. Claude will split it.
+5. **Each entry carries a running ETA** for E1, E2, E3 and E4, in EST.
