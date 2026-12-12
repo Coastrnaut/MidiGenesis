@@ -1,6 +1,9 @@
 // AI song creation flow (MG-592). See ai_song_flow.h.
 #include "ai_song_flow.h"
 
+#include <algorithm>
+
+#include <QCheckBox>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPushButton>
@@ -105,6 +108,7 @@ bool AiSongFlow::begin() {
     const auto& s = snap.value();
     proposal_.reset();
     attempt_.clear();
+    acceptPlanValue_.clear();  // MG-1280: a choice is not remembered across a reopen
     refused_ = s.latest && s.latest->status == orch::LlmPlanStatus::Refused;
     if (s.latest && (s.latest->status == orch::LlmPlanStatus::Proposed || s.latest->status == orch::LlmPlanStatus::OfflineFallback) &&
         s.latest->draft) {
@@ -114,6 +118,7 @@ bool AiSongFlow::begin() {
         o.draft = *s.latest->draft;
         o.mgl = s.latest->mgl;
         o.provenance = s.latest->provenance;
+        o.divergences = s.latest->divergences;  // MG-1280: the conflicts are offered again (choices off)
         proposal_ = o;
         attempt_ = qs(o.attempt);
     }
@@ -121,6 +126,7 @@ bool AiSongFlow::begin() {
     if (step == composer::AiFlowStep::Generate && composer_ && composer_->hasSession() && !composer_->isRunning())
         step = composer::AiFlowStep::Approve;
     setStep(step);
+    emit planValueChoicesChanged();
     switch (step) {
         case composer::AiFlowStep::Brief:
             setStatus(tr("Step 1 of 5: describe the song in the Brief tab, then choose Ask AI for a plan."));
@@ -218,12 +224,14 @@ void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out) {
         case orch::LlmPlanStatus::OfflineFallback: {
             proposal_ = out;
             attempt_ = qs(out.attempt);
+            acceptPlanValue_.clear();  // MG-1280: a new proposal starts with every choice off
             fallbackReason_.clear();
             fallbackShown_ = false;
             setStep(composer::AiFlowStep::Review);
             const QString src = sourceText(out.provenance);
             // Research mismatch item 11b: the plan's tempo or metre never replaces the brief's silently; each difference
-            // is named here (stored with the proposal) and used only when the person sets it in the Plan editor.
+            // is named here (stored with the proposal). MG-1280: it is used only when the person ticks its choice in the
+            // step panel ("Use the plan's ...").
             QString diverged;
             for (const auto& d : out.divergences) diverged += QLatin1Char(' ') + qs(orch::divergenceText(d));
             setStatus(tr("Step 3 of 5: a plan from %1 is stored (%2 sections, %3 repair turn(s)). Review it in Plan card and Plan "
@@ -233,6 +241,7 @@ void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out) {
                           .arg(out.provenance.repairTurns) +
                       diverged);
             emit planReady(out.draft, qs(out.mgl), src);
+            emit planValueChoicesChanged();
             break;
         }
         case orch::LlmPlanStatus::Refused: {
@@ -318,6 +327,19 @@ bool AiSongFlow::continueOffline() {
     return true;
 }
 
+std::vector<orch::PlanDivergence> AiSongFlow::planValueConflicts() const {
+    if (step_ != composer::AiFlowStep::Review || !proposal_) return {};
+    return proposal_->divergences;
+}
+
+void AiSongFlow::setUsePlanValue(const std::string& field, bool use) {
+    const auto conflicts = planValueConflicts();
+    if (std::none_of(conflicts.begin(), conflicts.end(), [&](const orch::PlanDivergence& d) { return d.field == field; })) return;
+    const auto it = std::find(acceptPlanValue_.begin(), acceptPlanValue_.end(), field);
+    if (use && it == acceptPlanValue_.end()) acceptPlanValue_.push_back(field);
+    if (!use && it != acceptPlanValue_.end()) acceptPlanValue_.erase(it);
+}
+
 bool AiSongFlow::approvePlan() {
     if (isBusy()) return false;
     ws::WorkspaceService* svc = song();
@@ -327,7 +349,22 @@ bool AiSongFlow::approvePlan() {
         return false;
     }
     const std::optional<orch::PlanDraft> reviewed = review_ ? review_() : std::nullopt;
-    const orch::PlanDraft draft = reviewed.value_or(proposal_->draft);
+    orch::PlanDraft draft = reviewed.value_or(proposal_->draft);
+    // MG-1280: each conflicting field takes the plan's value when its choice is on and the brief's value otherwise (the
+    // per-field choice decides, not a value typed in the Plan editor); the decisions are recorded at adoption.
+    const std::vector<orch::PlanDivergence> conflicts = proposal_->divergences;
+    const std::vector<std::string> accept = acceptPlanValue_;
+    std::vector<orch::PlanValueDecision> decisions;
+    if (!conflicts.empty()) {
+        for (const auto& d : conflicts) draft = orch::adoptPlanValue(draft, orch::PlanDivergence{d.field, d.plan, d.brief});  // the brief's value
+        auto decided = orch::planValueDecisions(conflicts, accept);
+        if (!decided.ok()) {
+            setStatus(tr("Not approved: %1 (%2)").arg(qs(decided.error().message), qs(decided.error().code)));
+            return false;
+        }
+        decisions = std::move(decided).take();
+        draft = orch::applyPlanValueDecisions(draft, conflicts, decisions);
+    }
     // The generation plan is checked before anything is stored, so a plan the roles cannot run is never approved.
     auto mgl = composer::generationPlanText(proposal_->mgl, draft);
     if (!mgl.ok()) {
@@ -337,7 +374,8 @@ bool AiSongFlow::approvePlan() {
     orch::DurableSessionConfig cfg;
     cfg.mode = ws::SessionMode::Guided;
     cfg.branch = branch();
-    auto adopted = planner_->adoptAndStart(proposal_->attempt, draft, cfg, *sessions, orch::TaskActor::user());
+    auto adopted = conflicts.empty() ? planner_->adoptAndStart(proposal_->attempt, draft, cfg, *sessions, orch::TaskActor::user())
+                                     : planner_->adoptAndStart(proposal_->attempt, draft, accept, cfg, *sessions, orch::TaskActor::user());
     if (!adopted.ok()) {
         setStatus(tr("Not approved: %1 (%2)").arg(qs(adopted.error().message), qs(adopted.error().code)));
         return false;
@@ -378,11 +416,20 @@ bool AiSongFlow::approvePlan() {
                       .arg(qs(adopted.value().start.session.record.id.str()), composer_->statusText()));
         return false;
     }
+    // MG-1280 FR-004a: each conflicting field with the value used and where it came from.
+    QString decided;
+    for (const auto& d : decisions)
+        decided += QLatin1Char(' ') + (d.decision == orch::kDecisionPlanAccepted
+                                           ? tr("%1 %2: the plan's value (chosen).").arg(qs(d.field), qs(d.plan))
+                                           : tr("%1 %2: the brief's value (kept).").arg(qs(d.field), qs(d.brief)));
+    acceptPlanValue_.clear();
     setStep(composer::AiFlowStep::Generate);
     setStatus(tr("Step 4 of 5: generating the song through the roles from the approved plan (session %1, %2 task(s) ready, %3)...%4")
                   .arg(qs(adopted.value().start.session.record.id.str()))
                   .arg(qulonglong(adopted.value().readied.size()))
-                  .arg(composer_->providerModeText(), generationNote));
+                  .arg(composer_->providerModeText(), generationNote) +
+              decided);
+    emit planValueChoicesChanged();
     emit generationStarted();
     return true;
 }
@@ -431,6 +478,13 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     status_->setTextFormat(Qt::PlainText);
     status_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
     lay->addWidget(status_);
+    // MG-1280: the per-field plan value choices (shown at plan review only).
+    choices_ = new QWidget(this);
+    choices_->setObjectName(QStringLiteral("aiSongPlanValueChoices"));
+    choices_->setAccessibleName(tr("Plan values that differ from the brief"));
+    auto* choiceLay = new QVBoxLayout(choices_);
+    choiceLay->setContentsMargins(0, 0, 0, 0);
+    lay->addWidget(choices_);
     auto* row = new QHBoxLayout;
     primary_ = new QPushButton(this);
     primary_->setObjectName(QStringLiteral("aiSongPrimary"));
@@ -457,7 +511,38 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     connect(flow_, &AiSongFlow::stepChanged, this, [this] { refresh(); });
     connect(flow_, &AiSongFlow::statusChanged, this, [this] { refresh(); });
     connect(flow_, &AiSongFlow::fallbackRequired, this, [this] { refresh(); });
+    connect(flow_, &AiSongFlow::planValueChoicesChanged, this, [this] { refreshChoices(); });
+    connect(flow_, &AiSongFlow::stepChanged, this, [this] { refreshChoices(); });
     refresh();
+    refreshChoices();
+}
+
+void AiSongFlowPanel::refreshChoices() {
+    const auto conflicts = flow_->planValueConflicts();
+    QString key = flow_->attempt();
+    for (const auto& d : conflicts) key += QLatin1Char('|') + qs(d.field) + QLatin1Char('=') + qs(d.plan);
+    if (key == choicesKey_ && choiceBoxes_.size() == conflicts.size()) {
+        const auto accepted = flow_->acceptedPlanValues();
+        for (std::size_t i = 0; i < conflicts.size(); ++i)
+            choiceBoxes_[i]->setChecked(std::find(accepted.begin(), accepted.end(), conflicts[i].field) != accepted.end());
+        choices_->setVisible(!conflicts.empty());
+        return;
+    }
+    choicesKey_ = key;
+    for (auto* b : choiceBoxes_) delete b;
+    choiceBoxes_.clear();
+    for (const auto& d : conflicts) {
+        // Both values in the text (not colour alone); reachable with Tab, toggled with Space.
+        auto* box = new QCheckBox(tr("Use the plan's %1 (plan %2, brief %3)").arg(qs(d.field), qs(d.plan), qs(d.brief)), choices_);
+        box->setObjectName(QStringLiteral("planValueChoice_") + qs(d.field));
+        box->setAccessibleName(box->text());
+        box->setChecked(false);
+        const std::string field = d.field;
+        connect(box, &QCheckBox::toggled, flow_, [this, field](bool on) { flow_->setUsePlanValue(field, on); });
+        choices_->layout()->addWidget(box);
+        choiceBoxes_.push_back(box);
+    }
+    choices_->setVisible(!conflicts.empty());
 }
 
 void AiSongFlowPanel::showEvent(QShowEvent* e) {
