@@ -1,0 +1,167 @@
+kind	item_id	set	source	task
+verdict	CAP-0001	cap	c-allocation-draft.tsv:2	no verdict yet: review to the standard
+verdict	CAP-0002	cap	c-allocation-draft.tsv:3	no verdict yet: review to the standard
+verdict	RR22-0005	a	e5-trace-eng.tsv:854	no verdict yet: review to the standard
+verdict	RR22-0006	a	e5-trace-eng.tsv:855	no verdict yet: review to the standard
+verdict	RR22-0007	a	e5-trace-eng.tsv:856	no verdict yet: review to the standard
+verdict	RR22-0008	a	e5-trace-eng.tsv:857	no verdict yet: review to the standard
+verdict	RR22-0009	a	e5-trace-eng.tsv:858	no verdict yet: review to the standard
+verdict	RR22-0010	a	e5-trace-eng.tsv:859	no verdict yet: review to the standard
+verdict	RR22-0011	a	e5-trace-eng.tsv:860	no verdict yet: review to the standard
+verdict	RR22-0012	a	e5-trace-eng.tsv:861	no verdict yet: review to the standard
+verdict	RR22-0013	a	e5-trace-eng.tsv:862	no verdict yet: review to the standard
+verdict	RR22-0014	a	e5-trace-eng.tsv:863	no verdict yet: review to the standard
+verdict	RR22-0015	a	e5-trace-eng.tsv:864	no verdict yet: review to the standard
+verdict	RR22-0016	a	e5-trace-eng.tsv:865	no verdict yet: review to the standard
+verdict	RR22-0017	a	e5-trace-eng.tsv:866	no verdict yet: review to the standard
+verdict	RR22-0018	a	e5-trace-eng.tsv:867	no verdict yet: review to the standard
+verdict	RR22-0019	a	e5-trace-eng.tsv:868	no verdict yet: review to the standard
+verdict	RR22-0020	a	e5-trace-eng.tsv:869	no verdict yet: review to the standard
+verdict	RR22-0022	a	e5-trace-eng.tsv:871	no verdict yet: review to the standard
+verdict	RR22-0023	a	e5-trace-eng.tsv:872	no verdict yet: review to the standard
+verdict	RR22-0024	a	e5-trace-eng.tsv:873	no verdict yet: review to the standard
+verdict	RR22-0025	a	e5-trace-eng.tsv:874	no verdict yet: review to the standard
+verdict	RR22-0026	a	e5-trace-eng.tsv:875	no verdict yet: review to the standard
+verdict	RR22-0027	a	e5-trace-eng.tsv:876	no verdict yet: review to the standard
+verdict	RR22-0028	a	e5-trace-eng.tsv:877	no verdict yet: review to the standard
+verdict	RR22-0029	a	e5-trace-eng.tsv:878	no verdict yet: review to the standard
+verdict	RR23-0001	covered	e5-trace-eng.tsv:879	no verdict yet: review to the standard
+verdict	RR23-0002	covered	e5-trace-eng.tsv:880	no verdict yet: review to the standard
+verdict	RR23-0003	a	e5-trace-eng.tsv:881	no verdict yet: review to the standard
+verdict	RR23-0004	covered	e5-trace-eng.tsv:882	no verdict yet: review to the standard
+verdict	RR23-0006	covered	e5-trace-eng.tsv:884	no verdict yet: review to the standard
+verdict	RR23-0007	covered	e5-trace-eng.tsv:885	no verdict yet: review to the standard
+verdict	RR23-0008	covered	e5-trace-eng.tsv:886	no verdict yet: review to the standard
+verdict	RR23-0009	covered	e5-trace-eng.tsv:887	no verdict yet: review to the standard
+verdict	RR23-0010	a	e5-trace-eng.tsv:888	no verdict yet: review to the standard
+verdict	RR26-0001	covered	e5-trace-eng.tsv:889	no verdict yet: review to the standard
+verdict	RR26-0002	covered	e5-trace-eng.tsv:890	no verdict yet: review to the standard
+verdict	RR26-0003	covered	e5-trace-eng.tsv:891	no verdict yet: review to the standard
+verdict	RR26-0004	covered	e5-trace-eng.tsv:892	no verdict yet: review to the standard
+verdict	RR26-0005	covered	e5-trace-eng.tsv:893	no verdict yet: review to the standard
+verdict	RR26-0006	covered	e5-trace-eng.tsv:894	no verdict yet: review to the standard
+verdict	RR26-0007	covered	e5-trace-eng.tsv:895	no verdict yet: review to the standard
+verdict	RR26-0008	covered	e5-trace-eng.tsv:896	no verdict yet: review to the standard
+verdict	RR26-0009	covered	e5-trace-eng.tsv:897	no verdict yet: review to the standard
+verdict	RR26-0010	covered	e5-trace-eng.tsv:898	no verdict yet: review to the standard
+verdict	RR26-0011	covered	e5-trace-eng.tsv:899	no verdict yet: review to the standard
+verdict	RR26-0012	covered	e5-trace-eng.tsv:900	no verdict yet: review to the standard
+verdict	RR26-0013	covered	e5-trace-eng.tsv:901	no verdict yet: review to the standard
+verdict	RR26-0014	covered	e5-trace-eng.tsv:902	no verdict yet: review to the standard
+verdict	RR26-0015	covered	e5-trace-eng.tsv:903	no verdict yet: review to the standard
+verdict	RR26-0016	covered	e5-trace-eng.tsv:904	no verdict yet: review to the standard
+verdict	RR26-0017	covered	e5-trace-eng.tsv:905	no verdict yet: review to the standard
+verdict	RR26-0018	covered	e5-trace-eng.tsv:906	no verdict yet: review to the standard
+verdict	RR26-0019	covered	e5-trace-eng.tsv:907	no verdict yet: review to the standard
+verdict	RR26-0020	covered	e5-trace-eng.tsv:908	no verdict yet: review to the standard
+verdict	RR26-0021	covered	e5-trace-eng.tsv:909	no verdict yet: review to the standard
+verdict	RR26-0022	covered	e5-trace-eng.tsv:910	no verdict yet: review to the standard
+verdict	RR26-0023	covered	e5-trace-eng.tsv:911	no verdict yet: review to the standard
+verdict	RR26-0024	covered	e5-trace-eng.tsv:912	no verdict yet: review to the standard
+verdict	RR26-0025	covered	e5-trace-eng.tsv:913	no verdict yet: review to the standard
+verdict	RR26-0026	covered	e5-trace-eng.tsv:914	no verdict yet: review to the standard
+verdict	RR26-0027	covered	e5-trace-eng.tsv:915	no verdict yet: review to the standard
+verdict	RR26-0028	covered	e5-trace-eng.tsv:916	no verdict yet: review to the standard
+verdict	RR26-0029	covered	e5-trace-eng.tsv:917	no verdict yet: review to the standard
+verdict	RR26-0030	covered	e5-trace-eng.tsv:918	no verdict yet: review to the standard
+verdict	RR26-0031	covered	e5-trace-eng.tsv:919	no verdict yet: review to the standard
+verdict	RR26-0032	covered	e5-trace-eng.tsv:920	no verdict yet: review to the standard
+verdict	R-IDEA-8012	a	e5-trace-eng.tsv:938	no verdict yet: review to the standard
+verdict	R-IDEA-8017	a	e5-trace-eng.tsv:939	no verdict yet: review to the standard
+verdict	R-IDEA-8027	a	e5-trace-eng.tsv:941	no verdict yet: review to the standard
+verdict	R-IDEA-8039	a	e5-trace-eng.tsv:947	no verdict yet: review to the standard
+verdict	R-IDEA-8044	covered	e5-trace-eng.tsv:949	no verdict yet: review to the standard
+verdict	R-IDEA-8068	a	e5-trace-eng.tsv:953	no verdict yet: review to the standard
+verdict	R-IDEA-8071	a	e5-trace-eng.tsv:956	no verdict yet: review to the standard
+verdict	R-IDEA-8074	a	e5-trace-eng.tsv:959	no verdict yet: review to the standard
+verdict	R-IDEA-8076	a	e5-trace-eng.tsv:961	no verdict yet: review to the standard
+verdict	R-IDEA-8079	a	e5-trace-eng.tsv:962	no verdict yet: review to the standard
+verdict	R-IDEA-12042	covered	e5-trace-eng.tsv:969	no verdict yet: review to the standard
+verdict	R-IDEA-12044	covered	e5-trace-eng.tsv:971	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:50	covered	e5-trace-eng.tsv:973	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:51	covered	e5-trace-eng.tsv:974	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:52	a	e5-trace-eng.tsv:975	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:53	covered	e5-trace-eng.tsv:976	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:54	a	e5-trace-eng.tsv:977	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:55	covered	e5-trace-eng.tsv:978	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:56	covered	e5-trace-eng.tsv:979	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:57	covered	e5-trace-eng.tsv:980	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:58	covered	e5-trace-eng.tsv:981	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:59	covered	e5-trace-eng.tsv:982	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:60	a	e5-trace-eng.tsv:983	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:61	covered	e5-trace-eng.tsv:984	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:62	a	e5-trace-eng.tsv:985	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:63	covered	e5-trace-eng.tsv:986	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:64	a	e5-trace-eng.tsv:987	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:65	a	e5-trace-eng.tsv:988	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:66	a	e5-trace-eng.tsv:989	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:67	a	e5-trace-eng.tsv:990	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:68	a	e5-trace-eng.tsv:991	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:69	a	e5-trace-eng.tsv:992	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:70	covered	e5-trace-eng.tsv:993	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:71	covered	e5-trace-eng.tsv:994	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:72	covered	e5-trace-eng.tsv:995	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:73	covered	e5-trace-eng.tsv:996	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:74	a	e5-trace-eng.tsv:997	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:75	covered	e5-trace-eng.tsv:998	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:76	covered	e5-trace-eng.tsv:999	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:77	covered	e5-trace-eng.tsv:1000	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:78	covered	e5-trace-eng.tsv:1001	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:79	covered	e5-trace-eng.tsv:1002	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:80	covered	e5-trace-eng.tsv:1003	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:81	covered	e5-trace-eng.tsv:1004	no verdict yet: review to the standard
+verdict	eng-e1-remainder-receipts:82	covered	e5-trace-eng.tsv:1005	no verdict yet: review to the standard
+verdict	r8-decisions.tsv:557	bundled	r8-decisions.tsv:557	no verdict yet: review to the standard
+lost_ac	CAP-0102	cap	fold-report	drafted AC 3 of 3 (2 check rows); research-check-R3:13 Fix AC1 and AC2 merged into one automatable oracle (REAPER script, owner no-manual rule). The comparator exists (MG-1088); what is new is running it on each re
+lost_ac	CAP-0107	cap	fold-report	drafted AC 2 of 7 (6 check rows); research-check-R3:23 Draft AC3 is already met on main; dropped from the split.
+lost_ac	CAP-0109	cap	fold-report	drafted AC 7 of 7 (6 check rows); research-check-R3:32 Draft AC5 and AC6 (title-only) are already met; dropped. A tag-free fallback is a separate ask kept in CAP-0150.
+lost_ac	CAP-0111	cap	fold-report	drafted AC 5, 7 of 7 (5 check rows); research-check-R3:43 Kept; draft AC3 and AC6 are merged into CAP-0109 AC1.
+lost_ac	CAP-0113	cap	fold-report	drafted AC 8 of 8 (5 check rows)
+lost_ac	CAP-0115	cap	fold-report	drafted AC 4 of 4 (3 check rows)
+lost_ac	CAP-0116	cap	fold-report	drafted AC 4, 5 of 5 (3 check rows)
+lost_ac	CAP-0120	cap	fold-report	drafted AC 5 of 5 (3 check rows)
+lost_ac	CAP-0121	cap	fold-report	drafted AC 3 of 6 (3 check rows)
+lost_ac	CAP-0124	cap	fold-report	drafted AC 2, 7 of 8 (5 check rows); research-check-R3:88 Fix draft AC3, AC5, AC6 and AC8 overlap and are merged into one AC.
+lost_ac	CAP-0130	cap	fold-report	drafted AC 7, 8 of 8 (6 check rows)
+lost_ac	CAP-0145	cap	fold-report	drafted AC 5 of 5 (4 check rows)
+lost_ac	CAP-0150	cap	fold-report	drafted AC 5, 6, 7 of 8 (4 check rows)
+lost_ac	CAP-0158	cap	fold-report	drafted AC 3 of 3 (2 check rows)
+lost_ac	CAP-0173	cap	fold-report	drafted AC 8 of 8 (8 check rows)
+lost_ac	CAP-0188	cap	fold-report	drafted AC 2 of 2 (2 check rows)
+lost_ac	CAP-0274	cap	fold-report	drafted AC 3 of 5 (5 check rows); research-check-R4:465 Covered by the Round 7 platform work; AC5 (title-only, includes mobile) is dropped as out of scope. would_fail_on_plant yes for a core-only build, since the CI
+lost_ac	CAP-0328	cap	fold-report	drafted AC 5 of 5 (4 check rows)
+lost_ac	CAP-0340	cap	fold-report	drafted AC 6 of 6 (5 check rows)
+lost_ac	CAP-0345	cap	fold-report	drafted AC 4 of 4 (3 check rows)
+lost_ac	CAP-0350	cap	fold-report	drafted AC 6 of 6 (5 check rows)
+lost_ac	CAP-0369	cap	fold-report	drafted AC 7 of 7 (5 check rows)
+lost_ac	CAP-0375	cap	fold-report	drafted AC 2 of 3 (1 check rows)
+lost_ac	CAP-0378	cap	fold-report	drafted AC 5 of 5 (4 check rows)
+lost_ac	CAP-0408	cap	fold-report	drafted AC 7 of 7 (4 check rows)
+lost_ac	CAP-0410	cap	fold-report	drafted AC 6 of 6 (5 check rows)
+lost_ac	CAP-0411	cap	fold-report	drafted AC 8 of 8 (7 check rows)
+lost_ac	CAP-0415	cap	fold-report	drafted AC 8 of 8 (7 check rows)
+lost_ac	CAP-0420	cap	fold-report	drafted AC 5 of 5 (4 check rows)
+lost_ac	CAP-0434	cap	fold-report	drafted AC 4 of 4 (3 check rows)
+lost_ac	CAP-0444	cap	fold-report	drafted AC 5 of 5 (3 check rows); research-check-R5:217 Draft AC4 dropped as a duplicate.
+lost_ac	CAP-0445	cap	fold-report	drafted AC 4, 8 of 8 (5 check rows)
+lost_ac	CAP-0448	cap	fold-report	drafted AC 3 of 3 (2 check rows)
+lost_ac	CAP-0450	cap	fold-report	drafted AC 6 of 6 (5 check rows)
+lost_ac	CAP-0456	cap	fold-report	drafted AC 6 of 6 (4 check rows)
+lost_ac	CAP-0464	cap	fold-report	drafted AC 7 of 7 (6 check rows)
+lost_ac	CAP-0466	cap	fold-report	drafted AC 2, 3, 6 of 7 (2 check rows)
+lost_ac	CAP-0470	cap	fold-report	drafted AC 7 of 8 (5 check rows)
+lost_ac	CAP-0473	cap	fold-report	drafted AC 5 of 5 (4 check rows); research-check-R5:294 Moved out governance path chore, not a metric.
+lost_ac	CAP-0474	cap	fold-report	drafted AC 7 of 7 (6 check rows)
+lost_ac	CAP-0484	cap	fold-report	drafted AC 3 of 3 (2 check rows); research-check-R6:21 Split AC1 merged into AC2 and moved to the song workspace. Not met revisions hold scoreHash and parent links (include/midigenesis/workspace/revision_graph.h:3 | research-check-R6:22 Moved to the experiment runner artifact. E06 and E29 are already ported to mg_evidence; only the speed comparison is open.
+lost_ac	CAP-0494	cap	fold-report	drafted AC 7 of 7 (6 check rows)
+lost_ac	CAP-0498	cap	fold-report	drafted AC 4 of 6 (4 check rows)
+lost_ac	CAP-0521	cap	fold-report	drafted AC 1 of 6 (6 check rows)
+lost_ac	CAP-0522	cap	fold-report	drafted AC 1 of 4 (4 check rows)
+lost_ac	CAP-0530	cap	fold-report	drafted AC 5 of 5 (4 check rows)
+lost_ac	CAP-0543	cap	fold-report	drafted AC 7, 8 of 8 (6 check rows)
+lost_ac	CAP-0545	cap	fold-report	drafted AC 6 of 8 (6 check rows)
+lost_ac	CAP-0548	cap	fold-report	drafted AC 8 of 8 (6 check rows); research-check-R6:193 Moved to critique and repair; also receives CAP-0530 AC5. Not met regenerate uses a fresh substream.
+lost_ac	CAP-0551	cap	fold-report	drafted AC 1 of 3 (3 check rows)
+lost_ac	CAP-0553	cap	fold-report	drafted AC 3 of 6 (6 check rows)
+lost_ac	CAP-0599	cap	fold-report	drafted AC 4 of 7 (7 check rows)
+lost_ac	CAP-0630	cap	fold-report	drafted AC 1 of 4 (4 check rows)
