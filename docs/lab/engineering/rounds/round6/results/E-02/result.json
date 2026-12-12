@@ -1,0 +1,1440 @@
+{
+  "coverage": [
+    {
+      "paired": 24,
+      "stratum": "S3",
+      "units": 24
+    },
+    {
+      "coverage": [
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-286/real-claude-20261201T2103Z"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-286/real-comparative-report-20261202.json"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-286/real-run-meta.json"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-375/real-claude-20261201T1630Z"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-375/real-qwen-20261201T1630Z"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-375/real-full-claude-20261201T2103Z"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-375/real-full-claude-effortmedium-20261202T1330Z"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-375/real-full-qwen-ctx66048-20261202T0220Z"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-375/real-full-qwen-ctx8192-20261201T2103Z"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-375/real-comparison-20261201.json"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-375/real-full-comparison-20261201.json"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-642/real-song"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-201/real-client-session/claude-code-session.json"
+        }
+      ],
+      "reason": "recorded MG-286 sources absent",
+      "status": "not_estimable",
+      "stratum": "S1"
+    },
+    {
+      "coverage": [
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-286/real-claude-20261201T2103Z"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-286/real-comparative-report-20261202.json"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-286/real-run-meta.json"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-375/real-claude-20261201T1630Z"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-375/real-qwen-20261201T1630Z"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-375/real-full-claude-20261201T2103Z"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-375/real-full-claude-effortmedium-20261202T1330Z"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-375/real-full-qwen-ctx66048-20261202T0220Z"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-375/real-full-qwen-ctx8192-20261201T2103Z"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-375/real-comparison-20261201.json"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-375/real-full-comparison-20261201.json"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-642/real-song"
+        },
+        {
+          "present": false,
+          "source_path": ".autonomy/evidence/MG-201/real-client-session/claude-code-session.json"
+        }
+      ],
+      "reason": "recorded MG-286 sources absent",
+      "status": "not_estimable",
+      "stratum": "S2"
+    }
+  ],
+  "entry": "E02",
+  "entry_sha256": "92c294e4a4a315a945af0263a934d880081d0be526d8a8aaef236d8f3061bb28",
+  "exclusions": 0,
+  "family": "C02-R1",
+  "margin": null,
+  "mode": "registered",
+  "moves": [
+    "C02-R1"
+  ],
+  "of_record": true,
+  "outcome": "support",
+  "paper_consequence": "C02/C17/C15 may say which plan elements, as written by the recorded Claude version, measurably carry brief-level adherence, and name each element's off-target effects; the element-specific drop is reported as a construction check.",
+  "primary": {
+    "estimate": 0.5,
+    "interval": [
+      0.25,
+      0.5
+    ],
+    "interval_method": "percentile_bootstrap_ci",
+    "mde": 0.546875,
+    "mde_note": null,
+    "mde_preregistered": {
+      "family": 0.55,
+      "round": 0.83
+    },
+    "mde_unit": "standardised paired effect d",
+    "mean_difference": 0.4166666666666667,
+    "method": "wilcoxon_signed_rank_exact",
+    "metric": "S3 brief-level form adherence (notes-only segmentation), full minus flat",
+    "n_units": 24,
+    "p_raw": 6.103515625e-05,
+    "stratum": "S3",
+    "zeros": 10
+  },
+  "schema": "midigenesis.r6.result.v1",
+  "secondaries": [
+    {
+      "estimate": 0.0,
+      "id": "E02.theme",
+      "interval": [
+        0.0,
+        0.25
+      ],
+      "interval_method": "percentile_bootstrap_ci",
+      "method": "wilcoxon_signed_rank_exact",
+      "n_units": 24,
+      "p_raw": 0.0234375,
+      "step_down_rejected": true,
+      "zeros": 16
+    },
+    {
+      "estimate": 0.0,
+      "id": "E02.register",
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "interval_method": "percentile_bootstrap_ci",
+      "method": "wilcoxon_signed_rank_exact",
+      "n_units": 24,
+      "p_raw": 1.0,
+      "step_down_rejected": false,
+      "zeros": 24
+    }
+  ],
+  "secondary": {
+    "ablation_counts": {
+      "S3.flat": {
+        "ablated": 24
+      },
+      "S3.full": {
+        "ablated": 24
+      },
+      "S3.looped": {
+        "ablated": 24
+      },
+      "S3.register": {
+        "ablated": 24
+      },
+      "S3.theme": {
+        "ablated": 24
+      }
+    },
+    "checks": {
+      "flat_declared_sections": [
+        1
+      ],
+      "register": {
+        "metric": "arrangement.register_collisions",
+        "moved_as_expected": 20,
+        "units": 24
+      },
+      "tempo_metre": {
+        "S3.flat": {
+          "metre_pass": 120,
+          "realisations": 120,
+          "tempo_pass": 120
+        },
+        "S3.full": {
+          "metre_pass": 120,
+          "realisations": 120,
+          "tempo_pass": 120
+        },
+        "S3.looped": {
+          "metre_pass": 120,
+          "realisations": 120,
+          "tempo_pass": 120
+        },
+        "S3.register": {
+          "metre_pass": 120,
+          "realisations": 120,
+          "tempo_pass": 120
+        },
+        "S3.theme": {
+          "metre_pass": 120,
+          "realisations": 120,
+          "tempo_pass": 120
+        }
+      },
+      "theme": {
+        "metric": "form.motif_recurrence",
+        "moved_as_expected": 3,
+        "units": 24
+      }
+    },
+    "excluded": [],
+    "offtarget": {
+      "S3": {
+        "flat": [
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "key",
+            "field": "realised_key_met",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.010869717942091054,
+            "family": "baseline.expression",
+            "field": "expression.articulation_variety",
+            "interval90": [
+              -0.00537869922155465,
+              0.04063496635193337
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.expression",
+            "field": "expression.microtiming",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0016145276325487284,
+            "family": "baseline.expression",
+            "field": "expression.velocity_arc",
+            "interval90": [
+              -0.0012419839902376804,
+              0.005095566363754413
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": false,
+            "estimate": 0.050787401574803145,
+            "family": "baseline.expression",
+            "field": "expression.velocity_range",
+            "interval90": [
+              0.03385826771653541,
+              0.06692913385826767
+            ],
+            "n": 24,
+            "outcome": "difference"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.harmony",
+            "field": "harmony.cadence_strength",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.005654761904761996,
+            "family": "baseline.harmony",
+            "field": "harmony.chord_tone_ratio",
+            "interval90": [
+              -0.001207769759817623,
+              0.013888888888888895
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.harmony",
+            "field": "harmony.chromaticism",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": -0.009384632728865918,
+            "family": "baseline.harmony",
+            "field": "harmony.dissonance_rate",
+            "interval90": [
+              -0.018642225169582097,
+              -0.004850491736928753
+            ],
+            "n": 24,
+            "outcome": "difference but within margin"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.harmony",
+            "field": "harmony.harmonic_rhythm_regularity",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.harmony",
+            "field": "harmony.scale_alignment",
+            "interval90": [
+              -0.0021688129363860997,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.00037612982718321364,
+            "family": "baseline.harmony",
+            "field": "harmony.voice_leading_smoothness",
+            "interval90": [
+              0.0,
+              0.0018817204301074808
+            ],
+            "n": 14,
+            "outcome": "difference but within margin"
+          },
+          {
+            "equivalent": false,
+            "estimate": -0.013808603128427799,
+            "family": "baseline.melody",
+            "field": "melody.contour_variety",
+            "interval90": [
+              -0.054348239493047595,
+              -0.003641387549148861
+            ],
+            "n": 24,
+            "outcome": "difference"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0008709956251448658,
+            "family": "baseline.melody",
+            "field": "melody.interval_entropy",
+            "interval90": [
+              -0.012837937319675807,
+              0.020391918079382343
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.melody",
+            "field": "melody.leap_recovery",
+            "interval90": [
+              -0.024923551986093685,
+              0.0020481310803891484
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": -0.01388888888888895,
+            "family": "baseline.melody",
+            "field": "melody.motif_recurrence",
+            "interval90": [
+              -0.025531985345384117,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": -0.017204301075268824,
+            "family": "baseline.melody",
+            "field": "melody.phrase_development",
+            "interval90": [
+              -0.04968944099378886,
+              0.022782608695652174
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.melody",
+            "field": "melody.pitch_entropy",
+            "interval90": [
+              -0.0009238013141821266,
+              0.013185714148886862
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": false,
+            "estimate": 0.008333333333333304,
+            "family": "baseline.melody",
+            "field": "melody.range_usage",
+            "interval90": [
+              0.0,
+              0.16666666666666666
+            ],
+            "n": 24,
+            "outcome": "difference"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.008894073782545225,
+            "family": "baseline.melody",
+            "field": "melody.stepwise_ratio",
+            "interval90": [
+              -0.00016285291010020853,
+              0.042949833124291986
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": -0.0031729917312467437,
+            "family": "baseline.rhythm",
+            "field": "rhythm.accent_alignment",
+            "interval90": [
+              -0.014032738089363839,
+              0.0057149115362294944
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": false,
+            "estimate": -0.11577232183492148,
+            "family": "baseline.rhythm",
+            "field": "rhythm.density_consistency",
+            "interval90": [
+              -0.17496354076248105,
+              -0.07524727891005334
+            ],
+            "n": 24,
+            "outcome": "difference"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.014141264415342095,
+            "family": "baseline.rhythm",
+            "field": "rhythm.diversity",
+            "interval90": [
+              -0.008000368424051801,
+              0.03267660791255467
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": -0.014153370841771512,
+            "family": "baseline.rhythm",
+            "field": "rhythm.groove_consistency",
+            "interval90": [
+              -0.030280993516287547,
+              -0.00025034794265554883
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": -0.008377771743054027,
+            "family": "baseline.rhythm",
+            "field": "rhythm.meter_coherence",
+            "interval90": [
+              -0.01553929450370628,
+              -0.00036195849064041274
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0055952309550843515,
+            "family": "baseline.rhythm",
+            "field": "rhythm.syncopation",
+            "interval90": [
+              0.0029770124892546657,
+              0.009066825588557426
+            ],
+            "n": 24,
+            "outcome": "difference but within margin"
+          }
+        ],
+        "register": [
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "key",
+            "field": "realised_key_met",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.expression",
+            "field": "expression.articulation_variety",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.expression",
+            "field": "expression.dynamic_arc_fit",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.expression",
+            "field": "expression.microtiming",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.expression",
+            "field": "expression.velocity_arc",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.expression",
+            "field": "expression.velocity_range",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.harmony",
+            "field": "harmony.cadence_strength",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.harmony",
+            "field": "harmony.chord_tone_ratio",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.harmony",
+            "field": "harmony.chromaticism",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": -0.0011346559400831954,
+            "family": "baseline.harmony",
+            "field": "harmony.dissonance_rate",
+            "interval90": [
+              -0.004630377603782071,
+              0.0067100152142301125
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.harmony",
+            "field": "harmony.harmonic_rhythm_regularity",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.harmony",
+            "field": "harmony.scale_alignment",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.harmony",
+            "field": "harmony.voice_leading_smoothness",
+            "interval90": [
+              -0.0050975177304964925,
+              0.04096436693898314
+            ],
+            "n": 14,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.longform",
+            "field": "longform.energy_arc_fit",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.longform",
+            "field": "longform.final_resolution",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.longform",
+            "field": "longform.form_balance",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.longform",
+            "field": "longform.repetition_balance",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.longform",
+            "field": "longform.tension_resolution",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.longform",
+            "field": "longform.theme_recurrence",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.longform",
+            "field": "longform.transition_smoothness",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.rhythm",
+            "field": "rhythm.accent_alignment",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.rhythm",
+            "field": "rhythm.density_consistency",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.rhythm",
+            "field": "rhythm.diversity",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.rhythm",
+            "field": "rhythm.groove_consistency",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.rhythm",
+            "field": "rhythm.meter_coherence",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.rhythm",
+            "field": "rhythm.syncopation",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          }
+        ],
+        "theme": [
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "key",
+            "field": "realised_key_met",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": false,
+            "estimate": 0.2868573164732501,
+            "family": "baseline.arrangement",
+            "field": "arrangement.density_balance",
+            "interval90": [
+              0.22959968435300174,
+              0.3383717825090802
+            ],
+            "n": 24,
+            "outcome": "difference"
+          },
+          {
+            "equivalent": false,
+            "estimate": 0.25,
+            "family": "baseline.arrangement",
+            "field": "arrangement.instrumentation_coverage",
+            "interval90": [
+              0.22499999999999998,
+              0.2916666666666667
+            ],
+            "n": 24,
+            "outcome": "difference"
+          },
+          {
+            "equivalent": false,
+            "estimate": 0.08010817307692308,
+            "family": "baseline.arrangement",
+            "field": "arrangement.polyphony",
+            "interval90": [
+              0.06490384615384615,
+              0.09401709401709396
+            ],
+            "n": 24,
+            "outcome": "difference"
+          },
+          {
+            "equivalent": false,
+            "estimate": 0.07267441860465117,
+            "family": "baseline.arrangement",
+            "field": "arrangement.register_collisions",
+            "interval90": [
+              0.04217305236270753,
+              0.10226151326054744
+            ],
+            "n": 24,
+            "outcome": "difference"
+          },
+          {
+            "equivalent": false,
+            "estimate": -0.07395833333333329,
+            "family": "baseline.arrangement",
+            "field": "arrangement.role_separation",
+            "interval90": [
+              -0.125,
+              -0.01388888888888884
+            ],
+            "n": 24,
+            "outcome": "difference"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.015853169939693657,
+            "family": "baseline.arrangement",
+            "field": "arrangement.section_contrast",
+            "interval90": [
+              0.0017965046069482152,
+              0.03225969164049065
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": false,
+            "estimate": 0.03210165919034797,
+            "family": "baseline.expression",
+            "field": "expression.articulation_variety",
+            "interval90": [
+              0.014261931750391789,
+              0.06313614166572173
+            ],
+            "n": 24,
+            "outcome": "difference"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0005911008956943076,
+            "family": "baseline.expression",
+            "field": "expression.dynamic_arc_fit",
+            "interval90": [
+              -0.0006973176941587056,
+              0.0045324659379998855
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.expression",
+            "field": "expression.microtiming",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": -0.002741766441079826,
+            "family": "baseline.expression",
+            "field": "expression.velocity_arc",
+            "interval90": [
+              -0.00469247739511772,
+              -0.0015401378061575093
+            ],
+            "n": 24,
+            "outcome": "difference but within margin"
+          },
+          {
+            "equivalent": true,
+            "estimate": -0.007086614173228339,
+            "family": "baseline.expression",
+            "field": "expression.velocity_range",
+            "interval90": [
+              -0.015748031496062992,
+              -0.0023622047244094557
+            ],
+            "n": 24,
+            "outcome": "difference but within margin"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.harmony",
+            "field": "harmony.cadence_strength",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": false,
+            "estimate": -0.04172068165179041,
+            "family": "baseline.harmony",
+            "field": "harmony.chord_tone_ratio",
+            "interval90": [
+              -0.05637835703001576,
+              -0.025451781203686186
+            ],
+            "n": 24,
+            "outcome": "difference"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.harmony",
+            "field": "harmony.chromaticism",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0232525356470583,
+            "family": "baseline.harmony",
+            "field": "harmony.dissonance_rate",
+            "interval90": [
+              0.01097341954022988,
+              0.04053212348154264
+            ],
+            "n": 24,
+            "outcome": "difference but within margin"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.harmony",
+            "field": "harmony.harmonic_rhythm_regularity",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.harmony",
+            "field": "harmony.scale_alignment",
+            "interval90": [
+              0.0,
+              0.0020291951594996194
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.harmony",
+            "field": "harmony.voice_leading_smoothness",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 14,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.007153820730493317,
+            "family": "baseline.rhythm",
+            "field": "rhythm.accent_alignment",
+            "interval90": [
+              -0.0038795716024930538,
+              0.017761420601684952
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": -0.016366634381487333,
+            "family": "baseline.rhythm",
+            "field": "rhythm.density_consistency",
+            "interval90": [
+              -0.031655710878741916,
+              -0.000424358412377146
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": false,
+            "estimate": 0.0993887971650868,
+            "family": "baseline.rhythm",
+            "field": "rhythm.diversity",
+            "interval90": [
+              0.05113036583823141,
+              0.13253242025235853
+            ],
+            "n": 24,
+            "outcome": "difference"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.0,
+            "family": "baseline.rhythm",
+            "field": "rhythm.groove_consistency",
+            "interval90": [
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "outcome": "equivalent within +/-0.05"
+          },
+          {
+            "equivalent": true,
+            "estimate": 0.03309408889226992,
+            "family": "baseline.rhythm",
+            "field": "rhythm.meter_coherence",
+            "interval90": [
+              0.019298993716254098,
+              0.04894871590616928
+            ],
+            "n": 24,
+            "outcome": "difference but within margin"
+          },
+          {
+            "equivalent": true,
+            "estimate": -0.013381956213533615,
+            "family": "baseline.rhythm",
+            "field": "rhythm.syncopation",
+            "interval90": [
+              -0.01790198871992979,
+              -0.009263315086346618
+            ],
+            "n": 24,
+            "outcome": "difference but within margin"
+          }
+        ]
+      }
+    },
+    "offtarget_effects": [
+      "S3.flat: expression.velocity_range",
+      "S3.flat: melody.contour_variety",
+      "S3.flat: melody.range_usage",
+      "S3.flat: rhythm.density_consistency",
+      "S3.theme: arrangement.density_balance",
+      "S3.theme: arrangement.instrumentation_coverage",
+      "S3.theme: arrangement.polyphony",
+      "S3.theme: arrangement.register_collisions",
+      "S3.theme: arrangement.role_separation",
+      "S3.theme: expression.articulation_variety",
+      "S3.theme: harmony.chord_tone_ratio",
+      "S3.theme: rhythm.diversity"
+    ],
+    "redteam": {
+      "RT-C15-1": {
+        "case": "RT-C15-1",
+        "rows": [
+          {
+            "interval": [
+              0.5017361111111112,
+              0.6354166666666666
+            ],
+            "metric": "form.repeated_block_coverage",
+            "n": 24,
+            "separation": 0.5034722222222222
+          },
+          {
+            "interval": [
+              0.5060763888888888,
+              0.6510416666666667
+            ],
+            "metric": "form.self_similarity_mean",
+            "n": 24,
+            "separation": 0.5668402777777778
+          },
+          {
+            "interval": [
+              0.5868055555555556,
+              0.7829861111111112
+            ],
+            "metric": "form.motif_recurrence",
+            "n": 24,
+            "separation": 0.6770833333333333
+          }
+        ],
+        "threshold": 0.6,
+        "upheld": false
+      },
+      "RT-C17-1": {
+        "case": "RT-C17-1",
+        "not_swappable": [
+          "main-20"
+        ],
+        "passed": 23,
+        "rate": 1.0,
+        "swapped": 23,
+        "threshold": 0.1,
+        "upheld": true
+      }
+    },
+    "seam": {
+      "register": {
+        "seam.cadence_at_boundary": {
+          "mean_difference": 0.13888888888888887,
+          "n": 12
+        },
+        "seam.closing_long_note": {
+          "mean_difference": 0.0,
+          "n": 22
+        },
+        "seam.closing_tonic": {
+          "mean_difference": 0.04924242424242425,
+          "n": 22
+        },
+        "seam.density_step": {
+          "mean_difference": 0.0,
+          "n": 24
+        },
+        "seam.harmonic_continuity": {
+          "mean_difference": 0.02362103174603175,
+          "n": 24
+        },
+        "seam.pitch_jump": {
+          "mean_difference": -0.04656862745098039,
+          "n": 17
+        }
+      },
+      "theme": {
+        "seam.cadence_at_boundary": {
+          "mean_difference": 0.0,
+          "n": 9
+        },
+        "seam.closing_long_note": {
+          "mean_difference": 0.24393939393939393,
+          "n": 22
+        },
+        "seam.closing_tonic": {
+          "mean_difference": -0.022727272727272728,
+          "n": 22
+        },
+        "seam.density_step": {
+          "mean_difference": 0.02933948764799092,
+          "n": 24
+        },
+        "seam.harmonic_continuity": {
+          "mean_difference": 0.005279431216931224,
+          "n": 24
+        },
+        "seam.pitch_jump": {
+          "mean_difference": 0.03666666666666668,
+          "n": 10
+        }
+      }
+    },
+    "strata": {
+      "S1": {
+        "coverage": [
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-286/real-claude-20261201T2103Z"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-286/real-comparative-report-20261202.json"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-286/real-run-meta.json"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-375/real-claude-20261201T1630Z"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-375/real-qwen-20261201T1630Z"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-375/real-full-claude-20261201T2103Z"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-375/real-full-claude-effortmedium-20261202T1330Z"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-375/real-full-qwen-ctx66048-20261202T0220Z"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-375/real-full-qwen-ctx8192-20261201T2103Z"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-375/real-comparison-20261201.json"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-375/real-full-comparison-20261201.json"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-642/real-song"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-201/real-client-session/claude-code-session.json"
+          }
+        ],
+        "reason": "recorded MG-286 sources absent",
+        "status": "not_estimable"
+      },
+      "S2": {
+        "coverage": [
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-286/real-claude-20261201T2103Z"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-286/real-comparative-report-20261202.json"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-286/real-run-meta.json"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-375/real-claude-20261201T1630Z"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-375/real-qwen-20261201T1630Z"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-375/real-full-claude-20261201T2103Z"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-375/real-full-claude-effortmedium-20261202T1330Z"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-375/real-full-qwen-ctx66048-20261202T0220Z"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-375/real-full-qwen-ctx8192-20261201T2103Z"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-375/real-comparison-20261201.json"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-375/real-full-comparison-20261201.json"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-642/real-song"
+          },
+          {
+            "present": false,
+            "source_path": ".autonomy/evidence/MG-201/real-client-session/claude-code-session.json"
+          }
+        ],
+        "reason": "recorded MG-286 sources absent",
+        "status": "not_estimable"
+      }
+    },
+    "uncompilable": []
+  },
+  "support_rule": "holm_p < 0.05 and hl_shift(full - flat) > 0 on notes-only brief-level form adherence",
+  "weight": "contrast"
+}

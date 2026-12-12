@@ -1,0 +1,1371 @@
+{
+  "coverage": [
+    {
+      "album": "album-01",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-01",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-01",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-01",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-01",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-01",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-01",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-01",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-01",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-02",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-02",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-02",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-02",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-02",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-02",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-02",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-02",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-02",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-03",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-03",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-03",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-03",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-03",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-03",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-03",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-03",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-03",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-04",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-04",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-04",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-04",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-04",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-04",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-04",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-04",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-04",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-05",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-05",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-05",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-05",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-05",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-05",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-05",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-05",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-05",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-06",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-06",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-06",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-06",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-06",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-06",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-06",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-06",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-06",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-07",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-07",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-07",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-07",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-07",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-07",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-07",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-07",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-07",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-08",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-08",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-08",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-08",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-08",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-08",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-08",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-08",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-08",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-09",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-09",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-09",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-09",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-09",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-09",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-09",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-09",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-09",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-10",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-10",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-10",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-10",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-10",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-10",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-10",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-10",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-10",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-11",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-11",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-11",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-11",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-11",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-11",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-11",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-11",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-11",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-12",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-12",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-12",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-12",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-12",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-12",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-12",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-12",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-12",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-13",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-13",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-13",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-13",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-13",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-13",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-13",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-13",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-13",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-14",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-14",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-14",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-14",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-14",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-14",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-14",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-14",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-14",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-15",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-15",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-15",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-15",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-15",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-15",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-15",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-15",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-15",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-16",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-16",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-16",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-16",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-16",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-16",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-16",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-16",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-16",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-17",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-17",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-17",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-17",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-17",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-17",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-17",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-17",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-17",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-18",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-18",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-18",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-18",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-18",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-18",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-18",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-18",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-18",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-19",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-19",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-19",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-19",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-19",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-19",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-19",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-19",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-19",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-20",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-20",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-20",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-20",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-20",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-20",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-20",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-20",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-20",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-21",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-21",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-21",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-21",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-21",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-21",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-21",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-21",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-21",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-22",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-22",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-22",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-22",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-22",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-22",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-22",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-22",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-22",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-23",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-23",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-23",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-23",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-23",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-23",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-23",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-23",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-23",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-24",
+      "arm": "A",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-24",
+      "arm": "B",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-24",
+      "arm": "C",
+      "seed": 20261203,
+      "status": "ok"
+    },
+    {
+      "album": "album-24",
+      "arm": "A",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-24",
+      "arm": "B",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-24",
+      "arm": "C",
+      "seed": 20261204,
+      "status": "ok"
+    },
+    {
+      "album": "album-24",
+      "arm": "A",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-24",
+      "arm": "B",
+      "seed": 20261205,
+      "status": "ok"
+    },
+    {
+      "album": "album-24",
+      "arm": "C",
+      "seed": 20261205,
+      "status": "ok"
+    }
+  ],
+  "entry": "E31",
+  "entry_sha256": "ceabaae62953378e1e32555bdf5544555000259620484253369319365bf52d03",
+  "exclusions": 0,
+  "family": "C18-R2",
+  "limitation": "the primary detector is held out from the loop's objective (declared bible-motif coverage) but shares its detector library; it is not an independent detector",
+  "margin": null,
+  "mode": "registered",
+  "moves": [
+    "C18-R2"
+  ],
+  "of_record": true,
+  "outcome": "not_estimable",
+  "paper_consequence": null,
+  "reason": "the build has no cross-track link command (`studio album links`: R6-019 all-voice links between album tracks with the R6-099 chance baseline); proposed as a new product feature, see the MG-788 plan",
+  "schema": "midigenesis.r6.result.v1",
+  "secondaries": [],
+  "secondary": {
+    "b_c_by_construction": true,
+    "conformance": {
+      "A": {
+        "duplicate_flags_per_album": 3.6111111111111107,
+        "relations_pass": 0.0
+      },
+      "B": {
+        "duplicate_flags_per_album": 3.4166666666666665,
+        "relations_pass": 0.0
+      },
+      "C": {
+        "duplicate_flags_per_album": 3.4166666666666665,
+        "relations_pass": 0.0
+      }
+    },
+    "diversity": {
+      "margin": 0.05,
+      "reason": "A's songs have no album record readable by the album commands",
+      "status": "not_estimable"
+    },
+    "evaluations_used": {
+      "A": 7.055555555555555
+    },
+    "order_percentile": {
+      "A_chosen": 0.0,
+      "B_classic_v1": 33.62557870370373,
+      "C_classic_v1": 33.62557870370373
+    },
+    "related_by_construction": {
+      "albums": [
+        "album-01",
+        "album-02",
+        "album-10",
+        "album-11",
+        "album-12",
+        "album-13",
+        "album-22",
+        "album-23",
+        "album-24"
+      ],
+      "pairs": [
+        [
+          "main-02",
+          "main-03"
+        ],
+        [
+          "main-13",
+          "main-15"
+        ]
+      ]
+    }
+  },
+  "support_rule": "holm_p < 0.05 and hl_shift(A - B) > 0",
+  "weight": "contrast"
+}

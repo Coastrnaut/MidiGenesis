@@ -1,0 +1,134 @@
+{
+  "coverage": [
+    {
+      "cell": "timeout|none",
+      "status": "no_policy_parameter"
+    },
+    {
+      "cell": "timeout|rate_limit_only",
+      "status": "no_policy_parameter"
+    },
+    {
+      "cell": "timeout|resilient",
+      "status": "no_policy_parameter"
+    },
+    {
+      "cell": "rate_limited|none",
+      "status": "no_policy_parameter"
+    },
+    {
+      "cell": "rate_limited|rate_limit_only",
+      "status": "no_policy_parameter"
+    },
+    {
+      "cell": "rate_limited|resilient",
+      "status": "no_policy_parameter"
+    },
+    {
+      "cell": "server_error|none",
+      "status": "no_policy_parameter"
+    },
+    {
+      "cell": "server_error|rate_limit_only",
+      "status": "no_policy_parameter"
+    },
+    {
+      "cell": "server_error|resilient",
+      "status": "no_policy_parameter"
+    },
+    {
+      "cell": "malformed_output|none",
+      "status": "no_policy_parameter"
+    },
+    {
+      "cell": "malformed_output|rate_limit_only",
+      "status": "no_policy_parameter"
+    },
+    {
+      "cell": "malformed_output|resilient",
+      "status": "no_policy_parameter"
+    },
+    {
+      "cell": "refusal|none",
+      "status": "no_policy_parameter"
+    },
+    {
+      "cell": "refusal|rate_limit_only",
+      "status": "no_policy_parameter"
+    },
+    {
+      "cell": "refusal|resilient",
+      "status": "no_policy_parameter"
+    },
+    {
+      "cell": "truncated_stream|none",
+      "status": "no_policy_parameter"
+    },
+    {
+      "cell": "truncated_stream|rate_limit_only",
+      "status": "no_policy_parameter"
+    },
+    {
+      "cell": "truncated_stream|resilient",
+      "status": "no_policy_parameter"
+    },
+    {
+      "cell": "uncertain_delivery|none",
+      "status": "no_policy_parameter"
+    },
+    {
+      "cell": "uncertain_delivery|rate_limit_only",
+      "status": "no_policy_parameter"
+    },
+    {
+      "cell": "uncertain_delivery|resilient",
+      "status": "no_policy_parameter"
+    }
+  ],
+  "entry": "E14",
+  "entry_sha256": "9ad7d14224284cc3c17d9e2eb6251ba1e38dd8ecafd96193ecb145697ee3f7f8",
+  "exclusions": 0,
+  "family": null,
+  "margin": null,
+  "mode": "registered",
+  "moves": [],
+  "of_record": true,
+  "outcome": "not_estimable",
+  "paper_consequence": null,
+  "reason": "21 of 21 cells not observed (first: no_policy_parameter)",
+  "schema": "midigenesis.r6.result.v1",
+  "secondary": {
+    "adapter": {
+      "args": [
+        "studio",
+        "provider",
+        "select",
+        "--provider",
+        "offline",
+        "--input",
+        "{song}",
+        "--json"
+      ],
+      "command": "provider select",
+      "out_option": null,
+      "policy_option": null
+    },
+    "automatic_resends": 0,
+    "budget_reserved": "not observable: no envelope reports budget_reserved",
+    "determinism": {
+      "cells_checked": 0,
+      "nondeterministic": [],
+      "repeats_per_cell": 10
+    },
+    "exclusions": 0,
+    "label": "mock (pipeline check, never a model result)",
+    "policy_columns": {
+      "identical": null,
+      "note": "the resilient and rate_limit_only columns are identical by design: the two policies differ only in backoff and limits, which a single scheduled fault per cell does not exercise"
+    },
+    "rt_c12_2": "not observable: no normally ended reply reports a requested-form completion check (form_check)",
+    "silent_switches": 0
+  },
+  "support_rule": "documented_terminal_state_share == 1.0 and silent_switches == 0 and automatic_resends == 0",
+  "weight": "check"
+}

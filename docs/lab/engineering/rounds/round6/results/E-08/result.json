@@ -1,0 +1,80 @@
+{
+  "entry": "E08",
+  "entry_sha256": "814c6f180149bd2c8a03ac08ab9554a6b046739c16edf0fb2b44075173520fa5",
+  "exclusions": 0,
+  "family": "C09-R1",
+  "margin": null,
+  "mode": "registered",
+  "moves": [
+    "C09-R1"
+  ],
+  "of_record": true,
+  "outcome": "support",
+  "paper_consequence": "C09 may cite measured recovery with its interval (process kill, not power loss).",
+  "primary": {
+    "estimate": 0.0,
+    "interval": [
+      2.168404344971009e-19,
+      0.0038267584855551234
+    ],
+    "interval_method": "wilson_ci",
+    "k": 0,
+    "loss_count": 0,
+    "lost": [],
+    "mde": 0.006909,
+    "metric": "histories with a lost or corrupted accepted revision after one stop",
+    "n": 1000,
+    "p0": 0.01,
+    "p_raw": 4.317124741065786e-05,
+    "rule_of_three": 0.003,
+    "support_raw": true,
+    "test": "exact_binomial one-sided (H1: rate < 0.01)"
+  },
+  "schema": "midigenesis.r6.result.v1",
+  "secondary": {
+    "calibration": {
+      "median_s": {
+        "branch_commit": 0.10124250000080792,
+        "commit": 0.10813259999122238,
+        "merge": 0.12377165000361856
+      },
+      "n": {
+        "branch_commit": 40,
+        "commit": 20,
+        "merge": 20
+      }
+    },
+    "missed_kills": {
+      "k": 405,
+      "n": 1000
+    },
+    "not_scripted": [
+      "autosave (GUI timer)",
+      "promote (needs an assistant candidate)"
+    ],
+    "partial_write": {
+      "consistent": 595,
+      "detected": 0,
+      "rate": 1.0,
+      "real_stops": 595,
+      "undetected": 0,
+      "undetected_histories": [],
+      "wilson": [
+        0.9935851822479707,
+        1.0
+      ]
+    },
+    "recovery_time_s": {
+      "median": 0.06229590000293683,
+      "n": 595,
+      "p95": 0.1703650999988895
+    },
+    "stops_by_op": {
+      "branch_commit": 322,
+      "commit": 564,
+      "merge": 114
+    }
+  },
+  "support_rule": "holm_p < 0.05 and loss_count == 0",
+  "weight": "contrast"
+}

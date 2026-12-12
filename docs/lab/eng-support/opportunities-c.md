@@ -19,7 +19,7 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
 ## C-01 Per-song expectancy profile from a short-term variable-order model
 
 - Theme: C
-- Novelty: Round 6 has no surprisal or predictability measure (0 hits for surprisal, information content, PPM, Markov in the 184
+- Novelty: the experiment backlog has no surprisal or predictability measure (0 hits for surprisal, information content, PPM, Markov in the 184
   features); nearest are R6-012 (exact-recurrence ceiling), R6-016 (development detector) and R6-223 (trivial-generator controls), which
   count repetition but not how predictable each note is in context. In the literature IDyOM-style information content is an analysis
   tool for listeners and corpora; using a song-only short-term model as a listening-free guard inside an AI composition loop (MCP and
@@ -41,7 +41,7 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
   byte-identical; `governance.qt_free_core` still passes.
 - Size: L (parts: (a) PPM model, per-note IC/entropy and the oracle test, <= 3 h; (b) registry metrics, metric cards, evaluation-view
   curve and studio/MCP exposure, <= 2 h)
-- Placement: Round 7 backlog proposal
+- Placement: feature backlog proposal
 - Dedup: inspected R6-012, R6-016, R6-223, R6-149 -> new (none computes predictive information content; R6-223 supplies controls only)
 - Constraints: C1 ok (count-based statistics of the analysed song itself, like the existing entropy metrics; no neural model, no corpus,
   no training); C2 ok (no provider); C3 ok (pure C++ in mg_core, no Qt or network); C4 ok (offline); C5 ok (no reference music); C6 ok
@@ -52,7 +52,7 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
 ## C-02 Phrase and section structure by minimum description length, scored against the plan
 
 - Theme: C
-- Novelty: Round 6 segments realised notes only inside one experiment (R6-053, E02's research script `segment_notes.py`, reporting
+- Novelty: the experiment backlog segments realised notes only inside one experiment (R6-053, E02's research script `segment_notes.py`, reporting
   segment count and order); no product analyzer returns a labelled hierarchical structure (phrases with repeat letters, sections, new vs
   repeated material over time) or scores plan-vs-detected agreement with standard segmentation measures. Dai et al. extract such
   structures for corpus analysis; turning them into a plan-adherence check for an LLM planning loop is new in the read literature.
@@ -75,7 +75,7 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
   byte-identical on rerun.
 - Size: L (parts: (a) phrase-pair search, SDL selection and sections, <= 3 h; (b) agreement scores, decile profile, studio/MCP exposure
   and tests, <= 3 h)
-- Placement: Round 7 backlog proposal
+- Placement: feature backlog proposal
 - Dedup: inspected R6-053, R6-014, R6-016, R6-019 -> new (R6-053 counts segments in one experiment script; R6-014 measures seams at
   declared boundaries; neither labels repeated phrases nor scores plan-vs-detected agreement in the product)
 - Constraints: C1 ok (search over repetitions, no learned model); C2 ok; C3 ok (mg_core, no Qt or network); C4 ok; C5 ok (no reference
@@ -87,7 +87,7 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
 
 - Theme: C
 - Novelty: the product compares two pieces (evaluate.compare) and measures within-batch duplicates and reference coverage
-  (diversity.h), but has no set-level distribution comparison; Round 6 has none either (0 hits for kernel, overlap area, inter-set,
+  (diversity.h), but has no set-level distribution comparison; the experiment backlog has none either (0 hits for kernel, overlap area, inter-set,
   two-sample). The kernel-metric paper shows that a distribution distance must report its sample budget and the changes it detects at
   that budget; a comparison command that computes its own detection profile on planted changes at the user's n was not found as a tool
   in the read literature.
@@ -108,7 +108,7 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
   a set with itself is 1 within 1e-9; (4) the JSON schema test fails when n or the sensitivity profile is missing; (5) byte-identical
   rerun.
 - Size: L (parts: (a) OA/KLD and the permutation test in mg_core with tests, <= 3 h; (b) sensitivity profile and studio command, <= 3 h)
-- Placement: Round 7 backlog proposal
+- Placement: feature backlog proposal
 - Dedup: inspected R6-005, R6-050, R6-102, R6-104 -> new (R6-005 reports metrics per song with seed variance; R6-050 estimates ICC;
   R6-102 and R6-104 compare pairs or album arms with their own measures; none tests two sets' distributions or reports detection power)
 - Constraints: C1 ok (registry metrics, no neural embedding such as CLaMP); C2 ok; C3 ok; C4 ok; C5 ok (sets are the project's own
@@ -119,9 +119,9 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
 ## C-04 Anytime-valid paired A/B tests so optional model arms can stop early within budget
 
 - Theme: C
-- Novelty: every Round 6 entry uses `Stopping rule: Fixed n` (experiments-r6.md) and the product's prompt A/B protocol stops only on
+- Novelty: every experiment entry uses `Stopping rule: Fixed n` (experiments-r6.md) and the product's prompt A/B protocol stops only on
   budget or failures; looking at a fixed-n p-value after each paid pair inflates false positives, while an e-process stays valid at any
-  stopping time. Round 6 has no sequential method (0 hits for sequential, e-value, optional stopping). E-processes are standard in
+  stopping time. The experiment backlog has no sequential method (0 hits for sequential, e-value, optional stopping). E-processes are standard in
   statistics and web A/B platforms but were not found in the read music-generation or LLM-evaluation works.
 - Sources:
   - arxiv:1512.04922 | Abstract; Sec. 1 and Fig. 1 (A/A test crosses the 95% line under continuous monitoring) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1512.04922.pdf | open | "wholly unreliable if users endogenously choose samples sizes by continuously monitoring"
@@ -136,7 +136,7 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
   (shows the inflation the method removes); (3) under p(win) = 0.75 the median stopping n is <= the fixed-n sign test's n for 80% power
   from the R6-121 calculator or closed form; (4) deterministic output.
 - Size: M (parts: e-process, confidence sequence and simulation tests in one unit, <= 3 h)
-- Placement: Round 7 backlog proposal
+- Placement: feature backlog proposal
 - Dedup: inspected R6-121, R6-122, R6-126, R6-127, R6-092 -> new (power, TOST, deviation report and library validation are fixed-n;
   R6-092 stops the autonomous loop on quality and budget, not on statistical evidence)
 - Constraints: C1 ok; C2 ok (model arms stay optional and go through the existing consent and budget path); C3 ok (statistics only); C4 ok
@@ -149,7 +149,7 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
 - Theme: C
 - Novelty: today every registered metric is visible to any caller of evaluate.metrics and to the campaign composite, so the metrics that
   judge a loop are the ones it can optimise. The comparative benchmark already keeps primaries out of its fitness (precedent) but the
-  product loops do not. Round 6 measures exploitation in one experiment (R6-051, E10) and audits tool schemas (R6-113) but no feature
+  product loops do not. The experiment backlog measures exploitation in one experiment (R6-051, E10) and audits tool schemas (R6-113) but no feature
   partitions metrics into optimisable and audit sets or reports the gap after each optimising run. Hidden tests are known in LLM coding
   benchmarks; applying them to music metrics in an AI composition loop was not found in the read music works.
 - Sources:
@@ -170,7 +170,7 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
   rerun; (5) the frozen audit set hash matches the recorded one.
 - Size: L (parts: (a) card field, frozen audit set, MCP and role filtering, <= 3 h; (b) gap report in campaign, refine and autonomous
   loop, <= 3 h)
-- Placement: Round 7 backlog proposal
+- Placement: feature backlog proposal
 - Dedup: inspected R6-051, R6-012, R6-113, R6-006, R6-010 -> new (E10 measures exploitation once, R6-012 caps recurrence, R6-113 audits
   schemas and capability classes, R6-006 adds the card without exposure rules)
 - Constraints: C1 ok; C2 ok (applies equally to Claude, Qwen and mock); C3 ok (filtering lives in mcp/orchestration; mg_core only gains
@@ -184,7 +184,7 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
 - Novelty: a concrete finding in the current code plus a general check. In syntheticCalibrationSet the held-out split is `v % 4 == 3`;
   the electronic builder depends only on v mod 3, v mod 2 and the tonic, so held-out v = 3, 7, 11 share every rule input except the
   tonic with calibration v = 9, 1, 5; pop_rock held-out v = 11 shares progression, rhythm and tempo with v = 2 (tonic and one kick
-  differ). The held-out coverage check therefore partly re-measures the calibration pieces. Round 6 freezes folds and seals a holdout
+  differ). The held-out coverage check therefore partly re-measures the calibration pieces. The experiment backlog freezes folds and seals a holdout
   (R6-020, R6-105, R6-245) but never checks splits for cross-split near-duplicates (0 hits for leak, calibration.cpp).
 - Sources:
   - arxiv:1306.1461 | Sec. 2.3 (exact, recording, artist and version repetitions); Sec. 4.2 (artist filtering lowers reported accuracy) | C:/GIT/MidiGenesis/docs/lab/pdf/repro-sturm-gtzan-1306.1461.pdf | counted | "repetitions, mislabelings, and distortions"
@@ -200,7 +200,7 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
   (3) a planted transposed fixture copy across two folds fails the governance test; (4) held-out coverage is printed for both splits and
   the change is recorded; (5) deterministic.
 - Size: L (parts: (a) check, calibration regroup and tests, <= 3 h; (b) wiring into the fold and holdout freeze steps, <= 2 h)
-- Placement: Round 7 backlog proposal
+- Placement: feature backlog proposal
 - Dedup: inspected R6-020, R6-105, R6-245, R6-049, R6-004 -> new (folds are frozen by seed and the holdout is authored blind, but no
   feature tests the splits for near-duplicate leakage; R6-049 changes bands' sources, not the split)
 - Constraints: C1 ok; C2 ok; C3 ok (mg_core, no Qt or network); C4 ok; C5 ok (only the project's own synthetic pieces); C6 ok
@@ -211,7 +211,7 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
 
 - Theme: C
 - Novelty: evaluate.compare decides `a_dominates` / `b_dominates` from one realisation of each version, so a reseed of the same plan can
-  "win". Round 6 measures seed variance in an experiment (R6-050, E09) and adds equivalence testing for registered experiments (R6-122)
+  "win". The experiment backlog measures seed variance in an experiment (R6-050, E09) and adds equivalence testing for registered experiments (R6-122)
   but leaves the product compare unchanged. Probability-of-outperforming with intervals and "inconclusive below measured noise" are
   recommended for ML benchmarks; applying them inside an AI composition tool's compare was not found in the read music works.
 - Sources:
@@ -228,7 +228,7 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
   rerun.
 - Size: L (parts: (a) P(A > B) and bootstrap interval in mg_core with tests, <= 2 h; (b) reseed path through plan replay and the MCP and
   studio outputs, <= 3 h)
-- Placement: Round 7 backlog proposal
+- Placement: feature backlog proposal
 - Dedup: inspected R6-050, R6-122, R6-009, R6-010 -> new (E09 estimates variance offline, TOST is for experiments, plan replay and
   rankers do not label compare rows)
 - Constraints: C1 ok; C2 ok; C3 ok (engine reseeds offline); C4 ok; C5 ok; C6 ok
@@ -266,7 +266,7 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
 | Learned per-sample music quality score as a guard | arxiv:2603.22677 (red-team register entry, PDF not opened) | C1 | learned neural quality model; also not read, so not a source |
 | Originality as a function of training epoch | doi:10.1007/s42979-022-01220-y | C1 | requires training a model; the baseline/time-profile parts moved to C-08 |
 | Metamorphic testing of generators, analyzers and metrics | arxiv:2209.00182 (motivation only) | duplicate | R6-136..R6-140 and R6-143 already plan relations, harness and census |
-| Brief-paraphrase robustness of the parser | none beyond Round 6 | duplicate | R6-141, R6-142, R6-144 |
+| Brief-paraphrase robustness of the parser | none beyond the experiment backlog | duplicate | R6-141, R6-142, R6-144 |
 | Power and MDE calculator, TOST, multiverse | arxiv:2103.03098 | duplicate | R6-121, R6-122, R6-125 |
 | Published POP909 structure statistics (50-90% repeated coverage, 15-35% new material) as hard style bands | arxiv:2010.07518, arxiv:2209.00182 | duplicate | R6-049 freezes the band source list; adding sources would change a frozen feature; C-02 reports the figures as advisory only |
 | LLM-based monitor for metric gaming transcripts | arxiv:2510.20270 Sec. 6 | C6 | the monitor needs a paid model arm to function as the primary check; C-05 keeps an offline guard instead |

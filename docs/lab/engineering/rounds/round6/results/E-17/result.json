@@ -1,0 +1,2434 @@
+{
+  "adapter": {
+    "mg766_off": "transition rule counts when the envelope has transition_counts, else not available (plan scan only)",
+    "route": "studio snapshot + studio analyze --all (MG-891)"
+  },
+  "attribution": "effect of the R6-200 boundary-aware melody engine; R6-201 (MG-766) present. The mechanical MG-766 check was not available (no transition-off mode and no transition_counts on this build), so this attribution rests on the plan scan: 0 of 24 plans name a transition-category engine; attribution is unverified for no song. E17 is not cited for R6-201",
+  "bounds": {
+    "best_case": {
+      "estimate": 0.6666666666666667,
+      "interval": [
+        0.5,
+        1.0
+      ],
+      "method": "hodges_lehmann + percentile_bootstrap_ci (10000, seed 20261203)",
+      "n_units": 24,
+      "note": "descriptive: no p-value",
+      "zeros": 3
+    },
+    "worst_case": {
+      "estimate": -0.6666666666666667,
+      "interval": [
+        -1.0,
+        -0.5
+      ],
+      "method": "hodges_lehmann + percentile_bootstrap_ci (10000, seed 20261203)",
+      "n_units": 24,
+      "note": "descriptive: no p-value",
+      "zeros": 3
+    }
+  },
+  "by_construction": {
+    "seam.closing_long_note": "boundary-aware arm (MG-760 places long final notes); not an E17 metric",
+    "seam.closing_tonic": "boundary-aware arm (MG-760 places closing tones); not an E17 metric",
+    "seam.density_step": "songs changed by MG-766: []"
+  },
+  "default_realisation_scope": {
+    "boundary-aware": 0,
+    "default": 0
+  },
+  "definability": {
+    "by_song": {
+      "main-01": {
+        "boundary-aware": 1.0,
+        "default": 1.0
+      },
+      "main-02": {
+        "boundary-aware": 0.0,
+        "default": 0.0
+      },
+      "main-03": {
+        "boundary-aware": 1.0,
+        "default": 1.0
+      },
+      "main-04": {
+        "boundary-aware": 0.3333333333333333,
+        "default": 0.3333333333333333
+      },
+      "main-05": {
+        "boundary-aware": 0.6666666666666666,
+        "default": 0.6666666666666666
+      },
+      "main-06": {
+        "boundary-aware": 0.8333333333333334,
+        "default": 0.8333333333333334
+      },
+      "main-07": {
+        "boundary-aware": 0.8666666666666666,
+        "default": 0.8666666666666666
+      },
+      "main-08": {
+        "boundary-aware": 1.0,
+        "default": 1.0
+      },
+      "main-09": {
+        "boundary-aware": 0.9333333333333333,
+        "default": 0.9333333333333333
+      },
+      "main-10": {
+        "boundary-aware": 1.0,
+        "default": 1.0
+      },
+      "main-11": {
+        "boundary-aware": 1.0,
+        "default": 1.0
+      },
+      "main-12": {
+        "boundary-aware": 1.0,
+        "default": 1.0
+      },
+      "main-13": {
+        "boundary-aware": 0.0,
+        "default": 0.0
+      },
+      "main-14": {
+        "boundary-aware": 1.0,
+        "default": 1.0
+      },
+      "main-15": {
+        "boundary-aware": 0.1,
+        "default": 0.1
+      },
+      "main-16": {
+        "boundary-aware": 1.0,
+        "default": 1.0
+      },
+      "main-17": {
+        "boundary-aware": 0.0,
+        "default": 0.0
+      },
+      "main-18": {
+        "boundary-aware": 1.0,
+        "default": 1.0
+      },
+      "main-19": {
+        "boundary-aware": 1.0,
+        "default": 1.0
+      },
+      "main-20": {
+        "boundary-aware": 1.0,
+        "default": 1.0
+      },
+      "main-21": {
+        "boundary-aware": 0.5,
+        "default": 0.5
+      },
+      "main-22": {
+        "boundary-aware": 0.3333333333333333,
+        "default": 0.3333333333333333
+      },
+      "main-23": {
+        "boundary-aware": 1.0,
+        "default": 1.0
+      },
+      "main-24": {
+        "boundary-aware": 0.3333333333333333,
+        "default": 0.3333333333333333
+      }
+    },
+    "moved": false,
+    "rule": "CI excludes 0 or |shift| > 0.10 -> support also needs the defined-only shift > 0 with CI above 0",
+    "undefined_share_shift": {
+      "estimate": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "method": "hodges_lehmann + percentile_bootstrap_ci (10000, seed 20261203)",
+      "n_units": 24,
+      "note": "descriptive: no p-value",
+      "zeros": 24
+    }
+  },
+  "defined_only": {
+    "dropped": [
+      "main-01",
+      "main-03",
+      "main-08",
+      "main-10",
+      "main-11",
+      "main-12",
+      "main-14",
+      "main-16",
+      "main-18",
+      "main-19",
+      "main-20",
+      "main-23"
+    ],
+    "estimate": 0.0,
+    "interval": [
+      0.0,
+      0.0
+    ],
+    "method": "hodges_lehmann + percentile_bootstrap_ci (10000, seed 20261203)",
+    "n_units": 12,
+    "note": "descriptive: no p-value",
+    "zeros": 12
+  },
+  "density_problems": [],
+  "entry": "E17",
+  "entry_sha256": "56d70b3f8b4687b705cd7b378c022fe98610fafa09795a990c6000eee2326795",
+  "excluded_technical": [],
+  "exclusions": 0,
+  "exploratory": {
+    "by_construction": [
+      "seam.closing_tonic",
+      "seam.closing_long_note",
+      "seam.density_step"
+    ],
+    "detail": "set hash and plan hashes match",
+    "did": "(variant BA - variant default) - (original BA - original default), per song (seed mean)",
+    "excluded_fallback": [],
+    "label": "exploratory, unregistered, claim-free (owner decision 2026-12-06); no p-value",
+    "manipulation_check": {
+      "by_song": {
+        "main-01": "transition engine active",
+        "main-02": "transition engine active",
+        "main-03": "transition engine active",
+        "main-04": "transition engine inactive",
+        "main-05": "transition engine active",
+        "main-06": "transition engine active",
+        "main-07": "transition engine active",
+        "main-08": "transition engine active",
+        "main-09": "transition engine active",
+        "main-10": "transition engine active",
+        "main-11": "transition engine inactive",
+        "main-12": "transition engine active",
+        "main-13": "transition engine active",
+        "main-14": "transition engine active",
+        "main-15": "transition engine active",
+        "main-16": "transition engine inactive",
+        "main-17": "transition engine active",
+        "main-18": "transition engine inactive",
+        "main-19": "transition engine active",
+        "main-20": "transition engine active",
+        "main-21": "transition engine active",
+        "main-22": "transition engine active",
+        "main-23": "transition engine active",
+        "main-24": "transition engine active"
+      },
+      "inactive": [
+        "main-04",
+        "main-11",
+        "main-16",
+        "main-18"
+      ],
+      "method": "TRANSITION-track notes_sha256, default vs boundary-aware (no transition-off mode and no transition_counts on this build)"
+    },
+    "rows": {
+      "seam.cadence_at_boundary": {
+        "estimate": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "method": "hodges_lehmann + percentile_bootstrap_ci (10000, seed 20261203)",
+        "n_units": 24,
+        "note": "descriptive: no p-value",
+        "zeros": 20
+      },
+      "seam.harmonic_continuity": {
+        "estimate": -0.019166666666666665,
+        "interval": [
+          -0.031111111111111107,
+          0.0
+        ],
+        "method": "hodges_lehmann + percentile_bootstrap_ci (10000, seed 20261203)",
+        "n_units": 24,
+        "note": "descriptive: no p-value",
+        "zeros": 12
+      },
+      "seam.pitch_jump (semitones)": {
+        "estimate": -0.9399999999999997,
+        "interval": [
+          -1.8799999999999994,
+          0.15000000000000036
+        ],
+        "method": "hodges_lehmann + percentile_bootstrap_ci (10000, seed 20261203)",
+        "n_units": 17,
+        "note": "descriptive: no p-value",
+        "zeros": 3
+      }
+    },
+    "set_sha256": "aa7fac016fe0e09b1eac2cf5f9847139bfc8ceca3f81ba54dc7b604630db585c",
+    "status": "run"
+  },
+  "family": "C17-R3",
+  "identity_check": "holds by construction",
+  "margin": null,
+  "mg766_changed": [],
+  "mg766_check": {
+    "attribution_by_song": {},
+    "mechanical": "not available",
+    "plan_scan": {
+      "catalog": "docs/lab/reference/catalog/strategies.md",
+      "count": 0,
+      "engines": [
+        "riser_build",
+        "tr_dropout",
+        "tr_drum_fill",
+        "tr_energy_ramp",
+        "tr_motif_pickup",
+        "tr_pivot_bridge",
+        "tr_register_sweep",
+        "tr_rhythmic_thinning"
+      ],
+      "of": 24,
+      "songs_with_hits": {},
+      "status": "scanned"
+    },
+    "reasons": [
+      "no transition-off mode and no transition_counts on this build"
+    ],
+    "songs_unchecked": [
+      "main-01",
+      "main-02",
+      "main-03",
+      "main-04",
+      "main-05",
+      "main-06",
+      "main-07",
+      "main-08",
+      "main-09",
+      "main-10",
+      "main-11",
+      "main-12",
+      "main-13",
+      "main-14",
+      "main-15",
+      "main-16",
+      "main-17",
+      "main-18",
+      "main-19",
+      "main-20",
+      "main-21",
+      "main-22",
+      "main-23",
+      "main-24"
+    ]
+  },
+  "mode": "registered",
+  "moves": [
+    "C17-R3"
+  ],
+  "of_record": true,
+  "out_of_scope": [],
+  "outcome": "null",
+  "paper_consequence": "Seams described as unmeasured benefit.",
+  "primary": {
+    "by_song": {
+      "main-01": {
+        "boundary-aware": 0.0,
+        "default": 0.0
+      },
+      "main-02": {
+        "boundary-aware": 0.8,
+        "default": 0.8
+      },
+      "main-03": {
+        "boundary-aware": 0.0,
+        "default": 0.0
+      },
+      "main-04": {
+        "boundary-aware": 0.0,
+        "default": 0.0
+      },
+      "main-05": {
+        "boundary-aware": 0.3333333333333333,
+        "default": 0.3333333333333333
+      },
+      "main-06": {
+        "boundary-aware": 0.0,
+        "default": 0.0
+      },
+      "main-07": {
+        "boundary-aware": 0.0,
+        "default": 0.0
+      },
+      "main-08": {
+        "boundary-aware": 0.0,
+        "default": 0.0
+      },
+      "main-09": {
+        "boundary-aware": 0.0,
+        "default": 0.0
+      },
+      "main-10": {
+        "boundary-aware": 0.0,
+        "default": 0.0
+      },
+      "main-11": {
+        "boundary-aware": 0.0,
+        "default": 0.0
+      },
+      "main-12": {
+        "boundary-aware": 0.0,
+        "default": 0.0
+      },
+      "main-13": {
+        "boundary-aware": 0.0,
+        "default": 0.0
+      },
+      "main-14": {
+        "boundary-aware": 0.0,
+        "default": 0.0
+      },
+      "main-15": {
+        "boundary-aware": 0.0,
+        "default": 0.0
+      },
+      "main-16": {
+        "boundary-aware": 0.0,
+        "default": 0.0
+      },
+      "main-17": {
+        "boundary-aware": 0.6666666666666666,
+        "default": 0.6666666666666666
+      },
+      "main-18": {
+        "boundary-aware": 0.0,
+        "default": 0.0
+      },
+      "main-19": {
+        "boundary-aware": 0.0,
+        "default": 0.0
+      },
+      "main-20": {
+        "boundary-aware": 0.0,
+        "default": 0.0
+      },
+      "main-21": {
+        "boundary-aware": 0.5,
+        "default": 0.5
+      },
+      "main-22": {
+        "boundary-aware": 0.0,
+        "default": 0.0
+      },
+      "main-23": {
+        "boundary-aware": 0.0,
+        "default": 0.0
+      },
+      "main-24": {
+        "boundary-aware": 0.0,
+        "default": 0.0
+      }
+    },
+    "estimate": 0.0,
+    "fallback_sign_counts": {
+      "negative": 0,
+      "positive": 0,
+      "zeros": 24
+    },
+    "interval": [
+      0.0,
+      0.0
+    ],
+    "mde": 0.55,
+    "mde_unit": "standardised effect d at the family level (RP-175)",
+    "method": "hodges_lehmann + percentile_bootstrap_ci (10000, seed 20261203)",
+    "metric": "cadence-at-boundary rate (PAC/IAC/HC per boundary, undefined = 0, song = seed mean), boundary-aware minus default",
+    "n_units": 24,
+    "nonzero": 0,
+    "p_raw": 1.0,
+    "test": "wilcoxon_signed_rank_exact, one-sided (boundary-aware above default)",
+    "w_minus": 0.0,
+    "w_plus": 0.0
+  },
+  "schema": "midigenesis.r6.result.v1",
+  "secondaries": [
+    {
+      "claim": "none (M6)",
+      "estimate": 0.0,
+      "id": "E17.secondary.pitch_jump_semitones",
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "method": "hodges_lehmann + percentile_bootstrap_ci (10000, seed 20261203)",
+      "n_units": 17,
+      "p_raw": 1.0,
+      "test": "wilcoxon_signed_rank_exact, two-sided",
+      "zeros": 15
+    },
+    {
+      "claim": "none (M6)",
+      "estimate": 0.0,
+      "id": "E17.secondary.density_step_signed",
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "method": "hodges_lehmann + percentile_bootstrap_ci (10000, seed 20261203)",
+      "n_units": 24,
+      "p_raw": 1.0,
+      "test": "wilcoxon_signed_rank_exact, two-sided",
+      "zeros": 24
+    },
+    {
+      "claim": "none (M6)",
+      "estimate": 0.0,
+      "id": "E17.secondary.density_step_abs",
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "method": "hodges_lehmann + percentile_bootstrap_ci (10000, seed 20261203)",
+      "n_units": 24,
+      "p_raw": 1.0,
+      "test": "wilcoxon_signed_rank_exact, two-sided",
+      "zeros": 24
+    },
+    {
+      "claim": "none (M6)",
+      "estimate": 0.0,
+      "id": "E17.secondary.harmonic_continuity",
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "method": "hodges_lehmann + percentile_bootstrap_ci (10000, seed 20261203)",
+      "n_units": 24,
+      "p_raw": 0.5,
+      "test": "wilcoxon_signed_rank_exact, two-sided",
+      "zeros": 22
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.arrangement.density_balance",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.arrangement.instrumentation_coverage",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.arrangement.polyphony",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.arrangement.register_collisions",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.arrangement.role_separation",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.arrangement.section_contrast",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.audio.clipping_ratio",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.audio.crest_factor_db",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.audio.peak_dbfs",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.audio.rms_dbfs",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.audio.silence_fraction",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.audio.spectral_centroid_hz",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.audio.transient_density",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.development.motif_edit_distance",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.development.novelty_ratio",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.development.repetition_balance",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.development.thematic_return_timing",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.development.transformation_diversity",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.expression.articulation_variety",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.expression.dynamic_arc_fit",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.expression.microtiming",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.expression.velocity_arc",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.expression.velocity_range",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.expressive.accent_consistency",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.expressive.articulation_ratio",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.expressive.dynamic_range",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.expressive.phrase_end_lengthening",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 22,
+      "p_raw": 2.384185791015625e-07,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.expressive.tempo_deviation",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.expressive.velocity_contour_correlation",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 18,
+      "p_raw": 3.814697265625e-06,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.form.boundary_novelty",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.form.motif_recurrence",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.form.phrase_length_entropy",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 16,
+      "p_raw": 1.52587890625e-05,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.form.repeated_block_coverage",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.form.section_contrast",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.form.self_similarity_mean",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.groove.accent_agreement",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 19,
+      "p_raw": 1.9073486328125e-06,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.groove.complementary_coverage",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 23,
+      "p_raw": 1.1920928955078125e-07,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.groove.kick_bass_alignment",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 17,
+      "p_raw": 7.62939453125e-06,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.groove.onset_collision_density",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.groove.timing_deviation",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.harmony.accented_nct_resolution",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 19,
+      "p_raw": 1.9073486328125e-06,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.harmony.cadence_coverage",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.harmony.cadence_strength",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.harmony.change_rate",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.harmony.chord_tone_duration",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.harmony.chord_tone_ratio",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.harmony.chromaticism",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.harmony.common_tone_retention",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.harmony.dissonance_rate",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.harmony.harmonic_rhythm_regularity",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.harmony.progression_entropy",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.harmony.scale_alignment",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.harmony.voice_leading_smoothness",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 14,
+      "p_raw": 6.103515625e-05,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.interval.contour_reversal_rate",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.interval.gap_fill",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 20,
+      "p_raw": 9.5367431640625e-07,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.interval.leap_ratio",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.interval.longest_repeat",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.interval.mean_abs",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.interval.transition_entropy",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.longform.energy_arc_fit",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.longform.final_resolution",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.longform.form_balance",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.longform.repetition_balance",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.longform.tension_resolution",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.longform.theme_recurrence",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.longform.transition_smoothness",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.melody.contour_variety",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.melody.interval_entropy",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.melody.leap_recovery",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.melody.motif_recurrence",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.melody.phrase_development",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.melody.pitch_entropy",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.melody.range_usage",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.melody.stepwise_ratio",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.pitch.class_entropy_weighted",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.pitch.class_transition_entropy",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.pitch.range_semitones",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.pitch.register_shift_jsd",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.pitch.repeated_ratio",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.pitch.unique_count",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.rhythm.accent_alignment",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.rhythm.density_consistency",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.rhythm.diversity",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.rhythm.duration_entropy",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.rhythm.groove_consistency",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.rhythm.ioi_median",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.rhythm.lhl_syncopation",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.rhythm.meter_coherence",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.rhythm.metric_accent_alignment",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.rhythm.onset_entropy",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.rhythm.pattern_similarity",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.rhythm.syncopation",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.song.energy_curve_fit",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.song.hook_distinctiveness",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 11,
+      "p_raw": 0.00048828125,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.song.hook_recurrence",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 13,
+      "p_raw": 0.0001220703125,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.song.melody_chord_tone_time",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.song.melody_fit_section_min",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.song.melody_in_scale_time",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.song.melody_strong_beat_chord_tones",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.song.section_contrast",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.tension.centroid_motion",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.tension.key_distance",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.tension.pc_dispersion",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.tension.resolution_lag",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.texture.active_track_variance",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.texture.density_arc",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 23,
+      "p_raw": 1.1920928955078125e-07,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.texture.empty_beat_rate",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.texture.polyphony_mean",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.texture.polyphony_variance",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.texture.register_occupancy",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.texture.sustained_overlap",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.voice.assignment_cost",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.voice.crossing_rate",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.voice.outer_contrary_motion",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 22,
+      "p_raw": 2.384185791015625e-07,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.voice.parallel_perfect_rate",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.voice.spacing_wide_rate",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 24,
+      "p_raw": 5.960464477539063e-08,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    },
+    {
+      "claim": "none",
+      "different": false,
+      "equivalence": "equivalent within +/-0.05",
+      "equivalent": true,
+      "estimate": 0.0,
+      "id": "E17.secondary.noninferiority.voice.unresolved_tendency",
+      "interval_90": [
+        0.0,
+        0.0
+      ],
+      "margin": 0.05,
+      "n_units": 16,
+      "p_raw": 1.52587890625e-05,
+      "test": "tost (paired Wilcoxon, margin 0.05)"
+    }
+  ],
+  "secondary_family": {
+    "members": [
+      "E17.secondary.pitch_jump_semitones",
+      "E17.secondary.density_step_signed",
+      "E17.secondary.density_step_abs",
+      "E17.secondary.harmonic_continuity"
+    ],
+    "rule": "Holm within the entry (M6), applied in R6-090; the multiplicity registry lists these under E17:exploratory (BH): divergence reported"
+  },
+  "secondary_info": {
+    "note": "saturated min(1, mean/12), for information only",
+    "pitch_jump_saturated_mean": 0.5943627450980392
+  },
+  "seeds": [
+    20261203,
+    20261204,
+    20261205,
+    20261206,
+    20261207
+  ],
+  "sensitivity": {
+    "result": {
+      "estimate": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "method": "hodges_lehmann + percentile_bootstrap_ci (10000, seed 20261203)",
+      "n_units": 20,
+      "note": "descriptive: no p-value",
+      "zeros": 20
+    },
+    "without_related_pairs": [
+      [
+        "main-02",
+        "main-03"
+      ],
+      [
+        "main-13",
+        "main-15"
+      ]
+    ]
+  },
+  "smf_overlap_rewrites": {
+    "by_song": {
+      "main-13": 22,
+      "main-15": 46
+    },
+    "note": "seams are scored on the realised (in-memory) notes; the kept .mid shortens these same-pitch overlaps, so the file differs from the scored notes there",
+    "total": 68,
+    "units_reported": 240
+  },
+  "support_rule": "holm_p < 0.05 and hl_shift(boundary-aware - current) > 0",
+  "voids": [],
+  "weight": "contrast"
+}
