@@ -40,7 +40,7 @@ A musician has a bundle in parts and wants to know that it is complete and uncha
 
 **Why this priority**: this is the part that does not exist today.
 
-**Independent Test**: CTest `evidence.r8_kit_rec_bundle_parts`.
+**Independent Test**: CTest `evidence.kit_records_bundle_parts`.
 
 **Acceptance Scenarios**:
 
@@ -60,7 +60,7 @@ A musician checks a song folder whose list is a `SHA256SUMS` file.
 
 **Why this priority**: the same check exists for the other list format.
 
-**Independent Test**: CTest `evidence.r8_kit_rec_sha256sums`.
+**Independent Test**: CTest `evidence.kit_records_sha256sums`.
 
 **Acceptance Scenarios**:
 
@@ -74,7 +74,7 @@ A musician checks a song folder whose list is a `SHA256SUMS` file.
 
 **Why this priority**: a check that opens the sealed set does damage that cannot be undone.
 
-**Independent Test**: CTest `evidence.r8_kit_rec_sealed_names`.
+**Independent Test**: CTest `evidence.kit_records_sealed_names`.
 
 **Acceptance Scenarios**:
 
