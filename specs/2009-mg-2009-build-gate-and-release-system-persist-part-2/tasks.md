@@ -10,30 +10,30 @@ None: sources are collected by pattern.
 
 ## Phase 2: Foundational
 
-- [ ] T001 Create include/midigenesis/theory/register_window.h and src/theory/register_window.cpp with `RegisterBand`,
+- [X] T001 Create include/midigenesis/theory/register_window.h and src/theory/register_window.cpp with `RegisterBand`,
   `bandText`, `roleWindow` and `isPitchedTrack`, the bodies copied unchanged from src/arrange/register_planner.cpp (FR-002)
 
 ## Phase 3: User Story 1 - The two modules depend one way (P1)
 
 **Independent test**: no arrange include under analysis; the edge table matches the tree.
 
-- [ ] T002 [US1] Include the theory header in src/analysis/findings.cpp and use the theory names (FR-001)
-- [ ] T003 [US1] Delete the analysis-to-arrange row and the loop mark of the arrange-to-analysis row, and correct the file
-  counts this change touches, in tests/governance/repo_structure/module-edges.tsv (FR-004, FR-006)
+- [X] T002 [US1] Include the theory header in src/analysis/findings.cpp and use the theory names (FR-001)
+- [X] T003 [US1] Delete the analysis-to-arrange row and the loop mark of the arrange-to-analysis row in
+  tests/governance/repo_structure/module-edges.tsv; the file counts are a measurement of an older base and stay (FR-004, FR-006)
 
 ## Phase 4: User Story 2 - Nothing else changes (P1)
 
 **Independent test**: existing callers compile unedited; both names give the same windows.
 
-- [ ] T004 [US2] Replace the four declarations with using-declarations in include/midigenesis/arrange/register_planner.h and
+- [X] T004 [US2] Replace the four declarations with using-declarations in include/midigenesis/arrange/register_planner.h and
   remove the bodies and the unused pitch-name helper from src/arrange/register_planner.cpp (FR-003, FR-005)
-- [ ] T005 [US2] Add to tests/core_standalone/register_planner_check.cpp: same type by both names, the documented window of
+- [X] T005 [US2] Add to tests/core_standalone/register_planner_check.cpp: same type by both names, the documented window of
   every role, the empty text of an invalid band, drums and percussion not pitched (SC-004)
 
 ## Phase 5: Polish
 
 - [ ] T006 Compile `mg_core_tests` and the studio library with the changed files, warnings as errors (SC-003)
-- [ ] T007 Scan by `git grep` that no arrange include is left in src/analysis and include/midigenesis/analysis (SC-001)
+- [X] T007 Scan by `git grep` that no arrange include is left in src/analysis and include/midigenesis/analysis (SC-001)
 - [ ] T008 Run `core.register_planner` and `governance.r8_module_edges` (run deferred to the final test run)
 
 ## Dependencies

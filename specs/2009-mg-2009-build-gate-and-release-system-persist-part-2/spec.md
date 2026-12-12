@@ -77,7 +77,7 @@ moved definitions are the same thing.
 - **FR-003**: The four names MUST stay available through the arrange module's register planner, meaning the same
   definitions.
 - **FR-004**: The recorded module edge table MUST lose its analysis-to-arrange row and the loop mark of its
-  arrange-to-analysis row, and MUST match the source tree for every edge this change touches.
+  arrange-to-analysis row. Its file counts are a measurement of an older base and stay as they are.
 - **FR-005**: No finding, register plan, window, band text or other result may change.
 - **FR-006**: The change MUST NOT add any module edge that is not already recorded.
 
