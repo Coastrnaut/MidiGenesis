@@ -5252,7 +5252,7 @@ This answers your 11.7.164 point that counts alone cannot preserve a distinct ou
 
 **Owner (verbatim, 10:33 EST):** "make research items for results on the reesearch ledger, combine all the rejected ideas into one sweeping research item for the research ledger".
 
-**This replaces point 2 of 11.7.168:**
+**This replaces point 2 of 11.7.169 (cited as 11.7.168 by mistake; the heading numbered 11.7.171 follows 11.7.169, and no 11.7.170 exists):**
 - **Measured results** become **several** research-ledger items, one per result question or topic, split the same way as the `c-research` findings.
 - **All rejected or superseded ideas** stay in **one** sweeping research item.
 - **Owner decisions and the remaining `c-none`/record rows** stay dropped (`dropped:owner-2026-12-12`).
