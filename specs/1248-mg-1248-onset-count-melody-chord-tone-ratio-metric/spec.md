@@ -1,131 +1,137 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Onset-count melody chord-tone ratio metric
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1248-1252-metrics` (group of MG-1248..MG-1252; spec folder
+`specs/1248-mg-1248-onset-count-melody-chord-tone-ratio-metric`)
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1248 (backlog group PG-24, source keys G-01 and CX015-0218; nearest MG-260). Scope: evaluate_metrics
+reports the onset-count melody chord-tone ratio (all melody notes, chord sounding at the onset). Acceptance: AC-1
+metrics_catalog lists the metric with its definition and the literature source [pass: catalog golden / fail: metric
+missing]; AC-2 evaluate_metrics gives the expected value on a planted fixture [pass: melody with 3 of 4 onsets on chord
+tones -> 0.75 / fail: duration-weighted value]. Literature: chord tone ratio of Choi et al. 2021, "Chord Conditioned
+Melody Generation With Transformer Based Decoders", IEEE Access, doi:10.1109/access.2021.3065831, Sec V-A-2 and
+Table 2 (recorded in `docs/lab/engineering/rounds/round6/style-bands-sources.json`, which states that no existing
+registry metric matches this definition).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are a person or an AI agent reading the metric vector of a song through `evaluate.metrics` (MCP) or the
+analysis surfaces, and a researcher comparing MidiGenesis output with the published chord tone ratio.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Read the published chord tone ratio of a melody (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+A person asks for the metrics of a song and wants the share of melody notes whose pitch belongs to the chord sounding
+when the note starts, counted note by note as in the published definition, so the number can be compared with
+published values.
 
-[Describe this user journey in plain language]
+**Why this priority**: it is the feature itself (AC-2); the existing metrics count on-beat notes of every track or
+weight notes by duration, so none gives this value.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: a planted song with one chord and a four-note melody (three chord tones, one non-chord tone,
+note lengths chosen so the duration-weighted share is not 0.75) is measured through `evaluate.metrics`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a song whose melody has four notes inside one C major chord, three of them on C, E or G and one on D,
+   where the D lasts longer than the three chord tones together, **When** `evaluate.metrics` measures it, **Then**
+   the metric is known with value 0.75 (AC-2 pass).
+2. **Given** the same song, **When** the duration-weighted share of chord-tone time is computed for the same melody
+   notes, **Then** it differs from 0.75 by more than 0.1, and the metric value is not equal to it (AC-2 planted
+   failure: a duration-weighted implementation would fail scenario 1).
+3. **Given** a song with no chord map, or whose melody notes all start outside every chord span, **When** it is
+   measured, **Then** the metric is unknown with a reason naming the cause.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Find the metric and its source in the catalog (Priority: P1)
 
-[Describe this user journey in plain language]
+A person or agent lists the metric catalog and finds the metric with its exact definition and the published source,
+so they know what the number means and where it comes from.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: AC-1; a metric without a definition and source cannot be interpreted.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the committed metric catalog golden (the generated registry JSON and markdown) lists the id with
+its formula and a source naming the publication; `metrics.catalog` returns the id.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the registry, **When** the catalog golden is generated, **Then** it contains the metric id, its formula,
+   units, scope, unknown conditions and a source naming Choi et al. 2021 and its DOI (AC-1 pass), and the golden check
+   fails when the committed golden lacks the metric (AC-1 planted failure: metric missing).
+2. **Given** the MCP `metrics.catalog` tool, **When** it lists every metric, **Then** the id appears once.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Overlapping chord events at a note onset: the chord sounding at the onset is the last chord event in chord-map order
+  that covers the onset (the rule the voice family already uses).
+- A melody note that starts exactly at a chord's end belongs to the next chord (spans are half-open: start <= t < end).
+- Declared intentional tensions (metadata `analysis.tensions`) are not counted as chord tones: the published
+  definition uses chord membership only. The existing `harmony.chord_tone_duration` keeps honouring them.
+- Notes with zero duration are ignored; drum and percussion tracks never form the melody line.
+- A song with chords but an empty melody line is unknown ("no melody line").
+- Transposing the whole song (notes and chords) leaves the value unchanged.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The metric registry MUST include the metric `harmony.melody_onset_chord_tone_ratio` in a new metric
+  family `literature` (metrics re-implemented from a published definition), category Harmony, kind descriptor,
+  version 1.
+- **FR-002**: The melody line MUST be the project's whole-song melody line (MG-617 rule: all Lead-role tracks merged,
+  else the non-bass theme tracks, else the highest pitched track; top note per onset).
+- **FR-003**: For every melody-line note with positive duration, the metric MUST find the chord sounding at the note's
+  onset (half-open chord span; last covering chord event wins). Notes with no chord at their onset are not counted.
+- **FR-004**: A counted note MUST be a chord tone when its pitch class equals the pitch class of one of the chord's
+  pitch classes; declared tensions are not chord tones for this metric.
+- **FR-005**: The raw and normalized value MUST be (chord-tone notes) / (counted notes), each note counting once
+  regardless of its duration; confidence = min(1, counted notes / 32).
+- **FR-006**: The metric MUST be unknown, with the reason in the explanation, when the song has no chord map, the
+  melody line is empty, or no melody note starts inside a chord span.
+- **FR-007**: The explanation of a known value MUST state the counts ("N of M melody onsets on chord tones").
+- **FR-008**: The registry entry MUST carry the formula, units, direction (what a higher value means, never
+  "better"), advisory target range 0.5-0.9, scope, confidence rule, unknown conditions, overlap
+  (`shared-input: harmony.chord_tone_ratio, harmony.chord_tone_duration`), fixture and a source naming Choi et al.
+  2021 and doi:10.1109/access.2021.3065831 Sec V-A-2.
+- **FR-009**: `evaluate.metrics`, `metrics.catalog`, the registry JSON and markdown exports and every surface that
+  lists registered metrics MUST include the metric through the registry (no surface-specific list).
+- **FR-010**: The metric MUST have a validity card (status unchecked, interpretation "diagnostic, not quality") and
+  a relation declaration for every declared relation, like every registered metric.
+- **FR-011**: Existing metric values, ids and order MUST be unchanged; the new family is appended after the existing
+  families.
+- **FR-012**: The computation MUST live in the Qt-free core and use no network or provider.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Melody line**: the whole-song melody notes (MG-617 rule), onset order.
+- **Chord map**: the song's chord events (start, duration, root, pitch classes).
+- **Metric spec / value**: the registry entry (definition, source) and the measured value (raw, normalized,
+  confidence, unknown, explanation).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: On the planted fixture the reported value is exactly 0.75 (3 of 4 onsets) and the duration-weighted
+  share of the same notes differs from it by more than 0.1.
+- **SC-002**: The committed catalog golden lists the metric with its definition and the publication (author, year,
+  DOI), and the golden check fails if the entry is removed.
+- **SC-003**: 100% of registered metrics keep their previous values on the existing reference fixtures (baseline
+  snapshot and family tests unchanged).
+- **SC-004**: The three unknown cases (no chord map, empty melody, no onset inside a chord) each report unknown with
+  a reason.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The published definition counts melody notes whose pitch belongs to the chord at the onset; the paper's melody is a
+  single line, which corresponds to the MG-617 melody line here.
+- A new family `literature` groups the five metrics of MG-1248..MG-1252 (one subsystem); its per-metric source field
+  names each publication.
+- Advisory range 0.5-0.9 is a genre-neutral documentation default, not a quality target.
+- Regenerating the committed metric docs (registry JSON, catalog markdown, cards, relation and validity tables) is part
+  of this feature; the test catalogs and `tests/test-audit.tsv` are regenerated by the lead.
+- The relation-declaration table hash changes when rows are added; the old and new hashes are recorded in the
+  feature's evidence for the lead's E41 deviation note (MG-1058 precedent).
