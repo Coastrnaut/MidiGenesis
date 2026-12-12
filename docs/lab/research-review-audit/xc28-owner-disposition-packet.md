@@ -1,7 +1,7 @@
 # Owner disposition packet for the end of the experiments (XC-28)
 
-**Ready to answer, 2026-12-12 15:21 EST, research lead.** Nothing is pending in this packet.
-Answer with the number and a letter, for example "1 A, 2 A, 3 A".
+**Ready to answer, 2026-12-12 15:21 EST, research lead.** The owner answered on 2026-12-12 at 17:07 EST, in the PM
+session: "1 A, 2 A, 3 A". The text below is as it was asked.
 
 ## Where the experiments ended
 

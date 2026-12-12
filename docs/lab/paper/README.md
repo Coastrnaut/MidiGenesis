@@ -109,8 +109,8 @@ from the feature backlog renders it.
 
 ## RC1 closeout record
 
-**Draft of 2026-12-12; not signed.** It becomes final when the owner has answered the
-[disposition packet](../research-review-audit/xc28-owner-disposition-packet.md) and the final read is done. The research work-item ledger
+**Ready for signature, 2026-12-12; not signed yet.** The owner has answered the
+[disposition packet](../research-review-audit/xc28-owner-disposition-packet.md) and the final read is done. The record becomes final with the owner's sign-off. The research work-item ledger
 (`ledger.json`) stays in use on the main branch; this record does not replace it.
 
 | Topic | Record | Source |
@@ -122,12 +122,14 @@ from the feature backlog renders it.
 | Claim table | 6 of 17 contrasts count as newly backed, equal to the threshold of 6, with no margin. Exploratory. | rulings §188, §193 |
 | Paid study RP-031 | Arm C higher than A (fewer failed plans) and B (which failed everywhere); no difference shown against D. | rulings §200; `v2/rp031-report-v2.md` |
 | Grades | One claim fell: C13, B to C. No claim rose. | `technical-report.md` Section 7.2 |
-| Spend | 934.212748 USD billed; 939.321898 USD in the run logs. | rulings §177 |
+| Spend | 934.212748 USD billed; 939.321898 USD in the run logs. The first count (933.622328 and 938.731478) missed one log because its file name differs (the MG-642 rerun of 2026-12-08, `wire-claude.jsonl`). That log adds 0.590420 USD to both totals. | rulings §177; xc08-10-checks.md, annotation |
 | Custody | Run folders and their hash lists are in the private results repository (2dcf0545b for the runs, 211edc707 for the scores). | xc08-10-checks.md; rulings §194 |
 | Deviations | 73 items on the main branch; the copy on this branch is equal. | `deviations.md` |
-| Dispositions | Owner's answers to the three questions: **waiting**. | the packet |
+| Dispositions | Owner, 2026-12-12 17:07 EST, through the PM: "1 A, 2 A, 3 A". E15, E26, E32, E44 and E52 are accepted as not run, with no rerun. The held-out set stays sealed and MG-776 stays pending. The engineering ledger gets a dated note that names run 20261209T200610Z. | the packet; rulings §222 |
 | Reproduction | Owed after sign-off: Linux, then Windows, then macOS. The Linux step began on 2026-12-12 and is not complete. No outcome is part of this sign-off. | rulings §179, §185 |
-| Sign-off | Research verdict, PM verdict and the owner's words with their time: **waiting**. | - |
+| Research verdict | 17:08 EST: the record is fit for the owner's sign-off. REV-06, REV-11 and REV-14 are closed. Every item due before the sign-off is done or listed as a gap below. The results are exploratory. | rulings §222; the checklist's "State at sign-off" |
+| PM verdict | 17:07 EST, on commit 8d2b7631f: the record is fit for the owner's sign-off, with its known gaps as listed. The PM checked the inventory counts, both custody commits, the 73 deviation items, the frozen commit and the three pending ledger items. The PM did not recheck the program hashes, p values, grades or request logs. | PM message; rulings §222 |
+| Owner's sign-off | **Waiting.** The answers above are not the sign-off; the PM asks for it separately. | - |
 
 ### Known gaps the sign-off accepts
 

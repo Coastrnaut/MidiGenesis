@@ -317,8 +317,8 @@ This table replaces the state column above, which was last updated during the ru
 | XC-20 to XC-25 | done; Table 11 now runs to item 73 | §180, §201, §205, §208 |
 | XC-26 | done: the owner accepted all recommendations on 2026-12-09 | packet, "Already decided" |
 | XC-27 | done: final read (§209); cited file paths of the four papers checked again on the final text, each found on this branch, at its pinned commit, in Git history or in the private results repository; one is already marked "not found". **Gap:** web links not opened | §209; this check |
-| XC-28 | **waiting for the owner's three answers** | the packet |
-| XC-29 | draft ready in `docs/lab/paper/README.md`; waits for XC-28 and the PM's verdict | - |
+| XC-28 | done: the owner answered "1 A, 2 A, 3 A" on 2026-12-12 at 17:07 EST | §222 |
+| XC-29 | record complete in `docs/lab/paper/README.md`, with both verdicts; **waiting for the owner's sign-off** | §222 |
 | XC-17, XC-18 | Linux: A-L1 and A-L2 accepted, A-L3 owed. After the sign-off by the owner's choice | §179, §213, §221 |
 | XC-19, XC-32 | Windows and macOS owed, after the sign-off | §179, §185 |
 | XC-30, XC-31, XC-33 to XC-35 | after the sign-off | this checklist |

@@ -45,15 +45,15 @@ merged here. Into REV-06: `rev06-manuscript-edits.md`. Into REV-09: `rev09-narro
 | REV-03 | P0 | 2026-12-08/09 | a1ceb76f6 | Freeze conditions C1-C3 hold on 3190b5597 | Done, superseded form (G2) |
 | REV-04 | P0 | 2026-12-07/09 | 5a561c6e2, 6b2069231 | 19 of 27 X8 numbers verifiable; 6 rest on a lost raw record | Disclosure applied; limitation stays |
 | REV-05 | P0 | 2026-12-07 | f01559fe7 | 40 manuscript narrowings; no comparative or quality overclaim left | Done |
-| REV-06 | P1 | 2026-12-09 | bc2552cc3 | Manuscript reframed as an internal RC1 exploratory report | Applied; closeout check owed |
+| REV-06 | P1 | 2026-12-09 | bc2552cc3 | Manuscript reframed as an internal RC1 exploratory report | Closed 2026-12-12: applied; checked in the XC-25 and XC-27 reads |
 | REV-07 | P1 | 2026-12-07 | 2cb5b5766 | Closest-work matrix 134 of 139 cells verified; no unsupported "first" | Done |
 | REV-08 | P1 | 2026-12-07 | 325fa8624 | Toulmin record for 80 reasons: 5 are background, not support | Done |
 | REV-09 | P1 | 2026-12-09 | 026197f34, ce69d9197 | 392 links, 317 works, 196 direct; only 23 links study LLMs on symbolic music | Mostly done; 1 item open |
 | REV-10 | P1 | 2026-12-09 | bc2552cc3, 55b47fcd7 | RC1 outcomes are mostly scored by product code; oracles designed for the new study | RC1 gaps disclosed; study items placed in the reengineering backlog |
-| REV-11 | P1 | 2026-12-09 | 2eb716696, a5ea7a526 | Limitations register for 42 entries, outcome columns empty until the runs end | Post-run; closeout blocker |
+| REV-11 | P1 | 2026-12-09 | 2eb716696, a5ea7a526 | Limitations register for 42 entries, outcome columns empty until the runs end | Closed 2026-12-12: all 42 entries have an outcome (rev11-limitations-register.md) |
 | REV-12 | P1 | 2026-12-09 | 3a90162ba | About 116 of 124 metrics have no construct-validity evidence | Disclosed; gaps go to CS-8 |
 | REV-13 | P1 | 2026-12-09 | d34f99702, 32c168faf | The build is not byte-reproducible; Track C1 passes | C done; A and B post-run |
-| REV-14 | P1 | 2026-12-09 | aa06b19fc, 7feede747 | 10 candidate studies ranked; CS-1 is the owner's primary | Draft; closeout blocker |
+| REV-14 | P1 | 2026-12-09 | aa06b19fc, 7feede747 | 10 candidate studies ranked; CS-1 is the owner's primary | Closed 2026-12-12 for the closeout: each paid unit has a measured RC1 cost or "no RC1 measure" (candidate-studies.md 1.1.1) |
 | REV-15 | P1 | 2026-12-09 | ee0addc63, c2ad026f7 | No secrets in fixtures; no source PDF is shared; 10 licence items | Open items listed |
 | REV-16 | P2 | 2026-12-09 | 6fc06f539 | 11-file paper plan replaces the paper / technical-report split | Open (this draft is part of it) |
 | REV-17 | P2 | 2026-12-08/09 | a620862bd | 150 findings, 59 edits; leftovers since fixed | Rerun after the rewrite owed |
@@ -534,6 +534,9 @@ The files below were merged here on 2026-12-09. Each subsection keeps every find
 | Second referee wave and fact audit (RP-180) | 2026-12-05, 342dbfc26 | 49 objections: 20 major, 29 minor | All 49 decided: a 2, b 32, c 14, a+b 1 | Five more fields (cc, DAW, law, PL, RSE); X8 failures classified; grades went to 0 A / 15 B / 5 C | `docs/lab/paper/archive/review-wave2/` (9b6750ccc) |
 
 ## 6. Open items
+
+**Update 2026-12-12:** this table shows the state before the runs ended. For the closeout, the current states are in the
+section "State at sign-off" of the checklist linked below. Items 14 to 18 still belong to the 400 USD study.
 
 What still blocks the X06 closeout or the 400 USD study, at 9515a2225. XR ids are the rows of
 [x06-research-closeout-checklist.md](../research-review-audit/x06-research-closeout-checklist.md) (d4fd298fd).
