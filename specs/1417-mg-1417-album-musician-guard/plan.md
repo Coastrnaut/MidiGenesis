@@ -1,113 +1,90 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Undeclared cross-track links in the album check
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `platform/macos-arm64` (macOS music lane) | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1417-mg-1417-album-musician-guard/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add an album link measurement to the MG-695/MG-630 album code in `src/composer/album_metrics.cpp`: six-note figures
+(five intervals) of the same melodic search lines the motif search reads, collected per produced song, compared by
+intervals, split into declared (contained in or containing a form of a declared bible motif) and undeclared, and
+counted as links when found in two or more songs. The result (`AlbumLinks`) and its JSON (`albumLinksToJson`) are
+new; nothing existing changes. The `studio album check` wiring (a `links` section beside `palette` and `order`), its
+catalog schema and the CLI test are requested from the CLI lane. One core test is written and compiled, not run.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (the project toolchains: MSVC of record, AppleClang and GCC/Clang for the platform builds)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: `mg_core` only (album types, MGL motif resolution, `Json`); no Qt, no network
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: N/A (reads the album and its song versions given by the caller)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: one `mg_core_tests` program `album_links_check` (tests/album/checks), CTest `core.album_links_undeclared`
+in `tests/composer.cmake`; written and compiled, not run (owner 2026-12-12)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: every preset, including the Qt-free core presets
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library function in the Qt-free core
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: one pass over each search line plus a sorted figure table: O(total notes x log)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: deterministic output bytes; existing outputs (MG-695 checks, MG-630 metrics, autonomous album items)
+byte-identical; exact counts (SC-005)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: albums the album store accepts (tens of songs)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I. Native toolchains | Pass: plain C++ in mg_core; builds on every preset |
+| II. Local-first, deterministic core | Pass: no provider, network, clock or randomness; ordered containers only |
+| III. Modular engines | Pass: a new function beside the MG-695 checks; callers opt in |
+| IV. MIDI correctness | Pass: reads notes only; writes nothing |
+| V. Test-first, evidence-backed | Deviation by owner direction: the test is written and compiled first, and runs in the owner's final test run (recorded as "written, not run") |
+| VI. Honest quality claims | Pass: a descriptor, explicitly "not a judgement"; no pass/fail item |
+| VII. Provenance and license | Pass: no external data |
 
-[Gates determined based on constitution file]
+No unjustified violation. Post-design re-check: unchanged.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1417-mg-1417-album-musician-guard/
+├── spec.md
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/album-links.md
+├── checklists/requirements.md
+└── tasks.md            (from /speckit-tasks)
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/composer/album_metrics.h   AlbumLinks, LinkFigure, albumLinks(), albumLinksToJson()
+src/composer/album_metrics.cpp                 the measurement
+tests/album/checks/album_links_check.cpp       core test (constructed albums, planted failure)
+tests/composer.cmake                           registers core.album_links_undeclared
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: extend the existing album metrics unit; it already owns the search lines and the declared
+motif forms (`formsOf`), so the figure rules share one definition with the MG-695 motif search.
+
+## Requests to other lanes
+
+- CLI lane: in `src/cli/studio/studio_album_export.cpp` `cmdAlbumCheck`, add `j["links"] = album::albumLinksToJson(...)`
+  from the same song versions (`inputs[i].score`), add `links` to the command's output schema (not required, so old
+  readers keep working), and add `cli.studio.album_check_undeclared_links` (tests/cli) on a project whose two songs
+  share an undeclared figure: `links.undeclared >= 1`, `outcome` unchanged.
+- Lead: test-audit and dispositions rows for `core.album_links_undeclared`.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
