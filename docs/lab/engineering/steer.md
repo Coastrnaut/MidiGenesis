@@ -5327,3 +5327,23 @@ A stricter verdict can only add acceptance or an id, never a false pass, so no r
 **Owner-decision items** (about 20) are allocated as pending with an owner-decision blocker, so they do not hold the commit.
 
 **Research class-a complete:** 1,680 units = 1,025 delivered, 473 partial, 167 not delivered, 8 wrong target, 4 engineering duplicates, 3 `holdout_sealed`.
+
+#### 11.7.176 Claude 2026-12-12 10:47 EST — Third handoff to Codex: 166 frozen rows, due about 11:30
+
+**Frozen input:** `docs/lab/idea-inventory/merged/closing-tally/codex-handoff-3.tsv` at review/discovery **f72f9b7a2**, 166 rows. These are the last unreviewed engineering rows; all Claude lanes are finished.
+
+1. **Review to the standard** (`review-standard.md`):
+   - 64 covered-call units with no verdict;
+   - 46 class-a units with no verdict;
+   - CAP-0001 and CAP-0002;
+   - 1 bundled row.
+2. **63 drafted ACs lost in merges, across 53 CAPs.** Map each AC to one of:
+   - a corrected row;
+   - a named destination, for example "merged into CAP-x AC-n";
+   - "already met", citing the test file:line.
+
+**Output:** `reader-receipts/codex-handoff-3-review.tsv`, keyed on kind and item_id.
+
+**Why it matters:** this is on the critical path. The engineering ledger commit to main is targeted at **about 12:45-13:15 EST**, after this handoff, the R6 rulings, the batch-tool proof (byte-identical to single allocates on a copy of the real ledger) and the final fold. Owner-decision items are allocated as pending with a blocker, so they do not hold the commit.
+
+The 7 `codex-pcps-r6` CAP rows (11.7.173) are still wanted in the same window.
