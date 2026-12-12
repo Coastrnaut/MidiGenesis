@@ -122,7 +122,7 @@ unblock MG-1147 and MG-1149, then US7 (MG-1153), US8, US9 and qualification.
 
 ## Phase 17: an unrecorded cost is never silent (2026-12-12)
 
-- [ ] T046 In `core` and the snapshot store of the GEN replay: close each record file and check it afterwards (FR-029)
-- [ ] T047 In src/workspace/provider_budget.cpp: remember the unsettled attempt, try the recording again before the next send, refuse while it fails (FR-030)
-- [ ] T048 Show it: provider chain and outcome report, studio status bar, `studio role run`, campaign lane, resume result of `rv` (FR-030)
-- [ ] T049 Tests (written, not run): a port whose settlement fails, in tests/core_standalone/provider_budget_check.cpp and batch_campaign_check.cpp; the outcome report in tests/qt/test_provider_factory_outcome.cpp; a cut-off stream charged at its worst case in the workspace budget in tests/qt/test_streaming_claude.cpp (FR-026, FR-030, FR-031)
+- [x] T046 In `core` and the snapshot store of the GEN replay: close each record file and check it afterwards (FR-029)
+- [x] T047 In src/workspace/provider_budget.cpp: remember the unsettled attempt, try the recording again before the next send, refuse while it fails (FR-030)
+- [x] T048 Show it: provider chain and outcome report, studio status bar, `studio role run`, campaign lane, resume result of `rv` (FR-030)
+- [x] T049 Tests (written, not run): a port whose settlement fails, in tests/core_standalone/provider_budget_check.cpp and batch_campaign_check.cpp; the outcome report in tests/qt/test_provider_factory_outcome.cpp; a cut-off stream charged at its worst case in the workspace budget in tests/qt/test_streaming_claude.cpp (FR-026, FR-030, FR-031)
