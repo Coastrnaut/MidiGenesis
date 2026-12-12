@@ -19,3 +19,5 @@ after xc-ms merges) and research/xc-litlint (register lint). The RP-031 report i
 Batch 3 is finished on local branch research/clean-b3 (clb3), stacked on b2; push it as clean/research-b3 after b2 merges.
 Merged at c1d76e98c: xc-ms, xc-disc, xc-13, xc-ref, xc-15. Running since ~14:25 EST (ids in ROSTER.md): xc-ms2 (apply rulings
 §181-§183), xc-trunc (role truncation), xc-review (non-writer review), xc-valid, xc-27, xc-lit, xc-counts, xc-wording, xc-litlint.
+
+**State ~14:55 EST:** XC-12 part a verified (count 6 of 6, rulings §188). Linux reproduction goes first (deviation 70); scope fixed: A-L2 36 entries, A-L3 35. Owner direction ~14:30 EST: engineering builds 1,000 features with no gates or tests; records go to one pushed integration branch, and pins there are valid under §188's conditions. Second referee accepted (§189). Open: XC-13 outputs, command file freeze, then the XC-28 packet (three questions).
