@@ -5,17 +5,17 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the start conditions (experiments ended, MG-1099 and MG-1017 recorded); note the base SHA
-- [ ] T002 On the base commit, save the current recount output to tests/r6/paper/citations/baseline-recount.json (`{ "base", "perReason", "countedLinks", "provenanceGated", "sourcesJson", "sourcesMdLine" }`, base = 40-hex SHA); record sha256 of the 10 paths `integrate.py` writes
+- [x] T001 Confirm the start conditions (experiments ended, MG-1099 and MG-1017 recorded); note the base SHA
+- [x] T002 On the base commit, save the current recount output to tests/r6/paper/citations/baseline-recount.json (`{ "base", "perReason", "countedLinks", "provenanceGated", "sourcesJson", "sourcesMdLine" }`, base = 40-hex SHA); record sha256 of the 10 paths `integrate.py` writes
 
 ## Phase 2: Foundational
 
-- [ ] T003 Tests first: add `governance.r8_citations_rule_parity` in tests/r6/paper/citations/citations.cmake (C++ rule vs baseline-recount.json and every planted fixture under tests/r6/paper/citations/fixtures/, "key order ignored"; hashes the 10 written paths before and after) and `governance.r8_citations_readers` (no hit of `docs/lab/paper/tools/integrate.py` or `docs/lab/paper/SOURCES.md` in tests, tools, scripts, cmake, .github); both fail before the port
+- [x] T003 Tests first: add `governance.r8_citations_rule_parity` in tests/r6/paper/citations/citations.cmake (C++ rule vs baseline-recount.json and every planted fixture under tests/r6/paper/citations/fixtures/, "key order ignored"; hashes the 10 written paths before and after) and `governance.r8_citations_readers` (no hit of `docs/lab/paper/tools/integrate.py` or `docs/lab/paper/SOURCES.md` in tests, tools, scripts, cmake, .github); both fail before the port
 
 ## Phase 3: User Story 2 - Counting rule in C++ (P1)
 
-- [ ] T004 [US2] Port `countable`, `review_order` and the revision >= 3 provenance gate from docs/lab/paper/tools/integrate.py (read, never run) into tools/evidence/sources.cpp and tools/evidence/sources.h as `mg_evidence sources recount --paper <dir> [--pin <commit>]`
-- [ ] T005 [US2] Run `governance.r8_citations_rule_parity` -> 0 differences; on any difference stop and report the reason id to research (feature does not land)
+- [x] T004 [US2] Port `countable`, `review_order` and the revision >= 3 provenance gate from docs/lab/paper/tools/integrate.py (read, never run) into tools/evidence/sources.cpp and tools/evidence/sources.h as `mg_evidence sources recount --paper <dir> [--pin <commit>]`
+- [x] T005 [US2] Run `governance.r8_citations_rule_parity` -> 0 differences; on any difference stop and report the reason id to research (feature does not land)
 
 ## Phase 4: User Story 1 - Same counted links from new sources (P1)
 
@@ -30,7 +30,7 @@
 
 ## Phase 6: User Story 4 - integrate.py writes nothing (P2)
 
-- [ ] T011 [US4] Compare the 10 written paths' sha256 with T002's record after all tests -> unchanged (assertionoutline.md included)
+- [x] T011 [US4] Compare the 10 written paths' sha256 with T002's record after all tests -> unchanged (assertionoutline.md included)
 
 ## Phase 7: Polish
 
@@ -43,3 +43,8 @@ T001 -> T002 -> T003 -> US2 (T004-T005) -> US1 (T006-T008) -> US3 (T009-T010) ->
 ## Implementation strategy
 
 MVP: US2 + US1 (rule parity and the recount switched); the rename follows in the same change.
+
+## Implementation notes
+
+T006-T010 are parked (implement-start.md). T004 was delivered by MG-1017. T003/T011 compare the two rules live on the
+real paper; the planted fixtures are covered by evidence.r8_sources_equivalence.

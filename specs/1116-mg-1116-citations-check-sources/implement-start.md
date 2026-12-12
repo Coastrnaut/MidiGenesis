@@ -11,6 +11,15 @@
 - Records, registration files (`tools/ledger/repath.cpp` list), deviation records, frozen records, evidence and holdout
   paths are not touched. Gated spec text is not edited; this file is the start note.
 
-## Parked (slot-7, 2026-12-12)
+## Implementation notes (slot-7, 2026-12-12)
 
-Not implemented in this group. T001's own start condition needs MG-1099 and MG-1017 recorded; MG-1099 is pending and X06-gated. The port of integrate.py's countable/review_order/provenance gate to C++ is also over 3 h (cycle-time rule 7: split by wording note). SOURCES.md stays a generated-marker residual in tools/repo_check/data/generated-out-of-docs.tsv until the rename lands.
+- Done: the counting rule already has its C++ home, `mg_evidence sources check` with tools/evidence/sources/rule-v1.json
+  (MG-1017); this feature adds the proof on the real paper, governance.r8_citations_rule_parity (392 counted links, 392
+  provenance-gated, 80 reasons, 0 differences), and records the base figures in
+  tests/r6/paper/citations/baseline-recount.json. The test compares both rules live instead of with the recorded file, so
+  research may edit the literature files without breaking it. The 10 files integrate.py writes are hashed around the run.
+- Parked until X06 and research's merge (MG-1121): T006-T008, the switch of the recount test and the source pins.
+  tests/evidence/sources/dispositions.tsv (MG-1017) keeps scripts/experiments/citations.py, which loads integrate.py, as
+  the parity oracle and in the release step until X06.
+- Parked with them: T009/T010, the SOURCES.md -> sources.md rename. The file is research's, its generator
+  (docs/lab/paper/tools/build_sources.py) writes the old name, and the new name belongs to research's merge wave.

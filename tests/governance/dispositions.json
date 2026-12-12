@@ -3467,6 +3467,17 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
     },
     {
+      "test": "governance.r8_citations_rule_parity",
+      "invariant": "MG-1116 (R8F43, F43-D2): the C++ counting rule gives the Python rule's recount on the real paper (per reason, totals, provenance-gated) and no file integrate.py writes changes",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted per-reason difference in tests/r6/paper/citations/rule_parity.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.r8_coverage_denominator_selftest",
       "invariant": "MG-1009: coverage denominator (planted self-test cases of the check)",
       "consumers": [
