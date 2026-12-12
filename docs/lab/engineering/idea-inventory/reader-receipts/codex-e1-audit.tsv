@@ -1,0 +1,7 @@
+baseline	category	paths	bytes	check
+f91f77541	source	3501	70156157	physical line union against pinned manifest blobs
+f91f77541	dialogue and inventory	35	1776114	pinned original intervals
+f91f77541	PNG	22	463152	image inspection receipts
+f91f77541	SVG	14	186604	1956 original lines
+f91f77541	MIDI	24	409089	full binary intervals
+f91f77541	permitted total	3596	72991116	names, SHA256, size and physical line counts verified against safe manifest; 861098 non-asset physical lines; one empty file; 109 exception paths checked excluding superseded receipts
