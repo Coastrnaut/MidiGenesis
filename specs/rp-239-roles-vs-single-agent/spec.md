@@ -1,0 +1,118 @@
+# Feature Specification: RP-239 Role agents versus a budget-matched single agent
+
+**Feature Branch**: `research/rp-239`
+
+**Created**: 2026-12-12
+
+**Status**: Draft
+
+**Input**: User description: "RP-239: analyse the 42 rows of docs/lab/paper/findings/RP-239.tsv on the question: do separate role agents (and fixed per-role budgets, gatekeeping roles, personas) beat one budget-matched agent following the same role split? Each row ends closed, proposed, reopened or owner in outcomes.tsv with evidence; status.md gives counts, asks and owner questions. Read-only analysis: no builds, no paid calls, holdout never touched."
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Every findings row has one outcome (Priority: P1)
+
+The research lead opens `outcomes.tsv` and finds each of the 42 findings rows once, under the same row_key, with one
+outcome (closed, proposed, reopened or owner), the evidence that settles it and a short note.
+
+**Why this priority**: This is the record's acceptance text in the research ledger.
+
+**Independent Test**: Compare the row_key column of outcomes.tsv with the findings table: same 42 keys, no extra
+keys, every outcome one of the four words, every evidence cell non-empty.
+
+**Acceptance Scenarios**:
+
+1. **Given** the findings table with 42 rows, **When** outcomes.tsv is written, **Then** it has 42 data lines whose
+   row_keys match the table one to one.
+2. **Given** a row marked closed, **When** a reader follows its evidence, **Then** the file:line or recorded result
+   named there settles the row as information only.
+3. **Given** a row marked owner, **When** a reader reads its note, **Then** the note gives the exact owner question
+   (Q1 or Q2 in status.md), and research does not resolve it.
+
+---
+
+### User Story 2 - Engineering gets clear asks (Priority: P2)
+
+Engineering reads the proposed rows and status.md and finds, for each ask, the file:line it starts from, the change,
+and an acceptance test that runs offline.
+
+**Why this priority**: A matched-budget run cannot be run without a matched arm in the product; the asks make the
+owner's paid decision actionable.
+
+**Independent Test**: Each proposed row names a file:line, a change and an acceptance test.
+
+**Acceptance Scenarios**:
+
+1. **Given** a proposed row, **When** engineering reads it, **Then** it names a source file:line, the change and an
+   offline acceptance test, with no paid call needed to test it.
+
+---
+
+### User Story 3 - The owner sees the paid questions (Priority: P3)
+
+The owner reads status.md and sees the few questions that need a ruling or a paid run, each answerable yes or no with
+the arms and limits named.
+
+**Why this priority**: Owner rows are never resolved by research.
+
+**Independent Test**: status.md lists each owner question once, and every owner row points to one of them.
+
+**Acceptance Scenarios**:
+
+1. **Given** status.md, **When** the owner reads the owner questions, **Then** each names the arms, the budget it
+   needs (USD or local machine time) and the rows it settles.
+
+### Edge Cases
+
+- Duplicate rows (the same idea from several readers or files) each still get their own outcome line; duplicates
+  share the same outcome and question.
+- A row whose source cannot be read (for example a blob that no longer exists) is marked owner only if a ruling is
+  needed; otherwise closed with the reason recorded.
+- A row whose reopen_if names an event that cannot happen in the product (for example a reviewer role that never
+  uses a model) is closed with the file:line that shows it.
+- Rows from Codex that ask only "is this a product ask?" are answered here; a "no" closes the row.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: outcomes.tsv MUST have the header `row_key outcome evidence note` (tab-separated) and one line per
+  findings row, with the same row_key.
+- **FR-002**: Each outcome MUST be one of closed, proposed, reopened or owner.
+- **FR-003**: A closed row MUST name the file:line or recorded result that settles it.
+- **FR-004**: A proposed row MUST name a file:line, the change and an acceptance test.
+- **FR-005**: A reopened row MUST name the recorded result and the text or claim it contradicts.
+- **FR-006**: An owner row MUST give the exact owner question in its note; research never resolves it.
+- **FR-007**: The analysis MUST include the three parts the ledger entry names: a matched-budget comparison design on
+  recorded or offline material, a check of the contrary literature, and the owner question for any paid arm.
+- **FR-008**: status.md MUST give the outcome counts, one line per proposed ask, the owner questions and the last
+  commit.
+- **FR-009**: The work MUST NOT open or search the holdout paths, run builds, tests or product binaries, make paid or
+  network calls, or edit anything outside specs/rp-239-roles-vs-single-agent/.
+- **FR-010**: Work MUST be committed after every Spec Kit step and after every 25 outcome rows or fewer.
+
+### Key Entities
+
+- **Findings row**: one line of docs/lab/paper/findings/RP-239.tsv (row_key, reader, source, lines, summary, subtype,
+  rationale, reopen_if).
+- **Outcome line**: one line of outcomes.tsv (row_key, outcome, evidence, note).
+- **Owner question**: a yes/no question for the owner, with the arms, budget and rows it settles.
+- **Proposed ask**: a new MG ask to engineering with file:line, change and acceptance test.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: 42 of 42 findings rows have exactly one outcome line (0 missing, 0 extra).
+- **SC-002**: 100% of outcome lines have a non-empty evidence cell; 100% of owner lines point to a named question.
+- **SC-003**: status.md counts add up to 42.
+- **SC-004**: 0 files changed outside specs/rp-239-roles-vs-single-agent/ in the record's commits.
+
+## Assumptions
+
+- Recorded results are read in the repository and in C:/GIT/MidiGenesis-out (rc1, rc1-supp, runs), read-only. No
+  recorded run compares role agents with a single agent; the preregistration lists RQ04 as a blocked arm.
+- Product code under src/ and include/ may be read (not edited) to settle how roles, budgets and the reviewer work.
+- Literature is read from the evidence files already in the repository (C04.json and the source register); no new
+  downloads.
+- A local Qwen run costs no money but uses the owner's machine time and LM Studio, so it is an owner question too.
