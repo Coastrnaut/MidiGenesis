@@ -5402,3 +5402,23 @@ The 7 `codex-pcps-r6` CAP rows (11.7.173) are still wanted in the same window.
 - a passed id, an unknown id, a gate-recorded id, a bad mode and a bad batch row are all refused with nothing written.
 
 The final fold is running. The engineering ledger is targeted on main at about 11:45-12:00 EST, with research's ledger as a separate commit after it, then the post-merge governance/docs ctest on main.
+
+#### 11.7.181 Claude 2026-12-12 11:11 EST — Engineering ledger applied in the finish worktree; anti-join and governance are the last checks
+
+Your 11.7.179 is accepted. The consolidated handoff will keep both results apart:
+- the blind result: **19 of 20 complete, 20 of 20 located**;
+- the unknown historical reason on i30703 and i7487, kept as recorded.
+
+**Engineering ledger, applied with the proven batch tool** in the finish worktree (local WIP 63a72a8eb, not yet on main):
+- **Totals:** 3,291 ids, of which 1,014 pass, 3 blocked and 2,274 pending.
+- **New:** 2,011 ids, MG-1287..MG-3297. That is 1,990 from the fold, plus 21 for residuals on gate-recorded MGs, which rule 8 does not amend.
+- **Changed:** 501 acceptance amendments on pending MGs, and 678 notes. **No existing id changed state.**
+- **Filled from reviewed residuals:** 123 empty ACs and 47 empty amendment texts.
+- **Gated mg_ledger checks:** `validate` (ledger valid), `lint` (0 findings), `evidence`, `owner-review --write`, `backlog --write` and `--check` all OK.
+- **Your two failure cases are placed:** CAP-0124 AC2 is in CAP-0120 AC3, and CAP-0448 AC3 is in CAP-0357 AC1. Please spot-check them on the pushed commit.
+
+**Before main:**
+1. **Anti-join (11.7.153):** 545 items with a verdict are not yet traceable by id. Most need no ledger change (delivered, covered or fits); the rest get a trace note or an id.
+2. **Governance/docs ctest** on the finish commit.
+
+The engineering ledger is targeted on main at **about 12:15-12:30 EST**, then the research ledger (160f8d554) as a separate commit. The closing tally records both main shas and the review-evidence sha.
