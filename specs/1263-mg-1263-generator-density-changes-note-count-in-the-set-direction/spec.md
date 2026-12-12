@@ -11,6 +11,17 @@ outputs that differ in note count in the direction of the setting. AC-1: note co
 for each density-taking strategy [pass: dev song, fixed seed / fail: byte-identical outputs (X3 truncation)]. Nearest:
 MG-653 (pass; warns instead of truncating).
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run (lead standing rule): each question resolved with the recommended default.
+
+- Q: Should the existing whole-number `density` change meaning instead of adding a parameter? → A: No. Historical plans and fixtures use fractional `density` (played rounded down) and their hashes are pinned; MG-621/MG-653 tests require the rounding warning. A new opt-in `density_level` (0..1, default 0 = off) carries the level; rejected alternative recorded here.
+- Q: How is a fractional notes-per-beat value realised? → A: n = 1 + 3 x level; per phrase, beat j (counted from the phrase start) gets floor(n) + 1 grid steps when floor((j + 1) x f) > floor(j x f) with f = n - floor(n), else floor(n) steps (an even Bresenham spread); a whole n uses the existing grid unchanged.
+- Q: What is the "dev song" of the acceptance test? → A: `midigenesis preview <strategy> --param density_level=L --seed 1 --bars 8` (the X3 preview context), note count read from the command's own `notes=` report; plus one MGL plan compiled at 0.4 and 0.6 for `contour_arch`.
+- Q: Does the discovery lab or song planner set `density_level`? → A: No; opt-in, never sampled, never set by section energy (only the existing `density` mapping), so planner outputs are unchanged.
+
 ## Background
 
 The paper's X3 experiment set a normalised density level L in {0.2, 0.4, 0.6, 0.8} for the six contour strategies
