@@ -1,0 +1,942 @@
+file	line	printed	recomputed	source	verdict
+docs/lab/paper/v2/rp031-report-v2.md	157	23	23	MidiGenesis-out/rp031/stage1/02-ab/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	157	1.3343	1.3343	MidiGenesis-out/rp031/stage1/02-ab/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	157	0	0	stage1/attempts.md	match
+docs/lab/paper/v2/rp031-report-v2.md	157	17:34	17:34	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	157	ok	ok	result.json	match
+docs/lab/paper/v2/rp031-report-v2.md	158	60	60	MidiGenesis-out/rp031/stage1/03-d/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	158	4.1539	4.1539	MidiGenesis-out/rp031/stage1/03-d/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	158	0	0	stage1/attempts.md	match
+docs/lab/paper/v2/rp031-report-v2.md	158	17:40	17:40	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	158	ok	ok	result.json	match
+docs/lab/paper/v2/rp031-report-v2.md	159	2|0|0	2|0|0	rp031/stage1/attempts.md row 4; 04-c-P001-attempt1-rc2.txt	match
+docs/lab/paper/v2/rp031-report-v2.md	159	18:02	18:02	attempts.md	match
+docs/lab/paper/v2/rp031-report-v2.md	160	24	24	MidiGenesis-out/rp031/stage1/04-c-P001/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	160	0.6366	0.6366	MidiGenesis-out/rp031/stage1/04-c-P001/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	160	0	0	stage1/attempts.md	match
+docs/lab/paper/v2/rp031-report-v2.md	160	18:03	18:03	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	160	C P001	C P001	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	160	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	161	25	25	MidiGenesis-out/rp031/stage1/04-c-P002/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	161	0.6335	0.6335	MidiGenesis-out/rp031/stage1/04-c-P002/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	161	0	0	stage1/attempts.md	match
+docs/lab/paper/v2/rp031-report-v2.md	161	18:06	18:06	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	161	C P002	C P002	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	161	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	162	25	25	MidiGenesis-out/rp031/stage1/04-c-P003/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	162	0.7695	0.7695	MidiGenesis-out/rp031/stage1/04-c-P003/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	162	0	0	stage1/attempts.md	match
+docs/lab/paper/v2/rp031-report-v2.md	162	18:08	18:08	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	162	C P003	C P003	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	162	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	163	24	24	MidiGenesis-out/rp031/stage1/04-c-P004/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	163	0.6000	0.6000	MidiGenesis-out/rp031/stage1/04-c-P004/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	163	0	0	stage1/attempts.md	match
+docs/lab/paper/v2/rp031-report-v2.md	163	18:10	18:10	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	163	C P004	C P004	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	163	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	164	23	23	MidiGenesis-out/rp031/stage1/04-c-P005/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	164	0.5495	0.5495	MidiGenesis-out/rp031/stage1/04-c-P005/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	164	0	0	stage1/attempts.md	match
+docs/lab/paper/v2/rp031-report-v2.md	164	18:11	18:11	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	164	C P005	C P005	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	164	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	165	24	24	MidiGenesis-out/rp031/stage1/04-c-P006/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	165	0.5584	0.5584	MidiGenesis-out/rp031/stage1/04-c-P006/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	165	0	0	stage1/attempts.md	match
+docs/lab/paper/v2/rp031-report-v2.md	165	18:13	18:13	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	165	C P006	C P006	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	165	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	166	24	24	MidiGenesis-out/rp031/stage2/b2-ab/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	166	1.3029	1.3029	MidiGenesis-out/rp031/stage2/b2-ab/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	166	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	166	18:18	18:18	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	166	ok	ok	result.json	match
+docs/lab/paper/v2/rp031-report-v2.md	167	60	60	MidiGenesis-out/rp031/stage2/b2-d/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	167	3.7206	3.7206	MidiGenesis-out/rp031/stage2/b2-d/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	167	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	167	18:23	18:23	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	167	ok	ok	result.json	match
+docs/lab/paper/v2/rp031-report-v2.md	168	24	24	MidiGenesis-out/rp031/stage2/c-P007/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	168	0.5982	0.5982	MidiGenesis-out/rp031/stage2/c-P007/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	168	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	168	18:41	18:41	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	168	C P007	C P007	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	168	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	169	24	24	MidiGenesis-out/rp031/stage2/c-P008/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	169	0.5830	0.5830	MidiGenesis-out/rp031/stage2/c-P008/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	169	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	169	18:43	18:43	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	169	C P008	C P008	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	169	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	170	25	25	MidiGenesis-out/rp031/stage2/c-P009/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	170	0.6391	0.6391	MidiGenesis-out/rp031/stage2/c-P009/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	170	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	170	18:44	18:44	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	170	C P009	C P009	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	170	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	171	25	25	MidiGenesis-out/rp031/stage2/c-P010/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	171	0.6524	0.6524	MidiGenesis-out/rp031/stage2/c-P010/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	171	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	171	18:46	18:46	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	171	C P010	C P010	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	171	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	172	2	2	MidiGenesis-out/rp031/stage2/c-P011/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	172	0.1919	0.1919	MidiGenesis-out/rp031/stage2/c-P011/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	172	3	3	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	172	18:48	18:48	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	172	C P011	C P011	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	172	failed brief (model outcome, ITT)	failed brief (model outcome, ITT)	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	173	23	23	MidiGenesis-out/rp031/stage2/c-P012/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	173	0.5006	0.5006	MidiGenesis-out/rp031/stage2/c-P012/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	173	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	173	18:51	18:51	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	173	C P012	C P012	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	173	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	174	24	24	MidiGenesis-out/rp031/stage2/b3-ab/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	174	1.2672	1.2672	MidiGenesis-out/rp031/stage2/b3-ab/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	174	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	174	18:52	18:52	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	174	ok	ok	result.json	match
+docs/lab/paper/v2/rp031-report-v2.md	175	60	60	MidiGenesis-out/rp031/stage2/b3-d/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	175	4.3884	4.3884	MidiGenesis-out/rp031/stage2/b3-d/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	175	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	175	18:57	18:57	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	175	ok	ok	result.json	match
+docs/lab/paper/v2/rp031-report-v2.md	176	24	24	MidiGenesis-out/rp031/stage2/c-P013/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	176	0.5771	0.5771	MidiGenesis-out/rp031/stage2/c-P013/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	176	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	176	19:20	19:20	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	176	C P013	C P013	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	176	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	177	23	23	MidiGenesis-out/rp031/stage2/c-P014/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	177	0.5817	0.5817	MidiGenesis-out/rp031/stage2/c-P014/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	177	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	177	19:22	19:22	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	177	C P014	C P014	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	177	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	178	22	22	MidiGenesis-out/rp031/stage2/c-P015/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	178	0.5780	0.5780	MidiGenesis-out/rp031/stage2/c-P015/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	178	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	178	19:23	19:23	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	178	C P015	C P015	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	178	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	179	24	24	MidiGenesis-out/rp031/stage2/c-P016/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	179	0.5965	0.5965	MidiGenesis-out/rp031/stage2/c-P016/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	179	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	179	19:25	19:25	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	179	C P016	C P016	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	179	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	180	23	23	MidiGenesis-out/rp031/stage2/c-P017/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	180	0.6379	0.6379	MidiGenesis-out/rp031/stage2/c-P017/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	180	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	180	19:27	19:27	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	180	C P017	C P017	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	180	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	181	25	25	MidiGenesis-out/rp031/stage2/c-P018/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	181	0.6531	0.6531	MidiGenesis-out/rp031/stage2/c-P018/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	181	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	181	19:29	19:29	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	181	C P018	C P018	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	181	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	182	23	23	MidiGenesis-out/rp031/stage2/b4-ab/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	182	1.3810	1.3810	MidiGenesis-out/rp031/stage2/b4-ab/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	182	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	182	19:31	19:31	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	182	ok	ok	result.json	match
+docs/lab/paper/v2/rp031-report-v2.md	183	60	60	MidiGenesis-out/rp031/stage2/b4-d/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	183	4.4083	4.4083	MidiGenesis-out/rp031/stage2/b4-d/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	183	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	183	19:36	19:36	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	183	ok	ok	result.json	match
+docs/lab/paper/v2/rp031-report-v2.md	184	23	23	MidiGenesis-out/rp031/stage2/c-P019/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	184	0.5767	0.5767	MidiGenesis-out/rp031/stage2/c-P019/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	184	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	184	19:59	19:59	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	184	C P019	C P019	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	184	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	185	23	23	MidiGenesis-out/rp031/stage2/c-P020/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	185	0.5635	0.5635	MidiGenesis-out/rp031/stage2/c-P020/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	185	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	185	20:01	20:01	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	185	C P020	C P020	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	185	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	186	24	24	MidiGenesis-out/rp031/stage2/c-P021/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	186	0.5494	0.5494	MidiGenesis-out/rp031/stage2/c-P021/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	186	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	186	20:02	20:02	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	186	C P021	C P021	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	186	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	187	24	24	MidiGenesis-out/rp031/stage2/c-P022/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	187	0.5592	0.5592	MidiGenesis-out/rp031/stage2/c-P022/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	187	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	187	20:04	20:04	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	187	C P022	C P022	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	187	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	188	24	24	MidiGenesis-out/rp031/stage2/c-P023/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	188	0.5413	0.5413	MidiGenesis-out/rp031/stage2/c-P023/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	188	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	188	20:05	20:05	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	188	C P023	C P023	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	188	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	189	25	25	MidiGenesis-out/rp031/stage2/c-P024/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	189	0.6741	0.6741	MidiGenesis-out/rp031/stage2/c-P024/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	189	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	189	20:07	20:07	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	189	C P024	C P024	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	189	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	190	23	23	MidiGenesis-out/rp031/stage2/b5-ab/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	190	1.3174	1.3174	MidiGenesis-out/rp031/stage2/b5-ab/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	190	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	190	20:09	20:09	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	190	ok	ok	result.json	match
+docs/lab/paper/v2/rp031-report-v2.md	191	60	60	MidiGenesis-out/rp031/stage2/b5-d/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	191	3.9221	3.9221	MidiGenesis-out/rp031/stage2/b5-d/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	191	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	191	20:14	20:14	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	191	ok	ok	result.json	match
+docs/lab/paper/v2/rp031-report-v2.md	192	2	2	MidiGenesis-out/rp031/stage2/c-P025/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	192	0.1451	0.1451	MidiGenesis-out/rp031/stage2/c-P025/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	192	3	3	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	192	20:34	20:34	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	192	C P025	C P025	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	192	failed brief (model outcome, ITT)	failed brief (model outcome, ITT)	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	193	24	24	MidiGenesis-out/rp031/stage2/c-P026/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	193	0.5641	0.5641	MidiGenesis-out/rp031/stage2/c-P026/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	193	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	193	20:35	20:35	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	193	C P026	C P026	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	193	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	194	20	20	MidiGenesis-out/rp031/stage2/c-P027/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	194	0.4832	0.4832	MidiGenesis-out/rp031/stage2/c-P027/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	194	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	194	20:36	20:36	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	194	C P027	C P027	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	194	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	195	24	24	MidiGenesis-out/rp031/stage2/c-P028/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	195	0.6152	0.6152	MidiGenesis-out/rp031/stage2/c-P028/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	195	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	195	20:38	20:38	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	195	C P028	C P028	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	195	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	196	24	24	MidiGenesis-out/rp031/stage2/c-P029/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	196	0.5644	0.5644	MidiGenesis-out/rp031/stage2/c-P029/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	196	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	196	20:40	20:40	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	196	C P029	C P029	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	196	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	197	23	23	MidiGenesis-out/rp031/stage2/c-P030/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	197	0.5809	0.5809	MidiGenesis-out/rp031/stage2/c-P030/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	197	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	197	20:41	20:41	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	197	C P030	C P030	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	197	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	198	2	2	MidiGenesis-out/rp031/stage2/c2-P001/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	198	0.1358	0.1358	MidiGenesis-out/rp031/stage2/c2-P001/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	198	3	3	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	198	20:43	20:43	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	198	C2 P001	C2 P001	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	198	failed brief (model outcome, ITT)	failed brief (model outcome, ITT)	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	199	23	23	MidiGenesis-out/rp031/stage2/c2-P002/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	199	0.5489	0.5489	MidiGenesis-out/rp031/stage2/c2-P002/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	199	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	199	20:43	20:43	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	199	C2 P002	C2 P002	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	199	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	200	25	25	MidiGenesis-out/rp031/stage2/c2-P003/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	200	0.6641	0.6641	MidiGenesis-out/rp031/stage2/c2-P003/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	200	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	200	20:45	20:45	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	200	C2 P003	C2 P003	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	200	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	201	23	23	MidiGenesis-out/rp031/stage2/c2-P004/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	201	0.5072	0.5072	MidiGenesis-out/rp031/stage2/c2-P004/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	201	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	201	20:47	20:47	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	201	C2 P004	C2 P004	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	201	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	202	23	23	MidiGenesis-out/rp031/stage2/c2-P005/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	202	0.6071	0.6071	MidiGenesis-out/rp031/stage2/c2-P005/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	202	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	202	20:49	20:49	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	202	C2 P005	C2 P005	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	202	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	203	25	25	MidiGenesis-out/rp031/stage2/c2-P006/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	203	0.5978	0.5978	MidiGenesis-out/rp031/stage2/c2-P006/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	203	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	203	20:50	20:50	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	203	C2 P006	C2 P006	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	203	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	204	23	23	MidiGenesis-out/rp031/stage2/c2-P007/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	204	0.5912	0.5912	MidiGenesis-out/rp031/stage2/c2-P007/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	204	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	204	20:52	20:52	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	204	C2 P007	C2 P007	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	204	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	205	25	25	MidiGenesis-out/rp031/stage2/c2-P008/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	205	0.6154	0.6154	MidiGenesis-out/rp031/stage2/c2-P008/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	205	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	205	20:53	20:53	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	205	C2 P008	C2 P008	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	205	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	206	2	2	MidiGenesis-out/rp031/stage2/c2-P009/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	206	0.1314	0.1314	MidiGenesis-out/rp031/stage2/c2-P009/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	206	3	3	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	206	20:55	20:55	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	206	C2 P009	C2 P009	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	206	failed brief (model outcome, ITT)	failed brief (model outcome, ITT)	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	207	24	24	MidiGenesis-out/rp031/stage2/c2-P010/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	207	0.6570	0.6570	MidiGenesis-out/rp031/stage2/c2-P010/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	207	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	207	20:55	20:55	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	207	C2 P010	C2 P010	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	207	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	208	26	26	MidiGenesis-out/rp031/stage2/c2-P011/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	208	0.7023	0.7023	MidiGenesis-out/rp031/stage2/c2-P011/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	208	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	208	20:57	20:57	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	208	C2 P011	C2 P011	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	208	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	209	25	25	MidiGenesis-out/rp031/stage2/c2-P012/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	209	0.5682	0.5682	MidiGenesis-out/rp031/stage2/c2-P012/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	209	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	209	20:59	20:59	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	209	C2 P012	C2 P012	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	209	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	210	23	23	MidiGenesis-out/rp031/stage2/c2-P013/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	210	0.5671	0.5671	MidiGenesis-out/rp031/stage2/c2-P013/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	210	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	210	21:01	21:01	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	210	C2 P013	C2 P013	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	210	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	211	25	25	MidiGenesis-out/rp031/stage2/c2-P014/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	211	0.6086	0.6086	MidiGenesis-out/rp031/stage2/c2-P014/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	211	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	211	21:03	21:03	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	211	C2 P014	C2 P014	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	211	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	212	23	23	MidiGenesis-out/rp031/stage2/c2-P015/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	212	0.5766	0.5766	MidiGenesis-out/rp031/stage2/c2-P015/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	212	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	212	21:04	21:04	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	212	C2 P015	C2 P015	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	212	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	213	24	24	MidiGenesis-out/rp031/stage2/c2-P016/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	213	0.6237	0.6237	MidiGenesis-out/rp031/stage2/c2-P016/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	213	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	213	21:06	21:06	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	213	C2 P016	C2 P016	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	213	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	214	25	25	MidiGenesis-out/rp031/stage2/c2-P017/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	214	0.7247	0.7247	MidiGenesis-out/rp031/stage2/c2-P017/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	214	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	214	21:08	21:08	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	214	C2 P017	C2 P017	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	214	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	215	22	22	MidiGenesis-out/rp031/stage2/c2-P018/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	215	0.5455	0.5455	MidiGenesis-out/rp031/stage2/c2-P018/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	215	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	215	21:10	21:10	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	215	C2 P018	C2 P018	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	215	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	216	23	23	MidiGenesis-out/rp031/stage2/c2-P019/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	216	0.6116	0.6116	MidiGenesis-out/rp031/stage2/c2-P019/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	216	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	216	21:11	21:11	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	216	C2 P019	C2 P019	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	216	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	217	26	26	MidiGenesis-out/rp031/stage2/c2-P020/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	217	0.6602	0.6602	MidiGenesis-out/rp031/stage2/c2-P020/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	217	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	217	21:13	21:13	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	217	C2 P020	C2 P020	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	217	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	218	2	2	MidiGenesis-out/rp031/stage2/c2-P021/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	218	0.1782	0.1782	MidiGenesis-out/rp031/stage2/c2-P021/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	218	3	3	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	218	21:15	21:15	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	218	C2 P021	C2 P021	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	218	failed brief (model outcome, ITT)	failed brief (model outcome, ITT)	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	219	24	24	MidiGenesis-out/rp031/stage2/c2-P022/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	219	0.5466	0.5466	MidiGenesis-out/rp031/stage2/c2-P022/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	219	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	219	21:16	21:16	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	219	C2 P022	C2 P022	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	219	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	220	22	22	MidiGenesis-out/rp031/stage2/c2-P023/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	220	0.5479	0.5479	MidiGenesis-out/rp031/stage2/c2-P023/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	220	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	220	21:17	21:17	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	220	C2 P023	C2 P023	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	220	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	221	22	22	MidiGenesis-out/rp031/stage2/c2-P024/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	221	0.5802	0.5802	MidiGenesis-out/rp031/stage2/c2-P024/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	221	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	221	21:19	21:19	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	221	C2 P024	C2 P024	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	221	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	222	2	2	MidiGenesis-out/rp031/stage2/c2-P025/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	222	0.1625	0.1625	MidiGenesis-out/rp031/stage2/c2-P025/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	222	3	3	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	222	21:20	21:20	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	222	C2 P025	C2 P025	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	222	failed brief (model outcome, ITT)	failed brief (model outcome, ITT)	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	223	24	24	MidiGenesis-out/rp031/stage2/c2-P026/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	223	0.5995	0.5995	MidiGenesis-out/rp031/stage2/c2-P026/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	223	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	223	21:21	21:21	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	223	C2 P026	C2 P026	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	223	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	224	23	23	MidiGenesis-out/rp031/stage2/c2-P027/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	224	0.5605	0.5605	MidiGenesis-out/rp031/stage2/c2-P027/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	224	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	224	21:23	21:23	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	224	C2 P027	C2 P027	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	224	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	225	23	23	MidiGenesis-out/rp031/stage2/c2-P028/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	225	0.5603	0.5603	MidiGenesis-out/rp031/stage2/c2-P028/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	225	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	225	21:25	21:25	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	225	C2 P028	C2 P028	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	225	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	226	25	25	MidiGenesis-out/rp031/stage2/c2-P029/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	226	0.5976	0.5976	MidiGenesis-out/rp031/stage2/c2-P029/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	226	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	226	21:26	21:26	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	226	C2 P029	C2 P029	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	226	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	227	24	24	MidiGenesis-out/rp031/stage2/c2-P030/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	227	0.5614	0.5614	MidiGenesis-out/rp031/stage2/c2-P030/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	227	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	227	21:28	21:28	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	227	C2 P030	C2 P030	folder name	match
+docs/lab/paper/v2/rp031-report-v2.md	227	ok	ok	result.json plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	228	164	164	MidiGenesis-out/rp031/stage2/var-a/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	228	10.7867	10.7867	MidiGenesis-out/rp031/stage2/var-a/wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	228	0	0	stage2/room.log	match
+docs/lab/paper/v2/rp031-report-v2.md	228	21:29	21:29	room.log or wire first dispatch	match
+docs/lab/paper/v2/rp031-report-v2.md	228	ok	ok	result.json	match
+docs/lab/paper/v2/rp031-report-v2.md	230	73; 1878; 71.08	73; 1878; 71.08	all wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	230	59.320934; 130.396822	59.320934; 130.396822	00-spend-total.txt; close-spend-total.txt	match
+docs/lab/paper/v2/rp031-report-v2.md	328	30	30	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	328	0.1209	0.1209	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	328	0.0361 to 0.1919	0.0361 to 0.1919	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	328	10273.5	10273.5	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	328	4023	4023	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	328	0 / 0	0 / 0	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	328	2	2	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	328	1	1	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	328	31	31	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	328	n/a	n/a	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	329	30	30	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	329	0.0980	0.0980	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	329	0.0505 to 0.2175	0.0505 to 0.2175	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	329	15569	15569	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	329	1869.5	1869.5	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	329	0 / 0	0 / 0	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	329	2	2	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	329	0	0	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	329	17	17	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	329	30 of 30 (1.000)	30 of 30 (1.000)	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	330	30	30	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	330	0.5795	0.5795	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	330	0.1451 to 0.7695	0.1451 to 0.7695	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	330	103730	103730	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	330	8150.5	8150.5	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	330	0 / 0	0 / 0	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	330	24	24	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	330	0	0	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	330	95	95	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	330	28 of 28 (1.000)	28 of 28 (1.000)	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	331	30	30	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	331	0.6819	0.6819	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	331	0.3990 to 1.0862	0.3990 to 1.0862	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	331	44110	44110	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	331	25272	25272	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	331	0 / 0	0 / 0	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	331	10	10	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	331	0	0	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	331	207	207	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	331	n/a	n/a	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	332	30	30	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	332	0.5784	0.5784	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	332	0.1314 to 0.7247	0.1314 to 0.7247	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	332	102164.5	102164.5	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	332	8008	8008	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	332	0 / 0	0 / 0	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	332	23	23	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	332	0	0	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	332	90	90	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	332	26 of 26 (1.000)	26 of 26 (1.000)	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	333	90	90	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	333	0.1194	0.1194	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	333	0.0364 to 0.2912	0.0364 to 0.2912	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	333	10287	10287	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	333	3888.5	3888.5	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	333	0 / 0	0 / 0	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	333	2	2	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	333	1	1	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	333	31	31	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	333	n/a	n/a	wire.jsonl, stages 1 and 2	match
+docs/lab/paper/v2/rp031-report-v2.md	345	30	30	cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	345	17	17	cells.jsonl status / plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	345	0 0	0 0	no uncertain or unanswered dispatch in wire logs	match
+docs/lab/paper/v2/rp031-report-v2.md	345	mgl.sem.unknown_reference 14	mgl.sem.unknown_reference 14	cells.jsonl error / plan.reasons	match
+docs/lab/paper/v2/rp031-report-v2.md	345	mgl.arr.unknown_instrument 2	mgl.arr.unknown_instrument 2	cells.jsonl error / plan.reasons	match
+docs/lab/paper/v2/rp031-report-v2.md	345	mgl.harm.cadence_mismatch 1	mgl.harm.cadence_mismatch 1	cells.jsonl error / plan.reasons	match
+docs/lab/paper/v2/rp031-report-v2.md	345	top codes mgl.arr.unknown_instrument,mgl.harm.cadence_mismatch,mgl.sem.unknown_reference	top codes mgl.arr.unknown_instrument,mgl.harm.cadence_mismatch,mgl.sem.unknown_reference	same	match
+docs/lab/paper/v2/rp031-report-v2.md	346	30	30	cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	346	30	30	cells.jsonl status / plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	346	0 0	0 0	no uncertain or unanswered dispatch in wire logs	match
+docs/lab/paper/v2/rp031-report-v2.md	346	tool.loop_limit 30	tool.loop_limit 30	cells.jsonl error / plan.reasons	match
+docs/lab/paper/v2/rp031-report-v2.md	346	top codes tool.loop_limit	top codes tool.loop_limit	same	match
+docs/lab/paper/v2/rp031-report-v2.md	347	30	30	cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	347	2	2	cells.jsonl status / plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	347	0 0	0 0	no uncertain or unanswered dispatch in wire logs	match
+docs/lab/paper/v2/rp031-report-v2.md	347	mgl.parse.unexpected_token 1	mgl.parse.unexpected_token 1	cells.jsonl error / plan.reasons	match
+docs/lab/paper/v2/rp031-report-v2.md	347	lint.range.role_gate 1	lint.range.role_gate 1	cells.jsonl error / plan.reasons	match
+docs/lab/paper/v2/rp031-report-v2.md	347	top codes lint.range.role_gate,mgl.parse.unexpected_token	top codes lint.range.role_gate,mgl.parse.unexpected_token	same	match
+docs/lab/paper/v2/rp031-report-v2.md	348	30	30	cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	348	7	7	cells.jsonl status / plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	348	0 0	0 0	no uncertain or unanswered dispatch in wire logs	match
+docs/lab/paper/v2/rp031-report-v2.md	348	mgl.parse.unexpected_token 121	mgl.parse.unexpected_token 121	cells.jsonl error / plan.reasons	match
+docs/lab/paper/v2/rp031-report-v2.md	348	mgl.sem.unknown_reference 69	mgl.sem.unknown_reference 69	cells.jsonl error / plan.reasons	match
+docs/lab/paper/v2/rp031-report-v2.md	348	mgl.arr.unknown_instrument 19	mgl.arr.unknown_instrument 19	cells.jsonl error / plan.reasons	match
+docs/lab/paper/v2/rp031-report-v2.md	348	top codes mgl.arr.unknown_instrument,mgl.parse.unexpected_token,mgl.sem.unknown_reference	top codes mgl.arr.unknown_instrument,mgl.parse.unexpected_token,mgl.sem.unknown_reference	same	match
+docs/lab/paper/v2/rp031-report-v2.md	349	30	30	cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	349	4	4	cells.jsonl status / plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	349	0 0	0 0	no uncertain or unanswered dispatch in wire logs	match
+docs/lab/paper/v2/rp031-report-v2.md	349	mgl.parse.unexpected_token 2	mgl.parse.unexpected_token 2	cells.jsonl error / plan.reasons	match
+docs/lab/paper/v2/rp031-report-v2.md	349	mgl.arr.unknown_instrument 2	mgl.arr.unknown_instrument 2	cells.jsonl error / plan.reasons	match
+docs/lab/paper/v2/rp031-report-v2.md	349	top codes mgl.arr.unknown_instrument,mgl.parse.unexpected_token	top codes mgl.arr.unknown_instrument,mgl.parse.unexpected_token	same	match
+docs/lab/paper/v2/rp031-report-v2.md	350	90	90	cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	350	46	46	cells.jsonl status / plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	350	0 0	0 0	no uncertain or unanswered dispatch in wire logs	match
+docs/lab/paper/v2/rp031-report-v2.md	350	mgl.sem.unknown_reference 31	mgl.sem.unknown_reference 31	cells.jsonl error / plan.reasons	match
+docs/lab/paper/v2/rp031-report-v2.md	350	mgl.arr.unknown_instrument 6	mgl.arr.unknown_instrument 6	cells.jsonl error / plan.reasons	match
+docs/lab/paper/v2/rp031-report-v2.md	350	mgl.harm.cadence_mismatch 3	mgl.harm.cadence_mismatch 3	cells.jsonl error / plan.reasons	match
+docs/lab/paper/v2/rp031-report-v2.md	350	top codes mgl.arr.unknown_instrument,mgl.harm.cadence_mismatch,mgl.sem.unknown_reference	top codes mgl.arr.unknown_instrument,mgl.harm.cadence_mismatch,mgl.sem.unknown_reference	same	match
+docs/lab/paper/v2/rp031-report-v2.md	359	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	359	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	359	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	359	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	359	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	360	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	360	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	360	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	360	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	360	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	361	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	361	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	361	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	361	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	361	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	362	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	362	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	362	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	362	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	362	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	363	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	363	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	363	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	363	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	363	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	364	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	364	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	364	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	364	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	364	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	416	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	416	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	417	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	417	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	418	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	418	0	0	wire.jsonl: every dispatch has a result; no provider-side failure; every cell ran	match
+docs/lab/paper/v2/rp031-report-v2.md	428	30 (25 have an accepted plan in both, recorded)	30 (25 have an accepted plan in both, recorded)	plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	431	4 recorded; pending	4 recorded; pending	plan.status	match
+docs/lab/paper/v2/rp031-report-v2.md	437	30	30	cells.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	440	23 recorded; pending	23 recorded; pending	cells.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	446	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	446	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	446	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	446	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	446	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	446	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	446	pending, pending, 0, 0	pending, pending, 0, 0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	446	2	2	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	446	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	446	s1 (A, B, C, D); B: tool.loop_limit; C2: mgl.parse.unexpected_token	s1 (A, B, C, D); B: tool.loop_limit; C2: mgl.parse.unexpected_token	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	447	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	447	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	447	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	447	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	447	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	447	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	447	pending, 0, pending, 0	pending, 0, pending, 0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	447	1	1	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	447	6	6	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	447	s1 (A, B, C, D); B: tool.loop_limit	s1 (A, B, C, D); B: tool.loop_limit	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	448	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	448	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	448	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	448	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	448	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	448	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	448	0, pending, pending, 0	0, pending, pending, 0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	448	2	2	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	448	3	3	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	448	s1 (A, B, C, D); B: tool.loop_limit; A: mgl.harm.cadence_mismatch	s1 (A, B, C, D); B: tool.loop_limit; A: mgl.harm.cadence_mismatch	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	449	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	449	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	449	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	449	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	449	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	449	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	449	pending, pending, pending, 0	pending, pending, pending, 0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	449	4	4	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	449	3	3	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	449	s1 (A, B, C, D); B: tool.loop_limit	s1 (A, B, C, D); B: tool.loop_limit	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	450	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	450	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	450	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	450	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	450	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	450	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	450	pending, pending, pending, pending	pending, pending, pending, pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	450	5	5	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	450	2	2	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	450	s1 (A, B, C, D); B: tool.loop_limit	s1 (A, B, C, D); B: tool.loop_limit	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	451	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	451	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	451	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	451	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	451	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	451	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	451	pending, 0, 0, pending	pending, 0, 0, pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	451	3	3	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	451	5	5	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	451	s1 (A, B, C, D); B: tool.loop_limit	s1 (A, B, C, D); B: tool.loop_limit	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	452	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	452	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	452	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	452	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	452	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	452	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	452	0, 0, 0, pending	0, 0, 0, pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	452	3	3	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	452	4	4	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	452	B: tool.loop_limit; A: mgl.sem.unknown_reference	B: tool.loop_limit; A: mgl.sem.unknown_reference	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	453	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	453	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	453	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	453	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	453	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	453	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	453	pending, 0, 0, 0	pending, 0, 0, 0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	453	3	3	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	453	1	1	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	453	B: tool.loop_limit	B: tool.loop_limit	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	454	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	454	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	454	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	454	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	454	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	454	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	454	0, pending, pending, pending	0, pending, pending, pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	454	4	4	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	454	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	454	B: tool.loop_limit; A: mgl.sem.unknown_reference; C2: mgl.arr.unknown_instrument	B: tool.loop_limit; A: mgl.sem.unknown_reference; C2: mgl.arr.unknown_instrument	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	455	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	455	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	455	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	455	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	455	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	455	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	455	0, 0, pending, pending	0, 0, pending, pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	455	2	2	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	455	3	3	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	455	B: tool.loop_limit; A: mgl.sem.unknown_reference	B: tool.loop_limit; A: mgl.sem.unknown_reference	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	456	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	456	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	456	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	456	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	456	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	456	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	456	pending, 0, 0, pending	pending, 0, 0, pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	456	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	456	2	2	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	456	B: tool.loop_limit; C: mgl.parse.unexpected_token; D: no valid plan of 10	B: tool.loop_limit; C: mgl.parse.unexpected_token; D: no valid plan of 10	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	457	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	457	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	457	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	457	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	457	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	457	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	457	0, pending, pending, 0	0, pending, pending, 0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	457	4	4	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	457	3	3	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	457	B: tool.loop_limit; A: mgl.sem.unknown_reference	B: tool.loop_limit; A: mgl.sem.unknown_reference	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	458	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	458	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	458	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	458	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	458	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	458	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	458	0, 0, 0, 0	0, 0, 0, 0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	458	5	5	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	458	5	5	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	458	B: tool.loop_limit; A: mgl.sem.unknown_reference	B: tool.loop_limit; A: mgl.sem.unknown_reference	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	459	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	459	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	459	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	459	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	459	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	459	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	459	0, 0, pending, pending	0, 0, pending, pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	459	4	4	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	459	4	4	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	459	B: tool.loop_limit; A: mgl.sem.unknown_reference; D: no valid plan of 10	B: tool.loop_limit; A: mgl.sem.unknown_reference; D: no valid plan of 10	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	460	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	460	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	460	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	460	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	460	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	460	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	460	pending, pending, 0, 0	pending, pending, 0, 0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	460	6	6	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	460	4	4	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	460	B: tool.loop_limit	B: tool.loop_limit	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	461	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	461	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	461	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	461	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	461	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	461	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	461	0, 0, pending, pending	0, 0, pending, pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	461	3	3	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	461	2	2	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	461	B: tool.loop_limit; A: mgl.sem.unknown_reference	B: tool.loop_limit; A: mgl.sem.unknown_reference	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	462	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	462	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	462	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	462	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	462	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	462	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	462	0, pending, 0, 0	0, pending, 0, 0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	462	4	4	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	462	3	3	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	462	B: tool.loop_limit; A: mgl.arr.unknown_instrument	B: tool.loop_limit; A: mgl.arr.unknown_instrument	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	463	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	463	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	463	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	463	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	463	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	463	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	463	pending, pending, pending, 0	pending, pending, pending, 0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	463	1	1	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	463	2	2	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	463	B: tool.loop_limit; D: no valid plan of 10	B: tool.loop_limit; D: no valid plan of 10	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	464	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	464	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	464	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	464	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	464	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	464	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	464	0, 0, 0, 0	0, 0, 0, 0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	464	4	4	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	464	2	2	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	464	B: tool.loop_limit; A: mgl.sem.unknown_reference; D: no valid plan of 10	B: tool.loop_limit; A: mgl.sem.unknown_reference; D: no valid plan of 10	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	465	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	465	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	465	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	465	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	465	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	465	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	465	pending, pending, pending, pending	pending, pending, pending, pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	465	3	3	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	465	2	2	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	465	B: tool.loop_limit	B: tool.loop_limit	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	466	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	466	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	466	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	466	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	466	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	466	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	466	0, pending, pending, 0	0, pending, pending, 0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	466	3	3	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	466	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	466	B: tool.loop_limit; A: mgl.sem.unknown_reference; C2: mgl.arr.unknown_instrument	B: tool.loop_limit; A: mgl.sem.unknown_reference; C2: mgl.arr.unknown_instrument	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	467	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	467	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	467	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	467	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	467	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	467	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	467	0, pending, pending, 0	0, pending, pending, 0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	467	3	3	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	467	4	4	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	467	B: tool.loop_limit; A: mgl.sem.unknown_reference	B: tool.loop_limit; A: mgl.sem.unknown_reference	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	468	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	468	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	468	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	468	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	468	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	468	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	468	0, 0, 0, pending	0, 0, 0, pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	468	2	2	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	468	3	3	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	468	B: tool.loop_limit; A: mgl.sem.unknown_reference	B: tool.loop_limit; A: mgl.sem.unknown_reference	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	469	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	469	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	469	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	469	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	469	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	469	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	469	0, 0, 0, 0	0, 0, 0, 0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	469	3	3	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	469	6	6	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	469	B: tool.loop_limit; A: mgl.sem.unknown_reference	B: tool.loop_limit; A: mgl.sem.unknown_reference	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	470	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	470	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	470	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	470	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	470	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	470	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	470	pending, pending, pending, pending	pending, pending, pending, pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	470	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	470	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	470	B: tool.loop_limit; C: lint.range.role_gate; C2: mgl.parse.unexpected_token	B: tool.loop_limit; C: lint.range.role_gate; C2: mgl.parse.unexpected_token	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	471	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	471	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	471	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	471	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	471	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	471	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	471	0, 0, 0, 0	0, 0, 0, 0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	471	2	2	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	471	2	2	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	471	B: tool.loop_limit; A: mgl.arr.unknown_instrument	B: tool.loop_limit; A: mgl.arr.unknown_instrument	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	472	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	472	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	472	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	472	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	472	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	472	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	472	pending, pending, 0, pending	pending, pending, 0, pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	472	6	6	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	472	4	4	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	472	B: tool.loop_limit; D: no valid plan of 10	B: tool.loop_limit; D: no valid plan of 10	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	473	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	473	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	473	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	473	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	473	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	473	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	473	pending, pending, 0, 0	pending, pending, 0, 0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	473	4	4	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	473	4	4	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	473	B: tool.loop_limit; D: no valid plan of 10	B: tool.loop_limit; D: no valid plan of 10	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	474	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	474	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	474	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	474	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	474	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	474	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	474	0, pending, 0, pending	0, pending, 0, pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	474	2	2	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	474	3	3	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	474	B: tool.loop_limit; A: mgl.sem.unknown_reference	B: tool.loop_limit; A: mgl.sem.unknown_reference	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	475	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	475	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	475	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	475	0	0	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	475	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	475	pending	pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	475	0, 0, 0, pending	0, 0, 0, pending	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	475	2	2	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	475	3	3	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	475	B: tool.loop_limit; A: mgl.sem.unknown_reference; D: no valid plan of 10	B: tool.loop_limit; A: mgl.sem.unknown_reference; D: no valid plan of 10	cells.jsonl, plan.status, wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	484	90	90	wire.jsonl stop_reason, ok	match
+docs/lab/paper/v2/rp031-report-v2.md	484	85	85	wire.jsonl stop_reason, ok	match
+docs/lab/paper/v2/rp031-report-v2.md	484	88	88	wire.jsonl stop_reason, ok	match
+docs/lab/paper/v2/rp031-report-v2.md	484	2	2	wire.jsonl stop_reason, ok	match
+docs/lab/paper/v2/rp031-report-v2.md	484	149	149	wire.jsonl stop_reason, ok	match
+docs/lab/paper/v2/rp031-report-v2.md	484	48	48	wire.jsonl stop_reason, ok	match
+docs/lab/paper/v2/rp031-report-v2.md	485	3	3	wire.jsonl stop_reason, ok	match
+docs/lab/paper/v2/rp031-report-v2.md	485	3	3	wire.jsonl stop_reason, ok	match
+docs/lab/paper/v2/rp031-report-v2.md	485	5	5	wire.jsonl stop_reason, ok	match
+docs/lab/paper/v2/rp031-report-v2.md	485	1	1	wire.jsonl stop_reason, ok	match
+docs/lab/paper/v2/rp031-report-v2.md	485	26	26	wire.jsonl stop_reason, ok	match
+docs/lab/paper/v2/rp031-report-v2.md	485	1	1	wire.jsonl stop_reason, ok	match
+docs/lab/paper/v2/rp031-report-v2.md	511	0.120858	0.120858	wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	511	0.036108-0.191884	0.036108-0.191884	wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	511	30	30	wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	512	0.098036	0.098036	wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	512	0.050468-0.217532	0.050468-0.217532	wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	512	30	30	wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	513	0.579464	0.579464	wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	513	0.145104-0.769500	0.145104-0.769500	wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	513	30	30	wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	514	0.681920	0.681920	wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	514	0.399020-1.086220	0.399020-1.086220	wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	514	30	30	wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	515	0.067302	0.067302	wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	515	0.034484-0.177664	0.034484-0.177664	wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	515	300	300	wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	516	0.578394	0.578394	wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	516	0.131364-0.724672	0.131364-0.724672	wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	516	30	30	wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	517	0.119384	0.119384	wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	517	0.036408-0.291212	0.036408-0.291212	wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	517	90	90	wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	524	30	30	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	524	13	13	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	524	17	17	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	524	0	0	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	524	3.567320	3.567320	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	524	0.118911	0.118911	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	524	0.274409	0.274409	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	525	30	30	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	525	0	0	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	525	30	30	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	525	0	0	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	525	3.035612	3.035612	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	525	0.101187	0.101187	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	525	none: 0 valid cells	none: 0 valid cells	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	526	30	30	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	526	28	28	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	526	2	2	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	526	0	0	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	526	16.954140	16.954140	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	526	0.565138	0.565138	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	526	0.605505	0.605505	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	527	300	300	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	527	59	59	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	527	241	241	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	527	0	0	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	527	20.593260	20.593260	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	527	0.068644	0.068644	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	527	0.349038	0.349038	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	528	30	30	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	528	23	23	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	528	7	7	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	528	0	0	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	528	20.593260	20.593260	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	528	0.686442	0.686442	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	528	0.895359	0.895359	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	529	30	30	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	529	26	26	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	529	4	4	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	529	0	0	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	529	16.138848	16.138848	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	529	0.537962	0.537962	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	529	0.620725	0.620725	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	530	90	90	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	530	44	44	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	530	46	46	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	530	0	0	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	530	10.786708	10.786708	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	530	0.119852	0.119852	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	530	0.245152	0.245152	wire.jsonl; cells.jsonl status	match
+docs/lab/paper/v2/rp031-report-v2.md	537	71.075888	71.075888	wire.jsonl	match
+docs/lab/paper/v2/rp031-report-v2.md	537	9.235848 + 61.840040	9.235848 + 61.840040	wire.jsonl	match
