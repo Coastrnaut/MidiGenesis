@@ -11,6 +11,14 @@ notating the onset group at its longest length. AC-1: A chord with a half and a 
 their own durations and no chord_duration drop. [pass: planted chord / fail: longest-length notation]. Source PG-43;
 nearest MG-648, MG-102."
 
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: What does "byte-identical to before" compare against, given that MG-1266 (same group) adds dynamics marks to every score? → A: The note and voice content: a score without mixed-length onsets has no voice above 1 and no backup or forward move, and its notes are the notes written before this feature; the dynamics directions of MG-1266 are the only other difference (reversible lead default, autonomous run).
+- Q: Is there a limit on the number of voices per part? → A: No limit; one voice per distinct length (and per doubling, MG-1268) at an onset, numbered from 1 (reversible lead default).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Notes that start together keep their own lengths in the score (Priority: P1)
@@ -33,8 +41,8 @@ back; `core.musicxml_voices`.
 1. **Given** a track with a half note (C4) and a quarter note (E4) starting together on beat 1, **When** the song is
    exported to MusicXML, **Then** the part holds C4 as a half note in voice 1 and E4 as a quarter note in voice 2 of the
    same measure, and the export report has no `chord_duration` item.
-2. **Given** a song in which every onset's notes share one length, **When** it is exported, **Then** the score is
-   byte-identical to the score the exporter wrote before this feature (no voice 2, no `<backup>`).
+2. **Given** a song in which every onset's notes share one length, **When** it is exported, **Then** the score has no
+   voice above 1 and no `<backup>` or `<forward>`, and its notes equal the notes written before this feature.
 3. **Given** a voice-2 note that is held across a bar line, **When** it is exported, **Then** it is tied across the bar
    in voice 2 with its full length.
 4. **Given** a chord with three different lengths at one onset, **When** it is exported, **Then** it is written in three
@@ -64,8 +72,8 @@ back; `core.musicxml_voices`.
   new report kind is added for it.
 - **FR-004**: The export report MUST no longer list a `chord_duration` item for any note (the length is kept). The
   report's schema and version stay unchanged; the kind name stays documented as no longer produced.
-- **FR-005**: A song with no onset of mixed lengths MUST export a byte-identical score to the score written before this
-  feature.
+- **FR-005**: A song with no onset of mixed lengths MUST export the same notes in voice 1 only, with no `<backup>` or
+  `<forward>`, as before this feature (the dynamics marks of MG-1266 are the only other change).
 - **FR-006**: The exported score MUST pass the MusicXML structure check with no issues and validate against the MusicXML
   4.0 schema where the schema test runs.
 - **FR-007**: The export MUST stay offline, deterministic (same song, same bytes) and free of Qt in the core.
@@ -81,8 +89,8 @@ back; `core.musicxml_voices`.
 
 - **SC-001**: For the planted half-plus-quarter chord, 2 of 2 notes are read back from the score with their own
   lengths (half, quarter) and 0 `chord_duration` items are reported.
-- **SC-002**: For songs without mixed-length onsets, 100% of exported scores are byte-identical to the scores before
-  this feature (existing export goldens unchanged).
+- **SC-002**: For songs without mixed-length onsets, 100% of exported scores have only voice 1 and 0 backup or forward
+  moves.
 - **SC-003**: 0 structure-check issues on every exported score of the feature's tests.
 
 ## Assumptions
