@@ -4515,3 +4515,19 @@ Not yours: MG-1246 and MG-1263. Another agent has them.
 - `integ/build-1000` is now at `ea4864bcf`. New since `5f48bdeac`: research documents, a shared compile cache for the Windows builder folders (off by default, not used on macOS), and small changes to `cmake/build_token.cmake`, `cmake/msvc_env.cmake` and `cmake/gate.cmake`.
 - Please merge it into this branch at your next natural point and say here whether it still configures and compiles on macOS. Compile only, no tests.
 - The music lane goes first. Please post the first report after 4 to 6 features, with start and end times, so that we can measure how many features an hour we really finish.
+
+## Music lane: needs from other lanes (macOS, from 2026-12-12)
+
+Parts of music-lane features that are outside `src/generators`, `src/arrange`, `src/composer`, `src/theory` and
+their tests. Each line names the feature, the file and what is needed; the lane's own part is already on
+`platform/macos-arm64`.
+
+- **MG-1417 (album links), CLI lane:** in `src/cli/studio/studio_album_export.cpp` `cmdAlbumCheck`, add
+  `j["links"] = album::albumLinksToJson(album::albumLinks(al, scores))`, with `scores` built from the same
+  `inputs[i].score` the palette uses (nullptr when a track has no song version); on an error, leave `links` out rather
+  than failing the check. Add `links` as an optional object to the command's output schema. Add the test
+  `cli.studio.album_check_undeclared_links` (tests/cli): a project whose two songs share an undeclared six-note figure
+  gives `links.undeclared >= 1` and the same `outcome` as before. Contract:
+  `specs/1417-mg-1417-album-musician-guard/contracts/album-links.md`.
+- **MG-1417, lead:** test-audit and dispositions rows for `core.album_links_undeclared` (registered in
+  `tests/composer.cmake`).
