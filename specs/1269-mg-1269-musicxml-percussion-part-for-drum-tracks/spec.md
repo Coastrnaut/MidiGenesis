@@ -10,6 +10,14 @@
 A drum track exports an unpitched percussion part that validates against the MusicXML 4.0 XSD. [pass: planted
 kick/snare track / fail: percussion_track drop]. Source PG-45; nearest MG-648, MG-102."
 
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: Which tracks count as drum or percussion tracks? → A: The tracks with the drums or percussion role, the same tracks the exporter skipped before (a pitched-role track on MIDI channel 10 stays a pitched part); reversible lead default, autonomous run.
+- Q: What does "byte-identical" compare against, given MG-1266 adds dynamics marks to every score in this group? → A: A song without drum or percussion tracks keeps its parts, part ids and notes exactly; the dynamics marks of MG-1266 are the only other difference.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Drum tracks appear in the score as a percussion staff (Priority: P1)
@@ -39,8 +47,8 @@ snare notes, no `percussion_track` item; the schema validation test covers gener
 3. **Given** a drum hit on a sound without a known staff place (for example MIDI 81, open triangle), **When** it is
    exported, **Then** it is still written, on a documented default staff place, and named "Drum 81" if it has no General
    MIDI name in the table.
-4. **Given** a song without drum or percussion tracks, **When** it is exported, **Then** the score is byte-identical to
-   the score before this feature.
+4. **Given** a song without drum or percussion tracks, **When** it is exported, **Then** its parts, part ids and notes
+   equal those written before this feature (only the dynamics marks of MG-1266 are added).
 
 ### Edge Cases
 
@@ -61,7 +69,8 @@ snare notes, no `percussion_track` item; the schema validation test covers gener
   hi-hat sounds use x note heads.
 - **FR-004**: The export report MUST no longer list a `percussion_track` item; schema and version unchanged.
 - **FR-005**: The exported scores MUST pass the structure check with no issues and validate against the MusicXML 4.0
-  schema; songs without drum tracks export byte-identical scores; the export stays offline and deterministic.
+  schema; songs without drum tracks keep their parts, part ids and notes unchanged; the export stays offline and
+  deterministic.
 
 ### Key Entities
 
@@ -74,7 +83,7 @@ snare notes, no `percussion_track` item; the schema validation test covers gener
 - **SC-001**: For the planted kick/snare track, 4 of 4 hits are read back as unpitched notes linked to the right
   instrument, and 0 `percussion_track` items are reported.
 - **SC-002**: 100% of exported scores in the schema test validate against the MusicXML 4.0 schema.
-- **SC-003**: Songs without drum tracks: 100% byte-identical scores.
+- **SC-003**: Songs without drum tracks: 100% of scores keep their part list and notes unchanged.
 
 ## Assumptions
 
