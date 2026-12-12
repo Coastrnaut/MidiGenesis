@@ -117,7 +117,12 @@ A person with basic programming skills opens a research guide or reference page 
 - **FR-001**: The lane MUST scan every tracked `.md` file in research paths for stale references and write the result
   count by folder and by class (living fix, record kept, false positive).
 - **FR-002**: Each stale reference in a living doc MUST be fixed to the current path or given a dated note.
-- **FR-003**: Records, frozen files and the files listed as protected in the brief MUST stay byte-identical.
+- **FR-003**: Records, frozen files and these protected paths MUST stay byte-identical to the base commit 130dbf97c:
+  `docs/lab/paper/ledger.json`, `CLAUDE.md`, `frozen.json`, `multiplicity_registry.json`, `experiments-r6.md`,
+  `claim-table-rules.md`, `docs/lab/paper/v2/decision-rules.md`, `docs/lab/paper/preregistration.json`,
+  `docs/lab/round6/prompts.md`, `docs/lab/paper/deviations.md`, `tools/**`, `scripts/**`, `src/**`, `tests/**`,
+  `steer.md`, every `codex-wave-*` and `codex-exchange-*` file, `docs/lab/owner/**` and `.specify/feature.json`.
+- **FR-003a**: No path containing "holdout" is opened, listed or searched; every listing and search filters it out.
 - **FR-004**: The lane MUST check every commit-like id in the RP-187 frozen research files and report resolved,
   unreachable and non-commit counts.
 - **FR-005**: The lane MUST list readability problems of research Python under `docs/lab` (length, regex, unclear
@@ -141,8 +146,9 @@ A person with basic programming skills opens a research guide or reference page 
 ## Success Criteria
 
 - **SC-001**: 0 stale references remain in living docs touched by the scan, outside lines listed as history.
-- **SC-002**: 0 bytes changed in records, frozen files and protected paths (checked with a diff against the base commit).
-- **SC-003**: Every edited script gives byte-identical output before and after on its own inputs.
+- **SC-002**: 0 bytes changed in records, frozen files and protected paths (checked with a diff against base 130dbf97c).
+- **SC-003**: Every edited script gives byte-identical output (written files and printed lines) before and after on
+  its own inputs, run with `python -I`; a script whose run needs a product binary or the network is not edited.
 - **SC-004**: 100% of engineering asks carry file:line, change and acceptance.
 - **SC-005**: 0 files moved; each move list row has a reader count.
 - **SC-006**: All eight items have a proposed status with evidence.
