@@ -573,7 +573,14 @@ std::vector<std::string> rawProblems(const LabReport& r) {
     if (!c || c->strategy != "collatz_melody" || k >= r.targets.size() || k >= c->rawValues.size() || !c->rawValues[k] || *c->rawValues[k] != 18.0 ||
         !c->metricValues[k] || std::fabs(*c->metricValues[k] - 0.3) > 1e-12)
         p.push_back(r.brief + "-002 is not collatz_melody at 0.3000 = 18 semitones");
-    if (md.find("0.3000 (18 semitones)") == std::string::npos) p.push_back("markdown cell '0.3000 (18 semitones)' missing");
+    // -002 is not in the Markdown tables (top 10 and shortlist); the first shortlisted candidate's cell is checked instead.
+    const LabCandidate* top = r.shortlist.empty() ? nullptr : r.candidate(r.shortlist.front());
+    if (!top || k >= top->rawValues.size() || !top->rawValues[k] || !top->metricValues[k]) p.push_back("no shortlisted candidate with a raw value");
+    else {
+        char cell[64];
+        std::snprintf(cell, sizeof cell, "%.4f (%g semitones)", *top->metricValues[k], *top->rawValues[k]);
+        if (md.find(cell) == std::string::npos) p.push_back(std::string("markdown cell '") + cell + "' missing");
+    }
     for (const auto& x : r.candidates) {
         if (x.status != CandidateStatus::Valid) continue;
         for (std::size_t t = 0; t < r.targets.size(); ++t) {
