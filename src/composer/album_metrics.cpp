@@ -12,6 +12,7 @@
 #include <set>
 #include <utility>
 
+#include "midigenesis/analysis/album_links.h"
 #include "midigenesis/analysis/similarity_representations.h"
 #include "midigenesis/core/random.h"
 #include "midigenesis/mgl/motif.h"
@@ -714,10 +715,21 @@ Json duplicationScreenToJson(const DuplicationScreen& d) {
 
 namespace {
 
-// True when `needle` occurs as a contiguous run in `hay`.
-bool containsRun(const std::vector<int>& hay, const std::vector<int>& needle) {
-    if (needle.empty() || needle.size() > hay.size()) return false;
-    return std::search(hay.begin(), hay.end(), needle.begin(), needle.end()) != hay.end();
+// A bible motif as notes at `ppq`: onsets from the resolved motif, each note lasting until the next onset, the last one
+// a quarter (the conversion the album analysis commands use).
+analysis::AlbumMotifInput motifInput(const MotifShape& shape, int ppq) {
+    analysis::AlbumMotifInput in;
+    in.name = shape.name;
+    const auto toTick = [ppq](const Rational& whole) { return static_cast<Tick>(whole.num * 4 * ppq / whole.den); };
+    for (std::size_t i = 0; i < shape.pitches.size(); ++i) {
+        Note n;
+        n.start = toTick(shape.onsets[i]);
+        n.duration = i + 1 < shape.pitches.size() ? toTick(shape.onsets[i + 1]) - n.start : static_cast<Tick>(ppq);
+        if (n.duration <= 0) n.duration = 1;
+        n.pitch = shape.pitches[i];
+        in.notes.push_back(n);
+    }
+    return in;
 }
 
 }  // namespace
@@ -734,69 +746,61 @@ Result<AlbumLinks> albumLinks(const Album& a, const std::vector<const Compositio
         shapes.push_back(std::move(shape).take());
     }
     AlbumLinks out;
-    std::size_t produced = 0;
+    int ppq = 480;
+    bool ppqSet = false;
+    std::vector<analysis::AlbumSongInput> songs;
     for (std::size_t i = 0; i < a.tracks.size(); ++i) {
-        if (scores[i]) ++produced;
-        else out.notMeasured.push_back(a.tracks[i].id);
+        songs.push_back({a.tracks[i].id, scores[i]});
+        if (!scores[i]) {
+            out.notMeasured.push_back(a.tracks[i].id);
+        } else if (!ppqSet) {
+            ppq = scores[i]->timeMap.ppq();
+            ppqSet = true;
+        }
     }
-    if (produced < 2) {
+    std::vector<analysis::AlbumMotifInput> motifs;
+    for (const auto& s : shapes) motifs.push_back(motifInput(s, ppq));
+
+    // MG-1234 is the one link measure; one chance draw, since only its figures, count and places are read here.
+    analysis::AlbumLinkOptions options;
+    options.draws = 1;
+    const analysis::AlbumLinkReport report = analysis::albumLinks(songs, motifs, options);
+    if (!report.measured) {
         out.status = "not_applicable";
-        out.reason = "fewer than 2 album tracks have a song version, so no two songs can share a figure";
+        out.reason = report.reason;
         return out;
     }
     out.status = "measured";
 
     // Declared links: searchable motifs found in two or more songs (the MG-630 recurrence rule).
-    std::vector<std::vector<int>> declaredForms;
     for (const auto& s : shapes) {
         if (!s.searchable()) continue;
         std::size_t songsWith = 0;
         for (std::size_t i = 0; i < a.tracks.size(); ++i)
             if (scores[i] && !findMotif(s, *scores[i], i).empty()) ++songsWith;
         if (songsWith >= 2) ++out.declared;
-        for (const auto& f : formsOf(s)) declaredForms.push_back(f.intervals);
     }
 
-    // Figures: five-interval keys of every line of every produced song; the set of songs holding each key.
-    const std::size_t k = kLinkFigureNotes - 1;
-    std::map<std::vector<int>, std::set<std::size_t>> songsOf;
-    for (std::size_t i = 0; i < a.tracks.size(); ++i) {
-        if (!scores[i]) continue;
-        for (const auto& line : searchLines(*scores[i])) {
-            const auto& ns = line.notes;
-            for (std::size_t s = 0; s + k < ns.size(); ++s) {
-                std::vector<int> key;
-                key.reserve(k);
-                for (std::size_t j = 0; j < k; ++j) key.push_back(ns[s + j + 1]->pitch - ns[s + j]->pitch);
-                if (std::all_of(key.begin(), key.end(), [](int v) { return v == 0; })) continue;
-                songsOf[key].insert(i);
-            }
+    out.undeclared = report.linkCount;
+    out.pairsComplete = report.links.size() == report.linkCount;
+    std::map<std::string, std::size_t> position;
+    for (std::size_t i = 0; i < a.tracks.size(); ++i) position.emplace(a.tracks[i].id, i);
+    std::set<std::pair<std::size_t, std::size_t>> pairSet;
+    for (std::size_t n = 0; n < report.links.size(); ++n) {
+        const auto& link = report.links[n];
+        std::set<std::size_t> at;  // album positions holding this figure
+        for (const auto& p : link.places)
+            if (const auto it = position.find(p.song); it != position.end()) at.insert(it->second);
+        for (auto x = at.begin(); x != at.end(); ++x)
+            for (auto y = std::next(x); y != at.end(); ++y) pairSet.emplace(*x, *y);
+        if (n < kMaxLinkFigures) {
+            LinkFigure f;
+            for (const auto& st : link.steps) f.steps.push_back({st.interval, st.rhythm});
+            for (std::size_t i : at) f.tracks.push_back(a.tracks[i].id);
+            out.figures.push_back(std::move(f));
         }
     }
-    auto declared = [&](const std::vector<int>& key) {
-        for (const auto& f : declaredForms)
-            if ((f.size() >= key.size() && containsRun(f, key)) || (f.size() <= key.size() && containsRun(key, f))) return true;
-        return false;
-    };
-
-    std::vector<std::pair<const std::vector<int>*, const std::set<std::size_t>*>> links;
-    std::set<std::pair<std::size_t, std::size_t>> pairSet;
-    for (const auto& [key, songs] : songsOf) {
-        if (songs.size() < 2 || declared(key)) continue;
-        links.emplace_back(&key, &songs);
-        for (auto x = songs.begin(); x != songs.end(); ++x)
-            for (auto y = std::next(x); y != songs.end(); ++y) pairSet.emplace(*x, *y);
-    }
-    out.undeclared = links.size();
     for (const auto& [x, y] : pairSet) out.pairs.emplace_back(a.tracks[x].id, a.tracks[y].id);
-    // Most songs first, then intervals ascending (the map already orders by intervals and the sort is stable).
-    std::stable_sort(links.begin(), links.end(), [](const auto& l, const auto& r) { return l.second->size() > r.second->size(); });
-    for (std::size_t n = 0; n < links.size() && n < kMaxLinkFigures; ++n) {
-        LinkFigure f;
-        f.intervals = *links[n].first;
-        for (std::size_t i : *links[n].second) f.tracks.push_back(a.tracks[i].id);
-        out.figures.push_back(std::move(f));
-    }
     return out;
 }
 
@@ -804,6 +808,7 @@ Json albumLinksToJson(const AlbumLinks& l) {
     Json j = Json::object();
     j["status"] = l.status;
     j["reason"] = l.reason;
+    j["source"] = analysis::kAlbumLinksSchema;
     j["figure_notes"] = u64(l.figureNotes);
     j["declared"] = u64(l.declared);
     j["undeclared"] = u64(l.undeclared);
@@ -815,12 +820,18 @@ Json albumLinksToJson(const AlbumLinks& l) {
         pairs.push(p);
     }
     j["pairs"] = pairs;
+    j["pairs_complete"] = l.pairsComplete;
     Json figures = Json::array();
     for (const auto& f : l.figures) {
         Json fj = Json::object();
-        Json iv = Json::array();
-        for (int v : f.intervals) iv.push(Json(static_cast<std::int64_t>(v)));
-        fj["intervals"] = iv;
+        Json steps = Json::array();
+        for (const auto& st : f.steps) {
+            Json sj = Json::object();
+            sj["interval"] = Json(static_cast<std::int64_t>(st.interval));
+            sj["rhythm"] = Json(static_cast<std::int64_t>(st.rhythm));
+            steps.push(sj);
+        }
+        fj["steps"] = steps;
         Json tr = Json::array();
         for (const auto& t : f.tracks) tr.push(Json(t));
         fj["tracks"] = tr;
