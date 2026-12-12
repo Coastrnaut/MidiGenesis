@@ -24,6 +24,7 @@
 
 ## Phase 5: Polish
 
+- [ ] T010 Connect the arm to a product or experiment command. Not met: nothing calls `realiseBibleArm` outside its check
 - [ ] T009 Build Release through the build token and run `ai.album_bible_arm` plus `^(governance|docs)\.` (run deferred to the final test run)
 
 ## Dependencies
