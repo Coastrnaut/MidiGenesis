@@ -3648,24 +3648,24 @@ NA-0495	e1-gap new ask (new-cap: open)	studio window, operator: create	CAP-0594	
 NA-0554	e1-gap new ask (new-cap: open)	studio window, operator: create	CAP-0594	-	no CAP with the same actor, product artifact, action family and risk class: new CAP
 NA-0855	e1-gap new ask (new-cap: open)	studio window, operator: guard	CAP-0595	-	no CAP with the same actor, product artifact, action family and risk class: new CAP
 NA-0026	e1-gap new ask (b:id MG-293, passed)	-	R8-150	-	source docs/lab/engineering/idea-inventory/parts/round2-5/missing.md:35
-NA-0028	e1-gap new ask (b:id MG-598, passed)	-	covered by passed MG-598	-	83% of the ask's content words are in the passed spec; nearest line specs/598-mg-598-command-palette/specmd:9 (lexical triage)
+NA-0028	e1-gap new ask (b:id MG-598, passed)	-	covered by passed MG-598	-	83% of the ask's content words are in the passed spec; nearest line specs/598-mg-598-command-palette/spec.md:9 (lexical triage)
 NA-0040	e1-gap new ask (b:id MG-834, passed)	-	R8-455	-	source docs/lab/engineering/idea-inventory/parts/round7/missing.md:20
 NA-0050	e1-gap new ask (b:id MG-633, passed)	-	R8-329	-	source docs/lab/production-strategy.md:16
-NA-0051	e1-gap new ask (b:id MG-625, passed)	-	covered by passed MG-625	-	80% of the ask's content words are in the passed spec; nearest line specs/625-mg-625-prompt-kit-in-the-product/specmd:132 (lexical triage)
+NA-0051	e1-gap new ask (b:id MG-625, passed)	-	covered by passed MG-625	-	80% of the ask's content words are in the passed spec; nearest line specs/625-mg-625-prompt-kit-in-the-product/spec.md:132 (lexical triage)
 NA-0052	e1-gap new ask (b:id MG-633, passed)	-	R8-329	-	source docs/lab/production-strategy.md:23
 NA-0054	e1-gap new ask (b:id MG-629, passed)	-	R8-326	-	source docs/lab/production-strategy.md:82
-NA-0055	e1-gap new ask (b:id MG-629, passed)	-	covered by passed MG-629	-	100% of the ask's content words are in the passed spec; nearest line specs/629-mg-629-album-layer/specmd:19 (lexical triage)
-NA-0058	e1-gap new ask (b:id MG-619, passed)	-	covered by passed MG-619	-	100% of the ask's content words are in the passed spec; nearest line specs/619-mg-619-mgl-plan-lint/specmd:9 (lexical triage)
-NA-0062	e1-gap new ask (b:id MG-629, passed)	-	covered by passed MG-629	-	100% of the ask's content words are in the passed spec; nearest line specs/629-mg-629-album-layer/specmd:13 (lexical triage)
-NA-0063	e1-gap new ask (b:id MG-630, passed)	-	covered by passed MG-630	-	100% of the ask's content words are in the passed spec; nearest line specs/630-mg-630-cross-track-album-metrics/specmd:21 (lexical triage)
+NA-0055	e1-gap new ask (b:id MG-629, passed)	-	covered by passed MG-629	-	100% of the ask's content words are in the passed spec; nearest line specs/629-mg-629-album-layer/spec.md:19 (lexical triage)
+NA-0058	e1-gap new ask (b:id MG-619, passed)	-	covered by passed MG-619	-	100% of the ask's content words are in the passed spec; nearest line specs/619-mg-619-mgl-plan-lint/spec.md:9 (lexical triage)
+NA-0062	e1-gap new ask (b:id MG-629, passed)	-	covered by passed MG-629	-	100% of the ask's content words are in the passed spec; nearest line specs/629-mg-629-album-layer/spec.md:13 (lexical triage)
+NA-0063	e1-gap new ask (b:id MG-630, passed)	-	covered by passed MG-630	-	100% of the ask's content words are in the passed spec; nearest line specs/630-mg-630-cross-track-album-metrics/spec.md:21 (lexical triage)
 NA-0085	e1-gap new ask (b:id MG-674, passed)	-	R8-369	-	source docs/lab/paper/evidence/literature/C01.json:2381
 NA-0086	e1-gap new ask (b:id MG-674, passed)	-	R8-369	-	source docs/lab/paper/evidence/literature/C01.json:2649
 NA-0147	e1-gap new ask (b:id MG-1110, passed)	-	R8-501	-	source docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md:221
-NA-0156	e1-gap new ask (b:id MG-907, passed)	-	covered by passed MG-907	-	100% of the ask's content words are in the passed spec; nearest line specs/907-mg-907-mg-evidence-equiv-comparator/specmd:168 (lexical triage)
+NA-0156	e1-gap new ask (b:id MG-907, passed)	-	covered by passed MG-907	-	100% of the ask's content words are in the passed spec; nearest line specs/907-mg-907-mg-evidence-equiv-comparator/spec.md:168 (lexical triage)
 NA-0331	e1-gap new ask (b:id MG-668, passed)	-	R8-359	-	source docs/lab/research-review-audit/agents-1210b/b98-r8-research-input.md:60
 NA-0342	e1-gap new ask (b:id MG-1218, passed)	-	R8-502	-	source docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md:12
 NA-0388	e1-gap new ask (b:id MG-708, passed)	-	R8-406	-	source docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md:257
-NA-0403	e1-gap new ask (b:id MG-608, passed)	-	covered by passed MG-608	-	80% of the ask's content words are in the passed spec; nearest line specs/608-mg-608-round-4-accessibility-gate/specmd:18 (lexical triage)
+NA-0403	e1-gap new ask (b:id MG-608, passed)	-	covered by passed MG-608	-	80% of the ask's content words are in the passed spec; nearest line specs/608-mg-608-round-4-accessibility-gate/spec.md:18 (lexical triage)
 NA-0420	e1-gap new ask (b:id MG-1110, passed)	-	R8-501	-	source docs/lab/research-review-audit/study400-exploratory-design-redteam.md:232
 NA-0431	e1-gap new ask (b:id MG-1110, passed)	-	R8-501	-	source docs/lab/research-review-audit/study400-owner-packet-1.md:260
 NA-0445	e1-gap new ask (b:id MG-990, passed)	-	R8-503	-	source docs/lab/macos.md:107
@@ -3675,29 +3675,29 @@ NA-0448	e1-gap new ask (b:id MG-198, passed)	-	R8-095	-	source docs/lab/macos.md
 NA-0449	e1-gap new ask (b:id MG-983, passed)	-	R8-505	-	source docs/lab/macos.md:243
 NA-0450	e1-gap new ask (b:id MG-989, passed)	-	R8-506	-	source docs/lab/macos.md:358
 NA-0451	e1-gap new ask (b:id MG-993, passed)	-	R8-507	-	source docs/lab/macos.md:374
-NA-0457	e1-gap new ask (b:id MG-990, passed)	-	covered by passed MG-990	-	80% of the ask's content words are in the passed spec; nearest line specs/990-mg-990-linux-qt-services/specmd:1 (lexical triage)
+NA-0457	e1-gap new ask (b:id MG-990, passed)	-	covered by passed MG-990	-	80% of the ask's content words are in the passed spec; nearest line specs/990-mg-990-linux-qt-services/spec.md:1 (lexical triage)
 NA-0459	e1-gap new ask (b:id MG-528, passed)	-	R8-283	-	source docs/lab/macos.md:1012
 NA-0460	e1-gap new ask (b:id MG-337, passed)	-	R8-508	-	source docs/lab/macos.md:1039
 NA-0461	e1-gap new ask (b:id MG-596, passed)	-	R8-311	-	source docs/lab/macos.md:1094
-NA-0462	e1-gap new ask (b:id MG-528, passed)	-	covered by passed MG-528	-	83% of the ask's content words are in the passed spec; nearest line specs/528-mg-528-focus-traversal/specmd:99 (lexical triage)
+NA-0462	e1-gap new ask (b:id MG-528, passed)	-	covered by passed MG-528	-	83% of the ask's content words are in the passed spec; nearest line specs/528-mg-528-focus-traversal/spec.md:99 (lexical triage)
 NA-0471	e1-gap new ask (b:id MG-589, passed)	-	unversioned	-	cites an observation with no commit or blob: unversioned evidence, not an extension
 NA-0473	e1-gap new ask (b:id MG-564, passed)	-	R8-509	-	source docs/lab/macos.md:1783
 NA-0474	e1-gap new ask (b:id MG-986, passed)	-	R8-504	-	source docs/lab/macos.md:2008
 NA-0475	e1-gap new ask (b:id MG-989, passed)	-	R8-506	-	source docs/lab/macos.md:2084
 NA-0476	e1-gap new ask (b:id MG-352, passed)	-	R8-510	-	source docs/lab/macos.md:2086
 NA-0477	e1-gap new ask (b:id MG-344, passed)	-	R8-511	-	source docs/lab/macos.md:2088
-NA-0478	e1-gap new ask (b:id MG-989, passed)	-	covered by passed MG-989	-	86% of the ask's content words are in the passed spec; nearest line specs/989-mg-989-linux-credential-store/specmd:208 (lexical triage)
-NA-0479	e1-gap new ask (b:id MG-990, passed)	-	covered by passed MG-990	-	80% of the ask's content words are in the passed spec; nearest line specs/990-mg-990-linux-qt-services/specmd:1 (lexical triage)
+NA-0478	e1-gap new ask (b:id MG-989, passed)	-	covered by passed MG-989	-	86% of the ask's content words are in the passed spec; nearest line specs/989-mg-989-linux-credential-store/spec.md:208 (lexical triage)
+NA-0479	e1-gap new ask (b:id MG-990, passed)	-	covered by passed MG-990	-	80% of the ask's content words are in the passed spec; nearest line specs/990-mg-990-linux-qt-services/spec.md:1 (lexical triage)
 NA-0481	e1-gap new ask (b:id MG-991, passed)	-	R8-512	-	source docs/lab/macos.md:2354
 NA-0482	e1-gap new ask (b:id MG-986, passed)	-	R8-504	-	source docs/lab/macos.md:2355
 NA-0483	e1-gap new ask (b:id MG-608, passed)	-	R8-314	-	source docs/lab/macos.md:2371
-NA-0484	e1-gap new ask (b:id MG-598, passed)	-	covered by passed MG-598	-	83% of the ask's content words are in the passed spec; nearest line specs/598-mg-598-command-palette/specmd:9 (lexical triage)
+NA-0484	e1-gap new ask (b:id MG-598, passed)	-	covered by passed MG-598	-	83% of the ask's content words are in the passed spec; nearest line specs/598-mg-598-command-palette/spec.md:9 (lexical triage)
 NA-0485	e1-gap new ask (b:id MG-608, passed)	-	R8-314	-	source docs/lab/macos.md:2416
-NA-0487	e1-gap new ask (b:id MG-856, passed)	-	covered by passed MG-856	-	83% of the ask's content words are in the passed spec; nearest line specs/856-mg-856-release-tools-qt-attribution-at-install-package/specmd:1 (lexical triage)
+NA-0487	e1-gap new ask (b:id MG-856, passed)	-	covered by passed MG-856	-	83% of the ask's content words are in the passed spec; nearest line specs/856-mg-856-release-tools-qt-attribution-at-install-package/spec.md:1 (lexical triage)
 NA-0488	e1-gap new ask (b:id MG-990, passed)	-	R8-503	-	source docs/lab/macos.md:2473
 NA-0489	e1-gap new ask (b:id MG-322, passed)	-	R8-162	-	source docs/lab/macos.md:2511
 NA-0490	e1-gap new ask (b:id MG-322, passed)	-	R8-162	-	source docs/lab/macos.md:2515
-NA-0494	e1-gap new ask (b:id MG-590, passed)	-	covered by passed MG-590	-	88% of the ask's content words are in the passed spec; nearest line specs/590-mg-590-connection-status-and-fallback/specmd:24 (lexical triage)
+NA-0494	e1-gap new ask (b:id MG-590, passed)	-	covered by passed MG-590	-	88% of the ask's content words are in the passed spec; nearest line specs/590-mg-590-connection-status-and-fallback/spec.md:24 (lexical triage)
 NA-0496	e1-gap new ask (b:id MG-993, passed)	-	R8-507	-	source docs/lab/macos.md:3235
 NA-0498	e1-gap new ask (b:id MG-608, passed)	-	R8-314	-	source docs/lab/macos.md:3246
 NA-0499	e1-gap new ask (b:id MG-989, passed)	-	R8-506	-	source docs/lab/macos.md:3416
@@ -3709,29 +3709,29 @@ NA-0507	e1-gap new ask (b:id MG-198, passed)	-	R8-095	-	source docs/lab/macos.md
 NA-0508	e1-gap new ask (b:id MG-983, passed)	-	R8-505	-	source docs/lab/macos.md:243
 NA-0509	e1-gap new ask (b:id MG-989, passed)	-	R8-506	-	source docs/lab/macos.md:358
 NA-0510	e1-gap new ask (b:id MG-993, passed)	-	R8-507	-	source docs/lab/macos.md:374
-NA-0516	e1-gap new ask (b:id MG-990, passed)	-	covered by passed MG-990	-	80% of the ask's content words are in the passed spec; nearest line specs/990-mg-990-linux-qt-services/specmd:1 (lexical triage)
+NA-0516	e1-gap new ask (b:id MG-990, passed)	-	covered by passed MG-990	-	80% of the ask's content words are in the passed spec; nearest line specs/990-mg-990-linux-qt-services/spec.md:1 (lexical triage)
 NA-0518	e1-gap new ask (b:id MG-528, passed)	-	R8-283	-	source docs/lab/macos.md:1012
 NA-0519	e1-gap new ask (b:id MG-337, passed)	-	R8-508	-	source docs/lab/macos.md:1039
 NA-0520	e1-gap new ask (b:id MG-596, passed)	-	R8-311	-	source docs/lab/macos.md:1094
-NA-0521	e1-gap new ask (b:id MG-528, passed)	-	covered by passed MG-528	-	83% of the ask's content words are in the passed spec; nearest line specs/528-mg-528-focus-traversal/specmd:99 (lexical triage)
+NA-0521	e1-gap new ask (b:id MG-528, passed)	-	covered by passed MG-528	-	83% of the ask's content words are in the passed spec; nearest line specs/528-mg-528-focus-traversal/spec.md:99 (lexical triage)
 NA-0530	e1-gap new ask (b:id MG-589, passed)	-	unversioned	-	cites an observation with no commit or blob: unversioned evidence, not an extension
 NA-0532	e1-gap new ask (b:id MG-564, passed)	-	R8-509	-	source docs/lab/macos.md:1783
 NA-0533	e1-gap new ask (b:id MG-986, passed)	-	R8-504	-	source docs/lab/macos.md:2008
 NA-0534	e1-gap new ask (b:id MG-989, passed)	-	R8-506	-	source docs/lab/macos.md:2084
 NA-0535	e1-gap new ask (b:id MG-352, passed)	-	R8-510	-	source docs/lab/macos.md:2086
 NA-0536	e1-gap new ask (b:id MG-344, passed)	-	R8-511	-	source docs/lab/macos.md:2088
-NA-0537	e1-gap new ask (b:id MG-989, passed)	-	covered by passed MG-989	-	86% of the ask's content words are in the passed spec; nearest line specs/989-mg-989-linux-credential-store/specmd:208 (lexical triage)
-NA-0538	e1-gap new ask (b:id MG-990, passed)	-	covered by passed MG-990	-	80% of the ask's content words are in the passed spec; nearest line specs/990-mg-990-linux-qt-services/specmd:1 (lexical triage)
+NA-0537	e1-gap new ask (b:id MG-989, passed)	-	covered by passed MG-989	-	86% of the ask's content words are in the passed spec; nearest line specs/989-mg-989-linux-credential-store/spec.md:208 (lexical triage)
+NA-0538	e1-gap new ask (b:id MG-990, passed)	-	covered by passed MG-990	-	80% of the ask's content words are in the passed spec; nearest line specs/990-mg-990-linux-qt-services/spec.md:1 (lexical triage)
 NA-0540	e1-gap new ask (b:id MG-991, passed)	-	R8-512	-	source docs/lab/macos.md:2354
 NA-0541	e1-gap new ask (b:id MG-986, passed)	-	R8-504	-	source docs/lab/macos.md:2355
 NA-0542	e1-gap new ask (b:id MG-608, passed)	-	R8-314	-	source docs/lab/macos.md:2371
-NA-0543	e1-gap new ask (b:id MG-598, passed)	-	covered by passed MG-598	-	83% of the ask's content words are in the passed spec; nearest line specs/598-mg-598-command-palette/specmd:9 (lexical triage)
+NA-0543	e1-gap new ask (b:id MG-598, passed)	-	covered by passed MG-598	-	83% of the ask's content words are in the passed spec; nearest line specs/598-mg-598-command-palette/spec.md:9 (lexical triage)
 NA-0544	e1-gap new ask (b:id MG-608, passed)	-	R8-314	-	source docs/lab/macos.md:2416
-NA-0546	e1-gap new ask (b:id MG-856, passed)	-	covered by passed MG-856	-	83% of the ask's content words are in the passed spec; nearest line specs/856-mg-856-release-tools-qt-attribution-at-install-package/specmd:1 (lexical triage)
+NA-0546	e1-gap new ask (b:id MG-856, passed)	-	covered by passed MG-856	-	83% of the ask's content words are in the passed spec; nearest line specs/856-mg-856-release-tools-qt-attribution-at-install-package/spec.md:1 (lexical triage)
 NA-0547	e1-gap new ask (b:id MG-990, passed)	-	R8-503	-	source docs/lab/macos.md:2473
 NA-0548	e1-gap new ask (b:id MG-322, passed)	-	R8-162	-	source docs/lab/macos.md:2511
 NA-0549	e1-gap new ask (b:id MG-322, passed)	-	R8-162	-	source docs/lab/macos.md:2515
-NA-0553	e1-gap new ask (b:id MG-590, passed)	-	covered by passed MG-590	-	88% of the ask's content words are in the passed spec; nearest line specs/590-mg-590-connection-status-and-fallback/specmd:24 (lexical triage)
+NA-0553	e1-gap new ask (b:id MG-590, passed)	-	covered by passed MG-590	-	88% of the ask's content words are in the passed spec; nearest line specs/590-mg-590-connection-status-and-fallback/spec.md:24 (lexical triage)
 NA-0555	e1-gap new ask (b:id MG-993, passed)	-	R8-507	-	source docs/lab/macos.md:3235
 NA-0557	e1-gap new ask (b:id MG-608, passed)	-	R8-314	-	source docs/lab/macos.md:3246
 NA-0558	e1-gap new ask (b:id MG-989, passed)	-	R8-506	-	source docs/lab/macos.md:3416
@@ -3744,40 +3744,40 @@ NA-0594	e1-gap new ask (b:id MG-540, passed)	-	R8-287	-	source docs/lab/engineer
 NA-0598	e1-gap new ask (b:id MG-293, passed)	-	R8-150	-	source docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:787
 NA-0599	e1-gap new ask (b:id MG-573, passed)	-	R8-513	-	source docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:788
 NA-0601	e1-gap new ask (b:id MG-541, passed)	-	R8-514	-	source docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:812
-NA-0602	e1-gap new ask (b:id MG-609, passed)	-	covered by passed MG-609	-	100% of the ask's content words are in the passed spec; nearest line specs/609-mg-609-native-screenshot-re-capture/specmd:18 (lexical triage)
+NA-0602	e1-gap new ask (b:id MG-609, passed)	-	covered by passed MG-609	-	100% of the ask's content words are in the passed spec; nearest line specs/609-mg-609-native-screenshot-re-capture/spec.md:18 (lexical triage)
 NA-0603	e1-gap new ask (b:id MG-541, passed)	-	R8-514	-	source docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:814
 NA-0604	e1-gap new ask (b:id MG-370, passed)	-	R8-515	-	source docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:833
 NA-0609	e1-gap new ask (b:id MG-598, passed)	-	R8-516	-	source docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:840
 NA-0610	e1-gap new ask (b:id MG-541, passed)	-	R8-514	-	source docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:863
-NA-0615	e1-gap new ask (b:id MG-634, passed)	-	covered by passed MG-634	-	88% of the ask's content words are in the passed spec; nearest line specs/634-mg-634-prompt-aliases-and-analysis-profiles/specmd:204 (lexical triage)
-NA-0617	e1-gap new ask (b:id MG-634, passed)	-	covered by passed MG-634	-	83% of the ask's content words are in the passed spec; nearest line specs/634-mg-634-prompt-aliases-and-analysis-profiles/specmd:187 (lexical triage)
+NA-0615	e1-gap new ask (b:id MG-634, passed)	-	covered by passed MG-634	-	88% of the ask's content words are in the passed spec; nearest line specs/634-mg-634-prompt-aliases-and-analysis-profiles/spec.md:204 (lexical triage)
+NA-0617	e1-gap new ask (b:id MG-634, passed)	-	covered by passed MG-634	-	83% of the ask's content words are in the passed spec; nearest line specs/634-mg-634-prompt-aliases-and-analysis-profiles/spec.md:187 (lexical triage)
 NA-0622	e1-gap new ask (b:id MG-406, passed)	-	R8-219	-	source docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:878
 NA-0623	e1-gap new ask (b:id MG-694, passed)	-	R8-517	-	source docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:879
 NA-0625	e1-gap new ask (b:id MG-620, passed)	-	R8-319	-	source docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:10
 NA-0626	e1-gap new ask (b:id MG-746, passed)	-	R8-431	-	source docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:11
 NA-0631	e1-gap new ask (b:id MG-834, passed)	-	R8-455	-	source docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:16
 NA-0633	e1-gap new ask (b:id MG-108, passed)	-	R8-518	-	source docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:18
-NA-0635	e1-gap new ask (b:id MG-989, passed)	-	covered by passed MG-989	-	83% of the ask's content words are in the passed spec; nearest line specs/989-mg-989-linux-credential-store/specmd:158 (lexical triage)
+NA-0635	e1-gap new ask (b:id MG-989, passed)	-	covered by passed MG-989	-	83% of the ask's content words are in the passed spec; nearest line specs/989-mg-989-linux-credential-store/spec.md:158 (lexical triage)
 NA-0643	e1-gap new ask (b:id MG-657, passed)	-	R8-348	-	source docs/lab/paper/archive/review-wave1/agents.json:34
 NA-0652	e1-gap new ask (b:id MG-688, passed)	-	R8-388	-	source docs/lab/paper/archive/review-wave1/hci.json:37
 NA-0653	e1-gap new ask (b:id MG-702, passed)	-	R8-400	-	source docs/lab/paper/archive/review-wave1/hci.json:38
 NA-0659	e1-gap new ask (b:id MG-374, passed)	-	R8-519	-	source docs/lab/literature-llm-composition.md:291
 NA-0681	e1-gap new ask (b:id MG-710, passed)	-	R8-407	-	source docs/lab/paper/archive/review-wave1/stats.json:147
 NA-0685	e1-gap new ask (b:id MG-636, passed)	-	R8-332	-	source docs/lab/songwriter-guide.md:165
-NA-0690	e1-gap new ask (b:id MG-625, passed)	-	covered by passed MG-625	-	86% of the ask's content words are in the passed spec; nearest line specs/625-mg-625-prompt-kit-in-the-product/specmd:9 (lexical triage)
+NA-0690	e1-gap new ask (b:id MG-625, passed)	-	covered by passed MG-625	-	86% of the ask's content words are in the passed spec; nearest line specs/625-mg-625-prompt-kit-in-the-product/spec.md:9 (lexical triage)
 NA-0691	e1-gap new ask (b:id MG-625, passed)	-	R8-324	-	source docs/lab/songwriter-guide.md:171
-NA-0692	e1-gap new ask (b:id MG-625, passed)	-	covered by passed MG-625	-	100% of the ask's content words are in the passed spec; nearest line specs/625-mg-625-prompt-kit-in-the-product/specmd:9 (lexical triage)
+NA-0692	e1-gap new ask (b:id MG-625, passed)	-	covered by passed MG-625	-	100% of the ask's content words are in the passed spec; nearest line specs/625-mg-625-prompt-kit-in-the-product/spec.md:9 (lexical triage)
 NA-0695	e1-gap new ask (b:id MG-631, passed)	-	R8-327	-	source docs/lab/songwriter-guide.md:218
 NA-0696	e1-gap new ask (b:id MG-628, passed)	-	R8-520	-	source docs/lab/songwriter-guide.md:260
-NA-0705	e1-gap new ask (b:id MG-753, passed)	-	covered by passed MG-753	-	100% of the ask's content words are in the passed spec; nearest line specs/753-mg-753-located-harmony-and-cadence-checkers/specmd:82 (lexical triage)
+NA-0705	e1-gap new ask (b:id MG-753, passed)	-	covered by passed MG-753	-	100% of the ask's content words are in the passed spec; nearest line specs/753-mg-753-located-harmony-and-cadence-checkers/spec.md:82 (lexical triage)
 NA-0706	e1-gap new ask (b:id MG-742, passed)	-	R8-427	-	source docs/lab/engineering/idea-inventory/parts/round6/missing.md:14
 NA-0716	e1-gap new ask (b:id MG-892, passed)	-	R8-521	-	source docs/lab/engineering/idea-inventory/parts/round6/missing.md:56
 NA-0719	e1-gap new ask (b:id MG-763, passed)	-	R8-444	-	source docs/lab/engineering/idea-inventory/parts/round6/missing.md:94
 NA-0723	e1-gap new ask (b:id MG-269, passed)	-	R8-141	-	source docs/lab/engineering/idea-inventory/parts/round6/missing.md:116
-NA-0725	e1-gap new ask (b:id MG-756, passed)	-	covered by passed MG-756	-	80% of the ask's content words are in the passed spec; nearest line specs/756-mg-756-seam-metrics-frozen-before-any-boundary-aware-en/specmd:34 (lexical triage)
-NA-0726	e1-gap new ask (b:id MG-756, passed)	-	covered by passed MG-756	-	100% of the ask's content words are in the passed spec; nearest line specs/756-mg-756-seam-metrics-frozen-before-any-boundary-aware-en/specmd:183 (lexical triage)
+NA-0725	e1-gap new ask (b:id MG-756, passed)	-	covered by passed MG-756	-	80% of the ask's content words are in the passed spec; nearest line specs/756-mg-756-seam-metrics-frozen-before-any-boundary-aware-en/spec.md:34 (lexical triage)
+NA-0726	e1-gap new ask (b:id MG-756, passed)	-	covered by passed MG-756	-	100% of the ask's content words are in the passed spec; nearest line specs/756-mg-756-seam-metrics-frozen-before-any-boundary-aware-en/spec.md:183 (lexical triage)
 NA-0734	e1-gap new ask (b:id MG-282, passed)	-	R8-522	-	source docs/lab/engineering/idea-inventory/parts/round6/missing.md:222
-NA-0738	e1-gap new ask (b:id MG-742, passed)	-	covered by passed MG-742	-	100% of the ask's content words are in the passed spec; nearest line specs/742-mg-742-located-voice-leading-checkers/specmd:239 (lexical triage)
+NA-0738	e1-gap new ask (b:id MG-742, passed)	-	covered by passed MG-742	-	100% of the ask's content words are in the passed spec; nearest line specs/742-mg-742-located-voice-leading-checkers/spec.md:239 (lexical triage)
 NA-0740	e1-gap new ask (b:id MG-675, passed)	-	R8-371	-	source docs/lab/engineering/idea-inventory/parts/round6/missing.md:270
 NA-0792	e1-gap new ask (b:id MG-621, passed)	-	R8-523	-	source docs/lab/pipeline-map.md:75
 NA-0824	e1-gap new ask (b:id MG-533, passed)	-	R8-284	-	source docs/guides/images/native-20261201T215711Z/studio2-dock-dockComposer-tab-approvals.png:-
@@ -3786,37 +3786,37 @@ NA-0826	e1-gap new ask (b:id MG-596, passed)	-	R8-311	-	source docs/guides/image
 NA-0827	e1-gap new ask (b:id MG-599, passed)	-	R8-312	-	source docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockChords-windows.png:-
 NA-0828	e1-gap new ask (b:id MG-599, passed)	-	R8-312	-	source docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockComposerSession-windows.png:-
 NA-0829	e1-gap new ask (b:id MG-276, passed)	-	R8-524	-	source docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockEvaluation-windows.png:-
-NA-0830	e1-gap new ask (b:id MG-599, passed)	-	covered by passed MG-599	-	83% of the ask's content words are in the passed spec; nearest line specs/599-mg-599-panel-help-and-empty-states/specmd:9 (lexical triage)
-NA-0831	e1-gap new ask (b:id MG-599, passed)	-	covered by passed MG-599	-	83% of the ask's content words are in the passed spec; nearest line specs/599-mg-599-panel-help-and-empty-states/specmd:9 (lexical triage)
+NA-0830	e1-gap new ask (b:id MG-599, passed)	-	covered by passed MG-599	-	83% of the ask's content words are in the passed spec; nearest line specs/599-mg-599-panel-help-and-empty-states/spec.md:9 (lexical triage)
+NA-0831	e1-gap new ask (b:id MG-599, passed)	-	covered by passed MG-599	-	83% of the ask's content words are in the passed spec; nearest line specs/599-mg-599-panel-help-and-empty-states/spec.md:9 (lexical triage)
 NA-0832	e1-gap new ask (b:id MG-117, passed)	-	R8-525	-	source docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockModels-windows.png:-
 NA-0833	e1-gap new ask (b:id MG-596, passed)	-	R8-311	-	source docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockTracks-windows.png:-
 NA-0834	e1-gap new ask (b:id MG-599, passed)	-	R8-312	-	source docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockVariations-windows.png:-
 NA-0835	e1-gap new ask (b:id MG-403, passed)	-	R8-217	-	source docs/lab/engineering/rounds/round3/ux/screenshots/window-high-contrast-windows.png:-
 NA-0836	e1-gap new ask (b:id MG-403, passed)	-	R8-217	-	source docs/lab/engineering/rounds/round3/ux/screenshots/window-light-windows.png:-
 NA-0844	e1-gap new ask (b:id MG-905, passed)	-	R8-526	-	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:322
-NA-0858	e1-gap new ask (b:id MG-756, passed)	-	covered by passed MG-756	-	80% of the ask's content words are in the passed spec; nearest line specs/756-mg-756-seam-metrics-frozen-before-any-boundary-aware-en/specmd:34 (lexical triage)
+NA-0858	e1-gap new ask (b:id MG-756, passed)	-	covered by passed MG-756	-	80% of the ask's content words are in the passed spec; nearest line specs/756-mg-756-seam-metrics-frozen-before-any-boundary-aware-en/spec.md:34 (lexical triage)
 NA-0861	e1-gap new ask (b:id MG-737, passed)	-	R8-424	-	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:544
 NA-0862	e1-gap new ask (b:id MG-959, passed)	-	R8-527	-	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:550
 NA-0864	e1-gap new ask (b:id MG-883, passed)	-	R8-528	-	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:554
-NA-0866	e1-gap new ask (b:id MG-887, passed)	-	covered by passed MG-887	-	86% of the ask's content words are in the passed spec; nearest line specs/887-mg-887-td-9-step-4-inner-voice-exception-on-two/specmd:1 (lexical triage)
-NA-0873	e1-gap new ask (b:id MG-735, passed)	-	covered by passed MG-735	-	100% of the ask's content words are in the passed spec; nearest line specs/735-mg-735-diagnostic-code-registry-and-diagnostic-quality/specmd:9 (lexical triage)
+NA-0866	e1-gap new ask (b:id MG-887, passed)	-	covered by passed MG-887	-	86% of the ask's content words are in the passed spec; nearest line specs/887-mg-887-td-9-step-4-inner-voice-exception-on-two/spec.md:1 (lexical triage)
+NA-0873	e1-gap new ask (b:id MG-735, passed)	-	covered by passed MG-735	-	100% of the ask's content words are in the passed spec; nearest line specs/735-mg-735-diagnostic-code-registry-and-diagnostic-quality/spec.md:9 (lexical triage)
 NA-0874	e1-gap new ask (b:id MG-735, passed)	-	R8-422	-	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:618
-NA-0875	e1-gap new ask (b:id MG-735, passed)	-	covered by passed MG-735	-	80% of the ask's content words are in the passed spec; nearest line specs/735-mg-735-diagnostic-code-registry-and-diagnostic-quality/specmd:11 (lexical triage)
+NA-0875	e1-gap new ask (b:id MG-735, passed)	-	covered by passed MG-735	-	80% of the ask's content words are in the passed spec; nearest line specs/735-mg-735-diagnostic-code-registry-and-diagnostic-quality/spec.md:11 (lexical triage)
 NA-0876	e1-gap new ask (b:id MG-735, passed)	-	R8-422	-	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:620
-NA-0877	e1-gap new ask (b:id MG-735, passed)	-	covered by passed MG-735	-	100% of the ask's content words are in the passed spec; nearest line specs/735-mg-735-diagnostic-code-registry-and-diagnostic-quality/specmd:11 (lexical triage)
+NA-0877	e1-gap new ask (b:id MG-735, passed)	-	covered by passed MG-735	-	100% of the ask's content words are in the passed spec; nearest line specs/735-mg-735-diagnostic-code-registry-and-diagnostic-quality/spec.md:11 (lexical triage)
 NA-0896	e1-gap new ask (b:id MG-646, passed)	-	R8-337	-	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:642
-NA-0909	e1-gap new ask (b:id MG-707, passed)	-	covered by passed MG-707	-	86% of the ask's content words are in the passed spec; nearest line specs/707-mg-707-metamorphic-relation-library/specmd:9 (lexical triage)
+NA-0909	e1-gap new ask (b:id MG-707, passed)	-	covered by passed MG-707	-	86% of the ask's content words are in the passed spec; nearest line specs/707-mg-707-metamorphic-relation-library/spec.md:9 (lexical triage)
 NA-0912	e1-gap new ask (b:id MG-269, passed)	-	R8-141	-	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:658
 NA-0913	e1-gap new ask (b:id MG-269, passed)	-	R8-141	-	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:659
 NA-0914	e1-gap new ask (b:id MG-269, passed)	-	R8-141	-	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:660
 NA-0915	e1-gap new ask (b:id MG-269, passed)	-	R8-141	-	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:661
-NA-0917	e1-gap new ask (b:id MG-264, passed)	-	covered by passed MG-264	-	80% of the ask's content words are in the passed spec; nearest line specs/264-mg-264-cross-track-groove-descriptors/specmd:19 (lexical triage)
+NA-0917	e1-gap new ask (b:id MG-264, passed)	-	covered by passed MG-264	-	80% of the ask's content words are in the passed spec; nearest line specs/264-mg-264-cross-track-groove-descriptors/spec.md:19 (lexical triage)
 NA-0918	e1-gap new ask (b:id MG-733, passed)	-	R8-421	-	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:664
-NA-0922	e1-gap new ask (b:id MG-753, passed)	-	covered by passed MG-753	-	100% of the ask's content words are in the passed spec; nearest line specs/753-mg-753-located-harmony-and-cadence-checkers/specmd:82 (lexical triage)
+NA-0922	e1-gap new ask (b:id MG-753, passed)	-	covered by passed MG-753	-	100% of the ask's content words are in the passed spec; nearest line specs/753-mg-753-located-harmony-and-cadence-checkers/spec.md:82 (lexical triage)
 NA-0923	e1-gap new ask (b:id MG-261, passed)	-	R8-134	-	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:669
 NA-0932	e1-gap new ask (b:id MG-261, passed)	-	R8-134	-	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:678
-NA-0933	e1-gap new ask (b:id MG-615, passed)	-	covered by passed MG-615	-	83% of the ask's content words are in the passed spec; nearest line specs/615-mg-615-theme-recurrence-for-mgl-songs/specmd:9 (lexical triage)
+NA-0933	e1-gap new ask (b:id MG-615, passed)	-	covered by passed MG-615	-	83% of the ask's content words are in the passed spec; nearest line specs/615-mg-615-theme-recurrence-for-mgl-songs/spec.md:9 (lexical triage)
 NA-0934	e1-gap new ask (b:id MG-623, passed)	-	R8-321	-	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:680
-NA-0937	e1-gap new ask (b:id MG-753, passed)	-	covered by passed MG-753	-	100% of the ask's content words are in the passed spec; nearest line specs/753-mg-753-located-harmony-and-cadence-checkers/specmd:43 (lexical triage)
+NA-0937	e1-gap new ask (b:id MG-753, passed)	-	covered by passed MG-753	-	100% of the ask's content words are in the passed spec; nearest line specs/753-mg-753-located-harmony-and-cadence-checkers/spec.md:43 (lexical triage)
 NA-0939	e1-gap new ask (b:id MG-264, passed)	-	R8-137	-	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:685
 NA-0941	e1-gap new ask (b:id MG-733, passed)	-	R8-421	-	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:687

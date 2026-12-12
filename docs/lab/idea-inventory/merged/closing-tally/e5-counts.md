@@ -1,6 +1,6 @@
 # E5 trace, engineering and Codex half: counts (engineering review lane, 2026-12-12)
 
-Static work. No ledger edits and no ids allocated: every CAP and R8 id is a DRAFT for the owner (steer.md 11.7.128). Inputs: review/discovery fcd861ea4 closing-tally (eng-crosswalk-keyed, eng-research-keyed, eng-joint-capabilities, eng-e3-destinations, rule8-ids at 596f96d92), main a83bbcbd9 ledger (no PG allocations on main yet), research/paper 3cc09d4d1 (c-features-A..F; e5-trace.tsv with the 680 "passed: needs a rule-8 id" units), Codex samples reader-receipts/codex-closing-capability-sample-001.tsv and codex-rule8-sample-010.tsv.
+Static work. No ledger edits and no ids allocated: every CAP and R8 id is a DRAFT for the owner (steer.md 11.7.128). Inputs: review/discovery d8a1dbf0f closing-tally (eng-crosswalk-keyed, eng-research-keyed, eng-joint-capabilities, eng-e3-destinations, rule8-ids at 596f96d92), main a83bbcbd9 ledger (no PG allocations on main yet), research/paper 3cc09d4d1 (c-features-A..F; e5-trace.tsv with the 680 "passed: needs a rule-8 id" units), Codex samples reader-receipts/codex-closing-capability-sample-001.tsv and codex-rule8-sample-010.tsv.
 
 ## Files
 
@@ -144,7 +144,7 @@ record/r units that map to main features: 0. The 1,545 engineering/Codex r units
 
 | decision | items | engineering | research |
 |---|---|---|---|
-| covered by the passed MG (no id; file:line in r8-decisions.tsv) | 265 | 0 | 265 |
+| covered by the passed MG (no id; file:line in r8-decisions.tsv); provisional (sample 3/10 confirmed, covered-sample-010.tsv) | 265 | 0 | 265 |
 | bundled into a CAP as its own AC row (shares actor, action family, product artifact, preconditions, risk class) | 186 | 174 | 12 |
 | separate R8 id | 1157 | 569 | 588 |
 | unversioned evidence: not an extension (no id until versioned) | 18 | 0 | 18 |
@@ -152,3 +152,7 @@ record/r units that map to main features: 0. The 1,545 engineering/Codex r units
 The 1157 separate items form **528 R8 ids**: one per passed MG and risk class, up to 8 AC rows. The start screen asks are split by starting state (Codex 11.7.139-140, codex-regroup-017.tsv:13,18): RR04-0001 (first song from a clean install) and P-E-0138 (reopen a workspace missing from recents, by path) are separate R8 entries and separate groups in capability-regroup.tsv, and both aliases are kept.
 
 How "covered" was decided: the 10 Codex sample rows use Codex's verdicts (MG-184, 219, 634, 753 covered; 902 and 471 kept; 647, 673, 678 and 660 kept as narrower or conditional). Research asks whose source is a current user guide describe shipped behaviour and are covered, as for MG-184 and MG-219. The rest were triaged lexically against the passed spec.md, scope and acceptance: covered only when at least 80% of the ask's content words are there, a threshold that gives no false cover on the Codex sample (MG-753 0.86 is the only sample row above it). Engineering asks keep the readers' crosswalk verdicts: all are partial on their passed MGs, so none is covered. Lexical covers and the observation rule are triage, not a full reading of every spec; Codex can sample them.
+
+Covered is provisional (sample 3/10 confirmed). covered-sample-010.tsv reads 10 of the 265 (7 lexical, 3 user-guide; seed 20261212 over the unit ids) against the passed spec FR/AC and the named test: the test discriminates in 3 (MG-841, MG-489, MG-104), partially in 4 (MG-753, MG-663, MG-688, MG-486) and not at all in 3 (MG-756, MG-735, MG-742, where the spec or test states the ask is not done). Lexical: 1/7 confirmed, 3/7 false cover; user-guide: 2/3 confirmed. The 265 is not used for allocation until the covered calls are re-read; under this sample most lexical covers would move to separate R8 ids. Codex 11.7.144 counts this as a fifth sample beyond the owner's four: it is the lead's check, not owner scope.
+
+Lever (a), measured, not adopted (Codex 11.7.144): a guard CAP and a present CAP may join only for one user-visible operation with the same actor, product artifact, risk class and preconditions, each AC row and its evidence kept. Candidates: same class, actor and product artifact, a guard and a present AC with matching preconditions and a shared object word; 23 candidate AC pairs over 16 CAP pairs, each judged in lever-a-measure.tsv. Same operation: 3; of these 1 fits the 8-row ceiling (CAP-0215 + CAP-0218, skip of an optional task and the list of affected phrases), 2 would exceed it. CAP total under lever (a): 630 (now 631).
