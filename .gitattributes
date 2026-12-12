@@ -12,11 +12,11 @@ docs/samples/*.mgl -text
 # MG-319 workspace schema migrations: pinned SHA-256 over the exact LF bytes
 src/workspace/schema/*.sql -text
 # MG-605 generated panel reference: the checker compares exact LF bytes with a fresh render
-docs/lab/engineering/rounds/round4/panel-reference.md text eol=lf
+tests/resources/generated/engineering/rounds/round4/panel-reference.md text eol=lf
 # RP-174 research source register: one file per entry (register/), LF everywhere; the markdown view merges by union
 # (mg_repo_check source-register, CTest governance.source_register_duplicates, reports union-merge damage)
-docs/lab/engineering/research/register/** text eol=lf
-docs/lab/engineering/research/source-register.md text eol=lf merge=union
+tools/repo_check/data/research/register/** text eol=lf
+tools/repo_check/data/research/source-register.md text eol=lf merge=union
 # MG-651 structural MCP goldens, tool catalogue and pin manifest: LF so the update front end and the tests see one byte form
 tests/fixtures/mcp/interop/* text eol=lf
 tests/fixtures/pins-manifest.json text eol=lf
@@ -57,6 +57,8 @@ docs/lab/paper/exp/briefs.json text eol=lf
 docs/lab/paper/preregistration.json text eol=lf
 # RP-180 #7: the X1 census hash table is read as exact LF lines by regression.x1_census
 tests/fixtures/x1_census/** text eol=lf
+# MG-1118: byte-unchanged copy of the X1 briefs (sha256 = the artifact-manifest.json pin, checked by the census driver)
+tests/fixtures/x1_census/briefs.json -text
 # MG-677 audit export golden: compared byte-for-byte with the LF export (sha256 recorded in the evidence)
 tests/ai/audit/export.golden.jsonl -text
 # MG-724 generated MGL grammar: committed bytes must equal `midigenesis mgl grammar` output (governance.r6_mgl_grammar_fresh)
@@ -108,7 +110,7 @@ scripts/experiments/critique_templates.json text eol=lf
 tests/r6/autonomy/similarity_repr/golden/*.json -text
 # MG-735 generated diagnostic registry and census table, MG-734 counterexample sample: the checkers compare exact LF bytes
 resources/mgl/diagnostics.json text eol=lf
-docs/lab/engineering/rounds/round6/mgl-diagnostic-quality.md text eol=lf
+tests/resources/generated/engineering/rounds/round6/mgl-diagnostic-quality.md text eol=lf
 tests/r6/mgl/roundtrip/counterexamples/* text eol=lf
 
 # MG-791 synthetic run folder: the golden manifest hashes its canonical content; keep the bytes as committed
@@ -203,3 +205,7 @@ scripts/experiments/study400/** text eol=lf
 docs/lab/research-review-audit/agents-1210b/h1-record/** text eol=lf
 # MG-1205 Claude Code CLI fake fixtures: replayed byte for byte by tests/tools/fake_claude_cli.cpp
 tests/fixtures/claude_cli/*.jsonl text eol=lf
+# MG-1119: byte-unchanged copy of the X8 results (sha256 checked by governance.r6_corpus_census)
+tests/fixtures/r6_corpus_census/** -text
+# MG-1117: byte-unchanged copies of the C13, C15, C16 literature records (sha256 in pins.json, checked by style-band-sources)
+tests/fixtures/style-bands/literature/** -text

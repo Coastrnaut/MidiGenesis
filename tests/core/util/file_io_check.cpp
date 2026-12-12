@@ -1,6 +1,6 @@
 // MG-1025 (Round 8 F08-4, AC02): the shared atomic writer (fault at every step, a child killed before the replace, two
 // writers racing), the bounded reader, the path helpers and the forwards' unchanged codes and messages.
-//   util_file_io_check faults <work> | kill <work> | kill_child <work> | race <work> | read <work> | paths <work>
+//   util_file_io_check faults <work> | kill <work> | kill_child <work> [replace] | replace <work> | race <work> | read <work> | paths <work>
 #include <atomic>
 #include <chrono>
 #include <cstdint>
@@ -127,14 +127,27 @@ void faultsCase(const fs::path& dir) {
     expect(fs::is_directory(folder) && leftovers(folder).empty(), "folder target: nothing left behind");
 }
 
-void killChildCase(const fs::path& dir) {
+// The finished file a replaceFile case puts in place (MG-1282); its name matches leftovers().
+fs::path preparedFile(const fs::path& target) {
+    return target.parent_path() / mg::pathFromUtf8("." + mg::pathToUtf8(target.filename()) + ".prepared.tmp");
+}
+
+void killChildCase(const fs::path& dir, bool replace) {
+    if (replace) {
+        writeFile(preparedFile(dir / "k.txt"), "child contents that must never land\n");
+        writeFile(dir / "marker", "started");
+        pf::SaveOptions p;
+        p.pauseBeforeReplace = true;
+        (void)pf::replaceFile(preparedFile(dir / "k.txt"), dir / "k.txt", p);  // blocks until killed
+        return;
+    }
     writeFile(dir / "marker", "started");
     pf::SaveOptions o;
     o.pauseBeforeReplace = true;
     (void)pf::saveAtomic(dir / "k.txt", "child contents that must never land\n", o);  // blocks until killed
 }
 
-void killCase(const fs::path& dir, const fs::path& runner) {
+void killCase(const fs::path& dir, const fs::path& runner, bool replace = false) {
     const fs::path target = dir / "k.txt";
     const fs::path marker = dir / "marker";
     std::error_code ec;
@@ -144,6 +157,7 @@ void killCase(const fs::path& dir, const fs::path& runner) {
     mgh::RunSpec spec;
     spec.program = mg::pathToUtf8(runner);
     spec.args = {"util_file_io_check", "kill_child", mg::pathToUtf8(dir)};
+    if (replace) spec.args.push_back("replace");
     spec.timeoutSeconds = 60.0;
     {
         mgh::Session child(spec);
@@ -165,6 +179,33 @@ void killCase(const fs::path& dir, const fs::path& runner) {
     expect(left.size() == 1, "the killed child's temporary file is left beside the target");
     expect(pf::saveAtomic(target, "after\n", {}).ok() && readFile(target) == "after\n", "next save succeeds");
     for (const auto& p : left) fs::remove(p, ec);
+}
+
+// MG-1282: replaceFile leaves the old target and the prepared file on a fault, and replaces in one step otherwise.
+void replaceCase(const fs::path& dir) {
+    const fs::path target = dir / "song.mgarchive";
+    const fs::path tmp = preparedFile(target);
+    const struct {
+        pf::SaveStep step;
+        const char* code;
+    } rows[] = {{pf::SaveStep::Flush, "io.flush"}, {pf::SaveStep::Replace, "io.rename"}};
+    for (const auto& r : rows) {
+        writeFile(target, kOld);
+        writeFile(tmp, "new contents\n");
+        pf::SaveOptions o;
+        o.failAt = r.step;
+        const auto st = pf::replaceFile(tmp, target, o);
+        expect(!st.ok() && st.error().code == r.code, std::string("replace fault code ") + r.code);
+        expect(mg::sha256Hex(readFile(target)) == kOldSha, std::string("old target intact after ") + r.code);
+        expect(readFile(tmp) == "new contents\n", std::string("prepared file left for the caller after ") + r.code);
+    }
+    expect(pf::replaceFile(tmp, target).ok() && readFile(target) == "new contents\n" && !fs::exists(tmp), "replaces an existing target");
+    std::error_code ec;
+    fs::remove(target, ec);
+    writeFile(tmp, "first\n");
+    expect(pf::replaceFile(tmp, target).ok() && readFile(target) == "first\n" && !fs::exists(tmp), "gives a new target its name");
+    const auto none = pf::replaceFile(tmp, target);
+    expect(!none.ok() && none.error().code == "io.flush" && readFile(target) == "first\n", "missing prepared file: target intact");
 }
 
 void raceCase(const fs::path& dir) {
@@ -318,8 +359,12 @@ MG_TEST_MAIN_ARGS(util_file_io_check, int argc, char** argv) {
         std::error_code ec;
         killCase(dir, fs::absolute(fs::path(argv[0]), ec));
     } else if (mode == "kill_child") {
-        killChildCase(dir);
+        killChildCase(dir, argc > 3 && std::string(argv[3]) == "replace");
         return 3;  // reached only if the pause returned
+    } else if (mode == "replace") {
+        std::error_code ec;
+        replaceCase(dir);
+        killCase(dir, fs::absolute(fs::path(argv[0]), ec), true);
     } else if (mode == "race")
         raceCase(dir);
     else if (mode == "read")
@@ -327,7 +372,7 @@ MG_TEST_MAIN_ARGS(util_file_io_check, int argc, char** argv) {
     else if (mode == "paths")
         pathsCase(dir);
     else {
-        std::cerr << "usage: util_file_io_check faults|kill|kill_child|race|read|paths <work>\n";
+        std::cerr << "usage: util_file_io_check faults|kill|kill_child|replace|race|read|paths <work>\n";
         return 2;
     }
     if (g_failures) return 1;

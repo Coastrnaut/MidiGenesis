@@ -115,7 +115,7 @@ analysis and evaluation run inside MidiGenesis. MidiGenesis has no telemetry and
 ## Sources and check date
 
 All pages were read on 2026-11-30 by read-only fetch; full entries are in the
-[source register](../../engineering/research/source-register.md).
+[source register](../../../../tools/repo_check/data/research/source-register.md).
 
 | ID | Page |
 |---|---|

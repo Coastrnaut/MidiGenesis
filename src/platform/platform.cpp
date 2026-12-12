@@ -176,6 +176,8 @@ unsigned long currentProcessId();
 // Creates `tmp` (fails if it exists), writes all bytes and flushes them to the device. 0 ok, 1 create failed, 2 write
 // failed, 3 flush or close failed; `sys` gets the system message. The fault switch acts at the named step.
 int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes, SaveStep failAt, std::string& sys);
+// Flushes the existing file `path` to the device. 0 ok, 3 open, flush or close failed (MG-1282).
+int flushFileDurably(const std::filesystem::path& path, std::string& sys);
 // Replaces `target` with `tmp`. 0 ok, 1 replace failed (tmp still there), 2 replaced but the folder flush failed.
 int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys);
 // Appends bytes at the end of `path` (created when missing) and flushes to the device. 0 ok, 1 open failed, 2 write
@@ -250,6 +252,22 @@ mg::Status saveAtomic(const std::filesystem::path& target, std::string_view byte
         default:
             return mg::Status::fail("io.rename", withSystem("replaced, but the folder could not be flushed: " +
                                                                 nativeUtf8(target.parent_path()), sys));
+    }
+}
+
+mg::Status replaceFile(const std::filesystem::path& tmp, const std::filesystem::path& target, const SaveOptions& options) {
+    std::string sys;
+    if (options.failAt == SaveStep::Flush || detail::flushFileDurably(tmp, sys) != 0)
+        return mg::Status::fail("io.flush", withSystem("the new file could not be flushed to the device", sys));
+    if (options.pauseBeforeReplace)
+        for (;;) std::this_thread::sleep_for(std::chrono::seconds(1));  // test child: wait to be killed
+    if (options.failAt == SaveStep::Replace) return mg::Status::fail("io.rename", "the file could not be replaced");
+    switch (detail::replaceDurably(tmp, target, sys)) {
+        case 0:
+            if (options.failAt != SaveStep::FolderFlush) return mg::okStatus();
+            return mg::Status::fail("io.folder_flush", "replaced, but the folder could not be flushed");
+        case 1: return mg::Status::fail("io.rename", withSystem("the file could not be replaced", sys));
+        default: return mg::Status::fail("io.folder_flush", withSystem("replaced, but the folder could not be flushed", sys));
     }
 }
 

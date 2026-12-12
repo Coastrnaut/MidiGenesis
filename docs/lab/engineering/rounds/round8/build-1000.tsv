@@ -1,0 +1,13 @@
+id	commit	new_tests	compiled	state	counts_toward_1000
+MG-1083	2c0851b64	backlog.r8_492.ac01; governance.r8_no_python_selftest	yes	written, not run; 100 census files still to port	no, started before 2026-12-12 14:30 EST
+MG-2738	2c0851b64	planted cases in the batch-parity self-test	yes	written, not run	no, started before
+MG-2739	2c0851b64	planted cases in the no-python self-test	yes	written, not run	no, started before
+MG-2766	2c0851b64	backlog.r8_493.ac01; backlog.r8_493.ac02	yes	written, not run; needs the MG-965 wording note	no, started before
+MG-3453	33d9fc649	case in test_citations.py	no C++ change	Python citation tests passed on 2026-12-12	no, started before
+MG-3454	33d9fc649	none (one link)	no C++ change	done	no, started before
+MG-3455	33d9fc649	none (15 stale references)	comments only	done	no, started before
+MG-3457	33d9fc649	none (proof of absence)	no C++ change	done	no, started before
+MG-3444	e9a91050f; 5982c6904	governance.research_records_selftest; governance.research_ledger_schema	yes, on the branch	written, not run	yes
+MG-3445	caf397fed; 5982c6904	governance.research_rules_sources	yes, on the branch	written, not run; T006 open until the rules files arrive	yes
+MG-3446	e09d44af5; 5982c6904	governance.research_registers	yes, on the branch	written, not run	yes
+MG-3447	847987997; 5982c6904	governance.research_proposals	yes, on the branch	written, not run	yes

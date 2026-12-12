@@ -309,7 +309,7 @@ ConsentRequest consentRequestFor(const ProviderSettings& p) {
     ConsentRequest r;
     const bool claude = p.provider != ProviderChoice::LocalCompatible;
     const QString base = claude ? claudeBase(p) : p.localEndpoint.trimmed();
-    r.providerName = (claude ? QStringLiteral("claude@") : QStringLiteral("openai-compatible@")) + QUrl(base).authority();
+    r.providerName = (claude ? QStringLiteral("claude@") : QStringLiteral("openai-compatible@")) + hostAndPort(base);
     r.destination = origin(base);
     r.dataCategories = defaultDataCategories();
     r.model = claude ? modelOrEmpty(p.claudeModel) : modelOrEmpty(p.localModel);

@@ -1,0 +1,37 @@
+# Tasks: Optional grammar-constrained MGL decoding for the local model (MG-1254)
+
+**Input**: spec.md, plan.md, data-model.md, contracts/grammar-decoding.md | Tests requested by the ledger acceptance.
+
+## Phase 1: Setup
+
+- [X] T001 Register CTest `ai.grammar_decoding` in tests/ai/grammar/grammar.cmake and include it from tests/CMakeLists.txt
+
+## Phase 2: Foundational
+
+- [X] T002 Add optional `grammar` (`id`, `format`, `text`, `sha256`; absent by default) to StructuredRequest and `grammarConstrained = false` to ProviderCapabilities in include/midigenesis/ai/provider.h
+- [X] T003 Add `grammar_sha256` to requestHash only when a grammar is attached in src/ai/consent/audit.cpp (FR-006)
+- [X] T004 Declare GrammarOption, GrammarDecodingRecord (`constrained` in {on, off, unsupported}; grammar id/sha only when on; announcement only when unsupported), mglDecodingGrammar(), applyGrammarOption(), grammarRecordToJson() in include/midigenesis/ai/grammar_decoding.h
+
+## Phase 3: User Story 1 - constrain a local run (P1)
+
+- [X] T005 [US1] Implement mglDecodingGrammar (cached MG-724 EBNF, id `midigenesis.mgl.grammar.v1`, format `iso-14977-ebnf`, sha256) and the `on` path of applyGrammarOption in src/ai/provider/grammar_decoding.cpp
+- [X] T006 [US1] Check AC-1 in tests/ai/grammar/grammar_decoding_check.cpp: mock backend with support records the request; grammar text equals mglGrammarEbnf(); record on with id and hash; digest differs from the unconstrained digest
+
+## Phase 4: User Story 2 - off by default (P1)
+
+- [X] T007 [US2] Implement the `off` path (request untouched) in src/ai/provider/grammar_decoding.cpp
+- [X] T008 [US2] Check AC-2 in tests/ai/grammar/grammar_decoding_check.cpp: default option leaves the request digest and JSON form equal to the untouched copy for supporting and non-supporting backends; shipped capability factories advertise no support
+
+## Phase 5: User Story 3 - unsupported is announced (P2)
+
+- [X] T009 [US3] Implement the `unsupported` path with the fixed announcement in src/ai/provider/grammar_decoding.cpp
+- [X] T010 [US3] Check AC-3 in tests/ai/grammar/grammar_decoding_check.cpp: mock without support, Claude and offline capabilities get no grammar, record unsupported with announcement, the same mock received the send (0 switches); an existing grammar is left untouched; record JSON never holds the grammar text
+
+## Phase 6: Polish
+
+- [ ] T012 Connect the option to a product route. Not met: no studio or command-line setting offers it and no shipped server route advertises grammar support (FR-007), so today it is library code only
+- [ ] T011 Build Release through the build token and run `ai.grammar_decoding` plus the unchanged request body/digest tests (`request_body`, `prompt_kit_plan`, `api_thinking_roundtrip`) and `^(governance|docs)\.` (run deferred to the final test run)
+
+## Dependencies
+
+T001-T004 before stories; US1, US2, US3 share grammar_decoding.cpp and the test file, so run in order. MVP: US1 + US2.

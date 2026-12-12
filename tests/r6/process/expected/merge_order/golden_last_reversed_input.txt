@@ -1,5 +1,5 @@
 exit 0
-1 feat/inventory regenerate: docs/lab/engineering/rounds/round3/ux/inventory.md
+1 feat/inventory regenerate: tests/resources/generated/engineering/rounds/round3/ux/inventory.md
 2 feat/plain-2
 3 feat/plain-1
 4 feat/golden-name golden: tests/oracles/song_golden.json

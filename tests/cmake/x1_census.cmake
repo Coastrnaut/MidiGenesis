@@ -1,10 +1,11 @@
 # RP-180 #7 (rse-02, rse-05) regression.x1_census: the paper's X1 determinism census as a hash check.
 #
-# X1 (docs/lab/paper/experiments.md sec. 3, docs/lab/paper/exp/x12_run.py) ran, with the pinned midigenesis:
+# X1 (docs/lab/paper/experiments.md sec. 3, a1369a447:docs/lab/paper/exp/x12_run.py) ran, with the pinned midigenesis:
 #   - `midigenesis mgl compile <fixture> --out <mid> --seed <s> --project <proj>` for the 20 lab MGL fixtures in
 #     docs/lab/ep-pilot, docs/lab/songs and docs/lab/songs2 at seeds 1-3 (60 outputs), and
 #   - `midigenesis generate --prompt <prose> --seed <s> --out <mid> --project <proj>` for the 24 held-out briefs of
-#     docs/lab/paper/exp/briefs.json at seeds 1-3 (72 outputs),
+#     a1369a447:docs/lab/paper/exp/briefs.json at seeds 1-3 (72 outputs; MG-1118: read from the byte-unchanged copy
+#     tests/fixtures/x1_census/briefs.json, whose sha256 must equal the artifact-manifest.json pin before any command),
 # and recorded only booleans (same bytes in a second process). This test runs the same 132 commands once and compares
 # each input hash (fixture file bytes; brief prose string) and each SMF output hash with the committed table
 # tests/fixtures/x1_census/hashes_v1.tsv. A changed input, a changed MIDI byte, a missing or an extra row fails it.
@@ -38,7 +39,13 @@ get_filename_component(ROOT "${ROOT}" ABSOLUTE)
 get_filename_component(WORK "${WORK}" ABSOLUTE)
 
 set(FIXTURE_DIRS docs/lab/ep-pilot docs/lab/songs docs/lab/songs2)
-set(BRIEFS docs/lab/paper/exp/briefs.json)
+set(BRIEFS tests/fixtures/x1_census/briefs.json)
+# MG-1118: the artifact-manifest.json pin of the briefs; checked before any command runs.
+set(BRIEFS_SHA256 3b1a61af473c1be0c3090b3daa37a0fc33b7ee4049acc3cdb88ad2ff5a124c72)
+file(SHA256 "${ROOT}/${BRIEFS}" _briefs_sha)
+if(NOT _briefs_sha STREQUAL BRIEFS_SHA256)
+    message(FATAL_ERROR "x1_census: briefs sha256 ${_briefs_sha} != pinned ${BRIEFS_SHA256}")
+endif()
 set(SEEDS 1 2 3)
 
 file(REMOVE_RECURSE "${WORK}")

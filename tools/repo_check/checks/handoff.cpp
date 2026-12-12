@@ -424,7 +424,8 @@ void fixture(const fs::path& dst, const fs::path& repo) {
     gov::copyFile(repo / pathFromUtf8(kHandoff), dst / pathFromUtf8(kHandoff));
     gov::copyFile(repo / pathFromUtf8(kLedger), dst / pathFromUtf8(kLedger));
     std::error_code ec0;
-    if (fs::is_directory(repo / kCheckpoints, ec0)) {
+    // An empty folder counts as absent: copying it would leave the planted cases without a checkpoint.
+    if (fs::is_directory(repo / kCheckpoints, ec0) && !fs::is_empty(repo / kCheckpoints, ec0)) {
         py::copyTree(repo / kCheckpoints, dst / kCheckpoints);
     } else {
         // Checkpoints are no longer kept in git (owner 2026-12-05): plant one valid checkpoint so the H8/H12 cases

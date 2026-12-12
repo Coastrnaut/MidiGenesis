@@ -23,6 +23,7 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -82,23 +83,36 @@ std::string archiveManifestToJson(const ArchiveManifest& m);
 Result<ArchiveManifest> archiveManifestFromJson(std::string_view text);  // ws.archive.manifest
 
 struct ArchiveRequest {
-    std::string target;  // ends with .mgarchive; must not exist; its folder must exist
+    std::string target;  // ends with .mgarchive; must not exist unless `replace`; its folder must exist
+    // MG-1282: true replaces an existing archive file, but only in the last step, after the new archive was written
+    // beside it and read back; on every failure before that, and on a crash, the old file is left as it was.
+    bool replace = false;
+    platform::SaveOptions replaceOptions;  // test switches of the replace step (platform::replaceFile); no product caller
     ArchiveTranscripts transcripts = ArchiveTranscripts::Excluded;
     ArchiveLocalDrafts localDrafts = ArchiveLocalDrafts::Excluded;  // MG-624
     bool renders = true;  // MG-676: data-only renders of every branch head (false: the MG-353 layout exactly)
     std::vector<ArchiveAsset> assets;
     std::optional<UtcTime> now;
+    // MG-1282: other files the caller writes beside the archive by an atomic save (for example the studio export
+    // manifest); counted in the up-front path-length check with the save's temporary-name margin.
+    std::vector<std::string> siblings;
 };
 struct ArchiveReport {
     std::string path;
     ArchiveManifest manifest;
     BackupManifest snapshot;
     std::uint64_t bytes = 0;
+    std::string sha256;             // of the whole archive file, taken before it gets its name (MG-1282)
     std::uint64_t renderBytes = 0;  // MG-676: total bytes of the renders/ entries (the measured size cost)
     std::size_t renderedHeads = 0;  // MG-676: distinct head revisions rendered
 };
-// Errors: ws.archive.target, ws.archive.exists, ws.archive.asset, ws.archive.io,
-// ws.archive.too_large, the MG-347
+// MG-1282/1283: on Windows an export whose deepest path would reach 259 characters is refused before anything is
+// written.
+inline constexpr const char* kArchivePathTooLong = "ws.archive.path_too_long";
+// MG-1282: the archive was replaced and is complete, but its folder could not be flushed to the device.
+inline constexpr const char* kArchiveFolderFlush = "ws.archive.folder_flush";
+// Errors: ws.archive.target, ws.archive.exists, ws.archive.asset, ws.archive.io, ws.archive.path_too_long,
+// ws.archive.folder_flush, ws.archive.too_large, the MG-347
 // backup errors, the inspectArchive errors. Messages carry no absolute paths.
 Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& request, const StoreOpener& open);
 

@@ -17,6 +17,7 @@
 #include <QtTest>
 #include <map>
 
+#include "../core_standalone/session_mode_fixture.h"
 #include "../support/mock_http_server.h"
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"
@@ -24,12 +25,16 @@
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/smoke_evidence.h"
 #include "midigenesis/ai/toolloop.h"
+#include "midigenesis/mcp/role_tools.h"
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/keyfile.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/netpolicy.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -184,6 +189,7 @@ private slots:
     void consentGatesEverySend();
     void transportPolicyAndTls();
     void redirectsAreNeverFollowed();
+    void refusedRedirectNamesTheActionAndKeepsTheSong();
     void toolInjectionIsRefused();
     void invalidToolInputIsAnsweredAsErrorAndBounded();
     void cancelBeforeSendingSendsNothing();
@@ -330,6 +336,53 @@ void TestCloudRegression::redirectsAreNeverFollowed() {
     QCOMPARE(other.requests.size(), 0);
     QCOMPARE(other.connections, 0);
     QCOMPARE(QString::fromStdString(s.pool->activeEmail()), fixtureAccount("a"));  // not a key problem: no failover
+}
+
+// MG-1077: a role task on a real song meets a redirect, on its first request or after a read tool ran. The refusal names
+// the refused action (following the redirect), the other server is never contacted, nothing is sent again, and the song
+// (head, token, hashes, history, branches) is exactly as before.
+void TestCloudRegression::refusedRedirectNamesTheActionAndKeepsTheSong() {
+    ws::MemoryWorkspaceStore store;
+    auto song = ws::WorkspaceService::create(store, "redirect");
+    QVERIFY(song.ok());
+    auto person = ws::DocumentBridge::attach(song.value());
+    QVERIFY(person.ok());
+    QVERIFY(person.value().edit(mgtest::modeSong(), "seed").ok());
+    auto songState = [&song] {
+        const auto h = song.value().snapshot("main").value();
+        return h.revision.id.str() + " " + h.token.str() + " " + h.revision.envelopeHash + " " + h.revision.scoreHash + " versions " +
+               std::to_string(song.value().history("main", 1000).value().size()) + " branches " +
+               std::to_string(song.value().branches().value().size());
+    };
+    const std::string before = songState();
+    const auto registry = mcp::inAppRegistry();
+    for (const bool afterRead : {false, true}) {
+        Stack s;
+        MockHttpServer other;
+        other.body = okBody();
+        if (afterRead)
+            s.srv.script.append(MockHttpServer::Reply{200, "OK", toolUseBody("toolu_fake_1", "song_read", QJsonObject{{"include_score", false}}), {}});
+        s.srv.script.append(MockHttpServer::Reply{307, "Temporary Redirect", {}, "Location: " + other.url("/v1/messages").toUtf8() + "\r\n"});
+        mcp::RoleToolRun run;
+        auto tools = mcp::buildRoleClientTools(registry, "bass_specialist", song.value(), run);
+        QVERIFY(tools.ok());
+        const auto out = runToolLoop(*s.top, req("tighten the bass line", 256), tools.value());
+        QVERIFY(!out.ok);
+        QCOMPARE(out.failure.kind, FailureKind::PolicyRefused);
+        QCOMPARE(out.failure.code, std::string("net.redirect"));
+        const std::string shown = describeFailure(out.failure);
+        QVERIFY2(shown.find("HTTP 307 redirect refused") != std::string::npos, shown.c_str());
+        QCOMPARE(s.srv.requests.size(), afterRead ? 2 : 1);
+        QCOMPARE(other.connections, 0);
+        QCOMPARE(run.calls, afterRead ? std::vector<std::string>{"song.read"} : std::vector<std::string>{});
+        QVERIFY(run.proposals.empty() && !run.mainChanged);
+        QCOMPARE(songState(), before);
+    }
+    // Control: the comparison does notice a one-note change.
+    Composition changed = song.value().snapshot("main").value().envelope.score;
+    changed.tracks[0].notes[0].pitch += 1;
+    QVERIFY(person.value().edit(changed, "raise one note").ok());
+    QVERIFY(songState() != before);
 }
 
 void TestCloudRegression::toolInjectionIsRefused() {

@@ -334,7 +334,7 @@ vector<string> check(const fs::path& root) {
     static const std::regex hold(R"(\bon hold\b|\bHOLD\b)", kS);
     if (!std::regex_search(rdm, preview)) errs.push_back("ERROR RDM " + string(kReadme) + ": missing research preview statement");
     if (!std::regex_search(rdm, hold)) errs.push_back("ERROR RDM " + string(kReadme) + ": missing release hold statement");
-    const vector<string> links = {"docs/lab/engineering/release/packaging.md", "docs/lab/engineering/release/release-readiness.md",
+    const vector<string> links = {"docs/lab/engineering/release/packaging.md", "tests/resources/generated/engineering/release/release-readiness.md",
                                   "docs/guides/quickstart.md", "docs/guides/professional.md", "docs/guides/ai-composer.md",
                                   "docs/guides/privacy-security.md",
                                   // RP-186 (owner 2026-12-05): workspace-format.md and developer-architecture.md left the

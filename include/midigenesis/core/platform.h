@@ -105,7 +105,7 @@ std::vector<std::filesystem::path> restoreSqliteSidecarWriteAccess(const std::fi
 // temporary file cannot be created), io.write (write or flush failed), io.backup, io.rename (replace failed; POSIX also
 // when the folder flush fails after the replace, message "replaced, but the folder could not be flushed: <path>").
 // Messages name the path; a system message, if any, follows ": ". Never throws.
-enum class SaveStep { None, Create, Write, Flush, Backup, Replace };
+enum class SaveStep { None, Create, Write, Flush, Backup, Replace, FolderFlush };  // FolderFlush: replaceFile only
 struct SaveOptions {
     bool keepBackup = false;
     // Test switches only (no product caller sets them): fail at this step as if the system call had failed, or block
@@ -114,6 +114,14 @@ struct SaveOptions {
     bool pauseBeforeReplace = false;
 };
 mg::Status saveAtomic(const std::filesystem::path& target, std::string_view bytes, const SaveOptions& options = {});
+
+// MG-1282: puts the finished file `tmp` in place of `target` (same folder; the target may exist or not) in one step:
+// flushes `tmp` to the device, then replaces as saveAtomic does. Until the replace the old target is untouched, also
+// when the process is killed in between. Codes: io.flush (nothing replaced), io.rename (nothing replaced),
+// io.folder_flush (POSIX: replaced, but the folder could not be flushed). `tmp` is left for the caller on a failure.
+// Messages name no path. Of the test switches only Flush, Replace, FolderFlush (replaced,
+// then io.folder_flush) and pauseBeforeReplace apply.
+mg::Status replaceFile(const std::filesystem::path& tmp, const std::filesystem::path& target, const SaveOptions& options = {});
 
 // Reads a whole regular file of at most maxBytes. io.not_found (missing, not a regular file or size unknown),
 // io.too_large (no content read), io.open, io.read (short read). An empty file is an empty success; a failure is never

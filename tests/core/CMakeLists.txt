@@ -90,6 +90,15 @@ mg_apply_flags(song_metrics_check)
 add_test(NAME core.song_metrics COMMAND mg_core_tests song_metrics_check)
 set_tests_properties(core.song_metrics PROPERTIES PASS_REGULAR_EXPRESSION "song_metrics_check: OK")
 
+# MG-1248..MG-1252: literature metric family, planted known answers and planted failures per metric (Qt-free).
+mg_test_program(mg_core_tests literature_metrics_check core_standalone/literature_metrics_check.cpp)
+target_link_libraries(literature_metrics_check PRIVATE mg_core)
+mg_apply_flags(literature_metrics_check)
+foreach(_mg_lit IN ITEMS onset_chord_tones anchoring_index structureness beat_sync swing_ratio)
+    add_test(NAME core.literature_${_mg_lit} COMMAND mg_core_tests literature_metrics_check ${_mg_lit})
+    set_tests_properties(core.literature_${_mg_lit} PROPERTIES PASS_REGULAR_EXPRESSION "literature_metrics_check: OK [(]${_mg_lit}[)]")
+endforeach()
+
 # MG-483 (extended by MG-484): Qt-free provider profile and role routing check (every preset incl. core-only).
 mg_test_program(mg_core_tests provider_routing_check core_standalone/provider_routing_check.cpp)
 target_link_libraries(provider_routing_check PRIVATE mg_core)
@@ -794,6 +803,17 @@ if(TARGET mg_workspace_qt)
              "${CMAKE_CURRENT_BINARY_DIR}/r6_archive_data_only")
     add_test(NAME core.r6_archive_cross_version COMMAND mg_qt_tests r6_archive_sqlite_check cross_version
              "${_mg_r6_archive_fixture}" "${CMAKE_CURRENT_BINARY_DIR}/r6_archive_cross_version")
+    # MG-1282: replacing an existing archive (exportArchive) and an export manifest that was not saved (studio export).
+    mg_test_program(mg_qt_tests archive_replace_check core/r6_archive/archive_replace_check.cpp)
+    target_link_libraries(archive_replace_check PRIVATE mg_workspace_qt mg_studio_cli mg_core Qt6::Core)
+    mg_apply_flags(archive_replace_check)
+    add_test(NAME core.archive_replace_existing COMMAND mg_qt_tests archive_replace_check replace
+             "${CMAKE_CURRENT_BINARY_DIR}/archive_replace_existing")
+    add_test(NAME core.archive_manifest_not_saved COMMAND mg_qt_tests archive_replace_check manifest
+             "${CMAKE_CURRENT_BINARY_DIR}/archive_manifest_not_saved")
+    set_tests_properties(core.archive_replace_existing core.archive_manifest_not_saved PROPERTIES
+        PASS_REGULAR_EXPRESSION "archive_replace_check: OK" ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     set_tests_properties(core.r6_archive_data_only core.r6_archive_cross_version PROPERTIES ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 else()
@@ -1077,7 +1097,7 @@ mg_apply_flags(r6_metamorphic_inverse_check)
 add_test(NAME core.r6_metamorphic_inverse COMMAND mg_core_tests r6_metamorphic_inverse_check "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/fixtures")
 set_tests_properties(core.r6_metamorphic_inverse PROPERTIES PASS_REGULAR_EXPRESSION "r6_metamorphic_inverse_check: OK")
 # MG-712 (R6-138): Qt-free relation declarations for every registered metric (registry size x 9 rows, planted defects,
-# MG-287 tempo/velocity rows, card field, committed generated table docs/lab/engineering/rounds/round6/metric-relations.md).
+# MG-287 tempo/velocity rows, card field, committed generated table tests/resources/generated/engineering/rounds/round6/metric-relations.md).
 mg_test_program(mg_core_tests r6_metric_relation_declarations_check r6/metamorphic/relation_declarations_check.cpp)
 target_link_libraries(r6_metric_relation_declarations_check PRIVATE mg_core)
 mg_apply_flags(r6_metric_relation_declarations_check)
@@ -1085,7 +1105,7 @@ add_test(NAME core.r6_metric_relation_declarations COMMAND mg_core_tests r6_metr
 set_tests_properties(core.r6_metric_relation_declarations PROPERTIES PASS_REGULAR_EXPRESSION "r6_metric_relation_declarations_check: OK")
 # MG-733 (R6-147): Qt-free metric documentation cards (one complete card per registered metric, untested without a cited
 # result, no quality reading, byte-identical renderings, result-file citations and refusals, committed pages under
-# docs/lab/engineering/rounds/round6/metric-cards/ current).
+# tests/resources/generated/engineering/rounds/round6/metric-cards/ current).
 mg_test_program(mg_core_tests r6_metric_cards_check r6/metric_cards/metric_cards_check.cpp)
 target_link_libraries(r6_metric_cards_check PRIVATE mg_core)
 mg_apply_flags(r6_metric_cards_check)
@@ -1414,12 +1434,13 @@ mg_apply_flags(util_file_io_check)
 set(MG_UTIL_FILE_IO_WORK "${CMAKE_CURRENT_BINARY_DIR}/util_file_io")
 add_test(NAME core.util_save_atomic_faults COMMAND mg_core_tests util_file_io_check faults "${MG_UTIL_FILE_IO_WORK}/faults")
 add_test(NAME core.util_save_atomic_kill COMMAND mg_core_tests util_file_io_check kill "${MG_UTIL_FILE_IO_WORK}/kill")
+add_test(NAME core.util_replace_file COMMAND mg_core_tests util_file_io_check replace "${MG_UTIL_FILE_IO_WORK}/replace")  # MG-1282
 add_test(NAME core.util_save_atomic_race COMMAND mg_core_tests util_file_io_check race "${MG_UTIL_FILE_IO_WORK}/race")
 add_test(NAME core.util_read_limited COMMAND mg_core_tests util_file_io_check read "${MG_UTIL_FILE_IO_WORK}/read")
 add_test(NAME core.util_paths COMMAND mg_core_tests util_file_io_check paths "${MG_UTIL_FILE_IO_WORK}/paths")
 set_tests_properties(core.util_save_atomic_faults core.util_save_atomic_kill core.util_save_atomic_race
-                     core.util_read_limited core.util_paths PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
-set_tests_properties(core.util_save_atomic_kill PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
+                     core.util_replace_file core.util_read_limited core.util_paths PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
+set_tests_properties(core.util_save_atomic_kill core.util_replace_file PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
 # MG-1027 (Round 8 F08-5, AC04): the bounded child run of the platform seam (mg::platform::runBounded) and its JSON
 # form, against a separate test child (standard library only, no product code) so the modes are the same everywhere.
 add_executable(mg_test_bounded_child "${CMAKE_CURRENT_LIST_DIR}/util/bounded_child.cpp")
