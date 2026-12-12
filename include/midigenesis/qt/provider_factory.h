@@ -26,6 +26,7 @@
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/call_identity.h"
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/privacy.h"
@@ -221,6 +222,7 @@ private:
     std::shared_ptr<mg::ws::ProviderBudgetPort> persistentPort_;  // MG-485; declared before owned_ so it outlives the layers
     std::shared_ptr<mg::ws::ProviderAuditPort> auditPort_;        // MG-490; same lifetime rule
     std::shared_ptr<mg::ws::ProviderPausePort> pausePort_;        // MG-493; same lifetime rule
+    std::shared_ptr<mg::ai::CallIdentityLog> identityLog_;        // MG-1228; same lifetime rule
     mg::ws::PersistentAuditProvider* persistentAudit_ = nullptr;
 
 public:
@@ -254,6 +256,11 @@ public:
     // MG-590: called before and after every send of chains built after this call (on the sending thread; the observer
     // must be thread-safe). Adds no layer and changes nothing that is sent. Empty: no calls.
     void setOutcomeObserver(ChainOutcomeObserver o);
+    // MG-1228: the call identity log of every chain built after this call. Layer "call_identity" sits directly around the
+    // adapter, so each attempt that reaches it (retries, other keys and accounts included) is recorded before it is sent,
+    // and a request refused by an outer layer is not. A record that cannot be written stops the send
+    // (identity.write_failed). Empty (the default): no layer.
+    void setCallIdentityLog(std::shared_ptr<mg::ai::CallIdentityLog> log);
     // Codes: factory.adapter_config, factory.cli_entry, factory.cli_options (MG-1208), factory.consent_incomplete, factory.consent_missing, factory.accounts_local,
     // factory.adapter_null, budget.invalid_limits, isolation.invalid_limits (MG-489), factory.persistent_budget (MG-485:
     // a binding without a port; factory.persistent_audit for an MG-490 audit binding without a port). No I/O; nothing is sent.
@@ -264,6 +271,7 @@ private:
     AdapterBuilder builder_;
     std::function<void(const ChainRecord&)> observer_;
     ChainOutcomeObserver outcomeObserver_;
+    std::shared_ptr<mg::ai::CallIdentityLog> identityLog_;  // MG-1228
 };
 
 }  // namespace mg::qt
