@@ -985,6 +985,10 @@ Json wireLogTotals(const QString& path) {
                  refused = 0, uncertain = 0, replayRefused = 0;
     double charged = 0;
     std::set<std::string> resulted, dispatchedIds;
+    // MG-1141: results stopped at the output limit or the context window, by distinct result id (an appended wire log
+    // of a resumed run counts one send once), and truncated results by role label.
+    std::set<std::string> truncatedIds, contextIds;
+    std::map<std::string, std::int64_t> truncatedByRole;
     if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
         while (!f.atEnd()) {
             const QByteArray line = f.readLine().trimmed();
@@ -1008,6 +1012,13 @@ Json wireLogTotals(const QString& path) {
                 wallMs += o["wall_ms"].asInt();
                 toolCalls += o["tool_calls"].asInt();
                 charged += o["charged_usd"].asDouble();
+                const std::string stop = o["stop_reason"].asString();
+                const std::string id = o["id"].asString();
+                if (stop == "max_tokens" || stop == "length") {
+                    if (truncatedIds.insert(id).second) ++truncatedByRole[o["role"].isString() ? o["role"].asString() : std::string("unlabelled")];
+                } else if (stop == "model_context_window_exceeded") {
+                    contextIds.insert(id);
+                }
             } else if (ev == "refused") {
                 ++refused;
             } else if (ev == "uncertain_not_resent") {
@@ -1034,6 +1045,11 @@ Json wireLogTotals(const QString& path) {
     j["refused_by_cap"] = refused;
     j["uncertain_not_resent"] = uncertain;
     j["replay_refused"] = replayRefused;
+    j["results_truncated"] = static_cast<std::int64_t>(truncatedIds.size());  // MG-1141
+    j["results_context_exhausted"] = static_cast<std::int64_t>(contextIds.size());
+    Json tr = Json::object();
+    for (const auto& [k, n] : truncatedByRole) tr[k] = n;
+    j["results_truncated_by_role"] = tr;
     return j;
 }
 
@@ -6125,6 +6141,38 @@ int cmdAiSong(const Args& a) {
     Json rl = Json::array();
     for (const auto& j : *roleLoops) rl.push(j);
     out["role_loops"] = rl;  // MG-1128
+    // MG-1141: one outcome per role step; per-role truncation and fallback counts; the song is model-written only when no
+    // role fell back and every outcome came from a real model (mocks never count). Every fallback is announced once.
+    Json outcomes = Json::array();
+    Json warnings = Json::array();
+    std::map<std::string, std::int64_t> truncByRole, fbByRole;
+    std::int64_t rolesTruncated = 0, rolesFallback = 0;
+    bool allModel = !coord.roleOutcomes().empty();
+    for (const auto& o : coord.roleOutcomes()) {
+        outcomes.push(orch::roleOutcomeToJson(o));
+        if (o.truncatedResponses > 0) {
+            ++rolesTruncated;
+            ++truncByRole[o.role];
+        }
+        if (o.fallback) {
+            ++rolesFallback;
+            ++fbByRole[o.role];
+            warnings.push(Json("offline fallback (announced): role " + o.role + ": " + orch::RunLog::sanitize(o.fallbackReason)));
+        }
+        if (o.fallback || o.source != "model") allModel = false;
+    }
+    Json tbr = Json::object(), fbr = Json::object();
+    for (const auto& [k, n] : truncByRole) tbr[k] = n;
+    for (const auto& [k, n] : fbByRole) fbr[k] = n;
+    g["role_outcomes"] = outcomes;
+    g["truncated_by_role"] = tbr;
+    g["fallback_by_role"] = fbr;
+    g["roles_truncated"] = rolesTruncated;
+    g["roles_fallback"] = rolesFallback;
+    g["all_roles_answered"] = rolesFallback == 0;
+    g["all_roles_model_written"] = allModel;
+    g["fallback_announced"] = rolesFallback > 0 && static_cast<std::int64_t>(warnings.size()) == rolesFallback;
+    out["warnings"] = warnings;
     // 5. Approval of every staged proposal (the person's decision for this run), refreshed after each approval.
     std::int64_t staged = 0, approved = 0, refused = 0;
     std::map<std::string, std::int64_t> decisions;
@@ -6196,6 +6244,7 @@ int cmdAiSong(const Args& a) {
         if (!kept.mglSha.empty()) fj["plan_sha256"] = kept.mglSha;
     }
     fj["songs_folder"] = QDir(g_songs.root).relativeFilePath(g_songs.songsDir()).toStdString();  // relative: no home path
+    fj["all_roles_model_written"] = allModel;  // MG-1141
     out["final"] = fj;
     const bool ok = status != orch::SessionStatus::Failed && !cb.wire->halted;
     const int code = done(ok ? 0 : 3);

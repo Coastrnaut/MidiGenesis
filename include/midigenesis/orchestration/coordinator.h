@@ -162,6 +162,23 @@ private:
     std::size_t dropped_ = 0;
 };
 
+// MG-1141: the final provenance of one role step (one per provenance, in run order). A fallback is an offline outcome
+// that consulted a provider or carries a fallback reason; its code is the provenance code, else "invalid_answer" (the
+// role rejected an accepted answer).
+struct RoleOutcome {
+    std::string role, stage;
+    std::string source;  // model | mock | offline
+    int calls = 0;
+    bool toolLoop = false;
+    int truncatedResponses = 0;
+    std::string stopReasonRaw;
+    bool fallback = false;
+    std::string fallbackReasonCode;
+    std::string fallbackReason;
+};
+RoleOutcome roleOutcomeOf(const Provenance& p, const std::string& stage);
+Json roleOutcomeToJson(const RoleOutcome& o);
+
 enum class SessionStatus { Idle, AwaitingApproval, Completed, BudgetExhausted, Cancelled, Failed };
 std::string sessionStatusName(SessionStatus s);  // idle | awaiting_approval | completed | budget_exhausted | cancelled | failed
 
@@ -199,6 +216,7 @@ public:
     const std::vector<SessionProposal>& proposals() const { return proposals_; }
     const RunLog& log() const { return log_; }
     const SessionUsage& usage() const { return usage_; }
+    const std::vector<RoleOutcome>& roleOutcomes() const { return outcomes_; }  // MG-1141
     const SessionConfig& config() const { return config_; }
     const std::vector<std::string>& roleOrder() const { return order_; }
     std::optional<CriticReport> lastCritique() const { return critique_; }
@@ -238,6 +256,7 @@ private:
     std::optional<CriticReport> critique_;
     RunLog log_;
     SessionUsage usage_;
+    std::vector<RoleOutcome> outcomes_;  // MG-1141
     std::size_t submitted_ = 0;
 };
 

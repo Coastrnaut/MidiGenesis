@@ -42,3 +42,11 @@ target_link_libraries(plan_divergence_check PRIVATE mg_core)
 mg_apply_flags(plan_divergence_check)
 add_test(NAME core.llm_song_plan_divergence COMMAND mg_core_tests plan_divergence_check)
 set_tests_properties(core.llm_song_plan_divergence PROPERTIES PASS_REGULAR_EXPRESSION "plan_divergence_check: OK" TIMEOUT 300)
+
+# MG-1141: truncated role answers are announced fallbacks with one reason code; every provenance of a step is an
+# outcome with one `fallback` log event per fallback; no resend (scripted mock providers only).
+mg_test_program(mg_core_tests role_fallback_check core_standalone/role_fallback_check.cpp)
+target_link_libraries(role_fallback_check PRIVATE mg_mcp)
+mg_apply_flags(role_fallback_check)
+add_test(NAME core.role_fallback_outcomes COMMAND mg_core_tests role_fallback_check)
+set_tests_properties(core.role_fallback_outcomes PROPERTIES PASS_REGULAR_EXPRESSION "role_fallback_check: OK" TIMEOUT 300)
