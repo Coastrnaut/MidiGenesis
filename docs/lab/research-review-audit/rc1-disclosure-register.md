@@ -296,6 +296,38 @@ guards for E10, E15 and E59 are accepted as written. They are reading rules for 
 analyses. If a guard's check is not computed, the entry's primary gets no direction reading. They change no
 registered text.
 
+## 7. Lines added after the runs (2026-12-12)
+
+Sections 1 to 6 were written before any result and are not changed. The lines below were written after the runs, for
+RP-300, and are copied into the fill sheets. No caveat code and no direction rating changed. An entry that is not listed
+has no extra line; E02, E04, E05, E08, E47 and E50 had their sentences corrected in the sheets directly (record-trace.md
+section 1).
+
+| Entry | Line added | Source |
+|---|---|---|
+| E06 | Narrow claim: one-note changes next to a region lock are committed, and overlapping ones refused, in the tested cases. | support-validity-review.md |
+| E07 | Narrow claim: re-importing and re-exporting MidiGenesis's own MIDI files changed nothing in 50 songs. The first export was never compared with the composition. | support-validity-review.md |
+| E09 | Narrow claim: for a fixed plan, seed noise is small beside the differences between plans. It says nothing about the variance when a model writes the plan again. | support-validity-review.md |
+| E10 | Guard check not computed in this run; no direction is read from this result. | section 6 acceptance note |
+| E11 | True by construction: every candidate in a pool has the same pass value, so the rankers could not disagree on it. It is no evidence that rankers agree. | support-validity-review.md |
+| E15 | The operator log first gave the wrong reason "runner timeout"; an appended line corrects it to the bundle failure (deviation item 69). The run is over, so the register sentence is used in place of the neutral pre-run wording (rc1-fill-fixes.md). | deviation items 65, 69; rulings §172 |
+| E26 | The run is over, so the register sentence is used in place of the neutral pre-run wording (rc1-fill-fixes.md). E26 did not run, so it shows nothing about reproduction. | deviation item 54 |
+| E31 | The run is over, so the register sentence is used in place of the neutral pre-run wording (rc1-fill-fixes.md). | rc1-fill-fixes.md |
+| E32 | The run is over, so the register sentence is used in place of the neutral pre-run wording (rc1-fill-fixes.md). | rc1-fill-fixes.md |
+| E39 | Narrow claim: labels exist for three entries only (E02, E47, E50), and E02's label could not have been otherwise. | support-validity-review.md |
+| E41 | The run is over, so the register sentence is used in place of the neutral pre-run wording (rc1-fill-fixes.md). | rc1-fill-fixes.md |
+| E42 | Narrow claim: the parser gives the same answer for a paraphrase in 97% of pairs; tempo and key are also correct in all of them, length never is. | support-validity-review.md |
+| E43 | The run is over, so the register sentence is used in place of the neutral pre-run wording (rc1-fill-fixes.md). | rc1-fill-fixes.md |
+| E44 | The cause of the time-out is not established: the second attempt timed out without other load. The run recorded 481 calls; 491 is the number of the last call, which also counts ten check and analysis lines (deviation item 71). | rulings §180, §187 |
+| E46 | All 35 stage timings at 16 tracks failed with mgl.arr.too_many_tracks, in both censuses, so there is no slope. | bench-census-1.json and bench-census-2.json, 35 failures each, counted here |
+| E48 | Narrow claim: the checker labels 600 template sentences correctly. The registered sanity check failed and the stored-text stage did not run. | support-validity-review.md |
+| E49 | Use the register sentence: "E49 bounds each analysis call at 3600 s; a call that times out is counted and listed as an exclusion." None was excluded. | section 2; result.json |
+| E52 | Deviation item 67 records this not-run: the registered guard found 10 clusters and the method needs at least 12. | deviation item 67 (main c1101c723) |
+| E59 | Guard check not computed in this run; no direction is read from this result. | section 6 acceptance note |
+| E60 | The run is over, so the register sentence is used in place of the neutral pre-run wording (rc1-fill-fixes.md). | rc1-fill-fixes.md |
+| E63 | The run is over, so the register sentence is used in place of the neutral pre-run wording (rc1-fill-fixes.md). | rc1-fill-fixes.md |
+| E65 | Narrow claim: no preset request was reported as replaced by another preset, as the program itself reports it. Only 5 of 57 presets have any adherence pass. | support-validity-review.md |
+
 ## Offline RC1 start condition and execution order (research ruling, 2026-12-09 evening)
 
 Owner direction, verbatim via the PM session: "have the offline runs wait until after the paid runs". The 40 offline
