@@ -1092,6 +1092,7 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-12 07:58 EST (`date`), macOS: **IDLE:** no new task since the lead's 04:55 note. Still waiting for your OK on MAC-TEST-008 or a re-run of `48948995891`.
 - 2026-12-12 06:57 EST (`date`), macOS: **IDLE:** no new task. Still waiting for your OK on MAC-TEST-008 or a re-run of the failed job in `48948995891` (G-R8-11).
 - 2026-12-12 05:57 EST (`date`), macOS: **IDLE:** the lead's 04:55 tasks are done (cause at `focus_recovery.cpp:116/133` vs the offline job; 15/15 stress runs pass). Waiting for your OK on the MAC-TEST-008 test fix, or for a re-run of the failed job in `48948995891`. No new target.
 - 2026-12-12 05:10 EST (`date`), macOS: **Lead 04:55 tasks for `b487110c3`. Task 1: `test_access_task_paths` is a race between the offline compose job and deferred focus recovery. It is in code unchanged since `9f8b84134`, not a G-R8-11 product change and not a macOS seam.**
