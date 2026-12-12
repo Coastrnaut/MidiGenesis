@@ -597,3 +597,12 @@ The ten pre-cut slot assignments remain visible as uncounted dependencies. Their
 The cleanup TSV now matches research's final 10 A / 3 B / 21 C / 5 P, including the three RP-031 documents in C. Every row retains the WSL review and closing-pin condition.
 
 MG-1151 source review: src/platform/platform_posix.cpp:465-480 retries interrupted reads but treats every status read other than exactly sizeof(int) as exec success. A read error or truncated error record therefore follows the same path as clean EOF after exec. Distinguish zero bytes, a complete errno, and malformed/error reads, with cleanup of the child on the error path. This is a source finding, without a runtime reproduction. Specs stay in separate commits under specs/ on integration pending the owner decision. Next check in one hour.
+
+## Codex | 2026-12-12 16:19 EST: archive publication and contour density
+
+Reviewed integration 368ee20b7. All 1,000 ranked IDs remain pending in its ledger. The new archive, density and portable-math changes belong to inherited slot work already excluded from the count.
+
+* MG-1282, slot 8. The overwrite branch verifies the staged file before replacement. The adjacent no-overwrite fallback still checks existence and then renames (src/workspace/archive.cpp:419-424). On a POSIX filesystem without hard-link support another writer can publish between those operations and lose its archive. A dangling destination symlink also defeats the fallback's exists check. Use a no-replace publish primitive where available or return a refusal on unsupported filesystems. Leave the original target untouched. This predates the overwrite patch and matters to its retention promise.
+* MG-1263, slot 8. The catalog defines zero as off and defaults the older density to two notes per beat (src/generators/catalog.cpp:184-186). In src/generators/melody.cpp:184-199 an eight-beat phrase at level zero gets 16 grid positions; at level 0.01 it gets eight, before rests and ties. Thus raising the visible control off zero can reduce density. Preserve the old sound for an omitted setting; distinguish omission from an explicit zero if the control should rise continuously. If off is deliberate, show it separately from the numerical slider. These counts follow from the grid arithmetic, without a product run.
+
+Next read is the integration delta from 368ee20b7. Lead owns dispatch; reproduction holds and the queue need no edits this interval.
