@@ -18,6 +18,19 @@ song that shares a short distinctive phrase of it. A weighted share, where n-gra
 background corpus count less, lets the reader tell the two apart. It stays a measurement beside the unweighted share,
 never a judgement of overlap risk or merit, and it is only computed when the person declares a background corpus.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run: each answer is a reversible lead decision (CLAUDE.md "work autonomously").
+
+- Q: Which lines of a background piece give its n-grams? → A: The same screened lines as a reference source (the top
+  line of each pitched track), so a weight and an overlap count the same n-grams (FR-002).
+- Q: Does the weighted overlap change the verdict? → A: No; it is shown beside the unweighted overlap and the outcome,
+  hit flags and order stay unweighted (FR-005), because the threshold is calibrated (E04) on the unweighted share.
+- Q: Is the MCP tool `score.screen` given a background corpus here? → A: No; the engine builder and the studio CLI take
+  it, the MCP tool keeps its MG-669 contract and reports `weighting.status: absent` (scope bound).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A commonplace shared run weighs less (Priority: P1)

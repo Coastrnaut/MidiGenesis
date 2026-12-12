@@ -207,8 +207,8 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
         }
         Json entries = Json::array();
         std::set<std::string> hitNames;
-        for (const auto& src : sources) {
-            const Composition ref = referenceSong(src);
+        for (const auto& source : sources) {
+            const Composition ref = referenceSong(source);
             for (std::size_t k = 0; k < cand.size(); ++k) {
                 auto set = representation(ref, reprs[k], 0, all);
                 if (!set.ok()) return Result<Json>::fail(set.error().code, set.error().message);
@@ -216,7 +216,7 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
                 if (!cmp.ok()) return Result<Json>::fail(cmp.error().code, cmp.error().message);
                 const ReprComparison& c = cmp.value();
                 Json e = Json::object();
-                e["source"] = src.label;
+                e["source"] = source.label;
                 e["representation"] = simReprName(reprs[k]);
                 e["rhythm"] = rhythmOf(reprs[k]);
                 e["transposition"] = "invariant";
