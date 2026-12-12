@@ -10,3 +10,4 @@ RP-462	pending	All three checks run by hand and pass at the current commit; step
 RP-650	pending	Register is reproducible, header present, 55 links spot-checked; 98 verdicts and 189 titles are still cut	integrate.py change (no cut text, commit in the header), then a rebuild
 RP-659	done	Both figures re-read in the source with denominator and locator: 108 of 536 (one attempt) vs 6.90% of 536 (three attempts), Table 4 page 6; 8,886 of 9,043 bars, Sec 4.1 page 9	Nothing; one note wording is proposed
 RP-735	pending	Nine defects checked: music_domain values and the code statements are right now, version is missing on 7 links, the matcher and search-client faults remain	Tool changes with the six planted fixtures, and the register field check (engineering)
+RP-272	done	Both register entries carry findings, and the numbers match the archived papers	Nothing; one out-of-date sentence in the related-work draft is proposed
