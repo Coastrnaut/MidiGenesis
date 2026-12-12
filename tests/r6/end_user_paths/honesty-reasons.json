@@ -206,6 +206,7 @@
         "studio_action_audit.cmake",
         "studio_baseline_smoke.cmake",
         "studio_engine_mode.cmake",
+        "studio_export_ai_provenance.cmake",
         "studio_seams_block.cmake",
         "task_success_smoke.cmake",
         "temp_leak.cmake",

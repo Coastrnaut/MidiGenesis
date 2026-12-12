@@ -243,8 +243,8 @@ Result<Json> cmdExport(Invocation& inv) {
         Json a = Json::object();
         a["requested"] = true;
         a["marked"] = aiMark.has_value();
-        a["text"] = aiMark ? Json(aiMark->text()) : Json();
-        a["reason"] = aiMark ? Json() : Json(std::string("no_model_written_version"));
+        if (aiMark) a["text"] = aiMark->text();
+        else a["reason"] = std::string("no_model_written_version");
         manifest["ai_provenance"] = a;
     }
     auto m = writeManifest(inv, dir.value(), manifestName, manifest);
@@ -797,9 +797,10 @@ CatalogInfo exportCatalog() {
         "manifest": {"type": "object", "required": ["name", "bytes", "sha256"], "properties": {"name": {"type": "string"},
             "bytes": {"type": "integer", "minimum": 0}, "sha256": {"type": "string"}}},
         "engine_version": {"type": "string"}, "written": {"type": "boolean"},
-        "ai_provenance": {"type": "object", "required": ["requested", "marked", "text", "reason"], "properties": {
-            "requested": {"type": "boolean"}, "marked": {"type": "boolean"}, "text": {"description": "the mark text, or null when none was written"},
-            "reason": {"description": "no_model_written_version when no mark was written, else null"}}}}})js",
+        "ai_provenance": {"type": "object", "required": ["requested", "marked"], "properties": {
+            "requested": {"type": "boolean"}, "marked": {"type": "boolean"},
+            "text": {"type": "string", "description": "the mark text (present only when a mark was written)"},
+            "reason": {"type": "string", "enum": ["no_model_written_version"], "description": "why no mark was written (present only when none was)"}}}}})js",
                              {{"@REV@", kRevisionSchema}, {"@FILES@", kFilesSchema}})
                             .c_str());
     c.outcomes = {"exported"};

@@ -95,7 +95,9 @@ int checkPreservedGoldens() {
     CHECK(b.ok());
     std::printf("golden plain=%s song=%s tempos=%zu\n", sha256Hex(a->xml).c_str(), sha256Hex(b->xml).c_str(), song->timeMap.tempos().size());
     // Version change (MG-1266/MG-1269, 2026-12-12): every score now carries dynamics marks from the velocities and the
-    // song's drum track as a percussion part, so both pins moved (were 271eb344... and 0ae296c5...).
+    // song's drum track as a percussion part, so both pins moved. Previous version (kept for the record):
+    // plain=271eb3444c7c61178afeba77611e61e10627495b814112e0bed605d5fe570d7c
+    // song=0ae296c5b6b7a53909935e11da7fc8a3ae7f22826a8d7493fa914494167c9ff7
     CHECK(sha256Hex(a->xml) == "a3f10218dc3656c6fe2881f8d453551bf45256f7869aff00167e4c2eb4fedc37");
     CHECK(sha256Hex(b->xml) == "50938f51964b9dc67783ac89df17b59d29dc573bdf862fb57a962feb34491ad8");
     return 0;
