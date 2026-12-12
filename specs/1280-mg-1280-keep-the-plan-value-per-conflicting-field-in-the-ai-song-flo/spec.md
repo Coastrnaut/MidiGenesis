@@ -90,8 +90,8 @@ so for each conflicting field, with the source "default".
 
 ### Edge Cases
 
-- The flow reopened at review (from the saved work): the conflicts are read from the stored proposal and the choices
-  are shown again, off.
+- The flow reopened at review (from the saved work): when the stored proposal is shown again, its conflicts are shown
+  again with every choice off (a choice is not remembered across a reopen).
 - An offline fallback plan: it follows the brief, so normally no conflict is shown.
 - A plan value that cannot be applied: the decision is `brief_kept` with source `invalid_plan_value` (planner rule).
 - FC-039 (owner): the plan prompt is unchanged; tempo and metre the brief does not state are not added to it.
@@ -108,6 +108,8 @@ so for each conflicting field, with the source "default".
   value for every other conflicting field.
 - **FR-003**: The adoption record MUST list, for every conflict, field, brief value, plan value, decision and source
   (`accept_plan_value` for a chosen field, `default` otherwise).
+- **FR-004a**: After approval the status line MUST name each conflicting field with the value used and whether it
+  came from the plan (chosen) or the brief (kept).
 - **FR-004**: The choices MUST be cleared after approval or when a new plan is shown.
 - **FR-005**: Nothing is sent to a provider by showing or changing a choice; the plan prompt is unchanged (FC-039).
 - **FR-006**: Tests are offline: an offscreen studio window and a scripted mock provider.
