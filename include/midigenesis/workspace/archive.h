@@ -23,6 +23,7 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -86,6 +87,7 @@ struct ArchiveRequest {
     // MG-1282: true replaces an existing archive file, but only in the last step, after the new archive was written
     // beside it and read back; on every failure before that, and on a crash, the old file is left as it was.
     bool replace = false;
+    platform::SaveOptions replaceOptions;  // test switches of the replace step (platform::replaceFile); no product caller
     ArchiveTranscripts transcripts = ArchiveTranscripts::Excluded;
     ArchiveLocalDrafts localDrafts = ArchiveLocalDrafts::Excluded;  // MG-624
     bool renders = true;  // MG-676: data-only renders of every branch head (false: the MG-353 layout exactly)
@@ -107,8 +109,10 @@ struct ArchiveReport {
 // MG-1282/1283: on Windows an export whose deepest path would reach 259 characters is refused before anything is
 // written.
 inline constexpr const char* kArchivePathTooLong = "ws.archive.path_too_long";
+// MG-1282: the archive was replaced and is complete, but its folder could not be flushed to the device.
+inline constexpr const char* kArchiveFolderFlush = "ws.archive.folder_flush";
 // Errors: ws.archive.target, ws.archive.exists, ws.archive.asset, ws.archive.io, ws.archive.path_too_long,
-// ws.archive.too_large, the MG-347
+// ws.archive.folder_flush, ws.archive.too_large, the MG-347
 // backup errors, the inspectArchive errors. Messages carry no absolute paths.
 Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& request, const StoreOpener& open);
 

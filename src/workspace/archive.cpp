@@ -409,10 +409,11 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
     if (!whole.ok()) return R::fail("ws.archive.io", "the written archive cannot be read back");
     if (request.replace) {
         // MG-1282: one replace step, the first that touches an existing archive.
-        if (auto s = platform::replaceFile(partial, target); !s.ok())
-            return R::fail("ws.archive.io", s.error().code == "io.folder_flush"
-                                                ? "the archive was replaced, but its folder could not be flushed to the device"
-                                                : "the archive could not be given its name; an existing archive was not changed");
+        if (auto s = platform::replaceFile(partial, target, request.replaceOptions); !s.ok()) {
+            // The message of replaceFile names no path and ends with the system's reason.
+            if (s.error().code == "io.folder_flush") return R::fail(kArchiveFolderFlush, "the archive is in place (" + s.error().message + ")");
+            return R::fail("ws.archive.io", "the archive could not be given its name; an existing archive was not changed (" + s.error().message + ")");
+        }
     } else {
         // Publish without replacing: a hard link fails when the name exists; where links are unsupported, rename after a
         // fresh existence check.
