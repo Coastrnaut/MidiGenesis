@@ -1,131 +1,109 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Optional novelty guard in gate and ranking
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1230-1257-ranking-auto`
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-1256: The revision gate and ranking may use an optional novelty/surprise guard, reported beside band deviation for each kept candidate. AC-1: studio auto result lists a novelty value per kept candidate and whether it decided selection [pass: planted pool with one novel candidate of equal constraint satisfaction / fail: band-centred selection with no novelty value]. Source group PG-32 (product, autonomy loop); source key G-09. Nearest: MG-764 (pass); development.novelty_ratio metric exists."
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Novelty breaks a tie between equally satisfying candidates (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person runs `studio auto run ... --novelty-guard on`. When the autonomous loop's archive selector (MG-764) compares
+candidates that satisfy the same number of hard checks with the same guard violations and the same Chebyshev
+deviation, it prefers the one with the higher novelty value (the registered metric `development.novelty_ratio`: the
+share of four-interval figures heard for the first time) instead of keeping the band-centred incumbent by default.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: without it two equally valid songs are decided by revision order only, and the loop drifts to
+the most repetitive, band-centred song.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: CTest `core.r8_auto_novelty_guard` builds a planted pool (the current song and one novel pool
+candidate with equal hard-check results) and runs the archive selector with the guard on and off.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted pool where the current song and a pool candidate have equal satisfied checks, guard violations
+   and Chebyshev deviation, and the pool candidate has the higher novelty, **When** the selector runs with the novelty
+   guard on, **Then** the pool candidate is staged with reason `better_novelty`, and every kept archive entry lists its
+   novelty value and `novelty_decided` true for the entry whose place was decided by novelty.
+2. **Given** the same pool with the guard off (the default), **When** the selector runs, **Then** the current song is
+   kept (reason `not_better`) and no novelty value is reported (MG-764 behaviour; planted failure for the guard check:
+   the check asserting a novelty-decided selection fails on this run).
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - The studio auto result lists novelty per kept candidate (Priority: P1)
 
-[Describe this user journey in plain language]
+With `--novelty-guard on`, the `studio auto run` result has an `archive` list: one row per kept archive candidate with
+its revision, satisfied/total hard checks, Chebyshev deviation, novelty value (null when unknown) and
+`novelty_decided`, plus `novelty_guard: "on"` and `selection_decided_by_novelty` (true when any stage in the run was
+chosen by novelty).
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: the AC names the studio result; agents read it headlessly.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: CTest `cli.r8_auto_novelty_guard` runs `studio auto run` offline on the frozen song with
+`--novelty-guard on`, `off`, absent and an invalid value.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a project and the frozen song, **When** `studio auto run --provider offline --plan SONG --novelty-guard on`
+   runs, **Then** exit 0 and `result.archive` has at least one row, each with a `novelty` key and a boolean
+   `novelty_decided`, and `result.novelty_guard` is `on`.
+2. **Given** the same run without the flag, **When** it runs, **Then** the result has no `archive`, `novelty_guard` or
+   `selection_decided_by_novelty` key (the result is as before).
+3. **Given** `--novelty-guard maybe`, **When** it runs, **Then** exit 2 with `studio.usage.novelty_guard` and nothing is
+   written.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Novelty unknown (fewer than 5 intervals in the melody line): reported null; an unknown novelty never wins a tie
+  against a known one, and two unknowns fall back to the MG-764 order (incumbent, then revision).
+- The guard never overrides the hard-check order: more satisfied checks, fewer guard violations or a lower Chebyshev
+  deviation still win regardless of novelty.
+- The recurrence guard and near-duplicate rejection (MG-764) run before novelty and are unchanged.
+- Greedy arm and other selectors: the flag applies to the archive selector of the `loop` arm only; other arms ignore it
+  and still report `novelty_guard`.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The archive selector MUST accept an optional novelty guard setting, off by default.
+- **FR-002**: With the guard on, candidates with an equal loop objective (satisfied hard checks, guard violations,
+  Chebyshev deviation) MUST be ordered by novelty descending (known before unknown) before the incumbent and revision
+  tie-breaks.
+- **FR-003**: With the guard on, a pool candidate with an equal objective and strictly higher known novelty than the
+  current song MUST be staged, with selection reason `better_novelty`.
+- **FR-004**: With the guard on, every kept archive entry MUST report its novelty value (or null) and whether novelty
+  decided its place (`novelty_decided`).
+- **FR-005**: `studio auto run` MUST accept `--novelty-guard on|off` (absent = off) and, when given, add `archive`,
+  `novelty_guard` and `selection_decided_by_novelty` to the result; other values exit 2 `studio.usage.novelty_guard`.
+- **FR-006**: With the guard off or absent, the archive order, selection, archive JSON and the studio result MUST be
+  unchanged (MG-764 and MG-767 checks unchanged).
+- **FR-007**: Novelty is the registered metric `development.novelty_ratio` read from the candidate song; it is reported
+  as a measurement, never called musical quality.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Archive settings**: gains the novelty guard flag.
+- **Archive entry**: gains novelty (optional number) and novelty_decided (boolean), serialised only with the guard on.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: On the planted pool, the guard-on run stages the novel candidate (1 of 1) and the guard-off run keeps the
+  current song.
+- **SC-002**: 100% of kept archive entries in guard-on results carry a novelty key and a novelty_decided flag.
+- **SC-003**: MG-764 (`core.r6_auto_select_*`) and MG-767 (`cli.r6_auto_*`) checks pass unchanged.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- "Revision gate" here is the loop's select step (the MG-764 archive after the MG-758 re-check); the re-check itself is
+  unchanged.
+- "Band deviation" is reported by the loop as the Chebyshev worst shortfall (MG-761 objective); novelty is listed beside
+  it.
+- Offline and mock only; no provider contact.
