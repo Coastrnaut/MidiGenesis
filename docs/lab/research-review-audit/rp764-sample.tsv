@@ -1,0 +1,46 @@
+reason	link_index	work_key	short_title
+C02-R1	30	arxiv:2510.05881	Segment-Factorized Full-Song Generation on Symbolic Piano Music
+C02-R1	28	doi:10.1109/icassp49357.2023.10095098	Compose & Embellish: Well-Structured Piano Performance Generation via A Two-Stage Approach
+C02-R2	35	doi:10.1007/978-3-031-90167-6_1	Yin-Yang: Developing Motifs with Long-Term Structure and Controllability
+C02-R2	34	doi:10.1109/taffc.2017.2737984	MorpheuS: Generating Structured Music with Constrained Patterns and Tension
+C02-R3	39	arxiv:2209.00182	What is missing in deep music generation? A study of repetition and structure in popular m
+C02-R3	40	doi:10.5281/zenodo.4245421	Rule mining for local boundary detection in melodies
+C02-R4	45	doi:10.1162/tacl_a_00713	When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of
+C02-R4	50	doi:10.31224/7995	Executable but Wrong: Verifier-Grounded Contracts and Counterexamples for LLM-Generated Mu
+C03-R1	51	doi:10.1613/jair.3908	AI Methods in Algorithmic Composition: A Comprehensive Survey
+C03-R1	55	doi:10.5281/zenodo.849479	A Grammatical Approach to Automatic Improvisation
+C03-R2	59	doi:10.1109/taffc.2017.2737984	MorpheuS: Generating Structured Music with Constrained Patterns and Tension
+C03-R2	62	doi:10.5281/zenodo.851176	Form-Aware, Real-Time Adaptive Music Generation For Interactive Experiences
+C03-R3	65	doi:10.1145/3830435.3830954	Prismriver: Formalization of Music Theory and Algorithmic Composition in Lean 4
+C03-R3	64	doi:10.48550/arxiv.2609.23665	Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symboli
+C03-R4	71	arxiv:2606.20536	The FID Lottery: Quantifying Hidden Randomness in Generative-Model Evaluation
+C03-R4	68	doi:10.1609/aaai.v32i1.11694	Deep Reinforcement Learning That Matters
+C04-R1	80	doi:10.1145/3313831.3376739	Novice-AI Music Co-Creation via AI-Steering Tools for Deep Generative Models
+C04-R1	77	doi:10.18653/v1/2024.naacl-long.15	Unleashing the Emergent Cognitive Synergy in Large Language Models: A Task-Solving Agent t
+C04-R2	82	doi:10.1145/3672459	Self-collaboration Code Generation via ChatGPT
+C04-R2	84	doi:10.18653/v1/2024.acl-long.269	MapCoder: Multi-Agent Code Generation for Competitive Problem Solving
+C04-R3	89	arxiv:2306.09896	Is Self-Repair a Silver Bullet for Code Generation?
+C04-R3	91	arxiv:2407.00215	LLM Critics Help Catch LLM Bugs
+C04-R4	99	arxiv:2601.13295	CooperBench: Why Coding Agents Cannot be Your Teammates Yet
+C04-R4	96	doi:10.1109/tse.2013.28	Early Detection of Collaboration Conflicts and Risks
+C05-R1	101	arxiv:2305.11738	CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing
+C05-R1	104	doi:10.1145/3689728	Statically Contextualizing Large Language Models with Typed Holes
+C05-R2	105	arxiv:2405.15793	SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering
+C05-R2	108	arxiv:2609.38257	How Should Diffusion Language Models Edit Code?
+C05-R3	115	arxiv:2611.10063	Done Is Not Correct: Measuring Silent Failures and Self-Verification Calibration When LLM 
+C05-R3	114	doi:10.31224/7995	Executable but Wrong: Verifier-Grounded Contracts and Counterexamples for LLM-Generated Mu
+C05-R4	121	arxiv:2608.25920	Repair or Resample? Rethinking Failure Debugging in LLM Multi-Agent Systems
+C05-R4	119	doi:10.1145/3491102.3517582	AI Chains: Transparent and Controllable Human-AI Interaction by Chaining Large Language Mo
+C06-R1	124	arxiv:2304.05128	Teaching Large Language Models to Self-Debug
+C06-R1	125	doi:10.31224/7995	Executable but Wrong: Verifier-Grounded Contracts and Counterexamples for LLM-Generated Mu
+C06-R2	133	doi:10.18653/v1/2023.acl-long.910	RARR: Researching and Revising What Language Models Say, Using Language Models
+C06-R2	127	doi:10.18653/v1/2024.findings-acl.826	LLMs cannot find reasoning errors, but can correct them given the error location
+C06-R3	138	arxiv:2303.17651	Self-Refine: Iterative Refinement with Self-Feedback
+C06-R3	137	arxiv:2305.11738	CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing
+C06-R4	154	arxiv:2510.20270	ImpossibleBench: Measuring LLMs' Propensity of Exploiting Test Cases
+C06-R4	147	doi:10.1162/tacl_a_00713	When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of
+C07-R1	158	doi:10.1016/j.softx.2026.103158	SeraEdit: Scoped and validated language-guided MusicXML editing
+C07-R1	156	doi:10.1145/223784.223785	A critique of ANSI SQL isolation levels
+C07-R2	161	doi:10.1145/289.291	Principles of transaction-oriented database recovery
+C07-R2	160	url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf	The Transaction Concept: Virtues and Limitations
+C07-R3	167	doi:10.1145/192844.193011	Real time groupware as a distributed system: concurrency control and its effect on the int
