@@ -11,6 +11,17 @@ form); at commit a context-stale proposal is flagged or refused with the changed
 on rev 3, chords rewritten in rev 4: refused (or flagged) naming the changed bars. AC-2: bass proposal based on rev 3,
 rev 4 renamed another track only: no finding."
 
+## Clarifications
+
+### Session 2026-12-12
+
+Resolved by the agent with reversible defaults (no owner question, per the standing autonomy rule):
+
+- Q: Should a context-stale proposal be flagged and committed, or refused? → A: Refused with `ws.proposal.context_stale` naming the bars (the conservative of the two options the acceptance row allows).
+- Q: How is a note "inside the proposal's bars" decided? → A: By its start tick in [scope begin, scope end); the same rule as the MG-1059 scope check.
+- Q: When does a chord count as changed? → A: When the chord events overlapping a bar differ in start, length, symbol, root, pitch classes or bass between the base and the head; the bar is reported 1-based.
+- Q: Which tracks are in the read set by default? → A: Only the proposal's own scope tracks (as `scope`); a caller may add other tracks it read (reported as `track`).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A proposal knows what it read (Priority: P1)
