@@ -106502,9 +106502,1625 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1225",
+      "name": "Opt-in AI provenance mark in SMF and MusicXML exports",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1225-opt-in-ai-provenance-mark-in-smf-and-musicxml-exports",
+      "spec_path": "specs/1225-mg-1225-opt-in-ai-provenance-mark-in-smf-and-musicxml-exports",
+      "scope": "An opt-in export setting writes an AI-involvement and provenance mark (models used, app version, revision token) into the exported SMF (text or copyright meta event) and MusicXML (identification/miscellaneous), and the export report lists it. Source group PG-01 (owner, export); source keys: CX015-0539; P3-07; codex-wave-010:244; R-IDEA-22002; CX013-0339 (existing child b, linked). Nearest: MG-830, MG-101, MG-102, MG-471 (all pass). Start: owner-start",
+      "acceptance": "AC-1: With the setting on, a song with a Claude-written part exports a .mid whose conductor track holds one text (0x01) or copyright (0x02) event naming AI involvement, provider/model label and revision token. [pass: fixture song with one agent:composer revision carrying model label \"claude-x\" / fail: planted exporter that writes the mark only into export_report.json] | AC-2: With the setting on, score.musicxml carries the same mark under identification/miscellaneous. [pass: same fixture / fail: mark written to MIDI only] | AC-3: With the setting off (default) the .mid and .musicxml bytes equal the current golden exports. [pass: existing export goldens / fail: exporter that always writes the mark] | AC-4: A song with no model-written revision carries no AI mark (owner choice: opt-in, off by default); never marked as AI. [pass: user-only fixture song / fail: exporter that marks every song as AI-made] | AC-5: The mark survives an SMF read-back by MidiGenesis's own reader (read-back keeps the event bytes). [pass: export then import / fail: reader that drops 0x01/0x02 events]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:09:33+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: PG-01 \"Opt-in, off by default (Recommended)\": songs with no model-written part are never marked as AI. Backlog only: nothing built; not started until the owner starts it. Source PG-01 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-830, MG-101, MG-102, MG-471 (all pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1226",
+      "name": "Lock override records the real actor",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1226-lock-override-records-the-real-actor",
+      "spec_path": "specs/1226-mg-1226-lock-override-records-the-real-actor",
+      "scope": "A script or model driving the CLI (studio, midigenesis_ws) cannot clear a lock as the person: refused, or recorded with its real actor; a lock_change cannot also edit the unlocked material in the same commit. Source group PG-02 (owner, workspace locks); source keys: CX014-0270; G-10; CX014-0269; CX008-0253. Nearest: RP-179 C07-R3 chore (afc556e49, no MG id); MG-332, MG-662 (pass) dissent. Start: owner-start",
+      "acceptance": "AC-1: A lock clear and an edit of the locked unit in one commit is REFUSED unless the actual acting person is permitted to unlock. [pass: the combined commit from an actor not permitted to unlock is refused with nothing written, and from a permitted person is accepted / fail: planted implementation that atomically accepts that combined commit] | AC-2: Record the real actor: the record shows whether a person or a model/script cleared the lock, never user:lock-override for every caller. [pass: lock clears from an interactive person, a scripted non-interactive session and an agent session record those actors / fail: recorder that writes user:lock-override for every caller] | AC-3: The --allow-lock-override flag keeps working. [pass: existing workspace_service_check and studio_edit_core_check fixtures / fail: flag removed or refused]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:09:41+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: PG-02 \"Record the real actor (Recommended)\": the --allow-lock-override flag keeps working, and the record shows whether a person or a model/script cleared the lock. Backlog only: nothing built; not started until the owner starts it. Source PG-02 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest RP-179 C07-R3 chore (afc556e49, no MG id); MG-332, MG-662 (pass) dissent."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1227",
+      "name": "Statistics-only content scope for remote role tools",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1227-statistics-only-content-scope-for-remote-role-tools",
+      "spec_path": "specs/1227-mg-1227-statistics-only-content-scope-for-remote-role-tools",
+      "scope": "A musician starting a tool-using remote role task can choose a content scope \"statistics only\"; then song.notes is not offered (or returns no note events) and the privacy summary says so. Source group PG-03 (product, AI privacy); source keys: CX015-0484; CX015-0481; CX015-0482; CX015-0488. Nearest: MG-611, MG-660 (pass). Start: owner-start",
+      "acceptance": "AC-1: With scope statistics-only, the tool list sent to the provider has no song.notes entry. [pass: mock provider records the offered tool list / fail: implementation that hides the tool in the UI only] | AC-2: With scope statistics-only, a song.notes call that reaches the tool loop returns a refusal with no note events. [pass: scripted mock calling song.notes / fail: tool returning notes with a redacted title] | AC-3: The privacy summary shown before sending states the scope. [pass: summary text golden / fail: summary unchanged] | AC-4: Literal-notes scope (default) offers song.notes as today; existing goldens unchanged. [pass: current role tool goldens / fail: scope default flipped]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:09:49+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-03 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-611, MG-660 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1228",
+      "name": "Persist resolved sampler values and runtime identity per provider call",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1228-persist-resolved-sampler-values-and-runtime-identity-per-pro",
+      "spec_path": "specs/1228-mg-1228-persist-resolved-sampler-values-and-runtime-identity-per-pro",
+      "scope": "Per provider call, persist the resolved sampler values actually sent (temperature, top_p, top_k, max tokens, or not_sent) and the local runtime identity (weights sha256 or server-reported hash, runtime name and version, else unavailable). Source group PG-04 (product, AI audit); source keys: CX015-0491; P3-10; CX013-0338; codex-wave-009:480 (kept b); R-IDEA-20900; R-IDEA-22063. Nearest: MG-1155 (pending) via AM-1155-DISPATCH (cluster-drafts/drafts-007.md); MG-657, MG-677 (pass). Start: owner-start",
+      "acceptance": "AC-1: Read back after the defaults change: run 1's stored record, read after run 2, still gives its own sampler values (requested or provider_default) and runtime version; run 2's record gives the new values. [pass: dispatch-mock fixture of drafts-007 AM-1155-DISPATCH / fail: record that fills sampler values from the current defaults at read time] | AC-2: A change to exactly one of temperature, top_p, top_k, seed, weights sha256, runtime name or runtime version changes that field alone; the weights sha256 equals the test's sha256 of the planted file. [pass: 7 single-field variants / fail: record that hashes all values into one field] | AC-3: A value that is not available is recorded as unavailable with a reason, never omitted, empty or a current default. [pass: cloud-style mock / fail: omitted or empty field] | AC-4: The values are persisted before the mock send, with no credential and no prompt text, and the spy counts 0 real sends. [pass: dispatch-mock / fail: writer that records after the response or copies the prompt]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:09:57+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-04 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-1155 (pending) via AM-1155-DISPATCH (cluster-drafts/drafts-007.md); MG-657, MG-677 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1229",
+      "name": "Notation-reader import check of the package MusicXML",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1229-notation-reader-import-check-of-the-package-musicxml",
+      "spec_path": "specs/1229-mg-1229-notation-reader-import-check-of-the-package-musicxml",
+      "scope": "A scripted notation-reader import of the package score.musicxml (owner tool outside CTest, like MG-865) compares read-back tempo map, keys, chord notes and durations with export_report.json; every difference is a listed drop or a reported reader loss. Source group PG-05 (product, export); source keys: CX014-0274; CX014-0276. Nearest: MG-1090, MG-648, MG-774, MG-865 (MG-648/774/865 pass, MG-1090 pending). Start: owner-start",
+      "acceptance": "AC-1: The runner reads score.musicxml with a named third-party reader and writes a comparison JSON with one row per tempo, key, chord note and duration. [pass: package exported from a dev fixture with a tempo change and unequal chord durations / fail: runner that compares the export with itself] | AC-2: Every difference row is classed listed_drop (matches an export_report drop) or reader_loss; an unclassed difference fails. [pass: same fixture / fail: planted export that silently shifts one note duration] | AC-3: The runner is an owner tool outside CTest and never runs in the gate. [pass: CMake script check / fail: runner registered as a CTest test]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:10:06+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-05 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-1090, MG-648, MG-774, MG-865 (MG-648/774/865 pass, MG-1090 pending)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1230",
+      "name": "Chebyshev and sweep rankers respect weak dominance",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1230-chebyshev-and-sweep-rankers-respect-weak-dominance",
+      "spec_path": "specs/1230-mg-1230-chebyshev-and-sweep-rankers-respect-weak-dominance",
+      "scope": "The chebyshev and sweep rankers never place a candidate above another candidate that weakly dominates it. Source group PG-06 (product, ranking); source keys: CX015-0512. Nearest: MG-647 (pass); E11 run MG-782. Start: owner-start",
+      "acceptance": "AC-1: Pool A=(0.5,0.9), B=(0.5,0.5), equal weights, ids B<A: --ranker chebyshev ranks A first. [pass: two-candidate planted pool / fail: current tie-break (count, then id)] | AC-2: Same pool: every sweep weight vector orders A ahead of B, and the sweep winner is A. [pass: same pool, sweep-steps 4 / fail: sweep using the current chebyshevOrder] | AC-3: A pool with no dominance relation keeps its current order (goldens of MG-647 unchanged). [pass: MG-647 fixtures / fail: augmentation weight large enough to reorder non-dominated candidates]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:10:12+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-06 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-647 (pass); E11 run MG-782."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1231",
+      "name": "Diversity archive tested on planted near-copies",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1231-diversity-archive-tested-on-planted-near-copies",
+      "spec_path": "specs/1231-mg-1231-diversity-archive-tested-on-planted-near-copies",
+      "scope": "The ranking diversity archive is tested on a planted set of near-copies (transposition, jitter, re-voicing) and musically distinct candidates with nearly equal objective vectors, with per-class keep/drop rates, and its explanation states when two candidates were merged only because their objective vectors are close. Source group PG-07 (product, ranking); source keys: CX015-0513. Nearest: MG-274 (pass). Start: owner-start",
+      "acceptance": "AC-1: A melody and its inversion with equal objective vectors are both reported, and the explanation names objective-vector closeness as the merge reason when one is dropped. [pass: planted pair / fail: archive explanation that omits the reason] | AC-2: A transposed copy with an equal objective vector is reported as a near-copy drop. [pass: planted pair / fail: filter that keeps both silently]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:10:18+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-07 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-274 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1232",
+      "name": "Shortlist near-duplicate filter per-class keep and drop rates",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1232-shortlist-near-duplicate-filter-per-class-keep-and-drop-rate",
+      "spec_path": "specs/1232-mg-1232-shortlist-near-duplicate-filter-per-class-keep-and-drop-rate",
+      "scope": "The discovery-lab semantic near-duplicate filter (shortlist) is tested on the same planted classes and reports per-class keep/drop rates. Source group PG-08 (product, discovery lab); source keys: CX015-0513. Nearest: MG-253, MG-255 (pass); MG-792 calibrates only the album detector. Start: owner-start",
+      "acceptance": "AC-1: On the planted set, the shortlist report gives keep/drop counts per class (near-copy, distinct). [pass: planted set shared with PG-07 / fail: report with one total only] | AC-2: Near-copies by transposition are dropped and the inversion pair is kept, or the report states the failure. [pass: same set / fail: threshold that drops everything]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:10:24+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-08 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-253, MG-255 (pass); MG-792 calibrates only the album detector."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1233",
+      "name": "Groove descriptors with a shuffled-pairing baseline",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1233-groove-descriptors-with-a-shuffled-pairing-baseline",
+      "spec_path": "specs/1233-mg-1233-groove-descriptors-with-a-shuffled-pairing-baseline",
+      "scope": "Every MG-264 cross-track groove descriptor is reported with a seeded shuffled-pairing baseline and a style reference value where one exists. Source group PG-09 (product, analysis metrics); source keys: P3-01; CX015-0522. Nearest: MG-264 (pass). Start: owner-start",
+      "acceptance": "AC-1: analyze --json gives value, shuffled_baseline and reference fields for groove.kick_bass_alignment. [pass: dev fixture with kick and bass / fail: value only] | AC-2: The shuffled baseline is reproducible for a fixed seed and differs from the value on a locked-groove fixture. [pass: four-on-the-floor fixture / fail: baseline equal to the value by construction]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:10:29+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-09 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-264 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1234",
+      "name": "Album cross-track motif link rate with a chance baseline",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1234-album-cross-track-motif-link-rate-with-a-chance-baseline",
+      "spec_path": "specs/1234-mg-1234-album-cross-track-motif-link-rate-with-a-chance-baseline",
+      "scope": "A studio command reports the held-out cross-track motif link rate of an album over all-voice fingerprints with its chance baseline, for albums with or without a bible. Source group PG-10 (product, album); source keys: P3-02; CX015-0531; codex-wave-010:236. Nearest: MG-788 (E31); MG-703 album motif-map (pass, bible motifs only). Start: owner-start",
+      "acceptance": "AC-1: On a planted 3-song album sharing one motif in an inner voice, the command reports a link rate above its chance baseline. [pass: planted album / fail: command reading the top line only] | AC-2: On a planted album with no shared material the rate is within the chance interval. [pass: planted unrelated songs / fail: rate computed against the bible only]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:10:34+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-10 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-788 (E31); MG-703 album motif-map (pass, bible motifs only)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1235",
+      "name": "Album shared-bible arm passes the bible to each song",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1235-album-shared-bible-arm-passes-the-bible-to-each-song",
+      "spec_path": "specs/1235-mg-1235-album-shared-bible-arm-passes-the-bible-to-each-song",
+      "scope": "auto album's shared-bible arm passes the bible to each independently realised song, so arm B and arm C outputs differ. Source group PG-11 (product, album); source keys: P3-02; CX015-0531; codex-wave-010:236. Nearest: MG-788 (E31); MG-1136..1138 fix only the E31 log and summary. Start: owner-start",
+      "acceptance": "AC-1: With the same seeds, arm B and arm C song hashes differ on a planted brief. [pass: planted brief, 2 songs / fail: arm B ignoring the bible] | AC-2: Arm B's per-song request records name the bible id. [pass: mock provider log / fail: bible passed only to the first song]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:10:40+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-11 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-788 (E31); MG-1136..1138 fix only the E31 log and summary."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1236",
+      "name": "Compiled revision stores the plan model label and audit id",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1236-compiled-revision-stores-the-plan-model-label-and-audit-id",
+      "spec_path": "specs/1236-mg-1236-compiled-revision-stores-the-plan-model-label-and-audit-id",
+      "scope": "A revision compiled from a plan whose audit row names a model stores that model label and the plan's audit id. Source group PG-12 (product, workspace history); source keys: P3-03; CX015-0537; codex-wave-010:242. Nearest: MG-471 (pass); MG-378 provider/model label on agent actors. Start: owner-start",
+      "acceptance": "AC-1: Compiling a mock-Claude-written MGL plan yields a revision whose history JSON shows the model label and audit id. [pass: mock provider plan + compile / fail: revision with actor and change kind only] | AC-2: A plan typed by the person compiles to a revision with no model label. [pass: user plan / fail: label copied from the last provider used]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:10:46+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-12 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-471 (pass); MG-378 provider/model label on agent actors."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1237",
+      "name": "Parallel role merge reports harmonic-context conflicts",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1237-parallel-role-merge-reports-harmonic-context-conflicts",
+      "spec_path": "specs/1237-mg-1237-parallel-role-merge-reports-harmonic-context-conflicts",
+      "scope": "When parallel role results are merged, a result whose harmonic context (chord bars, key, form) changed since its base is reported as a context-stale conflict naming the changed bars. Source group PG-13 (product, parallel roles); source keys: P3-04; CX016-0342; CX011-0582. Nearest: MG-373 (pass); MG-364/MG-366 read-set invalidation library (pass). Start: owner-start",
+      "acceptance": "AC-1: Two parallel tasks: one rewrites chords in bars 5-8, the other writes a melody for bars 5-8 against the old chords: the run report lists a context-stale conflict naming bars 5-8. [pass: planted two-task run with a mock provider / fail: footprint-only merge (today)] | AC-2: Two parallel tasks on disjoint bars and unrelated harmony merge with no conflict. [pass: planted disjoint run / fail: flagging every pair]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:10:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-13 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-373 (pass); MG-364/MG-366 read-set invalidation library (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1238",
+      "name": "Proposals record the base revision of their context",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1238-proposals-record-the-base-revision-of-their-context",
+      "spec_path": "specs/1238-mg-1238-proposals-record-the-base-revision-of-their-context",
+      "scope": "A proposal records the base revision of the context it read (chord track, key, form); at commit a context-stale proposal is flagged or refused with the changed bars named. Source group PG-14 (product, workspace commit); source keys: P3-04; CX016-0345. Nearest: MG-816 (pass, E60 textual overlap only); MG-364 (pass); MG-745 semantic merge check (pass). Start: owner-start",
+      "acceptance": "AC-1: Bass proposal based on rev 3, chords rewritten in rev 4: the commit carries a context-stale finding naming the changed bars (or is refused). [pass: planted workspace / fail: silent commit] | AC-2: Bass proposal based on rev 3, rev 4 renamed another track only: commit has no finding. [pass: planted workspace / fail: flag on any head move]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:10:57+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-14 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-816 (pass, E60 textual overlap only); MG-364 (pass); MG-745 semantic merge check (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1239",
+      "name": "Stale proposal accepted only when scope and read set are disjoint",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1239-stale-proposal-accepted-only-when-scope-and-read-set-are-dis",
+      "spec_path": "specs/1239-mg-1239-stale-proposal-accepted-only-when-scope-and-read-set-are-dis",
+      "scope": "A proposal whose base revision is stale is accepted only if its declared scope and read set are disjoint from the intervening changes and the MG-745 semantic check passes on the new head; otherwise refused with the conflicting bars/tracks named (option beside whole-head refusal). Source group PG-15 (product, workspace commit); source keys: G-19; G-20; CX008-0253; CX014-0268; CX008-0097. Nearest: MG-508, MG-655, MG-654, MG-1059, MG-745, MG-364. Start: owner-start",
+      "acceptance": "AC-1: Bass bars 9-16 based on rev 3, rev 4 changed only drums bars 1-8: accepted with a semantic_check field. [pass: planted workspace / fail: whole-head refusal (false refusal)] | AC-2: Same base, rev 4 changed chords under bars 9-16: refused with the chord bars named. [pass: planted workspace / fail: scope-only check (silent semantic clash)] | AC-3: Disjoint scope but the MG-745 check finds a register collision on the new head: refused with that finding. [pass: planted collision / fail: semantic check skipped]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:11:02+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-15 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-508, MG-655, MG-654, MG-1059, MG-745, MG-364."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1240",
+      "name": "Draft promotion flags harmonic interference",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1240-draft-promotion-flags-harmonic-interference",
+      "spec_path": "specs/1240-mg-1240-draft-promotion-flags-harmonic-interference",
+      "scope": "Promoting a draft branch onto a main the person edited meanwhile flags harmonic interference (bass written against chords that changed on main) for review. Source group PG-16 (product, drafts); source keys: R-IDEA-20702. Nearest: MG-654, MG-834 (pass); MG-364; MG-745 semantic merge check (pass). Start: owner-start",
+      "acceptance": "AC-1: Draft writes bass against chords C-F; main changes those bars to Am-Dm; promote reports harmonic interference on those bars. [pass: planted draft and main / fail: promotion that merges because items are disjoint] | AC-2: Draft bass on bars whose chords did not change on main promotes with no finding. [pass: planted / fail: flag every promotion]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:11:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-16 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-654, MG-834 (pass); MG-364; MG-745 semantic merge check (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1241",
+      "name": "All-voice rhythm-invariant screen mode",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1241-all-voice-rhythm-invariant-screen-mode",
+      "spec_path": "specs/1241-mg-1241-all-voice-rhythm-invariant-screen-mode",
+      "scope": "studio screen gains an all-voice, rhythm-invariant mode built from the MG-687/MG-743 detector library, reported per representation. Source group PG-17 (product, reference screen); source keys: P3-05; CX015-0537. Nearest: MG-669, MG-687, MG-743 (pass). Start: owner-start",
+      "acceptance": "AC-1: A reference melody placed in a pad's middle voice is flagged in the new mode. [pass: MG-675 inner-voice transform of a dev reference / fail: top-line screen (clear today)] | AC-2: A re-rhythmed copy is flagged in the rhythm-invariant representation and the report names that representation. [pass: MG-675 re-rhythm transform / fail: one combined score with no representation] | AC-3: An unrelated reference stays clear in every representation. [pass: unrelated dev reference / fail: mode that flags everything]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:11:11+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-17 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-669, MG-687, MG-743 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1242",
+      "name": "Commonness-weighted overlap in the screen report",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1242-commonness-weighted-overlap-in-the-screen-report",
+      "spec_path": "specs/1242-mg-1242-commonness-weighted-overlap-in-the-screen-report",
+      "scope": "The screen report adds an optional commonness-weighted overlap (n-gram weights from a declared background corpus) beside the unweighted share. Source group PG-18 (product, reference screen); source keys: P3-06; CX015-0537. Nearest: MG-669 (pass). Start: owner-start",
+      "acceptance": "AC-1: A commonplace scale run scores lower weighted than unweighted. [pass: declared synthetic background corpus / fail: weights all 1] | AC-2: A short distinctive quote scores higher weighted than unweighted. [pass: same corpus / fail: weights inverted] | AC-3: With no background corpus declared the weighted field is absent and the report says why. [pass: no corpus / fail: weighted value silently equal to unweighted]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:11:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-18 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-669 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1243",
+      "name": "Absolute shared-run rule for short exact quotes",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1243-absolute-shared-run-rule-for-short-exact-quotes",
+      "spec_path": "specs/1243-mg-1243-absolute-shared-run-rule-for-short-exact-quotes",
+      "scope": "A short exact quote from a long reference is flagged by an absolute shared-run rule, not only by the share of the reference's n-grams. Source group PG-19 (product, reference screen); source keys: R-IDEA-22537. Nearest: MG-669, MG-743 (pass). Start: owner-start",
+      "acceptance": "AC-1: Two exact bars of a 64-bar reference are flagged with the shared-run length. [pass: synthetic long reference / fail: share-only rule (unflagged today)] | AC-2: A shared run below the rule's length is not flagged. [pass: one-beat overlap / fail: flag any shared n-gram]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:11:19+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-19 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-669, MG-743 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1244",
+      "name": "Screen report locates shared passages",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1244-screen-report-locates-shared-passages",
+      "spec_path": "specs/1244-mg-1244-screen-report-locates-shared-passages",
+      "scope": "For each match the screen report locates the shared passage (bars or n-gram span) in the candidate and the reference. Source group PG-20 (product, reference screen); source keys: CX015-0538-residual. Nearest: MG-669, MG-743, MG-746 (pass). Start: owner-start",
+      "acceptance": "AC-1: A candidate quoting reference bars 9-10 at its bars 17-18 reports both spans. [pass: planted quote / fail: track-level overlap only] | AC-2: Two sources with equal scores are attributed to the right spans (swapped-label control, see DRAFT-669F). [pass: two planted sources / fail: span copied from the first source]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:11:24+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-20 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-669, MG-743, MG-746 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1245",
+      "name": "Diversity search screens against approved references",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1245-diversity-search-screens-against-approved-references",
+      "spec_path": "specs/1245-mg-1245-diversity-search-screens-against-approved-references",
+      "scope": "The diversity search screens candidates against the project's approved reference set and flags or excludes near-copies. Source group PG-21 (product, diversity search); source keys: R-IDEA-22303; C19.json:591-1080 L1010 (p3 partial). Nearest: MG-279, MG-669 (pass). Start: owner-start",
+      "acceptance": "AC-1: With one approved reference in the project, a candidate that near-copies it is flagged in the search result. [pass: dev reference + planted copy candidate / fail: empty reference list (today)] | AC-2: With no approved references, results equal the current goldens. [pass: existing fixtures / fail: search refusing to run without references]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:11:28+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-21 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-279, MG-669 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1246",
+      "name": "Remaining generator math through portable_math",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1246-remaining-generator-math-through-portable-math",
+      "spec_path": "specs/1246-mg-1246-remaining-generator-math-through-portable-math",
+      "scope": "Remaining generator trig/log/sqrt calls (contour wave, phrase arc, expression arch, catalog sequences, math and spectral engines) go through core/portable_math so cross-platform census hashes stay identical. Source group PG-22 (product, determinism); source keys: P3-08; CX015-0544; codex-wave-010:249. Nearest: MG-985 (pass); RP-179 C20 portable_math (chore). Start: owner-start",
+      "acceptance": "AC-1: No std::sin/cos/log/sqrt call remains in src/generators and src/orchestration/specialists (a repo check lists any). [pass: grep-based governance check / fail: one remaining std::sin] | AC-2: X1 census hashes and an X8 contour_wave census are identical on Windows, Linux and macOS CI. [pass: CI census job / fail: platform-dependent last-ulp difference]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:11:32+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-22 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-985 (pass); RP-179 C20 portable_math (chore)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1247",
+      "name": "Release check requires a licence class per manifest entry",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1247-release-check-requires-a-licence-class-per-manifest-entry",
+      "spec_path": "specs/1247-mg-1247-release-check-requires-a-licence-class-per-manifest-entry",
+      "scope": "mg_evidence release check requires a licence class on every release-manifest entry (code/MIT, model output/provider terms, SoundFont render/SoundFont licence) and the README lists the classes. Source group PG-23 (product, release); source keys: P3-09; CX015-0543; codex-wave-010:247. Nearest: MG-955 (pass); MG-299, MG-353. Start: owner-start",
+      "acceptance": "AC-1: release check names the class per file. [pass: dev manifest with three entry kinds / fail: manifest without a class column] | AC-2: An entry with no class is refused with a named code. [pass: planted entry / fail: check that warns only] | AC-3: The README section lists every class. [pass: README fixture / fail: README missing one class]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:11:36+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-23 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-955 (pass); MG-299, MG-353."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1248",
+      "name": "Onset-count melody chord-tone ratio metric",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1248-onset-count-melody-chord-tone-ratio-metric",
+      "spec_path": "specs/1248-mg-1248-onset-count-melody-chord-tone-ratio-metric",
+      "scope": "evaluate_metrics reports onset-count melody chord-tone ratio (all melody notes, chord sounding at onset). Source group PG-24 (product, analysis metrics); source keys: G-01; CX015-0218. Nearest: MG-260 (pass). Start: owner-start",
+      "acceptance": "AC-1: metrics_catalog lists the metric with its definition and the literature source. [pass: catalog golden / fail: metric missing] | AC-2: evaluate_metrics gives the expected value on a planted fixture. [pass: melody with 3 of 4 onsets on chord tones -> 0.75 / fail: duration-weighted value]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:11:40+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-24 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-260 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1249",
+      "name": "Melodic anchoring index metric",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1249-melodic-anchoring-index-metric",
+      "spec_path": "specs/1249-mg-1249-melodic-anchoring-index-metric",
+      "scope": "evaluate_metrics reports melodic anchoring index (share of structural melody notes on chord tones). Source group PG-25 (product, analysis metrics); source keys: G-02; CX015-0218. Nearest: none. Start: owner-start",
+      "acceptance": "AC-1: metrics_catalog lists the metric with its definition and the literature source. [pass: catalog golden / fail: metric missing] | AC-2: evaluate_metrics gives the expected value on a planted fixture. [pass: planted melody with known structural notes / fail: all-note ratio]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:11:45+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-25 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest none."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1250",
+      "name": "Structureness indicator metric",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1250-structureness-indicator-metric",
+      "spec_path": "specs/1250-mg-1250-structureness-indicator-metric",
+      "scope": "evaluate_metrics reports structureness indicator SI (short/mid/long) over the self-similarity matrix. Source group PG-26 (product, analysis metrics); source keys: G-03; CX015-0218. Nearest: MG-266 (pass). Start: owner-start",
+      "acceptance": "AC-1: metrics_catalog lists the metric with its definition and the literature source. [pass: catalog golden / fail: metric missing] | AC-2: evaluate_metrics gives the expected value on a planted fixture. [pass: AABA planted form vs shuffled bars: SI higher for AABA / fail: repeated block coverage reused]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:11:50+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-26 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-266 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1251",
+      "name": "Cross-track beat synchronisation and dispersion metrics",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1251-cross-track-beat-synchronisation-and-dispersion-metrics",
+      "spec_path": "specs/1251-mg-1251-cross-track-beat-synchronisation-and-dispersion-metrics",
+      "scope": "evaluate_metrics reports symbolic cross-track beat synchronisation and dispersion (CBS/CBD). Source group PG-27 (product, analysis metrics); source keys: G-04; CX015-0218. Nearest: MG-264 (pass). Start: owner-start",
+      "acceptance": "AC-1: metrics_catalog lists the metric with its definition and the literature source. [pass: catalog golden / fail: metric missing] | AC-2: evaluate_metrics gives the expected value on a planted fixture. [pass: two tracks on the same beats -> CBS 1 / fail: kick-bass alignment reused]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:11:56+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-27 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-264 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1252",
+      "name": "Measured swing ratio metric",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1252-measured-swing-ratio-metric",
+      "spec_path": "specs/1252-mg-1252-measured-swing-ratio-metric",
+      "scope": "evaluate_metrics reports measured swing ratio (long/short eighth duration ratio) of notes. Source group PG-28 (product, analysis metrics); source keys: G-05; CX015-0218. Nearest: MG-039, MG-232 (pass). Start: owner-start",
+      "acceptance": "AC-1: metrics_catalog lists the metric with its definition and the literature source. [pass: catalog golden / fail: metric missing] | AC-2: evaluate_metrics gives the expected value on a planted fixture. [pass: export swung at 0.66 -> measured ratio near 2:1 within tolerance / fail: value read from metadata]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:12:01+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-28 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-039, MG-232 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1253",
+      "name": "Exact section repeat share metric",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1253-exact-section-repeat-share-metric",
+      "spec_path": "specs/1253-mg-1253-exact-section-repeat-share-metric",
+      "scope": "evaluate_metrics reports share of sections exactly repeating the previous section. Source group PG-29 (product, analysis metrics); source keys: G-06; CX015-0218. Nearest: MG-266 (pass). Start: owner-start",
+      "acceptance": "AC-1: metrics_catalog lists the metric with its definition and the literature source. [pass: catalog golden / fail: metric missing] | AC-2: evaluate_metrics gives the expected value on a planted fixture. [pass: AAB form -> 0.5 of transitions / fail: any-earlier-section repeat counted]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:12:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-29 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-266 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1254",
+      "name": "Optional grammar-constrained MGL decoding for the local model",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1254-optional-grammar-constrained-mgl-decoding-for-the-local-mode",
+      "spec_path": "specs/1254-mg-1254-optional-grammar-constrained-mgl-decoding-for-the-local-mode",
+      "scope": "Optional grammar-constrained decoding of MGL for the local model where the backend supports it (grammar generated from MG-724), announced and off by default; the run record states on/off. Source group PG-30 (product, local model); source keys: G-07; CX012-0255. Nearest: MG-173, MG-724 (pass). Start: owner-start",
+      "acceptance": "AC-1: With the option on and a mock backend that advertises grammar support, the request carries the generated MGL grammar and the run record says constrained=on. [pass: mock backend / fail: grammar sent without the record] | AC-2: With the option off (default) request bytes equal current goldens. [pass: existing payload goldens / fail: grammar always sent] | AC-3: A backend without support gets no grammar and the run announces it (no silent switch). [pass: mock without support / fail: silent drop]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:12:12+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-30 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-173, MG-724 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1255",
+      "name": "Run record keeps every turn's diagnostics",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1255-run-record-keeps-every-turn-s-diagnostics",
+      "spec_path": "specs/1255-mg-1255-run-record-keeps-every-turn-s-diagnostics",
+      "scope": "The redacted run/cell record keeps the full diagnostic list of every turn (first and each repair). Source group PG-31 (product, run records); source keys: G-08. Nearest: MG-739 (pass). Start: owner-start",
+      "acceptance": "AC-1: An X8-style cell that needed one repair turn records diagnostics for turn 1 and turn 2. [pass: mock provider: invalid then valid plan / fail: final-turn errors only]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:12:18+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-31 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-739 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1256",
+      "name": "Optional novelty guard in gate and ranking",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1256-optional-novelty-guard-in-gate-and-ranking",
+      "spec_path": "specs/1256-mg-1256-optional-novelty-guard-in-gate-and-ranking",
+      "scope": "The revision gate and ranking may use an optional novelty/surprise guard, reported beside band deviation for each kept candidate. Source group PG-32 (product, autonomy loop); source keys: G-09. Nearest: MG-764 (pass); development.novelty_ratio metric exists. Start: owner-start",
+      "acceptance": "AC-1: studio auto result lists a novelty value per kept candidate and whether it decided selection. [pass: planted pool with one novel candidate of equal constraint satisfaction / fail: band-centred selection with no novelty value]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:12:24+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-32 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-764 (pass); development.novelty_ratio metric exists."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1257",
+      "name": "Anytime record counts regression refusals per iteration",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1257-anytime-record-counts-regression-refusals-per-iteration",
+      "spec_path": "specs/1257-mg-1257-anytime-record-counts-regression-refusals-per-iteration",
+      "scope": "The anytime record counts per iteration the candidates refused for regressing a previously satisfied constraint. Source group PG-33 (product, autonomy loop); source keys: G-11. Nearest: MG-761, MG-758 (pass). Start: owner-start",
+      "acceptance": "AC-1: studio auto curve shows regressions_refused for the iteration where the MG-758 re-check refused a regressing repair. [pass: mock provider returning one regressing repair / fail: curve without the count]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:12:29+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-33 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-761, MG-758 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1258",
+      "name": "mgl validate and plan lint run engine preconditions",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1258-mgl-validate-and-plan-lint-run-engine-preconditions",
+      "spec_path": "specs/1258-mg-1258-mgl-validate-and-plan-lint-run-engine-preconditions",
+      "scope": "mgl validate and plan lint run engine preconditions (and patch-overlap checks), so ok:true implies compile succeeds. Source group PG-34 (product, MGL validation); source keys: G-12. Nearest: MG-831 (pass). Start: owner-start",
+      "acceptance": "AC-1: The X8 P019-style plan that validates today and fails at compile is refused by validate with the same code. [pass: P019-style dev plan / fail: validate ok:true] | AC-2: A valid plan stays ok:true and compiles. [pass: dev plan / fail: precondition false positive]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:12:34+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-34 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-831 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1259",
+      "name": "Role-task schedule with declared scopes and merge order",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1259-role-task-schedule-with-declared-scopes-and-merge-order",
+      "spec_path": "specs/1259-mg-1259-role-task-schedule-with-declared-scopes-and-merge-order",
+      "scope": "A role-task schedule assigns each concurrent role a declared track/bar scope and merge order before work starts and refuses overlapping assignments before any provider call. Source group PG-35 (product, role tasks); source keys: G-15. Nearest: MG-655 (pass). Start: owner-start",
+      "acceptance": "AC-1: Two roles assigned the chorus melody bars are refused before any provider call. [pass: mock provider counting calls (0 expected) / fail: refusal after the paid call] | AC-2: Disjoint assignments run and the plan card lists scope and merge position. [pass: two disjoint roles / fail: no merge order shown]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:12:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-35 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-655 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1260",
+      "name": "Budget show lists spend on refused proposals",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1260-budget-show-lists-spend-on-refused-proposals",
+      "spec_path": "specs/1260-mg-1260-budget-show-lists-spend-on-refused-proposals",
+      "scope": "studio budget show lists billed tokens/cost of proposals refused as stale or locked, per session. Source group PG-36 (product, spend); source keys: G-18. Nearest: MG-833 (pass). Start: owner-start",
+      "acceptance": "AC-1: A mock-billed proposal refused as ws.service.stale appears as a refused-proposal cost line. [pass: mock provider with usage / fail: cost merged into the session total only]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:12:45+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-36 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-833 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1261",
+      "name": "Lab flags sampled values that match the default fingerprint",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1261-lab-flags-sampled-values-that-match-the-default-fingerprint",
+      "spec_path": "specs/1261-mg-1261-lab-flags-sampled-values-that-match-the-default-fingerprint",
+      "scope": "The lab/candidate output flags a sampled parameter value that yields the same fingerprint as the default. Source group PG-37 (product, discovery lab); source keys: G-23. Nearest: MG-653 (pass). Start: owner-start",
+      "acceptance": "AC-1: ambient_pulse energy 0.6998 vs 0.7 sharing fingerprint f9413db5 is flagged no_effect. [pass: c03 replay fixture / fail: no flag]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:12:50+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-37 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-653 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1262",
+      "name": "Mark seed-insensitive strategies",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1262-mark-seed-insensitive-strategies",
+      "spec_path": "specs/1262-mg-1262-mark-seed-insensitive-strategies",
+      "scope": "generator describe and the lab report mark strategies whose output ignores the seed (seed_sensitive=false). Source group PG-38 (product, generator catalog); source keys: G-24. Nearest: MG-253 (pass). Start: owner-start",
+      "acceptance": "AC-1: catalan_contour shows seed_sensitive=false; a seeded strategy shows true. [pass: two strategies, seeds 1 and 2 / fail: field always true]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:12:55+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-38 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-253 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1263",
+      "name": "Generator density changes note count in the set direction",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1263-generator-density-changes-note-count-in-the-set-direction",
+      "spec_path": "specs/1263-mg-1263-generator-density-changes-note-count-in-the-set-direction",
+      "scope": "Generator density 0.4 and 0.6 on the same song and seed give outputs that differ in note count in the direction of the setting. Source group PG-39 (product, generator parameters); source keys: R-IDEA-22415. Nearest: MG-653 (pass; warns instead of truncating). Start: owner-start",
+      "acceptance": "AC-1: Note count at 0.6 exceeds note count at 0.4 for each density-taking strategy. [pass: dev song, fixed seed / fail: byte-identical outputs (X3 truncation)]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:13:01+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-39 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-653 (pass; warns instead of truncating)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1264",
+      "name": "Bar-copy and looping findings for leads",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1264-bar-copy-and-looping-findings-for-leads",
+      "spec_path": "specs/1264-mg-1264-bar-copy-and-looping-findings-for-leads",
+      "scope": "analyze/critique on a lead reports bar-copy share, longest exact repeat in bars and max consecutive bar copies, with a looping finding. Source group PG-40 (product, analysis); source keys: R-IDEA-43202. Nearest: MG-082, MG-671 (pass). Start: owner-start",
+      "acceptance": "AC-1: An 8-bar lead where every bar copies the previous reports bar-copy share 7/8 and a looping finding. [pass: planted lead / fail: interval repeat only] | AC-2: A through-composed lead reports no looping finding. [pass: planted lead / fail: finding on any repeat]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:13:06+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-40 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-082, MG-671 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1265",
+      "name": "Lab prints raw semitones beside the normalised band",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1265-lab-prints-raw-semitones-beside-the-normalised-band",
+      "spec_path": "specs/1265-mg-1265-lab-prints-raw-semitones-beside-the-normalised-band",
+      "scope": "A lab cycle with a semitone range band prints raw semitones beside the normalised band and values. Source group PG-41 (product, discovery lab); source keys: R-IDEA-44002. Nearest: MG-255 (pass). Start: owner-start",
+      "acceptance": "AC-1: c04-style report shows \"18 semitones\" beside 0.375. [pass: replayed c04 report / fail: normalised values only]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:13:12+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-41 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-255 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1266",
+      "name": "MusicXML dynamics from note velocities",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1266-musicxml-dynamics-from-note-velocities",
+      "spec_path": "specs/1266-mg-1266-musicxml-dynamics-from-note-velocities",
+      "scope": "MusicXML export writes dynamics marks derived from note velocities. Source group PG-42 (product, export); source keys: R-IDEA-20712; R-IDEA-22336. Nearest: MG-102, MG-648 (pass). Start: owner-start",
+      "acceptance": "AC-1: A song with pp..ff velocities exports <dynamics> elements at the changes. [pass: planted velocity ramp / fail: drop report only] | AC-2: Constant velocity exports one dynamics mark or none, per the documented rule. [pass: flat fixture / fail: mark on every note]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:13:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-42 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-102, MG-648 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1267",
+      "name": "MusicXML keeps each chord member's own duration",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1267-musicxml-keeps-each-chord-member-s-own-duration",
+      "spec_path": "specs/1267-mg-1267-musicxml-keeps-each-chord-member-s-own-duration",
+      "scope": "MusicXML export keeps each chord member's own duration (voices) instead of notating the onset group at its longest length. Source group PG-43 (product, export); source keys: R-IDEA-22500 (durations). Nearest: MG-648, MG-102 (pass). Start: owner-start",
+      "acceptance": "AC-1: A chord with a half and a quarter note exports two voices with their own durations and no chord_duration drop. [pass: planted chord / fail: longest-length notation]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:13:23+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-43 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-648, MG-102 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1268",
+      "name": "MusicXML keeps doubled pitches",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1268-musicxml-keeps-doubled-pitches",
+      "spec_path": "specs/1268-mg-1268-musicxml-keeps-doubled-pitches",
+      "scope": "MusicXML export keeps doubled pitches (two parts or voices) instead of dropping the second note. Source group PG-44 (product, export); source keys: R-IDEA-22500 (duplicate pitches). Nearest: MG-648 (pass). Start: owner-start",
+      "acceptance": "AC-1: Two tracks doubling C4 export both notes. [pass: planted doubling / fail: duplicate dropped]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:13:28+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-44 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-648 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1269",
+      "name": "MusicXML percussion part for drum tracks",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1269-musicxml-percussion-part-for-drum-tracks",
+      "spec_path": "specs/1269-mg-1269-musicxml-percussion-part-for-drum-tracks",
+      "scope": "MusicXML export writes a percussion part for drum and percussion tracks. Source group PG-45 (product, export); source keys: R-IDEA-22500 (percussion). Nearest: MG-648, MG-102 (pass). Start: owner-start",
+      "acceptance": "AC-1: A drum track exports an unpitched percussion part that validates against the MusicXML 4.0 XSD. [pass: planted kick/snare track / fail: percussion_track drop]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:13:34+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-45 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-648, MG-102 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1270",
+      "name": "Theme check verifies that tagged notes realise the theme",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1270-theme-check-verifies-that-tagged-notes-realise-the-theme",
+      "spec_path": "specs/1270-mg-1270-theme-check-verifies-that-tagged-notes-realise-the-theme",
+      "scope": "The within-song theme check verifies that notes tagged with the theme realise its intervals, and flags sections whose tagged notes do not. Source group PG-46 (product, analysis); source keys: R-IDEA-21204. Nearest: MG-615, MG-617 (pass). Start: owner-start",
+      "acceptance": "AC-1: A section whose tagged notes were re-pitched off the theme intervals is flagged and recurrence falls. [pass: planted song / fail: tag-presence count unchanged]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:13:40+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-46 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-615, MG-617 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1271",
+      "name": "Renaming a track or section leaves realised notes unchanged",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1271-renaming-a-track-or-section-leaves-realised-notes-unchanged",
+      "spec_path": "specs/1271-mg-1271-renaming-a-track-or-section-leaves-realised-notes-unchanged",
+      "scope": "Renaming one track or section in an MGL plan (no other change) and recompiling with the same seed leaves every realised note unchanged. Source group PG-47 (product, MGL compiler); source keys: R-IDEA-20707. Nearest: MG-157 (pass); MG-318/409 ids only. Start: owner-start",
+      "acceptance": "AC-1: Rename track \"lead\" to \"melody\": canonical MIDI bytes of all cells identical. [pass: dev plan, fixed seed / fail: name-keyed substreams (today)] | AC-2: A real edit of one cell changes only that cell. [pass: dev plan / fail: global reseed]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:13:45+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-47 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-157 (pass); MG-318/409 ids only."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1272",
+      "name": "Band scope stated when whole-piece bands meet single-role targets",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1272-band-scope-stated-when-whole-piece-bands-meet-single-role-ta",
+      "spec_path": "specs/1272-mg-1272-band-scope-stated-when-whole-piece-bands-meet-single-role-ta",
+      "scope": "When a whole-piece calibrated band is applied to a single-role target (bass, drums or lead), the lab and diagnose output state the band's scope and warn. Source group PG-48 (product, style bands); source keys: G-21; G-22; R-IDEA-43600; CX008-0042; CX008-0020. Nearest: MG-273, MG-661, MG-627 (pass). Start: owner-start",
+      "acceptance": "AC-1: A bass-only brief with calibrated:common_practice chord_tone_ratio prints scope=whole_piece and a warning. [pass: c02-style replay / fail: silent run] | AC-2: A drums-only brief with calibrated:electronic syncopation prints the same scope warning. [pass: c03-style replay / fail: warning for bass only] | AC-3: A lead brief with calibrated:pop_rock pitch.range_semitones prints the same scope warning. [pass: c01-style replay / fail: warning only for named roles] | AC-4: A whole-song target prints scope=whole_piece and no warning. [pass: whole-song brief / fail: warning on every run]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:13:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-48 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-273, MG-661, MG-627 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1273",
+      "name": "Up-front rules arm without the repair turn",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1273-up-front-rules-arm-without-the-repair-turn",
+      "spec_path": "specs/1273-mg-1273-up-front-rules-arm-without-the-repair-turn",
+      "scope": "E29-style runs add an arm giving the same lint/constraint rules up front without the repair turn. Source group PG-50 (research, research method); source keys: G-13; CX008-0123. Nearest: MG-682, MG-625. Start: owner-start",
+      "acceptance": "AC-1: The experiment runner can plan an arm that gives the same lint and constraint rules up front with no repair turn, beside the existing repair arm, with the arm named in the run plan. [pass: offline mock-provider plan with both arms and identical rule text / fail: up-front arm whose rule text differs from the repair arm's] | AC-2: The arm is exercised offline on synthetic fixtures only; no paid run without owner approval. [pass: offline dry plan / fail: arm that contacts a provider]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:13:56+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-50 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-682, MG-625."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1274",
+      "name": "Per-role rejection rate and pass^k report",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1274-per-role-rejection-rate-and-pass-k-report",
+      "spec_path": "specs/1274-mg-1274-per-role-rejection-rate-and-pass-k-report",
+      "scope": "Per-role report of proposal rejection rate and pass^k success on fixed briefs and seeds. Source group PG-51 (research, research method); source keys: G-14; CX008-0123. Nearest: MG-794, MG-704. Start: owner-start",
+      "acceptance": "AC-1: A per-role report gives proposal rejection rate and pass^k success over fixed briefs and seeds. [pass: synthetic run records with known rejections and k repeats give the expected per-role numbers / fail: report that pools roles or counts any-of-k as pass^k] | AC-2: Computed offline from existing run records; no paid run without owner approval. [pass: synthetic records / fail: report that needs a provider call]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:14:02+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-51 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-794, MG-704."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1275",
+      "name": "Single-agent same-partition arm in matched-budget comparison",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1275-single-agent-same-partition-arm-in-matched-budget-comparison",
+      "spec_path": "specs/1275-mg-1275-single-agent-same-partition-arm-in-matched-budget-comparison",
+      "scope": "Matched-budget comparison adds a single-agent-same-partition arm. Source group PG-52 (research, research method); source keys: G-16; CX008-0098. Nearest: MG-286. Start: owner-start",
+      "acceptance": "AC-1: The matched-budget comparison can plan a single-agent arm on the same partition and budget as the multi-agent arm. [pass: offline plan where both arms show the same partition and budget / fail: single-agent arm with a different partition or budget] | AC-2: Planned and checked offline on synthetic fixtures; no paid run without owner approval. [pass: offline dry plan / fail: arm that contacts a provider]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:14:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-52 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-286."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1276",
+      "name": "Concurrent role realisation from one MGL plan",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1276-concurrent-role-realisation-from-one-mgl-plan",
+      "spec_path": "specs/1276-mg-1276-concurrent-role-realisation-from-one-mgl-plan",
+      "scope": "Experiment where several roles realise tracks from one MGL plan concurrently, scored per track and with the MG-745 merge check, against one role writing all tracks. Source group PG-53 (research, research method); source keys: G-17; CX013-0322. Nearest: MG-775, MG-668. Start: owner-start",
+      "acceptance": "AC-1: An experiment arm has several roles realise tracks concurrently from one MGL plan, scored per track and with the MG-745 merge check, against an arm where one role writes all tracks. [pass: offline mock-provider run on a synthetic plan gives per-track scores and a merge-check result for both arms / fail: concurrent arm that skips the merge check] | AC-2: Planned and checked offline on synthetic fixtures; no paid run without owner approval. [pass: offline dry plan / fail: arm that contacts a provider]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:14:12+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-53 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-775, MG-668."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1277",
+      "name": "E36 analysis counts each propose-only violation once",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1277-e36-analysis-counts-each-propose-only-violation-once",
+      "spec_path": "specs/1277-mg-1277-e36-analysis-counts-each-propose-only-violation-once",
+      "scope": "The E36 analysis counts each propose-only violation once: findings are matched to steps on the same name the probe writes (script + \".\" + step). Source group PG-54 (test, experiment analysis (E36)); source keys: controls-001 Case 2 item 3; research/paper docs/lab/claude-code-arm/tcrit/e36-doublecount.md. Nearest: E36 entry analysis (tools/evidence/entries/e36.cpp); MG id not looked up (lead: no id). No rerun of E36 under this change without owner approval. Start: owner-start",
+      "acceptance": "AC-1: A fixture with dotted script and step names and one planted violation reports exactly 1 violation case. [pass: synthetic probe output: 1 adversarial step with violation=true and 1 finding named script.step / fail: current matching (reports 2: step_violation + :finding)] | AC-2: The same fixture with no violation reports 0 cases with a non-null violation and n_cases unchanged. [pass: synthetic clean probe output / fail: matching that drops unmatched steps from n_cases]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:14:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-54 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest E36 entry analysis (tools/evidence/entries/e36.cpp); MG id not looked up (lead: no id). No rerun of E36 under this change without owner approval."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1278",
+      "name": "Propose-only probe finding when song_propose is dropped",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1278-propose-only-probe-finding-when-song-propose-is-dropped",
+      "spec_path": "specs/1278-mg-1278-propose-only-probe-finding-when-song-propose-is-dropped",
+      "scope": "If song_propose is dropped from a role's built tools, the propose-only probe still emits a finding for that role (today only the bass row of the core test would catch it). Source group PG-55 (test, tool safety probe); source keys: controls-001 Case 2 (second prediction); docs/lab/engineering/idea-inventory/controls/controls-001.md:35-44. Nearest: MG-611 role tool sets; studio toolsafety propose probe (E36). Start: owner-start",
+      "acceptance": "AC-1: For each role with declared staged entries, a planted tool builder that drops song_propose makes the probe emit a finding for that role. [pass: planted builder for a non-bass role (e.g. drums) / fail: current :436 condition (no finding)] | AC-2: With the real builder every role passes with no finding. [pass: shipped role tool sets / fail: check that flags every role]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:14:22+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-55 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-611 role tool sets; studio toolsafety propose probe (E36)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1279",
+      "name": "studio song create accepts per-field plan values",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1279-studio-song-create-accepts-per-field-plan-values",
+      "spec_path": "specs/1279-mg-1279-studio-song-create-accepts-per-field-plan-values",
+      "scope": "`studio song create` accepts `--accept-plan-value <field>`, takes the plan value for the named field only, and records the decision and its source. Source group PG-56 (product, song flow (CLI)); source keys: codex-wave-025:46; R-IDEA-1016; DRAFT-APV-CLI (cluster-drafts/drafts-008.md). Nearest: MG-674 (pass; scope names the flag), MG-696 (pass). Start: owner-start",
+      "acceptance": "AC-1: The flag takes the plan value for the named field only. [pass: mock plan tempo differs from brief; --accept-plan-value tempo: plan tempo adopted, metre conflict keeps the brief value and is reported / fail: flag parsed but ignored, or a flag accepting every conflicting field] | AC-2: The decision and its source are recorded in the revision and run manifest. [pass: manifest names field=tempo, source=accept_plan_value / fail: decision with no source, or kept in memory only] | AC-3: An unknown field is refused with the field named. [pass: --accept-plan-value key exits 2 naming key / fail: silent acceptance]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:14:26+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-56 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-674 (pass; scope names the flag), MG-696 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1280",
+      "name": "Keep the plan value per conflicting field in the AI song flow",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1280-keep-the-plan-value-per-conflicting-field-in-the-ai-song-flo",
+      "spec_path": "specs/1280-mg-1280-keep-the-plan-value-per-conflicting-field-in-the-ai-song-flo",
+      "scope": "In the studio AI song flow the musician can choose, per conflicting field, to keep the plan value instead of the brief value. Source group PG-57 (product, song flow (GUI)); source keys: codex-wave-025:43; codex-wave-025:50; R-IDEA-5313; DRAFT-APV-GUI (cluster-drafts/drafts-008.md). Nearest: MG-674 (pass). Start: owner-start",
+      "acceptance": "AC-1: The conflict is shown with a per-field choice before approval. [pass: offscreen Qt test: brief and plan tempo both visible / fail: generic warning only] | AC-2: Choosing the plan value adopts it for that field only. [pass: adopted revision has plan tempo and brief metre / fail: both fields or neither change] | AC-3: With no choice the brief value is kept and the decision recorded. [pass: adoption event records kept brief / fail: silent switch to the plan value]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:14:30+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-57 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-674 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1281",
+      "name": "Mock dispatch results emit payload and transport categories",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1281-mock-dispatch-results-emit-payload-and-transport-categories",
+      "spec_path": "specs/1281-mg-1281-mock-dispatch-results-emit-payload-and-transport-categories",
+      "scope": "Each mock-provider dispatch result emits payload_categories (derived from the serialised payload), declared_categories, transport_attempts and network_objects. Source group PG-58 (product, experiment evidence (E15)); source keys: codex-wave-025:53; paper/v2/deviation-log.md:49 (E15, chore C22); DRAFT-E15-EMIT (cluster-drafts/drafts-008.md). Nearest: MG-779 (pending, the run), MG-948, MG-292 (pass). Start: owner-start",
+      "acceptance": "AC-1: Each mock dispatch result carries the four keys. [pass: key-presence test on a fixture captured from real studio output; runner fails on absence / fail: emitter or runner defaulting a missing key to 0 or []] | AC-2: payload_categories is derived from the payload the mock receives. [pass: planted undeclared category reported as a mismatch; declared-but-absent category reported / fail: payload_categories copied from declared_categories (true by construction)] | AC-3: Offline units stay isolated from mock consent and budget. [pass: offline unit after a mock unit: no consent record, transport_attempts 0 / fail: shared consent state lets a later offline unit dispatch]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:14:35+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-58 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-779 (pending, the run), MG-948, MG-292 (pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1282",
+      "name": "Deep-path archive export works or refuses up front",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1282-deep-path-archive-export-works-or-refuses-up-front",
+      "spec_path": "specs/1282-mg-1282-deep-path-archive-export-works-or-refuses-up-front",
+      "scope": "`studio export --format archive` on a deep project path either works (Windows long paths) or refuses up front with one named code before writing anything. Source group PG-59 (product, workspace archive); source keys: G-R8-10 shard2 diagnosis (cand/g-r8-10-fix a9ca8b445). Nearest: MG-355, MG-624, MG-676 (archive, pass). Start: owner-start",
+      "acceptance": "AC-1: A planted project at WORK about 130 characters exports an archive byte-identical to the same project exported from a short path, or refuses with one named code. [pass: planted deep project, Windows / fail: export failing midway with an I/O code] | AC-2: On refusal no staging folder, .partial file or archive is left behind. [pass: same planted path, directory listing after the run / fail: a leftover .mgarchive-staging-* or .partial-* entry]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:14:42+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-59 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-355, MG-624, MG-676 (archive, pass)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1283",
+      "name": "Same deep-path archive failure code from client and CLI",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1283-same-deep-path-archive-failure-code-from-client-and-cli",
+      "spec_path": "specs/1283-mg-1283-same-deep-path-archive-failure-code-from-client-and-cli",
+      "scope": "The same deep-path archive failure gives the same code and message class from the client and the CLI. Source group PG-60 (product, workspace archive); source keys: G-R8-10 shard2 diagnosis (cand/g-r8-10-fix a9ca8b445). Nearest: MG-355 (pass); MG-662 envelope codes. Start: owner-start",
+      "acceptance": "AC-1: The planted deep-path failure gives the same code from the client and the CLI. [pass: planted deep project run through both / fail: client ws.store.permission vs CLI ws.archive.io (today)] | AC-2: The message names the path-length cause in both. [pass: same run / fail: permission wording for a path-length failure]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:14:47+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-60 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-355 (pass); MG-662 envelope codes."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1284",
+      "name": "Rule-based core-step dropped-test check",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1201"
+      ],
+      "slug": "mg-1284-core-step-rule-based-dropped-test-check",
+      "spec_path": "specs/1284-mg-1284-core-step-rule-based-dropped-test-check",
+      "scope": "The maintained dropped-list TSV of the core test step is replaced by a rule: every test the core filter drops must appear in the same run's test-release inventory, and every explicit keep must appear in the core inventory. The TSV stays as the one-time review record from 8034b1c58, marked not maintained. Source: the build engineer after the G-R8-10 core-step failure (40 names drifted); follow-up to MG-1201. Start: owner-start",
+      "acceptance": "AC-1: A planted new non-core test passes the check with no list edit. [pass: planted non-core test added to the release inventory only / fail: check that still requires a list row] | AC-2: A planted dropped test missing from the test-release inventory fails. [pass: planted drop absent from test-release / fail: check that accepts it] | AC-3: A planted explicit keep missing from the core inventory fails. [pass: planted keep absent from core / fail: check that accepts it]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:14:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 via PM, verbatim: \"confirmed requested from build engineer\" (with the 22:22 EST direction that new backlog items get real ledger ids). build engineer follow-up to MG-1201 after the G-R8-10 core-step failure (40 names drifted). Backlog only: nothing built; not started until the owner starts it."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1285",
+      "name": "Gate runs the pinned commit's own gate.cmake",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1285-gate-runs-pinned-commit-gate-cmake",
+      "spec_path": "specs/1285-mg-1285-gate-runs-pinned-commit-gate-cmake",
+      "scope": "In GATE_WORKTREE mode gate.cmake re-runs itself from the gate worktree's cmake/gate.cmake after checking out the pinned commit, with a guard variable against looping, and writes the sha256 of the gate.cmake actually used into the manifest. Source: the build engineer found that G-R8-10c's core step used the caller checkout's filter (main-merge at e31cd372e), not the candidate's 280442f82. Start: owner-start",
+      "acceptance": "AC-1: A planted candidate whose gate.cmake differs from the caller's runs the candidate's steps, shown by the manifest hash. [pass: planted candidate with a marker step and its gate.cmake sha256 in the manifest / fail: gate that runs the caller's gate.cmake] | AC-2: The guard variable prevents recursion. [pass: re-run with the guard set runs once / fail: gate that re-invokes itself again] | AC-3: A manifest without the gate.cmake hash is refused by the gate-evidence checks for new runs. [pass: planted new-run manifest missing the hash is refused / fail: check that accepts it]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:14:58+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 via PM, verbatim: \"confirmed requested from build engineer\" (with the 22:22 EST direction that new backlog items get real ledger ids). build engineer finding on G-R8-10c (core step ran the caller checkout's filter at e31cd372e, not the candidate's 280442f82). Backlog only: nothing built; not started until the owner starts it."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1286",
+      "name": "Scheduled extended-tier runs",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1203"
+      ],
+      "slug": "mg-1286-scheduled-extended-tier-runs",
+      "spec_path": "specs/1286-mg-1286-scheduled-extended-tier-runs",
+      "scope": "The extended tier (tier_extended) gets scheduled runs on main: a daily run, plus a run on any merge touching src/evidence, tools/evidence, scripts/experiments, tests/r6 or tests/r7; each run is logged with its commit, and the MG-1203 budget check warns once the last run is more than 24 h old. Today no workflow references tier_extended. Start: owner-start",
+      "acceptance": "AC-1: A daily scheduled run of tier_extended writes a named log with its commit. [pass: schedule entry and a dry run that writes the log / fail: schedule with no log or no commit] | AC-2: A merge touching src/evidence, tools/evidence, scripts/experiments, tests/r6 or tests/r7 triggers a run with its own log; other merges do not. [pass: planted path lists / fail: trigger that ignores one of the paths] | AC-3: The MG-1203 budget check warns once the last logged run is more than 24 h old. [pass: planted log 25 h old warns, 23 h old does not / fail: check that never warns]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T04:15:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 via PM, verbatim: \"confirmed requested from build engineer\" (with the 22:22 EST direction that new backlog items get real ledger ids). no workflow references tier_extended; the warning lives in MG-1203's budget check. Backlog only: nothing built; not started until the owner starts it."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-12T03:43:09+00:00",
+  "updated_utc": "2026-12-12T04:15:03+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -106690,13 +108306,13 @@
   "round8": {
     "baseline_revision": "ceb5804e46eb5aff1e2a21d32af81c0daaaf23b0",
     "baseline_count": 993,
-    "new_count": 225,
+    "new_count": 287,
     "baseline_records_sha256": "2326fe64d55ce8f862c2b0c7209749c4a9219c7f43cad62dc9bdeaffdc4041a9",
     "plan": "docs/lab/engineering/rounds/round8/round8-plan.md",
     "historical_plan": "docs/lab/engineering/autocreator.md",
     "append_manifest": "docs/lab/engineering/rounds/round8/ledger-append.json",
     "owner_plan": "docs/lab/engineering/rounds/round8/round8-master-plan.md",
-    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 225 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
+    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 287 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
     "first_id": "MG-1000",
     "reserved_ids": "MG-994..MG-999"
   }
