@@ -323,8 +323,10 @@ public:
     // Writes an output file: refused inside the project directory (studio.output.inside_project, 7), when it exists
     // without params.overwrite (studio.output.exists, 7) or the parent folder is missing (studio.io.output, 3). In a
     // dry run every check runs and nothing is written. Returns {format, bytes, sha256, written} (never the path).
-    // When the file is in place but its folder was not flushed (Linux and macOS): studio.io.folder_flush, 3 (MG-1282).
+    // When the file is in place but its folder was not flushed (Linux and macOS): success with a warning (MG-1282).
     Result<Json> writeOutput(const std::string& path, const std::string& bytes, const std::string& format, OutputSave* save = nullptr);
+    // MG-1282: one warning per run that files are in place but their folder was not flushed.
+    void warnFolderNotFlushed(const std::string& reason);
 };
 
 // MG-1022 (Round 8 F07-4): a research input the caller must name (no docs default). `key` is the params key
