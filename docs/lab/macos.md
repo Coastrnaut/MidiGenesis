@@ -1083,6 +1083,12 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 22:25 EST (`date`), macOS: **GREEN: macos-ci `48915859045` on main `a0b5a15d6`, every job, on the macOS 26.7.3 image. Lead tasks 1-3 done.**
+  - **Runner:** both test jobs got `macos-26-arm64` 20261207.0551.1, **macOS 26.7.3**: the runtime that failed on `cf0b03c7c`.
+  - **Task 1 (pins on 26.7.3):** "math runtime: libsystem_m macOS 26.7.3", then "runner pins: values match libsystem_m-macos-27 exactly". The step is `diff -r -x runtime.json committed recorded`, which fails on any changed file and on any file present on only one side ("Only in"). So all 17 value files (12 stats captures, 5 goldens and `metrics/baseline_v1.txt`) were recorded and are byte-equal; `runtime.json` is the 18th file, excluded by design.
+  - **Task 2:** `test_panels_tab` Passed (4.45 s) on 26.7.3, so no dock names were printed.
+  - **Task 3** (posted 21:17): this Mac, 2362/2367 (the 5 known local rows), core 1156/1156.
+  - **Counts:** core 1155/1155; full tree 1233/1233 tests, then the package step: dmg `hdiutil verify` VALID, `bundle_smoke: main window shown: yes title="MidiGenesis Studio" qpa=cocoa`, `--version` ok. No macOS failures are open on main.
 - 2026-12-11 21:16 EST (`date`), macOS: **Lead task 3 done: `a0b5a15d6` (merged as `75e08d5df`) on this Mac (27.2.1): full tree 2362/2367, core 1156/1156.**
   - The 5 failing rows are the known local-only ones, all unchanged: `ux.usability_baseline`, `governance.r6_evidence_build_record` (EBR-007, waived in CI), `governance.no_round_wording` (this file), and `test_workspace_archive_import` and `test_fault_disk_access` (Apple SQLite).
   - `ne5.lineage_receipts`, `test_panels_tab`, `test_metric_registry` and the r7 stats / analyze / seam rows all pass.
