@@ -1764,6 +1764,84 @@
       "why": "MG-916 planted evidence-build record template: placeholder fixture, hash-file and binary digests (1111..., 3333..., 0000...); test input"
     },
     {
+      "path": "tests/evidence/cli_backend/fixtures/bad-auth-mode.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1221/MG-1222 CLI backend evidence fixtures: hand-written evidence rows and run plans whose sha256 values are inputs to mg_evidence backend-fields and backend-check (evidence.cli_backend_fields, evidence.cli_backend_check), not an output pin of this repository"
+    },
+    {
+      "path": "tests/evidence/cli_backend/fixtures/bad-cannot-match.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1221/MG-1222 CLI backend evidence fixtures: hand-written evidence rows and run plans whose sha256 values are inputs to mg_evidence backend-fields and backend-check (evidence.cli_backend_fields, evidence.cli_backend_check), not an output pin of this repository"
+    },
+    {
+      "path": "tests/evidence/cli_backend/fixtures/bad-isolation.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1221/MG-1222 CLI backend evidence fixtures: hand-written evidence rows and run plans whose sha256 values are inputs to mg_evidence backend-fields and backend-check (evidence.cli_backend_fields, evidence.cli_backend_check), not an output pin of this repository"
+    },
+    {
+      "path": "tests/evidence/cli_backend/fixtures/bad-missing-cli-version.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1221/MG-1222 CLI backend evidence fixtures: hand-written evidence rows and run plans whose sha256 values are inputs to mg_evidence backend-fields and backend-check (evidence.cli_backend_fields, evidence.cli_backend_check), not an output pin of this repository"
+    },
+    {
+      "path": "tests/evidence/cli_backend/fixtures/bad-missing-host.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1221/MG-1222 CLI backend evidence fixtures: hand-written evidence rows and run plans whose sha256 values are inputs to mg_evidence backend-fields and backend-check (evidence.cli_backend_fields, evidence.cli_backend_check), not an output pin of this repository"
+    },
+    {
+      "path": "tests/evidence/cli_backend/fixtures/bad-sha-format.jsonl",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1221/MG-1222 CLI backend evidence fixtures: hand-written evidence rows and run plans whose sha256 values are inputs to mg_evidence backend-fields and backend-check (evidence.cli_backend_fields, evidence.cli_backend_check), not an output pin of this repository"
+    },
+    {
+      "path": "tests/evidence/cli_backend/fixtures/bad-transcript-outside.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1221/MG-1222 CLI backend evidence fixtures: hand-written evidence rows and run plans whose sha256 values are inputs to mg_evidence backend-fields and backend-check (evidence.cli_backend_fields, evidence.cli_backend_check), not an output pin of this repository"
+    },
+    {
+      "path": "tests/evidence/cli_backend/fixtures/bad-turns-mismatch.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1221/MG-1222 CLI backend evidence fixtures: hand-written evidence rows and run plans whose sha256 values are inputs to mg_evidence backend-fields and backend-check (evidence.cli_backend_fields, evidence.cli_backend_check), not an output pin of this repository"
+    },
+    {
+      "path": "tests/evidence/cli_backend/fixtures/bad-version-unreported.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1221/MG-1222 CLI backend evidence fixtures: hand-written evidence rows and run plans whose sha256 values are inputs to mg_evidence backend-fields and backend-check (evidence.cli_backend_fields, evidence.cli_backend_check), not an output pin of this repository"
+    },
+    {
+      "path": "tests/evidence/cli_backend/fixtures/both.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1221/MG-1222 CLI backend evidence fixtures: hand-written evidence rows and run plans whose sha256 values are inputs to mg_evidence backend-fields and backend-check (evidence.cli_backend_fields, evidence.cli_backend_check), not an output pin of this repository"
+    },
+    {
+      "path": "tests/evidence/cli_backend/fixtures/ok-version-unreported-mock.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1221/MG-1222 CLI backend evidence fixtures: hand-written evidence rows and run plans whose sha256 values are inputs to mg_evidence backend-fields and backend-check (evidence.cli_backend_fields, evidence.cli_backend_check), not an output pin of this repository"
+    },
+    {
+      "path": "tests/evidence/cli_backend/fixtures/plans/cells.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1221/MG-1222 CLI backend evidence fixtures: hand-written evidence rows and run plans whose sha256 values are inputs to mg_evidence backend-fields and backend-check (evidence.cli_backend_fields, evidence.cli_backend_check), not an output pin of this repository"
+    },
+    {
+      "path": "tests/evidence/cli_backend/fixtures/plans/switched-cells.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1221/MG-1222 CLI backend evidence fixtures: hand-written evidence rows and run plans whose sha256 values are inputs to mg_evidence backend-fields and backend-check (evidence.cli_backend_fields, evidence.cli_backend_check), not an output pin of this repository"
+    },
+    {
       "path": "tests/evidence/entries/crosswalk/crosswalk_selftest.cmake",
       "class": "input",
       "count": 1,
