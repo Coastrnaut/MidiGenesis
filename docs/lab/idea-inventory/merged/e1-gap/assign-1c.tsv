@@ -1,0 +1,13 @@
+job	path	range
+1	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	1-344
+2	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	345-688
+3	docs/lab/paper/evidence/literature/C03.json	1-3287
+4	docs/lab/paper/evidence/literature/C09.json	1-1778
+5	docs/lab/paper/evidence/literature/C08.json	1-1597
+6	docs/lab/engineering/rounds/round8/planning/census/test-registrations.csv	1-3000
+7	docs/lab/engineering/rounds/round8/planning/census/test-registrations.csv	3001-6000
+8	docs/lab/engineering/rounds/round8/planning/census/test-registrations.csv	6001-8950
+9	docs/lab/engineering/rounds/round8/planning/census/test-census.csv	1-515
+10	docs/lab/engineering/rounds/round8/planning/census/test-census.csv	516-1030
+11	docs/lab/engineering/rounds/round8/planning/census/test-census.csv	1031-1545
+12	docs/lab/engineering/rounds/round8/planning/census/test-census.csv	1546-2058
