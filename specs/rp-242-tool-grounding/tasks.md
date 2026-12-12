@@ -44,3 +44,7 @@ T001 -> T002 -> T003, T004 -> T007 -> T008 -> T009 -> T010 -> T011. T005 and T00
 ## Implementation strategy
 
 MVP is US1 (all 40 rows judged). US2 is already drafted in research.md; US3 and US4 follow.
+
+## Phase 8: Convergence
+
+- [ ] T012 [all] Write the last commit sha and the per-child outcome against each acceptance line into specs/rp-242-tool-grounding/status.md per FR-008, FR-013 (partial)
