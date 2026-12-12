@@ -14,7 +14,7 @@ description: "Tasks for MG-1268 MusicXML keeps doubled pitches"
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add the planted doubled D4 (two tracks, same onset, same length) and the doubled pitch with two lengths cases to tests/core_standalone/musicxml_voices_check.cpp, asserting two D4 notes in voices 1 and 2 and no `duplicate_pitch` item
+- [ ] T002 Add the planted doublings to tests/core_standalone/musicxml_voices_check.cpp: two tracks on C4 at bar 1 beat 1 (two parts, one C4 each), one track with C4 twice at one onset (voices 1 and 2), one track with C4 three times (voices 1, 2, 3), a doubled pitch with two lengths (split by length only); count C4 notes read back and assert no `duplicate_pitch` item
 
 ## Phase 3: User Story 1 - Doubled notes stay in the score (P1)
 
