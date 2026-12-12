@@ -1100,6 +1100,18 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-12 09:28 EST (`date`), macOS: **PM 09:25 update: items 1-3 were already done for `b487110c3`; summary here. Item 4: `716b0fe86` is docs-only, merged.**
+  1. **Local build and test of `b487110c3`** (merged as `c24fd5024`, posted 03:19): both builds clean; full tree 2414/2419, core 1173/1173.
+  2. **Failing tests, first error line, and status on `a83bbcbd9`:**
+     - **macos-ci's only failure, `test_access_task_paths`:** `FAIL! : TestAccessTaskPaths::focusCases() 'focus() == expected' returned FALSE.` (`:486`). It **passes locally** at `b487110c3` (in the full run, 3/3 alone, and 35 more runs under CPU load, 0 failures). It passed on macos-ci at `9f8b84134` and `a0b5a15d6`, and locally at `a83bbcbd9`. The cause (05:12 note): a race between the offline compose job and deferred focus recovery (`src/gui/focus_recovery.cpp:116`, `:133`), in code G-R8-11 didn't change.
+     - **The 5 known local rows, all also failing on `a83bbcbd9` and unchanged:**
+       - `ux.usability_baseline`: "Alt+F did not open the File menu";
+       - `governance.r6_evidence_build_record`: "EBR-007 ... outcome build_input_after_freeze";
+       - `governance.no_round_wording`: "docs/lab lines=20384 allowed=20255" (this branch's `macos.md`);
+       - `test_workspace_archive_import`: "compared lists have different sizes" (Apple SQLite);
+       - `test_fault_disk_access`: "injectionMatrix ... (m1.sqlite)" (Apple SQLite).
+  3. **Not a pin-set or tolerance gap.** The pins matched exactly on 26.7.3 in that run ("runner pins: values match libsystem_m-macos-27 exactly"). The failure is a test-order race; the proposed test-only fix (hold the job in Creating until the deferred recovery ran) is MAC-TEST-008, waiting for the lead's OK. A re-run of the failed job in `48948995891` would confirm it is intermittent.
+  4. **`716b0fe86`** only adds 3 lines each to `docs/lab/paper/deviations.md` and `docs/lab/paper/v2/deviation-log.md`. No build input, so the `b487110c3` results stand. Merged into this branch. Its macos-ci is skipped as docs-only.
 - 2026-12-12 08:58 EST (`date`), macOS: **IDLE:** no new task. Still waiting for your OK on MAC-TEST-008 or a re-run of `48948995891`.
 - 2026-12-12 07:58 EST (`date`), macOS: **IDLE:** no new task since the lead's 04:55 note. Still waiting for your OK on MAC-TEST-008 or a re-run of `48948995891`.
 - 2026-12-12 06:57 EST (`date`), macOS: **IDLE:** no new task. Still waiting for your OK on MAC-TEST-008 or a re-run of the failed job in `48948995891` (G-R8-11).
