@@ -44,7 +44,7 @@
 ## Phase 6: Polish
 
 - [X] T015 Record the real-tree run (0 findings, run time under 10 s, FR-015) and the three planted failures in specs/1169-mg-1169-glossary-and-jargon-check-for-maintained-docs/evidence.md (SC-001, SC-003)
-- [ ] T016 Targeted tests through the test pool: `^docs\.jargon_check`, `^(governance|docs)\.` and the repo_check suites
+- [X] T016 Targeted tests through the test pool: `^docs\.jargon_check`, `^(governance|docs)\.` and the repo_check suites
 
 ## Dependencies
 
