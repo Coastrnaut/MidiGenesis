@@ -129,10 +129,10 @@ albums with the link measurement present, and compared with the results without 
   the pair of the two sharing songs is listed (100% of runs; the measurement is deterministic).
 - **SC-002**: On an album with no shared figure, the undeclared link count is 0 and no pair is listed.
 - **SC-003**: A declared figure is never counted as undeclared (0 double counts on the declared-motif fixture).
-- **SC-005**: The counts are exact for any album the album store accepts (no sampling or per-pair cap); only the
-  example list is capped at 8.
 - **SC-004**: For every fixture album, the album check outcome and its palette, signature and order results are
   identical with and without the link measurement.
+- **SC-005**: The counts are exact for any album the album store accepts (no sampling or per-pair cap); only the
+  example list is capped at 8.
 
 ## Assumptions
 
