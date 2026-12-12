@@ -212,6 +212,13 @@ Result<LabBrief> parseLabBriefText(std::string_view t) {
 }
 
 // ---------------- cycle ----------------
+bool shortlistAdmits(const SemanticDescriptor& d, const std::vector<SemanticDescriptor>& kept, double threshold, double* nearest) {
+    double best = 1.0;
+    for (const auto& o : kept) best = std::min(best, semanticDistance(d, o));
+    if (nearest) *nearest = best;
+    return kept.empty() || best >= threshold;
+}
+
 StrategyInput labCandidateInput(const StrategyInfo& info, TrackRole role, int bars, const std::map<std::string, double>& params) {
     StrategyInfo tmp = info;
     tmp.roles = {role};
@@ -403,9 +410,7 @@ Result<LabReport> runLabCycle(const LabBrief& b, const GeneratorRegistry& reg) {
             c.rank = rc.rank + 1;
             if (rep.shortlist.size() >= kLabShortlist) continue;
             const SemanticDescriptor d = semanticDescriptor(material[rankIndex[rc.index]], ctx);
-            bool near = false;
-            for (const auto& o : chosen) near = near || semanticDistance(d, o) < kNearDuplicateDistance;
-            if (near) continue;
+            if (!shortlistAdmits(d, chosen)) continue;
             chosen.push_back(d);
             rep.shortlist.push_back(c.id);
         }

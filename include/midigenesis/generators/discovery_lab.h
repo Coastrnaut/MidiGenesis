@@ -26,6 +26,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/semantic_diversity.h"
 
 namespace mg::gen {
 
@@ -135,6 +136,11 @@ Result<std::vector<PromotedPreset>> parsePromoted(const Json& doc);
 // Re-runs the preset's strategy in the lab context and compares version and fingerprint.
 Status reproducePreset(const PromotedPreset& p, const GeneratorRegistry& reg = GeneratorRegistry::builtin());
 
+// MG-1232: the shortlist near-duplicate decision shared by runLabCycle and the class report. A candidate is admitted
+// unless its descriptor lies strictly closer than `threshold` to an already kept descriptor; `nearest` (optional)
+// receives the smallest distance to the kept set (1.0 when nothing is kept yet).
+bool shortlistAdmits(const SemanticDescriptor& d, const std::vector<SemanticDescriptor>& kept,
+                     double threshold = kNearDuplicateDistance, double* nearest = nullptr);
 // The input a lab candidate runs with: catalog fixture context and register range of the role, `bars` bars.
 StrategyInput labCandidateInput(const StrategyInfo& info, TrackRole role, int bars, const std::map<std::string, double>& params);
 

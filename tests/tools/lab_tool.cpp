@@ -3,12 +3,14 @@
 //   lab_tool promote ROOT                     rebuild docs/lab/promoted.json from every cycle's review
 //   lab_tool check ROOT                       CTest catalog.discovery_lab: reproduce every committed cycle exactly
 //   lab_tool selftest                         CTest catalog.discovery_lab_negative: negative table + independent oracle
+//   lab_tool shortlist-classes [--threshold X] CTest catalog.lab_shortlist_classes(_planted): per-class keep/drop (MG-1232)
 // Exit 0 ok, 1 check failure, 2 usage, 3 I/O.
 #include "mg_test_main.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <map>
@@ -367,6 +369,77 @@ int cmdSelftest() {
     std::printf("lab selftest: %s %d defects detected (of %d)\n", detected == total ? "all" : "only", detected, total);
     return detected == total ? 0 : 1;
 }
+
+// ---------------- shortlist-classes (MG-1232) ----------------
+// A planted set built from one anchor melody in the catalog fixture context (D minor): transposed near-copies
+// (octave up, octave down, up a fourth) and distinct members (inversion about the first note, retrograde). Every
+// member goes through the lab's own shortlist decision (shortlistAdmits) in a fixed order; the report gives each
+// member's decision and per-class keep and drop rates.
+int cmdShortlistClasses(int argc, char** argv) {
+    double threshold = kNearDuplicateDistance;
+    for (int i = 2; i < argc; ++i) {
+        const std::string a = argv[i];
+        if (a == "--threshold" && i + 1 < argc) {
+            char* end = nullptr;
+            threshold = std::strtod(argv[++i], &end);
+            if (!end || *end != '\0' || !(threshold >= 0.0 && threshold <= 2.0)) { std::fprintf(stderr, "error: --threshold must be a number in 0..2\n"); return 2; }
+        } else { std::fprintf(stderr, "error: unknown option %s\n", a.c_str()); return 2; }
+    }
+    const Context ctx = catalogFixtureContext();
+    const Tick eighth = ctx.timeMap.ppq() / 2;
+    const std::vector<int> anchor = {62, 65, 69, 67, 65, 64, 62, 60, 62, 64, 65, 67, 69, 70, 69, 67};
+    auto melody = [&](const std::vector<int>& pitches) {
+        std::vector<Note> out;
+        for (std::size_t i = 0; i < pitches.size(); ++i) {
+            Note n; n.start = static_cast<Tick>(i) * eighth; n.duration = eighth; n.pitch = pitches[i]; n.velocity = 90;
+            out.push_back(n);
+        }
+        return out;
+    };
+    auto shifted = [&](int by) { std::vector<int> p = anchor; for (int& x : p) x += by; return p; };
+    std::vector<int> inversion = anchor, retrograde(anchor.rbegin(), anchor.rend());
+    for (int& x : inversion) x = 2 * anchor.front() - x;
+    struct Member { std::string name, cls; std::vector<int> pitches; };
+    const std::vector<Member> members = {
+        {"anchor", "anchor", anchor},
+        {"octave_up", "near-copy", shifted(12)}, {"octave_down", "near-copy", shifted(-12)}, {"up_fourth", "near-copy", shifted(5)},
+        {"inversion", "distinct", inversion}, {"retrograde", "distinct", retrograde}};
+    std::printf("shortlist classes: threshold %.3f\n", threshold);
+    std::vector<SemanticDescriptor> kept;
+    std::map<std::string, std::pair<int, int>> counts;  // class -> kept, dropped
+    std::map<std::string, std::pair<bool, double>> decision;
+    for (const auto& m : members) {
+        const SemanticDescriptor d = semanticDescriptor(melody(m.pitches), ctx);
+        double nearest = 1.0;
+        const bool admit = shortlistAdmits(d, kept, threshold, &nearest);
+        if (admit) kept.push_back(d);
+        decision[m.name] = {admit, nearest};
+        auto& c = counts[m.cls];
+        (admit ? c.first : c.second) += 1;
+        std::printf("member %s class=%s decision=%s nearest=%.3f\n", m.name.c_str(), m.cls.c_str(), admit ? "kept" : "dropped", nearest);
+    }
+    for (const char* cls : {"anchor", "near-copy", "distinct"}) {
+        const auto c = counts[cls];
+        const int n = c.first + c.second;
+        if (n == 0) { std::printf("class %s kept=0 dropped=0 keep_rate=n/a drop_rate=n/a\n", cls); continue; }
+        std::printf("class %s kept=%d dropped=%d keep_rate=%.3f drop_rate=%.3f\n", cls, c.first, c.second,
+                    static_cast<double>(c.first) / n, static_cast<double>(c.second) / n);
+    }
+    const bool pairKept = decision["anchor"].first && decision["inversion"].first;
+    std::printf("inversion pair kept: %s\n", pairKept ? "yes" : "no (FAIL)");
+    std::vector<std::string> misses;
+    for (const char* m : {"octave_up", "octave_down", "up_fourth"})
+        if (decision[m].first) {
+            misses.push_back(m);
+            std::printf("filter miss: %s kept at distance %.3f\n", m, decision[m].second);
+        }
+    if (misses.empty()) std::printf("transposed near-copies dropped: all\n");
+    const bool anyDropped = counts["near-copy"].second > 0;
+    if (!pairKept) { std::printf("shortlist classes: FAIL (inversion pair not kept)\n"); return 1; }
+    if (!anyDropped) { std::printf("shortlist classes: FAIL (no near-copy dropped)\n"); return 1; }
+    std::printf("shortlist classes: ok\n");
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(lab_tool, int argc, char** argv) {
@@ -377,6 +450,7 @@ MG_TEST_MAIN_ARGS(lab_tool, int argc, char** argv) {
         if (cmd == "promote") return cmdPromote(argc, argv);
         if (cmd == "check") return cmdCheck(argc, argv);
         if (cmd == "selftest") return cmdSelftest();
+        if (cmd == "shortlist-classes") return cmdShortlistClasses(argc, argv);
     } catch (const std::exception& e) {
         std::fprintf(stderr, "error: %s\n", e.what());
         return 1;

@@ -90,3 +90,12 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(oracle.production_midi_fixture PROPERTIES FIXTURES_REQUIRED production_ref
         PASS_REGULAR_EXPRESSION "production ok: files=[0-9]+ notes=[0-9]+ keyswitches=[1-9][0-9]* lane_events=[1-9][0-9]* mismatches=0")
 endif()
+# MG-1232: per-class keep and drop rates of the lab shortlist near-duplicate filter on a planted set (anchor melody,
+# transposed near-copies, inversion and retrograde). The planted run uses a threshold that drops everything and passes
+# only when the inversion-pair failure is reported (the exit code alone would also pass a crash).
+add_test(NAME catalog.lab_shortlist_classes COMMAND mg_core_tests lab_tool shortlist-classes)
+set_tests_properties(catalog.lab_shortlist_classes PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "class near-copy kept=[0-9]+ dropped=[0-9]+ keep_rate=[0-9.]+ drop_rate=[0-9.]+.*class distinct kept=2 dropped=0 keep_rate=1.000 drop_rate=0.000.*inversion pair kept: yes.*shortlist classes: ok")
+add_test(NAME catalog.lab_shortlist_classes_planted COMMAND mg_core_tests lab_tool shortlist-classes --threshold 1.01)
+set_tests_properties(catalog.lab_shortlist_classes_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "inversion pair kept: no \\(FAIL\\).*shortlist classes: FAIL \\(inversion pair not kept\\)")
