@@ -8,6 +8,9 @@
 > filter `^(core|unit|regression|policy|perf)\.|^cli\.(version|reproduce)$`, 444 dropped; new core.version_json_qt_flag.
 > See [amendments/002.md](amendments/002.md); it supersedes amendment 001 where they differ.
 
+> **Amendment 003 (2026-12-12, lead correction):** 40 core-tree tests missing from the dropped list are added (484
+> dropped; filter, keeps and check unchanged). See [amendments/003.md](amendments/003.md).
+
 **Feature Branch**: `feat/mg-1201-core-step-narrow`
 
 **Created**: 2026-12-11

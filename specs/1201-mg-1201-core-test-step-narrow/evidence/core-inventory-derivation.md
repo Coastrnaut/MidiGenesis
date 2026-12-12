@@ -25,3 +25,7 @@ was derived from the full build in this slot and validated against a real core g
 
 The first gate on the Qt-free build confirms the list: core.gate_core_step_dropped_list compares that build's own
 inventory with it and names any difference.
+
+Correction (amendment 003): steps 3 and 6 took the extended set from `ctest -N -L ^tier_extended$`, which also lists
+fixture-setup tests required by extended tests; the 30 `evidence.r7_oracle_*` fixture tests are labelled tier_gate and
+belong to the core inventory. The list is now derived from the gate's Qt-free build tree itself (amendments/003.md).
