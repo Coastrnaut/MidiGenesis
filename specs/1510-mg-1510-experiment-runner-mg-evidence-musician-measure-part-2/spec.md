@@ -86,7 +86,7 @@ A musician gives a song and the number of its melody track and gets one harmonis
   bar, the names of the notes sounding at its start, or the reason of its refusal.
 - **FR-005**: The best method of each family MUST be written as a MIDI file with the unchanged melody and the chords.
 - **FR-006**: Fewer than two families with a result MUST end as a refusal, and nothing is written.
-- **FR-007**: The report MUST say that the methods do not read the melody that a family with more methods gets more
+- **FR-007**: The report MUST say that the methods do not read the melody, that a family with more methods gets more
   tries, and that the fit is not a judgement of quality.
 - **FR-008**: The same input, choice and seed MUST give the same bytes. Nothing is sent anywhere.
 
