@@ -127,6 +127,9 @@ End, for every result: "C always ran last, so a change at the provider could exp
 role comments. Most briefs name only one or two things that can be scored. This says nothing about how the music sounds, and it changes
 no claim grade."
 
+Added by the lead in rulings §195, for every result, before the end text: "A gave no accepted plan in 17 of 30 briefs, D in 7 and C in 2, and each
+such brief counts 0. Where both arms had a value, the shift was {HL_pp} for C and A and {HL_pp} for C and D."
+
 ## 5. Where each blank is
 
 Output files are those of `xc13_adherence.py`, in its output folder.
@@ -151,9 +154,104 @@ Output files are those of `xc13_adherence.py`, in its output folder.
 
 ## 6. Minor descriptive rows
 
-Written last; see the dated note at the top of this section when it is filled.
+Written 2026-12-12 after 15:14 EST, before the author had seen any score. None of these rows has a test. No sentence says "better",
+"worse", "significant" or "confirms".
+
+### 6.1 Table T3 (adherence per arm) and the final songs of arm C's route
+
+- **Always:** "Over all 30 briefs the median adherence was {A} for arm A, 0.000 for arm B, {C} for arm C and {D} for arm D, with failed cells
+  counted 0. Among the cells that gave a song at all five seeds it was {A_pp} ({n_A} cells), {C_pp} ({n_C}) and {D_pp} ({n_D}). These
+  groups hold different briefs, so their medians are not compared."
+- **Arm R:** "Arm R, the offline engine with no model, had a median of {R} at one seed. It is context only and part of no analysis."
+- **Final songs, different median:** "The final songs of arm C's route, after the offline edits, had a median of {final} against {C} for its plans. The
+  final song is one song, the plan's value is a mean of five, so the gap has more than one possible cause."
+- **Final songs, same median:** "The final songs of arm C's route had the same median as its plans ({C}). This does not show that the edits changed nothing."
+
+### 6.2 E57 row (T3c)
+
+- **Same order of the medians of A, C and D as in T3 (all briefs):** "Adding the tempo hint and scoring the key as one attribute does not change the order of the
+  medians. No test was run on this row."
+- **Different order:** "Adding the tempo hint and scoring the key as one attribute changes the order of the medians, from {order_E63} to {order_E57}. The
+  registered row stays the main one. The order therefore depends on which attributes are scored."
+
+### 6.3 Undefined key (T3b)
+
+- **No flat song:** "No scored song had an undefined key, so the recount changes nothing."
+- **Flat songs, medians unchanged:** "{n} cells held at least one song with no notes or no clear key. Counting the key as not met there leaves every median
+  unchanged."
+- **Flat songs, a median changes:** "{n} cells held at least one song with no notes or no clear key. Counting the key as not met there moves the median of
+  arm {X} from {old} to {new}. The registered row stays the main one, and the three tests were not repeated on the recount."
+
+### 6.4 Second arm C sample (T5)
+
+- **Always:** "In a second sample of arm C, run after all other arms, the median change per brief was {median} (range {range}), and {k} of 30 briefs had a
+  valid plan in only one of the two samples."
+- **Median 0:** add "A median change of 0 does not mean that the samples agree; the range and the {k} briefs show how much they differ."
+- **Median not 0:** add "The second sample ran later, so a change at the provider cannot be told apart from chance variation."
+
+### 6.5 Variance block (T6)
+
+- **Always:** "Over four samples of arm A, the adherence of one brief varied by a median range of {range} (SD {SD}). In {k} of 30 briefs some samples gave a
+  valid plan and others did not, and a failed sample counts 0. So the spread includes whether a plan was accepted
+  at all. One sample per brief is a noisy measure of an arm."
+- **Median range 0:** replace the last sentence by "A median of 0 also includes briefs where all four samples failed, so it does not show that the arm is stable."
+
+### 6.6 Manuscript Slot I, one sentence per step
+
+| Step | Sentence |
+|---|---|
+| Plan | C against A or D, by case. **C higher:** "Exploratory: the plans of arm C's route followed the named key, mode and metre more closely than arm {X}'s when failed plans count 0." **C lower:** the same with "less closely", and "(no p value for this direction)". **No difference shown:** "Exploratory: no closer following could be shown for arm C's plans than for arm {X}'s, which does not show that they are equal." **Not estimable:** "The comparison with arm {X} could not be estimated." |
+| Tools | Every case: "All 30 tool cells stopped at the registered limit of two tool turns, so RC1 says nothing about tools beyond that limit." |
+| Structure | Every case: "RP-031 scored no structure, only key, mode and metre." |
+| Revision | Every case: "RP-031 gives no test of model revision: every note edit after the plan came from offline rules." |
+| Metrics | Every case: "Adherence uses the product's own key estimate from the notes, so an error there enters every arm." |
+| Re-execution | Every case: "Planned reproduction steps that have run: {list, or none}. E26 was not run (Slot H), and nothing is concluded from it." |
+
+"Plan" is written once for A and once for D. The limits of section 2 stand beside Slot G and are cited from Slot I.
+
+### 6.7 Report tables with no sentence of their own
+
+T1 row R, T2 and T7 are filled from `tables.md` without comment. Each cell with fewer than five songs is named in T7's notes. If there is none, the
+report says: "Every plan gave a song at all five seeds."
 
 ## 7. Needs a ruling
 
-1. **The "C lower" case.** No registered text says when the report may call arm C lower. Section 1 uses the 95% interval of the shift.
-   If the lead prefers not to name this case, its results take the "no difference shown" sentence.
+1. **The "C lower" case** (section 1): accepted by the lead, rulings §195.
+2. **SD in T6.** No text says whether the per-brief SD divides by n - 1 (3) or by n (4). The script prints both.
+3. **T3b, what is counted.** A cell holds five songs. "Cells with no notes or flat pitch classes" can mean at one seed or more, or at
+   every seed. The script prints both numbers.
+4. **T3b, which verdicts change.** The ruling says "the key verdict", but the E63 rule scores tonic and mode apart. The script sets both
+   to not met, because both are read from the same key. Only briefs that name C as their tonic can change.
+5. **T2, "compiles".** Step 8 compiles and realises with one command, so there is no separate count. The script counts a plan as
+   compiling when at least one seed gives a song.
+6. **T6, failed samples.** Not stated for this table. The script counts them 0, as T7 does for the same samples.
+7. **Step 10's bootstrap interval of the medians.** The request for this step asks for its parameter files. Fill rule R-5 says the interval
+   is not reported. The script writes the files, does not run them and prints nothing from them.
+
+Not a ruling, but needed from the lead: if a plan gave no song at some seed, the script stops and names it. The lead checks the
+compile log and lists the song in the `--not-realised` file.
+
+## 8. Self-test, worked by hand
+
+`python -I xc13_adherence.py --selftest` uses the real cell map and made-up scores: arms A, C, C2 and the variance block 1 at every seed; arm D
+1 at seeds 1-3 and 0 at seeds 4-5, so 3/5. Arm C's plan for P002 gives a song at 3 of 5 seeds, so that cell fails. Arm B fails in all
+30 cells.
+
+| Comparison | Differences | Rank sum | One-sided p |
+|---|---|---|---|
+| C - A | 17 of +1, 3 of -1, 10 zeros | 20 tied values, rank 10.5 each: W+ = 178.5 | 17 or more of 20 positive: (1 + 20 + 190 + 1140) / 2^20 = 0.001288 |
+| C - B | 27 of +1, 3 zeros | W+ = 378 of 378 | 1 / 2^27 = 7.45e-09 |
+| C - D | 21 of +0.4 (rank 11), 2 of -0.6 (rank 22.5), 6 of +1 (rank 26.5), 1 zero | W+ = 435 - 45 = 390 | patterns with a negative sum of 45 or less: 7547 + 464 + 1 + 132 = 8144; 8144 / 2^29 = 1.517e-05 |
+| C - D per protocol | 21 of +0.4 | W+ = 231 of 231 | 1 / 2^21 = 4.77e-07 |
+| C - A per protocol | 10 zeros | none | not estimable |
+
+- **Patterns for C - D**, with a, b, c the number of negatives of rank 11, 22.5 and 26.5. b = c = 0: a up to 4 gives 1 + 21 + 210 + 1330 + 5985 =
+  7547. b = 1, c = 0: 2 x (1 + 21 + 210) = 464. b = 2: 1. c = 1, b = 0: 6 x (1 + 21) = 132.
+- **Holm (m = 3):** 3 x 7.45e-09 = 2.24e-08; 2 x 1.517e-05 = 3.03e-05; 1 x 0.001288.
+- **Shift C - A:** of the 465 pair means, 153 are 1 and the next 170 are 0.5, so the middle one (233rd) is 0.5.
+- **Small sample:** 0, 1/3, 1/3, -1/3, 2/3, 1. The zero is dropped, ranks are 2, 2, 2, 4, 5 and W+ = 13. Four of 32 patterns reach 13: p = 0.125.
+- **Refusals:** two songs missing without confirmation, a changed file, a missing file, and a missing file also taken off the hash
+  list. Each time the script stopped, printed no score and wrote nothing.
+
+Result on 2026-12-12 at 15:13 EST, with the frozen `midigenesis_ws.exe` (sha256 5d935f57...): pass. The program, the hand values and the script's own
+values agree.
