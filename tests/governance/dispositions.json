@@ -344,6 +344,28 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.gate_family_parity",
+      "invariant": "MG-1202: cmake/gate_family_parity.cmake passes a VS gate run and a Ninja gate run of one commit only when their per-test results, pinned-file digests (against each other and the committed files) and the pins-manifest property-check and golden tests agree; refuses other revisions, dirty or failed runs and wrong preset families",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted run folders in tests/r6/gate_workflow/family_parity_test.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.gate_preset_family_manifest",
+      "invariant": "MG-1202: a gate run on a non-default preset family names it in its manifest after kind, a host-default manifest keeps its keys and order, a resume with another family is refused, a passing run writes pins-digest.txt and the Ninja family keeps install and cpack on windows-msvc",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted gate runs in tests/r6/gate_workflow/preset_family_manifest_test.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.gate_unknown_option",
       "invariant": "cmake/gate.cmake refuses any -DGATE_* option it does not support, naming it, before any step runs; every option it lists or documents is accepted",
       "consumers": [
