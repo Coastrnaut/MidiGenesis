@@ -1076,16 +1076,17 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     set_tests_properties(cli.r8_explicit_inputs PROPERTIES PASS_REGULAR_EXPRESSION
         "r8_explicit_inputs: OK \\(6/6 equal, 9/9 refused by name, 1/1 docs default ignored\\)" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
-    # MG-1020 (Round 8 F07-5, R8F07-AC05 and AC04 product subset): install into a path with spaces and a non-ASCII
-    # character, then the installed CLI generates (byte-identical to the build tree) and exports from an unrelated
-    # folder with an OS-only search path; no docs read; a planted docs input is caught. Scratch folder only.
+    # MG-1020 (Round 8 F07-5, R8F07-AC05 and AC04 product subset): install into a path with spaces and into one
+    # with spaces and non-ASCII characters, then each installed CLI generates (byte-identical to the build tree) and
+    # exports from an unrelated folder with an OS-only search path; no docs read; a planted docs input is caught.
+    # Scratch folder only.
     if(TARGET midigenesis)
         add_test(NAME cli.r8_install_tree_offline
             COMMAND ${CMAKE_COMMAND} "-DBUILD=${PROJECT_BINARY_DIR}" "-DCLI=$<TARGET_FILE:midigenesis>" "-DCONFIG=$<CONFIG>"
                     "-DREPO=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r8_install_tree"
                     -P "${PROJECT_SOURCE_DIR}/tests/r8/install/install_tree.cmake")
         set_tests_properties(cli.r8_install_tree_offline PROPERTIES PASS_REGULAR_EXPRESSION
-            "r8_install_tree: OK \\(2/2 scripts unchanged, [0-9]+ files installed, generate equal 1/1, 2/2 runs docs-free, planted 1/1 caught\\)"
+            "r8_install_tree: OK \\(2/2 scripts unchanged, [0-9]+ files installed into 2/2 prefixes, generate equal 2/2, 4/4 runs docs-free, planted 2/2 caught\\)"
             TIMEOUT 900
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     endif()
