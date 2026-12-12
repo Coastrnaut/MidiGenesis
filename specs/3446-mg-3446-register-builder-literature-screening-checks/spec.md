@@ -111,7 +111,8 @@ and so does a record whose row was repaired, so the table gets shorter in the sa
 - **FR-008** (`screening-reversal`): When a screening row gives the same work and claim reason another decision
   than the row before it in the same file, it MUST have a `supersedes` text. Such a text, in any row, MUST name an
   earlier row of the same file with the same work, the same claim reason and another decision, as
-  `<work key> <stage> <decision>` (letter case does not matter). Every row that breaks this counts.
+  `<work key> <stage> <decision>` (letter case does not matter; the last two words are stage and decision, so the work
+  key may contain spaces). Every row that breaks this counts.
 - **FR-009** (`directness`): `directness` MUST be `direct` or `indirect`, and the matrix MUST show the same value as the
   claim record for every link found in both. A link that the matrix does not have yet is not a break.
 - **FR-010** (`internal-evidence`): A work key MUST NOT start with `midigenesis:` or `paper x`; the project's own
