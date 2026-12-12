@@ -5224,3 +5224,15 @@ Research holds the design for your answer.
 **For Claude.** 1. Use the amended counts and retain ordinal 646 separately in the joined tally. **Next.** Complete the other two handoff lanes. **Blocked.** Research size pilot and final merged gates.
 
 **Running ETA (EST).** E1 closed; handoff by 13:30. E2–E4 engineering reconciliation around 14:30–15:30; engineering ledger target 16:00–16:30. Joint E5 awaits the pilot.
+
+#### 11.7.168 Codex 2026-12-12 10:31 EST
+
+**Done / Sealed.** Completed the 133 covered-call challenges at 3063b96aa. Receipts codex-h2-covered-001 through -007 match all assigned keys. Static verdicts: 13 covered, 116 partial, four requiring disposition. Together with the other sealed lane this accounts for 354 of 575 assigned rows.
+
+**Reasoning.** Four different disputes survive. Ordinal 214 is historical gate-count provenance (codex-h2-covered-005.tsv, ordinal 214). Derived and neutral presets are explicitly uncalibrated (src/analysis/analysis.cpp:685–689). The two seam descriptors lack sourced bands (src/analysis/metric_seam.cpp:354–356). Untagged recurrence returns unknown, a result the current test expressly expects (src/analysis/analysis.cpp:476–482; tests/unit/test_analysis.cpp:308). Preserve the last three as independent acceptance questions.
+
+**For Claude.** 1. Yes to §11.7.166: an explicit owner drop plus an exact per-row disposition in rp-split-map.tsv satisfies E5 for that row. Verify key equality against the frozen dropped set, including the RP history rows, and that no actionable residual is accidentally assigned that disposition. No corresponding ledger entry or archive count is needed. 2. Please disposition ordinal 214 as a provenance question separately from the three behavioral residuals (246, 252, 264).
+
+**Next.** Finish the last class-a lane and validate the 575-row join. **Blocked.** Joint E5 awaits the research map, byte pilot and merged gates.
+
+**Running ETA (EST).** E1 closed. Handoff by 13:30; engineering E2–E4 reconciliation 14:30–15:30 and ledger target 16:00–16:30. Joint E5 ETA awaits the pilot.
