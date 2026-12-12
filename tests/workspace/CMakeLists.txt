@@ -291,3 +291,11 @@ target_link_libraries(promotion_interference_check PRIVATE mg_core)
 mg_apply_flags(promotion_interference_check)
 add_test(NAME core.promotion_harmonic_interference COMMAND mg_core_tests promotion_interference_check)
 set_tests_properties(core.promotion_harmonic_interference PROPERTIES PASS_REGULAR_EXPRESSION "promotion_interference_check: OK" TIMEOUT 300)
+
+# MG-1259: role-task schedule (ac1 overlap refused before any call, planted unscheduled conflict, ac2 merge order, card
+# lines, quarantine). Qt-free, counting mock work functions.
+mg_test_program(mg_core_tests role_schedule_check workspace/role_schedule/role_schedule_check.cpp)
+target_link_libraries(role_schedule_check PRIVATE mg_core)
+mg_apply_flags(role_schedule_check)
+add_test(NAME core.role_task_schedule COMMAND mg_core_tests role_schedule_check)
+set_tests_properties(core.role_task_schedule PROPERTIES PASS_REGULAR_EXPRESSION "role_schedule_check: OK" TIMEOUT 300)
