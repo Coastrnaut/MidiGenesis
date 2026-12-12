@@ -27,7 +27,8 @@ struct PrivacySummaryInput {
     bool statisticsOnlyRoleTools = false;
 };
 inline constexpr const char* kStatisticsOnlyStatement =
-    "Role tools share statistics only: note events (song.notes) and the full score are not offered to the model.";
+    "Role tools share statistics only: note events (song.notes), the plan text (song.plan), motifs (song.motifs) and the full score are not "
+    "offered to the model.";
 
 struct PrivacyStatement {
     std::string id;    // stable: recipient, score_context, title, track_names, metadata, redaction, caps, raw_media, credential, local_server_log, retention, transcripts

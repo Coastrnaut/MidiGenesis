@@ -31,6 +31,9 @@
 
 ## Phase 6: Polish
 
+- [X] T011 [US1] Withhold `song.plan` and `song.motifs` as well; drop the "start from song_plan" guidance when it is not offered; update the privacy sentence, contract and catalogue text (review finding 1)
+- [X] T012 [US1] Write the patched-plan check (AC-5) in content_scope_check.cpp: every offered song tool is called in both bindings for every role and all recorded requests are searched for note data (written, not run)
+- [ ] T013 [US2] Offer the scope in the studio and set the privacy sentence from it. Not met: only `studio role run` (mock and replay providers) uses the scope; no studio setting does, and nothing in the product sets `statisticsOnlyRoleTools`, so the sentence is never shown yet
 - [ ] T010 Build agent-ninja-release; run `ai.content_scope` plus `core.role_tools`, `core.privacy_summary`, `core.role_tool_use`, `core.r6_studio_role_run`, `^(governance|docs)\.` (run deferred to the final test run)
 
 ## Dependencies

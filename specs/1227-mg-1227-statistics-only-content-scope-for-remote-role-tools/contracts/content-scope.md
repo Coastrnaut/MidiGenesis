@@ -5,7 +5,7 @@
   `contentScopeFromName()` accepts those names and the CLI spellings `literal-notes|statistics-only`.
 - `kNoteEventParams` = {(`song.read`, `include_score`)}: removed from the offered optional parameters under
   StatisticsOnly, and dropped by the workspace handler if present.
-- `kNoteEventTools` = {`song.notes`}; `offeredUnderScope(tool, scope)` is false only for a note-event tool under
+- `kNoteEventTools` = {`song.notes`, `song.plan`, `song.motifs`}; `offeredUnderScope(tool, scope)` is false only for a note-event tool under
   StatisticsOnly.
 - `RoleToolSession::clientTools` skips entries not offered under `policy().contentScope`.
 
@@ -19,9 +19,9 @@
 
 ## Privacy summary
 - `PrivacySummaryInput::statisticsOnlyRoleTools`; when true and the provider sends, one statement
-  `{id: content_scope, sent: false, text: "Role tools share statistics only: note events (song.notes) and the full score are not offered to the model."}`
+  `{id: content_scope, sent: false, text: "Role tools share statistics only: note events (song.notes), the plan text (song.plan), motifs (song.motifs) and the full score are not offered to the model."}`
   directly after `score_context`. Default: no statement, text unchanged.
 
 ## Tool loop (unchanged)
-- A `song.notes` call under statistics only is a call to a tool that was not offered: failure `tool.unknown`, no
+- A call to any withheld tool (`song.notes`, `song.plan`, `song.motifs`) under statistics only is a call to a tool that was not offered: failure `tool.unknown`, no
   handler runs, the loop stops, nothing is resent.

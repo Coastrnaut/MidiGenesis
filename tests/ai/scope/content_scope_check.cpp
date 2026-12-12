@@ -1,10 +1,13 @@
 // MG-1227 Qt-free check: statistics-only content scope for role tools. Contract:
 // specs/1227-mg-1227-statistics-only-content-scope-for-remote-role-tools/contracts/content-scope.md.
-//   AC-1 a recording mock records the tool list of every request: under statistics_only no request lists song_notes (session
-//        and workspace binding), song_read has no include_score; every other tool stays offered.
+//   AC-1 a recording mock records the tool list of every request: under statistics_only no request lists song_notes,
+//        song_plan or song_motifs (session and workspace binding), song_read has no include_score; every other tool stays.
 //   AC-2 a scripted mock calling song_notes under statistics_only: the loop refuses it (tool.unknown), no handler runs, no
 //        note event reaches any tool result, nothing is resent.
 //   AC-3 the privacy summary states the scope (golden sentence); the default summary is byte-identical.
+//   AC-5 a song with patched notes: every song tool offered under statistics_only is called, and the whole of every recorded
+//        request (system, turns, tool results, tool definitions) is searched for the planted note data. The literal scope
+//        finds it (control).
 //   AC-4 the default scope offers exactly the role's listed entries (song.notes included).
 // Mock providers only: no key read, 0 real sends, 0 USD. Prints "content_scope_check: OK".
 #include "mg_test_main.h"
@@ -113,6 +116,8 @@ std::vector<std::string> names(const std::vector<ai::ClientTool>& tools) {
     for (const auto& t : tools) n.push_back(t.definition.name);
     return n;
 }
+// Provider names withheld under statistics_only.
+bool withheld(const std::string& n) { return n == "song_notes" || n == "song_plan" || n == "song_motifs"; }
 bool has(const std::vector<std::string>& v, const std::string& s) { return std::find(v.begin(), v.end(), s) != v.end(); }
 // The provider name of an MCP-style tool name (dots become underscores).
 std::string providerName(std::string s) {
@@ -142,7 +147,8 @@ void scopeNames() {
     check(contentScopeFromName("statistics-only") == ContentScope::StatisticsOnly && contentScopeFromName("literal_notes") == ContentScope::LiteralNotes,
           "scope parse (CLI and canonical spelling)");
     check(!contentScopeFromName("notes") && !contentScopeFromName(""), "unknown scope names refused");
-    check(isNoteEventTool("song.notes") && !isNoteEventTool("song.summary"), "note-event tool list");
+    check(isNoteEventTool("song.notes") && isNoteEventTool("song.plan") && isNoteEventTool("song.motifs") && !isNoteEventTool("song.summary"),
+          "note-event tool list");
     // AC-4 at table level: literal notes returns every entry unchanged.
     for (const auto& set : roleToolSets())
         for (const auto& e : set.tools) {
@@ -165,8 +171,8 @@ void sessionBinding(const SnapshotPtr& snap, const mcp::ToolRegistry& registry) 
         check(la.size() == roleToolEntries(set.role, ToolBinding::Session).size(), set.role + ": default offers every session entry");
         std::vector<std::string> expected;
         for (const auto& n : la)
-            if (n != "song_notes") expected.push_back(n);
-        check(lb == expected, set.role + ": statistics_only offers the default list minus song_notes");
+            if (!withheld(n)) expected.push_back(n);
+        check(lb == expected, set.role + ": statistics_only offers the default list minus the note-material tools");
     }
     // AC-1 + AC-2 through a recording mock in the session binding.
     auto stats = std::make_shared<RoleToolPolicy>();
@@ -184,7 +190,7 @@ void sessionBinding(const SnapshotPtr& snap, const mcp::ToolRegistry& registry) 
     auto loop = s.run(p, req, tools, {});
     check(!p.requests.empty(), "session: the mock recorded the request");
     for (const auto& r : p.requests)
-        for (const auto& t : r.tools) check(t.name != "song_notes", "session: no song_notes in a sent tool list");
+        for (const auto& t : r.tools) check(!withheld(t.name), "session: no note-material tool in a sent tool list");
     refusedNotesCall(loop, "session");
     // Literal notes: the same call runs and returns note events (the default is unchanged).
     auto literal = std::make_shared<RoleToolPolicy>(*stats);
@@ -217,8 +223,8 @@ void workspaceBinding(const mgl::Project& proj, const mcp::ToolRegistry& registr
         check(la == names(c.value()), set.role + ": default argument equals literal_notes");
         std::vector<std::string> expected;
         for (const auto& n : la)
-            if (n != "song_notes") expected.push_back(n);
-        check(lb == expected, set.role + ": workspace statistics_only = default minus song_notes");
+            if (!withheld(n)) expected.push_back(n);
+        check(lb == expected, set.role + ": workspace statistics_only = default minus the note-material tools");
         if (has(la, "song_read")) {
             check(songReadOffersIncludeScore(a.value()), set.role + ": default song_read offers include_score");
             check(!songReadOffersIncludeScore(b.value()), set.role + ": statistics_only song_read has no include_score");
@@ -238,7 +244,7 @@ void workspaceBinding(const mgl::Project& proj, const mcp::ToolRegistry& registr
     req.tools = defs(tools);
     auto loop = ai::runToolLoop(p, req, tools, {});
     for (const auto& r : p.requests)
-        for (const auto& t : r.tools) check(t.name != "song_notes", "workspace: no song_notes in a sent tool list");
+        for (const auto& t : r.tools) check(!withheld(t.name), "workspace: no note-material tool in a sent tool list");
     refusedNotesCall(loop, "workspace");
     check(run.calls.empty(), "workspace: no registry or song tool ran");
     // A song_read call with include_score under statistics_only is invalid input for the offered schema: no score text.
@@ -250,6 +256,130 @@ void workspaceBinding(const mgl::Project& proj, const mcp::ToolRegistry& registr
     for (const auto& turn : loop2.transcript)
         for (const auto& res : turn.toolResults) score = score || res.content.find("\"notes\"") != std::string::npos;
     check(!score, "workspace: song_read never returns the score under statistics_only");
+}
+
+// ---- AC-5: no note data in anything sent ----
+// The patched notes use values that occur nowhere else in the song: velocities 113 and 109, lengths of 7/64 and 11/64.
+const char* kPatchedPlan = "MGL 1\nCOMPOSITION \"Scope patch\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\n"
+                           "SECTION A 2 BARS\nHARMONY { C | G }\nTHEME T { MOTIF C5 E5 G5 R; RHYTHM 1/4 1/4 1/4 1/4 }\n"
+                           "TRACK MEL { ROLE lead; THEME T }\nTRACK BASS { ENGINE bass_octave; ROLE bass }\n"
+                           "PATCH TRACK MEL BARS 2..2 { NOTE F#6 AT BAR 2 BEAT 4 LENGTH 7/64 VELOCITY 113; "
+                           "NOTE A#6 AT BAR 2 BEAT 4 LENGTH 11/64 VELOCITY 109 }\n";
+
+// Everything a provider request carries, as one text.
+std::string sentText(const ai::StructuredRequest& r) {
+    std::string s = r.system + "\n" + r.model + "\n";
+    if (r.outputSchema) s += r.outputSchema->dump() + "\n";
+    for (const auto& t : r.tools) s += t.name + " " + t.description + " " + t.inputSchema.dump() + "\n";
+    for (const auto& t : r.turns) {
+        s += t.role + ": " + t.text + "\n";
+        for (const auto& c : t.toolCalls) s += c.name + " " + c.input.dump() + "\n";
+        for (const auto& x : t.toolResults) s += x.content + "\n";
+    }
+    return s;
+}
+
+// The planted note data and the field names of a note event found in the tool results of every recorded request.
+std::vector<std::string> noteDataIn(const std::vector<ai::StructuredRequest>& requests) {
+    std::vector<std::string> found;
+    auto look = [&found](const std::string& text, const std::vector<std::string>& needles) {
+        for (const auto& n : needles)
+            if (text.find(n) != std::string::npos && !has(found, n)) found.push_back(n);
+    };
+    for (const auto& r : requests) {
+        look(sentText(r), {"F#6", "A#6", "7/64", "11/64", "VELOCITY 113", "VELOCITY 109", "MOTIF C5"});
+        for (const auto& t : r.turns)
+            for (const auto& x : t.toolResults)
+                look(x.content, {"\"pitch\":", "\"velocity\":", "\"duration\":", "\"durations\":", "\"degrees\":", "\"tick_in_bar\":", "\"start\":",
+                                 "PATCH ", "MOTIF ", "NOTE "});
+    }
+    return found;
+}
+
+// One call per offered tool that can see the song. The other offered tools get no song: they compute from their input.
+std::vector<ai::ToolCall> songCalls(const std::vector<ai::ClientTool>& tools) {
+    std::vector<ai::ToolCall> calls;
+    for (const auto& t : tools) {
+        const std::string& n = t.definition.name;
+        if (n.rfind("song_", 0) != 0 || n == "song_propose" || n == "song_propose_change") continue;
+        Json in = Json::object();
+        if (n == "song_harmony" || n == "song_notes") {
+            in["from_bar"] = 1;
+            in["to_bar"] = 2;
+        }
+        if (n == "song_notes") in["track"] = "MEL";
+        if (n == "song_metrics") in["family"] = "pitch";
+        if (n == "song_check_draft") {
+            // a real change of the patched track, so the dry run, the footprint and the metrics all run
+            in["kind"] = "transaction";
+            in["draft"] = R"J({"ops":[{"op":"adjust_track","track":"MEL","transpose":1}]})J";
+            in["family"] = "pitch";
+        }
+        calls.push_back({"c" + std::to_string(calls.size() + 1), n, in});
+    }
+    return calls;
+}
+
+void noNoteDataSent(const mcp::ToolRegistry& registry) {
+    auto parsed = mgl::parseText(kPatchedPlan);
+    check(parsed.ok(), "patched plan parses");
+    if (!parsed.ok()) return;
+    mgl::Project proj;
+    proj.plan = *parsed.document;
+    auto compiled = mgl::compile(proj.plan);
+    check(compiled.composition.has_value(), "patched plan compiles");
+    if (!compiled.composition) return;
+    proj.score = *compiled.composition;
+    auto created = CompositionState::create(proj);
+    check(created.ok(), "patched state");
+    if (!created.ok()) return;
+    const auto snap = created.state->current();
+    ws::MemoryWorkspaceStore store;
+    auto svc = ws::WorkspaceService::create(store, "Scope patch").value();
+    auto head = svc.snapshot("main").value();
+    ws::ChangeRequest seed{"main", head.token.str(), ws::envelopeFromProject(proj).value(), ws::ChangeKind::ManualEdit, "seed", "song", {}};
+    check(svc.commit(seed, ws::Actor::user()).ok(), "patched workspace commit");
+
+    for (const auto& set : roleToolSets())
+        for (const auto scope : {ContentScope::LiteralNotes, ContentScope::StatisticsOnly})
+            for (const bool workspace : {false, true}) {
+                const std::string where = set.role + (workspace ? " workspace " : " session ") + std::string(contentScopeName(scope));
+                auto policy = std::make_shared<RoleToolPolicy>();
+                policy->registryTool = mcp::registryToolResolver(registry);
+                policy->contentScope = scope;
+                RoleToolSession session(set.role, snap, policy);
+                mcp::RoleToolRun run;
+                std::vector<ai::ClientTool> tools;
+                if (workspace) {
+                    auto built = mcp::buildRoleClientTools(registry, set.role, svc, run, scope);
+                    check(built.ok(), where + ": tools build");
+                    if (built.ok()) tools = built.value();
+                } else {
+                    tools = session.clientTools(std::nullopt);
+                }
+                const auto calls = songCalls(tools);
+                if (calls.empty()) continue;  // roles that never consult a provider
+                std::vector<ai::StructuredResponse> script;
+                for (const auto& c : calls) script.push_back(toolUse({c}));
+                script.push_back(endTurn());
+                RecordingProvider p(script);
+                auto req = request();
+                req.system += roleToolGuidance(set.role, names(tools));
+                req.tools = defs(tools);
+                ai::ToolLoopOptions opts;
+                opts.maxIterations = static_cast<int>(calls.size()) + 2;
+                auto loop = ai::runToolLoop(p, req, tools, opts);
+                check(loop.ok && loop.toolCallsExecuted == static_cast<int>(calls.size()), where + ": every song tool ran " + loop.failure.code);
+                const auto found = noteDataIn(p.requests);
+                if (scope == ContentScope::StatisticsOnly) {
+                    std::string list;
+                    for (const auto& f : found) list += " [" + f + "]";
+                    check(found.empty(), where + ": note data sent:" + list);
+                    for (const auto& r : p.requests) check(sentText(r).find("song_plan") == std::string::npos, where + ": no mention of song_plan");
+                } else if (has(names(tools), "song_plan")) {
+                    check(has(found, "VELOCITY 113"), where + ": control, the literal scope sends the patched note");
+                }
+            }
 }
 
 void privacySummary() {
@@ -272,7 +402,8 @@ void privacySummary() {
     check(n == 1, "exactly one content_scope statement");
     check(n == 1 && at > 0 && s.statements[at - 1].id == "score_context" && !s.statements[at].sent, "content_scope follows score_context, sent=false");
     check(n == 1 && s.statements[at].text ==
-                        "Role tools share statistics only: note events (song.notes) and the full score are not offered to the model.",
+                        "Role tools share statistics only: note events (song.notes), the plan text (song.plan), motifs (song.motifs) and the full "
+                            "score are not offered to the model.",
           "content_scope golden sentence");
     // Golden: the statistics-only text is the default text with exactly that one line inserted after the score_context line.
     const std::string text = ai::privacySummaryText(s);
@@ -298,6 +429,7 @@ MG_TEST_MAIN(content_scope_check) {
     scopeNames();
     sessionBinding(snap, registry);
     workspaceBinding(proj, registry);
+    noNoteDataSent(registry);
     privacySummary();
     if (failures) {
         std::printf("content_scope_check: %d failure(s)\n", failures);

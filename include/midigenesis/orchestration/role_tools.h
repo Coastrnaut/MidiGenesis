@@ -60,7 +60,7 @@ struct RoleToolSet {
 };
 
 // MG-1227: the content scope of a tool-using role task. LiteralNotes (default) offers the role's whole set as before;
-// StatisticsOnly leaves out every tool that returns note events (kNoteEventTools) and the optional parameters that make
+// StatisticsOnly leaves out every tool that returns the song's note material (kNoteEventTools) and the optional parameters that make
 // a tool return the score (kNoteEventParams), where the tool list is built (session and workspace binding). A model call
 // to a tool that was not offered is refused by the strict tool loop (tool.unknown). Contract:
 // specs/1227-mg-1227-statistics-only-content-scope-for-remote-role-tools/contracts/content-scope.md.
@@ -68,7 +68,9 @@ enum class ContentScope { LiteralNotes, StatisticsOnly };
 std::string_view contentScopeName(ContentScope s);  // literal_notes | statistics_only
 // Accepts the names above and the CLI spellings literal-notes | statistics-only; nullopt otherwise.
 std::optional<ContentScope> contentScopeFromName(std::string_view name);
-inline constexpr const char* kNoteEventTools[] = {"song.notes"};
+// song.notes: the note events. song.plan: the MGL text, whose PATCH statements carry pitch, position, length and velocity
+// and whose themes name pitches. song.motifs: a theme's scale degrees and durations, i.e. its melody.
+inline constexpr const char* kNoteEventTools[] = {"song.notes", "song.plan", "song.motifs"};
 // {tool, optional parameter}: song.read's include_score returns the canonical score with every note.
 inline constexpr std::pair<const char*, const char*> kNoteEventParams[] = {{"song.read", "include_score"}};
 bool isNoteEventTool(std::string_view tool);

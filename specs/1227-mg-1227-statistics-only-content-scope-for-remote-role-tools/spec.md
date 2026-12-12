@@ -119,10 +119,10 @@ A musician who does not choose a scope gets literal notes, exactly as today.
 
 - **FR-001**: The system MUST offer a content scope with exactly two values, `literal_notes` (default) and
   `statistics_only`, for tool-using role tasks.
-- **FR-002**: With `statistics_only`, the tool list of every request of the role task MUST NOT contain `song.notes` (nor `song.read`'s
-  `include_score` parameter), in
-  both the session binding and the workspace binding; every other tool of the role's set is offered as before.
-- **FR-003**: With `statistics_only`, a `song.notes` call from the model MUST be refused by the tool loop as a call to a
+- **FR-002**: With `statistics_only`, the tool list of every request of the role task MUST NOT contain
+  `song.notes`, `song.plan` or `song.motifs` (nor `song.read`'s `include_score` parameter), in both the session binding
+  and the workspace binding; every other tool of the role's set is offered as before.
+- **FR-003**: With `statistics_only`, a call to a withheld tool from the model MUST be refused by the tool loop as a call to a
   tool that was not offered: no handler runs, no note event is returned, the refusal is not resent.
 - **FR-004**: The privacy summary MUST carry one statement with id `content_scope` stating the statistics-only scope
   when (and only when) the scope is `statistics_only`.
@@ -136,13 +136,17 @@ A musician who does not choose a scope gets literal notes, exactly as today.
 - **FR-008**: The core part stays free of Qt and network code; all tests use mock providers only (no real sends).
 
 - **FR-009**: The run result MUST report the scope and the offered tool count, so the scope can be checked after the run.
+- **FR-011**: With `statistics_only`, no request of a role task run through these tools (system text, tool definitions,
+  tool results) may carry the pitch, position, length or velocity of a note of the song, including notes written as
+  plan patches, nor a theme's pitches or scale degrees. The one exception is the pitch range
+  (lowest and highest pitch per track) in `song.summary`, which is a statistic.
 - **FR-010**: The scope MUST apply to every provider kind that runs role tools (Claude, an approved compatible server,
   a local server and mocks); "remote" in the title names the main use, not a restriction.
 
 ### Key Entities
 
 - **Content scope**: the per-task choice `literal_notes` | `statistics_only`.
-- **Note-event tool list**: the named tools withheld under statistics only (`song.notes`).
+- **Note-event tool list**: the named tools withheld under statistics only (`song.notes`, `song.plan`, `song.motifs`).
 - **Privacy statement `content_scope`**: one sentence in the privacy summary, present only for statistics only.
 
 ## Success Criteria *(mandatory)*
@@ -158,9 +162,18 @@ A musician who does not choose a scope gets literal notes, exactly as today.
 
 ## Assumptions
 
-- `song.notes` is the only tool that returns note events; registry tools in role sets are analyze or generation tools
-  that do not read the song's notes.
+- Tools checked (review finding, 2026-12-12). Withheld: `song.notes` (events), `song.plan` (the MGL text carries PATCH
+  notes and theme pitches), `song.motifs` (scale degrees and durations), `song.read`'s `include_score`. Still offered,
+  because they return no note events: `song.summary` (per track: count, lowest and highest pitch), `song.sections`,
+  `song.harmony` (chords), `song.metrics` (aggregate values), `song.check_draft` (issues, track and bar of a change,
+  metric values), `song.propose_change` (receipt), `song.read` without the score (revision, track names, counts),
+  `song.history` (revision records), `song.propose` (candidate ids). All other registry tools in the sets compute only
+  from their arguments or a catalogue and never read the song.
+- Remaining limit: `song.check_draft` names the id of a locked or overlapping note in a refusal, so a model could learn
+  that some note exists; it never gives that note's pitch, position, length or velocity.
+- Remaining limit: the pitch range of a track with one or two notes is those notes' pitches.
+- Remaining limit: the scope covers the tools. The prompts that the composer session's own role steps write are not
+  filtered and may quote the plan, so no session route may present this scope as covering a whole session. No product
+  route sets it for a session today; `studio role run` sends only the role's fixed text and the person's task.
 - The scope is chosen per task; it is not stored in songs or workspaces.
-- The plan text (`song.plan`) and motif summaries (`song.motifs`) can name theme pitches the person wrote in the plan;
-  they are not the score's note events and stay offered under statistics only (a stricter scope is a possible follow-up).
 - The Studio GUI control for the scope is out of scope here (the policy field is the seam a GUI can set later).

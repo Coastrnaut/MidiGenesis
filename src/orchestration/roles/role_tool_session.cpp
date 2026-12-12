@@ -95,7 +95,9 @@ std::string roleToolGuidance(std::string_view role, const std::vector<std::strin
         return g;
     }
     if (kind == RoleToolKind::Planning)
-        g += "2. Draft your change as a revised MGL plan (start from song_plan) or an MGL patch, using the arrangement and MGL tools.\n";
+        g += has("song_plan")
+                 ? "2. Draft your change as a revised MGL plan (start from song_plan) or an MGL patch, using the arrangement and MGL tools.\n"
+                 : "2. Draft your change as an MGL patch or a new MGL plan, using the arrangement and MGL tools.\n";  // MG-1227
     else
         g += "2. Draft material with your generation tools (their results are only material), then write the change as an MGL patch "
              "{\"ops\":[...]} with replace_motif, revise_chord, regenerate_phrase or adjust_track, or as a revised MGL plan.\n";
