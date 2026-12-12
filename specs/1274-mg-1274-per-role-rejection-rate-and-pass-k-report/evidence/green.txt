@@ -1,5 +1,3 @@
-MG-1274 green (slot-3 build s3g-b2, agent-ninja-release, 2026-12-12)
-    Start 2009: evidence.r8_role_passk
-    Start 2010: evidence.r8_role_passk_refusals
-1/3 Test #2009: evidence.r8_role_passk ..............   Passed    0.10 sec
-2/3 Test #2010: evidence.r8_role_passk_refusals .....   Passed    0.22 sec
+MG-1274 green (slot-3 build s3g-b5, agent-ninja-release, 2026-12-12; tests renamed from r8_role_passk*)
+29/33 Test #2010: evidence.role_passk ......................   Passed    0.10 sec
+31/33 Test #2011: evidence.role_passk_refusals .............   Passed    0.20 sec

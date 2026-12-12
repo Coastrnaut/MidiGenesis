@@ -7,3 +7,6 @@
 24/34 Test #2315: core.llm_song_plan_divergence ............   Passed    0.03 sec
       Start 2321: core.plan_rule_arms
 28/34 Test #2321: core.plan_rule_arms ......................   Passed    0.02 sec
+
+Rerun after the round-wording and parity fixes (build s3g-b5, 2026-12-12):
+26/33 Test #2321: core.plan_rule_arms ......................   Passed    0.03 sec

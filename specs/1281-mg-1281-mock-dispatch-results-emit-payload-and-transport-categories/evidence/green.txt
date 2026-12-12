@@ -51,3 +51,31 @@
     Start  970: research.r6_e14
 5/6 Test  #970: research.r6_e14 ..................   Passed    5.43 sec
 6/6 Test  #971: research.r6_e15 ..................   Passed   48.02 sec
+
+Rerun after the round-wording and parity fixes (build s3g-b5, 2026-12-12):
+ 2/33 Test #1648: cli.r6_studio_provider ...................   Passed    1.77 sec
+ 3/33 Test #1649: cli.r6_studio_provider_state_census ......   Passed    1.99 sec
+ 4/33 Test  #144: core.r6_studio_song_flow .................   Passed    0.43 sec
+ 6/33 Test  #132: core.r6_studio_exit_codes ................   Passed    0.20 sec
+ 7/33 Test  #143: core.r6_studio_plan_apply ................   Passed    0.46 sec
+ 8/33 Test #1673: core.r6_studio_critique_run ..............   Passed    0.21 sec
+ 9/33 Test  #133: core.r6_studio_dry_run ...................   Passed    0.18 sec
+10/33 Test  #136: core.r6_studio_export_manifest ...........   Passed    1.39 sec
+11/33 Test  #148: core.r6_studio_edit_ops ..................   Passed    0.07 sec
+12/33 Test  #137: core.r6_studio_album .....................   Passed    0.19 sec
+13/33 Test  #145: core.r6_studio_song_fallback_announced ...   Passed    0.25 sec
+14/33 Test #1647: core.r6_studio_mock_categories ...........   Passed    0.04 sec
+15/33 Test #1646: core.r6_studio_no_fallback ...............   Passed    0.09 sec
+16/33 Test  #147: core.r6_studio_script_refs ...............   Passed    3.37 sec
+17/33 Test #1671: core.r6_studio_proposal_accept ...........   Passed    0.08 sec
+18/33 Test  #131: core.r6_studio_envelope ..................   Passed    0.09 sec
+19/33 Test #1670: core.r6_studio_role_run ..................   Passed    0.07 sec
+20/33 Test  #134: core.r6_studio_core_host .................   Passed    0.08 sec
+21/33 Test  #142: core.r6_studio_branch ....................   Passed    0.09 sec
+22/33 Test #1644: core.r6_studio_provider_select ...........   Passed    0.06 sec
+23/33 Test #1675: governance.r6_cli_parity .................   Passed    0.04 sec
+24/33 Test #1645: core.r6_studio_consent_flag ..............   Passed    0.05 sec
+25/33 Test  #149: core.r6_studio_locks .....................   Passed    0.07 sec
+27/33 Test #1638: core.r6_studio_catalog_schema ............   Passed    0.17 sec
+32/33 Test  #146: core.r6_studio_script_atomic .............   Passed    4.26 sec
+33/33 Test #1199: governance.no_round_wording ..............   Passed    6.96 sec
