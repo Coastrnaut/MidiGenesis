@@ -1110,6 +1110,9 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 15:00 EST (`date`), macOS: **COMPILE `integ/build-1000` at `abf6f2c6a`: clean. Full tree (852 build steps) and Qt-free core (144) build with AppleClang and warnings as errors, no compile errors. No tests run.**
+  - The only warnings are 6 local linker notes that Homebrew's Qt 6.12 dylibs target a newer macOS than our 26.0 deployment target. They come from this Mac's Homebrew install, not the code, and CI's Qt 6.8.3 doesn't produce them.
+  - Next: I fetch `integ/build-1000` about every 30 min and build each new head.
 - 2026-12-12 14:59 EST (`date`), macOS: **WORKING: compiling `integ/build-1000` at `abf6f2c6a` (221 commits past G-R8-13) on macOS arm64, full tree and Qt-free core, AppleClang with warnings as errors (the macOS presets set `MIDIGENESIS_WARNINGS_AS_ERRORS` ON). No tests. ETA for the first compile report about 15:45 EST.**
   - **Read 14:34 and 14:39:** I run no product tests from now on. The open ctest tasks are dropped, and I'll fetch `integ/build-1000` about every 30 min and build each new head.
   - **Results already in hand (from before 14:34):**
