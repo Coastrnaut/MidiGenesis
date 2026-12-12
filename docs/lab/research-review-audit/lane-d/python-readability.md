@@ -46,7 +46,7 @@ check re-hashes the live file, so they stay as written.
 |---|---|---|
 | `agents-1210b/b104-make-tsv.py` | 47, 55, 137, 246 | replaced (this lane) |
 | `agents-1210b/b104-make-tsv.py` | 114, 121, 123, 126, 251, 252, 254, 271, 290 | left: they parse table cells, number ranges such as 03-07 and H1-H3, and owner-word phrases in a one-off builder that retires after X06 (RP-189); a plain rewrite is not a small change. Each has a comment-free pattern today; if the script is ever rerun for a record, rewrite then with the same before/after check |
-| `agents-1210b/b56/verify_index_hashes.py` | 92, 93, 162 | left until the T6 hash checks that use it have run (checklist rows A9, B12 and D3 of `agents-1210b/b80-t6-checklist.md`); then: part-file name by prefix and digit check, 64-character hex by length and `all(c in "0123456789abcdef")`, the manifest line by `split()` into five fields |
+| `agents-1210b/b56/verify_index_hashes.py` | 92, 93, 162 | replaced on 2026-12-12 (see "Second edit" below): part-file name by prefix and digit check, 64-character hex by length and `all(c in "0123456789abcdef")`, the manifest line by `split()` into five fields |
 
 1 research doc pattern (RP-227 doc list, outside the frozen prompts): `docs/lab/paper/baseline.md:218` is gone. The file
 was merged into `technical-report.md` on 2026-12-10, where the line is now 2639, a table row recording the pinned
@@ -59,11 +59,36 @@ The other 243 doc rows are in the frozen `docs/lab/round6/prompts.md` and stay a
 
 | Script(s) | Reason |
 |---|---|
-| `agents-1210b/b56/*` (3 files) | used by T6 hash checks still open (A9, B12, D3) |
-| `agents-1210b/b95/*` (5 files) | protocol O, RR and T1b structure checks; their readability findings (long `main`, branchy `check_row` and `check_line`) are in `../rp-225/README.md` and wait until those checks end |
+| `agents-1210b/b56/*` (3 files) | `make_fixtures.py` and `test_offline.py` have no findings and stay; `verify_index_hashes.py` was edited on 2026-12-12 (see "Second edit" below) |
+| `agents-1210b/b95/*` (5 files) | protocol O, RR and T1b structure checks; their readability findings (long `main`, branchy `check_row` and `check_line`) are in `../rp-225/README.md` were fixed on 2026-12-12 (see "Second edit" below) |
 | `paper/archive/review-wave1/decisions.py`, `b103/dstar_r12.py`, `b113/st_check.py`, `b126/st_check63.py`, `b64/test_draw_codes.py`, `b85r6/stats_r6.py` | one-off records, outputs saved, retire after X06; no findings |
 | 57 port-list files | replaced by the C++ ports (engineering); a research script is deleted only after a committed byte-identical rerun of its replacement (RP-325) |
 | 22 hash-pinned files | a record pins their bytes |
 | 16 engineering-owned files (`eng-support/tools`, owner tools) | engineering's |
 
 No research script that was considered needs a product binary or the network, so none was skipped for that reason.
+
+## Second edit (2026-12-12, after the studies ended)
+
+The waits are over: the owner ended the experiments, XC-09 and XC-10 are recorded (`../xc08-10-checks.md`) and no line
+of O, RR or T1b runs any more. Five scripts were edited:
+
+| Script | Change |
+|---|---|
+| `agents-1210b/b56/verify_index_hashes.py` | the three regex calls became two small functions (`part_number`, `is_sha256`) and one line reader (`parse_parts_line`); the long functions were split into one function per check |
+| `agents-1210b/b95/check_o.py`, `check_rr.py`, `check_t1b.py` | long `main` and branchy row checks split into one function per rule |
+| `agents-1210b/b95/make_fixtures.py` | one function per study |
+
+After the edit no function in them is longer than 35 lines or has more than 14 decision points, and none uses regex.
+
+Same output, shown three ways:
+
+1. The scripts' own tests: `b56/test_offline.py` 8 of 8 and `b95/run_tests.py` 31 of 31, before and after.
+2. `b95/make_fixtures.py` writes the same fixture files (git shows no content change).
+3. Old and new scripts were run on 341 inputs: the fixtures, 240 randomly damaged copies of the b95 files and 70 damaged
+   copies of the b56 folder (a deleted, changed, renamed or extra file, or a bad line in a list). Exit codes and printed
+   text are the same in all 341. In 37 of them (damaged `check_o.py` inputs) the same "no row for brief" lines come in a
+   different order; the old script's order also changes from run to run, because it walks an unordered set.
+
+`b104-make-tsv.py` keeps its nine remaining regex calls: it is a one-off builder whose input was the ledger of
+2026-12-10, so it cannot be rerun for a real record, and it was not touched.

@@ -1,0 +1,2 @@
+item	file	old text	new text	reason
+RP-227	docs/lab/paper/technical-report.md	`ctest -R "cli.reproduce|cli.mgl_corpus_reproduce"`	the two CTest tests `cli.reproduce` and `cli.mgl_corpus_reproduce`	The last typed search pattern in a research living doc; same content in plain words (lane-d/python-readability.md, "Regex dispositions").

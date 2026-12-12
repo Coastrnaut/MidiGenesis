@@ -8,6 +8,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "fixtures")
 PROMPTS = ["P%03d" % i for i in range(1, 31)]
+TOOLS, DIRECT = "claude-tools", "claude-direct-mgl"
 
 
 def cell(arm, prompt, seed):
@@ -28,9 +29,9 @@ def bench(arms, seeds):
     return [cell(a, p, s) for p in PROMPTS for s in seeds for a in arms]
 
 
-def main():
-    tools, direct = "claude-tools", "claude-direct-mgl"
-    # T1b
+def write_t1b():
+    """One good T1b line and one file per fault the T1b checker must find."""
+    tools = TOOLS
     l2 = bench([tools], [4])
     write("t1b/L2-good/cells.jsonl", l2)
     write("t1b/L2-dup/cells.jsonl", l2 + [l2[5]])
@@ -46,7 +47,11 @@ def main():
     mock[0]["mock"] = True
     write("t1b/L2-mock/cells.jsonl", mock)
     write("t1b/L2-seg1-copy/cells.jsonl", l2[:10])
-    # RR
+
+
+def write_rr():
+    """The four RR lines, plus a short line, a copied folder and a line with a wrong arm."""
+    direct, tools = DIRECT, TOOLS
     write("rr/RR-1a/cells.jsonl", bench([direct, tools], [31]))
     write("rr/RR-1b/cells.jsonl", bench([direct, tools], [32]))
     write("rr/RR-1b-short/cells.jsonl", bench([direct, tools], [32])[:-1])
@@ -55,7 +60,10 @@ def main():
     write("rr/RR-2/cells.jsonl", bench([tools], [31, 32]))
     write("rr/RR-4/cells.jsonl", bench([direct], list(range(21, 31))))
     write("rr/RR-4-extra-arm/cells.jsonl", bench([direct], list(range(21, 31))) + [cell(tools, "P001", 21)])
-    # O
+
+
+def o_files():
+    """The good rows of protocol O: arm F (40 rows) and arms O and O-min (80 rows, the first arm alternating)."""
     briefs = ["B%02d" % i for i in range(1, 21)]
     f_rows = [{"arm": "F", "brief": b, "seed": s, "state": "ran", "rc": 0, "missing_reason": None,
                "folder": "M3/%s_s%d" % (b, s), "billed_usd": None} for b in briefs for s in (4, 5)]
@@ -68,6 +76,12 @@ def main():
                 o_rows.append({"row": n, "arm": arm, "brief": b, "seed": s, "position": pos, "state": "ran",
                                "rc": 0, "missing_reason": None, "folder": "O/%s_s%d_%s" % (b, s, arm),
                                "billed_usd": 0.0})
+    return f_rows, o_rows
+
+
+def write_o():
+    """The good protocol O files and one changed copy per fault the O checker must find."""
+    f_rows, o_rows = o_files()
     write("o/f-rows.jsonl", f_rows)
     write("o/o-rows-good.jsonl", o_rows)
 
@@ -100,6 +114,12 @@ def main():
 
     variant("o-rows-copy", copy_folder)
     variant("o-rows-dup", lambda rows: rows.append(dict(rows[0], row=81)))
+
+
+def main():
+    write_t1b()
+    write_rr()
+    write_o()
     print("fixtures written under", OUT)
 
 
