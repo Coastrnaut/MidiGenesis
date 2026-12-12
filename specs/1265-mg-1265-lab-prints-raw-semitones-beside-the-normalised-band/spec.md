@@ -11,6 +11,21 @@ Scope: "A lab cycle with a semitone range band prints raw semitones beside the n
 c04-style report shows "18 semitones" beside 0.375 [pass: replayed c04 report / fail: normalised values only].
 Nearest passed: MG-255.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Which metrics count as "in semitones"? → A: Every registered metric whose raw units are `semitones` (today
+  `pitch.range_semitones`, `interval.mean_abs` and the section-seam pitch jump); in the committed cycles that is c01, c04,
+  c05 (range) and c02, c07 (mean interval). Their reports gain the raw parts.
+- Q: How is the band's raw scale found? → A: From the registry formula text `min(1, raw / N)` (N = 60 for the range,
+  12 for the mean interval); raw low/high = band low/high times N. No formula match: no raw band (edge case).
+- Q: Where does the AC's "0.375" come from, and what does the test assert? → A: 0.375 would be 18/48; the registry
+  scale is 60, so 18 semitones is 0.3000. The test asserts "18 semitones" beside 0.3000 for candidate -002 and that the
+  pairing always equals the registry scale (raw / 60 = value). Reversible agent decision, reported in the hand-back.
+
 ## User Scenarios & Testing *(mandatory)*
 
 A researcher reading a lab report sees `pitch.range_semitones` as 0.2000 .. 0.6000 and candidate values like 0.4333
