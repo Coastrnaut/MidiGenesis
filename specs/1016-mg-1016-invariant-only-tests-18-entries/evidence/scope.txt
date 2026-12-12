@@ -1,0 +1,11 @@
+git diff --stat c4b46f8aa HEAD -- tools/evidence/entries scripts/experiments tests/r6 tests/evidence/entries/crosswalk .autonomy/ledger.json (MG-1016 T015, run 2026-12-10T01:12:06Z at dc32c5e47)
+ tests/evidence/entries/crosswalk/CMakeLists.txt    |  22 ++
+ tests/evidence/entries/crosswalk/crosswalk.cmake   | 257 +++++++++++++++++++++
+ .../entries/crosswalk/crosswalk_selftest.cmake     | 157 +++++++++++++
+ tests/evidence/entries/crosswalk/entries.tsv       |  43 ++++
+ .../entries/crosswalk/test_call_provenance.cpp     | 125 ++++++++++
+ 5 files changed, 604 insertions(+)
+(empty above = no change; tests/evidence/entries/crosswalk changes come from MG-1015 commits only)
+  commit: MG-1015 T012: mutation evidence (config-blind comparison fails 6 checks of the config-only case; restored and green); evidence file named .txt (*.log is ignored)
+  commit: MG-1015 T004-T011: crosswalk check and retirement query (crosswalk.cmake), 42 rows from the registration files with pending approvals, self-test green (23 cases), call-provenance test and CTest registration
+  commit: MG-1015 T001-T003: crosswalk folder and include, TSV header, planted self-test cases (fail before the check exists)

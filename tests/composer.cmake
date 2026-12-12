@@ -1,5 +1,5 @@
 # Round 3 AI composer workspace (MG-447..). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and run in
-# every preset including core-only; the Qt panel tests live in tests/gui (globbed) and are marked serial here.
+# every preset including core-only; the Qt panel tests live in tests/gui (globbed) and take RESOURCE_LOCK qt-offscreen here (MG-1197).
 
 # MG-447: natural-language brief (round trip, strict parse, validation table, conversion oracle, no dispatch while typing,
 # save before dispatch, failing saves give no ticket, reopen restores, malformed stored draft reported).
@@ -48,7 +48,7 @@ if(MIDIGENESIS_BUILD_QT)
     # Panels attach on-disk workspaces in temporary folders and read the process-wide transport counters.
     foreach(_mg_composer_test IN ITEMS test_brief_panel test_quick_start_wizard test_template_panel test_prompt_history_panel test_plan_card_panel)
         if(TEST ${_mg_composer_test})
-            set_tests_properties(${_mg_composer_test} PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+            set_tests_properties(${_mg_composer_test} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 180)
         endif()
     endforeach()
 endif()

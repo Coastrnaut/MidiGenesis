@@ -225,6 +225,20 @@ if(TARGET mg_evidence_lib)
     add_test(NAME evidence.r7_entries_unit COMMAND mg_evidence_entries_tests)
     # Judged by its exit code (1 on any failed check) plus FAIL lines; no pass pattern (test honesty).
     set_tests_properties(evidence.r7_entries_unit PROPERTIES LABELS evidence TIMEOUT 120 FAIL_REGULAR_EXPRESSION "FAIL:")
+    # Round 8 (RC1 E32 not_run analysis_error): planted, synthetic checks of the E32 non-finite guards (empty positive or
+    # reuse group, n = 1, k = inf) and of the canonical writer naming a non-finite number's path. Qt-free.
+    add_executable(mg_evidence_e32_nonfinite_tests "${CMAKE_CURRENT_LIST_DIR}/test_e32_nonfinite.cpp")
+    target_link_libraries(mg_evidence_e32_nonfinite_tests PRIVATE mg_evidence_lib)
+    mg_apply_flags(mg_evidence_e32_nonfinite_tests)
+    add_test(NAME evidence.r8_e32_nonfinite COMMAND mg_evidence_e32_nonfinite_tests)
+    set_tests_properties(evidence.r8_e32_nonfinite PROPERTIES LABELS evidence TIMEOUT 120 FAIL_REGULAR_EXPRESSION "FAIL:")
+    # MG-1136 (research rulings section 46, b63 P3): planted checks of the E31 summary helper; an arm with no values
+    # writes null and a no_source entry, never 0; non-empty means keep their bytes. Qt-free.
+    add_executable(mg_evidence_e31_empty_arm_tests "${CMAKE_CURRENT_LIST_DIR}/test_e31_empty_arm.cpp")
+    target_link_libraries(mg_evidence_e31_empty_arm_tests PRIVATE mg_evidence_lib)
+    mg_apply_flags(mg_evidence_e31_empty_arm_tests)
+    add_test(NAME evidence.e31_empty_arm COMMAND mg_evidence_e31_empty_arm_tests)
+    set_tests_properties(evidence.e31_empty_arm PROPERTIES LABELS evidence TIMEOUT 120 FAIL_REGULAR_EXPRESSION "FAIL:")
 endif()
 
 include("${CMAKE_CURRENT_LIST_DIR}/m8/CMakeLists.txt")  # Round 7 M8 (MG-949)
@@ -245,3 +259,6 @@ foreach(_t IN LISTS _mg_legacy_dry)
         endforeach()
     endif()
 endforeach()
+
+include("${CMAKE_CURRENT_LIST_DIR}/crosswalk/CMakeLists.txt")  # Round 8 MG-1015 (F31-A): 42-entry crosswalk
+include("${CMAKE_CURRENT_LIST_DIR}/minv/CMakeLists.txt")  # Round 8 MG-1016 (F31-B): invariant-only tests and the retained-invariant map

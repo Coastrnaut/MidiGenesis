@@ -1,0 +1,83 @@
+# MG-1029 T026: git diff --name-status -M b7b298880..HEAD (base = MG-1029 base); MG-1028 files after base (specs/1028 targeted.txt, tasks.md, repo_check_subcommands.txt) belong to MG-1028's last commit 650c44818
+A	specs/1028-mg-1028-dead-code-removal-round-name/evidence/targeted.txt
+M	specs/1028-mg-1028-dead-code-removal-round-name/tasks.md
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/adherence-tests.txt
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/base.txt
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/baseline-after/record.tsv
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/baseline-before/record.tsv
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/baseline-split/record.tsv
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/before.manifest
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/blockers.tsv
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/byte-method.md
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/changed-files.txt
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/commands-before.txt
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/compat-tests.txt
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/consumers.tsv
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/include-graph-after/summary.txt
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/include-graph-before/summary.txt
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/members-before.txt
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/members-split.txt
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/move-map.tsv
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/negatives.txt
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/repro-compare-moves.txt
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/repro-compare-split.txt
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/targeted.txt
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/timing-pending.md
+M	specs/1029-mg-1029-product-target-split-moves-analysis/tasks.md
+M	src/CMakeLists.txt
+R100	src/ai/audit.cpp	src/ai/consent/audit.cpp
+R100	src/ai/consent_policy.cpp	src/ai/consent/consent_policy.cpp
+R100	src/ai/context_scope.cpp	src/ai/consent/context_scope.cpp
+R100	src/ai/privacy_summary.cpp	src/ai/consent/privacy_summary.cpp
+R100	src/ai/key_ring.cpp	src/ai/keys/key_ring.cpp
+R100	src/ai/keyfile.cpp	src/ai/keys/keyfile.cpp
+R100	src/ai/claude_connect.cpp	src/ai/provider/claude_connect.cpp
+R100	src/ai/connection_status.cpp	src/ai/provider/connection_status.cpp
+R100	src/ai/failover_policy.cpp	src/ai/provider/failover_policy.cpp
+R100	src/ai/fault_injection_provider.cpp	src/ai/provider/fault_injection_provider.cpp
+R100	src/ai/local_server_log.cpp	src/ai/provider/local_server_log.cpp
+R100	src/ai/model_parameters.cpp	src/ai/provider/model_parameters.cpp
+R100	src/ai/provider.cpp	src/ai/provider/provider.cpp
+R100	src/ai/provider_profile.cpp	src/ai/provider/provider_profile.cpp
+R100	src/ai/resilience.cpp	src/ai/provider/resilience.cpp
+R100	src/ai/stream.cpp	src/ai/provider/stream.cpp
+R100	src/ai/structured.cpp	src/ai/provider/structured.cpp
+R100	src/ai/toolloop.cpp	src/ai/provider/toolloop.cpp
+A	src/analysis/adherence/adherence_instrument.cpp
+A	src/analysis/adherence/adherence_util.h
+A	src/analysis/adherence/attribute_verdicts.cpp
+A	src/analysis/adherence/brief_parse.cpp
+R100	src/analysis/structure_adherence.cpp	src/analysis/adherence/structure_adherence.cpp
+R100	src/analysis/album_duplicates.cpp	src/analysis/album/album_duplicates.cpp
+R100	src/analysis/album_motif_map.cpp	src/analysis/album/album_motif_map.cpp
+R100	src/analysis/album_relations.cpp	src/analysis/album/album_relations.cpp
+R100	src/analysis/album_sequence.cpp	src/analysis/album/album_sequence.cpp
+D	src/analysis/brief_adherence.cpp
+R100	src/analysis/blind_listening.cpp	src/analysis/listening/blind_listening.cpp
+R100	src/analysis/human_study.cpp	src/analysis/listening/human_study.cpp
+R100	src/analysis/listening.cpp	src/analysis/listening/listening.cpp
+R100	src/analysis/preference.cpp	src/analysis/listening/preference.cpp
+R100	src/analysis/preference_loop.cpp	src/analysis/listening/preference_loop.cpp
+R100	src/analysis/experiment_stats_adjust.cpp	src/analysis/stats/experiment_stats_adjust.cpp
+R100	src/analysis/experiment_stats_association.cpp	src/analysis/stats/experiment_stats_association.cpp
+R100	src/analysis/experiment_stats_base.cpp	src/analysis/stats/experiment_stats_base.cpp
+R100	src/analysis/experiment_stats_int.cpp	src/analysis/stats/experiment_stats_int.cpp
+R100	src/analysis/experiment_stats_multiverse.cpp	src/analysis/stats/experiment_stats_multiverse.cpp
+R100	src/analysis/experiment_stats_paired.cpp	src/analysis/stats/experiment_stats_paired.cpp
+R100	src/analysis/experiment_stats_power.cpp	src/analysis/stats/experiment_stats_power.cpp
+R100	src/analysis/experiment_stats_proportion.cpp	src/analysis/stats/experiment_stats_proportion.cpp
+R100	src/analysis/experiment_stats_validate.cpp	src/analysis/stats/experiment_stats_validate.cpp
+R100	src/analysis/paired_stats.cpp	src/analysis/stats/paired_stats.cpp
+A	tests/governance/r8/module-edges.tsv
+A	tests/governance/r8/module_edges.cmake
+M	tests/governance/r8/repo_check_subcommands.txt
+A	tests/governance/r8/source-paths-allow.tsv
+A	tests/governance/r8/source_paths.cmake
+M	tests/r6/autonomy/album_duplicates/r6_album_duplicates.cmake
+M	tests/r6/e02/test_e02.cpp
+M	tests/r6/stats/r7/no_std_distributions.cmake
+M	tests/repo_check/batches/r8-g7.cmake
+M	tools/evidence/entries/attributes_common.h
+M	tools/evidence/entries/e31.cpp
+# Check: no src/(generators|orchestration|cli|mcp) source, docs/, specs/ history, frozen record or scripts/experiments input changed:
+# matches: 0

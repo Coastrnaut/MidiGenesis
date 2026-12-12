@@ -1,0 +1,107 @@
+accessibility-claims	MG-541: no unsupported accessibility claim
+accessibility-review	MG-540 owner Narrator and high-contrast walkthrough document and records
+active-scope	MG-138 removed neural-model scope absent from active paths
+architecture	MG-143 include/link/construct rules and ADRs (dependency-rules.json)
+artwork	MG-403 no copied artwork; token icons are original MG-312 drawings
+audit-fields	recorded audit and wire-log field lists equal the privacy guide's tables
+authority-matrix	MG-1000: typed owner authority matrix, scopes evaluated before and after X06, no invented mappings
+batch-parity	parity records of every batch agree with the registered checks
+capability-catalog	MG-1007: capability catalog per preset/platform from the census (taxonomy, removals, denominator, honesty flags)
+check-package	MG-123 installed package rules and package report (manifest)
+claims-docs	README status/loopback wording, engines determinism scope and spec 215 soft tempo vs the code (MG-650)
+cmake-script-policy	cmake -P scripts call cmake_minimum_required(VERSION) before IN_LIST, if, function and macro
+daw-ableton-reports	stored Ableton Live import reports agree with the independent SMF reader (was scripts/daw/ableton_report_compare.py)
+daw-reaper-reports	stored REAPER import reports agree with the independent SMF reader (was scripts/daw/reaper_report_compare.py)
+dep-graph	MG-1006: unit/include graph from compile_commands.json with conservative test selection
+design-tokens	MG-312 design tokens: contrast, palette CVD, icons, mappings; MG-410 oracle
+dispositions	MG-1004: every registered governance test has one disposition row (invariant, consumers, mutation group)
+distribution	MG-299 distribution claims, notices, package and SBOM agreement (release hold)
+docs-check	MG-300: documented commands, counts, generated pages, links and samples
+draw-targets	MG-659/MG-866: seeded redraw of the R6 main fixture brief targets
+edit-paths	MG-336 edit-path inventory matches the tree
+evaluation-protocol	MG-315 Round 3 evaluation protocol and records
+fixture-manifest	MG-659/MG-866: Round 6 frozen main fixture set (manifest, redraw, prose and song targets, seal reference)
+frame-budget	MG-544 frame-budget reports (schema mg.frame.budget.v1)
+freeze-pass	MG-1000: MG-769 passes only on its original T015-T023 and committed freeze records; distinct successor
+gate-evidence	recorded gate manifests, ctest -N lists and hosted CI evidence (was scripts/gate_evidence_check.py)
+goldens	golden front end: update steps, pin manifest check, planted MCP server (MG-651)
+guide-audit-facts	RP-178 F8-02/F8-03 user-guide facts against recorded evidence and code
+guide-facts	MG-575..577 Round 3 guide facts (source facts, paths, links, ADRs, claims)
+handoff	MG-581/MG-610 Round 3 and Round 4 handoffs against the ledger
+holdout-sealed	MG-649/MG-866: Round 6 sealed holdout (hash file, schema, absence, authoring record, batch rule, seal)
+ia-catalogue	MG-584 Round 4 IA catalogue covers the UX inventories
+interaction-latency	MG-545/547 interaction-latency reports (schemas mg.interaction.latency.v1 and v2)
+journey-record-hygiene	MG-658: Round 5 journey records hold no time stamp, absolute path or UUID; two regenerations are identical
+keyboard-journey	MG-568 keyboard-only journey document (register, owner checks, claims)
+known-answers	MG-658: independent known answers of the expressive and groove metric fixtures (--check|--write FIXTURE)
+lab-bin	research binary drop to out/lab-bin/<short-sha>/ (build proposal B5)
+linux-dev-only	MG-993: Linux jobs and tests never name registered inputs, the sealed set or a registered entry run
+loc-census	MG-1006: physical, non-blank and non-comment lines per tracked file with a reviewed class (unknown fails)
+memory-budget	MG-548 memory budget reports (schema mg.memory.budget.v1)
+metric-validity-table	per-metric validity cards and the generated validity table (was scripts/metric_validity_table.py)
+mgl-grammar-diff	MG-727: MGL grammar changes classified; revision bump enforced
+mgl-grammar-doc	MG-149: grammar reference names every lexer keyword, examples validate
+model-ref-single-source	model reference and schema hashes live only in their headers (MG-651)
+no-python-tooling	no Python or PowerShell tooling outside the allowed places; docs name no deleted script (MG-869)
+offline-probe	MG-297/MG-585 offline probe: a program and its children open no network connection (was scripts/offline_probe.py)
+online-offer-docs	MG-585: the online-offer default is stated, no offline-default claim
+owner-scripts	owner CMake scripts, hyperv-clean-vm.ps1 safety rules and owner guides (MG-865)
+owner-walkthrough	MG-569 owner walkthrough checklist (items, references, feedback)
+panel-reference	MG-605 panel reference generated from the Round 4 IA catalogue
+perf-baseline	MG-542 studio performance baseline reports (schema mg.studio.baseline.v1)
+performance-gate	MG-551 performance gate: run, check and selftest
+prompt-kit-ab	MG-625 prompt kit plan-quality A/B protocol defined before any claim
+protocol	experimental protocol check (MG-145)
+provider-privacy	MG-495 provider privacy notice and review
+qt-attribution	OD-3 Qt third-party attribution page (generate at install, check)
+qt-forward-decl	no elaborated class QXxx* inside a namespace (Qt 6.8 CI fix)
+qt-free-core	B6: no Qt or network include in any mg_core source or header
+quality-gate	quality release gate: run, check, scan and the negative suite (was scripts/quality_gate.py)
+read-trace	MG-1006: docs/ and specs/ reads per program from recorded traces (dynamic-only, not traced)
+regex-census	MG-1006: every C++ and CMake regex pattern with risk class and reviewed purpose (a review list)
+release-docs	MG-579: release and packaging documentation match the build and ledger
+release-readiness	MG-571 release readiness gate: one status per area, release HOLD (was scripts/release_readiness.py)
+repin-cause	every fixture re-pin states its cause (MG-651, RP-170 P4)
+research-register	research source register structure (MG-140)
+research-review	Round 3 research review gate (MG-316)
+retired-checks	MG-867: record of the retired migration audits and frozen-history checks; no live reference to them
+role-toolsets-doc	role tool sets document equals the core role tool table (was scripts/role_toolsets_doc.py)
+round3-guides	Round 3 user guides and the Round 4 AI-first quickstart (MG-572..574, MG-604)
+round3-research	Round 3 human-factors research notes (MG-304..MG-308)
+round4-accessibility-gate	MG-608 Round 4 accessibility gate report
+round4-journeys	MG-606 Round 4 scripted journeys summary from the task success record
+round4-research	Round 4 research note (MG-583)
+round5-handoff	MG-643 Round 5 handoff against the ledger
+round5-research	Round 5 song craft research register (MG-613)
+round6-migration	MG-644/MG-867: Round 6 migration audit (archive, plans, id map, manifests, ledger states, path rules)
+run-honesty	MG-1004 (R8F03-AC06): a runner log has case lines, no failed case, the final check last and no retry pass
+sbom	MG-133 SPDX 2.3 SBOM of the repository and the installed package (release hold)
+screenshot-inventory	MG-302/MG-609 native screenshot manifests, build, dry-run plan check and self-test
+song-album-guide	MG-640 song and album guide against the live product catalogues
+songwriter-guide-ab	MG-628 songwriter guide plan-quality A/B protocol defined before any claim
+source-bytes	chore C45: tracked C++/CMake sources hold no raw CR without LF and no NUL byte
+source-register	source register duplicates and union-merge damage (RP-174)
+spec-readers	MG-1003: every source that names specs/ is declared operational, historical, speckit or fixture
+startup-resume	MG-550 startup/resume reports (schema mg.startup.resume.v1)
+studio-action-audit	studio action audit: IA actions and dialogs, legacy and MCP commands and experiment commands against the studio catalog (MG-694)
+studio-cli	MG-662: studio command family through midigenesis_ws and midigenesis_studio_core (core|deterministic|parity)
+style-band-sources	frozen style-band sources vs the lit records, the metric registry and metric_style.cpp (MG-661)
+task-analysis	MG-303 task analysis against the MG-302 UX inventory
+task-success	MG-552 task success report checker (recomputed statistics, no human claims)
+temp-cleanup	chore C11: tests, drivers and harnesses remove the temporary folders they make (no silent leftovers in %TEMP%)
+test-census	MG-1005: test census from the CTest json-v1 listing (registrations, review columns, bounded inventory)
+test-honesty	MG-835: every pass-pattern CTest test has a reviewed reason
+threat-model	MG-144 threat register, generated threat model and tool-surface policy
+tooling-portable	tooling stays portable: no Windows headers, Win32/COM calls, shell launches, cmd or PowerShell (MG-868)
+track-b-runbook	MG-993: the Track B runbook links reproduction-rules.md and states the Windows-only record rules
+ux-baseline	MG-314 usability baseline: write, render, verify and rerun check
+ux-capability	MG-309 capability map: no orphaned studio feature
+ux-glossary	MG-310 glossary terms and label consistency in round3/ux
+ux-gui-inventory	static inventory of the studio's named Qt objects in src/gui
+ux-inventory	MG-302 baseline UX inventory: build, render and drift check
+ux-trust	MG-313 error and trust language (no false saved, done, listened or cost claims)
+ux-wireframes	MG-311 conceptual wireframes: render and check (labels, callouts, freshness)
+windows-only-labels	MG-992: Windows-only tests carry the windows_only label and a reason, disabled off Windows
+workspace-access	MG-322/323: only the storage adapter touches the database
+workspace-adr	Round 3 workspace ADR structure, ownership, rules and sources (MG-317; port of workspace_adr_check.py)
+workspace-scale	MG-546 workspace-scale reports (schema mg.workspace.scale.v1)

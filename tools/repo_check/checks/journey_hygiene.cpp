@@ -28,7 +28,7 @@
 #include <utility>
 #include <vector>
 
-#include "checks/r6_277_jobs.h"
+#include "checks/doc_jobs.h"
 #include "helpers/py_json.h"
 #include "repo_check.h"
 
@@ -131,7 +131,7 @@ vector<string> compareRuns(const Files& a, const Files& b, const Files& committe
         if (ib == b.end()) continue;
         const auto ic = committed.find(name);
         if (bytes != ib->second) out.push_back("REGEN " + name + ": run 1 and run 2 differ");
-        else if (ic != committed.end() && r277::replaceAll(ic->second, "\r\n", "\n") != bytes)
+        else if (ic != committed.end() && docjobs::replaceAll(ic->second, "\r\n", "\n") != bytes)
             out.push_back("REGEN " + name + ": regenerated file differs from the committed oracle");
         else if (ic == committed.end()) out.push_back("REGEN " + name + ": no committed oracle");
     }
@@ -149,9 +149,9 @@ struct SelfTestResult {
 SelfTestResult selfTestClasses() {
     SelfTestResult r;
     const std::pair<string, string> planted[] = {
-        {"iso8601 time stamp", r277::replaceAll(kClean, R"("x")", R"("x","at":"2026-12-04T14:00:00Z")")},
-        {"absolute path", r277::replaceAll(kClean, R"("x")", R"("C:\\Users\\someone\\song.mgl")")},
-        {"uuid-shaped id", r277::replaceAll(kClean, R"("x")", R"("123e4567-e89b-12d3-a456-426614174000")")},
+        {"iso8601 time stamp", docjobs::replaceAll(kClean, R"("x")", R"("x","at":"2026-12-04T14:00:00Z")")},
+        {"absolute path", docjobs::replaceAll(kClean, R"("x")", R"("C:\\Users\\someone\\song.mgl")")},
+        {"uuid-shaped id", docjobs::replaceAll(kClean, R"("x")", R"("123e4567-e89b-12d3-a456-426614174000")")},
     };
     const auto clean = scan("clean", kClean);
     if (!clean.empty()) {
@@ -182,7 +182,7 @@ Files readJsonFiles(const fs::path& dir) {
         if (!e.is_regular_file(ec)) continue;
         const string name = utf8(e.path().filename());
         if (pySuffix(name) != ".json") continue;
-        out[name] = r277::readBytes(e.path());
+        out[name] = docjobs::readBytes(e.path());
     }
     return out;
 }
@@ -196,7 +196,7 @@ string tail(const string& s, std::size_t n) { return s.size() > n ? s.substr(s.s
 
 int run(const Context& ctx) {
     vector<string> args = ctx.args;
-    r277::Jobs jobs = r277::Jobs::fromArgs(args);
+    docjobs::Jobs jobs = docjobs::Jobs::fromArgs(args);
     string coreTests, ws, python, qtBin;
     for (std::size_t i = 0; i < args.size();) {
         if (i + 1 < args.size() && (args[i] == "--core-tests" || args[i] == "--ws" || args[i] == "--python" || args[i] == "--qt-bin")) {

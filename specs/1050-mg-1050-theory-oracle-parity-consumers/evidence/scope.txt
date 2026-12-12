@@ -1,0 +1,6 @@
+MG-1050 scope check (FR-011/SC-005, FR-012), 2026-12-10T04:36Z, base 25c94514d .. HEAD 4859481b3
+git diff --stat 25c94514d..HEAD -- src include scripts/experiments tests/r6/theory/fixtures tests/r6/theory/fixtures-v2 tests/evidence/entries/crosswalk/entries.tsv:
+(empty above = no change; the Python reference is not deleted)
+paths in the parity and boundary drivers that would reach out/, experiment outputs or the holdout:
+none
+inputs: tests/r6/theory/fixtures*/manifest.json and dev/*.notes.json, the reference protocol's frozen list, scripts/experiments/theory_reference/theory_reference.py (run and hashed), tests/oracles/theory/boundary/**

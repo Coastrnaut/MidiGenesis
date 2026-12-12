@@ -58,7 +58,7 @@ qt_standard_project_setup()
 # every executable of the Qt build lands in one <build>/<config> folder beside the Qt DLLs. The experiment pipeline, the
 # evidence tool, the gate and the slot scripts rely on that one folder (the bin root). Qt sets nothing on Linux or
 # macOS, where each target stayed in its own folder (src/Release, src/cli_ws/Release, tools/ledger/Release, ...), so
-# the same layout is set there too (fix round F1). Windows is unchanged: this branch never runs there.
+# the same layout is set there too (fix F1). Windows is unchanged: this branch never runs there.
 if(NOT WIN32 AND NOT CMAKE_RUNTIME_OUTPUT_DIRECTORY)
     set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
 endif()

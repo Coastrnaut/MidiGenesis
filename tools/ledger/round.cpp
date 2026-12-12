@@ -17,6 +17,7 @@
 #include "round.h"
 
 #include "commands.h"
+#include "mgid.h"
 #include "output.h"
 #include "part4_cli.h"
 #include "pyfmt.h"
@@ -118,9 +119,10 @@ bool isR6Id(const std::string& s) {  // R6_ID.fullmatch
     return startsWith(s, "R6-") && asciiDigits(s, 3, 3);
 }
 
-bool isMgId(const std::string& s) {  // MG_ID.fullmatch
-    return startsWith(s, "MG-") && asciiDigits(s, 3, 3);
-}
+// MG_ID.fullmatch; MG-1001 (four-digit chore QA note a): the canonical id form of mgid.h (three digits, or four
+// without a leading zero). mapPred keeps a predecessor below the round's first id, so a Round 8 round (first MG-1000)
+// keeps three-digit predecessors as before and four-digit ones are canonical too.
+bool isMgId(const std::string& s) { return mgid::isCanonical(s); }
 
 // _num(i) = int(str(i)[3:])
 long long num(const std::string& s) {

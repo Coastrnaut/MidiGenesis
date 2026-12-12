@@ -109,6 +109,7 @@ Result<AssistantResult> runAssistantExport(const Composition& c, const std::stri
     if (needProduction) {
         ProductionOptions opt;
         opt.name = res.plan.name;
+        opt.failAfterFile = choice.failAfterFile;
         auto prod = exportProductionMidi(c, pathToUtf8(staging), opt);
         if (!prod) return prod.error();
         produced.insert(prod.value().files.begin(), prod.value().files.end());

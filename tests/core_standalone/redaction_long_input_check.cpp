@@ -1,9 +1,9 @@
-// Qt-free regression check for chore F6-1 (every preset including core-only, every platform): redactText never
-// crashes on long input and never lets the private part through. libstdc++ and libc++ std::regex recurse once per
-// matched character, so before F6-1 a 50,000-character run overflowed the stack on Linux (test_context_minimization
-// crashed). The input is redacted in place, shortened ([long token]) or withheld as a whole; any of the three is
-// acceptable here, a crash or a leak is not. Two cases run on a secondary thread (macOS gives those a 512 KiB stack),
-// so the result does not depend on the caller's stack.
+// Qt-free regression check for chore F6-1 and MG-1031 (every preset including core-only, every platform): redactText
+// never crashes on long input, never lets the private part through and is fast. Before MG-1031 the std::regex passes
+// recursed once per character on libstdc++/libc++ (a stack overflow on Linux) and took about 150 s per 200,000
+// characters with MSVC; the boundary secret scanner is linear. Runs over 256 bytes become [long token] on every
+// platform; text over 8 MiB is withheld. Two cases run on a secondary thread (macOS gives those a 512 KiB stack), so the
+// result does not depend on the caller's stack.
 #include "mg_test_main.h"
 #include <chrono>
 #include <cstdio>
@@ -11,7 +11,7 @@
 #include <thread>
 
 #include "midigenesis/ai/privacy.h"
-#include "midigenesis/core/platform.h"
+#include "midigenesis/ai/secret_scan.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -45,6 +45,7 @@ MG_TEST_MAIN(redaction_long_input_check) {
         const std::string out = onThread(std::string(50000, 'x') + " mail someone" + "@" + "example.com");
         CHECK(!has(out, "example.com"));
         CHECK(has(out, "[email]"));
+        CHECK(has(out, "[long token]"));
     }
     progress(2);
     // 2. A JSON credential whose value is 200,000 characters of short words (no long run), on a thread.
@@ -53,7 +54,7 @@ MG_TEST_MAIN(redaction_long_input_check) {
         while (value.size() < 200000) value += "word ";
         const std::string out = onThread("{\"password\": \"" + value + "\"}");
         CHECK(!has(out, "word word"));
-        CHECK(out == kWithheld || has(out, "\"[secret]\""));
+        CHECK(out == "{\"password\": \"[secret]\"}");
     }
     progress(3);
     // 3. A home path of 200,000 characters joined by commas (commas end a run but not a path).
@@ -62,23 +63,54 @@ MG_TEST_MAIN(redaction_long_input_check) {
         while (path.size() < 200000) path += "a,";
         const std::string out = redactText(path, PrivacyPolicy{});
         CHECK(!has(out, "a,a,a"));
-        CHECK(out == kWithheld || has(out, "[path]"));
+        CHECK(out == " [path]");
     }
     progress(4);
-    // 4. Text past the POSIX bound for one regex attempt (1 Mi characters): withheld there. Only where that bound
-    // exists (kRegexBoundsItsComplexity false): the MSVC engine has no size bound and redacts the whole text, which
-    // took past the 600 s timeout on the windows-ci runners (case 3, 200,000 characters, already took 150 s there;
-    // windows-ci 48192522761). The Windows long-input behaviour stays covered by cases 1-3.
-    if constexpr (!mg::platform::kRegexBoundsItsComplexity) {
+    // 4. 1.2 MB of short words before an e-mail address: redacted on every platform (MG-1031; the MSVC regex took past
+    // the 600 s timeout here, windows-ci 48192522761).
+    {
         std::string text;
         while (text.size() < 1200000) text += "ab ";
         const std::string out = redactText(text + "mail someone" + "@" + "example.com", PrivacyPolicy{});
         CHECK(!has(out, "example.com"));
-        CHECK(out == kWithheld || has(out, "[email]"));
+        CHECK(has(out, "[email]"));
     }
     progress(5);
     // 5. Short input keeps its exact redaction.
     CHECK(redactText("mail a.b@example.com now", PrivacyPolicy{}) == "mail [email] now");
+    progress(6);
+    // 6. 1.2 MB with a fake key at the start, a fake bearer token in the middle and a JSON password and an e-mail
+    // address at the end: all replaced, in under 2 s in Release.
+    {
+        const std::string key = std::string("sk-") + "ant-" + "FAKEfake0123";
+        std::string text = key + " ";
+        while (text.size() < 600000) text += "la la ";
+        text += "Authorization: Bearer FAKEtok12345 ";
+        while (text.size() < 1200000) text += "la la ";
+        text += "{\"password\": \"pwFAKE77\"} mail someone" + std::string("@") + "example.com";
+        const auto t0 = std::chrono::steady_clock::now();
+        const std::string out = redactText(text, PrivacyPolicy{});
+        const double s = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+        std::fprintf(stderr, "redaction_long_input_check: case 6 (1.2 MB) took %.3f s\n", s);
+        CHECK(!has(out, key) && !has(out, "FAKEtok12345") && !has(out, "pwFAKE77") && !has(out, "example.com"));
+        CHECK(has(out, "\"password\": \"[secret]\""));
+#ifdef NDEBUG
+        CHECK(s < 2.0);
+#endif
+    }
+    progress(7);
+    // 7. One byte over the 8 MiB limit: the withheld text and exactly one secret.
+    {
+        RedactionReport r;
+        const std::string out = redactText(std::string(mg::ai::secretscan::kMaxRedactBytes + 1, 'a'), PrivacyPolicy{}, &r);
+        CHECK(out == kWithheld);
+        CHECK(r.secrets == 1 && r.total() == 1);
+    }
+    const double total = std::chrono::duration<double>(std::chrono::steady_clock::now() - kStart).count();
+    std::fprintf(stderr, "redaction_long_input_check: total %.3f s\n", total);
+#ifdef NDEBUG
+    CHECK(total < 30.0);
+#endif
     std::puts("redaction_long_input_check: OK");
     return 0;
 }

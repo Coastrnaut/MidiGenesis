@@ -1,0 +1,5 @@
+# MG-1037 R8F11-AC05: a delta VLQ whose continuation runs to the chunk end [28]; running status 0x90 in effect.
+4D 54 68 64 00 00 00 06 00 01 00 01 01 E0
+4D 54 72 6B 00 00 00 06                                     # length 6, body [22..27]
+00 90 3C 64                                                 # t0 note-on 60
+81 81                                                       # [26..27] continuation bytes, chunk ends

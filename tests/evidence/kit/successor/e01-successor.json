@@ -1,0 +1,17 @@
+{
+  "schema": "mg.kit.definition/1",
+  "id": "e01-successor",
+  "question": "Planted E01 redesigned as a kit comparison: baseline against variant on the dev briefs.",
+  "brief_set": {"id": "dev-briefs-a", "version": 1},
+  "seeds": [1, 2],
+  "design": {"unit": "brief_seed", "pairing": "brief_seed"},
+  "arms": [
+    {"id": "baseline", "operation": "dev-offline-baseline", "version": 1, "params": {}},
+    {"id": "variant", "operation": "dev-offline-variant", "version": 1, "params": {}}
+  ],
+  "checks": ["pocket-score"],
+  "analysis": {"primary": "pocket-score", "method": "paired-difference"},
+  "outputs": {"midi": true, "blind_packet": false},
+  "requested_mode": "offline_development",
+  "requested_budget_usd": "0"
+}

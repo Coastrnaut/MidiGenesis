@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <set>
 
+#include "midigenesis/core/text.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/mgl/semantic.h"
 
@@ -15,10 +16,7 @@ namespace {
 
 bool wordChar(char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '_'; }
 
-std::string lower(std::string s) {
-    for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    return s;
-}
+std::string lower(std::string s) { return mg::text::asciiLower(s); }  // MG-1023: shared helper
 std::string upper(std::string s) {
     for (auto& c : s) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
     return s;

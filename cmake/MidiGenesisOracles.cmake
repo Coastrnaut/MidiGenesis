@@ -1,4 +1,4 @@
-# Independent oracle targets (MG-843, R6-267).
+# Independent oracle targets (MG-843).
 #
 #   mg_add_oracle_target(<name> SOURCES <file> ... [LIST <list>] [EXCLUDE_FROM_ALL])
 #
@@ -36,6 +36,11 @@ function(mg_add_oracle_target name)
         add_executable(${name} ${sources})
     endif()
     target_compile_features(${name} PRIVATE cxx_std_20)
+    # MG-1013: the project warning level (and warnings as errors) without any product link or definition.
+    if(NOT COMMAND mg_apply_warning_flags)
+        include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/MidiGenesisCompilerFlags.cmake")
+    endif()
+    mg_apply_warning_flags(${name})
     # Oracles share no code with the product, but they must round like it: no fused multiply-add contraction.
     # Clang contracts by default on arm64 (macOS, Linux aarch64), which moved the chaotic henon50 reference value
     # (docs/lab/macos.md MAC-DET-002). MSVC /fp:precise never contracts.

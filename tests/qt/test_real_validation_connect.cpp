@@ -255,7 +255,10 @@ void TestRealValidationConnect::aisongLocalMockEndToEnd() {
         for (const auto& kv : o.asObject()) keys.insert(kv.first);
         if (o["event"].asString() == "dispatch") {
             ++dispatches;
-            QVERIFY2(keys == dispatchFields, line.toUtf8().constData());
+            // MG-1128: the documented optional dispatch fields (the role label) may appear; nothing else.
+            std::set<std::string> required = keys;
+            for (const auto* f : mgrv::kWireDispatchOptionalFields) required.erase(f);
+            QVERIFY2(required == dispatchFields, line.toUtf8().constData());
         } else if (o["event"].asString() == "result") {
             ++results;
             for (const auto& f : resultFields) QVERIFY2(keys.count(f), (f + " missing").c_str());
@@ -430,10 +433,13 @@ void TestRealValidationConnect::shareFlagsRefusedWithoutSending() {
              2);
     QCOMPARE(run(shareRun(ledger, path("share-spendfile")) + QStringList{"--spend-file", path("elsewhere.jsonl")}), 2);
     // A real (non-mock) Claude run without --share is refused before any chain exists: the Round 5 route is closed.
+    // MG-1078: the authorization gate runs first, so the refusal is auth.missing (no --authorization record), exit 3,
+    // written to authorization-refused.json; no wire log exists, nothing was sent.
     QCOMPARE(run({"aisong", "--out", path("share-none"), "--work", path("share-none-w"), "--provider", "claude", "--key-file", keyFile_}), 3);
-    const Json r = readJson(QDir(path("share-none")).filePath("result.json"));
-    QVERIFY2(QString::fromStdString(r["error"].asString()).contains("--share research|engineering"), r.dump().c_str());
-    QCOMPARE(r["wire_log_totals"]["dispatched"].asInt(), std::int64_t(0));
+    const Json r = readJson(QDir(path("share-none")).filePath("authorization-refused.json"));
+    QCOMPARE(QString::fromStdString(r["verdict"].asString()), QString("refused"));
+    QVERIFY2(QString::fromStdString(r["code"].asString()) == QString("auth.missing"), r.dump().c_str());
+    QVERIFY(!QFileInfo::exists(QDir(path("share-none")).filePath("wire.jsonl")));
 }
 
 void TestRealValidationConnect::shareCapRefusesBeforeSending() {
@@ -724,7 +730,8 @@ void TestRealValidationConnect::c33DryRunPricesWithoutSending() {
     // A local model costs nothing.
     QCOMPARE(run({"bench", "--out", path("c33-bench-dry-local"), "--provider", "local", "--arms", "local-llm", "--repo", repo, "--dry-run", "yes"}), 0);
     QCOMPARE(readJson(QDir(path("c33-bench-dry-local")).filePath("dry-run.json"))["run_worst_usd"].asDouble(), 0.0);
-    // aisong: the plan requests (first + one repair) and the session's at most 32 coordinator calls; no --work needed.
+    // aisong: the plan requests (first + one continuation, MG-1128, + one repair) and the session's at most 32
+    // coordinator calls; no --work needed.
     const QString aout = path("c33-aisong-dry");
     QCOMPARE(run({"aisong", "--out", aout, "--provider", "claude", "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes", "--repo", repo,
                   "--seed", "5", "--brief-id", "P002", "--hints", "yes", "--dry-run", "yes"}),
@@ -733,7 +740,7 @@ void TestRealValidationConnect::c33DryRunPricesWithoutSending() {
     QCOMPARE(QString::fromStdString(ad["verdict"].asString()), QString("accepted"));
     QCOMPARE(ad["cells"].asArray().size(), std::size_t(2));
     QCOMPARE(QString::fromStdString(ad["cells"].asArray()[0]["cell"].asString()), QString("P002|s5|plan"));
-    QCOMPARE(ad["cells"].asArray()[0]["requests"].asInt(), std::int64_t(2));
+    QCOMPARE(ad["cells"].asArray()[0]["requests"].asInt(), std::int64_t(3));
     QCOMPARE(ad["cells"].asArray()[1]["requests"].asInt(), std::int64_t(32));
     QVERIFY(std::abs(ad["run_worst_usd"].asDouble() - ad["cells"].asArray()[0]["worst_usd"].asDouble() - ad["cells"].asArray()[1]["worst_usd"].asDouble()) < 1e-9);
     QVERIFY(ad["run_worst_usd"].asDouble() > 0.0);

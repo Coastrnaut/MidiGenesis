@@ -24,6 +24,13 @@ Result<std::vector<Note>> contraryBass(const std::vector<Note>& lead, const Stra
 // The notes strategy `id` renders from the same stream the registered strategy receives.
 Result<std::vector<Note>> bassInteraction(const std::string& id, const StrategyInput& in, RandomStream& rng);
 
+// MG-1063: the pitch rules of the six strategies, shared with the guided bass bi_kick_guided/1 (rhythm_guide.h);
+// behaviour unchanged. Nearest pitch of class pcl in [lo, hi] (ties: lower), the chord root class at t (key tonic
+// without a chord), and a seeded chord tone within maxDist of ref (fallback: the nearest chord tone).
+int nearestPitchOfClass(int target, int pcl, int lo, int hi);
+int chordRootClass(const StrategyInput& in, Tick t);
+int seededChordToneNear(const StrategyInput& in, Tick t, int ref, int maxDist, RandomStream& rng);
+
 // Appends the six MG-234 strategies (bi_*). Called at the end of registerBuiltinStrategies.
 void registerBassInteractionStrategies(GeneratorRegistry& r);
 

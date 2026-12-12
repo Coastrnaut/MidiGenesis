@@ -1,0 +1,17 @@
+{
+  "schema": "mg.kit.definition/1",
+  "id": "dev-regen",
+  "question": "Basic and context arms of selective regeneration on the code-built fixture over three dev briefs (MG-1062, development run, no preference claim).",
+  "brief_set": {"id": "dev-three", "version": 1},
+  "seeds": [5],
+  "design": {"unit": "brief_seed", "pairing": "brief_seed"},
+  "arms": [
+    {"id": "basic", "operation": "regen_basic", "version": 1, "params": {}},
+    {"id": "context", "operation": "regen_context", "version": 1, "params": {"motif": true}}
+  ],
+  "checks": ["note-count"],
+  "analysis": {"primary": "note-count", "method": "paired-difference"},
+  "outputs": {"midi": true, "blind_packet": false},
+  "requested_mode": "offline_development",
+  "requested_budget_usd": "0"
+}

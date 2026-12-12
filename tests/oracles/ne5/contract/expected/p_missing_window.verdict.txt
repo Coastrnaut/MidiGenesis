@@ -1,0 +1,3 @@
+exit=5
+verdict=fail
+failure=missing_window w03

@@ -1,0 +1,6 @@
+python leg: run (CPython 3.12.10)
+row association/icc/shrout_fleiss_1979 icc: product 0.1657417684054754 python 0.1657417684054754 native 0.16574176840547544 (rel:1e-12): agree
+row association/icc/shrout_fleiss_1979_enumerated icc: product 0.1657417684054754 python 0.1657417684054754 native 0.16574176840547544 (rel:1e-12): agree
+row association/icc/unbalanced icc: product 0.8439351109990818 python 0.8439351109990818 native 0.8439351109990817 (rel:1e-12): agree
+row association/synthetic/icc_unbalanced icc: product 0.8439351109990818 python 0.8439351109990818 native 0.8439351109990817 (rel:1e-12): agree
+parity group association: 4 rows, 4 values, 0 disagreements, python leg run, planted 1/1 caught, 0 known divergences

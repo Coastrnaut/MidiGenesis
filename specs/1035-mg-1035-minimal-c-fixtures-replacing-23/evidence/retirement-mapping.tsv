@@ -1,0 +1,5 @@
+# MG-1035 retirement mapping (R8F25-AC02/AC06). Status `proposed`: the archive stays in place, registered and
+# extracted until the X06 closeout; the prune then needs governance.r8_recorded_history OK, the native tests green and
+# the pins manifest (glob tests/r6/*/recorded/*) and dispositions updated under that closeout.
+entry	archive	archive_sha256	native_fixture	proof_tests	status	reason
+e07	tests/r6/e07/recorded.tar.gz	b5753fb80e8db59a3631caeab24e44469f5c641bd3afea665e0e0d7d808ea7ab	tests/fixtures/native/e07_fixture.cpp (+ e07_fixture_data.inc)	governance.r8_recorded_history; research.r8_e07_native; research.r8_e07_native_mutant; governance.r8_native_fixture_faults; governance.r8_e07_mutation_groups	proposed	prune only at X06 (R8F25-AC06 open)

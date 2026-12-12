@@ -1,0 +1,376 @@
+{
+  "schema": "mg.kit.corpus/1",
+  "id": "kit-dev",
+  "version": 1,
+  "purpose": "dev",
+  "note": "MG-1046 dev corpus: 12 short synthetic briefs written for the project (no copied music, no artist or song names). 8 dev, 4 withheld; the withheld split is read only with purpose evaluation.",
+  "briefs": [
+    {
+      "id": "kd-01",
+      "text": "A bright walking tune in two short parts.",
+      "params": {
+        "key": "C",
+        "mode": "major",
+        "metre": "4/4",
+        "tempo": 112,
+        "sections": [
+          {
+            "name": "a",
+            "bars": 4
+          },
+          {
+            "name": "b",
+            "bars": 4
+          }
+        ],
+        "roles": [
+          "melody",
+          "drums"
+        ],
+        "mood": "bright"
+      }
+    },
+    {
+      "id": "kd-02",
+      "text": "A slow waltz that turns darker in its middle part.",
+      "params": {
+        "key": "D",
+        "mode": "minor",
+        "metre": "3/4",
+        "tempo": 84,
+        "sections": [
+          {
+            "name": "a",
+            "bars": 4
+          },
+          {
+            "name": "b",
+            "bars": 4
+          },
+          {
+            "name": "a2",
+            "bars": 4
+          }
+        ],
+        "roles": [
+          "melody",
+          "drums"
+        ],
+        "mood": "wistful"
+      }
+    },
+    {
+      "id": "kd-03",
+      "text": "A rolling six-eight figure for a short journey.",
+      "params": {
+        "key": "G",
+        "mode": "major",
+        "metre": "6/8",
+        "tempo": 96,
+        "sections": [
+          {
+            "name": "intro",
+            "bars": 2
+          },
+          {
+            "name": "verse",
+            "bars": 4
+          },
+          {
+            "name": "chorus",
+            "bars": 4
+          }
+        ],
+        "roles": [
+          "melody",
+          "drums"
+        ],
+        "mood": "lilting"
+      }
+    },
+    {
+      "id": "kd-04",
+      "text": "A steady pulse piece that builds over four sections.",
+      "params": {
+        "key": "E",
+        "mode": "minor",
+        "metre": "4/4",
+        "tempo": 120,
+        "sections": [
+          {
+            "name": "intro",
+            "bars": 2
+          },
+          {
+            "name": "verse",
+            "bars": 4
+          },
+          {
+            "name": "chorus",
+            "bars": 4
+          },
+          {
+            "name": "outro",
+            "bars": 2
+          }
+        ],
+        "roles": [
+          "melody",
+          "drums"
+        ],
+        "mood": "driving"
+      }
+    },
+    {
+      "id": "kd-05",
+      "text": "A calm piece with a long middle part.",
+      "params": {
+        "key": "F",
+        "mode": "major",
+        "metre": "4/4",
+        "tempo": 76,
+        "sections": [
+          {
+            "name": "a",
+            "bars": 2
+          },
+          {
+            "name": "b",
+            "bars": 6
+          }
+        ],
+        "roles": [
+          "melody",
+          "drums"
+        ],
+        "mood": "calm"
+      }
+    },
+    {
+      "id": "kd-06",
+      "text": "A quick dance in three with a short ending.",
+      "params": {
+        "key": "A",
+        "mode": "minor",
+        "metre": "3/4",
+        "tempo": 138,
+        "sections": [
+          {
+            "name": "a",
+            "bars": 4
+          },
+          {
+            "name": "b",
+            "bars": 4
+          },
+          {
+            "name": "coda",
+            "bars": 2
+          }
+        ],
+        "roles": [
+          "melody",
+          "drums"
+        ],
+        "mood": "playful"
+      }
+    },
+    {
+      "id": "kd-07",
+      "text": "A march-like figure in four with five short parts.",
+      "params": {
+        "key": "Bb",
+        "mode": "major",
+        "metre": "4/4",
+        "tempo": 104,
+        "sections": [
+          {
+            "name": "intro",
+            "bars": 2
+          },
+          {
+            "name": "a",
+            "bars": 2
+          },
+          {
+            "name": "b",
+            "bars": 2
+          },
+          {
+            "name": "a2",
+            "bars": 2
+          },
+          {
+            "name": "end",
+            "bars": 2
+          }
+        ],
+        "roles": [
+          "melody",
+          "drums"
+        ],
+        "mood": "proud"
+      }
+    },
+    {
+      "id": "kd-08",
+      "text": "A gentle six-eight song in two parts.",
+      "params": {
+        "key": "C",
+        "mode": "minor",
+        "metre": "6/8",
+        "tempo": 72,
+        "sections": [
+          {
+            "name": "verse",
+            "bars": 4
+          },
+          {
+            "name": "chorus",
+            "bars": 4
+          }
+        ],
+        "roles": [
+          "melody",
+          "drums"
+        ],
+        "mood": "gentle"
+      }
+    },
+    {
+      "id": "kd-09",
+      "text": "A light tune in three for a withheld check.",
+      "params": {
+        "key": "Eb",
+        "mode": "major",
+        "metre": "3/4",
+        "tempo": 100,
+        "sections": [
+          {
+            "name": "a",
+            "bars": 4
+          },
+          {
+            "name": "b",
+            "bars": 4
+          }
+        ],
+        "roles": [
+          "melody",
+          "drums"
+        ],
+        "mood": "light"
+      }
+    },
+    {
+      "id": "kd-10",
+      "text": "A tense four-four piece in three parts.",
+      "params": {
+        "key": "B",
+        "mode": "minor",
+        "metre": "4/4",
+        "tempo": 126,
+        "sections": [
+          {
+            "name": "a",
+            "bars": 4
+          },
+          {
+            "name": "b",
+            "bars": 2
+          },
+          {
+            "name": "c",
+            "bars": 4
+          }
+        ],
+        "roles": [
+          "melody",
+          "drums"
+        ],
+        "mood": "tense"
+      }
+    },
+    {
+      "id": "kd-11",
+      "text": "A swaying six-eight piece with an intro.",
+      "params": {
+        "key": "D",
+        "mode": "major",
+        "metre": "6/8",
+        "tempo": 90,
+        "sections": [
+          {
+            "name": "intro",
+            "bars": 2
+          },
+          {
+            "name": "a",
+            "bars": 4
+          },
+          {
+            "name": "b",
+            "bars": 4
+          }
+        ],
+        "roles": [
+          "melody",
+          "drums"
+        ],
+        "mood": "swaying"
+      }
+    },
+    {
+      "id": "kd-12",
+      "text": "A brisk minor piece in four parts.",
+      "params": {
+        "key": "G",
+        "mode": "minor",
+        "metre": "4/4",
+        "tempo": 132,
+        "sections": [
+          {
+            "name": "a",
+            "bars": 2
+          },
+          {
+            "name": "b",
+            "bars": 2
+          },
+          {
+            "name": "c",
+            "bars": 2
+          },
+          {
+            "name": "d",
+            "bars": 2
+          }
+        ],
+        "roles": [
+          "melody",
+          "drums"
+        ],
+        "mood": "brisk"
+      }
+    }
+  ],
+  "splits": {
+    "dev": [
+      "kd-01",
+      "kd-02",
+      "kd-03",
+      "kd-04",
+      "kd-05",
+      "kd-06",
+      "kd-07",
+      "kd-08"
+    ],
+    "withheld": [
+      "kd-09",
+      "kd-10",
+      "kd-11",
+      "kd-12"
+    ]
+  },
+  "sha256": "2e5c77faf2a80d34d3ee4fd25092b8d31f0726fdaf5124235afc9217f052489e"
+}

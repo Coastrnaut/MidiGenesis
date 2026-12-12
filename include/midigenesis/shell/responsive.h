@@ -93,6 +93,13 @@ const std::vector<FoldCommand>& foldCommands();
 // Object names of the controls that must be visible, inside the window and unclipped at 1280x720 for workspace `w`
 // (header controls first, then the page's own primary controls).
 std::vector<std::string_view> criticalControls(Workspace w);
+// MG-1076: controls that are critical only once a state is reached (checked after the state, same rules).
+// States: song_created, idea_imported, proposal_pending. Empty for every workspace but Compose.
+struct StateCriticalControl {
+    std::string_view control;
+    std::string_view state;
+};
+std::vector<StateCriticalControl> stateCriticalControls(Workspace w);
 const std::vector<std::string_view>& headerCriticalControls();
 
 }  // namespace mg::shell

@@ -1,0 +1,34 @@
+{
+ "method": "holm",
+ "cases": [
+  {
+   "name": "unsorted_five",
+   "args": {
+    "p": [
+     0.2,
+     0.001,
+     0.049,
+     0.5,
+     0.012
+    ]
+   },
+   "expect": {
+    "adjusted_p": [
+     0.4,
+     0.005,
+     0.098,
+     0.5,
+     0.048
+    ],
+    "rejected": 2
+   },
+   "tol": {
+    "adjusted_p": "exact",
+    "rejected": "exact"
+   },
+   "working": "Holm 1979: sort by (p, index); adjusted p_(i) = max_{j<=i} min(1, (m-j+1) p_(j)); rejected = #{adjusted <= alpha 0.05}; p = [0.2, 0.001, 0.049, 0.5, 0.012] -> adjusted [0.4, 0.005, 0.14700000000000002, 0.5, 0.048] (input order), rejected 2",
+   "published_anchor": "not reached"
+  }
+ ],
+ "planted_field": "unsorted_five.adjusted_p"
+}

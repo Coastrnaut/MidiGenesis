@@ -10,10 +10,12 @@
 //   4. refusals (theory.voice_not_monophonic, theory.notes_invalid per field) and input scope (input_out_of_scope);
 //   5. product-side micro-cases built from the definitions text (FR-017) and song-adapter cases;
 //   6. oracle: the MG-728 reference `check` command as a black box (python -I), compared by the shared rule;
-//      without --python/--reference the test prints oracle=skipped and fails;
+//      without --python/--reference the test prints oracle=skipped and fails; MG-1050: --oracle <exe> runs the native
+//      theory oracle (mg_oracle_theory `check <notes> --definitions 1`) instead (kind=native; it wins when both are
+//      given; a missing or failing native oracle fails the test with `oracle error: <path>: <reason>`);
 //   7. independence scan (a proxy): product and test sources name no reference path;
 //   8. determinism.
-// Usage: r6_theory_voice_checkers_check <dev fixture dir> <source root> [--python <exe> --reference <script>]
+// Usage: r6_theory_voice_checkers_check <dev fixture dir> <source root> [--oracle <exe> | --python <exe> --reference <script>]
 #include "mg_test_main.h"
 #include "mg_temp_dir.h"
 
@@ -137,11 +139,15 @@ struct OracleResult {
     Json json;
 };
 
-OracleResult runReference(const std::string& python, const std::string& script, const fs::path& notes) {
+OracleResult runReference(const std::string& python, const std::string& script, const std::string& native,
+                          const fs::path& notes) {
     OracleResult r;
-    const std::vector<std::string> args{"-I", script, "check", notes.string()};
+    // MG-1050: the native oracle takes the same `check` command (definitions 1, the reference's default).
+    const std::vector<std::string> args = native.empty()
+        ? std::vector<std::string>{"-I", script, "check", notes.string()}
+        : std::vector<std::string>{"check", notes.string(), "--definitions", "1"};
     // C46a-1: one argument vector through the platform seam (cmd and sh quoting, exit code decoded on POSIX).
-    const auto res = mg::platform::runCommand(python, args);
+    const auto res = mg::platform::runCommand(native.empty() ? python : native, args);
     if (res.exitCode == -1) { r.exit = -1; return r; }
     r.exit = res.exitCode;
     r.err = res.err;
@@ -444,16 +450,22 @@ void refusalsAndScope(const fs::path& dev) {
 
 MG_TEST_MAIN_ARGS(r6_theory_voice_checkers_check, int argc, char** argv) {
     if (argc < 3) {
-        std::fprintf(stderr, "usage: r6_theory_voice_checkers_check <dev dir> <source root> [--python <exe> --reference <script>]\n");
+        std::fprintf(stderr, "usage: r6_theory_voice_checkers_check <dev dir> <source root> [--oracle <exe> | --python <exe> --reference <script>]\n");
         return 2;
     }
     const fs::path dev = argv[1], root = argv[2];
-    std::string python, script;
+    std::string python, script, native;
     for (int i = 3; i + 1 < argc; ++i) {
         if (std::string(argv[i]) == "--python") python = argv[i + 1];
         if (std::string(argv[i]) == "--reference") script = argv[i + 1];
+        if (std::string(argv[i]) == "--oracle") native = argv[i + 1];
     }
-    const bool oracle = !python.empty() && !script.empty() && fs::exists(script);
+    if (!native.empty() && !fs::exists(native)) {
+        std::printf("r6_theory_voice_checkers_check: oracle error: %s: not found\n", native.c_str());
+        return 1;
+    }
+    const bool oracle = !native.empty() || (!python.empty() && !script.empty() && fs::exists(script));
+    const char* oracleKind = native.empty() ? "python" : "native";
 
     struct Item { std::string id, kind, texture; Json label; fs::path notes; };
     std::vector<Item> items;
@@ -525,9 +537,12 @@ MG_TEST_MAIN_ARGS(r6_theory_voice_checkers_check, int argc, char** argv) {
         }
 
         if (oracle) {
-            auto o = runReference(python, script, it.notes);
+            auto o = runReference(python, script, native, it.notes);
             if (!o.ran || o.exit != 0) {
-                fail(it.id + ": oracle failure, exit " + std::to_string(o.exit) + ": " + o.err.substr(0, 300));
+                if (!native.empty())
+                    fail("oracle error: " + native + ": " + it.id + ": exit " + std::to_string(o.exit) + ": " + o.err.substr(0, 300));
+                else
+                    fail(it.id + ": oracle failure, exit " + std::to_string(o.exit) + ": " + o.err.substr(0, 300));
                 continue;
             }
             Multiset ref;
@@ -563,15 +578,15 @@ MG_TEST_MAIN_ARGS(r6_theory_voice_checkers_check, int argc, char** argv) {
         }
     }
     if (!oracle) {
-        std::printf("r6_theory_voice_checkers_check: oracle=skipped (no --python/--reference or script missing)\n");
+        std::printf("r6_theory_voice_checkers_check: oracle=skipped (no --oracle or --python/--reference, or script missing)\n");
         ++failures;
     }
     if (failures) {
         std::printf("r6_theory_voice_checkers_check: %d failure(s)\n", failures);
         return 1;
     }
-    std::printf("r6_theory_voice_checkers_check: OK passages=%zu findings=%zu label_defects=%zu oracle=ran passages=%zu "
+    std::printf("r6_theory_voice_checkers_check: OK passages=%zu findings=%zu label_defects=%zu oracle=ran kind=%s passages=%zu "
                 "oracle_label_defects=%zu (worked=%zu rule=%zu cadence=%zu)\n",
-                items.size(), nFindings, labelDefects, oracleCompared, oracleDefects, perKind["worked"], perKind["rule"], perKind["cadence"]);
+                items.size(), nFindings, labelDefects, oracleKind, oracleCompared, oracleDefects, perKind["worked"], perKind["rule"], perKind["cadence"]);
     return 0;
 }

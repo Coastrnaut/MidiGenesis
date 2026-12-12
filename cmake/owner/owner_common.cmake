@@ -1,4 +1,4 @@
-# Shared helpers of the owner CMake scripts in cmake/owner/ (MG-865, R6-289); included, defines functions only.
+# Shared helpers of the owner CMake scripts in cmake/owner/ (MG-865); included, defines functions only.
 # Successor of scripts/owner/owner-common.ps1. Nothing here downloads, installs or changes system settings. Evidence of
 # real runs goes to .autonomy/evidence/<ID>/owner-<UTC timestamp>/ (a new folder per run; never overwritten).
 #

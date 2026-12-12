@@ -1,0 +1,12 @@
+{
+ "reviewer": "hand reviewer round 1",
+ "links": [
+  {"reason": "C01-R1", "work_key": "doi:10.1000/w1", "identity": "ok", "locator_checked": "yes", "finding_accurate": "yes", "verdict": "supports"},
+  {"reason": "C01-R1", "work_key": "doi:10.1000/w2", "identity": "ok", "locator_checked": "yes", "finding_accurate": "partly", "verdict": "partial"},
+  {"reason": "C01-R1", "work_key": "doi:10.1000/w3", "identity": "wrong work", "locator_checked": "no", "finding_accurate": "no", "verdict": "reject"},
+  {"reason": "C01-R2", "work_key": "doi:10.1000/w5", "identity": "ok", "locator_checked": "yes", "finding_accurate": "yes", "verdict": "supports"},
+  {"reason": "C02-R1", "work_key": "doi:10.1000/w8", "identity": "OK (title and year)", "locator_checked": "Yes, p. 3", "finding_accurate": "yes", "verdict": "Supports"},
+  {"reason": "C02-R1", "work_key": "doi:10.1000/w9", "identity": "ok", "locator_checked": "yes", "finding_accurate": "no", "verdict": "weak"},
+  {"reason": "C02-R1", "work_key": "doi:10.1000/orphan", "identity": "ok", "locator_checked": "yes", "finding_accurate": "yes", "verdict": "supports"}
+ ]
+}

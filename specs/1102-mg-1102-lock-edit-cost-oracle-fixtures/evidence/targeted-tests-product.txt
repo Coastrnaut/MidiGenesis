@@ -1,0 +1,21 @@
+MG-1102 Phase 8 (T018-T022) targeted tests, 2026-12-10, slot-3, branch round8/mg-1047-1050-oracles after merging
+origin/round8/mg-1042-1110-expkit (da5adfc94, MG-1045 kit check). Release Ninja build through the build token; ctest
+through the test token: -R "^(oracle\.|governance\.oracle_independence|evidence\.r8_kit_|governance\.|docs\.)" -j 8
+--timeout 900.
+
+Result: 464/468 passed, 2 skipped (r6_corpus_census, r6_critique_stored_corpus: corpus absent), 4 failed.
+  oracle.lock_contract: pass, product leg run with -DPRODUCT=mg_evidence. Final line:
+    oracle lock contract: 21/21 S-6 groups, G22 1/1, 29/29 planted values rejected, 5/5 mutations caught; product:
+    35/35 cases (30 with known divergences, 3 G21 not in product), 22/24 planted rejected (2 reproduced as known
+    divergences, 3 not in product); 17 divergences listed
+  kit compare cross-check: 306 fields, 55 mismatches, each one also found by the driver (341 fields, 55 disagreements).
+  governance.oracle_independence: pass. All other oracle.* tests: pass.
+Failures, none in MG-1102 files:
+  governance.r6_evidence_build_record, governance.r8_dispositions, governance.r8_loc_census: known integ items.
+  evidence.r8_kit_ver_packet (MG-1045, merged in): `kit packet` exits 3, "pair 1: the render src/render-a.wav does not
+    exist". The packet fixture renders tests/evidence/kit/verify/packet/src/*.wav are matched by .gitignore line 80
+    (*.wav) and were never committed on origin/round8/mg-1042-1110-expkit, so the test fails on any clean checkout.
+    Reported to the lead for MG-1045; not changed here.
+Negative check (manual, reverted): adding G18 to PL-01's cases makes the run fail with "G18/R_scope agrees (0) but is
+listed as a divergence (stale entry)". The first unlisted run failed with 55 "unclassified disagreement" lines and 2
+planted values given by the product (G10c E, G12b D_lock).

@@ -8,6 +8,7 @@
 #include <set>
 #include <utility>
 
+#include "midigenesis/core/hash.h"
 #include "midigenesis/core/project.h"
 
 namespace mg::orch {
@@ -36,13 +37,7 @@ std::string trimmed(std::string_view s) {
     return std::string(s.substr(a, b - a));
 }
 
-std::uint64_t fnv1a(std::string_view s, std::uint64_t h = 1469598103934665603ull) {
-    for (unsigned char c : s) {
-        h ^= c;
-        h *= 1099511628211ull;
-    }
-    return h;
-}
+std::uint64_t fnv1a(std::string_view s, std::uint64_t h = kMgFnvBasis) { return fnv1a64Update(h, s); }  // MG-1026
 
 bool validPairId(std::string_view s) {
     if (s.empty() || s.size() > 64) return false;
@@ -65,7 +60,7 @@ std::string labelAt(std::uint64_t i) {
 }
 
 JudgeLabels labelsFor(std::string_view pairId, std::uint64_t seed, int round) {
-    std::uint64_t h = fnv1a(pairId, fnv1a("mg631-labels", 1469598103934665603ull ^ seed));
+    std::uint64_t h = fnv1a(pairId, fnv1a("mg631-labels", kMgFnvBasis ^ seed));
     h = fnv1a(std::to_string(round), h);
     const std::uint64_t i = h % 216;
     const std::uint64_t j = (i + 1 + (h >> 20) % 215) % 216;  // never equal to i

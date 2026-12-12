@@ -1,5 +1,8 @@
 # Critique statement splitter checks (MG-723, R6-158)
 
+What this is: the checks of the critique statement splitter.
+How to run it: build the Release preset and run `ctest --preset windows-msvc-release`; the tests are named below.
+
 The splitter (`include/midigenesis/orchestration/critique_check.h`) cuts critique text into atomic statements and
 records their parts (number and written precision, registry metric or unrecognised phrase, locator, direction,
 hedge, cited fact ids, checkable and reason). It labels no support; the MG-741 matcher does.

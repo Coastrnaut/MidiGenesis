@@ -1,0 +1,73 @@
+{
+ "method": "clopper_pearson_ci",
+ "cases": [
+  {
+   "name": "zero_of_10",
+   "args": {
+    "k": 0,
+    "n": 10
+   },
+   "expect": {
+    "low": 0.0,
+    "high": 0.30849710781876083
+   },
+   "tol": {
+    "low": "exact",
+    "high": "rel:1e-12"
+   },
+   "working": "Clopper and Pearson 1934: low solves P(X >= 0 | p) = 0.025, high solves P(X <= 0 | p) = 0.025, X ~ Bin(10, p); k = 0: low = 0, high = 1 - 0.025^(1/10); 50-digit bisection (170 halvings) on the written tail sums: low 0.00000000000000000000, high 0.30849710781876082391",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "all_of_10",
+   "args": {
+    "k": 10,
+    "n": 10
+   },
+   "expect": {
+    "low": 0.6915028921812392,
+    "high": 1.0
+   },
+   "tol": {
+    "low": "rel:1e-12",
+    "high": "exact"
+   },
+   "working": "Clopper and Pearson 1934: low solves P(X >= 10 | p) = 0.025, high solves P(X <= 10 | p) = 0.025, X ~ Bin(10, p); k = n: high = 1, low = 0.025^(1/10); 50-digit bisection (170 halvings) on the written tail sums: low 0.69150289218123917609, high 1.00000000000000000000",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "three_of_10",
+   "args": {
+    "k": 3,
+    "n": 10
+   },
+   "expect": {
+    "low": 0.06673951117773447,
+    "high": 0.6524528500599973
+   },
+   "tol": {
+    "low": "rel:1e-12",
+    "high": "rel:1e-12"
+   },
+   "working": "Clopper and Pearson 1934: low solves P(X >= 3 | p) = 0.025, high solves P(X <= 3 | p) = 0.025, X ~ Bin(10, p); 50-digit bisection (170 halvings) on the written tail sums: low 0.06673951117773446711, high 0.65245285005999729504",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "n_zero",
+   "args": {
+    "k": 0,
+    "n": 0
+   },
+   "expect": {
+    "low": null,
+    "high": null
+   },
+   "tol": {
+    "low": "exact",
+    "high": "exact"
+   },
+   "working": "n = 0: null bounds, reason \"n is 0\"",
+   "published_anchor": "not reached"
+  }
+ ]
+}

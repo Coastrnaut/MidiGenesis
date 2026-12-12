@@ -8,11 +8,18 @@
 // reset (note-offs and all-notes-off) before the other side starts, and the in-app transport is stopped first (one sound
 // source). When the song or the candidate changes, invalidate() marks both sides stale: play is refused until the pair
 // is loaded again, so stale audio is never heard. Nothing here writes the song or the candidate.
+// MG-1073 (R8F20-AC03, UI part): a start bar for the pair (MG-1072 aligned plan: both sides start at that bar's first
+// beat through their own tempo maps); a switch releases the sounding notes of the outgoing side (the transport stop or
+// the external safe reset) and never lands before the target's origin; stop() releases every note, sends the external
+// safe reset (note-offs, then all-notes-off on all 16 channels, so on every channel of the pair) even when idle, and
+// returns to the start bar; cancel() also unloads the pair and releases the transport (play/switch then refused with
+// ab.not_loaded, "nothing loaded").
 #include <QObject>
 #include <QString>
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <vector>
 
 #include "midigenesis/core/loop_region.h"
 #include "midigenesis/export/ab_audition.h"
@@ -43,7 +50,22 @@ public:
     Output output() const { return output_; }
     Status play();
     void pause();
+    // MG-1073: releases every sounding note (planAlignedStop), external safe reset, position = the start bar's origin.
     void stop();
+    // MG-1073: stop(), then unload the pair and release the transport; play()/switchTo() -> ab.not_loaded until load().
+    void cancel();
+    // MG-1073: errors ab.not_loaded, ab.stale, ab.align.bar (the previous start bar is kept). Stops playback and puts
+    // the active side at the bar's first beat.
+    Status setStartBar(int bar);
+    int startBar() const { return startBar_; }
+    int lastReleaseCount() const { return lastReleaseCount_; }  // releases of the last switch or stop
+    const std::vector<int>& lastAllNotesOff() const { return lastAllNotesOff_; }  // channels of the last stop
+    QString lastOutputError() const { return outputError_; }  // external output error of the last stop ("" = none)
+    // "playing" | "paused" | "stopped" | "cleared" (after cancel) | "not loaded" (before any load).
+    QString stateWord() const;
+    // Words for the two sides in describe() (defaults "original" and "candidate"); kept across loads.
+    void setSideLabels(const QString& a, const QString& b);
+    QString sideLabel(exporter::AbSide side) const { return side == exporter::AbSide::A ? labelA_ : labelB_; }
     // Switch at the transport boundary; keeps the musical position and the play state. Errors: ab.not_loaded,
     // ab.stale, transport/render errors.
     Status switchTo(exporter::AbSide side);
@@ -73,6 +95,10 @@ signals:
 
 private:
     Status loadSide(exporter::AbSide side);
+    void halt();  // stops both outputs without the MG-1073 release bookkeeping (load, setOutput, invalidate)
+    double origin() const;
+    std::vector<const Composition*> sides() const;
+    static int indexOf(exporter::AbSide s) { return s == exporter::AbSide::A ? 0 : 1; }
     qt::TransportService* transport_;
     qt::MidiOutputService* midi_;
     const exporter::SynthBackend* backend_ = nullptr;
@@ -88,6 +114,15 @@ private:
     std::optional<transport::LoopRegion> loop_;
     QString lastSwitch_;
     int switches_ = 0;
+    // MG-1073 aligned state.
+    int startBar_ = 1;
+    std::optional<exporter::AlignedAudition> plan_;
+    bool stopped_ = true;   // at the origin, not paused mid-way
+    bool cleared_ = false;  // cancel() unloaded the pair
+    int lastReleaseCount_ = 0;
+    std::vector<int> lastAllNotesOff_;
+    QString outputError_;
+    QString labelA_ = QStringLiteral("original"), labelB_ = QStringLiteral("candidate");
 };
 
 }  // namespace mg::gui

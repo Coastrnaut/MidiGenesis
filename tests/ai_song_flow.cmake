@@ -1,0 +1,52 @@
+# AI song flow (MG-592, MG-593). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and run in
+# every preset including core-only; the Qt flow test lives in tests/gui (globbed) and takes RESOURCE_LOCK qt-offscreen here (MG-1197).
+
+# MG-593: LLM planning in song sessions (write-ahead request, one repair turn, refusal reasons, provenance, visible
+# offline fallback, person-only adoption that starts the session's tasks; scripted mock providers only).
+mg_test_program(mg_core_tests llm_song_plan_check core_standalone/llm_song_plan_check.cpp)
+target_link_libraries(llm_song_plan_check PRIVATE mg_core)
+mg_apply_flags(llm_song_plan_check)
+add_test(NAME core.llm_song_plan COMMAND mg_core_tests llm_song_plan_check)
+set_tests_properties(core.llm_song_plan PROPERTIES PASS_REGULAR_EXPRESSION "llm_song_plan_check: OK" TIMEOUT 300)
+
+# MG-1128: the plan stage's bounded continuation, plan limit on every plan request and one failure code per stop
+# (scripted mock providers only).
+mg_test_program(mg_core_tests plan_continuation_check core_standalone/plan_continuation_check.cpp)
+target_link_libraries(plan_continuation_check PRIVATE mg_core)
+mg_apply_flags(plan_continuation_check)
+add_test(NAME core.plan_continuation COMMAND mg_core_tests plan_continuation_check)
+set_tests_properties(core.plan_continuation PROPERTIES PASS_REGULAR_EXPRESSION "plan_continuation_check: OK" TIMEOUT 300)
+
+# MG-592: AI song creation flow, Qt-free part (step derived from the saved work; reviewed plan written back as MGL).
+mg_test_program(mg_core_tests ai_song_flow_check core_standalone/ai_song_flow_check.cpp)
+target_link_libraries(ai_song_flow_check PRIVATE mg_core)
+mg_apply_flags(ai_song_flow_check)
+add_test(NAME core.ai_song_flow COMMAND mg_core_tests ai_song_flow_check)
+set_tests_properties(core.ai_song_flow PROPERTIES PASS_REGULAR_EXPRESSION "ai_song_flow_check: OK" TIMEOUT 300)
+
+if(MIDIGENESIS_BUILD_QT AND TEST test_ai_song_flow)
+    # The flow test opens on-disk song workspaces in temporary folders and runs the composer roles in a studio window: RESOURCE_LOCK qt-offscreen (MG-1197).
+    set_tests_properties(test_ai_song_flow PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+endif()
+# MG-621 owner amendment 2026-12-03 (second): chord_snap on for AI- and template-written leads (engine default off).
+mg_test_program(mg_core_tests authored_leads_check core_standalone/authored_leads_check.cpp)
+target_link_libraries(authored_leads_check PRIVATE mg_core)
+mg_apply_flags(authored_leads_check)
+add_test(NAME core.authored_leads COMMAND mg_core_tests authored_leads_check)
+set_tests_properties(core.authored_leads PROPERTIES PASS_REGULAR_EXPRESSION "authored_leads_check: OK" TIMEOUT 300)
+
+# Research mismatch item 11b (MG-593): a plan's TEMPO/METER differing from the brief is a stored, announced divergence;
+# the brief's values stay unless the person adopts the plan's value (scripted mock providers only).
+mg_test_program(mg_core_tests plan_divergence_check core_standalone/plan_divergence_check.cpp)
+target_link_libraries(plan_divergence_check PRIVATE mg_core)
+mg_apply_flags(plan_divergence_check)
+add_test(NAME core.llm_song_plan_divergence COMMAND mg_core_tests plan_divergence_check)
+set_tests_properties(core.llm_song_plan_divergence PROPERTIES PASS_REGULAR_EXPRESSION "plan_divergence_check: OK" TIMEOUT 300)
+
+# MG-1141: truncated role answers are announced fallbacks with one reason code; every provenance of a step is an
+# outcome with one `fallback` log event per fallback; no resend (scripted mock providers only).
+mg_test_program(mg_core_tests role_fallback_check core_standalone/role_fallback_check.cpp)
+target_link_libraries(role_fallback_check PRIVATE mg_mcp)
+mg_apply_flags(role_fallback_check)
+add_test(NAME core.role_fallback_outcomes COMMAND mg_core_tests role_fallback_check)
+set_tests_properties(core.role_fallback_outcomes PROPERTIES PASS_REGULAR_EXPRESSION "role_fallback_check: OK" TIMEOUT 300)

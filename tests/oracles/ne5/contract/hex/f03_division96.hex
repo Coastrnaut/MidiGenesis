@@ -1,0 +1,9 @@
+# MG-1148 f03_division96: format 0, one track "Lead", division 96; one note in each of two 4-beat windows.
+4D 54 68 64 00 00 00 06 00 00 00 01 00 60                   # MThd format 0, 1 track, division 96
+4D 54 72 6B 00 00 00 1D                                     # MTrk 0, length 29
+00 FF 03 04 4C 65 61 64                                     # d0 t0 name "Lead"
+00 90 48 64                                                 # d0 t0 note-on ch0 72 vel 100
+60 80 48 40                                                 # d96 t96 note-off ch0 72
+82 20 90 4A 64                                              # d288 t384 note-on ch0 74 vel 100
+30 80 4A 40                                                 # d48 t432 note-off ch0 74
+00 FF 2F 00                                                 # d0 t432 end of track

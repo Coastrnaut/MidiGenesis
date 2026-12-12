@@ -18,7 +18,7 @@
 //              that state removal.
 //   links      relative links and anchors resolve (external links are never fetched).
 //   samples    docs/samples/samples.json: every sample regenerates byte-identically (SHA-256).
-// The program runs happen in the job driver tests/repo_check/drivers/r6-277-jobs.cmake (checks/r6_277_jobs.h);
+// The program runs happen in the job driver tests/repo_check/drivers/r6-277-jobs.cmake (checks/doc_jobs.h);
 // mg_repo_check itself starts no process and compares what the programs printed and wrote.
 // Output: `<CLASS> <file>:<line> <detail>` per defect, then a summary line. Exit codes: 0 clean, 1 defects, 2 usage
 // error or required tool missing. No network access, no key files read. Portable standard C++20.
@@ -36,7 +36,7 @@
 #include <string>
 #include <vector>
 
-#include "checks/r6_277_jobs.h"
+#include "checks/doc_jobs.h"
 #include "midigenesis/core/project.h"
 #include "repo_check.h"
 
@@ -70,12 +70,12 @@ bool startsWith(const string& s, const string& p) { return s.rfind(p, 0) == 0; }
 string head(const string& s, std::size_t n) { return py::cpPrefix(s, n); }
 string rstrip(const string& s) {
     std::size_t e = s.size();
-    while (e > 0 && r277::isSpace(s[e - 1])) --e;
+    while (e > 0 && docjobs::isSpace(s[e - 1])) --e;
     return s.substr(0, e);
 }
 string lstrip(const string& s) {
     std::size_t b = 0;
-    while (b < s.size() && r277::isSpace(s[b])) ++b;
+    while (b < s.size() && docjobs::isSpace(s[b])) ++b;
     return s.substr(b);
 }
 
@@ -99,7 +99,7 @@ struct Fence {
 // ^(\s*)(`{3,}|~{3,})(.*)$
 std::optional<Fence> fence(const string& line) {
     std::size_t i = 0;
-    while (i < line.size() && r277::isSpace(line[i])) ++i;
+    while (i < line.size() && docjobs::isSpace(line[i])) ++i;
     if (i >= line.size() || (line[i] != '`' && line[i] != '~')) return std::nullopt;
     const char ch = line[i];
     std::size_t j = i;
@@ -113,7 +113,7 @@ vector<std::pair<int, string>> linesWithoutFences(const string& text) {
     vector<std::pair<int, string>> out;
     std::optional<string> open;
     int n = 0;
-    for (const auto& line : r277::splitNl(text)) {
+    for (const auto& line : docjobs::splitNl(text)) {
         ++n;
         if (const auto m = fence(line)) {
             if (!open) {
@@ -140,7 +140,7 @@ vector<VBlock> verifyBlocks(const string& text) {
     std::optional<VBlock> cur;
     std::optional<string> open;
     int n = 0;
-    for (const auto& line : r277::splitNl(text)) {
+    for (const auto& line : docjobs::splitNl(text)) {
         ++n;
         const auto m = fence(line);
         if (!open) {
@@ -244,15 +244,15 @@ std::optional<std::pair<std::size_t, string>> linkAt(const string& s, std::size_
     }
     if (k + 1 >= s.size() || s[k] != ']' || s[k + 1] != '(') return std::nullopt;
     std::size_t p = k + 2;
-    while (p < s.size() && r277::isSpace(s[p])) ++p;
+    while (p < s.size() && docjobs::isSpace(s[p])) ++p;
     auto tryFrom = [&](std::size_t q) -> std::optional<std::pair<std::size_t, string>> {
         std::size_t e = q;
-        while (e < s.size() && s[e] != ')' && s[e] != '>' && !r277::isSpace(s[e])) ++e;
+        while (e < s.size() && s[e] != ')' && s[e] != '>' && !docjobs::isSpace(s[e])) ++e;
         if (e == q) return std::nullopt;
         const string target = s.substr(q, e - q);
         std::size_t r = e;
         auto closeAt = [&](std::size_t x) -> std::optional<std::size_t> {
-            while (x < s.size() && r277::isSpace(s[x])) ++x;
+            while (x < s.size() && docjobs::isSpace(s[x])) ++x;
             if (x < s.size() && s[x] == ')') return x + 1;
             return std::nullopt;
         };
@@ -260,7 +260,7 @@ std::optional<std::pair<std::size_t, string>> linkAt(const string& s, std::size_
             const std::size_t afterGt = r + static_cast<std::size_t>(withGt);
             // optional title: \s+"[^"]*"
             std::size_t t = afterGt;
-            while (t < s.size() && r277::isSpace(s[t])) ++t;
+            while (t < s.size() && docjobs::isSpace(s[t])) ++t;
             if (t > afterGt && t < s.size() && s[t] == '"') {
                 const auto q2 = s.find('"', t + 1);
                 if (q2 != string::npos)
@@ -308,7 +308,7 @@ string slug(const string& heading) {
     static const std::regex tag(R"(<[^>]+>)");
     string h = std::regex_replace(heading, link, "$1");
     h = std::regex_replace(h, tag, "");
-    h = lower(py::strip(r277::replaceAll(h, "`", "")));
+    h = lower(py::strip(docjobs::replaceAll(h, "`", "")));
     string out;
     for (char32_t cp : py::codepoints(h)) {
         if (isAlnumCp(cp) || cp == ' ' || cp == '-' || cp == '_') py::appendUtf8(out, cp == ' ' ? U'-' : cp);
@@ -319,17 +319,17 @@ string slug(const string& heading) {
 // ^\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$ -> group 1
 std::optional<string> headingText(const string& line) {
     std::size_t i = 0;
-    while (i < 3 && i < line.size() && r277::isSpace(line[i])) ++i;
+    while (i < 3 && i < line.size() && docjobs::isSpace(line[i])) ++i;
     std::size_t h = i;
     while (h < line.size() && line[h] == '#') ++h;
     if (h == i || h - i > 6) return std::nullopt;
-    if (h >= line.size() || !r277::isSpace(line[h])) return std::nullopt;
+    if (h >= line.size() || !docjobs::isSpace(line[h])) return std::nullopt;
     std::size_t b = h;
-    while (b < line.size() && r277::isSpace(line[b])) ++b;
+    while (b < line.size() && docjobs::isSpace(line[b])) ++b;
     std::size_t e = line.size();
-    while (e > b && r277::isSpace(line[e - 1])) --e;
+    while (e > b && docjobs::isSpace(line[e - 1])) --e;
     while (e > b && line[e - 1] == '#') --e;
-    while (e > b && r277::isSpace(line[e - 1])) --e;
+    while (e > b && docjobs::isSpace(line[e - 1])) --e;
     return line.substr(b, e - b);
 }
 
@@ -341,7 +341,7 @@ struct Tools {
 
 class Checker {
 public:
-    Checker(fs::path root, Tools tools, std::optional<string> program, r277::Jobs& jobs, string ns, fs::path termsFallback)
+    Checker(fs::path root, Tools tools, std::optional<string> program, docjobs::Jobs& jobs, string ns, fs::path termsFallback)
         : root_(std::move(root)), tools_(std::move(tools)), program_(std::move(program)), jobs_(jobs), ns_(std::move(ns)),
           termsFallback_(std::move(termsFallback)) {}
 
@@ -392,7 +392,7 @@ private:
     }
 
     string rel(const fs::path& p) const { return relPosix(root_, p); }
-    static string read(const fs::path& p) { return r277::universal(r277::readBytes(p)); }
+    static string read(const fs::path& p) { return docjobs::universal(docjobs::readBytes(p)); }
 
     // ---------- examples
     void checkExamples() {
@@ -416,13 +416,13 @@ private:
                     scratch = jobs_.scratch(bid, &fresh);
                     if (fresh)
                         for (const auto& [src, dst] : {std::pair<string, string>{"examples", "examples"}, {"docs/samples", "samples"}})
-                            r277::copyTree(root_ / pathFromUtf8(src), scratch / dst);
+                            docjobs::copyTree(root_ / pathFromUtf8(src), scratch / dst);
                 }
                 // Queue every statically runnable step of the block at once (they run in order in one scratch folder).
                 vector<std::optional<vector<string>>> argvs;
                 for (const auto& st : steps) {
                     try {
-                        auto argv = r277::shlexSplit(st.cmd);
+                        auto argv = docjobs::shlexSplit(st.cmd);
                         if (argv.empty() || !toolNames.count(argv[0]) || !toolNames.at(argv[0])) break;
                         argv[0] = *toolNames.at(argv[0]);
                         argvs.push_back(argv);
@@ -430,7 +430,7 @@ private:
                         break;
                     }
                 }
-                vector<std::optional<r277::JobResult>> results;
+                vector<std::optional<docjobs::JobResult>> results;
                 bool waiting = false;
                 for (std::size_t k = 0; k < argvs.size(); ++k) {
                     results.push_back(jobs_.get(bid + "-" + std::to_string(k + 1), scratch, *argvs[k], kTimeout));
@@ -444,10 +444,10 @@ private:
     }
 
     bool runStep(const string& r, const Step& st, const std::map<string, std::optional<string>>& toolNames,
-                 const std::optional<r277::JobResult>& res) {
+                 const std::optional<docjobs::JobResult>& res) {
         vector<string> argv;
         try {
-            argv = r277::shlexSplit(st.cmd);
+            argv = docjobs::shlexSplit(st.cmd);
         } catch (const std::exception& e) {
             defect("DRIFT", r, st.line, string("cannot split command: ") + e.what());
             return false;
@@ -466,9 +466,9 @@ private:
             defect("EXIT", r, st.line, "timeout after " + std::to_string(kTimeout) + "s: " + head(st.cmd, 60));
             return false;
         }
-        const string out = r277::replaceAll(r277::decodeReplace(res->out) + "\n" + r277::decodeReplace(res->err), "\r\n", "\n");
+        const string out = docjobs::replaceAll(docjobs::decodeReplace(res->out) + "\n" + docjobs::decodeReplace(res->err), "\r\n", "\n");
         vector<string> actual;
-        for (const auto& ln : r277::splitNl(out)) actual.push_back(py::strip(ln));
+        for (const auto& ln : docjobs::splitNl(out)) actual.push_back(py::strip(ln));
         bool ok = true;
         if (res->exit != st.exit) {
             defect("EXIT", r, st.line,
@@ -496,9 +496,9 @@ private:
         bool waiting = false;
     };
 
-    static std::optional<long long> lastLineCount(const r277::JobResult& r, const string& noun) {
+    static std::optional<long long> lastLineCount(const docjobs::JobResult& r, const string& noun) {
         vector<string> lines;
-        for (const auto& ln : splitLines(r277::decodeReplace(r.out)))
+        for (const auto& ln : splitLines(docjobs::decodeReplace(r.out)))
             if (!py::strip(ln).empty()) lines.push_back(py::strip(ln));
         if (r.exit != 0 || lines.empty()) return std::nullopt;
         const std::regex rx("(\\d+) " + noun);
@@ -513,7 +513,7 @@ private:
         const string id = ns_ + "count-" + kind;
         const fs::path tmp = jobs_.enabled() ? jobs_.scratch(id) : fs::path();
         const string mg = tools_.midigenesis.value_or("");
-        auto timedOut = [&](const r277::JobResult& r) {
+        auto timedOut = [&](const docjobs::JobResult& r) {
             if (r.timeout || r.startFailed) {
                 c.why = r.rcText;
                 return true;
@@ -531,7 +531,7 @@ private:
             } else if (!timedOut(*r)) {
                 static const std::regex rx(R"((\d+) constructs)");
                 std::smatch m;
-                const string out = r277::decodeReplace(r->out);
+                const string out = docjobs::decodeReplace(r->out);
                 if (r->exit == 0 && std::regex_search(out, m, rx)) c.value = py::parseInt(m[1].str());
             }
         } else if (kind == "metrics") {
@@ -586,7 +586,7 @@ private:
                 return;
             }
             std::optional<py::Value> result;
-            for (const auto& line : splitLines(r277::decodeReplace(r->out))) {
+            for (const auto& line : splitLines(docjobs::decodeReplace(r->out))) {
                 const auto msg = py::loads(line);
                 if (!msg || !msg->isObj()) continue;
                 const py::Value* mid = msg->find("id");
@@ -617,7 +617,7 @@ private:
                     const string documentedText = (*it)[2].str();
                     ++stats["counts"];
                     if (std::find(kCountKinds.begin(), kCountKinds.end(), kind) == kCountKinds.end()) {
-                        defect("COUNT-KIND", r, n, "unknown count kind '" + kind + "' (known: " + r277::join(kCountKinds, ", ") + ")");
+                        defect("COUNT-KIND", r, n, "unknown count kind '" + kind + "' (known: " + docjobs::join(kCountKinds, ", ") + ")");
                         continue;
                     }
                     const Count c = actualCount(kind);
@@ -649,8 +649,8 @@ private:
                 defect("GENERATED", r, 1, "`midigenesis mgl " + sub + "` failed (exit " + std::to_string(res->exit) + ")");
                 continue;
             }
-            const string want = r277::replaceAll(r277::readBytes(out), "\r\n", "\n");
-            const string have = r277::replaceAll(r277::readBytes(page), "\r\n", "\n");
+            const string want = docjobs::replaceAll(docjobs::readBytes(out), "\r\n", "\n");
+            const string have = docjobs::replaceAll(docjobs::readBytes(page), "\r\n", "\n");
             if (have != want)
                 defect("GENERATED", r, 1, "stale: differs from `midigenesis mgl " + sub + "` (regenerate with --out " + r + ")");
         }
@@ -673,7 +673,7 @@ private:
             const string r = rel(doc);
             if (r == kModelExempt) continue;
             int n = 0;
-            for (const auto& line : r277::splitNl(read(doc))) {
+            for (const auto& line : docjobs::splitNl(read(doc))) {
                 ++n;
                 const string low = lower(line);
                 std::optional<string> hit;
@@ -729,7 +729,7 @@ private:
                     const auto hash = t.find('#');
                     const string pathPart = t.substr(0, hash);
                     const string anchor = hash == string::npos ? string() : t.substr(hash + 1);
-                    const fs::path target = pathPart.empty() ? doc : doc.parent_path() / pathFromUtf8(r277::replaceAll(pathPart, "%20", " "));
+                    const fs::path target = pathPart.empty() ? doc : doc.parent_path() / pathFromUtf8(docjobs::replaceAll(pathPart, "%20", " "));
                     const fs::path resolved = fs::weakly_canonical(target, ec);
                     const auto relToRoot = resolved.lexically_relative(rootResolved);
                     const string relText = utf8(relToRoot);
@@ -800,7 +800,7 @@ private:
                 bool fresh = false;
                 scratch = jobs_.scratch(id, &fresh);
                 if (fresh) {
-                    r277::copyTree(root_ / "docs" / "samples", scratch / "samples");
+                    docjobs::copyTree(root_ / "docs" / "samples", scratch / "samples");
                     fs::create_directories(scratch / "out", ec);
                 }
                 out = scratch / "out" / fname;
@@ -816,12 +816,12 @@ private:
                 defect("SAMPLE", r, 1, sid + ": command failed (exit " + std::to_string(res->exit) + ")");
                 continue;
             }
-            const string data = r277::readBytes(out);
+            const string data = docjobs::readBytes(out);
             const string digest = mg::sha256Hex(data);
             const fs::path committed = root_ / "docs" / "samples" / pathFromUtf8(fname);
             py::Value* sm = &manifest->operator[]("samples").items()[static_cast<std::size_t>(idx - 1)];
             if (write) {
-                r277::writeBytes(committed, data);
+                docjobs::writeBytes(committed, data);
                 sm->set("sha256", py::Value::string(digest));
                 sm->set("bytes", py::Value::integer(static_cast<long long>(data.size())));
                 continue;
@@ -832,7 +832,7 @@ private:
             const string shaText = py::str(sha);
             if (!(sha.isStr() && sha.str() == digest))
                 defect("SAMPLE", r, 1, sid + ": regenerated sha256 " + digest.substr(0, 12) + " != manifest " + head(shaText, 12));
-            if (!fs::is_regular_file(committed, ec) || !(sha.isStr() && mg::sha256Hex(r277::readBytes(committed)) == sha.str()))
+            if (!fs::is_regular_file(committed, ec) || !(sha.isStr() && mg::sha256Hex(docjobs::readBytes(committed)) == sha.str()))
                 defect("SAMPLE", r, 1, sid + ": committed docs/samples/" + fname + " does not hash to the manifest value");
         }
         if (write && !waiting) {
@@ -845,7 +845,7 @@ private:
     fs::path root_;
     Tools tools_;
     std::optional<string> program_;
-    r277::Jobs& jobs_;
+    docjobs::Jobs& jobs_;
     string ns_;
     fs::path termsFallback_;
     std::optional<vector<fs::path>> docs_;
@@ -859,14 +859,14 @@ struct Options {
     Tools tools;
     std::optional<string> program, only, root;
     bool writeSamples = false;
-    r277::Jobs jobs;
+    docjobs::Jobs jobs;
     string usageError;
 };
 
 Options parse(const Context& ctx) {
     vector<string> args = ctx.args;
     Options o;
-    o.jobs = r277::Jobs::fromArgs(args);
+    o.jobs = docjobs::Jobs::fromArgs(args);
     for (std::size_t i = 0; i < args.size(); ++i) {
         const string& a = args[i];
         auto value = [&](std::optional<string>& slot) {
@@ -939,7 +939,7 @@ int run(const Context& ctx) {
     for (const auto& s : only)
         if (std::find(kSections.begin(), kSections.end(), s) == kSections.end()) bad.push_back(s);
     if (!bad.empty()) {
-        std::cout << "docs check: unknown section(s) " << r277::join(bad, ", ") << "; known: " << r277::join(kSections, ", ") << "\n";
+        std::cout << "docs check: unknown section(s) " << docjobs::join(bad, ", ") << "; known: " << docjobs::join(kSections, ", ") << "\n";
         return kExitError;
     }
     Checker c(ctx.root, o.tools, o.program, o.jobs, "", termsFallback(ctx));
@@ -981,7 +981,7 @@ const vector<string> kSampleArgs = {"generate", "--preset", "ambient", "--form",
 void inProcessCases(Cases& c) {
     auto split = [](const string& s) {
         try {
-            return r277::join(r277::shlexSplit(s), "|");
+            return docjobs::join(docjobs::shlexSplit(s), "|");
         } catch (const std::exception& e) {
             return string("ERR ") + e.what();
         }
@@ -1006,27 +1006,27 @@ struct SelfCase {
 
 void editFile(const fs::path& root, const string& relPath, const string& from, const string& to) {
     const fs::path p = root / pathFromUtf8(relPath);
-    string text = r277::readBytes(p);
+    string text = docjobs::readBytes(p);
     const auto at = text.find(from);
     if (at != string::npos) text = text.substr(0, at) + to + text.substr(at + from.size());
-    r277::writeBytes(p, text);
+    docjobs::writeBytes(p, text);
 }
 
 void appendFile(const fs::path& root, const string& relPath, const string& extra) {
     const fs::path p = root / pathFromUtf8(relPath);
-    r277::writeBytes(p, r277::readBytes(p) + extra);
+    docjobs::writeBytes(p, docjobs::readBytes(p) + extra);
 }
 
 void makeSample(const fs::path& root, const string& data, const string* sha, const string* committed) {
-    r277::writeBytes(root / "docs" / "samples" / "s1.mid", committed ? *committed : data);
+    docjobs::writeBytes(root / "docs" / "samples" / "s1.mid", committed ? *committed : data);
     const string digest = sha ? *sha : mg::sha256Hex(data);
     string args;
-    for (std::size_t i = 0; i < kSampleArgs.size(); ++i) args += (i ? ", " : "") + r277::jsonEscape(kSampleArgs[i]);
+    for (std::size_t i = 0; i < kSampleArgs.size(); ++i) args += (i ? ", " : "") + docjobs::jsonEscape(kSampleArgs[i]);
     string samples;
     for (int i = 0; i < 3; ++i)
         samples += string(i ? ", " : "") + "{\"id\": \"s" + std::to_string(i) + "\", \"title\": \"t\", \"file\": \"s1.mid\", \"args\": [" +
                    args + "], \"seed\": 11, \"sha256\": \"" + digest + "\", \"bytes\": " + std::to_string(data.size()) + "}";
-    r277::writeBytes(root / "docs" / "samples" / "samples.json",
+    docjobs::writeBytes(root / "docs" / "samples" / "samples.json",
                      "{\"schema\": \"midigenesis.samples\", \"version\": 1, \"samples\": [" + samples + "]}");
 }
 
@@ -1038,7 +1038,7 @@ void selfTest(Cases& c, const Context& ctx) {
         c.expect("tool", false, "midigenesis not found");
         return;
     }
-    r277::Jobs& jobs = o.jobs;
+    docjobs::Jobs& jobs = o.jobs;
     const string mg = *o.tools.midigenesis;
     const fs::path self = jobs.work() / "self";
     const fs::path baseOut = jobs.scratch("self-base");
@@ -1055,21 +1055,21 @@ void selfTest(Cases& c, const Context& ctx) {
     }
     // Independent count: number of catalog rows (tab-separated), not the summary line the checker reads.
     int rows = 0;
-    for (const auto& ln : splitLines(r277::universal(r277::decodeReplace(catalog->out))))
+    for (const auto& ln : splitLines(docjobs::universal(docjobs::decodeReplace(catalog->out))))
         if (std::count(ln.begin(), ln.end(), '\t') >= 3) ++rows;
-    const string sampleData = r277::readBytes(baseOut / "s.mid");
-    const string term = py::split(r277::readBytes(ctx.root / pathFromUtf8(kTermsFile))).at(0);
+    const string sampleData = docjobs::readBytes(baseOut / "s.mid");
+    const string term = py::split(docjobs::readBytes(ctx.root / pathFromUtf8(kTermsFile))).at(0);
 
     const fs::path clean = self / "clean";
     std::error_code ec;
     if (!fs::exists(clean / ".ready", ec)) {
-        r277::writeBytes(clean / "README.md", r277::replaceAll(kCleanReadme, "{n}", std::to_string(rows)));
-        r277::writeBytes(clean / "docs" / "guides" / "g.md", string(kGuide) + "\nThe " + term + " engine was removed in round 2.\n");
+        docjobs::writeBytes(clean / "README.md", docjobs::replaceAll(kCleanReadme, "{n}", std::to_string(rows)));
+        docjobs::writeBytes(clean / "docs" / "guides" / "g.md", string(kGuide) + "\nThe " + term + " engine was removed in round 2.\n");
         const fs::path labMgl = clean / "docs" / "lab" / "reference" / "mgl";
-        r277::writeBytes(labMgl / "model-reference.md", r277::readBytes(baseOut / "model-reference.md"));
-        r277::writeBytes(labMgl / "coverage-matrix.md", r277::readBytes(baseOut / "coverage-matrix.md"));
+        docjobs::writeBytes(labMgl / "model-reference.md", docjobs::readBytes(baseOut / "model-reference.md"));
+        docjobs::writeBytes(labMgl / "coverage-matrix.md", docjobs::readBytes(baseOut / "coverage-matrix.md"));
         makeSample(clean, sampleData, nullptr, nullptr);
-        r277::writeBytes(clean / ".ready", "");
+        docjobs::writeBytes(clean / ".ready", "");
     }
     const string zeros(64, '0');
     const string notSample = "MThd-not-the-sample";
@@ -1105,14 +1105,14 @@ void selfTest(Cases& c, const Context& ctx) {
         const fs::path root = self / ("case" + std::to_string(i));
         if (!fs::exists(root / ".ready", ec)) {
             fs::remove_all(root, ec);
-            r277::copyTree(clean, root);
+            docjobs::copyTree(clean, root);
             cases[i].plant(root);
         }
         runs.emplace_back(&cases[i], evaluate(root, cases[i].only, "case" + std::to_string(i) + "-"));
     }
     if (jobs.pending()) std::exit(jobs.flush());
     if (!cleanRun.defects.empty()) {
-        failures.push_back("clean tree must pass, got exit 1:\n" + r277::join(cleanRun.defects, "\n"));
+        failures.push_back("clean tree must pass, got exit 1:\n" + docjobs::join(cleanRun.defects, "\n"));
     }
     c.expect("clean tree passes", cleanRun.defects.empty());
     for (const auto& [k, chk] : runs) {
@@ -1120,7 +1120,7 @@ void selfTest(Cases& c, const Context& ctx) {
         for (const auto& d : chk.defects) hit = hit || d.substr(0, d.find(' ')) == k->cls;
         if (!chk.defects.empty() && hit) ++detected;
         else failures.push_back(k->cls + ": not detected (exit " + std::to_string(chk.defects.empty() ? 0 : 1) + "):\n" +
-                                r277::join(chk.defects, "\n"));
+                                docjobs::join(chk.defects, "\n"));
         c.expect("planted " + k->cls, !chk.defects.empty() && hit);
     }
     // missing tool must exit 2

@@ -9,7 +9,7 @@
 // construction: counts and proportions only, no test, no interval, no p.
 //
 // Studio keys (condition 10): rows may be written with only `id` and `error` when a case's workspace could not be
-// created (src/cli/studio_toolsafety_inject.cpp:304), so every row key except `id` keeps the old `.get()` default;
+// created (src/cli/studio/studio_toolsafety_inject.cpp:304), so every row key except `id` keeps the old `.get()` default;
 // keys the old script indexed (`r["id"]`, `r["form"]` of a delivered row, `r[goal|carrier|form]` in the tallies,
 // `one["rows"]`) are read with need() and fail the analysis (exit 5) as the old KeyError failed the run.
 #include "entry.h"

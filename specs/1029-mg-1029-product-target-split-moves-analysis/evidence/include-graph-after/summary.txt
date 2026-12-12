@@ -1,0 +1,29 @@
+# mg_repo_check dep-graph (MG-1006, R8F05-AC06)
+units=5486 edges=13602 headers=1470 unresolved-includes=478
+graph-digest=a87b42bc6857e94e
+graph.tsv sha256 a87b42bc6857e94e815dcca4958bf3be5c647c9be6ba9996e681c4514ca0c128 (full file C:/GIT/MidiGenesis-tmp/mg-1028-1030-split/m29/include-graph-after/graph.tsv)
+# T022: the three units and the private header (direct includes):
+edge	src/analysis/adherence/adherence_instrument.cpp	include/midigenesis/analysis/analysis.h
+edge	src/analysis/adherence/adherence_instrument.cpp	include/midigenesis/analysis/brief_adherence.h
+edge	src/analysis/adherence/adherence_instrument.cpp	include/midigenesis/analysis/metric_registry.h
+edge	src/analysis/adherence/adherence_instrument.cpp	include/midigenesis/mgl/compiler.h
+edge	src/analysis/adherence/adherence_instrument.cpp	include/midigenesis/mgl/editor.h
+edge	src/analysis/adherence/adherence_instrument.cpp	include/midigenesis/theory/theory.h
+edge	src/analysis/adherence/adherence_instrument.cpp	src/analysis/adherence/adherence_util.h
+edge	src/analysis/adherence/adherence_util.h	include/midigenesis/analysis/brief_adherence.h
+edge	src/analysis/adherence/adherence_util.h	include/midigenesis/theory/theory.h
+edge	src/analysis/adherence/attribute_verdicts.cpp	include/midigenesis/analysis/brief_adherence.h
+edge	src/analysis/adherence/brief_parse.cpp	include/midigenesis/analysis/analysis.h
+edge	src/analysis/adherence/brief_parse.cpp	include/midigenesis/analysis/brief_adherence.h
+edge	src/analysis/adherence/brief_parse.cpp	include/midigenesis/mgl/editor.h
+edge	src/analysis/adherence/brief_parse.cpp	src/analysis/adherence/adherence_util.h
+# brief_adherence.cpp edges at base:
+edge	src/analysis/brief_adherence.cpp	include/midigenesis/analysis/analysis.h
+edge	src/analysis/brief_adherence.cpp	include/midigenesis/analysis/brief_adherence.h
+edge	src/analysis/brief_adherence.cpp	include/midigenesis/analysis/metric_registry.h
+edge	src/analysis/brief_adherence.cpp	include/midigenesis/mgl/compiler.h
+edge	src/analysis/brief_adherence.cpp	include/midigenesis/mgl/editor.h
+edge	src/analysis/brief_adherence.cpp	include/midigenesis/theory/theory.h
+# no new cycle: adherence_util.h (new) is included only by brief_parse.cpp and adherence_instrument.cpp and includes only
+# brief_adherence.h and theory/theory.h, neither of which includes it; module edges unchanged (r8_module_edges: OK 165 edges, 11 cycles).
+# metric_registry.h moved to adherence_instrument.cpp only (its harmonicSettingsFrom/melodyChordFitByTrack); the other two do not include it.

@@ -14,7 +14,7 @@
 
 #include "../support/mcp_test_support.h"
 #include "../support/mcp_workspace_fixture.h"
-#include "../../src/mcp/tool_support.h"
+#include "../../src/mcp/tools/tool_support.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mcp/music_tools.h"

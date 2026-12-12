@@ -21,6 +21,22 @@ CTest: `governance.release_readiness` (live `verify`) and `governance.release_re
 synthetic repositories). The lead runs `write` after the last gate of the round and commits the report; `check` is
 not a CTest because every ledger record would make it stale.
 
+## Required extended test run (release checklist step)
+
+The historical comparison tests (`research.r6_e*`, `research.r7_equiv_*`, `research.r7_runner_slim`) are in the
+extended test tier, outside the default test presets and the gate's default steps (MG-1014 and MG-1087
+amendments/001.md; owner, PM session 2026-12-10 18:22 EST). Before each step below, run the extended tier on that
+step's commit and log the result (research §116); a failing or not-run test blocks the step:
+
+1. the X06 candidate commit, before T6;
+2. the final binary's commit, before the 400 USD study's H2 hash;
+3. before the RP-222 reproduction;
+4. before the rc.2 tag.
+
+Run it in a gate with `-DGATE_EXTENDED=ON` (step test-extended, logged in the run's evidence folder) or directly with
+`ctest --preset windows-msvc-tier-extended` (Ninja build: `windows-msvc-ninja-tier-extended`), saving the log with the
+commit id.
+
 ## Areas
 
 | Area | Features | Owner sub-gates (listed, never passed) | Blocking findings |

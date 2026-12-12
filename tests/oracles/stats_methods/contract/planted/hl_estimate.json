@@ -1,0 +1,99 @@
+{
+ "method": "hodges_lehmann",
+ "cases": [
+  {
+   "name": "odd_count",
+   "args": {
+    "diffs": [
+     1,
+     3
+    ]
+   },
+   "expect": {
+    "estimate": 2.0,
+    "walsh_count": 3
+   },
+   "tol": {
+    "estimate": "exact",
+    "walsh_count": "exact"
+   },
+   "working": "Walsh averages (d_i + d_j)/2, i <= j, sorted: ['1', '2', '3']; count 3; median 2",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "even_count",
+   "args": {
+    "diffs": [
+     1,
+     2,
+     6
+    ]
+   },
+   "expect": {
+    "estimate": 2.5,
+    "walsh_count": 6
+   },
+   "tol": {
+    "estimate": "exact",
+    "walsh_count": "exact"
+   },
+   "working": "Walsh averages (d_i + d_j)/2, i <= j, sorted: ['1', '3/2', '2', '7/2', '4', '6']; count 6; median 11/4",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "zeros_included",
+   "args": {
+    "diffs": [
+     0,
+     0,
+     4
+    ]
+   },
+   "expect": {
+    "estimate": 1.0,
+    "walsh_count": 6
+   },
+   "tol": {
+    "estimate": "exact",
+    "walsh_count": "exact"
+   },
+   "working": "Walsh averages (d_i + d_j)/2, i <= j, sorted: ['0', '0', '0', '2', '2', '4']; count 6; median 1",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "single",
+   "args": {
+    "diffs": [
+     -3
+    ]
+   },
+   "expect": {
+    "estimate": -3.0,
+    "walsh_count": 1
+   },
+   "tol": {
+    "estimate": "exact",
+    "walsh_count": "exact"
+   },
+   "working": "Walsh averages (d_i + d_j)/2, i <= j, sorted: ['-3']; count 1; median -3",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "empty",
+   "args": {
+    "diffs": []
+   },
+   "expect": {
+    "estimate": null,
+    "walsh_count": 0
+   },
+   "tol": {
+    "estimate": "exact",
+    "walsh_count": "exact"
+   },
+   "working": "empty sample: no Walsh averages, estimate undefined (null, reason \"n is 0\")",
+   "published_anchor": "not reached"
+  }
+ ],
+ "planted_field": "even_count.estimate"
+}

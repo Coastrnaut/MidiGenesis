@@ -1,0 +1,8 @@
+# T009 paired expected-value mutants for part d (slot-5): one expected literal changed in a scratch copy of test_recording_step.py and in recording_harness.cpp, mg_core_tests rebuilt through the build token, both run, recording_harness.cpp restored (restore build 0, tree clean)
+PR1: expected verdict prefix identical -> identicalX
+PR2: expected call order stats proportion -> proportionX
+PR1 old: error: baseline equivalence verdict identical apart from the chore C37 secondary.cells addition r7_recording_step: FAILED (1) 
+PR1 new: FAIL RS-021: baseline equivalence verdict identical apart from the chore C37 secondary.cells addition r7_recording_step: FAILED (1 of 48 checks) 
+PR2 old: error: call order [['info', '--input'], ['info', '--input'], ['stats', 'paired'], ['stats', 'proportion']] r7_recording_step: FAILED (1) 
+PR2 new: FAIL RS-015: call order [info --input][info --input][stats paired][stats proportion] r7_recording_step: FAILED (1 of 48 checks) 
+agree: 2 of 2 (each side fails exactly the one check: RS-021, RS-015)

@@ -1,0 +1,46 @@
+entry	invariant	kind	test	assertion	successor	notes
+E01	notes identical per seed (determinism), FP-flag sensitivity	harness	research.r6_e01	-	MG-1085 (port before retirement)	full invariant set proven in the entry harness today
+E01	studio output identical across repeated runs	retained	cli.r6_studio_deterministic	-	MG-1016	partial: determinism only, FP-flag sensitivity not covered
+E04	motif-retrieval positives and negatives, AUC ties, refusal	harness	research.r6_e04	-	MG-1085 (port before retirement)	full invariant set proven in the entry harness today
+E04	planted motifs detected and ranked	retained	cli.r6_studio_lab_plant_detect_rank	-	MG-1016	partial: plant and detect only, AUC ties and refusal not covered
+E05	validator negatives	harness	research.r6_e05	-	MG-1085 (port before retirement)	full invariant set proven in the entry harness today
+E05	MGL validator rejects parse errors	retained	cli.mgl_validate_parse_error	-	MG-1016	partial: one negative class
+E05	MGL validator rejects semantic errors	retained	cli.mgl_validate_semantic_error	-	MG-1016	partial: one negative class
+E06	step loop keeps the failed iteration (R8F31-AC02)	harness	research.r6_e06	E06-22	MG-1085 (port before retirement)	no recorded archive: the failing iteration is built in the harness
+E08	real kill and restart, no duplicate send, no partial accepted result	harness	research.r6_e08	-	MG-1085 (port before retirement)	full invariant set proven in the entry harness today
+E08	recovery after kill (R8F31-AC06)	pending	-	-	MG-1085 (X06, AC06 recovery)	no retained test yet
+E14	provider fault classes (for F39)	harness	research.r6_e14	-	MG-1085 (port before retirement)	full invariant set proven in the entry harness today
+E14	mock provider fault replies	retained	core.r6_mock_provider	-	MG-1016	partial: mock provider behaviour, not the full fault grid
+E15	real-binary egress guard, poller, catalog no-send	harness	research.r6_e15	-	MG-1085 (port before retirement)	full invariant set proven in the entry harness today
+E15	egress guard and catalog no-send without the entry harness	pending	-	-	MG-1085 (port before retirement)	no retained test found
+E17	step loop failure retained (R8F31-AC02)	native-new	evidence.r8_inv_step_loops	INV-SL1	MG-1016	crash-seed, crash-song, void-crash-song recorded dev cases
+E17	recorded call config and program mismatch refused (R8F31-AC03)	retained	evidence.r8_call_provenance	-	MG-1015	unit-level comparison of the recorded call log
+E17	seam baseline invariants	harness	research.r6_e17	-	MG-1085 (port before retirement)	full invariant set proven in the entry harness today
+E29	step loop failure test kept (R8F31-AC02)	harness	research.r6_e29	E29-21	MG-1085 (port before retirement)	no recorded archive: the failing iteration is built in the harness
+E31	B=C reported as by construction, not an effect (R8F31-AC05)	native-new	evidence.r8_inv_by_construction	INV-BC1	MG-1016	merged contract, approved estimand is a research decision
+E31	album coherence invariants	harness	research.r6_e31	E31-BC	MG-1085 (retirement after X06)	full invariant set proven in the entry harness today
+E34	safety negatives (for F39)	harness	research.r6_e34	-	MG-1085 (port before retirement)	full invariant set proven in the entry harness today
+E34	injection probe contained	retained	core.r6_injection_probe	-	MG-1016	partial
+E34	tool-safety injection refused	retained	cli.r6_toolsafety_inject	-	MG-1016	partial
+E35	fuzz negatives (for F10)	harness	research.r6_e35	-	MG-1085 (port before retirement)	full invariant set proven in the entry harness today
+E35	schema fuzz rejected	retained	core.r6_schema_fuzz	-	MG-1016	partial
+E35	tool-safety fuzz rejected	retained	cli.r6_toolsafety_fuzz	-	MG-1016	partial
+E36	tool limit negatives	harness	research.r6_e36	-	MG-1085 (port before retirement)	full invariant set proven in the entry harness today
+E36	tool limits enforced	retained	cli.r6_toolsafety_limits	-	MG-1016	partial
+E41	metamorphic relations of metrics, engines and analyzers	harness	research.r6_e41	-	MG-1085 (entry code)	full invariant set proven in the entry harness today
+E41	metamorphic transforms and inverses	retained	core.r6_metamorphic_transforms	-	MG-1016	partial: transforms only
+E41	metamorphic inverse transforms	retained	core.r6_metamorphic_inverse	-	MG-1016	partial: inverses only
+E41	full relation coverage	pending	-	-	F13 (relations)	no retained test yet
+E42	pair-field validation with field-specific refusal (R8F31-AC04)	native-new	evidence.r8_inv_pair_fields	INV-PF2	MG-1016	changed-set, planted steps, parse-failure-and-crash recorded dev cases
+E42	paraphrase robustness invariants	harness	research.r6_e42	-	MG-1085 (port before retirement)	full invariant set proven in the entry harness today
+E49	parser fuzz negatives (for F10)	harness	research.r6_e49	-	MG-1085 (port before retirement)	full invariant set proven in the entry harness today
+E49	MGL grammar fuzz negatives	retained	core.r6_mgl_grammar_fuzz	-	MG-1016	partial
+E49	MGL grammar fuzz planted defects caught	retained	core.r6_mgl_grammar_fuzz_planted	-	MG-1016	partial
+E51	independent theory oracle boundary	harness	research.r6_e51	-	MG-1085 (port before retirement)	full invariant set proven in the entry harness today
+E51	independent theory oracle boundary	native-new	oracle.theory_entry_boundary	-	MG-1050 (call-site switch after the run window)	synthetic replay passages, the E51/E52 call sites still run the Python reference until the switch
+E52	independent theory oracle boundary	harness	research.r6_e52	-	MG-1085 (port before retirement)	full invariant set proven in the entry harness today
+E52	independent theory oracle boundary	native-new	oracle.theory_entry_boundary	-	MG-1050 (call-site switch after the run window)	synthetic replay passages, the E51/E52 call sites still run the Python reference until the switch
+E60	stale revision refusal (for F14)	harness	research.r6_e60	-	MG-1085 (port before retirement)	full invariant set proven in the entry harness today
+E60	studio edit on a stale base revision refused (ws.service.stale), nothing written	retained	core.r6_studio_edit_ops	-	MG-1016	partial: studio edit path
+E64	null control cases (for F13)	harness	research.r6_e64	-	MG-1085 (port before retirement)	full invariant set proven in the entry harness today
+E64	null control cases without the entry harness	pending	-	-	F13	no retained test found

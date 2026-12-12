@@ -1,0 +1,120 @@
+{
+ "schema": "mg.theory.notes/1",
+ "passage_id": "cad_dc",
+ "ppq": 480,
+ "meter": [
+  4,
+  4
+ ],
+ "voices": [
+  {
+   "name": "S",
+   "range": [
+    0,
+    127
+   ],
+   "notes": [
+    {
+     "tick": 960,
+     "dur": 960,
+     "pitch": 67
+    },
+    {
+     "tick": 1920,
+     "dur": 1920,
+     "pitch": 64
+    }
+   ]
+  },
+  {
+   "name": "A",
+   "range": [
+    0,
+    127
+   ],
+   "notes": [
+    {
+     "tick": 960,
+     "dur": 960,
+     "pitch": 59
+    },
+    {
+     "tick": 1920,
+     "dur": 1920,
+     "pitch": 60
+    }
+   ]
+  },
+  {
+   "name": "T",
+   "range": [
+    0,
+    127
+   ],
+   "notes": [
+    {
+     "tick": 960,
+     "dur": 960,
+     "pitch": 50
+    },
+    {
+     "tick": 1920,
+     "dur": 1920,
+     "pitch": 48
+    }
+   ]
+  },
+  {
+   "name": "B",
+   "range": [
+    0,
+    127
+   ],
+   "notes": [
+    {
+     "tick": 960,
+     "dur": 960,
+     "pitch": 43
+    },
+    {
+     "tick": 1920,
+     "dur": 1920,
+     "pitch": 45
+    }
+   ]
+  }
+ ],
+ "key": {
+  "tonic_pc": 0,
+  "mode": "major"
+ },
+ "chords": [
+  {
+   "tick": 960,
+   "dur": 960,
+   "roman": "V",
+   "root_pc": 7,
+   "pcs": [
+    7,
+    11,
+    2
+   ],
+   "seventh_pc": null
+  },
+  {
+   "tick": 1920,
+   "dur": 1920,
+   "roman": "vi",
+   "root_pc": 9,
+   "pcs": [
+    9,
+    0,
+    4
+   ],
+   "seventh_pc": null
+  }
+ ],
+ "phrase_ends": [
+  1920
+ ]
+}

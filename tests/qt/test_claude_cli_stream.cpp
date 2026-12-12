@@ -1,0 +1,202 @@
+// MG-1207: Claude Code stream-json parser over hand-written fixtures (no real data; every result is a mock).
+#include "mg_test_main.h"
+#include <QElapsedTimer>
+#include <QtTest>
+
+#include "claude_cli_test_util.h"
+#include "midigenesis/ai/claude_cli.h"
+
+using namespace mg;
+using namespace mg::ai;
+using namespace mg::test::cli;
+
+namespace {
+
+CliExpectations pinned() {
+    CliExpectations e;
+    e.model = "claude-opus-5-5";
+    return e;
+}
+
+CliStreamRecord parseFixture(const char* name, const CliExpectations& e = pinned()) {
+    const QByteArray b = readAll(fixture(name));
+    return parseCliStream(std::string_view(b.constData(), static_cast<std::size_t>(b.size())), e, true);
+}
+
+QString code(const CliStreamRecord& r) { return QString::fromStdString(r.response.failure.code); }
+
+}  // namespace
+
+class TestClaudeCliStream : public QObject {
+    Q_OBJECT
+private slots:
+    // ---- US1 ----
+    void successFixture() {
+        const CliStreamRecord r = parseFixture("success.jsonl");
+        QVERIFY2(r.response.ok, r.response.failure.code.c_str());
+        QCOMPARE(QString::fromStdString(r.response.text), QString("Fake plan text for tests."));
+        QCOMPARE(r.response.stopReason, StopReason::EndTurn);
+        QVERIFY(!r.stopReasonInferred);
+        QVERIFY(r.response.usage.reported);
+        QCOMPARE(r.response.usage.inputTokens, std::int64_t(120));
+        QCOMPARE(r.response.usage.outputTokens, std::int64_t(8));
+        QCOMPARE(QString::fromStdString(r.response.model), QString("claude-opus-5-5"));
+        QCOMPARE(QString::fromStdString(r.response.requestId), QString("fake-session-0001"));
+        QCOMPARE(QString::fromStdString(r.response.providerName), QString("claude-code-cli"));
+        QCOMPARE(r.response.providerKind, ProviderKind::Claude);
+        QVERIFY(r.response.isMock && r.mock);
+        QCOMPARE(QString::fromStdString(r.cliVersion), QString("0.0.0-fake"));
+        QCOMPARE(QString::fromStdString(r.authSource), QString("none"));
+        QCOMPARE(r.numTurns, 1);
+        QVERIFY(r.costEstimateUsd && qFuzzyCompare(*r.costEstimateUsd, 0.0012));
+        QCOMPARE(QString::fromStdString(r.resultSubtype), QString("success"));
+        QCOMPARE(r.lines, 3);
+    }
+    void toolCallsAndThinkingIgnored() {
+        CliExpectations e = pinned();
+        e.allowedTools = {"mcp__mgcell__score_summary"};
+        e.allowedMcpServers = {"mgcell"};
+        const CliStreamRecord r = parseFixture("tool_use.jsonl", e);
+        QVERIFY2(r.response.ok, r.response.failure.code.c_str());
+        QCOMPARE(r.response.toolCalls.size(), std::size_t(1));
+        QCOMPARE(QString::fromStdString(r.response.toolCalls[0].id), QString("toolu_2"));
+        QCOMPARE(QString::fromStdString(r.response.toolCalls[0].name), QString("mcp__mgcell__score_summary"));
+        QVERIFY(r.response.toolCalls[0].input.isObject());
+        QCOMPARE(r.response.stopReason, StopReason::ToolUse);
+        QCOMPARE(r.numTurns, 3);
+        QCOMPARE(r.permissionDenials, 1);
+        QCOMPARE(QString::fromStdString(r.response.text), QString("final"));
+        QVERIFY(streamRecordJson(r).dump().find("SECRET-THOUGHT") == std::string::npos);
+        QVERIFY(r.response.text.find("SECRET-THOUGHT") == std::string::npos);
+        // the same stream without the tool in the expectations is void
+        const CliStreamRecord v = parseFixture("tool_use.jsonl");
+        QCOMPARE(code(v), QString("cli.isolation_void"));
+        QCOMPARE(QString::fromStdString(v.voidRule), QString("tools"));
+    }
+    void inferredStopReason() {
+        const CliStreamRecord r = parseFixture("no_stop_reason.jsonl");
+        QVERIFY(r.response.ok);
+        QCOMPARE(r.response.stopReason, StopReason::EndTurn);
+        QVERIFY(r.stopReasonInferred);
+        // usage falls back to the assistant sum when the result has none
+        QVERIFY(r.response.usage.reported);
+        QCOMPARE(r.response.usage.inputTokens, std::int64_t(50));
+        QVERIFY(!r.costEstimateUsd);
+    }
+    void auxModelsAndUnknownEvents() {
+        const CliStreamRecord r = parseFixture("aux_models.jsonl");
+        QVERIFY2(r.response.ok, r.response.failure.code.c_str());
+        QCOMPARE(r.response.usage.inputTokens, std::int64_t(40));  // modelUsage of the pinned model, not result.usage
+        QCOMPARE(r.response.usage.outputTokens, std::int64_t(4));
+        QCOMPARE(r.response.usage.cacheReadInputTokens, std::int64_t(7));
+        QCOMPARE(r.response.usage.cacheCreationInputTokens, std::int64_t(3));
+        QCOMPARE(r.auxModels.size(), std::size_t(1));
+        QCOMPARE(QString::fromStdString(r.auxModels[0]), QString("claude-haiku-4-5"));
+        QCOMPARE(r.unknownEvents, 1);
+    }
+
+    // ---- US2 ----
+    void errorEndings() {
+        struct C {
+            const char* file;
+            const char* code;
+            FailureKind kind;
+        };
+        const C cases[] = {
+            {"max_turns.jsonl", "cli.max_turns", FailureKind::LimitExceeded},
+            {"max_budget.jsonl", "cli.max_budget", FailureKind::LimitExceeded},
+            {"exec_error.jsonl", "cli.execution_error", FailureKind::ServerError},
+            {"usage_limit.jsonl", "cli.usage_limit", FailureKind::SpendLimit},
+            {"error_other.jsonl", "cli.error_result", FailureKind::ServerError},
+        };
+        for (const auto& c : cases) {
+            const CliStreamRecord r = parseFixture(c.file);
+            QVERIFY2(!r.response.ok, c.file);
+            QCOMPARE(code(r), QString(c.code));
+            QCOMPARE(r.response.failure.kind, c.kind);
+        }
+        QVERIFY(!parseFixture("usage_limit.jsonl").response.failure.retryable);
+    }
+
+    // ---- US3 ----
+    void brokenStreams() {
+        QCOMPARE(code(parseFixture("truncated.jsonl")), QString("cli.uncertain"));
+        QCOMPARE(parseFixture("truncated.jsonl").response.failure.kind, FailureKind::MalformedResponse);
+        QCOMPARE(code(parseCliStream("", pinned(), true)), QString("cli.uncertain"));
+        QCOMPARE(code(parseCliStream("\n\r\n  \n", pinned(), true)), QString("cli.uncertain"));
+        const CliStreamRecord m = parseFixture("malformed.jsonl");
+        QCOMPARE(code(m), QString("cli.malformed"));
+        QVERIFY(QString::fromStdString(m.response.failure.message).contains("line 2"));
+        QVERIFY(m.response.failure.message.find("MALFORMED-LINE-TEXT") == std::string::npos);
+        QVERIFY(streamRecordJson(m).dump().find("MALFORMED-LINE-TEXT") == std::string::npos);
+        QCOMPARE(code(parseFixture("model_swap.jsonl")), QString("cli.model_swap"));
+        QCOMPARE(code(parseFixture("api_key_source.jsonl")), QString("cli.api_key_source"));
+        QCOMPARE(parseFixture("api_key_source.jsonl").response.failure.kind, FailureKind::PolicyRefused);
+    }
+    void voidRules() {
+        const std::pair<const char*, const char*> cases[] = {
+            {"void_tools.jsonl", "tools"},       {"void_plugins.jsonl", "plugins"}, {"void_mcp.jsonl", "mcp_servers"},
+            {"void_hook.jsonl", "hook_event"},   {"no_init.jsonl", "no_init"},
+        };
+        for (const auto& [file, rule] : cases) {
+            const CliStreamRecord r = parseFixture(file);
+            QCOMPARE(code(r), QString("cli.isolation_void"));
+            QCOMPARE(r.response.failure.kind, FailureKind::PolicyRefused);
+            QCOMPARE(QString::fromStdString(r.voidRule), QString(rule));
+            QVERIFY(QString::fromStdString(r.response.failure.message).contains(rule));
+        }
+    }
+    void precedence() {
+        // tools void + API-key source + model swap + max turns: the void rule wins (FR-013)
+        const CliStreamRecord r = parseFixture("precedence.jsonl");
+        QCOMPARE(code(r), QString("cli.isolation_void"));
+        QCOMPARE(QString::fromStdString(r.voidRule), QString("tools"));
+        CliExpectations e = pinned();
+        e.allowedTools = {"Bash"};
+        QCOMPARE(code(parseFixture("precedence.jsonl", e)), QString("cli.api_key_source"));
+    }
+    void crlfAndExtraResults() {
+        QByteArray b = readAll(fixture("success.jsonl"));
+        b.replace("\n", "\r\n");
+        b += b.mid(b.lastIndexOf("{\"type\":\"result\""));
+        const CliStreamRecord r = parseCliStream(std::string_view(b.constData(), static_cast<std::size_t>(b.size())), pinned(), false);
+        QVERIFY2(r.response.ok, r.response.failure.code.c_str());
+        QCOMPARE(r.extraResults, 1);
+        QVERIFY(!r.response.isMock);
+    }
+
+    // ---- Polish ----
+    void recordJson() {
+        const Json j = streamRecordJson(parseFixture("success.jsonl"));
+        QCOMPARE(QString::fromStdString(j["schema"].asString()), QString("mg.claude_cli.stream_record/1"));
+        QCOMPARE(QString::fromStdString(j["backend"].asString()), QString("cli"));
+        QVERIFY(j["mock"].asBool());
+        QCOMPARE(QString::fromStdString(j["cli_version"].asString()), QString("0.0.0-fake"));
+        QCOMPARE(QString::fromStdString(j["cost_basis"].asString()), QString("estimate_subscription"));
+        QVERIFY(qFuzzyCompare(j["cost_estimate_usd"].asDouble(), 0.0012));
+        QCOMPARE(j["usage"]["input_tokens"].asInt(), std::int64_t(120));
+        QVERIFY(j["usage"]["reported"].asBool());
+        QVERIFY(!j.contains("text") && !j.contains("result"));
+        QVERIFY(j.dump().find("Fake plan text") == std::string::npos);  // no reply text in the record
+        QVERIFY(streamRecordJson(parseFixture("truncated.jsonl"))["cost_estimate_usd"].isNull());
+    }
+    void oneMebibyteUnderOneSecond() {
+        const QByteArray full = readAll(fixture("success.jsonl"));
+        const int cut = full.indexOf('\n') + 1;
+        const QByteArray init = full.left(cut);
+        const QByteArray rest = full.mid(cut);
+        const QByteArray assistant = rest.left(rest.indexOf('\n') + 1);
+        QByteArray big = init;
+        while (big.size() < (1 << 20)) big += assistant;
+        big += rest.mid(rest.indexOf('\n') + 1);
+        QElapsedTimer t;
+        t.start();
+        const CliStreamRecord r = parseCliStream(std::string_view(big.constData(), static_cast<std::size_t>(big.size())), pinned(), true);
+        QVERIFY(t.elapsed() < 1000);
+        QVERIFY2(r.response.ok, r.response.failure.code.c_str());
+        QVERIFY(r.lines > 1000);
+    }
+};
+
+MG_QTEST_GUILESS_MAIN(test_claude_cli_stream, TestClaudeCliStream)
+#include "test_claude_cli_stream.moc"

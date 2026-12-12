@@ -29,7 +29,7 @@
 #include <sstream>
 
 #include "checks/holdout_seal.h"
-#include "checks/r6_277_jobs.h"
+#include "checks/doc_jobs.h"
 #include "repo_check.h"
 
 namespace mg::repo_check {
@@ -40,7 +40,7 @@ using std::string;
 using std::vector;
 
 struct Env {
-    r277::Jobs* jobs = nullptr;
+    docjobs::Jobs* jobs = nullptr;
     string git = "git";
     bool pending = false;
 };
@@ -143,10 +143,10 @@ vector<string> checkAbsent(Env& env, const fs::path& repo, const vector<Entry>& 
         const auto size = fs::file_size(p, ec);
         if (ec || size > kScanMaxBytes) continue;
         bool ok = false;
-        const string data = r277::readBytes(p, &ok);
+        const string data = docjobs::readBytes(p, &ok);
         if (!ok) continue;
         if (listed.count(sha256Hex(data)) ||
-            (data.find("\r\n") != string::npos && listed.count(sha256Hex(r277::replaceAll(data, "\r\n", "\n")))))
+            (data.find("\r\n") != string::npos && listed.count(sha256Hex(docjobs::replaceAll(data, "\r\n", "\n")))))
             errors.push_back("repository file equals a sealed holdout file: " + rel);
     }
     return errors;
@@ -243,7 +243,7 @@ std::pair<vector<string>, string> checkHoldoutRoot(const fs::path& root, const v
         vector<string> actual;
         for (const auto& e : entries) {
             const fs::path p = root / pathFromUtf8(e.second);
-            if (isFile(p)) actual.push_back(gitBlobId(r277::readBytes(p)));
+            if (isFile(p)) actual.push_back(gitBlobId(docjobs::readBytes(p)));
         }
         std::sort(actual.begin(), actual.end());
         vector<string> want = *blobIds;
@@ -263,7 +263,7 @@ std::pair<vector<string>, string> checkHoldoutRoot(const fs::path& root, const v
             errors.push_back("holdout file missing: " + rel);
             continue;
         }
-        const string data = r277::readBytes(p);
+        const string data = docjobs::readBytes(p);
         if (sha256Hex(data) != sha) errors.push_back("holdout file hash differs: " + rel);
         else ++ok;
         if (rel.rfind("sidecars/", 0) == 0 && schema) {
@@ -301,7 +301,7 @@ std::optional<RepoResult> runRepo(Env& env, const fs::path& repo, const fs::path
     if (!isFile(hp)) {
         r.errors.push_back(string("hash file missing: ") + kHashFile);
     } else {
-        Parsed p = parseHashFile(r277::readBytes(hp));
+        Parsed p = parseHashFile(docjobs::readBytes(hp));
         entries = p.entries;
         setHash = p.setHash;
         r.errors.insert(r.errors.end(), p.errors.begin(), p.errors.end());
@@ -383,7 +383,7 @@ py::Value sidecarDoc(int n) {
     return d;
 }
 
-void writeFile(const fs::path& p, std::string_view bytes) { r277::writeBytes(p, bytes); }
+void writeFile(const fs::path& p, std::string_view bytes) { docjobs::writeBytes(p, bytes); }
 
 Synthetic build(const fs::path& tmp, const py::Value& schema) {
     Synthetic s;
@@ -459,7 +459,7 @@ std::function<string(const string&)> linesOp(std::function<vector<string>(vector
 Mutate editHash(std::function<string(const string&)> fn) {
     return [fn](Synthetic& s) {
         const fs::path p = s.repo / kHashFile;
-        writeFile(p, fn(r277::readBytes(p)));
+        writeFile(p, fn(docjobs::readBytes(p)));
     };
 }
 
@@ -552,7 +552,7 @@ bool selfTestSeal(vector<CaseResult>& out, const fs::path& repoRoot, Env& env) {
     caseRun("wrong set hash", editHash([](const string& t) { return t.substr(0, t.rfind("set ") + 4) + string(64, 'f') + "\n"; }),
             "set hash does not recompute");
     caseRun("backslash path", editHash(linesOp([](vector<string> ls) {
-                ls[0] = r277::replaceAll(ls[0], "briefs/", "briefs\\");
+                ls[0] = docjobs::replaceAll(ls[0], "briefs/", "briefs\\");
                 return ls;
             })),
             "forward slashes");
@@ -576,7 +576,7 @@ bool selfTestSeal(vector<CaseResult>& out, const fs::path& repoRoot, Env& env) {
     // US2: absence from the repository
     caseRun("renamed holdout copy committed", plantFrom("docs/notes/idea.txt", "songs/song-05.mgl"), "equals a sealed holdout file");
     caseRun("CRLF holdout copy committed",
-            [](Synthetic& s) { plantData("docs/x.md", r277::replaceAll(s.data("briefs/brief-02.md"), "\n", "\r\n"))(s); },
+            [](Synthetic& s) { plantData("docs/x.md", docjobs::replaceAll(s.data("briefs/brief-02.md"), "\n", "\r\n"))(s); },
             "equals a sealed holdout file");
     caseRun("file under holdout dir", plantData(string(kHoldoutDir) + "briefs/brief-01.md", "other\n"), "holdout directory holds a file");
     auto unsealed = [](const char* extra, bool recordFile) -> Mutate {
@@ -644,14 +644,14 @@ bool selfTestSeal(vector<CaseResult>& out, const fs::path& repoRoot, Env& env) {
             s.root = tmp / "holdout";
             if (g.kind == 1) {
                 // the planted copy: the bytes of the synthetic holdout file
-                writeFile(repo / "notes/kept.txt", r277::readBytes(s.root / "sidecars/brief-07.targets.json"));
+                writeFile(repo / "notes/kept.txt", docjobs::readBytes(s.root / "sidecars/brief-07.targets.json"));
                 const vector<string> add2 = {env.git, "-C", utf8(repo), "add", "notes/kept.txt"};
                 if (!env.jobs->get("seal-git-" + g.tag + "-add2", tmp, add2, 120)) {
                     done = false;
                     continue;
                 }
             } else if (g.kind == 2) {
-                writeFile(repo / "draft.mgl", r277::readBytes(s.root / "songs/song-09.mgl"));
+                writeFile(repo / "draft.mgl", docjobs::readBytes(s.root / "songs/song-09.mgl"));
             }
             const auto res = runRepo(e, repo, s.root, std::nullopt);
             if (!res) {
@@ -727,7 +727,7 @@ int runSealMode(const Options& o, const fs::path& repo) {
     const fs::path out = o.out ? fs::absolute(pathFromUtf8(*o.out)) : repo / kHashFile;
     const auto files = sortedFiles(root);
     vector<Entry> entries;
-    for (const auto& rel : files) entries.emplace_back(sha256Hex(r277::readBytes(root / pathFromUtf8(rel))), rel);
+    for (const auto& rel : files) entries.emplace_back(sha256Hex(docjobs::readBytes(root / pathFromUtf8(rel))), rel);
     const string text = renderHashFile(entries);
     Parsed parsed = parseHashFile(text);
     auto errors = parsed.errors;
@@ -750,7 +750,7 @@ int runSealMode(const Options& o, const fs::path& repo) {
     writeFile(out, text);
     const auto [reErrs, msg] = checkHoldoutRoot(root, parsed.entries, repo / kSchemaFile, std::nullopt);
     vector<string> blobs;
-    for (const auto& rel : files) blobs.push_back(gitBlobId(r277::readBytes(root / pathFromUtf8(rel))));
+    for (const auto& rel : files) blobs.push_back(gitBlobId(docjobs::readBytes(root / pathFromUtf8(rel))));
     std::sort(blobs.begin(), blobs.end());
     py::Value sum = py::Value::object();
     sum.set("files_hashed", py::Value::integer(static_cast<long long>(parsed.entries.size())));
@@ -767,7 +767,7 @@ int runSealMode(const Options& o, const fs::path& repo) {
 
 int run(const Context& ctx) {
     vector<string> args = ctx.args;
-    r277::Jobs jobs = r277::Jobs::fromArgs(args);
+    docjobs::Jobs jobs = docjobs::Jobs::fromArgs(args);
     const Options o = parse(args);
     if (!o.error.empty()) {
         std::cout << "holdout-sealed: " << o.error << "\n";
@@ -803,7 +803,7 @@ int run(const Context& ctx) {
 
 void selfTest(Cases& c, const Context& ctx) {
     vector<string> args = ctx.args;
-    r277::Jobs jobs = r277::Jobs::fromArgs(args);
+    docjobs::Jobs jobs = docjobs::Jobs::fromArgs(args);
     const Options o = parse(args);
     Env env;
     env.jobs = &jobs;

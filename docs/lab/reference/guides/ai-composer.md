@@ -302,9 +302,9 @@ Each row names where the statement is implemented and a test that covers it (che
 | Routing precedence task > role > default | `include/midigenesis/orchestration/routing.h` | `enum class RouteSource { Default, Role, Task }` | `tests/unit/test_role_routing.cpp::precedenceAndSources` | - |
 | Offline-only roles cannot be routed to a provider | `src/orchestration/routing.cpp` | `mayUseProvider` | `tests/unit/test_role_routing.cpp::defaultAppliesOnlyToProviderRoles` | `routing.role_offline_only` |
 | A missing or unavailable profile fails without substitution | `src/orchestration/routing.cpp` | `routing.profile_missing` | `tests/unit/test_role_routing.cpp::unavailableFailsSafelyWithoutSubstitution` | `routing.profile_missing`, `routing.profile_unavailable` |
-| Revision specialist, reviewer and coordinator never consult a model | `src/orchestration/role.cpp` | `"coordinator", "Coordinator"` | `tests/unit/test_role_routing.cpp::tableValidation` | - |
+| Revision specialist, reviewer and coordinator never consult a model | `src/orchestration/roles/role.cpp` | `"coordinator", "Coordinator"` | `tests/unit/test_role_routing.cpp::tableValidation` | - |
 | At most 16 tools per role in the curated table | `include/midigenesis/orchestration/role_tools.h` | `kMaxRoleTools = 16` | `core.role_tools` | - |
-| A tool-capable provider runs a role through a bounded tool loop | `src/orchestration/role.cpp` | `class LoopBudgetGuard` | `core.role_tool_use` | - |
+| A tool-capable provider runs a role through a bounded tool loop | `src/orchestration/roles/role.cpp` | `class LoopBudgetGuard` | `core.role_tool_use` | - |
 | A tool loop makes at most 4 provider calls per role by default | `include/midigenesis/orchestration/role_tool_session.h` | `kDefaultRoleToolTurns = 4` | `core.role_tool_use` | - |
 | At most 20 strict tools per request | `include/midigenesis/ai/toolloop.h` | `kMaxStrictTools = 20` | `tests/unit/test_mcp_role_tools.cpp::allRoleSetsValidate` | - |
 | Tool classes are read, analyze and propose; propose only stages | `include/midigenesis/mcp/role_tools.h` | `classifyTool` | `tests/unit/test_mcp_role_tools.cpp::toolLoopStagesProposalOnly` | - |
@@ -314,11 +314,11 @@ Each row names where the statement is implemented and a test that covers it (che
 | The Roles panel switch follows the provider and shows the cost note | `src/gui/role_config_panel.cpp` | `Offer the role's curated musical tools (propose only)` | `tests/gui/test_composer_role_tools.cpp::rolesPanelDefaultsAndNote` | - |
 | The draft check validates and lock-checks without storing anything | `src/orchestration/song_tools.cpp` | `song.check_draft` | `core.role_tool_use` | - |
 | A proposal touching locked material is refused and nothing is staged | `src/orchestration/song_tools.cpp` | `touching locked material` | `core.role_tool_use` | - |
-| Task kinds map to roles | `src/orchestration/task_dag.cpp` | `roleForTaskKind` | `core.orchestration_tasks` | - |
-| Prerequisite kinds of each task kind | `src/orchestration/task_dag.cpp` | `prerequisiteKinds` | `core.orchestration_tasks` | - |
+| Task kinds map to roles | `src/orchestration/tasks/task_dag.cpp` | `roleForTaskKind` | `core.orchestration_tasks` | - |
+| Prerequisite kinds of each task kind | `src/orchestration/tasks/task_dag.cpp` | `prerequisiteKinds` | `core.orchestration_tasks` | - |
 | The song plan per section | `include/midigenesis/orchestration/task_dag.h` | `planSongDag` | `core.orchestration_tasks` | - |
 | Budget reservation refused before sending | `src/workspace/provider_budget.cpp` | `budget.persistent_refused` | `tests/workspace_qt/test_provider_budget_sqlite.cpp::twoHandlesCannotOverspend` | `budget.persistent_refused` |
-| A billable request without a price is refused unless the person allows it | `src/ai/budget.cpp` | `kPriceMissingCode` | `core.budget_price_missing_admission` | `budget.price_missing` |
+| A billable request without a price is refused unless the person allows it | `src/ai/keys/budget.cpp` | `kPriceMissingCode` | `core.budget_price_missing_admission` | `budget.price_missing` |
 | The spend preflight is an estimate, not a provider count | `include/midigenesis/ai/budget.h` | `kPreflightEstimateLabel` | `core.budget_estimate_vs_recorded` | - |
 | No send when the reservation cannot be saved | `src/workspace/provider_budget.cpp` | `budget.persistent_unavailable` | `core.provider_budget_standalone` | `budget.persistent_unavailable` |
 | Renewal opens a new budget period | `include/midigenesis/workspace/provider_budget.h` | `renewSession` | `tests/workspace_qt/test_resume_routing_sqlite.cpp::retryChainAndRenewalOnFile` | - |

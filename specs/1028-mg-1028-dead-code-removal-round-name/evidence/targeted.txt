@@ -1,0 +1,420 @@
+# T023 targeted tests (cycle-time rule 2), tree b7b298880 (MG-1028 + G2 merge), agent-ninja-release, test token
+# ctest --preset agent-ninja-release -R ^(governance|docs)\. -j 4 --timeout 900
+# research.* left out under rule 2c (MG-1028 changes no research area; lead approved 2026-12-10); an earlier run with research.* was stopped at 136/578 with the same failures, all classified below
+99% tests passed, 5 tests failed out of 403
+# failures and classification
+governance.r6_evidence_build_record	EBR-007 build_input_after_freeze	expected (lead)
+governance.r8_dispositions	NO-MUTATION entries	round8/integ item (G2/G3/G4, logged by the lead)
+governance.r8_spec_readers	UNDECLARED tools/repo_check/checks/read_trace.cpp (MG-1006, 5f2dbfb71)	round8/integ item (logged by the lead)
+governance.r8_loc_census	resources/ unclassified (MG-1018)	round8/integ item (logged by the lead)
+governance.r8_repo_check_subcommands	EXTRA coverage-denominator, musical-baseline, timing-summary (added by the G2 merge)	MG-1028: recorded list updated in this change; rerun below
+# all lines of the run:
+ 1/403 Test #1075: governance.r8_dispositions ........................***Failed Required regular expression not found. Regex=[dispositions: OK \(
+ 2/403 Test #1267: governance.r8_spec_readers ........................***Failed Required regular expression not found. Regex=[spec readers: OK
+ 3/403 Test #1274: governance.r8_loc_census ..........................***Failed 4.37 sec
+ 4/403 Test #1571: governance.r8_spec_history_citation ............... Passed 8.25 sec
+ 5/403 Test #1572: governance.r8_spec_history_squash ................. Passed 4.60 sec
+ 6/403 Test #1573: governance.r8_spec_history_shallow ................ Passed 4.09 sec
+ 7/403 Test #1574: governance.r8_spec_history_missing ................ Passed 2.80 sec
+ 8/403 Test #1309: cli.generate ...................................... Passed 0.04 sec
+ 9/403 Test #1321: cli.export ........................................ Passed 2.29 sec
+ 10/403 Test #1587: evidence.r7_oracle_runner ......................... Passed 0.38 sec
+ 11/403 Test #318: cli.av_package .................................... Passed 0.54 sec
+ 12/403 Test #1619: evidence.r7_oracle_e51 ............................ Passed 0.22 sec
+ 13/403 Test #323: cli.midi_export ................................... Passed 0.19 sec
+ 14/403 Test #1569: governance.r8_status_accounting ................... Passed 87.99 sec
+ 15/403 Test #1568: governance.r8_ledger_stale ........................ Passed 98.32 sec
+ 16/403 Test #880: governance.r6_journal_atomic ...................... Passed 48.96 sec
+ 17/403 Test #832: governance.r6_theory_fixtures_manifest ............ Passed 108.95 sec
+ 18/403 Test #1546: governance.r6_ledger_cpp_record_diff .............. Passed 62.53 sec
+ 19/403 Test #926: governance.r6_release_reuse ....................... Passed 32.39 sec
+ 20/403 Test #1570: governance.r8_later_id_ordering ................... Passed 258.49 sec
+ 21/403 Test #830: governance.round6_bootstrap ....................... Passed 52.30 sec
+ 22/403 Test #1240: governance.quality_gate ........................... Passed 5.52 sec
+ 23/403 Test #1548: governance.r6_ledger_cpp_lint_diff ................ Passed 39.14 sec
+ 24/403 Test #1004: governance.r6_stats_cluster_bootstrap_sim ......... Passed 51.85 sec
+ 25/403 Test #1043: governance.r6_spec_frozen_at_gate ................. Passed 45.49 sec
+ 26/403 Test #1545: governance.r6_ledger_cpp_validate_diff ............ Passed 45.68 sec
+ 27/403 Test #1074: governance.temp_leak .............................. Passed 291.68 sec
+ 28/403 Test #1036: governance.r7_skills_executables .................. Passed 37.09 sec
+ 29/403 Test #1593: governance.r7_build_record_parity ................. Passed 40.59 sec
+ 30/403 Test #1588: governance.r7_runner_parity ....................... Passed 49.28 sec
+ 31/403 Test #1253: governance.round6_migration ....................... Passed 46.01 sec
+ 32/403 Test #1003: governance.r6_stats_reference_values .............. Passed 41.59 sec
+ 33/403 Test #1080: governance.r6_repo_check_helpers .................. Passed 84.17 sec
+ 34/403 Test #1567: governance.r8_ledger_roundtrip .................... Passed 66.20 sec
+ 35/403 Test #1562: governance.r6_ledger_cpp_evidence_diff ............ Passed 34.56 sec
+ 36/403 Test #993: governance.r6_stats_power ......................... Passed 34.86 sec
+ 37/403 Test #1229: governance.sbom ................................... Passed 9.60 sec
+ 38/403 Test #1244: governance.r6_pin_manifest ........................ Passed 28.46 sec
+ 39/403 Test #1040: governance.r6_ledger_lint ......................... Passed 36.57 sec
+ 40/403 Test #881: governance.r6_journal_resume ...................... Passed 25.81 sec
+ 41/403 Test #879: governance.r6_selfcheck_planted ................... Passed 7.11 sec
+ 42/403 Test #1098: governance.r6_holdout_sealed ...................... Passed 37.38 sec
+ 43/403 Test #1044: governance.r6_ledger_repath ....................... Passed 20.02 sec
+ 44/403 Test #900: governance.r6_reproduce_planted_difference ........ Passed 15.57 sec
+ 45/403 Test #987: governance.r6_stats_parity ........................ Passed 100.16 sec
+ 46/403 Test #1550: governance.ledger_validator ....................... Passed 18.66 sec
+ 47/403 Test #1047: governance.r6_gate_workflow_resume ................ Passed 16.59 sec
+ 48/403 Test #979: governance.r6_evidence_build_configurations ....... Passed 11.24 sec
+ 49/403 Test #859: governance.r7_residual_python ..................... Passed 16.40 sec
+ 50/403 Test #978: governance.r6_evidence_build_after_products ....... Passed 23.15 sec
+ 51/403 Test #1067: governance.job_run ................................ Passed 22.79 sec
+ 52/403 Test #1143: governance.qt_free_core_selftest .................. Passed 9.10 sec
+ 53/403 Test #888: governance.r6_cleanroom_planted_diff .............. Passed 7.54 sec
+ 54/403 Test #977: governance.r6_evidence_build_record ...............***Failed Required regular expression not found. Regex=[evidence build record: OK
+ 55/403 Test #1575: governance.r8_ledger_four_digit ................... Passed 25.33 sec
+ 56/403 Test #901: governance.r6_reproduce_timing_tolerated .......... Passed 12.76 sec
+ 57/403 Test #1051: governance.r6_agent_slot_refusals ................. Passed 10.39 sec
+ 58/403 Test #899: governance.r6_reproduce_rebuilds .................. Passed 12.47 sec
+ 59/403 Test #1547: governance.r6_ledger_cpp_set_diff ................. Passed 13.12 sec
+ 60/403 Test #1248: governance.r6_perf_runner_cmake ................... Passed 11.51 sec
+ 61/403 Test #1200: docs.check ........................................ Passed 10.30 sec
+ 62/403 Test #882: governance.r6_journal_torn_record ................. Passed 6.29 sec
+ 63/403 Test #874: governance.r6_bundle_canonical .................... Passed 11.12 sec
+ 64/403 Test #1551: governance.ledger_wording ......................... Passed 9.50 sec
+ 65/403 Test #1247: governance.lab_bin_drop ........................... Passed 8.71 sec
+ 66/403 Test #2089: governance.r6_oracle_metric_family_parity ......... Passed 6.74 sec
+ 67/403 Test #861: governance.r6_pipeline_order ...................... Passed 9.73 sec
+ 68/403 Test #856: governance.r7_recorded_inputs_no_peek ............. Passed 32.39 sec
+ 69/403 Test #1017: governance.r6_operator_clock ...................... Passed 12.58 sec
+ 70/403 Test #1245: governance.r6_repin_cause ......................... Passed 5.91 sec
+ 71/403 Test #877: governance.r6_selfcheck_preflight ................. Passed 2.85 sec
+ 72/403 Test #863: governance.r6_pipeline_reuse ...................... Passed 9.77 sec
+ 73/403 Test #851: governance.r6_runner_bin_root ..................... Passed 18.21 sec
+ 74/403 Test #2092: governance.r6_oracle_stats_parity ................. Passed 4.61 sec
+ 75/403 Test #1563: governance.r6_ledger_cpp_bind_diff ................ Passed 5.05 sec
+ 76/403 Test #1584: governance.r7_freeze_parity ....................... Passed 10.59 sec
+ 77/403 Test #1280: governance.r8_dep_graph_fixture ................... Passed 10.98 sec
+ 78/403 Test #864: governance.r6_holdout_unsealed .................... Passed 7.35 sec
+ 79/403 Test #1205: governance.release_docs_negative .................. Passed 5.22 sec
+ 80/403 Test #1022: governance.r6_operator_replay_identity ............ Passed 7.38 sec
+ 81/403 Test #12: governance.r7_test_oracle_allowlist ............... Passed 17.40 sec
+ 82/403 Test #904: governance.r6_drift_planted ....................... Passed 11.89 sec
+ 83/403 Test #857: governance.r7_fixture_regeneration ................ Passed 5.89 sec
+ 84/403 Test #1549: governance.r6_mg_ledger_commands .................. Passed 6.82 sec
+ 85/403 Test #925: governance.r6_release_verify ...................... Passed 5.09 sec
+ 86/403 Test #865: governance.r6_holdout_after_freeze ................ Passed 7.03 sec
+ 87/403 Test #850: governance.r6_runner_wrong_build .................. Passed 7.11 sec
+ 88/403 Test #1042: governance.r6_merge_order ......................... Passed 5.11 sec
+ 89/403 Test #1510: docs.r6_cli_cookbook_runs ......................... Passed 4.57 sec
+ 90/403 Test #924: governance.r6_release_complete .................... Passed 4.63 sec
+ 91/403 Test #1073: governance.r6_validity_cards_cite_results ......... Passed 3.47 sec
+ 92/403 Test #1179: governance.handoff_negative ....................... Passed 6.53 sec
+ 93/403 Test #1283: governance.r8_build_timing_fixture ................ Passed 8.79 sec
+ 94/403 Test #860: governance.r6_pipeline_plan ....................... Passed 3.17 sec
+ 95/403 Test #1020: governance.r6_operator_transcript_redaction ....... Passed 5.95 sec
+ 96/403 Test #1050: governance.r6_agent_slot_cmake .................... Passed 5.30 sec
+ 97/403 Test #902: governance.r6_reproduce_wrong_build ............... Passed 5.36 sec
+ 98/403 Test #876: governance.r6_bundle_volatile_split ............... Passed 6.37 sec
+ 99/403 Test #1183: governance.evaluation_protocol_negative ........... Passed 4.65 sec
+100/403 Test #878: governance.r6_selfcheck_postflight ................ Passed 4.43 sec
+101/403 Test #1556: governance.round6_amend_sequence .................. Passed 5.05 sec
+102/403 Test #1230: governance.distribution ........................... Passed 4.65 sec
+103/403 Test #890: governance.r6_lineage_check ....................... Passed 0.68 sec
+104/403 Test #1099: governance.r6_fixture_manifest .................... Passed 3.92 sec
+105/403 Test #1094: governance.round5_journey_record_hygiene .......... Passed 4.26 sec
+106/403 Test #13: governance.r7_tests_no_holdout_names .............. Passed 25.44 sec
+107/403 Test #1249: governance.r6_owner_tools_cmake ................... Passed 5.04 sec
+108/403 Test #1243: governance.r6_update_goldens_report ............... Passed 4.77 sec
+109/403 Test #1209: governance.source_register_negative ............... Passed 5.00 sec
+110/403 Test #862: governance.r6_pipeline_not_run .................... Passed 2.85 sec
+111/403 Test #1019: governance.r6_operator_transcript_chain ........... Passed 5.20 sec
+112/403 Test #1023: governance.r6_operator_replay_detects ............. Passed 5.39 sec
+113/403 Test #1152: governance.provider_privacy_negative .............. Passed 3.99 sec
+114/403 Test #1228: governance.qt_attribution ......................... Passed 3.54 sec
+115/403 Test #1544: governance.r6_ledger_cpp_negative ................. Passed 4.16 sec
+116/403 Test #1100: governance.active_scope ........................... Passed 3.29 sec
+117/403 Test #875: governance.r6_bundle_verify ....................... Passed 0.39 sec
+118/403 Test #990: governance.r6_deviation_report .................... Passed 3.80 sec
+119/403 Test #1564: governance.r6_ledger_cpp_bind_start_failure ....... Passed 4.95 sec
+120/403 Test #852: governance.r6_claim_table_rules_frozen ............ Passed 4.18 sec
+121/403 Test #1057: governance.r7_linux_presets ....................... Passed 6.49 sec
+122/403 Test #1011: governance.r6_citations_source_pins ............... Passed 4.23 sec
+123/403 Test #1236: governance.release_readiness_negative ............. Passed 2.50 sec
+124/403 Test #1030: governance.r6_experiment_freeze ................... Passed 2.78 sec
+125/403 Test #1141: governance.architecture_negative .................. Passed 1.99 sec
+126/403 Test #1007: governance.reconcile_no_side_effects .............. Passed 3.28 sec
+127/403 Test #847: governance.r6_runner .............................. Passed 7.12 sec
+128/403 Test #1266: governance.r8_integration_cherry_picks ............ Passed 6.30 sec
+129/403 Test #1021: governance.r6_operator_transcript_dirty ........... Passed 3.06 sec
+130/403 Test #1140: governance.architecture ........................... Passed 3.29 sec
+131/403 Test #1264: governance.r8_integration_allowed_paths ........... Passed 4.89 sec
+132/403 Test #1265: governance.r8_integration_ref_drift ............... Passed 4.46 sec
+133/403 Test #1231: governance.r6_install_without_python .............. Passed 1.72 sec
+134/403 Test #1560: governance.baseline_negative ...................... Passed 2.82 sec
+135/403 Test #1054: governance.build_token ............................ Passed 3.37 sec
+136/403 Test #1177: docs.round3_guides_negative ....................... Passed 1.81 sec
+137/403 Test #602: governance.workspace_fault_oracle ................. Passed 3.36 sec
+138/403 Test #892: governance.r6_claim_table_rules ................... Passed 0.55 sec
+139/403 Test #896: governance.r6_tables_render ....................... Passed 0.95 sec
+140/403 Test #887: governance.r6_cleanroom_compare ................... Passed 0.35 sec
+141/403 Test #1246: governance.r6_model_ref_single_source ............. Passed 3.31 sec
+142/403 Test #82: governance.r6_fault_set_manifest .................. Passed 1.69 sec
+143/403 Test #848: governance.r6_runner_method_gate .................. Passed 4.27 sec
+144/403 Test #1138: governance.screenshot_inventory_selftest .......... Passed 1.36 sec
+145/403 Test #1016: governance.r6_operator_wrapper_schema ............. Passed 2.79 sec
+146/403 Test #1033: governance.r6_operator_skills_lint ................ Passed 1.37 sec
+147/403 Test #1251: governance.owner_scripts_selftest ................. Passed 1.62 sec
+148/403 Test #2091: governance.r6_oracle_smf_parity ................... Passed 1.90 sec
+149/403 Test #1029: governance.r6_experiment_scaffold ................. Passed 1.96 sec
+150/403 Test #1018: governance.r6_operator_transcript_schema .......... Passed 2.47 sec
+151/403 Test #1031: governance.r6_experiment_script_lint .............. Passed 2.41 sec
+152/403 Test #997: governance.r6_multiverse .......................... Passed 2.26 sec
+153/403 Test #853: governance.r6_runner_refuses_changed_hash ......... Passed 2.97 sec
+154/403 Test #889: governance.r6_lineage_chain ....................... Passed 0.28 sec
+155/403 Test #1046: governance.r6_gate_workflow_manifest_equal ........ Passed 1.73 sec
+156/403 Test #1233: governance.offline_probe_negative ................. Passed 2.75 sec
+157/403 Test #1252: governance.r6_retired_checks_recorded ............. Passed 2.72 sec
+158/403 Test #834: governance.r6_critique_validation_set ............. Passed 2.00 sec
+159/403 Test #1158: docs.guide_facts_negative ......................... Passed 2.32 sec
+160/403 Test #1153: governance.threat_model ........................... Passed 2.22 sec
+161/403 Test #1181: docs.round5_handoff_negative ...................... Passed 2.01 sec
+162/403 Test #1034: governance.r6_operator_skills_commands ............ Passed 1.63 sec
+163/403 Test #1577: governance.r7_evidence_no_qt ...................... Passed 1.56 sec
+164/403 Test #1242: governance.r6_mcp_interop_structural .............. Passed 1.03 sec
+165/403 Test #1005: governance.r6_runner_refuses_unvalidated_method ... Passed 2.18 sec
+166/403 Test #1201: docs.check_negative ............................... Passed 1.07 sec
+167/403 Test #1089: governance.r6_readme_status ....................... Passed 1.78 sec
+168/403 Test #1026: governance.r6_studio_client_schema ................ Passed 0.69 sec
+169/403 Test #1108: governance.ia_catalogue_negative .................. Passed 1.40 sec
+170/403 Test #1149: governance.accessibility_claims ................... Passed 1.26 sec
+171/403 Test #854: governance.r6_runner_null_report .................. Passed 2.60 sec
+172/403 Test #897: governance.r6_tables_deterministic ................ Passed 0.64 sec
+173/403 Test #905: governance.r6_drift_unmarked ...................... Passed 0.36 sec
+174/403 Test #1069: governance.r6_boundary_engine_heldout ............. Passed 2.03 sec
+175/403 Test #1276: governance.r8_regex_census ........................ Passed 2.32 sec
+176/403 Test #1207: governance.research_register ...................... Passed 1.51 sec
+177/403 Test #996: governance.r6_null_wording ........................ Passed 1.76 sec
+178/403 Test #1082: governance.temp_cleanup ........................... Passed 1.99 sec
+179/403 Test #1272: governance.r8_test_census ......................... Passed 2.04 sec
+180/403 Test #1254: governance.r6_tooling_portable .................... Passed 1.84 sec
+181/403 Test #1070: governance.r6_boundary_transition_heldout ......... Passed 1.67 sec
+182/403 Test #1008: governance.r6_citations_recount ................... Passed 1.16 sec
+183/403 Test #894: governance.r6_claim_table_weights ................. Passed 0.26 sec
+184/403 Test #1084: governance.r7_source_bytes ........................ Passed 2.05 sec
+185/403 Test #839: governance.r6_theory_reference_selftest ........... Passed 1.05 sec
+186/403 Test #1157: docs.guide_developer_architecture ................. Passed 1.80 sec
+187/403 Test #1155: docs.guide_ai_composer ............................ Passed 1.72 sec
+188/403 Test #1144: governance.qt_forward_decl ........................ Passed 1.70 sec
+189/403 Test #1156: docs.guide_privacy_security ....................... Passed 1.72 sec
+190/403 Test #14: governance.r7_harness_mutation_driver ............. Passed 1.34 sec
+191/403 Test #1041: governance.r6_generated_files_regenerated ......... Passed 1.79 sec
+192/403 Test #1213: governance.protocol_negative ...................... Passed 1.65 sec
+193/403 Test #895: governance.r6_claim_table_no_instrument_backing ... Passed 0.23 sec
+194/403 Test #2032: docs.song_album_guide_mg640 ....................... Passed 0.61 sec
+195/403 Test #849: governance.r6_runner_raw_p_only ................... Passed 1.71 sec
+196/403 Test #1232: governance.offline_probe_selftest ................. Passed 1.55 sec
+197/403 Test #1056: governance.r7_cmake_scripts_portable .............. Passed 0.75 sec
+198/403 Test #2071: governance.qt_tests_headless ...................... Passed 1.01 sec
+199/403 Test #1086: governance.cmake_script_policy .................... Passed 1.62 sec
+200/403 Test #1049: governance.r6_gate_known_flaky .................... Passed 0.93 sec
+201/403 Test #1154: governance.threat_model_negative .................. Passed 0.99 sec
+202/403 Test #1203: docs.mgl_grammar_complete_negative ................ Passed 0.59 sec
+203/403 Test #2033: docs.song_album_guide_negative .................... Passed 0.87 sec
+204/403 Test #1037: docs.r6_operator_desktop_walkthrough .............. Passed 0.87 sec
+205/403 Test #1282: governance.r8_capability_catalog .................. Passed 1.41 sec
+206/403 Test #1176: docs.round4_guide_mg604 ........................... Passed 1.03 sec
+207/403 Test #898: governance.r6_tables_all_outcomes ................. Passed 0.20 sec
+208/403 Test #1239: governance.gate_evidence_negative ................. Passed 1.10 sec
+209/403 Test #1058: governance.r7_fp_flags ............................ Passed 2.07 sec
+210/403 Test #1035: governance.r6_operator_skills_cover ............... Passed 0.74 sec
+211/403 Test #1009: governance.r6_citations_cache_hashes .............. Passed 0.69 sec
+212/403 Test #1543: governance.r6_ledger_cpp_roundtrip ................ Passed 0.83 sec
+213/403 Test #1172: docs.round5_research_negative ..................... Passed 0.93 sec
+214/403 Test #1104: docs.artwork ...................................... Passed 1.48 sec
+215/403 Test #1250: governance.owner_scripts .......................... Passed 1.53 sec
+216/403 Test #891: governance.r6_lineage_prov_schema ................. Passed 0.13 sec
+217/403 Test #1063: governance.r7_corpus_single_reader ................ Passed 1.50 sec
+218/403 Test #1175: docs.round3_guide_mg574 ........................... Passed 1.10 sec
+219/403 Test #1010: governance.r6_citations_keys ...................... Passed 0.67 sec
+220/403 Test #1173: docs.round3_guide_mg572 ........................... Passed 1.04 sec
+221/403 Test #1107: governance.ia_catalogue ........................... Passed 0.58 sec
+222/403 Test #1064: governance.r7_windows_only_labels ................. Passed 1.03 sec
+223/403 Test #842: governance.r6_corpus_loader ....................... Passed 2.19 sec
+224/403 Test #1174: docs.round3_guide_mg573 ........................... Passed 1.07 sec
+225/403 Test #1045: governance.r6_test_lists_per_area ................. Passed 0.78 sec
+226/403 Test #1146: governance.workspace_access ....................... Passed 0.86 sec
+227/403 Test #1076: governance.r8_oracle_isolation .................... Passed 1.20 sec
+228/403 Test #1260: governance.r8_freeze_pass ......................... Passed 1.50 sec
+229/403 Test #1038: docs.r6_operator_walkthrough_no_settings .......... Passed 0.63 sec
+230/403 Test #1450: governance.r6_studio_action_audit ................. Passed 0.12 sec
+231/403 Test #1170: docs.round4_research_negative ..................... Passed 0.79 sec
+232/403 Test #998: governance.r6_construct_stats ..................... Passed 0.62 sec
+233/403 Test #999: governance.r6_mtmm_stats .......................... Passed 0.55 sec
+234/403 Test #893: governance.r6_family_holm_once .................... Passed 0.51 sec
+235/403 Test #1142: governance.qt_free_core ........................... Passed 0.87 sec
+236/403 Test #1025: governance.r6_studio_client_catalog ............... Passed 0.57 sec
+237/403 Test #922: governance.r6_cli_reference_complete .............. Passed 0.10 sec
+238/403 Test #1257: governance.r6_no_python_tooling_selftest .......... Passed 0.93 sec
+239/403 Test #1451: docs.r6_studio_action_audit ....................... Passed 0.12 sec
+240/403 Test #1134: governance.accessibility_review_negative .......... Passed 0.79 sec
+241/403 Test #840: governance.r6_theory_reference .................... Passed 0.77 sec
+242/403 Test #1136: governance.owner_walkthrough_negative ............. Passed 0.62 sec
+243/403 Test #1092: docs.r6_spec215_soft_tempo ........................ Passed 0.51 sec
+244/403 Test #1090: docs.r6_readme_loopback_wording ................... Passed 0.53 sec
+245/403 Test #1091: docs.r6_engines_determinism_scope ................. Passed 0.55 sec
+246/403 Test #844: governance.r6_mgl_mine_diagnostics ................ Passed 0.70 sec
+247/403 Test #1124: governance.keyboard_journey_negative .............. Passed 0.57 sec
+248/403 Test #1261: governance.r8_freeze_pass_selftest ................ Passed 0.57 sec
+249/403 Test #1215: docs.panel_reference_negative ..................... Passed 0.62 sec
+250/403 Test #903: governance.r6_drift_clean ......................... Passed 0.13 sec
+251/403 Test #1169: docs.round4_research_mg583 ........................ Passed 0.55 sec
+252/403 Test #1224: governance.r6_metric_validity_table ............... Passed 0.47 sec
+253/403 Test #1068: governance.r6_seam_contract_frozen ................ Passed 0.66 sec
+254/403 Test #1238: governance.gate_evidence .......................... Passed 0.51 sec
+255/403 Test #1237: governance.release_readiness ...................... Passed 0.68 sec
+256/403 Test #1204: governance.release_docs ........................... Passed 0.71 sec
+257/403 Test #1208: governance.source_register_duplicates ............. Passed 0.60 sec
+258/403 Test #1171: docs.round5_research_mg613 ........................ Passed 0.64 sec
+259/403 Test #1178: governance.handoff ................................ Passed 0.58 sec
+260/403 Test #1182: governance.evaluation_protocol .................... Passed 0.63 sec
+261/403 Test #994: governance.r6_stats_effects ....................... Passed 0.55 sec
+262/403 Test #1259: governance.workspace_adr_negative ................. Passed 0.64 sec
+263/403 Test #1150: governance.accessibility_claims_negative .......... Passed 0.56 sec
+264/403 Test #1101: governance.active_scope_negative .................. Passed 0.57 sec
+265/403 Test #1212: governance.protocol ............................... Passed 0.60 sec
+266/403 Test #1290: governance.r8_repo_check_round_names .............. Passed 0.79 sec
+267/403 Test #1180: docs.round5_handoff ............................... Passed 0.57 sec
+268/403 Test #1273: governance.r8_loc_census_selftest ................. Passed 0.50 sec
+269/403 Test #991: governance.r6_results_registry .................... Passed 0.85 sec
+270/403 Test #1087: governance.cmake_script_policy_selftest ........... Passed 0.47 sec
+271/403 Test #1258: governance.workspace_adr .......................... Passed 0.59 sec
+272/403 Test #1271: governance.r8_test_census_selftest ................ Passed 0.63 sec
+273/403 Test #1060: governance.r7_no_duplicate_checks ................. Passed 0.88 sec
+274/403 Test #1223: governance.round4_accessibility_gate_negative ..... Passed 0.58 sec
+275/403 Test #1065: governance.r7_linux_dev_only ...................... Passed 0.48 sec
+276/403 Test #1151: governance.provider_privacy ....................... Passed 0.61 sec
+277/403 Test #1527: governance.r6_test_honesty ........................ Passed 1.39 sec
+278/403 Test #923: governance.r6_cli_reference_deterministic ......... Passed 0.13 sec
+279/403 Test #1103: governance.edit_paths_negative .................... Passed 0.57 sec
+280/403 Test #1221: docs.round4_scripted_journeys_negative ............ Passed 0.50 sec
+281/403 Test #1314: governance.r6_musicxml_xsd_skip_reason ............ Passed 0.34 sec
+282/403 Test #845: governance.r6_mgl_mine_diagnostics_redaction ...... Passed 0.40 sec
+283/403 Test #1083: governance.temp_cleanup_selftest .................. Passed 0.54 sec
+284/403 Test #1219: docs.songwriter_guide_ab_negative ................. Passed 0.53 sec
+285/403 Test #1214: docs.panel_reference .............................. Passed 0.50 sec
+286/403 Test #1278: governance.r8_read_trace_selftest ................. Passed 0.53 sec
+287/403 Test #1162: docs.guide_audit_facts_negative ................... Passed 0.50 sec
+288/403 Test #1202: docs.mgl_grammar_complete ......................... Passed 0.48 sec
+289/403 Test #1277: governance.r8_dep_graph_selftest .................. Passed 0.53 sec
+290/403 Test #1226: governance.daw_reaper_reports ..................... Passed 0.51 sec
+291/403 Test #1081: governance.r6_repo_check_batch_parity ............. Passed 0.54 sec
+292/403 Test #1281: governance.r8_capability_catalog_selftest ......... Passed 0.52 sec
+293/403 Test #836: governance.r6_paraphrase_targets .................. Passed 0.38 sec
+294/403 Test #1275: governance.r8_regex_census_selftest ............... Passed 0.52 sec
+295/403 Test #1262: governance.r8_authority_matrix .................... Passed 0.51 sec
+296/403 Test #1159: docs.audit_fields ................................. Passed 0.53 sec
+297/403 Test #1217: docs.prompt_kit_ab_negative ....................... Passed 0.51 sec
+298/403 Test #1255: governance.r6_tooling_portable_selftest ........... Passed 0.51 sec
+299/403 Test #1102: governance.edit_paths ............................. Passed 0.54 sec
+300/403 Test #1227: governance.daw_ableton_reports .................... Passed 0.49 sec
+301/403 Test #1145: governance.qt_forward_decl_negative ............... Passed 0.50 sec
+302/403 Test #1137: governance.screenshot_inventory ................... Passed 0.50 sec
+303/403 Test #1220: docs.round4_scripted_journeys ..................... Passed 0.51 sec
+304/403 Test #1135: governance.owner_walkthrough ...................... Passed 0.52 sec
+305/403 Test #1161: docs.guide_audit_facts ............................ Passed 0.52 sec
+306/403 Test #1088: governance.r6_mgl_grammar_diff .................... Passed 0.50 sec
+307/403 Test #1216: docs.prompt_kit_ab_mg625 .......................... Passed 0.55 sec
+308/403 Test #1123: governance.keyboard_journey ....................... Passed 0.50 sec
+309/403 Test #1160: docs.audit_fields_selftest ........................ Passed 0.50 sec
+310/403 Test #1079: governance.r8_resources_manifest .................. Passed 0.60 sec
+311/403 Test #1133: governance.accessibility_review ................... Passed 0.54 sec
+312/403 Test #1206: docs.online_offer_policy .......................... Passed 0.52 sec
+313/403 Test #1222: governance.round4_accessibility_gate .............. Passed 0.48 sec
+314/403 Test #1218: docs.songwriter_guide_ab_mg628 .................... Passed 0.49 sec
+315/403 Test #1085: governance.r7_source_bytes_selftest ............... Passed 0.51 sec
+316/403 Test #992: docs.r6_validity_summary .......................... Passed 0.72 sec
+317/403 Test #1263: governance.r8_authority_matrix_selftest ........... Passed 0.51 sec
+318/403 Test #1093: governance.r6_style_band_sources .................. Passed 0.51 sec
+319/403 Test #1269: governance.r8_dispositions_selftest ............... Passed 0.49 sec
+320/403 Test #1558: governance.baseline_integrity ..................... Passed 0.23 sec
+321/403 Test #1268: governance.r8_spec_readers_selftest ............... Passed 0.53 sec
+322/403 Test #833: governance.r6_theory_definitions_v2 ............... Passed 0.35 sec
+323/403 Test #195: governance.r6_auto_dependency_direction ........... Passed 0.17 sec
+324/403 Test #621: governance.workspace_sqlite_oracle ................ Passed 0.21 sec
+325/403 Test #1270: governance.r8_run_honesty_selftest ................ Passed 0.51 sec
+326/403 Test #2088: governance.oracle_independence .................... Passed 0.18 sec
+327/403 Test #841: governance.r6_theory_reference_frozen ............. Passed 0.18 sec
+328/403 Test #826: governance.workspace_schema_oracle ................ Passed 0.21 sec
+329/403 Test #1052: governance.msvc_flags_guard ....................... Passed 0.11 sec
+330/403 Test #1505: governance.r6_cli_parity_planted .................. Passed 0.16 sec
+331/403 Test #1053: governance.generated_staleness_labels ............. Passed 0.25 sec
+332/403 Test #1561: governance.ci_evidence ............................ Passed 0.12 sec
+333/403 Test #1256: governance.r6_no_python_tooling ................... Passed 1.42 sec
+334/403 Test #858: governance.r7_recorded_archives ................... Passed 0.35 sec
+335/403 Test #1015: governance.r6_operator_exit_codes ................. Passed 0.24 sec
+336/403 Test #989: governance.r6_deviation_planted ................... Passed 0.16 sec
+337/403 Test #1532: governance.r7_generator_independence .............. Passed 0.26 sec
+338/403 Test #835: governance.r6_paraphrase_set ...................... Passed 0.21 sec
+339/403 Test #838: governance.r6_brief_robustness_selftest ........... Passed 0.17 sec
+340/403 Test #1013: governance.r7_stats_binding ....................... Passed 0.12 sec
+341/403 Test #1078: governance.r8_resources_digests ................... Passed 0.22 sec
+342/403 Test #1012: docs.r6_operator_guide_commands ................... Passed 0.20 sec
+343/403 Test #1006: governance.workspace_envelope_oracle .............. Passed 0.12 sec
+344/403 Test #831: governance.r6_theory_definitions_frozen ........... Passed 0.14 sec
+345/403 Test #995: governance.r6_stats_tost .......................... Passed 0.10 sec
+346/403 Test #1474: governance.r6_studio_catalog_covers_entries ....... Passed 0.08 sec
+347/403 Test #1559: governance.baseline_report ........................ Passed 0.07 sec
+348/403 Test #837: governance.r6_paraphrase_typology ................. Passed 0.14 sec
+349/403 Test #1048: governance.r6_gate_redact_home .................... Passed 0.10 sec
+350/403 Test #1066: docs.r7_track_b_runbook ........................... Passed 0.07 sec
+351/403 Test #1557: governance.owner_review ........................... Passed 0.12 sec
+352/403 Test #110: governance.r6_mgl_diag_registry_fresh ............. Passed 0.06 sec
+353/403 Test #2036: docs.round5_journey_oracles_negative .............. Passed 0.03 sec
+354/403 Test #1055: governance.r7_repo_check_portable ................. Passed 0.09 sec
+355/403 Test #988: governance.r7_stats_no_std_distributions .......... Passed 0.07 sec
+356/403 Test #1148: governance.workspace_access_negative_sql .......... Passed 0.03 sec
+357/403 Test #1147: governance.workspace_access_negative .............. Passed 0.03 sec
+358/403 Test #1483: governance.r6_role_subset_census .................. Passed 0.05 sec
+359/403 Test #1061: governance.r7_experiment_scripts .................. Passed 0.12 sec
+360/403 Test #2035: docs.round5_journey_oracles ....................... Passed 0.02 sec
+361/403 Test #1077: governance.r8_run_honesty ......................... Passed 0.30 sec
+362/403 Test #1472: governance.r6_studio_catalog_docs ................. Passed 0.05 sec
+363/403 Test #1072: governance.r6_order_profiles_frozen ............... Passed 0.03 sec
+364/403 Test #1059: governance.r7_equivalence_report .................. Passed 0.19 sec
+365/403 Test #1504: governance.r6_cli_parity .......................... Passed 0.04 sec
+366/403 Test #1014: governance.r6_operator_wrapper_table .............. Passed 0.04 sec
+367/403 Test #80: governance.r6_bench_report_schema ................. Passed 0.03 sec
+368/403 Test #1509: governance.r6_cli_docs ............................ Passed 0.03 sec
+369/403 Test #1514: governance.r6_fuzz_oracle_selftest ................ Passed 0.02 sec
+370/403 Test #1488: governance.r6_injection_corpus_manifest ........... Passed 0.02 sec
+371/403 Test #1071: governance.r6_construct_levels_frozen ............. Passed 0.03 sec
+372/403 Test #1793: docs.r6_model_reference_pickup .................... Passed 0.02 sec
+373/403 Test #1796: governance.r6_mgl_grammar_fresh ................... Passed 0.02 sec
+374/403 Test #1473: governance.r6_studio_cli_reference ................ Passed 0.06 sec
+375/403 Test #1062: governance.r7_thin_wrappers ....................... Passed 0.13 sec
+376/403 Test #1279: governance.r8_read_trace_fixture .................. Passed 0.09 sec
+377/403 Test #1292: governance.r8_repo_check_subcommands ..............***Failed 0.04 sec
+378/403 Test #1291: governance.r8_repo_check_round_names_selftest ..... Passed 0.05 sec
+379/403 Test #1293: governance.r8_repo_check_subcommands_selftest ..... Passed 0.05 sec
+380/403 Test #1566: governance.r8_mgid_unit ........................... Passed 0.03 sec
+381/403 Test #843: governance.r6_corpus_census .......................***Skipped 0.02 sec
+382/403 Test #846: governance.r6_critique_stored_corpus ..............***Skipped 0.02 sec
+383/403 Test #1286: governance.r8_baseline_fixture .................... Passed 0.30 sec
+384/403 Test #1285: governance.r8_coverage_denominator_selftest ....... Passed 0.68 sec
+385/403 Test #1284: governance.r8_timing_summary_selftest ............. Passed 0.69 sec
+386/403 Test #1109: docs.ia_catalogue_view ............................ Passed 0.74 sec
+387/403 Test #1287: governance.r8_baseline_repeatable ................. Passed 0.75 sec
+388/403 Test #1288: governance.r8_musical_baseline_selftest ........... Passed 0.50 sec
+389/403 Test #1289: governance.r8_musical_baseline .................... Passed 0.62 sec
+390/403 Test #884: governance.r6_journal_kill_points_2 ............... Passed 78.66 sec
+391/403 Test #883: governance.r6_journal_kill_points ................. Passed 79.26 sec
+392/403 Test #886: governance.r6_journal_kill_points_4 ............... Passed 66.01 sec
+393/403 Test #885: governance.r6_journal_kill_points_3 ............... Passed 66.74 sec
+394/403 Test #1553: governance.ledger_extend_negative ................. Passed 41.38 sec
+395/403 Test #1039: governance.r6_premerge_freshness .................. Passed 18.81 sec
+396/403 Test #1552: governance.round2_audit ........................... Passed 8.86 sec
+397/403 Test #1241: governance.quality_gate_negative .................. Passed 4.00 sec
+398/403 Test #1554: governance.ledger_extend_round5_negative .......... Passed 5.16 sec
+399/403 Test #1555: governance.ledger_extend_round6 ................... Passed 1.82 sec
+400/403 Test #1001: governance.r6_multiplicity_unregistered_refused ... Passed 0.55 sec
+401/403 Test #1000: governance.r6_multiplicity_registry ............... Passed 0.43 sec
+402/403 Test #1002: governance.r6_multiplicity_claim_families ......... Passed 0.14 sec
+403/403 Test #1494: governance.r6_multikey_redaction .................. Passed 0.16 sec
+# rerun on the final tree after the list update (ctest -R governance.r8_repo_check_)
+governance.r8_repo_check_subcommands Passed
+governance.r8_repo_check_round_names_selftest Passed
+governance.r8_repo_check_subcommands_selftest Passed
+governance.r8_repo_check_round_names Passed
+100% tests passed out of 4

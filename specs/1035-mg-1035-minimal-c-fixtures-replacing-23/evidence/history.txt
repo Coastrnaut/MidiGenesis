@@ -1,0 +1,26 @@
+# MG-1035 R8F25-AC01 history proof (tests/governance/r8/recorded_history.cmake, 2026-12-10, HEAD 5d515a1d8)
+e01	commit=906c105f8	sha256=ok	bytes=18365	paths=37	parent_paths=37	manifest=same	OK
+e03	commit=906c105f8	sha256=ok	bytes=535547	paths=524	parent_paths=524	manifest=same	OK
+e04	commit=906c105f8	sha256=ok	bytes=788570	paths=770	parent_paths=770	manifest=same	OK
+e07	commit=906c105f8	sha256=ok	bytes=4470	paths=25	parent_paths=25	manifest=same	OK
+e08	commit=906c105f8	sha256=ok	bytes=1419407	paths=5104	parent_paths=5104	manifest=same	OK
+e11	commit=906c105f8	sha256=ok	bytes=87116	paths=90	parent_paths=90	manifest=same	OK
+e15	commit=906c105f8	sha256=ok	bytes=6678	paths=55	parent_paths=55	manifest=same	OK
+e17	commit=906c105f8	sha256=ok	bytes=635234	paths=3138	parent_paths=3138	manifest=same	OK
+e31	commit=906c105f8	sha256=ok	bytes=278658	paths=41	parent_paths=41	manifest=same	OK
+e32	commit=906c105f8	sha256=ok	bytes=169708	paths=200	parent_paths=200	manifest=same	OK
+e39	commit=906c105f8	sha256=ok	bytes=5577	paths=48	parent_paths=48	manifest=same	OK
+e42	commit=906c105f8	sha256=ok	bytes=102585	paths=368	parent_paths=368	manifest=same	OK
+e44	commit=906c105f8	sha256=ok	bytes=336021	paths=1116	parent_paths=1116	manifest=same	OK
+e47	commit=906c105f8	sha256=ok	bytes=36046	paths=164	parent_paths=164	manifest=same	OK
+e48	commit=906c105f8	sha256=ok	bytes=123036	paths=678	parent_paths=678	manifest=same	OK
+e49	commit=906c105f8	sha256=ok	bytes=68704	paths=332	parent_paths=332	manifest=same	OK
+e50	commit=906c105f8	sha256=ok	bytes=245485	paths=934	parent_paths=934	manifest=same	OK
+e51	commit=906c105f8	sha256=ok	bytes=117080	paths=392	parent_paths=392	manifest=same	OK
+e52	commit=906c105f8	sha256=ok	bytes=437260	paths=222	parent_paths=222	manifest=same	OK
+e56	commit=906c105f8	sha256=ok	bytes=50695	paths=167	parent_paths=167	manifest=same	OK
+e57	commit=906c105f8	sha256=ok	bytes=77474	paths=234	parent_paths=234	manifest=same	OK
+e58	commit=906c105f8	sha256=ok	bytes=12229	paths=60	parent_paths=60	manifest=same	OK
+e64	commit=906c105f8	sha256=ok	bytes=21483	paths=85	parent_paths=85	manifest=same	OK
+recorded history: OK 23 archives
+recorded history self-test: OK (2 cases)

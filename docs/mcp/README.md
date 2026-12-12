@@ -1,5 +1,9 @@
 # MCP server: setup and reference
 
+What this is: the setup and reference page for the two local MCP servers that let an assistant program call
+MidiGenesis tools.
+How to run it: build the Release preset, then add the server to your MCP host as shown in the setup section below.
+
 MidiGenesis ships two local MCP servers. An MCP host such as Claude Code or Claude Desktop starts them and calls their
 musical tools; MidiGenesis itself contacts no model through them.
 
@@ -19,7 +23,7 @@ usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.wr
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->80 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->83 tools (counted from its own `tools/list` answer by the
 documentation checker). Every tool, with its capabilities and side-effect class, is in the [tool catalog](tool-catalog.md).
 
 ## Set up

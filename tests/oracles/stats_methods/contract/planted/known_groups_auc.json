@@ -1,0 +1,56 @@
+{
+ "method": "known_groups_estimate",
+ "planted_field": "three_songs.auc",
+ "cases": [
+  {
+   "name": "three_songs",
+   "args": {
+    "songs": [
+     [
+      [
+       3,
+       5
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      [
+       7
+      ],
+      [
+       4,
+       5
+      ]
+     ],
+     [
+      [
+       9,
+       6
+      ],
+      [
+       6
+      ]
+     ]
+    ]
+   },
+   "expect": {
+    "auc": 0.76,
+    "cliffs_delta": 0.6,
+    "n_units": 10,
+    "n_high": 5,
+    "n_low": 5
+   },
+   "tol": {
+    "auc": "rel:1e-12",
+    "cliffs_delta": "rel:1e-12",
+    "n_units": "exact",
+    "n_high": "exact",
+    "n_low": "exact"
+   },
+   "working": "pooled high 3,5,7,9,6 and low 1,2,4,5,6: wins 3:2, 5:3 + tie, 7:5, 9:5, 6:4 + tie = 19 wins, 2 ties, 4 losses of 25; auc (19 + 1) / 25 = 0.8; delta (19 - 4) / 25 = 0.6"
+  }
+ ]
+}

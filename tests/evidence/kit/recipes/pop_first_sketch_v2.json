@@ -1,0 +1,67 @@
+{
+  "description": "Short verse-chorus pop sketch over the pop preset's engines: backbeat drums, root-fifth bass, broken piano chords, a pad that joins in the louder sections and a repeated hook melody. Technical combination only; no listening claim. Version 2 plays the bass in octaves.",
+  "form": "intro:4,verse:8,chorus:8,outro:4",
+  "id": "pop_first_sketch",
+  "key": {
+    "scale": "major",
+    "tonic": 0
+  },
+  "meter": "4/4",
+  "name": "Pop first sketch",
+  "preset": "pop",
+  "roles": [
+    {
+      "min_energy": 0.3,
+      "role": "drums",
+      "strategy": "drums_rock"
+    },
+    {
+      "instrument": "electric_bass",
+      "min_energy": 0,
+      "range": {
+        "high": 55,
+        "low": 31
+      },
+      "role": "bass",
+      "strategy": "bass_octave"
+    },
+    {
+      "instrument": "acoustic_piano",
+      "min_energy": 0,
+      "range": {
+        "high": 79,
+        "low": 48
+      },
+      "role": "piano",
+      "strategy": "comp_broken"
+    },
+    {
+      "instrument": "synth_pad",
+      "min_energy": 0.45,
+      "range": {
+        "high": 72,
+        "low": 50
+      },
+      "role": "pad",
+      "strategy": "pad_voice_led"
+    },
+    {
+      "instrument": "synth_lead",
+      "min_energy": 0,
+      "range": {
+        "high": 88,
+        "low": 67
+      },
+      "role": "lead",
+      "strategy": "motif_repetition"
+    }
+  ],
+  "schema": "mg.recipe/1",
+  "tempo": {
+    "default": 112,
+    "max": 120,
+    "min": 100
+  },
+  "use_case": "first audible pop sketch: verse and chorus with a repeated hook",
+  "version": 2
+}

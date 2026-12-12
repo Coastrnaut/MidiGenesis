@@ -1,0 +1,5 @@
+# schema mg.timing_excluded/1
+side	label	step	reason
+all	base-1	edit	stale
+all	base-2	edit	failed (exit 2)
+all	base-busy	clean-build	not comparable: a gate was running; 1 test token(s) held

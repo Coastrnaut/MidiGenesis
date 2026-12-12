@@ -1,5 +1,5 @@
 # MG-429 / MG-544 hardware OpenGL check, run by the owner at the PHYSICAL CONSOLE of a machine with a GPU driver
-# (MG-865, R6-289; successor of scripts/owner/gpu-console-check.ps1).
+# (MG-865; successor of scripts/owner/gpu-console-check.ps1).
 #
 #   cmake [-DBUILD_DIR=build/windows-msvc] [-DEVIDENCE_ROOT=.autonomy/evidence] [-DFRAMES=60] [-DBUDGET_FRAMES=120]
 #         [-DBUDGET_RUNS=3] [-DDRY_RUN=ON] -P cmake/owner/gpu_console_check.cmake

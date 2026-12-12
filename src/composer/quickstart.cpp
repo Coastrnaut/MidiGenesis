@@ -6,6 +6,7 @@
 #include <cctype>
 #include <set>
 
+#include "midigenesis/core/file_names.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/workspace/plan_bridge.h"
@@ -29,20 +30,6 @@ bool sameRef(const ai::ProfileReference& a, const ai::ProfileReference& b) {
 bool reservedChar(unsigned char c) {
     return c < 0x20 || c == 0x7F || c == '<' || c == '>' || c == ':' || c == '"' || c == '/' || c == '\\' || c == '|' ||
            c == '?' || c == '*';
-}
-
-// CON, PRN, AUX, NUL, COM1..9, LPT1..9 (and the superscript digit forms), with or without an extension.
-bool reservedDeviceName(std::string_view name) {
-    std::string base = lowerAscii(name.substr(0, name.find('.')));
-    while (!base.empty() && base.back() == ' ') base.pop_back();
-    static const std::set<std::string, std::less<>> fixed = {"con", "prn", "aux", "nul"};
-    if (fixed.count(base)) return true;
-    if (base.size() >= 4 && (base.rfind("com", 0) == 0 || base.rfind("lpt", 0) == 0)) {
-        const std::string rest = base.substr(3);
-        if (rest.size() == 1 && rest[0] >= '1' && rest[0] <= '9') return true;
-        if (rest == "\xC2\xB9" || rest == "\xC2\xB2" || rest == "\xC2\xB3") return true;
-    }
-    return false;
 }
 
 // Truncates to at most `chars` UTF-8 code points.
@@ -141,7 +128,7 @@ std::string proposeFolderName(std::string_view title) {
     s = trimNameEnds(s);
     s = trimNameEnds(truncateChars(s, kMaxFolderChars));
     if (s.empty()) return kUntitledFolder;
-    if (reservedDeviceName(s)) {
+    if (mg::isReservedDeviceName(s)) {
         const auto dot = s.find('.');
         const std::string stem = dot == std::string::npos ? s : s.substr(0, dot);
         const std::string ext = dot == std::string::npos ? std::string() : s.substr(dot);
@@ -178,12 +165,12 @@ LocationCheck checkLocation(std::string_view parent, std::string_view folder, co
         for (unsigned char ch : c.folder) bad = bad || reservedChar(ch);
         if (bad || c.folder.back() == ' ' || c.folder.back() == '.')
             problem("composer.location.chars", "The folder name contains characters Windows cannot use, or ends with a space or a period.");
-        else if (reservedDeviceName(c.folder))
+        else if (mg::isReservedDeviceName(c.folder))
             problem("composer.location.reserved", "'" + c.folder + "' is a name Windows reserves for devices.");
     }
     for (std::size_t i = drive ? 1 : (unc ? 0 : 0); i < comps.size(); ++i) {
         if (drive && i == 0) continue;
-        if (reservedDeviceName(comps[i]) && comps[i] != "." && comps[i] != "..") {
+        if (mg::isReservedDeviceName(comps[i]) && comps[i] != "." && comps[i] != "..") {
             problem("composer.location.reserved", "The location contains '" + comps[i] + "', a name Windows reserves for devices.");
             break;
         }

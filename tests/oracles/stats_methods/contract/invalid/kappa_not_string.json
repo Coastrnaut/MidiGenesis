@@ -1,0 +1,20 @@
+{
+ "method": "cohen_kappa",
+ "expect_exit": 5,
+ "expect_field": "rater1[1]",
+ "cases": [
+  {
+   "name": "rater_number",
+   "args": {
+    "rater1": [
+     "a",
+     1
+    ],
+    "rater2": [
+     "a",
+     "b"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+stem Drums first 0 end 9120
+stem Bass first 0 end 9120
+stem Keys first 0 end 9120
+stem Lead first 0 end 9120
+meter tick 0 bar 1 7/8
+meter tick 3360 bar 3 4/4
+tempo tick 0 bar 1 us 500000
+tempo tick 3360 bar 3 us 666667
+note Keys 64 2400

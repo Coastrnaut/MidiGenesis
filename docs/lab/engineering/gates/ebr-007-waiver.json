@@ -1,0 +1,12 @@
+{
+  "schema": "mg-gate-waiver/1",
+  "gate": "until-fresh-evidence-build-record",
+  "gate_feature": "MG-1000",
+  "tests": ["governance.r6_evidence_build_record"],
+  "owner_words": "A, waive it until the new record lands",
+  "given": "owner, PM session, 2026-12-11 ~16:05 EST, relayed verbatim to the lead session",
+  "scope": "gates and CI (windows-ci, linux-ci, macos-ci) on main, from G-R8-2 onward, including G-R8-2..G-R8-6 which already ran with g-r8-1-waiver.json",
+  "reason": "EBR-007: build inputs changed after the recorded evidence build; the test is not patched in code",
+  "lead_correction": "the lead passed the one-gate file g-r8-1-waiver.json to G-R8-2..G-R8-6 beyond its G-R8-1 scope; the owner's ruling above covers those gates",
+  "follow_up": "remove this file and the CI exclusion in the commit that lands the fresh evidence-build record"
+}

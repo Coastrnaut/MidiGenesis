@@ -523,12 +523,25 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 c.motifs.push_back(themeMotif(theme, kind, *identity, *material, c.key, tl.ppq()));
             // MG-637: DEVELOPMENT develops every second statement (SEQUENTIAL: each statement a scale step further).
             const std::string* development = nullptr;
+            std::size_t themeIndex = 0;
             if (std::string_view(kind) == "theme")
-                for (const auto& th : doc.themes)
-                    if (th.name == theme && th.development && *th.development != "none") development = &*th.development;
+                for (std::size_t ti = 0; ti < doc.themes.size(); ++ti) {
+                    const auto& th = doc.themes[ti];
+                    if (th.name == theme && th.development && *th.development != "none") { development = &*th.development; themeIndex = ti; }
+                }
             for (Tick pos = s0, statement = 0; pos < s1; ++statement) {
+                int folded = 0;
                 const std::vector<ThemeItem> developed =
-                    development ? developStatement(items, *development, static_cast<int>(statement % 6), c.key) : std::vector<ThemeItem>{};
+                    development ? developStatement(items, *development, static_cast<int>(statement % 6), c.key,
+                                                   options.developmentFoldDiagnostics ? &folded : nullptr)
+                                : std::vector<ThemeItem>{};
+                if (folded > 0) {  // MG-1071: announce octave folding of developed pitches (option only)
+                    note(ds, "mgl.compile.development_fold",
+                         "theme " + theme + " statement " + std::to_string(statement + 1) + ": DEVELOPMENT " + *development + " folded " +
+                             std::to_string(folded) + " pitch(es) by octaves into 0..127",
+                         "/themes/" + std::to_string(themeIndex) + "/development", doc.themes[themeIndex].loc);
+                    ds.back().severity = Severity::Warning;
+                }
                 for (const auto& [pitch, len] : development ? developed : items) {
                     if (pos >= s1) break;
                     if (pitch) {

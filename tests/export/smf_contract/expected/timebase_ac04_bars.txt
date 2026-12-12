@@ -1,0 +1,6 @@
+bar 1 tick 0 us 0
+bar 2 tick 1680 us 1750000
+bar 3 tick 3360 us 3500000
+bar 4 tick 5280 us 6166668
+bar 5 tick 7200 us 8833336
+end tick 9120 us 11500004

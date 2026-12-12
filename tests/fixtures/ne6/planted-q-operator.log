@@ -1,0 +1,2 @@
+time_utc=2026-12-10T00:00:00Z block=core-1 cells_done=1 cells_total=20 pooled_cost_micro_usd=0 stop_class= message=block started
+time_utc=2026-12-10T00:00:01Z block=core-1 cells_done=2 cells_total=20 pooled_cost_micro_usd=0 stop_class= message=run ended Q3=0.75

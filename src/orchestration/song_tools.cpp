@@ -14,7 +14,7 @@
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/coordinator.h"
-#include "specialist_util.h"
+#include "specialists/specialist_util.h"
 
 namespace mg::orch {
 

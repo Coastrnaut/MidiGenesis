@@ -1,0 +1,50 @@
+{
+  "batch": "R8-G1",
+  "mg": "MG-1000, MG-1003, MG-1004",
+  "note": "new Round 8 group G1 checks (MG-1000 freeze-pass and authority-matrix, MG-1003 spec-readers, MG-1004 dispositions and run-honesty), no old tool replaced",
+  "checks": [
+    {
+      "check": "authority-matrix",
+      "tests": [
+        "governance.r8_authority_matrix",
+        "governance.r8_authority_matrix_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    },
+    {
+      "check": "dispositions",
+      "tests": [
+        "governance.r8_dispositions_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    },
+    {
+      "check": "freeze-pass",
+      "tests": [
+        "governance.r8_freeze_pass",
+        "governance.r8_freeze_pass_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    },
+    {
+      "check": "run-honesty",
+      "tests": [
+        "governance.r8_run_honesty_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    },
+    {
+      "check": "spec-readers",
+      "tests": [
+        "governance.r8_spec_readers",
+        "governance.r8_spec_readers_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    }
+  ]
+}

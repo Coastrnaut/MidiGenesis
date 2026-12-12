@@ -1,4 +1,5 @@
 // MG-292 transport counters: passive process-wide counts used to prove that the studio makes no background network.
+// MG-1078: the real_validation transport spy reads deltas of these counts (never resets them).
 #include "midigenesis/qt/transport_counters.h"
 
 #include <atomic>

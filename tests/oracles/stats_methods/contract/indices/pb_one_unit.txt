@@ -1,0 +1,5 @@
+# one unit: every resample is that unit
+mg.stats.indices/1 resamples=3 units=1
+0
+0
+0

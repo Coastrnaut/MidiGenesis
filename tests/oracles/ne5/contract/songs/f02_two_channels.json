@@ -1,0 +1,3 @@
+{"schema": "ne5-song-v1", "song_id": "f02_two_channels", "smf": "../mid/f02_two_channels.mid", "division": 480,
+ "windows": [{"id": "w01", "start_tick": 0, "end_tick": 480}],
+ "role_map": {"Keys": "keys"}}

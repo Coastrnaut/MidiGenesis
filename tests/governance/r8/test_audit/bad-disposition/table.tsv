@@ -1,0 +1,10 @@
+# schema: mg.test_audit/1
+# signoff_required: yes
+# signers: the lead names the reviewers (OD-R8-15); a row is signed by one of them
+audit_id	test	config	platform	registration	properties	wall_s	cpu_s	fingerprint	needs_review	status	assertions	consumers	mutation_group	disposition	signoff
+AUDIT-00001	ai.beta	core	windows	tests/planted.cmake:12	labels=ai;run_serial=false;timeout=120;resource_lock=;processors=1;disabled=false	2.25	unknown	0202020202020202	no	in census	planted assertions	lead gate	none	maybe	lead 2026-12-11
+AUDIT-00002	core.gamma	core	windows	tests/planted.cmake:13	labels=core;run_serial=false;timeout=120;resource_lock=;processors=1;disabled=false	unknown	unknown	0303030303030303	no	in census	planted assertions	lead gate	none	keep	lead 2026-12-11
+AUDIT-00003	governance.alpha	core	windows	tests/planted.cmake:11	labels=governance;run_serial=false;timeout=120;resource_lock=;processors=1;disabled=false	30.5	unknown	0101010101010101	no	in census	planted assertions	lead gate	none	keep	lead 2026-12-11
+AUDIT-00004	ai.beta	release	windows	tests/planted.cmake:15	labels=ai;run_serial=false;timeout=120;resource_lock=;processors=1;disabled=false	2.25	unknown	0505050505050505	no	in census	planted assertions	lead gate	none	keep	lead 2026-12-11
+AUDIT-00005	core.gamma	release	windows	tests/planted.cmake:16	labels=core;run_serial=false;timeout=120;resource_lock=;processors=1;disabled=false	unknown	unknown	0606060606060606	no	in census	planted assertions	lead gate	none	keep	lead 2026-12-11
+AUDIT-00006	governance.alpha	release	windows	tests/planted.cmake:14	labels=governance;run_serial=false;timeout=120;resource_lock=;processors=1;disabled=false	30.5	unknown	0404040404040404	no	in census	planted assertions	lead gate	none	keep	lead 2026-12-11

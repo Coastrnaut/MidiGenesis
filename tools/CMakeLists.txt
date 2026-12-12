@@ -8,4 +8,7 @@ add_subdirectory(musicxml_xsd)
 # in the tooling-portable allowlist).
 add_subdirectory(job_run)
 # MG-906 (Round 7 G1): mg_evidence, the Qt-free, network-free evidence tool (tools/evidence/CMakeLists.txt).
-add_subdirectory(evidence)
+# MG-1013: behind MIDIGENESIS_BUILD_RESEARCH_TOOLS (default ON).
+if(MIDIGENESIS_BUILD_RESEARCH_TOOLS)
+    add_subdirectory(evidence)
+endif()

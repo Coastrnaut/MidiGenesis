@@ -1,0 +1,39 @@
+{
+ "note": "MG-1017 hand-written golden of the recount hand dataset (fixtures/recount), computed by hand from the rule in tools/evidence/sources/rule-v1.json; the test compares each member below with the result of mg_evidence sources check --paper-dir fixtures/recount (no --pdf-dir)",
+ "keys": {
+  "status": "pass",
+  "counts": {"ok": 2},
+  "identifiers": [
+   {"kind": "doi", "id": "10.1000/w1", "lines": [3], "status": "ok"},
+   {"kind": "key", "id": "W1", "lines": [3], "status": "ok"}
+  ]
+ },
+ "recount": {
+  "status": "pass",
+  "recomputed": {"links_total": 9, "contrary_entries": 1, "counted_links": 3,
+                 "verdicts": {"contrary": 1, "counted": 3, "not_counted": 2, "partial": 2, "rejected": 1, "unreviewed": 1}},
+  "recorded": {"links_total": 9, "contrary_entries": 1, "counted_links": 3,
+               "verdicts": {"contrary": 1, "counted": 3, "not_counted": 2, "partial": 2, "rejected": 1, "unreviewed": 1}},
+  "sources_md_counted": 3,
+  "differences": [],
+  "per_reason": {"C01-R1": 1, "C01-R2": 1, "C02-R1": 1},
+  "provenance_gated": {"counted": 2, "evidence_register_verified_links": 2, "match": true},
+  "orphan_reviews": [{"reason": "C02-R1", "work_key": "doi:10.1000/orphan"}]
+ },
+ "cache": {"status": "absent", "counts": {"not-cached": 9}, "records": []},
+ "claims": [
+  {"claim": "C01", "reason": "C01-R1", "work_key": "doi:10.1000/w1", "status": "ok"},
+  {"claim": "C01", "reason": "C01-R1", "work_key": "doi:10.1000/w2", "status": "ok"},
+  {"claim": "C01", "reason": "C01-R1", "work_key": "doi:10.1000/w3", "status": "ok"},
+  {"claim": "C01", "reason": "C01-R2", "work_key": "doi:10.1000/w4", "status": "ok"},
+  {"claim": "C01", "reason": "C01-R2", "work_key": "doi:10.1000/w5", "status": "ok"},
+  {"claim": "C01", "reason": "C01-R2", "work_key": "doi:10.1000/w6", "status": "provenance-ungated"},
+  {"claim": "C02", "reason": "C02-R1", "work_key": "doi:10.1000/w8", "status": "ok"},
+  {"claim": "C02", "reason": "C02-R1", "work_key": "doi:10.1000/w9", "status": "ok"}
+ ],
+ "limitations": [
+  {"claim": "C01", "status": "no-limitation-stated"},
+  {"claim": "C02", "status": "stated", "text": "Holds for the synthetic fixture only."}
+ ],
+ "outcome": "pass"
+}

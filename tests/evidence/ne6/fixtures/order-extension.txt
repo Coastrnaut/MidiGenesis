@@ -1,0 +1,11 @@
+# mg.ne6_order/1 stream=extension
+1 brief_extension_01 AB
+2 brief_extension_02 BA
+3 brief_extension_03 AB
+4 brief_extension_04 BA
+5 brief_extension_05 AB
+6 brief_extension_06 BA
+7 brief_extension_07 AB
+8 brief_extension_08 BA
+9 brief_extension_09 AB
+10 brief_extension_10 BA

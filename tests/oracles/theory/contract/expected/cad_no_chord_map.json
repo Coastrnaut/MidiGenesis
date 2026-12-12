@@ -1,0 +1,21 @@
+{
+ "working": "no chord map: the three tonal rules are not applicable, reason no_chord_map",
+ "absent": [
+  "cad.type"
+ ],
+ "not_applicable": [
+  {
+   "rule_id": "cad.type",
+   "reason": "no_chord_map"
+  },
+  {
+   "rule_id": "vl.unresolved_leading_tone",
+   "reason": "no_chord_map"
+  },
+  {
+   "rule_id": "vl.unresolved_seventh",
+   "reason": "no_chord_map"
+  }
+ ],
+ "tol": {}
+}

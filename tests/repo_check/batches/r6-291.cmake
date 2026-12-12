@@ -21,8 +21,7 @@ function(_mg_r6_291_jobs_test)
         list(APPEND arg_defs "-DMG_RC_ARG${i}=${arg}")
         math(EXPR i "${i} + 1")
     endforeach()
-    add_test(NAME ${JT_NAME}
-        COMMAND ${CMAKE_COMMAND}
+    set(_cmd ${CMAKE_COMMAND}
             "-DMG_RC_EXE=$<TARGET_FILE:mg_repo_check>"
             "-DMG_RC_CHECK=${JT_CHECK}"
             "-DMG_RC_ROOT=${PROJECT_SOURCE_DIR}"
@@ -30,6 +29,11 @@ function(_mg_r6_291_jobs_test)
             "-DMG_RC_ARGC=${i}"
             ${arg_defs}
             -P "${CMAKE_CURRENT_SOURCE_DIR}/repo_check/drivers/r6-277-jobs.cmake")
+    # MG-1199: a temp_leak subject runs through the stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+    if(COMMAND mg_test_stamp_command)
+        mg_test_stamp_command(${JT_NAME} _cmd ${_cmd})
+    endif()
+    add_test(NAME ${JT_NAME} COMMAND ${_cmd})
     set_tests_properties(${JT_NAME} PROPERTIES TIMEOUT ${JT_TIMEOUT} PASS_REGULAR_EXPRESSION "${JT_PASS_REGULAR_EXPRESSION}")
     set_property(GLOBAL APPEND PROPERTY MG_REPO_CHECK_REGISTRATIONS "${JT_NAME}\t${JT_CHECK}")
 endfunction()

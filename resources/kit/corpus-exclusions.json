@@ -1,0 +1,13 @@
+{
+  "schema": "mg.kit.corpus_exclusions/1",
+  "note": "MG-1046 names a corpus brief may not use (no artist imitation, no copied songs; constitution). Matched case-insensitively as whole words in a brief's text and mood. Data, not code: add names here.",
+  "names": [
+    "The Beatles",
+    "Radiohead",
+    "Daft Punk",
+    "Taylor Swift",
+    "Beyonce",
+    "Bohemian Rhapsody",
+    "Stairway to Heaven"
+  ]
+}

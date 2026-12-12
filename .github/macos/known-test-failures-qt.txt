@@ -6,5 +6,5 @@
 # runs are not listed either. Regenerate after every run; remove a line when its fix lands.
 # Not listed on purpose: test_ws_cli, test_fault_disk_access and test_workspace_archive_import (MAC-RUN-014; the store
 # recovery fix of F6 covers the POSIX seam on Linux and macOS, PM 2026-12-07 23:16: expected to fail on CI until it lands).
-# The libm tests (MAC-TEST-007) pass on CI since the libsystem_m-macos-27 set also lists the runner's macOS 26.7.2.
+# The libm tests (MAC-TEST-007) pass on CI since the libsystem_m-macos-27 set also lists the runners' macOS 26.7.2 and 26.7.3.
 ux.usability_baseline  # MAC-TEST-026 A, PM decision: the recorded expert path E1 opens File with Alt+F, which macOS lacks; measurement tool left unchanged

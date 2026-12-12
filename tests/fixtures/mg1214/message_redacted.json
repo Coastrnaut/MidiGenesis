@@ -1,0 +1,1 @@
+{"id":"msg_synthetic_2","type":"message","role":"assistant","model":"claude-opus-5-5","content":[{"type":"redacted_thinking","data":"ZW5jcnlwdGVkLXN5bnRoZXRpYw=="},{"type":"tool_use","id":"toolu_s2","name":"read_track","input":{"track":"drums"}}],"stop_reason":"tool_use","usage":{"input_tokens":130,"output_tokens":30}}

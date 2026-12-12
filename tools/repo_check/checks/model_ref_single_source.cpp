@@ -11,7 +11,7 @@
 #include <iostream>
 #include <regex>
 
-#include "checks/r6_284_util.h"
+#include "checks/golden_util.h"
 
 namespace mg::repo_check {
 namespace {
@@ -42,7 +42,7 @@ std::string constant(const fs::path& root, const std::string& rel, const std::st
 std::vector<std::string> holders(const fs::path& root, const std::vector<std::string>& files, const std::string& value) {
     std::vector<std::string> out;
     for (const auto& rel : files) {
-        if (!r284::startsWith(rel, "tests/") && !r284::startsWith(rel, "include/") && !r284::startsWith(rel, "src/")) continue;
+        if (!goldenutil::startsWith(rel, "tests/") && !goldenutil::startsWith(rel, "include/") && !goldenutil::startsWith(rel, "src/")) continue;
         const auto text = readText(root / pathFromUtf8(rel));
         if (text && text->find(value) != std::string::npos) out.push_back(rel);
     }
@@ -58,8 +58,8 @@ std::pair<std::vector<std::string>, std::vector<std::string>> singleSource(const
 
 void realTree(const fs::path& root, const std::vector<std::string>& files) {
     const auto [model, schema] = singleSource(root, files);
-    check(model == std::vector<std::string>{kExamples}, "model reference hash copied: " + r284::reprList(model));
-    check(schema == std::vector<std::string>{kSchema}, "schema hash copied: " + r284::reprList(schema));
+    check(model == std::vector<std::string>{kExamples}, "model reference hash copied: " + goldenutil::reprList(model));
+    check(schema == std::vector<std::string>{kSchema}, "schema hash copied: " + goldenutil::reprList(schema));
     for (const auto& rel : kGoldens) {
         const std::string text = readText(root / pathFromUtf8(rel)).value_or("");
         check(text.find("@MODEL_REF_SHA@") != std::string::npos && text.find("@SCHEMA_SHA@") != std::string::npos,
@@ -87,7 +87,7 @@ void planted(const fs::path& source) {
     const std::string now(64, 'e');
     const auto mustChange = holders(sub, walkFiles(sub), old);
     check(mustChange == std::vector<std::string>{kExamples},
-          "a model-reference edit must touch exactly 1 file, would touch " + r284::reprList(mustChange));
+          "a model-reference edit must touch exactly 1 file, would touch " + goldenutil::reprList(mustChange));
     std::string ex = readText(sub / pathFromUtf8(kExamples)).value_or("");
     for (std::size_t p; (p = ex.find(old)) != std::string::npos;) ex.replace(p, old.size(), now);
     writeText(sub / pathFromUtf8(kExamples), ex);
@@ -96,13 +96,13 @@ void planted(const fs::path& source) {
     t.write("tests/fixtures/copy.json", "{\"model_reference_sha256\": \"" + now + "\"}\n");
     const auto found = singleSource(sub, walkFiles(sub)).first;
     check(found == std::vector<std::string>{kExamples, "tests/fixtures/copy.json"},
-          "the planted copy must be detected and named: " + r284::reprList(found));
+          "the planted copy must be detected and named: " + goldenutil::reprList(found));
 }
 
 int run(const Context& ctx) {
     try {
         realTree(ctx.root, listFiles(ctx.root, ctx.files));
-        if (r284::flag(ctx.args, "--with-planted")) planted(ctx.root);
+        if (goldenutil::flag(ctx.args, "--with-planted")) planted(ctx.root);
     } catch (const Failure& f) {
         std::cout << kName << ": FAIL " << f.text << "\n";
         return kExitDefects;

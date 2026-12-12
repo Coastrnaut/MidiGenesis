@@ -1,8 +1,9 @@
 # MG-898 governance.r7_stats_no_std_distributions (round7-plan.md section 3, determinism criterion 3): the stats.py C++
 # port resamples only with its own specified generators (mg::RandomStream and the random.Random port), never with a
 # standard-library distribution, engine or shuffle whose output is implementation-defined. Scans
-# src/analysis/experiment_stats* and include/midigenesis/analysis/experiment_stats* under ROOT, then a planted copy with
-# std::normal_distribution under WORK, which must be reported (file and line). Exit code and the OK line decide.
+# src/analysis/stats/experiment_stats* (MG-1029 capability folder) and include/midigenesis/analysis/experiment_stats*
+# under ROOT, then a planted copy with std::normal_distribution under WORK, which must be reported (file and line).
+# Exit code and the OK line decide.
 #   cmake -DROOT=<source tree> -DWORK=<scratch dir> -P no_std_distributions.cmake
 cmake_minimum_required(VERSION 3.25)
 foreach(_v ROOT WORK)
@@ -15,7 +16,7 @@ set(_pattern "std::[a-z_]+_distribution|std::(mt19937|mt19937_64|minstd_rand0?|r
 
 # Prints one line per finding and returns their count in out_var.
 function(scan out_var base)
-    file(GLOB _files "${base}/src/analysis/experiment_stats*" "${base}/include/midigenesis/analysis/experiment_stats*")
+    file(GLOB _files "${base}/src/analysis/stats/experiment_stats*" "${base}/include/midigenesis/analysis/experiment_stats*")
     set(_n 0)
     foreach(_f IN LISTS _files)
         file(STRINGS "${_f}" _lines)
@@ -44,8 +45,8 @@ endif()
 
 # planted case: one file with a standard-library distribution must be reported
 file(REMOVE_RECURSE "${WORK}")
-file(MAKE_DIRECTORY "${WORK}/src/analysis")
-file(WRITE "${WORK}/src/analysis/experiment_stats_planted.cpp"
+file(MAKE_DIRECTORY "${WORK}/src/analysis/stats")
+file(WRITE "${WORK}/src/analysis/stats/experiment_stats_planted.cpp"
      "#include <random>\nstd::mt19937_64 engine(1);\ndouble draw() { std::normal_distribution<double> d(0.0, 1.0); return d(engine); }\n")
 scan(_planted "${WORK}")
 if(NOT _planted GREATER 0)

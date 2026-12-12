@@ -1,0 +1,27 @@
+{
+ "working": "the estimate reads only the notes: S plays the E major scale (E 3 beats, F# G# A B C# D# 1 each) over a bass E2 (4 beats) and B2 (4 beats), all pitch classes of E major; the declared key D minor and the chord map V -> i are used only by the tonal rules, so cad.type carries evidence.key D minor while key.estimate (notes only, section 12) is E major",
+ "findings": [
+  {
+   "rule_id": "cad.type",
+   "tick": 1920,
+   "voices": [
+    "S",
+    "B"
+   ],
+   "evidence": {
+    "key": {
+     "tonic_pc": 2,
+     "mode": "minor"
+    }
+   }
+  }
+ ],
+ "key": {
+  "key": {
+   "tonic_pc": 4,
+   "mode": "major"
+  },
+  "tied": false
+ },
+ "tol": {}
+}

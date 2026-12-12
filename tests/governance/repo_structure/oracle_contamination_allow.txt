@@ -1,0 +1,4 @@
+# MG-1026 governance.r8_oracle_contamination exception list: <file> <oracle path> <reason>. One exception, two entries
+# (the build line and the include of the same independent reader).
+tools/repo_check/CMakeLists.txt tests/oracles/fileformat/smf.cpp MG-862 independent DAW-report MIDI reader
+tools/repo_check/checks/daw_reports.cpp tests/oracles/fileformat/smf.h MG-862 independent DAW-report MIDI reader

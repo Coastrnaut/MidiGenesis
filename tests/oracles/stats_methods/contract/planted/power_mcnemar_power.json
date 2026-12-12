@@ -1,0 +1,23 @@
+{
+ "method": "power_mcnemar",
+ "planted_field": "n6_greater_default.power",
+ "cases": [
+  {
+   "name": "n6_greater_default",
+   "args": {
+    "n": 6,
+    "p_b": 0.5,
+    "p_c": 0.25
+   },
+   "expect": {
+    "power": 0.0703125,
+    "n": 6
+   },
+   "tol": {
+    "power": "rel:1e-12",
+    "n": "exact"
+   },
+   "working": "alternative greater, alpha 0.05: P(X >= B | B + C, 1/2) <= 0.05 only at (5,0) = 1/32 and (6,0) = 1/64 ((4,0) = 1/16, (5,1) = 7/64 do not); power = 6 (1/2)^5 (1/4) + (1/2)^6 = 3/64 + 1/64 = 1/16"
+  }
+ ]
+}

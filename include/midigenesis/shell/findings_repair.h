@@ -1,0 +1,43 @@
+#pragma once
+// MG-1057 (Round 8 F13-b): a repair of one finding is refused inside protected scope. A finding that carries a repair
+// preview (extra "repair": {kind "set_end", note_id, end_tick, text}; MG-1055 note.hanging) is applied to a copy of the
+// song; the copy is checked with the workspace's lock rule (orch::lockViolations: note, track, chord, section and
+// region locks, no exemptions) and with an event diff that allows only the finding's notes and only the field the
+// preview names. The input song is never modified; committing a repaired copy is the caller's choice.
+// Refusal order: repair.unavailable (no preview) -> repair.no_target (note id not in the song) -> copy built ->
+// repair.no_change -> repair.locked -> repair.outside_scope. Deterministic, offline, Qt-free.
+// Contract: specs/1057-mg-1057-repair-inside-protected-scope-refused/contracts/findings-repair.md.
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "midigenesis/analysis/findings.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/score.h"
+
+namespace mg::shell {
+
+// Lowercase sha256 hex of the compact canonical song JSON (toJson(c).dump()).
+std::string songHash(const Composition& c);
+
+struct RepairResult {
+    std::string status;                       // repaired | refused
+    std::string code;                         // "" | repair.locked | repair.outside_scope | repair.no_target |
+                                              // repair.unavailable | repair.no_change
+    std::vector<std::string> violatedLocks;   // sorted lock keys (repair.locked)
+    std::string scopeChange;                  // what would have to change for the repair to be allowed
+    std::string message;
+    std::string originalHash;
+    std::string repairedHash;                 // empty on refusal
+    std::string diff;                         // "note 17: end 3840 -> 1440"
+    std::optional<Composition> repaired;
+};
+
+RepairResult requestRepair(const Composition& song, const analysis::Finding& finding);
+// Scope and lock check of a caller-made copy against the finding (no preview needed for the note scope; the preview,
+// when present, names the only field that may change, else only the finding's notes may differ at all).
+RepairResult checkRepairScope(const Composition& original, const Composition& proposed, const analysis::Finding& finding);
+// {status, code, violated_locks, scope_change, message, original_hash, repaired_hash, diff}
+Json toJson(const RepairResult& r);
+
+}  // namespace mg::shell

@@ -35,6 +35,7 @@ struct AssistantChoice {
     bool stemMetadata = true;
     bool audioPreviews = false;
     std::string name;  // empty = the song title ("Untitled" when empty); always made file-safe
+    std::string failAfterFile;  // MG-1077 test hook, passed to ProductionOptions::failAfterFile; empty = off
 };
 
 struct AssistantFile {

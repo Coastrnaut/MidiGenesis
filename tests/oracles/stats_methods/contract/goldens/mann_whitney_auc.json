@@ -1,0 +1,102 @@
+{
+ "method": "mann_whitney_auc",
+ "cases": [
+  {
+   "name": "groups_0_mg721",
+   "args": {
+    "high": [
+     3,
+     5,
+     7,
+     9
+    ],
+    "low": [
+     1,
+     4,
+     5,
+     6,
+     2
+    ]
+   },
+   "expect": {
+    "auc": 0.775,
+    "n_high": 4,
+    "n_low": 5
+   },
+   "tol": {
+    "auc": "rel:1e-12",
+    "n_high": "exact",
+    "n_low": "exact"
+   },
+   "working": "20 pairs: 15 high > low, 1 tie (5, 5), 4 high < low; AUC = (15 + 1/2) / 20 = 31/40 = 0.775"
+  },
+  {
+   "name": "groups_1_ties_mg721",
+   "args": {
+    "high": [
+     1.0,
+     1.0,
+     2.0
+    ],
+    "low": [
+     1.0,
+     1.0,
+     0.5
+    ]
+   },
+   "expect": {
+    "auc": 0.7777777777777778,
+    "n_high": 3,
+    "n_low": 3
+   },
+   "tol": {
+    "auc": "rel:1e-12",
+    "n_high": "exact",
+    "n_low": "exact"
+   },
+   "working": "9 pairs: 5 greater, 4 ties, 0 less; AUC = (5 + 2) / 9 = 7/9"
+  },
+  {
+   "name": "separated_low",
+   "args": {
+    "high": [
+     1,
+     2
+    ],
+    "low": [
+     3,
+     4,
+     5
+    ]
+   },
+   "expect": {
+    "auc": 0.0,
+    "n_high": 2,
+    "n_low": 3
+   },
+   "tol": {
+    "auc": "rel:1e-12",
+    "n_high": "exact",
+    "n_low": "exact"
+   },
+   "working": "every high below every low: 0/6"
+  },
+  {
+   "name": "empty_low",
+   "args": {
+    "high": [
+     1,
+     2
+    ],
+    "low": []
+   },
+   "expect": {
+    "auc": null
+   },
+   "tol": {
+    "auc": "exact"
+   },
+   "working": "no pairs: undefined (null)"
+  }
+ ]
+}

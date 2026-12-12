@@ -1,7 +1,9 @@
 // Compare dock of the Studio 2.0 shell. See compare_dock.h.
 #include "compare_dock.h"
 
+#include <QComboBox>
 #include <QHBoxLayout>
+#include <QSignalBlocker>
 #include <QLabel>
 #include <QPushButton>
 #include <QShortcut>
@@ -13,6 +15,7 @@
 #include "accessible_naming.h"
 #include "candidate_annotation_panel.h"
 #include "candidate_browser_panel.h"
+#include "candidate_decisions_panel.h"
 #include "candidate_diff_panel.h"
 #include "compare_metrics_panel.h"
 #include "composer_tabs.h"
@@ -87,6 +90,16 @@ CompareDock::CompareDock(WorkspaceSource workspace, qt::TransportService* transp
     decisions_->setAccessibleName(tr("Open the candidate decisions window"));
     decisions_->setAccessibleDescription(tr("Keep, accept a part of, reject, restore or export a candidate (Edit > Candidate decisions...)"));
     row->addWidget(decisions_);
+    auto* sideLabel = new QLabel(tr("Side A:"), this);
+    sideAChoice_ = new QComboBox(this);
+    sideAChoice_->setObjectName(QStringLiteral("compareSideA"));
+    sideAChoice_->setAccessibleName(tr("Side A of the A/B comparison"));
+    sideAChoice_->setAccessibleDescription(tr("The base version, or another candidate of the same task; side B is the opened candidate"));
+    sideAChoice_->addItem(tr("base version"), QString());
+    sideAChoice_->setEnabled(false);
+    sideLabel->setBuddy(sideAChoice_);
+    row->addWidget(sideLabel);
+    row->addWidget(sideAChoice_);
     row->addStretch(1);
     root->addLayout(row);
     status_ = new QLabel(tr("Open a candidate in the Candidates tab to compare it with its base version."), this);
@@ -95,6 +108,7 @@ CompareDock::CompareDock(WorkspaceSource workspace, qt::TransportService* transp
     status_->setWordWrap(true);
     root->addWidget(status_);
     connect(decisions_, &QPushButton::clicked, this, [this] { emit decisionsRequested(); });
+    connect(sideAChoice_, qOverload<int>(&QComboBox::activated), this, [this](int i) { (void)setSideA(sideAChoice_->itemData(i).toString()); });
     exposeLabelTextTree(this);
 }
 
@@ -146,12 +160,90 @@ bool CompareDock::openCandidate(const QString& recordHash) {
     // MG-500: A = the base version, B = the candidate; identical instruments and mix, through the single transport.
     const QString idA = tr("base version %1").arg(q(c.value().record.baseRevision.str()));
     const QString idB = tr("candidate %1").arg(recordHash.left(16));
+    sideA_.clear();
+    ab_->setSideLabels(tr("base version"), tr("candidate %1").arg(recordHash.left(16)));
     auto st = ab_->load(base.value().envelope.score, c.value().envelope.score, exporter::PreviewMix{}, idA, idB);
     if (st.ok()) shown << tr("A/B (A = base, B = candidate)");
-    setStatus(st.ok() ? tr("Candidate %1 opened: %2. Nothing was changed.").arg(recordHash.left(16), shown.join(QStringLiteral(", ")))
-                      : tr("Candidate %1 opened: %2. A/B is not available: %3.")
-                            .arg(recordHash.left(16), shown.join(QStringLiteral(", ")), q(st.error().message)));
+    fillSideAChoices();
+    // MG-1073: a duplicate of an earlier candidate of the same task and base version is named.
+    QString same;
+    if (auto earlier = earlierSameNotes(*song, c.value().record, recordHash.toStdString()))
+        same = tr(" It has the same notes as candidate %1.").arg(q(earlier->recordHash).left(16));
+    setStatus((st.ok() ? tr("Candidate %1 opened: %2. Nothing was changed.").arg(recordHash.left(16), shown.join(QStringLiteral(", ")))
+                       : tr("Candidate %1 opened: %2. A/B is not available: %3.")
+                             .arg(recordHash.left(16), shown.join(QStringLiteral(", ")), q(st.error().message))) +
+              same);
     return true;
+}
+
+void CompareDock::fillSideAChoices() {
+    const QSignalBlocker block(sideAChoice_);
+    sideAChoice_->clear();
+    sideAChoice_->addItem(tr("base version"), QString());
+    ws::WorkspaceService* song = workspace_ ? workspace_() : nullptr;
+    if (song && !current_.isEmpty()) {
+        if (auto c = orch::loadCandidate(*song, current_.toStdString()); c.ok()) {
+            if (auto listed = orch::listCandidates(*song, c.value().record.task); listed.ok())
+                for (const auto& other : listed.value())
+                    if (q(other.recordHash) != current_) sideAChoice_->addItem(tr("candidate %1").arg(q(other.recordHash).left(16)), q(other.recordHash));
+        }
+    }
+    const int i = sideAChoice_->findData(sideA_);
+    sideAChoice_->setCurrentIndex(i < 0 ? 0 : i);
+    sideAChoice_->setEnabled(sideAChoice_->count() > 1);
+}
+
+bool CompareDock::setSideA(const QString& recordHashOrEmpty) {
+    ws::WorkspaceService* song = workspace_ ? workspace_() : nullptr;
+    if (!song || current_.isEmpty()) {
+        setStatus(tr("Open a candidate first; side A was not changed."));
+        return false;
+    }
+    auto b = orch::loadCandidate(*song, current_.toStdString());
+    if (!b.ok()) {
+        setStatus(tr("The opened candidate could not be read: %1. Side A was not changed.").arg(q(b.error().message)));
+        return false;
+    }
+    Composition aScore;
+    QString idA, labelA;
+    if (recordHashOrEmpty.isEmpty()) {
+        auto base = song->snapshotAt(b.value().record.baseRevision.str());
+        if (!base.ok()) {
+            setStatus(tr("The base version could not be read: %1. Side A was not changed.").arg(q(base.error().message)));
+            return false;
+        }
+        aScore = base.value().envelope.score;
+        idA = tr("base version %1").arg(q(b.value().record.baseRevision.str()));
+        labelA = tr("base version");
+    } else {
+        if (recordHashOrEmpty == current_) {
+            setStatus(tr("Side A must be another version than side B; side A was not changed."));
+            return false;
+        }
+        auto a = orch::loadCandidate(*song, recordHashOrEmpty.toStdString());
+        if (!a.ok() || a.value().record.task != b.value().record.task) {
+            setStatus(tr("Side A must be a stored candidate of the same task; side A was not changed."));
+            return false;
+        }
+        aScore = a.value().envelope.score;
+        idA = tr("candidate %1").arg(recordHashOrEmpty.left(16));
+        labelA = idA;
+    }
+    const QString labelB = tr("candidate %1").arg(current_.left(16));
+    ab_->setSideLabels(labelA, labelB);
+    auto st = ab_->load(aScore, b.value().envelope.score, exporter::PreviewMix{}, idA, labelB);
+    if (!st.ok()) {
+        setStatus(tr("A/B is not available: %1.").arg(q(st.error().message)));
+        return false;
+    }
+    sideA_ = recordHashOrEmpty;
+    fillSideAChoices();
+    setStatus(tr("A/B loaded: %1. Nothing was changed.").arg(sideLabelText()));
+    return true;
+}
+
+QString CompareDock::sideLabelText() const {
+    return tr("A = %1, B = %2").arg(ab_->sideLabel(exporter::AbSide::A), ab_->sideLabel(exporter::AbSide::B));
 }
 
 QString CompareDock::statusText() const { return status_->text(); }

@@ -2,12 +2,15 @@
 #include "midigenesis/shell/inspector.h"
 
 #include <algorithm>
+#include <cmath>
+#include <utility>
 #include <set>
 
 #include "midigenesis/arrange/region_locks.h"
 #include "midigenesis/arrange/track_ops.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/export/production_midi.h"
+#include "midigenesis/midi/smf.h"
 #include "midigenesis/pianoroll/gesture.h"
 
 namespace mg::shell {
@@ -320,6 +323,218 @@ std::string inspectorEditLabel(const InspectorEdit& e) {
         case InspectorEditKind::UnlockTrack: return "Unlock track";
     }
     return "Inspector edit";
+}
+
+// ---------------- MG-1055 inspector findings ----------------
+namespace {
+
+using analysis::Finding;
+using analysis::FindingSeverity;
+using analysis::FindingStatus;
+
+Tick lastNoteEnd(const Composition& c) {
+    Tick e = 0;
+    for (const auto& t : c.tracks)
+        for (const auto& n : t.notes) e = std::max(e, n.end());
+    return e;
+}
+
+bool clashTrack(const Track& t) { return t.role != TrackRole::Drums && t.role != TrackRole::Percussion && t.channel != kPercussionChannel; }
+
+Finding inspectorFinding(std::string code, FindingSeverity sev, FindingStatus st, analysis::FindingLocation loc, std::string actual, std::string message) {
+    Finding f;
+    f.code = std::move(code);
+    f.severity = sev;
+    f.status = st;
+    f.actual = std::move(actual);
+    f.evidence = "notes";
+    f.location = std::move(loc);
+    f.message = std::move(message);
+    return f;
+}
+
+void hangingNotes(const Composition& c, const midi::ImportReport* report, std::vector<Finding>& out) {
+    if (!report) {
+        Finding f = inspectorFinding("note.hanging", FindingSeverity::Hard, FindingStatus::NotEstimable, analysis::locateNotes(c, -1, {}, 0, 0),
+                                     "no import report", "hanging notes are not estimable: the song carries no MIDI import report");
+        f.requested = "every note-on closed by a note-off";
+        f.evidence = "metadata";
+        f.extra["reason"] = Json("no_import_report");
+        out.push_back(std::move(f));
+        return;
+    }
+    std::vector<Finding> found;
+    for (const auto& w : report->warnings) {
+        if (w.code != "import.dangling_note_on" || w.tick < 0) continue;
+        int ti = -1;
+        const Note* hit = nullptr;
+        int matches = 0;
+        for (std::size_t i = 0; i < c.tracks.size(); ++i) {
+            Tick end = 0;
+            for (const auto& n : c.tracks[i].notes) end = std::max(end, n.end());
+            for (const auto& n : c.tracks[i].notes)
+                if (n.start == w.tick && n.end() == end) {
+                    ++matches;
+                    hit = &n;
+                    ti = static_cast<int>(i);
+                }
+        }
+        if (matches != 1) {
+            Finding f = inspectorFinding("note.hanging", FindingSeverity::Hard, FindingStatus::Violated,
+                                         analysis::locateNotes(c, -1, {}, w.tick, std::max(w.tick, lastNoteEnd(c))), "note-on without note-off",
+                                         "a note-on at tick " + std::to_string(w.tick) + " had no note-off; it was closed at the end of its track");
+            f.requested = "every note-on closed by a note-off";
+            f.evidence = "metadata";
+            f.extra["smf_track"] = Json(w.track);
+            found.push_back(std::move(f));
+            continue;
+        }
+        const Track& t = c.tracks[static_cast<std::size_t>(ti)];
+        Tick proposed = -1;
+        for (const auto& n : t.notes)
+            if (n.pitch == hit->pitch && n.start > hit->start && (proposed < 0 || n.start < proposed)) proposed = n.start;
+        std::string rule = "next_onset_same_pitch";
+        if (proposed < 0) {
+            proposed = hit->start + c.timeMap.ticksPerBeat(c.timeMap.tickToBar(hit->start).bar);
+            rule = "one_beat";
+        }
+        Finding f = inspectorFinding("note.hanging", FindingSeverity::Hard, FindingStatus::Violated,
+                                     analysis::locateNotes(c, ti, {hit->id}, hit->start, hit->end()), "note-on without note-off",
+                                     "note " + std::to_string(hit->id) + " had no note-off; the import closed it at tick " + std::to_string(hit->end()));
+        f.requested = "every note-on closed by a note-off";
+        f.extra["smf_track"] = Json(w.track);
+        const std::string text = "end note " + std::to_string(hit->id) + " at tick " + std::to_string(proposed) +
+                                 (rule == "one_beat" ? " (one beat after its start)" : " (the next onset of the same pitch)");
+        f.extra["repair"] = Json(JsonObject{{"kind", Json("set_end")},
+                                            {"note_id", Json(static_cast<std::int64_t>(hit->id))},
+                                            {"from_end", Json(static_cast<std::int64_t>(hit->end()))},
+                                            {"end_tick", Json(static_cast<std::int64_t>(proposed))},
+                                            {"rule", Json(rule)},
+                                            {"text", Json(text)}});
+        found.push_back(std::move(f));
+    }
+    std::stable_sort(found.begin(), found.end(), [](const Finding& a, const Finding& b) {
+        if (a.location.track != b.location.track) return a.location.track < b.location.track;
+        if (a.location.startTick != b.location.startTick) return a.location.startTick < b.location.startTick;
+        const StableId ia = a.location.noteIds.empty() ? 0 : a.location.noteIds.front(), ib = b.location.noteIds.empty() ? 0 : b.location.noteIds.front();
+        return ia < ib;
+    });
+    for (auto& f : found) out.push_back(std::move(f));
+}
+
+using Spans = std::vector<std::pair<Tick, Tick>>;
+
+// Union of the sounding intervals of a track clipped to [s, e), merged and sorted.
+Spans soundingUnion(const Track& t, Tick s, Tick e) {
+    Spans v;
+    for (const auto& n : t.notes) {
+        const Tick a = std::max(s, n.start), b = std::min(e, n.end());
+        if (a < b) v.emplace_back(a, b);
+    }
+    std::sort(v.begin(), v.end());
+    Spans m;
+    for (const auto& x : v) {
+        if (!m.empty() && x.first <= m.back().second) m.back().second = std::max(m.back().second, x.second);
+        else m.push_back(x);
+    }
+    return m;
+}
+
+Spans intersect(const Spans& a, const Spans& b) {
+    Spans out;
+    std::size_t i = 0, j = 0;
+    while (i < a.size() && j < b.size()) {
+        const Tick s = std::max(a[i].first, b[j].first), e = std::min(a[i].second, b[j].second);
+        if (s < e) out.emplace_back(s, e);
+        (a[i].second < b[j].second) ? ++i : ++j;
+    }
+    return out;
+}
+
+bool overlapsAny(const Note& n, const Spans& v) {
+    for (const auto& x : v)
+        if (n.start < x.second && n.end() > x.first) return true;
+    return false;
+}
+
+void registerClashes(const Composition& c, std::vector<Finding>& out) {
+    struct Span { std::string label; Tick s, e; };
+    std::vector<Span> spans;
+    for (const auto& sec : c.sections)
+        if (sec.bars > 0 && sec.startBar >= 0) spans.push_back({sec.label, c.timeMap.barToTick(sec.startBar), c.timeMap.barToTick(sec.startBar + sec.bars)});
+    if (spans.empty() && lastNoteEnd(c) > 0) spans.push_back({"", 0, lastNoteEnd(c)});
+    for (const auto& sp : spans) {
+        if (sp.e <= sp.s) continue;
+        for (std::size_t a = 0; a < c.tracks.size(); ++a) {
+            if (!clashTrack(c.tracks[a])) continue;
+            const Spans ua = soundingUnion(c.tracks[a], sp.s, sp.e);
+            for (std::size_t b = a + 1; b < c.tracks.size(); ++b) {
+                if (!clashTrack(c.tracks[b])) continue;
+                const Spans both = intersect(ua, soundingUnion(c.tracks[b], sp.s, sp.e));
+                Tick shared = 0;
+                for (const auto& x : both) shared += x.second - x.first;
+                const double share = static_cast<double>(shared) / static_cast<double>(sp.e - sp.s);
+                if (both.empty() || share < kClashMinShare) continue;
+                int loA = 128, hiA = -1, loB = 128, hiB = -1;
+                for (const auto& n : c.tracks[a].notes)
+                    if (overlapsAny(n, both)) { loA = std::min(loA, n.pitch); hiA = std::max(hiA, n.pitch); }
+                for (const auto& n : c.tracks[b].notes)
+                    if (overlapsAny(n, both)) { loB = std::min(loB, n.pitch); hiB = std::max(hiB, n.pitch); }
+                const int low = std::max(loA, loB), high = std::min(hiA, hiB), overlap = high - low;
+                if (overlap < kClashMinOverlap) continue;
+                const double shareR = std::round(share * 1e6) / 1e6;
+                analysis::FindingLocation loc = analysis::locateNotes(c, static_cast<int>(a), {}, sp.s, sp.e);
+                if (!sp.label.empty()) loc.section = sp.label;
+                Finding f = inspectorFinding("register.clash", FindingSeverity::Advisory, FindingStatus::Violated, std::move(loc),
+                                             "overlap " + std::to_string(overlap) + " semitones, co-sounding " + std::to_string(static_cast<int>(std::lround(share * 100))) + "%",
+                                             "tracks '" + c.tracks[a].name + "' and '" + c.tracks[b].name + "' share " + std::to_string(overlap) +
+                                                 " semitones (pitches " + std::to_string(low) + ".." + std::to_string(high) + ") while both sound for " +
+                                                 std::to_string(static_cast<int>(std::lround(share * 100))) + "% of " +
+                                                 (sp.label.empty() ? std::string("the song") : "section '" + sp.label + "'") + " (measured, advice)");
+                f.requested = "overlap below " + std::to_string(kClashMinOverlap) + " semitones or co-sounding below 25%";
+                f.extra["tracks"] = Json(JsonArray{Json(static_cast<int>(a)), Json(static_cast<int>(b))});
+                f.extra["overlap_semitones"] = Json(overlap);
+                f.extra["low"] = Json(low);
+                f.extra["high"] = Json(high);
+                f.extra["co_sounding_share"] = Json(shareR);
+                out.push_back(std::move(f));
+            }
+        }
+    }
+}
+
+}  // namespace
+
+std::vector<analysis::Finding> inspectorFindings(const Composition& song, const midi::ImportReport* report) {
+    std::vector<Finding> out;
+    hangingNotes(song, report, out);
+    registerClashes(song, out);
+    return out;
+}
+
+std::vector<analysis::Finding> findingsForSelection(const Composition& song, const std::vector<analysis::Finding>& findings,
+                                                    const InspectorSelection& sel) {
+    std::vector<Finding> out;
+    std::set<StableId> trackIds(sel.tracks.begin(), sel.tracks.end());
+    if (sel.activeTrack != 0) trackIds.insert(sel.activeTrack);
+    for (const auto& f : findings) {
+        bool keep = true;
+        if (!sel.notes.empty()) {
+            keep = std::any_of(f.location.noteIds.begin(), f.location.noteIds.end(),
+                               [&](StableId id) { return std::binary_search(sel.notes.begin(), sel.notes.end(), id); });
+        } else if (sel.range) {
+            const Tick s = f.location.startTick, e = std::max(f.location.endTick, f.location.startTick + 1);
+            keep = s < sel.range->end && e > sel.range->begin;
+        } else if (!trackIds.empty()) {
+            const int t = f.location.track;
+            keep = t < 0 || (static_cast<std::size_t>(t) < song.tracks.size() && trackIds.count(song.tracks[static_cast<std::size_t>(t)].id) > 0);
+        }
+        if (keep) out.push_back(f);
+    }
+    std::stable_sort(out.begin(), out.end(), [](const Finding& a, const Finding& b) {
+        return a.severity == FindingSeverity::Hard && b.severity != FindingSeverity::Hard;
+    });
+    return out;
 }
 
 }  // namespace mg::shell

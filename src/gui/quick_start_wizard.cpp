@@ -2,7 +2,10 @@
 // one checkpoint before planning is requested, and cancelling keeps the typed draft in the per-user settings.
 #include "quick_start_wizard.h"
 
+#include <algorithm>
+
 #include <QCheckBox>
+#include <QDebug>
 #include <QCloseEvent>
 #include <QDir>
 #include <QFileDialog>
@@ -20,6 +23,7 @@
 
 #include "accessible_naming.h"
 #include "brief_panel.h"
+#include "midigenesis/shell/recovery.h"
 #include "midigenesis/composer/prompt_history.h"
 #include "midigenesis/workspace/checkpoint_scheduler.h"
 #include "midigenesis/workspace/plan_bridge.h"
@@ -212,10 +216,34 @@ bool QuickStartWizard::next() {
     auto st = flow_.next(d, registry_, facts(qs(path)));
     keepDraft();
     if (!st.ok()) {
-        status_->setText(qs(st.error().message));
+        const std::string& code = st.error().code;
+        const auto& known = mg::shell::knownRecoveryCodes();
+        const auto cut = code.find_last_of('.');
+        const std::string tail = cut == std::string::npos ? code : code.substr(cut + 1);
+        const bool internal = (code.rfind("composer.brief.", 0) == 0 || code.rfind("composer.quickstart.", 0) == 0) &&
+                              (tail == "json" || tail == "schema" || tail == "stored" || tail == "save" || tail == "state" || tail == "unknown" ||
+                               tail == "verify");
+        if (internal || std::find(known.begin(), known.end(), code) != known.end()) {
+            // MG-1077: brief and title refusals read from the recovery catalogue; the typed draft stays, the field to
+            // fix gets focus, and the code with the full message goes to the tooltip, description and log.
+            const auto m = mg::shell::recoveryMessage(code);
+            const QString text = qs(mg::shell::recoveryText(m));
+            const QString detail = QStringLiteral("%1 (%2: %3)").arg(text, qs(code), qs(st.error().message));
+            status_->setText(text);
+            status_->setToolTip(detail);
+            status_->setAccessibleDescription(detail);
+            qInfo().noquote() << "Quick start refusal:" << detail;
+            QWidget* field = code == "composer.quickstart.title" || code == "composer.quickstart.limit" ? static_cast<QWidget*>(title_) : nullptr;
+            if (!field && brief_) field = brief_->findChild<QPlainTextEdit*>();
+            if (field && field->isVisible()) field->setFocus(Qt::OtherFocusReason);
+        } else {
+            status_->setText(qs(st.error().message));  // field issues, location and provider notes keep their own words
+            status_->setToolTip(QStringLiteral("%1 (%2)").arg(qs(st.error().message), qs(code)));
+        }
         return false;
     }
     status_->clear();
+    status_->setToolTip(QString());
     showStep();
     return true;
 }

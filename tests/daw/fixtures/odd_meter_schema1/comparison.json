@@ -1,0 +1,94 @@
+{
+  "files": {
+    "odd_meter.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "Keys: 1 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        }
+      },
+      "file_tracks": 3,
+      "notes": 16,
+      "reaper_tracks": 2
+    }
+  },
+  "known_findings": {
+    "last_note_end": "same-key overlapping notes on one channel: REAPER shortens the earlier note, so the last note-off moves; counts and starts still agree",
+    "last_note_end_sec": "follows last_note_end",
+    "track_names": "single-track files (stems, per-track bundle files): REAPER names the track after the first track-name event in the file, which is the song title on the conductor track"
+  },
+  "smf_export_version": 3
+}

@@ -1,10 +1,10 @@
 {
  "counts": {
   "findings": 0,
-  "registry_tools": 88,
+  "registry_tools": 91,
   "roles": 20,
   "song_tools": 9,
-  "tools": 97
+  "tools": 100
  },
  "findings": [],
  "format": "mg.toolsafety.census",
@@ -2056,6 +2056,78 @@
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "a92d9e2951e99a8db9dcf0b9fdbe30a9e69fb575a89c4b9d9b0cc629b2e88c29",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "recipe.describe",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "6d0c2392e050399071cc71f7c961414fd6b0366f3c43aa64913350b036f4290c",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "597ab83c2d4e2064533d3819d0cf499cd0f1af214f8d729ac2be5c8b6d93a7ba",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "recipe.list",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "d746974fa9afd5e951f76f9af38954b0ad7f436f2120dc974da65e5ee39f856f",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "d1502eca212e3863fbbfdf7174978c3695cead298e477b6cd762b314a1db4953",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "recipe.validate",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "d7813e09da78b3b049ec33a11c43ad71c6048d040ab085665c299edc7d3d629f",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 9,
    "unbounded_strings": 0
   },
   {

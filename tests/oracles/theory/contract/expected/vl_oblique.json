@@ -1,0 +1,8 @@
+{
+ "working": "C4/F3 (7) -> D4/F3 (9): the bass holds (dl = 0): oblique, no parallel rule (sections 3-4)",
+ "absent": [
+  "vl.parallel_fifths",
+  "vl.parallel_octaves_unisons"
+ ],
+ "tol": {}
+}

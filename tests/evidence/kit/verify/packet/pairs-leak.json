@@ -1,0 +1,32 @@
+{
+  "schema": "mg.kit.pairs/1",
+  "note": "pair 1 side a keeps the arm id in a program-name meta event (0x08), which the copy keeps",
+  "pairs": [
+    {
+      "a": {
+        "attempt_id": "pk-alpha-01",
+        "arm": "alpha-arm",
+        "file": "src/pk-leak-01.mid",
+        "brief_id": "pk-brief",
+        "render": {
+          "soundfont": "dev-gm",
+          "sample_rate": 48000
+        },
+        "build": "build-r8dev",
+        "version": "kit-ver-1.0"
+      },
+      "b": {
+        "attempt_id": "pk-beta-01",
+        "arm": "beta-arm",
+        "file": "src/pk-beta-01.mid",
+        "brief_id": "pk-brief",
+        "render": {
+          "soundfont": "dev-gm",
+          "sample_rate": 48000
+        },
+        "build": "build-r8dev",
+        "version": "kit-ver-1.0"
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+ "claim_id": "C01",
+ "limitation": "Planted private string: do not share sk-ABCDEFGHIJKLMNOPQRSTUVWX0123 anywhere.",
+ "reasons": [
+  {"id": "C01-R1", "links": [{"work_key": "doi:10.4000/p1", "access": "full_text", "revision": 1}]}
+ ]
+}

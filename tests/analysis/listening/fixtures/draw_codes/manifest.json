@@ -1,0 +1,148 @@
+{
+ "schema": "mg.listen.draw_fixture/1",
+ "draw_codes_py_sha256": "a58c07ce00520aa81f98dd31a31ee076efd48988aa97c642ba9a6bdcb98e3837",
+ "research_commit": "f04fdd5d5b2159287a8aae3b7b9710c145032f26",
+ "sets": [
+  {
+   "name": "A",
+   "dir": "A",
+   "lanes": [
+    "M",
+    "T1",
+    "T1b",
+    "T2",
+    "RR",
+    "O-prod"
+   ],
+   "draw_seed": 20261210,
+   "order_seed": 20261211,
+   "key_sha256": "e2c9fa3fc409489811c9dcb5687e3e354db6d4880d248f670f04e4929f55995a",
+   "exit_code": 0
+  },
+  {
+   "name": "B",
+   "dir": "B",
+   "lanes": [
+    "M",
+    "T1",
+    "T1b",
+    "T2",
+    "RR",
+    "O-prod"
+   ],
+   "draw_seed": 20261210,
+   "order_seed": 20261211,
+   "key_sha256": "1ba95aa57e8323265e21ca763835fe3ebd2eacc81cd24f153b6d490652a85172",
+   "exit_code": 0
+  },
+  {
+   "name": "C",
+   "dir": "C",
+   "lanes": [
+    "M",
+    "T1",
+    "T1b",
+    "T2",
+    "RR",
+    "O-prod"
+   ],
+   "draw_seed": 20261210,
+   "order_seed": 20261211,
+   "key_sha256": "3d39d326faeb008dc2a4a93c4e40635f34d7e944c34fb3b9594e3b6725ba6c79",
+   "exit_code": 0
+  },
+  {
+   "name": "D",
+   "dir": "D",
+   "lanes": [
+    "M",
+    "T1",
+    "T1b",
+    "T2",
+    "RR",
+    "O-prod"
+   ],
+   "draw_seed": 20261210,
+   "order_seed": 20261211,
+   "key_sha256": "ca71fee95eababaff02ae66b288c951cd62084b1c4f72c7b0ead16f1fe9a9d93",
+   "exit_code": 0
+  },
+  {
+   "name": "G3",
+   "dir": "G3",
+   "lanes": [
+    "M",
+    "T1",
+    "T1b",
+    "T2",
+    "RR",
+    "O-prod"
+   ],
+   "draw_seed": 20261210,
+   "order_seed": 20261212,
+   "key_sha256": "225d613d3ec9d5c66ddb1a3596f65a46cc4f9648fcdbac80e60c4725391953d1",
+   "exit_code": 0
+  },
+  {
+   "name": "G5",
+   "dir": "G5",
+   "lanes": [
+    "M",
+    "T1",
+    "T1b",
+    "T2",
+    "RR",
+    "O-prod"
+   ],
+   "draw_seed": 20261210,
+   "order_seed": 20261211,
+   "key_sha256": "bd75f0af679a78d8eb6bcdb637b36ea5c26df3d101b44888cdc8c4b67a0a904a",
+   "exit_code": 0
+  },
+  {
+   "name": "X5",
+   "dir": "X5",
+   "lanes": [
+    "M",
+    "T1",
+    "T1b",
+    "T2",
+    "RR",
+    "O-prod"
+   ],
+   "draw_seed": 20261210,
+   "order_seed": 20261211,
+   "exit_code": 5
+  },
+  {
+   "name": "X5L",
+   "dir": "X5L",
+   "lanes": [
+    "M",
+    "T1",
+    "T1b",
+    "T2",
+    "RR",
+    "O-prod"
+   ],
+   "draw_seed": 20261210,
+   "order_seed": 20261211,
+   "exit_code": 5
+  },
+  {
+   "name": "X7",
+   "dir": "X7",
+   "lanes": [
+    "M",
+    "T1",
+    "T1b",
+    "T2",
+    "RR",
+    "O-prod"
+   ],
+   "draw_seed": 20261210,
+   "order_seed": 20261211,
+   "exit_code": 7
+  }
+ ]
+}

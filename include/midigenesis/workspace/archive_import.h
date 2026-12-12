@@ -40,7 +40,9 @@ struct ImportLimits {
 
 // Name rules (ws.archive.path): UTF-8 without control characters, at most `maxNameBytes`, no backslash or colon or
 // other Windows-reserved character, no leading slash, no empty, "." or ".." component, no component ending with a dot
-// or space, no Windows device name (CON, PRN, AUX, NUL, COM1-9, LPT1-9, also with an extension), no trailing slash.
+// or space, no Windows device name, no trailing slash. Device names follow the rule shared with the export name rule
+// (mg::isReservedDeviceName, MG-1093b): CON, PRN, AUX, NUL, COM0-9, LPT0-9, COM/LPT with a superscript 1-3, CONIN$ and
+// CONOUT$, in any ASCII letter case, also with an extension and with spaces before the extension.
 Status validateArchiveEntryName(std::string_view name, std::size_t maxNameBytes = 240);
 
 // Gate 1 (directory only). Errors: ws.archive.format, ws.archive.limit, ws.archive.path, ws.archive.link,

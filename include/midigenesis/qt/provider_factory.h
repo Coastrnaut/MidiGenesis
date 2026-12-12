@@ -33,6 +33,7 @@
 #include "midigenesis/ai/response_isolation.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/qt/claude.h"
+#include "midigenesis/qt/claude_cli.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/workspace/provider_audit.h"
@@ -52,14 +53,16 @@ enum class ProviderEntryPoint {
     HybridRunTool,         // MG-128 developer tool (tests/tools)
     PairwiseJudge,         // MG-631 two-order pairwise judge (orch::PairwiseJudge receives this chain)
     Test,
+    ExperimentCli,         // MG-1208: experiment lanes started with --backend cli; the only non-test entry for the CLI (Q2)
 };
 std::string entryPointName(ProviderEntryPoint e);  // snake_case, stable
 
-// What the adapter builder receives: exactly one of `claude` / `local` is non-null.
+// What the adapter builder receives: exactly one of `claude` / `local` / `claudeCli` is non-null.
 struct AdapterSpec {
     mg::ai::ProviderKind kind = mg::ai::ProviderKind::Offline;
     const ClaudeConfig* claude = nullptr;
     const LlmEndpointConfig* local = nullptr;
+    const ClaudeCodeCliConfig* claudeCli = nullptr;  // MG-1208
 };
 using AdapterBuilder = std::function<std::unique_ptr<mg::ai::ModelProvider>(const AdapterSpec&)>;
 // Wraps the adapter directly (e.g. the smoke tool's scope guard); must return a provider that forwards to `adapter`.
@@ -75,8 +78,12 @@ std::string retryOwnerName(RetryOwner o);  // pipeline | durable_policy
 struct ProviderChainOptions {
     ProviderEntryPoint entry = ProviderEntryPoint::Test;
     RetryOwner retryOwner = RetryOwner::Pipeline;  // MG-494
-    std::optional<ClaudeConfig> claude;      // exactly one of claude / local
+    std::optional<ClaudeConfig> claude;      // exactly one of claude / local / claudeCli
     std::optional<LlmEndpointConfig> local;
+    // MG-1208: the Claude Code CLI backend (experiment lanes only, owner Q2): allowed only for the experiment_cli and test
+    // entry points (factory.cli_entry), never with keyRing, accounts or payloadApproval (factory.cli_options); provider
+    // kind Claude; not billable per token (owner Q3). Consent comes from its embedded check or the consent gate.
+    std::optional<ClaudeCodeCliConfig> claudeCli;
     // MG-171 consent gate: both or neither. Must be used on the thread that owns the store.
     ConsentStore* consentStore = nullptr;
     std::optional<ConsentRequest> consentRequest;
@@ -230,6 +237,7 @@ private:
     qint64 lastWallMs_ = 0;
     std::optional<ClaudeConfig> claudeCfg_;  // MG-487: the adapter configuration, for previews
     std::optional<LlmEndpointConfig> localCfg_;
+    std::optional<ClaudeCodeCliConfig> cliCfg_;  // MG-1208
     mg::ai::PrivacyPolicy policy_;
     ChainOutcomeObserver outcome_;  // MG-590; called on the sending thread
     mg::ai::ProviderKind kind_ = mg::ai::ProviderKind::Offline;
@@ -246,7 +254,7 @@ public:
     // MG-590: called before and after every send of chains built after this call (on the sending thread; the observer
     // must be thread-safe). Adds no layer and changes nothing that is sent. Empty: no calls.
     void setOutcomeObserver(ChainOutcomeObserver o);
-    // Codes: factory.adapter_config, factory.consent_incomplete, factory.consent_missing, factory.accounts_local,
+    // Codes: factory.adapter_config, factory.cli_entry, factory.cli_options (MG-1208), factory.consent_incomplete, factory.consent_missing, factory.accounts_local,
     // factory.adapter_null, budget.invalid_limits, isolation.invalid_limits (MG-489), factory.persistent_budget (MG-485:
     // a binding without a port; factory.persistent_audit for an MG-490 audit binding without a port). No I/O; nothing is sent.
     Result<std::unique_ptr<ProviderChain>> build(ProviderChainOptions o) const;

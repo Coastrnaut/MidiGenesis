@@ -1,6 +1,6 @@
 // MG-600 Review hub in a Studio 2.0 window (offscreen) over a real temporary song workspace.
 // - Default and preference: Approvals first; the chosen section is stored per user and restored; unknown -> Approvals.
-// - Reachability (SC-001/SC-002): every item homed on Review in docs/lab/engineering/rounds/round4/ux/ia-catalogue.json is walked from a
+// - Reachability (SC-001/SC-002): every item homed on Review in resources/ux/ia-catalogue.json is walked from a
 //   freshly shown hub with key presses only (Alt+section, then the action letter) and its view, inner tab or command
 //   button is shown after at most 2 steps; 0 pointer events. Commands that open modal dialogs are not pressed here: the
 //   button is checked to be shown and bound to the window's own action; the key path of a command is checked on a bare
@@ -82,7 +82,7 @@ struct PointerCounter : QObject {
 };
 
 QStringList reviewItems() {
-    QFile f(QString(MG_DOCS_DIR) + "/lab/engineering/rounds/round4/ux/ia-catalogue.json");
+    QFile f(QStringLiteral(MG_SOURCE_DIR "/resources/ux/ia-catalogue.json"));
     if (!f.open(QIODevice::ReadOnly)) return {};
     const auto doc = QJsonDocument::fromJson(f.readAll());
     QStringList out;
@@ -363,8 +363,13 @@ void TestReviewHub::commandKeyPathAndLevel() {
 }
 
 namespace {
+// Delivers every posted event and pending zero-time work, five passes (MG-1204: posted events first, so a queued
+// workspace or section change is applied before the test looks; the checks after a key press wait with QTRY_*).
 void settle() {
-    for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
+    for (int i = 0; i < 5; ++i) {
+        QCoreApplication::sendPostedEvents();
+        QCoreApplication::processEvents();
+    }
 }
 QString storedSection(const QTemporaryDir& d) {
     return QSettings(d.filePath("settings.ini"), QSettings::IniFormat).value(qs(rv::kReviewSectionKey)).toString();
@@ -390,35 +395,35 @@ void TestReviewHub::shellSectionSurvivesRestart() {
         QVERIFY(hub);
         hub->sectionList()->setCurrentRow(compare->key - 1);  // the person chooses Compare in the list
         settle();
-        QCOMPARE(hub->currentSection(), QStringLiteral("compare"));
-        QCOMPARE(storedSection(d), QStringLiteral("compare"));
+        QTRY_COMPARE(hub->currentSection(), QStringLiteral("compare"));
+        QTRY_COMPARE(storedSection(d), QStringLiteral("compare"));
     }
     {
         MainWindow w(opts(d, song.filePath("song")));
         showWindow(w);
         ReviewHub* hub = w.studioShell()->reviewHub();
         QVERIFY(hub);
-        QCOMPARE(w.studioShell()->workspace(), mg::shell::Workspace::Analyze);
-        QCOMPARE(hub->currentSection(), QStringLiteral("compare"));
+        QTRY_COMPARE(w.studioShell()->workspace(), mg::shell::Workspace::Analyze);
+        QTRY_COMPARE(hub->currentSection(), QStringLiteral("compare"));
         QTest::keyClick(&w, Qt::Key_5, Qt::ControlModifier);  // Ctrl+5: Review > History
         settle();
-        QCOMPARE(hub->currentSection(), QStringLiteral("history"));
-        QCOMPARE(storedSection(d), QStringLiteral("history"));
+        QTRY_COMPARE(hub->currentSection(), QStringLiteral("history"));
+        QTRY_COMPARE(storedSection(d), QStringLiteral("history"));
     }
     {
         MainWindow w(opts(d, song.filePath("song")));
         showWindow(w);
         ReviewHub* hub = w.studioShell()->reviewHub();
-        QCOMPARE(w.studioShell()->workspace(), mg::shell::Workspace::History);
-        QCOMPARE(hub->currentSection(), QStringLiteral("history"));
+        QTRY_COMPARE(w.studioShell()->workspace(), mg::shell::Workspace::History);
+        QTRY_COMPARE(hub->currentSection(), QStringLiteral("history"));
         QTest::keyClick(&w, Qt::Key_4, Qt::ControlModifier);  // Ctrl+4 from History: the hub's default section
         settle();
-        QCOMPARE(hub->currentSection(), qs(rv::defaultSection()));
-        QCOMPARE(storedSection(d), qs(rv::defaultSection()));
+        QTRY_COMPARE(hub->currentSection(), qs(rv::defaultSection()));
+        QTRY_COMPARE(storedSection(d), qs(rv::defaultSection()));
     }
     MainWindow w(opts(d, song.filePath("song")));
     showWindow(w);
-    QCOMPARE(w.studioShell()->reviewHub()->currentSection(), qs(rv::defaultSection()));
+    QTRY_COMPARE(w.studioShell()->reviewHub()->currentSection(), qs(rv::defaultSection()));
 }
 
 // Simple level: Ctrl+5 reveals History even when the level hides it; the level presenter (which hears every view-state
@@ -433,28 +438,28 @@ void TestReviewHub::simpleLevelHistoryByCtrl5() {
         settle();
         ReviewHub* hub = s->reviewHub();
         QVERIFY(hub);
-        QCOMPARE(hub->level(), mg::shell::Level::Simple);
+        QTRY_COMPARE(hub->level(), mg::shell::Level::Simple);
         QTest::keyClick(&w, Qt::Key_5, Qt::ControlModifier);
         settle();
-        QCOMPARE(s->workspace(), mg::shell::Workspace::History);
-        QCOMPARE(hub->currentSection(), QStringLiteral("history"));
+        QTRY_COMPARE(s->workspace(), mg::shell::Workspace::History);
+        QTRY_COMPARE(hub->currentSection(), QStringLiteral("history"));
         QVERIFY(hub->sectionVisible(QStringLiteral("history")));
-        QCOMPARE(storedSection(d), QStringLiteral("history"));
+        QTRY_COMPARE(storedSection(d), QStringLiteral("history"));
         // Another view-state change reaches the level presenter: History stays revealed and in front.
         (void)s->switchTo(mg::shell::Workspace::History);
         settle();
-        QCOMPARE(hub->currentSection(), QStringLiteral("history"));
+        QTRY_COMPARE(hub->currentSection(), QStringLiteral("history"));
         QVERIFY(hub->sectionVisible(QStringLiteral("history")));
     }
     MainWindow w(opts(d, song.filePath("song")));
     showWindow(w);
     StudioShell* s = w.studioShell();
     ReviewHub* hub = s->reviewHub();
-    QCOMPARE(hub->level(), mg::shell::Level::Simple);
-    QCOMPARE(s->workspace(), mg::shell::Workspace::History);
-    QCOMPARE(hub->currentSection(), QStringLiteral("history"));
+    QTRY_COMPARE(hub->level(), mg::shell::Level::Simple);
+    QTRY_COMPARE(s->workspace(), mg::shell::Workspace::History);
+    QTRY_COMPARE(hub->currentSection(), QStringLiteral("history"));
     QVERIFY(hub->sectionVisible(QStringLiteral("history")));
-    QCOMPARE(storedSection(d), QStringLiteral("history"));
+    QTRY_COMPARE(storedSection(d), QStringLiteral("history"));
 }
 
 MG_QTEST_MAIN(test_review_hub, TestReviewHub)

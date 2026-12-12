@@ -1,0 +1,119 @@
+{
+ "schema": "midigenesis.paper.sources.v1",
+ "note": "MG-1017 hand dataset (synthetic): 2 claims, 3 reasons, 9 links",
+ "summary": {
+  "works": 9,
+  "links_total": 9,
+  "contrary_entries": 1,
+  "counted_links": 3,
+  "verdicts": {
+   "contrary": 1,
+   "counted": 3,
+   "not_counted": 2,
+   "partial": 2,
+   "rejected": 1,
+   "unreviewed": 1
+  }
+ },
+ "works": [
+  {
+   "work_key": "doi:10.1000/w1",
+   "doi": "10.1000/w1",
+   "arxiv": "",
+   "cache_file": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "cache_status": "not-cached",
+   "compared_system": false,
+   "used_in": []
+  },
+  {
+   "work_key": "doi:10.1000/w2",
+   "doi": "10.1000/w2",
+   "arxiv": "",
+   "cache_file": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "cache_status": "not-cached",
+   "compared_system": false,
+   "used_in": []
+  },
+  {
+   "work_key": "doi:10.1000/w3",
+   "doi": "10.1000/w3",
+   "arxiv": "",
+   "cache_file": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "cache_status": "not-cached",
+   "compared_system": false,
+   "used_in": []
+  },
+  {
+   "work_key": "doi:10.1000/w4",
+   "doi": "10.1000/w4",
+   "arxiv": "",
+   "cache_file": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "cache_status": "not-cached",
+   "compared_system": false,
+   "used_in": []
+  },
+  {
+   "work_key": "doi:10.1000/w5",
+   "doi": "10.1000/w5",
+   "arxiv": "",
+   "cache_file": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "cache_status": "not-cached",
+   "compared_system": false,
+   "used_in": []
+  },
+  {
+   "work_key": "doi:10.1000/w6",
+   "doi": "10.1000/w6",
+   "arxiv": "",
+   "cache_file": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "cache_status": "not-cached",
+   "compared_system": false,
+   "used_in": []
+  },
+  {
+   "work_key": "doi:10.1000/w7",
+   "doi": "10.1000/w7",
+   "arxiv": "",
+   "cache_file": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "cache_status": "not-cached",
+   "compared_system": false,
+   "used_in": []
+  },
+  {
+   "work_key": "doi:10.1000/w8",
+   "doi": "10.1000/w8",
+   "arxiv": "",
+   "cache_file": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "cache_status": "not-cached",
+   "compared_system": false,
+   "used_in": []
+  },
+  {
+   "work_key": "doi:10.1000/w9",
+   "doi": "10.1000/w9",
+   "arxiv": "",
+   "cache_file": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "cache_status": "not-cached",
+   "compared_system": false,
+   "used_in": []
+  }
+ ]
+}

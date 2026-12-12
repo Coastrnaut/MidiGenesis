@@ -1,0 +1,4 @@
+# MG-1037 R8F11-AC01 negative: an MTrk declares 12 bytes, only 4 follow. Refused at the chunk header [14].
+4D 54 68 64 00 00 00 06 00 01 00 01 01 E0                   # [0] MThd, format 1, 1 track, 480
+4D 54 72 6B 00 00 00 0C                                     # [14] MTrk, declared length 12
+00 FF 2F 00                                                 # [22] only 4 bytes present

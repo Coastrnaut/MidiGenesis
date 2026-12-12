@@ -1,0 +1,121 @@
+# MG-1083b evidence runner (pattern of specs/972-mg-972-convert-runner-process/evidence/mutation-run.cmake): scratch
+# copies of the repository parts the three tests read (never the tree itself), one unmutated copy `base` and one copy
+# per mutation, then each old Python test and each new r6_runner_harness case runs on the same copy. A baseline must
+# pass on both sides; a mutation must fail on both sides. The FAIL ids of the new side are logged per case.
+#   cmake -DROOT=<repo> -DBIN=<Release folder> -DPYTHON=<python> -DORACLE=<build>/evidence/r7-oracle/runner
+#         -DWORK=<scratch> -DLOG=<log file> -P mutation-run.cmake
+# Run with the old .py files still present (before the removal commit). Planted inputs only; no holdout path. Both
+# sides get MG_EVIDENCE (the built mg_evidence), as CTest sets it, since a copy has no build folder of its own.
+cmake_minimum_required(VERSION 3.25)
+foreach(_v ROOT BIN PYTHON ORACLE WORK LOG)
+    if(NOT ${_v})
+        message(FATAL_ERROR "mutation-run: pass -D${_v}=")
+    endif()
+endforeach()
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${WORK}")
+
+function(copy_tree dest)
+    file(COPY "${ROOT}/scripts/experiments" DESTINATION "${dest}/scripts" PATTERN "__pycache__" EXCLUDE)
+    file(COPY "${ROOT}/tests/r6/runner" DESTINATION "${dest}/tests/r6" PATTERN "__pycache__" EXCLUDE)
+    file(COPY "${ROOT}/tests/fixtures/r6/manifest.json" DESTINATION "${dest}/tests/fixtures/r6")
+    file(COPY "${ROOT}/tests/fixtures/mgl/valid/reference_plan.json" DESTINATION "${dest}/tests/fixtures/mgl/valid")
+    file(COPY "${ROOT}/docs/lab/engineering/rounds/round6/claim-table-rules.md"
+         DESTINATION "${dest}/docs/lab/engineering/rounds/round6")
+endfunction()
+
+# mutant(<name> <file in the copy> <from> <to>): a copy with one literal replaced (the literal must be present)
+function(mutant name rel from to)
+    copy_tree("${WORK}/${name}")
+    file(READ "${WORK}/${name}/${rel}" _t)
+    string(FIND "${_t}" "${from}" _at)
+    if(_at EQUAL -1)
+        message(FATAL_ERROR "mutant ${name}: '${from}' not found in ${rel}")
+    endif()
+    string(REPLACE "${from}" "${to}" _t "${_t}")
+    file(WRITE "${WORK}/${name}/${rel}" "${_t}")
+endfunction()
+
+copy_tree("${WORK}/base")
+mutant(m_dp_expect tests/r6/runner/planted_deviations/D1.json "\"D1\"," "\"D2\",")
+mutant(m_dp_commit tests/r6/runner/planted_deviations/D6.json "2026-12-05T06:00:00-05:00" "2026-12-04T09:00:00-05:00")
+copy_tree("${WORK}/m_dp_missing")
+file(REMOVE "${WORK}/m_dp_missing/tests/r6/runner/planted_deviations/D5.json")
+mutant(m_dr_depth scripts/experiments/stats.py "if _depth[0] == 0:" "if True:")
+mutant(m_dr_network scripts/experiments/run_experiment.py "import argparse" "import http.client\nimport argparse")
+mutant(m_dr_forward scripts/experiments/run_experiment.py "if argv and argv[0] in (\"deviations\", \"deviation-summary\"):"
+       "if False:")
+mutant(m_dr_stats tests/r6/runner/fixtures/analyses/_common.py "lo, hi = S.bootstrap_ci(diffs, stat=S.median, resamples=2000)"
+       "lo, hi = -1.0, 1.0")
+mutant(m_dr_e90 tests/r6/runner/fixtures/analyses/e90.py "return _common.contrast(diffs, mde=0.83)" "raise RuntimeError(\"planted\")")
+mutant(m_dr_achieved tests/r6/runner/fixtures/analyses/_common.py "return {\"outcome\": outcome, \"primary\": primary}"
+       "return {\"outcome\": outcome, \"primary\": primary, \"achieved\": {\"arms\": {\"B\": 12}}}")
+mutant(m_outcome tests/r6/runner/fixtures/analyses/_common.py "p < 0.05 and est > 0" "p < 0.0 and est > 0")
+mutant(m_um_bca scripts/experiments/validated_methods.json "\"tost\": {" "\"bca_ci\": {\"status\": \"validated\"},\n    \"tost\": {")
+mutant(m_um_min scripts/experiments/validated_methods.json "\"min_clusters\": 12," "\"min_clusters\": \"x\",")
+mutant(m_um_counts scripts/experiments/run_experiment.py
+       "report[\"cluster_bootstraps\"] = list(getattr(st, \"CLUSTER_BOOTSTRAPS\", []))" "report[\"cluster_bootstraps\"] = []")
+
+set(_bins --midigenesis "${BIN}/midigenesis.exe" --studio-core "${BIN}/midigenesis_studio_core.exe")
+set(_log "")
+set(_bad 0)
+# case(<tree> <want pass|fail> <old script> <old args> <new case>)
+function(run_case tree want old oldargs newcase passline)
+    set(_t "${WORK}/${tree}")
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E env "MG_R7_ORACLE_RUNNER=${ORACLE}" "MG_EVIDENCE=${BIN}/mg_evidence.exe"
+                    "${PYTHON}" -I "${_t}/tests/r6/runner/${old}" ${oldargs}
+                    RESULT_VARIABLE _ro OUTPUT_VARIABLE _oo ERROR_VARIABLE _eo TIMEOUT 900)
+    set(_new_args "${newcase}" --repo "${_t}" --python "${PYTHON}" --git git ${_bins})
+    if(newcase STREQUAL "unvalidated_method")
+        list(APPEND _new_args --evidence "${WORK}/${tree}-evidence.json")
+    endif()
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E env "MG_EVIDENCE=${BIN}/mg_evidence.exe"
+                            "${BIN}/mg_core_tests.exe" r6_runner_harness ${_new_args}
+                    RESULT_VARIABLE _rn OUTPUT_VARIABLE _on ERROR_VARIABLE _en TIMEOUT 900)
+    set(_op fail)
+    if(_ro EQUAL 0 AND _oo MATCHES "${passline}: OK")
+        set(_op pass)
+    endif()
+    set(_np fail)
+    if(_rn EQUAL 0 AND _on MATCHES "${passline}: OK")
+        set(_np pass)
+    endif()
+    string(REGEX MATCHALL "FAIL [A-Z]+-[0-9]+" _ids "${_on}")
+    list(REMOVE_DUPLICATES _ids)
+    string(REPLACE "FAIL " "" _ids "${_ids}")
+    set(_agree no)
+    if(_op STREQUAL want AND _np STREQUAL want)
+        set(_agree yes)
+    else()
+        math(EXPR _b "${_bad} + 1")
+        set(_bad ${_b} PARENT_SCOPE)
+    endif()
+    set(_log "${_log}case ${tree} ${passline} want=${want} old=${_op} new=${_np} agree=${_agree} new_fail_ids=${_ids}\n" PARENT_SCOPE)
+endfunction()
+
+foreach(_spec IN ITEMS "base|pass" "m_dp_expect|fail" "m_dp_commit|fail" "m_dp_missing|fail")
+    string(REPLACE "|" ";" _p "${_spec}")
+    list(GET _p 0 _tree)
+    list(GET _p 1 _want)
+    run_case(${_tree} ${_want} test_deviation.py planted deviation_planted r6_deviation_planted)
+endforeach()
+foreach(_spec IN ITEMS "base|pass" "m_dr_depth|fail" "m_dr_network|fail" "m_dr_forward|fail" "m_outcome|fail" "m_dr_stats|fail" "m_dr_e90|fail"
+        "m_dr_achieved|fail")
+    string(REPLACE "|" ";" _p "${_spec}")
+    list(GET _p 0 _tree)
+    list(GET _p 1 _want)
+    run_case(${_tree} ${_want} test_deviation.py report deviation_report r6_deviation_report)
+endforeach()
+foreach(_spec IN ITEMS "base|pass" "m_um_bca|fail" "m_um_min|fail" "m_um_counts|fail" "m_outcome|fail")
+    string(REPLACE "|" ";" _p "${_spec}")
+    list(GET _p 0 _tree)
+    list(GET _p 1 _want)
+    run_case(${_tree} ${_want} test_unvalidated_method.py "" unvalidated_method r6_runner_refuses_unvalidated_method)
+endforeach()
+if(_bad EQUAL 0)
+    set(_log "${_log}mutation run: OK\n")
+else()
+    set(_log "${_log}mutation run: FAIL (${_bad} cases disagree)\n")
+endif()
+file(WRITE "${LOG}" "${_log}")
+message(STATUS "${_log}")

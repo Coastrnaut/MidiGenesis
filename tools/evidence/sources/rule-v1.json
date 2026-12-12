@@ -1,0 +1,21 @@
+{
+  "schema": "mg.r8.sources_rule/1",
+  "version": 1,
+  "note": "MG-1017: the paper's counting rule as data (countable(), norm_key(), review_order() of docs/lab/paper/tools/integrate.py and the use verdicts of citations.py); embedded into mg_evidence at build time, replaced for one run by --rule FILE",
+  "countable": {
+    "identity_prefix": "ok",
+    "locator_checked_prefix": "yes",
+    "finding_accurate_prefix": "yes",
+    "verdict": "supports",
+    "link_access": "full_text"
+  },
+  "norm_key": "trim-lower",
+  "review_order": "round-numeric",
+  "verdict_map": {
+    "reject": "rejected",
+    "partial": "partial",
+    "weak": "partial",
+    "supports": "not_counted"
+  },
+  "provenance_revision_gate": 3
+}

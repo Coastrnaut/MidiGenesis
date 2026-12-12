@@ -84,7 +84,9 @@ mg_r7_converted_test(
     ALLOW_INCLUDES
     ALLOW_LINKS
     OLD_HARNESS tests/scripts/mcp_end_to_end.py)
-add_test(NAME mcp.end_to_end COMMAND mg_core_tests mcp_end_to_end $<TARGET_FILE:midigenesis_mcp>)
+# MG-1199: run through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+mg_test_stamp_command(mcp.end_to_end _mg_stamped_cmd mg_core_tests mcp_end_to_end $<TARGET_FILE:midigenesis_mcp>)
+add_test(NAME mcp.end_to_end COMMAND ${_mg_stamped_cmd})
 set_tests_properties(mcp.end_to_end PROPERTIES PASS_REGULAR_EXPRESSION "mcp_end_to_end: OK" TIMEOUT 300)
 # MG-199 fixture freshness (MG-968): the cmake -P generator regenerates the adversarial fixture and compares it with
 # the committed copy (CRLF read as LF).

@@ -1,4 +1,4 @@
-# Build provenance (MG-645, R6-003): the source commit captured at configure time and the generated provenance header
+# Build provenance (MG-645): the source commit captured at configure time and the generated provenance header
 # that mg_core reads (src/core/build_provenance.cpp). The values name the build only: compiler id and version, the
 # configured /fp flag, the Qt flag and the source commit; never paths, user names or credentials.
 #

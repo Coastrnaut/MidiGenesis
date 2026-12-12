@@ -272,17 +272,21 @@ void TestMcpExport::noFileWriteInSource() {
     const char* banned[] = {"ofstream", "fopen", "_wfopen", "CreateFile", "writeFileAtomic", "renderWav", "exportBundle", "fs::create_director",
                             "fs::rename", "fs::remove", "fs::copy", "filesystem::remove", "filesystem::rename", "std::fstream", "fwrite"};
     int scanned = 0;
-    for (const auto& e : fs::directory_iterator(dir)) {
-        if (e.path().extension() != ".cpp" && e.path().extension() != ".h") continue;
-        std::ifstream in(e.path(), std::ios::binary);
+    // MG-1030: the mg_mcp sources sit in src/mcp, src/mcp/tools and src/mcp/protocol (src/mcp/studio is mg_studio_cli).
+    std::vector<fs::path> files;
+    for (const fs::path& d : {dir, dir / "tools", dir / "protocol"})
+        for (const auto& e : fs::directory_iterator(d)) files.push_back(e.path());
+    for (const auto& path : files) {
+        if (path.extension() != ".cpp" && path.extension() != ".h") continue;
+        std::ifstream in(path, std::ios::binary);
         std::stringstream ss;
         ss << in.rdbuf();
         const std::string text = ss.str();
         ++scanned;
         for (const char* b : banned) {
             // main.cpp writes protocol lines to stdout (fwrite on stdout), never to a file
-            if (e.path().filename() == "main.cpp" && std::string(b) == "fwrite") continue;
-            QVERIFY2(text.find(b) == std::string::npos, (e.path().filename().string() + " uses " + b).c_str());
+            if (path.filename() == "main.cpp" && std::string(b) == "fwrite") continue;
+            QVERIFY2(text.find(b) == std::string::npos, (path.filename().string() + " uses " + b).c_str());
         }
     }
     QVERIFY(scanned >= 20);

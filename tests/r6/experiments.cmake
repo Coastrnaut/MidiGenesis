@@ -96,7 +96,7 @@ mg_r7_converted_test(
     ALLOW_LINKS mg_r6_testkit
     OLD_HARNESS tests/r6/e13/test_e13_loader_parity.py
     SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py scripts/experiments/freeze.py
-                       tests/governance/r7/corpus_single_reader_test.cmake)
+                       tests/governance/portability/corpus_single_reader_test.cmake)
 add_test(NAME research.r6_e13 COMMAND mg_core_tests e13_check --python "${Python3_EXECUTABLE}"
          --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>"
          --repo "${PROJECT_SOURCE_DIR}" --work "${CMAKE_BINARY_DIR}/r6_e13")
@@ -209,7 +209,9 @@ mg_r7_converted_test(
     ALLOW_LINKS hb_test_support
     FIXTURES tests/r6/pipeline/bundle/golden-manifest.json tests/r6/pipeline/bundle/fixture-run
     OLD_HARNESS tests/r6/pipeline/bundle/test_bundle_canonical.py)
-add_test(NAME governance.r6_bundle_canonical COMMAND mg_core_tests r6_bundle_canonical ${_mg_hb_args})
+# MG-1199: run through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+mg_test_stamp_command(governance.r6_bundle_canonical _mg_stamped_cmd mg_core_tests r6_bundle_canonical ${_mg_hb_args})
+add_test(NAME governance.r6_bundle_canonical COMMAND ${_mg_stamped_cmd})
 set_tests_properties(governance.r6_bundle_canonical PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_bundle_canonical: OK" TIMEOUT 900)
 mg_r7_converted_test(
     NAME governance.r6_bundle_verify
@@ -321,24 +323,58 @@ mg_r7_converted_test(
     ALLOW_LINKS hb_test_support
     FIXTURES tests/r6/pipeline/orchestrator/fixtures
     OLD_HARNESS tests/r6/pipeline/resume/test_journal_kill_points.py)
+# MG-1200 (gate time): governance.r6_journal_reference plants the three-entry root once, runs the reference run once
+# and KPT-005 once (it fails itself on KPT-005); the kill-point shards and governance.r6_journal_atomic adopt a copy of
+# its template (--fixture) instead of planting and running their own reference. It has no old Python harness, so it is
+# declared with mg_test_program, not mg_r7_converted_test.
+mg_test_program(mg_core_tests r6_journal_reference "${CMAKE_CURRENT_LIST_DIR}/pipeline/resume/journal_reference.cpp")
+target_link_libraries(r6_journal_reference PRIVATE mg_test_harness hb_test_support)
+target_include_directories(r6_journal_reference PRIVATE "${MG_TEST_HARNESS_DIR}")
+mg_apply_flags(r6_journal_reference)
+set(_mg_journal_fixture "${CMAKE_CURRENT_BINARY_DIR}/r6_journal_reference")
+add_test(NAME governance.r6_journal_reference COMMAND mg_core_tests r6_journal_reference ${_mg_hb_args}
+         --work "${_mg_journal_fixture}")
+set_tests_properties(governance.r6_journal_reference PROPERTIES LABELS governance FIXTURES_SETUP r6_journal_reference
+                     PASS_REGULAR_EXPRESSION "r6_journal_reference: OK" TIMEOUT 900)
+# Ordering only: start the reference run early (no cost data yet for this MG-1200 test).
+set_tests_properties(governance.r6_journal_reference PROPERTIES COST 300)
 foreach(_mg_jn IN ITEMS atomic resume torn_record)
-    add_test(NAME governance.r6_journal_${_mg_jn} COMMAND mg_core_tests r6_journal_${_mg_jn} ${_mg_hb_args})
+    # MG-1199: governance.r6_journal_resume runs through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+    set(_mg_jn_args ${_mg_hb_args})
+    if(_mg_jn STREQUAL "atomic")  # MG-1200: reuses the journal reference fixture
+        list(APPEND _mg_jn_args --fixture "${_mg_journal_fixture}")
+    endif()
+    mg_test_stamp_command(governance.r6_journal_${_mg_jn} _mg_stamped_cmd mg_core_tests r6_journal_${_mg_jn} ${_mg_jn_args})
+    add_test(NAME governance.r6_journal_${_mg_jn} COMMAND ${_mg_stamped_cmd})
     set_tests_properties(governance.r6_journal_${_mg_jn} PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_journal_${_mg_jn}: OK" TIMEOUT 900)
 endforeach()
-foreach(_mg_kps RANGE 1 4)
+set_tests_properties(governance.r6_journal_atomic PROPERTIES FIXTURES_REQUIRED r6_journal_reference)
+# MG-1200: 8 shards on the shared fixture (old-to-new map: specs/1200-mg-1200-slowest-default-tier-tests-journal-
+# census-catalog/evidence/test-name-map.md). Shard 3 runs exactly old shard 3/4's 15 points; the other 45 are dealt to
+# the other seven. MG_R6_JOURNAL_SHARDS=4 restores the 4-shard layout (same names and point lists as before MG-1200).
+set(MG_R6_JOURNAL_SHARDS 8 CACHE STRING "governance.r6_journal_kill_points shard count (8, or 4 as before MG-1200)")
+foreach(_mg_kps RANGE 1 ${MG_R6_JOURNAL_SHARDS})
     if(_mg_kps EQUAL 1)
         set(_mg_kpn governance.r6_journal_kill_points)
     else()
         set(_mg_kpn governance.r6_journal_kill_points_${_mg_kps})
     endif()
-    add_test(NAME ${_mg_kpn} COMMAND mg_core_tests r6_journal_kill_points ${_mg_hb_args} --shard ${_mg_kps}/4)
-    set_tests_properties(${_mg_kpn} PROPERTIES LABELS governance PROCESSORS 2
+    add_test(NAME ${_mg_kpn} COMMAND mg_core_tests r6_journal_kill_points ${_mg_hb_args}
+             --shard ${_mg_kps}/${MG_R6_JOURNAL_SHARDS} --fixture "${_mg_journal_fixture}")
+    set_tests_properties(${_mg_kpn} PROPERTIES LABELS governance PROCESSORS 2 FIXTURES_REQUIRED r6_journal_reference
                          PASS_REGULAR_EXPRESSION "r6_journal_kill_points: OK" TIMEOUT 3600)
+    # Ordering only: the shards new in MG-1200 have no cost data yet, so ctest would start them last (a long tail).
+    if(_mg_kps GREATER 4)
+        set_tests_properties(${_mg_kpn} PROPERTIES COST 150)
+    endif()
 endforeach()
 # Chore 2026-12-08 (test robustness, lead queue): shard 3 runs alone. Each kill is timed against the live process
 # tree (taskkill /F /T at a journal point) and this shard failed under parallel suite load; RUN_SERIAL removes the
 # contention for this shard only (about 420 s at gate CG). The shards share no files with each other (chore C31).
+# MG-1197 review: kept RUN_SERIAL. No shared file, folder, port or registry key to lock; the reason is the kill timing
+# against the live process tree, which the gate-time plan keeps serial. MG-1200: still the only serial shard, with the
+# same 15 points (and no planting or reference run of its own now).
 set_tests_properties(governance.r6_journal_kill_points_3 PROPERTIES RUN_SERIAL TRUE)
 endif()
 
@@ -537,6 +573,42 @@ foreach(_mg_r6x IN ITEMS rebuilds planted_difference timing_tolerated wrong_buil
     set_tests_properties(governance.r6_reproduce_${_mg_r6x} PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_reproduce_${_mg_r6x}: OK" TIMEOUT 900)
 endforeach()
+endif()
+
+# MG-1083c3 (Round 8): evidence.r7_reproduce, evidence.r7_reproduce_tracks and evidence.r7_release (registered in
+# tests/evidence/CMakeLists.txt) converted from tests/r6/r7/reproduce_check.py and release_check.py (and the helpers
+# test_reproduce.py and test_release.py they imported) to the C++ program r7_repro_harness. The old evidence.py
+# (tests/r6/runner/oracle_evidence.py prints its launcher) stays the old side; `mg_evidence reproduce|release` the new.
+# Assertion maps: specs/1083c3-mg-1083c3-reproduce-release-family-d-tests-converted/evidence/.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME "evidence.r7_reproduce;evidence.r7_reproduce_tracks;evidence.r7_release"
+    PROGRAM r7_repro_harness RUNNER mg_core_tests
+    SOURCES "${PROJECT_SOURCE_DIR}/tests/r6/r7/repro_harness.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/orchestrator/fixtures
+    OLD_HARNESS tests/r6/r7/reproduce_check.py
+    SUBPROCESS_SCRIPTS tests/r6/runner/oracle_evidence.py scripts/experiments/run_experiment.py)
+# MG-1083c5 (Round 8): evidence.r7_cleanroom and evidence.r7_run_all (tests/evidence/CMakeLists.txt) converted from
+# tests/r6/r7/cleanroom_check.py and run_all_check.py (and the helpers cleanroom_common.py and
+# test_cleanroom_planted_diff.py they imported) to the C++ program r7_pipeline_harness; the old evidence.py stays the old
+# side. Assertion maps: specs/1083c5-mg-1083c5-cleanroom-run-all-family-d-tests-converted/evidence/.
+mg_r7_converted_test(
+    NAME "evidence.r7_cleanroom;evidence.r7_run_all"
+    PROGRAM r7_pipeline_harness RUNNER mg_core_tests
+    SOURCES "${PROJECT_SOURCE_DIR}/tests/r6/r7/pipeline_harness.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/hb_zip.h cleanroom_common.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/orchestrator/fixtures tests/r6/pipeline/bundle/fixture-run
+    OLD_HARNESS tests/r6/r7/cleanroom_check.py
+    SUBPROCESS_SCRIPTS tests/r6/runner/oracle_evidence.py scripts/experiments/run_experiment.py)
+# the shared clean-room steps (cleanroom::run/replace/rewrite) live beside the MG-970 conversions
+target_include_directories(r7_pipeline_harness PRIVATE "${CMAKE_CURRENT_LIST_DIR}/pipeline/cleanroom")
 endif()
 
 # MG-824 (R6-083): manuscript drift check (evidence.py drift-check) on fixture manuscripts built from a read-only copy
@@ -1086,7 +1158,9 @@ mg_r7_converted_test(
     ALLOW_LINKS r7_entry_cases
     FIXTURES tests/r6/e51/recorded
     OLD_HARNESS tests/r6/e51/test_e51.py)
-add_test(NAME research.r6_e51 COMMAND mg_core_tests r6_e51 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e51")
+# MG-1199: run through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+mg_test_stamp_command(research.r6_e51 _mg_stamped_cmd mg_core_tests r6_e51 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e51")
+add_test(NAME research.r6_e51 COMMAND ${_mg_stamped_cmd})
 set_tests_properties(research.r6_e51 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e51: OK" TIMEOUT 600
                      FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
@@ -1563,15 +1637,33 @@ if(TARGET mg_evidence AND TARGET midigenesis_ws)
     set_tests_properties(research.r7_helpers PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r7_helpers: OK"
                          SKIP_REGULAR_EXPRESSION "r7_helpers: Not Run"
                          TIMEOUT 900 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
-    add_test(NAME research.r7_recording_step COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/r7/test_recording_step.py" ${_mg_r6x_bins} --evidence "$<TARGET_FILE:mg_evidence>")
+    # MG-1083c4 (Round 8): research.r7_recording_step converted from tests/r6/r7/test_recording_step.py to the C++ program
+    # r7_recording_harness (same name, label, timeout, environment and pass line); the in-process refusal and call-log
+    # parts stay in tests/r6/r7/test_recording_step.py --run (census pending MG-1084, retired with run_experiment.py).
+    # Assertion map: specs/1083c4-mg-1083c4-helpers-recording-family-d-tests-converted/evidence/.
+    mg_r7_converted_test(
+        NAME research.r7_recording_step
+        PROGRAM r7_recording_harness RUNNER mg_core_tests
+        SOURCES "${PROJECT_SOURCE_DIR}/tests/r6/r7/recording_harness.cpp"
+        SUBJECT_HEADERS
+        SUBJECT_LIBS
+        ALLOW_INCLUDES
+        ALLOW_LINKS
+        FIXTURES "${PROJECT_SOURCE_DIR}/tests/r6/runner/fixtures" "${PROJECT_SOURCE_DIR}/tests/r6/r7/planted_e93.py"
+        OLD_HARNESS tests/r6/r7/test_recording_step.py
+        SUBPROCESS_SCRIPTS scripts/experiments/freeze.py scripts/experiments/run_experiment.py
+                           tests/r6/r7/test_recording_step.py)
+    add_test(NAME research.r7_recording_step COMMAND mg_core_tests r7_recording_harness ${_mg_r6x_bins}
+             --evidence "$<TARGET_FILE:mg_evidence>" --python "${Python3_EXECUTABLE}" --git "${GIT_EXECUTABLE}"
+             --repo "${PROJECT_SOURCE_DIR}")
     set_tests_properties(research.r7_recording_step PROPERTIES LABELS research PASS_REGULAR_EXPRESSION
                          "r7_recording_step: OK" TIMEOUT 1800 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     # MG-951: the analysis step's ForwardingContext against Context (attributes, exception types, analysis_error)
     if(TARGET midigenesis_studio_core)
-        add_test(NAME research.r7_runner_context COMMAND ${Python3_EXECUTABLE} -I
-                 "${CMAKE_CURRENT_SOURCE_DIR}/r6/r7/test_runner_context.py" --mg-evidence "$<TARGET_FILE:mg_evidence>"
-                 --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>")
+        # MG-1083c2 (Round 8): converted to the C++ program r7_run_harness (tests/evidence/CMakeLists.txt)
+        add_test(NAME research.r7_runner_context COMMAND mg_core_tests r7_run_harness --case runner_context
+                 --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
+                 --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}" --git "${GIT_EXECUTABLE}")
         set_tests_properties(research.r7_runner_context PROPERTIES LABELS research PASS_REGULAR_EXPRESSION
                              "r7_runner_context: OK" FAIL_REGULAR_EXPRESSION "r7_runner_context: FAILED" TIMEOUT 1800
                              ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

@@ -1,0 +1,9 @@
+{
+  "schema": "mg.kit.old_run/1",
+  "note": "Hand-counted planted counts of the old runner (scripts/experiments runner) for the same six attempts: one Python process, one studio child per attempt, one evidence item per attempt and artifact. Dev fixture, not measured.",
+  "attempts": 6,
+  "artifacts": 5,
+  "checks": 1,
+  "processes_started": 7,
+  "layers": {"python": 1, "child": 6}
+}

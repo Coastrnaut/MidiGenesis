@@ -1,0 +1,20 @@
+{
+ "working": "S C4 under B E4 at both pair onsets 0 and 480 (h = -4 twice): a run of 2 inverted elements: crossing at 0, voices (S, B) (section 6, D1)",
+ "findings": [
+  {
+   "rule_id": "vl.voice_crossing",
+   "tick": 0,
+   "voices": [
+    "S",
+    "B"
+   ],
+   "evidence": {
+    "run": [
+     0,
+     480
+    ]
+   }
+  }
+ ],
+ "tol": {}
+}

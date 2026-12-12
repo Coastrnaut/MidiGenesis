@@ -1,5 +1,10 @@
 # MGL reference
 
+What this is: the reference for MGL, the plain text plan language that describes a piece's form, harmony, themes and
+tracks.
+How to run it: write a plan in a `.mgl` file and check or compile it with the `midigenesis` command line, as shown
+below.
+
 MGL (MidiGenesis Language) is a small, deterministic plan language: a plan states the form, harmony, themes and
 tracks of a piece, and the compiler turns it into notes with the product's own engines. Plans are what language
 models and the MCP tools exchange with MidiGenesis; they never contain URLs, paths or code. MGL 1 has
@@ -64,9 +69,9 @@ More detail on section overrides, engine parameters, section tension and cadence
 
 ## Grammar bundle
 
-[grammar/](grammar/mgl-1.ebnf) holds the machine-readable grammar bundle: the grammar as EBNF and JSON, its schema and
-the diagnostic registry ([diagnostics.json](grammar/diagnostics.json), every code with stage, severity, message
-template, hint and an example). Agents and experiment scripts reach the same bundle through the studio CLI, with JSON
+[grammar/](grammar/mgl-1.ebnf) holds the machine-readable grammar bundle: the grammar as EBNF and JSON and its schema.
+The diagnostic registry ([diagnostics.json](../../resources/mgl/diagnostics.json), every code with stage, severity,
+message template, hint and an example) lives with the other product resources under resources/mgl. Agents and experiment scripts reach the same bundle through the studio CLI, with JSON
 in and out and the usual studio exit codes:
 
 ```

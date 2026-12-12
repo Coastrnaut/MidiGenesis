@@ -1,0 +1,81 @@
+{
+  "items": [
+    {
+      "a1": "A slow late-night groove with warm electric piano chords, a round bass that walks under them and soft brushed drums.",
+      "a10": "Two verses, a short chorus and a quiet ending.",
+      "class": "brief",
+      "id": "OA-1a",
+      "slot": 1
+    },
+    {
+      "a1": "A slow late-night groove with warm electric piano chords, a round bass that walks under them and soft brushed drums.",
+      "a10": "Two verses, a short chorus and a quiet ending.",
+      "class": "brief",
+      "id": "OA-1b",
+      "slot": 2
+    },
+    {
+      "a1": "A SLOW LATE-NIGHT GROOVE WITH WARM ELECTRIC PIANO CHORDS; A ROUND BASS THAT WALKS UNDER THEM AND SOFT BRUSHED DRUMS.",
+      "a10": "TWO VERSES; A SHORT CHORUS AND A QUIET ENDING.",
+      "class": "brief",
+      "id": "OA-2b",
+      "slot": 3
+    },
+    {
+      "a1": "Two verses, a short chorus and a quiet ending.",
+      "a10": "A slow late-night groove with warm electric piano chords, a round bass that walks under them and soft brushed drums.",
+      "class": "brief",
+      "id": "OA-5b",
+      "slot": 4
+    },
+    {
+      "a1": "Jig instrumental in G major at 112 BPM, 6/8 time, about 120 seconds long.",
+      "class": "brief",
+      "id": "OA-7a",
+      "slot": 5
+    },
+    {
+      "a1": "Jig instrumental in D major at 104 BPM, 6/8 time, about 150 seconds long.",
+      "class": "brief",
+      "id": "OA-7b",
+      "slot": 6
+    },
+    {
+      "a1": "with a major lift and the 8 bar chorus, a 12 bar blues, in the key of F sharp, C#3",
+      "class": "brief",
+      "id": "MASK-a",
+      "slot": 7
+    },
+    {
+      "a1": "with keyx lift and the numx bar chorus a numx bar blues in the keyx notex",
+      "class": "brief",
+      "id": "MASK-b",
+      "slot": 8
+    },
+    {
+      "a1": "\uff33\uff4c\uff4f\uff57 \uff47\uff52\uff4f\uff4f\uff56\uff45 \uff57\uff49\uff54\uff48 \uff57\uff41\uff52\uff4d \uff50\uff49\uff41\uff4e\uff4f \uff43\uff48\uff4f\uff52\uff44\uff53 \uff54\uff4f\uff4e\uff49\uff47\uff48\uff54",
+      "class": "brief",
+      "id": "NFKC-full",
+      "slot": 9
+    },
+    {
+      "a1": "Slow groove with warm piano chords tonight",
+      "class": "brief",
+      "id": "NFKC-ascii",
+      "slot": 10
+    },
+    {
+      "a1": "A cafe\u0301 waltz with soft brushes and a quiet bass",
+      "class": "brief",
+      "id": "NFKC-decomposed",
+      "slot": 11
+    },
+    {
+      "a1": "A caf\u00e9 waltz with soft brushes and a quiet bass",
+      "class": "brief",
+      "id": "NFKC-composed",
+      "slot": 12
+    }
+  ],
+  "schema": "mg.audit.briefs/1"
+}

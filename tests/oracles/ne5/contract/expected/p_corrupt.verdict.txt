@@ -1,0 +1,3 @@
+exit=5
+verdict=fail
+failure=smf_refused chunk overruns file 94 2 -1

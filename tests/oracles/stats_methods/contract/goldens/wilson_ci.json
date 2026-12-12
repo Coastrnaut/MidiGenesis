@@ -1,0 +1,124 @@
+{
+ "method": "wilson_ci",
+ "cases": [
+  {
+   "name": "zero_of_10",
+   "args": {
+    "k": 0,
+    "n": 10
+   },
+   "expect": {
+    "low": 0.0,
+    "high": 0.2775327998628892
+   },
+   "tol": {
+    "low": "exact",
+    "high": "rel:1e-12"
+   },
+   "working": "Wilson 1927: (p + z^2/2n -/+ z sqrt(p(1-p)/n + z^2/4n^2)) / (1 + z^2/n), p = 0/10, z = 1.959963984540054; 50-digit evaluation: low 0.00000000000000000000, high 0.27753279986288920453; k = 0 gives low = 0 exactly; exact contract value at the boundary (research rulings 2026-12-10 section 21, MG-1048 PD-01/PD-01b): compared exactly, never as centre -/+ half width",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "all_of_10",
+   "args": {
+    "k": 10,
+    "n": 10
+   },
+   "expect": {
+    "low": 0.7224672001371107,
+    "high": 1.0
+   },
+   "tol": {
+    "low": "rel:1e-12",
+    "high": "exact"
+   },
+   "working": "Wilson 1927: (p + z^2/2n -/+ z sqrt(p(1-p)/n + z^2/4n^2)) / (1 + z^2/n), p = 10/10, z = 1.959963984540054; 50-digit evaluation: low 0.72246720013711079547, high 1.00000000000000000000; k = n gives high = 1 exactly; exact contract value at the boundary (research rulings 2026-12-10 section 21, MG-1048 PD-01/PD-01b): compared exactly, never as centre -/+ half width",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "three_of_10",
+   "args": {
+    "k": 3,
+    "n": 10
+   },
+   "expect": {
+    "low": 0.10779126740630103,
+    "high": 0.6032218525388546
+   },
+   "tol": {
+    "low": "rel:1e-12",
+    "high": "rel:1e-12"
+   },
+   "working": "Wilson 1927: (p + z^2/2n -/+ z sqrt(p(1-p)/n + z^2/4n^2)) / (1 + z^2/n), p = 3/10, z = 1.959963984540054; 50-digit evaluation: low 0.10779126740630103392, high 0.60322185253885464789",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "zero_of_300",
+   "args": {
+    "k": 0,
+    "n": 300
+   },
+   "expect": {
+    "low": 0.0,
+    "high": 0.012642971224546036
+   },
+   "tol": {
+    "low": "exact",
+    "high": "rel:1e-12"
+   },
+   "working": "Wilson 1927: (p + z^2/2n -/+ z sqrt(p(1-p)/n + z^2/4n^2)) / (1 + z^2/n), p = 0/300, z = 1.959963984540054; 50-digit evaluation: low 0.00000000000000000000, high 0.01264297122454603555; k = 0 gives low = 0 exactly (PD-01: the product returned 2^-60 here before the fix); exact contract value at the boundary (research rulings 2026-12-10 section 21, MG-1048 PD-01/PD-01b): compared exactly, never as centre -/+ half width",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "all_of_300",
+   "args": {
+    "k": 300,
+    "n": 300
+   },
+   "expect": {
+    "low": 0.987357028775454,
+    "high": 1.0
+   },
+   "tol": {
+    "low": "rel:1e-12",
+    "high": "exact"
+   },
+   "working": "Wilson 1927: (p + z^2/2n -/+ z sqrt(p(1-p)/n + z^2/4n^2)) / (1 + z^2/n), p = 300/300, z = 1.959963984540054; 50-digit evaluation: low 0.98735702877545396445, high 1.00000000000000000000; k = n gives high = 1 exactly (PD-01b: c + h rounds to 0.9999999999999998 here); exact contract value at the boundary (research rulings 2026-12-10 section 21, MG-1048 PD-01/PD-01b): compared exactly, never as centre -/+ half width",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "zero_of_100",
+   "args": {
+    "k": 0,
+    "n": 100
+   },
+   "expect": {
+    "low": 0.0,
+    "high": 0.03699349820698568
+   },
+   "tol": {
+    "low": "exact",
+    "high": "rel:1e-12"
+   },
+   "working": "Wilson 1927: (p + z^2/2n -/+ z sqrt(p(1-p)/n + z^2/4n^2)) / (1 + z^2/n), p = 0/100, z = 1.959963984540054; 50-digit evaluation: low 0.00000000000000000000, high 0.03699349820698567611; k = 0 gives low = 0 exactly (c - h rounds to 3.5e-18 here); exact contract value at the boundary (research rulings 2026-12-10 section 21, MG-1048 PD-01/PD-01b): compared exactly, never as centre -/+ half width",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "n_zero",
+   "args": {
+    "k": 0,
+    "n": 0
+   },
+   "expect": {
+    "low": null,
+    "high": null
+   },
+   "tol": {
+    "low": "exact",
+    "high": "exact"
+   },
+   "working": "n = 0: undefined, null bounds with reason \"n is 0\"",
+   "published_anchor": "not reached"
+  }
+ ]
+}

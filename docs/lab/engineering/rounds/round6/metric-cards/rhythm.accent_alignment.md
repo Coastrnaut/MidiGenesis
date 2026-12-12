@@ -22,7 +22,7 @@ Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <fold
 | construct | estimates: beats louder than off-beats |
 | evidence status | unchecked |
 | reference | no validity check recorded; registry source: round-1 original formula audited by MG-257; field vocabulary MusPy S030 and jSymbolic 2.2 S031 |
-| known failure modes | X6 misassigned it to the should-drop list (a rhythm metric; docs/lab/paper/deviations.md item 10); not invariant to velocity scaling x0.82 in X6 (13 of 24 pieces moved more than 0.05) |
+| known failure modes | X6 misassigned it to the should-drop list (a rhythm metric; docs/lab/paper/deviations.md item 10); not invariant to velocity scaling x0.82 in X6 (13 of 24 pieces moved more than 0.05): velocity scaling moves the value toward 0.5 and changes it by more than 0.05 whenever the on-beat minus off-beat mean velocity gap exceeds 17.8 (MG-1058 relation: does not move away from 0.5); the clamp hides changes once the gap reaches 32; drum tracks are included in both means; in 6/8 the eighth grid has no off-beat notes and gives 0.5 with confidence 0.2 |
 | interpretation | diagnostic, not quality |
 
 ## Relations (declared before testing; verdict from a cited result)
@@ -37,7 +37,7 @@ Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <fold
 | channel_remap | invariant | - | 1e-09 | reads the channel only to find drums (channel 10 or drum role); channel_remap keeps channel 10 fixed and moves no track onto it | untested | - |
 | enharmonic_respell | invariant | - | 1e-09 | enharmonic respelling changes only MGL note and chord names; the compiled score of record (MIDI numbers) is identical (MG-707 identity case) | untested | - |
 | section_reorder | invariant | - | 1e-09 | pools per-note positions relative to the bar; sections move by whole bars, so the multiset of positions is unchanged (engine-free songs, one meter) | untested | - |
-| velocity_scale | invariant | - | 0.05 | on-beat minus off-beat mean velocity / 64 shrinks with the scale; MG-287 tested it as near-invariant under velocity x0.82 with tolerance 0.05 | untested | - |
+| velocity_scale | known-change | does not move away from 0.5 | 0.0 | 0.5 + d/64 clamped, d = on-beat minus off-beat mean velocity; MG-287's velocity x0.82 scales each velocity before integer rounding and clamping, so \|d\| does not grow and \|value - 0.5\| does not increase; the value moves by up to 0.18 \|d\| / 64, more than 0.05 once \|d\| > 17.8 (MG-1058, R12 3.5 fixture A1: 0.875 to 0.796875) | untested | - |
 
 ## Results
 

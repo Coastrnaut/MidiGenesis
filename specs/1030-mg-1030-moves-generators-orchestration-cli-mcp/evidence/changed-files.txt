@@ -1,0 +1,120 @@
+# MG-1030 T020: git diff --name-status -M 0414b5a60fa27012b0645d7f0ac3e372c10d9778..HEAD (base = MG-1030 base, the MG-1029 head)
+M	docs/cli/schema/studio-script.schema.json
+M	docs/lab/engineering/rounds/round3/architecture/edit-paths.md
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/base.txt
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/baseline-after/record.tsv
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/baseline-before/record.tsv
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/before.manifest
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/blockers.tsv
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/checks-before.txt
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/commands-before.txt
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/compat-tests.txt
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/consumers.tsv
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/members-core-before.txt
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/members-mcp-before.txt
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/members-studio-before.txt
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/move-map.tsv
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/moves.manifest
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/negatives.txt
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/repro-compare-moves.txt
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/repro-compare-units.txt
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/repro-compare-walkthrough.txt
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/shared-files.md
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/targeted.txt
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/units.manifest
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/walkthrough-dispositions.tsv
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/walkthrough-notes.md
+A	specs/1030-mg-1030-moves-generators-orchestration-cli-mcp/evidence/walkthrough-prompt.md
+M	src/CMakeLists.txt
+M	src/cli/studio_commands.cpp
+R099	src/generators/algorithmic_form.cpp	src/generators/engines/algorithmic_form.cpp
+R099	src/generators/canonic_forms.cpp	src/generators/engines/canonic_forms.cpp
+R099	src/generators/dynamical_systems.cpp	src/generators/engines/dynamical_systems.cpp
+R099	src/generators/graph_composition.cpp	src/generators/engines/graph_composition.cpp
+R099	src/generators/integer_sequences.cpp	src/generators/engines/integer_sequences.cpp
+R100	src/generators/math_engines.cpp	src/generators/engines/math_engines.cpp
+R099	src/generators/minimalism_phase.cpp	src/generators/engines/minimalism_phase.cpp
+R099	src/generators/reaction_automata.cpp	src/generators/engines/reaction_automata.cpp
+R099	src/generators/spectral_mappings.cpp	src/generators/engines/spectral_mappings.cpp
+R099	src/generators/stochastic_phrases.cpp	src/generators/engines/stochastic_phrases.cpp
+R099	src/generators/accompaniment_textures.cpp	src/generators/textures/accompaniment_textures.cpp
+R099	src/generators/arpeggio_extensions.cpp	src/generators/textures/arpeggio_extensions.cpp
+R099	src/generators/bass_interaction.cpp	src/generators/textures/bass_interaction.cpp
+R099	src/generators/expression_generation.cpp	src/generators/textures/expression_generation.cpp
+R099	src/generators/groove_algorithms.cpp	src/generators/textures/groove_algorithms.cpp
+R099	src/generators/instrument_idioms.cpp	src/generators/textures/instrument_idioms.cpp
+R099	src/generators/orchestration_textures.cpp	src/generators/textures/orchestration_textures.cpp
+R099	src/generators/percussion_composition.cpp	src/generators/textures/percussion_composition.cpp
+M	src/mcp/music_context.cpp
+M	src/mcp/permissions.cpp
+R100	src/mcp/protocol.cpp	src/mcp/protocol/protocol.cpp
+R100	src/mcp/schema_pattern.cpp	src/mcp/protocol/schema_pattern.cpp
+R100	src/mcp/schema_validator.cpp	src/mcp/protocol/schema_validator.cpp
+R100	src/mcp/server.cpp	src/mcp/protocol/server.cpp
+M	src/mcp/quotas.cpp
+M	src/mcp/resources.cpp
+M	src/mcp/studio/studio_toolsafety_oracle.cpp
+R099	src/mcp/arrangement_tools.cpp	src/mcp/tools/arrangement_tools.cpp
+R100	src/mcp/authoring_tools.cpp	src/mcp/tools/authoring_tools.cpp
+R100	src/mcp/critique_check_tools.cpp	src/mcp/tools/critique_check_tools.cpp
+R100	src/mcp/edit_tools.cpp	src/mcp/tools/edit_tools.cpp
+R099	src/mcp/evaluation_tools.cpp	src/mcp/tools/evaluation_tools.cpp
+R099	src/mcp/evolution_tools.cpp	src/mcp/tools/evolution_tools.cpp
+R100	src/mcp/export_tools.cpp	src/mcp/tools/export_tools.cpp
+R097	src/mcp/generator_tools.cpp	src/mcp/tools/generator_tools.cpp
+R099	src/mcp/harmony_tools.cpp	src/mcp/tools/harmony_tools.cpp
+R100	src/mcp/inspection_tools.cpp	src/mcp/tools/inspection_tools.cpp
+R099	src/mcp/melody_tools.cpp	src/mcp/tools/melody_tools.cpp
+R100	src/mcp/mgl_tools.cpp	src/mcp/tools/mgl_tools.cpp
+R099	src/mcp/rhythm_tools.cpp	src/mcp/tools/rhythm_tools.cpp
+R100	src/mcp/role_tools.cpp	src/mcp/tools/role_tools.cpp
+R100	src/mcp/song_workspace_tools.cpp	src/mcp/tools/song_workspace_tools.cpp
+R100	src/mcp/tool_support.h	src/mcp/tools/tool_support.h
+R100	src/mcp/workspace_tools.cpp	src/mcp/tools/workspace_tools.cpp
+R100	src/orchestration/autonomous_mode.cpp	src/orchestration/autonomy/autonomous_mode.cpp
+R100	src/orchestration/autonomy_faults.cpp	src/orchestration/autonomy/autonomy_faults.cpp
+R100	src/orchestration/autonomy_log.cpp	src/orchestration/autonomy/autonomy_log.cpp
+R100	src/orchestration/autonomy_loop.cpp	src/orchestration/autonomy/autonomy_loop.cpp
+R100	src/orchestration/autonomy_select.cpp	src/orchestration/autonomy/autonomy_select.cpp
+R100	src/orchestration/autonomy_stop.cpp	src/orchestration/autonomy/autonomy_stop.cpp
+R100	src/orchestration/candidate_annotations.cpp	src/orchestration/candidates/candidate_annotations.cpp
+R100	src/orchestration/candidate_branch.cpp	src/orchestration/candidates/candidate_branch.cpp
+R100	src/orchestration/candidate_browser.cpp	src/orchestration/candidates/candidate_browser.cpp
+R100	src/orchestration/candidate_export.cpp	src/orchestration/candidates/candidate_export.cpp
+R100	src/orchestration/candidate_note_diff.cpp	src/orchestration/candidates/candidate_note_diff.cpp
+R100	src/orchestration/candidate_rejection.cpp	src/orchestration/candidates/candidate_rejection.cpp
+R100	src/orchestration/candidate_store.cpp	src/orchestration/candidates/candidate_store.cpp
+M	src/orchestration/context_compression.cpp
+M	src/orchestration/coordinator.cpp
+M	src/orchestration/critique_iteration.cpp
+M	src/orchestration/independent_critic.cpp
+M	src/orchestration/orchestrator.cpp
+M	src/orchestration/song_tools.cpp
+R100	src/orchestration/bass_specialist.cpp	src/orchestration/specialists/bass_specialist.cpp
+R100	src/orchestration/counterpoint_specialist.cpp	src/orchestration/specialists/counterpoint_specialist.cpp
+R100	src/orchestration/expression_specialist.cpp	src/orchestration/specialists/expression_specialist.cpp
+R100	src/orchestration/form_specialist.cpp	src/orchestration/specialists/form_specialist.cpp
+R100	src/orchestration/genre_specialist.cpp	src/orchestration/specialists/genre_specialist.cpp
+R100	src/orchestration/harmony_specialist.cpp	src/orchestration/specialists/harmony_specialist.cpp
+R100	src/orchestration/lead_composer.cpp	src/orchestration/specialists/lead_composer.cpp
+R100	src/orchestration/melody_specialist.cpp	src/orchestration/specialists/melody_specialist.cpp
+R100	src/orchestration/percussion_specialist.cpp	src/orchestration/specialists/percussion_specialist.cpp
+R100	src/orchestration/revision_specialist.cpp	src/orchestration/specialists/revision_specialist.cpp
+R100	src/orchestration/rhythm_specialist.cpp	src/orchestration/specialists/rhythm_specialist.cpp
+R100	src/orchestration/specialist_stage.cpp	src/orchestration/specialists/specialist_stage.cpp
+R100	src/orchestration/specialist_util.cpp	src/orchestration/specialists/specialist_util.cpp
+R100	src/orchestration/specialist_util.h	src/orchestration/specialists/specialist_util.h
+R100	src/orchestration/theorist.cpp	src/orchestration/specialists/theorist.cpp
+R100	src/orchestration/transition_specialist.cpp	src/orchestration/specialists/transition_specialist.cpp
+R100	src/orchestration/variant_jobs.cpp	src/orchestration/variants/variant_jobs.cpp
+R100	src/orchestration/variant_ranking.cpp	src/orchestration/variants/variant_ranking.cpp
+M	tests/governance/r8/source-paths-allow.tsv
+M	tests/governance/r8/source_paths.cmake
+M	tests/r6/autonomy/cli/dependency_direction_check.cpp
+M	tests/r6/autonomy/log/never_promotes_check.cpp
+M	tests/unit/test_mcp_export.cpp
+M	tests/unit/test_mcp_inspection.cpp
+M	tools/evidence/entries/e35.cpp
+M	tools/evidence/entries/e36.cpp
+M	tools/repo_check/checks/claims_docs.cpp
+# Check: files under docs/lab/ (other than the live edit-path inventory, see consumers.tsv), other specs/ folders, scripts/experiments/, .autonomy/, the S13 and S13b files (src/generators/edit.cpp, song.cpp, rhythm_arrangement.cpp), S20 src/cli/main.cpp, tools/ledger/repath.cpp, CLAUDE.md or the constitution: 0

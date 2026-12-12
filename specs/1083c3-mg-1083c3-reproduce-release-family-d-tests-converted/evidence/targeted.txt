@@ -1,0 +1,6 @@
+# T017 targeted run after the T015 removals (slot-5, head 165ed8493): ^((governance|docs)\.|evidence\.r7_|governance\.r6_(reproduce|release)_), test pool, -j 4, --timeout 900
+99% tests passed, 1 tests failed out of 498
+The following tests FAILED:
+	1037 - governance.r6_evidence_build_record (Failed)      governance tier_fast tier_gate
+Errors while running CTest
+governance.r6_evidence_build_record: known failure on round8 (not in this slice)

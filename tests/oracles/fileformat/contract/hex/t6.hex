@@ -1,0 +1,11 @@
+# MG-1037 H10 T6: note 60 on at 0, no off, end of track at 1920.
+4D 54 68 64 00 00 00 06 00 01 00 02 01 E0
+4D 54 72 6B 00 00 00 18                                     # MTrk 0, length 24
+00 FF 03 09 43 6F 6E 64 75 63 74 6F 72                   # t0 name "Conductor"
+00 FF 51 03 07 A1 20                                        # t0 tempo 500000
+00 FF 2F 00                                                 # t0 end of track
+4D 54 72 6B 00 00 00 15                                     # MTrk 1, length 21
+00 FF 03 05 50 69 61 6E 6F                                  # t0 name "Piano"
+00 C0 00                                                    # t0 program 0
+00 90 3C 64                                                 # t0 on 60 vel 100
+8F 00 FF 2F 00                                              # t1920 end of track

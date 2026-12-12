@@ -1,0 +1,193 @@
+{
+  "about": "RC1 lanes for the design v7.1 section 21 item 1 roots rule (b194-C1) under research rulings 137 and 139, read by roots_record.py. Writer: EL. Folders are relative to the MidiGenesis-out repository; a * matches inside one folder name only; the first lane whose pattern matches a run folder owns it. class \"ring\" = decided per run by its binary (ring_rule); any other class is fixed. Same-cell reruns (-a2 and later) sit in the lanes' own folders.",
+  "ring_rule": {
+    "name": "key ring lane (frozen binary)",
+    "frozen_binary_sha256": "379ee27670b00a1c5a4f3a5a7b975aa7100b87c2ead18271a77935de61eeb741",
+    "source": "frozen build 3190b5597, manifest cddd8b152: the expected= field of rc1-supp/operator-binary.log",
+    "ring_keys": [
+      "key-1",
+      "key-2",
+      "key-3",
+      "key-5"
+    ],
+    "frozen_build_commit": "3190b5597"
+  },
+  "lanes": [
+    {
+      "lane": "O",
+      "class": "(b)",
+      "name": "lane O",
+      "folders": [
+        "midi/O"
+      ],
+      "binary_record": {
+        "file": "reserve-build/v2-tools-off-65bcd68d7/bin-manifest.sha256",
+        "line_has": "mg_qt_tests.exe",
+        "build_commit": "65bcd68d7"
+      },
+      "named_by": "C:/GIT/MidiGenesis-tmp/o-run.sh (O=C:/GIT/MidiGenesis-out/midi/O; build 65bcd68d7); docs/lab/engineering/runs/o-protocol.md"
+    },
+    {
+      "lane": "P1",
+      "class": "(c)",
+      "name": "lane P1",
+      "folders": [
+        "midi-production/P1"
+      ],
+      "binary_record": {
+        "file": "reserve-build/v2p-streams-0a05f7f21/bin-manifest.sha256",
+        "line_has": "mg_qt_tests.exe",
+        "build_commit": "0a05f7f21"
+      },
+      "named_by": "C:/GIT/MidiGenesis-tmp/p1b4-run.sh (midi-production/P1; build v2p-streams-0a05f7f21); docs/lab/engineering/runs/p1-protocol.md"
+    },
+    {
+      "lane": "P2",
+      "class": "(d)",
+      "name": "lane P2 (O-ext)",
+      "folders": [
+        "midi/O-ext",
+        "midi-production/P2"
+      ],
+      "binary_record": {
+        "file": "reserve-build/v2-tools-off-65bcd68d7/bin-manifest.sha256",
+        "line_has": "mg_qt_tests.exe",
+        "build_commit": "65bcd68d7"
+      },
+      "named_by": "C:/GIT/MidiGenesis-tmp/p2-run.sh (P2=C:/GIT/MidiGenesis-out/midi/O-ext; BUILD=65bcd68d7); docs/lab/engineering/runs/p2-protocol.md"
+    },
+    {
+      "lane": "P5",
+      "class": "(d)",
+      "name": "lane P5",
+      "folders": [
+        "midi-production/P5"
+      ],
+      "binary_record": {
+        "file": "reserve-build/v2-tools-off-65bcd68d7/bin-manifest.sha256",
+        "line_has": "mg_qt_tests.exe",
+        "build_commit": "65bcd68d7"
+      },
+      "named_by": "C:/GIT/MidiGenesis-tmp/p5-run.sh (P5=.../midi-production/P5; build 65bcd68d7); docs/lab/engineering/runs/p5-protocol.md"
+    },
+    {
+      "lane": "reserve-build v2-evidence",
+      "class": "(d)",
+      "name": "lane reserve-build v2-evidence",
+      "folders": [
+        "reserve-build/v2-evidence"
+      ],
+      "named_by": "MidiGenesis-out reserve-build/v2-evidence/README.txt (research ruling 137 item 3)"
+    },
+    {
+      "lane": "reserve-build 8555d5e46",
+      "class": "(d)",
+      "name": "lane reserve-build 8555d5e46 (defaults-identity, local dispatch included)",
+      "folders": [
+        "reserve-build/8555d5e46"
+      ],
+      "binary_record": {
+        "file": "reserve-build/8555d5e46/bin-manifest.sha256",
+        "line_has": "mg_qt_tests.exe",
+        "build_commit": "8555d5e46"
+      },
+      "named_by": "MidiGenesis-out reserve-build/8555d5e46/README.md (research ruling 137 item 3)"
+    },
+    {
+      "lane": "E44-r2-analysis",
+      "class": "(d)",
+      "name": "lane E44-r2-analysis (rc1/offline)",
+      "folders": [
+        "rc1/offline/E44-r2-analysis"
+      ],
+      "named_by": "C:/GIT/MidiGenesis-tmp/e44-analysis.sh (rc1/offline) (research ruling 137 item 3)"
+    },
+    {
+      "lane": "T2",
+      "class": "(d)",
+      "name": "lane T2 (reserve build 8555d5e46; research ruling 139)",
+      "folders": [
+        "midi/T2"
+      ],
+      "binary_record": {
+        "file": "reserve-build/8555d5e46/bin-manifest.sha256",
+        "line_has": "mg_qt_tests.exe",
+        "build_commit": "8555d5e46"
+      },
+      "named_by": "C:/GIT/MidiGenesis-tmp/t2run.sh (midi/T2; 'on the reserve build 8555d5e46')"
+    },
+    {
+      "lane": "RP-031 stage 1",
+      "class": "ring",
+      "folders": [
+        "rp031/stage1"
+      ],
+      "binary_record": {
+        "file": "rp031/stage1/05-window-manifest.txt",
+        "line_has": "mg_qt_tests.exe"
+      },
+      "named_by": "C:/GIT/MidiGenesis-tmp/rp031-s2.sh (O1=.../rp031/stage1)"
+    },
+    {
+      "lane": "RP-031 stage 2",
+      "class": "ring",
+      "folders": [
+        "rp031/stage2"
+      ],
+      "binary_record": {
+        "file": "rp031/binroot-rehash-20261209T2218.txt",
+        "line_has": "mg_qt_tests.exe"
+      },
+      "named_by": "C:/GIT/MidiGenesis-tmp/rp031-s2.sh (O2=.../rp031/stage2)"
+    },
+    {
+      "lane": "RC1 supplement R-1..R-6, RR-1..RR-5, P3 lines and the add-on block",
+      "class": "ring",
+      "folders": [
+        "rc1-supp"
+      ],
+      "named_by": "C:/GIT/MidiGenesis-tmp/rlib2.sh (OS=C:/GIT/MidiGenesis-out/rc1-supp); rr2-5-chain.sh, p3-33-36-chain.sh, addon-block2.sh; binaries in rc1-supp/operator-binary.log"
+    },
+    {
+      "lane": "MIDI M0..M6",
+      "class": "ring",
+      "folders": [
+        "midi/M*"
+      ],
+      "named_by": "C:/GIT/MidiGenesis-tmp/m0.sh, chain2.sh, mrun7.sh and the m2..m6 chain scripts (midi/M<n>); binaries in midi/operator-binary.log"
+    },
+    {
+      "lane": "MIDI T1 and T1b",
+      "class": "ring",
+      "folders": [
+        "midi/T*"
+      ],
+      "named_by": "C:/GIT/MidiGenesis-tmp/t1run.sh (midi/T1-s<n>), t1bseg580.sh (O=$M/T1b-L$LN); binaries in midi/operator-binary.log"
+    }
+  ],
+  "outside": [
+    {
+      "folders": [
+        "x38"
+      ],
+      "reason": "ran 2026-12-08, before the freeze"
+    },
+    {
+      "folders": [
+        "evidence/MG-286",
+        "evidence/MG-375",
+        "evidence/MG-642"
+      ],
+      "reason": "X38 regeneration evidence copies, outside only when their own records predate the freeze (research ruling 144 item 3)",
+      "only_if_records_before": "2026-12-09T16:05:58-05:00",
+      "freeze_source": "MG-769 freeze record 3b30d4a9b: outcome frozen 16:05:58-16:25:24 EST on 3190b5597",
+      "else_lane": {
+        "lane": "evidence MG-286/MG-375/MG-642",
+        "class": "(d)",
+        "name": "lane evidence MG-286/MG-375/MG-642 (records not before the freeze)",
+        "folders": [],
+        "named_by": "rc1_lanes.json outside entry (research ruling 144 item 3)"
+      }
+    }
+  ]
+}

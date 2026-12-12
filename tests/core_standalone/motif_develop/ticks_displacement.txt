@@ -1,0 +1,6 @@
+# MG-1070 US2: one-bar phrase (60 62 64 65, four 480-tick notes, span 1920), displacement 720 (cyclic). Result in
+# onset order "<onset> <duration> <pitch>"; the pitch sequence is the source sequence rotated (65 60 62 64).
+240 480 65
+720 480 60
+1200 480 62
+1680 240 64

@@ -205,6 +205,16 @@ public:
     // MG-539 test seam: replaces only the "Save project" file dialog of File > Save and of the close prompt (an empty
     // answer is a cancelled dialog). The save command itself is unchanged.
     void setSavePathProvider(std::function<QString()> f) { savePathProvider_ = std::move(f); }
+    // MG-1074: replaces the export folder dialog (File > Export production MIDI, Export bundle, Compose Export MIDI)
+    // for automated runs; an empty answer is a cancelled choice.
+    void setExportFolderProvider(std::function<QString()> f) { exportFolderProvider_ = std::move(f); }
+    QString chooseExportFolder(const QString& caption);
+    // MG-1075: File > Import MIDI. Reads a standard MIDI file into the song as one undoable change (title from the file
+    // name). Asks first when an unsaved legacy song would be replaced (Save / Discard / Cancel). Refusals, in words with
+    // the file name only: import.cancelled (no file chosen or the question cancelled), import.not_midi, import.empty.
+    Status importMidiFile(const QString& path);
+    Status importMidiFileCommand();  // chooses the file (the provider or the dialog), then importMidiFile
+    void setImportPathProvider(std::function<QString()> f) { importPathProvider_ = std::move(f); }
     // File > Save: attached song workspace = store pending edits now and report the committed version; unattached =
     // the document's file, or the path chosen in the save dialog. False when nothing was saved.
     bool saveCommand();
@@ -240,6 +250,11 @@ public:
     Status saveProjectAs(const QString& path);  // saves and adds/updates the library entry
     Status exportBundleTo(const QString& parentDir, const QString& name, const exporter::BundleOptions& bo = {});
     Status exportProductionMidiTo(const QString& parentDir, const QString& name);  // MG-295
+    // MG-1077: export attempts made by this window (bundle, production MIDI incl. the Compose page, guided export);
+    // each command counts once and a failure is never retried. The test hook makes the next export fail after writing
+    // the named relative file (empty = off).
+    int exportAttempts() const { return exportAttempts_; }
+    void setNextExportFailAfterFile(const QString& relative) { nextExportFail_ = relative.toStdString(); }
     Status openLibraryEntry(const QString& path);  // .mgproj project or an exported bundle's composition.json
 
     // Generation actions (job-backed)
@@ -331,6 +346,9 @@ private:
     MidiRecorder* recorder_ = nullptr;                 // MG-522
     qt::MidiOutputService* midiOutput_ = nullptr;      // MG-523
     ExportAssistantDialog* exportAssistant_ = nullptr;  // MG-524
+    int exportAttempts_ = 0;                              // MG-1077
+    std::string nextExportFail_;                          // MG-1077 test hook
+    void showExportFailure(const Error& e, const QString& parentDir, const QString& name);  // MG-1077
     TransportStatusLabel* transportStatus_ = nullptr;   // MG-525
     Status loadSongPaused();                            // MG-525
     TakeReviewDialog* takeReview_ = nullptr;           // MG-522
@@ -364,6 +382,8 @@ private:
     int askCloseAfterFailedSave();
     void newSongCommand();                             // RP-178 F7-03
     std::function<QString()> savePathProvider_;  // MG-539
+    std::function<QString()> exportFolderProvider_;  // MG-1074
+    std::function<QString()> importPathProvider_;  // MG-1075
     QString askSavePath();
     qt::ExtensionHost extHost_;
     ExtensionsDialog* extDialog_ = nullptr;

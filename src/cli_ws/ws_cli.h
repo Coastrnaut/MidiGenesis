@@ -10,6 +10,8 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/exit_codes.h"
+
 namespace mg::wscli {
 
 inline constexpr int kExitOk = 0;
@@ -19,6 +21,11 @@ inline constexpr int kExitParse = 4;
 inline constexpr int kExitValidation = 5;
 inline constexpr int kExitExport = 6;
 inline constexpr int kExitRefused = 7;
+// MG-1023: each constant agrees with the canonical table (number and meaning).
+static_assert(mg::exitcode::agrees(kExitOk, "ok") && mg::exitcode::agrees(kExitUsage, "usage") &&
+              mg::exitcode::agrees(kExitIo, "io") && mg::exitcode::agrees(kExitParse, "parse") &&
+              mg::exitcode::agrees(kExitValidation, "validation") && mg::exitcode::agrees(kExitExport, "export") &&
+              mg::exitcode::agrees(kExitRefused, "refused"));
 inline constexpr std::size_t kMaxRequestBytes = 1024u * 1024u;
 
 // Exit code for a workspace error code (ws.service.stale -> 7, ws.store.open -> 3, ...).

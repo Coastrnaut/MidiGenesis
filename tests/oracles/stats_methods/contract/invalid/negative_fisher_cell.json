@@ -1,0 +1,16 @@
+{
+ "method": "fisher_exact",
+ "expect_exit": 5,
+ "expect_field": "b",
+ "cases": [
+  {
+   "name": "neg_cell",
+   "args": {
+    "a": 1,
+    "b": -1,
+    "c": 2,
+    "d": 3
+   }
+  }
+ ]
+}

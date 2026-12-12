@@ -1,4 +1,5 @@
 #include "midigenesis/core/random.h"
+#include "midigenesis/core/hash.h"
 
 #include "midigenesis/core/portable_math.h"
 
@@ -8,14 +9,7 @@
 
 namespace mg {
 
-std::uint64_t fnv1a64(std::string_view s) {
-    std::uint64_t h = 1469598103934665603ull;
-    for (unsigned char c : s) {
-        h ^= c;
-        h *= 1099511628211ull;
-    }
-    return h;
-}
+std::uint64_t fnv1a64(std::string_view s) { return fnv1a64Update(kMgFnvBasis, s); }  // MG-1026: shared helper
 
 std::uint64_t splitmix64(std::uint64_t& x) {
     std::uint64_t z = (x += 0x9E3779B97F4A7C15ull);

@@ -1,0 +1,11 @@
+# MG-1070 US1 hand-written table: the same hook, diatonic answer +3 scale steps in C major at bar 5. The chromatic F#
+# (66) follows F (the degree below) +3 = B and keeps its +1 offset: 72.
+0 480 60 -> 7680 480 65
+480 480 62 -> 8160 480 67
+960 480 64 -> 8640 480 69
+1440 240 65 -> 9120 240 71
+1680 240 66 -> 9360 240 72 chromatic_source
+1920 960 67 -> 9600 960 72
+2880 960 64 -> 10560 960 69
+3840 1920 62 -> 11520 1920 67
+5760 960 60 -> 13440 960 65

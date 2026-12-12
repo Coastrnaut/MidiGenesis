@@ -1,0 +1,32 @@
+{
+ "schema": "mg.benchmark.engine_changes/1",
+ "note": "Recorded engine version changes that move values of the frozen benchmark records (round1-baseline.json, MG-141; round2-comparative-tuning.json, MG-286). The frozen files are never edited: baseline_tool check and compare_tool check accept a moved value only when it is listed here with its committed (old) and regenerated (new) value; any other movement still fails.",
+ "changes": [
+  {
+   "id": "MG-1108",
+   "engine": "ambient_texture",
+   "from_version": 1,
+   "to_version": 2,
+   "reason": "FB-028: the swell third follows the sounding chord, else the key scale, else is left out (version 1 always stacked a major tenth, so minor contexts sounded the raised third). Major chords and major keys are unchanged.",
+   "round1_baseline": {
+    "strategies[2].fingerprint": {"old": "ff424f03fe8955609836d9f2b65d81e9d29fe8cba178546645e5c08b8da4a1e0", "new": "021a6489e5086fe0d2b239dbf24a4ca55f35640174d170413e9d9c4102c09539"},
+    "strategies[2].mean_abs_interval": {"old": "4.000000", "new": "3.857143"},
+    "strategies[2].pc_hist[5]": {"old": 1, "new": 2},
+    "strategies[2].pc_hist[6]": {"old": 1, "new": 0},
+    "strategies[2].pitch_max": {"old": 78, "new": 77}
+   },
+   "comparative_cells": [
+    {
+     "arm": "A1", "prompt": "P001", "seed": 2026,
+     "old_midi_sha256": "6d9d2774b3e6d18745a75c89ed9e091f16dfd952fecbd052bc6f3fa5c052c1ec",
+     "new": {"evaluations": 11, "midi_sha256": "bca4e2f1940bf90547244b70e7cfe907202dd3a45092043c142579269e8b2ab4", "outcomes": {"O1": null, "O2": null, "O3": 0.028906, "O4": 0.069767, "O5": 0.521127}}
+    },
+    {
+     "arm": "A2", "prompt": "P001", "seed": 2026,
+     "old_midi_sha256": "f425aa80fc842eb009cfdf0ad217e4103cb890c0f96be398d751c849b1e22856",
+     "new": {"evaluations": 1, "midi_sha256": "b97c225d00cd9d36b3d9947562d8f923ccbb96258f5f9f579a0abcd1073b5322", "outcomes": {"O1": null, "O2": null, "O3": 0.028906, "O4": 0.069767, "O5": 0.534247}}
+    }
+   ]
+  }
+ ]
+}

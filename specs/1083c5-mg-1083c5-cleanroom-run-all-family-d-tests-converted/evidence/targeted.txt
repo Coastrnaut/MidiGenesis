@@ -1,0 +1,10 @@
+# T013/T014 targeted tests (slot-5, 2026-12-10 17:05:55 EST, test pool, -j 4, --timeout 900)
+ctest -R ^((governance|docs)\.|evidence\.r7_(cleanroom|run_all)$): 441 of 444 passed
+	 16 - governance.r7_test_oracle_allowlist (Failed)      governance tier_fast tier_gate
+	1037 - governance.r6_evidence_build_record (Failed)      governance tier_fast tier_gate
+	1137 - governance.r8_oracle_isolation (Failed)           governance tier_fast tier_gate
+governance.r6_evidence_build_record: on the brief's known-failure list (not touched here)
+governance.r7_test_oracle_allowlist: real; the shared header was missing from ALLOW_INCLUDES, fixed in this commit
+governance.r8_oracle_isolation: environment only (ctest started without the MSVC developer environment)
+rerun under cmake/msvc_env.cmake: governance.r7_test_oracle_allowlist and governance.r8_oracle_isolation 2/2 passed
+governance.r8_python_census (+selftest): 2/2 after the MG-965 consumer recompute

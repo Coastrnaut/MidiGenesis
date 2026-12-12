@@ -1,4 +1,4 @@
-# MG-295 / MG-104 / MG-526: stage, wait for and clean up the Ableton Live import check (MG-865, R6-289; successor of
+# MG-295 / MG-104 / MG-526: stage, wait for and clean up the Ableton Live import check (MG-865; successor of
 # scripts/daw/run_ableton_import.ps1).
 #
 #   cmake -DACTION=stage   -DOUT_DIR=<evidence dir> -DINPUTS=<run>/inputs -DPROJECT_DIR=<new scratch dir>
@@ -9,7 +9,7 @@
 #
 # Live runs MIDI Remote Scripts only when the user selects them as a Control Surface (Settings > Link, Tempo & MIDI),
 # so the run has three steps around that one selection, done by the owner:
-#   stage    copies docs/lab/engineering/owner-tools/daw/ableton/MidiGenesisCheck with config.json (the results
+#   stage    copies tools/daw/ableton/MidiGenesisCheck with config.json (the results
 #            folder) into a user Remote Scripts folder: SCRIPT_HOME=Preferences (default) is
 #            "%APPDATA%/Ableton/Live <ver>/Preferences/User Remote Scripts"; SCRIPT_HOME=UserLibrary is "<User Library>/Remote Scripts" (from Live's Library.cfg or
 #            USER_LIBRARY). Use UserLibrary only when that folder is not cloud-synced. Stage also builds PROJECT_DIR: a
@@ -177,7 +177,7 @@ if(ACTION STREQUAL "stage")
     else()
         _live_log("created ${target}")
     endif()
-    file(COPY "${OWNER_REPO_ROOT}/docs/lab/engineering/owner-tools/daw/ableton/MidiGenesisCheck/__init__.py" DESTINATION "${target}")
+    file(COPY "${OWNER_REPO_ROOT}/tools/daw/ableton/MidiGenesisCheck/__init__.py" DESTINATION "${target}")
     file(MAKE_DIRECTORY "${PROJECT_DIR}")
     file(COPY_FILE "${DEFAULT_SET}" "${PROJECT_DIR}/MidiGenesisCheck.als")
     _live_log("created ${PROJECT_DIR} with a copy of Live's built-in DefaultLiveSet.als (MidiGenesisCheck.als)")

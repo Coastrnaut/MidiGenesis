@@ -1,0 +1,47 @@
+{
+ "method": "wilson_halfwidth",
+ "cases": [
+  {
+   "name": "n17_p0",
+   "args": {
+    "n": 17,
+    "p": 0
+   },
+   "expect": {
+    "value": 0.0921590675044259
+   },
+   "tol": {
+    "value": "rel:1e-12"
+   },
+   "working": "z^2 / (2 (17 + z^2)), z = 1.959963984540054, 50 digits"
+  },
+  {
+   "name": "n40_p03",
+   "args": {
+    "n": 40,
+    "p": 0.3
+   },
+   "expect": {
+    "value": 0.13677586794199204
+   },
+   "tol": {
+    "value": "rel:1e-12"
+   },
+   "working": "z sqrt(0.21 x 40 + z^2/4) / (40 + z^2), 50 digits; equals (u - l)/2 of the Wilson limits"
+  },
+  {
+   "name": "n1_p05",
+   "args": {
+    "n": 1,
+    "p": 0.5
+   },
+   "expect": {
+    "value": 0.445379244471148
+   },
+   "tol": {
+    "value": "rel:1e-12"
+   },
+   "working": "z sqrt(0.25 + z^2/4) / (1 + z^2), 50 digits"
+  }
+ ]
+}

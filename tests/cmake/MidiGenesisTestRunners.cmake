@@ -105,6 +105,11 @@ function(mg_finalize_test_runners)
         if(programs)
             set(link_opts "")
             foreach(p IN LISTS programs)
+                # MG-1081: the paid-run client is the separate executable mg_real_run, never a test program.
+                if(p STREQUAL "real_validation" OR p STREQUAL "mg_real_run")
+                    message(FATAL_ERROR "Test program ${p} in ${runner}: the paid-run client (paid program) is never a program "
+                                        "of a test runner; it is the executable mg_real_run (MG-1081)")
+                endif()
                 _mg_test_qt_level(${p} level)
                 if(level GREATER max_level)
                     list(GET MG_TEST_RUNNERS ${level} needed)

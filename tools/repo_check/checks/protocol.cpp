@@ -22,8 +22,8 @@
 #include <regex>
 #include <set>
 
-#include "../../../tests/oracles/fileformat/sha256.h"
-#include "checks/r6_278_util.h"
+#include "midigenesis/core/project.h"  // MG-1026: product SHA-256 (was the oracle copy)
+#include "checks/register_util.h"
 
 namespace mg::repo_check {
 namespace {
@@ -118,7 +118,7 @@ std::string osError(const fs::path& p) {
 std::string shaFile(const fs::path& p) {
     auto raw = readBytes(p);
     if (!raw) throw ProtocolError("cannot read " + sreg::nativeStr(p) + ": " + osError(p));
-    return oracle::sha256Hex(py::replaceAll(*raw, "\r\n", "\n"));
+    return mg::sha256Hex(std::string(py::replaceAll(*raw, "\r\n", "\n")));
 }
 
 // json.loads(p.read_text(encoding="utf-8-sig")); ProtocolError("cannot read <p>: <e>") on failure.
@@ -146,7 +146,7 @@ char32_t cpAt(const std::string& s, std::size_t i) {
     const auto cps = py::codepoints(std::string_view(s).substr(i, std::min<std::size_t>(4, s.size() - i)));
     return cps.empty() ? 0 : cps.front();
 }
-bool word(char32_t c) { return c != 0 && r278::wordChar(c); }
+bool word(char32_t c) { return c != 0 && regutil::wordChar(c); }
 bool boundary(const std::string& s, std::size_t i) { return word(cpBefore(s, i)) != word(cpAt(s, i)); }
 
 // re.search(r"\b" + re.escape(needle) + r"\b", text)
@@ -570,7 +570,7 @@ int cmdManifest(const fs::path& root, const fs::path& path) {
                           "metric_registry_version", "outputs"})
         if (!m.contains(f)) problems.push_back(std::string("MANIFEST ") + f + " missing");
     static const std::regex hex40("[0-9a-f]{40}"), hex64("[0-9a-f]{64}");
-    if (m.contains("source_revision") && !r278::matchDollar(hex40, pstr(m["source_revision"])))
+    if (m.contains("source_revision") && !regutil::matchDollar(hex40, pstr(m["source_revision"])))
         problems.push_back("MANIFEST source_revision must be a 40-hex commit id");
     const Value pv = get(m, "preregistration_version");
     const Version* entry = proto.findValue(pv);
@@ -596,7 +596,7 @@ int cmdManifest(const fs::path& root, const fs::path& path) {
     const Value outputs = get(m, "outputs", Value::array());
     std::size_t i = 0;
     for (const auto& o : iter(outputs.truthy() ? outputs : Value::array())) {
-        if (!get(o, "path").truthy() || !r278::matchDollar(hex64, pstr(get(o, "sha256", Value::string("")))))
+        if (!get(o, "path").truthy() || !regutil::matchDollar(hex64, pstr(get(o, "sha256", Value::string("")))))
             problems.push_back("MANIFEST outputs[" + std::to_string(i) + "] needs path and a 64-hex sha256");
         ++i;
     }
@@ -629,7 +629,7 @@ Value prompts(const std::string& set, int start, int n) {
     Value list = Value::array();
     for (int i = start; i < start + n; ++i) {
         Value p = Value::object();
-        p.set("id", Value::string("P" + r278::pad3(i)));
+        p.set("id", Value::string("P" + regutil::pad3(i)));
         p.set("text", Value::string("original prompt number " + std::to_string(i) + " in a calm modal mood"));
         list.push(std::move(p));
     }
@@ -663,7 +663,7 @@ int run(const Context& ctx);
 Value basePrereg(const Tree& t) {
     Value pre = js(kPrereg);
     const auto text = py::readText(t.root / pathFromUtf8(std::string(kP) + "prompts/holdout.json"));
-    pre.set("holdout_sha256", Value::string(oracle::sha256Hex(text ? *text : std::string())));
+    pre.set("holdout_sha256", Value::string(mg::sha256Hex(std::string(text ? *text : std::string()))));
     return pre;
 }
 
@@ -874,7 +874,7 @@ int plant(const fs::path& out) {
         fs::remove_all(t.root, ec);
         setUp(t);
         c.edit(t);
-        r274::writeFile(t.root, "args.json", argsJson(c.args));
+        notetext::writeFile(t.root, "args.json", argsJson(c.args));
         ++n;
     }
     // Two parity-only cases: freezing a clean draft version 2, and a tree without the protocol index.
@@ -883,7 +883,7 @@ int plant(const fs::path& out) {
         fs::remove_all(t.root, ec);
         setUp(t);
         addVersion2(t, [](Value&) {});
-        r274::writeFile(t.root, "args.json", argsJson({"freeze", "2", "--by", "parity"}));
+        notetext::writeFile(t.root, "args.json", argsJson({"freeze", "2", "--by", "parity"}));
         ++n;
     }
     {
@@ -891,7 +891,7 @@ int plant(const fs::path& out) {
         fs::remove_all(t.root, ec);
         setUp(t);
         fs::remove(t.root / pathFromUtf8(std::string(kP) + "index.json"), ec);
-        r274::writeFile(t.root, "args.json", argsJson({"check"}));
+        notetext::writeFile(t.root, "args.json", argsJson({"check"}));
         ++n;
     }
     std::cout << "protocol plant: " << n << " cases written\n";
@@ -900,7 +900,7 @@ int plant(const fs::path& out) {
 
 int run(const Context& ctx) {
     const auto& a = ctx.args;
-    if (auto out = r274::option(a, "--plant")) return plant(pathFromUtf8(*out));
+    if (auto out = notetext::option(a, "--plant")) return plant(pathFromUtf8(*out));
     if (a.empty()) return usage("the following arguments are required: cmd");
     const std::string& cmd = a[0];
     try {

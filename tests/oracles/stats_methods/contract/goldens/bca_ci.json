@@ -1,0 +1,272 @@
+{
+ "method": "bca_ci",
+ "cases": [
+  {
+   "name": "twenty_nonzero",
+   "args": {
+    "diffs": [
+     0.8,
+     -0.3,
+     1.4,
+     0.2,
+     2.1,
+     -0.9,
+     0.6,
+     1.1,
+     0.4,
+     -0.2,
+     3.0,
+     0.7,
+     -1.2,
+     0.9,
+     1.6,
+     0.3,
+     -0.5,
+     2.4,
+     0.1,
+     1.3
+    ],
+    "level": 0.95,
+    "indices": "../indices/bca_twenty.txt"
+   },
+   "expect": {
+    "estimate": 0.69,
+    "low": 0.31302480007772476,
+    "high": 0.9877431785375894,
+    "resamples": 11,
+    "z0": -0.11418529432142843,
+    "acceleration": 0.011094390916809183,
+    "alpha_low": 0.01610965857449988,
+    "alpha_high": 0.961651507861309,
+    "nonzero": 20,
+    "method": "bca"
+   },
+   "tol": {
+    "estimate": "rel:1e-12",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12",
+    "resamples": "exact",
+    "z0": "rel:1e-12",
+    "acceleration": "rel:1e-12",
+    "alpha_low": "rel:1e-12",
+    "alpha_high": "rel:1e-12",
+    "nonzero": "exact",
+    "method": "exact"
+   },
+   "working": "hand-worked, no published table for fixed indices (Efron 1987; Efron and Tibshirani 1993 section 14.3); estimate 0.69; resample means [0.8, 0.48500000000000004, 0.5199999999999998, 1.0050000000000003, 0.7049999999999998, 0.28, 0.9600000000000002, 0.6699999999999999, 0.5199999999999999, 0.8050000000000003, 0.77]; below 5/11, z0 = Phi^-1(5/11) = -0.11418529432142843; jackknife means [0.6842105263157894, 0.7421052631578947, 0.6526315789473683, 0.7157894736842105, 0.6157894736842104, 0.7736842105263158, 0.6947368421052631, 0.6684210526315789, 0.7052631578947368, 0.7368421052631579, 0.5684210526315789, 0.6894736842105263, 0.7894736842105262, 0.6789473684210525, 0.6421052631578947, 0.7105263157894736, 0.7526315789473683, 0.6, 0.7210526315789473, 0.6578947368421052]; a = 0.011094390916809183; alpha_1 = 0.01610965857449988, alpha_2 = 0.961651507861309; bounds by type 7 (MG-721 analyze-seeds bootstrap row) at the adjusted levels",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "twenty_nonzero_level_90",
+   "args": {
+    "diffs": [
+     0.8,
+     -0.3,
+     1.4,
+     0.2,
+     2.1,
+     -0.9,
+     0.6,
+     1.1,
+     0.4,
+     -0.2,
+     3.0,
+     0.7,
+     -1.2,
+     0.9,
+     1.6,
+     0.3,
+     -0.5,
+     2.4,
+     0.1,
+     1.3
+    ],
+    "level": 0.9,
+    "indices": "../indices/bca_twenty_15.txt"
+   },
+   "expect": {
+    "estimate": 0.69,
+    "low": 0.43077854360155204,
+    "high": 1.0631238639639409,
+    "resamples": 15,
+    "z0": -0.08365173390712921,
+    "acceleration": 0.011094390916809183,
+    "alpha_low": 0.03756796095607639,
+    "alpha_high": 0.9338466649116498,
+    "nonzero": 20,
+    "method": "bca"
+   },
+   "tol": {
+    "estimate": "rel:1e-12",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12",
+    "resamples": "exact",
+    "z0": "rel:1e-12",
+    "acceleration": "rel:1e-12",
+    "alpha_low": "rel:1e-12",
+    "alpha_high": "rel:1e-12",
+    "nonzero": "exact",
+    "method": "exact"
+   },
+   "working": "hand-worked, no published table for fixed indices (Efron 1987; Efron and Tibshirani 1993 section 14.3); estimate 0.69; resample means [0.4149999999999999, 0.7350000000000001, 0.7449999999999999, 0.805, 1.0000000000000002, 0.445, 1.1650000000000005, 1.0550000000000002, 0.6449999999999998, 0.605, 0.6599999999999999, 0.765, 0.475, 0.635, 1.0550000000000002]; below 7/15, z0 = Phi^-1(7/15) = -0.08365173390712921; jackknife means [0.6842105263157894, 0.7421052631578947, 0.6526315789473683, 0.7157894736842105, 0.6157894736842104, 0.7736842105263158, 0.6947368421052631, 0.6684210526315789, 0.7052631578947368, 0.7368421052631579, 0.5684210526315789, 0.6894736842105263, 0.7894736842105262, 0.6789473684210525, 0.6421052631578947, 0.7105263157894736, 0.7526315789473683, 0.6, 0.7210526315789473, 0.6578947368421052]; a = 0.011094390916809183; alpha_1 = 0.03756796095607639, alpha_2 = 0.9338466649116498; bounds by type 7 (MG-721 analyze-seeds bootstrap row) at the adjusted levels",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "nineteen_nonzero",
+   "args": {
+    "diffs": [
+     0.8,
+     -0.3,
+     1.4,
+     0.2,
+     2.1,
+     -0.9,
+     0.6,
+     1.1,
+     0.4,
+     -0.2,
+     3.0,
+     0.7,
+     -1.2,
+     0.9,
+     1.6,
+     0.3,
+     -0.5,
+     2.4,
+     0.1,
+     0.0
+    ],
+    "level": 0.95,
+    "indices": "../indices/bca_nineteen.txt"
+   },
+   "expect": {
+    "estimate": 0.6249999999999999,
+    "low": 0.20625000000000004,
+    "high": 0.9710000000000002,
+    "resamples": 10,
+    "z0": null,
+    "acceleration": null,
+    "nonzero": 19,
+    "method": "percentile_fallback",
+    "reason": "fewer than 20 non-zero differences"
+   },
+   "tol": {
+    "estimate": "rel:1e-12",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12",
+    "resamples": "exact",
+    "z0": "rel:1e-12",
+    "acceleration": "rel:1e-12",
+    "nonzero": "exact",
+    "method": "exact",
+    "reason": "exact"
+   },
+   "working": "hand-worked, no published table for fixed indices (Efron 1987; Efron and Tibshirani 1993 section 14.3); estimate 0.6249999999999999; resample means [0.7450000000000001, 0.75, 0.9800000000000002, 0.9199999999999999, 0.19500000000000003, 0.9400000000000002, 0.58, 0.38, 0.24500000000000002, 0.5650000000000002]; fewer than 20 non-zero differences; bounds by type 7 (MG-721 analyze-seeds bootstrap row) at the adjusted levels",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "z0_undefined",
+   "args": {
+    "diffs": [
+     0.8,
+     -0.3,
+     1.4,
+     0.2,
+     2.1,
+     -0.9,
+     0.6,
+     1.1,
+     0.4,
+     -0.2,
+     3.0,
+     0.7,
+     -1.2,
+     0.9,
+     1.6,
+     0.3,
+     -0.5,
+     2.4,
+     0.1,
+     1.3
+    ],
+    "indices": "../indices/bca_z0_undefined.txt"
+   },
+   "expect": {
+    "estimate": 0.69,
+    "low": 1.32375,
+    "high": 1.8699999999999999,
+    "resamples": 6,
+    "z0": null,
+    "acceleration": null,
+    "nonzero": 20,
+    "method": "percentile_fallback",
+    "reason": "z0 undefined"
+   },
+   "tol": {
+    "estimate": "rel:1e-12",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12",
+    "resamples": "exact",
+    "z0": "rel:1e-12",
+    "acceleration": "rel:1e-12",
+    "nonzero": "exact",
+    "method": "exact",
+    "reason": "exact"
+   },
+   "working": "hand-worked, no published table for fixed indices (Efron 1987; Efron and Tibshirani 1993 section 14.3); every resample mean [1.42, 1.31, 1.9049999999999998, 1.625, 1.6199999999999999, 1.6] is above the estimate 0.69, so #(theta* < theta_hat) = 0 and z0 is undefined: percentile fallback",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "all_tied",
+   "args": {
+    "diffs": [
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ],
+    "indices": "../indices/bca_all_tied.txt"
+   },
+   "expect": {
+    "estimate": 0.5,
+    "low": 0.5,
+    "high": 0.5,
+    "resamples": 4,
+    "z0": null,
+    "acceleration": null,
+    "nonzero": 20,
+    "method": "percentile_fallback",
+    "reason": "z0 undefined"
+   },
+   "tol": {
+    "estimate": "rel:1e-12",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12",
+    "resamples": "exact",
+    "z0": "rel:1e-12",
+    "acceleration": "rel:1e-12",
+    "nonzero": "exact",
+    "method": "exact",
+    "reason": "exact"
+   },
+   "working": "hand-worked, no published table for fixed indices (Efron 1987; Efron and Tibshirani 1993 section 14.3); twenty differences of 0.5: every resample mean equals the estimate 0.5, none is below, z0 undefined: percentile fallback, bounds 0.5",
+   "published_anchor": "not reached"
+  }
+ ]
+}

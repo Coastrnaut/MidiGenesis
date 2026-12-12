@@ -1,0 +1,7 @@
+{"event": "dispatch", "id": "plan-1", "role": "plan"}
+{"event": "result", "id": "plan-1", "ok": true, "stop_reason": "end_turn", "role": "plan"}
+{"event": "dispatch", "id": "lead_composer-1", "role": "lead_composer"}
+{"event": "result", "id": "lead_composer-1", "ok": true, "stop_reason": "end_turn", "role": "lead_composer"}
+{"event": "dispatch", "id": "music_theorist-1", "role": "music_theorist"}
+{"event": "result", "id": "music_theorist-1", "ok": true, "stop_reason": "end_turn", "role": "music_theorist"}
+{"event": "result", "id": "x-1", "ok": true, "stop_reason": "end_turn"}

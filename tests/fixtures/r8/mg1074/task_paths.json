@@ -1,0 +1,12 @@
+{
+  "schema": "midigenesis.task_paths/1",
+  "feature": "MG-1074",
+  "unit": "required interactions: one key press or chord; typing the description is one; waiting is not counted; the folder dialog (replaced by an injected provider in tests) is not counted",
+  "measured": "simple_compose is measured by test_first_song_task_path on Windows (before = File > Export production MIDI by access keys, after = the Compose page key); the other paths are counted from their code paths",
+  "paths": {
+    "start_screen": {"before": 5, "after": 4, "steps": "Compose offline, describe, Ctrl+Enter, export (before Alt+F M; after Alt+X)"},
+    "quick_start_wizard": {"before": 5, "after": 5, "steps": "title and brief, Alt+N, Alt+N, Alt+N, Alt+C (creates a song workspace; no export step)"},
+    "simple_compose": {"before": 4, "after": 3, "steps": "describe, Ctrl+Enter, export (before Alt+F M; after Alt+X)"},
+    "level_switch": {"before": 1, "after": 1, "steps": "Ctrl+Shift+L (optional, view only)"}
+  }
+}

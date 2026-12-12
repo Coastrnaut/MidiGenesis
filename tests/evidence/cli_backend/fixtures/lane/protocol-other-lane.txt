@@ -1,0 +1,3 @@
+# Synthetic lane protocol (mock: true), MG-1220 test fixture.
+lane: T1
+backend_switch: cli lanes=P1,P5

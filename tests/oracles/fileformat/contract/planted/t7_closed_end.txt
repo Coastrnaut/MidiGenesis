@@ -1,0 +1,5 @@
+60 onset 959: out
+62 onset 960: in
+64 onset 1919: in
+65 onset 1920: in
+region [960, 1920): 3 in, 1 out

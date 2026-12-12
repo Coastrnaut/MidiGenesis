@@ -1,0 +1,18 @@
+{
+ "method": "percentile_bootstrap_ci",
+ "expect_exit": 5,
+ "expect_field": "indices",
+ "cases": [
+  {
+   "name": "noncanonical_spacing",
+   "args": {
+    "units": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "indices": "../indices/bad_noncanonical.txt"
+   }
+  }
+ ]
+}

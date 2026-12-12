@@ -1,0 +1,28 @@
+# MG-1029 T019: frozen-record checks, the new checks and the AC06 compatibility tests (ctest -N names), after the moves
+# frozen: governance.r6_seam_contract_frozen, governance.r6_construct_levels_frozen, governance.r7_corpus_single_reader, governance.r7_generator_independence
+# compatibility (AC06): project import core.workspace_legacy_import_standalone, core.workspace_archive_import_standalone, core.project_large_import; MGL core.mgl_standalone, mgl.decompile; CLI cli.version, cli.r6_version_json, cli.r6_studio_help_json, cli.usage_exit_code, cli.r6_exit_codes_exact, cli.r6_auto_exit_codes, cli.r6_parity_golden; MCP mcp.tool_catalog_current, mcp.r6_mgl_grammar_tool
+ 1/20 Test #1461: cli.r6_auto_exit_codes ..................... Passed 0.71 sec
+ 2/20 Test #345: cli.r6_version_json ........................ Passed 1.24 sec
+ 3/20 Test #17: core.mgl_standalone ........................ Passed 0.53 sec
+ 4/20 Test #1063: governance.r7_corpus_single_reader ......... Passed 1.43 sec
+ 5/20 Test #1795: mgl.decompile .............................. Passed 0.57 sec
+ 6/20 Test #1423: mcp.r6_mgl_grammar_tool .................... Passed 0.52 sec
+ 7/20 Test #1294: governance.r8_module_edges ................. Passed 0.74 sec
+ 8/20 Test #1947: core.workspace_archive_import_standalone ... Passed 0.09 sec
+ 9/20 Test #256: mcp.tool_catalog_current ................... Passed 0.13 sec
+10/20 Test #1068: governance.r6_seam_contract_frozen ......... Passed 0.76 sec
+11/20 Test #1529: cli.r6_exit_codes_exact .................... Passed 0.18 sec
+12/20 Test #1479: cli.r6_studio_help_json .................... Passed 3.72 sec
+13/20 Test #1866: core.workspace_legacy_import_standalone .... Passed 0.04 sec
+14/20 Test #1520: cli.usage_exit_code ........................ Passed 0.04 sec
+15/20 Test #1071: governance.r6_construct_levels_frozen ...... Passed 0.03 sec
+16/20 Test #343: cli.version ................................ Passed 0.01 sec
+17/20 Test #1510: cli.r6_parity_golden ....................... Passed 0.60 sec
+18/20 Test #1536: governance.r7_generator_independence ....... Passed 0.30 sec
+19/20 Test #1296: governance.r8_source_paths .................***Failed 12.21 sec
+20/20 Test #1993: core.project_large_import .................. Passed 8.65 sec
+95% tests passed, 1 tests failed out of 20
+# governance.r8_source_paths failed on a real stale reference it was built to catch:
+-- source paths: STALE tools/evidence/entries/attributes_common.h:123 src/analysis/brief_adherence.cpp
+# (consumers.tsv had it planned for the US3 split; the check stopped the stale state as designed). Fixed now to src/analysis/adherence/brief_adherence.cpp:738; rerun:
+-- source paths: OK 69 references, 18 allowed

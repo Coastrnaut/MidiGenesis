@@ -1,0 +1,93 @@
+{
+ "method": "cliffs_delta",
+ "cases": [
+  {
+   "name": "groups_0",
+   "args": {
+    "high": [
+     3,
+     5,
+     7,
+     9
+    ],
+    "low": [
+     1,
+     4,
+     5,
+     6,
+     2
+    ]
+   },
+   "expect": {
+    "delta": 0.55,
+    "n_high": 4,
+    "n_low": 5
+   },
+   "tol": {
+    "delta": "rel:1e-12",
+    "n_high": "exact",
+    "n_low": "exact"
+   },
+   "working": "(15 - 4) / 20 = 11/20"
+  },
+  {
+   "name": "groups_1_ties",
+   "args": {
+    "high": [
+     1.0,
+     1.0,
+     2.0
+    ],
+    "low": [
+     1.0,
+     1.0,
+     0.5
+    ]
+   },
+   "expect": {
+    "delta": 0.5555555555555556
+   },
+   "tol": {
+    "delta": "rel:1e-12"
+   },
+   "working": "(5 - 0) / 9 = 5/9 (ties count neither way)"
+  },
+  {
+   "name": "separated_low",
+   "args": {
+    "high": [
+     1,
+     2
+    ],
+    "low": [
+     3,
+     4,
+     5
+    ]
+   },
+   "expect": {
+    "delta": -1.0
+   },
+   "tol": {
+    "delta": "rel:1e-12"
+   },
+   "working": "(0 - 6) / 6 = -1"
+  },
+  {
+   "name": "empty_high",
+   "args": {
+    "high": [],
+    "low": [
+     1
+    ]
+   },
+   "expect": {
+    "delta": null
+   },
+   "tol": {
+    "delta": "exact"
+   },
+   "working": "no pairs: undefined (null)"
+  }
+ ]
+}

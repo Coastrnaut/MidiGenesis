@@ -1,0 +1,65 @@
+# pg-allocation.tsv: MG ids allocated with mg_ledger allocate --apply for the groups of docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48). Owner 2026-12-11 22:07 EST via PM: PG-01 "Opt-in, off by default (Recommended)"; PG-02 "Record the real actor (Recommended)"; PG-49 "Research picks data first (Recommended)" (no id, pending row in docs/lab/engineering/backlog.md); the other 57 groups "Allocate as backlog now (Recommended)"; rows lead-1..lead-3 (MG-1284..MG-1286) owner "confirmed requested from build engineer". Every id is backlog, not started, and starts only when the owner starts it.
+group	mg_id	title	kind	source_keys	nearest_mg
+PG-01	MG-1225	Opt-in AI provenance mark in SMF and MusicXML exports	owner	CX015-0539; P3-07; codex-wave-010:244; R-IDEA-22002; CX013-0339 (existing child b, linked)	MG-830, MG-101, MG-102, MG-471 (all pass)
+PG-02	MG-1226	Lock override records the real actor	owner	CX014-0270; G-10; CX014-0269; CX008-0253	RP-179 C07-R3 chore (afc556e49, no MG id); MG-332, MG-662 (pass) dissent
+PG-03	MG-1227	Statistics-only content scope for remote role tools	product	CX015-0484; CX015-0481; CX015-0482; CX015-0488	MG-611, MG-660 (pass)
+PG-04	MG-1228	Persist resolved sampler values and runtime identity per provider call	product	CX015-0491; P3-10; CX013-0338; codex-wave-009:480 (kept b); R-IDEA-20900; R-IDEA-22063	MG-1155 (pending) via AM-1155-DISPATCH (cluster-drafts/drafts-007.md); MG-657, MG-677 (pass)
+PG-05	MG-1229	Notation-reader import check of the package MusicXML	product	CX014-0274; CX014-0276	MG-1090, MG-648, MG-774, MG-865 (MG-648/774/865 pass, MG-1090 pending)
+PG-06	MG-1230	Chebyshev and sweep rankers respect weak dominance	product	CX015-0512	MG-647 (pass); E11 run MG-782
+PG-07	MG-1231	Diversity archive tested on planted near-copies	product	CX015-0513	MG-274 (pass)
+PG-08	MG-1232	Shortlist near-duplicate filter per-class keep and drop rates	product	CX015-0513	MG-253, MG-255 (pass); MG-792 calibrates only the album detector
+PG-09	MG-1233	Groove descriptors with a shuffled-pairing baseline	product	P3-01; CX015-0522	MG-264 (pass)
+PG-10	MG-1234	Album cross-track motif link rate with a chance baseline	product	P3-02; CX015-0531; codex-wave-010:236	MG-788 (E31); MG-703 album motif-map (pass, bible motifs only)
+PG-11	MG-1235	Album shared-bible arm passes the bible to each song	product	P3-02; CX015-0531; codex-wave-010:236	MG-788 (E31); MG-1136..1138 fix only the E31 log and summary
+PG-12	MG-1236	Compiled revision stores the plan model label and audit id	product	P3-03; CX015-0537; codex-wave-010:242	MG-471 (pass); MG-378 provider/model label on agent actors
+PG-13	MG-1237	Parallel role merge reports harmonic-context conflicts	product	P3-04; CX016-0342; CX011-0582	MG-373 (pass); MG-364/MG-366 read-set invalidation library (pass)
+PG-14	MG-1238	Proposals record the base revision of their context	product	P3-04; CX016-0345	MG-816 (pass, E60 textual overlap only); MG-364 (pass); MG-745 semantic merge check (pass)
+PG-15	MG-1239	Stale proposal accepted only when scope and read set are disjoint	product	G-19; G-20; CX008-0253; CX014-0268; CX008-0097	MG-508, MG-655, MG-654, MG-1059, MG-745, MG-364
+PG-16	MG-1240	Draft promotion flags harmonic interference	product	R-IDEA-20702	MG-654, MG-834 (pass); MG-364; MG-745 semantic merge check (pass)
+PG-17	MG-1241	All-voice rhythm-invariant screen mode	product	P3-05; CX015-0537	MG-669, MG-687, MG-743 (pass)
+PG-18	MG-1242	Commonness-weighted overlap in the screen report	product	P3-06; CX015-0537	MG-669 (pass)
+PG-19	MG-1243	Absolute shared-run rule for short exact quotes	product	R-IDEA-22537	MG-669, MG-743 (pass)
+PG-20	MG-1244	Screen report locates shared passages	product	CX015-0538-residual	MG-669, MG-743, MG-746 (pass)
+PG-21	MG-1245	Diversity search screens against approved references	product	R-IDEA-22303; C19.json:591-1080 L1010 (p3 partial)	MG-279, MG-669 (pass)
+PG-22	MG-1246	Remaining generator math through portable_math	product	P3-08; CX015-0544; codex-wave-010:249	MG-985 (pass); RP-179 C20 portable_math (chore)
+PG-23	MG-1247	Release check requires a licence class per manifest entry	product	P3-09; CX015-0543; codex-wave-010:247	MG-955 (pass); MG-299, MG-353
+PG-24	MG-1248	Onset-count melody chord-tone ratio metric	product	G-01; CX015-0218	MG-260 (pass)
+PG-25	MG-1249	Melodic anchoring index metric	product	G-02; CX015-0218	none
+PG-26	MG-1250	Structureness indicator metric	product	G-03; CX015-0218	MG-266 (pass)
+PG-27	MG-1251	Cross-track beat synchronisation and dispersion metrics	product	G-04; CX015-0218	MG-264 (pass)
+PG-28	MG-1252	Measured swing ratio metric	product	G-05; CX015-0218	MG-039, MG-232 (pass)
+PG-29	MG-1253	Exact section repeat share metric	product	G-06; CX015-0218	MG-266 (pass)
+PG-30	MG-1254	Optional grammar-constrained MGL decoding for the local model	product	G-07; CX012-0255	MG-173, MG-724 (pass)
+PG-31	MG-1255	Run record keeps every turn's diagnostics	product	G-08	MG-739 (pass)
+PG-32	MG-1256	Optional novelty guard in gate and ranking	product	G-09	MG-764 (pass); development.novelty_ratio metric exists
+PG-33	MG-1257	Anytime record counts regression refusals per iteration	product	G-11	MG-761, MG-758 (pass)
+PG-34	MG-1258	mgl validate and plan lint run engine preconditions	product	G-12	MG-831 (pass)
+PG-35	MG-1259	Role-task schedule with declared scopes and merge order	product	G-15	MG-655 (pass)
+PG-36	MG-1260	Budget show lists spend on refused proposals	product	G-18	MG-833 (pass)
+PG-37	MG-1261	Lab flags sampled values that match the default fingerprint	product	G-23	MG-653 (pass)
+PG-38	MG-1262	Mark seed-insensitive strategies	product	G-24	MG-253 (pass)
+PG-39	MG-1263	Generator density changes note count in the set direction	product	R-IDEA-22415	MG-653 (pass; warns instead of truncating)
+PG-40	MG-1264	Bar-copy and looping findings for leads	product	R-IDEA-43202	MG-082, MG-671 (pass)
+PG-41	MG-1265	Lab prints raw semitones beside the normalised band	product	R-IDEA-44002	MG-255 (pass)
+PG-42	MG-1266	MusicXML dynamics from note velocities	product	R-IDEA-20712; R-IDEA-22336	MG-102, MG-648 (pass)
+PG-43	MG-1267	MusicXML keeps each chord member's own duration	product	R-IDEA-22500 (durations)	MG-648, MG-102 (pass)
+PG-44	MG-1268	MusicXML keeps doubled pitches	product	R-IDEA-22500 (duplicate pitches)	MG-648 (pass)
+PG-45	MG-1269	MusicXML percussion part for drum tracks	product	R-IDEA-22500 (percussion)	MG-648, MG-102 (pass)
+PG-46	MG-1270	Theme check verifies that tagged notes realise the theme	product	R-IDEA-21204	MG-615, MG-617 (pass)
+PG-47	MG-1271	Renaming a track or section leaves realised notes unchanged	product	R-IDEA-20707	MG-157 (pass); MG-318/409 ids only
+PG-48	MG-1272	Band scope stated when whole-piece bands meet single-role targets	product	G-21; G-22; R-IDEA-43600; CX008-0042; CX008-0020	MG-273, MG-661, MG-627 (pass)
+PG-49	none (pending: waits on research's data proposal and owner approval of data and licences)	Role-scoped calibrated bands beside whole-piece bands	owner	G-21; G-22; CX008-0042; CX008-0020	MG-273, MG-661 (pass)
+PG-50	MG-1273	Up-front rules arm without the repair turn	research	G-13; CX008-0123	MG-682, MG-625
+PG-51	MG-1274	Per-role rejection rate and pass^k report	research	G-14; CX008-0123	MG-794, MG-704
+PG-52	MG-1275	Single-agent same-partition arm in matched-budget comparison	research	G-16; CX008-0098	MG-286
+PG-53	MG-1276	Concurrent role realisation from one MGL plan	research	G-17; CX013-0322	MG-775, MG-668
+PG-54	MG-1277	E36 analysis counts each propose-only violation once	test	controls-001 Case 2 item 3; research/paper docs/lab/claude-code-arm/tcrit/e36-doublecount.md	E36 entry analysis (tools/evidence/entries/e36.cpp); MG id not looked up (lead: no id)
+PG-55	MG-1278	Propose-only probe finding when song_propose is dropped	test	controls-001 Case 2 (second prediction); docs/lab/engineering/idea-inventory/controls/controls-001.md:35-44	MG-611 role tool sets; studio toolsafety propose probe (E36)
+PG-56	MG-1279	studio song create accepts per-field plan values	product	codex-wave-025:46; R-IDEA-1016; DRAFT-APV-CLI (cluster-drafts/drafts-008.md)	MG-674 (pass; scope names the flag), MG-696 (pass)
+PG-57	MG-1280	Keep the plan value per conflicting field in the AI song flow	product	codex-wave-025:43; codex-wave-025:50; R-IDEA-5313; DRAFT-APV-GUI (cluster-drafts/drafts-008.md)	MG-674 (pass)
+PG-58	MG-1281	Mock dispatch results emit payload and transport categories	product	codex-wave-025:53; paper/v2/deviation-log.md:49 (E15, chore C22); DRAFT-E15-EMIT (cluster-drafts/drafts-008.md)	MG-779 (pending, the run), MG-948, MG-292 (pass)
+PG-59	MG-1282	Deep-path archive export works or refuses up front	product	G-R8-10 shard2 diagnosis (cand/g-r8-10-fix a9ca8b445)	MG-355, MG-624, MG-676 (archive, pass)
+PG-60	MG-1283	Same deep-path archive failure code from client and CLI	product	G-R8-10 shard2 diagnosis (cand/g-r8-10-fix a9ca8b445)	MG-355 (pass); MG-662 envelope codes
+lead-1	MG-1284	Rule-based core-step dropped-test check	build	owner 2026-12-11 via PM "confirmed requested from build engineer"; lead brief (build engineer, G-R8-10 core-step failure)	MG-1201
+lead-2	MG-1285	Gate runs the pinned commit's own gate.cmake	build	owner 2026-12-11 via PM "confirmed requested from build engineer"; lead brief (build engineer, G-R8-10c core step)	none
+lead-3	MG-1286	Scheduled extended-tier runs	build	owner 2026-12-11 via PM "confirmed requested from build engineer"; lead brief (no workflow references tier_extended)	MG-1203

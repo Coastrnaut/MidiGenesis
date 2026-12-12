@@ -1,0 +1,57 @@
+-- build_token: test token 2/3 taken
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja
+    Start 1284: governance.r8_repo_check_round_names
+    Start 1285: governance.r8_repo_check_round_names_selftest
+    Start 1286: governance.r8_repo_check_subcommands
+    Start 1287: governance.r8_repo_check_subcommands_selftest
+1/4 Test #1285: governance.r8_repo_check_round_names_selftest ...   Passed    0.04 sec
+2/4 Test #1287: governance.r8_repo_check_subcommands_selftest ...   Passed    0.04 sec
+3/4 Test #1286: governance.r8_repo_check_subcommands ............   Passed    0.05 sec
+4/4 Test #1284: governance.r8_repo_check_round_names ............***Failed    0.59 sec
+round names: checks/r6_274_text.h file name carries a round label
+round names: checks/r6_274_text.h:20 namespace r274 carries a round label
+round names: checks/r6_277_jobs.h file name carries a round label
+round names: checks/r6_277_jobs.h:31 namespace r277 carries a round label
+round names: checks/r6_278_util.h file name carries a round label
+round names: checks/r6_278_util.h:14 namespace r278 carries a round label
+round names: checks/r6_280_py.h file name carries a round label
+round names: checks/r6_280_py.h:19 namespace r6_280 carries a round label
+round names: checks/r6_283_util.h file name carries a round label
+round names: checks/r6_283_util.h:24 namespace r6_283 carries a round label
+round names: checks/r6_284_util.h file name carries a round label
+round names: checks/r6_284_util.h:23 namespace r284 carries a round label
+round names: checks/round3_guides.cpp file name carries a round label
+round names: checks/round3_guides.cpp:95 registration round3_guides carries a round label
+round names: checks/round3_research.cpp file name carries a round label
+round names: checks/round3_research.cpp:1154 registration round3_research carries a round label
+round names: checks/round4_accessibility_gate.cpp file name carries a round label
+round names: checks/round4_accessibility_gate.cpp:222 registration round4_accessibility_gate carries a round label
+round names: checks/round4_journeys.cpp file name carries a round label
+round names: checks/round4_journeys.cpp:367 registration round4_journeys carries a round label
+round names: checks/round4_research.cpp file name carries a round label
+round names: checks/round4_research.cpp:450 registration round4_research carries a round label
+round names: checks/round5_handoff.cpp file name carries a round label
+round names: checks/round5_handoff.cpp:426 registration round5_handoff carries a round label
+round names: checks/round5_research.cpp file name carries a round label
+round names: checks/round5_research.cpp:488 registration round5_research carries a round label
+round names: checks/round6_migration.cpp file name carries a round label
+round names: checks/round6_migration.cpp:56 namespace r277 carries a round label
+round names: checks/round6_migration.cpp:2420 registration round6_migration carries a round label
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/governance/r8/round_names.cmake:84 (message):
+  round names: 29 defects in
+  C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tools/repo_check
+
+
+
+Errors while running CTest
+
+75% tests passed, 1 tests failed out of 4
+
+Label Time Summary:
+governance    =   0.71 sec*proc (4 tests)
+
+Total Test time (real) =   0.75 sec
+
+The following tests FAILED:
+	1284 - governance.r8_repo_check_round_names (Failed)     governance
+-- build_token: test token 2/3 released (exit 8)

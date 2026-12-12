@@ -11,7 +11,7 @@
 //
 // Studio keys (condition 10): `result.tools[].name` (audit and fuzz) and the census rows are indexed as the old script
 // indexed them (required, exit 5); every key the old script read with `.get()` keeps its old default (the fuzz
-// failure envelopes carry no result: src/cli/studio_toolsafety_fuzz.cpp).
+// failure envelopes carry no result: src/mcp/studio/studio_toolsafety_fuzz.cpp).
 #include "entry.h"
 #include "m4common.h"
 #include "m8common.h"

@@ -1,0 +1,6 @@
+# MG-1035 R8F25-AC03 faults (governance.r8_native_fixture_faults, 2026-12-10T08:00:03Z, HEAD 9915425ee)
+-- fault log: writer exit 1: r8_e07_fixture: FAILED planted fault after 3 files (folder removed)
+
+-- fault log: E07 on a folder missing blobs/a9016ff1a09d7bb0.json: exit 3
+-- fault log: base run exit 0; E07-227 (crash excluded) and E07-240 (not_estimable) not failed
+-- native fixture faults: OK (3 cases)

@@ -1,0 +1,6 @@
+{"schema": "mg.token_bound.prices/1", "dated": "2026-12-01",
+ "input_micro_usd_per_mtok": 15000000, "output_micro_usd_per_mtok": 75000000,
+ "allowed_usage_classes": ["input", "cache_read", "cache_write_5m", "output"],
+ "allowed_tiers": {"size_tier": ["standard"], "service_tier": ["standard"], "priority_tier": ["none"],
+                   "batch_tier": ["none"]},
+ "fees": {"web_search": 10000}}

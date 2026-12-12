@@ -187,7 +187,7 @@ int clusterMinimum(const fs::path& root) {
 }
 
 // The `result` of a recorded `validity levels` envelope, every key the analysis reads checked (condition 10; emitter
-// src/cli/studio_validity.cpp: levels/pieces/song at 378-380, piece keys in the output schema at 516, label keys of
+// src/cli/studio/studio_validity.cpp: levels/pieces/song at 378-380, piece keys in the output schema at 516, label keys of
 // the planting label read at 330-337).
 const Json& levelsResult(const Json& env, const std::string& file) {
     const Json& res = needObject(env, "result", "", file);

@@ -1,0 +1,5 @@
+# MG-1070 US2: the same phrase, diminution 1/2 (the span stays 1920; the second half is rest).
+0 240 60
+240 240 62
+480 240 64
+720 240 65

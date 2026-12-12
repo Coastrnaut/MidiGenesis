@@ -1,0 +1,87 @@
+{
+  "draft": true,
+  "id": "legacy-e01",
+  "migration": {
+    "fields": [
+      {
+        "disposition": "mapped",
+        "field": "cost",
+        "legacy": "offline",
+        "note": "requested_mode offline_development, requested_budget_usd 0"
+      },
+      {
+        "disposition": "research_decision",
+        "field": "depends_on",
+        "legacy": [],
+        "note": "ordering between kit definitions is not a field of mg.kit.definition/1"
+      },
+      {
+        "disposition": "research_decision",
+        "field": "depends_reason",
+        "legacy": "",
+        "note": "ordering between kit definitions is not a field of mg.kit.definition/1"
+      },
+      {
+        "disposition": "mapped",
+        "field": "entry_sha256",
+        "legacy": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "note": "kept in migration.legacy_entry_sha256 only"
+      },
+      {
+        "disposition": "mapped",
+        "field": "feature",
+        "legacy": "MG-9001",
+        "note": "kept in the migration block only"
+      },
+      {
+        "disposition": "mapped",
+        "field": "id",
+        "legacy": "E01",
+        "note": "definition id is legacy- and the entry id in lower case"
+      },
+      {
+        "disposition": "not_representable",
+        "field": "inputs",
+        "legacy": [
+          "docs/lab/planted/experiments.md",
+          "tests/fixtures/planted/manifest.json"
+        ],
+        "note": "file paths (never opened); a definition names a brief set and catalogs by id"
+      },
+      {
+        "disposition": "not_representable",
+        "field": "outputs",
+        "legacy": [
+          "docs/lab/planted/results/E-01/"
+        ],
+        "note": "result folders; kit outputs are records, not folders"
+      },
+      {
+        "disposition": "mapped",
+        "field": "r6",
+        "legacy": "R6-901",
+        "note": "kept in the migration block only"
+      },
+      {
+        "disposition": "research_decision",
+        "field": "runner",
+        "legacy": [
+          "E01"
+        ],
+        "note": "choose the catalog operations of the arms"
+      },
+      {
+        "disposition": "research_decision",
+        "field": "studio_steps",
+        "legacy": [],
+        "note": "choose the catalog operations of the arms"
+      }
+    ],
+    "legacy_entry": "E01",
+    "legacy_entry_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "registry_sha256": "796d5a804b23f69f7ac995002df27552cc97cf4c1ea9fe8702a082f91248d6bf"
+  },
+  "requested_budget_usd": "0",
+  "requested_mode": "offline_development",
+  "schema": "mg.kit.definition/1"
+}

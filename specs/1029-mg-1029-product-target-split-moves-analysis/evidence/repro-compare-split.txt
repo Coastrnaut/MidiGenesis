@@ -1,0 +1,8 @@
+# MG-1029 US1 (T010, T011): target split only, no file moved
+# build: agent-ninja-release, provenance header held at base (byte-method.md)
+ninja -t commands: before 3291 lines, split 3291 lines; normalised (unit object folders mg_<m>.dir/mg_core_<m>.dir -> mg_core.dir, /Fd path) and sorted: 0 differing lines
+split commands sha256 9d20fac159c7842e3768b820f5c99b9d72bb2777b57508c20c5e77b5f928327f (full file C:/GIT/MidiGenesis-tmp/mg-1028-1030-split/m29/commands-split-raw.txt)
+mg_core.lib members (lib /list, unit folder prefix stripped): 484, equal to members-before.txt in content and order
+first attempt with only the 4 named units as OBJECT libraries: same member set, programs EQUAL, but CMake lists OBJECT-unit objects before a target's own sources, so midi/ai/analysis/export moved to the front of the archive; FR-001 requires the order kept, so every module became an OBJECT unit (internal ones named mg_core_<module>)
+programs (repro_manifest compare before.manifest split.manifest):
+repro_manifest: EQUAL 7 files

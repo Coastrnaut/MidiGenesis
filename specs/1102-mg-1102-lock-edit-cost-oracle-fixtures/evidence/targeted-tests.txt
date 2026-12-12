@@ -1,0 +1,11 @@
+MG-1102 targeted tests (cycle-time rule 2), slot-2, branch round8/mg-1047-1050-oracles, 2026-12-10.
+Release build through the build token (agent-ninja-release, -j 8, below normal): exit 0.
+Run 1, test token, -j 4 --timeout 1800, regex ^(oracle\.|governance\.|docs\.) (tests-targeted.log): 423/428 pass.
+  oracle.lock_contract: pass. governance.oracle_independence: pass.
+  governance.r6_pin_manifest: failed, README.md carried the full S-6 digest. Fixed by shortening it in README.md (the full value stays in expected.json, which is pinned).
+  governance.r6_test_honesty: failed, oracle.lock_contract had a pass pattern and no reason entry. Fixed by removing the pass pattern: the test is now judged by exit code (FATAL_ERROR on any failure, a group count other than 21 or a planted count other than 29).
+    The pass pattern had also been wrong: its ";" split it into two alternatives in CMake, so an alternative matched a failing run. Found while the G21 notes were still failing, and fixed.
+  Known integ items, not caused by this feature: governance.r6_evidence_build_record (EBR-007), governance.r8_dispositions, governance.r8_loc_census.
+Run 2, the four affected tests (tests-rerun.log): 4/4 pass.
+Contract final line (lock-contract.log): oracle lock contract: 21/21 S-6 groups, G22 1/1, 29/29 planted values rejected, 5/5 mutations caught; product: not run (MG-1045)
+Negative check: a copy of the contract with G01's D_lock set to 9 fails with "20/21 S-6 groups", a manifest mismatch and "case G01 failed".

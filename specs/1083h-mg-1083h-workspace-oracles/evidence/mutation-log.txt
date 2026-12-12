@@ -1,0 +1,25 @@
+# MG-1083h mutation log (2026-12-10, slot build agent-ninja-release, ctest -V)
+647: workspace_sqlite_oracle_native: qt sqlite; 7 revisions, 16 blobs
+647: workspace_sqlite_oracle_native: OK checks=87
+1/6 Test #647: governance.workspace_sqlite_oracle_native ...................   Passed    0.32 sec
+646: workspace_sqlite_oracle: OK (python sqlite 3.49.1; 7 revisions, 16 blobs)
+2/6 Test #646: governance.workspace_sqlite_oracle ..........................   Passed    0.45 sec
+648: planted schema defect in build/windows-msvc-ninja/tests/governance.workspace_sqlite_oracle_native_planted_schema\planted\workspace.sqlite
+648: workspace_sqlite_oracle_native: qt sqlite; 7 revisions, 16 blobs
+648: FAIL WSO-080: schema_migrations rows differ from the pinned list
+648: workspace_sqlite_oracle_native: FAILED 1 of 87 checks
+3/6 Test #648: governance.workspace_sqlite_oracle_native_planted_schema ....   Passed    0.35 sec
+649: planted corrupt defect in build/windows-msvc-ninja/tests/governance.workspace_sqlite_oracle_native_planted_corrupt\planted\workspace.sqlite
+649: workspace_sqlite_oracle_native: qt sqlite; 7 revisions, 16 blobs
+649: FAIL WSO-075: integrity_check failed
+649: FAIL WSO-080: schema_migrations rows differ from the pinned list
+649: workspace_sqlite_oracle_native: FAILED 2 of 87 checks
+4/6 Test #649: governance.workspace_sqlite_oracle_native_planted_corrupt ...   Passed    0.41 sec
+5/6 Test #627: governance.workspace_fault_oracle ...........................   Passed    3.58 sec
+15: planted subject_header reported: subject: planted.subject_header: tests/harness/planted/allowlist/subject_header/planted_test.cpp:2: includes its subject header "midigenesis/core/json.h"
+15: planted unlisted_link reported: link: planted.unlisted_link: tests/harness/planted/allowlist/unlisted_link/registration.cmake: links mg_core, which is not on ALLOW_LINKS
+15: planted helper_indirect reported: subject: planted.helper_indirect: tests/harness/planted/allowlist/helper_indirect/local_helper.h:3: includes its subject header "midigenesis/core/json.h"
+15: planted missing_lists reported: lists: planted.missing_lists: tests/harness/planted/allowlist/missing_lists/registration.cmake: registration without ALLOW_INCLUDES/ALLOW_LINKS
+15: planted product_symbol reported: symbol: planted.product_symbol: tests/harness/planted/allowlist/product_symbol/planted_test.cpp: uses product symbol namespace mg without a header of that area on ALLOW_INCLUDES
+15: planted product_symbol reported: symbol: planted.product_symbol: tests/harness/planted/allowlist/product_symbol/planted_test.cpp: uses product symbol mg::core without a header of that area on ALLOW_INCLUDES
+15: planted unlisted_include reported: include: planted.unlisted_include: tests/harness/planted/allowlist/unlisted_include/planted_test.cpp:3: "midigenesis/midi/smf.h" is not on ALLOW_INCLUDES

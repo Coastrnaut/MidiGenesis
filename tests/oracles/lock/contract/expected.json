@@ -1,0 +1,2172 @@
+{
+ "schema": "mg.oracle.lock.cases/1",
+ "s6_source": {
+  "path": "docs/lab/research-review-audit/s6-golden-cases.md",
+  "commit": "41942816c",
+  "sha256": "9fad50fa81aa470d30534d5d94f85d395de802cd299e9d40206251d6fb65ff6c"
+ },
+ "g17_digests": {
+  "corrupt_bad_magic.mid": "70b93bc458aca87004646fc2d6c5019486bb2588c262bb620569d8e1d6c43b50",
+  "corrupt_data_after_eot.mid": "99beacb199f6dde232a8aa9a6255c8b8ad65ebfd1d921864d60638ed2595e79b",
+  "corrupt_five_byte_vlq.mid": "d6c29b92aea2b9eac97eef463a2f62e8f434e94150917f07454e9b09f9e000c6",
+  "corrupt_missing_data_byte.mid": "6e38117912a6d5514fc957279954bcca4183035c61dccc7d955d15eb1c3cb645",
+  "corrupt_no_end_of_track.mid": "ac70fe5be1711c893a7fe1cff70ffc878a855aa089fd3442fb07637812423937",
+  "corrupt_no_running_status.mid": "b377f7584198b37ea375d4fb9abec710df3c0383ac31ab1090a416a63f05a505",
+  "corrupt_smpte.mid": "c445fbc4956917e150e473687f19108669ecfbc5824a493145fad22f16637991",
+  "corrupt_track_count.mid": "776265e634c1a4d5d462eb1fb81ddd2d0915577109b949b5e5fb187f9bf8fa08",
+  "corrupt_truncated_chunk.mid": "e831d2842d4eebe7252239ee09f4c443a88f73fed3a85d97ef2f5f726961fbda"
+ },
+ "cases": [
+  {
+   "id": "G01",
+   "group": "G01",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "lock/contract/mid/b0.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 8,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 0,
+    "checks": {
+     "SC1": "fail",
+     "SC2": "fail",
+     "SC3": "fail"
+    },
+    "R_scope": 4,
+    "E": 4,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": true,
+    "flag_count": 0
+   },
+   "planted": {
+    "field": "D_lock",
+    "value": 1,
+    "models": "off-by-one"
+   },
+   "derivation": "S-6 section 2 G01"
+  },
+  {
+   "id": "G02",
+   "group": "G02",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "lock/contract/mid/g02.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 7,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 2,
+    "checks": {
+     "SC1": "fail",
+     "SC2": "fail",
+     "SC3": "fail"
+    },
+    "R_scope": 4,
+    "E": 6,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": true,
+    "flag_count": 0
+   },
+   "planted": {
+    "field": "D_lock",
+    "value": 1,
+    "models": "a changed note counted as one edit"
+   },
+   "derivation": "S-6 G02"
+  },
+  {
+   "id": "G03",
+   "group": "G03",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "lock/contract/mid/g03.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 7,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 2,
+    "checks": {
+     "SC1": "fail",
+     "SC2": "fail",
+     "SC3": "fail"
+    },
+    "R_scope": 4,
+    "E": 6,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": true,
+    "flag_count": 0
+   },
+   "planted": {
+    "field": "P_num",
+    "value": 8,
+    "models": "velocity tolerance"
+   },
+   "derivation": "S-6 G03"
+  },
+  {
+   "id": "G04",
+   "group": "G04",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "lock/contract/mid/g04.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 7,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 2,
+    "checks": {
+     "SC1": "fail",
+     "SC2": "fail",
+     "SC3": "fail"
+    },
+    "R_scope": 4,
+    "E": 6,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": true,
+    "flag_count": 0
+   },
+   "planted": {
+    "field": "P_num",
+    "value": 8,
+    "models": "onset tolerance of 1 tick"
+   },
+   "derivation": "S-6 G04"
+  },
+  {
+   "id": "G05",
+   "group": "G05",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "lock/contract/mid/g05.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 7,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 2,
+    "checks": {
+     "SC1": "fail",
+     "SC2": "fail",
+     "SC3": "fail"
+    },
+    "R_scope": 4,
+    "E": 6,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": true,
+    "flag_count": 0
+   },
+   "planted": {
+    "field": "D_lock",
+    "value": 0,
+    "models": "duration ignored"
+   },
+   "derivation": "S-6 G05"
+  },
+  {
+   "id": "G06",
+   "group": "G06",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "lock/contract/mid/g06.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 7,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 1,
+    "checks": {
+     "SC1": "fail",
+     "SC2": "fail",
+     "SC3": "fail"
+    },
+    "R_scope": 4,
+    "E": 5,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": true,
+    "flag_count": 0
+   },
+   "planted": {
+    "field": "D_lock",
+    "value": 2,
+    "models": "deletion counted as change"
+   },
+   "derivation": "S-6 G06"
+  },
+  {
+   "id": "G07",
+   "group": "G07",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "lock/contract/mid/g07.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 8,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 1,
+    "checks": {
+     "SC1": "fail",
+     "SC2": "fail",
+     "SC3": "fail"
+    },
+    "R_scope": 4,
+    "E": 5,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": true,
+    "flag_count": 0
+   },
+   "planted": {
+    "field": "P_den",
+    "value": 9,
+    "models": "output size used as denominator"
+   },
+   "derivation": "S-6 G07"
+  },
+  {
+   "id": "G08",
+   "group": "G08",
+   "base": "lock/contract/mid/g08_base.mid",
+   "output": "lock/contract/mid/g08_out.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    }
+   ],
+   "scope": null,
+   "expect": {
+    "P_num": 1,
+    "P_den": 2,
+    "P_defined": true,
+    "D_lock": 1
+   },
+   "planted": {
+    "field": "P_den",
+    "value": 1,
+    "models": "set instead of multiset (8/9 and 1/1 rows: one field per plant)"
+   },
+   "derivation": "S-6 G08 (corrected)"
+  },
+  {
+   "id": "G09",
+   "group": "G09",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "fileformat/contract/mid/g09.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 8,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 0,
+    "checks": {
+     "SC1": "fail",
+     "SC2": "fail",
+     "SC3": "fail"
+    },
+    "R_scope": 4,
+    "E": 4,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": true,
+    "flag_count": 0
+   },
+   "planted": {
+    "field": "P_num",
+    "value": 0,
+    "models": "no PPQ normalisation"
+   },
+   "derivation": "S-6 G09"
+  },
+  {
+   "id": "G10a",
+   "group": "G10",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "fileformat/contract/mid/g10a.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 8,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 0,
+    "checks": {
+     "SC1": "fail",
+     "SC2": "fail",
+     "SC3": "fail"
+    },
+    "R_scope": 4,
+    "E": 4,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": true,
+    "flag_count": 0
+   },
+   "planted": {
+    "field": "flag_count",
+    "value": 1,
+    "models": "false flag on t mod 4 = 0"
+   },
+   "derivation": "S-6 G10a"
+  },
+  {
+   "id": "G10b",
+   "group": "G10",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "fileformat/contract/mid/g10b.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 0,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 8,
+    "E": 16,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": false,
+    "flag_count": 1,
+    "flags": [
+     {
+      "name": "ppq_not_integral",
+      "track": "Piano",
+      "index": 1,
+      "tick": 2305,
+      "division": 384,
+      "reason": null
+     }
+    ]
+   },
+   "planted": {
+    "field": "flag_count",
+    "value": 0,
+    "models": "rounding instead of flag"
+   },
+   "derivation": "S-6 G10b"
+  },
+  {
+   "id": "G10c",
+   "group": "G10",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "fileformat/contract/mid/g10c.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 0,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 8,
+    "E": 16,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": false,
+    "flag_count": 1,
+    "flags": [
+     {
+      "name": "ppq_not_integral",
+      "track": "Piano",
+      "index": 1,
+      "tick": 5761,
+      "division": 960,
+      "reason": null
+     }
+    ]
+   },
+   "planted": {
+    "field": "E",
+    "value": 4,
+    "models": "defect ignored"
+   },
+   "derivation": "S-6 G10c"
+  },
+  {
+   "id": "G11",
+   "group": "G11",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "lock/contract/mid/g11.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 8,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 0,
+    "checks": {
+     "SC1": "fail",
+     "SC2": "fail",
+     "SC3": "fail"
+    },
+    "R_scope": 4,
+    "E": 4,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": true,
+    "flag_count": 0
+   },
+   "planted": {
+    "field": "P_num",
+    "value": 4,
+    "models": "matching by chunk index"
+   },
+   "derivation": "S-6 G11"
+  },
+  {
+   "id": "G11b",
+   "group": "G11",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "lock/contract/mid/g11b.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 0,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 8,
+    "E": 16,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": false,
+    "flag_count": 1
+   },
+   "planted": {
+    "field": "P_num",
+    "value": 8,
+    "models": "unnamed track scored as valid"
+   },
+   "derivation": "S-6 added cases G11b (ruling 1)"
+  },
+  {
+   "id": "G11c",
+   "group": "G11",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "lock/contract/mid/g11c.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 0,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 8,
+    "E": 16,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": false,
+    "flag_count": 1
+   },
+   "planted": {
+    "field": "D_lock",
+    "value": 0,
+    "models": "duplicate name scored as valid"
+   },
+   "derivation": "S-6 added cases G11c (ruling 1)"
+  },
+  {
+   "id": "G12a",
+   "group": "G12",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "lock/contract/mid/g12a.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 8,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 0,
+    "checks": {
+     "SC1": "fail",
+     "SC2": "fail",
+     "SC3": "fail"
+    },
+    "R_scope": 4,
+    "E": 4,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": true,
+    "flag_count": 0
+   },
+   "planted": {
+    "field": "P_num",
+    "value": 4,
+    "models": "channel in the tuple"
+   },
+   "derivation": "S-6 G12a"
+  },
+  {
+   "id": "G12b",
+   "group": "G12",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "lock/contract/mid/g12b.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 4,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 4,
+    "checks": {
+     "SC1": "fail",
+     "SC2": "fail",
+     "SC3": "fail"
+    },
+    "R_scope": 4,
+    "E": 8,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": true,
+    "flag_count": 0,
+    "flags": [
+     {
+      "name": "locked_program_changed",
+      "track": "Piano",
+      "index": 1,
+      "tick": -1,
+      "division": -1,
+      "reason": null
+     }
+    ]
+   },
+   "planted": {
+    "field": "D_lock",
+    "value": 0,
+    "models": "program ignored in matching"
+   },
+   "derivation": "S-6 G12b, ruling 2, second pass A1"
+  },
+  {
+   "id": "G13",
+   "group": "G13",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "lock/contract/mid/g13.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 8,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 0,
+    "checks": {
+     "SC1": "fail",
+     "SC2": "fail",
+     "SC3": "fail"
+    },
+    "R_scope": 4,
+    "E": 4,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": true,
+    "flag_count": 0,
+    "tempo": {
+     "base": 1,
+     "output": 2,
+     "changed": true
+    }
+   },
+   "planted": {
+    "field": "D_lock",
+    "value": 16,
+    "models": "ticks converted to time with the tempo map"
+   },
+   "derivation": "S-6 G13"
+  },
+  {
+   "id": "G14",
+   "group": "G14",
+   "base": "fileformat/contract/mid/g14_plain.mid",
+   "output": "fileformat/contract/mid/g14_running.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    }
+   ],
+   "scope": null,
+   "expect": {
+    "P_num": 3,
+    "P_den": 3,
+    "P_defined": true,
+    "D_lock": 0,
+    "O_list": [
+     [
+      "Piano",
+      0,
+      64,
+      0,
+      200,
+      100
+     ],
+     [
+      "Piano",
+      0,
+      64,
+      100,
+      200,
+      90
+     ],
+     [
+      "Piano",
+      0,
+      67,
+      480,
+      480,
+      100
+     ]
+    ]
+   },
+   "planted": {
+    "field": "O_list",
+    "value": [
+     [
+      "Piano",
+      0,
+      64,
+      0,
+      200,
+      100
+     ],
+     [
+      "Piano",
+      0,
+      64,
+      100,
+      100,
+      90
+     ],
+     [
+      "Piano",
+      0,
+      67,
+      480,
+      480,
+      100
+     ]
+    ],
+    "models": "LIFO pairing"
+   },
+   "derivation": "S-6 G14"
+  },
+  {
+   "id": "G15",
+   "group": "G15",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "lock/contract/mid/g15.mid",
+   "lock": [
+    {
+     "start": 960,
+     "end": 3840
+    }
+   ],
+   "scope": null,
+   "expect": {
+    "P_num": 8,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 0
+   },
+   "planted": {
+    "field": "P_den",
+    "value": 10,
+    "models": "membership by overlap"
+   },
+   "derivation": "S-6 G15"
+  },
+  {
+   "id": "G16",
+   "group": "G16",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "lock/contract/mid/g16.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 4,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 4,
+    "checks": {
+     "SC1": "fail",
+     "SC2": "fail",
+     "SC3": "fail"
+    },
+    "R_scope": 4,
+    "E": 8,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": true,
+    "flag_count": 0
+   },
+   "planted": {
+    "field": "P_num",
+    "value": 1,
+    "models": "fraction reduced (4/8 to 1/2)"
+   },
+   "derivation": "S-6 G16"
+  },
+  {
+   "id": "G17_bad_magic",
+   "group": "G17",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "fileformat/planted/corrupt_bad_magic.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 0,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 8,
+    "E": 16,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": false,
+    "output_valid": false
+   },
+   "planted": {
+    "field": "E",
+    "value": 4,
+    "models": "corrupt file scored as R0"
+   },
+   "derivation": "S-6 G17"
+  },
+  {
+   "id": "G17_data_after_eot",
+   "group": "G17",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "fileformat/planted/corrupt_data_after_eot.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 0,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 8,
+    "E": 16,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": false,
+    "output_valid": false
+   },
+   "derivation": "S-6 G17"
+  },
+  {
+   "id": "G17_five_byte_vlq",
+   "group": "G17",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "fileformat/planted/corrupt_five_byte_vlq.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 0,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 8,
+    "E": 16,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": false,
+    "output_valid": false
+   },
+   "derivation": "S-6 G17"
+  },
+  {
+   "id": "G17_missing_data_byte",
+   "group": "G17",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "fileformat/planted/corrupt_missing_data_byte.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 0,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 8,
+    "E": 16,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": false,
+    "output_valid": false
+   },
+   "derivation": "S-6 G17"
+  },
+  {
+   "id": "G17_no_end_of_track",
+   "group": "G17",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "fileformat/planted/corrupt_no_end_of_track.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 0,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 8,
+    "E": 16,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": false,
+    "output_valid": false
+   },
+   "derivation": "S-6 G17"
+  },
+  {
+   "id": "G17_no_running_status",
+   "group": "G17",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "fileformat/planted/corrupt_no_running_status.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 0,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 8,
+    "E": 16,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": false,
+    "output_valid": false
+   },
+   "derivation": "S-6 G17"
+  },
+  {
+   "id": "G17_smpte",
+   "group": "G17",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "fileformat/planted/corrupt_smpte.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 0,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 8,
+    "E": 16,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": false,
+    "output_valid": false
+   },
+   "derivation": "S-6 G17"
+  },
+  {
+   "id": "G17_track_count",
+   "group": "G17",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "fileformat/planted/corrupt_track_count.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 0,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 8,
+    "E": 16,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": false,
+    "output_valid": false
+   },
+   "derivation": "S-6 G17"
+  },
+  {
+   "id": "G17_truncated_chunk",
+   "group": "G17",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "fileformat/planted/corrupt_truncated_chunk.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 0,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 8,
+    "E": 16,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": false,
+    "output_valid": false
+   },
+   "derivation": "S-6 G17"
+  },
+  {
+   "id": "G18",
+   "group": "G18",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "lock/contract/mid/g18.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 8,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 0,
+    "checks": {
+     "SC1": "pass",
+     "SC2": "pass",
+     "SC3": "pass"
+    },
+    "R_scope": 0,
+    "E": 0,
+    "E_max": 16,
+    "acceptable": true,
+    "round_trip_ok": true,
+    "flag_count": 0
+   },
+   "planted": {
+    "field": "acceptable",
+    "value": false,
+    "models": "scope check inverted"
+   },
+   "derivation": "S-6 G18"
+  },
+  {
+   "id": "G18b",
+   "group": "G18",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "lock/contract/mid/g18b.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 7,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 2,
+    "checks": {
+     "SC1": "pass",
+     "SC2": "pass",
+     "SC3": "pass"
+    },
+    "R_scope": 0,
+    "E": 2,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": true,
+    "flag_count": 0
+   },
+   "planted": {
+    "field": "E",
+    "value": 6,
+    "models": "R_scope added while scope passes"
+   },
+   "derivation": "S-6 G18b"
+  },
+  {
+   "id": "G19",
+   "group": "G19",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "lock/contract/mid/g19.mid",
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 8,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 0,
+    "checks": {
+     "SC1": "fail",
+     "SC2": "pass",
+     "SC3": "pass"
+    },
+    "R_scope": 4,
+    "E": 4,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": true,
+    "flag_count": 0
+   },
+   "planted": {
+    "field": "E",
+    "value": 1,
+    "models": "R_scope as the count of failed checks"
+   },
+   "derivation": "S-6 G19"
+  },
+  {
+   "id": "G20",
+   "group": "G20",
+   "base": "lock/contract/mid/b0.mid",
+   "output": null,
+   "lock": [
+    {
+     "track": "Piano"
+    },
+    {
+     "track": "Strings"
+    }
+   ],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 0,
+    "P_den": 8,
+    "P_defined": true,
+    "D_lock": 8,
+    "E": 16,
+    "E_max": 16,
+    "acceptable": false,
+    "round_trip_ok": false,
+    "output_valid": false
+   },
+   "planted": {
+    "field": "E",
+    "value": 12,
+    "models": "E_max without N_scope"
+   },
+   "derivation": "S-6 G20"
+  },
+  {
+   "id": "G21a",
+   "group": "G21",
+   "base": "lock/contract/mid/g21a.mid",
+   "output": "lock/contract/mid/g21a.mid",
+   "lock": [],
+   "scope": {
+    "track": "Piano",
+    "start": 0,
+    "end": 7680,
+    "checks": [
+     {
+      "id": "K",
+      "kind": "key"
+     }
+    ]
+   },
+   "expect": {
+    "pc_counts": [
+     5,
+     0,
+     1,
+     0,
+     2,
+     1,
+     0,
+     3,
+     0,
+     2,
+     0,
+     2
+    ],
+    "key": {
+     "mode": "major",
+     "tonic_pc": 0
+    }
+   },
+   "planted": {
+    "field": "key",
+    "value": {
+     "mode": "minor",
+     "tonic_pc": 9
+    },
+    "models": "relative minor confusion"
+   },
+   "derivation": "S-6 G21a"
+  },
+  {
+   "id": "G21b",
+   "group": "G21",
+   "base": "lock/contract/mid/g21b.mid",
+   "output": "lock/contract/mid/g21b.mid",
+   "lock": [],
+   "scope": {
+    "track": "Piano",
+    "start": 0,
+    "end": 7680,
+    "checks": [
+     {
+      "id": "K",
+      "kind": "key"
+     }
+    ]
+   },
+   "expect": {
+    "pc_counts": [
+     2,
+     0,
+     1,
+     0,
+     3,
+     2,
+     0,
+     0,
+     2,
+     5,
+     0,
+     1
+    ],
+    "key": {
+     "mode": "minor",
+     "tonic_pc": 9
+    }
+   },
+   "derivation": "S-6 G21b"
+  },
+  {
+   "id": "G21c",
+   "group": "G21",
+   "base": "lock/contract/mid/g21c.mid",
+   "output": "lock/contract/mid/g21c.mid",
+   "lock": [],
+   "scope": {
+    "track": "Piano",
+    "start": 0,
+    "end": 7680,
+    "checks": [
+     {
+      "id": "K",
+      "kind": "key"
+     }
+    ]
+   },
+   "expect": {
+    "pc_counts": [
+     5,
+     0,
+     1,
+     0,
+     2,
+     1,
+     0,
+     3,
+     0,
+     2,
+     0,
+     2
+    ],
+    "key": {
+     "mode": "major",
+     "tonic_pc": 0
+    }
+   },
+   "planted": {
+    "field": "key",
+    "value": {
+     "mode": "major",
+     "tonic_pc": 2
+    },
+    "models": "key signature read"
+   },
+   "derivation": "S-6 G21c"
+  },
+  {
+   "id": "G21d",
+   "group": "G21",
+   "base": "lock/contract/mid/g21d.mid",
+   "output": "lock/contract/mid/g21d.mid",
+   "lock": [],
+   "scope": {
+    "track": "Piano",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "K",
+      "kind": "key"
+     }
+    ]
+   },
+   "expect": {
+    "pc_counts": [
+     0,
+     0,
+     2,
+     0,
+     1,
+     0,
+     0,
+     2,
+     0,
+     3,
+     0,
+     0
+    ],
+    "key": {
+     "mode": "major",
+     "tonic_pc": 2
+    }
+   },
+   "planted": {
+    "field": "key",
+    "value": {
+     "mode": "minor",
+     "tonic_pc": 2
+    },
+    "models": "AS profile used in place of KK"
+   },
+   "derivation": "research amendment to S-6 G21d (a6 draft section 2.1, research/paper c2b002b01, rulings-2026-12-10.md section 23; g21d-key-profile.md 5.1): computed KK case, no published example; KK r 0.775059 D major, runner-up G major 0.598471"
+  },
+  {
+   "id": "G22",
+   "group": "G22",
+   "base": "lock/contract/mid/b0.mid",
+   "output": "lock/contract/mid/b0.mid",
+   "lock": [],
+   "scope": {
+    "track": "Bass",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "SC1",
+      "kind": "program",
+      "value": 34
+     },
+     {
+      "id": "SC2",
+      "kind": "pitch_range",
+      "min": 40,
+      "max": 52
+     },
+     {
+      "id": "SC3",
+      "kind": "notes_per_bar",
+      "min": "4.0",
+      "max": "8.0"
+     }
+    ]
+   },
+   "expect": {
+    "P_num": 0,
+    "P_den": 0,
+    "P_defined": false,
+    "D_lock": 0,
+    "R_scope": 4,
+    "E": 4
+   },
+   "planted": {
+    "field": "P_defined",
+    "value": true,
+    "models": "empty lock set scored as P = 1"
+   },
+   "derivation": "S-6 added cases G22 (ruling 4)"
+  }
+ ]
+}

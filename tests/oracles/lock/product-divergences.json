@@ -1,0 +1,249 @@
+{
+ "schema": "mg.oracle.lock.product_divergences/1",
+ "rule": "PROTOCOL.md Divergence: a disagreement between the product (MG-1045 mg_evidence kit check) and this oracle is listed here with its observed values and a proposed class; engineering proposes the class, research rules; a ruled and fixed entry moves to `resolved`, which the driver does not read. A listed case/field is reported KNOWN instead of failing (a planted value the product reproduces on a listed case/field too); a listed entry that agrees again or is not observed fails the run (stale). No expected value or tolerance is changed by this list.",
+ "divergences": [],
+ "resolved": [
+  {
+   "id": "PL-01",
+   "field": "R_scope",
+   "cases": [
+    "G01",
+    "G02",
+    "G03",
+    "G04",
+    "G05",
+    "G06",
+    "G07",
+    "G09",
+    "G10a",
+    "G10b",
+    "G10c",
+    "G11",
+    "G11b",
+    "G11c",
+    "G12a",
+    "G12b",
+    "G13",
+    "G16",
+    "G17_bad_magic",
+    "G17_data_after_eot",
+    "G17_five_byte_vlq",
+    "G17_missing_data_byte",
+    "G17_no_end_of_track",
+    "G17_no_running_status",
+    "G17_smpte",
+    "G17_track_count",
+    "G17_truncated_chunk",
+    "G19",
+    "G20",
+    "G22"
+   ],
+   "found": "2026-12-10, first product-leg run (MG-1102 T018)",
+   "observed": "the product reports R_scope as the number of failing scope checks (3, or 1 on G19); the oracle reports N_scope (4) when any check fails (S-6 R-E1, FR-007). E agrees on every case where nothing else differs",
+   "proposed_class": "definition difference: field meaning, already noted by MG-1045 (plan.md divergence 1, REV-14 draft wording); E = D_lock + N_scope on both sides",
+   "status": "ruled and fixed",
+   "ruling": "research a6 section 1 (adopted research/paper c2b002b01, rulings-2026-12-10.md section 23): product spec defect; S-6 R-E1 and REV-14 govern (R_scope = 0 or N_scope). Fixed in MG-1045 kit check 2026-12-10: R_scope carries S-6's meaning, the count is scope_checks_failed"
+  },
+  {
+   "id": "PL-02",
+   "field": "P_num",
+   "cases": [
+    "G10b",
+    "G10c"
+   ],
+   "found": "2026-12-10",
+   "observed": "output with ticks not integral at 480 PPQ (divisions 384, 960): the product flags ppq_not_integral but scores the output (G10b P 7/8, G10c 8/8); the oracle scores it as invalid output, O empty, P 0/8 (S-6 ruling 3, FR-006)",
+   "proposed_class": "product defect against S-6 ruling 3 (an invalid output must score O = empty, E = E_max), or a ruling for research if the product's rounding is intended; on G10c the product gives the planted value E = 4 ('defect ignored')",
+   "status": "ruled and fixed",
+   "ruling": "research a6 section 1: product defect against S-6 ruling 3 (no rounding rule). Fixed 2026-12-10: an output with ppq_not_integral is invalid (O empty, E = E_max); round_trip_ok carries S-6's meaning and the re-import check is reimport_equal"
+  },
+  {
+   "id": "PL-02",
+   "field": "D_lock",
+   "cases": [
+    "G10b",
+    "G10c"
+   ],
+   "found": "2026-12-10",
+   "observed": "as PL-02 (product 2 and 0, oracle 8)",
+   "proposed_class": "as PL-02",
+   "status": "ruled and fixed",
+   "ruling": "research a6 section 1: product defect against S-6 ruling 3 (no rounding rule). Fixed 2026-12-10: an output with ppq_not_integral is invalid (O empty, E = E_max); round_trip_ok carries S-6's meaning and the re-import check is reimport_equal"
+  },
+  {
+   "id": "PL-02",
+   "field": "O_size",
+   "cases": [
+    "G10b",
+    "G10c"
+   ],
+   "found": "2026-12-10",
+   "observed": "as PL-02 (product 8, oracle 0)",
+   "proposed_class": "as PL-02",
+   "status": "ruled and fixed",
+   "ruling": "research a6 section 1: product defect against S-6 ruling 3 (no rounding rule). Fixed 2026-12-10: an output with ppq_not_integral is invalid (O empty, E = E_max); round_trip_ok carries S-6's meaning and the re-import check is reimport_equal"
+  },
+  {
+   "id": "PL-02",
+   "field": "E",
+   "cases": [
+    "G10b",
+    "G10c"
+   ],
+   "found": "2026-12-10",
+   "observed": "as PL-02 (product 6 and 4, oracle E_max 16)",
+   "proposed_class": "as PL-02",
+   "status": "ruled and fixed",
+   "ruling": "research a6 section 1: product defect against S-6 ruling 3 (no rounding rule). Fixed 2026-12-10: an output with ppq_not_integral is invalid (O empty, E = E_max); round_trip_ok carries S-6's meaning and the re-import check is reimport_equal"
+  },
+  {
+   "id": "PL-02",
+   "field": "round_trip_ok",
+   "cases": [
+    "G10b",
+    "G10c"
+   ],
+   "found": "2026-12-10",
+   "observed": "as PL-02 (product true, oracle false); round_trip_ok also differs in meaning: the oracle's is S-6's 'parses with no defect flag', the product's is its own write and re-import (MG-1045 FR-003)",
+   "proposed_class": "as PL-02, plus the definition difference of round_trip_ok",
+   "status": "ruled and fixed",
+   "ruling": "research a6 section 1: product defect against S-6 ruling 3 (no rounding rule). Fixed 2026-12-10: an output with ppq_not_integral is invalid (O empty, E = E_max); round_trip_ok carries S-6's meaning and the re-import check is reimport_equal"
+  },
+  {
+   "id": "PL-03",
+   "field": "P_num",
+   "cases": [
+    "G11b",
+    "G11c"
+   ],
+   "found": "2026-12-10",
+   "observed": "G11b (Piano name removed): the product matches tracks by name, else index, and scores 4/8; G11c (Strings renamed 'Piano', a duplicate name): the product scores 4/8 and flags program_changed; the oracle flags track_id_ambiguous and scores the output as invalid, P 0/8 (S-6 ruling 1, FR-004)",
+   "proposed_class": "definition difference on track identity, already noted by MG-1045 (plan.md divergence 'track id in the tuple'); S-6 ruling 1 decides for the oracle, research to rule on the product",
+   "status": "ruled and fixed",
+   "ruling": "research a6 section 1: SMF spec gap filled by S-6 ruling 1; product defect against ruling 1. Fixed 2026-12-10: no index fallback in scoring; an unnamed or duplicate-named track with notes gives track_id_ambiguous and an invalid output"
+  },
+  {
+   "id": "PL-03",
+   "field": "D_lock",
+   "cases": [
+    "G11b"
+   ],
+   "found": "2026-12-10",
+   "observed": "as PL-03 (product 4, oracle 8; on G11c both give 8)",
+   "proposed_class": "as PL-03",
+   "status": "ruled and fixed",
+   "ruling": "research a6 section 1: SMF spec gap filled by S-6 ruling 1; product defect against ruling 1. Fixed 2026-12-10: no index fallback in scoring; an unnamed or duplicate-named track with notes gives track_id_ambiguous and an invalid output"
+  },
+  {
+   "id": "PL-03",
+   "field": "O_size",
+   "cases": [
+    "G11b",
+    "G11c"
+   ],
+   "found": "2026-12-10",
+   "observed": "as PL-03 (product 4 and 8, oracle 0)",
+   "proposed_class": "as PL-03",
+   "status": "ruled and fixed",
+   "ruling": "research a6 section 1: SMF spec gap filled by S-6 ruling 1; product defect against ruling 1. Fixed 2026-12-10: no index fallback in scoring; an unnamed or duplicate-named track with notes gives track_id_ambiguous and an invalid output"
+  },
+  {
+   "id": "PL-03",
+   "field": "E",
+   "cases": [
+    "G11b",
+    "G11c"
+   ],
+   "found": "2026-12-10",
+   "observed": "as PL-03 (product 8 and 12, oracle E_max 16)",
+   "proposed_class": "as PL-03",
+   "status": "ruled and fixed",
+   "ruling": "research a6 section 1: SMF spec gap filled by S-6 ruling 1; product defect against ruling 1. Fixed 2026-12-10: no index fallback in scoring; an unnamed or duplicate-named track with notes gives track_id_ambiguous and an invalid output"
+  },
+  {
+   "id": "PL-03",
+   "field": "round_trip_ok",
+   "cases": [
+    "G11b",
+    "G11c"
+   ],
+   "found": "2026-12-10",
+   "observed": "as PL-03 (product true, oracle false)",
+   "proposed_class": "as PL-03, plus the definition difference of round_trip_ok (PL-02)",
+   "status": "ruled and fixed",
+   "ruling": "research a6 section 1: SMF spec gap filled by S-6 ruling 1; product defect against ruling 1. Fixed 2026-12-10: no index fallback in scoring; an unnamed or duplicate-named track with notes gives track_id_ambiguous and an invalid output"
+  },
+  {
+   "id": "PL-04",
+   "field": "P_num",
+   "cases": [
+    "G12b"
+   ],
+   "found": "2026-12-10",
+   "observed": "locked Piano's program changed 0 -> 1: the product flags program_changed and keeps its notes in O (P 8/8, D_lock 0, E 4); the oracle flags locked_program_changed and leaves the track out of O (P 4/8, D_lock 4, E 8; S-6 ruling 2, second pass A1). The product gives the planted value D_lock = 0 ('program ignored in matching')",
+   "proposed_class": "definition difference: MG-1045 FR-007 records program changes as faults without changing the lock values; S-6 second pass A1 removes the track from O. Research to rule which holds",
+   "status": "ruled and fixed",
+   "ruling": "research a6 section 1: product defect against S-6 R-T1 and ruling 2 with A1. Fixed 2026-12-10: the program is in the tuple; a locked track whose program changed is flagged locked_program_changed and left out of O (MG-1045 FR-007 changed)"
+  },
+  {
+   "id": "PL-04",
+   "field": "D_lock",
+   "cases": [
+    "G12b"
+   ],
+   "found": "2026-12-10",
+   "observed": "as PL-04 (product 0, oracle 4)",
+   "proposed_class": "as PL-04",
+   "status": "ruled and fixed",
+   "ruling": "research a6 section 1: product defect against S-6 R-T1 and ruling 2 with A1. Fixed 2026-12-10: the program is in the tuple; a locked track whose program changed is flagged locked_program_changed and left out of O (MG-1045 FR-007 changed)"
+  },
+  {
+   "id": "PL-04",
+   "field": "O_size",
+   "cases": [
+    "G12b"
+   ],
+   "found": "2026-12-10",
+   "observed": "as PL-04 (product 8, oracle 4)",
+   "proposed_class": "as PL-04",
+   "status": "ruled and fixed",
+   "ruling": "research a6 section 1: product defect against S-6 R-T1 and ruling 2 with A1. Fixed 2026-12-10: the program is in the tuple; a locked track whose program changed is flagged locked_program_changed and left out of O (MG-1045 FR-007 changed)"
+  },
+  {
+   "id": "PL-04",
+   "field": "E",
+   "cases": [
+    "G12b"
+   ],
+   "found": "2026-12-10",
+   "observed": "as PL-04 (product 4, oracle 8)",
+   "proposed_class": "as PL-04",
+   "status": "ruled and fixed",
+   "ruling": "research a6 section 1: product defect against S-6 R-T1 and ruling 2 with A1. Fixed 2026-12-10: the program is in the tuple; a locked track whose program changed is flagged locked_program_changed and left out of O (MG-1045 FR-007 changed)"
+  },
+  {
+   "id": "PL-05",
+   "field": "E",
+   "cases": [
+    "G17_data_after_eot"
+   ],
+   "found": "2026-12-10",
+   "observed": "G17 file with data after End Of Track: the product import accepts it (one track read, O empty, faults track_count_changed, tempo_changed, metre_changed, program_changed) and gives E = D_lock + N_scope = 12; the oracle and MG-1037's SMF oracle refuse it ('data after End Of Track') and give E_max 16. P and D_lock agree (0/8, 8); the other eight G17 files agree on every field but R_scope",
+   "proposed_class": "product reader tolerance against S-6 G17 (a corrupt output scores E_max): proposed product defect, research to rule",
+   "status": "ruled and fixed",
+   "ruling": "research a6 section 1: product defect against S-6 G17 (the scoring contract decides; SMF 1.0 strictness unverified). Fixed 2026-12-10: the scoring path refuses data after End Of Track (midi.data_after_eot); the app import stays tolerant"
+  },
+  {
+   "id": "PL-05",
+   "field": "round_trip_ok",
+   "cases": [
+    "G17_data_after_eot"
+   ],
+   "found": "2026-12-10",
+   "observed": "as PL-05 (product true, oracle false)",
+   "proposed_class": "as PL-05",
+   "status": "ruled and fixed",
+   "ruling": "research a6 section 1: product defect against S-6 G17 (the scoring contract decides; SMF 1.0 strictness unverified). Fixed 2026-12-10: the scoring path refuses data after End Of Track (midi.data_after_eot); the app import stays tolerant"
+  }
+ ]
+}

@@ -218,19 +218,19 @@ Checked by `mg_repo_check guide-facts --guide privacy-security` (CTest `docs.gui
 |---|---|---|---|---|
 | The factory builds one chain in a fixed layer order | `include/midigenesis/qt/provider_factory.h` | `validation -> audit` | `tests/qt/test_provider_factory.cpp::layerOrderClaudeFullChain` | - |
 | Offline mode refuses before any connection | `src/qt/llm.cpp` | `net.offline` | `tests/qt/test_netpolicy.cpp::offlineDefaultMakesZeroConnections` | `net.offline` |
-| Nothing is contacted before the AI offer is accepted (MG-585) | `src/ai/online_offer.cpp` | `offer.not_accepted` | `tests/core_standalone/online_offer_check.cpp::defaults` | `offer.not_accepted` |
-| No automatic switch to another provider (MG-585) | `src/ai/online_offer.cpp` | `offer.switch_refused` | `tests/core_standalone/online_offer_check.cpp::switches` | `offer.switch_refused` |
+| Nothing is contacted before the AI offer is accepted (MG-585) | `src/ai/provider/online_offer.cpp` | `offer.not_accepted` | `tests/core_standalone/online_offer_check.cpp::defaults` | `offer.not_accepted` |
+| No automatic switch to another provider (MG-585) | `src/ai/provider/online_offer.cpp` | `offer.switch_refused` | `tests/core_standalone/online_offer_check.cpp::switches` | `offer.switch_refused` |
 | Hosts must be on the allowlist | `src/qt/netpolicy.cpp` | `net.not_allowlisted` | `tests/qt/test_netpolicy.cpp::endpointTable` | `net.not_allowlisted` |
 | Redaction wrapper before any adapter | `include/midigenesis/ai/privacy.h` | `class PrivacyFilteredProvider` | `tests/unit/test_privacy.cpp::filteredProviderSendsOnlyRedactedText` | - |
-| Paths, e-mail addresses and personal terms are redacted | `src/ai/privacy.cpp` | `[personal]` | `tests/unit/test_privacy.cpp::redactsEmailsSecretsAndPersonalTerms` | - |
-| Raw media is refused before sending | `src/ai/privacy.cpp` | `privacy.raw_media` | `tests/unit/test_context_minimization.cpp::privacyLayerRefusesRawMedia` | `privacy.raw_media` |
+| Paths, e-mail addresses and personal terms are redacted | `src/ai/consent/privacy.cpp` | `[personal]` | `tests/unit/test_privacy.cpp::redactsEmailsSecretsAndPersonalTerms` | - |
+| Raw media is refused before sending | `src/ai/consent/privacy.cpp` | `privacy.raw_media` | `tests/unit/test_context_minimization.cpp::privacyLayerRefusesRawMedia` | `privacy.raw_media` |
 | Scoped context carries only the selection | `include/midigenesis/ai/context_scope.h` | `buildScopedContext` | `tests/unit/test_context_minimization.cpp::onlySelectionShared` | - |
 | Private tracks and regions are never shared | `include/midigenesis/ai/context_scope.h` | `buildScopedContext` | `tests/unit/test_context_minimization.cpp::privateRegionsNeverShared` | - |
 | Title, track names and metadata are withheld by default | `include/midigenesis/ai/context_scope.h` | `ScopedContext` | `tests/unit/test_context_minimization.cpp::metadataTitleAndNamesNeverByDefault` | - |
 | Consent revocation cancels in-flight and queued requests | `src/qt/consent.cpp` | `consent.revoked` | `tests/qt/test_consent.cpp::revokeCancelsInFlightAndQueuedWork` | `consent.revoked` |
 | The payload sent equals the approved preview | `src/qt/payload.cpp` | `payload.mismatch` | `tests/qt/test_payload_inspector.cpp::approvedPayloadIsSentByteForByte` | `payload.mismatch` |
-| Answers calling tools not offered are dropped | `src/ai/response_isolation.cpp` | `response.unexpected_tool` | `tests/unit/test_response_isolation.cpp::unexpectedToolDenied` | `response.unexpected_tool` |
-| Instruction-override text is dropped | `src/ai/response_isolation.cpp` | `response.injection` | `tests/unit/test_response_isolation.cpp::injectionDenied` | `response.injection` |
+| Answers calling tools not offered are dropped | `src/ai/provider/response_isolation.cpp` | `response.unexpected_tool` | `tests/unit/test_response_isolation.cpp::unexpectedToolDenied` | `response.unexpected_tool` |
+| Instruction-override text is dropped | `src/ai/provider/response_isolation.cpp` | `response.injection` | `tests/unit/test_response_isolation.cpp::injectionDenied` | `response.injection` |
 | Response limits can be tightened but never disabled | `include/midigenesis/ai/response_isolation.h` | `struct IsolationLimits` | `tests/unit/test_response_isolation.cpp::limitsAreBoundedNeverDisabled` | - |
 | Workspace transcripts: retention 1 to 365 days | `include/midigenesis/workspace/transcripts.h` | `Status configure(bool enabled, int retentionDays);` | `core.transcript_vault_standalone` | `ws.transcript.retention` |
 | No cipher, nothing stored | `include/midigenesis/workspace/transcripts.h` | `class TranscriptVault` | `tests/qt/test_transcript_dpapi.cpp::failingCipherStoresNothing` | - |

@@ -1,0 +1,17 @@
+{
+  "schema": "mg.kit.definition/1",
+  "id": "dev-gen",
+  "question": "Native generation against the null base on three synthetic briefs (one planted null_base failure).",
+  "brief_set": {"id": "dev-three", "version": 1},
+  "seeds": [5],
+  "design": {"unit": "brief_seed", "pairing": "brief_seed"},
+  "arms": [
+    {"id": "gen", "operation": "generate_strategy", "version": 1, "params": {"strategy": "motif_sequence_up", "role": "lead", "bars": 2}},
+    {"id": "base", "operation": "null_base", "version": 1, "params": {}}
+  ],
+  "checks": ["note-count"],
+  "analysis": {"primary": "note-count", "method": "paired-difference"},
+  "outputs": {"midi": true, "blind_packet": false},
+  "requested_mode": "offline_development",
+  "requested_budget_usd": "0"
+}

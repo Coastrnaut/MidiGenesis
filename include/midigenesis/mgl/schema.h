@@ -25,7 +25,12 @@ std::string mglSchemaText();  // mglJsonSchema().dump(2) + "\n" (sorted keys, LF
 // Subset validator: type, properties, required, additionalProperties, propertyNames, items, minItems, enum, const, pattern
 // (ECMAScript), minLength/maxLength (code points), minimum/maximum, oneOf, $ref ("#/$defs/<name>" of the root schema);
 // annotations $schema, $id, $defs, title, description, $comment are ignored. Other keywords: mgl.jsonschema.unsupported.
-// Codes: mgl.jsonschema.type|required|additional|enum|const|pattern|min_items|length|range|one_of|ref|unsupported|too_deep.
+// Codes: mgl.jsonschema.type|required|additional|enum|const|pattern|pattern_bound|min_items|length|range|one_of|ref|
+// unsupported|too_deep. MG-1032 bounds on `pattern`: a pattern over 256 bytes, with a back-reference (\1..\9, \k<) or with a
+// group repeated by *, + or {n,} whose content has an alternative made only of quantified atoms is unsupported and not run;
+// a value over 4,096 bytes gives pattern_bound and is not matched.
 std::vector<Diagnostic> validateJsonSchema(const Json& schema, const Json& value, std::size_t maxDiagnostics = 100);
+// MG-1032: the number of compiled patterns cached for the calling thread (at most 64).
+std::size_t schemaPatternCacheSize();
 
 }  // namespace mg::mgl

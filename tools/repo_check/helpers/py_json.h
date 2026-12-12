@@ -25,6 +25,9 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/analysis/py_json.h"
+#include "midigenesis/core/text.h"
+
 namespace mg::repo_check::py {
 
 enum class ErrorKind { Key, Type, Value, Index };
@@ -129,20 +132,7 @@ inline std::string lowerAscii(std::string_view s) {
     return out;
 }
 
-inline std::string replaceAll(std::string s, std::string_view from, std::string_view to) {
-    if (from.empty()) return s;
-    std::string out;
-    std::size_t pos = 0;
-    for (;;) {
-        const auto hit = s.find(from, pos);
-        if (hit == std::string::npos) break;
-        out.append(s, pos, hit - pos);
-        out.append(to);
-        pos = hit + from.size();
-    }
-    out.append(s, pos, std::string::npos);
-    return out;
-}
+using mg::text::replaceAll;  // MG-1028: the shared helper (identical behaviour, MG-1023 contract)
 
 inline bool startsWith(std::string_view s, std::string_view p) { return s.substr(0, p.size()) == p; }
 inline bool endsWith(std::string_view s, std::string_view p) {
@@ -154,36 +144,7 @@ inline bool endsWith(std::string_view s, std::string_view p) {
 inline std::string floatRepr(double d) {
     if (std::isnan(d)) return "nan";
     if (std::isinf(d)) return d < 0 ? "-inf" : "inf";
-    char buf[64];
-    const auto r = std::to_chars(buf, buf + sizeof buf, d, std::chars_format::scientific);
-    std::string sci(buf, r.ptr);
-    std::string sign;
-    if (!sci.empty() && sci[0] == '-') {
-        sign = "-";
-        sci.erase(0, 1);
-    }
-    const auto epos = sci.find('e');
-    std::string mant = sci.substr(0, epos);
-    const int exp = std::atoi(sci.c_str() + epos + 1);
-    std::string digits;
-    for (char c : mant)
-        if (c != '.') digits += c;
-    while (digits.size() > 1 && digits.back() == '0') digits.pop_back();
-    std::string out;
-    if (exp < -4 || exp >= 16) {
-        out = digits.substr(0, 1);
-        if (digits.size() > 1) out += "." + digits.substr(1);
-        const int a = exp < 0 ? -exp : exp;
-        out += std::string("e") + (exp < 0 ? "-" : "+") + (a < 10 ? "0" : "") + std::to_string(a);
-    } else if (exp >= 0) {
-        std::string ip = digits.substr(0, std::min<std::size_t>(digits.size(), static_cast<std::size_t>(exp) + 1));
-        while (ip.size() < static_cast<std::size_t>(exp) + 1) ip += '0';
-        const std::string fp = digits.size() > static_cast<std::size_t>(exp) + 1 ? digits.substr(exp + 1) : "";
-        out = ip + "." + (fp.empty() ? "0" : fp);
-    } else {
-        out = "0." + std::string(static_cast<std::size_t>(-exp - 1), '0') + digits;
-    }
-    return sign + out;
+    return mg::analysis::pyjson::repr(d);  // MG-1024: one float spelling (parity: core.util_float_repr)
 }
 
 // format(x, '.Nf')

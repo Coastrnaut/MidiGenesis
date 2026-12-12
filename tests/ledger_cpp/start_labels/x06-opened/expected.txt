@@ -1,0 +1,7 @@
+open labels: PRE,X06
+recordable:
+MG-1201
+MG-1203
+held:
+MG-1202	T6	T6 verdict
+graph open:

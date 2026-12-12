@@ -1,0 +1,8 @@
+# MG-1030 T005 (US1): generators and orchestration as OBJECT units mg_generators and mg_orchestration (src/CMakeLists.txt
+# MG_CORE_UNITS), at their old places in MG_CORE_MODULES order. Provenance header pinned to b7b298880 (MG-1029
+# byte-method.md) for both builds. Scripts: C:/GIT/MidiGenesis-tmp/mg-1028-1030-split/m30/{norm.py,members.py}.
+programs: cmake -DMODE=compare before-1030.manifest units.manifest -> repro_manifest: EQUAL 7 files
+commands: norm.py commands-before-raw.txt commands-units-raw.txt -> lines 3293 3293 differing 0
+members mg_core: 486 486 EQUAL-ORDER
+members mg_mcp: 29 29 EQUAL-ORDER
+members mg_studio_cli: 55 55 EQUAL-ORDER

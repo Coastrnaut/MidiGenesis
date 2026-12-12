@@ -191,11 +191,11 @@ int checkSeedAndModes(const fs::path& src, const Ctx& c) {
     o.seed = 2;
     auto seed2 = mgl::compile(*load.document, o);
     CHECK(seed2.ok() && seed2.composition->chords == c.plan.realised.chords);
-    // A modal plan uses the pitch-class-set rule.
+    // A modal plan uses the tonic and pitch-class-set rule (MG-1054 FR-006 renamed it from pitch_class_set).
     auto modal = instrumentPlanFromMgl(readFile(src / "tests/fixtures/r6/main/songs/main-06.mgl"));
     CHECK(modal.ok() && modal.value().targets.key->scale == "mixolydian");
     auto rm = adherenceInstrumentJson(nullptr, modal.value(), modal.value().realised);
-    CHECK(rm.ok() && rm.value()["score_vs_plan"]["key"]["rule"].asString() == "pitch_class_set");
+    CHECK(rm.ok() && rm.value()["score_vs_plan"]["key"]["rule"].asString() == "tonic_and_pitch_class_set");
     std::printf("modal main-06: realised=%s key pass=%s\n", rm.value()["realised_key"]["key"].asString().c_str(),
                 rm.value()["score_vs_plan"]["key"]["pass"].dump().c_str());
     return 0;

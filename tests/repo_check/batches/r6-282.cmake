@@ -1,6 +1,6 @@
 # Batch R6-282 (MG-857): release tools, the offline probe and the release readiness gate; parity record
 # tests/repo_check/parity/r6-282.json. The old registrations lived in tests/regression/CMakeLists.txt,
-# tests/round4_online.cmake and tests/governance/CMakeLists.txt; names, pass expressions, conditions and timeouts are
+# tests/online_offer.cmake and tests/governance/CMakeLists.txt; names, pass expressions, conditions and timeouts are
 # kept. The full offline release regression is cmake/release_regression.cmake (opt-in, was scripts/release_regression.ps1).
 # A literal "(" is written [(]: a backslash escape does not survive the mg_add_repo_check argument list (a group
 # parenthesis stays as it is).
@@ -38,7 +38,10 @@ if(MIDIGENESIS_BUILD_QT AND Python3_FOUND AND TARGET midigenesis_studio)
         ARGS pre-acceptance --studio $<TARGET_FILE:midigenesis_studio> --qt-bin "${MG_QT_BIN_DIR}"
              --out "${CMAKE_CURRENT_BINARY_DIR}/offline_pre_acceptance_$<CONFIG>.json"
         PASS_REGULAR_EXPRESSION "pre-acceptance: NO OUTBOUND CONNECTION")
-    set_tests_properties(release.offline_pre_acceptance PROPERTIES RUN_SERIAL TRUE)
+    # MG-1198: it starts the real studio offscreen, which reads the per-user settings store like the other studio window
+    # programs; RESOURCE_LOCK qt-offscreen (MG-1197) keeps it apart from them instead of RUN_SERIAL. Its connection watch
+    # follows the studio's own process tree, which no other test joins.
+    set_tests_properties(release.offline_pre_acceptance PROPERTIES RESOURCE_LOCK qt-offscreen)
 endif()
 
 # MG-571: release readiness gate (was scripts/release_readiness.py). The negative test is the former

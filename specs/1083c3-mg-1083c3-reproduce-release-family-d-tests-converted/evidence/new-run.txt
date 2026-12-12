@@ -1,0 +1,24 @@
+# MG-1083c3 new program beside the old checks (T011), unmutated oracle export (tree base), slot-5 at 66d42b873, 2026-12-10
+# runner: evidence/mutation-run.cmake -DONLY=base; old = tests/r6/r7/reproduce_check.py [--tracks], release_check.py; new = mg_core_tests r7_repro_harness
+case base reproduce old=pass(0 failed checks=53) new=pass(0 failed checks=53) agree=yes new_fail_ids=
+case base tracks old=pass(0 failed checks=51) new=pass(0 failed checks=51) agree=yes new_fail_ids=
+case base release old=pass(0 failed checks=76) new=pass(0 failed checks=76) agree=yes new_fail_ids=
+disagreements=0
+
+==== base reproduce
+-- old (exit 0)
+r7_reproduce: comparison time 45.9 s (informational)
+r7_reproduce: OK (53 checks)
+-- new (exit 0)
+r7_reproduce: comparison time 49.3 s (informational)
+r7_reproduce: OK (53 checks)
+==== base tracks
+-- old (exit 0)
+r7_reproduce_tracks: OK (51 checks)
+-- new (exit 0)
+r7_reproduce_tracks: OK (51 checks)
+==== base release
+-- old (exit 0)
+r7_release: OK (76 checks)
+-- new (exit 0)
+r7_release: OK (76 checks)

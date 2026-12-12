@@ -1,0 +1,22 @@
+{
+  "build": {
+    "applied_patches": [],
+    "manifest_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "source_sha": "@SHA@",
+    "source_tree_hash": "@OTHERTREE@"
+  },
+  "host": {
+    "os": "linux",
+    "record_host": false,
+    "toolchain": "GCC 13.3",
+    "wsl": true
+  },
+  "input_manifest_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+  "input_set": "tests/fixtures/r6/dev",
+  "inputs_present": true,
+  "leg_id": "A-L3",
+  "log_path": "logs/A-L3.log",
+  "log_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+  "ran": true,
+  "schema": "mg.reproduce_leg_input/1"
+}

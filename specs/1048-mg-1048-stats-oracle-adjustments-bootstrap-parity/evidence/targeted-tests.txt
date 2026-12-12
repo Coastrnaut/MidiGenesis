@@ -1,0 +1,14 @@
+MG-1048 T016, 2026-12-10, slot-8, ctest --preset agent-ninja-release -R "^(oracle\.stats_|governance\.r6_stats_parity|governance\.oracle_independence|governance\.|docs\.)" -j 4 --timeout 900 (test token)
+ 44/402 Test  #995: governance.r6_stats_parity ........................   Passed   80.18 sec
+336/402 Test #2120: governance.oracle_independence ....................   Passed    0.42 sec
+386/402 Test #2133: oracle.stats_methods_contract .....................   Passed    0.73 sec
+387/402 Test #2134: oracle.stats_bootstrap_mc .........................   Passed    0.31 sec
+388/402 Test  #996: governance.r6_stats_parity_native .................   Passed    5.36 sec
+99% tests passed, 3 tests failed out of 402
+	851 - governance.r6_corpus_census (Skipped)
+	854 - governance.r6_critique_stored_corpus (Skipped)
+	985 - governance.r6_evidence_build_record (Failed)      governance
+	1084 - governance.r8_dispositions (Failed)               governance
+	1283 - governance.r8_loc_census (Failed)
+All 3 failures are known integ failures (EBR-007 evidence_build_record, r8_dispositions, r8_loc_census), not from this feature.
+Group logs parity-<group>.txt and mutation-<group>.txt: hand run of ThreeWayParity.cmake on the same build (python leg CPython 3.12.10).

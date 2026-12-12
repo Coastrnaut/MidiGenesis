@@ -1,0 +1,2 @@
+{"request_id": "r1", "window": 1, "success": true, "response_sha256": "71a7f0bbbb595a2a02b5a2c76d9d8b098d97a97a79d656e384ea955747f0b91f", "stop_reason": "end_turn", "usage": {"input_tokens": 100, "output_tokens": 50}}
+{"request_id": "r2", "window": 2, "success": true, "response_sha256": "3ae1647b9e94e7e68e6267617db7bd97b9e33b07e3b20e7fbe561463b56783a3", "stop_reason": "end_turn", "usage": {"input_tokens": 100, "output_tokens": 50}}

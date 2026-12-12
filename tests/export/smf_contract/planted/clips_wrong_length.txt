@@ -1,0 +1,25 @@
+clip chorus folder chorus start_bar 9 bars 8 start 15360 end 30720 length 15360
+file 1 clips/chorus/01-Keys.mid
+file 3 clips/chorus/03-Drums.mid
+empty 2
+pickup 1 60 14880 15840
+tail 1 67 29760 31680 30720
+sustain 1 start 0
+sustain 1 end 15359
+state 1 11 100
+end Keys 15840
+tempo Keys 0 500000
+meter Keys 0 4 4
+note Keys 64 0 480 80
+note Keys 65 13440 1920 80
+note Keys 67 14400 960 80
+cc Keys 0 64 127
+cc Keys 1920 64 0
+cc Keys 4640 11 80
+cc Keys 13440 64 127
+cc Keys 15359 64 0
+end Drums 15360
+tempo Drums 0 500000
+meter Drums 0 4 4
+note Drums 36 0 240 100
+note Drums 38 7680 240 100

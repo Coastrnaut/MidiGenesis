@@ -1,0 +1,1 @@
+refused: SMPTE division not supported by this oracle at offset 12 (track -1, status none)

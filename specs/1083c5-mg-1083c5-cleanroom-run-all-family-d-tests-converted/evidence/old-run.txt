@@ -1,0 +1,4 @@
+# T001 old run (slot-5, build of 86680b81d, 2026-12-10 ~16:00 EST, test token)
+python -I tests/r6/r7/cleanroom_check.py / run_all_check.py --evidence --midigenesis --studio-core (slot Release build)
+r7_cleanroom: OK (56 checks)
+r7_run_all: OK (32 checks)

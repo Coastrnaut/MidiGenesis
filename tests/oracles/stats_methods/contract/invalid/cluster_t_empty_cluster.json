@@ -1,0 +1,18 @@
+{
+ "method": "cluster_mean_t",
+ "expect_exit": 5,
+ "expect_field": "clusters[1]",
+ "cases": [
+  {
+   "name": "empty_cluster",
+   "args": {
+    "clusters": [
+     [
+      1.0
+     ],
+     []
+    ]
+   }
+  }
+ ]
+}

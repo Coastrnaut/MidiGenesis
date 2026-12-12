@@ -1,0 +1,4 @@
+# MG-1149 Q10-S01: main song, only failing check Q10, class instrument (as R7-6d)
+# cell <cell_id> <arm> <case> <role pilot|main> <other failing checks>
+set Q10-S01
+cell m01 GEN Q10-R7-6d main none

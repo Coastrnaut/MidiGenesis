@@ -1,0 +1,9 @@
+pair_id,brief_id,seed_label,f_file,f_sha256,f_rc,o_file,o_sha256,o_rc,complete
+1,brief-00,4,C:/synthetic/F/brief-00-s4.mid,8a193bc39703b307a4fe54c2d12e9726d16309eae7d8ef05ec3b963bd7392618,3,C:/synthetic/O/brief-00-s4.mid,7d3e20d2212dd8da4ba5c060e06bdaee0efd48d71f73eba0aac7cf3ff7e102f8,0,no
+2,brief-00,5,C:/synthetic/F/brief-00-s5.mid,3295ce8058586626e86daf3a83f2b7d74f2e8d410409caaced81272691242443,3,C:/synthetic/O/brief-00-s5.mid,141b01c3a657827a60691fe74c01748a749e5bf457318b2dada8734deda48454,0,no
+3,brief-01,4,C:/synthetic/F/brief-01-s4.mid,65bcfc435955ab59f93737c25a2bc5efaf570a926b16df16c7600978f6ca4dff,3,C:/synthetic/O/brief-01-s4.mid,0f149a6161adf218dbc8b7caa536c0c95b0737d7bc0c73f049fee42560848715,0,no
+4,brief-01,5,C:/synthetic/F/brief-01-s5.mid,ada114bb28af8d09fcf43a0c588f7937b8882988b5c0b6050419da0b02de96a2,3,C:/synthetic/O/brief-01-s5.mid,065bb9074d78e08748f609e18efea788ec0cfb5260404e59df055e9a406889b7,0,no
+5,brief-02,4,C:/synthetic/F/brief-02-s4.mid,1acde88904ecb25104aa0b76e480514940f9f52e4c93c4f39319bde965f85d80,3,C:/synthetic/O/brief-02-s4.mid,8a421431562cdbec9ca04dc57d954afa74da1f70cf2ec6b6737738f27ee4e914,0,no
+6,brief-02,5,C:/synthetic/F/brief-02-s5.mid,23875abce88d3a485a65a412aecf1439dc6eaa5d7ecb6321288f5ac863f908cb,3,C:/synthetic/O/brief-02-s5.mid,cf7821db7ad5d52ae4ab52f7598f4a45b5a968ea694d9ea336c52106da0866e1,0,no
+7,brief-03,4,C:/synthetic/F/brief-03-s4.mid,a9d7c81251e47ec42fff4321fe485d483207bafe905a1685f5fd2275fc007d23,3,C:/synthetic/O/brief-03-s4.mid,7ea2703d51be8fdb1fb4ffc98feb9acc724de698c2775ceeac3a7b74cee10d0a,0,no
+8,brief-03,5,C:/synthetic/F/brief-03-s5.mid,11d861f6717d41232a0808987c8316d71957121e0664061060485c43df7633a2,3,C:/synthetic/O/brief-03-s5.mid,aa41e7431be90a2d4ca314ad09f8acfda613baca1f001bbfbfe909a78d11f383,0,no

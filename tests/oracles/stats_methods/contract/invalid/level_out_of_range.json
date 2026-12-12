@@ -1,0 +1,15 @@
+{
+ "method": "clopper_pearson_ci",
+ "expect_exit": 5,
+ "expect_field": "level",
+ "cases": [
+  {
+   "name": "level_15",
+   "args": {
+    "k": 1,
+    "n": 4,
+    "level": 1.5
+   }
+  }
+ ]
+}

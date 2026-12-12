@@ -1,0 +1,111 @@
+{
+ "method": "percentile_bootstrap_ci",
+ "cases": [
+  {
+   "name": "six_units_five_resamples",
+   "args": {
+    "units": [
+     0.3,
+     1.1,
+     2.0,
+     2.4,
+     3.7,
+     5.2
+    ],
+    "indices": "../indices/pb_six.txt"
+   },
+   "expect": {
+    "estimate": 2.4499999999999997,
+    "low": 1.4216666666666669,
+    "high": 2.13,
+    "resamples": 5
+   },
+   "tol": {
+    "estimate": "exact",
+    "low": "exact",
+    "high": "exact",
+    "resamples": "exact"
+   },
+   "working": "resample means [1.95, 1.4166666666666667, 1.4833333333333332, 2.15, 1.4666666666666668]; sorted [1.4166666666666667, 1.4666666666666668, 1.4833333333333332, 1.95, 2.15]; type 7 (MG-721 analyze-seeds bootstrap row): h = (B-1) q, x_floor(h) + frac(h) (x_floor(h)+1 - x_floor(h)) at q = alpha/2, 1 - alpha/2",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "six_units_level_90",
+   "args": {
+    "units": [
+     0.3,
+     1.1,
+     2.0,
+     2.4,
+     3.7,
+     5.2
+    ],
+    "level": 0.9,
+    "indices": "../indices/pb_six_nine.txt"
+   },
+   "expect": {
+    "estimate": 2.4499999999999997,
+    "low": 1.7666666666666666,
+    "high": 3.033333333333333,
+    "resamples": 9
+   },
+   "tol": {
+    "estimate": "exact",
+    "low": "exact",
+    "high": "exact",
+    "resamples": "exact"
+   },
+   "working": "level 0.9; resample means [2.3666666666666667, 2.25, 1.8166666666666667, 2.483333333333334, 2.1666666666666665, 3.233333333333334, 2.6666666666666665, 2.733333333333333, 1.7333333333333332]; sorted [1.7333333333333332, 1.8166666666666667, 2.1666666666666665, 2.25, 2.3666666666666667, 2.483333333333334, 2.6666666666666665, 2.733333333333333, 3.233333333333334]; type 7 (MG-721 analyze-seeds bootstrap row): h = (B-1) q, x_floor(h) + frac(h) (x_floor(h)+1 - x_floor(h)) at q = alpha/2, 1 - alpha/2",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "one_unit_collapse",
+   "args": {
+    "units": [
+     2.5
+    ],
+    "indices": "../indices/pb_one_unit.txt"
+   },
+   "expect": {
+    "estimate": 2.5,
+    "low": 2.5,
+    "high": 2.5,
+    "resamples": 3
+   },
+   "tol": {
+    "estimate": "exact",
+    "low": "exact",
+    "high": "exact",
+    "resamples": "exact"
+   },
+   "working": "one unit: every resample mean is 2.5, so both bounds collapse to 2.5",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "all_equal_collapse",
+   "args": {
+    "units": [
+     1.5,
+     1.5,
+     1.5,
+     1.5
+    ],
+    "indices": "../indices/pb_all_equal.txt"
+   },
+   "expect": {
+    "estimate": 1.5,
+    "low": 1.5,
+    "high": 1.5,
+    "resamples": 4
+   },
+   "tol": {
+    "estimate": "exact",
+    "low": "exact",
+    "high": "exact",
+    "resamples": "exact"
+   },
+   "working": "all units 1.5: every resample mean is 1.5 (sums of 1.5 are exact), both bounds 1.5",
+   "published_anchor": "not reached"
+  }
+ ]
+}

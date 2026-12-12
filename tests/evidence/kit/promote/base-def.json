@@ -1,0 +1,17 @@
+{
+  "schema": "mg.kit.definition/1",
+  "id": "prom-base",
+  "question": "MG-1046: the native section sketch (section_sketch/1) on the kit-dev v1 dev split, three seeds.",
+  "brief_set": {"id": "kit-dev", "version": 1},
+  "seeds": [1, 2, 3],
+  "design": {"unit": "brief_seed", "pairing": "brief_seed"},
+  "arms": [
+    {"id": "a", "operation": "section_sketch", "version": 1, "params": {}},
+    {"id": "b", "operation": "section_sketch", "version": 1, "params": {}}
+  ],
+  "checks": ["note-count"],
+  "analysis": {"primary": "note-count", "method": "paired-difference"},
+  "outputs": {"midi": true, "blind_packet": false},
+  "requested_mode": "offline_development",
+  "requested_budget_usd": "0"
+}

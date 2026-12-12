@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <vector>
 
-#include "tool_support.h"
+#include "tools/tool_support.h"
 
 namespace mg::mcp {
 

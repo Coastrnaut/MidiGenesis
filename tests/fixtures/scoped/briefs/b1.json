@@ -1,0 +1,11 @@
+{
+  "schema": "mg.scoped.dev_brief/1",
+  "note": "MG-1109 dev brief (synthetic, offline): a two-bar scale line; the change request asks for a new second bar.",
+  "id": "b1",
+  "prompt": "Make the second bar climb higher and end on a long note.",
+  "description": "A short plain scale study in C major at a calm tempo.",
+  "hints": {"genre": "study", "tempo": 90},
+  "base_plan": "MGL 1\nCOMPOSITION \"Scale steps\"\nKEY C_MAJOR\nTEMPO 90\nSECTION A 2 BARS\nTHEME STEPS { MOTIF C4 D4 E4 F4 G4 A4 B4 C5; RHYTHM 1/8 1/8 1/8 1/8 1/8 1/8 1/8 1/8 }\nTRACK LINE { ROLE LEAD; THEME STEPS }\n",
+  "seed": 7,
+  "scope": {"text": "Rewrite bar 2 of the line.", "from_bar": 2, "to_bar": 2, "tracks": ["LINE"]}
+}

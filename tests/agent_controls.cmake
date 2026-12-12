@@ -53,5 +53,5 @@ if(TARGET test_visualization_integration)
 endif()
 # MG-481: the Roles dock test starts Studio 2.0 and classic windows.
 if(TARGET test_role_views_dock)
-    set_tests_properties(test_role_views_dock PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    set_tests_properties(test_role_views_dock PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 180)
 endif()

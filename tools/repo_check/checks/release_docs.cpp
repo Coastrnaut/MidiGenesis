@@ -27,7 +27,7 @@
 #include <utility>
 #include <vector>
 
-#include "checks/r6_277_jobs.h"
+#include "checks/doc_jobs.h"
 #include "repo_check.h"
 
 namespace mg::repo_check {
@@ -54,9 +54,9 @@ string read(const fs::path& root, const string& rel) {
     const fs::path p = root / pathFromUtf8(rel);
     std::error_code ec;
     bool ok = false;
-    const string bytes = r277::readBytes(p, &ok);
+    const string bytes = docjobs::readBytes(p, &ok);
     if (!fs::is_regular_file(p, ec) || !ok) throw Missing(rel);
-    return r277::universal(bytes);
+    return docjobs::universal(bytes);
 }
 
 string lower(string s) {
@@ -107,7 +107,7 @@ std::map<string, string> buildModules(const fs::path& root) {
             if (it->is_regular_file(ec) && lower(utf8(it->path().filename())) == "cmakelists.txt") lists.push_back(it->path());
         std::sort(lists.begin(), lists.end());
         for (const auto& cm : lists) {
-            const string body = r277::decodeReplace(r277::universal(r277::readBytes(cm)));
+            const string body = docjobs::decodeReplace(docjobs::universal(docjobs::readBytes(cm)));
             for (std::sregex_iterator it(body.begin(), body.end(), findQt), end; it != end; ++it) {
                 const auto words = py::split((*it)[1].str());
                 const auto at = std::find(words.begin(), words.end(), "COMPONENTS");
@@ -148,7 +148,7 @@ std::optional<string> section(const string& text, const string& heading) {
         if (inside) out.push_back(ln);
     }
     if (!inside) return std::nullopt;
-    return r277::join(out, "\n");
+    return docjobs::join(out, "\n");
 }
 
 std::optional<string> odText(const string& text, const string& od) {
@@ -165,7 +165,7 @@ std::optional<string> odText(const string& text, const string& od) {
             else
                 break;
         }
-        return r277::join(buf, " ");
+        return docjobs::join(buf, " ");
     }
     return std::nullopt;
 }
@@ -178,12 +178,12 @@ vector<std::pair<int, string>> sentences(const string& text) {
         ++n;
         std::size_t start = 0, i = 0;
         while (i < ln.size()) {
-            if (i > 0 && (ln[i - 1] == '.' || ln[i - 1] == ';') && r277::isSpace(ln[i])) {
+            if (i > 0 && (ln[i - 1] == '.' || ln[i - 1] == ';') && docjobs::isSpace(ln[i])) {
                 std::size_t j = i;
-                while (j < ln.size() && r277::isSpace(ln[j])) ++j;
+                while (j < ln.size() && docjobs::isSpace(ln[j])) ++j;
                 out.emplace_back(n, ln.substr(start, i - start));
                 start = i = j;
-            } else if (r277::isSpace(ln[i]) && i + 2 < ln.size() && ln[i + 1] == '|' && r277::isSpace(ln[i + 2])) {
+            } else if (docjobs::isSpace(ln[i]) && i + 2 < ln.size() && ln[i + 1] == '|' && docjobs::isSpace(ln[i + 2])) {
                 out.emplace_back(n, ln.substr(start, i - start));
                 start = i = i + 3;
             } else {
@@ -242,7 +242,7 @@ vector<string> check(const fs::path& root) {
     const auto want = buildModules(root);
     std::map<string, string> have;
     static const std::regex qtRow(R"(^\|\s*`?Qt6::(\w+)`?\s*\|\s*(shipped|optional|test-only)\s*\|)", kS);
-    for (const auto& ln : r277::splitNl(pkg)) {
+    for (const auto& ln : docjobs::splitNl(pkg)) {
         std::smatch m;
         if (!std::regex_search(ln, m, qtRow)) continue;
         if (have.count(m[1].str())) errs.push_back("ERROR QT " + string(kPackaging) + ": Qt6::" + m[1].str() + " listed twice");
@@ -294,7 +294,7 @@ vector<string> check(const fs::path& root) {
         if (!anyClean || !allHyperv)
             errs.push_back("ERROR OWN " + string(kPackaging) + ": the clean Windows VM row must name " + kHyperv);
         static const std::regex scriptRef(R"(docs/lab/engineering/owner-tools/[\w./-]+\.ps1|cmake/owner/[\w.-]+\.cmake)", kS);
-        static const std::regex gateRef(R"(\bMG-\d{3}\b)", kS);
+        static const std::regex gateRef(R"(\bMG-(?:\d{3}|[1-9]\d{3})\b)", kS);  // three or four digits (chore 2026-12-09)
         for (const auto& r : rows) {
             for (std::sregex_iterator it(r.begin(), r.end(), scriptRef), end; it != end; ++it) {
                 std::error_code ec;
@@ -379,8 +379,8 @@ struct Fixture {
     const fs::path& repo;
     fs::path root;
     bool ok = true;  // every mutation applied
-    string get(const string& rel) const { return r277::readBytes(root / pathFromUtf8(rel)); }
-    void put(const string& rel, const string& text) const { r277::writeBytes(root / pathFromUtf8(rel), text); }
+    string get(const string& rel) const { return docjobs::readBytes(root / pathFromUtf8(rel)); }
+    void put(const string& rel, const string& text) const { docjobs::writeBytes(root / pathFromUtf8(rel), text); }
     void edit(const string& rel, const string& from, const string& to) {
         const string s = get(rel);
         const auto at = s.find(from);
@@ -440,8 +440,8 @@ bool makeFixture(const fs::path& repo, const fs::path& root) {
     bool ok = true;
     for (const auto& rel : fixtureFiles(repo)) {
         bool readOk = false;
-        const string bytes = r277::readBytes(repo / pathFromUtf8(rel), &readOk);
-        ok = readOk && r277::writeBytes(root / pathFromUtf8(rel), bytes) && ok;
+        const string bytes = docjobs::readBytes(repo / pathFromUtf8(rel), &readOk);
+        ok = readOk && docjobs::writeBytes(root / pathFromUtf8(rel), bytes) && ok;
     }
     return ok;
 }
@@ -476,7 +476,7 @@ const vector<Case>& cases() {
                  if (!std::regex_search(ln, rx)) return std::nullopt;
                  return string("\x01");  // marker: drop the line and its newline
              });
-             f.put(kPackaging, r277::replaceAll(f.get(kPackaging), "\x01\n", ""));
+             f.put(kPackaging, docjobs::replaceAll(f.get(kPackaging), "\x01\n", ""));
          }},
         {"extra module", "QT",
          [](Fixture& f) { f.edit(kPackaging, "| `Qt6::Core` |", "| `Qt6::Quick` | shipped | fixture |\n| `Qt6::Core` |"); }},

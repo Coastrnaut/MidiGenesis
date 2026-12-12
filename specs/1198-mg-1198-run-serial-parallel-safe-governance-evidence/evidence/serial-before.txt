@@ -1,0 +1,20 @@
+MG-1198 before (feat/mg-1198 at d43f574e2 = MG-1197 513e102ce + origin/main c6d584f03 + allocation ad7c890ae; Ninja Release
+configure, `ctest --show-only=json-v1`, 2026-12-11)
+registered tests: 2330
+RUN_SERIAL tests: 79 (default tier, without tier_extended: 76)
+The serial set is the one in specs/1197-mg-1197-run-serial-gui-and-big-serial-tests-to-resource-lock/evidence/serial-after.txt
+(same 79 names); cost-data averages are taken from that file (slot-3 CTestCostData, 2026-12-10), the same source for
+before and after: serial wall 2414.9 s all registered, 948 s default tier.
+
+In-scope serial tests (governance, evidence, r6 process, ledger_cpp, repo_check batches) and cost averages (s):
+governance.r6_multiplicity_claim_families	0.342494	convert
+governance.r6_multiplicity_registry	0.821012	convert
+governance.r6_multiplicity_unregistered_refused	0.762625	convert
+governance.r6_multikey_redaction	0.307542	convert
+test_credentials_multikey	0.126389	convert (set beside governance.r6_multikey_redaction)
+governance.r6_premerge_freshness	40.4038	convert
+evidence.r7_endpoint_poller	8.46921	convert
+release.offline_pre_acceptance	2.98686	convert
+evidence.r6_fz01_freeze_tools	23.8781	kept serial
+evidence.r7_run_entry	49.623	kept serial
+governance.r6_journal_kill_points_3	170.019	out of scope (MG-1200)

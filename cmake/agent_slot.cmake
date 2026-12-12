@@ -1,4 +1,4 @@
-# Warm build slots in CMake (MG-842, R6-266): the portable successor of the former PowerShell slot script (removed by MG-869).
+# Warm build slots in CMake (MG-842): the portable successor of the former PowerShell slot script (removed by MG-869).
 #
 # A slot is a persistent git worktree under .claude/worktrees/slot-<N> whose build trees are kept between agents.
 # The next agent checks out its branch in the same slot, so git rewrites only the files that differ from the previous

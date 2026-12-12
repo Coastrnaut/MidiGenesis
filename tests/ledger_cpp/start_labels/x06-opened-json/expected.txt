@@ -1,0 +1,14 @@
+{
+  "open_labels": [
+    "PRE",
+    "X06"
+  ],
+  "recordable": [
+    "MG-1201",
+    "MG-1203"
+  ],
+  "held": [
+    {"id": "MG-1202", "label": "T6", "reason": "T6 verdict"}
+  ],
+  "graph_open": []
+}

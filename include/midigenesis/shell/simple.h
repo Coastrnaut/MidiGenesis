@@ -70,6 +70,8 @@ public:
     int jobId() const { return job_; }
     NextAction next() const;
     std::string statusText() const;  // actual state in words; no percentage, no time estimate
+    // MG-1074: a created song can be exported as MIDI (Created or Listened, also after playback was unavailable).
+    bool exportAvailable() const { return state_ == FlowState::Created || state_ == FlowState::Listened; }
 
 private:
     FlowState state_ = FlowState::Empty;
@@ -80,15 +82,16 @@ private:
     std::string playbackReason_;
 };
 
-// MG-539 keyboard guide for the first-song page: describe, create, save and help steps. Keys are portable key texts
-// from the live key map (e.g. "Ctrl+Enter", "Ctrl+S", "F1"); an empty key gives the menu path instead, so the guide
-// never names an unbound key combination.
+// MG-539 keyboard guide for the first-song page: describe, create, export (MG-1074), save and help steps. Keys are
+// portable key texts from the live key map (e.g. "Ctrl+Enter", "Ctrl+S", "F1", "Alt+X"); an empty key gives the Tab
+// or menu path instead, so the guide never names an unbound key combination.
 struct GuideStep {
-    std::string id;    // describe | create | save | help
+    std::string id;    // describe | create | export | save | help
     std::string text;  // one sentence
     std::string key;   // empty when the step has no key combination
 };
-std::vector<GuideStep> keyboardGuide(std::string_view createKey, std::string_view saveKey, std::string_view helpKey);
+std::vector<GuideStep> keyboardGuide(std::string_view createKey, std::string_view saveKey, std::string_view helpKey,
+                                     std::string_view exportKey = {});
 std::string guideText(const std::vector<GuideStep>& steps);  // the sentences joined with spaces
 
 // MG-539: a first run has no stored workspace choice (an unrecognised stored value is still a choice).

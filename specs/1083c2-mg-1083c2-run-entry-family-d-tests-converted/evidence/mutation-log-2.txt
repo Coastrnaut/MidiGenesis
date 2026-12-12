@@ -1,0 +1,7 @@
+case m_cluster_gate run_entry old=fail(5 failed) new=fail(5 failed) agree=yes new_fail_ids=RE-001;RE-003;RE-004;RE-005;RE-012
+case m_cluster_gate run_rendering old=pass(0 failed) new=pass(0 failed) agree=yes new_fail_ids=
+case m_cluster_gate runner_context old=pass(0 failed) new=pass(0 failed) agree=yes new_fail_ids=
+case m_analysis_reason run_entry old=fail(7 failed) new=fail(7 failed) agree=yes new_fail_ids=RE-003;RE-004;RE-005;RE-013
+case m_analysis_reason run_rendering old=pass(0 failed) new=pass(0 failed) agree=yes new_fail_ids=
+case m_analysis_reason runner_context old=fail(3 failed) new=fail(3 failed) agree=yes new_fail_ids=RE-003;RE-004;RE-005
+mutation run: OK

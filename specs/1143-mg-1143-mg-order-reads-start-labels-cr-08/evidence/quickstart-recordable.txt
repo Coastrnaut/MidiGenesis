@@ -1,0 +1,267 @@
+open labels: PRE
+recordable:
+MG-1000
+MG-1001
+MG-1002
+MG-1005
+MG-1011
+MG-1015
+MG-1099
+MG-1110
+MG-1143
+MG-1162
+MG-1169
+MG-1171
+MG-1184
+MG-1196
+held:
+MG-010	AFTER-PAID-WINDOW	blocked (Withdrawn feature); owner decision after the paid window
+MG-135	AFTER-PAID-WINDOW	blocked (Release candidate); owner decision after the paid window
+MG-770	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-771	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-772	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-773	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-774	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-775	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-776	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-777	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-778	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-779	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-780	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-781	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-782	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-783	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-784	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-785	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-786	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-787	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-788	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-792	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-793	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-794	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-797	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-798	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-799	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-801	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-802	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-803	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-804	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-805	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-806	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-808	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-809	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-811	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-812	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-813	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-815	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-816	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-818	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-819	WIN	Round 6 experiment entry: recorded from its run of record in the paid window (steer 6: WIN)
+MG-876	AFTER-PAID-WINDOW	post-experiments sweep item (owner 2026-12-08)
+MG-896	AFTER-PAID-WINDOW	post-experiments sweep item (owner 2026-12-08)
+MG-1108	X06	plan Start: X06 (after the paid window and X06) (steer 6: the X06 chain)
+MG-1111	X06	plan Start: X06 (steer 6: the X06 chain)
+MG-1128	AFTER-PAID-WINDOW	plan Start: after the experiments end; never on the frozen build
+MG-1129	AFTER-PAID-WINDOW	plan Start: after the experiments end
+MG-1135	AFTER-PAID-WINDOW	reserved, proposed and not allocated; held until the owner starts it
+MG-1136	T6	plan Start: after research's T6 verdict; no product change before then (steer 6: T6 ids after research's verdict)
+MG-1137	T6	plan Start: after research's T6 verdict; no product change before then (steer 6: T6 ids after research's verdict)
+MG-1139	T6	plan Start: after research's T6 verdict; no product change before then (steer 6: T6 ids after research's verdict)
+MG-1141	T6	plan Start: after research's T6 verdict (steer 6: T6 ids after research's verdict)
+MG-1142	T6	plan Start: after research's T6 verdict (steer 6: T6 ids after research's verdict)
+graph open:
+MG-789	MG-786
+MG-790	MG-786
+MG-791	MG-786
+MG-795	MG-791
+MG-796	MG-791
+MG-800	MG-776
+MG-807	MG-798
+MG-810	MG-786
+MG-814	MG-810
+MG-817	MG-812
+MG-820	MG-791
+MG-821	MG-791
+MG-822	MG-770
+MG-823	MG-791
+MG-824	MG-821
+MG-825	MG-795
+MG-826	MG-770
+MG-827	MG-770
+MG-1003	MG-1001
+MG-1004	MG-1000
+MG-1006	MG-1005
+MG-1007	MG-1005
+MG-1008	MG-1005
+MG-1009	MG-1005
+MG-1010	MG-1009
+MG-1012	MG-1011
+MG-1013	MG-1006
+MG-1014	MG-1007
+MG-1016	MG-1015
+MG-1017	MG-1013
+MG-1018	MG-1003
+MG-1019	MG-1018
+MG-1020	MG-1018
+MG-1021	MG-1004
+MG-1022	MG-1018
+MG-1023	MG-1006
+MG-1024	MG-1023
+MG-1025	MG-1018
+MG-1026	MG-1023
+MG-1027	MG-1023
+MG-1028	MG-1006
+MG-1029	MG-1009
+MG-1030	MG-1029
+MG-1031	MG-1006
+MG-1032	MG-1031
+MG-1033	MG-1004
+MG-1034	MG-1033
+MG-1035	MG-1033
+MG-1036	MG-1004
+MG-1037	MG-1018
+MG-1038	MG-1037
+MG-1039	MG-1010
+MG-1040	MG-1039
+MG-1041	MG-1025
+MG-1042	MG-1018
+MG-1043	MG-1042
+MG-1044	MG-1025
+MG-1045	MG-1037
+MG-1046	MG-1045
+MG-1047	MG-1015
+MG-1048	MG-1042
+MG-1049	MG-1047
+MG-1050	MG-1015
+MG-1051	MG-1002
+MG-1052	MG-1007
+MG-1053	MG-1006
+MG-1054	MG-1010
+MG-1055	MG-1038
+MG-1056	MG-1054
+MG-1057	MG-1054
+MG-1058	MG-1054
+MG-1059	MG-1010
+MG-1060	MG-1059
+MG-1061	MG-1060
+MG-1062	MG-1043
+MG-1063	MG-1010
+MG-1064	MG-1063
+MG-1065	MG-1064
+MG-1066	MG-1044
+MG-1067	MG-1065
+MG-1068	MG-1010
+MG-1069	MG-1044
+MG-1070	MG-1054
+MG-1071	MG-1070
+MG-1072	MG-1010
+MG-1073	MG-1072
+MG-1074	MG-1055
+MG-1075	MG-1060
+MG-1076	MG-1075
+MG-1077	MG-1041
+MG-1078	MG-1024
+MG-1079	MG-1078
+MG-1080	MG-1031
+MG-1081	MG-1013
+MG-1082	MG-1015
+MG-1083	MG-1014
+MG-1084	MG-1048
+MG-1085	MG-1016
+MG-1086	MG-1003
+MG-1087	MG-1021
+MG-1088	MG-1020
+MG-1089	MG-1041
+MG-1090	MG-1089
+MG-1091	MG-1072
+MG-1092	MG-1025
+MG-1093	MG-1092
+MG-1094	MG-1011
+MG-1095	MG-1077
+MG-1096	MG-1056
+MG-1097	MG-1051
+MG-1098	MG-1002
+MG-1100	MG-1097
+MG-1101	MG-1078
+MG-1102	MG-1037
+MG-1103	MG-1045
+MG-1104	MG-1058
+MG-1105	MG-1104
+MG-1106	MG-1105
+MG-1107	MG-1058
+MG-1109	MG-1044
+MG-1112	MG-1099
+MG-1113	MG-1099
+MG-1114	MG-1099
+MG-1115	MG-1099
+MG-1116	MG-1099
+MG-1117	MG-1099
+MG-1118	MG-1099
+MG-1119	MG-1099
+MG-1120	MG-1099
+MG-1121	MG-1099
+MG-1122	MG-1099
+MG-1123	MG-1113
+MG-1124	MG-1123
+MG-1125	MG-1100
+MG-1126	MG-1100
+MG-1127	MG-1101
+MG-1130	MG-1045
+MG-1131	MG-1083
+MG-1132	MG-1102
+MG-1133	MG-1127
+MG-1134	MG-1127
+MG-1138	MG-1137
+MG-1140	MG-1045
+MG-1144	MG-1133
+MG-1145	MG-1127
+MG-1146	MG-1145
+MG-1147	MG-1146
+MG-1148	MG-1037
+MG-1149	MG-1148
+MG-1150	MG-1079
+MG-1151	MG-1150
+MG-1152	MG-1147
+MG-1153	MG-1127
+MG-1154	MG-1078
+MG-1155	MG-1031
+MG-1156	MG-1088
+MG-1157	MG-1156
+MG-1158	MG-1156
+MG-1159	MG-1158
+MG-1160	MG-1066
+MG-1161	MG-1111
+MG-1163	MG-1005
+MG-1164	MG-1014
+MG-1165	MG-1033
+MG-1166	MG-1032
+MG-1167	MG-1006
+MG-1168	MG-1029
+MG-1170	MG-1083
+MG-1172	MG-1171
+MG-1173	MG-1171
+MG-1174	MG-1171
+MG-1175	MG-1171
+MG-1176	MG-1171
+MG-1177	MG-1176
+MG-1178	MG-1177
+MG-1179	MG-1171
+MG-1180	MG-1086
+MG-1181	MG-1180
+MG-1182	MG-1173
+MG-1183	MG-1099
+MG-1185	MG-1184
+MG-1186	MG-1185
+MG-1187	MG-1185
+MG-1188	MG-1185
+MG-1189	MG-1185
+MG-1190	MG-1189
+MG-1191	MG-1185
+MG-1192	MG-1185
+MG-1193	MG-1185
+MG-1194	MG-1185
+MG-1195	MG-1184
+MG-1197	MG-1014
+MG-1198	MG-1014
+MG-1199	MG-1014
+MG-1200	MG-1014

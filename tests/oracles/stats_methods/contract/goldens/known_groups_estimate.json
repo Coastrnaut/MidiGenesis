@@ -1,0 +1,120 @@
+{
+ "method": "known_groups_estimate",
+ "cases": [
+  {
+   "name": "three_songs",
+   "args": {
+    "songs": [
+     [
+      [
+       3,
+       5
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      [
+       7
+      ],
+      [
+       4,
+       5
+      ]
+     ],
+     [
+      [
+       9,
+       6
+      ],
+      [
+       6
+      ]
+     ]
+    ]
+   },
+   "expect": {
+    "auc": 0.8,
+    "cliffs_delta": 0.6,
+    "n_units": 10,
+    "n_high": 5,
+    "n_low": 5
+   },
+   "tol": {
+    "auc": "rel:1e-12",
+    "cliffs_delta": "rel:1e-12",
+    "n_units": "exact",
+    "n_high": "exact",
+    "n_low": "exact"
+   },
+   "working": "pooled high 3,5,7,9,6 and low 1,2,4,5,6: wins 3:2, 5:3 + tie, 7:5, 9:5, 6:4 + tie = 19 wins, 2 ties, 4 losses of 25; auc (19 + 1) / 25 = 0.8; delta (19 - 4) / 25 = 0.6"
+  },
+  {
+   "name": "song_one_side_empty",
+   "args": {
+    "songs": [
+     [
+      [
+       3
+      ],
+      []
+     ],
+     [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    ]
+   },
+   "expect": {
+    "auc": 0.5,
+    "cliffs_delta": 0.0,
+    "n_units": 3,
+    "n_high": 2,
+    "n_low": 1
+   },
+   "tol": {
+    "auc": "rel:1e-12",
+    "cliffs_delta": "rel:1e-12",
+    "n_units": "exact",
+    "n_high": "exact",
+    "n_low": "exact"
+   },
+   "working": "pooled high 3,1 and low 2: 1 win, 1 loss: auc 1/2, delta 0"
+  },
+  {
+   "name": "pooled_low_empty",
+   "args": {
+    "songs": [
+     [
+      [
+       1,
+       2
+      ],
+      []
+     ]
+    ]
+   },
+   "expect": {
+    "auc": null,
+    "cliffs_delta": null,
+    "n_units": 2,
+    "n_high": 2,
+    "n_low": 0
+   },
+   "tol": {
+    "auc": "rel:1e-12",
+    "cliffs_delta": "rel:1e-12",
+    "n_units": "exact",
+    "n_high": "exact",
+    "n_low": "exact"
+   },
+   "working": "no low value in any song: no pair, both estimates undefined (null)"
+  }
+ ]
+}

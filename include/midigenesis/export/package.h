@@ -87,6 +87,13 @@ std::vector<std::string> checkMusicXmlStructure(const std::string& xml);
 // ---------------- MG-103 production bundle ----------------
 struct BundleOptions { bool renderAudio = true; bool includeVariations = true; bool includeMusicXml = true; audio::RenderOptions audio; std::uint64_t variationSeed = 99;
                        std::string failAfterFile;  // test hook: simulate a failure after writing this file
+                       // MG-1041: an existing target is refused with bundle.exists unless replace is set (explicit consent:
+                       // CLI --replace, the Studio prompt). With replace the old bundle moves aside only after the new one is
+                       // complete and is removed only after the new one is in place; on failure it is restored (bundle.swap).
+                       // Codes: bundle.exists (target exists, folder or file), bundle.unsafe_name (a ".." segment),
+                       // bundle.no_parent, bundle.io (staging or write failed; this call's staging removed), bundle.swap.
+                       bool replace = false;
+                       bool failAfterSwap = false;  // test hook: simulate a failure after the old bundle moved aside
                        analysis::WeightProfile weights;
                        const SynthBackend* audioBackend = nullptr;  // MG-294: nullptr = original oscillator
                        // MG-669: opt-in near-literal screen report originality_screen.json (the GUI export sets it); the

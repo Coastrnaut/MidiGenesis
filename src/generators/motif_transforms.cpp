@@ -209,6 +209,29 @@ RF diminishRational(const Figure& f, int p, int q) {
     return scaleTime(f, p, q);
 }
 
+RF dottedPairs(const Figure& f) {
+    if (auto st = validate(f); !st) return st.error();
+    Figure out = f;
+    int pairs = 0;
+    for (std::size_t i = 0; i + 1 < out.notes.size();) {
+        auto& x = out.notes[i];
+        auto& y = out.notes[i + 1];
+        if (x.duration == y.duration && y.onset == x.onset + x.duration && (2 * x.duration) % 4 == 0) {
+            const Tick sum = 2 * x.duration;
+            if (sum / 4 < kMinFigureNote) return RF::fail("motif.invalid", "a dotted pair would give a note shorter than 30 ticks");
+            x.duration = sum * 3 / 4;
+            y.onset = x.onset + x.duration;
+            y.duration = sum / 4;
+            ++pairs;
+            i += 2;
+        } else {
+            ++i;
+        }
+    }
+    if (pairs == 0) return RF::fail("motif.invalid", "no equal pair");
+    return guarded({&f}, out);
+}
+
 RF progressiveRhythm(const Figure& f, double endFactor) {
     if (auto st = validate(f); !st) return st.error();
     if (!(endFactor >= 0.5 && endFactor <= 2.0)) return badParam("end factor outside [0.5, 2]");

@@ -1,0 +1,13 @@
+tools/repo_check/checks/docs_check.cpp:620:                        defect("COUNT-KIND", r, n, "unknown count kind '" + kind + "' (known: " + docjobs::join(kCountKinds, ", ") + ")");
+tools/repo_check/checks/docs_check.cpp:942:        std::cout << "docs check: unknown section(s) " << docjobs::join(bad, ", ") << "; known: " << docjobs::join(kSections, ", ") << "\n";
+tools/repo_check/checks/docs_check.cpp:984:            return docjobs::join(docjobs::shlexSplit(s), "|");
+tools/repo_check/checks/docs_check.cpp:1115:        failures.push_back("clean tree must pass, got exit 1:\n" + docjobs::join(cleanRun.defects, "\n"));
+tools/repo_check/checks/docs_check.cpp:1123:                                docjobs::join(chk.defects, "\n"));
+tools/repo_check/checks/fixture_manifest.cpp:388:            const string j = docjobs::join(words, " ");
+tools/repo_check/checks/fixture_manifest.cpp:689:        if (ids.size() > 1) errors.push_back("shared sentence in " + docjobs::join(ids, ", ") + ": " + py::reprString(s));
+tools/repo_check/checks/mgl_grammar_doc.cpp:77:            blocks.push_back({start, docjobs::join(*cur, "\n") + "\n"});
+tools/repo_check/checks/mgl_grammar_doc.cpp:158:                                     std::to_string(r->exit) + "): " + docjobs::join(detail, " / "));
+tools/repo_check/checks/release_docs.cpp:151:    return docjobs::join(out, "\n");
+tools/repo_check/checks/release_docs.cpp:168:        return docjobs::join(buf, " ");
+tools/repo_check/checks/studio_cli.cpp:231:        throw Fail{"dry run changed project files: [" + docjobs::join(diff, ", ") + "]"};
+tools/repo_check/checks/studio_cli.cpp:357:    docjobs::writeBytes(pathFromUtf8(a.transcript), docjobs::join(lines, "\n") + "\n");

@@ -1,0 +1,10 @@
+# MG-1029 negatives
+## forbidden include (T012): governance.r8_module_edges_selftest case 3 plants src/a/new.cpp including <midigenesis/c/c.h>, an edge missing from the table; the check reports 'module edges: NEW a -> c (src/a/new.cpp)' and the self-test requires that line
+-- module edges self-test: OK (3 cases)
+
+## missing include (T016): not producible by the move
+No moved source includes a private header by a relative path (every include of the 43 files is
+"midigenesis/<subsystem>/..." through include/, `grep '#include "' | grep -v midigenesis/` returns nothing), so the
+build after the pure move could not fail on a stale relative include: the first build after the move compiled all 43
+moved files without an include edit. The unit globs were already recursive from T009, so no move-before-glob build
+existed either. The negative of FR-004 (forbidden include) is the planted case above.

@@ -9,6 +9,7 @@
 #include <system_error>
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/hash.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/archive_renders.h"
@@ -27,19 +28,6 @@ constexpr std::uint16_t kDosDate = 0x0021u;  // 1980-01-01, fixed for reproducib
 constexpr std::size_t kChunk = 1u << 20;
 constexpr std::uint64_t kMaxContainerBytes = 0xFFFFFFFFull;
 constexpr std::uint64_t kMaxCentralBytes = 4u << 20;
-
-const std::array<std::uint32_t, 256>& crcTable() {
-    static const std::array<std::uint32_t, 256> table = [] {
-        std::array<std::uint32_t, 256> t{};
-        for (std::uint32_t i = 0; i < 256; ++i) {
-            std::uint32_t c = i;
-            for (int k = 0; k < 8; ++k) c = (c & 1u) ? 0xEDB88320u ^ (c >> 1) : c >> 1;
-            t[i] = c;
-        }
-        return t;
-    }();
-    return table;
-}
 
 void put16(std::string& out, std::uint16_t v) {
     out.push_back(static_cast<char>(v & 0xff));
@@ -73,10 +61,7 @@ bool readAt(std::ifstream& in, std::uint64_t offset, unsigned char* buf, std::si
 }  // namespace
 
 std::uint32_t crc32Update(std::uint32_t crc, const unsigned char* data, std::size_t size) {
-    const auto& t = crcTable();
-    std::uint32_t c = crc ^ 0xFFFFFFFFu;
-    for (std::size_t i = 0; i < size; ++i) c = t[(c ^ data[i]) & 0xffu] ^ (c >> 8);
-    return c ^ 0xFFFFFFFFu;
+    return mg::crc32Update(crc, data, size);  // MG-1026: shared helper
 }
 
 Status writeContainer(const std::string& target, const std::vector<ContainerSource>& entries) {

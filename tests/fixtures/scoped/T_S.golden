@@ -1,0 +1,3 @@
+{"system_sha256":"4539a655d326b9173eeb068ccf282eaaa374dc605c57ac0cc8131531f31e229c","user":{"base_plan":"","description":"","hints":{"genre":"","tempo":""},"instruction":"Answer with the complete revised MGL 1 plan. Change what the prompt asks for and keep everything else the same.","prompt":"","reply":"revised_plan","schema":"mg.scoped.request/1","scope":""}}
+"The plan was not accepted by the MGL compiler. Diagnostics:\n- {diagnostic}\nAnswer again with the complete corrected MGL 1 document only."
+"The change was refused with ws.service.locked: it changed locked material ({lock}). Keep every locked note as it is."

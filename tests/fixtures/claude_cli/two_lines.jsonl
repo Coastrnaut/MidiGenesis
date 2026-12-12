@@ -1,0 +1,2 @@
+{"type":"system","subtype":"init","session_id":"fake-two"}
+{"type":"result","subtype":"success","is_error":false,"result":"two","session_id":"fake-two"}

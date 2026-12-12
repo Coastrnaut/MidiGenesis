@@ -81,6 +81,20 @@ set_tests_properties(core.audio_integration PROPERTIES PASS_REGULAR_EXPRESSION "
 
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
+# MG-1201 amendment 002 (build engineer): the qt field of --version --json equals this tree's MIDIGENESIS_BUILD_QT (false on
+# the Qt-free core tree, true on the full tree). The core. prefix runs it in the gate's narrowed core step.
+if(MIDIGENESIS_BUILD_QT)
+    set(_mg_qt_flag true)
+    set(_mg_qt_other false)
+else()
+    set(_mg_qt_flag false)
+    set(_mg_qt_other true)
+endif()
+add_test(NAME core.version_json_qt_flag COMMAND midigenesis --version --json)
+set_tests_properties(core.version_json_qt_flag PROPERTIES PASS_REGULAR_EXPRESSION "\"qt\":${_mg_qt_flag}[,}]"
+    FAIL_REGULAR_EXPRESSION "\"qt\":${_mg_qt_other}[,}]" TIMEOUT 60)
+unset(_mg_qt_flag)
+unset(_mg_qt_other)
 
 # MG-645 (R6-003): build provenance. core.r6_revision_provenance: every revision written by the workspace service
 # records compiler, /fp mode, build type and engine version; two-build fixture; pre-change revisions read `unknown`.

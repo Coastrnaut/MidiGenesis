@@ -1,0 +1,11 @@
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Piano", "index": 0, "program": "none", "pitch": 60, "onset": 0, "duration": 1920, "velocity": 100}
+ ],
+ "flags": [
+  {"flag": "unclosed_note", "track": 0, "tick": 0, "key": 60}
+ ]
+}

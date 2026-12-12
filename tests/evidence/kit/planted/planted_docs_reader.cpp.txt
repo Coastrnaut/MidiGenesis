@@ -1,0 +1,5 @@
+// MG-1042 planted kit source (never compiled): a reader that depends on prose under docs/. The nodocs test and, once
+// MG-1022's docs-literal check scans the kit folder, that check must report the literal below with this file and line.
+std::string plantedBriefSource() {
+    return readText("docs/lab/planted/briefs.md");
+}

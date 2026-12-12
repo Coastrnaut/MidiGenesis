@@ -1,0 +1,17 @@
+before 2330 tests, after 2331 tests
+added: governance.r8_serial_locks_b
+removed: 
+evidence.r7_endpoint_poller	RUN_SERIAL: True -> None
+governance.r6_multikey_redaction	RESOURCE_LOCK: None -> ['windows-credential-store']
+governance.r6_multikey_redaction	RUN_SERIAL: True -> None
+governance.r6_multiplicity_claim_families	RESOURCE_LOCK: None -> ['mg709-multiplicity-evidence']
+governance.r6_multiplicity_claim_families	RUN_SERIAL: True -> None
+governance.r6_multiplicity_registry	RESOURCE_LOCK: None -> ['mg709-multiplicity-evidence']
+governance.r6_multiplicity_registry	RUN_SERIAL: True -> None
+governance.r6_multiplicity_unregistered_refused	RESOURCE_LOCK: None -> ['mg709-multiplicity-evidence']
+governance.r6_multiplicity_unregistered_refused	RUN_SERIAL: True -> None
+governance.r6_premerge_freshness	RUN_SERIAL: True -> None
+release.offline_pre_acceptance	RESOURCE_LOCK: None -> ['qt-offscreen']
+release.offline_pre_acceptance	RUN_SERIAL: True -> None
+test_credentials_multikey	RESOURCE_LOCK: None -> ['windows-credential-store']
+test_credentials_multikey	RUN_SERIAL: True -> None

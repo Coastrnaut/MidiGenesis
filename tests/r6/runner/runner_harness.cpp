@@ -9,14 +9,17 @@
 //
 //   mg_core_tests r6_runner_harness <case> --repo DIR --python EXE --git EXE [--midigenesis EXE --studio-core EXE]
 //   cases: runner method_gate raw_p_only wrong_build bin_root claim_table_rules_frozen refuses_changed_hash null_report
+//          failure_standins deviation_planted deviation_report unvalidated_method [--evidence FILE] (MG-1083b)
 #include "files.h"
 #include "json_canon.h"
 #include "report.h"
 #include "subprocess.h"
+#include "plant_root.h"
 
 #include "mg_test_main.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -43,43 +46,15 @@ using mgh::JsonValue;
 
 namespace {
 
-struct Env {
-    fs::path repo, python, git;
-    std::string midigenesis, studio, standin;
-};
-
-std::string exeName(const std::string& n) {
-#ifdef _WIN32
-    return n + ".exe";
-#else
-    return n;
-#endif
-}
-
-std::string lf(std::string s) {
-    std::string out;
-    out.reserve(s.size());
-    for (std::size_t i = 0; i < s.size(); ++i) {
-        if (s[i] == '\r' && i + 1 < s.size() && s[i + 1] == '\n') continue;
-        out += s[i];
-    }
-    return out;
-}
+using namespace mgh::plant;
 
 bool contains(const std::string& hay, const std::string& needle) { return hay.find(needle) != std::string::npos; }
-bool startsWith(const std::string& s, const std::string& p) { return s.rfind(p, 0) == 0; }
 std::string tail(const std::string& s, std::size_t n) { return s.size() > n ? s.substr(s.size() - n) : s; }
 
 std::string readOr(const fs::path& p) {
     std::error_code ec;
     if (!fs::is_regular_file(p, ec)) return std::string();
     return mgh::readBytes(p);
-}
-
-JsonValue readJson(const fs::path& p) {
-    std::error_code ec;
-    if (!fs::is_regular_file(p, ec)) return JsonValue{JsonValue::Kind::Object};
-    return mgh::parseJson(mgh::readBytes(p));
 }
 
 // Python's dict.get on nested objects: nullptr when any step is absent or not an object.
@@ -122,13 +97,6 @@ bool truthy(const JsonValue* x) {
     return false;
 }
 std::string canon(const JsonValue* x) { return x ? mgh::canonical(*x) : std::string("(missing)"); }
-JsonValue jstr(const std::string& s) {
-    JsonValue v;
-    v.kind = JsonValue::Kind::String;
-    v.text = s;
-    return v;
-}
-
 std::vector<JsonValue> jsonLines(const std::string& text) {
     std::vector<JsonValue> out;
     std::istringstream in(text);
@@ -139,234 +107,6 @@ std::vector<JsonValue> jsonLines(const std::string& text) {
     }
     return out;
 }
-
-// ---- entry hashes (test-only: the Index hash is the sha256 of the text from `## Exx` up to the next `## ` line) ----
-std::map<std::string, std::string> entryTexts(const std::string& text) {
-    std::vector<std::string> lines;
-    std::size_t start = 0;
-    while (true) {
-        const std::size_t nl = text.find('\n', start);
-        lines.push_back(text.substr(start, nl == std::string::npos ? std::string::npos : nl - start));
-        if (nl == std::string::npos) break;
-        start = nl + 1;
-    }
-    static const std::regex head(R"(^## (E[0-9]+)\s*$)");
-    std::map<std::string, std::string> out;
-    for (std::size_t i = 0; i < lines.size(); ++i) {
-        std::smatch m;
-        if (!std::regex_match(lines[i], m, head)) continue;
-        std::size_t j = i + 1;
-        while (j < lines.size() && !startsWith(lines[j], "## ")) ++j;
-        std::string body;
-        for (std::size_t k = i; k < j; ++k) body += (k > i ? "\n" : "") + lines[k];
-        while (!body.empty() && body.back() == '\n') body.pop_back();
-        out[m[1].str()] = body;
-    }
-    return out;
-}
-
-std::string replaceAll(std::string s, const std::string& from, const std::string& to) {
-    if (from.empty()) return s;
-    std::size_t pos = 0;
-    while ((pos = s.find(from, pos)) != std::string::npos) {
-        s.replace(pos, from.size(), to);
-        pos += to.size();
-    }
-    return s;
-}
-
-// Removes a tree with read-only files (git objects), as tests/r6/runner/tmpclean.py does.
-void removeTree(const fs::path& p) {
-    std::error_code ec;
-    if (!fs::exists(p, ec)) return;
-    for (auto it = fs::recursive_directory_iterator(p, ec); !ec && it != fs::recursive_directory_iterator();
-         it.increment(ec)) {
-        std::error_code e2;
-        fs::permissions(it->path(), fs::perms::owner_write, fs::perm_options::add, e2);
-    }
-    fs::remove_all(p, ec);
-}
-
-fs::path freshTemp(const std::string& prefix) {
-    std::random_device rd;
-    std::mt19937_64 gen((static_cast<unsigned long long>(rd()) << 32) ^ rd());
-    const fs::path base = fs::temp_directory_path();
-    for (int i = 0; i < 100; ++i) {
-        char buf[32];
-        std::snprintf(buf, sizeof buf, "%08llx", static_cast<unsigned long long>(gen() & 0xffffffffULL));
-        const fs::path p = base / (prefix + buf);
-        std::error_code ec;
-        if (fs::create_directory(p, ec)) return p;
-    }
-    throw std::runtime_error("cannot create a temporary folder");
-}
-
-mgh::RunResult runProc(const std::string& program, std::vector<std::string> args, const fs::path& cwd = {},
-                       std::vector<std::pair<std::string, std::string>> env = {}, double timeout = 600.0) {
-    mgh::RunSpec s;
-    s.program = program;
-    s.args = std::move(args);
-    s.workingDir = cwd.empty() ? std::string() : cwd.string();
-    s.env = std::move(env);
-    s.timeoutSeconds = timeout;
-    return mgh::run(s);
-}
-
-JsonValue versionJson(const fs::path& exe) {
-    const auto r = runProc(exe.string(), {"--version", "--json"}, {}, {}, 60.0);
-    std::string last;
-    std::istringstream in(r.out);
-    std::string line;
-    while (std::getline(in, line)) {
-        if (line.find_first_not_of(" \t\r") != std::string::npos) last = line;
-    }
-    return mgh::parseJson(last);
-}
-
-const char* const kValidated =
-    "{\n  \"methods\": {\n    \"percentile_bootstrap_ci\": {\n      \"evidence\": \"planted\",\n      \"status\": "
-    "\"validated\"\n    },\n    \"sign_test\": {\n      \"evidence\": \"planted\",\n      \"status\": \"validated\"\n"
-    "    },\n    \"wilcoxon_signed_rank_exact\": {\n      \"evidence\": \"planted\",\n      \"status\": "
-    "\"validated\"\n    }\n  },\n  \"schema\": \"midigenesis.r6.validated_methods.v1\"\n}\n";
-
-struct PlantOpts {
-    bool bins = false;
-    bool evidence = false;
-    bool git = false;
-    bool validated = true;
-    bool rules = true;
-    std::vector<std::pair<std::string, std::string>> overrides;  // record key (or release.<key>) -> JSON text
-};
-
-// A planted root under a fresh temporary folder (tests/r6/runner/plant.py Planted).
-class Planted {
-public:
-    fs::path tmp, root, binRoot;
-
-    Planted(const Env& env, const PlantOpts& o) : env_(env) {
-        tmp = freshTemp("mg666-");
-        root = tmp / "root";
-        binRoot = tmp / "bin";
-        const fs::path fix = env.repo / "tests/r6/runner/fixtures";
-        std::string text = lf(mgh::readBytes(fix / "entries.md"));
-        for (const auto& [eid, body] : entryTexts(text)) text = replaceAll(text, "{" + eid + "}", mgh::sha256Hex(body));
-        mgh::writeBytes(root / "docs/lab/round6/experiments-r6.md", text);
-        if (o.rules) {
-            copy(env.repo / "docs/lab/engineering/rounds/round6/claim-table-rules.md",
-                 root / "docs/lab/engineering/rounds/round6/claim-table-rules.md");
-        }
-        if (o.validated) mgh::writeBytes(root / "scripts/experiments/validated_methods.json", kValidated);
-        for (const auto& e : fs::directory_iterator(fix / "analyses")) {
-            const std::string name = e.path().filename().string();
-            if (name.size() < 4 || name[0] != 'e' || e.path().extension() != ".py") continue;
-            const fs::path d = root / "scripts/experiments" / e.path().stem();
-            copy(e.path(), d / "analysis.py");
-            copy(fix / "analyses/_common.py", d / "_common.py");
-        }
-        copy(env.repo / "tests/fixtures/r6/manifest.json", root / "tests/fixtures/r6/manifest.json");
-        copy(env.repo / "tests/fixtures/mgl/valid/reference_plan.json", root / "song.json");
-        const auto fr = python({(env.repo / "scripts/experiments/freeze.py").string(), "--write", "--root", root.string()});
-        if (fr.exitCode != 0) throw std::runtime_error("planted freeze failed: " + fr.out + fr.err);
-        if (o.bins && !env.midigenesis.empty() && !env.studio.empty()) {
-            copy(env.midigenesis, binRoot / "release" / exeName("midigenesis"));
-            copy(env.studio, binRoot / "release" / exeName("midigenesis_studio_core"));
-            // MG-769 amendment 001 (FZ-01 F2/F3): the frozen folder holds the evidence tool and its poller too
-            for (const char* tool : {"mg_evidence", "mg_evidence_poll", "mg_repo_check"}) {
-                const fs::path built = fs::path(env.studio).parent_path() / exeName(tool);
-                std::error_code ec;
-                if (fs::is_regular_file(built, ec)) copy(built, binRoot / "release" / exeName(tool));
-            }
-        }
-        if (o.evidence) {
-            const JsonValue v = versionJson(binRoot / "release" / exeName("midigenesis"));
-            const JsonValue fm = readJson(env.repo / "tests/fixtures/r6/manifest.json");
-            auto field = [&](const char* k) { const JsonValue* x = v.find(k); return x ? *x : JsonValue{}; };
-            JsonValue rel{JsonValue::Kind::Object};
-            rel.members["preset"] = jstr("windows-msvc-release");
-            rel.members["build_type"] = field("buildType");
-            rel.members["fp_mode"] = field("fpMode");
-            rel.members["qt"] = field("qt");
-            rel.members["compiler"] = field("compiler");
-            rel.members["engine_version"] = field("engineVersion");
-            rel.members["clis"] = mgh::parseJson(R"(["midigenesis","midigenesis_studio_core"])");
-            JsonValue rec{JsonValue::Kind::Object};
-            rec.members["schema"] = jstr("midigenesis.r6.evidence_build.v1");
-            rec.members["source_commit"] = field("sourceCommit");
-            rec.members["bin_root"] = jstr(binRoot.generic_string());
-            const JsonValue* set = fm.find("set_sha256");
-            rec.members["fixture_set_sha256"] = set ? *set : JsonValue{};
-            for (const auto& [k, val] : o.overrides) {
-                if (startsWith(k, "release.")) rel.members[k.substr(8)] = mgh::parseJson(val);
-                else rec.members[k] = mgh::parseJson(val);
-            }
-            rec.members["configurations"].kind = JsonValue::Kind::Object;
-            rec.members["configurations"].members["release"] = rel;
-            mgh::writeBytes(root / "docs/lab/engineering/rounds/round6/evidence-build.json", mgh::canonical(rec) + "\n");
-        }
-        if (o.git) commit();
-    }
-    ~Planted() { removeTree(tmp); }
-    Planted(const Planted&) = delete;
-    Planted& operator=(const Planted&) = delete;
-
-    mgh::RunResult python(std::vector<std::string> args, const fs::path& cwd = {},
-                          std::vector<std::pair<std::string, std::string>> extraEnv = {}) const {
-        args.insert(args.begin(), "-I");
-        return runProc(env_.python.string(), std::move(args), cwd.empty() ? tmp : cwd, std::move(extraEnv));
-    }
-    mgh::RunResult git(std::vector<std::string> args) const {
-        std::vector<std::string> a = {"-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "-c",
-                                      "core.autocrlf=false", "-c", "commit.gpgsign=false", "-C", root.string()};
-        a.insert(a.end(), args.begin(), args.end());
-        return runProc(env_.git.string(), a, {},
-                       {{"GIT_AUTHOR_DATE", "2026-12-01T00:00:00Z"}, {"GIT_COMMITTER_DATE", "2026-12-01T00:00:00Z"}},
-                       120.0);
-    }
-    void commit() const {
-        std::error_code ec;
-        if (!fs::is_directory(root / ".git", ec)) {
-            git({"init", "-q"});
-            mgh::writeBytes(root / ".gitignore", "out/\n__pycache__/\n");
-        }
-        git({"add", "-A"});
-        git({"commit", "-q", "-m", "planted"});
-    }
-    // The repository's runner on this root (plant.py Planted.run).
-    mgh::RunResult run(std::vector<std::string> args, const fs::path& cwd = {},
-                       std::vector<std::pair<std::string, std::string>> extraEnv = {}) const {
-        args.insert(args.begin(), (env_.repo / "scripts/experiments/run_experiment.py").string());
-        args.push_back("--root");
-        args.push_back(root.string());
-        return python(std::move(args), cwd, std::move(extraEnv));
-    }
-    // `mg_evidence run` on this root directly (built beside midigenesis_studio_core), with the repository's runner as
-    // the analysis-step host; empty exit -1 result when --studio-core was not given or mg_evidence is absent.
-    mgh::RunResult evidenceRun(std::vector<std::string> args) const {
-        // a registered run (--bin-root) starts the frozen folder's copy (MG-769 amendment 001, FZ-01 F3)
-        const bool registered = std::find(args.begin(), args.end(), "--bin-root") != args.end();
-        std::error_code ec;
-        const fs::path frozen = binRoot / "release" / exeName("mg_evidence");
-        const fs::path tool = registered && fs::is_regular_file(frozen, ec)
-                                  ? frozen : fs::path(env_.studio).parent_path() / exeName("mg_evidence");
-        if (env_.studio.empty() || !fs::is_regular_file(tool, ec)) return mgh::RunResult{};
-        args.insert(args.begin(), "run");
-        for (const std::string& v : {std::string("--root"), root.string(), std::string("--python"), env_.python.string(),
-                                     std::string("--runner"), (env_.repo / "scripts/experiments/run_experiment.py").string()})
-            args.push_back(v);
-        return runProc(tool.string(), std::move(args), tmp);
-    }
-    fs::path dryDir(const std::string& eid) const { return root / "out/r6-dry" / ("E-" + eid.substr(1)); }
-    fs::path resultDir(const std::string& eid) const {
-        return root / "docs/lab/engineering/rounds/round6/results" / ("E-" + eid.substr(1));
-    }
-
-private:
-    static void copy(const fs::path& from, const fs::path& to) {
-        fs::create_directories(to.parent_path());
-        fs::copy_file(from, to, fs::copy_options::overwrite_existing);
-    }
-    Env env_;
-};
 
 std::string rc(const mgh::RunResult& r) { return "exit " + std::to_string(r.exitCode); }
 
@@ -1044,6 +784,419 @@ int caseFailureStandins(const Env& env) {
     return rep.finish();
 }
 
+// ==== MG-1083b (Round 8, family D slice B): test_deviation.py and test_unvalidated_method.py converted ============
+// Assertion maps: specs/1083b-mg-1083b-runner-family-d-tests-converted/evidence/. Expected values are hand-written
+// here or are the `expect` fields of the committed planted fixtures; the statistics oracle's internal logs
+// (stats.CALLS, stats.CLUSTER_BOOTSTRAPS) are checked end to end through the retained runner, which reports them.
+
+const char* const kSectionBegin = "<!-- mg-deviation-report:begin -->";  // run_experiment.py SECTION_BEGIN
+const char* const kSectionEnd = "<!-- mg-deviation-report:end -->";
+
+fs::path evidenceTool(const Env& env) { return fs::path(env.studio).parent_path() / exeName("mg_evidence"); }
+
+std::vector<std::string> splitLf(const std::string& s) {
+    std::vector<std::string> out;
+    std::string cur;
+    for (char c : s) {
+        if (c == '\n') {
+            out.push_back(cur);
+            cur.clear();
+        } else {
+            cur.push_back(c);
+        }
+    }
+    out.push_back(cur);
+    return out;
+}
+
+// test_deviation.py between(): text before the section, the section with its markers, text after it.
+bool between(const std::string& text, std::string& head, std::string& section, std::string& rest) {
+    const auto b = text.find(kSectionBegin);
+    const auto e = text.find(kSectionEnd);
+    if (b == std::string::npos || e == std::string::npos || e < b) return false;
+    const auto end = e + std::string(kSectionEnd).size();
+    head = text.substr(0, b);
+    section = text.substr(b, end - b);
+    rest = text.substr(end);
+    return true;
+}
+
+std::vector<std::string> statsMethods(const fs::path& runDir) {
+    std::vector<std::string> out;
+    for (const auto& x : jsonLines(readOr(runDir / "attempts.jsonl")))
+        if (isStr(x.find("kind"), "stats")) out.push_back(str(x, {"method"}));
+    return out;
+}
+
+std::string joinList(const std::vector<std::string>& v) {
+    std::string s = "[";
+    for (std::size_t i = 0; i < v.size(); ++i) s += (i ? ", " : "") + v[i];
+    return s + "]";
+}
+
+// ---- governance.r6_deviation_planted ------------------------------------------------------------------------------
+// Each planted run of tests/r6/runner/planted_deviations becomes a run folder (manifest.json, result.json,
+// attempts.jsonl) and a planted root whose scripts/experiments/eNN/declared.json is committed at the fixture's
+// analysis-commit time; `mg_evidence deviations` (the native report run_experiment.py forwards to) must give exactly
+// the fixture's hand-written `expect`.
+int caseDeviationPlanted(const Env& env) {
+    mgh::Report rep("r6_deviation_planted");
+    const fs::path tool = evidenceTool(env);
+    std::error_code ec;
+    if (!rep.check(!env.studio.empty() && fs::is_regular_file(tool, ec), "DP-000", "mg_evidence not found beside --studio-core"))
+        return rep.finish();
+    const fs::path tmp = freshTemp("mg1083b-dev-");
+    std::vector<fs::path> fixtures;
+    for (const auto& e : fs::directory_iterator(env.repo / "tests/r6/runner/planted_deviations"))
+        if (e.path().extension() == ".json") fixtures.push_back(e.path());
+    std::sort(fixtures.begin(), fixtures.end());
+    std::set<std::string> classes;
+    int n = 0;
+    for (const auto& path : fixtures) {
+        const std::string name = path.filename().string();
+        const JsonValue fx = readJson(path);
+        const fs::path run = tmp / ("run-" + path.stem().string());
+        const fs::path root = tmp / ("root-" + path.stem().string());
+        mgh::writeBytes(run / "manifest.json", mgh::canonical(*fx.find("manifest")) + "\n");
+        mgh::writeBytes(run / "result.json", mgh::canonical(*fx.find("result")) + "\n");
+        std::string attempts;
+        if (const JsonValue* a = fx.find("attempts"))
+            for (const auto& x : a->items) attempts += mgh::canonical(x) + "\n";
+        mgh::writeBytes(run / "attempts.jsonl", attempts);
+        std::string eid = str(fx, {"manifest", "entry"});
+        std::string nn = eid.size() > 1 ? eid.substr(1) : "";
+        while (nn.size() < 2) nn = "0" + nn;
+        const fs::path folder = root / "scripts/experiments" / ("e" + nn);
+        fs::create_directories(folder);
+        const JsonValue* declared = fx.find("declared");
+        if (declared && declared->kind == JsonValue::Kind::Object)
+            mgh::writeBytes(folder / "declared.json", mgh::canonical(*declared) + "\n");
+        mgh::writeBytes(folder / "analysis.py", "# planted\n");
+        const JsonValue* when = fx.find("analysis_committed_utc");
+        if (when && when->kind == JsonValue::Kind::String) {
+            const std::vector<std::pair<std::string, std::string>> dates = {{"GIT_AUTHOR_DATE", when->text},
+                                                                            {"GIT_COMMITTER_DATE", when->text}};
+            const std::vector<std::string> id = {"-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid",
+                                                 "-c", "core.autocrlf=false", "-c", "commit.gpgsign=false", "-C",
+                                                 root.string()};
+            for (const std::vector<std::string>& cmd : {std::vector<std::string>{"init", "-q"},
+                                                        std::vector<std::string>{"add", "-A"},
+                                                        std::vector<std::string>{"commit", "-q", "-m", "planted"}}) {
+                std::vector<std::string> a = id;
+                a.insert(a.end(), cmd.begin(), cmd.end());
+                runProc(env.git.string(), a, {}, dates, 120.0);
+            }
+        }
+        const auto r = runProc(tool.string(), {"deviations", run.string(), "--root", root.string()}, tmp);
+        JsonValue repJ{JsonValue::Kind::Object};
+        try {
+            repJ = mgh::parseJson(r.out);
+        } catch (const std::exception&) {
+        }
+        std::vector<std::string> got, want, details;
+        std::map<std::string, int> wantCounts = {{"major", 0}, {"minor", 0}};
+        if (const JsonValue* f = repJ.find("findings"))
+            for (const auto& x : f->items) {
+                got.push_back(str(x, {"class"}) + "/" + str(x, {"severity"}));
+                details.push_back(str(x, {"detail"}));
+            }
+        if (const JsonValue* w = fx.find("expect"))
+            for (const auto& x : w->items) {
+                if (x.items.size() != 2) continue;
+                want.push_back(x.items[0].text + "/" + x.items[1].text);
+                classes.insert(x.items[0].text);
+                ++wantCounts[x.items[1].text];
+            }
+        ++n;
+        rep.check(r.exitCode == 0 && got == want, "DP-001",
+                  name + ": expected " + joinList(want) + ", found " + joinList(got) + " " + joinList(details) + " " + rc(r) +
+                      " " + tail(r.err, 300));
+        rep.check(isInt(at(repJ, {"counts", "major"}), wantCounts["major"]) &&
+                      isInt(at(repJ, {"counts", "minor"}), wantCounts["minor"]),
+                  "DP-002", name + ": counts " + canon(repJ.find("counts")));
+        rep.check(contains(str(repJ, {"registry"}), "no third-party registry"), "DP-003", name + ": registry statement missing");
+    }
+    std::set<std::string> need;
+    for (int i = 1; i <= 10; ++i) need.insert("D" + std::to_string(i));
+    for (int i = 1; i <= 6; ++i) need.insert("X" + std::to_string(i));
+    rep.check(classes == need, "DP-004", "planted classes differ from D1-D10 and X1-X6");
+    rep.check(n == 12, "DP-005", "planted runs " + std::to_string(n) + ", expected 12 (D1-D10, extras, clean)");
+    removeTree(tmp);
+    return rep.finish();
+}
+
+// The planted call-log analysis (test_deviation.py report, stats.CALLS): spearman_bootstrap_ci calls spearman inside
+// and median is no logged method, so the log holds the outermost calls only.
+const char* const kCallLogAnalysis =
+    "import _common\n"
+    "import stats as S\n"
+    "\n"
+    "\n"
+    "def analyze(ctx):\n"
+    "    rho = S.spearman([1, 2, 3, 4, 5], [2, 1, 4, 3, 5])\n"
+    "    S.spearman_bootstrap_ci([1, 2, 3, 4, 5, 6], [2, 1, 4, 3, 6, 5], resamples=200)\n"
+    "    S.median([1, 2, 3])\n"
+    "    out = _common.contrast([0.4, 0.6, 0.3, 0.8, 0.5, 0.7, 0.2, 0.9, 0.45, 0.55, 0.35, 0.65], mde=0.83)\n"
+    "    out[\"secondaries\"] = [{\"rho\": rho}]\n"
+    "    return out\n";
+
+// ---- governance.r6_deviation_report -------------------------------------------------------------------------------
+int caseDeviationReport(const Env& env) {
+    mgh::Report rep("r6_deviation_report");
+    {  // DR-001: the statistics call log keeps outermost calls only and leaves results unchanged
+        Planted pl(env, {});
+        mgh::writeBytes(pl.root / "scripts/experiments/e94/analysis.py", kCallLogAnalysis);
+        const auto r = pl.run({"E94", "--dry-run"});
+        const fs::path d = pl.dryDir("E94");
+        const std::vector<std::string> want = {"spearman", "percentile_bootstrap_ci", "wilcoxon_signed_rank_exact",
+                                               "percentile_bootstrap_ci"};
+        const JsonValue res = readJson(d / "result.json");
+        const JsonValue* sec = at(res, {"secondaries"});
+        const JsonValue* rho = sec && sec->items.size() == 1 ? sec->items[0].find("rho") : nullptr;
+        const bool rhoOk = rho && rho->kind == JsonValue::Kind::Number && std::abs(std::stod(rho->text) - 0.8) <= 1e-12;
+        rep.check(r.exitCode == 0 && statsMethods(d) == want && rhoOk, "DR-001",
+                  "stats call log: " + joinList(statsMethods(d)) + " rho " + canon(rho) + " " + rc(r) + " " + tail(r.err, 300));
+    }
+    Planted pl(env, {});
+    const fs::path d = pl.dryDir("E94");
+    auto r = pl.run({"E94", "--dry-run"});
+    std::string text = lf(readOr(d / "deviations.md"));
+    const auto lines = jsonLines(readOr(d / "attempts.jsonl"));
+    rep.check(r.exitCode == 0 && isStr(readJson(d / "result.json").find("outcome"), "support"), "DR-002",
+              "clean run: " + rc(r) + " " + tail(r.err, 300));
+    std::string h, s, t;
+    rep.check(contains(text, kSectionBegin) && between(text, h, s, t) && contains(s, "\nnone\n") &&
+                  contains(text, "Registry: internal. Entry E94") && contains(text, "no third-party registry"),
+              "DR-003", "clean section: " + text);
+    rep.check(statsMethods(d) == std::vector<std::string>{"wilcoxon_signed_rank_exact", "percentile_bootstrap_ci"}, "DR-004",
+              "stats lines: " + joinList(statsMethods(d)));
+    bool contiguous = true;
+    for (std::size_t i = 0; i < lines.size(); ++i) contiguous = contiguous && isInt(lines[i].find("seq"), static_cast<long long>(i + 1));
+    rep.check(contiguous, "DR-005", "attempt sequence not contiguous");
+    r = pl.run({"E90", "--dry-run"});  // a second entry, clean, for the summary
+    const fs::path cleanCopy = pl.dryDir("E90");
+    rep.check(r.exitCode == 0, "DR-006", "E90 run: " + rc(r));
+    // a planted declaration: arm B declared, the analysis reports no achieved arms -> D1, outcome unchanged
+    mgh::writeBytes(pl.root / "scripts/experiments/e94/declared.json",
+                    "{\n  \"arms\": {\n    \"B\": 12\n  },\n  \"schema\": \"midigenesis.r6.declared.v1\"\n}\n");
+    r = pl.run({"E94", "--dry-run"});
+    text = lf(readOr(d / "deviations.md"));
+    const std::string d1 = "- D1 (major) comparison_not_run: arm B declared n 12, achieved 0";
+    rep.check(r.exitCode == 0 && isStr(readJson(d / "result.json").find("outcome"), "support"), "DR-007",
+              "D1 run changed the outcome: " + rc(r));
+    rep.check(contains(text, d1), "DR-008", "D1 not reported: " + text);
+    // hand notes kept, a deleted finding restored
+    std::string head, section, rest;
+    between(text, head, section, rest);
+    const std::string edited = head + replaceAll(section, d1 + "\n", "") + "\n\n## Notes by the analyst\n\nArm B was dropped; see the lab note.\r\n";
+    mgh::writeBytes(d / "deviations.md", edited);
+    r = pl.run({"deviations", d.string(), "--write"});
+    std::string after = readOr(d / "deviations.md");
+    std::string h2, s2, t2, he, se, te;
+    const bool split = between(after, h2, s2, t2) && between(edited, he, se, te);
+    rep.check(r.exitCode == 0 && split && h2 == head && t2 == te && s2 == section, "DR-009",
+              "regenerate: " + rc(r) + "\n" + after);
+    JsonValue repJ{JsonValue::Kind::Object};
+    try {
+        repJ = mgh::parseJson(r.out);
+    } catch (const std::exception&) {
+    }
+    rep.check(isStr(repJ.find("schema"), "midigenesis.r6.deviations.v1") && isInt(at(repJ, {"counts", "major"}), 1) &&
+                  isInt(at(repJ, {"counts", "minor"}), 0),
+              "DR-010", "report json: " + mgh::canonical(repJ));
+    // a file without markers gets the section appended
+    mgh::writeBytes(d / "deviations.md", "# Deviations E94\n\nwritten before MG-706\n");
+    r = pl.run({"deviations", d.string(), "--write"});
+    after = readOr(d / "deviations.md");
+    const std::string endLine = std::string(kSectionEnd) + "\n";
+    rep.check(startsWith(after, std::string("# Deviations E94\n\nwritten before MG-706\n\n") + kSectionBegin) &&
+                  after.size() >= endLine.size() && after.compare(after.size() - endLine.size(), endLine.size(), endLine) == 0,
+              "DR-011", "append without markers: " + after);
+    // a missing run file is named, never turned into a finding
+    const fs::path gone = pl.tmp / "no-result";
+    fs::create_directories(gone);
+    mgh::writeBytes(gone / "manifest.json", mgh::readBytes(d / "manifest.json"));
+    r = pl.run({"deviations", gone.string()});
+    JsonValue goneJ{JsonValue::Kind::Object};
+    if (r.exitCode == 0) {
+        try {
+            goneJ = mgh::parseJson(r.out);
+        } catch (const std::exception&) {
+        }
+    }
+    const JsonValue* nc = goneJ.find("not_checked");
+    rep.check(nc && nc->items.size() >= 2 && isStr(&nc->items[0], "result.json (missing or unreadable)") &&
+                  isStr(&nc->items[1], "attempts.jsonl (missing or unreadable)"),
+              "DR-012", "missing files not named: " + mgh::canonical(goneJ));
+    // round summary
+    const fs::path out = pl.tmp / "summary.md";
+    r = pl.run({"deviation-summary", cleanCopy.string(), d.string(), "--out", out.string()});
+    const std::string summary = readOr(out);
+    const std::regex e90Row(R"(^\| E90 \| \w+ \| 0 \| 0 \| none \|$)");
+    bool e90 = false;
+    for (const auto& line : splitLf(summary)) e90 = e90 || std::regex_match(line, e90Row);
+    rep.check(r.exitCode == 0 && e90 && contains(summary, "| E94 | support | 1 | 0 | D1 |") &&
+                  contains(summary, "no third-party registry"),
+              "DR-013", "summary: " + rc(r) + "\n" + summary);
+    // exit codes
+    const std::vector<std::pair<std::vector<std::string>, int>> codes = {
+        {{"deviations"}, 2}, {{"deviation-summary"}, 2}, {{"deviations", (pl.tmp / "missing").string()}, 3}};
+    for (const auto& [args, want] : codes) {
+        r = pl.run(args);
+        rep.check(r.exitCode == want, "DR-014", args[0] + " " + rc(r) + ", want " + std::to_string(want));
+    }
+    // the runner imports no network client and opens no connection (comments stripped; the E15 poller imports socket
+    // for its address-family constants only)
+    const std::regex importNet(R"(^\s*(import|from)\s+(http|urllib|requests|ssl)\b)");
+    const std::regex connect(R"(\bsocket\.(socket|create_connection)\(|\.connect\(|urlopen\()");
+    bool net = false;
+    for (const auto& raw : splitLf(lf(mgh::readBytes(env.repo / "scripts/experiments/run_experiment.py")))) {
+        const std::string code = raw.substr(0, raw.find('#'));
+        net = net || std::regex_search(code, importNet) || std::regex_search(code, connect);
+    }
+    rep.check(!net, "DR-015", "the runner imports a network client or opens a connection");
+    return rep.finish();
+}
+
+// ---- governance.r6_runner_refuses_unvalidated_method (MG-721) ----------------------------------------------------
+const char* const kValidatedIds[] = {"bh_fdr", "cluster_bootstrap_ci", "cluster_mean_t", "cohen_kappa", "exact_binomial",
+                                     "exact_mcnemar", "fisher_exact", "hodges_lehmann", "holm", "icc_oneway",
+                                     "kendall_tau_b", "mann_whitney_auc", "percentile_bootstrap_ci", "permutation_test",
+                                     "rule_of_three", "sign_test", "spearman", "tost", "wilcoxon_signed_rank_exact",
+                                     "wilson_ci"};
+
+std::string clusterAnalysis(long long k) {
+    return "import _common\nimport stats as S\n\nK = " + std::to_string(k) +
+           "\n\n\ndef analyze(ctx):\n    clusters = [[0.4 + 0.01 * i, 0.6 - 0.01 * i] for i in range(K)]\n"
+           "    S.cluster_bootstrap_ci(clusters, resamples=200)\n"
+           "    return _common.contrast([0.4, 0.6, 0.3, 0.8, 0.5, 0.7, 0.2, 0.9, 0.45, 0.55, 0.35, 0.65], mde=0.83)\n";
+}
+
+// A cluster resample made inside another method (test_unvalidated_method.py FR-012 "directly or inside").
+std::string nestedAnalysis(const std::string& call) {
+    return "import _common\nimport stats as S\n\n\ndef analyze(ctx):\n"
+           "    cl = [[0.1 * i, 0.2 * i] for i in range(1, 6)]\n    " + call + "\n"
+           "    return _common.contrast([0.4, 0.6, 0.3, 0.8, 0.5, 0.7, 0.2, 0.9, 0.45, 0.55, 0.35, 0.65], mde=0.83)\n";
+}
+
+JsonValue jnum(long long v) {
+    JsonValue x;
+    x.kind = JsonValue::Kind::Number;
+    x.text = std::to_string(v);
+    return x;
+}
+
+int caseUnvalidatedMethod(const Env& env, const fs::path& evidence) {
+    const std::string name = "r6_runner_refuses_unvalidated_method";
+    mgh::Report rep(name);
+    std::vector<std::string> failures;
+    auto chk = [&](bool cond, const std::string& id, const std::string& msg) {
+        if (!cond) failures.push_back(id + ": " + msg);
+        return rep.check(cond, id, msg);
+    };
+    JsonValue runs{JsonValue::Kind::Object};
+    const std::string realText = mgh::readBytes(env.repo / "scripts/experiments/validated_methods.json");
+    const JsonValue real = mgh::parseJson(realText);
+    std::set<std::string> ids, want(std::begin(kValidatedIds), std::end(kValidatedIds)), described;
+    if (const JsonValue* m = real.find("methods"))
+        for (const auto& [k, v] : m->members) ids.insert(k);
+    chk(ids == want, "UM-001", "validated_methods.json ids differ from the 20 hand-listed ids");
+    const auto dr = runProc(env.studio, {"studio", "stats", "describe", "--json"}, {}, {}, 120.0);
+    try {
+        const JsonValue dj = mgh::parseJson(dr.out);
+        if (const JsonValue* vm = at(dj, {"result", "validated_methods"}))
+            for (const auto& [k, v] : vm->members) described.insert(k);
+    } catch (const std::exception&) {
+    }
+    chk(described == want, "UM-002", "`studio stats describe` validated ids differ from the hand list: " + tail(dr.out, 300));
+    const JsonValue* kv = at(real, {"methods", "cluster_bootstrap_ci", "min_clusters"});
+    const bool haveK = kv && kv->kind == JsonValue::Kind::Number;
+    const long long k = haveK ? std::stoll(kv->text) : 0;
+    runs.members["min_clusters"] = haveK ? *kv : JsonValue{};
+    // a two-stage resample inside another method is recorded once with its 5 clusters (planted minimum 5)
+    JsonValue planted5 = real;
+    planted5.members["methods"].members["cluster_bootstrap_ci"].members["min_clusters"] = jnum(5);
+    for (const auto& [method, call] : std::vector<std::pair<std::string, std::string>>{
+             {"hodges_lehmann", "S.hodges_lehmann([], clusters=cl, resamples=50)"},
+             {"bca_ci", "S.bca_ci(None, clusters=cl, resamples=50)"},
+             {"rank_biserial_row", "S.rank_biserial_row([], clusters=cl, resamples=50)"}}) {
+        Planted pl(env, {});
+        mgh::writeBytes(pl.root / "scripts/experiments/validated_methods.json", mgh::canonical(planted5) + "\n");
+        mgh::writeBytes(pl.root / "scripts/experiments/e94/analysis.py", nestedAnalysis(call));
+        const auto r = pl.run({"E94", "--dry-run"});
+        std::string detail = "(no cluster_count step)";
+        for (const auto& x : jsonLines(readOr(pl.dryDir("E94") / "attempts.jsonl")))
+            if (isStr(x.find("step"), "cluster_count")) detail = str(x, {"status"}) + ": " + str(x, {"detail"});
+        const bool once5 = detail == "pass: 1 cluster bootstrap(s), smallest 5 >= 5";
+        JsonValue logged{JsonValue::Kind::Array};
+        if (once5) logged.items.push_back(jnum(5));
+        runs.members["inside_" + method] = logged;
+        chk(r.exitCode == 0 && once5, "UM-003",
+            "cluster resample inside " + method + " not recorded once with 5 clusters: " + detail + " " + rc(r) + " " + tail(r.err, 300));
+    }
+    PlantOpts o;
+    o.editEntries = [](std::string text) {
+        text = replaceAll(text, "wilcoxon_signed_rank_exact, unvalidated_test", "wilcoxon_signed_rank_exact, bca_ci");
+        const auto e94 = text.find("## E94");
+        if (e94 != std::string::npos) {
+            const std::string from = "wilcoxon_signed_rank_exact, percentile_bootstrap_ci";
+            const auto at94 = text.find(from, e94);
+            if (at94 != std::string::npos) text.replace(at94, from.size(), "wilcoxon_signed_rank_exact, cluster_bootstrap_ci");
+        }
+        return text;
+    };
+    {
+        Planted pl(env, o);
+        mgh::writeBytes(pl.root / "scripts/experiments/validated_methods.json", realText);
+        auto r = pl.run({"E92", "--dry-run"});
+        JsonValue res = readJson(pl.dryDir("E92") / "result.json");
+        JsonValue unlisted{JsonValue::Kind::Object};
+        unlisted.members["exit"] = jnum(r.exitCode);
+        unlisted.members["reason"] = res.find("reason") ? *res.find("reason") : JsonValue{};
+        runs.members["unlisted"] = unlisted;
+        chk(r.exitCode == 7 && isStr(res.find("reason"), "method_not_validated: bca_ci") && !has(res, "primary"), "UM-004",
+            "unlisted id not refused before the analysis: " + rc(r) + " " + mgh::canonical(res));
+        if (!haveK) {
+            chk(false, "UM-005", "cluster_bootstrap_ci has no validated cluster count; the gate cannot be exercised");
+        } else {
+            const fs::path analysis = pl.root / "scripts/experiments/e94/analysis.py";
+            for (const long long clusters : {k - 1, k}) {
+                // same size and same second as the previous write: drop the cached bytecode so it is not reused
+                removeTree(analysis.parent_path() / "__pycache__");
+                mgh::writeBytes(analysis, clusterAnalysis(clusters));
+                r = pl.run({"E94", "--dry-run"});
+                const fs::path d = pl.dryDir("E94");
+                res = readJson(d / "result.json");
+                JsonValue row{JsonValue::Kind::Object};
+                row.members["exit"] = jnum(r.exitCode);
+                row.members["outcome"] = res.find("outcome") ? *res.find("outcome") : JsonValue{};
+                row.members["reason"] = res.find("reason") ? *res.find("reason") : JsonValue{};
+                runs.members["clusters_" + std::to_string(clusters)] = row;
+                if (clusters < k) {
+                    chk(r.exitCode == 7 && isStr(res.find("reason"), "method_not_validated: cluster_bootstrap_ci below " +
+                                                                     std::to_string(k) + " clusters"),
+                        "UM-006", std::to_string(clusters) + " clusters not refused: " + rc(r) + " " + mgh::canonical(res));
+                    chk(contains(readOr(d / "deviations.md"), "cluster_bootstrap_ci below"), "UM-007",
+                        "the withheld result is not logged in deviations.md");
+                } else {
+                    chk(r.exitCode == 0 && isStr(res.find("outcome"), "support"), "UM-008",
+                        std::to_string(clusters) + " clusters (the minimum) refused: " + rc(r) + " " + mgh::canonical(res));
+                }
+            }
+        }
+    }
+    if (!evidence.empty()) {
+        JsonValue doc{JsonValue::Kind::Object};
+        doc.members["test"] = jstr(name);
+        JsonValue f{JsonValue::Kind::Array};
+        for (const auto& x : failures) f.items.push_back(jstr(x));
+        doc.members["failures"] = f;
+        doc.members["runs"] = runs;
+        mgh::writeBytes(evidence, mgh::canonical(doc) + "\n");
+    }
+    return rep.finish();
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_runner_harness, int argc, char** argv) {
@@ -1053,6 +1206,7 @@ MG_TEST_MAIN_ARGS(r6_runner_harness, int argc, char** argv) {
     }
     const std::string which = argv[1];
     Env env;
+    fs::path evidence;
     for (int i = 2; i + 1 < argc; i += 2) {
         const std::string k = argv[i];
         const std::string v = argv[i + 1];
@@ -1062,12 +1216,15 @@ MG_TEST_MAIN_ARGS(r6_runner_harness, int argc, char** argv) {
         else if (k == "--midigenesis") env.midigenesis = v;
         else if (k == "--studio-core") env.studio = v;
         else if (k == "--standin") env.standin = v;
+        else if (k == "--evidence") evidence = fs::path(v);
     }
     const std::map<std::string, std::function<int(const Env&)>> cases = {
         {"runner", caseRunner}, {"method_gate", caseMethodGate}, {"raw_p_only", caseRawPOnly},
         {"wrong_build", caseWrongBuild}, {"bin_root", caseBinRoot}, {"claim_table_rules_frozen", caseClaimTableRules},
         {"refuses_changed_hash", caseRefusesChangedHash}, {"null_report", caseNullReport},
-        {"failure_standins", caseFailureStandins}};
+        {"failure_standins", caseFailureStandins}, {"deviation_planted", caseDeviationPlanted},
+        {"deviation_report", caseDeviationReport},
+        {"unvalidated_method", [&evidence](const Env& e) { return caseUnvalidatedMethod(e, evidence); }}};
     const auto it = cases.find(which);
     if (it == cases.end() || env.repo.empty() || env.python.empty() || env.git.empty()) {
         std::fprintf(stderr, "r6_runner_harness: unknown case or missing --repo/--python/--git\n");

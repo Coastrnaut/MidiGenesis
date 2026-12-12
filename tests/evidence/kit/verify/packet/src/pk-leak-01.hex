@@ -1,0 +1,24 @@
+# MG-1045 planted SMF packet source: alpha-arm, pk-alpha-01 (planted program-name leak)
+# hex bytes; '#' starts a comment; built by mg_kit_hex2bin at test time (never by product code)
+4d 54 68 64 00 00 00 06 00 01 00 02 01 e0   # MThd format 1, 2 tracks, division 480
+# track 0
+4d 54 72 6b 00 00 00 4f   # MTrk, 79 bytes
+00 ff 03 13 61 6c 70 68 61 2d 61 72 6d 20 63 6f 6e 64 75 63 74 6f 72 # @0 meta 03 'alpha-arm conductor'
+00 ff 01 13 61 74 74 65 6d 70 74 20 70 6b 2d 61 6c 70 68 61 2d 30 31 # @0 meta 01 'attempt pk-alpha-01'
+00 ff 51 03 07 a1 20                     # @0 tempo 500000 us/qn
+00 ff 58 04 04 02 18 08                  # @0 time signature 4/4
+00 ff 7f 09 61 6c 70 68 61 2d 61 72 6d   # @0 sequencer-specific naming the arm
+87 40 ff 2f 00                           # @960 end of track
+# track 1
+4d 54 72 6b 00 00 00 67   # MTrk, 103 bytes
+00 ff 03 09 61 6c 70 68 61 2d 61 72 6d   # @0 meta 03 'alpha-arm'
+00 ff 04 0f 61 6c 70 68 61 2d 61 72 6d 20 70 69 61 6e 6f # @0 meta 04 'alpha-arm piano'
+00 ff 06 10 6d 61 72 6b 65 72 20 61 6c 70 68 61 2d 61 72 6d # @0 meta 06 'marker alpha-arm'
+00 c0 00                                 # @0 program ch0 0
+00 f0 0a 61 6c 70 68 61 2d 61 72 6d f7   # @0 SysEx naming the arm
+00 ff 08 09 61 6c 70 68 61 2d 61 72 6d   # @0 meta 08 'alpha-arm'
+00 90 3c 5a                              # @0 note on ch0 key 60 vel 90
+83 60 80 3c 40                           # @480 note off ch0 key 60
+00 90 40 50                              # @480 note on ch0 key 64 vel 80
+83 60 80 40 40                           # @960 note off ch0 key 64
+00 ff 2f 00                              # @960 end of track

@@ -49,7 +49,9 @@ set_tests_properties(core.mcp_song_workspace_standalone PROPERTIES PASS_REGULAR_
 mg_test_program(mg_core_tests mcp_authoring_core_check core_standalone/mcp_authoring_check.cpp)
 target_link_libraries(mcp_authoring_core_check PRIVATE mg_mcp)
 mg_apply_flags(mcp_authoring_core_check)
-add_test(NAME core.mcp_authoring_standalone COMMAND mg_core_tests mcp_authoring_core_check)
+# MG-1199: run through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+mg_test_stamp_command(core.mcp_authoring_standalone _mg_stamped_cmd mg_core_tests mcp_authoring_core_check)
+add_test(NAME core.mcp_authoring_standalone COMMAND ${_mg_stamped_cmd})
 set_tests_properties(core.mcp_authoring_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_authoring_check: OK")
 
 # MG-627: MCP usability - the real McpServer over a temporary session root: one contract check per output change (section
@@ -60,5 +62,7 @@ mg_test_program(mg_core_tests mcp_usability_core_check core_standalone/mcp_usabi
 target_link_libraries(mcp_usability_core_check PRIVATE mg_mcp)
 target_compile_definitions(mcp_usability_core_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}")
 mg_apply_flags(mcp_usability_core_check)
-add_test(NAME core.mcp_usability_standalone COMMAND mg_core_tests mcp_usability_core_check)
+# MG-1199: run through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+mg_test_stamp_command(core.mcp_usability_standalone _mg_stamped_cmd mg_core_tests mcp_usability_core_check)
+add_test(NAME core.mcp_usability_standalone COMMAND ${_mg_stamped_cmd})
 set_tests_properties(core.mcp_usability_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_usability_check: OK")

@@ -6,6 +6,7 @@
 #include <cctype>
 #include <set>
 
+#include "midigenesis/core/text.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/fixits.h"
@@ -103,11 +104,7 @@ bool scanGap(std::string_view line, std::size_t from, std::size_t to, LineHighli
 
 bool isWordChar(char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '_' || c == '#'; }
 
-std::string lower(std::string_view s) {
-    std::string out(s);
-    for (auto& c : out) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    return out;
-}
+std::string lower(std::string_view s) { return mg::text::asciiLower(s); }  // MG-1023: shared helper
 
 bool isTopLevelKeyword(const std::string& k) {
     static const std::set<std::string> top = {"MGL", "COMPOSITION", "PPQ", "PICKUP", "KEY", "TEMPO", "METER", "SECTION",

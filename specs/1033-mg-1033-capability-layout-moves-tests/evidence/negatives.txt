@@ -1,0 +1,14 @@
+# MG-1033 negatives (2026-12-10)
+## 1. planted stale reference (tests/cli/CMakeLists.txt, appended comment naming tests/r7/smf), reverted
+-- test paths: STALE tests/cli/CMakeLists.txt:1041 tests/r7/smf
+  test paths: FAILED (update the reference to the new folder named in
+exit: 1
+-- test paths: OK 13 moves, 7425 files scanned
+## 2. planted mutant in a moved test: tests/cli/studio/corpus/corpus_cli.cmake line 94 expects "equal" -> "equal-mutant"; cli.r7_corpus command run directly, then reverted
+        if(NOT _rc EQUAL 0 OR NOT _out STREQUAL "equal-mutant")
+CMake Error at tests/cli/studio/corpus/corpus_cli.cmake:305 (message):
+  r7_corpus_cli: 2 failure(s)
+
+
+exit: 1
+reverted

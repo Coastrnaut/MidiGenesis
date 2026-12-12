@@ -52,7 +52,7 @@ const std::vector<std::string> kCategories = {"automated-finding", "platform", "
 constexpr std::size_t kMinRows = 20;
 
 // The claim patterns, verbatim Python source (printed inside defect lines). Other checks keep a private copy
-// (checks/accessibility_claims.cpp, MG-848; checks/round4_accessibility_gate.cpp, MG-855).
+// (checks/accessibility_claims.cpp, MG-848; checks/accessibility_gate_report.cpp, MG-855).
 const std::vector<std::string> kClaims = {
     R"(\bwcag(?:\s*2(?:\.\d)?)?[\s-]+(?:compliant|conformant|certified|compliance)\b)",
     R"(\bfully accessible\b)",

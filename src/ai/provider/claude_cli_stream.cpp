@@ -1,0 +1,303 @@
+// MG-1207: Claude Code stream-json parser (Qt-free; reads nothing, prints nothing). Applies research amendment v2's
+// init-event void rule (owner Q8), the auth-source rule (MG-1209 tie-in) and the model rule, then maps the result event
+// to the provider response. Failure precedence follows spec 1207 FR-013.
+#include <algorithm>
+#include <cctype>
+
+#include "midigenesis/ai/claude_cli.h"
+
+namespace mg::ai {
+
+namespace {
+
+bool contains(const std::vector<std::string>& v, const std::string& s) { return std::find(v.begin(), v.end(), s) != v.end(); }
+
+std::string lower(std::string_view s) {
+    std::string out(s);
+    for (auto& c : out) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return out;
+}
+
+bool usageLimitText(std::string_view text) {
+    const std::string t = lower(text);
+    return t.find("usage limit") != std::string::npos || t.find("hit your limit") != std::string::npos ||
+           t.find("limit reached") != std::string::npos;
+}
+
+std::vector<std::string> names(const Json& arr) {
+    std::vector<std::string> out;
+    if (!arr.isArray()) return out;
+    for (const auto& e : arr.asArray()) {
+        if (e.isString()) out.push_back(e.asString());
+        else if (e.isObject()) out.push_back(e["name"].asString());
+    }
+    return out;
+}
+
+TokenUsage usageFromSnake(const Json& u) {
+    TokenUsage t;
+    if (!u.isObject()) return t;
+    t.inputTokens = u["input_tokens"].asInt();
+    t.outputTokens = u["output_tokens"].asInt();
+    t.cacheCreationInputTokens = u["cache_creation_input_tokens"].asInt();
+    t.cacheReadInputTokens = u["cache_read_input_tokens"].asInt();
+    t.reported = u.contains("input_tokens") || u.contains("output_tokens");
+    return t;
+}
+
+TokenUsage usageFromCamel(const Json& u) {
+    TokenUsage t;
+    t.inputTokens = u["inputTokens"].asInt();
+    t.outputTokens = u["outputTokens"].asInt();
+    t.cacheCreationInputTokens = u["cacheCreationInputTokens"].asInt();
+    t.cacheReadInputTokens = u["cacheReadInputTokens"].asInt();
+    t.reported = u.contains("inputTokens") || u.contains("outputTokens");
+    return t;
+}
+
+bool isHookEvent(const std::string& type, const std::string& subtype) {
+    return type.rfind("hook", 0) == 0 || (type == "system" && subtype.rfind("hook", 0) == 0);
+}
+
+}  // namespace
+
+CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& expect, bool mock) {
+    CliStreamRecord rec;
+    rec.mock = mock;
+    StructuredResponse& resp = rec.response;
+    resp.providerName = "claude-code-cli";
+    resp.providerKind = ProviderKind::Claude;
+    resp.isMock = mock;
+
+    auto fail = [&](FailureKind kind, std::string code, std::string message) {
+        resp.ok = false;
+        resp.failure = makeFailure(kind, std::move(code), std::move(message));
+        return rec;
+    };
+    if (stream.size() > kCliMaxStreamBytes)
+        return fail(FailureKind::MalformedResponse, "cli.malformed", "the CLI output is larger than 64 MiB");
+
+    // Pass 1: read every line; collect facts. Only the first malformed line number is kept (never its text).
+    int malformedLine = 0;
+    bool assistantBeforeInit = false;
+    std::string modelSwapSeen;
+    std::string lastAssistantText;
+    std::vector<ToolCall> lastToolCalls;
+    std::string lastAssistantStop;
+    TokenUsage assistantSum;
+    Json result;
+    std::size_t pos = 0;
+    int lineNo = 0;
+    while (pos <= stream.size()) {
+        std::size_t nl = stream.find('\n', pos);
+        if (nl == std::string_view::npos) nl = stream.size();
+        std::string_view line = stream.substr(pos, nl - pos);
+        pos = nl + 1;
+        ++lineNo;
+        if (!line.empty() && line.back() == '\r') line.remove_suffix(1);
+        if (line.find_first_not_of(" \t") == std::string_view::npos) {
+            if (nl == stream.size()) break;
+            continue;
+        }
+        ++rec.lines;
+        auto parsed = Json::parse(line);
+        if (!parsed.ok() || !parsed.value().isObject()) {
+            if (malformedLine == 0) malformedLine = lineNo;
+            if (nl == stream.size()) break;
+            continue;
+        }
+        const Json& ev = parsed.value();
+        const std::string type = ev["type"].asString();
+        const std::string subtype = ev["subtype"].asString();
+        if (isHookEvent(type, subtype)) {
+            ++rec.hookEvents;
+        } else if (type == "system" && subtype == "init") {
+            if (!rec.sawInit) {
+                rec.sawInit = true;
+                rec.sessionId = ev["session_id"].asString();
+                rec.initModel = ev["model"].asString();
+                rec.authSource = ev["apiKeySource"].asString();
+                rec.cliVersion = ev["claude_code_version"].asString();
+                rec.initTools = names(ev["tools"]);
+                rec.mcpServers = names(ev["mcp_servers"]);
+                rec.plugins = names(ev["plugins"]);
+            }
+        } else if (type == "assistant") {
+            if (!rec.sawInit) assistantBeforeInit = true;
+            const Json& msg = ev["message"];
+            const std::string m = msg["model"].asString();
+            if (!m.empty() && !contains(rec.servedModels, m)) rec.servedModels.push_back(m);
+            if (!expect.model.empty() && !m.empty() && m != expect.model && modelSwapSeen.empty()) modelSwapSeen = m;
+            std::string text;
+            std::vector<ToolCall> calls;
+            if (msg["content"].isArray()) {
+                for (const auto& b : msg["content"].asArray()) {
+                    const std::string bt = b["type"].asString();
+                    if (bt == "text") text += b["text"].asString();
+                    else if (bt == "tool_use")
+                        calls.push_back(ToolCall{b["id"].asString(), b["name"].asString(),
+                                                 b["input"].isObject() ? b["input"] : Json::object()});
+                    // thinking / redacted_thinking blocks are ignored (never returned or stored)
+                }
+            }
+            lastAssistantText = std::move(text);
+            lastToolCalls = std::move(calls);
+            lastAssistantStop = msg["stop_reason"].asString();
+            const TokenUsage u = usageFromSnake(msg["usage"]);
+            if (u.reported) {
+                assistantSum.inputTokens += u.inputTokens;
+                assistantSum.outputTokens += u.outputTokens;
+                assistantSum.cacheCreationInputTokens += u.cacheCreationInputTokens;
+                assistantSum.cacheReadInputTokens += u.cacheReadInputTokens;
+                assistantSum.reported = true;
+            }
+        } else if (type == "user") {
+            // tool results; nothing to keep
+        } else if (type == "result") {
+            if (!rec.sawResult) {
+                rec.sawResult = true;
+                result = ev;
+            } else {
+                ++rec.extraResults;
+            }
+        } else {
+            ++rec.unknownEvents;
+        }
+        if (nl == stream.size()) break;
+    }
+    if (rec.sawInit && rec.sessionId.empty() && rec.sawResult) rec.sessionId = result["session_id"].asString();
+    resp.requestId = rec.sessionId;
+    resp.model = rec.initModel.empty() ? (rec.servedModels.empty() ? std::string{} : rec.servedModels.front()) : rec.initModel;
+
+    // Result facts (recorded even when a rule below refuses the cell).
+    if (rec.sawResult) {
+        rec.resultSubtype = result["subtype"].asString();
+        rec.isError = result["is_error"].asBool();
+        rec.numTurns = static_cast<int>(result["num_turns"].asInt());
+        if (result["permission_denials"].isArray()) rec.permissionDenials = static_cast<int>(result["permission_denials"].size());
+        if (result["total_cost_usd"].isNumber()) rec.costEstimateUsd = result["total_cost_usd"].asDouble();
+        if (rec.sessionId.empty()) rec.sessionId = result["session_id"].asString();
+        resp.requestId = rec.sessionId;
+    }
+    // Usage preference (FR-009): modelUsage of the pinned model, else result.usage, else the assistant sum.
+    const std::string pinned = expect.model.empty() ? rec.initModel : expect.model;
+    bool usageSet = false;
+    if (rec.sawResult && result["modelUsage"].isObject()) {
+        for (const auto& [k, v] : result["modelUsage"].asObject()) {
+            if (k == pinned) {
+                resp.usage = usageFromCamel(v);
+                usageSet = resp.usage.reported;
+            } else if (!contains(rec.auxModels, k)) {
+                rec.auxModels.push_back(k);
+            }
+        }
+    }
+    if (!usageSet && rec.sawResult && result["usage"].isObject()) {
+        resp.usage = usageFromSnake(result["usage"]);
+        usageSet = resp.usage.reported;
+    }
+    if (!usageSet && assistantSum.reported) resp.usage = assistantSum;
+
+    // Precedence (FR-013).
+    if (malformedLine > 0)
+        return fail(FailureKind::MalformedResponse, "cli.malformed",
+                    "the CLI output line " + std::to_string(malformedLine) + " is not a JSON object");
+    auto voidCell = [&](const char* rule, const std::string& what) {
+        rec.voidRule = rule;
+        return fail(FailureKind::PolicyRefused, "cli.isolation_void", std::string("the cell is void (rule ") + rule + "): " + what);
+    };
+    if (!rec.sawInit || assistantBeforeInit) {
+        if (rec.lines == 0) return fail(FailureKind::MalformedResponse, "cli.uncertain", "the CLI wrote nothing; the outcome is unknown");
+        return voidCell("no_init", "no init event before the first assistant message");
+    }
+    for (const auto& t : rec.initTools)
+        if (!contains(expect.allowedTools, t)) return voidCell("tools", "the session offered a tool outside the cell's tool set");
+    if (!rec.plugins.empty()) return voidCell("plugins", "the session loaded a plugin");
+    for (const auto& s : rec.mcpServers)
+        if (!contains(expect.allowedMcpServers, s)) return voidCell("mcp_servers", "the session connected an MCP server that was not allowed");
+    if (rec.hookEvents > 0) return voidCell("hook_event", "a hook ran during the session");
+    if (rec.authSource != "none")
+        return fail(FailureKind::PolicyRefused, "cli.api_key_source", "the CLI authenticated with an API key source, not the subscription");
+    if (!expect.model.empty() && ((!rec.initModel.empty() && rec.initModel != expect.model) || !modelSwapSeen.empty()))
+        return fail(FailureKind::PolicyRefused, "cli.model_swap", "the CLI served a model other than the pinned one");
+
+    if (!rec.sawResult)
+        return fail(FailureKind::MalformedResponse, "cli.uncertain", "the CLI output ended without a result event; the outcome is unknown");
+
+    const std::string resultText = result["result"].asString();
+    if (rec.resultSubtype == "error_max_turns")
+        return fail(FailureKind::LimitExceeded, "cli.max_turns", "the CLI stopped at its turn limit");
+    if (rec.resultSubtype == "error_max_budget_usd")
+        return fail(FailureKind::LimitExceeded, "cli.max_budget", "the CLI stopped at a dollar budget");
+    if (rec.resultSubtype == "error_during_execution")
+        return fail(FailureKind::ServerError, "cli.execution_error", "the CLI reported an error during execution");
+    if (rec.isError || rec.resultSubtype.rfind("error", 0) == 0) {
+        if (usageLimitText(resultText) || usageLimitText(lastAssistantText)) {
+            ProviderFailure f = makeFailure(FailureKind::SpendLimit, "cli.usage_limit", "the subscription usage limit was reached");
+            f.retryable = false;
+            resp.ok = false;
+            resp.failure = f;
+            return rec;
+        }
+        return fail(FailureKind::ServerError, "cli.error_result", "the CLI reported an error result");
+    }
+
+    resp.ok = true;
+    resp.failure = ProviderFailure{};
+    resp.text = rec.resultSubtype == "success" && result.contains("result") ? resultText : lastAssistantText;
+    resp.toolCalls = lastToolCalls;
+    std::string stop = result["stop_reason"].asString();
+    if (stop.empty()) stop = lastAssistantStop;
+    if (stop.empty()) {
+        stop = "end_turn";
+        rec.stopReasonInferred = true;
+    }
+    resp.stopReasonRaw = stop;
+    resp.stopReason = parseStopReason(stop);
+    return rec;
+}
+
+Json streamRecordJson(const CliStreamRecord& rec) {
+    auto arr = [](const std::vector<std::string>& v) {
+        JsonArray a;
+        for (const auto& s : v) a.push_back(Json(s));
+        return Json(std::move(a));
+    };
+    const TokenUsage& u = rec.response.usage;
+    return Json(JsonObject{
+        {"schema", "mg.claude_cli.stream_record/1"},
+        {"backend", "cli"},
+        {"mock", rec.mock},
+        {"ok", rec.response.ok},
+        {"failure_code", rec.response.failure.code},
+        {"failure_kind", failureKindName(rec.response.failure.kind)},
+        {"void_rule", rec.voidRule},
+        {"session_id", rec.sessionId},
+        {"cli_version", rec.cliVersion},
+        {"init_model", rec.initModel},
+        {"served_models", arr(rec.servedModels)},
+        {"aux_models", arr(rec.auxModels)},
+        {"auth_source", rec.authSource},
+        {"init_tools", arr(rec.initTools)},
+        {"mcp_servers", arr(rec.mcpServers)},
+        {"plugins", arr(rec.plugins)},
+        {"hook_events", rec.hookEvents},
+        {"unknown_events", rec.unknownEvents},
+        {"extra_results", rec.extraResults},
+        {"lines", rec.lines},
+        {"num_turns", rec.numTurns},
+        {"permission_denials", rec.permissionDenials},
+        {"result_subtype", rec.resultSubtype},
+        {"stop_reason", rec.response.stopReasonRaw},
+        {"stop_reason_inferred", rec.stopReasonInferred},
+        {"usage", Json(JsonObject{{"input_tokens", u.inputTokens},
+                                  {"output_tokens", u.outputTokens},
+                                  {"cache_read_input_tokens", u.cacheReadInputTokens},
+                                  {"cache_creation_input_tokens", u.cacheCreationInputTokens},
+                                  {"reported", u.reported}})},
+        {"cost_estimate_usd", rec.costEstimateUsd ? Json(*rec.costEstimateUsd) : Json()},
+        {"cost_basis", "estimate_subscription"},
+    });
+}
+
+}  // namespace mg::ai

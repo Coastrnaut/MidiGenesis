@@ -1,5 +1,8 @@
 # MidiGenesis documentation
 
+What this is: the index of the documentation for people who use MidiGenesis and for developers who build it.
+How to run it: nothing to run; open the page you need from the table below, starting with the quick start.
+
 Pages for people who use MidiGenesis and for developers who build it. New here? Start with the
 [quick start](guides/quickstart.md).
 

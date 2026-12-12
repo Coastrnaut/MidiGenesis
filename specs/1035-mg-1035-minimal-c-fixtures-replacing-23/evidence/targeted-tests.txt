@@ -1,0 +1,56 @@
+# Targeted tests after the final merge of origin/round8/mg-1028-1030-split (16ac4369e), HEAD 24f22e794, 2026-12-10T08:20:07Z; agent Release build, test token, -j 8 --timeout 900
+## Run 1: 471 tests = all ^(governance|docs)\. + the 51 moved tests of MG-1033 + the 17 MG-1034 cases + MG-1035 tests + research.r6_e07, research.r6_e07_dry_run
+99% tests passed, 5 tests failed out of 471
+	978 - governance.r6_evidence_build_record (Failed)      governance
+	1076 - governance.r8_dispositions (Failed)               governance
+	1245 - governance.r6_pin_manifest (Failed)               governance r6
+	1268 - governance.r8_spec_readers (Failed)
+	1275 - governance.r8_loc_census (Failed)
+governance.r6_pin_manifest failed on this branch (new SHA-256 literals unlisted; family case names not written out); fixed in the next commits. The other 4 are the known round8/integ failures named in the brief.
+
+## Run 2 after the fixes: 38 tests (the 5 failures, family, catalog, honesty and pin tests, the converted smf/lab cases, every MG-1034/1035 test, the E07 tests)
+ 1/38 Test #1: governance.r8_test_temp_reset ............. Passed 0.03 sec
+ 2/38 Test #90: core.r6_album_palette ..................... Passed 0.03 sec
+ 3/38 Test #1648: evidence.r7_oracle_e07 .................... Passed 0.23 sec
+ 4/38 Test #932: research.r6_e07 ........................... Passed 1.18 sec
+ 5/38 Test #99: core.r6_recheck_gate ...................... Passed 1.94 sec
+ 6/38 Test #2101: governance.r8_native_fixture_faults ....... Passed 1.57 sec
+ 7/38 Test #1268: governance.r8_spec_readers ................***Failed Required regular expression not found. Regex=[spec readers: OK
+ 8/38 Test #1303: governance.r8_recorded_history ............ Passed 4.76 sec
+ 9/38 Test #933: research.r6_e07_dry_run ................... Passed 4.76 sec
+10/38 Test #1283: governance.r8_capability_catalog .......... Passed 1.62 sec
+11/38 Test #2099: research.r8_e07_native .................... Passed 1.28 sec
+12/38 Test #1301: governance.r8_test_families ............... Passed 0.44 sec
+13/38 Test #1302: governance.r8_test_families_selftest ...... Passed 1.17 sec
+14/38 Test #1300: governance.r8_test_paths_selftest ......... Passed 0.10 sec
+15/38 Test #2100: research.r8_e07_native_mutant ............. Passed 1.27 sec
+16/38 Test #1275: governance.r8_loc_census ..................***Failed 6.10 sec
+17/38 Test #1304: governance.r8_recorded_history_selftest ... Passed 0.84 sec
+18/38 Test #2102: governance.r8_e07_mutation_groups ......... Passed 0.73 sec
+19/38 Test #217: core.r7_lab_perturb ....................... Passed 0.76 sec
+20/38 Test #1502: core.r6_multikey_caps ..................... Passed 0.07 sec
+21/38 Test #1501: core.r6_multikey_rollover ................. Passed 0.08 sec
+22/38 Test #216: core.r7_lab_control ....................... Passed 0.75 sec
+23/38 Test #104: core.r6_plan_budget_precheck .............. Passed 0.02 sec
+24/38 Test #91: core.r6_album_arc_shuffle ................. Passed 0.10 sec
+25/38 Test #103: core.r6_cap_hits .......................... Passed 0.01 sec
+26/38 Test #101: core.r6_plan_brief_scripted_approval ...... Passed 0.03 sec
+27/38 Test #92: core.r6_album_dup_screen .................. Passed 0.05 sec
+28/38 Test #105: core.r6_requested_form .................... Passed 0.02 sec
+29/38 Test #100: core.r6_plan_brief_conflict ............... Passed 0.02 sec
+30/38 Test #1503: core.r6_multikey_no_resend ................ Passed 0.09 sec
+31/38 Test #1504: core.r6_multikey_hard_stop ................ Passed 0.09 sec
+32/38 Test #210: core.r7_smf_dump .......................... Passed 0.06 sec
+33/38 Test #211: core.r7_smf_write ......................... Passed 0.05 sec
+34/38 Test #1538: governance.r6_test_honesty ................ Passed 2.05 sec
+35/38 Test #1076: governance.r8_dispositions ................***Failed Required regular expression not found. Regex=[dispositions: OK \(
+36/38 Test #1299: governance.r8_test_paths .................. Passed 10.82 sec
+37/38 Test #978: governance.r6_evidence_build_record .......***Failed Required regular expression not found. Regex=[evidence build record: OK
+38/38 Test #1245: governance.r6_pin_manifest ................ Passed 28.06 sec
+89% tests passed, 4 tests failed out of 38
+	978 - governance.r6_evidence_build_record (Failed) governance
+	1076 - governance.r8_dispositions (Failed) governance
+	1268 - governance.r8_spec_readers (Failed)
+	1275 - governance.r8_loc_census (Failed)
+
+Remaining failures (known, not fixed here): governance.r6_evidence_build_record EBR-007 (build input after freeze); governance.r8_dispositions (no-mutation and MISSING rows for every Round 8 governance test, this branch's included: r8_test_paths, r8_test_families, r8_test_temp_reset, r8_recorded_history, r8_native_fixture_faults, r8_e07_mutation_groups and self-tests); governance.r8_spec_readers (tools/repo_check/checks/read_trace.cpp undeclared, MG-1006); governance.r8_loc_census (resources/ paths unclassified).

@@ -1,0 +1,12 @@
+# MG-1037 H10 T1: format 1, 960 PPQ; note 60 on at 960, off at 1440, vel 90, track 1 "Piano", program 0.
+4D 54 68 64 00 00 00 06 00 01 00 02 03 C0                   # MThd, 2 tracks, division 960
+4D 54 72 6B 00 00 00 18                                     # MTrk 0, length 24
+00 FF 03 09 43 6F 6E 64 75 63 74 6F 72                   # t0 name "Conductor"
+00 FF 51 03 07 A1 20                                        # t0 tempo 500000
+00 FF 2F 00                                                 # t0 end of track
+4D 54 72 6B 00 00 00 1A                                     # MTrk 1, length 26
+00 FF 03 05 50 69 61 6E 6F                                  # t0 name "Piano"
+00 C0 00                                                    # t0 program 0 ch 0
+87 40 90 3C 5A                                              # t960 note-on 60 vel 90 (960 = 7*128+64)
+83 60 80 3C 40                                              # t1440 note-off 60 (480 = 3*128+96)
+00 FF 2F 00                                                 # t1440 end of track

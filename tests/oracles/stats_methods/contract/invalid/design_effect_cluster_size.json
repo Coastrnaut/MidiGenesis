@@ -1,0 +1,14 @@
+{
+ "method": "design_effect",
+ "expect_exit": 5,
+ "expect_field": "cluster_size",
+ "cases": [
+  {
+   "name": "cluster_size_zero",
+   "args": {
+    "cluster_size": 0,
+    "icc": 0.2
+   }
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+governance.r6_test_honesty
+governance.r7_corpus_single_reader
+governance.r8_capability_catalog
+governance.r8_capability_catalog_selftest
+governance.r8_source_paths
+governance.r8_test_paths
+governance.r8_test_paths_selftest

@@ -52,8 +52,8 @@ function(mg_apply_flags target)
             set_property(TARGET ${target} APPEND PROPERTY STATIC_LIBRARY_OPTIONS /Brepro)
         endif()
     else()
-        # MG-983 (Round 7 L1, determinism criteria): GCC and Clang compile every target without fused multiply-add
-        # contraction, so seeded floating-point results (and the notes made from them) round as on MSVC /fp:precise.
+        # MG-983 (L1, determinism criteria): GCC and Clang compile every target without fused multiply-add
+        # contraction, so seeded floating-point results (and the notes made from them) are rounded as on MSVC /fp:precise.
         # No fast-math, -Ofast or host-specific code generation anywhere (CTest governance.r7_fp_flags).
         target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -ffp-contract=off)
         # C46a-2: lets build provenance report fpMode "precise" for this mode (binary64 without contraction).
@@ -64,6 +64,45 @@ function(mg_apply_flags target)
         if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
             target_compile_options(${target} PRIVATE -Wno-missing-field-initializers)
         endif()
+        if(MIDIGENESIS_WARNINGS_AS_ERRORS)
+            target_compile_options(${target} PRIVATE -Werror)
+        endif()
+    endif()
+    # BEGIN MG-1012 repro block (F27-B, FB-013). Opt-in, default OFF: a default build is byte-identical to one
+    # without this block. When ON, the source and binary roots are trimmed from strings the compiler embeds, so two
+    # clean builds of one commit in different folders can give a byte-equal release manifest (cmake/repro_manifest.cmake,
+    # the manual windows-ci repro job). /d1trimfile is undocumented; the post-window localisation confirms it on the
+    # installed MSVC. Only path flags here: optimisation, floating-point and warning flags are never changed.
+    if(MIDIGENESIS_REPRODUCIBLE_PATHS)
+        file(TO_NATIVE_PATH "${CMAKE_SOURCE_DIR}" _mg_src_root)
+        file(TO_NATIVE_PATH "${CMAKE_BINARY_DIR}" _mg_bin_root)
+        if(MSVC)
+            target_compile_options(${target} PRIVATE "/d1trimfile:${_mg_src_root}" "/d1trimfile:${_mg_bin_root}")
+            get_target_property(_mg_type ${target} TYPE)
+            if(_mg_type STREQUAL "EXECUTABLE" OR _mg_type STREQUAL "SHARED_LIBRARY" OR _mg_type STREQUAL "MODULE_LIBRARY")
+                # only where debug information is linked: the CodeView record then names the PDB file without its folder
+                target_link_options(${target} PRIVATE "$<$<CONFIG:Debug,RelWithDebInfo>:/PDBALTPATH:%_PDB%>")
+            endif()
+        else()
+            # the binary root lies under the source root, so its more specific map comes last
+            target_compile_options(${target} PRIVATE "-ffile-prefix-map=${CMAKE_SOURCE_DIR}=."
+                                                     "-ffile-prefix-map=${CMAKE_BINARY_DIR}=build")
+        endif()
+    endif()
+    # END MG-1012 repro block
+endfunction()
+
+# MG-1013 (F27-C): the project warning level, and warnings as errors when
+# MIDIGENESIS_WARNINGS_AS_ERRORS is ON, for targets that must not take the product's other flags or definitions: the
+# independent oracle programs (cmake/MidiGenesisOracles.cmake). Warning options only; mg_apply_flags is unchanged.
+function(mg_apply_warning_flags target)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4)
+        if(MIDIGENESIS_WARNINGS_AS_ERRORS)
+            target_compile_options(${target} PRIVATE /WX)
+        endif()
+    else()
+        target_compile_options(${target} PRIVATE -Wall -Wextra)
         if(MIDIGENESIS_WARNINGS_AS_ERRORS)
             target_compile_options(${target} PRIVATE -Werror)
         endif()

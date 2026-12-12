@@ -1,4 +1,4 @@
-# mg_add_repo_tool_check: register a repository check that reads the output of a program built here (MG-845, R6-269).
+# mg_add_repo_tool_check: register a repository check that reads the output of a program built here (MG-845).
 #
 #   mg_add_repo_tool_check(NAME <ctest name> CHECK <subcommand> TOOL <program or $<TARGET_FILE:...>>
 #                          [TOOL_ARGS <arg> ...] [ARGS <arg> ...] [ADD_REVISION] [ADD_DATE]

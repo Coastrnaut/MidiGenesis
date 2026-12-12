@@ -1,0 +1,15 @@
+# MG-1083d caller proof for tests/r6/process/planted.py at 57cc4bb89 (git grep over tracked files)
+# search 1 (path): git grep -n 'process/planted\.py'
+# search 2 (import): git grep -nE '^[[:space:]]*(import planted\b|from planted import)'
+# search 3 (module by name in Python sys.path users): git grep -nE 'planted\.(Repo|ENV|ROOT|SCRIPTS)\b' -- '*.py'
+# kinds: comment, data-row, allowance, historical (docs/specs records), import, command
+docs/lab/engineering/rounds/round8/round8-inventory-draft.md:210	historical
+specs/652-mg-652-process-tooling-pre-merge-freshness-ledger-lint/plan.md:187	historical
+specs/652-mg-652-process-tooling-pre-merge-freshness-ledger-lint/tasks.md:12	historical
+specs/969-mg-969-convert-cli-checks/evidence/registration-plan.md:398	historical
+tests/governance/r8/family_d.tsv:95	data-row
+tests/governance/r8/python_census.tsv:230	data-row
+tests/r6/process/ledger_lint.cmake:4	comment
+tests/r6/process/planted.cmake:3	comment
+tools/repo_check/checks/no_python_tooling.cpp:165	allowance
+# import hits: 0; module-attribute hits outside the file: 0; command hits: 0 (no add_test, execute_process or python command line names the file; every path hit above is classified)

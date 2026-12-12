@@ -1,4 +1,4 @@
-# Packs the recorded inputs of the fixture-fed entry tests (MG-976..982, Round 7) into one archive per entry, and
+# Packs the recorded inputs of the fixture-fed entry tests (MG-976..982) into one archive per entry, and
 # writes the archive list tests/r6/recorded-archives.json (owner 2026-12-09, "Repack before the gate").
 #
 #   cmake [-DROOT=<repo root>] [-DENTRIES=e01;e03;...] -P cmake/pack_recorded.cmake

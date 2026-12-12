@@ -1,0 +1,1 @@
+refused: data byte with high bit set at offset 25 (track 0, status 0x90)

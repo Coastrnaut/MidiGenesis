@@ -122,4 +122,16 @@ std::vector<std::string> otherProcessExeNames() {
     return names;
 }
 
+
+// MG-1151: start time of a live process from proc_pidinfo PROC_PIDTBSDINFO (seconds and microseconds).
+std::optional<std::string> processStartTime(long long pid) {
+    if (pid <= 0) return std::nullopt;
+    struct proc_bsdinfo info {};
+    if (proc_pidinfo(static_cast<int>(pid), PROC_PIDTBSDINFO, 0, &info, sizeof info) != static_cast<int>(sizeof info))
+        return std::nullopt;
+    constexpr unsigned kZombie = 5;  // SZOMB in <sys/proc.h>
+    if (info.pbi_status == kZombie) return std::nullopt;
+    return std::to_string(info.pbi_start_tvsec) + "." + std::to_string(info.pbi_start_tvusec);
+}
+
 }  // namespace mg::platform

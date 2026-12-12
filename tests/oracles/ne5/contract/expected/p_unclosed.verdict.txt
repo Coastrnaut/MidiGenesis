@@ -1,0 +1,3 @@
+exit=5
+verdict=fail
+failure=unclosed_note Piano 480 0 64

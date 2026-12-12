@@ -1,0 +1,2 @@
+DEFECT duplicate-id AUDIT-00001
+test audit: 1 defects

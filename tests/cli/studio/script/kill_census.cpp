@@ -7,7 +7,10 @@
 //   1 reference atomic run (also counts the statements of the final commit's write transaction);
 //   5 atomic runs killed after line 1..5; 2 atomic runs killed at 2 seeded statements (and phases) of the commit
 //   transaction; 2 atomic runs with a failing line planted at 2 seeded positions; 1 per-line run killed after line 3.
-// Every run starts from a fresh import of the song. After each run the workspace is reopened: SQLite integrity and the
+// Every run starts from a copy of the song's template folder (MG-1200: the song is imported once into template-NN, and
+// the first copy is checked against one fresh import: same main content, clean reopen; else "main-NN copy differs
+// from import"). `--songs A-B` (1-based, inclusive, default 1-24) runs a slice: the four census tests run 1-6, 7-12,
+// 13-18 and 19-24; the per-line sensitivity check applies to each slice. After each run the workspace is reopened: SQLite integrity and the
 // revision graph (content re-hashed) must be clean, every version present before the run must still be there, and for
 // every atomic run main's content must be either the start (none) or the reference commit (every change). An atomic run
 // killed while main is still at the start is rerun to completion and must commit the reference content (identical
@@ -141,6 +144,15 @@ bool importInto(const std::string& dir, const std::string& song) {
     return importLegacy(svc.value(), read.value(), std::nullopt, Actor::user()).ok();
 }
 
+// MG-1200: a copy of the template folder instead of a fresh import (the folder holds the SQLite store only; nothing
+// has it open between runs).
+bool copyTemplate(const std::string& tmpl, const std::string& dir) {
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    fs::copy(tmpl, dir, fs::copy_options::recursive, ec);
+    return !ec;
+}
+
 struct State {
     bool opened = false;
     std::string mainContent;
@@ -186,27 +198,40 @@ struct Counts {
         perLineRuns = 0, partial = 0, integrityErrors = 0, lostVersions = 0;
 } g_counts;
 
-int parent(const std::string& root, const std::string& work) {
+int parent(const std::string& root, const std::string& work, int first, int last) {
     const fs::path songs = fs::path(root) / "tests/fixtures/r6/main/songs";
     const fs::path census = fs::path(root) / "tests/cli/studio/script/census";
     std::error_code ec;
     fs::create_directories(work, ec);
     g_report.open(fs::path(work) / "r6_studio_script_kill_census.txt", std::ios::binary);
     g_report << "MG-697 cli.r6_studio_script_kill_census (TerminateProcess kills; process-kill evidence only)\n";
-    for (int n = 1; n <= 24; ++n) {
+    g_report << "songs " << first << "-" << last << "\n";
+    for (int n = first; n <= last; ++n) {
         char nn[8];
         std::snprintf(nn, sizeof(nn), "%02d", n);
         const std::string song = (songs / (std::string("main-") + nn + ".mgl")).string();
         const std::string script = (census / (std::string("main-") + nn + ".jsonl")).string();
         const std::string dir = (fs::path(work) / (std::string("song-") + nn)).string();
+        const std::string tmpl = (fs::path(work) / (std::string("template-") + nn)).string();
         std::mt19937_64 rng(20261203ull + static_cast<unsigned>(n));
         auto label = [&](const std::string& s) { return std::string("main-") + nn + " " + s; };
 
-        // Reference run.
-        if (!importInto(dir, song)) {
+        // Template: one import; its first copy must equal one fresh import (main content, clean reopen).
+        if (!importInto(tmpl, song) || !importInto(dir, song)) {
             fail(label("import"));
             continue;
         }
+        const State fresh = inspect(dir);
+        if (!copyTemplate(tmpl, dir)) {
+            fail(label("template copy"));
+            continue;
+        }
+        if (const State copied = inspect(dir); !copied.problems.empty() || !fresh.problems.empty() ||
+                                               copied.mainContent != fresh.mainContent || copied.mainContent.empty()) {
+            fail(label("copy differs from import"));
+            continue;
+        }
+        // Reference run.
         const State start = inspect(dir);
         Child ref = spawn({"r6_studio_script_kill_census", "child", dir, script, "atomic", "count"}, census.string());
         const State after = inspect(dir);
@@ -220,7 +245,7 @@ int parent(const std::string& root, const std::string& work) {
 
         // One run: fresh import, child, inspect, all-or-nothing, rerun when nothing landed.
         auto runCase = [&](const std::string& name, const std::string& scriptFile, const std::string& mode, const std::string& kill, bool planted) {
-            if (!importInto(dir, song)) return fail(label(name + ": import"));
+            if (!copyTemplate(tmpl, dir)) return fail(label(name + ": template copy"));
             const State before = inspect(dir);
             Child c = spawn({"r6_studio_script_kill_census", "child", dir, scriptFile, mode, kill}, census.string());
             const State s = inspect(dir);
@@ -319,9 +344,16 @@ int parent(const std::string& root, const std::string& work) {
 MG_TEST_MAIN_ARGS(r6_studio_script_kill_census, int argc, char** argv) {
     QCoreApplication app(argc, argv);  // the SQLite store (Qt SQL) needs an application object
     if (argc >= 6 && std::string(argv[1]) == "child") return child(argv[2], argv[3], argv[4], argv[5]);
-    if (argc < 3) {
-        std::printf("usage: r6_studio_script_kill_census <repo root> <work dir>\n");
+    int first = 1, last = 24;
+    if (argc >= 5 && std::string(argv[3]) == "--songs") {
+        const std::string r = argv[4];
+        const auto dash = r.find('-');
+        first = std::atoi(r.substr(0, dash).c_str());
+        last = dash == std::string::npos ? first : std::atoi(r.substr(dash + 1).c_str());
+    }
+    if (argc < 3 || first < 1 || last > 24 || first > last) {
+        std::printf("usage: r6_studio_script_kill_census <repo root> <work dir> [--songs A-B]\n");
         return 2;
     }
-    return parent(argv[1], argv[2]);
+    return parent(argv[1], argv[2], first, last);
 }

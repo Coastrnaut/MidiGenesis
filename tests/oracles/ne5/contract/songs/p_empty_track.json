@@ -1,0 +1,3 @@
+{"schema": "ne5-song-v1", "song_id": "p_empty_track", "smf": "../mid/f01_basic.mid", "division": 480,
+ "windows": [{"id": "w01", "start_tick": 0, "end_tick": 1920}, {"id": "w02", "start_tick": 1920, "end_tick": 3840}],
+ "role_map": {"Piano": "harmony", "Bass": "bass", "Strings": "pad"}}

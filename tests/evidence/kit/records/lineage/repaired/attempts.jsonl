@@ -1,0 +1,2 @@
+{"attempt_id":"rep-a1","reason":"lock refusal","refusal_code":"ws.service.locked","replicate":0,"retry_of":"","status":"refused","unit":"u9"}
+{"attempt_id":"rep-a2","reason":"","refusal_code":"","replicate":0,"retry_of":"rep-a1","status":"ok","unit":"u9"}

@@ -13,13 +13,13 @@
 #include <regex>
 #include <set>
 
-#include "checks/r6_278_util.h"
+#include "checks/register_util.h"
 
 namespace mg::repo_check {
 namespace {
 
-using r274::startsWith;
-using r278::Ordered;
+using notetext::startsWith;
+using regutil::Ordered;
 
 const char* kSourcesRel = "docs/lab/engineering/research";
 const char* kReviewRel = "docs/lab/engineering/rounds/round3/research/research-review.md";
@@ -41,14 +41,14 @@ std::string normUrl(const std::string& u0) {
     static const std::regex scheme(R"(^https?://)", std::regex::icase), www(R"(^www\.)", std::regex::icase);
     u = std::regex_replace(u, scheme, "", std::regex_constants::format_first_only);
     u = std::regex_replace(u, www, "", std::regex_constants::format_first_only);
-    return py::lowerAscii(r274::rstripChars(u, "/"));
+    return py::lowerAscii(notetext::rstripChars(u, "/"));
 }
 
 // sections(): '## ' heading -> lines up to the next heading, in first-insertion order (a repeated heading keeps its
 // first position and its last body, like dict assignment).
 using Sections = std::vector<std::pair<std::string, std::vector<std::string>>>;
 Sections sections(const std::string& text) {
-    const auto lines = r274::splitNl(r274::replaceAll(text, "\r\n", "\n"));
+    const auto lines = notetext::splitNl(notetext::replaceAll(text, "\r\n", "\n"));
     static const std::regex head(R"(^## (.+?)\s*$)");
     std::vector<std::pair<std::size_t, std::string>> heads;
     for (std::size_t i = 0; i < lines.size(); ++i) {
@@ -90,7 +90,7 @@ std::vector<std::vector<std::string>> table(const std::vector<std::string>& line
     for (const auto& ln : lines) {
         if (startsWith(ln, "|")) {
             started = true;
-            rows.push_back(r274::cells(ln));
+            rows.push_back(notetext::cells(ln));
         } else if (started) {
             break;
         }
@@ -109,7 +109,7 @@ std::optional<std::vector<std::vector<std::string>>> planUrls(const std::string&
     for (const auto& [k, body] : sec)
         if (startsWith(k, "3.")) {
             std::vector<std::vector<std::string>> out;
-            for (const auto& r : table(body)) out.push_back(r274::findall(urlRe(), r[0]));
+            for (const auto& r : table(body)) out.push_back(notetext::findall(urlRe(), r[0]));
             return out;
         }
     return std::nullopt;
@@ -139,7 +139,7 @@ Result check(const py::Value& data, const std::string& review, const std::string
             for (const auto& s : list->items()) {
                 if (!s.isObj()) continue;
                 const py::Value* id = s.find("id");
-                if (!(id && id->isStr() && r278::matchDollar(sid4, id->str()))) continue;
+                if (!(id && id->isStr() && regutil::matchDollar(sid4, id->str()))) continue;
                 if (std::stoll(id->str().substr(1)) >= 300) r3[id->str()] = &s;
             }
     std::map<std::string, const py::Value*> sorted;
@@ -154,7 +154,7 @@ Result check(const py::Value& data, const std::string& review, const std::string
         for (const char* f : {"url", "access_date", "locator", "verification_level", "limitations"})
             if (!textField(*s, f)) errs.push_back("ERROR fields: " + k + "." + f + " missing or empty");
         const py::Value* ad = s->find("access_date");
-        if (ad && ad->isStr() && !r278::matchDollar(dateRe, ad->str()))
+        if (ad && ad->isStr() && !regutil::matchDollar(dateRe, ad->str()))
             errs.push_back("ERROR fields: " + k + ".access_date not YYYY-MM-DD");
     }
     if (verified.size() < kMinVerified)
@@ -215,8 +215,8 @@ Result check(const py::Value& data, const std::string& review, const std::string
     }
     for (const auto& r : table(section(sec, "URL equivalences"))) {
         if (r.size() < 3) continue;
-        auto u = r274::findall(urlRe(), r[0]);
-        if (u.empty()) u.push_back(r274::stripChars(r[0], "<>` "));
+        auto u = notetext::findall(urlRe(), r[0]);
+        if (u.empty()) u.push_back(notetext::stripChars(r[0], "<>` "));
         const std::string& sid = r[1];
         if (!r3.contains(sid)) errs.push_back("ERROR plan-source: equivalence for " + u[0] + " points at unknown " + sid);
         else if (r[2].empty()) errs.push_back("ERROR plan-source: equivalence for " + u[0] + " has no reason");
@@ -242,7 +242,7 @@ Result check(const py::Value& data, const std::string& review, const std::string
         if (r.empty() || !startsWith(r[0], "D-")) continue;
         const std::string& did = r[0];
         std::smatch m;
-        if (!std::regex_search(did, m, decRe) || !r278::matchDollar(decRe, did)) {
+        if (!std::regex_search(did, m, decRe) || !regutil::matchDollar(decRe, did)) {
             errs.push_back("ERROR decision: bad id '" + did + "'");
             continue;
         }
@@ -255,18 +255,18 @@ Result check(const py::Value& data, const std::string& review, const std::string
         }
         const std::string &stmt = r[1], &src = r[2], &hyp = r[3], &own = r[4];
         std::vector<std::string> sids;
-        for (const auto& x : r274::findall(sidRe, src)) sids.push_back("S" + x);
+        for (const auto& x : notetext::findall(sidRe, src)) sids.push_back("S" + x);
         if (stmt.empty()) errs.push_back("ERROR decision: " + did + " empty decision");
         if (sids.empty()) errs.push_back("ERROR decision: " + did + " has no source");
         for (const auto& x : sids)
             if (!r3.contains(x)) errs.push_back("ERROR decision: " + did + " cites " + x + ", not a Round 3 source");
         if (py::cpLen(hyp) < 15) errs.push_back("ERROR decision: " + did + " test hypothesis missing");
         std::vector<long long> owners;
-        for (const auto& x : r274::findall(mgRe, own)) owners.push_back(std::stoll(x));
+        for (const auto& x : notetext::findall(mgRe, own)) owners.push_back(std::stoll(x));
         if (owners.empty()) errs.push_back("ERROR decision: " + did + " has no owning feature");
         for (long long o : owners)
             if (!(302 <= o && o <= 581))
-                errs.push_back("ERROR decision: " + did + " owner MG-" + r278::pad3(o) + " outside MG-302..MG-581");
+                errs.push_back("ERROR decision: " + did + " owner MG-" + regutil::pad3(o) + " outside MG-302..MG-581");
     }
     for (const char* s : {"3", "4", "5", "6"})
         if (!secs.count(s)) errs.push_back(std::string("ERROR decision: no decision for plan section ") + s);
@@ -320,9 +320,9 @@ std::optional<Inputs> load(const fs::path& sources, const fs::path& review, cons
     auto s = sreg::loadRegister(sources, err);
     if (!s) return std::nullopt;
     in.sources = std::move(*s);
-    auto r = r274::readUtf8(review, err);
+    auto r = notetext::readUtf8(review, err);
     if (!r) return std::nullopt;
-    auto p = r274::readUtf8(plan, err);
+    auto p = notetext::readUtf8(plan, err);
     if (!p) return std::nullopt;
     in.review = std::move(*r);
     in.plan = std::move(*p);
@@ -354,12 +354,12 @@ std::vector<Case> cases(const Inputs& base) {
     auto reviewEdit = [&](std::string name, std::string rule, const std::string& old, const std::string& neu) {
         Inputs in = base;
         const bool ok = base.review.find(old) != std::string::npos;
-        in.review = r274::replaceFirst(base.review, old, neu);
+        in.review = notetext::replaceFirst(base.review, old, neu);
         c.push_back({std::move(name), std::move(rule), std::move(in), ok});
     };
     auto dropRows = [&](std::string name, std::string rule, const std::vector<std::string>& prefixes) {
         Inputs in = base;
-        const auto lines = r274::splitNl(base.review);
+        const auto lines = notetext::splitNl(base.review);
         std::vector<std::string> kept;
         for (const auto& ln : lines) {
             bool drop = false;
@@ -367,7 +367,7 @@ std::vector<Case> cases(const Inputs& base) {
             if (!drop) kept.push_back(ln);
         }
         const bool ok = kept.size() < lines.size();
-        in.review = r274::join(kept, "\n");
+        in.review = notetext::join(kept, "\n");
         c.push_back({std::move(name), std::move(rule), std::move(in), ok});
     };
     mutSources("limit missing", "fields", [](py::Value& d) { (*round3(d)[0])["limitations"] = py::Value::string(""); });
@@ -427,10 +427,10 @@ std::optional<Inputs> loadReal(const fs::path& root, std::string* err) {
 }
 
 void writeCase(const fs::path& dir, const Inputs& in) {
-    r274::writeFile(dir, "sources.json", py::dumps(in.sources, 2, false));
-    r274::writeFile(dir, "research-review.md", in.review);
-    r274::writeFile(dir, "plan.md", in.plan);
-    r274::writeFile(dir, "args.json",
+    notetext::writeFile(dir, "sources.json", py::dumps(in.sources, 2, false));
+    notetext::writeFile(dir, "research-review.md", in.review);
+    notetext::writeFile(dir, "plan.md", in.plan);
+    notetext::writeFile(dir, "args.json",
                     R"(["--sources", "{case}/sources.json", "--review", "{case}/research-review.md", "--plan", "{case}/plan.md"])"
                     "\n");
 }
@@ -445,10 +445,10 @@ int plant(const Context& ctx, const fs::path& out) {
     writeCase(out / "clean_copy", *base);
     int n = 1;
     for (const auto& c : cases(*base)) {
-        writeCase(out / r274::caseDir(c.name), c.in);
+        writeCase(out / notetext::caseDir(c.name), c.in);
         ++n;
     }
-    r274::writeFile(out / "missing_review", "args.json",
+    notetext::writeFile(out / "missing_review", "args.json",
                     R"(["--review", "{case}/nope.md"])"
                     "\n");
     std::cout << "research review plant: " << (n + 1) << " cases written\n";
@@ -456,9 +456,9 @@ int plant(const Context& ctx, const fs::path& out) {
 }
 
 int run(const Context& ctx) {
-    if (auto out = r274::option(ctx.args, "--plant")) return plant(ctx, pathFromUtf8(*out));
+    if (auto out = notetext::option(ctx.args, "--plant")) return plant(ctx, pathFromUtf8(*out));
     auto opt = [&](const char* name, const char* rel) {
-        const auto v = r274::option(ctx.args, name);
+        const auto v = notetext::option(ctx.args, name);
         return v ? pathFromUtf8(*v) : ctx.root / pathFromUtf8(rel);
     };
     std::string err;

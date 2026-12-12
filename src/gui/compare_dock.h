@@ -9,10 +9,14 @@
 // controller (owner candidate_audition), so the song, an instrument preview and the A/B sides never play at once (both
 // sides are stored versions, so they cannot go stale while shown). Panels are created when their tab is shown with a
 // song workspace open (WorkspacePanelHost); nothing here writes the song or contacts a provider.
+// MG-1073: "Side A" chooses the base version (default) or another stored candidate of the same task as side A; both
+// side labels state which version each side is. The status adds "same notes as candidate <short hash>" when the opened
+// candidate has the same notes as an earlier candidate of its task and base version (MG-1072 key).
 #include <QString>
 #include <QWidget>
 #include <functional>
 
+class QComboBox;
 class QLabel;
 class QPushButton;
 class QTabWidget;
@@ -47,6 +51,11 @@ public:
     // statusText() when the candidate or its base cannot be read (nothing changes then).
     bool openCandidate(const QString& recordHash);
     QString currentCandidate() const { return current_; }
+    // MG-1073: side A = the base version ("") or another stored candidate (record hash) of the opened candidate's task.
+    // False with the reason in statusText() when nothing is opened or the candidate is not of the same task.
+    bool setSideA(const QString& recordHashOrEmpty);
+    QString sideA() const { return sideA_; }
+    QString sideLabelText() const;  // "A = base version, B = candidate <hash>" (also on the A/B page)
     QString statusText() const;
 
 signals:
@@ -63,6 +72,9 @@ private:
     QPushButton* decisions_ = nullptr;
     QLabel* status_ = nullptr;
     QString current_;
+    QString sideA_;  // "" = base version
+    QComboBox* sideAChoice_ = nullptr;
+    void fillSideAChoices();
 };
 
 }  // namespace mg::gui

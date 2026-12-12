@@ -1,0 +1,11 @@
+# MG-1035 R8F25-AC04 (governance.r8_e07_mutation_groups, 2026-12-10T07:58:28Z)
+Output:
+-- e07 mutation case e07-base (group e07-base): cases identical,lost-reported,unreported,no-export-command,snapshot-crash,duration-only,recorded-corpus: retained
+-- e07 mutation case settings-inv-1 (group settings): cases identical,lost-reported,unreported,no-export-command,snapshot-crash,duration-only,recorded-corpus: retained
+-- e07 mutation case identical-inv-1 (group identical): cases identical,lost-reported,unreported,no-export-command,snapshot-crash,duration-only,recorded-corpus: retained
+-- e07 mutation case planted-inv-1 (group planted): cases identical,lost-reported,unreported,no-export-command,snapshot-crash,duration-only,recorded-corpus: retained
+-- e07 mutation case planted-inv-2 (group planted): cases identical,lost-reported,unreported,no-export-command,snapshot-crash,duration-only,recorded-corpus: retained
+-- e07 mutation case recorded-inv-1 (group recorded): cases identical,lost-reported,unreported,no-export-command,snapshot-crash,duration-only,recorded-corpus: retained
+-- e07 mutation case e07-dry-base (group e07-dry-base): cases identical,lost-reported,unreported,no-export-command,snapshot-crash,duration-only,recorded-corpus: retained
+-- e07 mutation case dry-inv-1 (group dry): cases identical,lost-reported,unreported,no-export-command,snapshot-crash,duration-only,recorded-corpus: retained
+-- e07 mutation groups: OK 7 groups, 8 cases

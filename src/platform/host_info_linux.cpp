@@ -154,4 +154,22 @@ std::vector<std::string> otherProcessExeNames() {
     return names;
 }
 
+
+// MG-1151: start time of a live process from /proc/<pid>/stat field 22 (clock ticks since boot), as a decimal string.
+std::optional<std::string> processStartTime(long long pid) {
+    if (pid <= 0) return std::nullopt;
+    std::ifstream in("/proc/" + std::to_string(pid) + "/stat");
+    std::string text;
+    if (!in || !std::getline(in, text)) return std::nullopt;
+    const auto close = text.rfind(')');  // the command name may hold spaces and parentheses
+    if (close == std::string::npos) return std::nullopt;
+    std::istringstream rest(text.substr(close + 1));
+    std::string field;
+    for (int i = 3; i <= 22; ++i) {  // field 3 (state) is the first after the name
+        if (!(rest >> field)) return std::nullopt;
+        if (i == 3 && field == "Z") return std::nullopt;  // a zombie is not alive
+    }
+    return field;
+}
+
 }  // namespace mg::platform

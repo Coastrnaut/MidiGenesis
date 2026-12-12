@@ -1,0 +1,7 @@
+{"features": [
+  {"id": "MG-1100", "state": "pass", "predecessors": []},
+  {"id": "MG-1101", "state": "pending", "predecessors": ["MG-1100"]},
+  {"id": "MG-1204", "state": "pending", "predecessors": ["MG-1101"]},
+  {"id": "MG-1205", "state": "pending", "predecessors": [], "scope": "Later-id ordering (kept out of the Dependency line): MG-1206. Files: x."},
+  {"id": "MG-1206", "state": "in_progress", "predecessors": ["MG-1100"]}
+]}

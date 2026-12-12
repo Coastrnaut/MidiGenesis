@@ -8,6 +8,9 @@ tolerances), and the oracle pins under tests/r6/stats/r7/pins must still equal s
 
 Usage: python -I test_stats_parity.py --core-tests <mg_core_tests executable> [--studio-core <midigenesis_studio_core>]"""
 import argparse
+import contextlib
+import copy
+import io
 import json
 import math
 import os
@@ -164,20 +167,30 @@ def stats_call(exe, cmd, a):
 def r7_checks(exe):
     """MG-898: `studio stats describe` equals the stats.py constants, method ids and tolerances; pins equal stats.py."""
     bad, n = [], 0
-    make_pins = [sys.executable, "-I", str(ROOT / "tests" / "r6" / "stats" / "r7" / "make_pins.py")]
-    pins = subprocess.run(make_pins, capture_output=True, text=True, timeout=600)
-    if pins.returncode != 0:
-        bad.append("pins: " + (pins.stdout + pins.stderr).strip())
-    for line in pins.stdout.splitlines():  # chore C42: another math runtime is said aloud, never hidden
+    # The three make_pins runs share this process, so its power table (about 15 s of simulation) is computed once
+    # instead of three times; on loaded CI runners the three subprocesses took this test past its timeout.
+    sys.path.insert(0, str(ROOT / "tests" / "r6" / "stats" / "r7"))
+    import make_pins  # noqa: E402  (imports only stats.py)
+
+    def run_make_pins(*argv):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = make_pins.main(list(argv))
+        return code, out.getvalue()
+
+    code, text = run_make_pins()
+    if code != 0:
+        bad.append("pins: " + text.strip())
+    for line in text.splitlines():  # chore C42: another math runtime is said aloud, never hidden
         if line.startswith("CRT differs from pins:"):
             print(line)
     # chore C42 planted cases: a forged runtime takes the cross-runtime path; the comparator's own planted cases.
-    forged = subprocess.run(make_pins + ["--crt", "ucrtbase 0.0.0.0"], capture_output=True, text=True, timeout=600)
-    if forged.returncode != 0 or "CRT differs from pins: ucrtbase 0.0.0.0 vs " not in forged.stdout:
-        bad.append("pins: a forged runtime did not take the cross-runtime path: " + (forged.stdout + forged.stderr).strip())
-    selftest = subprocess.run(make_pins + ["--self-test"], capture_output=True, text=True, timeout=600)
-    if selftest.returncode != 0:
-        bad.append("pins: " + (selftest.stdout + selftest.stderr).strip())
+    code, text = run_make_pins("--crt", "ucrtbase 0.0.0.0")
+    if code != 0 or "CRT differs from pins: ucrtbase 0.0.0.0 vs " not in text:
+        bad.append("pins: a forged runtime did not take the cross-runtime path: " + text.strip())
+    code, text = run_make_pins("--self-test")
+    if code != 0:
+        bad.append("pins: " + text.strip())
     n += 3
     code, env = studio(exe, "stats", "describe")
     res = env.get("result") or {}
@@ -369,7 +382,8 @@ def proportion_expected(a):
         m["p"] = m[pick]
         tot = pa + pb + pc + pd
         r.update(form="paired", a=pa, b=pb, c=pc, d=pd, mcnemar=m,
-                 risk_difference=S.paired_risk_difference(pa, pb, pc, pd, level),
+                 risk_difference=(S.paired_risk_difference_m10 if a.get("newcombe_method") == 10
+                                  else S.paired_risk_difference)(pa, pb, pc, pd, level),
                  odds_ratio=S.mcnemar_odds_ratio(pb, pc, level), p=m["p"], estimable=tot > 0,
                  reason=None if tot > 0 else "no pairs")
     else:
@@ -413,6 +427,12 @@ def proportion_cases():
         ("synthetic/paired_c0", {"a": 4, "b": 5, "c": 0, "d": 3, "level": 0.9, "alternative": "greater"}),
         ("synthetic/paired_empty", {"a": 0, "b": 0, "c": 0, "d": 0}),
         ("synthetic/paired_large", {"a": 900, "b": 260, "c": 205, "d": 1100}),
+        # MG-1129: Newcombe paired method 10 on the rulings-36 tables (Table III) and T1 at 90%; 8 equals the default
+        ("synthetic/paired_m8_explicit", {"a": 20, "b": 12, "c": 2, "d": 16, "newcombe_method": 8}),
+        *[(f"newcombe_m10/{t}", {"a": t[0], "b": t[1], "c": t[2], "d": t[3], "newcombe_method": 10})
+          for t in ((20, 12, 2, 16), (35, 14, 0, 1), (1, 98, 0, 1), (27, 0, 0, 27), (54, 0, 0, 0), (0, 30, 0, 0),
+                    (2, 97, 1, 0), (0, 0, 0, 0))],
+        ("newcombe_m10/t1_90", {"a": 34, "b": 20, "c": 1, "d": 5, "level": 0.9, "newcombe_method": 10}),
         ("synthetic/independent", {"k1": 12, "n1": 20, "k2": 5, "n2": 20}),
         ("synthetic/independent_empty_arm", {"k1": 0, "n1": 0, "k2": 3, "n2": 9, "alternative": "less"}),
         ("synthetic/independent_large", {"k1": 1300, "n1": 4000, "k2": 1180, "n2": 4100, "level": 0.99}),
@@ -439,6 +459,13 @@ def proportion_checks(exe):
         code, env = studio(exe, "stats", "proportion", "--params", json.dumps({"k": 10, "n": 1100}))
         if code != 1 or (env.get("error") or {}).get("code") != "studio.stats.oracle_error":
             bad.append(f"binomial overflow at n = 1100: exit {code}, expected 1 studio.stats.oracle_error")
+    # MG-1129: newcombe_method is 8 or 10 and belongs to the paired form
+    for refused in ({"newcombe_method": 9}, {"newcombe_method": "10"}, {"newcombe_method": 10.5}, {"k": 3, "n": 9}):
+        params = {"a": 1, "b": 2, "c": 3, "d": 4, "newcombe_method": 10} if "k" not in refused else {"newcombe_method": 10}
+        params.update(refused)
+        code, env = studio(exe, "stats", "proportion", "--params", json.dumps(params))
+        if code != 2 or "newcombe_method" not in json.dumps(env.get("error")):
+            bad.append(f"newcombe_method refusal {params}: exit {code} {env.get('error')}")
     a = {"k1": 12, "n1": 20, "k2": 5, "n2": 20}
     code, env = studio(exe, "stats", "proportion", "--params", json.dumps(a))
     planted, caught = proportion_expected(a), []
@@ -929,7 +956,7 @@ def multiverse_checks(exe):
 PORTED = ("_wilcoxon_critical", "power_wilcoxon", "power_sign", "power_mcnemar", "power_tost", "power_binomial_less",
           "binomial_mde", "wilson_halfwidth", "newcombe_halfwidth", "spearman_halfwidth", "retrodesign", "design_effect",
           "effective_n", "n_for_power", "size_entry", "freeze_problem", "validate_multiverse", "specification_curve",
-          "curve_svg")
+          "curve_svg", "paired_risk_difference_m10")
 TRACE = set()
 
 
@@ -941,6 +968,25 @@ def trace_stats():
         return traced
     for name in set(S.VALIDATED_METHODS.values()) | set(PORTED):
         setattr(S, name, wrap(name, getattr(S, name)))
+
+
+def memoize_power_simulations():
+    """stats.power_wilcoxon and power_sign are seeded simulations (random.Random(seed) when no rng is passed), so equal
+    arguments give equal results. The power cases, their n and MDE searches and the make_pins power table repeat about a
+    third of these calls; each distinct call now runs once and every caller gets its own copy of the result."""
+    def memo(fn):
+        cache = {}
+
+        def cached(*args, **kw):
+            if kw.get("rng") is not None:
+                return fn(*args, **kw)
+            key = repr((args, sorted(kw.items())))
+            if key not in cache:
+                cache[key] = fn(*args, **kw)
+            return copy.deepcopy(cache[key])
+        return cached
+    for name in ("power_wilcoxon", "power_sign"):
+        setattr(S, name, memo(getattr(S, name)))
 
 
 def coverage_report(called):
@@ -1013,6 +1059,7 @@ def main():
     failures += [f"published {b}" for b in pub_bad]
     r7_note = ""
     if a.studio_core:
+        memoize_power_simulations()
         trace_stats()
         r7_bad, r7_n = r7_checks(a.studio_core)
         p_bad, p_n = paired_checks(a.studio_core)

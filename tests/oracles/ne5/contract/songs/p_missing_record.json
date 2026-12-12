@@ -1,0 +1,2 @@
+{"schema": "ne5-song-v1", "song_id": "p_missing_record", "smf": "../mid/f01_basic.mid", "division": 480,
+ "role_map": {"Piano": "harmony", "Bass": "bass"}}

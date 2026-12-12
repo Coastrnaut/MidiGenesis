@@ -1,0 +1,24 @@
+{
+ "method": "mcnemar_odds_ratio",
+ "planted_field": "b7_c2.high",
+ "cases": [
+  {
+   "name": "b7_c2",
+   "args": {
+    "b": 7,
+    "c": 2
+   },
+   "expect": {
+    "estimate": 3.5,
+    "low": 0.6664067802078136,
+    "high": 34.6
+   },
+   "tol": {
+    "estimate": "rel:1e-12",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12"
+   },
+   "working": "Clopper-Pearson of 7 of 9 at 0.95 by bisection on exact binomial tails at 60 digits: pL = 0.39991..., pU = 0.97188...; limits pL/(1-pL), pU/(1-pU)"
+  }
+ ]
+}

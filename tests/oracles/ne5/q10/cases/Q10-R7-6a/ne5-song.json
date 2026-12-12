@@ -1,0 +1,22 @@
+{
+ "schema": "ne5-song-v1",
+ "song_id": "Q10-R7-6a",
+ "smf": "song.mid",
+ "division": 480,
+ "windows": [
+  {
+   "id": "w1",
+   "start_tick": 0,
+   "end_tick": 1920
+  },
+  {
+   "id": "w2",
+   "start_tick": 1920,
+   "end_tick": 3840
+  }
+ ],
+ "role_map": {
+  "Melody": "melody",
+  "Bass": "bass"
+ }
+}

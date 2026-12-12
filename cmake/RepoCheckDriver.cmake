@@ -1,4 +1,4 @@
-# CTest driver for mg_add_repo_check (MG-836, R6-260); run as `cmake -P`.
+# CTest driver for mg_add_repo_check (MG-836); run as `cmake -P`.
 # Inputs: MG_RC_EXE, MG_RC_CHECK, MG_RC_ROOT, MG_RC_LIST (empty: no file list), MG_RC_GIT, MG_RC_ARGC and MG_RC_ARG0..N (one argument each).
 # The repository file list comes from git (tracked plus untracked files that are not ignored), so the C++ program
 # starts no process. Portable: execute_process only; no cmd or powershell.
@@ -28,6 +28,15 @@ endif()
 execute_process(
     COMMAND "${MG_RC_EXE}" ${MG_RC_CHECK} --root "${MG_RC_ROOT}" ${files_args} ${check_args}
     RESULT_VARIABLE rc)
+# MG-1142: exit 77 is the check's "not run" (no evidence on this machine); it is passed through so a registration with
+# SKIP_RETURN_CODE 77 shows as Not Run, never Passed. CMake older than 3.29 cannot exit with a chosen code from script
+# mode: the test then fails (a failure, never a pass). Any other non-zero exit fails as before.
+if(rc EQUAL 77)
+    if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.29)
+        cmake_language(EXIT 77)
+    endif()
+    message(FATAL_ERROR "mg_repo_check ${MG_RC_CHECK} exited with 77 (not run); CMake ${CMAKE_VERSION} cannot pass exit 77 through (needs 3.29)")
+endif()
 if(NOT rc EQUAL 0)
     message(FATAL_ERROR "mg_repo_check ${MG_RC_CHECK} exited with ${rc}")
 endif()

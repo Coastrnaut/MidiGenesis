@@ -1,0 +1,22 @@
+{
+  "build": {
+    "applied_patches": [],
+    "manifest_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "source_sha": "0123456789abcdef0123456789abcdef01234567",
+    "source_tree_hash": "@TREE@"
+  },
+  "host": {
+    "os": "windows",
+    "record_host": true,
+    "toolchain": "MSVC 19.44",
+    "wsl": false
+  },
+  "input_manifest_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+  "input_set": "tests/fixtures/r6/dev",
+  "inputs_present": true,
+  "leg_id": "W",
+  "log_path": "logs/W.log",
+  "log_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+  "ran": true,
+  "schema": "mg.reproduce_leg_input/1"
+}

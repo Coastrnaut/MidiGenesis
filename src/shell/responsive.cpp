@@ -183,13 +183,18 @@ const std::vector<std::string_view>& headerCriticalControls() {
 std::vector<std::string_view> criticalControls(Workspace w) {
     std::vector<std::string_view> out = headerCriticalControls();
     switch (w) {
-        case Workspace::Compose: out.insert(out.end(), {"simplePrompt", "simpleCreate"}); break;
+        case Workspace::Compose: out.insert(out.end(), {"simplePrompt", "simpleCreate", "developImport", "developAccompany"}); break;
         case Workspace::Edit: out.insert(out.end(), {"editViews", "layeredPianoRoll"}); break;
         case Workspace::Arrange: out.insert(out.end(), {"arrangementTimelineView"}); break;
         case Workspace::Analyze: out.insert(out.end(), {"reviewScroll"}); break;  // MG-596 x MG-600: the Review hub (it scrolls)
         case Workspace::History: out.insert(out.end(), {"reviewScroll"}); break;  // the hub History section (its views scroll)
     }
     return out;
+}
+
+std::vector<StateCriticalControl> stateCriticalControls(Workspace w) {
+    if (w != Workspace::Compose) return {};
+    return {{"simpleExportMidi", "song_created"}, {"developLockHook", "idea_imported"}, {"developAccept", "proposal_pending"}};
 }
 
 }  // namespace mg::shell

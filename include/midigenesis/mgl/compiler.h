@@ -44,6 +44,9 @@ struct CompileOptions {
     // docs/lab/engineering/rounds/round6/contracts/engine-families.md). Declared (and no option) leaves every output
     // byte-identical to the output before MG-897; THEME and PHRASE cells are never changed.
     gen::EngineFamily engineFamily = gen::EngineFamily::Declared;
+    // MG-1071: announce (warning mgl.compile.development_fold) each THEME statement whose DEVELOPMENT folded pitches by
+    // octaves into 0..127. Off (and no option) leaves the diagnostics byte-identical; notes are never changed.
+    bool developmentFoldDiagnostics = false;
 };
 
 // Chore C19 (E44 census): one ENGINE cell whose realising engine failed in its section (the MG-636 fallback wrote it).

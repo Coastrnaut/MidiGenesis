@@ -1,0 +1,8 @@
+# MG-1148 planted p_unclosed: format 0, "Piano", division 480; note 64 at t480 has no note-off before end of track.
+4D 54 68 64 00 00 00 06 00 00 00 01 01 E0                   # MThd format 0, 1 track, division 480
+4D 54 72 6B 00 00 00 1B                                     # MTrk 0, length 27
+00 FF 03 05 50 69 61 6E 6F                                  # d0 t0 name "Piano"
+00 90 3C 64                                                 # d0 t0 note-on ch0 60 vel 100
+83 60 80 3C 40                                              # d480 t480 note-off ch0 60
+00 90 40 64                                                 # d0 t480 note-on ch0 64 vel 100 (never closed)
+83 60 FF 2F 00                                              # d480 t960 end of track

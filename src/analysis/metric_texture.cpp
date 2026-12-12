@@ -14,6 +14,7 @@
 #include <set>
 
 #include "metric_families.h"
+#include "midigenesis/core/call_guard.h"
 
 namespace mg::analysis {
 
@@ -117,6 +118,8 @@ std::vector<MetricSpec> textureSpecs() {
 }
 
 std::vector<MetricValue> computeTextureMetrics(const Composition& c) {
+    if (core::guardMetricFamily("texture")) return {};  // MG-1146: a denied family is never computed in a GEN tool call
+
     std::vector<MetricValue> out;
     const auto specs = textureSpecs();
 

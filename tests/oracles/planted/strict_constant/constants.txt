@@ -1,0 +1,1 @@
+# Planted case: intentionally empty allow-list (MG-1047)

@@ -167,6 +167,7 @@ R cmdRoleRun(Invocation& inv) {
     ai::ToolLoopOptions opts;
     opts.maxIterations = maxTurns;
     opts.correlationId = "studio-role-run";
+    opts.finalTurnWithoutTools = true;  // MG-1101 (lead decision): studio role tasks answer once without tools at the limit
     const ai::ToolLoopResult loop = ai::runToolLoop(*provider.provider, req, tools.value(), opts);  // one loop, never re-run
 
     if (inv.params["events"].asBool(false) && inv.err)
@@ -180,6 +181,16 @@ R cmdRoleRun(Invocation& inv) {
             line["note"] = e.note.substr(0, 200);
             *inv.err << line.dump() << "\n";
         }
+    if (inv.params["events"].asBool(false) && inv.err && loop.limitReached) {
+        // MG-1101: the tools-withheld final turn at the limit.
+        static const char* kFinal[] = {"none", "answered", "invalid", "refused", "not_sent"};
+        Json line = Json::object();
+        line["event"] = "final_turn";
+        line["iteration"] = Json(static_cast<std::int64_t>(loop.iterations));
+        line["outcome"] = kFinal[static_cast<int>(loop.finalTurn)];
+        line["reason"] = loop.finalTurnReason;
+        *inv.err << line.dump() << "\n";
+    }
 
     Json proposals = Json::array();
     for (const auto& s : run.proposals) {

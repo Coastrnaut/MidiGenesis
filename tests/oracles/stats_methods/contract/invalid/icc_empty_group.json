@@ -1,0 +1,19 @@
+{
+ "method": "icc_oneway",
+ "expect_exit": 5,
+ "expect_field": "groups[1]",
+ "cases": [
+  {
+   "name": "empty_group",
+   "args": {
+    "groups": [
+     [
+      1.0,
+      2.0
+     ],
+     []
+    ]
+   }
+  }
+ ]
+}

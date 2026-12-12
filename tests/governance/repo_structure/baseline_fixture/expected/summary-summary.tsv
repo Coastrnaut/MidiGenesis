@@ -1,0 +1,6 @@
+# schema mg.timing_summary/1
+side	host_id	preset	configuration	jobs	kind	step	count	median	min	max	raw
+all	a1b2c3d4e5f60718	timing-ninja-release	Release	8	clean	clean-build	3	310.000	300.000	320.000	300.000;320.000;310.000
+all	a1b2c3d4e5f60718	timing-ninja-release	Release	8	edit	edit	1	10.000	10.000	10.000	10.000
+all	a1b2c3d4e5f60718	timing-ninja-release	Release	8	list	ctest-list	1	4.000	4.000	4.000	4.000
+all	a1b2c3d4e5f60718	timing-ninja-release	Release	8	warm	warm-rebuild	5	101.000	98.000	104.000	100.000;104.000;98.000;102.000;101.000

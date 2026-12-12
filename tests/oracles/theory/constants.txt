@@ -1,0 +1,2 @@
+# Cited constants allowed in this strict oracle folder (guard rule (b)): <literal> | <citation> | <reason>
+# (none: the theory oracle uses no 8+ digit literal)

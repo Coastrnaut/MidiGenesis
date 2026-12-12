@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- planted CTest JUnit result (MG-1009 fixture), not a real run -->
+<testsuite name="planted" tests="6" failures="1" disabled="1" skipped="1" hostname="" time="0">
+  <testcase name="midi.read" classname="midi.read" time="0.1" status="run"><system-out/></testcase>
+  <testcase name="midi.write" classname="midi.write" time="0.1" status="fail"><failure message="Failed"/></testcase>
+  <testcase name="gen.melody" classname="gen.melody" time="0.1" status="run"><system-out/></testcase>
+  <testcase name="gen.bass" classname="gen.bass" time="0.0" status="notrun"><skipped message="Not Run"/></testcase>
+  <testcase name="gen.disabled" classname="gen.disabled" time="0.0" status="disabled"><skipped message="Disabled"/></testcase>
+  <testcase name="gov.docs" classname="gov.docs" time="0.2" status="run"><system-out/></testcase>
+</testsuite>

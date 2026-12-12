@@ -161,20 +161,40 @@ std::vector<std::string> strings(const Json& a) {
     return v;
 }
 
-void diff(const Json& want, const Json& got, const std::string& path, int& n) {
+// MG-1108: a recorded engine version change (docs/lab/engineering/benchmarks/engine-version-changes.json) names each
+// baseline value it moves with its committed (old) and regenerated (new) value; such a value is reported as CHANGED
+// with its change id, not as a difference. Anything else that moves is still a DIFF. The frozen file is never edited.
+struct Recorded { std::string id, oldDump, newDump; };
+std::map<std::string, Recorded> recordedChanges(const std::string& repo) {
+    std::map<std::string, Recorded> out;
+    auto t = readText(repo + "/docs/lab/engineering/benchmarks/engine-version-changes.json");
+    if (!t) return out;
+    auto j = Json::parse(t.value());
+    if (!j) return out;
+    for (const auto& c : j.value()["changes"].asArray())
+        for (const auto& [path, v] : c["round1_baseline"].asObject()) out[path] = {c["id"].asString(), v["old"].dump(), v["new"].dump()};
+    return out;
+}
+
+void diff(const Json& want, const Json& got, const std::string& path, int& n, int& recorded, const std::map<std::string, Recorded>& rec) {
     if (want.dump() == got.dump()) return;
     if (want.isObject() && got.isObject()) {
         std::set<std::string> keys;
         for (auto& [k, v] : want.asObject()) keys.insert(k);
         for (auto& [k, v] : got.asObject()) keys.insert(k);
-        for (auto& k : keys) diff(want[k], got[k], path.empty() ? k : path + "." + k, n);
+        for (auto& k : keys) diff(want[k], got[k], path.empty() ? k : path + "." + k, n, recorded, rec);
         return;
     }
     if (want.isArray() && got.isArray() && want.asArray().size() == got.asArray().size()) {
-        for (std::size_t i = 0; i < want.asArray().size(); ++i) diff(want.asArray()[i], got.asArray()[i], path + "[" + std::to_string(i) + "]", n);
+        for (std::size_t i = 0; i < want.asArray().size(); ++i) diff(want.asArray()[i], got.asArray()[i], path + "[" + std::to_string(i) + "]", n, recorded, rec);
         return;
     }
-    std::printf("DIFF %s\n", path.c_str());
+    if (auto it = rec.find(path); it != rec.end() && it->second.oldDump == want.dump() && it->second.newDump == got.dump()) {
+        std::printf("CHANGED %s (%s)\n", path.c_str(), it->second.id.c_str());
+        ++recorded;
+        return;
+    }
+    std::printf("DIFF %s: committed %s, now %s\n", path.c_str(), want.dump().c_str(), got.dump().c_str());
     ++n;
 }
 }  // namespace
@@ -207,10 +227,12 @@ MG_TEST_MAIN_ARGS(baseline_tool, int argc, char** argv) {
         auto want = Json::parse(cur.value());
         if (!want) { std::fprintf(stderr, "bad baseline json\n"); return 2; }
         auto got = build(strings(want.value()["preset_ids"]), strings(want.value()["metric_ids"]), strings(want.value()["strategy_ids"]));
-        int n = 0;
-        diff(want.value(), got, "", n);
+        int n = 0, recorded = 0;
+        diff(want.value(), got, "", n, recorded, recordedChanges(repo));
         if (n) { std::printf("%d baseline value(s) changed\n", n); return 1; }
-        std::printf("round-1 baseline unchanged (%zu songs + reference, %zu strategies)\n", got["songs"].asArray().size(), got["strategies"].asArray().size());
+        if (recorded) std::printf("%d value(s) moved by recorded engine version changes\n", recorded);
+        std::printf("round-1 baseline unchanged%s (%zu songs + reference, %zu strategies)\n", recorded ? " apart from the recorded changes" : "",
+                    got["songs"].asArray().size(), got["strategies"].asArray().size());
         return 0;
     }
     std::fprintf(stderr, "unknown mode\n");

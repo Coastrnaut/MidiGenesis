@@ -1,0 +1,38 @@
+MG-1049 T020-T022 rerun, 2026-12-10, slot-8 (after the MG-1048 guard commit; S18 order kept): ctest -R "^(oracle\.|governance\.oracle_independence$|core\.r6_theory_voice_checkers)" -j 4 --timeout 900 through the test token
+ 1/36 Test #1314: cli.generate ...................................   Passed    0.05 sec
+ 2/36 Test  #321: cli.av_package .................................   Passed    0.66 sec
+ 3/36 Test  #326: cli.midi_export ................................   Passed    0.51 sec
+ 4/36 Test  #515: test_production_midi ...........................   Passed    0.22 sec
+ 5/36 Test  #548: test_visual ....................................   Passed    1.65 sec
+ 6/36 Test  #404: test_export ....................................   Passed    2.46 sec
+ 7/36 Test #1326: cli.export .....................................   Passed    2.92 sec
+ 8/36 Test #2124: oracle.smf_contract ............................   Passed    1.43 sec
+ 9/36 Test #2129: oracle.validity_statistics .....................   Passed    2.31 sec
+10/36 Test #2128: oracle.study_statistics ........................   Passed    2.23 sec
+11/36 Test #1818: oracle.cli_bundle ..............................   Passed    0.72 sec
+12/36 Test  #331: oracle.production_midi_negative ................   Passed    0.38 sec
+13/36 Test #2130: oracle.song_fit ................................   Passed    1.52 sec
+14/36 Test #2126: oracle.metric_calibration ......................   Passed    0.28 sec
+15/36 Test #2127: oracle.multiobjective_ranking ..................   Passed    0.15 sec
+16/36 Test #2133: oracle.stats_methods_contract ..................   Passed    0.84 sec
+17/36 Test #2134: oracle.stats_bootstrap_mc ......................   Passed    0.38 sec
+18/36 Test #2120: governance.oracle_independence .................   Passed    0.55 sec
+19/36 Test #1312: oracle.export_bundle ...........................   Passed    0.16 sec
+20/36 Test #1820: oracle.visual_av ...............................   Passed    0.17 sec
+21/36 Test  #322: oracle.visual_feed_alignment ...................   Passed    0.16 sec
+22/36 Test #1821: oracle.visual_av_delayed .......................   Passed    0.05 sec
+23/36 Test #1313: oracle.production_midi_fixture .................   Passed    0.07 sec
+24/36 Test  #330: oracle.production_midi .........................   Passed    0.09 sec
+25/36 Test #1819: oracle.visual_fixture ..........................   Passed    0.06 sec
+26/36 Test  #332: oracle.smf_reader_selftest .....................   Passed    0.04 sec
+27/36 Test  #333: oracle.tempo_map ...............................   Passed    0.02 sec
+28/36 Test #2132: oracle.rng_reference ...........................   Passed    0.01 sec
+29/36 Test #2137: oracle.theory_entry_boundary ...................   Passed    0.09 sec
+30/36 Test #2138: oracle.theory_entry_boundary_planted_exit5 .....   Passed    0.05 sec
+31/36 Test #2139: oracle.theory_entry_boundary_planted_badjson ...   Passed    0.07 sec
+32/36 Test #2122: oracle.metric_families .........................   Passed    5.92 sec
+33/36 Test #2135: oracle.theory_contract .........................   Passed    1.11 sec
+34/36 Test #2141: core.r6_theory_voice_checkers ..................   Passed    9.56 sec
+35/36 Test #2140: oracle.lock_contract ...........................   Passed    7.33 sec
+36/36 Test #2136: oracle.theory_parity ...........................   Passed  257.18 sec
+100% tests passed out of 36

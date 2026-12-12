@@ -1,0 +1,14 @@
+{
+ "method": "wilson_halfwidth",
+ "expect_exit": 5,
+ "expect_field": "p",
+ "cases": [
+  {
+   "name": "p_above_one",
+   "args": {
+    "n": 10,
+    "p": 1.5
+   }
+  }
+ ]
+}

@@ -1,0 +1,155 @@
+{
+ "method": "sign_test",
+ "cases": [
+  {
+   "name": "mixed_with_zero",
+   "args": {
+    "diffs": [
+     1,
+     -2,
+     3,
+     4,
+     0
+    ]
+   },
+   "expect": {
+    "n": 4,
+    "positive": 3,
+    "negative": 1,
+    "zeros": 1,
+    "p_greater": 0.3125,
+    "p_less": 0.9375,
+    "p_two_sided": 0.625
+   },
+   "tol": {
+    "n": "exact",
+    "positive": "exact",
+    "negative": "exact",
+    "zeros": "exact",
+    "p_greater": "exact",
+    "p_less": "exact",
+    "p_two_sided": "exact"
+   },
+   "working": "3 positive, 1 negative, 1 zeros dropped; n = 4; P(X >= 3) = 5/2^4, P(X <= 3) = 15/2^4 for X ~ Bin(4, 1/2) by binomial coefficients; two-sided = min(2 x smaller, 1)",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "all_positive",
+   "args": {
+    "diffs": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "expect": {
+    "n": 6,
+    "positive": 6,
+    "negative": 0,
+    "zeros": 0,
+    "p_greater": 0.015625,
+    "p_less": 1.0,
+    "p_two_sided": 0.03125
+   },
+   "tol": {
+    "n": "exact",
+    "positive": "exact",
+    "negative": "exact",
+    "zeros": "exact",
+    "p_greater": "exact",
+    "p_less": "exact",
+    "p_two_sided": "exact"
+   },
+   "working": "6 positive, 0 negative, 0 zeros dropped; n = 6; P(X >= 6) = 1/2^6, P(X <= 6) = 64/2^6 for X ~ Bin(6, 1/2) by binomial coefficients; two-sided = min(2 x smaller, 1)",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "one_positive",
+   "args": {
+    "diffs": [
+     -1,
+     -1,
+     2
+    ]
+   },
+   "expect": {
+    "n": 3,
+    "positive": 1,
+    "negative": 2,
+    "zeros": 0,
+    "p_greater": 0.875,
+    "p_less": 0.5,
+    "p_two_sided": 1.0
+   },
+   "tol": {
+    "n": "exact",
+    "positive": "exact",
+    "negative": "exact",
+    "zeros": "exact",
+    "p_greater": "exact",
+    "p_less": "exact",
+    "p_two_sided": "exact"
+   },
+   "working": "1 positive, 2 negative, 0 zeros dropped; n = 3; P(X >= 1) = 7/2^3, P(X <= 1) = 4/2^3 for X ~ Bin(3, 1/2) by binomial coefficients; two-sided = min(2 x smaller, 1)",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "all_zero",
+   "args": {
+    "diffs": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "n": 0,
+    "positive": 0,
+    "negative": 0,
+    "zeros": 2,
+    "p_greater": 1.0,
+    "p_less": 1.0,
+    "p_two_sided": 1.0
+   },
+   "tol": {
+    "n": "exact",
+    "positive": "exact",
+    "negative": "exact",
+    "zeros": "exact",
+    "p_greater": "exact",
+    "p_less": "exact",
+    "p_two_sided": "exact"
+   },
+   "working": "0 positive, 0 negative, 2 zeros dropped; n = 0; P(X >= 0) = 1/2^0, P(X <= 0) = 1/2^0 for X ~ Bin(0, 1/2) by binomial coefficients; two-sided = min(2 x smaller, 1)",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "empty",
+   "args": {
+    "diffs": []
+   },
+   "expect": {
+    "n": 0,
+    "positive": 0,
+    "negative": 0,
+    "zeros": 0,
+    "p_greater": 1.0,
+    "p_less": 1.0,
+    "p_two_sided": 1.0
+   },
+   "tol": {
+    "n": "exact",
+    "positive": "exact",
+    "negative": "exact",
+    "zeros": "exact",
+    "p_greater": "exact",
+    "p_less": "exact",
+    "p_two_sided": "exact"
+   },
+   "working": "0 positive, 0 negative, 0 zeros dropped; n = 0; P(X >= 0) = 1/2^0, P(X <= 0) = 1/2^0 for X ~ Bin(0, 1/2) by binomial coefficients; two-sided = min(2 x smaller, 1)",
+   "published_anchor": "not reached"
+  }
+ ]
+}

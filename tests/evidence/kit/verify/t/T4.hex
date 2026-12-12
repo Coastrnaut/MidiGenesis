@@ -1,0 +1,15 @@
+# MG-1045 planted SMF T4: pitch 64 on@0, on@100, off@200, off@300 with 0x80 offs (FIFO)
+# hex bytes; '#' starts a comment; built by mg_kit_hex2bin at test time (never by product code)
+4d 54 68 64 00 00 00 06 00 01 00 02 01 e0   # MThd format 1, 2 tracks, division 480
+# track 0
+4d 54 72 6b 00 00 00 14   # MTrk, 20 bytes
+00 ff 51 03 07 a1 20                     # @0 tempo 500000 us/qn
+00 ff 58 04 04 02 18 08                  # @0 time signature 4/4
+83 60 ff 2f 00                           # @480 end of track
+# track 1
+4d 54 72 6b 00 00 00 15   # MTrk, 21 bytes
+00 90 40 64                              # @0 note on ch0 key 64 vel 100
+64 90 40 64                              # @100 note on ch0 key 64 vel 100
+64 80 40 40                              # @200 note off ch0 key 64
+64 80 40 40                              # @300 note off ch0 key 64
+81 34 ff 2f 00                           # @480 end of track

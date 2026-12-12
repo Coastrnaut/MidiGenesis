@@ -114,4 +114,45 @@ inline bool pathExists(const fs::path& p) {
 
 inline std::string rootText(const std::optional<std::string>& r) { return r ? *r : std::string("(none)"); }
 
+// MG-1200: the journal reference fixture (governance.r6_journal_reference, FIXTURES_SETUP r6_journal_reference) writes
+// <dir>/template/root (the planted three-entry root), <dir>/labels.txt (one kill point label per line, reference order),
+// <dir>/root.txt (the reference content root) and <dir>/kpt005.txt (`pass` or `fail: <message>`, KPT-005's verdict;
+// the fixture test itself fails on `fail`). The kill-point shards and governance.r6_journal_atomic read it with
+// `--fixture <dir>` and adopt a copy of the template instead of planting and running their own reference.
+struct Fixture {
+    bool ok = false;
+    std::string error;
+    fs::path templateRoot;
+    Reference ref;  // labels and root from the fixture; folder empty
+    std::string kpt005;
+};
+
+inline Fixture readFixture(const fs::path& dir) {
+    Fixture f;
+    f.templateRoot = dir / "template" / "root";
+    std::error_code ec;
+    for (const char* name : {"labels.txt", "root.txt", "kpt005.txt"})
+        if (!fs::is_regular_file(dir / name, ec)) {
+            f.error = "fixture " + dir.generic_string() + " lacks " + name + " (governance.r6_journal_reference must run first)";
+            return f;
+        }
+    if (!fs::is_directory(f.templateRoot, ec)) {
+        f.error = "fixture lacks the template root " + f.templateRoot.generic_string();
+        return f;
+    }
+    for (const auto& l : lines(hb::readText(dir / "labels.txt")))
+        if (!l.empty()) f.ref.labels.push_back(l);
+    const auto rootLines = lines(hb::readText(dir / "root.txt"));
+    if (!rootLines.empty() && !rootLines[0].empty()) f.ref.root = rootLines[0];
+    const auto v = lines(hb::readText(dir / "kpt005.txt"));
+    f.kpt005 = v.empty() ? std::string() : v[0];
+    if (f.ref.labels.empty() || !f.ref.root) {
+        f.error = "fixture labels.txt or root.txt is empty";
+        return f;
+    }
+    f.ref.ok = true;
+    f.ok = true;
+    return f;
+}
+
 }  // namespace journal

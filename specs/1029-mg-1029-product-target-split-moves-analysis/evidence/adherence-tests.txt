@@ -1,0 +1,27 @@
+# MG-1029 T023: tests and evidence entries calling the split functions (ctest -N names matching adherence|attribute|brief, plus the E02/E57 entries), after the brief_adherence split
+ 1/24 Test #1663: evidence.r7_oracle_e39 .................... Passed 0.48 sec
+ 2/24 Test #1611: evidence.r7_oracle_e02 .................... Passed 0.51 sec
+ 3/24 Test #1591: evidence.r7_oracle_runner ................. Passed 0.94 sec
+ 4/24 Test #1617: evidence.r7_oracle_wave2 .................. Passed 0.97 sec
+ 5/24 Test #1444: cli.r6_brief_robustness ................... Passed 16.52 sec
+ 6/24 Test #2079: cli.r7_lab_attributes ..................... Passed 17.62 sec
+ 7/24 Test #945: research.r6_e57_dry_run ................... Passed 7.12 sec
+ 8/24 Test #1413: cli.r6_studio_adherence ................... Passed 0.80 sec
+ 9/24 Test #2047: cli.adherence ............................. Passed 0.45 sec
+10/24 Test #838: governance.r6_brief_robustness_selftest ... Passed 0.30 sec
+11/24 Test #528: test_structure_adherence .................. Passed 0.06 sec
+12/24 Test #2069: core.r6_adherence_planted ................. Passed 0.03 sec
+13/24 Test #2070: mcp.r6_evaluate_adherence ................. Passed 0.06 sec
+14/24 Test #2046: core.brief_adherence ...................... Passed 0.05 sec
+15/24 Test #2004: core.composer_brief ....................... Passed 0.02 sec
+16/24 Test #99: core.r6_plan_brief_conflict ............... Passed 0.02 sec
+17/24 Test #100: core.r6_plan_brief_scripted_approval ...... Passed 0.02 sec
+18/24 Test #2078: core.r7_lab_attributes .................... Passed 0.02 sec
+19/24 Test #930: research.r6_e02_dry_run ................... Passed 15.37 sec
+20/24 Test #944: research.r6_e57 ........................... Passed 33.43 sec
+21/24 Test #929: research.r6_e02 ........................... Passed 80.31 sec
+22/24 Test #1612: research.r7_equiv_e02 ..................... Passed 94.05 sec
+23/24 Test #1620: research.r7_equiv_e57 ..................... Passed 54.78 sec
+24/24 Test #644: test_brief_panel .......................... Passed 1.22 sec
+100% tests passed out of 24
+# MG-1009 repeatable baseline with the split build: 5 cases, song file and event hashes equal to baseline-before (baseline-split/record.tsv; the build lines differ: new source commit and binary)

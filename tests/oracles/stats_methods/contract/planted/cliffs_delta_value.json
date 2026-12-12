@@ -1,0 +1,35 @@
+{
+ "method": "cliffs_delta",
+ "planted_field": "groups_0.delta",
+ "cases": [
+  {
+   "name": "groups_0",
+   "args": {
+    "high": [
+     3,
+     5,
+     7,
+     9
+    ],
+    "low": [
+     1,
+     4,
+     5,
+     6,
+     2
+    ]
+   },
+   "expect": {
+    "delta": 0.56,
+    "n_high": 4,
+    "n_low": 5
+   },
+   "tol": {
+    "delta": "rel:1e-12",
+    "n_high": "exact",
+    "n_low": "exact"
+   },
+   "working": "(15 - 4) / 20 = 11/20"
+  }
+ ]
+}

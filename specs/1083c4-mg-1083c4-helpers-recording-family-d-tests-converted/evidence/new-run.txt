@@ -1,0 +1,7 @@
+# T001/T007 side by side (slot-5 30f03f25f, 2026-12-10 16:31:51 EST)
+old: python -I tests/r6/r7/test_recording_step.py --midigenesis --studio-core --evidence (full mode)
+r7_recording_step: OK (5 refusals, 2 call-log cases, baseline 3b357b5b3 identical apart from the chore C37 secondary.cells addition)
+new: ctest -R ^research\.r7_recording_step$ (mg_core_tests r7_recording_harness; residual --run part)
+1043: r7_recording_step: OK (5 refusals, 2 call-log cases, baseline 3b357b5b3 identical apart from the chore C37 secondary.cells addition)
+The following tests passed:
+100% tests passed out of 1

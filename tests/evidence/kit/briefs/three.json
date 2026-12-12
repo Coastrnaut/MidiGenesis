@@ -1,0 +1,8 @@
+{
+  "schema": "mg.kit.briefs/1",
+  "briefs": [
+    {"id": "dev-brief-1", "text": "Synthetic dev brief one: a calm eight-bar line in D minor.", "base_notes": [[62, 0, 480], [65, 480, 480], [69, 960, 960]]},
+    {"id": "dev-brief-2", "text": "Synthetic dev brief two: a busier line.", "base_notes": "planted: not a list (null_base fails here)"},
+    {"id": "dev-brief-3", "text": "Synthetic dev brief three: no base song.", "base_notes": []}
+  ]
+}

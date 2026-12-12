@@ -13,7 +13,6 @@ namespace mg::repo_check::shot {
 std::string sha256Hex(std::string_view bytes);
 // SHA-256 of a file's bytes; nullopt when it cannot be read.
 std::optional<std::string> sha256File(const std::filesystem::path& p);
-std::uint32_t crc32(std::string_view bytes);
 // The 6x4 RGB image of screenshot_inventory.py tiny_png(seed): every pixel differs by seed and position.
 std::string tinyPng(int seed, int w = 6, int h = 4);
 

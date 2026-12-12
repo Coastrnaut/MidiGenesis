@@ -1,0 +1,5 @@
+# MG-1037 R8F11-AC05: delta of five bytes; the fifth byte is at file offset 26.
+4D 54 68 64 00 00 00 06 00 01 00 01 01 E0
+4D 54 72 6B 00 00 00 0C                                     # length 12, body starts at [22]
+81 81 81 81 01                                              # [22..26] five-byte VLQ
+90 3C 64 00 FF 2F 00

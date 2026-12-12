@@ -1,0 +1,19 @@
+# MG-1036 path map for cmake/test_select.cmake (specs/1036-mg-1036-dependency-aware-test-selection). Reviewed rows only.
+# A changed path that matches no row and that no test names in its command, environment or working directory runs
+# the full gate tier, so this map can stay small: leave a path out rather than guess. `full` rows document the paths
+# that always run the full gate. Selectors: test:<regex on the test name>, label:<regex on a label>, full.
+# Columns are separated by one TAB. A non-full row must match at least one registered test (test-select --check-map).
+pattern	selector	note
+CMakeLists.txt	full	the top-level build description changes every target and test registration
+**/CMakeLists.txt	full	a registration or target change needs a configure; the listing would be stale
+CMakePresets.json	full	presets change the configured build and the test filters
+cmake/**	full	build modules, flags and drivers (including this map and the selection script)
+include/**	full	public headers reach most translation units
+src/**	full	product code; C++ narrowing waits for the dependency graph (MG-1006) to be trusted for selection
+tools/**	full	tool code is linked into many test commands (mg_evidence is in every test's environment)
+tests/repo_check/**	full	batch registration files are included at configure time
+.github/**	full	CI workflows; the CI policy checks and three-platform signal
+docs/**	test:^(docs|governance|research|evidence)\.	prose is read only by docs, governance and the research/evidence registry checks
+specs/**	test:^governance\.	spec folders are read by the governance checks (frozen specs, checklists, ledger links)
+.autonomy/**	test:^(governance|docs|release)\.	the ledger and checkpoints are read by governance, docs and release-readiness checks
+tests/governance/repo_structure/**	test:^governance\.r8_	governance drivers and planted fixtures of the repository structure checks, used only by governance.r8_* tests

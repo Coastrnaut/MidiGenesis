@@ -185,7 +185,25 @@ MG_TEST_MAIN_ARGS(compare_tool, int argc, char** argv) {
         auto set = mg::bench::loadPromptSet(prompts, rep.value().promptSha256, mg::bench::PromptMode::Development);
         if (!set) { std::fprintf(stderr, "%s: %s\n", set.error().code.c_str(), set.error().message.c_str()); return 1; }
         // regenerate sample cells exactly: first, middle and last prompt, every arm, first seed
-        int regenerated = 0, mismatches = 0;
+        // MG-1108: cells moved by a recorded engine version change (engine-version-changes.json) are accepted only when
+        // the committed cell equals the recorded old hash and the regenerated cell equals the recorded new cell; the
+        // committed report is never edited.
+        mg::Json changes = mg::Json::object();
+        {
+            std::string ct;
+            if (readFile(repo / "docs" / "lab" / "engineering" / "benchmarks" / "engine-version-changes.json", ct))
+                if (auto cj = mg::Json::parse(ct)) changes = cj.value();
+        }
+        auto cellJson = [](const mg::bench::Cell& c) {
+            mg::Json o = mg::Json::object();
+            mg::Json out = mg::Json::object();
+            for (const auto& [k, v] : c.outcomes) out[k] = v ? mg::Json(*v) : mg::Json();
+            o["midi_sha256"] = c.midiSha256;
+            o["outcomes"] = out;
+            o["evaluations"] = c.evaluations;
+            return o;
+        };
+        int regenerated = 0, mismatches = 0, recordedCells = 0;
         const auto& ps = set.value().prompts;
         const std::size_t picks[] = {0, ps.size() / 2, ps.size() - 1};
         for (std::size_t pi : picks) {
@@ -198,14 +216,27 @@ MG_TEST_MAIN_ARGS(compare_tool, int argc, char** argv) {
                     if (c.arm == arm && c.promptId == ps[pi].id && c.seed == seed) {
                         ++regenerated;
                         if (c.midiSha256 != fresh.midiSha256 || c.outcomes != fresh.outcomes || c.evaluations != fresh.evaluations) {
+                            std::string id;
+                            for (const auto& ch : changes["changes"].asArray())
+                                for (const auto& rc : ch["comparative_cells"].asArray())
+                                    if (rc["arm"].asString() == arm && rc["prompt"].asString() == ps[pi].id && rc["seed"].asInt() == static_cast<std::int64_t>(seed) &&
+                                        rc["old_midi_sha256"].asString() == c.midiSha256 && rc["new"].dump() == cellJson(fresh).dump())
+                                        id = ch["id"].asString();
+                            if (!id.empty()) {
+                                ++recordedCells;
+                                std::printf("CHANGED cell %s %s %llu (%s)\n", arm.c_str(), ps[pi].id.c_str(), static_cast<unsigned long long>(seed), id.c_str());
+                                continue;
+                            }
                             ++mismatches;
-                            std::fprintf(stderr, "MISMATCH cell %s %s %llu\n", arm.c_str(), ps[pi].id.c_str(), static_cast<unsigned long long>(seed));
+                            std::fprintf(stderr, "MISMATCH cell %s %s %llu: committed %s, now %s\n", arm.c_str(), ps[pi].id.c_str(),
+                                         static_cast<unsigned long long>(seed), c.midiSha256.c_str(), cellJson(fresh).dump().c_str());
                         }
                     }
             }
         }
         std::printf("comparative report: %zu cells, comparisons recomputed, %d cells regenerated, %d mismatches\n", rep.value().cells.size(), regenerated,
                     mismatches);
+        if (recordedCells) std::printf("%d cell(s) moved by recorded engine version changes\n", recordedCells);
         return mismatches || regenerated == 0 ? 1 : 0;
     }
     return usage();

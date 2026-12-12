@@ -1,5 +1,5 @@
 # Round 3 Studio 2.0 shell (MG-392..MG-396). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and
-# run in every preset including core-only; the Qt shell tests live in tests/gui (globbed) and are marked serial here.
+# run in every preset including core-only; the Qt shell tests live in tests/gui (globbed) and take RESOURCE_LOCK qt-offscreen here (MG-1197).
 
 # MG-392: shared presentation model and command dispatcher (five-view revision oracle, refusal table, log bound).
 mg_test_program(mg_core_tests shell_presentation_check core_standalone/shell_presentation_check.cpp)
@@ -84,6 +84,12 @@ target_link_libraries(shell_responsive_check PRIVATE mg_core)
 mg_apply_flags(shell_responsive_check)
 add_test(NAME core.shell_responsive COMMAND mg_core_tests shell_responsive_check)
 set_tests_properties(core.shell_responsive PROPERTIES PASS_REGULAR_EXPRESSION "shell_responsive_check: OK" TIMEOUT 300)
+# MG-1077: recovery catalogue (one cause and action sentence per brief and export code; generic fallback).
+mg_test_program(mg_core_tests shell_recovery_check core_standalone/shell_recovery_check.cpp)
+target_link_libraries(shell_recovery_check PRIVATE mg_core)
+mg_apply_flags(shell_recovery_check)
+add_test(NAME core.shell_recovery COMMAND mg_core_tests shell_recovery_check)
+set_tests_properties(core.shell_recovery PROPERTIES PASS_REGULAR_EXPRESSION "shell_recovery_check: OK" TIMEOUT 300)
 
 # MG-403: semantic icons (16 embedded MG-312 drawings, subset parser, distinct shapes, status words) and theme choice.
 mg_test_program(mg_core_tests shell_icons_check core_standalone/shell_icons_check.cpp)
@@ -120,24 +126,27 @@ add_test(NAME core.shell_integration COMMAND mg_core_tests shell_integration_che
 set_tests_properties(core.shell_integration PROPERTIES PASS_REGULAR_EXPRESSION "shell_integration_check: OK" TIMEOUT 300)
 
 if(MIDIGENESIS_BUILD_QT)
-    # Suites that start the studio window (and its single transport) run serially.
+    # Suites that start the studio window (and its single transport) take RESOURCE_LOCK qt-offscreen (MG-1197, see tests/qt/CMakeLists.txt).
     foreach(_mg_shell_test IN ITEMS test_shell_presentation test_workspace_switcher test_simple_mode test_professional_mode
                                     test_global_transport test_project_header
                                     test_context_inspector test_dock_consolidation test_notifications test_command_palette
-                                    test_responsive_layout test_theme_tokens test_session_view_restore
+                                    test_theme_tokens test_session_view_restore
                                     test_aux_windows test_shell_parity)
         if(TEST ${_mg_shell_test})
-            set_tests_properties(${_mg_shell_test} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+            set_tests_properties(${_mg_shell_test} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
         endif()
     endforeach()
-    # test_professional_mode failed under parallel load and passed on the rerun (chore 2026-12-05): serial already, so
+    # test_professional_mode failed under parallel load and passed on the rerun (chore 2026-12-05): under the qt-offscreen lock (MG-1197), so
     # a wider bound for its several window starts under machine-wide load (other slots and gates).
     if(TEST test_professional_mode)
         set_tests_properties(test_professional_mode PROPERTIES TIMEOUT 600)
     endif()
     # MG-402: the responsive layout suite again at 150% and 200% toolkit scale (offscreen), as MG-534 does.
+    # Kept RUN_SERIAL at all three scales (MG-1197 proof, 2026-12-10): beside the parallel suite at -j 24 the 150% run hung
+    # in foldAndUnfoldEachArea until its 300 s timeout (normally about 7 s); the same program runs at every scale.
     if(TEST test_responsive_layout)
-        set_tests_properties(test_responsive_layout PROPERTIES ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:1")
+        set_tests_properties(test_responsive_layout PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
+                             ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:1")
         foreach(_scale "150;1.5" "200;2")
             list(GET _scale 0 _pct)
             list(GET _scale 1 _factor)
@@ -151,7 +160,7 @@ if(MIDIGENESIS_BUILD_QT)
     if(TEST test_theme_tokens)
         set_tests_properties(test_theme_tokens PROPERTIES ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:1")
         add_test(NAME test_theme_tokens_200 COMMAND mg_studio_tests test_theme_tokens)
-        set_tests_properties(test_theme_tokens_200 PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
+        set_tests_properties(test_theme_tokens_200 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
             ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:2")
     endif()
@@ -166,11 +175,18 @@ set_tests_properties(core.shell_palette_catalogue PROPERTIES PASS_REGULAR_EXPRES
 if(MIDIGENESIS_BUILD_QT AND TARGET test_palette_catalogue)
     # The oracle is the catalogue file in the source tree (not the embedded copy).
     target_compile_definitions(test_palette_catalogue PRIVATE MG_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
-    set_tests_properties(test_palette_catalogue PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    set_tests_properties(test_palette_catalogue PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
 endif()
 
 # MG-599: panel help and guided empty states (catalogue file in the source tree is the oracle).
 if(MIDIGENESIS_BUILD_QT AND TARGET test_panel_help)
     target_compile_definitions(test_panel_help PRIVATE MG_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
-    set_tests_properties(test_panel_help PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    set_tests_properties(test_panel_help PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
 endif()
+
+# MG-1075: develop-idea helper (hook bars, accompaniment tracks, scope words, stale refusal).
+mg_test_program(mg_core_tests develop_idea_check core_standalone/develop_idea_check.cpp)
+target_link_libraries(develop_idea_check PRIVATE mg_core)
+mg_apply_flags(develop_idea_check)
+add_test(NAME core.develop_idea COMMAND mg_core_tests develop_idea_check)
+set_tests_properties(core.develop_idea PROPERTIES PASS_REGULAR_EXPRESSION "develop_idea_check: OK" TIMEOUT 300)

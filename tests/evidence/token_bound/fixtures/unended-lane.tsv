@@ -1,0 +1,2 @@
+request_id	lane	bound_version	e_micro_usd	input	cache_read	cache_write_5m	cache_write_1h	output	size_tier	service_tier	priority_tier	batch_tier	fees
+r01	L9	v1	100000	1000	0	0	0	200	standard	standard	none	none	none

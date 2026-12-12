@@ -10,7 +10,8 @@
 //   Form::Spaced        json.dumps(v, sort_keys=True)                                (MG-956; ", " and ": ", no LF)
 //
 // Floats follow Python repr (shortest round trip; fixed notation for decimal exponents -4..15, else d.ddde+XX).
-// A non-finite float throws CanonError (Python's allow_nan=False); invalid UTF-8 in a string throws CanonError.
+// A non-finite float throws CanonError (Python's allow_nan=False); from dumps() its message ends with " at <path>", the
+// JSON-pointer-like path of the value ("/secondary/thresholds/A/k"). Invalid UTF-8 in a string throws CanonError.
 #pragma once
 
 #include "midigenesis/core/json.h"

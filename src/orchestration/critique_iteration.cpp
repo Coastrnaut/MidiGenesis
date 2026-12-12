@@ -9,7 +9,7 @@
 #include <utility>
 
 #include "midigenesis/ai/privacy.h"
-#include "specialist_util.h"
+#include "specialists/specialist_util.h"
 
 namespace mg::orch {
 

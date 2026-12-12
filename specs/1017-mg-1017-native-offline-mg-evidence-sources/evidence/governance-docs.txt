@@ -1,0 +1,1075 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja
+        Start 1265: cli.generate
+        Start 1533: evidence.r7_oracle_runner
+        Start  301: cli.av_package
+        Start 1565: evidence.r7_oracle_e51
+  1/368 Test #1265: cli.generate ......................................   Passed    0.04 sec
+        Start 1277: cli.export
+  2/368 Test #1565: evidence.r7_oracle_e51 ............................   Passed    0.20 sec
+        Start  306: cli.midi_export
+  3/368 Test  #306: cli.midi_export ...................................   Passed    0.11 sec
+        Start 1058: governance.r6_repo_check_helpers
+  4/368 Test  #301: cli.av_package ....................................   Passed    0.39 sec
+        Start  815: governance.r6_theory_fixtures_manifest
+  5/368 Test #1533: evidence.r7_oracle_runner .........................   Passed    0.42 sec
+        Start  863: governance.r6_journal_atomic
+  6/368 Test #1277: cli.export ........................................   Passed    1.95 sec
+        Start 1500: governance.r6_ledger_cpp_record_diff
+  7/368 Test  #863: governance.r6_journal_atomic ......................   Passed   43.08 sec
+        Start  909: governance.r6_release_reuse
+  8/368 Test #1500: governance.r6_ledger_cpp_record_diff ..............   Passed   53.83 sec
+        Start  813: governance.round6_bootstrap
+  9/368 Test #1058: governance.r6_repo_check_helpers ..................   Passed   69.47 sec
+        Start 1057: governance.temp_leak
+ 10/368 Test  #909: governance.r6_release_reuse .......................   Passed   28.42 sec
+        Start 1502: governance.r6_ledger_cpp_lint_diff
+ 11/368 Test  #815: governance.r6_theory_fixtures_manifest ............   Passed   79.87 sec
+        Start  987: governance.r6_stats_cluster_bootstrap_sim
+ 12/368 Test  #813: governance.round6_bootstrap .......................   Passed   47.10 sec
+        Start 1217: governance.quality_gate
+ 13/368 Test #1502: governance.r6_ledger_cpp_lint_diff ................   Passed   33.44 sec
+        Start 1499: governance.r6_ledger_cpp_validate_diff
+ 14/368 Test #1217: governance.quality_gate ...........................   Passed    8.03 sec
+        Start 1534: governance.r7_runner_parity
+ 15/368 Test  #987: governance.r6_stats_cluster_bootstrap_sim .........   Passed   41.00 sec
+        Start 1026: governance.r6_spec_frozen_at_gate
+ 16/368 Test #1499: governance.r6_ledger_cpp_validate_diff ............   Passed   35.32 sec
+        Start 1019: governance.r7_skills_executables
+ 17/368 Test #1534: governance.r7_runner_parity .......................   Passed   40.96 sec
+        Start 1539: governance.r7_build_record_parity
+ 18/368 Test #1026: governance.r6_spec_frozen_at_gate .................***Failed   39.80 sec
+-- CASE untouched_gated_spec: ok (exit 0, 0 s)
+-- CASE edit_of_gated_spec: ok (exit 1, 0 s)
+-- CASE edit_of_gated_spec_rev_before: ok (exit 0, 0 s)
+-- CASE edit_of_tasks_or_new_file: ok (exit 1, 0 s)
+-- CASE referenced_amendment: ok (exit 0, 0 s)
+-- CASE unreferenced_amendment: ok (exit 1, 0 s)
+-- CASE badly_named_amendment: ok (exit 1, 0 s)
+-- CASE pass_without_revision: ok (exit 1, 0 s)
+-- CASE default_range_is_round6: ok (exit 0, 0 s)
+-- CASE all_reports_round5_drift: ok (exit 1, 0 s)
+-- CASE ledger_file_option: ok (exit 1, 0 s)
+-- CASE lint_reports_frozen_drift: ok (exit 1, codes FROZEN-DRIFT)
+-- CASE repository_round6_specs_frozen: FAILED exit 1 (want 0)
+FROZEN-DRIFT MG-769 specs/769-mg-769-evidence-build-freeze/tasks.md (changed after gated revision 06b90be17b)
+premerge_check frozen: FAIL (MG-644+ pass features, 31.5 s)
+
+-- parity table: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/r6_process/spec_frozen/parity.md
+| untouched_gated_spec | 0 | 0 | 0 | yes |
+| edit_of_gated_spec | 1 | 1 | 1 | yes |
+| edit_of_gated_spec_rev_before | 0 | 0 | 0 | yes |
+| edit_of_tasks_or_new_file | 1 | 1 | 2 | yes |
+| referenced_amendment | 0 | 0 | 0 | yes |
+| unreferenced_amendment | 1 | 1 | 1 | yes |
+| badly_named_amendment | 1 | 1 | 1 | yes |
+| pass_without_revision | 1 | 1 | 1 | yes |
+| default_range_is_round6 | 0 | 0 | 0 | yes |
+| all_reports_round5_drift | 1 | 1 | 1 | yes |
+| ledger_file_option | 1 | 1 | 1 | yes |
+| lint_reports_frozen_drift | 1 | 1 | 1 | no (mg_ledger lint: exit and codes) |
+| repository_round6_specs_frozen | 0 | 1 | 1 | no (real repository) |
+
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/r6/process/planted.cmake:307 (message):
+  spec_frozen.cmake: failed cases: repository_round6_specs_frozen
+Call Stack (most recent call first):
+  C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/r6/process/spec_frozen.cmake:101 (planted_report)
+
+
+
+        Start  986: governance.r6_stats_reference_values
+ 19/368 Test #1019: governance.r7_skills_executables ..................   Passed   33.76 sec
+        Start 1516: governance.r6_ledger_cpp_evidence_diff
+ 20/368 Test #1539: governance.r7_build_record_parity .................   Passed   35.21 sec
+        Start  976: governance.r6_stats_power
+ 21/368 Test  #986: governance.r6_stats_reference_values ..............   Passed   34.53 sec
+        Start  970: governance.r6_stats_parity
+ 22/368 Test #1516: governance.r6_ledger_cpp_evidence_diff ............   Passed   33.00 sec
+        Start 1221: governance.r6_pin_manifest
+ 23/368 Test  #976: governance.r6_stats_power .........................   Passed   29.71 sec
+        Start 1023: governance.r6_ledger_lint
+ 24/368 Test #1221: governance.r6_pin_manifest ........................   Passed   21.45 sec
+        Start 1206: governance.sbom
+ 25/368 Test #1206: governance.sbom ...................................   Passed    7.78 sec
+        Start 1076: governance.r6_holdout_sealed
+ 26/368 Test #1023: governance.r6_ledger_lint .........................***Failed   28.53 sec
+-- CASE reopen_without_reason: ok (exit 1)
+-- CASE reopen_with_reason: ok (exit 0)
+-- CASE reopen_old_note_only: ok (exit 1)
+-- CASE attempt_without_gate: ok (exit 1)
+-- CASE attempt_with_gate: ok (exit 0)
+-- CASE round6_no_start: ok (exit 1)
+-- CASE round6_with_start: ok (exit 0)
+-- CASE before_round6_no_start: ok (exit 0)
+-- CASE round6_already_started: ok (exit 0)
+-- CASE round6_new_record_started: ok (exit 1)
+-- CASE unreadable_before: ok (exit 2)
+-- CASE repository_frozen: FAILED exit 1 (want 0) text 'ledger lint: OK' missing
+FROZEN-DRIFT MG-769 specs/769-mg-769-evidence-build-freeze/tasks.md (changed after gated revision 06b90be17b)
+ledger lint: FAIL (1 finding(s))
+
+-- CASE fill_started_MG-699: ok (started_utc '2026-12-02T03:04:05+00:00')
+-- CASE fill_started_MG-698: ok (started_utc '')
+-- CASE fill_started_MG-697: ok (started_utc '2026-12-01T00:00:00+00:00')
+-- parity table: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/r6_process/ledger_lint/parity.md
+| reopen_without_reason | 1 | 1 | 3 |
+| reopen_with_reason | 0 | 0 | 1 |
+| reopen_old_note_only | 1 | 1 | 2 |
+| attempt_without_gate | 1 | 1 | 2 |
+| attempt_with_gate | 0 | 0 | 1 |
+| round6_no_start | 1 | 1 | 2 |
+| round6_with_start | 0 | 0 | 1 |
+| before_round6_no_start | 0 | 0 | 1 |
+| round6_already_started | 0 | 0 | 1 |
+| round6_new_record_started | 1 | 1 | 2 |
+| unreadable_before | 2 | 2 | 0 |
+| repository_frozen | 0 | 1 | 2 |
+
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/r6/process/ledger_lint.cmake:215 (message):
+  ledger_lint.cmake: failed cases: repository_frozen
+
+
+
+        Start 1027: governance.r6_ledger_repath
+ 27/368 Test #1027: governance.r6_ledger_repath .......................   Passed   16.01 sec
+        Start  862: governance.r6_selfcheck_planted
+ 28/368 Test #1076: governance.r6_holdout_sealed ......................   Passed   27.99 sec
+        Start  883: governance.r6_reproduce_planted_difference
+ 29/368 Test  #862: governance.r6_selfcheck_planted ...................   Passed    6.04 sec
+        Start 1504: governance.ledger_validator
+ 30/368 Test  #970: governance.r6_stats_parity ........................   Passed   79.29 sec
+        Start 1030: governance.r6_gate_workflow_resume
+ 31/368 Test  #883: governance.r6_reproduce_planted_difference ........   Passed   12.90 sec
+        Start  961: governance.r6_evidence_build_after_products
+ 32/368 Test #1504: governance.ledger_validator .......................   Passed   13.97 sec
+        Start  962: governance.r6_evidence_build_configurations
+ 33/368 Test #1030: governance.r6_gate_workflow_resume ................   Passed   13.51 sec
+        Start  842: governance.r7_residual_python
+ 34/368 Test  #962: governance.r6_evidence_build_configurations .......   Passed   10.03 sec
+        Start 1050: governance.job_run
+ 35/368 Test #1057: governance.temp_leak ..............................***Failed  Required regular expression not found. Regex=[temp_leak: OK
+]225.81 sec
+temp_leak: start (tests ^(core.r6_studio_plan_apply|core.round5_journeys|core.mcp_usability_standalone|core.melody_guards|governance.round6_migration|governance.r6_corpus_loader|governance.r6_null_wording|governance.r6_bundle_canonical|governance.r6_runner_refuses_unvalidated_method|governance.r6_journal_resume|research.r6_e51|governance.r6_repo_check_helpers|governance.r6_ledger_cpp_roundtrip|core.mcp_authoring_standalone|core.mcp_standalone|mcp.end_to_end|cli.r6_journeys|core.r6_theory_voice_checkers)$)
+[run ] core.r6_theory_voice_checkers
+[ ok ] core.r6_theory_voice_checkers (31 s)
+[run ] core.mcp_standalone
+[ ok ] core.mcp_standalone (2 s)
+[run ] core.melody_guards
+[ ok ] core.melody_guards (4 s)
+[run ] core.r6_studio_plan_apply
+[ ok ] core.r6_studio_plan_apply (1 s)
+[run ] mcp.end_to_end
+[ ok ] mcp.end_to_end (0 s)
+[run ] governance.r6_corpus_loader
+[ ok ] governance.r6_corpus_loader (2 s)
+[run ] governance.r6_bundle_canonical
+[ ok ] governance.r6_bundle_canonical (9 s)
+[run ] governance.r6_journal_resume
+[ ok ] governance.r6_journal_resume (22 s)
+[run ] research.r6_e51
+[ ok ] research.r6_e51 (24 s)
+[run ] governance.r6_null_wording
+[ ok ] governance.r6_null_wording (2 s)
+[run ] governance.r6_runner_refuses_unvalidated_method
+[ ok ] governance.r6_runner_refuses_unvalidated_method (2 s)
+[run ] governance.r6_repo_check_helpers
+[ ok ] governance.r6_repo_check_helpers (80 s)
+[run ] governance.round6_migration
+[FAIL] governance.round6_migration after 39 s: exit 1, pass expression 'round6 migration selftest: all [0-9]+ cases passed' not found
+s, 643 unchanged, 0 allowed, 0 not accepted
+paths: 208 texts, 28 active-plan references, no retired path, engineering outputs under docs/lab/engineering/rounds/round6/
+validators: skipped
+FAIL: MG-769 notes: ledger value differs from manifest
+round6 migration: FAILED (1 problem)
+FAIL round6-migration/cli_extended_ok_with_baseline_file: expectation not met
+FAIL case cli_amended_ok: exit 1
+archive: byte-identical to autocreator.md at 267597a (176303 committed bytes)
+ids: plans 993 contiguous (round1 136, round2 165, round3 280, round4 30, round5 32, active 350)
+plan section: 226 entries equal a fresh render of the proposal in structure (ids and order, titles, phases, predecessors, spec slugs, research ids; frozen id map, 42 amended; 29 phases)
+deferred: 69 proposal predecessor(s) of existing entries (MG-769, MG-827) name later amended ids; existing predecessors kept
+id map: 226 R6 ids <-> 226 MG ids (184 frozen, 42 amended), equal to the extend manifest and the amendment pairs; freeze reference sha256 b3db5f17d848
+state: amended (993 records MG-001..MG-993; amendment rp178 MG-828..MG-835, amendment cpptools MG-836..MG-869, amendment cpptools2 MG-870..MG-870, amendment followups1205 MG-871..MG-876, amendment followups1206 MG-877..MG-886, amendment followups1206b MG-887..MG-896, amendment e44family1206 MG-897..MG-897, amendment round7pre1206 MG-898..MG-993)
+historical: 643 records, 643 unchanged, 0 allowed, 0 not accepted
+paths: 208 texts, 28 active-plan references, no retired path, engineering outputs under docs/lab/engineering/rounds/round6/
+validators: skipped
+FAIL: MG-769 notes: ledger value differs from manifest
+round6 migration: FAILED (1 problem)
+FAIL round6-migration/cli_amended_ok: expectation not met
+round6 migration selftest: 10 of 87 cases failed
+round6-migration self-test: 11 of 92 cases failed
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/repo_check/drivers/r6-277-jobs.cmake:38 (message):
+  mg_repo_check round6-migration exited with 1
+
+
+
+[run ] cli.r6_journeys
+[ ok ] cli.r6_journeys (4 s)
+[run ] governance.r6_ledger_cpp_roundtrip
+[ ok ] governance.r6_ledger_cpp_roundtrip (0 s)
+[run ] core.mcp_authoring_standalone
+[ ok ] core.mcp_authoring_standalone (0 s)
+[run ] core.mcp_usability_standalone
+[ ok ] core.mcp_usability_standalone (4 s)
+[run ] core.round5_journeys
+[ ok ] core.round5_journeys (0 s)
+temp_leak: 18 tests; entries in the private temporary folder before 0, after 0
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/governance/temp_leak.cmake:180 (message):
+  temp_leak: the leak count cannot be judged, these tests failed:
+  governance.round6_migration (exit 1, pass expression 'round6 migration
+  selftest: all [0-9]+ cases passed' not found)
+
+
+
+        Start 1230: governance.round6_migration
+ 36/368 Test  #961: governance.r6_evidence_build_after_products .......   Passed   18.69 sec
+        Start  864: governance.r6_journal_resume
+ 37/368 Test  #842: governance.r7_residual_python .....................   Passed   10.64 sec
+        Start 1120: governance.qt_free_core_selftest
+ 38/368 Test #1120: governance.qt_free_core_selftest ..................   Passed    6.89 sec
+        Start 1501: governance.r6_ledger_cpp_set_diff
+ 39/368 Test #1050: governance.job_run ................................   Passed   22.34 sec
+        Start  871: governance.r6_cleanroom_planted_diff
+ 40/368 Test #1501: governance.r6_ledger_cpp_set_diff .................   Passed   10.23 sec
+        Start  960: governance.r6_evidence_build_record
+ 41/368 Test  #864: governance.r6_journal_resume ......................   Passed   21.59 sec
+        Start  884: governance.r6_reproduce_timing_tolerated
+ 42/368 Test  #871: governance.r6_cleanroom_planted_diff ..............   Passed    6.00 sec
+        Start  882: governance.r6_reproduce_rebuilds
+ 43/368 Test  #960: governance.r6_evidence_build_record ...............***Failed  Required regular expression not found. Regex=[evidence build record: OK
+] 12.16 sec
+FAIL EBR-007: live check on this repository (ok or pre_freeze): exit 0, outcome build_input_after_freeze, want ok|pre_freeze; problems 600b4 changes build input cmake/repro_manifest.cmake","d37e32b22d51 changes build input CMakePresets.json","d37e32b22d51 changes build input cmake/build_timing.cmake","d37e32b22d51 changes build input cmake/perf_runner_common.cmake","a8a21ffcce1d changes build input tools/repo_check/CMakeLists.txt"]; stderr 
+evidence build record: FAILED 1 of 14 checks
+
+        Start 1521: governance.r8_ledger_four_digit
+ 44/368 Test  #884: governance.r6_reproduce_timing_tolerated ..........   Passed   10.55 sec
+        Start 1034: governance.r6_agent_slot_refusals
+ 45/368 Test #1230: governance.round6_migration .......................***Failed  Required regular expression not found. Regex=[round6 migration selftest: all [0-9]+ cases passed
+] 35.44 sec
+archive: byte-identical to autocreator.md at 267597a (176303 committed bytes)
+ids: plans 993 contiguous (round1 136, round2 165, round3 280, round4 30, round5 32, active 350)
+plan section: 226 entries equal a fresh render of the proposal in structure (ids and order, titles, phases, predecessors, spec slugs, research ids; frozen id map, 42 amended; 29 phases)
+deferred: 69 proposal predecessor(s) of existing entries (MG-769, MG-827) name later amended ids; existing predecessors kept
+id map: 226 R6 ids <-> 226 MG ids (184 frozen, 42 amended), equal to the extend manifest and the amendment pairs; freeze reference sha256 b3db5f17d848
+state: amended (993 records MG-001..MG-993; amendment rp178 MG-828..MG-835, amendment cpptools MG-836..MG-869, amendment cpptools2 MG-870..MG-870, amendment followups1205 MG-871..MG-876, amendment followups1206 MG-877..MG-886, amendment followups1206b MG-887..MG-896, amendment e44family1206 MG-897..MG-897, amendment round7pre1206 MG-898..MG-993)
+historical: audited against the ledger at 745d606 (history rewrite 2026-12-05 (owner-authorized force push): source_revision ids remapped, no other field changed)
+historical: 643 records, 637 unchanged, 6 allowed, 0 not accepted
+paths: 208 texts, 28 active-plan references, no retired path, engineering outputs under docs/lab/engineering/rounds/round6/
+validators: ledger validate ok
+allowed: MG-618 lead annotation only (changed: divergence)
+allowed: MG-621 re-gated pass: newer gate at 1e7fa69446 descends from 1e7fa69446, all checks exit 0 (changed: notes)
+allowed: MG-623 lead annotation only (changed: divergence)
+allowed: MG-640 lead annotation only (changed: divergence)
+allowed: MG-641 lead annotation only (changed: divergence)
+allowed: MG-642 re-gated pass: newer gate at b337d5f646 descends from b337d5f646, all checks exit 0 (changed: real_validation)
+FAIL: MG-769 notes: ledger value differs from manifest
+round6 migration: FAILED (1 problem)
+FAIL round6-migration/live repository passes: round6 migration: FAILED (1 problem)
+FAIL case extended_passes: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL round6-migration/extended_passes: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL case rewrite_id_remap_accepted: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL round6-migration/rewrite_id_remap_accepted: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL case extended_round6_progress_allowed: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL round6-migration/extended_round6_progress_allowed: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL case amended_passes: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL round6-migration/amended_passes: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL case amended_progress_allowed: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL round6-migration/amended_progress_allowed: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL case amended_owner_reopen_note_ignored: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL round6-migration/amended_owner_reopen_note_ignored: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL case rerender_amended_ledger_accepted: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL round6-migration/rerender_amended_ledger_accepted: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL case predecessor_edit_applied_passes: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL round6-migration/predecessor_edit_applied_passes: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL case cli_extended_ok_with_baseline_file: exit 1
+archive: byte-identical to autocreator.md at 267597a (176303 committed bytes)
+ids: plans 993 contiguous (round1 136, round2 165, round3 280, round4 30, round5 32, active 350)
+plan section: 226 entries equal a fresh render of the proposal in structure (ids and order, titles, phases, predecessors, spec slugs, research ids; frozen id map, 42 amended; 29 phases)
+deferred: 69 proposal predecessor(s) of existing entries (MG-769, MG-827) name later amended ids; existing predecessors kept
+id map: 226 R6 ids <-> 226 MG ids (184 frozen, 42 amended), equal to the extend manifest and the amendment pairs; freeze reference sha256 b3db5f17d848
+state: extended (827 records MG-001..MG-827; MG-828..MG-993 planned, appended by the lead with `mg_ledger amend-round6`)
+historical: 643 records, 643 unchanged, 0 allowed, 0 not accepted
+paths: 208 texts, 28 active-plan references, no retired path, engineering outputs under docs/lab/engineering/rounds/round6/
+validators: skipped
+FAIL: MG-769 notes: ledger value differs from manifest
+round6 migration: FAILED (1 problem)
+FAIL round6-migration/cli_extended_ok_with_baseline_file: expectation not met
+FAIL case cli_amended_ok: exit 1
+archive: byte-identical to autocreator.md at 267597a (176303 committed bytes)
+ids: plans 993 contiguous (round1 136, round2 165, round3 280, round4 30, round5 32, active 350)
+plan section: 226 entries equal a fresh render of the proposal in structure (ids and order, titles, phases, predecessors, spec slugs, research ids; frozen id map, 42 amended; 29 phases)
+deferred: 69 proposal predecessor(s) of existing entries (MG-769, MG-827) name later amended ids; existing predecessors kept
+id map: 226 R6 ids <-> 226 MG ids (184 frozen, 42 amended), equal to the extend manifest and the amendment pairs; freeze reference sha256 b3db5f17d848
+state: amended (993 records MG-001..MG-993; amendment rp178 MG-828..MG-835, amendment cpptools MG-836..MG-869, amendment cpptools2 MG-870..MG-870, amendment followups1205 MG-871..MG-876, amendment followups1206 MG-877..MG-886, amendment followups1206b MG-887..MG-896, amendment e44family1206 MG-897..MG-897, amendment round7pre1206 MG-898..MG-993)
+historical: 643 records, 643 unchanged, 0 allowed, 0 not accepted
+paths: 208 texts, 28 active-plan references, no retired path, engineering outputs under docs/lab/engineering/rounds/round6/
+validators: skipped
+FAIL: MG-769 notes: ledger value differs from manifest
+round6 migration: FAILED (1 problem)
+FAIL round6-migration/cli_amended_ok: expectation not met
+archive: byte-identical to autocreator.md at 267597a (176303 committed bytes)
+ids: plans 993 contiguous (round1 136, round2 165, round3 280, round4 30, round5 32, active 350)
+plan section: 226 entries equal a fresh render of the proposal in structure (ids and order, titles, phases, predecessors, spec slugs, research ids; frozen id map, 42 amended; 29 phases)
+deferred: 69 proposal predecessor(s) of existing entries (MG-769, MG-827) name later amended ids; existing predecessors kept
+id map: 226 R6 ids <-> 226 MG ids (184 frozen, 42 amended), equal to the extend manifest and the amendment pairs; freeze reference sha256 b3db5f17d848
+state: amended (993 records MG-001..MG-993; amendment rp178 MG-828..MG-835, amendment cpptools MG-836..MG-869, amendment cpptools2 MG-870..MG-870, amendment followups1205 MG-871..MG-876, amendment followups1206 MG-877..MG-886, amendment followups1206b MG-887..MG-896, amendment e44family1206 MG-897..MG-897, amendment round7pre1206 MG-898..MG-993)
+historical: audited against the ledger at 745d606 (history rewrite 2026-12-05 (owner-authorized force push): source_revision ids remapped, no other field changed)
+historical: 643 records, 637 unchanged, 6 allowed, 0 not accepted
+paths: 208 texts, 28 active-plan references, no retired path, engineering outputs under docs/lab/engineering/rounds/round6/
+validators: ledger validate ok
+allowed: MG-618 lead annotation only (changed: divergence)
+allowed: MG-621 re-gated pass: newer gate at 1e7fa69446 descends from 1e7fa69446, all checks exit 0 (changed: notes)
+allowed: MG-623 lead annotation only (changed: divergence)
+allowed: MG-640 lead annotation only (changed: divergence)
+allowed: MG-641 lead annotation only (changed: divergence)
+allowed: MG-642 re-gated pass: newer gate at b337d5f646 descends from b337d5f646, all checks exit 0 (changed: real_validation)
+FAIL: MG-769 notes: ledger value differs from manifest
+round6 migration: FAILED (1 problem)
+FAIL round6-migration/live repository passes: round6 migration: FAILED (1 problem)
+FAIL case extended_passes: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL round6-migration/extended_passes: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL case rewrite_id_remap_accepted: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL round6-migration/rewrite_id_remap_accepted: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL case extended_round6_progress_allowed: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL round6-migration/extended_round6_progress_allowed: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL case amended_passes: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL round6-migration/amended_passes: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL case amended_progress_allowed: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL round6-migration/amended_progress_allowed: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL case amended_owner_reopen_note_ignored: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL round6-migration/amended_owner_reopen_note_ignored: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL case rerender_amended_ledger_accepted: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL round6-migration/rerender_amended_ledger_accepted: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL case predecessor_edit_applied_passes: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL round6-migration/predecessor_edit_applied_passes: expected a pass:
+MG-769 notes: ledger value differs from manifest
+FAIL case cli_extended_ok_with_baseline_file: exit 1
+archive: byte-identical to autocreator.md at 267597a (176303 committed bytes)
+ids: plans 993 contiguous (round1 136, round2 165, round3 280, round4 30, round5 32, active 350)
+plan section: 226 entries equal a fresh render of the proposal in structure (ids and order, titles, phases, predecessors, spec slugs, research ids; frozen id map, 42 amended; 29 phases)
+deferred: 69 proposal predecessor(s) of existing entries (MG-769, MG-827) name later amended ids; existing predecessors kept
+id map: 226 R6 ids <-> 226 MG ids (184 frozen, 42 amended), equal to the extend manifest and the amendment pairs; freeze reference sha256 b3db5f17d848
+state: extended (827 records MG-001..MG-827; MG-828..MG-993 planned, appended by the lead with `mg_ledger amend-round6`)
+historical: 643 records, 643 unchanged, 0 allowed, 0 not accepted
+paths: 208 texts, 28 active-plan references, no retired path, engineering outputs under docs/lab/engineering/rounds/round6/
+validators: skipped
+FAIL: MG-769 notes: ledger value differs from manifest
+round6 migration: FAILED (1 problem)
+FAIL round6-migration/cli_extended_ok_with_baseline_file: expectation not met
+FAIL case cli_amended_ok: exit 1
+archive: byte-identical to autocreator.md at 267597a (176303 committed bytes)
+ids: plans 993 contiguous (round1 136, round2 165, round3 280, round4 30, round5 32, active 350)
+plan section: 226 entries equal a fresh render of the proposal in structure (ids and order, titles, phases, predecessors, spec slugs, research ids; frozen id map, 42 amended; 29 phases)
+deferred: 69 proposal predecessor(s) of existing entries (MG-769, MG-827) name later amended ids; existing predecessors kept
+id map: 226 R6 ids <-> 226 MG ids (184 frozen, 42 amended), equal to the extend manifest and the amendment pairs; freeze reference sha256 b3db5f17d848
+state: amended (993 records MG-001..MG-993; amendment rp178 MG-828..MG-835, amendment cpptools MG-836..MG-869, amendment cpptools2 MG-870..MG-870, amendment followups1205 MG-871..MG-876, amendment followups1206 MG-877..MG-886, amendment followups1206b MG-887..MG-896, amendment e44family1206 MG-897..MG-897, amendment round7pre1206 MG-898..MG-993)
+historical: 643 records, 643 unchanged, 0 allowed, 0 not accepted
+paths: 208 texts, 28 active-plan references, no retired path, engineering outputs under docs/lab/engineering/rounds/round6/
+validators: skipped
+FAIL: MG-769 notes: ledger value differs from manifest
+round6 migration: FAILED (1 problem)
+FAIL round6-migration/cli_amended_ok: expectation not met
+round6 migration selftest: 10 of 87 cases failed
+round6-migration self-test: 11 of 92 cases failed
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/repo_check/drivers/r6-277-jobs.cmake:38 (message):
+  mg_repo_check round6-migration exited with 1
+
+
+
+        Start 1225: governance.r6_perf_runner_cmake
+ 46/368 Test  #882: governance.r6_reproduce_rebuilds ..................   Passed   11.32 sec
+        Start 1177: docs.check
+ 47/368 Test #1034: governance.r6_agent_slot_refusals .................   Passed    9.06 sec
+        Start  857: governance.r6_bundle_canonical
+ 48/368 Test #1177: docs.check ........................................   Passed    8.15 sec
+        Start  839: governance.r7_recorded_inputs_no_peek
+ 49/368 Test #1225: governance.r6_perf_runner_cmake ...................   Passed   10.49 sec
+        Start  865: governance.r6_journal_torn_record
+ 50/368 Test  #857: governance.r6_bundle_canonical ....................   Passed    9.60 sec
+        Start 1224: governance.lab_bin_drop
+ 51/368 Test  #865: governance.r6_journal_torn_record .................   Passed    6.01 sec
+        Start 2035: governance.r6_oracle_metric_family_parity
+ 52/368 Test #1521: governance.r8_ledger_four_digit ...................   Passed   21.42 sec
+        Start 1505: governance.ledger_wording
+ 53/368 Test #2035: governance.r6_oracle_metric_family_parity .........   Passed    5.76 sec
+        Start  844: governance.r6_pipeline_order
+ 54/368 Test #1224: governance.lab_bin_drop ...........................   Passed    8.21 sec
+        Start  834: governance.r6_runner_bin_root
+ 55/368 Test #1505: governance.ledger_wording .........................   Passed    7.39 sec
+        Start 1000: governance.r6_operator_clock
+ 56/368 Test  #844: governance.r6_pipeline_order ......................   Passed    9.34 sec
+        Start 1222: governance.r6_repin_cause
+ 57/368 Test  #839: governance.r7_recorded_inputs_no_peek .............   Passed   28.41 sec
+        Start  846: governance.r6_pipeline_reuse
+ 58/368 Test #1222: governance.r6_repin_cause .........................   Passed    7.69 sec
+        Start  860: governance.r6_selfcheck_preflight
+ 59/368 Test #1000: governance.r6_operator_clock ......................   Passed   14.52 sec
+        Start 2038: governance.r6_oracle_stats_parity
+ 60/368 Test  #860: governance.r6_selfcheck_preflight .................   Passed    3.27 sec
+        Start 1517: governance.r6_ledger_cpp_bind_diff
+ 61/368 Test  #834: governance.r6_runner_bin_root .....................   Passed   20.41 sec
+        Start  847: governance.r6_holdout_unsealed
+ 62/368 Test #2038: governance.r6_oracle_stats_parity .................   Passed    4.97 sec
+        Start 1530: governance.r7_freeze_parity
+ 63/368 Test  #846: governance.r6_pipeline_reuse ......................   Passed   11.89 sec
+        Start 1005: governance.r6_operator_replay_identity
+ 64/368 Test #1517: governance.r6_ledger_cpp_bind_diff ................   Passed    6.11 sec
+        Start   12: governance.r7_test_oracle_allowlist
+ 65/368 Test  #847: governance.r6_holdout_unsealed ....................   Passed    8.64 sec
+        Start  887: governance.r6_drift_planted
+ 66/368 Test #1005: governance.r6_operator_replay_identity ............   Passed    7.94 sec
+        Start  840: governance.r7_fixture_regeneration
+ 67/368 Test #1530: governance.r7_freeze_parity .......................   Passed   14.53 sec
+        Start 1182: governance.release_docs_negative
+ 68/368 Test  #840: governance.r7_fixture_regeneration ................   Passed    8.77 sec
+        Start 1503: governance.r6_mg_ledger_commands
+ 69/368 Test #1182: governance.release_docs_negative ..................   Passed    7.22 sec
+        Start  908: governance.r6_release_verify
+ 70/368 Test  #887: governance.r6_drift_planted .......................   Passed   15.16 sec
+        Start  848: governance.r6_holdout_after_freeze
+ 71/368 Test   #12: governance.r7_test_oracle_allowlist ...............   Passed   23.68 sec
+        Start  833: governance.r6_runner_wrong_build
+ 72/368 Test  #908: governance.r6_release_verify ......................   Passed    6.67 sec
+        Start 1025: governance.r6_merge_order
+ 73/368 Test #1503: governance.r6_mg_ledger_commands ..................   Passed    9.75 sec
+        Start 1464: docs.r6_cli_cookbook_runs
+ 74/368 Test  #848: governance.r6_holdout_after_freeze ................   Passed    9.26 sec
+        Start  907: governance.r6_release_complete
+ 75/368 Test #1025: governance.r6_merge_order .........................   Passed    5.82 sec
+        Start 1056: governance.r6_validity_cards_cite_results
+ 76/368 Test #1464: docs.r6_cli_cookbook_runs .........................   Passed    5.77 sec
+        Start 1156: governance.handoff_negative
+ 77/368 Test  #833: governance.r6_runner_wrong_build ..................   Passed    8.52 sec
+        Start  843: governance.r6_pipeline_plan
+ 78/368 Test #1056: governance.r6_validity_cards_cite_results .........   Passed    2.88 sec
+        Start 1003: governance.r6_operator_transcript_redaction
+ 79/368 Test  #907: governance.r6_release_complete ....................   Passed    5.30 sec
+        Start 1033: governance.r6_agent_slot_cmake
+ 80/368 Test  #843: governance.r6_pipeline_plan .......................   Passed    3.74 sec
+        Start  859: governance.r6_bundle_volatile_split
+ 81/368 Test #1156: governance.handoff_negative .......................   Passed    7.71 sec
+        Start  885: governance.r6_reproduce_wrong_build
+ 82/368 Test #1033: governance.r6_agent_slot_cmake ....................   Passed    6.98 sec
+        Start 1160: governance.evaluation_protocol_negative
+ 83/368 Test #1003: governance.r6_operator_transcript_redaction .......   Passed    8.22 sec
+        Start  861: governance.r6_selfcheck_postflight
+ 84/368 Test  #859: governance.r6_bundle_volatile_split ...............   Passed    7.40 sec
+        Start 1510: governance.round6_amend_sequence
+ 85/368 Test  #885: governance.r6_reproduce_wrong_build ...............   Passed    6.43 sec
+        Start   13: governance.r7_tests_no_holdout_names
+ 86/368 Test #1160: governance.evaluation_protocol_negative ...........   Passed    5.69 sec
+        Start 1207: governance.distribution
+ 87/368 Test  #861: governance.r6_selfcheck_postflight ................   Passed    5.23 sec
+        Start 1077: governance.r6_fixture_manifest
+ 88/368 Test #1510: governance.round6_amend_sequence ..................   Passed    6.98 sec
+        Start 1072: governance.round5_journey_record_hygiene
+ 89/368 Test #1077: governance.r6_fixture_manifest ....................   Passed    5.14 sec
+        Start  873: governance.r6_lineage_check
+ 90/368 Test #1207: governance.distribution ...........................   Passed    6.21 sec
+        Start 1226: governance.r6_owner_tools_cmake
+ 91/368 Test  #873: governance.r6_lineage_check .......................   Passed    0.83 sec
+        Start 1220: governance.r6_update_goldens_report
+ 92/368 Test #1072: governance.round5_journey_record_hygiene ..........   Passed    4.83 sec
+        Start 1186: governance.source_register_negative
+ 93/368 Test #1226: governance.r6_owner_tools_cmake ...................   Passed    5.32 sec
+        Start 1002: governance.r6_operator_transcript_chain
+ 94/368 Test #1220: governance.r6_update_goldens_report ...............   Passed    5.37 sec
+        Start 1006: governance.r6_operator_replay_detects
+ 95/368 Test #1186: governance.source_register_negative ...............   Passed    7.26 sec
+        Start  845: governance.r6_pipeline_not_run
+ 96/368 Test  #845: governance.r6_pipeline_not_run ....................   Passed    2.70 sec
+        Start 1129: governance.provider_privacy_negative
+ 97/368 Test #1002: governance.r6_operator_transcript_chain ...........   Passed    7.08 sec
+        Start 1498: governance.r6_ledger_cpp_negative
+ 98/368 Test #1006: governance.r6_operator_replay_detects .............   Passed    7.19 sec
+        Start 1205: governance.qt_attribution
+ 99/368 Test #1205: governance.qt_attribution .........................   Passed    4.65 sec
+        Start 1078: governance.active_scope
+100/368 Test #1129: governance.provider_privacy_negative ..............   Passed    5.63 sec
+        Start  973: governance.r6_deviation_report
+101/368 Test #1498: governance.r6_ledger_cpp_negative .................   Passed    5.34 sec
+        Start  858: governance.r6_bundle_verify
+102/368 Test  #858: governance.r6_bundle_verify .......................   Passed    0.44 sec
+        Start 1518: governance.r6_ledger_cpp_bind_start_failure
+103/368 Test #1078: governance.active_scope ...........................   Passed    3.89 sec
+        Start  835: governance.r6_claim_table_rules_frozen
+104/368 Test  #973: governance.r6_deviation_report ....................   Passed    4.52 sec
+        Start  994: governance.r6_citations_source_pins
+105/368 Test   #13: governance.r7_tests_no_holdout_names ..............   Passed   29.61 sec
+        Start 1040: governance.r7_linux_presets
+106/368 Test #1518: governance.r6_ledger_cpp_bind_start_failure .......   Passed    5.05 sec
+        Start  830: governance.r6_runner
+107/368 Test  #835: governance.r6_claim_table_rules_frozen ............   Passed    5.14 sec
+        Start 1213: governance.release_readiness_negative
+108/368 Test  #994: governance.r6_citations_source_pins ...............   Passed    5.06 sec
+        Start 1013: governance.r6_experiment_freeze
+109/368 Test #1213: governance.release_readiness_negative .............   Passed    3.07 sec
+        Start 1118: governance.architecture_negative
+110/368 Test #1013: governance.r6_experiment_freeze ...................   Passed    3.90 sec
+        Start  990: governance.reconcile_no_side_effects
+111/368 Test  #830: governance.r6_runner ..............................   Passed    8.05 sec
+        Start 1117: governance.architecture
+112/368 Test #1040: governance.r7_linux_presets .......................   Passed    8.86 sec
+        Start 1004: governance.r6_operator_transcript_dirty
+113/368 Test #1118: governance.architecture_negative ..................   Passed    2.36 sec
+        Start 1037: governance.build_token
+114/368 Test  #990: governance.reconcile_no_side_effects ..............   Passed    3.78 sec
+        Start 1514: governance.baseline_negative
+115/368 Test #1004: governance.r6_operator_transcript_dirty ...........   Passed    3.71 sec
+        Start 1208: governance.r6_install_without_python
+116/368 Test #1117: governance.architecture ...........................   Passed    3.98 sec
+        Start  585: governance.workspace_fault_oracle
+117/368 Test #1037: governance.build_token ............................   Passed    3.71 sec
+        Start 1154: docs.round3_guides_negative
+118/368 Test #1208: governance.r6_install_without_python ..............   Passed    2.02 sec
+        Start 1223: governance.r6_model_ref_single_source
+119/368 Test #1154: docs.round3_guides_negative .......................   Passed    1.73 sec
+        Start  879: governance.r6_tables_render
+120/368 Test  #585: governance.workspace_fault_oracle .................   Passed    2.90 sec
+        Start  831: governance.r6_runner_method_gate
+121/368 Test #1514: governance.baseline_negative ......................   Passed    3.45 sec
+        Start  875: governance.r6_claim_table_rules
+122/368 Test  #879: governance.r6_tables_render .......................   Passed    1.15 sec
+        Start  870: governance.r6_cleanroom_compare
+123/368 Test  #870: governance.r6_cleanroom_compare ...................   Passed    0.44 sec
+        Start   82: governance.r6_fault_set_manifest
+124/368 Test  #875: governance.r6_claim_table_rules ...................   Passed    0.65 sec
+        Start 1115: governance.screenshot_inventory_selftest
+125/368 Test #1115: governance.screenshot_inventory_selftest ..........   Passed    1.52 sec
+        Start  999: governance.r6_operator_wrapper_schema
+126/368 Test   #82: governance.r6_fault_set_manifest ..................   Passed    2.05 sec
+        Start 1016: governance.r6_operator_skills_lint
+127/368 Test #1223: governance.r6_model_ref_single_source .............   Passed    4.08 sec
+        Start 1228: governance.owner_scripts_selftest
+128/368 Test #1016: governance.r6_operator_skills_lint ................   Passed    1.58 sec
+        Start 2037: governance.r6_oracle_smf_parity
+129/368 Test #1228: governance.owner_scripts_selftest .................   Passed    1.69 sec
+        Start 1012: governance.r6_experiment_scaffold
+130/368 Test  #831: governance.r6_runner_method_gate ..................   Passed    4.78 sec
+        Start 1001: governance.r6_operator_transcript_schema
+131/368 Test  #999: governance.r6_operator_wrapper_schema .............   Passed    3.43 sec
+        Start 1014: governance.r6_experiment_script_lint
+132/368 Test #2037: governance.r6_oracle_smf_parity ...................   Passed    3.23 sec
+        Start  980: governance.r6_multiverse
+133/368 Test #1012: governance.r6_experiment_scaffold .................   Passed    3.14 sec
+        Start 1210: governance.offline_probe_negative
+134/368 Test #1001: governance.r6_operator_transcript_schema ..........   Passed    3.45 sec
+        Start  836: governance.r6_runner_refuses_changed_hash
+135/368 Test #1014: governance.r6_experiment_script_lint ..............   Passed    3.35 sec
+        Start 1029: governance.r6_gate_workflow_manifest_equal
+136/368 Test  #980: governance.r6_multiverse ..........................   Passed    2.64 sec
+        Start 1229: governance.r6_retired_checks_recorded
+137/368 Test #1210: governance.offline_probe_negative .................   Passed    2.76 sec
+        Start  872: governance.r6_lineage_chain
+138/368 Test  #872: governance.r6_lineage_chain .......................   Passed    0.30 sec
+        Start 1135: docs.guide_facts_negative
+139/368 Test #1029: governance.r6_gate_workflow_manifest_equal ........   Passed    1.85 sec
+        Start  817: governance.r6_critique_validation_set
+140/368 Test  #836: governance.r6_runner_refuses_changed_hash .........   Passed    3.23 sec
+        Start 1158: docs.round5_handoff_negative
+141/368 Test  #817: governance.r6_critique_validation_set .............   Passed    2.54 sec
+        Start 1130: governance.threat_model
+142/368 Test #1158: docs.round5_handoff_negative ......................   Passed    2.30 sec
+        Start 1523: governance.r7_evidence_no_qt
+143/368 Test #1229: governance.r6_retired_checks_recorded .............   Passed    3.49 sec
+        Start 1017: governance.r6_operator_skills_commands
+144/368 Test #1135: docs.guide_facts_negative .........................   Passed    2.80 sec
+        Start 1219: governance.r6_mcp_interop_structural
+145/368 Test #1219: governance.r6_mcp_interop_structural ..............   Passed    1.62 sec
+        Start  988: governance.r6_runner_refuses_unvalidated_method
+146/368 Test #1523: governance.r7_evidence_no_qt ......................   Passed    2.20 sec
+        Start 1178: docs.check_negative
+147/368 Test #1017: governance.r6_operator_skills_commands ............   Passed    2.36 sec
+        Start 1067: governance.r6_readme_status
+148/368 Test #1130: governance.threat_model ...........................   Passed    3.30 sec
+        Start 1086: governance.ia_catalogue_negative
+149/368 Test #1178: docs.check_negative ...............................   Passed    1.15 sec
+        Start 1009: governance.r6_studio_client_schema
+150/368 Test  #988: governance.r6_runner_refuses_unvalidated_method ...   Passed    2.35 sec
+        Start  837: governance.r6_runner_null_report
+151/368 Test #1009: governance.r6_studio_client_schema ................   Passed    0.73 sec
+        Start 1126: governance.accessibility_claims
+152/368 Test #1067: governance.r6_readme_status .......................   Passed    2.05 sec
+        Start  880: governance.r6_tables_deterministic
+153/368 Test #1086: governance.ia_catalogue_negative ..................   Passed    1.37 sec
+        Start 1052: governance.r6_boundary_engine_heldout
+154/368 Test  #880: governance.r6_tables_deterministic ................   Passed    0.39 sec
+        Start  888: governance.r6_drift_unmarked
+155/368 Test  #888: governance.r6_drift_unmarked ......................   Passed    0.45 sec
+        Start 1184: governance.research_register
+156/368 Test #1126: governance.accessibility_claims ...................   Passed    1.42 sec
+        Start  979: governance.r6_null_wording
+157/368 Test  #837: governance.r6_runner_null_report ..................   Passed    2.54 sec
+        Start 1060: governance.temp_cleanup
+158/368 Test #1052: governance.r6_boundary_engine_heldout .............   Passed    2.39 sec
+        Start 1231: governance.r6_tooling_portable
+159/368 Test #1184: governance.research_register ......................   Passed    1.68 sec
+        Start 1053: governance.r6_boundary_transition_heldout
+160/368 Test  #979: governance.r6_null_wording ........................   Passed    1.85 sec
+        Start  877: governance.r6_claim_table_weights
+161/368 Test  #877: governance.r6_claim_table_weights .................   Passed    0.25 sec
+        Start 1062: governance.r7_source_bytes
+162/368 Test #1060: governance.temp_cleanup ...........................   Passed    2.20 sec
+        Start  991: governance.r6_citations_recount
+163/368 Test #1231: governance.r6_tooling_portable ....................   Passed    1.90 sec
+        Start  822: governance.r6_theory_reference_selftest
+164/368 Test #1053: governance.r6_boundary_transition_heldout .........   Passed    1.93 sec
+        Start   14: governance.r7_harness_mutation_driver
+165/368 Test  #991: governance.r6_citations_recount ...................   Passed    0.90 sec
+        Start 1134: docs.guide_developer_architecture
+166/368 Test   #14: governance.r7_harness_mutation_driver .............   Passed    0.89 sec
+        Start 1132: docs.guide_ai_composer
+167/368 Test #1062: governance.r7_source_bytes ........................   Passed    2.22 sec
+        Start 1121: governance.qt_forward_decl
+168/368 Test  #822: governance.r6_theory_reference_selftest ...........   Passed    1.19 sec
+        Start 1024: governance.r6_generated_files_regenerated
+169/368 Test #1024: governance.r6_generated_files_regenerated .........   Passed    1.30 sec
+        Start 1133: docs.guide_privacy_security
+170/368 Test #1134: docs.guide_developer_architecture .................   Passed    1.93 sec
+        Start 1190: governance.protocol_negative
+171/368 Test #1121: governance.qt_forward_decl ........................   Passed    1.77 sec
+        Start  832: governance.r6_runner_raw_p_only
+172/368 Test #1132: docs.guide_ai_composer ............................   Passed    1.94 sec
+        Start  878: governance.r6_claim_table_no_instrument_backing
+173/368 Test  #878: governance.r6_claim_table_no_instrument_backing ...   Passed    0.27 sec
+        Start 1209: governance.offline_probe_selftest
+174/368 Test #1190: governance.protocol_negative ......................   Passed    1.43 sec
+        Start 1978: docs.song_album_guide_mg640
+175/368 Test #1133: docs.guide_privacy_security .......................   Passed    1.94 sec
+        Start 1039: governance.r7_cmake_scripts_portable
+176/368 Test  #832: governance.r6_runner_raw_p_only ...................   Passed    1.82 sec
+        Start 1064: governance.cmake_script_policy
+177/368 Test #1978: docs.song_album_guide_mg640 .......................   Passed    0.65 sec
+        Start 2017: governance.qt_tests_headless
+178/368 Test #1209: governance.offline_probe_selftest .................   Passed    1.70 sec
+        Start 1032: governance.r6_gate_known_flaky
+179/368 Test #1039: governance.r7_cmake_scripts_portable ..............   Passed    0.76 sec
+        Start 1131: governance.threat_model_negative
+180/368 Test #2017: governance.qt_tests_headless ......................   Passed    1.00 sec
+        Start 1180: docs.mgl_grammar_complete_negative
+181/368 Test #1032: governance.r6_gate_known_flaky ....................   Passed    1.03 sec
+        Start 1979: docs.song_album_guide_negative
+182/368 Test #1131: governance.threat_model_negative ..................   Passed    1.20 sec
+        Start 1020: docs.r6_operator_desktop_walkthrough
+183/368 Test #1180: docs.mgl_grammar_complete_negative ................   Passed    0.60 sec
+        Start 1216: governance.gate_evidence_negative
+184/368 Test #1064: governance.cmake_script_policy ....................   Passed    1.91 sec
+        Start 1153: docs.round4_guide_mg604
+185/368 Test #1979: docs.song_album_guide_negative ....................   Passed    0.66 sec
+        Start 1041: governance.r7_fp_flags
+186/368 Test #1216: governance.gate_evidence_negative .................   Passed    0.91 sec
+        Start  881: governance.r6_tables_all_outcomes
+187/368 Test #1020: docs.r6_operator_desktop_walkthrough ..............   Passed    1.04 sec
+        Start 1018: governance.r6_operator_skills_cover
+188/368 Test  #881: governance.r6_tables_all_outcomes .................   Passed    0.28 sec
+        Start 1497: governance.r6_ledger_cpp_roundtrip
+189/368 Test #1153: docs.round4_guide_mg604 ...........................   Passed    1.30 sec
+        Start  992: governance.r6_citations_cache_hashes
+190/368 Test #1018: governance.r6_operator_skills_cover ...............   Passed    0.92 sec
+        Start 1149: docs.round5_research_negative
+191/368 Test #1497: governance.r6_ledger_cpp_roundtrip ................   Passed    0.90 sec
+        Start 1082: docs.artwork
+192/368 Test  #992: governance.r6_citations_cache_hashes ..............   Passed    0.79 sec
+        Start 1227: governance.owner_scripts
+193/368 Test #1041: governance.r7_fp_flags ............................   Passed    2.18 sec
+        Start 1152: docs.round3_guide_mg574
+194/368 Test #1149: docs.round5_research_negative .....................   Passed    1.17 sec
+        Start 1046: governance.r7_corpus_single_reader
+195/368 Test #1152: docs.round3_guide_mg574 ...........................   Passed    1.83 sec
+        Start  874: governance.r6_lineage_prov_schema
+196/368 Test #1082: docs.artwork ......................................   Passed    2.16 sec
+        Start  825: governance.r6_corpus_loader
+197/368 Test  #874: governance.r6_lineage_prov_schema .................   Passed    0.14 sec
+        Start  993: governance.r6_citations_keys
+198/368 Test #1227: governance.owner_scripts ..........................   Passed    2.18 sec
+        Start 1150: docs.round3_guide_mg572
+199/368 Test  #993: governance.r6_citations_keys ......................   Passed    0.80 sec
+        Start 1085: governance.ia_catalogue
+200/368 Test #1046: governance.r7_corpus_single_reader ................   Passed    2.09 sec
+        Start 1047: governance.r7_windows_only_labels
+201/368 Test #1150: docs.round3_guide_mg572 ...........................   Passed    1.28 sec
+        Start 1151: docs.round3_guide_mg573
+202/368 Test #1085: governance.ia_catalogue ...........................   Passed    0.61 sec
+        Start 1028: governance.r6_test_lists_per_area
+203/368 Test #1047: governance.r7_windows_only_labels .................   Passed    1.20 sec
+        Start 1123: governance.workspace_access
+204/368 Test #1028: governance.r6_test_lists_per_area .................   Passed    1.00 sec
+        Start 1406: governance.r6_studio_action_audit
+205/368 Test  #825: governance.r6_corpus_loader .......................   Passed    2.47 sec
+        Start 1021: docs.r6_operator_walkthrough_no_settings
+206/368 Test #1406: governance.r6_studio_action_audit .................   Passed    0.16 sec
+        Start 1147: docs.round4_research_negative
+207/368 Test #1151: docs.round3_guide_mg573 ...........................   Passed    1.35 sec
+        Start  981: governance.r6_construct_stats
+208/368 Test #1123: governance.workspace_access .......................   Passed    1.08 sec
+        Start 1119: governance.qt_free_core
+209/368 Test #1021: docs.r6_operator_walkthrough_no_settings ..........   Passed    0.74 sec
+        Start  982: governance.r6_mtmm_stats
+210/368 Test  #981: governance.r6_construct_stats .....................   Passed    0.72 sec
+        Start  876: governance.r6_family_holm_once
+211/368 Test #1147: docs.round4_research_negative .....................   Passed    0.91 sec
+        Start 1008: governance.r6_studio_client_catalog
+212/368 Test  #982: governance.r6_mtmm_stats ..........................   Passed    0.65 sec
+        Start  905: governance.r6_cli_reference_complete
+213/368 Test  #905: governance.r6_cli_reference_complete ..............   Passed    0.12 sec
+        Start 1234: governance.r6_no_python_tooling_selftest
+214/368 Test #1119: governance.qt_free_core ...........................   Passed    0.98 sec
+        Start 1111: governance.accessibility_review_negative
+215/368 Test  #876: governance.r6_family_holm_once ....................   Passed    0.70 sec
+        Start  823: governance.r6_theory_reference
+216/368 Test #1008: governance.r6_studio_client_catalog ...............   Passed    0.82 sec
+        Start 1407: docs.r6_studio_action_audit
+217/368 Test #1407: docs.r6_studio_action_audit .......................   Passed    0.14 sec
+        Start 1113: governance.owner_walkthrough_negative
+218/368 Test #1234: governance.r6_no_python_tooling_selftest ..........   Passed    0.95 sec
+        Start 1069: docs.r6_engines_determinism_scope
+219/368 Test #1111: governance.accessibility_review_negative ..........   Passed    0.84 sec
+        Start 1068: docs.r6_readme_loopback_wording
+220/368 Test  #823: governance.r6_theory_reference ....................   Passed    0.96 sec
+        Start 1070: docs.r6_spec215_soft_tempo
+221/368 Test #1113: governance.owner_walkthrough_negative .............   Passed    0.76 sec
+        Start  827: governance.r6_mgl_mine_diagnostics
+222/368 Test #1069: docs.r6_engines_determinism_scope .................   Passed    0.66 sec
+        Start 1192: docs.panel_reference_negative
+223/368 Test #1068: docs.r6_readme_loopback_wording ...................   Passed    0.59 sec
+        Start 1101: governance.keyboard_journey_negative
+224/368 Test #1070: docs.r6_spec215_soft_tempo ........................   Passed    0.57 sec
+        Start  886: governance.r6_drift_clean
+225/368 Test  #886: governance.r6_drift_clean .........................   Passed    0.15 sec
+        Start 1201: governance.r6_metric_validity_table
+226/368 Test  #827: governance.r6_mgl_mine_diagnostics ................   Passed    0.79 sec
+        Start 1146: docs.round4_research_mg583
+227/368 Test #1101: governance.keyboard_journey_negative ..............   Passed    0.69 sec
+        Start 1051: governance.r6_seam_contract_frozen
+228/368 Test #1192: docs.panel_reference_negative .....................   Passed    0.74 sec
+        Start 1215: governance.gate_evidence
+229/368 Test #1201: governance.r6_metric_validity_table ...............   Passed    0.59 sec
+        Start 1214: governance.release_readiness
+230/368 Test #1146: docs.round4_research_mg583 ........................   Passed    0.72 sec
+        Start 1181: governance.release_docs
+231/368 Test #1215: governance.gate_evidence ..........................   Passed    0.72 sec
+        Start 1148: docs.round5_research_mg613
+232/368 Test #1051: governance.r6_seam_contract_frozen ................   Passed    0.87 sec
+        Start 1155: governance.handoff
+233/368 Test #1214: governance.release_readiness ......................   Passed    0.76 sec
+        Start 1185: governance.source_register_duplicates
+234/368 Test #1181: governance.release_docs ...........................   Passed    0.83 sec
+        Start 1159: governance.evaluation_protocol
+235/368 Test #1148: docs.round5_research_mg613 ........................   Passed    0.75 sec
+        Start  977: governance.r6_stats_effects
+236/368 Test #1155: governance.handoff ................................   Passed    0.68 sec
+        Start 1127: governance.accessibility_claims_negative
+237/368 Test #1185: governance.source_register_duplicates .............   Passed    0.81 sec
+        Start 1236: governance.workspace_adr_negative
+238/368 Test #1159: governance.evaluation_protocol ....................   Passed    0.73 sec
+        Start 1079: governance.active_scope_negative
+239/368 Test  #977: governance.r6_stats_effects .......................   Passed    0.63 sec
+        Start 1189: governance.protocol
+240/368 Test #1127: governance.accessibility_claims_negative ..........   Passed    0.64 sec
+        Start 1157: docs.round5_handoff
+241/368 Test #1236: governance.workspace_adr_negative .................   Passed    0.74 sec
+        Start  974: governance.r6_results_registry
+242/368 Test #1079: governance.active_scope_negative ..................   Passed    0.65 sec
+        Start 1065: governance.cmake_script_policy_selftest
+243/368 Test #1189: governance.protocol ...............................   Passed    0.70 sec
+        Start 1235: governance.workspace_adr
+244/368 Test #1157: docs.round5_handoff ...............................   Passed    0.72 sec
+        Start 1048: governance.r7_linux_dev_only
+245/368 Test #1065: governance.cmake_script_policy_selftest ...........   Passed    0.59 sec
+        Start 1200: governance.round4_accessibility_gate_negative
+246/368 Test #1048: governance.r7_linux_dev_only ......................   Passed    0.52 sec
+        Start 1128: governance.provider_privacy
+247/368 Test  #974: governance.r6_results_registry ....................   Passed    1.02 sec
+        Start 1043: governance.r7_no_duplicate_checks
+248/368 Test #1235: governance.workspace_adr ..........................   Passed    0.72 sec
+        Start 1081: governance.edit_paths_negative
+249/368 Test #1200: governance.round4_accessibility_gate_negative .....   Passed    0.59 sec
+        Start 1481: governance.r6_test_honesty
+250/368 Test #1128: governance.provider_privacy .......................   Passed    0.71 sec
+        Start 1198: docs.round4_scripted_journeys_negative
+251/368 Test #1081: governance.edit_paths_negative ....................   Passed    0.61 sec
+        Start  906: governance.r6_cli_reference_deterministic
+252/368 Test  #906: governance.r6_cli_reference_deterministic .........   Passed    0.10 sec
+        Start  828: governance.r6_mgl_mine_diagnostics_redaction
+253/368 Test #1043: governance.r7_no_duplicate_checks .................   Passed    1.16 sec
+        Start 1061: governance.temp_cleanup_selftest
+254/368 Test #1198: docs.round4_scripted_journeys_negative ............   Passed    0.60 sec
+        Start 1270: governance.r6_musicxml_xsd_skip_reason
+255/368 Test  #828: governance.r6_mgl_mine_diagnostics_redaction ......   Passed    0.45 sec
+        Start 1196: docs.songwriter_guide_ab_negative
+256/368 Test #1270: governance.r6_musicxml_xsd_skip_reason ............   Passed    0.42 sec
+        Start 1191: docs.panel_reference
+257/368 Test #1061: governance.temp_cleanup_selftest ..................   Passed    0.57 sec
+        Start 1179: docs.mgl_grammar_complete
+258/368 Test #1196: docs.songwriter_guide_ab_negative .................   Passed    0.59 sec
+        Start 1059: governance.r6_repo_check_batch_parity
+259/368 Test #1179: docs.mgl_grammar_complete .........................   Passed    0.18 sec
+        Start 1139: docs.guide_audit_facts_negative
+260/368 Test #1481: governance.r6_test_honesty ........................   Passed    1.82 sec
+        Start 1203: governance.daw_reaper_reports
+261/368 Test #1191: docs.panel_reference ..............................   Passed    0.55 sec
+        Start  819: governance.r6_paraphrase_targets
+262/368 Test #1059: governance.r6_repo_check_batch_parity .............   Passed    0.58 sec
+        Start 1136: docs.audit_fields
+263/368 Test  #819: governance.r6_paraphrase_targets ..................   Passed    0.45 sec
+        Start 1194: docs.prompt_kit_ab_negative
+264/368 Test #1203: governance.daw_reaper_reports .....................   Passed    0.57 sec
+        Start 1232: governance.r6_tooling_portable_selftest
+265/368 Test #1139: docs.guide_audit_facts_negative ...................   Passed    0.84 sec
+        Start 1197: docs.round4_scripted_journeys
+266/368 Test #1136: docs.audit_fields .................................   Passed    0.59 sec
+        Start 1112: governance.owner_walkthrough
+267/368 Test #1194: docs.prompt_kit_ab_negative .......................   Passed    0.61 sec
+        Start 1080: governance.edit_paths
+268/368 Test #1197: docs.round4_scripted_journeys .....................   Passed    0.62 sec
+        Start 1204: governance.daw_ableton_reports
+269/368 Test #1232: governance.r6_tooling_portable_selftest ...........   Passed    0.64 sec
+        Start 1122: governance.qt_forward_decl_negative
+270/368 Test #1112: governance.owner_walkthrough ......................   Passed    0.62 sec
+        Start 1114: governance.screenshot_inventory
+271/368 Test #1080: governance.edit_paths .............................   Passed    0.82 sec
+        Start 1066: governance.r6_mgl_grammar_diff
+272/368 Test #1204: governance.daw_ableton_reports ....................   Passed    0.80 sec
+        Start 1138: docs.guide_audit_facts
+273/368 Test #1122: governance.qt_forward_decl_negative ...............   Passed    0.80 sec
+        Start 1193: docs.prompt_kit_ab_mg625
+274/368 Test #1114: governance.screenshot_inventory ...................   Passed    0.81 sec
+        Start 1100: governance.keyboard_journey
+275/368 Test #1066: governance.r6_mgl_grammar_diff ....................   Passed    0.60 sec
+        Start 1137: docs.audit_fields_selftest
+276/368 Test #1193: docs.prompt_kit_ab_mg625 ..........................   Passed    0.63 sec
+        Start 1110: governance.accessibility_review
+277/368 Test #1138: docs.guide_audit_facts ............................   Passed    0.64 sec
+        Start 1183: docs.online_offer_policy
+278/368 Test #1100: governance.keyboard_journey .......................   Passed    0.89 sec
+        Start 1199: governance.round4_accessibility_gate
+279/368 Test #1137: docs.audit_fields_selftest ........................   Passed    0.88 sec
+        Start 1195: docs.songwriter_guide_ab_mg628
+280/368 Test #1183: docs.online_offer_policy ..........................   Passed    0.88 sec
+        Start  975: docs.r6_validity_summary
+281/368 Test #1110: governance.accessibility_review ...................   Passed    0.89 sec
+        Start 1071: governance.r6_style_band_sources
+282/368 Test #1199: governance.round4_accessibility_gate ..............   Passed    0.60 sec
+        Start 1063: governance.r7_source_bytes_selftest
+283/368 Test #1195: docs.songwriter_guide_ab_mg628 ....................   Passed    0.59 sec
+        Start 1512: governance.baseline_integrity
+284/368 Test #1071: governance.r6_style_band_sources ..................   Passed    0.63 sec
+        Start  816: governance.r6_theory_definitions_v2
+285/368 Test #1512: governance.baseline_integrity .....................   Passed    0.29 sec
+        Start  195: governance.r6_auto_dependency_direction
+286/368 Test  #975: docs.r6_validity_summary ..........................   Passed    0.84 sec
+        Start 1233: governance.r6_no_python_tooling
+287/368 Test #1063: governance.r7_source_bytes_selftest ...............   Passed    0.62 sec
+        Start  604: governance.workspace_sqlite_oracle
+288/368 Test  #195: governance.r6_auto_dependency_direction ...........   Passed    0.23 sec
+        Start 2034: governance.oracle_independence
+289/368 Test  #816: governance.r6_theory_definitions_v2 ...............   Passed    0.40 sec
+        Start  824: governance.r6_theory_reference_frozen
+290/368 Test  #604: governance.workspace_sqlite_oracle ................   Passed    0.26 sec
+        Start  809: governance.workspace_schema_oracle
+291/368 Test #2034: governance.oracle_independence ....................   Passed    0.31 sec
+        Start 1035: governance.msvc_flags_guard
+292/368 Test  #824: governance.r6_theory_reference_frozen .............   Passed    0.32 sec
+        Start 1036: governance.generated_staleness_labels
+293/368 Test  #809: governance.workspace_schema_oracle ................   Passed    0.29 sec
+        Start 1459: governance.r6_cli_parity_planted
+294/368 Test #1035: governance.msvc_flags_guard .......................   Passed    0.12 sec
+        Start 1515: governance.ci_evidence
+295/368 Test #1515: governance.ci_evidence ............................   Passed    0.11 sec
+        Start  998: governance.r6_operator_exit_codes
+296/368 Test #1459: governance.r6_cli_parity_planted ..................   Passed    0.20 sec
+        Start 1486: governance.r7_generator_independence
+297/368 Test #1036: governance.generated_staleness_labels .............   Passed    0.33 sec
+        Start  818: governance.r6_paraphrase_set
+298/368 Test  #998: governance.r6_operator_exit_codes .................   Passed    0.29 sec
+        Start  972: governance.r6_deviation_planted
+299/368 Test #1486: governance.r7_generator_independence ..............   Passed    0.28 sec
+        Start  821: governance.r6_brief_robustness_selftest
+300/368 Test  #818: governance.r6_paraphrase_set ......................   Passed    0.27 sec
+        Start  996: governance.r7_stats_binding
+301/368 Test  #972: governance.r6_deviation_planted ...................   Passed    0.21 sec
+        Start  995: docs.r6_operator_guide_commands
+302/368 Test  #996: governance.r7_stats_binding .......................   Passed    0.16 sec
+        Start  989: governance.workspace_envelope_oracle
+303/368 Test  #821: governance.r6_brief_robustness_selftest ...........   Passed    0.23 sec
+        Start  814: governance.r6_theory_definitions_frozen
+304/368 Test  #989: governance.workspace_envelope_oracle ..............   Passed    0.06 sec
+        Start  841: governance.r7_recorded_archives
+305/368 Test  #814: governance.r6_theory_definitions_frozen ...........   Passed    0.21 sec
+        Start  978: governance.r6_stats_tost
+306/368 Test  #995: docs.r6_operator_guide_commands ...................   Passed    0.32 sec
+        Start  820: governance.r6_paraphrase_typology
+307/368 Test #1233: governance.r6_no_python_tooling ...................   Passed    1.63 sec
+        Start 1428: governance.r6_studio_catalog_covers_entries
+308/368 Test  #978: governance.r6_stats_tost ..........................   Passed    0.20 sec
+        Start 1513: governance.baseline_report
+309/368 Test #1428: governance.r6_studio_catalog_covers_entries .......   Passed    0.21 sec
+        Start 1031: governance.r6_gate_redact_home
+310/368 Test  #841: governance.r7_recorded_archives ...................   Passed    0.57 sec
+        Start 1049: docs.r7_track_b_runbook
+311/368 Test  #820: governance.r6_paraphrase_typology .................   Passed    0.39 sec
+        Start 1511: governance.owner_review
+312/368 Test #1513: governance.baseline_report ........................   Passed    0.24 sec
+        Start  110: governance.r6_mgl_diag_registry_fresh
+313/368 Test #1031: governance.r6_gate_redact_home ....................   Passed    0.10 sec
+        Start 1038: governance.r7_repo_check_portable
+314/368 Test #1049: docs.r7_track_b_runbook ...........................   Passed    0.08 sec
+        Start 1982: docs.round5_journey_oracles_negative
+315/368 Test #1982: docs.round5_journey_oracles_negative ..............   Passed    0.03 sec
+        Start  971: governance.r7_stats_no_std_distributions
+316/368 Test #1511: governance.owner_review ...........................   Passed    0.12 sec
+        Start 1125: governance.workspace_access_negative_sql
+317/368 Test  #110: governance.r6_mgl_diag_registry_fresh .............   Passed    0.10 sec
+        Start 1124: governance.workspace_access_negative
+318/368 Test #1125: governance.workspace_access_negative_sql ..........   Passed    0.04 sec
+        Start 1437: governance.r6_role_subset_census
+319/368 Test #1124: governance.workspace_access_negative ..............   Passed    0.05 sec
+        Start 1042: governance.r7_equivalence_report
+320/368 Test #1038: governance.r7_repo_check_portable .................   Passed    0.12 sec
+        Start 1044: governance.r7_experiment_scripts
+321/368 Test #1437: governance.r6_role_subset_census ..................   Passed    0.06 sec
+        Start 1458: governance.r6_cli_parity
+322/368 Test  #971: governance.r7_stats_no_std_distributions ..........   Passed    0.12 sec
+        Start 1981: docs.round5_journey_oracles
+323/368 Test #1981: docs.round5_journey_oracles .......................   Passed    0.02 sec
+        Start 1426: governance.r6_studio_catalog_docs
+324/368 Test #1458: governance.r6_cli_parity ..........................   Passed    0.05 sec
+        Start 1055: governance.r6_order_profiles_frozen
+325/368 Test #1426: governance.r6_studio_catalog_docs .................   Passed    0.06 sec
+        Start  997: governance.r6_operator_wrapper_table
+326/368 Test #1055: governance.r6_order_profiles_frozen ...............   Passed    0.04 sec
+        Start 1045: governance.r7_thin_wrappers
+327/368 Test  #997: governance.r6_operator_wrapper_table ..............   Passed    0.05 sec
+        Start   80: governance.r6_bench_report_schema
+328/368 Test #1044: governance.r7_experiment_scripts ..................   Passed    0.19 sec
+        Start 1463: governance.r6_cli_docs
+329/368 Test #1042: governance.r7_equivalence_report ..................   Passed    0.21 sec
+        Start 1468: governance.r6_fuzz_oracle_selftest
+330/368 Test   #80: governance.r6_bench_report_schema .................   Passed    0.04 sec
+        Start 1054: governance.r6_construct_levels_frozen
+331/368 Test #1463: governance.r6_cli_docs ............................   Passed    0.03 sec
+332/368 Test #1468: governance.r6_fuzz_oracle_selftest ................   Passed    0.02 sec
+        Start  866: governance.r6_journal_kill_points
+333/368 Test #1054: governance.r6_construct_levels_frozen .............   Passed    0.03 sec
+        Start 1442: governance.r6_injection_corpus_manifest
+334/368 Test #1442: governance.r6_injection_corpus_manifest ...........   Passed    0.02 sec
+        Start 1739: docs.r6_model_reference_pickup
+335/368 Test #1739: docs.r6_model_reference_pickup ....................   Passed    0.02 sec
+        Start 1427: governance.r6_studio_cli_reference
+336/368 Test #1045: governance.r7_thin_wrappers .......................   Passed    0.17 sec
+        Start 1742: governance.r6_mgl_grammar_fresh
+337/368 Test #1742: governance.r6_mgl_grammar_fresh ...................   Passed    0.02 sec
+        Start 1520: governance.r8_mgid_unit
+338/368 Test #1427: governance.r6_studio_cli_reference ................   Passed    0.04 sec
+        Start  826: governance.r6_corpus_census
+339/368 Test #1520: governance.r8_mgid_unit ...........................   Passed    0.03 sec
+        Start  829: governance.r6_critique_stored_corpus
+340/368 Test  #826: governance.r6_corpus_census .......................***Skipped   0.02 sec
+        Start 1237: governance.r8_test_census_selftest
+341/368 Test  #829: governance.r6_critique_stored_corpus ..............***Skipped   0.02 sec
+        Start 1238: governance.r8_test_census
+342/368 Test #1237: governance.r8_test_census_selftest ................   Passed    0.75 sec
+        Start 1239: governance.r8_loc_census_selftest
+343/368 Test #1239: governance.r8_loc_census_selftest .................   Passed    0.97 sec
+        Start 1240: governance.r8_loc_census
+344/368 Test #1238: governance.r8_test_census .........................   Passed    2.63 sec
+        Start 1241: governance.r8_regex_census_selftest
+345/368 Test #1241: governance.r8_regex_census_selftest ...............   Passed    0.61 sec
+        Start 1242: governance.r8_regex_census
+346/368 Test #1242: governance.r8_regex_census ........................   Passed    2.93 sec
+        Start 1243: governance.r8_dep_graph_selftest
+347/368 Test #1243: governance.r8_dep_graph_selftest ..................   Passed    0.62 sec
+        Start 1244: governance.r8_read_trace_selftest
+348/368 Test #1240: governance.r8_loc_census ..........................   Passed    5.64 sec
+        Start 1245: governance.r8_read_trace_fixture
+349/368 Test #1245: governance.r8_read_trace_fixture ..................   Passed    0.07 sec
+        Start 1246: governance.r8_dep_graph_fixture
+350/368 Test #1244: governance.r8_read_trace_selftest .................   Passed    0.63 sec
+        Start 1247: governance.r8_capability_catalog_selftest
+351/368 Test #1247: governance.r8_capability_catalog_selftest .........   Passed    0.61 sec
+        Start 1248: governance.r8_capability_catalog
+352/368 Test #1248: governance.r8_capability_catalog ..................   Passed    1.60 sec
+        Start 1249: governance.r8_build_timing_fixture
+353/368 Test #1249: governance.r8_build_timing_fixture ................   Passed   10.47 sec
+354/368 Test #1246: governance.r8_dep_graph_fixture ...................   Passed   13.56 sec
+        Start  867: governance.r6_journal_kill_points_2
+355/368 Test  #866: governance.r6_journal_kill_points .................   Passed  278.27 sec
+        Start  869: governance.r6_journal_kill_points_4
+356/368 Test  #867: governance.r6_journal_kill_points_2 ...............   Passed  276.09 sec
+357/368 Test  #869: governance.r6_journal_kill_points_4 ...............   Passed  110.33 sec
+        Start  868: governance.r6_journal_kill_points_3
+358/368 Test  #868: governance.r6_journal_kill_points_3 ...............   Passed  106.51 sec
+        Start 1507: governance.ledger_extend_negative
+359/368 Test #1507: governance.ledger_extend_negative .................   Passed  108.59 sec
+        Start 1022: governance.r6_premerge_freshness
+360/368 Test #1022: governance.r6_premerge_freshness ..................   Passed   46.07 sec
+        Start 1506: governance.round2_audit
+361/368 Test #1506: governance.round2_audit ...........................   Passed   17.49 sec
+        Start 1218: governance.quality_gate_negative
+362/368 Test #1218: governance.quality_gate_negative ..................   Passed    5.28 sec
+        Start 1508: governance.ledger_extend_round5_negative
+363/368 Test #1508: governance.ledger_extend_round5_negative ..........   Passed    6.31 sec
+        Start 1509: governance.ledger_extend_round6
+364/368 Test #1509: governance.ledger_extend_round6 ...................   Passed    2.20 sec
+        Start  984: governance.r6_multiplicity_unregistered_refused
+365/368 Test  #984: governance.r6_multiplicity_unregistered_refused ...   Passed    0.79 sec
+        Start  983: governance.r6_multiplicity_registry
+366/368 Test  #983: governance.r6_multiplicity_registry ...............   Passed    0.62 sec
+        Start  985: governance.r6_multiplicity_claim_families
+367/368 Test  #985: governance.r6_multiplicity_claim_families .........   Passed    0.19 sec
+        Start 1448: governance.r6_multikey_redaction
+368/368 Test #1448: governance.r6_multikey_redaction ..................   Passed    0.24 sec
+
+99% tests passed, 5 tests failed out of 368
+
+Label Time Summary:
+docs                   =   2.71 sec*proc (4 tests)
+evidence               =   0.62 sec*proc (2 tests)
+generated-staleness    =   1.21 sec*proc (5 tests)
+governance             = 3645.51 sec*proc (184 tests)
+ledger_cpp             = 785.31 sec*proc (24 tests)
+r6                     =  40.21 sec*proc (5 tests)
+windows_only           =  37.39 sec*proc (5 tests)
+
+Total Test time (real) = 1206.12 sec
+
+The following tests did not run:
+	826 - governance.r6_corpus_census (Skipped)
+	829 - governance.r6_critique_stored_corpus (Skipped)
+
+The following tests FAILED:
+	960 - governance.r6_evidence_build_record (Failed)      governance
+	1023 - governance.r6_ledger_lint (Failed)
+	1026 - governance.r6_spec_frozen_at_gate (Failed)
+	1057 - governance.temp_leak (Failed)                     governance
+	1230 - governance.round6_migration (Failed)
+Errors while running CTest

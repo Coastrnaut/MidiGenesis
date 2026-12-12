@@ -1,4 +1,4 @@
-# Research binary drop (build proposal B5; ported from scripts/lab_bin_drop.py by MG-859, R6-284).
+# Research binary drop (build proposal B5; ported from scripts/lab_bin_drop.py by MG-859).
 #
 #   cmake [-DDRY_RUN=ON] [-DALLOW_STALE=ON] [-DKEEP=10] [-DREPO=DIR] [-DBUILD_DIR=DIR] [-DOUT=DIR] [-DPRESET=NAME]
 #         [-DQT_BIN=DIR] [-DNO_WINDEPLOYQT=ON] [-DTIMEOUT=60] [-DREPO_CHECK=mg_repo_check] -P cmake/lab_bin_drop.cmake

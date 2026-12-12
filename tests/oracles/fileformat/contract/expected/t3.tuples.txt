@@ -1,0 +1,9 @@
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [],
+ "flags": [
+  {"flag": "ppq_not_integral", "track": 1, "tick": 1, "division": 384}
+ ]
+}

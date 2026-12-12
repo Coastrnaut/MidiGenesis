@@ -1,7 +1,7 @@
 // artwork (CTest docs.artwork): MG-403, no copied artwork in the studio. Port of scripts/artwork_check.py
 // (MG-836, R6-260) with the same rules, order and messages.
 //   sources  no image, icon, cursor, font or Qt resource files under src/ and include/
-//   icons    docs/lab/engineering/rounds/round3/design/icons holds exactly the icons named in tokens.json
+//   icons    resources/design/icons (MG-1018) holds exactly the icons named in tokens.json
 //            (icons.*.file), each an SVG titled "(MidiGenesis original icon, MG-312)" with a 16x16 view box and only
 //            currentColor paint, embedding or linking nothing
 // Exit 0 ok ("artwork check: ... 0 defects"), 1 defects (one 'ERROR <rule>: ...' line each), 2 unreadable tokens.
@@ -18,8 +18,8 @@ namespace {
 const std::set<std::string> kBanned = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".ico", ".cur", ".svg", ".webp",
                                        ".tif", ".tiff", ".ttf", ".otf", ".woff", ".woff2", ".qrc", ".rc", ".icns"};
 constexpr const char* kTitle = "(MidiGenesis original icon, MG-312)";
-constexpr const char* kTokens = "docs/lab/engineering/rounds/round3/design/tokens.json";
-constexpr const char* kIconDir = "docs/lab/engineering/rounds/round3/design/icons";
+constexpr const char* kTokens = "resources/design/tokens.json";  // MG-1018 canonical resources
+constexpr const char* kIconDir = "resources/design/icons";
 
 int run(const Context& ctx) {
     std::vector<std::string> errs;

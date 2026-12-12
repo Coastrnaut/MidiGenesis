@@ -72,6 +72,19 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** File > Restore Backup
 - **Moved by:** MG-586
 
+<a id="ref-dialog-qfiledialog-import-midi"></a>
+### Import MIDI file
+
+- **Id:** `dialog:QFileDialog:Import MIDI` (window or dialog)
+- **What it does:** Pick the MIDI file to import.
+- **When you need it:** Sometimes; task: song; for composer, new user
+- **On the Studio tab:** The start screen; region: open
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Alt+F, P
+- **Help line:** Pick the MIDI file to bring in.
+- **Today:** File > Import MIDI...
+- **Moved by:** MG-586
+
 <a id="ref-dialog-qfiledialog-choose-a-portable-archive"></a>
 ### Choose a portable archive
 

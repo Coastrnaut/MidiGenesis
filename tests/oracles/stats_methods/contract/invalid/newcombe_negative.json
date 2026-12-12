@@ -1,0 +1,16 @@
+{
+ "method": "newcombe_paired_score",
+ "expect_exit": 5,
+ "expect_field": "b",
+ "cases": [
+  {
+   "name": "neg_b",
+   "args": {
+    "a": 1,
+    "b": -2,
+    "c": 0,
+    "d": 4
+   }
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "claim_id": "C02",
+ "reasons": [
+  {"id": "C02-R1", "links": [{"work_key": "doi:10.3000/present", "access": "full_text", "revision": 1}]}
+ ]
+}

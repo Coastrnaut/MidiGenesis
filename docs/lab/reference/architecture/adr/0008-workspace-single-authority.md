@@ -4,7 +4,7 @@
 Accepted (2026-11-30, MG-336)
 
 ## Context
-Round 3 moved the song into one workspace database owned by the workspace service (ADR R3-0001,
+Studio 2.0 moved the song into one workspace database owned by the workspace service (ADR R3-0001,
 docs/lab/engineering/rounds/round3/adr/0001-workspace.md). The studio document, MGL editor, workbench, composer session, workspace command line,
 legacy import and the assistant host (MCP) all change music, and each must do so through the service's single
 compare-and-commit path; a second code path that writes versions would bring back the stale-overwrite class the

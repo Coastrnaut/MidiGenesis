@@ -1,0 +1,6 @@
+# Planted doc list of docs.jargon_check_negative (MG-1169): each listed case must fail.
+# An undefined abbreviation, a README opening with a pattern, and a path that does not exist.
+undefined.md
+pattern/README.md
+# the next path is missing on purpose
+missing/README.md

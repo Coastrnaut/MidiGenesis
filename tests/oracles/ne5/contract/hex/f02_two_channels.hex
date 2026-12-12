@@ -1,0 +1,9 @@
+# MG-1148 f02_two_channels: format 0, one track "Keys", division 480; pitch 60 on channels 0 and 1 at the same time.
+4D 54 68 64 00 00 00 06 00 00 00 01 01 E0                   # MThd format 0, 1 track, division 480
+4D 54 72 6B 00 00 00 1D                                     # MTrk 0, length 29
+00 FF 03 04 4B 65 79 73                                     # d0 t0 name "Keys"
+00 90 3C 64                                                 # d0 t0 note-on ch0 60 vel 100
+00 91 3C 50                                                 # d0 t0 note-on ch1 60 vel 80
+83 60 80 3C 40                                              # d480 t480 note-off ch0 60
+00 81 3C 40                                                 # d0 t480 note-off ch1 60
+00 FF 2F 00                                                 # d0 t480 end of track

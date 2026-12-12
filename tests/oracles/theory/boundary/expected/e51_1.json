@@ -1,0 +1,14 @@
+{
+ "entry": "E51",
+ "working": "C4/F3 (7) -> D4/G3 (7), both +2: parallel fifths at 480 (definitions 3)",
+ "findings": [
+  {
+   "rule_id": "vl.parallel_fifths",
+   "tick": 480,
+   "voices": [
+    "S",
+    "B"
+   ]
+  }
+ ]
+}

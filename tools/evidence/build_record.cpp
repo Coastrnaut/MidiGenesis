@@ -338,7 +338,9 @@ bool buildInput(const std::string& path) {
                               path == "docs/lab/engineering/rounds/round4/ux/ia-catalogue.json" ||
                               (starts("docs/lab/engineering/rounds/round3/design/icons/") && path.find('/', 48) == std::string::npos &&
                                path.size() > 4 && path.compare(path.size() - 4, 4, ".svg") == 0);
-    return starts("src/") || starts("include/") || starts("cmake/") || path == "CMakePresets.json" ||
+    // MG-1018: the canonical resources tree (manifest and every embedded or installed resource) is a configure input;
+    // the docs paths above stay for revisions before the move.
+    return starts("src/") || starts("include/") || starts("cmake/") || starts("resources/") || path == "CMakePresets.json" ||
            (last == "CMakeLists.txt" && !starts("tests/")) || configureDoc;
 }
 

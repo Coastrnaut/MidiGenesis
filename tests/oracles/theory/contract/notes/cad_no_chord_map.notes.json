@@ -1,0 +1,45 @@
+{
+ "schema": "mg.theory.notes/1",
+ "passage_id": "cad_no_chord_map",
+ "ppq": 480,
+ "meter": [
+  4,
+  4
+ ],
+ "voices": [
+  {
+   "name": "S",
+   "range": [
+    0,
+    127
+   ],
+   "notes": [
+    {
+     "tick": 0,
+     "dur": 480,
+     "pitch": 72
+    }
+   ]
+  },
+  {
+   "name": "B",
+   "range": [
+    0,
+    127
+   ],
+   "notes": [
+    {
+     "tick": 0,
+     "dur": 480,
+     "pitch": 48
+    }
+   ]
+  }
+ ],
+ "key": {
+  "tonic_pc": 0,
+  "mode": "major"
+ },
+ "chords": [],
+ "phrase_ends": []
+}

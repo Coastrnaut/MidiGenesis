@@ -1,0 +1,9 @@
+# mg.ne6_order/1 stream=dev
+1 brief_dev_01 AB
+2 brief_dev_02 BA
+3 brief_dev_03 AB
+4 brief_dev_04 BA
+5 brief_dev_05 AB
+6 brief_dev_06 BA
+7 brief_dev_07 AB
+8 brief_dev_08 BA

@@ -213,7 +213,10 @@ Json ruleOfThree(std::int64_t events, std::int64_t n);                   // {upp
 double mcnemarExact(std::int64_t b, std::int64_t c, const std::string& alternative = "two-sided");
 Json fisherExact(std::int64_t a, std::int64_t b, std::int64_t c, std::int64_t d);  // {table, p_two_sided, p_greater, p_less}
 Json riskDifference(std::int64_t k1, std::int64_t n1, std::int64_t k2, std::int64_t n2, double level = 0.95);
+// Newcombe 1998 paired score interval: method 8 (plain phi, id newcombe_paired_score) and method 10 (corrected phi
+// numerator max(ad - bc - n/2, 0) when ad > bc, id newcombe_paired_score_m10; MG-1129).
 Json pairedRiskDifference(std::int64_t a, std::int64_t b, std::int64_t c, std::int64_t d, double level = 0.95);
+Json pairedRiskDifferenceM10(std::int64_t a, std::int64_t b, std::int64_t c, std::int64_t d, double level = 0.95);
 Json mcnemarOddsRatio(std::int64_t b, std::int64_t c, double level = 0.95);
 double powerBinomialLess(std::int64_t n, double p1, double p0, double alpha = 0.05);
 double binomialMde(std::int64_t n, double p0, double alpha = 0.05, double power = kPowerTarget);  // NaN where stats.py gives None

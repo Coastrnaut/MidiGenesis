@@ -1,0 +1,22 @@
+{
+ "working": "C4/F3 (h = 7) -> D4/G3 (h = 7): both move +2, interval class 7 -> 7: parallel fifths at t2 = 480 (section 3)",
+ "findings": [
+  {
+   "rule_id": "vl.parallel_fifths",
+   "tick": 480,
+   "voices": [
+    "S",
+    "B"
+   ],
+   "severity": "warning",
+   "evidence": {
+    "intervals_semitones": [
+     7,
+     7
+    ],
+    "motion": "parallel"
+   }
+  }
+ ],
+ "tol": {}
+}

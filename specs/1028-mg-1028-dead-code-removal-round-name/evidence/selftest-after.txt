@@ -1,0 +1,42 @@
+accessibility claims selftest: all 7 claims detected, 5 allowed texts accepted
+accessibility review selftest: all 16 defects detected
+audit_fields_doc_check: self-test OK
+evaluation protocol selftest: all 25 defects detected
+guide audit facts selftest: all 12 defects detected
+guide facts selftest: all 45 defects detected
+handoff selftest: all 28 defects detected
+ia catalogue selftest: all 33 defects detected
+mgl grammar doc selftest: all 3 defects detected
+owner_walkthrough_check self-test: OK (15 planted defects detected)
+panel reference selftest: all 15 defects detected
+self-test: 12/12 mutations detected
+protocol selftest: 25/25 cases passed
+provider privacy selftest: all 21 defects detected
+release docs selftest: all 22 defects detected
+research register: OK: 652 sources, 165/165 features covered (140 by source, 25 by rationale)
+research register selftest: 40/40 cases passed
+research review negative: 20/20 mutations rejected, 0 failures
+round3 guides selftest: all 48 defects detected
+round3 research selftest: all 36 defects detected
+round4 accessibility gate selftest: all 6 defects detected
+round4 scripted journeys selftest: all 5 defects detected
+round4 research negative: 24/24 mutations rejected, 0 failures
+round5 handoff selftest: all 18 defects detected
+round5 research negative: 20/20 mutations rejected, 0 failures
+built MG-609 manifest: shots=60 committed=60 inventory=0/73 round4=5/138
+defect hash mismatch: detected ['hash or size mismatch: classic-window-window-dark-1.png']
+defect missing reason: detected ['page:start not captured and no reason recorded']
+defect absolute path: detected ['manifest contains an absolute or user-profile path']
+defect owner review not pending: detected ['human visual review must stay owner-pending (MG-609)']
+defect missing Round 4 surface: detected ['Round 4 surface local_offer has no shot']
+defect missing theme: detected ["Round 4 surface command_palette lacks themes ['dark']"]
+defect uncommitted PNG present: detected ['PNG files not listed as committed in the manifest']
+defect budget exceeded: detected ['committed PNGs exceed the 10 byte budget']
+defect dry-run entry in a manifest: detected ['shot classic-window-window-dark-1.png is a dry-run plan entry, not a capture']
+defect plan missing surface: detected ['Round 4 surface guided_tour not planned']
+defect plan wrote an image: detected ['the dry-run wrote an image']
+screenshot_inventory selftest: all 11 defects detected
+self-test: 16/16 mutations detected
+source register live: source register: 0 errors, 10 warnings
+source register selftest: 49/49 cases passed
+repo_check self-test: OK (1972 cases)

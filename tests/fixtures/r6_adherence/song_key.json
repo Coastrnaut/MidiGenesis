@@ -282,8 +282,11 @@
       "given" : true,
       "margin" : -5.0,
       "pass" : false,
+      "reason" : "",
       "requested" : "C major",
       "rule" : "tonic_and_mode",
+      "status" : "violated",
+      "tied_keys" : [],
       "tolerance" : "notes-only realised key equals the plan key (rule)",
       "unit" : "semitones"
     },

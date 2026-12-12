@@ -29,6 +29,8 @@
 #include <chrono>
 #include <cmath>
 #include <condition_variable>
+#include <cstdint>
+#include <optional>
 #include <iostream>
 #include <map>
 #include <mutex>
@@ -44,6 +46,15 @@ namespace {
 constexpr int kIntervalMs = 100;        // frozen in E15
 constexpr int kBoundIntervalMs = 1000;  // research review of MG-779
 constexpr double kBoundTimeoutS = 120;
+// MG-1027: the one-shot runs (bound query, non-Windows run, exec) use the platform seam's bounded runner. Each stream
+// keeps up to 64 MiB (no recorded poller output comes near it); a timed-out run now also stops the child's descendants.
+constexpr std::size_t kStreamLimit = std::size_t{64} << 20;
+
+// The exit code as the records hold it: Windows reports the 32-bit unsigned code (as off::Child did), POSIX the code
+// or the negated signal number.
+long long recordedCode(int code) {
+    return mg::platform::kWindows ? static_cast<long long>(static_cast<std::uint32_t>(code)) : code;
+}
 const char* const kMethod =
     "iphlpapi GetExtendedTcpTable/GetExtendedUdpTable (owner pid): the tables Get-NetTCPConnection and "
     "Get-NetUDPEndpoint -OwningProcess report, read directly because the cmdlets take longer than the interval";
@@ -90,20 +101,21 @@ Sweep boundRows(unsigned long pid, int tries, double waitS, std::vector<std::str
     Sweep s;
     for (int attempt = 1; attempt <= tries; ++attempt) {
         std::string out, failure;
-        try {
-            off::Child c({"powershell.exe", "-NoProfile", "-NonInteractive", "-Command", ps}, std::nullopt, {});
-            if (!c.wait(kBoundTimeoutS)) {
-                c.kill();
-                failure = "timed out after " + std::to_string(static_cast<int>(kBoundTimeoutS)) + " seconds";
-            } else if (c.exitCode() != 0) {
-                std::string err = c.err();
-                if (err.size() > 200) err.resize(200);
-                failure = "exit " + std::to_string(c.exitCode()) + ": " + err;
-            } else {
-                out = c.out();
-            }
-        } catch (const std::exception& e) {
-            failure = e.what();
+        mg::platform::BoundedOptions o;
+        o.timeoutSeconds = kBoundTimeoutS;
+        o.maxOut = o.maxErr = kStreamLimit;
+        mg::platform::BoundedResult c =
+            mg::platform::runBounded("powershell.exe", {"-NoProfile", "-NonInteractive", "-Command", ps}, o);
+        if (c.kind == mg::platform::RunKind::Timeout) {
+            failure = "timed out after " + std::to_string(static_cast<int>(kBoundTimeoutS)) + " seconds";
+        } else if (!c.exitCode) {
+            failure = c.message;
+        } else if (*c.exitCode != 0) {
+            std::string err = c.err;
+            if (err.size() > 200) err.resize(200);
+            failure = "exit " + std::to_string(recordedCode(*c.exitCode)) + ": " + err;
+        } else {
+            out = c.out;
         }
         if (failure.empty()) {
             std::string line;
@@ -153,6 +165,30 @@ bool writeFile(const std::filesystem::path& p, const std::string& data) {
 
 std::filesystem::path u8path(const std::string& s) {
     return std::filesystem::path(std::u8string(reinterpret_cast<const char8_t*>(s.data()), s.size()));
+}
+
+// The bounded-run options of a launch: its environment (the full environment the spec gives replaces the inherited
+// entries of the same names), folder and stdin file.
+mg::platform::BoundedOptions launchOptions(const Launch& l, double timeoutS) {
+    mg::platform::BoundedOptions o;
+    o.timeoutSeconds = timeoutS;
+    o.maxOut = o.maxErr = kStreamLimit;
+    if (l.env) o.env.assign(l.env->begin(), l.env->end());
+    if (!l.cwd.empty()) o.cwd = l.cwd;
+    if (!l.stdinFile.empty()) o.stdinFile = l.stdinFile;
+    return o;
+}
+
+// One-shot run of cmd under the launch; nullopt (after the start-failure line on stderr) when it did not start.
+std::optional<mg::platform::BoundedResult> runOnce(const std::vector<std::string>& cmd, double timeoutS,
+                                                   const Launch& l) {
+    mg::platform::BoundedResult r = mg::platform::runBounded(
+        cmd[0], std::vector<std::string>(cmd.begin() + 1, cmd.end()), launchOptions(l, timeoutS));
+    if (r.kind == mg::platform::RunKind::StartFailed && !r.exitCode) {
+        std::cerr << "error: cannot start the command: " << r.message << "\n";
+        return std::nullopt;
+    }
+    return r;
 }
 
 // reads a launch spec; false on any malformed field
@@ -209,16 +245,11 @@ PollResult poll(const std::vector<std::string>& cmd, double timeoutS, const Laun
     r["bound_method"] = Json(kBoundMethod);
     r["bound_interval_ms"] = Json(kBoundIntervalMs);
     if (!mg::platform::kWindows) {  // the owner-pid tables and the Bound query are Windows interfaces
-        try {
-            off::Child c(cmd, launch.env, launch.cwd, launch.stdinFile);
-            const bool done = c.wait(timeoutS);
-            if (!done) c.kill();
-            if (!launch.stdoutFile.empty()) writeFile(launch.stdoutFile, done ? c.out() : std::string());
-            r["exit_code"] = done ? Json(static_cast<std::int64_t>(c.exitCode())) : Json();
-        } catch (const std::exception& e) {
-            std::cerr << "error: cannot start the command: " << e.what() << "\n";
-            return {3, Json()};
-        }
+        const auto c = runOnce(cmd, timeoutS, launch);
+        if (!c) return {3, Json()};
+        const bool done = c->kind != mg::platform::RunKind::Timeout;
+        if (!launch.stdoutFile.empty()) writeFile(launch.stdoutFile, done ? c->out : std::string());
+        r["exit_code"] = done ? Json(static_cast<std::int64_t>(recordedCode(*c->exitCode))) : Json();
         r["outcome"] = Json("not_supported");
         r["reason"] = Json("the endpoint tables of E15 are read on Windows only");
         return {0, r};
@@ -403,22 +434,17 @@ int main(int argc, char** argv) {
         }
         Json r = Json::object();
         r["schema"] = Json("mg.evidence.exec/1");
-        try {
-            off::Child c(cmd, launch.env, launch.cwd, launch.stdinFile);
-            const bool done = c.wait(timeout);
-            if (!done) c.kill();
-            const std::string out = done ? c.out() : std::string();
-            if (!writeFile(launch.stdoutFile, out) ||
-                (!launch.stderrFile.empty() && !writeFile(launch.stderrFile, done ? c.err() : std::string()))) {
-                std::cerr << "error: cannot write the stdout file\n";
-                return 3;
-            }
-            r["exit_code"] = done ? Json(static_cast<std::int64_t>(c.exitCode())) : Json();
-            r["stderr_bytes"] = Json(static_cast<std::int64_t>(done ? c.err().size() : 0));
-        } catch (const std::exception& e) {
-            std::cerr << "error: cannot start the command: " << e.what() << "\n";
+        const auto c = runOnce(cmd, timeout, launch);
+        if (!c) return 3;
+        const bool done = c->kind != mg::platform::RunKind::Timeout;
+        const std::string out = done ? c->out : std::string();
+        if (!writeFile(launch.stdoutFile, out) ||
+            (!launch.stderrFile.empty() && !writeFile(launch.stderrFile, done ? c->err : std::string()))) {
+            std::cerr << "error: cannot write the stdout file\n";
             return 3;
         }
+        r["exit_code"] = done ? Json(static_cast<std::int64_t>(recordedCode(*c->exitCode))) : Json();
+        r["stderr_bytes"] = Json(static_cast<std::int64_t>(done ? c->err.size() : 0));
         std::cout << mg::analysis::pyjson::dumps(r, 2) << "\n";
         return 0;
     }

@@ -867,7 +867,11 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
             return fromDegrees(in, d, {240});
         });
     // ---------------- ambience and production idioms ----------------
-    add(r, S("ambient_texture", "Ambient texture", "ambient", kPad, "Drones, slow stochastic swells and sparse high sparkles under a per-bar density cap.", "Generative ambient practice; original implementation"),
+    // MG-1108 (FB-028): version 2, the swell third follows the sounding chord, else the key scale, else is left out
+    // (version 1 always stacked a major tenth); major chords and major keys give the same notes as version 1.
+    StrategyInfo ambientInfo = S("ambient_texture", "Ambient texture", "ambient", kPad, "Drones, slow stochastic swells and sparse high sparkles under a per-bar density cap.", "Generative ambient practice; original implementation");
+    ambientInfo.version = 2;
+    add(r, std::move(ambientInfo),
         [](const StrategyInput& in, RandomStream& rng) -> R { AmbienceSpec s; s.startBar = in.startBar; s.bars = in.bars; s.low = in.low; s.high = in.high; return generateAmbience(s, in.ctx, rng); });
     add(r, S("drone_fifths", "Drone fifths", "ambient", kPad, "Tonic-fifth drone re-articulated every four bars with an octave doubling on alternate statements.", "Drone practice; original implementation"),
         [](const StrategyInput& in, RandomStream&) -> R {

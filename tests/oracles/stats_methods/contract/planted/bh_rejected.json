@@ -1,0 +1,32 @@
+{
+ "method": "bh_fdr",
+ "cases": [
+  {
+   "name": "tied",
+   "args": {
+    "p": [
+     0.02,
+     0.01,
+     0.02,
+     0.04
+    ]
+   },
+   "expect": {
+    "adjusted_p": [
+     0.02666666666666667,
+     0.02666666666666667,
+     0.02666666666666667,
+     0.04
+    ],
+    "rejected": 3
+   },
+   "tol": {
+    "adjusted_p": "exact",
+    "rejected": "exact"
+   },
+   "working": "Benjamini-Hochberg 1995: sort by (p, index); adjusted p_(i) = min_{j>=i} min(1, m p_(j) / j); rejected = #{adjusted <= q 0.05}; p = [0.02, 0.01, 0.02, 0.04] -> adjusted [0.02666666666666667, 0.02666666666666667, 0.02666666666666667, 0.04] (input order), rejected 4",
+   "published_anchor": "not reached"
+  }
+ ],
+ "planted_field": "tied.rejected"
+}

@@ -1,0 +1,10 @@
+{
+  "schema": "mg-gate-waiver/1",
+  "gate": "G-R8-1",
+  "gate_feature": "MG-1000",
+  "tests": ["governance.r6_evidence_build_record"],
+  "owner_words": "One-gate waiver now (Recommended)",
+  "given": "owner, lead session, 2026-12-10",
+  "reason": "EBR-007: build inputs changed after the recorded evidence build; the test is not patched in code",
+  "follow_up": "the fresh evidence-build record follows after X06; a later gate without its own waiver file runs the test"
+}

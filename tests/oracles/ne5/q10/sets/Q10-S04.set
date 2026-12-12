@@ -1,0 +1,4 @@
+# MG-1149 Q10-S04: main song as X04 (model class with an instrument flag)
+# cell <cell_id> <arm> <case> <role pilot|main> <other failing checks>
+set Q10-S04
+cell m01 GEN Q10-X04 main none

@@ -1,6 +1,7 @@
 // MGL recursive-descent parser (MG-149). Grammar: specs/149-mg-149-parser-and-ast/contracts/text-grammar.md.
 // Recursion only for harmony repeat groups (bounded by ParseLimits::maxDepth); all error recovery is iterative.
 #include "midigenesis/mgl/parser.h"
+#include "midigenesis/core/text.h"
 
 #include <algorithm>
 #include <array>
@@ -33,10 +34,7 @@ bool contains(const std::array<const char*, N>& set, const std::string& s) {
     return std::any_of(set.begin(), set.end(), [&](const char* k) { return s == k; });
 }
 
-std::string lower(std::string s) {
-    for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    return s;
-}
+std::string lower(std::string s) { return mg::text::asciiLower(s); }  // MG-1023: shared helper
 std::string upper(std::string s) {
     for (char& c : s) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
     return s;

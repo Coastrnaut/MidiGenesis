@@ -1,0 +1,5 @@
+# MG-1037 R8F11-AC05: note-on whose second data byte has the high bit set (0xE4 at [25]).
+4D 54 68 64 00 00 00 06 00 01 00 01 01 E0
+4D 54 72 6B 00 00 00 08                                     # length 8, body [22..29]
+00 90 3C E4                                                 # [23] status 0x90, [24] key, [25] bad velocity
+00 FF 2F 00

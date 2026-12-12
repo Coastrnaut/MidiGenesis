@@ -1,0 +1,2 @@
+# MG-1045 planted corrupt output (G17): an SMF header cut after 6 bytes
+4d 54 68 64 00 00

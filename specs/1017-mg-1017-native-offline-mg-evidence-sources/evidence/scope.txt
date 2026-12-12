@@ -1,0 +1,4 @@
+MG-1017 T019 scope check (FR-012, SC-006), 2026-12-10T02:37:15Z at 70f0c5cdb
+git diff --stat bc13b7466 HEAD -- scripts/experiments tests/r6/paper docs/lab/paper tools/evidence/release.cpp .autonomy/ledger.json out
+(empty above = no change; bc13b7466 is the merge of MG-1013's branch, the start of MG-1017's implementation)
+Registration files touched (tools/ledger/repath.cpp list): 0

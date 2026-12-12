@@ -52,8 +52,8 @@
   "ambient_texture": {
    "notes": 11,
    "provenance": "Generative ambient practice; original implementation",
-   "sha256": "ff424f03fe8955609836d9f2b65d81e9d29fe8cba178546645e5c08b8da4a1e0",
-   "version": 1
+   "sha256": "021a6489e5086fe0d2b239dbf24a4ca55f35640174d170413e9d9c4102c09539",
+   "version": 2
   },
   "antecedent_consequent": {
    "notes": 36,

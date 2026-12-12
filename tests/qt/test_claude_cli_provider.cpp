@@ -1,0 +1,231 @@
+// MG-1208: the Claude Code CLI model provider through the provider factory, against the fake claude only (every
+// response and record is a mock, never evidence).
+#include "mg_test_main.h"
+#include <QFileInfo>
+#include <QTemporaryDir>
+#include <QtTest>
+#include <functional>
+#include <memory>
+
+#include "claude_cli_test_util.h"
+#include "midigenesis/ai/key_ring.h"
+#include "midigenesis/ai/keyfile.h"
+#include "midigenesis/qt/claude_cli.h"
+#include "midigenesis/qt/provider_factory.h"
+
+using namespace mg;
+using namespace mg::ai;
+using namespace mg::qt;
+using namespace mg::test::cli;
+
+namespace {
+
+ClaudeCodeCliConfig fakeCli(const QString& record, const char* fixtureName = "success.jsonl", bool consent = true) {
+    ClaudeCodeCliConfig c;
+    c.run.program = fakeProgram();
+    c.run.programPrefixArgs = {fakeName()};
+    c.run.timeoutMs = 20000;
+    c.run.idleTimeoutMs = 10000;
+    c.run.environmentSource = cleanEnvironment;
+    c.run.extraEnv = {{"FAKE_CLAUDE_RECORD", record.toStdString()},
+                      {"FAKE_CLAUDE_FIXTURE", fixture(fixtureName).toStdString()},
+                      {"FAKE_CLAUDE_MODE", "replay"}};
+    c.model = "claude-opus-5-5";
+    c.maxTurns = 4;
+    c.fake = true;
+    c.authMode = "subscription (no API-key variables set)";
+    c.cliVersion = "0.0.0-fake (Claude Code fake)";
+    if (consent) c.consent = [] { return true; };
+    return c;
+}
+
+StructuredRequest single(const std::string& text = "write a plan") {
+    StructuredRequest r;
+    r.model = "claude-opus-5-5";
+    r.system = "You are a test system prompt.";
+    r.turns = {ChatTurn{"user", text, {}, {}}};
+    r.maxTokens = 512;
+    return r;
+}
+
+ProviderChainOptions cliOptions(ClaudeCodeCliConfig cfg, ProviderEntryPoint entry = ProviderEntryPoint::ExperimentCli) {
+    ProviderChainOptions o;
+    o.entry = entry;
+    o.claudeCli = std::move(cfg);
+    return o;
+}
+
+}  // namespace
+
+class TestClaudeCliProvider : public QObject {
+    Q_OBJECT
+private slots:
+    // ---- US1 ----
+    void singleTurnThroughFactory() {
+        QTemporaryDir tmp;
+        ProviderFactory f;
+        std::vector<ChainRecord> seen;
+        f.setObserver([&](const ChainRecord& r) { seen.push_back(r); });
+        auto chain = f.build(cliOptions(fakeCli(tmp.filePath("r.json"))));
+        QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().code.c_str());
+        const std::vector<std::string> layers = {"validation", "audit", "privacy", "budget", "adapter"};
+        QVERIFY(chain.value()->layers() == layers);
+        QCOMPARE(seen.size(), std::size_t(1));
+        QCOMPARE(QString::fromStdString(entryPointName(seen[0].entry)), QString("experiment_cli"));
+        QVERIFY(seen[0].mockAdapter && seen[0].consentRequired);
+        QCOMPARE(QString::fromStdString(seen[0].consentSource), QString("embedded"));
+
+        const StructuredResponse resp = chain.value()->send(single("hello stdin"));
+        QVERIFY2(resp.ok, resp.failure.code.c_str());
+        QCOMPARE(QString::fromStdString(resp.text), QString("Fake plan text for tests."));
+        QCOMPARE(resp.providerKind, ProviderKind::Claude);
+        QVERIFY(resp.isMock);
+        QCOMPARE(resp.usage.inputTokens, std::int64_t(120));
+
+        // the fake saw the user text on stdin only and the turn cap was not passed (the fake help lacks nothing, but
+        // support is off by default: not_controlled_by_cli)
+        const Json fakeRec = readJson(tmp.filePath("r.json"));
+        QCOMPARE(fakeRec["stdin_bytes"].asInt(), std::int64_t(11));
+        auto* cli = dynamic_cast<ClaudeCodeCliProvider*>(&chain.value()->adapter());
+        QVERIFY(cli);
+        const Json rec = cli->lastCellRecord();
+        QCOMPARE(QString::fromStdString(rec["schema"].asString()), QString("mg.claude_cli.cell_record/1"));
+        QCOMPARE(QString::fromStdString(rec["backend"].asString()), QString("cli"));
+        QCOMPARE(QString::fromStdString(rec["arm_backend"].asString()), QString("cli"));
+        QVERIFY(rec["mock"].asBool());
+        QCOMPARE(QString::fromStdString(rec["cli_version"].asString()), QString("0.0.0-fake (Claude Code fake)"));
+        QCOMPARE(QString::fromStdString(rec["auth_mode"].asString()), QString("subscription (no API-key variables set)"));
+        QCOMPARE(rec["isolation"]["flags"].size(), std::size_t(10));
+        QCOMPARE(rec["isolation"]["variables"].size(), std::size_t(4));
+        QCOMPARE(rec["argv_sha256"].asString().size(), std::size_t(64));
+        QCOMPARE(rec["stdout_sha256"].asString().size(), std::size_t(64));
+        QCOMPARE(QString::fromStdString(rec["max_turns_control"].asString()), QString("not_controlled_by_cli"));
+        QCOMPARE(rec["attempt"].asInt(), std::int64_t(1));
+        QVERIFY(!rec["void"].asBool());
+        QCOMPARE(QString::fromStdString(rec["stream"]["backend"].asString()), QString("cli"));
+        const std::string dumped = rec.dump();
+        QVERIFY(dumped.find("Fake plan text") == std::string::npos);
+        QVERIFY(dumped.find("hello stdin") == std::string::npos);
+        QVERIFY(dumped.find("test system prompt") == std::string::npos);
+    }
+    void transcriptHashed() {
+        QTemporaryDir tmp;
+        ClaudeCodeCliConfig c = fakeCli(tmp.filePath("r.json"));
+        c.run.transcriptDir = tmp.filePath("out/run-1");
+        c.run.transcriptName = "cell-007.jsonl";
+        ClaudeCodeCliProvider p(c);
+        QVERIFY(p.send(single()).ok);
+        const Json rec = p.lastCellRecord();
+        QCOMPARE(QString::fromStdString(rec["transcript_file"].asString()), QString("cell-007.jsonl"));
+        QCOMPARE(rec["transcript_sha256"].asString(), rec["stdout_sha256"].asString());
+        QCOMPARE(readAll(tmp.filePath("out/run-1/cell-007.jsonl")), readAll(fixture("success.jsonl")));
+    }
+    void recordFallsBackToPreflightValues() {
+        // MG-1209 FR-006: with nothing configured, the record carries the run's preflight auth mode and program hash.
+        QTemporaryDir tmp;
+        ClaudeCodeCliConfig c = fakeCli(tmp.filePath("r.json"));
+        c.authMode.clear();
+        c.binarySha256.clear();
+        ClaudeCodeCliProvider p(c);
+        QVERIFY(p.send(single()).ok);
+        const Json rec = p.lastCellRecord();
+        QCOMPARE(QString::fromStdString(rec["auth_mode"].asString()), QString("subscription (no API-key variables set)"));
+        QCOMPARE(QString::fromStdString(rec["binary_sha256"].asString()), QString::fromStdString(cliBinarySha256(fakeProgram())));
+        QCOMPARE(rec["binary_sha256"].asString().size(), std::size_t(64));
+    }
+    void voidCellMarked() {
+        QTemporaryDir tmp;
+        ClaudeCodeCliProvider p(fakeCli(tmp.filePath("r.json"), "void_tools.jsonl"));
+        const StructuredResponse r = p.send(single());
+        QCOMPARE(QString::fromStdString(r.failure.code), QString("cli.isolation_void"));
+        QVERIFY(p.lastCellRecord()["void"].asBool());
+        QCOMPARE(QString::fromStdString(p.lastCellRecord()["failure_code"].asString()), QString("cli.isolation_void"));
+        QVERIFY(r.isMock);
+    }
+
+    // ---- US2 ----
+    void refusalsStartNothing() {
+        QTemporaryDir tmp;
+        const QString rec = tmp.filePath("never.json");
+        struct Case {
+            const char* code;
+            std::function<void(StructuredRequest&)> edit;
+        };
+        const std::vector<Case> cases = {
+            {"cli.unsupported_request", [](StructuredRequest& r) { r.turns.push_back(ChatTurn{"assistant", "x", {}, {}}); }},
+            {"cli.unsupported_request", [](StructuredRequest& r) { r.tools.push_back(ToolDefinition{"score_summary", "d", Json::object(), true}); }},
+            {"cli.unsupported_request", [](StructuredRequest& r) { r.outputSchema = Json::object(); }},
+            {"cli.unsupported_request", [](StructuredRequest& r) { r.turns[0].toolResults.push_back(ToolResult{"t", "c", false}); }},
+            {"cli.model_invalid", [](StructuredRequest& r) { r.model = "claude-sonnet-5"; }},
+        };
+        for (const auto& k : cases) {
+            ClaudeCodeCliProvider p(fakeCli(rec));
+            StructuredRequest req = single();
+            k.edit(req);
+            QCOMPARE(QString::fromStdString(p.send(req).failure.code), QString(k.code));
+            QVERIFY(!QFileInfo::exists(rec));
+            QVERIFY(p.lastCellRecord().isNull());
+        }
+        ClaudeCodeCliProvider noConsent(fakeCli(rec, "success.jsonl", false));
+        QCOMPARE(QString::fromStdString(noConsent.send(single()).failure.code), QString("consent.required"));
+        ClaudeCodeCliConfig denied = fakeCli(rec);
+        denied.consent = [] { return false; };
+        QCOMPARE(QString::fromStdString(ClaudeCodeCliProvider(denied).send(single()).failure.code), QString("consent.required"));
+        ClaudeCodeCliProvider cancelled(fakeCli(rec));
+        cancelled.cancel();
+        QCOMPARE(QString::fromStdString(cancelled.send(single()).failure.code), QString("cli.cancelled"));
+        QVERIFY(!QFileInfo::exists(rec));
+        cancelled.resetCancel();
+        QVERIFY(cancelled.send(single()).ok);  // a reset provider runs again; nothing was resent automatically
+    }
+
+    // ---- US3 ----
+    void otherEntryPointsRefused() {
+        QTemporaryDir tmp;
+        ProviderFactory f;
+        const ProviderEntryPoint others[] = {ProviderEntryPoint::StudioComposeClaude, ProviderEntryPoint::StudioComposeLocal,
+                                             ProviderEntryPoint::ComposerSession,     ProviderEntryPoint::ProviderStudioCheck,
+                                             ProviderEntryPoint::ModelsConnectionTest, ProviderEntryPoint::SmokeTool,
+                                             ProviderEntryPoint::HybridRunTool,       ProviderEntryPoint::PairwiseJudge};
+        for (auto e : others) {
+            auto c = f.build(cliOptions(fakeCli(tmp.filePath("r.json")), e));
+            QVERIFY(!c.ok());
+            QCOMPARE(QString::fromStdString(c.error().code), QString("factory.cli_entry"));
+        }
+        QVERIFY(f.build(cliOptions(fakeCli(tmp.filePath("r.json")), ProviderEntryPoint::Test)).ok());
+    }
+    void combinedAndApiOnlyOptionsRefused() {
+        QTemporaryDir tmp;
+        ProviderFactory f;
+        ProviderChainOptions both = cliOptions(fakeCli(tmp.filePath("r.json")));
+        both.claude = ClaudeConfig{};
+        QCOMPARE(QString::fromStdString(f.build(both).error().code), QString("factory.adapter_config"));
+        ProviderChainOptions acc = cliOptions(fakeCli(tmp.filePath("r.json")));
+        acc.accounts = std::make_shared<AccountPool>();
+        QCOMPARE(QString::fromStdString(f.build(acc).error().code), QString("factory.cli_options"));
+        ProviderChainOptions pay = cliOptions(fakeCli(tmp.filePath("r.json")));
+        pay.payloadApproval = std::make_shared<PayloadApproval>();
+        QCOMPARE(QString::fromStdString(f.build(pay).error().code), QString("factory.cli_options"));
+        ProviderChainOptions ring = cliOptions(fakeCli(tmp.filePath("r.json")));
+        ring.keyRing = std::make_shared<KeyRingSession>(KeyRingLedger{}, [](const KeyRingLedger&) { return okStatus(); });
+        QCOMPARE(QString::fromStdString(f.build(ring).error().code), QString("factory.cli_options"));
+        QCOMPARE(QString::fromStdString(f.build(cliOptions(fakeCli(tmp.filePath("r.json"), "success.jsonl", false))).error().code),
+                 QString("factory.consent_missing"));
+    }
+    void previewNamesTheLocalProgram() {
+        QTemporaryDir tmp;
+        ProviderFactory f;
+        auto chain = f.build(cliOptions(fakeCli(tmp.filePath("r.json"))));
+        QVERIFY(chain.ok());
+        const PayloadPreview p = chain.value()->previewPayload(single());
+        QVERIFY(p.leavesComputer);
+        QVERIFY(p.body.isEmpty() && p.url.isEmpty());
+        QCOMPARE(p.provider, QString("claude-code-cli"));
+        QCOMPARE(p.model, QString("claude-opus-5-5"));
+        QVERIFY(p.destination.contains("Claude Code CLI"));
+        QVERIFY(!QFileInfo::exists(tmp.filePath("r.json")));  // a preview starts nothing
+    }
+};
+
+MG_QTEST_GUILESS_MAIN(test_claude_cli_provider, TestClaudeCliProvider)
+#include "test_claude_cli_provider.moc"

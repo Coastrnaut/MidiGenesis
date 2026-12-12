@@ -4,7 +4,7 @@
 // type, enum, const, minimum, maximum, exclusiveMinimum, exclusiveMaximum, minLength, maxLength (Unicode code points),
 // pattern (ECMA-262 without flags, unanchored search; ^ and $ at the whole string only), items, minItems, maxItems, properties, required, additionalProperties,
 // minProperties, maxProperties, anyOf, allOf, oneOf) and from RFC 8259 with RFC 7493 (I-JSON: UTF-8 text, unique member
-// names). It does not call or share code with the product validators (src/mcp/schema_validator.cpp, the tool loop's
+// names). It does not call or share code with the product validators (src/mcp/protocol/schema_validator.cpp, the tool loop's
 // input check, the core JSON parser), and its author did not read them while writing it. Unknown keywords are
 // annotations and are ignored. Qt-free.
 #include "studio_toolsafety.h"

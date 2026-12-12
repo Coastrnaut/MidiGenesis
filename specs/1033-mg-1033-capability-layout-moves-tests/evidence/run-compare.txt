@@ -1,0 +1,10 @@
+# MG-1033 before/after targeted run (58 tests before the moves; the same 58 plus the 3 MG-1034 tests after)
+# before: build/logs/g8-run-before.log (56 passed, 2 failed); after: build/logs/g8-run-after.log (60 passed, 1 failed)
+# The 56 moved and related tests that passed before pass after the moves, with identical names (compare.txt: 0
+# property or command differences for the 51 moved tests after path normalisation).
+# Before-run failures, both in this group's new checks and fixed before the moves (commit "judged by exit code"):
+#   governance.r8_test_paths_selftest  escaped pass pattern did not match its own OK line
+#   governance.r6_test_honesty         flagged the two pattern-only r8_test_paths tests (no honesty reason)
+# After-run failure, an MG-1034 check, fixed after the run:
+#   governance.r8_test_families  Timeout 300 s: it parsed the whole suite's ctest JSON (2108 tests) in CMake; it now
+#                                lists only the declared family tests (-R with exact names), well under 1 s.

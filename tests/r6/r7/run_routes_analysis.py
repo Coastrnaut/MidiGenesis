@@ -1,5 +1,6 @@
-"""MG-951 stand-in analysis (test-only, planted as E93's analysis.py by run_entry_check.py): one call through every
-Context route, so the two runners' run folders can be compared byte for byte. Dev fixtures and synthetic data only."""
+"""MG-951 stand-in analysis (test-only, planted as E93's analysis.py by mg_core_tests r7_run_harness --case run_entry,
+MG-1083c2): one call through every Context route, so the two runners' run folders can be compared byte for byte. Dev
+fixtures and synthetic data only."""
 import hashlib
 import json
 import shutil

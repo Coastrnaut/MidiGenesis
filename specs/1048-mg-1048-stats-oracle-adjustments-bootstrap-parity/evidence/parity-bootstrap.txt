@@ -1,0 +1,6 @@
+python leg: run (CPython 3.12.10)
+row bootstrap/percentile/six_units_mean estimate: product 2.4499999999999997 python 2.4499999999999997 native 2.4499999999999997 (rel:1e-12): agree
+row bootstrap/cluster/four_clusters_of_two_mean estimate: product 1.6125 python 1.6125 native 1.6125 (rel:1e-12): agree
+row bootstrap/r7/bootstrap-percentile estimate: product 2.4499999999999997 python 2.4499999999999997 native 2.4499999999999997 (rel:1e-12): agree
+row bootstrap/synthetic/cluster_unequal estimate: product 1.875 python 1.875 native 1.875 (rel:1e-12): agree
+parity group bootstrap: 4 rows, 4 values, 0 disagreements, python leg run, planted 1/1 caught, 0 known divergences

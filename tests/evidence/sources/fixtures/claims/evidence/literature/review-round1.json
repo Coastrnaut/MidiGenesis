@@ -1,0 +1,6 @@
+{
+ "links": [
+  {"reason": "C01-R1", "work_key": "doi:10.3000/ungated", "identity": "ok", "locator_checked": "yes", "finding_accurate": "yes", "verdict": "supports"},
+  {"reason": "C01-R1", "work_key": "doi:10.3000/gated", "identity": "ok", "locator_checked": "yes", "finding_accurate": "yes", "verdict": "supports"}
+ ]
+}

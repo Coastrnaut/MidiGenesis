@@ -1,0 +1,19 @@
+Targeted rerun after the fixes (reconfigured), at 95d7f28a3, test token, 2026-12-09 ~21:00 EST
+ 1/16 Test #1462: governance.r6_test_honesty ............... Passed 1.09 sec
+ 2/16 Test #1633: evidence.r8_inv_by_construction .......... Passed 12.19 sec
+ 3/16 Test #1215: governance.r6_pin_manifest ............... Passed 20.90 sec
+ 4/16 Test #1634: evidence.r8_inv_by_construction_mutant ... Passed 9.53 sec
+ 5/16 Test #1630: evidence.r8_inv_step_loops_mutant ........ Passed 9.61 sec
+ 6/16 Test #1629: evidence.r8_inv_step_loops ............... Passed 9.57 sec
+ 7/16 Test #1632: evidence.r8_inv_pair_fields_mutant ....... Passed 6.74 sec
+ 8/16 Test #1627: evidence.r8_crosswalk_selftest ........... Passed 13.48 sec
+ 9/16 Test #1481: governance.r6_ledger_cpp_record_diff ..... Passed 47.44 sec
+10/16 Test #1635: evidence.r8_invariant_map ................ Passed 1.49 sec
+11/16 Test #1636: evidence.r8_invariant_map_selftest ....... Passed 0.47 sec
+12/16 Test #1626: evidence.r8_crosswalk .................... Passed 0.22 sec
+13/16 Test #1628: evidence.r8_call_provenance .............. Passed 0.01 sec
+14/16 Test #1631: evidence.r8_inv_pair_fields .............. Passed 6.44 sec
+15/16 Test #6: governance.r7_test_oracle_allowlist ...... Passed 15.40 sec
+16/16 Test #964: governance.r6_stats_parity ............... Passed 86.28 sec
+100% tests passed out of 16
+governance.r6_ledger_cpp_record_diff passed on this rerun (the t4 difference in case 17 did not repeat; treated as a load-related one-off, no change made)

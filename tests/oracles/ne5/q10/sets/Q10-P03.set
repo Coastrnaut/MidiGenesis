@@ -1,0 +1,19 @@
+# MG-1149 Q10-P03: 16 initiated cells; two model-caused songs (as B03, R7-3a)
+# cell <cell_id> <arm> <case> <role pilot|main> <other failing checks>
+set Q10-P03
+cell c01 GEN Q10-B01 pilot none
+cell c02 P+ Q10-B01 pilot none
+cell c03 GEN Q10-B01 pilot none
+cell c04 P+ Q10-B01 pilot none
+cell c05 GEN Q10-B01 pilot none
+cell c06 P+ Q10-B01 pilot none
+cell c07 GEN Q10-B01 pilot none
+cell c08 P+ Q10-B01 pilot none
+cell c09 GEN Q10-B01 pilot none
+cell c10 P+ Q10-B01 pilot none
+cell c11 GEN Q10-B01 pilot none
+cell c12 P+ Q10-B01 pilot none
+cell c13 GEN Q10-R7-3a pilot none
+cell c14 P+ Q10-B01 pilot none
+cell c15 GEN Q10-B03 pilot none
+cell c16 P+ Q10-B01 pilot none

@@ -76,7 +76,7 @@ MG_TEST_MAIN_ARGS(r6_auto_dependency_direction_check, int argc, char** argv) {
     // planted: a copy of the orchestration loop with a studio header include is detected
     fs::remove_all(work);
     fs::create_directories(work / "orchestration");
-    const fs::path src = root / "src/orchestration/autonomy_loop.cpp";
+    const fs::path src = root / "src/orchestration/autonomy/autonomy_loop.cpp";
     std::ifstream in(src, std::ios::binary);
     std::stringstream ss;
     ss << in.rdbuf();

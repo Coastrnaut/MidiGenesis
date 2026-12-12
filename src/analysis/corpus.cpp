@@ -10,6 +10,7 @@
 #include "corpus_util.h"
 #include "midigenesis/analysis/py_json.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/hash.h"
 #include "midigenesis/core/project.h"
 
 namespace mg::analysis::corpus {
@@ -96,7 +97,7 @@ std::vector<Json> readJsonl(const fs::path& p) {
 }
 
 std::string sha256Of(const fs::path& p) { return sha256Hex(readBytes(p)); }
-std::string sha256LfOf(const fs::path& p) { return sha256Hex(pyjson::lf(readBytes(p))); }
+std::string sha256LfOf(const fs::path& p) { return sha256HexLf(readBytes(p)); }  // MG-1026
 
 bool truthy(const Json& v) {
     switch (v.type()) {

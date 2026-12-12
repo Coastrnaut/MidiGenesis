@@ -1,0 +1,116 @@
+{
+  "schema": "mg.kit.definition/1",
+  "id": "dev-fidelity",
+  "question": "Planted fidelity block: the eleven arms of both candidate designs on two synthetic briefs, twenty seeds.",
+  "brief_set": {
+    "id": "dev-fidelity",
+    "version": 1
+  },
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "design": {
+    "unit": "brief_seed",
+    "pairing": "brief_seed"
+  },
+  "arms": [
+    {
+      "id": "s",
+      "operation": "dev-arm-s",
+      "version": 1,
+      "params": {}
+    },
+    {
+      "id": "w",
+      "operation": "dev-arm-w",
+      "version": 1,
+      "params": {}
+    },
+    {
+      "id": "s-nolock",
+      "operation": "dev-arm-s-nolock",
+      "version": 1,
+      "params": {}
+    },
+    {
+      "id": "r0",
+      "operation": "dev-arm-r0",
+      "version": 1,
+      "params": {}
+    },
+    {
+      "id": "e0",
+      "operation": "dev-arm-e0",
+      "version": 1,
+      "params": {}
+    },
+    {
+      "id": "q-s",
+      "operation": "dev-arm-q-s",
+      "version": 1,
+      "params": {}
+    },
+    {
+      "id": "q-w",
+      "operation": "dev-arm-q-w",
+      "version": 1,
+      "params": {}
+    },
+    {
+      "id": "b",
+      "operation": "dev-arm-b",
+      "version": 1,
+      "params": {}
+    },
+    {
+      "id": "c",
+      "operation": "dev-arm-c",
+      "version": 1,
+      "params": {}
+    },
+    {
+      "id": "a",
+      "operation": "dev-arm-a",
+      "version": 1,
+      "params": {}
+    },
+    {
+      "id": "d",
+      "operation": "dev-arm-d",
+      "version": 1,
+      "params": {}
+    }
+  ],
+  "checks": [
+    "fidelity"
+  ],
+  "analysis": {
+    "primary": "fidelity",
+    "method": "count"
+  },
+  "outputs": {
+    "midi": false,
+    "blind_packet": false
+  },
+  "requested_mode": "offline_development",
+  "requested_budget_usd": "0"
+}

@@ -456,6 +456,18 @@ const PromptEntry* findPrompt(std::string_view id, int version) {
     return best;
 }
 
+Result<const PromptEntry*> requirePrompt(std::string_view id, int version) {
+    if (const PromptEntry* e = findPrompt(id, version)) return e;
+    return fail("orch.prompt.unknown",
+                "unknown prompt " + std::string(id) + " v" + (version == 0 ? std::string("newest") : std::to_string(version)));
+}
+
+Result<std::string> renderPromptById(std::string_view id, int version, const std::map<std::string, std::string>& values) {
+    auto e = requirePrompt(id, version);
+    if (!e.ok()) return e.error();
+    return renderPrompt(*e.value(), values);
+}
+
 Json promptCatalogueJson() {
     Json a = Json::array();
     for (const auto& e : promptCatalogue()) {

@@ -1,0 +1,8 @@
+# MG-1028 T010: whole-word substitutions in tools/repo_check (namespace declarations, qualified uses, using-directives, aliases); count = added lines naming the new namespace
+r274	notetext	282
+r277	docjobs	194
+r278	regutil	23
+r6_280	pyvalues	5
+r6_283	gatetext	8
+r284	goldenutil	127
+files changed: 34

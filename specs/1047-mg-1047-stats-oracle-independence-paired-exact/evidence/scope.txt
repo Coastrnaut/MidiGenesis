@@ -1,0 +1,9 @@
+MG-1047 scope check (FR-015/SC-005, FR-020), 2026-12-10T03:58Z, base 25c94514d (MG-1026 merge) .. HEAD 80268450c
+git diff --stat 25c94514d..HEAD -- src include scripts/experiments tests/governance/r8:
+(empty above = no change)
+
+FR-020 build/data paths: grep of tests/oracles/stats_methods/Register.cmake for target_compile_definitions, /FI, -include, target_include_directories:
+none
+file opens in the oracle sources (std::ifstream/fopen/readJsonFile):
+tests/oracles/stats_methods/main.cpp:347:            doc = oracle::readJsonFile(file);
+only readJsonFile(file) on the --in/--check path given on the command line

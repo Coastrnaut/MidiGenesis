@@ -1,0 +1,14 @@
+{
+ "method": "spearman_halfwidth",
+ "expect_exit": 5,
+ "expect_field": "rho",
+ "cases": [
+  {
+   "name": "rho_above_one",
+   "args": {
+    "n": 30,
+    "rho": 1.2
+   }
+  }
+ ]
+}

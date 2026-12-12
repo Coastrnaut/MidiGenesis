@@ -1,0 +1,26 @@
+{
+ "claim_id": "C01",
+ "claim_text": "MG-1017 hand dataset claim one (synthetic, not a real claim).",
+ "reasons": [
+  {
+   "id": "C01-R1",
+   "links": [
+    {"work_key": "doi:10.1000/w1", "access": "full_text", "revision": 1},
+    {"work_key": "doi:10.1000/w2", "access": "full_text", "revision": 1},
+    {"work_key": "doi:10.1000/w3", "access": "full_text", "revision": 1},
+    {"work_key": " DOI:10.1000/W1 ", "access": "full_text", "revision": 1}
+   ]
+  },
+  {
+   "id": "C01-R2",
+   "links": [
+    {"work_key": "doi:10.1000/w4", "access": "full_text", "revision": 1},
+    {"work_key": "doi:10.1000/w5", "access": "abstract_only", "revision": 1},
+    {"work_key": "doi:10.1000/w6", "access": "full_text", "revision": 3}
+   ],
+   "contrary": [
+    {"work_key": "doi:10.1000/w7"}
+   ]
+  }
+ ]
+}

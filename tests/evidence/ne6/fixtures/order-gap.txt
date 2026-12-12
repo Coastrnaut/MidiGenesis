@@ -1,0 +1,4 @@
+# mg.ne6_order/1 stream=core
+1 b1 AB
+2 b2 BA
+4 b4 AB

@@ -42,7 +42,7 @@ Engineering plans, round folders, release, security, research register and repor
   JUnit and manifest artifacts, and the versioned test-to-requirement mapping file of 11.10 Q4). It never builds the
   product, runs CTest, calls a provider or writes ledger status. Documentation is never a CMake target, build step,
   test-preset step or gate step, and no product build, test or runtime reads `manual/`. It applies from the owner's Wave 0
-  activation after the evidence lane; no other Python is added under it.
+  activation after the evidence lane; no other Python is added under it. Owner amendment 2026-12-10 (PM session 18:11 EST: "i want to add sphinx and new requiresments and spec kit retirement after the next release candidate. so the code is stabler and more amtrure, then we can add documentation. so its parked in the backlog. not to be delted during the documentation restructure"; confirmed in the lead session, "Yes, add it"): the documentation system (Sphinx, MyST, Sphinx-Needs, the V-model and traceability work, the new requirements and Spec Kit retirement) is parked in the backlog and starts only after the next release candidate, once the code is more stable. Its planned features are allocated and specified now but not implemented before then, and they are never deleted or archived during any documentation restructure. Before then the repository is made easier to read: plain English and basic programming skills are enough, with no regex knowledge needed to understand or run anything documented.
   Spec files have one home: `specs/NNN-…` (until an owner-approved pilot moves them into the manual). The manual reads them in place at build time; rendered output stays in the build folder and is never committed, and no spec file is copied or mirrored elsewhere (owner 2026-12-10, PM session 15:14 EST "Yes, make it explicit": "i dont want to copy spec kit files into two places, that seems redundant"; confirmed in the lead session, "Yes, add it").
 - Offline default: zero outbound connections unless user explicitly enables a provider. Permit configured Claude HTTPS and approved compatible HTTPS LLM endpoints, and localhost HTTP (LM Studio/Qwen). Enforce TLS, host/redirect allowlists, consent, minimized payload, secure Windows credential storage, redacted logs, rate/time/token/cost limits and cancellation. No silent remote fallback, telemetry, automatic downloads, unauthorized spending or unsupported consumer-account automation. Mocks never count as real models.
   Owner amendment 2026-12-01 (Round 4, MG-585): the studio offers AI generation first (start screen) and falls back to
@@ -50,6 +50,14 @@ Engineering plans, round folders, release, security, research register and repor
   always announced (never silent); no silent switch from one remote provider to another; no automatic resend of
   uncertain requests. Pasting a Claude API key may connect with the newest Opus and derived parameters (MG-587/588);
   a running loopback LM Studio model may be auto-detected and offered (MG-589).
+  Owner amendment 2026-12-11 (~17:25 EST, PM session: "approved as recommended"; confirmed in the lead session,
+  "Yes, add both"): exception to "unsupported consumer-account automation": experiment lanes may run Claude Code CLI
+  headless mode (`claude -p`) on the owner's subscription (MG-1205..1224, research amendment v2 f663de224). Conditions:
+  research's isolation flags, never `--bare`; the run refuses to start when any API-key variable is set and logs the auth
+  mode; a lane stops when weekly usage rises 5 points or reaches 85%; we never read, copy or log Claude Code's stored
+  credentials or other secrets. Only lanes started with an explicit CLI backend use it, never the in-app path. CLI cells
+  are a separate arm, never pooled with API cells, with the CLI version and flags recorded per cell; transcripts stay in
+  out/ run folders and only their hashes are committed (owner ~17:40 EST via PM, "yea approved as recommended").
 - No specialized neural music models, training, tokenizer expansion or distillation in active scope. Preserve historical specs/evidence; remove obsolete runtime candidates and paths with migration tests (MG-138). Claude via official API or local stdio MCP, local Qwen optional. Core remains Qt/network-free.
 - Research primary literature and official APIs; record source, claims, limitations, provenance and independent fixtures in docs/lab/engineering/research/round2-musical-intelligence.md and the source register. No copied music/corpora or fabricated listening.
 - Implement MGL, musical tool registry/MCP, 20 role profiles, localized critique, >=250 strategies and >=100 metrics. Enforce track/chord/note locks, transactional changes and user approvals. Preserve historical fixture hashes or version changes explicitly.
@@ -89,7 +97,10 @@ Engineering plans, round folders, release, security, research register and repor
 - **Gates skip Debug**: always use `cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-NNN -P cmake/gate.cmake` (or
   `cmake --workflow --preset gate`), whose default steps are configure, build-release, test-release, core-configure,
   core-build-release, core-test-release (owner 2026-12-04: the local gate no longer builds Debug; CI keeps the Debug compile check for the full and the core
-  build. Owner 2026-12-03: core tests run on the Release core build). CI skips docs-only pushes (docs/lab/**,
+  build. Owner 2026-12-03: core tests run on the Release core build; owner amendment 2026-12-11, build-engineer session
+  16:52 EST "yes to MG-1201, narrow the core test step", confirmed in the lead session "Yes, add both": once MG-1201 is
+  merged, core-test-release runs only core., unit., regression., policy. and perf. tests; the other duplicates run in
+  test-release, and governance.qt_free_core and the configure-time mg_core link check stay). CI skips docs-only pushes (docs/lab/**,
   specs/rp-*/**, top-level *.md) and caches compiles with sccache (owner 2026-12-05: local Ninja agent builds use
   sccache too, see the slot rules; this reverses the Dec 4 CI-only decision). Round 5 scope is frozen (owner
   2026-12-04): new fixes get Round 6 IDs. After each merge run `ctest --preset windows-msvc-release -R
@@ -212,6 +223,18 @@ Engineering plans, round folders, release, security, research register and repor
     resume it at once with SendMessage (commit WIP, stop waiting on dead background work, rerun in the foreground).
   - Agents never wait on a background build or test without a bound: long steps run in the foreground or with
     `ctest --timeout 900`, and a step hung for 30 minutes is stopped and reported instead of waited on.
+- **At most 10 remote branches during active development** (owner 2026-12-10, PM session 19:04 EST: "why are there 30 branches on github? ... we should have at most 10 branches during active agent developemnt if the agents are pushing to github"; confirmed in the lead session, "Yes, add it"). Agents push only to their own feature branch; the lead deletes each branch from GitHub right after it is merged; batch branches are folded into one candidate branch per gate instead of being pushed separately; the remote branch count is checked at every heartbeat. Permanent branches (main, research/paper, platform/macos-arm64) and branches of running paid lanes are kept until their lanes end.
+- **Keep the Mac busy** (owner 2026-12-10, PM session ~19:18 EST: "remember to keep the mac busy and checking at every hearthbeat, this will keep the mac working"; confirmed in the lead session, "Yes, add it"). At every heartbeat the lead and the PM read docs/lab/macos.md on platform/macos-arm64, post each new gate candidate and merge sha there as the Mac's next build target, and post a replacement target before deleting any branch the Mac builds. A Mac with no new post for a heartbeat gets a new task posted at once.
+- **Overnight standing authorization** (owner 2026-12-10 ~22:06 EST in the PM session and ~22:40 EST in the lead session: "keep working all through the night, use your best judgement for things, dont stop to prompt me ... do this uninterrupted without pausing for me to make choices or approvals. remember this"; owner in the lead session ~22:50 EST: "edit claude anyway"). During unattended runs the lead asks the owner nothing: CLAUDE.md lesson wording, deviation items with research rulings, merges and gates proceed on best judgement, each recorded as a lead decision under this authorization and reported in the next summary. Real blockers (spend above approved caps, tags, releases or publication, destructive git, evidence or holdout deletion, credentials, frozen-record rewrites) park only that item; everything else keeps moving.
+- **Two lanes always move in parallel** (owner 2026-12-11 ~13:29 EST, PM session: "are research and engineering both idling?
+  why are we working towards the documents audit and engineering towards the next gate? learn the lesson and remember it
+  and commit it to claude"; confirmed in the lead session, "yes, add it to claude and push"). The document audit (two-reader
+  discovery, steer.md §11) and engineering's gate path are separate lanes. The audit runs as a side lane: research's readers
+  plus at most one engineering reader agent. The lead's main line stays the next gate: fixes, the gate run and records. The
+  PM never moves a session's main line onto the PM's current topic. At every heartbeat the PM checks that each session's
+  main line is active (a gate running or being fixed; research reading slices) and restarts an idle lane at once. Lesson:
+  on 12-11, from about 12:40 to 13:30, the PM pointed both sessions at the audit; the G-R8-3 fixes waited for the window
+  reset, no gate ran, and research waited.
 - **Keep CI green**: GitHub Actions (`windows-ci`) must keep building and passing on main. After pushes, check
   `gh run list --branch main` at the next natural checkpoint and fix failures in a scoped commit; never wait or
   block on CI before continuing work.
@@ -270,7 +293,7 @@ Engineering plans, round folders, release, security, research register and repor
   it"): keys are mapped per lane, replacing the 2->3->4->5 ring switch above. The frozen ring uses key 3, then key 5 only
   after its logged release; P1 uses key 4 only; O, P5 and P2 use key 5. A spend refusal on a lane's last key stops that
   lane: the refused cell is kept and reruns only as the same cell on a later approved key. A 429 rate limit never switches
-  keys. No lane writes to another lane's key or ledger.
+  keys. No lane writes to another lane's key or ledger. Owner, PM session 2026-12-10 17:56 EST ("learn the lesson, remember the lesson and commit it to claude, keep the keys and pai runs moving when they are queued"; confirmed in the lead session, "Yes, add both"): no paid key sits idle while its lane has approved, queued work. Each lane's next line (protocol, package, GO, deviation item) is prepared while the current line runs, and drivers chain lines automatically under standing GOs. At every heartbeat the lead and the PM check each key's lane log; a key with queued work and no send for 20 minutes is restarted at once, or the blocker goes to the owner at once. Deliberate pauses are short and logged with a restart time. Lesson: on 12-10 key 3 sat idle about 3 h (14:37-17:42) under an existing standing GO and key 5 about 2 h after lane O ended, because the next line was prepared only after the previous one ended.
 - **Token budget (owner 2026-12-10, lesson from the 12-10 pace)**: owner, PM session 12:19 EST: "learn the lesson, remember
   the lesson and commit it to memory so we dont hit 5 hour session limits"; 12:21 "yea update claude too"; confirmed in the
   lead session 12:22 EST ("Yes, add it"). The 5-hour plan window is shared by every session. At every heartbeat and before any
@@ -394,6 +417,14 @@ class names in a spec are.
 - Steering through the PM (owner 2026-12-08): all steering runs through the PM session under steer.md §10. Research
   reports to the PM (owner 2026-12-09: "resume full working with 6 to 8 agents", doc-only agents, no builds or tokens during the runs). It keeps its own verdicts: certificate B on the exact
   candidate SHA, the FZ rulings and the run-readiness matrix. Approvals are still relayed verbatim with the time.
+- Never look idle (owner 2026-12-11 13:30 EST, relayed verbatim by the PM: "are research and engineering both idling? why
+  are we working towards the documents audit and engineering towards the next gate? learn the lesson and remember it and
+  commit it to claude"). Lesson: research ran one or two background agents and ended its turns while they worked, so the
+  session showed "waiting for input" and looked idle. Research's main line (now the documents audit) runs back to back
+  in parallel with engineering's gates: the next batch is launched in the same turn the last one lands, the lead itself
+  works an unblocked item (a ruling, a check, a merge request, a draft) instead of ending a turn only to wait, and the
+  agent count is paced by the token-budget rule toward about 100% of each window, not held at one. Questions go to the
+  PM at once; everything else is decided on best judgement and recorded.
 
 ## Resume
 Read `.autonomy/ledger.json` → `current` feature and `next_action`, the latest

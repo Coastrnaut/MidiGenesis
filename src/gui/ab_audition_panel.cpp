@@ -2,7 +2,9 @@
 #include "ab_audition_panel.h"
 
 #include <QHBoxLayout>
+#include <QKeyEvent>
 #include <QKeySequence>
+#include <QSignalBlocker>
 #include <QLabel>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -38,8 +40,24 @@ AbAuditionPanel::AbAuditionPanel(AbAuditionController* controller, QWidget* pare
     toggle_ = new QPushButton(tr("S&witch A/B"), this);
     toggle_->setObjectName("abAuditionToggle");
     toggle_->setAccessibleDescription(tr("Switch between original and candidate at the same position (Ctrl+T)"));
-    for (auto* b : {play_, hearA_, hearB_, toggle_}) row->addWidget(b);
+    stop_ = new QPushButton(tr("&Stop"), this);
+    stop_->setObjectName("abAuditionStop");
+    stop_->setAccessibleDescription(tr("Stop: release every sounding note, send all-notes-off and go back to the start bar"));
+    cancel_ = new QPushButton(tr("&Quit preview"), this);
+    cancel_->setObjectName("abAuditionCancel");
+    cancel_->setAccessibleName(tr("Cancel preview"));
+    cancel_->setAccessibleDescription(tr("Cancel the preview: stop and clear it, nothing stays loaded (Alt+Q or Escape)"));
+    for (auto* b : {play_, hearA_, hearB_, toggle_, stop_, cancel_}) row->addWidget(b);
     root->addLayout(row);
+    auto* startForm = new QFormLayout();
+    startBar_ = new QSpinBox(this);
+    startBar_->setObjectName("abAuditionStartBar");
+    startBar_->setRange(1, 9999);
+    startBar_->setValue(1);
+    startBar_->setAccessibleName(tr("Start at bar"));
+    startBar_->setAccessibleDescription(tr("Both sides start at the first beat of this bar"));
+    startForm->addRow(tr("Start at bar n&umber"), startBar_);
+    root->addLayout(startForm);
     state_ = new QLabel(this);
     state_->setObjectName("abAuditionState");
     state_->setAccessibleDescription(tr("Which side is playing and where"));
@@ -98,6 +116,16 @@ AbAuditionPanel::AbAuditionPanel(AbAuditionController* controller, QWidget* pare
         if (!st.ok()) state_->setText(tr("Loop not changed: %1").arg(QString::fromStdString(st.error().message)));
     });
     connect(loopClear_, &QPushButton::clicked, this, [this] { ab_->clearLoop(); });
+    connect(stop_, &QPushButton::clicked, this, [this] { ab_->stop(); });
+    connect(cancel_, &QPushButton::clicked, this, [this] { ab_->cancel(); });
+    connect(startBar_, qOverload<int>(&QSpinBox::valueChanged), this, [this](int bar) {
+        if (bar == ab_->startBar()) return;
+        auto st = ab_->setStartBar(bar);
+        if (!st.ok()) {
+            refusal_ = tr("Start bar not changed (still bar %1): %2.").arg(ab_->startBar()).arg(QString::fromStdString(st.error().message));
+            refresh();
+        }
+    });
     connect(ab_, &AbAuditionController::stateChanged, this, &AbAuditionPanel::refresh);
     exposeLabelTextTree(this);
     refresh();
@@ -106,6 +134,13 @@ AbAuditionPanel::AbAuditionPanel(AbAuditionController* controller, QWidget* pare
 void AbAuditionPanel::refresh() {
     const bool ready = ab_->loaded() && !ab_->stale();
     for (auto* b : {play_, hearA_, hearB_, toggle_, loopApply_, loopClear_}) b->setEnabled(ready);
+    startBar_->setEnabled(ready);
+    stop_->setEnabled(ab_->loaded());    // also when stale: stop still releases notes
+    cancel_->setEnabled(ab_->loaded());
+    {
+        const QSignalBlocker block(startBar_);
+        startBar_->setValue(ab_->startBar());
+    }
     const int bars = ready ? std::max(1, ab_->activeSong().totalBars()) : 1;
     loopFrom_->setMaximum(bars);
     loopTo_->setMaximum(bars);
@@ -113,6 +148,18 @@ void AbAuditionPanel::refresh() {
     hearB_->setChecked(ab_->active() == AbSide::B);
     QString s = ab_->describe();
     if (!ab_->lastSwitch().isEmpty()) s += QLatin1Char(' ') + ab_->lastSwitch() + QLatin1Char('.');
+    // MG-1073: start bar, state word and released notes in words.
+    if (ab_->loaded()) s += QLatin1Char(' ') + tr("From bar %1; %2.").arg(ab_->startBar()).arg(ab_->stateWord());
+    else s += QLatin1Char(' ') + tr("State: %1; Play is unavailable: nothing loaded.").arg(ab_->stateWord());
+    if (ab_->lastReleaseCount() > 0 || !ab_->lastAllNotesOff().empty())
+        s += QLatin1Char(' ') + tr("Released %1 note(s)").arg(ab_->lastReleaseCount()) +
+             (ab_->lastAllNotesOff().empty() ? QString() : tr(", all-notes-off sent")) + QLatin1Char('.');
+    if (!ab_->lastOutputError().isEmpty())
+        s += QLatin1Char(' ') + tr("External output error: %1; the in-app stop was completed.").arg(ab_->lastOutputError());
+    if (!refusal_.isEmpty()) {
+        s += QLatin1Char(' ') + refusal_;
+        refusal_.clear();
+    }
     state_->setText(s);
     QString t;
     if (const auto* p = ab_->pair()) {
@@ -121,6 +168,15 @@ void AbAuditionPanel::refresh() {
         for (const auto& l : p->onlyInB) t += QString::fromStdString(l) + QLatin1Char('\n');
     }
     aligned_->setPlainText(t);
+}
+
+void AbAuditionPanel::keyPressEvent(QKeyEvent* event) {
+    if (event->key() == Qt::Key_Escape && ab_->loaded()) {
+        ab_->cancel();
+        event->accept();
+        return;
+    }
+    QWidget::keyPressEvent(event);
 }
 
 QString AbAuditionPanel::stateText() const { return state_->text(); }

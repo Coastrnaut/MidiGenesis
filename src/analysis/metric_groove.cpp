@@ -11,6 +11,7 @@
 #include <set>
 
 #include "metric_families.h"
+#include "midigenesis/core/call_guard.h"
 
 namespace mg::analysis {
 
@@ -72,6 +73,8 @@ std::vector<MetricSpec> grooveSpecs() {
 }
 
 std::vector<MetricValue> computeGrooveMetrics(const Composition& c, const RhythmSettings& s) {
+    if (core::guardMetricFamily("groove")) return {};  // MG-1146: a denied family is never computed in a GEN tool call
+
     std::vector<MetricValue> out;
     const auto specs = grooveSpecs();
     std::vector<const Track*> parts;

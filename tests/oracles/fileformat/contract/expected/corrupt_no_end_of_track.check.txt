@@ -1,0 +1,1 @@
+refused: track without End Of Track at offset 26 (track 0, status 0x90)

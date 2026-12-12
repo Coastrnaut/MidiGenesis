@@ -1,0 +1,5 @@
+# schema mg.timing_compare/1
+host_id	preset	configuration	jobs	kind	step	baseline_median	candidate_median	ratio	flag
+refused	host_id	a1b2c3d4e5f60718	9f8e7d6c5b4a3921	clean	clean-build				
+				edit	edit				only in baseline
+				warm	warm-rebuild				only in baseline

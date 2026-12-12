@@ -1,0 +1,12 @@
+note Bass 36 0 960 90
+note Bass 41 1920 960 90
+note Bass 43 2880 960 90
+note Bass 43 960 960 90
+note Piano 60 0 960 100
+note Piano 64 960 960 100
+note Piano 67 1920 960 100
+note Piano 72 2880 960 100
+note Strings 48 0 1920 80
+note Strings 53 1920 1920 80
+note Strings 55 0 1920 80
+note Strings 57 1920 1920 80

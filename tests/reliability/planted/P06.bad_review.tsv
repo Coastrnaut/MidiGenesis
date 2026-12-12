@@ -1,0 +1,2 @@
+id	fault	component	acceptance	tests	status	reason	review
+P06	the author marked its own row confirmed by a made-up word	planted	R8F40-AC01	core.r8_reliability_crash_loop	covered		approved

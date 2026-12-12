@@ -7,6 +7,12 @@
 // (this one); the generator of each variant runs on a worker thread (QtConcurrent), so no generation work runs on the
 // UI thread. Reopening shows jobs from the records only; nothing runs until the person presses Continue. Read-only
 // projects show jobs with generation disabled and the reason. No database access here.
+// MG-1073: per stored row a "Duplicate" column ("distinct", "duplicate of variant N" with N as in the Variant column,
+// "distinctness unknown") and a "Difference" column ("+A -R ~M notes, bars F-T" from VariantJobService::difference,
+// stored data only), a summary "D distinct of S stored" (", U unknown"); a host-set provider state for a provider
+// engine (the panel never queries a provider): when not available Generate and Continue are disabled with the reason,
+// the generator is never called, a running job stops before its next variant; a provider error stops the job (no
+// resend). The only way to the offline engine is the person's "&Use offline engine" action (Alt+U), announced.
 #include <QWidget>
 #include <QFutureWatcher>
 #include <optional>
@@ -36,6 +42,15 @@ public:
     void setEngine(const QString& engine, const QString& providerProfile, const QString& model, bool mock, qint64 tokensPerVariant,
                    mg::orch::VariantGenerator generator);
     void setReadOnly(bool readOnly, const QString& reason);
+    // MG-1073 provider state, set by the host from its consent and provider services; ignored for the native engine.
+    enum class ProviderState { Available, Unavailable, ConsentDenied };
+    void setProviderState(ProviderState state, const QString& reason);
+    ProviderState providerState() const { return providerState_; }
+    bool generationAllowed() const;  // not read-only and (native engine or provider available)
+    // The person's explicit switch to the offline native engine; false while a job runs or when already native.
+    bool useOfflineEngine();
+    QString summaryText() const;     // "D distinct of S stored" (+ ", U unknown") for the selected job
+    QString engineText() const;
     void refresh();
 
     // Actions (also bound to the buttons). generate/continueJob return false when nothing was started.
@@ -49,7 +64,9 @@ public:
     QString statusText() const;
     int jobCount() const;
     int rowCount() const;
-    QString rowText(int row, int column) const;  // columns: variant, seed, state, candidate
+    // columns: 0 variant, 1 seed, 2 state, 3 candidate, 4 duplicate, 5 difference
+    QString rowText(int row, int column) const;
+    QString rowDescription(int row, int column) const;  // accessible description of a cell
 
 signals:
     void jobsChanged();
@@ -63,6 +80,8 @@ private:
     void setStatus(const QString& text);
     void updateEnabled();
     void updateLimits();
+    bool providerEngine() const;
+    QString providerReason() const;  // "" when generation is allowed by the provider state
 
     mg::orch::VariantJobService& jobs_;
     std::optional<mg::ws::TaskId> task_;
@@ -73,6 +92,9 @@ private:
     mg::orch::VariantGenerator generator_;
     bool readOnly_ = false;
     QString readOnlyReason_;
+    ProviderState providerState_ = ProviderState::Available;
+    QString providerStateReason_;
+    QString providerStop_;  // why the running job is being stopped (provider state or provider error)
     bool busy_ = false;
     bool cancelRequested_ = false;
     std::vector<mg::orch::VariantJobView> views_;
@@ -94,6 +116,8 @@ private:
     QPushButton* generate_ = nullptr;
     QPushButton* continue_ = nullptr;
     QPushButton* cancel_ = nullptr;
+    QPushButton* offline_ = nullptr;
+    QLabel* summary_ = nullptr;
     QComboBox* jobsBox_ = nullptr;
     QTableWidget* results_ = nullptr;
     QLabel* status_ = nullptr;

@@ -1,0 +1,13 @@
+{
+ "method": "known_groups_estimate",
+ "expect_exit": 5,
+ "expect_field": "songs",
+ "cases": [
+  {
+   "name": "no_songs",
+   "args": {
+    "songs": []
+   }
+  }
+ ]
+}

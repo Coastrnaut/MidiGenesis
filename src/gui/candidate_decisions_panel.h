@@ -11,6 +11,9 @@
 // exact plan) are shown as text - cleanup itself stays the confirmed MG-389 operation. MG-510: "Export" (Alt+X) writes the
 // selected candidate as MIDI, WAV and/or a bundle with a manifest into the chosen folder under a free base name; the
 // workspace is unchanged and nothing is ever overwritten; the written file names (no folders) are shown. Each action is a workspace call on the person's behalf; the list is re-read after each one.
+// MG-1073: a row whose candidate has the same notes as an earlier candidate of the same task and base version (equal
+// MG-1072 orch::distinctKey of the candidate versions, whole song, stable track ids) says "same notes as candidate
+// <content hash of the earliest such candidate>" in its status; reads only.
 #include <QString>
 #include <QStringList>
 #include <QWidget>
@@ -19,6 +22,7 @@
 #include <optional>
 #include <vector>
 
+#include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/selective_acceptance.h"
 #include "midigenesis/workspace/candidate_promotion.h"
 
@@ -32,6 +36,10 @@ class QPushButton;
 class QTreeWidget;
 
 namespace mg::gui {
+
+// MG-1073: the earliest stored candidate of `record`'s task stored before `recordHash`, with the same base revision and
+// a candidate version with the same notes (equal orch::distinctKey); nullopt when none or unreadable. Reads only.
+std::optional<orch::StoredCandidate> earlierSameNotes(ws::WorkspaceService& song, const orch::CandidateRecord& record, const std::string& recordHash);
 
 class CandidateDecisionsPanel : public QWidget {
     Q_OBJECT

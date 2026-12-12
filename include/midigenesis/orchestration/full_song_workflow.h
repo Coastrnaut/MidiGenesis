@@ -88,6 +88,18 @@ struct FullSongOptions {
     // loop refuses more). The tools must stay valid for the job (capture what they need by value). Empty = only the
     // MG-374 tools (unchanged behaviour). Used by the owner-approved effort-medium real run (2026-12-02).
     std::function<std::vector<ai::ClientTool>(const ws::Snapshot& base, const StudyWindow& w, const IngestScope& scope)> extraWindowTools;
+    // ToolUse only (MG-1145): the options of each window's tool loop. Default-constructed = the loop's defaults
+    // (unchanged behaviour); the GEN route of real_validation sets the turn bound and the result-byte bound.
+    ai::ToolLoopOptions toolLoop;
+    // ToolUse only (MG-1146): when set, the whole tool set of one window job (it replaces the MG-374 evaluation tools and
+    // extraWindowTools). Empty = unchanged behaviour. The GEN route of real_validation sets it to its guarded read-only set.
+    std::function<std::vector<ai::ClientTool>(const ws::Snapshot& base, const StudyWindow& w, const IngestScope& scope)> windowToolSet;
+    // ToolUse only (MG-1215): runs each window's tool loop instead of ai::runToolLoop (same provider, request, tools and
+    // toolLoop options). Empty = ai::runToolLoop (unchanged behaviour). real_validation's CLI backend runs the loop as one
+    // Claude Code process through it.
+    std::function<ai::ToolLoopResult(ai::ModelProvider& provider, const ai::StructuredRequest& req, const std::vector<ai::ClientTool>& tools,
+                                     const ai::ToolLoopOptions& opts)>
+        toolLoopRunner;
 };
 
 struct StageReport {

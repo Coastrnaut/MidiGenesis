@@ -3,6 +3,8 @@
 // wording_drift_problem(), id_set_change(). Where Python raises, PythonError is thrown (empty stdout, exit 1).
 #include "validate.h"
 
+#include "commands.h"
+#include "mgid.h"
 #include "process.h"
 #include "pyfmt.h"
 #include "repath.h"
@@ -356,6 +358,7 @@ private:
     void prefetch();
     void body();
     void dependencyRules();
+    void round8Rules();
     void round2Rules(const Value& f, bool haveGit);
     std::string wordingDriftProblem(const Value& f, const std::string& rev, const std::string& sp);
     // chore C39: true when every changed spec.md/plan.md in `changed` (HEAD blob, recorded repaths reversed) equals
@@ -383,10 +386,13 @@ std::vector<std::string> Validator::run() {
     std::vector<std::string> planned;
     for (const auto& f : planFeats_) planned.push_back(f.id);
     bool contiguous = planned.size() >= 581;
+    // Four-digit chore 2026-12-09: MG-001, MG-002, ... by number (mgid.h); the only gap allowed is the unused tail of
+    // the Round 7 reservation MG-994..MG-999 before MG-1000. A plan that stays at or below MG-993 checks as before.
+    long long prevId = 0;
     for (size_t i = 0; contiguous && i < planned.size(); ++i) {
-        std::string t = std::to_string(i + 1);
-        if (t.size() < 3) t = std::string(3 - t.size(), '0') + t;
-        if (planned[i] != "MG-" + t) contiguous = false;
+        const auto n = mgid::number(planned[i]);
+        if (!n || !mgid::planSuccessor(prevId, *n)) contiguous = false;
+        else prevId = *n;
     }
     if (!contiguous) err("plan IDs must be unique and contiguous from MG-001");
     std::vector<Amendment> amendments = round6Amendments(P_);
@@ -609,6 +615,7 @@ void Validator::body() {
     const Value* cur = d_.find("current");
     if (!by_.count(pyHashKey(cur ? *cur : Value{}))) err("current feature invalid");
     dependencyRules();
+    round8Rules();
     for (const Value* fp : feats_) {
         const Value& f = *fp;
         const Value* rvp = pyGet(f, "real_validation");
@@ -650,6 +657,42 @@ void Validator::dependencyRules() {
         bool same = a.size() == b.size();
         for (size_t i = 0; same && i < a.size(); ++i) same = pyEq(a[i], b[i]);
         if (!same) err(fid + ": predecessors " + pyStr(preds) + " differ from plan " + pyStr(planPreds));
+    }
+}
+
+// MG-1001: successor and retirement accounting (R8F01-AC03) and later-id ordering (R8F01, lead QA item 3).
+void Validator::round8Rules() {
+    for (const Value* fp : feats_) {
+        const Value& f = *fp;
+        const Value& fidV = pyItem(f, "id");
+        if (!fidV.isString()) continue;
+        const std::string& fid = fidV.text;
+        if (const Value* s = pyGet(f, "successor")) {
+            if (!s->isString() || !mgid::isCanonical(s->text) || !by_.count(pyHashKey(*s)))
+                err(fid + ": successor " + pyStr(*s) + " is unknown");
+            else if (s->text == fid)
+                err(fid + ": successor " + s->text + " is the feature itself");
+        }
+        if (const Value* r = pyGet(f, "retired")) {
+            if (!r->isString() || pyStrip(wtf8ToU32(r->text)).empty()) err(fid + ": retired needs a reason");
+        }
+        const Value* sc = pyGet(f, "scope");
+        if (!sc || !sc->isString()) continue;
+        for (const auto& p : laterIdOrdering(sc->text)) {
+            if (p == fid) err(fid + ": later-id ordering predecessor " + p + " is the feature itself");
+            else if (!by_.count(pyHashKey(Value::str(p)))) err(fid + ": later-id ordering predecessor " + p + " unknown");
+        }
+    }
+    const Value* all = d_.find("features");
+    if (!all || !all->isArray()) return;
+    for (const auto& e : laterIdEdges(*all)) {
+        if (!e.enforced || e.from == e.to || !by_.count(pyHashKey(Value::str(e.to)))) continue;
+        if (laterIdCycle(*all, e.from, e.to)) err(e.from + ": later-id ordering cycle through " + e.to);
+        auto self = by_.find(pyHashKey(Value::str(e.from)));
+        auto pred = by_.find(pyHashKey(Value::str(e.to)));
+        if (self != by_.end() && eqStr(pyGet(*self->second, "state"), "pass") &&
+            !eqStr(pyGet(*pred->second, "state"), "pass"))
+            err(e.from + ": pass before later-id ordering predecessor " + e.to + " passed");
     }
 }
 

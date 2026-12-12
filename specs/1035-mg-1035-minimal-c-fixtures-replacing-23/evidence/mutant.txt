@@ -1,0 +1,9 @@
+# MG-1035 R8F25-AC02 negative (research.r8_e07_native_mutant)
+Output:
+-- r8_e07_fixture: OK 26 files lost-note
+
+-- retired old sites (fake studio removed): 4
+FAIL E07-212: US1-2 lost note covered by an SMF drop item -> reported, support, 5/6: 1 unreported difference(s): pop notes:LEAD (1)
+r6_e07: FAILED 1 of 175 checks
+
+-- e07 native mutant: OK (caught by E07-212 alone; hash checks pass)

@@ -1,0 +1,16 @@
+track 1 ch 9 tick 0 note_on 36 100
+track 1 ch 9 tick 240 note_off 36
+track 1 ch 9 tick 480 note_on 38 100
+track 1 ch 9 tick 720 note_off 38
+track 2 ch 1 tick 0 program 33
+track 2 ch 1 tick 0 cc 64 127
+track 2 ch 1 tick 0 note_on 40 90
+track 2 ch 1 tick 960 note_off 40
+track 2 ch 1 tick 1920 cc 64 0
+track 3 ch 0 tick 0 program 0
+track 3 ch 0 tick 0 bend 8191
+track 3 ch 0 tick 0 note_on 60 80
+track 3 ch 0 tick 480 bend -8192
+track 3 ch 0 tick 960 bend 0
+track 3 ch 0 tick 1920 program 5
+track 3 ch 0 tick 1920 note_off 60

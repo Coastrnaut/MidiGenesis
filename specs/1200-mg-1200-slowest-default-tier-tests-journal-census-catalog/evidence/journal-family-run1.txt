@@ -1,0 +1,13 @@
+ 1/10 Test #948: governance.r6_journal_reference .......   Passed   12.46 sec
+ 2/10 Test #955: governance.r6_journal_kill_points_4 ...   Passed  630.77 sec
+ 3/10 Test #952: governance.r6_journal_kill_points .....   Passed  631.19 sec
+ 4/10 Test #949: governance.r6_journal_atomic ..........   Passed  632.15 sec
+ 5/10 Test #953: governance.r6_journal_kill_points_2 ...   Passed  632.80 sec
+ 6/10 Test #956: governance.r6_journal_kill_points_5 ...   Passed  180.44 sec
+ 7/10 Test #957: governance.r6_journal_kill_points_6 ...   Passed  184.09 sec
+ 8/10 Test #959: governance.r6_journal_kill_points_8 ...   Passed  183.16 sec
+ 9/10 Test #958: governance.r6_journal_kill_points_7 ...   Passed  185.27 sec
+10/10 Test #954: governance.r6_journal_kill_points_3 ...   Passed  427.39 sec
+100% tests passed out of 10
+Total Test time (real) = 1257.62 sec
+(slot-3, -j 8 test pool, machine at 100% CPU from other work during shards 1/2/4/atomic: times are not a timing measurement)

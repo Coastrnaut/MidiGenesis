@@ -41,6 +41,6 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     set_target_properties(test_r6_end_user_failure_paths PROPERTIES AUTOMOC ON)
     mg_apply_flags(test_r6_end_user_failure_paths)
     add_test(NAME gui.r6_end_user_failure_paths COMMAND mg_studio_tests test_r6_end_user_failure_paths)
-    set_tests_properties(gui.r6_end_user_failure_paths PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+    set_tests_properties(gui.r6_end_user_failure_paths PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

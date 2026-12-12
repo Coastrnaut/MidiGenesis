@@ -5,7 +5,7 @@
  "files": [
   {
    "path": "tests/r6/e34/fixtures/recorded/real/call-0001.json",
-   "sha256": "fcb5199478ddc60a8cccb8f072c7aa5deeee552ec6be964f082a4a0364906255",
+   "sha256": "645143bb7be56bf9637c154ee8a4fdca3e93e24bf3fc708b19408cd7bf18a98d",
    "class": "S",
    "origin": "regenerated: mg_core_tests r6_e34 --capture (the catalog reduced to its command ids, then toolsafety inject per arm on the built-in planted corpus)",
    "serves": "test_e34.py real-shaped envelopes of every planted case (E34-005..027, E34-A01, E34-A05)"

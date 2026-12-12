@@ -1,0 +1,14 @@
+{
+ "claim_id": "C02",
+ "claim_text": "MG-1017 hand dataset claim two (synthetic).",
+ "limitation": "Holds for the synthetic fixture only.",
+ "reasons": [
+  {
+   "id": "C02-R1",
+   "links": [
+    {"work_key": "doi:10.1000/w8", "access": "full_text", "revision": 3, "source_url": "https://example.org/w8.pdf", "cache_sha256": "1111111111111111111111111111111111111111111111111111111111111111"},
+    {"work_key": "doi:10.1000/w9", "access": "full_text", "revision": 1}
+   ]
+  }
+ ]
+}

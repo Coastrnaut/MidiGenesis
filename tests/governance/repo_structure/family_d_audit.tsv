@@ -1,0 +1,46 @@
+# MG-1083 US3 (OD-R8-15): audit disposition rows of the 34 historical-parity files of family_d.tsv, as ruled by research
+# (rulings 2026-12-10 section 21, a7 item 5; master plan :238). Checked by mg_repo_check python-census
+# (governance.r8_python_census): one row per historical-parity map row, no other row. Columns (tab-separated): path,
+# disposition (migrate = split: planted P/S cases and the failing verdict to the native gate with hand-reviewed frozen
+# expectations, the old-vs-native comparison to tier_extended and retired with the old side under MG-1084;
+# keep-then-migrate = current membership and the old oracle stay until the condition holds, then migrate; keep = no
+# tier move until the condition holds; no row is retire), condition (`-` for migrate), notes.
+# Until a migrate split lands the current membership stays (OD-R8-15). MG-1084 preconditions: (1) frozen P/S
+# expectations of every migrate row are reviewed by hand, never copied blindly from the oracle's output; (2) no oracle
+# export is deleted while a keep row depends on it (the m4 oracle covers E49; the E32 oracle is also used by E39);
+# (3) E43 and E63 parity is rerun at the commit of their run of record before their oracle is retired.
+path	disposition	condition	notes
+tests/evidence/entries/m4/equiv_m4.py	keep-then-migrate	E49 run of record recorded and research's T6 verdict	Contains E49, a quiet-window entry; at migrate keep the E42 pair fields and the E51 independent-oracle boundary native (master plan :238); the m4 oracle covers E49
+tests/r6/e01/test_e01_entry.py	migrate	-	describe census, planted P cases and the T031 raise parity native; fp-fast-probe arm check stays native; comparison to tier_extended
+tests/r6/e02/test_e02_entry.py	migrate	-	S dev songs and P sidecars frozen as goldens; comparison to tier_extended
+tests/r6/e03/test_e03_entry.py	migrate	-	P cases native; dev/synthetic plan comparison to tier_extended
+tests/r6/e04/test_e04_entry.py	migrate	-	every simulated-studio case (noisy songs, found/not-found) native with frozen expectations; comparison to tier_extended
+tests/r6/e07/test_e07_entry.py	migrate	-	T030 reader parity on planted malformed SMFs native (semantic/error case); comparison to tier_extended
+tests/r6/e13/test_e13_entry.py	migrate	-	synthetic recorded corpus cases (MG-286/375/642 schemas) and the failing verdict native; comparison to tier_extended
+tests/r6/e14/test_e14_entry.py	migrate	-	grid, failed form check, planted cases and the failing verdict native; comparison to tier_extended
+tests/r6/e15/test_e15_entry.py	keep-then-migrate	E15 attempt 4 recorded (quiet window)	egress is not disposable (master plan :238): at migrate every canary, endpoint and mock category of the Sim maps one by one to a native case; never removed as a block
+tests/r6/e17/test_e17_entry.py	migrate	-	E17 recorded call/program assertion stays native (master plan :238); other scenarios frozen; comparison to tier_extended
+tests/r6/e26/test_e26_entry.py	keep-then-migrate	X06 closeout (evidence release assembled)	bundle reproduction census; then planted run folders and the failing verdict native, comparison to tier_extended
+tests/r6/e29/test_e29_entry.py	keep-then-migrate	E29 run of record recorded and research's T6 verdict	quiet-window entry
+tests/r6/e31/test_e31_entry.py	migrate	-	A>B, =, <B and no-auto-album cases native; comparison to tier_extended
+tests/r6/e32/test_e32_entry.py	keep-then-migrate	E32 analysis_error has a recorded disposition	old oracle may be needed to locate the error; then route refusals, support and fold-isolation cases native; the E32 oracle is also used by E39
+tests/r6/e34/test_e34_entry.py	migrate	-	by_construction planted corpus: M8 harness cases and the failing verdict native; comparison to tier_extended
+tests/r6/e35/test_e35_entry.py	migrate	-	as E34
+tests/r6/e36/test_e36_entry.py	migrate	-	as E34; check the failing verdict still kills a planted mutant after the move (2 negative lines)
+tests/r6/e39/test_e39_entry.py	migrate	-	planted roots (controls, claim-reason) native; uses the E32 oracle (MG_R7_ORACLE_E32): never delete it before the E32 row is resolved
+tests/r6/e41/test_e41_entry.py	keep-then-migrate	E41 run of record recorded and research's T6 verdict	quiet-window entry
+tests/r6/e43/test_e43_entry.py	keep	E43 run of record exists and parity rerun at its commit	not_run holdout_sealed; the only cross-check of the native analysis against the preregistered Python one; no tier move; the E43 recorded call/program assertion stays native; synthetic stand-in only
+tests/r6/e44/test_e44_entry.py	migrate	-	gate, support, crash, catalog and missing-key P cases native; comparison on three dev songs to tier_extended
+tests/r6/e46/test_e46_entry.py	keep-then-migrate	E46 run of record recorded and research's T6 verdict	quiet-window timing entry
+tests/r6/e50/test_e50_entry.py	migrate	-	support, varying-code-means, null and contrary cases native; comparison to tier_extended
+tests/r6/e52/test_e52_entry.py	migrate	-	E52 independent-oracle boundary stays native (master plan :238); comparison to tier_extended
+tests/r6/e56/test_e56_entry.py	migrate	-	reanalysis of recorded data: synthetic 30-prompt MG-286 corpus cases native; comparison to tier_extended
+tests/r6/e57/test_e57_entry.py	migrate	-	as E56
+tests/r6/e58/test_e58_entry.py	migrate	-	as E56 (synthetic three-prompt corpus)
+tests/r6/e59/test_e59_entry.py	migrate	-	S dev songs with seeds 11/12 frozen as goldens; comparison to tier_extended
+tests/r6/e60/test_e60_entry.py	migrate	-	by_construction refusal property: simulated-host cases (stale edit, refused edit) and the failing verdict native
+tests/r6/e63/test_e63_entry.py	keep	E63 run of record exists and parity rerun at its commit	not_run holdout_sealed; no tier move; its no-verified-unseal-record case is a security-relevant refusal and stays native in any later split
+tests/r6/e64/test_e64_entry.py	migrate	-	perturbation and writer-step P cases native; comparison to tier_extended
+tests/r6/e65/test_e65_entry.py	migrate	-	M8 harness cases and the failing verdict native; comparison to tier_extended
+tests/r6/r7/equiv_e06.py	keep-then-migrate	E06 run of record recorded and research's T6 verdict	quiet-window entry
+tests/r6/r7/equiv_m6.py	migrate	-	E08 real kill/restart and no-duplicate-send stay native (master plan :238); other planted cases frozen; comparison to tier_extended

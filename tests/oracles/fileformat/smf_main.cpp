@@ -5,6 +5,14 @@
 //   mg_oracle_smf --dump FILE.mid         reader dump as JSON (same form as the reference oracle's --dump)
 //   mg_oracle_smf --self-test             reader self-test on hand-built bytes (folded-in MG-295 harness)
 //   mg_oracle_smf --flip-byte FILE N      XOR 0x01 into byte -N of FILE (helper of the negative-control driver)
+//   MG-1037 contract modes (tests/oracles/fileformat/contract, CTest oracle.smf_contract):
+//   mg_oracle_smf --check FILE.mid        "ok: format F, division D, tracks N, chunk lengths ..." or
+//                                         "refused: <reason> at offset N (track T, status S)" (exit 1)
+//   mg_oracle_smf --tuples FILE.mid       note tuples at 480 PPQ with flags, canonical JSON (tuples.h)
+//   mg_oracle_smf --spans FILE.mid        strict first-in first-out pairing per track (noteSpans, refuses open notes)
+//   mg_oracle_smf --region FILE.mid START END   half-open region membership of each tuple's onset
+//   mg_oracle_smf --hex2mid IN.hex OUT.mid      write the bytes of a hand-typed hex listing (# comments, | separators)
+//   mg_oracle_smf --mutate FILE.mid SEED COUNT  fixed-seed single-byte mutations: each copy read or refused in-file
 // Exit codes: 0 agreement, 1 mismatch or failure, 2 usage. Independence rule: standard library only; no product
 // library, include directory, header or copied code (governance.oracle_independence).
 #include <cstdio>
@@ -17,6 +25,7 @@
 #include "../metric_family/json.h"
 #include "production.h"
 #include "smf.h"
+#include "tuples.h"
 
 using namespace oracle;
 
@@ -24,7 +33,9 @@ namespace {
 
 const char* USAGE =
     "usage: mg_oracle_smf EXPORT_DIR [--project FILE.mgproj] [--lanes LANES.json]\n"
-    "       mg_oracle_smf --dump FILE.mid | --self-test | --flip-byte FILE OFFSET_FROM_END\n";
+    "       mg_oracle_smf --dump FILE.mid | --self-test | --flip-byte FILE OFFSET_FROM_END\n"
+    "       mg_oracle_smf --check FILE.mid | --tuples FILE.mid | --spans FILE.mid | --region FILE.mid START END\n"
+    "       mg_oracle_smf --hex2mid IN.hex OUT.mid | --mutate FILE.mid SEED COUNT\n";
 
 std::string hexBytes(const std::string& d) {
     static const char* hex = "0123456789abcdef";
@@ -195,6 +206,167 @@ int flipByte(const std::string& path, const std::string& offset) {
     return 0;
 }
 
+// ---------------------------------------------------------------- MG-1037 contract modes
+std::string refusedLine(const SmfError& e) {
+    char st[8] = "none";
+    if (e.status >= 0) std::snprintf(st, sizeof st, "0x%02X", static_cast<unsigned>(e.status));
+    return std::string("refused: ") + e.what() + " at offset " + std::to_string(e.offset) + " (track " +
+           std::to_string(e.track) + ", status " + st + ")";
+}
+
+int checkMode(const std::string& path) {
+    std::string b = readFileBytes(path);
+    try {
+        SmfFile f = parseSmf(b);
+        std::string o = "ok: format " + std::to_string(f.format) + ", division " + std::to_string(f.division) +
+                        ", tracks " + std::to_string(f.tracks.size()) + ", chunk lengths";
+        for (const auto& c : f.chunks) o += " " + std::to_string(c.size());
+        std::cout << o << "\n";
+        return 0;
+    } catch (const SmfError& e) {
+        std::cout << refusedLine(e) << "\n";
+        return 1;
+    }
+}
+
+int tuplesMode(const std::string& path) {
+    try {
+        std::cout << tuplesJson(readTuples(parseSmf(readFileBytes(path)))) << "\n";
+        return 0;
+    } catch (const SmfError& e) {
+        std::cout << refusedLine(e) << "\n";
+        return 1;
+    }
+}
+
+// MG-1039: bar starts and microseconds from the file's own tempo and meter events.
+int barsMode(const std::string& path) {
+    try {
+        std::cout << barsText(parseSmf(readFileBytes(path)));
+        return 0;
+    } catch (const SmfError& e) {
+        std::cout << refusedLine(e) << "\n";
+        return 1;
+    }
+}
+
+int spansMode(const std::string& path) {
+    try {
+        SmfFile f = parseSmf(readFileBytes(path));
+        std::string o;
+        for (std::size_t t = 0; t < f.tracks.size(); ++t)
+            for (const auto& [on, off, key, vel] : noteSpans(f.tracks[t]))
+                o += "track " + std::to_string(t) + ": on " + std::to_string(on) + " off " + std::to_string(off) +
+                     " key " + std::to_string(key) + " vel " + std::to_string(vel) + "\n";
+        std::cout << o;
+        return 0;
+    } catch (const SmfError& e) {
+        std::cout << "refused: " << e.what() << "\n";
+        return 1;
+    }
+}
+
+int regionMode(const std::string& path, const std::string& a, const std::string& z) {
+    const std::int64_t start = std::stoll(a), end = std::stoll(z);
+    try {
+        TupleReport r = readTuples(parseSmf(readFileBytes(path)));
+        int in = 0, out = 0;
+        for (const NoteTuple& t : r.tuples) {
+            bool inside = inRegion(t.onset, start, end);
+            (inside ? in : out) += 1;
+            std::cout << t.pitch << " onset " << t.onset << ": " << (inside ? "in" : "out") << "\n";
+        }
+        std::cout << "region [" << start << ", " << end << "): " << in << " in, " << out << " out\n";
+        return 0;
+    } catch (const SmfError& e) {
+        std::cout << refusedLine(e) << "\n";
+        return 1;
+    }
+}
+
+int hexDigit(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+
+int hex2mid(const std::string& in, const std::string& outPath) {
+    std::string text = readFileBytes(in), bytes;
+    int line = 1, pending = -1;
+    bool comment = false;
+    for (char c : text) {
+        if (c == '\n') {
+            if (pending >= 0) {
+                std::cerr << "hex2mid: odd hex digit count on line " << line << " of " << in << "\n";
+                return 1;
+            }
+            ++line;
+            comment = false;
+            continue;
+        }
+        if (comment) continue;
+        if (c == '#') { comment = true; continue; }
+        if (c == ' ' || c == '\t' || c == '\r' || c == '|') {
+            if (pending >= 0) {
+                std::cerr << "hex2mid: odd hex digit count on line " << line << " of " << in << "\n";
+                return 1;
+            }
+            continue;
+        }
+        int d = hexDigit(c);
+        if (d < 0) {
+            std::cerr << "hex2mid: non-hex character on line " << line << " of " << in << "\n";
+            return 1;
+        }
+        if (pending < 0) pending = d;
+        else { bytes += static_cast<char>(pending * 16 + d); pending = -1; }
+    }
+    if (pending >= 0) {
+        std::cerr << "hex2mid: odd hex digit count at the end of " << in << "\n";
+        return 1;
+    }
+    std::ofstream out(outPath, std::ios::binary | std::ios::trunc);
+    out.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+    if (!out) {
+        std::cerr << "hex2mid: cannot write " << outPath << "\n";
+        return 1;
+    }
+    std::cout << "hex2mid: " << bytes.size() << " bytes -> " << outPath << "\n";
+    return 0;
+}
+
+int mutateMode(const std::string& path, const std::string& seedText, const std::string& countText) {
+    const std::string base = readFileBytes(path);
+    std::uint32_t state = static_cast<std::uint32_t>(std::stoul(seedText));
+    const long count = std::stol(countText);
+    auto next = [&] { state = state * 1664525u + 1013904223u; return state; };  // 32-bit LCG
+    long read = 0, refused = 0, bad = 0;
+    for (long k = 0; k < count && !base.empty(); ++k) {
+        std::string m = base;
+        std::size_t pos = next() % m.size();
+        unsigned mask = (next() >> 24) & 0xFF;
+        if (mask == 0) mask = 0x01;
+        m[pos] = static_cast<char>(static_cast<unsigned char>(m[pos]) ^ mask);
+        try {
+            SmfFile f = parseSmf(m);
+            for (const auto& tr : f.tracks) (void)pairNotes(tr, 0);
+            (void)readTuples(f);
+            ++read;
+        } catch (const SmfError& e) {
+            ++refused;
+            if (e.offset < 0 || e.offset > static_cast<std::int64_t>(m.size())) {
+                ++bad;
+                std::cout << "bad offset " << e.offset << " for mutation " << k << " (byte " << pos << "): " << e.what()
+                          << "\n";
+            }
+        }
+    }
+    std::cout << "mutate " << path << ": " << count << " inputs, " << read << " read, " << refused << " refused, "
+              << bad << " bad offsets\n";
+    return bad == 0 ? 0 : 1;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -208,6 +380,18 @@ int main(int argc, char** argv) {
             std::cout << "smf dump FAILED: " << e.what() << "\n";
             return 1;
         }
+    }
+    try {
+        if (args.size() == 2 && args[0] == "--check") return checkMode(args[1]);
+        if (args.size() == 2 && args[0] == "--tuples") return tuplesMode(args[1]);
+        if (args.size() == 2 && args[0] == "--spans") return spansMode(args[1]);
+        if (args.size() == 2 && args[0] == "--bars") return barsMode(args[1]);
+        if (args.size() == 4 && args[0] == "--region") return regionMode(args[1], args[2], args[3]);
+        if (args.size() == 3 && args[0] == "--hex2mid") return hex2mid(args[1], args[2]);
+        if (args.size() == 4 && args[0] == "--mutate") return mutateMode(args[1], args[2], args[3]);
+    } catch (const std::exception& e) {
+        std::cout << "smf contract mode FAILED: " << e.what() << "\n";
+        return 1;
     }
     if (args.size() == 3 && args[0] == "--flip-byte") {
         try {

@@ -1,0 +1,106 @@
+# MG-1033 T002 folder census: one disposition per folder under tests/r6 and tests/r7 (base before the moves)
+folder	disposition	reason
+tests/r6/agent_slot	blocked	named by tests/governance/dispositions.json
+tests/r6/album_arc	blocked	named by tests/fixtures/pins-manifest.json
+tests/r6/album_checks	moved	4 files; see test-moves.tsv
+tests/r6/audit	moved	3 files; see test-moves.tsv
+tests/r6/autonomy	blocked	named by tests/fixtures/pins-manifest.json
+tests/r6/bench	later	4 files, 2 consuming files outside the folder (full or relative form); no pinning record found; eligible for a later tranche after destination review (hb, he, evidence_build, holdout are shared harnesses of the entry tests)
+tests/r6/boundary_melody	blocked	named by tests/fixtures/pins-manifest.json tests/governance/dispositions.json
+tests/r6/boundary_transitions	blocked	named by tests/governance/dispositions.json tests/governance/r8/source-paths-allow.tsv
+tests/r6/budget	moved	4 files; see test-moves.tsv
+tests/r6/claims_code	later	2 files, 2 consuming files outside the folder (full or relative form); no pinning record found; eligible for a later tranche after destination review (hb, he, evidence_build, holdout are shared harnesses of the entry tests)
+tests/r6/claims_docs	later	2 files, 3 consuming files outside the folder (full or relative form); no pinning record found; eligible for a later tranche after destination review (hb, he, evidence_build, holdout are shared harnesses of the entry tests)
+tests/r6/cli_reference	blocked	named by tests/governance/dispositions.json
+tests/r6/corpus	later	11 files, 4 consuming files outside the folder (full or relative form); no pinning record found; eligible for a later tranche after destination review (hb, he, evidence_build, holdout are shared harnesses of the entry tests)
+tests/r6/critique	blocked	named by tests/fixtures/pins-manifest.json tests/governance/dispositions.json
+tests/r6/drafts_provenance	later	3 files, 2 consuming files outside the folder (full or relative form); no pinning record found; eligible for a later tranche after destination review (hb, he, evidence_build, holdout are shared harnesses of the entry tests)
+tests/r6/e01	entry	experiment entry folder (5 files): F31 disposition / MG-1035 fixtures
+tests/r6/e02	entry	experiment entry folder (4 files): F31 disposition / MG-1035 fixtures
+tests/r6/e03	entry	experiment entry folder (5 files): F31 disposition / MG-1035 fixtures
+tests/r6/e04	entry	experiment entry folder (7 files): F31 disposition / MG-1035 fixtures
+tests/r6/e05	entry	experiment entry folder (64 files): F31 disposition / MG-1035 fixtures
+tests/r6/e06	entry	experiment entry folder (3 files): F31 disposition / MG-1035 fixtures
+tests/r6/e07	entry	experiment entry folder (5 files): F31 disposition / MG-1035 fixtures
+tests/r6/e08	entry	experiment entry folder (4 files): F31 disposition / MG-1035 fixtures
+tests/r6/e09	entry	experiment entry folder (3 files): F31 disposition / MG-1035 fixtures
+tests/r6/e10	entry	experiment entry folder (2 files): F31 disposition / MG-1035 fixtures
+tests/r6/e11	entry	experiment entry folder (11 files): F31 disposition / MG-1035 fixtures
+tests/r6/e13	entry	experiment entry folder (6 files): F31 disposition / MG-1035 fixtures
+tests/r6/e14	entry	experiment entry folder (11 files): F31 disposition / MG-1035 fixtures
+tests/r6/e15	entry	experiment entry folder (7 files): F31 disposition / MG-1035 fixtures
+tests/r6/e17	entry	experiment entry folder (6 files): F31 disposition / MG-1035 fixtures
+tests/r6/e26	entry	experiment entry folder (45 files): F31 disposition / MG-1035 fixtures
+tests/r6/e29	entry	experiment entry folder (5 files): F31 disposition / MG-1035 fixtures
+tests/r6/e31	entry	experiment entry folder (6 files): F31 disposition / MG-1035 fixtures
+tests/r6/e32	entry	experiment entry folder (6 files): F31 disposition / MG-1035 fixtures
+tests/r6/e32_fixtures	entry	experiment entry folder (1 files): F31 disposition / MG-1035 fixtures
+tests/r6/e34	entry	experiment entry folder (10 files): F31 disposition / MG-1035 fixtures
+tests/r6/e35	entry	experiment entry folder (5 files): F31 disposition / MG-1035 fixtures
+tests/r6/e36	entry	experiment entry folder (5 files): F31 disposition / MG-1035 fixtures
+tests/r6/e39	entry	experiment entry folder (7 files): F31 disposition / MG-1035 fixtures
+tests/r6/e41	entry	experiment entry folder (4 files): F31 disposition / MG-1035 fixtures
+tests/r6/e42	entry	experiment entry folder (5 files): F31 disposition / MG-1035 fixtures
+tests/r6/e43	entry	experiment entry folder (5 files): F31 disposition / MG-1035 fixtures
+tests/r6/e44	entry	experiment entry folder (9 files): F31 disposition / MG-1035 fixtures
+tests/r6/e46	entry	experiment entry folder (5 files): F31 disposition / MG-1035 fixtures
+tests/r6/e47	entry	experiment entry folder (6 files): F31 disposition / MG-1035 fixtures
+tests/r6/e48	entry	experiment entry folder (6 files): F31 disposition / MG-1035 fixtures
+tests/r6/e49	entry	experiment entry folder (7 files): F31 disposition / MG-1035 fixtures
+tests/r6/e50	entry	experiment entry folder (6 files): F31 disposition / MG-1035 fixtures
+tests/r6/e51	entry	experiment entry folder (5 files): F31 disposition / MG-1035 fixtures
+tests/r6/e52	entry	experiment entry folder (6 files): F31 disposition / MG-1035 fixtures
+tests/r6/e56	entry	experiment entry folder (6 files): F31 disposition / MG-1035 fixtures
+tests/r6/e57	entry	experiment entry folder (6 files): F31 disposition / MG-1035 fixtures
+tests/r6/e58	entry	experiment entry folder (6 files): F31 disposition / MG-1035 fixtures
+tests/r6/e59	entry	experiment entry folder (4 files): F31 disposition / MG-1035 fixtures
+tests/r6/e60	entry	experiment entry folder (6 files): F31 disposition / MG-1035 fixtures
+tests/r6/e63	entry	experiment entry folder (5 files): F31 disposition / MG-1035 fixtures
+tests/r6/e64	entry	experiment entry folder (5 files): F31 disposition / MG-1035 fixtures
+tests/r6/e65	entry	experiment entry folder (5 files): F31 disposition / MG-1035 fixtures
+tests/r6/end_user_paths	blocked	named by tests/governance/dispositions.json
+tests/r6/engine_family	blocked	named by tests/fixtures/pins-manifest.json
+tests/r6/evidence_build	later	1 files, 4 consuming files outside the folder (full or relative form); no pinning record found; eligible for a later tranche after destination review (hb, he, evidence_build, holdout are shared harnesses of the entry tests)
+tests/r6/evidence_slim	later	7 files, 2 consuming files outside the folder (full or relative form); no pinning record found; eligible for a later tranche after destination review (hb, he, evidence_build, holdout are shared harnesses of the entry tests)
+tests/r6/faults	blocked	named by tests/fixtures/pins-manifest.json
+tests/r6/faults-v2	blocked	named by tests/fixtures/pins-manifest.json
+tests/r6/gate_workflow	blocked	named by tests/fixtures/pins-manifest.json tests/governance/dispositions.json
+tests/r6/goldens	blocked	named by tests/governance/dispositions.json
+tests/r6/hardening	later	7 files, 6 consuming files outside the folder (full or relative form); no pinning record found; eligible for a later tranche after destination review (hb, he, evidence_build, holdout are shared harnesses of the entry tests)
+tests/r6/hb	later	15 files, 14 consuming files outside the folder (full or relative form); no pinning record found; eligible for a later tranche after destination review (hb, he, evidence_build, holdout are shared harnesses of the entry tests)
+tests/r6/he	later	3 files, 1 consuming files outside the folder (full or relative form); no pinning record found; eligible for a later tranche after destination review (hb, he, evidence_build, holdout are shared harnesses of the entry tests)
+tests/r6/holdout	later	5 files, 4 consuming files outside the folder (full or relative form); no pinning record found; eligible for a later tranche after destination review (hb, he, evidence_build, holdout are shared harnesses of the entry tests)
+tests/r6/locks_identity	later	4 files, 0 consuming files outside the folder (full or relative form); no pinning record found; eligible for a later tranche after destination review (hb, he, evidence_build, holdout are shared harnesses of the entry tests)
+tests/r6/metamorphic	blocked	named by tests/fixtures/pins-manifest.json tests/governance/dispositions.json checked-guide:docs/lab/reference/cli/command-catalog.md 
+tests/r6/metric_cards	blocked	named by tests/fixtures/pins-manifest.json
+tests/r6/mgl	blocked	named by tests/fixtures/pins-manifest.json
+tests/r6/mgl_parity	blocked	named by tests/fixtures/pins-manifest.json
+tests/r6/midi_fidelity	later	4 files, 1 consuming files outside the folder (full or relative form); no pinning record found; eligible for a later tranche after destination review (hb, he, evidence_build, holdout are shared harnesses of the entry tests)
+tests/r6/mock_llm	later	4 files, 2 consuming files outside the folder (full or relative form); no pinning record found; eligible for a later tranche after destination review (hb, he, evidence_build, holdout are shared harnesses of the entry tests)
+tests/r6/multikey	moved	3 files; see test-moves.tsv
+tests/r6/operator	blocked	named by tests/fixtures/pins-manifest.json tests/governance/dispositions.json
+tests/r6/paper	blocked	named by tests/fixtures/pins-manifest.json tests/governance/dispositions.json
+tests/r6/pin_model	later	3 files, 2 consuming files outside the folder (full or relative form); no pinning record found; eligible for a later tranche after destination review (hb, he, evidence_build, holdout are shared harnesses of the entry tests)
+tests/r6/pipeline	blocked	named by tests/fixtures/pins-manifest.json
+tests/r6/process	blocked	named by tests/governance/dispositions.json
+tests/r6/provider_cancel	later	4 files, 2 consuming files outside the folder (full or relative form); no pinning record found; eligible for a later tranche after destination review (hb, he, evidence_build, holdout are shared harnesses of the entry tests)
+tests/r6/r7	blocked	named by tests/governance/dispositions.json
+tests/r6/recheck	moved	4 files; see test-moves.tsv
+tests/r6/release	later	3 files, 2 consuming files outside the folder (full or relative form); no pinning record found; eligible for a later tranche after destination review (hb, he, evidence_build, holdout are shared harnesses of the entry tests)
+tests/r6/revision	moved	1 files; see test-moves.tsv
+tests/r6/runner	blocked	named by tests/fixtures/pins-manifest.json tests/governance/dispositions.json
+tests/r6/seams	blocked	named by tests/governance/dispositions.json tests/governance/r8/source-paths-allow.tsv
+tests/r6/semantic_merge	moved	2 files; see test-moves.tsv
+tests/r6/spend_safety	later	4 files, 2 consuming files outside the folder (full or relative form); no pinning record found; eligible for a later tranche after destination review (hb, he, evidence_build, holdout are shared harnesses of the entry tests)
+tests/r6/stats	blocked	named by tests/fixtures/pins-manifest.json tests/governance/dispositions.json tests/governance/r8/source-paths-allow.tsv checked-guide:docs/lab/reference/cli/command-catalog.md 
+tests/r6/theory	blocked	named by tests/fixtures/pins-manifest.json tests/governance/dispositions.json checked-guide:docs/lab/reference/cli/command-catalog.md 
+tests/r6/toolsafety	later	7 files, 1 consuming files outside the folder (full or relative form); no pinning record found; eligible for a later tranche after destination review (hb, he, evidence_build, holdout are shared harnesses of the entry tests)
+tests/r6/transforms	blocked	named by tests/fixtures/pins-manifest.json
+tests/r7/analysis_outputs	moved	10 files; see test-moves.tsv
+tests/r7/corpus	moved	3 files; see test-moves.tsv
+tests/r7/lab	moved	2 files; see test-moves.tsv
+tests/r7/linux_qt	blocked	named by tests/fixtures/pins-manifest.json
+tests/r7/plan	moved	2 files; see test-moves.tsv
+tests/r7/smf	moved	2 files; see test-moves.tsv
+tests/r7/theory_fixtures	moved	7 files; see test-moves.tsv
+tests/r7/validity_sets	blocked	named by tests/fixtures/pins-manifest.json

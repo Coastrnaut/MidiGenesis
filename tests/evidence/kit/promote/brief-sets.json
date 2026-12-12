@@ -1,0 +1,7 @@
+{
+  "schema": "mg.kit.brief_sets/1",
+  "brief_sets": [
+    {"id": "kit-dev", "version": 1, "sha256": "2e5c77faf2a80d34d3ee4fd25092b8d31f0726fdaf5124235afc9217f052489e"},
+    {"id": "kit-dev", "version": 2, "sha256": "0d7caff380b7ac36fe377c2b98d336369af762be0f85b47cb8e54185b632d4e9"}
+  ]
+}

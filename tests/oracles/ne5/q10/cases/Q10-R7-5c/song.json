@@ -1,0 +1,31 @@
+{
+ "song_id": "Q10-R7-5c",
+ "arm": "P+",
+ "division": 480,
+ "end_tick": 3840,
+ "tick_rounding": 1,
+ "windows": [
+  {
+   "window": 1,
+   "start_tick": 0,
+   "end_tick": 1920,
+   "route": "provider"
+  },
+  {
+   "window": 2,
+   "start_tick": 1920,
+   "end_tick": 3840,
+   "route": "provider"
+  }
+ ],
+ "roles": {
+  "melody": {
+   "track": "Melody",
+   "channel": 0
+  },
+  "bass": {
+   "track": "Bass",
+   "channel": 1
+  }
+ }
+}

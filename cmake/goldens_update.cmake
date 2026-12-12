@@ -1,5 +1,5 @@
 # The one front end for regenerating golden classes (MG-651, RP-170 P2/P3; ported from scripts/update_goldens.py by
-# MG-859, R6-284). Runs the programs; `mg_repo_check goldens update --step ...` makes every decision and writes every
+# MG-859). Runs the programs; `mg_repo_check goldens update --step ...` makes every decision and writes every
 # golden, snapshot and report.
 #
 #   cmake -DREASON=TEXT [-DCLASS=mcp,regression,journeys,catalogs,pins] [-DBUILD_DIR=DIR] [-DCONFIG=Release]

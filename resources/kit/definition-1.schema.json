@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mg.kit.definition/1",
+  "title": "MidiGenesis kit experiment definition (MG-1042)",
+  "description": "Reference text for people. The reader in tools/evidence/kit/definition.cpp is the one source of truth; evidence.r8_kit_def_valid compares this document's fields, x-mg-type values, required lists and enumerations with `mg_evidence kit validate --describe` and fails on any difference. Cross-field rules not expressible here: arm and brief-set catalog membership, analysis.primary in checks, unique arm ids, budget 0 in offline_development, mock, replay and dry_run.",
+  "$ref": "#/$defs/definition",
+  "$defs": {
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary",
+        "method"
+      ],
+      "properties": {
+        "primary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9][a-z0-9_.-]*$",
+          "x-mg-type": "simple_id",
+          "description": "one of checks"
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9][a-z0-9_.-]*$",
+          "x-mg-type": "simple_id",
+          "description": "method"
+        }
+      }
+    },
+    "arm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "operation",
+        "version",
+        "params"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9][a-z0-9_.-]*$",
+          "x-mg-type": "simple_id",
+          "description": "unique within arms"
+        },
+        "operation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9][a-z0-9_.-]*$",
+          "x-mg-type": "simple_id",
+          "description": "with version, listed in the operation catalog"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "x-mg-type": "integer",
+          "description": "1-2147483647"
+        },
+        "params": {
+          "type": "object",
+          "maxProperties": 32,
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "array",
+                "maxItems": 256,
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "x-mg-type": "params",
+          "description": "at most 32 simple-id keys; string 1-256 characters, integer, boolean or a list (0-256 items) of those"
+        }
+      }
+    },
+    "brief_set": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9][a-z0-9_.-]*$",
+          "x-mg-type": "simple_id",
+          "description": "1-64 characters"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "x-mg-type": "integer",
+          "description": "1-2147483647"
+        }
+      }
+    },
+    "definition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "question",
+        "brief_set",
+        "seeds",
+        "design",
+        "arms",
+        "checks",
+        "analysis",
+        "outputs",
+        "requested_mode",
+        "requested_budget_usd"
+      ],
+      "properties": {
+        "schema": {
+          "const": "mg.kit.definition/1",
+          "x-mg-type": "string",
+          "enum": [
+            "mg.kit.definition/1"
+          ],
+          "description": "exactly mg.kit.definition/1"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9][a-z0-9_.-]*$",
+          "x-mg-type": "simple_id",
+          "description": "1-64 characters a-z 0-9 - _ ., first a letter or digit, no .."
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "x-mg-type": "string",
+          "description": "1-500 characters"
+        },
+        "brief_set": {
+          "$ref": "#/$defs/brief_set",
+          "x-mg-type": "object:brief_set",
+          "description": "listed in the brief-set catalog"
+        },
+        "seeds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1024,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "x-mg-type": "list:integer",
+          "description": "1-1024 items, each 0-4294967295, unique"
+        },
+        "design": {
+          "$ref": "#/$defs/design",
+          "x-mg-type": "object:design",
+          "description": "design"
+        },
+        "arms": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/arm"
+          },
+          "x-mg-type": "list:object:arm",
+          "description": "2-16 items, ids unique"
+        },
+        "checks": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+          },
+          "x-mg-type": "list:simple_id",
+          "description": "0-64 items, unique"
+        },
+        "analysis": {
+          "$ref": "#/$defs/analysis",
+          "x-mg-type": "object:analysis",
+          "description": "analysis"
+        },
+        "outputs": {
+          "$ref": "#/$defs/outputs",
+          "x-mg-type": "object:outputs",
+          "description": "outputs"
+        },
+        "requested_mode": {
+          "type": "string",
+          "enum": [
+            "offline_development",
+            "mock",
+            "replay",
+            "dry_run",
+            "local_model",
+            "paid"
+          ],
+          "x-mg-type": "string",
+          "description": "requested_mode"
+        },
+        "requested_budget_usd": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,8})(\\.[0-9]{1,6})?$",
+          "x-mg-type": "decimal_string",
+          "description": "0 or a decimal with at most 6 decimals; 0 in offline_development, mock, replay, dry_run"
+        }
+      }
+    },
+    "design": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit",
+        "pairing"
+      ],
+      "properties": {
+        "unit": {
+          "type": "string",
+          "enum": [
+            "brief",
+            "brief_seed"
+          ],
+          "x-mg-type": "string",
+          "description": "unit"
+        },
+        "pairing": {
+          "type": "string",
+          "enum": [
+            "brief_seed",
+            "brief",
+            "none"
+          ],
+          "x-mg-type": "string",
+          "description": "pairing"
+        }
+      }
+    },
+    "outputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "midi",
+        "blind_packet"
+      ],
+      "properties": {
+        "midi": {
+          "type": "boolean",
+          "x-mg-type": "boolean",
+          "description": "midi"
+        },
+        "blind_packet": {
+          "type": "boolean",
+          "x-mg-type": "boolean",
+          "description": "blind_packet"
+        }
+      }
+    }
+  }
+}

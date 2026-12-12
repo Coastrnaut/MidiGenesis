@@ -127,6 +127,17 @@ MG_TEST_MAIN(prompt_kit_check) {
         PK_CHECK(findPrompt("plan.system", 1)->labSource == "MG-593");
         PK_CHECK(contains(findPrompt("plan.system", 2)->labSource, "docs/lab/prompt-kit/04-s1-mgl-plan.md"));
         PK_CHECK(findPrompt("nope") == nullptr && findPrompt("plan.system", 9) == nullptr);
+        // MG-1018 (R8F07-AC03): the strict lookup refuses an unknown id or version with orch.prompt.unknown, no text.
+        {
+            const auto unknownId = requirePrompt("nope");
+            const auto unknownVersion = requirePrompt("plan.system", 9);
+            PK_CHECK(!unknownId.ok() && unknownId.error().code == "orch.prompt.unknown" && contains(unknownId.error().message, "nope vnewest"));
+            PK_CHECK(!unknownVersion.ok() && unknownVersion.error().code == "orch.prompt.unknown" && contains(unknownVersion.error().message, "plan.system v9"));
+            const auto rendered = renderPromptById("nope", 1, {});
+            PK_CHECK(!rendered.ok() && rendered.error().code == "orch.prompt.unknown");
+            const auto known = requirePrompt("plan.system", 2);
+            PK_CHECK(known.ok() && known.value() == findPrompt("plan.system", 2));
+        }
         const Json j = promptCatalogueJson();
         PK_CHECK(j.isArray() && j.size() == cat.size() && j.asArray()[0]["hash"].asString().size() == 64);
         ++scenarios;
@@ -262,6 +273,8 @@ MG_TEST_MAIN(prompt_kit_check) {
         PK_CHECK(res.ok());
         PK_CHECK(contains(good.lastRequest().turns.at(0).text, "bar 1 beat 3 (strong): F (F A C)"));
         PK_CHECK(contains(good.lastRequest().system, "chord tone") && good.lastRequest().system == findPrompt("melody.hooks.system", 2)->text);
+        // MG-1018: the mock request carries only prompt text, no key-shaped value
+        PK_CHECK(!contains(good.lastRequest().system, "sk-ant") && !contains(good.lastRequest().turns.at(0).text, "sk-ant"));
         bool fromProvider = false;
         for (const auto& c : res.candidates) fromProvider = fromProvider || c.source != "offline";
         PK_CHECK(fromProvider);

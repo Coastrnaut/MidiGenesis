@@ -1,0 +1,150 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja
+      Start 1533: evidence.r7_oracle_runner
+      Start 1546: evidence.r7_run_all
+      Start 1527: evidence.r7_selfcheck
+ 1/71 Test #1533: evidence.r7_oracle_runner ................   Passed    0.57 sec
+      Start 1541: evidence.r7_run_rendering
+ 2/71 Test #1541: evidence.r7_run_rendering ................   Passed   22.26 sec
+      Start 1548: evidence.r7_cards
+ 3/71 Test #1548: evidence.r7_cards ........................   Passed   11.39 sec
+      Start 1538: evidence.r7_build_record
+ 4/71 Test #1546: evidence.r7_run_all ......................   Passed   36.36 sec
+      Start 1531: evidence.r7_preflight
+ 5/71 Test #1527: evidence.r7_selfcheck ....................   Passed   42.04 sec
+      Start 1652: evidence.r8_inv_by_construction
+      Start 1653: evidence.r8_inv_by_construction_mutant
+ 6/71 Test #1531: evidence.r7_preflight ....................   Passed   19.46 sec
+      Start 1649: evidence.r8_inv_step_loops_mutant
+ 7/71 Test #1538: evidence.r7_build_record .................   Passed   25.72 sec
+      Start 1526: evidence.r7_registry
+ 8/71 Test #1653: evidence.r8_inv_by_construction_mutant ...   Passed   20.93 sec
+      Start 1528: evidence.r7_transcript
+ 9/71 Test #1652: evidence.r8_inv_by_construction ..........   Passed   29.09 sec
+      Start 1646: evidence.r8_crosswalk_selftest
+10/71 Test #1528: evidence.r7_transcript ...................   Passed    9.97 sec
+      Start 1648: evidence.r8_inv_step_loops
+11/71 Test #1649: evidence.r8_inv_step_loops_mutant ........   Passed   23.78 sec
+      Start 1525: evidence.r7_equiv_refuses_registered
+12/71 Test #1526: evidence.r7_registry .....................   Passed   22.32 sec
+      Start 1651: evidence.r8_inv_pair_fields_mutant
+13/71 Test #1525: evidence.r7_equiv_refuses_registered .....   Passed    4.28 sec
+      Start 1524: evidence.r7_equiv_compare
+14/71 Test #1524: evidence.r7_equiv_compare ................   Passed    2.92 sec
+      Start 1650: evidence.r8_inv_pair_fields
+15/71 Test #1646: evidence.r8_crosswalk_selftest ...........   Passed   23.89 sec
+      Start 1529: evidence.r7_freeze
+16/71 Test #1650: evidence.r8_inv_pair_fields ..............   Passed    9.99 sec
+      Start 1522: evidence.r7_skeleton
+17/71 Test #1651: evidence.r8_inv_pair_fields_mutant .......   Passed   14.58 sec
+      Start 1549: evidence.r7_bundle
+18/71 Test #1648: evidence.r8_inv_step_loops ...............   Passed   23.92 sec
+      Start 1550: evidence.r7_claims
+19/71 Test #1522: evidence.r7_skeleton .....................   Passed    0.76 sec
+      Start 1532: evidence.r7_result_check
+20/71 Test #1529: evidence.r7_freeze .......................   Passed    3.59 sec
+      Start 1547: evidence.r7_results
+21/71 Test #1549: evidence.r7_bundle .......................   Passed    2.22 sec
+      Start 1654: evidence.r8_invariant_map
+22/71 Test #1547: evidence.r7_results ......................   Passed    2.09 sec
+      Start 1629: evidence.r7_oracle_m8
+23/71 Test #1629: evidence.r7_oracle_m8 ....................   Passed    1.08 sec
+      Start 1580: evidence.r7_oracle_e03
+24/71 Test #1654: evidence.r8_invariant_map ................   Passed    3.25 sec
+      Start 1559: evidence.r7_oracle_wave2
+25/71 Test #1580: evidence.r7_oracle_e03 ...................   Passed    0.49 sec
+      Start 1584: evidence.r7_oracle_e44
+26/71 Test #1550: evidence.r7_claims .......................   Passed    5.64 sec
+      Start 1551: evidence.r7_oracle_e59
+27/71 Test #1584: evidence.r7_oracle_e44 ...................   Passed    0.35 sec
+      Start 1574: evidence.r7_oracle_e42
+28/71 Test #1551: evidence.r7_oracle_e59 ...................   Passed    0.30 sec
+      Start 1581: evidence.r7_oracle_e64
+29/71 Test #1574: evidence.r7_oracle_e42 ...................   Passed    0.27 sec
+      Start 1583: evidence.r7_oracle_e07
+30/71 Test #1559: evidence.r7_oracle_wave2 .................   Passed    0.67 sec
+      Start 1568: evidence.r7_oracle_e48
+31/71 Test #1532: evidence.r7_result_check .................   Passed    5.50 sec
+      Start 1553: evidence.r7_oracle_e02
+32/71 Test #1581: evidence.r7_oracle_e64 ...................   Passed    0.28 sec
+      Start 1582: evidence.r7_oracle_e01
+33/71 Test #1583: evidence.r7_oracle_e07 ...................   Passed    0.27 sec
+      Start 1571: evidence.r7_oracle_e49
+34/71 Test #1568: evidence.r7_oracle_e48 ...................   Passed    0.28 sec
+      Start 1565: evidence.r7_oracle_e51
+35/71 Test #1553: evidence.r7_oracle_e02 ...................   Passed    0.29 sec
+      Start 1617: evidence.r7_oracle_wave7
+36/71 Test #1582: evidence.r7_oracle_e01 ...................   Passed    0.30 sec
+      Start 1557: evidence.r7_oracle_e29
+37/71 Test #1571: evidence.r7_oracle_e49 ...................   Passed    0.33 sec
+      Start 1577: evidence.r7_oracle_e47
+38/71 Test #1565: evidence.r7_oracle_e51 ...................   Passed    0.30 sec
+      Start 1555: evidence.r7_oracle_e17
+39/71 Test #1557: evidence.r7_oracle_e29 ...................   Passed    0.28 sec
+      Start 1655: evidence.r8_invariant_map_selftest
+40/71 Test #1577: evidence.r7_oracle_e47 ...................   Passed    0.30 sec
+      Start 1642: evidence.r7_oracle_e06
+41/71 Test #1555: evidence.r7_oracle_e17 ...................   Passed    0.29 sec
+      Start 1594: evidence.r7_oracle_e10
+42/71 Test #1617: evidence.r7_oracle_wave7 .................   Passed    0.65 sec
+      Start 1593: evidence.r7_oracle_e11
+43/71 Test #1594: evidence.r7_oracle_e10 ...................   Passed    0.30 sec
+      Start 1605: evidence.r7_oracle_e39
+44/71 Test #1642: evidence.r7_oracle_e06 ...................   Passed    0.32 sec
+      Start 1610: evidence.r7_oracle_e04
+45/71 Test #1655: evidence.r8_invariant_map_selftest .......   Passed    0.57 sec
+      Start 1609: evidence.r7_oracle_e56
+46/71 Test #1593: evidence.r7_oracle_e11 ...................   Passed    0.30 sec
+      Start 1590: evidence.r7_oracle_e05
+47/71 Test #1605: evidence.r7_oracle_e39 ...................   Passed    0.30 sec
+      Start 1607: evidence.r7_oracle_e50
+48/71 Test #1610: evidence.r7_oracle_e04 ...................   Passed    0.30 sec
+      Start 1591: evidence.r7_oracle_e08
+49/71 Test #1609: evidence.r7_oracle_e56 ...................   Passed    0.29 sec
+      Start 1592: evidence.r7_oracle_e09
+50/71 Test #1590: evidence.r7_oracle_e05 ...................   Passed    0.30 sec
+      Start 1606: evidence.r7_oracle_e32
+51/71 Test #1607: evidence.r7_oracle_e50 ...................   Passed    0.27 sec
+      Start 1608: evidence.r7_oracle_e58
+52/71 Test #1591: evidence.r7_oracle_e08 ...................   Passed    0.27 sec
+      Start 1645: evidence.r8_crosswalk
+53/71 Test #1592: evidence.r7_oracle_e09 ...................   Passed    0.42 sec
+      Start 1628: evidence.r7_entries_unit
+54/71 Test #1645: evidence.r8_crosswalk ....................   Passed    0.27 sec
+      Start 1647: evidence.r8_call_provenance
+55/71 Test #1647: evidence.r8_call_provenance ..............   Passed    0.02 sec
+      Start  838: evidence.r7_runner_failure_standins
+56/71 Test #1628: evidence.r7_entries_unit .................   Passed    0.04 sec
+      Start 1536: evidence.r6_freeze_env
+57/71 Test #1606: evidence.r7_oracle_e32 ...................   Passed    0.44 sec
+      Start 1542: evidence.r7_cleanroom
+58/71 Test #1608: evidence.r7_oracle_e58 ...................   Passed    0.43 sec
+      Start 1543: evidence.r7_reproduce
+59/71 Test #1536: evidence.r6_freeze_env ...................   Passed    2.59 sec
+      Start 1544: evidence.r7_reproduce_tracks
+60/71 Test #1542: evidence.r7_cleanroom ....................   Passed   42.91 sec
+      Start 1545: evidence.r7_release
+61/71 Test #1543: evidence.r7_reproduce ....................   Passed   67.23 sec
+      Start 1656: evidence.r7_op_plan
+62/71 Test #1545: evidence.r7_release ......................   Passed   28.59 sec
+      Start 1657: evidence.r7_op_transcript
+63/71 Test #1656: evidence.r7_op_plan ......................   Passed   23.53 sec
+      Start 1658: evidence.r7_op_replay
+64/71 Test #1657: evidence.r7_op_transcript ................   Passed   24.49 sec
+      Start 1659: evidence.r7_op_new_experiment
+65/71 Test #1659: evidence.r7_op_new_experiment ............   Passed    3.04 sec
+66/71 Test #1544: evidence.r7_reproduce_tracks .............   Passed   96.52 sec
+67/71 Test #1658: evidence.r7_op_replay ....................   Passed   21.97 sec
+68/71 Test  #838: evidence.r7_runner_failure_standins ......   Passed  128.20 sec
+      Start 1540: evidence.r7_run_entry
+69/71 Test #1540: evidence.r7_run_entry ....................   Passed   27.40 sec
+      Start 1537: evidence.r7_endpoint_poller
+70/71 Test #1537: evidence.r7_endpoint_poller ..............   Passed    6.60 sec
+      Start 1535: evidence.r6_fz01_freeze_tools
+71/71 Test #1535: evidence.r6_fz01_freeze_tools ............   Passed   18.28 sec
+
+100% tests passed out of 71
+
+Label Time Summary:
+evidence    = 911.48 sec*proc (71 tests)
+
+Total Test time (real) = 285.73 sec

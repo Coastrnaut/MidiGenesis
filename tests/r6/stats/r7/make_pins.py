@@ -24,6 +24,7 @@ changed and the 4 ULP bound is not loosened; a runtime with no set keeps the sec
 under a set equals the Windows pins is checked by core.r7_stats_runtime_pins (r7_stats_check runtime_pins).
 multiverse_decisions.json holds every decision of each curve (label, problems, the summary, and per specification the
 significant and agrees flags and the signs of the estimate and interval ends) for that check."""
+import copy
 import hashlib
 import json
 import math
@@ -256,7 +257,17 @@ POWER_CALLS = [
 ]
 
 
+_POWER_PINS = []  # one computation per process: the check, a forged --crt check and --self-test reuse it
+
+
 def power_pins():
+    """The power table (about 15 s of seeded simulation). Computed once per process; every call gets its own copy."""
+    if not _POWER_PINS:
+        _POWER_PINS.append(_power_pins())
+    return copy.deepcopy(_POWER_PINS[0])
+
+
+def _power_pins():
     out = []
     for fn, args in POWER_CALLS:
         try:

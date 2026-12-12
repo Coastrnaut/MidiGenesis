@@ -1,0 +1,9 @@
+{
+ "note": "MG-1017 claims fixture (synthetic): doi:10.3000/absent is linked but not registered",
+ "summary": {"links_total": 5, "contrary_entries": 0, "counted_links": 2, "verdicts": {"counted": 2, "unreviewed": 3}},
+ "works": [
+  {"work_key": "doi:10.3000/present", "doi": "10.3000/present", "cache_file": ""},
+  {"work_key": "doi:10.3000/ungated", "doi": "10.3000/ungated", "cache_file": ""},
+  {"work_key": "doi:10.3000/gated", "doi": "10.3000/gated", "cache_file": ""}
+ ]
+}

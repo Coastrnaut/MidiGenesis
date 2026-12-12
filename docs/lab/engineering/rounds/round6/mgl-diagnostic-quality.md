@@ -195,6 +195,7 @@ Instances: 3575 hand-written seed variants, 30 MG-726 invalid-mode cases.
 |---|---|---|
 | `mgl.beat` | value | internal value-parse result; every caller wraps it in a stage code (bad_beat, bad_duration, bad_pitch, schema.*) |
 | `mgl.compile.clipped` | compile | defensive: the engine registry already confines engine output to the requested bars (MG-051), so no shipped engine reaches it |
+| `mgl.compile.development_fold` | compile | only with CompileOptions::developmentFoldDiagnostics (MG-1071); the census compiles with the default options |
 | `mgl.compile.engine_failed` | compile | needs an engine that fails at run time; no shipped engine fails on a validated plan |
 | `mgl.compile.invalid_score` | compile | internal consistency guard after compile; a validated plan does not reach it |
 | `mgl.compile.locked_chord` | compile | needs a base composition (locks or another time map); the census compiles without a base |
@@ -225,6 +226,7 @@ Instances: 3575 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.fmt.unrepresentable` | format | no plan that loads has a value the canonical text cannot express; kept as a defensive formatter guard |
 | `mgl.harm.locked` | harmony | raised by the harmony apply API on a composition with locked chords, not by plan input |
 | `mgl.harm.transpose_range` | harmony | raised by the harmony transpose API, not by plan input |
+| `mgl.jsonschema.pattern_bound` | jsonschema | MG-1032 bound: raised only for a string over 4,096 bytes checked against a schema pattern; not seeded, so the quality census sample is unchanged |
 | `mgl.jsonschema.ref` | jsonschema | raised only for a malformed schema; the published MGL JSON Schema has none |
 | `mgl.jsonschema.too_deep` | jsonschema | raised only for a malformed schema; the published MGL JSON Schema has none |
 | `mgl.jsonschema.unsupported` | jsonschema | raised only for a malformed schema; the published MGL JSON Schema has none |

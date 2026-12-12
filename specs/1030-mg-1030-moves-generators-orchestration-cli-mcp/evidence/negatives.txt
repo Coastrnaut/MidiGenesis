@@ -1,0 +1,37 @@
+# MG-1030 T010: first build after the pure move and the source-list update, before fixing private includes (ninja -k 0).
+# 34 expected C1083 failures, exactly the quoted private includes that cross a new subfolder boundary; no other error.
+src\generators\engines\algorithmic_form.cpp -> strategy_support.h
+src\generators\engines\canonic_forms.cpp -> strategy_support.h
+src\generators\engines\dynamical_systems.cpp -> strategy_support.h
+src\generators\engines\graph_composition.cpp -> strategy_support.h
+src\generators\engines\integer_sequences.cpp -> strategy_support.h
+src\generators\engines\minimalism_phase.cpp -> strategy_support.h
+src\generators\engines\reaction_automata.cpp -> strategy_support.h
+src\generators\engines\spectral_mappings.cpp -> strategy_support.h
+src\generators\engines\stochastic_phrases.cpp -> strategy_support.h
+src\generators\textures\accompaniment_textures.cpp -> strategy_support.h
+src\generators\textures\arpeggio_extensions.cpp -> strategy_support.h
+src\generators\textures\bass_interaction.cpp -> strategy_support.h
+src\generators\textures\expression_generation.cpp -> strategy_support.h
+src\generators\textures\groove_algorithms.cpp -> strategy_support.h
+src\generators\textures\instrument_idioms.cpp -> strategy_support.h
+src\generators\textures\orchestration_textures.cpp -> strategy_support.h
+src\generators\textures\percussion_composition.cpp -> strategy_support.h
+src\mcp\music_context.cpp -> tool_support.h
+src\mcp\permissions.cpp -> tool_support.h
+src\mcp\quotas.cpp -> tool_support.h
+src\mcp\resources.cpp -> tool_support.h
+src\mcp\tools\arrangement_tools.cpp -> music_context.h
+src\mcp\tools\evaluation_tools.cpp -> music_context.h
+src\mcp\tools\evolution_tools.cpp -> music_context.h
+src\mcp\tools\generator_tools.cpp -> music_context.h
+src\mcp\tools\harmony_tools.cpp -> music_context.h
+src\mcp\tools\melody_tools.cpp -> music_context.h
+src\mcp\tools\rhythm_tools.cpp -> music_context.h
+src\orchestration\context_compression.cpp -> specialist_util.h
+src\orchestration\coordinator.cpp -> specialist_util.h
+src\orchestration\critique_iteration.cpp -> specialist_util.h
+src\orchestration\independent_critic.cpp -> specialist_util.h
+src\orchestration\orchestrator.cpp -> specialist_util.h
+src\orchestration\song_tools.cpp -> specialist_util.h
+# other errors: 0

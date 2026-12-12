@@ -1,0 +1,11 @@
+# MG-1060 US3 hand-written hook (owned, synthetic, written for this test): one Lead track, 480 PPQ, 4/4, 120 BPM, 4 bars.
+# Lines "note Lead <pitch> <onset> <duration> <velocity>" must be the exact Lead tuples of hook.mid and of out.mid.
+scope 0 7680
+note Lead 72 0 480 96
+note Lead 74 480 480 90
+note Lead 76 960 960 100
+note Lead 79 1920 240 88
+note Lead 77 2160 240 88
+note Lead 76 2400 960 92
+note Lead 74 3840 960 90
+note Lead 72 5760 1440 96

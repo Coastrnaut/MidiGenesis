@@ -1,0 +1,15 @@
+{
+ "working": "definitions 2 (V7 pop severities): M-C1 19 > 12 is a spacing finding with severity info in a pop passage (first voice M)",
+ "findings": [
+  {
+   "rule_id": "vl.spacing_upper",
+   "tick": 0,
+   "voices": [
+    "M",
+    "C1"
+   ],
+   "severity": "info"
+  }
+ ],
+ "tol": {}
+}

@@ -5,12 +5,22 @@
 # the script in a new session. Every lint-clean script: replay `replayed` with every step identical, identical result
 # file on re-execution, and 0 unrecorded calls (program starts the client counted in children.log without a client
 # child record). Three planted hazard scripts (unseeded random, wall-clock, post-processing after the last call) must
-# each be flagged by the lint or reported as a mismatch. `cmake -P` with -DPYTHON -DREPO -DWORK [-DWS]; offline, 0 USD.
+# each be flagged by the lint or reported as a mismatch. `cmake -P` with -DPYTHON -DREPO -DWORK [-DWS] [-DSHARD=K/N];
+# offline, 0 USD. MG-1204: -DSHARD=K/N runs only the units whose index u has u mod N = K - 1 (units: the deduplicated
+# songs in sorted order, then the three hazards); names, checks and messages are unchanged.
 include("${CMAKE_CURRENT_LIST_DIR}/../client/client_common.cmake")
+if(NOT DEFINED SHARD OR SHARD STREQUAL "")
+    set(SHARD "1/1")
+endif()
 mg_cl_need_ws(r6_operator_authored_replay)
 mg_cl_py(s authored_replay.py "${MG_CL_HEAD}
 import hashlib, subprocess
-work, bin_dir, songs = sys.argv[1:4]
+work, bin_dir, songs, shard = sys.argv[1:5]
+shard_k, shard_n = (int(x) for x in shard.split('/'))
+unit = [-1]
+def mine():
+    unit[0] += 1
+    return unit[0] % shard_n == shard_k - 1
 TEMPLATE = '''import json, os, sys
 from pathlib import Path
 sys.path.insert(0, os.environ['MG_EXPERIMENTS'])
@@ -67,6 +77,8 @@ for song in sorted(Path(songs).glob('*.mgl')):
     if digest in seen:
         continue
     seen.add(digest)
+    if not mine():
+        continue
     name = song.stem
     script = Path(work) / 'scripts' / name / 'run.py'
     script.parent.mkdir(parents=True)
@@ -85,6 +97,8 @@ for song in sorted(Path(songs).glob('*.mgl')):
     if unrecorded:
         problem(f'{name}: {unrecorded} unrecorded calls')
 for hazard, (imp, line) in HAZARDS.items():
+    if not mine():
+        continue
     script = Path(work) / 'scripts' / ('hazard-' + hazard) / 'run.py'
     script.parent.mkdir(parents=True)
     script.write_text(TEMPLATE.replace('import json, os, sys', 'import json, os, sys' + (chr(10) + imp if imp else ''))
@@ -95,6 +109,6 @@ for hazard, (imp, line) in HAZARDS.items():
     print(f'hazard {hazard}: lint {lint}, replay identical {replay_ok}, result identical {same}')
     if not flagged:
         problem(f'hazard {hazard}: neither flagged by the lint nor reported as a mismatch')
-print(json.dumps(dict(counts, problems=len(problems))))
-" "${WORK}" "${BIN}" "${MG_CL_SONGS}")
+print(json.dumps(dict(counts, shard=shard, problems=len(problems))))
+" "${WORK}" "${BIN}" "${MG_CL_SONGS}" "${SHARD}")
 mg_op_report(r6_operator_authored_replay "${s_LAST}")

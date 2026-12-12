@@ -1,4 +1,9 @@
 #include "mainwindow.h"
+
+#include <QDebug>
+#include <utility>
+
+#include "midigenesis/shell/recovery.h"
 #include "level_presenter.h"
 #include "settings_window.h"
 #include "command_palette.h"
@@ -327,8 +332,11 @@ void MainWindow::toggleRecording() {  // MG-522
 
 ExportAssistantDialog* MainWindow::exportAssistant() {  // MG-524
     if (!exportAssistant_)
+    {
         exportAssistant_ = new ExportAssistantDialog(doc_, [this] { return instrumentPreview_ ? instrumentPreview_->backend().get() : nullptr; },
                                                      [this] { return settingsPath(); }, this);
+        exportAssistant_->setRunHooks([this] { ++exportAttempts_; }, [this] { return std::exchange(nextExportFail_, std::string()); });  // MG-1077
+    }
     return exportAssistant_;
 }
 
@@ -706,14 +714,17 @@ void MainWindow::buildMenus() {
         if (!p.isEmpty()) openProject(p);
     });
     act(file, tr("&Save"), "actionSave", QKeySequence::Save, [this] { (void)saveCommand(); });
+    // MG-1075: bring a MIDI idea in (the current song stays in Undo).
+    act(file, tr("Im&port MIDI..."), "actionImportMidi", QKeySequence(), [this] { (void)importMidiFileCommand(); })
+        ->setStatusTip(tr("Read a standard MIDI file into the song; Undo brings the current song back"));
     act(file, tr("Export &bundle..."), "actionExportBundle", QKeySequence(), [this] {
-        QString dir = QFileDialog::getExistingDirectory(this, tr("Export production bundle into"));
+        QString dir = exportFolderProvider_ ? exportFolderProvider_() : QFileDialog::getExistingDirectory(this, tr("Export production bundle into"));
         if (dir.isEmpty()) return;
         exportBundleTo(dir, QString::fromStdString(doc_->comp().title));
     });
     // MG-295: production MIDI (song + per-track stems + stems.json + DAW import checklist) with default options.
     auto* prod = act(file, tr("Export production &MIDI..."), "actionExportProductionMidi", QKeySequence(), [this] {
-        QString dir = QFileDialog::getExistingDirectory(this, tr("Export production MIDI into"));
+        QString dir = exportFolderProvider_ ? exportFolderProvider_() : QFileDialog::getExistingDirectory(this, tr("Export production MIDI into"));
         if (dir.isEmpty()) return;
         exportProductionMidiTo(dir, QString::fromStdString(doc_->comp().title));
     });
@@ -1565,14 +1576,50 @@ Status MainWindow::saveProjectAs(const QString& path) {
     return st;
 }
 
+void MainWindow::showExportFailure(const Error& e, const QString& parentDir, const QString& name) {
+    mg::shell::RecoveryFacts facts;
+    if (e.code == "production.no_parent" || e.code == "bundle.no_parent") facts.name = parentDir.toStdString();
+    if (e.code == "production.exists" || e.code == "bundle.exists" || e.code == "bundle.cancelled") facts.name = exporter::safeFileName(name.toStdString());
+    const QString text = QString::fromStdString(mg::shell::recoveryText(mg::shell::recoveryMessage(e.code, facts)));
+    const QString detail = QStringLiteral("%1 (%2: %3)").arg(text, QString::fromStdString(e.code), QString::fromStdString(e.message));
+    statusBar()->showMessage(text);
+    statusBar()->setToolTip(detail);
+    statusBar()->setAccessibleDescription(detail);
+    qInfo().noquote() << "Export:" << detail;
+}
+
 Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name, const exporter::BundleOptions& bo) {
+    ++exportAttempts_;  // MG-1077: one attempt per command
     auto req = doc_->composeRequest();  // recorded so `midigenesis reproduce` can verify studio exports
     exporter::BundleOptions opt = bo;
+    if (opt.failAfterFile.empty()) opt.failAfterFile = std::exchange(nextExportFail_, std::string());
+    // MG-1041 (FR-004): an existing bundle is replaced only after the person agrees (default Cancel); Cancel writes
+    // nothing. A caller that already passes replace (bo.replace) has made that choice.
+    if (!opt.replace) {
+        const QString safe = QString::fromStdString(exporter::safeFileName(name.toStdString()));
+        if (QFileInfo::exists(QDir(parentDir).filePath(safe))) {
+            QMessageBox box(QMessageBox::Question, tr("Replace bundle"),
+                            tr("A bundle named %1 already exists in %2. Replace it? The old bundle is removed only after the new one is complete.")
+                                .arg(safe, QDir::toNativeSeparators(parentDir)),
+                            QMessageBox::NoButton, this);
+            auto* replaceButton = box.addButton(tr("Replace"), QMessageBox::AcceptRole);
+            auto* cancelButton = box.addButton(QMessageBox::Cancel);
+            box.setDefaultButton(cancelButton);
+            box.exec();
+            if (box.clickedButton() != replaceButton) {
+                const Error cancelled{"bundle.cancelled", "export cancelled; the existing bundle was not changed"};
+                showExportFailure(cancelled, parentDir, name);
+                return cancelled;
+            }
+            opt.replace = true;
+        }
+    }
     opt.originalityScreen = true;  // MG-669: originality_screen.json (no reference picker yet: outcome not_screened)
     auto backend = instrumentPreview_->backend();  // MG-294: keeps the loaded library alive during the export
     if (!opt.audioBackend && instrumentPreview_->resolution().usingFluidSynth) opt.audioBackend = backend.get();
     auto r = exporter::exportBundle(doc_->comp(), req ? &*req : nullptr, parentDir.toStdString(), name.toStdString(), opt);
-    if (!r) { statusBar()->showMessage(QString::fromStdString(r.error().message)); return r.error(); }
+    if (!r) { showExportFailure(r.error(), parentDir, name); return r.error(); }
+    statusBar()->setToolTip(QString());
     QString dir = QDir::cleanPath(QDir::fromNativeSeparators(QString::fromStdString(r.value().directory)));
     indexInLibrary(doc_->path().isEmpty() ? dir + "/composition.json" : QDir::cleanPath(doc_->path()), "exported");
     // MusicXML fidelity report (research mismatch item 10): say how much score.musicxml leaves out; the list is in
@@ -1589,11 +1636,66 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     return okStatus();
 }
 
+Status MainWindow::importMidiFileCommand() {
+    const QString path = importPathProvider_ ? importPathProvider_()
+                                             : QFileDialog::getOpenFileName(this, tr("Import MIDI"), QString(), tr("MIDI files (*.mid *.midi)"));
+    if (path.isEmpty()) {
+        statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
+        return Status::fail("import.cancelled", "no file chosen");
+    }
+    return importMidiFile(path);
+}
+
+Status MainWindow::importMidiFile(const QString& path) {
+    const QString name = QFileInfo(path).fileName();
+    auto refuse = [&](const char* code, const QString& why) {
+        statusBar()->showMessage(tr("Not imported: %1 %2. The song is unchanged.").arg(name, why));
+        return Status::fail(code, why.toStdString());
+    };
+    auto bytes = midi::readFileBytes(path.toStdString());
+    if (!bytes.ok()) return refuse("import.not_midi", tr("could not be read"));
+    auto smf = midi::readSmf(bytes.value());
+    if (!smf.ok()) return refuse("import.not_midi", tr("is not a standard MIDI file"));
+    midi::ImportReport report;
+    auto c = midi::smfToComposition(smf.value(), report);
+    if (!c.ok()) return refuse("import.not_midi", tr("is not a standard MIDI file"));
+    int notes = 0;
+    for (const auto& t : c.value().tracks) notes += static_cast<int>(t.notes.size());
+    if (notes == 0) return refuse("import.empty", tr("has no notes"));
+    if (doc_->dirty() && !doc_->attached()) {
+        QMessageBox box(QMessageBox::Question, tr("Import MIDI"), tr("The song has unsaved changes."),
+                        QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, this);
+        box.setObjectName(QStringLiteral("importUnsavedBox"));
+        box.setInformativeText(tr("Save them first, or discard them (Undo still brings the current song back)."));
+        box.setDefaultButton(QMessageBox::Save);
+        box.setEscapeButton(QMessageBox::Cancel);
+        const int answer = box.exec();
+        if (answer != QMessageBox::Save && answer != QMessageBox::Discard) {
+            statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
+            return Status::fail("import.cancelled", "the question was cancelled");
+        }
+        if (answer == QMessageBox::Save && !saveCommand()) return Status::fail("import.cancelled", "the song was not saved");
+    }
+    Composition song = std::move(c.value());
+    song.title = QFileInfo(path).completeBaseName().toStdString();
+    const int tracks = static_cast<int>(song.tracks.size());
+    doc_->setComposition(song, tr("Import MIDI"));
+    statusBar()->showMessage(tr("Imported %1: %2 tracks, %3 notes, %4 import warnings.").arg(name).arg(tracks).arg(notes).arg(report.warnings.size()));
+    return okStatus();
+}
+
+QString MainWindow::chooseExportFolder(const QString& caption) {
+    return exportFolderProvider_ ? exportFolderProvider_() : QFileDialog::getExistingDirectory(this, caption);
+}
+
 Status MainWindow::exportProductionMidiTo(const QString& parentDir, const QString& name) {
+    ++exportAttempts_;  // MG-1077: one attempt per command (File > Export production MIDI and the Compose page)
     exporter::ProductionOptions opt;  // defaults: no articulation events, no lanes, every non-empty track
     opt.name = name.toStdString();
+    opt.failAfterFile = std::exchange(nextExportFail_, std::string());
     auto r = exporter::exportProductionMidi(doc_->comp(), parentDir.toStdString(), opt);
-    if (!r) { statusBar()->showMessage(QString::fromStdString(r.error().message)); return r.error(); }
+    if (!r) { showExportFailure(r.error(), parentDir, name); return r.error(); }
+    statusBar()->setToolTip(QString());
     statusBar()->showMessage(tr("Exported production MIDI to %1 (%2 stems)").arg(QDir::cleanPath(QDir::fromNativeSeparators(QString::fromStdString(r.value().directory)))).arg(r.value().stems));
     return okStatus();
 }

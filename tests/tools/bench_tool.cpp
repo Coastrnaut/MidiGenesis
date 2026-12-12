@@ -87,6 +87,7 @@ MG_TEST_MAIN_ARGS(bench_tool, int argc, char** argv) {
             tw.push_back(double(t.nsecsElapsed()) / 1e6);
             if (!wav) { std::fprintf(stderr, "render failed\n"); return 1; }
             mg::exporter::BundleOptions bo;
+            bo.replace = true;  // MG-1041: the benchmark re-exports into Bench_0 / Bench_1 on purpose
             t.restart();
             auto b = mg::exporter::exportBundle(c.value(), &req, a[3].toStdString(), "Bench_" + std::to_string(i % 2), bo);
             te.push_back(double(t.nsecsElapsed()) / 1e6);

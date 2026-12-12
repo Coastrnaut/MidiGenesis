@@ -1,0 +1,16 @@
+{
+ "method": "power_mcnemar",
+ "expect_exit": 5,
+ "expect_field": "alternative",
+ "cases": [
+  {
+   "name": "bad_alternative",
+   "args": {
+    "n": 5,
+    "p_b": 0.2,
+    "p_c": 0.1,
+    "alternative": "up"
+   }
+  }
+ ]
+}

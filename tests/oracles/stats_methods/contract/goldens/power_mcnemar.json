@@ -1,0 +1,110 @@
+{
+ "method": "power_mcnemar",
+ "cases": [
+  {
+   "name": "n6_greater_default",
+   "args": {
+    "n": 6,
+    "p_b": 0.5,
+    "p_c": 0.25
+   },
+   "expect": {
+    "power": 0.0625,
+    "n": 6
+   },
+   "tol": {
+    "power": "rel:1e-12",
+    "n": "exact"
+   },
+   "working": "alternative greater, alpha 0.05: P(X >= B | B + C, 1/2) <= 0.05 only at (5,0) = 1/32 and (6,0) = 1/64 ((4,0) = 1/16, (5,1) = 7/64 do not); power = 6 (1/2)^5 (1/4) + (1/2)^6 = 3/64 + 1/64 = 1/16"
+  },
+  {
+   "name": "n6_two_sided",
+   "args": {
+    "n": 6,
+    "p_b": 0.5,
+    "p_c": 0.25,
+    "alternative": "two-sided",
+    "alpha": 0.05
+   },
+   "expect": {
+    "power": 0.015869140625,
+    "n": 6
+   },
+   "tol": {
+    "power": "rel:1e-12",
+    "n": "exact"
+   },
+   "working": "two-sided p = 2 x smaller tail: only (6,0) and (0,6) at 2/64; power = (1/2)^6 + (1/4)^6 = 65/4096"
+  },
+  {
+   "name": "n6_less",
+   "args": {
+    "n": 6,
+    "p_b": 0.5,
+    "p_c": 0.25,
+    "alternative": "less"
+   },
+   "expect": {
+    "power": 0.001708984375,
+    "n": 6
+   },
+   "tol": {
+    "power": "rel:1e-12",
+    "n": "exact"
+   },
+   "working": "mirror of greater: (0,5) and (0,6): 6 (1/4)^5 (1/4) + (1/4)^6 = 7/4096"
+  },
+  {
+   "name": "no_concordant",
+   "args": {
+    "n": 6,
+    "p_b": 0.75,
+    "p_c": 0.25
+   },
+   "expect": {
+    "power": 0.177978515625,
+    "n": 6
+   },
+   "tol": {
+    "power": "rel:1e-12",
+    "n": "exact"
+   },
+   "working": "p_b + p_c = 1: B + C = 6 always; (6,0) rejects (1/64), (5,1) does not (7/64): (3/4)^6 = 729/4096"
+  },
+  {
+   "name": "no_discordance",
+   "args": {
+    "n": 22,
+    "p_b": 0.0,
+    "p_c": 0.0
+   },
+   "expect": {
+    "power": 0.0,
+    "n": 22
+   },
+   "tol": {
+    "power": "rel:1e-12",
+    "n": "exact"
+   },
+   "working": "every pair concordant: b + c = 0, exact p = 1, never rejects: 0"
+  },
+  {
+   "name": "n10_greater",
+   "args": {
+    "n": 10,
+    "p_b": 0.5,
+    "p_c": 0.1
+   },
+   "expect": {
+    "power": 0.3225696875,
+    "n": 10
+   },
+   "tol": {
+    "power": "rel:1e-12",
+    "n": "exact"
+   },
+   "working": "rational enumeration of the 66 (B, C) cells with the exact one-sided McNemar p <= 1/20: 1032223 / 3200000"
+  }
+ ]
+}

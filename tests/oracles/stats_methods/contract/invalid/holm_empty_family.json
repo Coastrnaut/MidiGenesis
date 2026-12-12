@@ -1,0 +1,13 @@
+{
+ "method": "holm",
+ "expect_exit": 5,
+ "expect_field": "p",
+ "cases": [
+  {
+   "name": "empty_family",
+   "args": {
+    "p": []
+   }
+  }
+ ]
+}

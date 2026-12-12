@@ -1,0 +1,88 @@
+Available configure presets:
+
+  "windows-msvc"             - Windows x64 MSVC (Visual Studio, Qt 6)
+  "windows-msvc-core"        - Windows x64 MSVC core only (no Qt)
+  "windows-msvc-core-vs2022" - Windows x64 MSVC core only (no Qt, Visual Studio 2022)
+  "windows-msvc-vs2022"      - Windows x64 MSVC (Visual Studio 2022)
+  "windows-msvc-ci-ninja"    - Windows x64 MSVC (Ninja Multi-Config, CI compiler cache)
+  "windows-msvc-ninja"       - Windows x64 MSVC (Ninja Multi-Config, local; agents and gates)
+  "windows-msvc-ninja-core"  - Windows x64 MSVC core only (no Qt; Ninja Multi-Config, gates)
+  "timing-ninja-release"     - Timing samples, Ninja Release (MG-1008)
+  "gate"                     - Gate driver (MG-841)
+
+Available build presets:
+
+  "windows-msvc-debug"
+  "windows-msvc-release"
+  "windows-msvc-core-debug"
+  "windows-msvc-core-vs2022-debug"
+  "windows-msvc-core-release"
+  "windows-msvc-install"
+  "windows-msvc-vs2022-debug"
+  "windows-msvc-vs2022-release"
+  "windows-msvc-ci-ninja-debug"
+  "windows-msvc-ci-ninja-release"
+  "agent-release"                   - Release build limited to 8 jobs (agents; replaces start /belownormal ... -j 8)
+  "windows-msvc-ninja-debug"
+  "windows-msvc-ninja-release"
+  "windows-msvc-ninja-core-debug"
+  "windows-msvc-ninja-core-release"
+  "agent-ninja-release"             - Ninja Release build limited to 8 jobs (agents)
+  "timing-ninja-release"            - Timing samples, Ninja Release build with 8 jobs (MG-1008)
+  "linux-gcc-debug"
+  "linux-gcc-release"
+  "linux-gcc-core-debug"
+  "linux-gcc-core-release"
+  "linux-gcc-install"
+  "linux-clang-debug"
+  "linux-clang-release"
+  "linux-clang-core-debug"
+  "linux-clang-core-release"
+  "linux-clang-install"
+  "macos-appleclang-debug"
+  "macos-appleclang-release"
+  "macos-appleclang-core-debug"
+  "macos-appleclang-core-release"
+  "macos-appleclang-install"
+
+Available test presets:
+
+  "windows-msvc-debug"
+  "windows-msvc-release"
+  "windows-msvc-core-debug"
+  "windows-msvc-core-release"
+  "windows-msvc-vs2022-debug"
+  "windows-msvc-vs2022-release"
+  "windows-msvc-ci-ninja-release"
+  "agent-release"                    - Release tests limited to 8 jobs (agents)
+  "windows-msvc-ninja-release"
+  "windows-msvc-ninja-core-debug"
+  "windows-msvc-ninja-core-release"
+  "agent-ninja-release"              - Ninja Release tests limited to 8 jobs (agents)
+  "agent-ninja-tier-fast"            - Ninja Release (agents, 8 jobs): tier fast
+  "agent-ninja-tier-gate"            - Ninja Release (agents, 8 jobs): tier gate
+  "agent-ninja-tier-extended"        - Ninja Release (agents, 8 jobs): tier extended
+  "agent-ninja-tier-release"         - Ninja Release (agents, 8 jobs): tier release
+  "windows-msvc-tier-fast"           - VS Release: tier fast
+  "windows-msvc-tier-gate"           - VS Release: tier gate
+  "windows-msvc-tier-extended"       - VS Release: tier extended
+  "windows-msvc-tier-release"        - VS Release: tier release
+  "windows-msvc-ninja-tier-fast"     - Ninja Release: tier fast
+  "windows-msvc-ninja-tier-gate"     - Ninja Release: tier gate
+  "windows-msvc-ninja-tier-extended" - Ninja Release: tier extended
+  "windows-msvc-ninja-tier-release"  - Ninja Release: tier release
+  "gate"                             - Gate steps (MG-841)
+  "linux-gcc-debug"
+  "linux-gcc-release"
+  "linux-gcc-core-debug"
+  "linux-gcc-core-release"
+  "linux-clang-debug"
+  "linux-clang-release"
+  "linux-clang-core-debug"
+  "linux-clang-core-release"
+  "macos-appleclang-release"
+  "macos-appleclang-core-release"
+
+Available workflow presets:
+
+  "gate" - Gate (MG-841): configure, Release build and tests, core configure, core Release build and tests

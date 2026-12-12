@@ -1,0 +1,15 @@
+{
+ "working": "the chorale twin of sp_pop_v2 (first voice S): the same spacing keeps severity warning",
+ "findings": [
+  {
+   "rule_id": "vl.spacing_upper",
+   "tick": 0,
+   "voices": [
+    "S",
+    "A"
+   ],
+   "severity": "warning"
+  }
+ ],
+ "tol": {}
+}

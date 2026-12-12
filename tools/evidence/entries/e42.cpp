@@ -173,7 +173,7 @@ Plan plan(const EntryInput& in, const Reader& rd, const Json& call, const std::s
         return p;
     }
     // contract key table: result.genre.used and .fallback_announced are written on every exit-0 path of `song create`
-    // (src/cli/studio_song.cpp:526), so they are required (condition 10: a missing one fails the analysis, exit 5)
+    // (src/cli/studio/studio_song.cpp:526), so they are required (condition 10: a missing one fails the analysis, exit 5)
     const Json& res = rd.result(c, "song create of " + name);
     const Json& genre = needObject(res, "genre", "result", c.path);
     const Json& used = need(genre, "used", "result.genre", c.path);

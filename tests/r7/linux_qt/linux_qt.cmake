@@ -34,7 +34,7 @@ if(MIDIGENESIS_BUILD_QT)
         set_target_properties(test_r7_linux_offscreen PROPERTIES AUTOMOC ON)
         mg_apply_flags(test_r7_linux_offscreen)
         add_test(NAME gui.r7_linux_offscreen COMMAND mg_studio_tests test_r7_linux_offscreen)
-        set_tests_properties(gui.r7_linux_offscreen PROPERTIES ENVIRONMENT "${_mg_r7lq_env}" TIMEOUT 300 RUN_SERIAL TRUE)
+        set_tests_properties(gui.r7_linux_offscreen PROPERTIES ENVIRONMENT "${_mg_r7lq_env}" TIMEOUT 300 RESOURCE_LOCK qt-offscreen)
     endif()
 endif()
 

@@ -1,0 +1,8 @@
+# MG-1037 R8F11-AC02: a note-off of key 62 at 480 with no open note.
+4D 54 68 64 00 00 00 06 00 01 00 01 01 E0
+4D 54 72 6B 00 00 00 1A                                     # length 26
+00 FF 03 05 50 69 61 6E 6F                                  # t0 name "Piano"
+00 90 3C 64                                                 # t0 note-on 60 vel 100
+83 60 80 3C 40                                              # t480 note-off 60
+00 80 3E 40                                                 # t480 note-off 62, nothing open
+00 FF 2F 00                                                 # t480 end of track

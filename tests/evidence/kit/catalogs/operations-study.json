@@ -1,0 +1,13 @@
+{
+  "schema": "mg.kit.operations/1",
+  "operations": [
+    {"id": "dev-arm-b", "version": 1},
+    {"id": "dev-arm-c", "version": 1},
+    {"id": "dev-arm-a", "version": 1},
+    {"id": "dev-arm-r0", "version": 1},
+    {"id": "dev-arm-s", "version": 1},
+    {"id": "dev-arm-w", "version": 1},
+    {"id": "dev-arm-s-nolock", "version": 1},
+    {"id": "dev-arm-d", "version": 1}
+  ]
+}

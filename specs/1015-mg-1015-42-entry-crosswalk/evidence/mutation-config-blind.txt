@@ -1,0 +1,24 @@
+# MG-1015 T012 mutation run (FR-012), 2026-12-10T00:49:45Z, branch head 7952cb183
+## mutant (not committed):
+diff --git a/tools/evidence/entries/recorded.cpp b/tools/evidence/entries/recorded.cpp
+index 5ddc9de0d..e2489deae 100644
+--- a/tools/evidence/entries/recorded.cpp
++++ b/tools/evidence/entries/recorded.cpp
+@@ -113,7 +113,7 @@ RecordedInputs::Envelope RecordedInputs::envelopeOfCall(std::int64_t call) const
+ mg::Json callLogDifference(const std::vector<mg::Json>& expected, const std::vector<mg::Json>& listing) {
+     auto key = [](const mg::Json& c) {
+         mg::JsonObject o;
+-        for (const char* k : {"program", "config", "argv"}) o[k] = c[k];
++        for (const char* k : {"program", "argv"}) o[k] = c[k];
+         return mg::Json(std::move(o));
+     };
+     std::vector<mg::Json> want, got;
+## mutant test output:
+FAIL: config-only (E17): a difference is reported
+FAIL: config-only (E17): position 1, got null
+FAIL: config-only (E17): kind changed, got null
+FAIL: config-only (E17): expected config is the hand-written one
+FAIL: config-only (E17): actual config is the recorded one
+FAIL: config-only (E17): programs equal on both sides
+r8_call_provenance: 6 check(s) failed
+## restored: git diff --exit-code clean; rebuilt; unmutated run: r8_call_provenance: OK (exit 0)

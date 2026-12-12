@@ -1,0 +1,11 @@
+# MG-1028 T015: candidates after the G6 merge (research R2)
+forward	goldenutil::sha (golden_util.h)
+forward	shot_util sha256Hex(string_view) / sha256File (shot_util.cpp)
+forward	shot_util crc32(string_view) (shot_util.cpp)
+forward	ux_inventory sha256Hex(const std::string&) (ux_inventory.cpp)
+forward	holdout_seal.h sha256Hex(string_view); fixture_manifest.cpp sha(string_view); release_util.h rel::sha256Hex(string_view)
+forward	helpers/py_json.h py::floatRepr; checks/ux_json.cpp floatRepr; checks/pystyle.h pyt::floatRepr; checks/py_values.h pyvalues::floatRepr
+forward	helpers/paths.cpp findRoot
+duplicate	repo_check asciiLower, trim (helpers/paths.cpp)
+duplicate	notetext::join, notetext::replaceAll; docjobs::join, docjobs::replaceAll; goldenutil::join; pyvalues::join; pyt::split, pyt::join, pyt::replaceAll; py::replaceAll
+unused	inline functions of the six renamed headers and non-static functions of the eight renamed checks: none found (name search, every name has a second use)

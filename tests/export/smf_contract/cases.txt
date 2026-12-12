@@ -1,0 +1,66 @@
+# MG-1038 (Round 8 F11-2) product SMF contract, read by SmfExportContract.cmake (CTest export.smf_contract).
+# Rule sources: spec FR-001 (same-key overlap rule of export version 3, one report line per rewrite), FR-003 (import
+# pairing and warnings against the MG-1037 oracle tuples and flags), FR-004/FR-005 (program-change rule, channels and
+# controls), FR-007 (refusal messages end with " at offset N", codes unchanged). Every expected file was written by
+# hand from that rule text before the product tool ran.
+#
+# export <case>                 export the code-built case, oracle notes == expected/<case>.notes.txt and the product
+#                               report == expected/<case>.report.txt
+# import <name> <fixture>       product import notes and warnings == expected/import_<name>.txt == the oracle tuples
+#                               and mapped flags of the same file (fixtures relative to tests/oracles/fileformat)
+# events <case>                 oracle --dump channel events of the exported case == expected/<case>.events.txt
+# roundtrip <case>              product export then product import == expected/<case>_roundtrip.txt
+# refusals                      expected/refusals.txt (product code and offset per file) and expected/offsets.txt
+# planted <kind> <case> <file>  a wrong expectation in planted/ that the check must reject
+export overlap_basic
+export overlap_unison
+export overlap_none
+export overlap_chain
+export overlap_cross_track
+import ac02_vel0_off contract/mid/ac02_vel0_off.mid
+import ac02_unmatched_off contract/mid/ac02_unmatched_off.mid
+import ac02_missing_off contract/mid/ac02_missing_off.mid
+import t4 contract/mid/t4.mid
+import t5 contract/mid/t5.mid
+import g14_plain contract/mid/g14_plain.mid
+import g14_running contract/mid/g14_running.mid
+import g09 contract/mid/g09.mid
+import g10a contract/mid/g10a.mid
+events channels
+roundtrip channels
+refusals
+planted notes overlap_basic overlap_basic_end240.notes.txt
+planted report overlap_chain overlap_chain_missing_line.report.txt
+planted import g14_plain import_g14_velocity100.txt
+planted events channels channels_drum_program.events.txt
+planted refusal ac05_vlq_too_long refusals_offset_off_by_one.txt
+# MG-1039 (Round 8 F11-3, R8F11-AC04, R8F12-AC01, R8F12-AC03): production MIDI pack timebase, checked by
+# SmfPackTimebase.cmake (CTest export.smf_pack_timebase), not by this driver.
+#   timebase <case>: bars of the song and every stem == expected/<case>_bars.txt (ticks exact, us within 1),
+#   stems.json and stem facts == expected/<case>_stems.txt, one conductor, checklist meter lines and host note
+#   timebase_planted <case> <file>: a wrong expectation in planted/ that the check must reject
+timebase timebase_ac04
+timebase timebase_ac03
+timebase_planted timebase_ac04 timebase_note_moved.txt
+timebase_planted timebase_ac04 timebase_silence_stripped.txt
+timebase_planted timebase_ac04 timebase_meter_bar.txt
+# MG-1040 (Round 8 F11-4, R8F12-AC02): section clips in the production MIDI pack, checked by SmfPackClips.cmake (CTest
+# export.smf_pack_clips), not by this driver.
+#   clips <case> <request>...: clip facts == expected/<case>.txt (stems.json clip records, oracle --tuples/--dump of
+#     every clip file), the production oracle passes on the v3 pack, the checklist lists the clip and the policy
+#   clips_invalid <label> <request>...: the clips_basic case refused, line <label> of expected/clips_invalid.txt
+#   clips_none <case>: song and stems byte-identical with and without clips, version 3 and an empty clips array
+#   clips_planted <case> <request> <file>: a wrong expectation in planted/ that the check must reject
+#   a request is NAME:START:BARS (1-based start bar) or NAME:@section
+clips clips_basic chorus:@chorus
+clips clips_timebase tb:5:2
+clips_invalid start0 a:0:4
+clips_invalid bars0 b:1:0
+clips_invalid barsneg c:1:-1
+clips_invalid end d:10:8
+clips_invalid section e:@bridge
+clips_invalid duplicate dup:1:2 dup:3:2
+clips_none clips_basic
+clips_planted clips_basic chorus:@chorus clips_tail_not_cut.txt
+clips_planted clips_basic chorus:@chorus clips_pickup_written.txt
+clips_planted clips_basic chorus:@chorus clips_wrong_length.txt

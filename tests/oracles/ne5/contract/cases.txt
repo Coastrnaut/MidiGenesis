@@ -1,0 +1,22 @@
+# MG-1148 NE5' contract cases, read by Ne5Multiset.cmake (CTest ne5.independent_multiset).
+# case <name> <song json in songs/> <expected multiset stem in expected/, or - when no multiset file is written>
+#   expected/<name>.verdict.txt holds exit=, verdict= and one failure=<code> <field values> line per failure, in the
+#   report's sorted order (array fields joined by commas).
+# refuse <name> overwrite|path: the second run into the same folder, or an --out path with an r6-holdout component,
+#   exits 7 and writes or changes nothing.
+case f01_basic f01_basic.json f01_basic
+case f02_two_channels f02_two_channels.json f02_two_channels
+case f03_division96 f03_division96.json f03_division96
+case p_missing_window p_missing_window.json f01_basic
+case p_empty_track p_empty_track.json f01_basic
+case p_corrupt p_corrupt.json -
+case p_smpte p_smpte.json -
+case p_missing_record p_missing_record.json f01_basic
+case p_division p_division.json f01_basic
+case p_unclosed p_unclosed.json p_single_piano
+case p_unmatched_off p_unmatched_off.json p_single_piano
+case p_unmapped p_unmapped.json p_unmapped
+case p_dup_name p_dup_name.json p_dup_name
+case p_no_name p_no_name.json p_no_name
+refuse overwrite_f01 overwrite
+refuse holdout_path path

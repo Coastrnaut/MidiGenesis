@@ -1,0 +1,85 @@
+-- build_token: test token 1/3 taken
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/slot-5/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added setup test evidence.r7_oracle_runner required by fixture r7_oracle_runner
+Added 1 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1616
+    Start 1616: evidence.r7_oracle_runner
+
+1616: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DEXE=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/Release/mg_evidence.exe" "-DREV=ddee2c6819c0bd89e13cfe4b8dde32efe57697d6" "-DOUT=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/evidence/r7-oracle/runner" "-DPATH=scripts/experiments" "-DREPO=C:/GIT/MidiGenesis/.claude/worktrees/slot-5" "-DNAME=r7_oracle_runner" "-P" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/evidence/entries/oracle_export.cmake"
+1616: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/tests
+1616: Environment variables: 
+1616:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1616:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/Release/mg_evidence.exe
+1616:  PYTHONDONTWRITEBYTECODE=1
+1616: Environment variable modifications: 
+1616:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1616: Test timeout computed to be: 300
+test 1031
+    Start 1031: governance.r6_runner_refuses_unvalidated_method
+
+1031: Test command: C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/r6/runner/test_unvalidated_method.py" "--evidence" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/.autonomy/evidence/MG-721/runner-refusal.json"
+1031: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/tests
+1031: Environment variables: 
+1031:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1031:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/Release/mg_evidence.exe
+1031:  PYTHONDONTWRITEBYTECODE=1
+1031: Environment variable modifications: 
+1031:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1031: Test timeout computed to be: 900
+1616: -- r7_oracle_runner: OK (65 file(s) at ddee2c6819c0bd89e13cfe4b8dde32efe57697d6)
+1/4 Test #1616: evidence.r7_oracle_runner .........................   Passed    0.23 sec
+test 1016
+    Start 1016: governance.r6_deviation_report
+
+1016: Test command: C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/r6/runner/test_deviation.py" "report"
+1016: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/tests
+1016: Environment variables: 
+1016:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1016:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/Release/mg_evidence.exe
+1016:  PYTHONDONTWRITEBYTECODE=1
+1016:  MG_R7_ORACLE_RUNNER=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/evidence/r7-oracle/runner
+1016: Environment variable modifications: 
+1016:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1016: Test timeout computed to be: 600
+test 1015
+    Start 1015: governance.r6_deviation_planted
+
+1015: Test command: C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/r6/runner/test_deviation.py" "planted"
+1015: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/tests
+1015: Environment variables: 
+1015:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1015:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/Release/mg_evidence.exe
+1015:  PYTHONDONTWRITEBYTECODE=1
+1015:  MG_R7_ORACLE_RUNNER=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/evidence/r7-oracle/runner
+1015: Environment variable modifications: 
+1015:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1015: Test timeout computed to be: 600
+1015: r6_deviation_planted: OK (12 planted runs, classes D1-D10 and X1-X6, clean none)
+2/4 Test #1015: governance.r6_deviation_planted ...................   Passed    0.14 sec
+1031: r6_runner_refuses_unvalidated_method: OK (id set, unlisted id, below and at the validated cluster count)
+3/4 Test #1031: governance.r6_runner_refuses_unvalidated_method ...   Passed    1.15 sec
+1016: r6_deviation_report: OK (section, D1 beside an unchanged outcome, hand notes kept, summary)
+4/4 Test #1016: governance.r6_deviation_report ....................   Passed    2.36 sec
+
+The following tests passed:
+	evidence.r7_oracle_runner
+	governance.r6_deviation_planted
+	governance.r6_runner_refuses_unvalidated_method
+	governance.r6_deviation_report
+
+100% tests passed out of 4
+
+Label Time Summary:
+evidence      =   0.23 sec*proc (1 test)
+governance    =   3.65 sec*proc (3 tests)
+tier_fast     =   3.65 sec*proc (3 tests)
+tier_gate     =   3.88 sec*proc (4 tests)
+
+Total Test time (real) =   2.74 sec
+-- build_token: test token 1/3 released (exit 0)

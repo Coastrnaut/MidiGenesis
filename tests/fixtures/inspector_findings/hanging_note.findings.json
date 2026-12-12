@@ -1,0 +1,45 @@
+{
+ "counts": {
+  "advisory": 0,
+  "ambiguous": 0,
+  "hard": 1,
+  "met": 0,
+  "not_estimable": 0,
+  "not_stated": 0,
+  "violated": 1
+ },
+ "findings": [
+  {
+   "actual": "note-on without note-off",
+   "code": "note.hanging",
+   "evidence": "notes",
+   "location": {
+    "end_tick": 3840,
+    "note_ids": [
+     2
+    ],
+    "position": "1.3.0",
+    "role": "piano",
+    "section": "",
+    "start_tick": 960,
+    "text": "T0:1.3.0 [960,3840)",
+    "track": 0,
+    "track_name": "Lead"
+   },
+   "message": "note 2 had no note-off; the import closed it at tick 3840",
+   "repair": {
+    "end_tick": 1440,
+    "from_end": 3840,
+    "kind": "set_end",
+    "note_id": 2,
+    "rule": "one_beat",
+    "text": "end note 2 at tick 1440 (one beat after its start)"
+   },
+   "requested": "every note-on closed by a note-off",
+   "severity": "hard",
+   "smf_track": 0,
+   "status": "violated"
+  }
+ ],
+ "schema": "midigenesis.findings/1"
+}
