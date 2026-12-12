@@ -299,3 +299,12 @@ target_link_libraries(role_schedule_check PRIVATE mg_core)
 mg_apply_flags(role_schedule_check)
 add_test(NAME core.role_task_schedule COMMAND mg_core_tests role_schedule_check)
 set_tests_properties(core.role_task_schedule PROPERTIES PASS_REGULAR_EXPRESSION "role_schedule_check: OK" TIMEOUT 300)
+
+# MG-1276: concurrent role realisation from one MGL plan (ac1 both arms scored and merge-checked, planted fifths;
+# ac2 offline guards and dry plan). Qt-free, mock providers only.
+mg_test_program(mg_core_tests concurrent_realisation_check workspace/concurrent_realisation/concurrent_realisation_check.cpp)
+target_link_libraries(concurrent_realisation_check PRIVATE mg_core)
+mg_apply_flags(concurrent_realisation_check)
+add_test(NAME core.concurrent_realisation COMMAND mg_core_tests concurrent_realisation_check
+         "${CMAKE_CURRENT_SOURCE_DIR}/workspace/fixtures/concurrent_realisation_plan.mgl")
+set_tests_properties(core.concurrent_realisation PROPERTIES PASS_REGULAR_EXPRESSION "concurrent_realisation_check: OK" TIMEOUT 300)
