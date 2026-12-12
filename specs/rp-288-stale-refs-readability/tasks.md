@@ -48,7 +48,7 @@ Independent test: quickstart step 4.
 
 - [X] T011 [P] [US4] Write the per-file findings for scripts/experiments (lines, regex lines, long and branchy
   functions, proposed change, equivalence test) in docs/lab/research-review-audit/lane-d/experiments-readability.tsv
-- [ ] T012 [US4] Write the asks (file:line, change, acceptance) in docs/lab/research-review-audit/lane-d/engineering-asks.md
+- [X] T012 [US4] Write the asks (file:line, change, acceptance) in docs/lab/research-review-audit/lane-d/engineering-asks.md
 
 ## Phase 7: User Story 5 - folder layouts (P3)
 
