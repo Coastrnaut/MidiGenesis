@@ -10,7 +10,9 @@
 #   cmake -DACTION=list -P cmake/agent_slot.cmake                      # slots, their branch, clean or not, built or cold
 #   cmake -DACTION=host -P cmake/agent_slot.cmake                      # host rule: default preset family, exe suffix
 #
-# Options: BASE (default main), NO_CONFIGURE=ON (skip the configure step), CORE=ON (deprecated: B6 warning only, the
+# Options: BASE (default main), RESET_BRANCH=ON (MG-3441: allow moving an existing branch that has commits BASE does not
+# contain back to BASE; without it such a branch is refused, a branch BASE contains is checked out as it is),
+# NO_CONFIGURE=ON (skip the configure step), CORE=ON (deprecated: B6 warning only, the
 # core preset is never configured here; gates and CI build the core), CONFIGURE_PRESET (default: the host's preset
 # family from cmake/host_platform.cmake, windows-msvc on Windows and linux-gcc elsewhere (MG-988); tests only), PREMERGE_COMMAND (program and leading arguments of the pre-merge check; default `<mg_ledger>;premerge` (MG-869)
 # with <mg_ledger> from the MG_LEDGER variable or environment variable, else the repository's Release build
@@ -255,6 +257,25 @@ if(NOT DEFINED BRANCH OR BRANCH STREQUAL "")
     _slot_fail("agent_slot: -Branch is required to prepare a slot")
 endif()
 
+# MG-3441: an existing branch is never moved when it holds commits that BASE does not contain (an agent's unmerged
+# work), unless RESET_BRANCH=ON. A branch BASE already contains is checked out as it is; a new branch starts at BASE.
+# Decided before any git change, so a refusal leaves the slot and the branch exactly as they were.
+set(_branch_mode new)
+execute_process(COMMAND "${_SLOT_GIT}" -C "${_root}" rev-parse --verify --quiet "refs/heads/${BRANCH}"
+                RESULT_VARIABLE _have_branch OUTPUT_QUIET ERROR_QUIET)
+if(_have_branch EQUAL 0)
+    execute_process(COMMAND "${_SLOT_GIT}" -C "${_root}" merge-base --is-ancestor "refs/heads/${BRANCH}" "${BASE}"
+                    RESULT_VARIABLE _contained OUTPUT_QUIET ERROR_QUIET)
+    if(_contained EQUAL 0)
+        set(_branch_mode keep)
+    elseif(RESET_BRANCH)
+        set(_branch_mode reset)
+    else()
+        _slot_fail("agent_slot: branch ${BRANCH} has commits that ${BASE} does not contain; refusing to move it "
+                   "(pass -DRESET_BRANCH=ON to reset it to ${BASE})")
+    endif()
+endif()
+
 if(NOT EXISTS "${_path}")
     _slot_git(_o worktree add --detach "${_path}" "${BASE}")
     file(TO_NATIVE_PATH "${_path}" _native)   # the ps1 prints the platform path (Join-Path)
@@ -266,11 +287,17 @@ else()
     endif()
 endif()
 
-# -B resets an existing branch of that name to the base; git only rewrites files that differ, so mtimes of unchanged
-# sources (and therefore the incremental build) are kept.
-_slot_git(_o -C "${_path}" checkout -B "${BRANCH}" "${BASE}")
-_slot_git(_short -C "${_path}" rev-parse --short HEAD)
-_slot_say("agent_slot: slot-${SLOT} on branch ${BRANCH} from ${BASE} (${_short})")
+# git only rewrites files that differ, so mtimes of unchanged sources (and therefore the incremental build) are kept.
+if(_branch_mode STREQUAL "keep")
+    _slot_git(_o -C "${_path}" checkout "${BRANCH}")
+    _slot_git(_short -C "${_path}" rev-parse --short HEAD)
+    _slot_say("agent_slot: slot-${SLOT} on existing branch ${BRANCH} (${_short}, already in ${BASE})")
+else()
+    # new: created at BASE; reset (RESET_BRANCH=ON): -B moves the existing branch to BASE
+    _slot_git(_o -C "${_path}" checkout -B "${BRANCH}" "${BASE}")
+    _slot_git(_short -C "${_path}" rev-parse --short HEAD)
+    _slot_say("agent_slot: slot-${SLOT} on branch ${BRANCH} from ${BASE} (${_short})")
+endif()
 
 if(NOT _no_configure)
     execute_process(COMMAND "${CMAKE_COMMAND}" --preset "${CONFIGURE_PRESET}" WORKING_DIRECTORY "${_path}"
