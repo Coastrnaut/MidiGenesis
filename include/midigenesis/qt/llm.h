@@ -46,6 +46,9 @@ struct LlmEndpointConfig {
     // adapter's capabilities, its send check and model listing all apply mg::ai::consentRequired.
     mg::ai::ConsentPolicy consentPolicy;
     PayloadGate payloadGate;  // MG-487
+    // MG-1254: the person states that this server takes a GBNF grammar in the request field "grammar" (llama.cpp's server
+    // documents it). Nothing is probed. false: a request with a grammar is refused before sending.
+    bool supportsGrammar = false;
 };
 
 // MG-168: the single guarded HTTP transport shared by every provider adapter. The MG-139 policy is evaluated

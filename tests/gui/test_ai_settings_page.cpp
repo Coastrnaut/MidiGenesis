@@ -66,6 +66,7 @@ private slots:
     void pinnedModelIsSavedAndCleared();
     void privacyTextFollowsProvider();
     void statisticsOnlyIsSavedAndExplained();
+    void grammarOptionsAreSavedAndFollowTheServer();
     void outcomesArePostedAndKeyNeverShown();
 
 private:
@@ -233,6 +234,29 @@ void TestAiSettingsPage::statisticsOnlyIsSavedAndExplained() {
     QVERIFY(!again.privacyText().contains("statistics only"));
     QSettings st(file, QSettings::IniFormat);
     QVERIFY(!loadProviderSettings(st).statisticsOnly);
+}
+
+// MG-1254: both boxes are off by default and saved at once; a new server address drops what was said about the old one.
+void TestAiSettingsPage::grammarOptionsAreSavedAndFollowTheServer() {
+    AiSettingsPage page(deps());
+    auto* server = page.findChild<QCheckBox*>("aiLocalGrammarServer");
+    auto* plans = page.findChild<QCheckBox*>("aiLocalGrammarPlans");
+    QVERIFY(server && plans && !server->isChecked() && !plans->isChecked());
+    page.findChild<QLineEdit*>("aiLocalEndpoint")->setText("http://127.0.0.1:5678/v1");
+    page.findChild<QLineEdit*>("aiLocalModel")->setText("test-model");
+    QVERIFY(page.saveLocalConnection().startsWith("Local connection saved"));
+    plans->click();
+    QVERIFY(page.localStatus().contains("refused until"));
+    server->click();
+    const auto stored = [this] {
+        QSettings st(dir_->filePath("settings.ini"), QSettings::IniFormat);
+        return loadProviderSettings(st).local;
+    };
+    QVERIFY(stored().supportsGrammar && stored().constrainPlans);
+    page.findChild<QLineEdit*>("aiLocalEndpoint")->setText("http://127.0.0.1:5679/v1");
+    QVERIFY(page.saveLocalConnection().startsWith("Local connection saved"));
+    QVERIFY(!stored().supportsGrammar && stored().constrainPlans);
+    QVERIFY(!server->isChecked() && plans->isChecked());
 }
 
 void TestAiSettingsPage::outcomesArePostedAndKeyNeverShown() {

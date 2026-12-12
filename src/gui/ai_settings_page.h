@@ -53,6 +53,8 @@ public:
     QString setPinnedModel(const QString& id);
     // MG-1227: "Share statistics only", saved at once; the privacy text below the box shows the matching sentence.
     QString setStatisticsOnly(bool on);
+    // MG-1254: "this server accepts a GBNF grammar" and "constrain plans to the MGL grammar", saved at once.
+    QString setGrammarOptions(bool serverAccepts, bool constrainPlans);
 
     QString keyStatus() const;
     QString localStatus() const;
@@ -96,6 +98,9 @@ private:
     QPushButton* useDetected_ = nullptr;
     QPlainTextEdit* privacy_ = nullptr;
     QCheckBox* statisticsOnly_ = nullptr;  // MG-1227
+    QCheckBox* grammarServer_ = nullptr;   // MG-1254
+    QCheckBox* grammarPlans_ = nullptr;    // MG-1254
+    void showGrammarOptions();
 };
 
 }  // namespace mg::gui

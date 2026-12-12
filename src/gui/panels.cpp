@@ -956,6 +956,7 @@ void ModelManager::setProviderEndpoint(const QString& url) {
     const QString u = url.trimmed().left(qt::kMaxEndpointUrlLength);
     if (prov_.provider == qt::ProviderChoice::Claude) prov_.claudeEndpoint = u;
     else if (prov_.provider == qt::ProviderChoice::LocalCompatible) {
+        if (prov_.localEndpoint != u) prov_.local.supportsGrammar = false;  // MG-1254: stated about the old server
         prov_.localEndpoint = u;
         setEndpoint(u);
     } else return;

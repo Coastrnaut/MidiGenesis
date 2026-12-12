@@ -8,6 +8,7 @@
 #include <map>
 #include <utility>
 
+#include "midigenesis/ai/grammar_decoding.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/editor.h"
@@ -327,6 +328,7 @@ ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& m
         }
     }
     r.turns.push_back(ai::ChatTurn{"user", std::move(user), {}, {}});
+    if (!options.grammarFormat.empty()) r.grammar = ai::mglDecodingGrammar(options.grammarFormat);  // MG-1254
     return r;
 }
 
@@ -336,6 +338,7 @@ std::string llmPlanRequestDigest(const ai::StructuredRequest& req) {
     j["system"] = Json(req.system);
     j["maxTokens"] = Json(req.maxTokens);
     if (!req.reasoning.empty()) j["reasoning"] = Json(req.reasoning);  // MG-625: only when set (MG-593 digests unchanged)
+    if (req.grammar) j["grammarSha256"] = Json(req.grammar->sha256);   // MG-1254: only when attached
     Json turns = Json::array();
     for (const auto& t : req.turns) {
         Json o = Json::object();
@@ -587,7 +590,8 @@ namespace {
 
 // One request event in its own transaction; returns the event id text.
 Result<std::string> recordRequest(ws::WorkspaceService& song, ws::IdGenerator& ids, ws::UtcTime at, const std::string& attempt, int turn,
-                                  const std::string& digest, const std::string& briefHash, const PlanProviderLabel& who, bool continuation = false) {
+                                  const std::string& digest, const std::string& briefHash, const PlanProviderLabel& who, bool continuation = false,
+                                  const ai::StructuredRequest* request = nullptr) {
     if (song.readOnly()) return fail("ws.service.read_only", "the workspace is open read-only; nothing was sent");
     auto eid = ids.next<ws::IdKind::Event>();
     if (!eid.ok()) return eid.error();
@@ -601,6 +605,13 @@ Result<std::string> recordRequest(ws::WorkspaceService& song, ws::IdGenerator& i
     p["providerKind"] = Json(clip(who.providerKind, 64));
     p["model"] = Json(clip(who.model, 64));
     p["mock"] = Json(who.mock);
+    if (request && request->grammar) {  // MG-1254: the record says which grammar held the reply
+        ai::GrammarDecodingRecord g;
+        g.constrained = ai::GrammarConstrained::On;
+        g.grammarId = request->grammar->id;
+        g.grammarSha256 = request->grammar->sha256;
+        p["grammarDecoding"] = ai::grammarRecordToJson(g);
+    }
     if (continuation) p["kind"] = Json("continuation");  // MG-1128 (absent on first and repair requests)
     auto tx = song.store().write();
     if (!tx.ok()) return mapTxError(tx.error());
@@ -620,7 +631,7 @@ Result<PlanAsk> SongSessionPlanner::begin(const PlanDraft& base, std::string bri
     ask.options = options_;
     ask.request = llmPlanRequest(base, who.model, maxTokens, {}, ask.options);
     ask.digest = llmPlanRequestDigest(ask.request);
-    auto id = recordRequest(*song_, *ids_, now(), "", 1, ask.digest, ask.briefHash, who);
+    auto id = recordRequest(*song_, *ids_, now(), "", 1, ask.digest, ask.briefHash, who, false, &ask.request);
     if (!id.ok()) return id.error();
     ask.attempt = id.value();
     ask.digests.push_back(ask.digest);
@@ -659,7 +670,8 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
     ask.continuation = false;
     ask.cutText.clear();
     const std::string stopCode = planStopCode(reply);
-    const bool canContinue = continuation_.enabled && ask.repairTurns == 0 && ask.continuationTurns < kMaxLlmPlanContinuationTurns && reply.ok &&
+    // MG-1254: a constrained reply is not continued: the grammar describes a whole plan, not the rest of one.
+    const bool canContinue = continuation_.enabled && !ask.request.grammar && ask.repairTurns == 0 && ask.continuationTurns < kMaxLlmPlanContinuationTurns && reply.ok &&
                              reply.stopReason == ai::StopReason::MaxTokens && reply.text.find_first_not_of(" \t\r\n") != std::string::npos;
     if (canContinue) {
         // One continuation: the conversation so far (the cut-off reply as the model's turn) plus one continue turn,
@@ -711,7 +723,7 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
             // One repair turn: the new request is recorded before it is handed back for sending.
             ai::StructuredRequest next = llmPlanRequest(ask.base, ask.who.model, ask.request.maxTokens, check.reasons, ask.options, check.lintText);
             const std::string digest = llmPlanRequestDigest(next);
-            auto rec = recordRequest(*song_, *ids_, now(), ask.attempt, ask.turn + 1, digest, ask.briefHash, ask.who);
+            auto rec = recordRequest(*song_, *ids_, now(), ask.attempt, ask.turn + 1, digest, ask.briefHash, ask.who, false, &next);
             if (!rec.ok()) return rec.error();
             ask.turn += 1;
             ask.repairTurns += 1;

@@ -108,6 +108,19 @@ AiSettingsPage::AiSettingsPage(AiSettingsDeps deps, QWidget* parent) : QWidget(p
     lform->addRow(tr("&Model:"), model_);
     lform->addRow(tr("&Context length:"), context_);
     lcol->addLayout(lform);
+    grammarServer_ = new QCheckBox(tr("This server accepts a GBNF &grammar (llama.cpp server)"), local);
+    grammarServer_->setObjectName(QStringLiteral("aiLocalGrammarServer"));
+    grammarServer_->setAccessibleName(tr("This server accepts a GBNF grammar"));
+    grammarServer_->setAccessibleDescription(tr("Tick this only if your server's documentation says so; MidiGenesis does not test it."));
+    grammarPlans_ = new QCheckBox(tr("&Constrain plans to the MGL grammar"), local);
+    grammarPlans_->setObjectName(QStringLiteral("aiLocalGrammarPlans"));
+    grammarPlans_->setAccessibleName(tr("Constrain plans to the MGL grammar"));
+    grammarPlans_->setAccessibleDescription(
+        tr("The local model can then only write text that follows the MGL grammar. A model that takes no grammar is refused, not used without it."));
+    for (auto* box : {grammarServer_, grammarPlans_}) {
+        connect(box, &QCheckBox::toggled, this, [this] { setGrammarOptions(grammarServer_->isChecked(), grammarPlans_->isChecked()); });
+        lcol->addWidget(box);
+    }
     auto* lrow = new QHBoxLayout();
     auto* detect = button(local, tr("Detect"), tr("Look for a running LM Studio on this computer"));
     detect->setObjectName(QStringLiteral("aiLocalDetect"));
@@ -172,11 +185,13 @@ void AiSettingsPage::loadSettings() {
     endpoint_->setText(settings_.localEndpoint);
     model_->setText(settings_.localModel);
     context_->setValue(settings_.local.contextTokens);
+    showGrammarOptions();
     const QSignalBlocker block(statisticsOnly_);
     statisticsOnly_->setChecked(settings_.statisticsOnly);
 }
 
 void AiSettingsPage::saveSettings() {
+    showGrammarOptions();  // a new server address drops what was said about the old one
     auto st = openSettings(deps_.settingsFile);
     qt::saveProviderSettings(*st, settings_);
     st->sync();
@@ -222,6 +237,24 @@ QString AiSettingsPage::setStatisticsOnly(bool on) {
     refreshPrivacy();
     const QString text = on ? tr("Statistics only: the song's notes are not shared with a model. This applies from the next request or session.")
                             : tr("AI roles may read the song's notes again. This applies from the next request or session.");
+    post(text, false);
+    return text;
+}
+
+void AiSettingsPage::showGrammarOptions() {
+    const QSignalBlocker server(grammarServer_), plans(grammarPlans_);
+    grammarServer_->setChecked(settings_.local.supportsGrammar);
+    grammarPlans_->setChecked(settings_.local.constrainPlans);
+}
+
+QString AiSettingsPage::setGrammarOptions(bool serverAccepts, bool constrainPlans) {
+    settings_.local.supportsGrammar = serverAccepts;
+    settings_.local.constrainPlans = constrainPlans;
+    saveSettings();
+    const QString text = !constrainPlans ? tr("Plans are not constrained to the grammar.")
+                         : serverAccepts ? tr("Plans from the local model are constrained to the MGL grammar.")
+                                         : tr("Plans will be refused until the connected server is ticked as accepting a grammar.");
+    localStatus_->setText(text);
     post(text, false);
     return text;
 }
