@@ -186,7 +186,9 @@ identity contract.
   bundle was restored), `bundle.interrupted` (leftovers of an interrupted replace need the person's choice, FR-010) and
   `bundle.busy` (another export holds the replace, FR-011).
 - **FR-009**: When the target is missing and exactly one previous bundle of ours exists and is complete, the next export to
-  that target MUST put it back by renaming it, before staging anything, and MUST say so in its result or error.
+  that target MUST put it back by renaming it, before staging anything, and MUST say so in its result and in every error
+  of that export. The sentence is "a copy of '<name>' left by an earlier export was put back"; when the same export then
+  replaced it, "... was put back and then replaced".
 - **FR-010**: When several previous folders of ours exist, or the only one is incomplete, and the target is missing, the
   export MUST change nothing, MUST return `bundle.interrupted` and MUST name every such folder in the message.
 - **FR-011**: Both moves of a replace and every decision of FR-009 and FR-010 MUST happen under one lock per parent folder,
@@ -195,7 +197,11 @@ identity contract.
   the moves themselves MUST still never mix two bundles or lose one.
 - **FR-012**: Every file of a bundle MUST come from the one revision handed to the export.
 - **FR-013**: The Studio MUST look for an interrupted replace before it asks its replace question, and the question MUST
-  say when the previous bundle was put back. Cancel then writes nothing more and leaves that bundle in place.
+  say when the previous bundle was put back. Cancel then writes nothing more and leaves that bundle in place, and the
+  message says that the folder was renamed back. For `bundle.interrupted` the Studio's message itself names the folders.
+  The Studio waits at most 2 s for another export, so its window does not freeze.
+- **FR-014**: When the replaced bundle cannot be fully removed, the export MUST succeed and say "could not be fully removed"
+  with the folder that holds what is left.
 
 ### Key Entities
 

@@ -75,3 +75,11 @@ Dependencies: T020, T021 -> T022 -> T023 -> T024..T029 -> T031 -> T032. T026 and
 ## Phase 9: Convergence
 
 - [X] T033 State in `spec.md` that a parent folder written with a trailing separator is the same folder; the code accepts it and `name_parent_slash` covers it, per FR-005 (unrequested)
+
+## Phase 10: Second reader's findings on amendment 001 (2026-12-12)
+
+- [ ] T034 [US1] Say "was put back and then replaced" after a replace, and name what is left when the replaced bundle cannot be fully removed (FR-009, FR-014), in `src/export/package.cpp` and `src/export/bundle_recovery.cpp`
+- [ ] T035 [US1] Keep the put-back sentence in every error of the export, in `src/export/package.cpp`
+- [ ] T036 [US1] Give `bundle.interrupted` both ways out and the folder names, and `bundle.cancelled` the renamed-back wording (FR-013), in `src/shell/recovery.cpp` and `src/gui/mainwindow.cpp`
+- [ ] T037 [US1] Limit the Studio's wait to 2 s, in `src/gui/mainwindow.cpp`
+- [ ] T038 [US1] Write the cases (written, not run): `export.bundle_safety`, `core.shell_recovery`, `test_recovery_messages`
