@@ -255,7 +255,10 @@ void TestRealValidationConnect::aisongLocalMockEndToEnd() {
         for (const auto& kv : o.asObject()) keys.insert(kv.first);
         if (o["event"].asString() == "dispatch") {
             ++dispatches;
-            QVERIFY2(keys == dispatchFields, line.toUtf8().constData());
+            // MG-1128: the documented optional dispatch fields (the role label) may appear; nothing else.
+            std::set<std::string> required = keys;
+            for (const auto* f : mgrv::kWireDispatchOptionalFields) required.erase(f);
+            QVERIFY2(required == dispatchFields, line.toUtf8().constData());
         } else if (o["event"].asString() == "result") {
             ++results;
             for (const auto& f : resultFields) QVERIFY2(keys.count(f), (f + " missing").c_str());

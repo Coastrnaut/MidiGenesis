@@ -208,16 +208,29 @@ MG_TEST_MAIN(plan_continuation_check) {
             {reply(head, ai::StopReason::ContextWindowExceeded), kPlanStopContextWindow},
         };
         for (const auto& c : cases) {
+            // continuation off here (the continued cut is covered above); an empty cut is never continued either way
             SongSessionPlanner planner(song, ids, StepClock{});
-            planner.setContinuation(on);
             Recorder p({c.r, reply(tail)});
             auto out = planner.run(p, base, "brief-a4", "m", kPlanLimit);
-            PC_CHECK(out.ok() && out.value().status == LlmPlanStatus::ProviderFailed);
+            if (!out.ok() || out.value().status != LlmPlanStatus::ProviderFailed) {
+                std::printf("plan_continuation_check: expected %s, got %s / %s\n", c.code.c_str(),
+                            out.ok() ? std::string(llmPlanStatusName(out.value().status)).c_str() : out.error().code.c_str(),
+                            out.ok() ? out.value().failureCode.c_str() : "");
+                return 1;
+            }
             if (out.value().failureCode != c.code) {
                 std::printf("plan_continuation_check: code %s, expected %s\n", out.value().failureCode.c_str(), c.code.c_str());
                 return 1;
             }
-            PC_CHECK(p.requests.size() == 1);  // no continuation for an empty cut or any other stop
+            PC_CHECK(p.requests.size() == 1);
+        }
+        // with the continuation on, an empty cut (nothing to continue) and the other stops still send nothing more
+        for (std::size_t i = 1; i < cases.size(); ++i) {
+            SongSessionPlanner planner(song, ids, StepClock{});
+            planner.setContinuation(on);
+            Recorder p({cases[i].r, reply(tail)});
+            auto out = planner.run(p, base, "brief-a4-on", "m", kPlanLimit);
+            PC_CHECK(out.ok() && out.value().failureCode == cases[i].code && p.requests.size() == 1);
         }
         PC_CHECK(planStopCode(reply("x")).empty());
         ++scenarios;

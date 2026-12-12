@@ -862,6 +862,7 @@ public:
             d["provider"] = s_->provider;
             d["model"] = s_->model;
             d["max_tokens"] = req.maxTokens;
+            if (!req.role.empty()) d["role"] = req.role;  // MG-1128/MG-1141: a local label (never sent or hashed)
             d["input_upper_estimate"] = ai::estimateInputTokensUpperBound(req);
             d["tools_offered"] = static_cast<std::int64_t>(req.tools.size());
             d["turns"] = static_cast<std::int64_t>(req.turns.size());
@@ -905,6 +906,8 @@ public:
         o["event"] = "result";
         o["id"] = id;
         o["target"] = s_->target;
+        if (!req.role.empty()) o["role"] = req.role;  // MG-1128/MG-1141: the role behind the send (`plan` for plan calls)
+        o["max_tokens"] = req.maxTokens;              // MG-1128: the granted output limit of this call
         o["ok"] = r.ok;
         o["request_id"] = ai::boundedRedacted(r.requestId, ai::kRecordIdBytes);  // MG-1080
         o["response_model"] = r.model;
@@ -4780,6 +4783,7 @@ int cmdFullSong(const Args& a) {
 // Mocks for `--mock yes` (tests only; every result of such a run is labelled mock and never counts as real evidence).
 struct MockAdapterState {
     std::string script = "ok";  // ok | plan_fail | plan_always (bench: every request without tools gets the plan) | local_fail
+                                // | MG-1128 plan_cut, plan_cut_twice, plan_cut_uncertain
                                 // | MG-1127 fullsong window scripts (window_ok, window_repair, window_tools, window_loop,
                                 // window_uncertain)
     std::atomic<int> calls{0};
@@ -4831,6 +4835,35 @@ public:
         out.usage.reported = true;
         out.stopReason = ai::StopReason::EndTurn;
         out.stopReasonRaw = "end_turn";
+        if (r.tools.empty() && s_->script.rfind("plan_cut", 0) == 0 && !s_->planSent) {
+            // MG-1128: plan_cut: the first plan reply stops at max_tokens with half the plan and the continuation
+            // finishes it; plan_cut_twice: the continuation stops at max_tokens too; plan_cut_uncertain: the
+            // continuation times out after its dispatch (outcome unknown).
+            const std::string mgl = mockPlanMgl();
+            const bool continuation = !r.turns.empty() && r.turns.back().role == "user" && r.turns.back().text == orch::kPlanContinueText;
+            if (!continuation) {
+                out.text = mgl.substr(0, mgl.size() / 2);
+                out.stopReason = ai::StopReason::MaxTokens;
+                out.stopReasonRaw = "max_tokens";
+                out.usage.outputTokens = r.maxTokens;
+                return out;
+            }
+            s_->planSent = true;
+            if (s_->script == "plan_cut_uncertain") {
+                out = ai::StructuredResponse{};
+                out.providerName = name();
+                out.providerKind = kind_;
+                out.isMock = true;
+                out.failure = ai::makeFailure(ai::FailureKind::Timeout, "transport.timeout", "scripted timeout after dispatch (mock)");
+                return out;
+            }
+            out.text = mgl.substr(mgl.size() / 2);
+            if (s_->script == "plan_cut_twice") {
+                out.stopReason = ai::StopReason::MaxTokens;
+                out.stopReasonRaw = "max_tokens";
+            }
+            return out;
+        }
         const bool followUp = !r.turns.empty() && !r.turns.back().toolResults.empty();
         bool offersSummary = false;
         for (const auto& t : r.tools) offersSummary = offersSummary || t.name == "song_summary";
@@ -5488,6 +5521,40 @@ int cmdConnect(const Args& a) {
 // n-th request of a kind is keyed n (the run is deterministic for the same answers).
 std::string aisongKeyOf(const ai::StructuredRequest& req) { return req.tools.empty() ? "single" : "tools"; }
 
+// MG-1128: shapes the requests of one stage of aisong: an empty role label becomes `role` (`plan` for the plan stage),
+// and a positive `capTokens` caps every request's output limit and the reported capability (the role limit, so a
+// raised plan limit never raises role requests). A label only: never sent or hashed.
+class StageShaper : public ai::ModelProvider {
+public:
+    StageShaper(ai::ModelProvider& inner, std::string role, int capTokens) : inner_(inner), role_(std::move(role)), cap_(capTokens) {}
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return inner_.isMock(); }
+    ai::ProviderCapabilities capabilities() const override {
+        auto c = inner_.capabilities();
+        if (cap_ > 0) c.maxOutputTokens = c.maxOutputTokens > 0 ? std::min(c.maxOutputTokens, cap_) : cap_;
+        return c;
+    }
+    void cancel() override { inner_.cancel(); }
+    void resetCancel() override { inner_.resetCancel(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        ai::StructuredRequest r = req;
+        if (r.role.empty()) r.role = role_;
+        if (cap_ > 0 && r.maxTokens > cap_) r.maxTokens = cap_;
+        return inner_.send(r);
+    }
+
+private:
+    ai::ModelProvider& inner_;
+    std::string role_;
+    int cap_;
+};
+
+// MG-1128: the known output limit of the aisong model (the provider settings' 64000 for Claude, the local request
+// limit for the local model) and the plan limit default (16000 for Claude; the local plan keeps the role limit, so a
+// local plan is never lowered from its earlier default).
+constexpr int kAisongClaudeOutputLimit = 64000;
+constexpr int kAisongClaudePlanDefault = 16000;
+
 Json compositionCounts(const Composition& c) {
     Json j = Json::object();
     j["bars"] = c.totalBars();
@@ -5610,6 +5677,16 @@ int cmdAiSong(const Args& a) {
         if (opt.prompt->tempoHint) brief.tempo = *opt.prompt->tempoHint;
     }
     const int maxTokensOpt = a.num("max-tokens", provider == "local" ? ai::kLocalMaxRequestOutputTokens : 8192);
+    // MG-1128: the plan stage's own output limit (every plan request: first, continuation, repair); the role requests
+    // keep --max-tokens. A value outside 1..the model's known limit is refused before anything is sent.
+    const int modelOutputLimit = provider == "local" ? ai::kLocalMaxRequestOutputTokens : kAisongClaudeOutputLimit;
+    const int planMax = a.num("plan-max-tokens", provider == "local" ? maxTokensOpt : kAisongClaudePlanDefault);
+    if (planMax < 1 || planMax > modelOutputLimit) {
+        std::fprintf(stderr, "real.plan_limit: --plan-max-tokens %d is outside 1..%d, the known output limit of %s; nothing was sent\n", planMax,
+                     modelOutputLimit, provider.c_str());
+        return 2;
+    }
+    const bool planContinuation = !g_cli;  // MG-1128: the CLI backend sends single-turn plan requests (no continuation)
     if (opt.dryRun) {
         // chore C33: the plan requests (MG-593 planner: the first request and at most one repair) and every coordinator
         // call of the session (--max-calls, at most 32) at their worst case; no workspace, no chain, nothing sent.
@@ -5617,11 +5694,10 @@ int cmdAiSong(const Args& a) {
         Json reasons = Json::array();
         const auto price = provider == "claude" ? claudePrice(model) : std::optional<Price>(Price{});
         if (!price) reasons.push(Json("no confirmed official price for " + model + ": the price table refuses an unknown model id"));
-        const int planMax = a.num("plan-max-tokens", maxTokensOpt);
         const int calls = std::clamp(a.num("max-calls", 32), 0, 32);
         const auto planReq = orch::llmPlanRequest(composer::planDraftFromBrief(brief), model, planMax, {});
         const std::int64_t planFirst = ai::estimateInputTokensUpperBound(planReq) + 400;
-        const int planRequests = 1 + orch::kMaxLlmPlanRepairTurns;
+        const int planRequests = 1 + orch::kMaxLlmPlanRepairTurns + (planContinuation ? orch::kMaxLlmPlanContinuationTurns : 0);  // MG-1128
         const double planWorst = price ? dryCellUsd(planFirst, planRequests, planMax, *price) : 0.0;
         const double roleWorst = price ? dryCellUsd(kDryRoleFixedTokens + 400, calls, maxTokensOpt, *price) : 0.0;
         const std::string unit = opt.briefId.empty() ? std::string("aisong") : opt.briefId;
@@ -5701,7 +5777,9 @@ int cmdAiSong(const Args& a) {
     cb.model = model;
     // As the studio derives it (MG-588): Claude a modest 8192; a local reasoning model with a large loaded context gets
     // up to 32768, since its hidden reasoning spends most of the output (the first Qwen run was cut off at 4096).
-    cb.maxTokens = maxTokensOpt;
+    // MG-1128: the chain admits the larger of the two limits (consent and adapter); role requests are capped at
+    // --max-tokens by the coordinator's StageShaper, plan requests carry --plan-max-tokens.
+    cb.maxTokens = std::max(maxTokensOpt, planMax);
     cb.effort = a.get("effort", provider == "claude" ? "medium" : "");
     cb.timeoutSeconds = a.num("timeout", provider == "local" ? 900 : 300);
     cb.localEndpoint = QStringLiteral("http://127.0.0.1:%1/v1").arg(localPortOf(a.get("local-url", "http://127.0.0.1:1234")));
@@ -5721,7 +5799,13 @@ int cmdAiSong(const Args& a) {
     out["note"] = mock ? kMockNote : kRealNote;
     out["provider"] = provider;
     out["model"] = model;
-    out["max_tokens"] = cb.maxTokens;
+    out["max_tokens"] = maxTokensOpt;
+    out["schema"] = "mg.real.aisong/1";  // MG-1128: additive fields only, no existing field changed
+    out["plan_max_tokens"] = planMax;
+    out["plan_continuations"] = 0;
+    out["budget_tokens_refusals"] = 0;
+    out["role_loops"] = Json::array();
+    auto budgetTokensRefusals = std::make_shared<std::int64_t>(0);
     out["effort"] = cb.effort.toStdString();
     out["cap_usd"] = cb.wire->cap;
     out["price_source"] = provider == "claude" ? std::string(kPriceSource) : std::string("local model, no price");
@@ -5729,6 +5813,7 @@ int cmdAiSong(const Args& a) {
     out["attempt"] = g_attempt;  // MG-1218
     auto finish = [&](int code) {
         if (g_cli) out["cli"] = cliRunJson();
+        out["budget_tokens_refusals"] = *budgetTokensRefusals;  // MG-1128
         out["wire"] = wireSummary(*cb.wire);
         out["wire_log_totals"] = wireLogTotals(cb.wire->wireLog);
         if (mock) out["mock_adapter_calls"] = mockState->calls.load();
@@ -5799,7 +5884,30 @@ int cmdAiSong(const Args& a) {
     // 2. LLM plan through the MG-593 planner (at most one repair turn; never the offline planner here).
     orch::SongSessionPlanner planner(song, ids);
     const orch::PlanDraft base = composer::planDraftFromBrief(brief);
-    auto planned = planner.run(p, base, ticket.value().hash, model, a.num("plan-max-tokens", cb.maxTokens));  // the studio passes its derived limit
+    if (planContinuation) {
+        // MG-1128: one continuation of a cut plan; its worst case (input with margin and the plan limit at the output
+        // price) must fit the share cap and the run allowance before it is recorded and sent (the wire guard then
+        // reserves it durably at the send); a shortfall refuses with budget.tokens and nothing is sent.
+        orch::PlanContinuationOptions co;
+        co.enabled = true;
+        auto wire = cb.wire;
+        co.reserve = [wire, budgetTokensRefusals](const ai::StructuredRequest& req) -> std::optional<std::string> {
+            if (wire->provider != "claude" || !wire->price) return std::nullopt;
+            std::lock_guard<std::mutex> lk(wire->m);
+            const std::int64_t worst = worstMicrosOf(wireWorstUsd(*wire->price, minimisedRequest(req)));
+            bool over = spendTotalMicros(wire->spendFile) + wire->inflightMicros + worst > usdMicros(wire->cap);
+            {
+                std::lock_guard<std::mutex> rl(g_runSpend.m);
+                if (g_share.allowanceMicros && g_runSpend.reservedMicros + g_runSpend.spentMicros + worst > *g_share.allowanceMicros) over = true;
+            }
+            if (!over) return std::nullopt;
+            ++*budgetTokensRefusals;
+            return "the continuation's worst case of " + usd6(static_cast<double>(worst) / 1e6) + " USD does not fit the cap; nothing was sent";
+        };
+        planner.setContinuation(std::move(co));
+    }
+    StageShaper planProvider(p, "plan", 0);
+    auto planned = planner.run(planProvider, base, ticket.value().hash, model, planMax);  // MG-1128: the plan limit
     Json pj = Json::object();
     pj["offline_fallback_used"] = false;
     if (!planned.ok()) {
@@ -5813,6 +5921,7 @@ int cmdAiSong(const Args& a) {
     pj["status"] = std::string(orch::llmPlanStatusName(plan.status));
     pj["attempt"] = plan.attempt;
     pj["provenance"] = plan.provenance.toJson();
+    out["plan_continuations"] = plan.provenance.continuationTurns;  // MG-1128
     pj["sections"] = static_cast<std::int64_t>(plan.draft.sections.size());
     if (!plan.failureCode.empty()) {
         pj["failure_kind"] = plan.failureKind;
@@ -5881,8 +5990,18 @@ int cmdAiSong(const Args& a) {
     auto loops = std::make_shared<int>(0);
     auto durableLoops = std::make_shared<int>(0);
     auto loopFailures = std::make_shared<std::vector<std::string>>();
+    // MG-1128: every role loop's role, turns used and outcome (success included), in run order.
+    auto roleLoops = std::make_shared<std::vector<Json>>();
+    auto noteLoop = [roleLoops, budgetTokensRefusals](std::string_view role, const ai::ToolLoopResult& r) {
+        Json j = Json::object();
+        j["role"] = std::string(role);
+        j["turns"] = static_cast<std::int64_t>(r.iterations);
+        j["outcome"] = r.ok ? std::string("success") : r.failure.code;
+        roleLoops->push_back(j);
+        if (!r.ok && r.failure.code == "budget.tokens") ++*budgetTokensRefusals;
+    };
     ws::WorkspaceStore* storePtr = &song.store();
-    policy->runner = [storePtr, sessionId, toolNames, loops, durableLoops, loopFailures](std::string_view role, ai::ModelProvider& provider,
+    policy->runner = [storePtr, sessionId, toolNames, loops, durableLoops, loopFailures, noteLoop](std::string_view role, ai::ModelProvider& provider,
                                                                                          const ai::StructuredRequest& req, const std::vector<ai::ClientTool>& offered,
                                                                                          const ai::ToolLoopOptions& opts) {
         ++*loops;
@@ -5897,6 +6016,7 @@ int cmdAiSong(const Args& a) {
         }
         auto note = [&](const ai::ToolLoopResult& r) {
             if (!r.ok) loopFailures->push_back(std::string(role) + ": " + r.failure.code);
+            noteLoop(role, r);
             return r;
         };
         auto view = orch::SessionService(*storePtr).load(sessionId);
@@ -5931,7 +6051,7 @@ int cmdAiSong(const Args& a) {
         auto cliWire = cb.wire;
         const int cliTimeout = cb.timeoutSeconds;
         policy->loopLabel = "one Claude Code process per role loop (CLI backend; not turn-replayable)";
-        policy->runner = [cliWire, model, cliTimeout, toolNames, loops, loopFailures](std::string_view role, ai::ModelProvider&, const ai::StructuredRequest& req,
+        policy->runner = [cliWire, model, cliTimeout, toolNames, loops, loopFailures, noteLoop](std::string_view role, ai::ModelProvider&, const ai::StructuredRequest& req,
                                                                                     const std::vector<ai::ClientTool>& offered, const ai::ToolLoopOptions& opts) {
             ++*loops;
             std::vector<ai::ClientTool> tools = offered;
@@ -5947,6 +6067,7 @@ int cmdAiSong(const Args& a) {
             r.model = model;
             auto res = runCliLoopCell(std::string(role), r, tools, opts, cliWire, model, cliTimeout);
             if (!res.ok) loopFailures->push_back(std::string(role) + ": " + res.failure.code);
+            noteLoop(role, res);
             return res;
         };
     }
@@ -5954,7 +6075,8 @@ int cmdAiSong(const Args& a) {
     cfg.seed = opt.seed;  // chore C33: --seed (default 1)
     cfg.budget.maxSteps = 16;
     cfg.budget.providerCallsPerSession = std::clamp(a.num("max-calls", 32), 0, 32);  // the AI song flow default (MG-607 follow-up)
-    cfg.provider = &p;
+    StageShaper roleProvider(p, "", maxTokensOpt);  // MG-1128: role requests keep --max-tokens
+    cfg.provider = &roleProvider;
     cfg.model = model;
     cfg.tools = policy;
     if (auto bad = orch::validateSessionConfig(cfg)) {
@@ -6000,7 +6122,9 @@ int cmdAiSong(const Args& a) {
     Json lf = Json::array();
     for (const auto& f : *loopFailures) lf.push(Json(f));
     g["tool_loop_failures"] = lf;
-
+    Json rl = Json::array();
+    for (const auto& j : *roleLoops) rl.push(j);
+    out["role_loops"] = rl;  // MG-1128
     // 5. Approval of every staged proposal (the person's decision for this run), refreshed after each approval.
     std::int64_t staged = 0, approved = 0, refused = 0;
     std::map<std::string, std::int64_t> decisions;
