@@ -36,6 +36,7 @@ Every item has `id`, `title`, `acceptance`, `status` and `evidence`. The other k
 | `acceptance` | all | What must be true, in files, for the item to be done. |
 | `status` | all | One of the status words in section 4. |
 | `evidence` | all | List of committed file paths (with line numbers where useful) that show the acceptance is met. Empty while pending. |
+| `outcome` | items decided since 2026-12-12 | One line: what the work found, or why the item is still open or blocked. |
 | `kind` | most | What sort of work: research, evidence, research-result, argument, redteam, engineering-support, analysis, audit, review, cleanup, experiment, writing, paper. |
 | `priority` | most | P0 to P3 (one older item says "high"; read it as P1). |
 | `parent` | split items | The older item whose findings this item took over. |

@@ -294,3 +294,4 @@ Q-R8-1).
   `rp031-report.md`, `rp031-report-v2.md`, `paid-supplement-draft.md`, `rc1-supplement-block-checks.md`, `rc1-supplement-spend-plan.md`,
   `rc1-disclosure-register.md`, `operator-contract.md`, `deviations.md`, `experiments.md`, `claim-table-rules.md`. In a
   fresh clone of MidiGenesis-out the E03-r2 and E06-r2 bundles must be joined from their parts first.
+- 2026-12-12 ~14:25 EST (owner, in the PM session, relayed by the PM): "i authorize cleanup of all these after doing a rereun in wsl. do the wsl rerun them clean them up". Order is now XC-17 (Linux), then XC-19 (Windows), then XC-32 (macOS); deviation item 70, main c1101c723. XC-17 no longer waits for XC-19. Its per-entry part does not wait for XC-12; the round-level and paid parts do (rulings §185, §188). XC-12 part a verified 2026-12-12: count 6 of 6.
