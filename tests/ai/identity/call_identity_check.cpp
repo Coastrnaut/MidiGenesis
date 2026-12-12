@@ -74,7 +74,10 @@ StructuredRequest request(int maxTokens = 800) {
     StructuredRequest r;
     r.model = "qwen/qwen3.8-27b";
     r.system = kSystem;
-    r.turns = {{"user", kPrompt, {}, {}}};
+    ChatTurn t;
+    t.role = "user";
+    t.text = kPrompt;
+    r.turns = {t};
     r.maxTokens = maxTokens;
     return r;
 }
