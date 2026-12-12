@@ -38,3 +38,28 @@ them under ruling §184: the count is six and meets the threshold exactly, state
 - i21905 (C19): correct at `evidence/literature/C19.json:4` and `argument-nodes/C19.md`.
 - i21910 (C20): correct at `evidence/literature/C20.json:4`, `argument-nodes/C20.md`, `argument-map.md` pillar P4 and MS Section 9. README.md is a little wider than the evidence: E1 (engineering).
 - i22218 (validation): correct in C05-R3 (`C05.json`) and MS Section 3.2; missing in `argument-nodes/C05.md`: P05.
+
+## RP-690 Human-only and hardware-only checks (10 cases)
+
+No pass wording was found for any of them. The paper names none by id, so P06 adds one limitation that lists them all.
+"Listed" means named as owner-pending in `docs/lab/engineering/release/release-readiness.md`.
+
+- RR16-0008 (three hosted tests): P06, last sentence. The tests are automated only.
+- MG-540 (Narrator, contrast themes): P06; listed at line 68.
+- MG-315 (Narrator walkthrough): P06; not listed, E6.
+- MG-308, MG-477, MG-481, MG-525, MG-590 (screen reader): P06; not listed, E6.
+- MG-351 (power cut): P06; listed at line 62.
+- MG-429, MG-549 (remote editing): P06; MG-429 listed at line 63, MG-549 not listed, E6.
+- MG-523 (MIDI device): P06; listed at line 66.
+- MG-567, MG-579 (clean machine): P06; listed at lines 70 and 73.
+- CX011-0066 (an area marked go): correct; the file says owner-pending items are never counted as passed (line 48). E6 asks for the number beside each area.
+- MG-403 (icon recognition): P06; not listed, E6.
+
+## RP-691 Participant and listening questions (3 groups)
+
+The paper claims no user or listener effect (MS lines 9 and 157, Section 8.2 items 16 and 22, Section 8.3 item 30, Section
+9), but it does not name the questions. P07 names them in one limitation.
+
+- S303, S317, S380, S381, S384, S390, S391, S413, S430 (tasks and step counts): P07.
+- S511, S672, S906, S930, S931, S933, S1000, S1008, S1009 (musician sessions): P07.
+- S894, S1103, S1113, S1114, S1250, S1251 (listening): P07.
