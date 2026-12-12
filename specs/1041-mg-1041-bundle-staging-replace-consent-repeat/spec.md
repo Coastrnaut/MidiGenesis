@@ -37,6 +37,26 @@ Autonomous run: each answer is the recommended reversible default.
   `score.musicxml`; `build_dependent`: `generation_settings.json` fields engineVersion, build, environment.compiler;
   `audio`: `preview.wav` depends on the audio backend and is outside the MIDI identity.
 
+### Session 2026-12-12 (amendment 001)
+
+Autonomous run: each answer is the recommended reversible default.
+
+- Q: After a stop between the two moves of a replace, is the old bundle put back or the finished new copy put in place?
+  → A: The old bundle is put back (no result ever told the person that the new one was complete). The unfinished
+  export's new copy stays where it is and is named in the message.
+- Q: When does that happen, and what if the person gave no replace choice? → A: At the next export to the same target,
+  before anything is staged, and before the Studio asks its replace question. Without a replace choice the old bundle is
+  put back and the export then refuses with `bundle.exists`; both facts are in the message.
+- Q: Which folder counts as a previous bundle of ours, and when is it complete? → A: A real folder (not a link) named
+  `<safe name>.previous-<token>` with a token of the exporter's own form. It is complete when its `manifest.json` is a
+  MidiGenesis bundle manifest and every file it lists is present. A file the person edited or added does not make it
+  incomplete: putting it back only renames the folder.
+- Q: What happens with several such folders, or with one that is incomplete? → A: Nothing on disk changes, the export is
+  refused with `bundle.interrupted`, and the message names every such folder and says how to continue.
+- Q: How is a second export at the same moment kept from "recovering" a replace that is still running? → A: Both moves,
+  and every decision to put a bundle back, happen while holding one lock per parent folder that the system releases when
+  its holder ends. The second export waits up to 30 s, then refuses with `bundle.busy` and changes nothing.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An existing folder is never replaced without consent (Priority: P1)
@@ -65,6 +85,18 @@ bundle is untouched; with consent the folder holds the new bundle and no helper 
 5. **Given** the command-line export, **When** the target exists, **Then** it refuses unless `--replace` is given;
    **Given** the Studio export, **When** the target exists, **Then** the user is asked and the export replaces only
    on "Replace".
+6. **Given** a replace export whose process is ended between its two moves, **When** the same target is exported again,
+   **Then** the old bundle is first put back with every byte unchanged, the message says so, and the replace choice
+   applies as for any existing bundle.
+7. **Given** a replace export whose process is ended before its first move, **Then** the old bundle is at the target
+   unchanged; **Given** one ended after its second move, **Then** the complete new bundle is at the target and the old
+   copy beside it is kept and named by the next successful export.
+8. **Given** no bundle at the target and several previous bundles of ours, or one that is incomplete, **When** the target
+   is exported, **Then** the result is `bundle.interrupted`, no file or folder changes, and the message names them.
+9. **Given** a replace export that is still between its two moves, **When** a second process exports to the same target,
+   **Then** the second changes nothing (it waits, then gives `bundle.busy`) and the first finishes normally.
+10. **Given** a bundle of one revision of a song, **When** another revision is exported over it with a replace choice,
+    **Then** every file of the bundle comes from the second revision and no file of the first one is left.
 
 ---
 
@@ -114,8 +146,14 @@ identity contract.
 ### Edge Cases
 
 - The staging folder name is unique per export (`<name>.partial-<token>`), so two exports never share it.
-- A crash leaves only `<name>.partial-<token>` folders that MidiGenesis created; they are never deleted by a later
-  export (only by the export that created them).
+- A crash can leave a `<name>.partial-<token>` folder (the copy being written) and, during a replace, a
+  `<name>.previous-<token>` folder (the old bundle). A later export never deletes either; it only puts the old bundle
+  back under its own name (FR-009). A `.partial-` folder is never taken for a bundle, even when its files are complete.
+- A first export (no old bundle) that is stopped leaves at most a `.partial-` folder; the next export works normally.
+- A folder the person made, such as `song.previous`, `song.previous-mine` or `song.previous-2026-12-12`, is not of the
+  exporter's form: it is never moved, read as a bundle or a reason to refuse.
+- A person who deletes a bundle by hand while a complete `.previous-` folder from an earlier stop is still there gets that
+  older bundle put back, and is told, at the next export to that name.
 - A target that exists as a file (not a folder) is refused with `bundle.exists`.
 - Replacing a bundle whose folder is open in another program may fail to move; the old bundle stays, the error says so.
 
@@ -142,11 +180,24 @@ identity contract.
 - **FR-008**: Error codes MUST be: `bundle.exists` (target exists, folder or file, without replace),
   `bundle.unsafe_name` (`..` segment), `bundle.no_parent` (parent missing), `bundle.io` (staging or file write failed;
   staging of this call removed), `bundle.swap` (moving the old or new bundle failed; message says whether the previous
-  bundle was restored).
+  bundle was restored), `bundle.interrupted` (leftovers of an interrupted replace need the person's choice, FR-010) and
+  `bundle.busy` (another export holds the replace, FR-011).
+- **FR-009**: When the target is missing and exactly one previous bundle of ours exists and is complete, the next export to
+  that target MUST put it back by renaming it, before staging anything, and MUST say so in its result or error.
+- **FR-010**: When several previous folders of ours exist, or the only one is incomplete, and the target is missing, the
+  export MUST change nothing, MUST return `bundle.interrupted` and MUST name every such folder in the message.
+- **FR-011**: Both moves of a replace and every decision of FR-009 and FR-010 MUST happen under one lock per parent folder,
+  released by the system when its holder ends. A second export that cannot get it within 30 s MUST return
+  `bundle.busy` and change nothing. Where the lock cannot reach (another computer or another user on a shared folder),
+  the moves themselves MUST still never mix two bundles or lose one.
+- **FR-012**: Every file of a bundle MUST come from the one revision handed to the export.
+- **FR-013**: The Studio MUST look for an interrupted replace before it asks its replace question, and the question MUST
+  say when the previous bundle was put back.
 
 ### Key Entities
 
 - **Replace choice**: refuse (default) or replace.
+- **Previous bundle of ours**: `<safe name>.previous-<token>`, complete or incomplete (Clarifications 2026-12-12).
 - **Identity contract**: byte-identical patterns, build-dependent fields, audio note.
 
 ## Success Criteria *(mandatory)*
@@ -155,6 +206,10 @@ identity contract.
 - **SC-002**: 0 folders outside the chosen parent written in every name case.
 - **SC-003**: 100% of MIDI, JSON and MusicXML files identical across two exports on one build.
 - **SC-004**: Every fault case has a hand-typed expected outcome that the test confirms.
+- **SC-005**: After a process is ended at each of the three points of a replace, the next export finds 100% of the files of
+  either the old bundle or the new one at the target, byte for byte, and never files of both.
+- **SC-006**: 0 folders deleted or renamed in every ambiguous case, and 0 bundles put back while another export holds the
+  replace.
 
 ## Assumptions
 
@@ -162,4 +217,7 @@ identity contract.
   an intentional defect fix (AC04), reported to the lead for PM awareness.
 - The production MIDI folder already refuses an existing destination and uses a unique staging name; it is unchanged.
 - The Studio prompt is the smallest change in the export action; richer recovery wording is MG-1077 (S17 order).
+- Process ends are tested; a power cut is not simulated. It is covered as far as the file system keeps the order of folder
+  renames.
+- The loss report asked for by amendment 001 was delivered by MG-648 and is cited, not rebuilt, here.
 - `preview.wav` variation is outside the MIDI identity contract (AC05 negative).
