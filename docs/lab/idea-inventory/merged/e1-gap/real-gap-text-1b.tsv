@@ -1,0 +1,8 @@
+path	git_blob	bytes	physical_lines	treatment	claude_status	covered_lines
+docs/lab/engineering/rounds/round8/planning/census/test-registrations.csv	7887b2f2a06ce14db19cb471935b165c54c600c0	1068508	8950	source	no-credit:no	0/8950
+docs/lab/paper/evidence/literature/C01.json	890e735f877c4d0f7bea97ed2c28ba0ee669f661	390088	3528	source	none	0/3528
+docs/lab/paper/evidence/literature/C03.json	431f64b85367f9f163f67608a50e366e3e3955b1	334843	3287	source	none	0/3287
+docs/lab/engineering/rounds/round8/planning/census/test-census.csv	32b00fd043c7d554ad537835b83c5b56ccea6834	1105105	2058	source	no-credit:no	0/2058
+docs/lab/paper/evidence/literature/C09.json	aa9d31cbb4a52379367e4a5c36b76d4e9cb18d4b	218629	1778	source	none	0/1778
+docs/lab/paper/evidence/literature/C08.json	2a4cb1633b5acd9713c3f6532ec297bbcb25c50a	192176	1597	source	none	0/1597
+docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	75f2a1b9deb85c8bd31bc4d38fef2cf2d20ccd12	505732	688	dialogue or inventory comparison	none	0/688
