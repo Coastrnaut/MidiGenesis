@@ -13,3 +13,5 @@ planted cases (clean file passes; one `std::sin(` fails naming file and line; `p
 `cmake -DMG=<midigenesis> -DROOT=<src> -DTABLE=<tsv> -DWORK=<dir> -P tests/cmake/x8_contour_wave_census.cmake`; write
 mode `-DWRITE=<tsv> -DREASON=<text>`. Pass line `x8_contour_wave_census: OK 9 outputs`; any differing, missing or extra
 row fails with `x8_contour_wave_census: FAIL <preset> <seed> ...`.
+
+`exp` and `pow` are not checked (out of scope for MG-1246; spec Edge Cases and Assumptions).
