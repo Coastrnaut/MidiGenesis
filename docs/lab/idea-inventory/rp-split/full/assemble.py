@@ -143,7 +143,7 @@ for it in items:
     o["f"] = [[alias(f, hs), loc(hs), len(hs)] if it["act"] == "archive" else [alias(f, hs), loc(hs), f[1]] for f, hs in zip(it["f"], it["_hits"])]
     out.append(o)
 src = {"@a": ("Each finding is [aliases, locators, claim]; aliases and locators are '|'-separated and aligned (the n-th alias is at the n-th locator). "
-    "Locator = <src key>:<lines> in the file named by src at the item's rev; '(no file)' means the row had no file location. "
+    "Locator = <src key>:<lines> in the file named by src at the item's rev; '(no file)' means the row had no file location; <lines> may hold several ranges separated by ',' or ';'. "
     "Alias forms: iN = research idea R-IDEA-N; iN.rK = its residual K; cN = crosswalk claim CS-N; "
     "xN:K = row K of the crosswalk file whose name starts claude-ledger-crosswalk-codex-NNN (N zero-padded to 3; one file each: 009-010, 011-012, 013-014, 015, 016-017, 021, 022, 024..027); xc:K, xe:K, xr:K = row K of "
     "claude-ledger-crosswalk-codex.tsv, -eng.tsv, -eng-e1-remainder.tsv; wN:K and codex-wave-NNN:K = row K of Codex review wave N; "

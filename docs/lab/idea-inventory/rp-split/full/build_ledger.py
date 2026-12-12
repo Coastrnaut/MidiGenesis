@@ -26,6 +26,15 @@ for f in L["features"]:
         f["superseded_by"] = f"rp-split 2026-12-12: its findings are now in RP-{first}..RP-{last} (field parent); dropped information-only rows per owner 2026-12-12"
 L["split"] = {"note": "Research items RP-%d..RP-%d hold the review findings of 2026-12-12 in compact form. Each finding is [alias, locator, claim]: alias names the source row (legend in src '@a'), locator is <src key>:<lines> at rev, claim is the finding. Information-only rows were dropped by the owner (2026-12-12) except rejected ideas (one item, action rule) and measured results (kind research-result). The full row map stays on research/paper at docs/lab/idea-inventory/rp-split/full/rp-split-map.tsv." % (first, last),
               "src": "@@SRC@@"}
+# working ids (pilot P-NNN, lane L3-012, L3b-M01) in titles, questions, acceptance and claims become RP ids
+wid = re.compile(r"\b(?:former )?(P-\d{3}|P-M\d\d|P-REJ|P-INFO|L\db?-M?\d{2,3})\b")
+def rid_text(t):
+    return wid.sub(lambda m: idmap.get(m[1], m[0]), t) if isinstance(t, str) else t
+for f in new:
+    for k in ("title", "question", "acceptance"): f[k] = rid_text(f[k])
+    f["findings"] = [[a, l, rid_text(c)] if isinstance(c, str) else [a, l, c] for a, l, c in f["findings"]]
+left = sorted({m[1] for f in new for t in [f["title"], f["question"], f["acceptance"]] + [x[2] for x in f["findings"] if isinstance(x[2], str)] for m in wid.finditer(t)})
+print("working ids left unmapped:", left)
 ph = {}
 for f in new: ph["@@" + f["id"] + "@@"] = json.dumps(f, separators=(",", ":"), ensure_ascii=False)
 L["features"] += list(ph.keys())
