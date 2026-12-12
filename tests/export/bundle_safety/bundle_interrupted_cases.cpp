@@ -66,7 +66,7 @@ std::vector<fs::path> marked(const fs::path& parent, const std::string& mark) {
 Composition revision(bool second) {
     gen::ComposeRequest r;
     r.title = second ? "Second revision" : "First revision";
-    r.preset = second ? "lofi" : "synthwave";
+    r.preset = second ? "lofi_hiphop" : "synthwave";
     r.seed = second ? 2042 : 1041;
     r.form = second ? "verse:4,chorus:4" : "intro:2,verse:4";
     auto c = gen::composeSong(r);

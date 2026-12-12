@@ -27,7 +27,8 @@ through the test token. 3. `^(governance|docs)\.`.
 3. Expected: every outcome line of `export.bundle_safety` equals `expected.txt`; the lines from `stopped_` on belong to
    the amendment.
 
-Not run yet: the lead holds builds while a critical run has priority.
+The fault-injection tests for a stop during export are written and compiled, not run: run deferred to the final test run
+(owner direction 2026-12-12). No line of this section claims a test result.
 
 ## Results (slot-8, round8/mg-1037-1041-smf)
 

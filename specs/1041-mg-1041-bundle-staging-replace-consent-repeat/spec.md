@@ -219,7 +219,8 @@ identity contract.
   an intentional defect fix (AC04), reported to the lead for PM awareness.
 - The production MIDI folder already refuses an existing destination and uses a unique staging name; it is unchanged.
 - The Studio prompt is the smallest change in the export action; richer recovery wording is MG-1077 (S17 order).
-- Process ends are tested; a power cut is not simulated. It is covered as far as the file system keeps the order of folder
+- Process ends have tests (written and compiled, not run yet: run deferred to the final test run); a power cut is not
+  simulated. It is covered as far as the file system keeps the order of folder
   renames.
 - The loss report asked for by amendment 001 was delivered by MG-648 and is cited, not rebuilt, here.
 - `preview.wav` variation is outside the MIDI identity contract (AC05 negative).
