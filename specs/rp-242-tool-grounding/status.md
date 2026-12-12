@@ -58,3 +58,15 @@ docs/lab/paper/rules/RP-242-tool-grounding.md: 18 rules, 12 checklist items, pro
 
 RP-342 labelling added after the merge into research/paper; see the newest commit on research/rp-242 (local only,
 not pushed).
+
+## Independent second labeller (research lead, 2026-12-12 afternoon)
+
+A separate agent got only trace-codebook.md and the 24 sample cells (folder, cell), with no labels, and read the raw
+records in MidiGenesis-out. Its labels are in trace-labels-c-independent.tsv.
+- Cause: 22 of 22 codable cells agree with the first labels, and both labellers marked the same 2 rc1-supp/RRX/P3-33-e2
+  cells uncodable (the checkpoint has no answers; the records look like copies of P3-33).
+- Causing step: 16 of 22 agree. All 6 differences are the C4 cells, where the only mgl_check came on the last allowed
+  request at limit 2, so the causing request was never sent (first labeller: step 2; second: step 3, low confidence).
+  This is a code-book gap: C4 needs a rule for the causing step when it lies past the limit.
+- Two-labeller acceptance: met for categories (24 cells, 2 labellers, agreement reported). Replay from the causing step
+  is still not done, because it needs a binary run, so RP-342 stays pending on the replay part.

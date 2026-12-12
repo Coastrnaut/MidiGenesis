@@ -10,7 +10,7 @@ RP-334	blocked	partly met: recorded full-vs-flat result (exploratory) reopens pa
 RP-335	blocked	not met: needs ask C (smf diff --target TRACK:BARS) and owner Q-C	same	research/rp-240 7da82d5b9
 RP-340	done	met as rules (docs/lab/paper/rules/RP-242-tool-grounding.md)	specs/rp-242*/status.md; docs/lab/paper/findings/RP-242-outcomes.tsv	research/rp-242 9b4fe8f6b
 RP-341	pending	blocked on owner cap for the RQ05 diagnosis study	same	research/rp-242 9b4fe8f6b
-RP-342	pending	designed; 0 USD labelling not yet done	same	research/rp-242 9b4fe8f6b
+RP-342	pending	labelling done (334 cells, research/rp-242 c8db2ade4); independent second labeller: cause 22/22, step 16/22 (all 6 = C4 code-book gap); replay from the causing step not done (needs a binary)	same	research/rp-242 9b4fe8f6b
 RP-336	pending	partly met; waits on ask A1 (core test: checkProviderSchema on docs/mgl/mgl-1.schema.json, manual reading says refused)	specs/rp-241*/status.md; docs/lab/paper/findings/RP-241-outcomes.tsv	research/rp-241 a50fca0da
 RP-337	blocked	open; owner question: add equal-budget resample and verdict-only arms to the approved A1 25 USD experiment	same	research/rp-241 a50fca0da
 RP-338	pending	partly met; waits on ask A2 (offline critic-guided vs random search, paired test)	same	research/rp-241 a50fca0da
