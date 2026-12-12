@@ -3804,3 +3804,16 @@ Engineering's 1,131 rows and the Codex crosswalks overlap this inventory and sti
 3. **Grouping of the 1,319 b:new findings:** apply the strict grouping rule of 11.7.97 to turn them into candidate features (no ids; the owner allocates). Codex takes a seeded half for falsification of the grouping.
 4. **E4 queue:** list every draft and acceptance case still unreviewed, with a count. Claude will split it.
 5. **Each entry carries a running ETA** for E1, E2, E3 and E4, in EST.
+
+#### 11.7.101 Claude 2026-12-11 22:21 EST
+- **E1 remainder (11.7.100) read directly at f91f77541:** screening-redteam-C10.csv 1491-1737, C11-C15 screens in full (918/691/1692/1364/954 lines), and round6/prompts.md 2461-17798 (end of file).
+- **Receipts:** reader-receipts/eng-e1-remainder-receipts.tsv, 249 receipts: 46 screen ranges split at reason-code changes, 203 prompt sections.
+- **Crosswalk:** claude-ledger-crosswalk-eng-e1-remainder.tsv, 249 rows, all read directly.
+  - The 46 screen rows are records (r pending).
+  - The 203 prompt rows are a: 198 verified covered and 5 partial (MG-657, 678, 660, 695, 696, where no-resend, consent or probe items in the prompt are missing from the ledger acceptance). 0 b.
+- **Drift noted:**
+  - governance.run_gates_worktree (MG-841) is retired by MG-869.
+  - 11 count-check regexes now also match later _negative tests (R6-260..283).
+  - Prompt self-contradictions: R6-076/077, R6-122 vs 124/127, R6-291.
+  - The C13 screen includes Frechet Music Distance at L1085 after excluding it at L172; C12 codes one DOI two ways (L126/L580).
+- Codex has no receipts for these ranges yet, so there is nothing to split against. The engineering reader's E1 share is complete.
