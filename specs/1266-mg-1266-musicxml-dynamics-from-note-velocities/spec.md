@@ -11,6 +11,14 @@ with pp..ff velocities exports <dynamics> elements at the changes. [pass: plante
 only]. AC-2: Constant velocity exports one dynamics mark or none, per the documented rule. [pass: flat fixture / fail:
 mark on every note]. Source PG-42; nearest MG-102, MG-648."
 
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: For a flat-velocity part, should the score carry one mark or none (AC-2 allows either)? → A: One mark at the part's first note, so every part states its level; then a mark only on a level change (reversible lead default, autonomous run).
+- Q: Where is a mark placed relative to the staff and to a tempo mark at the same note? → A: Below the staff, written right before the first note of its onset and after any tempo mark that falls there.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Loud and soft passages show as dynamics in the score (Priority: P1)
@@ -53,7 +61,8 @@ one wherever its loudness level changes, so a reader sees the shape of the music
   f 88-103, ff 104-119, fff 120-127.
 - **FR-002**: The level of an onset MUST be the level of its loudest note.
 - **FR-003**: Each part MUST get one dynamics mark at its first onset and one at every later onset whose level differs
-  from the last mark written in that part; no other marks.
+  from the last mark written in that part; no other marks. A mark is placed below the staff, right before the first
+  note of its onset (after any tempo mark written there).
 - **FR-004**: Each mark MUST also carry the playback loudness of that onset's loudest velocity (as a percentage of the
   MusicXML default forte velocity 90, rounded), so playback follows the mark.
 - **FR-005**: The export report's `velocities` item per part MUST change from `dropped` to `changed`, with a detail
