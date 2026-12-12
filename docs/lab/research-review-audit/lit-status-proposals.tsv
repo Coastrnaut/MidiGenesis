@@ -7,3 +7,4 @@ RP-395	pending	Both planted pairs pass the current checker, so the fault is conf
 RP-396	pending	Manifest recomputed, all copies and register-to-record fields compared, 77-work identity sample taken; 14 field mismatches listed	The 10% sample was checked for identity only, not read against the sources for findings and locators; needs an owner exception to the archive ruling, or a narrower acceptance
 RP-402	done	Every tally recomputed: all match the matrix, except that the RP-061 count is its starting value (now 5 counted, 4 direct)	Nothing
 RP-462	pending	All three checks run by hand and pass at the current commit; steps of the release check written as a proposal	A repeatable release check (engineering) with the archive path as input
+RP-650	pending	Register is reproducible, header present, 55 links spot-checked; 98 verdicts and 189 titles are still cut	integrate.py change (no cut text, commit in the header), then a rebuild
