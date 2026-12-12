@@ -56,3 +56,7 @@ MVP = catalogue + brief routes (US1); then export routes with fault injection (U
 ## Phase 7: Convergence
 
 - [x] T013 In src/gui/quick_start_wizard.cpp route through the recovery catalogue only the listed wizard codes and the internal ones (json, schema, stored, save, state, unknown, verify, which get the generic sentences); field issues such as composer.brief.prompt or composer.brief.field keep their own person-facing message, with the code in the tooltip per FR-001/FR-002 (contradicts)
+
+## Follow-up from the converge audit (2026-12-12)
+
+- [X] T014 Show that a refused redirect names the refused action and leaves the song unchanged: `refusedRedirectNamesTheActionAndKeepsTheSong` in `tests/qt/test_cloud_regression.cpp`, a role task on a real song, redirected on the first request or after a read tool (acceptance CX008-0242) - written, not run: run deferred to the final test run
