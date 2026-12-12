@@ -1,131 +1,107 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Opt-in AI provenance mark in SMF and MusicXML exports
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1266-1269-musicxml`
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-1225: An opt-in export setting writes an AI-involvement and provenance mark (models used,
+app version, revision token) into the exported SMF (text or copyright meta event) and MusicXML
+(identification/miscellaneous), and the export report lists it. Owner decision PG-01: opt-in, off by default; songs with
+no model-written part are never marked as AI. Source PG-01; nearest MG-830, MG-101, MG-102, MG-471."
+
+## Clarifications
+
+### Owner decision PG-01 (2026-12-11, via PM)
+
+- Q: Should exports carry an AI provenance mark by default? → A: "Opt-in, off by default (Recommended)": songs with no
+  model-written part are never marked as AI.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A person chooses to label an AI-assisted export (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person has made a song in a MidiGenesis workspace where an assistant role (for example the composer role running on
+Claude) wrote part of it. When the person exports the song as a MIDI file, a MusicXML score or a package, they can turn
+on one export setting, "AI provenance mark". The exported MIDI file then carries one text event on its first
+(conductor) track, and the score carries one identification field, stating that AI took part, which models and roles
+wrote versions of the song, the MidiGenesis version and the revision token of the exported version. The export result
+(and, for a package, the export report) lists the mark that was written, so the person can see exactly what was added.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: it is the whole feature; a clear, voluntary label lets people disclose AI involvement wherever
+the file goes.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: a workspace with one agent composer version recorded with model label "claude-x", exported with
+the setting on and off, then read back; `core.ai_provenance_mark`, `cli.studio_export_ai_provenance`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a song whose history holds one version written by the composer role with model label "claude-x", **When**
+   it is exported as MIDI with the setting on, **Then** the MIDI file's first track holds exactly one text event naming
+   AI involvement, "claude-x" and the exported revision token (not only the export report).
+2. **Given** the same song, **When** it is exported as MusicXML with the setting on, **Then** the score's identification
+   holds the same mark text in one miscellaneous field.
+3. **Given** any song, **When** it is exported with the setting off (the default), **Then** the MIDI and MusicXML bytes
+   equal the export of the same build without this feature (no mark anywhere).
+4. **Given** a song whose history has only versions by the person or the system (no assistant-written version), **When**
+   it is exported with the setting on, **Then** no AI mark is written and the export result says no mark was written
+   because no model-written version exists.
+5. **Given** an exported MIDI file with the mark, **When** MidiGenesis reads it back, **Then** the text event is kept
+   with its exact bytes.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- An assistant version without a recorded model label is named "unknown model" (never guessed).
+- Several assistant versions: the mark lists each distinct model label and role once, sorted.
+- A merge brings in assistant versions from another branch: they count, since the exported music descends from them.
+- The setting with `--format mgproj` or `--format archive` is a usage error (those formats are the workspace itself).
+- The mark holds no prompt, transcript, credential, path or person's name: only role names, model labels, the app
+  version and the revision token.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The studio export MUST offer an opt-in setting (`studio export --ai-provenance`), off by default, valid
+  with `--format mid`, `musicxml` and `package`; with any other format it is refused as a usage error before anything is
+  written.
+- **FR-002**: With the setting on, the mark MUST be written only when the exported revision or any revision it descends
+  from was written by an assistant role; otherwise no mark is written (PG-01: never mark a song as AI without a
+  model-written version).
+- **FR-003**: The mark text MUST state AI involvement and list the distinct model labels, the distinct roles, the
+  MidiGenesis version and the exported revision token, in one fixed documented format.
+- **FR-004**: In a MIDI file the mark MUST be one text meta event (type 0x01) at tick 0 on the first (conductor)
+  track; in a package every MIDI file of the bundle carries it.
+- **FR-005**: In a MusicXML score the mark MUST be one miscellaneous field in the identification block, named
+  `midigenesis-ai-provenance`.
+- **FR-006**: The export result (JSON and manifest) MUST list whether a mark was written and its text; a package's
+  export report MUST list it too.
+- **FR-007**: With the setting off, every exported byte MUST equal the export without this feature.
+- **FR-008**: MidiGenesis's MIDI reader MUST keep the mark event's bytes on read-back.
+- **FR-009**: The export stays offline (no provider contact), deterministic, and the mark derivation reads only stored
+  version records.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **AI provenance mark**: AI involvement flag, sorted model labels, sorted roles, app version, revision token; rendered as
+  one line of text.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: With the setting on, 1 mark event in the MIDI file and 1 mark field in the score for the planted
+  assistant song, both naming "claude-x" and the revision token.
+- **SC-002**: 0 marks for the person-only song with the setting on, and 0 byte differences with the setting off.
+- **SC-003**: The mark text is read back byte-identical from the exported MIDI file.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Owner start: lead brief of 2026-12-12 (group MG-1225, MG-1266..1269); owner decision PG-01 fixes opt-in, off by
+  default.
+- Model labels come from the provider reference recorded with each assistant version (MG-378); roles from its author.
+- The setting is offered on the studio CLI export (the command the MCP and agents use); the Qt window's export dialog
+  is out of scope for this feature and can reuse the same core option later.
+- A text event (0x01) is chosen rather than copyright (0x02) so the person's own copyright notice is never replaced.
+- No provider contact, no spend.
