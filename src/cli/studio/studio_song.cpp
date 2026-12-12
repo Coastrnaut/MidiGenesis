@@ -734,7 +734,7 @@ const char* kCreateParams = R"js({"type": "object", "additionalProperties": fals
     "approve": {"type": "boolean", "description": "--approve: the person's approval of step 5"},
     "resume": {"type": "boolean", "description": "--resume: continue the flow of this brief from its stored step"},
     "abandon_uncertain": {"type": "boolean", "description": "--abandon-uncertain: record an uncertain plan request as abandoned and ask again"},
-    "accept_plan_value": {"type": "array", "minItems": 1, "maxItems": 8, "items": {"type": "string", "minLength": 1, "maxLength": 32}, "description": "--accept-plan-value FIELD (repeatable): take the plan's value for that conflict field (tempo, meter); another name exits 2 (studio.usage.accept_plan_value)"},
+    "accept_plan_value": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "string", "minLength": 1, "maxLength": 32}, "description": "--accept-plan-value FIELD (repeatable): take the plan's value for that conflict field (tempo, meter); another name exits 2 (studio.usage.accept_plan_value)"},
     "fallback": {"type": "string", "minLength": 1, "maxLength": 16, "description": "--fallback offline: the announced built-in plan after a provider failure (another value exits 2)"},
     "provider": {"type": "string", "minLength": 1, "maxLength": 4100, "description": "offline (default), mock:<mock script file> or replay:<session audit file>"},
     "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session label, default studio"},

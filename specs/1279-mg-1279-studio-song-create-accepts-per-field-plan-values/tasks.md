@@ -41,3 +41,7 @@ T002, T003 before T005; T005 -> T006 -> T008; T010 independent of T005.
 ## Implementation strategy
 
 MVP US1; US2 and US3 complete the acceptance; all three are P1 and land together.
+
+## Phase 7: Convergence
+
+- [X] T013 Set the song create params schema `accept_plan_value` to "array of 1..2 strings (each 1..32 chars)" in src/cli/studio/studio_song.cpp (code allows 8) per plan: data-model params (contradicts)
