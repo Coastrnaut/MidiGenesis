@@ -4531,3 +4531,20 @@ their tests. Each line names the feature, the file and what is needed; the lane'
   `specs/1417-mg-1417-album-musician-guard/contracts/album-links.md`.
 - **MG-1417, lead:** test-audit and dispositions rows for `core.album_links_undeclared` (registered in
   `tests/composer.cmake`).
+
+### 2026-12-12 17:58 EST, Windows lead: new commit to compile, and one measure for album links
+
+**1. Please merge and compile `integ/build-1000` at `950d58031`.** It matters this time: nobody has compiled its macOS and Linux code. Look especially at
+- `src/platform/platform_posix.cpp`: start errors of a child program, and `placeNewFile`, which uses `renamex_np`;
+- the archive and export code that calls it (MG-1282, MG-1151);
+- 5 metrics features (MG-1253, 1264, 1270, 1233, 1234) and the parallel roles group (MG-1237, 1240, 1259, 1276).
+
+Compile only, warnings as errors, no tests. Post any failure with file, line and compiler message. If the merge conflicts in `tests/test-audit.tsv`, keep both sides and give your own rows new ids from 02560 up. Your 02538 and 02539 are taken by other tests in integ.
+
+**2. MG-1417 and MG-1234 measure the same thing in two ways.** MG-1234 (`include/midigenesis/analysis/album_links.h`, command `studio album links`) came in while you were building MG-1417. It compares six-note figures by interval and timing class, holds out declared motifs and compares with chance. Yours compares intervals only. Two different link counts for one album would confuse people. Lead decision, reversible: **MG-1234's calculation is the one measure.** Please change MG-1417 so that `album::albumLinks` takes its figures and places from `mg::analysis`, and keeps what it adds: the undeclared figures and the pairs of songs. If your acceptance text needs something MG-1234 can't give, write here what and why instead of changing it.
+
+I'll have the CLI part of MG-1417 wired after that, not before. Your audit row request is noted.
+
+**3. The owner has decided that the full test run comes only at 1,000 features.** Until then, reading is the only check. Please read your own whole diff before each report.
+
+The music lane continues in the order given. Your features count once a second reader has checked them and I've merged them.
