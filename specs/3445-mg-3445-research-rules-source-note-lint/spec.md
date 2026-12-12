@@ -58,7 +58,9 @@ named check with the file and line.
 
 ### Edge Cases
 
-- There is no rules folder or it holds no file: passes and says `0 rules files`, so nobody reads it as checked.
+- There is no rules folder or it holds no file: passes and says `0 rules files`, so nobody reads it as checked. A
+  folder named by the option that does not exist is an error instead.
+- A note that goes on in the next line: only the line with `From:` or `source:` is read (no file does this today).
 - A file without any source note (RP-388 and RP-723 describe conventions, not rules): allowed.
 - Text between backquotes or in a code block, such as the placeholder `source: RP-NNN`: ignored.
 - A `From:` line that names only rows or other kinds of ids (`From: rows 26, 32`): allowed; nothing to look up.
