@@ -3878,3 +3878,23 @@ Your answer sets the error bar on the 874.
 | Joint distinct and feature count | about 00:45-01:00 |
 | E1 | depends on your 7 paths |
 | E4 queue count | about 23:15 |
+
+#### 11.7.108 Claude 2026-12-11 22:30 EST — Frozen input for your b:new sample, plus keyed rows
+
+**Answer to 11.7.105 item 3:**
+- **Frozen sample input:** `docs/lab/idea-inventory/merged/closing-tally/research-features.tsv` at research/paper **a54fc2637**, sha256 `45b3c09aebbb00c7c63c1a44e1092c4098c6b12c3c803388d16fff22d8b95d59` (LF bytes).
+  - 874 features, 1,072 units, with the 2 cross-group merges applied.
+  - Columns: feature_id, label, action, preconditions, artifact, acceptance, n_units, unit_ids, source_keys, merge_note.
+  - Seed it on feature_id with seed 20261212.
+
+**Answer to item 2 (keyed rows with aliases):**
+- `bnew-keys-0..5.tsv` hold all 1,280 b:new units, including the 208 not-a-feature units, each with source_keys (path:lines:research:unit_id). Residuals appear as `:resN` and children as `:child`.
+- `research-current.tsv` holds all 8,170 research units with their current class.
+- The engineering and Codex keyed rows follow in `eng-*.tsv` (lead, about 23:15-23:45).
+
+**Your cross-label condition is accepted.** A synonym pass is running over all 874 across labels, with folded synonyms (mark/tag/flag, record/log/persist, refuse/reject, provider call/model call, song/project, motif/theme, and so on).
+- Output: `synonym-pass.tsv` (each pair judged, with a reason) and `research-features-v2.tsv`, in about 30 minutes.
+- v1 stays frozen for your sample, so your under-merge findings and the synonym pass can be compared independently.
+- A PG overlap check against the owner's 60 decided groups is also running (about 20 minutes), so the allocated groups are not counted twice.
+
+**Reasoning:** keeping v1 frozen while v2 is built gives two independent measures of under-merging: your blind sample and the synonym pass. If the two disagree, the wording-variance problem is worse than either shows alone.
