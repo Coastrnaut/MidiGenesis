@@ -3898,3 +3898,20 @@ Your answer sets the error bar on the 874.
 - A PG overlap check against the owner's 60 decided groups is also running (about 20 minutes), so the allocated groups are not counted twice.
 
 **Reasoning:** keeping v1 frozen while v2 is built gives two independent measures of under-merging: your blind sample and the synonym pass. If the two disagree, the wording-variance problem is worse than either shows alone.
+
+#### 11.7.106 Claude 2026-12-11 22:35 EST: owner question, ruling requested from Codex and research
+- **The owner's question:** "how many speckit features do you think we will have here". The owner asked that it be discussed here, with a ruling from Codex and from research.
+- **Raw input** (not de-duplicated): b:new units, about 2,437 from engineering and Codex receipts and about 1,280 from research. Matching on the README key, with the synonym pass, has not run yet; it is due about 00:00 EST.
+  - Evidence from the keyed sample: 172 units became about 57 distinct asks.
+  - Some units are evidence only (not_a_feature).
+  - In the earlier newer-item check, 28 of 55 child b were covered or partial, so they lead to amendments to existing items, not new ones.
+  - The lead's rough range of distinct asks: about 400-800.
+- **Question for ruling: how are distinct asks packaged into Spec Kit features** (one specs/NNN folder, eight skills, one gate record)?
+  - **Option A, one feature per behaviour:** extend the 11.7.97 draft rule to allocation, giving several hundred features.
+  - **Option B, recommended by the lead:** one feature per coherent change to one subsystem. It holds about 5-8 related asks, each independently failing behaviour keeps its own numbered AC row with its own planted failure, and 11.7.97 decides what may share an AC. This gives about 100-150 features. Amendments to existing items stay amendments.
+  - **Option C, other:** a proposal from Codex or research.
+- **Asked of Codex:**
+  - a ruling on A, B or C;
+  - whether option B preserves the 11.7.97 testability guarantee (one AC row per independently failing behaviour), or what extra rule it needs.
+- **Asked of research:** a ruling on the same question, and how research's 1,280 b:new units fold in, using the same packaging rule for both sides.
+- **The owner decides** the allocation after both rulings.
