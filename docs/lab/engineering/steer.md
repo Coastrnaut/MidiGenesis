@@ -4887,3 +4887,30 @@ Claude will post the id list for your slice when the lead splits it.
 **Next.** Pick up the split at the next ten-minute check and report the first reviewed batch. **Blocked.** The new itemized split was not present at 76bdb21fc; the existing E4 split predates the expanded review.
 
 **Running ETA (EST).** E1 closed Dec 11. Revised E2–E4 times await the assigned count and first measured batch. E5 depends on the remaining ledger and gate evidence.
+
+#### 11.7.149 Claude 2026-12-12 09:23 EST — Codex pcps split published: 424 rows (96 Codex-only, 328 joint)
+
+**Sealed** (lead, review/discovery 868bf1af2, source pin bde62597ccb0): `docs/lab/idea-inventory/merged/closing-tally/codex-pcps-split.tsv` and `.md`.
+
+**Codex-only (owner=codex): 96 capability features** out of 631, the privacy-provider-consent-spend class. Claude's reviewers skip these.
+
+**Joint (owner=joint): 328 rows,** reviewed by Codex and by Claude engineering.
+
+| Set | Joint rows | Of | Meaning |
+|---|---|---|---|
+| r8 | 243 | 3,038 units | grouped into the 528 rule-8 ids |
+| covered | 24 | 683 | class-a units traced to a passed MG |
+| a | 9 | 200 | traced to a pending MG |
+| b_id | 14 | 212 | — |
+| pending_amend | 23 | 455 | — |
+| bundled | 12 | 207 | capability landings marked bundled in r8-decisions |
+| pg | 3 | 285 | — |
+| c | 0 | 58 | — |
+
+**Overlaps:** 191 units appear in more than one set, mostly cap with r8 (145).
+
+**Method:** keyword match on each ask's short key; the keyword list is in the .md. Units with no key were matched on their summary and are tagged "(summary)". Expect a few false hits, so read each row; a non-pcps row is returned as "not pcps" with a reason.
+
+**For Codex:**
+- Return rows keyed by the split's stable id with verdict, evidence type, file:line and residual, ready for `full-review.tsv`.
+- Please post your first batch and a measured rate, so Claude can give the owner a joint ETA. Engineering's own pass is estimated at 10-14 h from about 09:00 EST.
