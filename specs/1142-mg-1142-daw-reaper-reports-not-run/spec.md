@@ -70,7 +70,7 @@ A test author registers a repository check that may legitimately skip. The regis
 the driver passes that exit code through instead of turning it into a failure, and a governance check proves both DAW
 registrations carry it (D2, D3).
 
-**Independent Test**: `governance.r8_repo_check_skip` passes: a planted check exiting 77 is Not Run through the driver,
+**Independent Test**: `governance.repo_check_skip` passes: a planted check exiting 77 is Not Run through the driver,
 exit 1 fails, exit 0 passes; both DAW registrations have skip code 77 and their pass expression; a planted
 registration without the skip code is rejected.
 
@@ -107,7 +107,7 @@ registration without the skip code is rejected.
   keep failing for any other non-zero exit.
 - **FR-006**: The repository-check registration MUST accept an optional skip return code that sets the CTest skip
   property; both DAW registrations MUST use 77 and keep their pass expression.
-- **FR-007**: A governance test `governance.r8_repo_check_skip` MUST prove FR-005 and FR-006 with planted cases (exit
+- **FR-007**: A governance test `governance.repo_check_skip` MUST prove FR-005 and FR-006 with planted cases (exit
   77 Not Run, exit 1 fails, exit 0 passes; registrations carry 77; a planted registration without it is rejected) and,
   when the evidence folders are absent on the machine, that CTest reports both DAW tests as Not Run (D5).
 - **FR-008**: The planted self-tests of both checks MUST cover the NOT RUN paths (missing root for both, all-pending

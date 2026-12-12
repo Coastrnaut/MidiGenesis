@@ -80,7 +80,8 @@ beside the target as before.
 - **FR-003**: When the temporary folder beside the target stays within the limit, the export MUST behave exactly as
   today (same location, same archive bytes apart from the values that are random or time-based today).
 - **FR-004**: The partial archive file and the final archive stay beside the target (the final rename never crosses
-  volumes); every temporary file is removed on success and on failure.
+  volumes); on Windows, when the usual partial name would reach the 259-character limit, the partial takes a short
+  name in the same folder. Every temporary file is removed on success and on failure.
 - **FR-005**: An export that still cannot complete MUST fail with the same error code on the client and the CLI.
 - **FR-006**: A test MUST create a target folder of at least 200 characters on Windows and prove the export (with
   renders and an asset) and its read-back succeed and leave no temporary files: `test_workspace_archive`

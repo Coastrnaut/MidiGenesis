@@ -12,6 +12,9 @@
 // A minus B held-out link rate over chance (album seed mean, related-by-construction albums left out), exact Wilcoxon
 // (sign test under the fallback), Hodges-Lehmann shift, MDE; secondaries B-C, A-C, A-B.contour. Every constant below
 // is the one source (B1); the deviations keep the old text.
+//
+// MG-1136 (research rulings section 46): a summary mean over an arm with no values is written as null, never 0, and
+// listed in secondary.no_source with n 0 (e31_summary.h); a non-empty mean keeps its old bytes.
 #include "canonjson.h"
 #include "entry.h"
 #include "pyjson.h"

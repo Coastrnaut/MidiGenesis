@@ -6,7 +6,7 @@
 //   C5. every relation fails (values all 0.0): 0.0, not null, not listed (a real zero stays distinct from no source).
 //   B.  byte identity: for non-empty inputs the canonical bytes equal those of Json(mean(values)); with nothing empty
 //       the secondary object gets no no_source key, so its bytes are unchanged.
-// The analysis-level case (every A `auto log` refused) is E31-M1136-2 in tests/r6/e31/test_e31.cpp. Synthetic numbers only.
+// The analysis-level case (every A `auto log` refused) is E31-M1136-2 in the E31 research test (test_e31.cpp). Synthetic numbers only.
 // Prints "e31_empty_arm: OK" when every check passes; exit 1 otherwise.
 #include "canonjson.h"
 #include "entries/e31_summary.h"

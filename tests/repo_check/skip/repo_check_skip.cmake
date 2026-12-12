@@ -1,4 +1,4 @@
-# MG-1142 (crosswalk T24, research acceptance b81 section 3): CTest governance.r8_repo_check_skip. A repository check
+# MG-1142 (crosswalk T24, research acceptance b81 section 3): CTest governance.repo_check_skip. A repository check
 # that has no evidence on this machine must be a visible skip (CTest Not Run), never a pass.
 #   D3 driver pass-through: a hand-written CTest folder (no configure step) runs cmake/RepoCheckDriver.cmake three times
 #      on the real mg_repo_check: a missing REAPER root (exit 77) must be Skipped, an empty root (exit 1) Failed, the
