@@ -133,6 +133,42 @@ Melody metrics (MG-617) read the whole melody: every Lead-role track merged (top
 no Lead-role track, every non-bass track that plays a theme, or as a last resort the highest track. `analyze` reports
 the choice as `melodySource` and says "no Lead-role track" when there is none.
 
+## Themes in another meter (MG-1400)
+
+`THEME HOOK { METER 4/4; MOTIF C5 D5 E5 F5; RHYTHM 1/4 1/4 1/4 1/4 }` says that the theme is written in 4/4. In a 3/4
+section each written bar is regrouped into one 3/4 bar, here 1/4 1/4 1/8 1/8, so the theme starts on beat 1 in every
+statement. Without `METER` the theme keeps its durations and runs across the bar lines, as before.
+
+## Genre (MG-1396)
+
+`GENRE POP` at the top level says which genre the plan is meant to be; use an id from `midigenesis presets`. An unknown
+id is `mgl.sem.unknown_genre`. The statement changes no note. A project saved by `mgl compile --project` keeps it, and
+`midigenesis analyze song.mgproj --brief brief.json` reports the stated genre, the genre the brief asks for and whether
+they match. `GENRE` is not a reserved word.
+
+## Pressure and MPE (MG-1393)
+
+In a PATCH, `PRESSURE 80 AT BAR 2` writes one channel pressure event (how hard the keys of the channel are held) and
+`PRESSURE E4 60 AT BAR 2` one poly pressure event for that key only. Values are 0..127. `PRESSURE` is not a reserved
+word.
+
+In an MPE part (MIDI Polyphonic Expression) each sounding note has its own channel. Announce the zone on channel 1 with
+the three controllers below (`CC 6` is the number of voices), then write one track per voice on channels 2, 3 and so on:
+
+```text
+MGL 1
+SECTION A 2 BARS
+TRACK ZONE { CHANNEL 1 }
+TRACK VOICE_1 { CHANNEL 2; PROGRAM 89 }
+TRACK VOICE_2 { CHANNEL 3; PROGRAM 89 }
+PATCH TRACK ZONE BAR 1 { CC 101 = 0 AT BAR 1; CC 100 = 6 AT BAR 1; CC 6 = 2 AT BAR 1 }
+PATCH TRACK VOICE_1 BARS 1..2 { NOTE C4 AT BAR 1 LENGTH 2/1; PRESSURE 40 AT BAR 1; PRESSURE 90 AT BAR 2; BEND 300 AT BAR 2 }
+PATCH TRACK VOICE_2 BARS 1..2 { NOTE E4 AT BAR 1 LENGTH 2/1; PRESSURE 20 AT BAR 1; CC 74 = 100 AT BAR 2; BEND -300 AT BAR 2 }
+```
+
+`midigenesis analyze` counts these events and lists each MPE zone under `expression`. A song without them has no such
+entry.
+
 ## Engine parameters (MG-621)
 
 - Whole-number parameters (`length`, `unit_bars`, `phrase_bars`, `chord_snap`, `span` and others) refuse fractions:

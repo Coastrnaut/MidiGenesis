@@ -546,6 +546,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                     const auto& th = doc.themes[ti];
                     if (th.name == theme && th.development && *th.development != "none") { development = &*th.development; themeIndex = ti; }
                 }
+            const auto meterBars = themeBars(doc, theme, tl, sec.startBar, sec.bars);  // MG-1400: a theme written in another meter
             for (Tick pos = s0, statement = 0; pos < s1; ++statement) {
                 int folded = 0;
                 const std::vector<ThemeItem> developed =
@@ -559,7 +560,9 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                          "/themes/" + std::to_string(themeIndex) + "/development", doc.themes[themeIndex].loc);
                     ds.back().severity = Severity::Warning;
                 }
-                for (const auto& [pitch, len] : development ? developed : items) {
+                const std::vector<ThemeItem>& played = development ? developed : items;
+                const std::vector<ThemeItem> regrouped = meterBars ? regroupBars(played, *meterBars, pos) : std::vector<ThemeItem>{};
+                for (const auto& [pitch, len] : meterBars ? regrouped : played) {
                     if (pos >= s1) break;
                     if (pitch) {
                         Note n;

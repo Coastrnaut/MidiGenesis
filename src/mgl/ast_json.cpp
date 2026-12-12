@@ -466,7 +466,7 @@ public:
             for (std::size_t i = 0; i < a->size() && !sink_.full(); ++i) {
                 const std::string p = at("/themes", i);
                 const Json& e = (*a)[i];
-                if (!object(e, p, "theme", {"development", "from", "intervals", "motif", "name", "rhythm", "transforms"}, {"name"})) continue;
+                if (!object(e, p, "theme", {"development", "from", "intervals", "meter", "motif", "name", "rhythm", "transforms"}, {"name"})) continue;
                 ThemeStmt t;
                 if (auto v = identifier(e, "name", p)) t.name = *v;
                 t.from = identifier(e, "from", p);
@@ -497,6 +497,12 @@ public:
                 }
                 t.intervals = intervals(e, p);
                 t.transforms = transforms(e, p);
+                if (const Json* tm = field(e, "meter", p); tm && object(*tm, at(p, "meter"), "theme meter", {"denominator", "numerator"}, {"denominator", "numerator"})) {
+                    MeterStmt meter;  // MG-1400
+                    if (auto v = integer(*tm, "numerator", at(p, "meter"))) meter.numerator = *v;
+                    if (auto v = integer(*tm, "denominator", at(p, "meter"))) meter.denominator = *v;
+                    t.meter = meter;
+                }
                 d.themes.push_back(std::move(t));
             }
         }
@@ -832,6 +838,12 @@ Json toJson(const Document& d) {
                 e["intervals"] = Json(std::move(iv));
             }
             if (!t.transforms.empty()) e["transforms"] = transformsJson(t.transforms);
+            if (t.meter) {
+                JsonObject tm;
+                tm["numerator"] = Json(t.meter->numerator);
+                tm["denominator"] = Json(t.meter->denominator);
+                e["meter"] = Json(std::move(tm));
+            }
             a.emplace_back(std::move(e));
         }
         o["themes"] = Json(std::move(a));

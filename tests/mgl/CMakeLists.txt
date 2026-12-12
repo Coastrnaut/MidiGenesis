@@ -128,6 +128,12 @@ target_link_libraries(mgl_pressure_check PRIVATE mg_core)
 mg_apply_flags(mgl_pressure_check)
 add_test(NAME backlog.cap_0103.ac01_express_pressure_mpe_mgl COMMAND mg_core_tests mgl_pressure_check)
 set_tests_properties(backlog.cap_0103.ac01_express_pressure_mpe_mgl PROPERTIES PASS_REGULAR_EXPRESSION "mgl_pressure_check: OK")
+# MG-1400: a theme written in 4/4 (THEME item METER) fits the bars of a 3/4 section.
+mg_test_program(mg_core_tests mgl_theme_meter_check core_standalone/mgl_theme_meter_check.cpp)
+target_link_libraries(mgl_theme_meter_check PRIVATE mg_core)
+mg_apply_flags(mgl_theme_meter_check)
+add_test(NAME mgl.theme.remeter_3_4 COMMAND mg_core_tests mgl_theme_meter_check)
+set_tests_properties(mgl.theme.remeter_3_4 PROPERTIES PASS_REGULAR_EXPRESSION "mgl_theme_meter_check: OK")
 # C++ bundle oracle since MG-861 (R6-286).
 add_test(NAME oracle.cli_bundle COMMAND mg_oracle_bundle "${MG_CLI_OUT}/Composition_cli")
 set_tests_properties(oracle.cli_bundle PROPERTIES FIXTURES_REQUIRED cli_bundle)

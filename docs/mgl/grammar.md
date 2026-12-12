@@ -165,6 +165,7 @@ theme     = "THEME" name [ "FROM" name ] "{" titem { ";" titem } [";"] "}" ;
 titem     = "MOTIF" ( pitch | "R" ) { pitch | "R" }
           | "INTERVALS" pitch ( Integer | "R" ) { Integer | "R" }
           | "RHYTHM" duration { duration }
+          | "METER" N/D
           | "DEVELOPMENT" ( NONE | SEQUENTIAL | INVERSION | RETROGRADE | RETROGRADE_INVERSION
                           | AUGMENTATION | DIMINUTION | FRAGMENTATION )
           | "TRANSFORM" transform ;
@@ -176,7 +177,12 @@ ratio     = Integer | Fraction (positive, no dots or tuplets) ;
 `MOTIF` lists pitches (`R` is a rest); `INTERVALS` gives a start pitch and semitone steps from the previous
 sounding pitch (-127..127, `R` is a rest). `RHYTHM` gives one duration per motif item. `FROM` derives a theme from
 another; `TRANSFORM` is repeatable and applied in order. `DEVELOPMENT` develops every second statement of the theme
-when a track plays it. `MOTIF`, `INTERVALS`, `RHYTHM` and `DEVELOPMENT` may appear once each.
+when a track plays it. `MOTIF`, `INTERVALS`, `RHYTHM`, `METER` and `DEVELOPMENT` may appear once each.
+
+`METER` says which meter the theme is written in; a theme made with `FROM` takes it over. Where a track plays the theme
+in bars of another length, each written bar becomes one bar of the section: its first item falls on beat 1 and no note
+crosses the bar line. A bar that is too long loses time at its longest notes, the last of equal ones first; a bar that
+is too short holds its last item. Without `METER` the durations are used as written.
 
 ## PHRASE
 
@@ -195,6 +201,7 @@ SECTION A 8 BARS
 THEME MAIN { MOTIF D5 F5 R A5 G5; RHYTHM 1/4 1/8 1/8 1/4 1/4; DEVELOPMENT SEQUENTIAL }
 THEME CELL { INTERVALS D5 3 R -4 2; RHYTHM 1/8 1/8 1/8 1/8 1/8 }
 THEME VAR FROM MAIN { TRANSFORM TRANSPOSE -2; TRANSFORM INVERT D5; TRANSFORM AUGMENT 3/2; TRANSFORM FRAGMENT 1..3 }
+THEME WALTZ { METER 3/4; MOTIF A4 C5 E5; RHYTHM 1/4 1/4 1/4 }
 THEME BACK FROM CELL { TRANSFORM RETROGRADE; TRANSFORM DIMINISH 2 }
 PHRASE LINE { MAIN; REST 1/4; CELL TRANSPOSE 5 RETROGRADE; VAR; BACK }
 TRACK LEAD { ROLE LEAD; THEME MAIN }
@@ -311,7 +318,7 @@ All 53 reserved keywords, with where each is used.
 | `KEY` | statement |
 | `LENGTH` | PATCH NOTE duration |
 | `LOCK` | HARMONY item |
-| `METER` | statement |
+| `METER` | statement, THEME item |
 | `MGL` | header |
 | `MODULATE` | HARMONY item |
 | `MOTIF` | THEME item |

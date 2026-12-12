@@ -81,6 +81,7 @@ std::vector<ConstructInfo> build() {
     v.push_back(c("theme.intervals", K::Field, "/themes/*/intervals/start", "INTERVALS D5 2 -1", "Interval motif: start pitch, then signed semitone steps from the previous sounding pitch.", R::Compiled, "MG-153"));
     v.push_back(c("theme.interval_step", K::Field, "/themes/*/intervals/steps/*", "INTERVALS D5 2 -1", "Signed step -127..127 relative to the previous sounding pitch.", R::Compiled, "MG-153"));
     v.push_back(c("theme.interval_rest", K::Value, "/themes/*/intervals/steps/*=r", "INTERVALS D5 2 R -1", "A rest inside an interval motif (the next step is relative to the last sounding pitch).", R::Compiled, "MG-153"));
+    v.push_back(c("theme.meter", K::Field, "/themes/*/meter", "METER 4/4", "The meter the theme is written in; where the section has other bars, each written bar is regrouped into one bar.", R::Compiled, "MG-1400"));
     v.push_back(c("transform.semitones", K::Field, "/themes/*/transforms/*/semitones", "TRANSFORM TRANSPOSE 5", "Transposition amount in semitones.", R::Compiled, "MG-153"));
     v.push_back(c("transform.axis", K::Field, "/themes/*/transforms/*/axis", "TRANSFORM INVERT F#4", "Mirror pitch of an inversion.", R::Compiled, "MG-153"));
     v.push_back(c("transform.factor", K::Field, "/themes/*/transforms/*/factor", "TRANSFORM AUGMENT 3/2", "Positive rational duration factor of augmentation or diminution.", R::Compiled, "MG-153"));

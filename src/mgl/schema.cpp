@@ -85,7 +85,8 @@ Json buildSchema() {
                             {"rhythm", arrayOf(refObj("duration"), true)},
                             {"development", enumOf({"none", "sequential", "inversion", "retrograde", "retrograde_inversion", "augmentation",
                                                     "diminution", "fragmentation"})},
-                            {"intervals", refObj("intervals")}, {"transforms", arrayOf(refObj("transform"), true)}},
+                            {"intervals", refObj("intervals")}, {"transforms", arrayOf(refObj("transform"), true)},
+                            {"meter", closed({{"numerator", refObj("int32")}, {"denominator", refObj("int32")}}, {"denominator", "numerator"})}},
                            {"name"});
     defs["phraseItem"] = obj({{"oneOf", arr({closed({{"ref", refObj("identifier")}, {"transforms", arrayOf(refObj("transform"), true)}}, {"ref"}),
                                              closed({{"rest", refObj("duration")}}, {"rest"})})}});

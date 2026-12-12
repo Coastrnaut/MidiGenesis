@@ -342,7 +342,7 @@ private:
         }
         if (cls == "Decimal") return kw == "TEMPO" ? pick<std::string>({"88.5", "101.5"}) : kw == "=" ? pick<std::string>({"0.5", "0.25"}) : pick<std::string>({"0.2", "0.4", "0.6", "0.8"});
         if (cls == "Fraction") {
-            if (prod == "meter") return pick<std::string>({"4/4", "3/4", "6/8", "7/8"});
+            if (prod == "meter" || kw == "METER") return pick<std::string>({"4/4", "3/4", "6/8", "7/8"});
             if (prod == "beat") return pick<std::string>({"3/2", "5/2"});
             if (prod == "ratio") return pick<std::string>({"3/2", "1/2"});
             return pick<std::string>({"1/4", "1/8", "1/2", "1/16", "1/8."});
@@ -456,7 +456,10 @@ private:
                     if (b >= n.kids.size()) continue;
                     const Mark m = mark();
                     alts_.push_back(n.altIds[b]);
-                    if (expandNode(n.kids[b], p, depth, required, ownerScope, false)) return true;
+                    // An alternative that is one production (theme_item -> theme_meter) counts its limits in the same block.
+                    const Node& kid = n.kids[b];
+                    const bool production = kid.kind == Node::Kind::Term && !kid.quote && !tokenClasses().count(kid.text);
+                    if (production ? expandProd(kid.text, depth + 1, required, ownerScope) : expandNode(kid, p, depth, required, ownerScope, false)) return true;
                     rollback(m);
                 }
                 return false;
@@ -465,7 +468,8 @@ private:
         return false;
     }
 
-    bool expandProd(const std::string& name, int depth, bool required) {
+    bool expandProd(const std::string& name, int depth, bool required) { return expandProd(name, depth, required, scopes_.size() - 1); }
+    bool expandProd(const std::string& name, int depth, bool required, std::size_t owner) {
         auto pit = g_.byName.find(name);
         if (pit == g_.byName.end() || g_.badRhs.count(name)) return false;
         const GrammarProduction& p = *pit->second;
@@ -476,7 +480,6 @@ private:
             prods_.push_back(name);
             return true;
         }
-        const std::size_t owner = scopes_.size() - 1;
         const bool opens = g_.opensScope.at(name);
         if (opens) scopes_.emplace_back();
         const Mark m = mark();
