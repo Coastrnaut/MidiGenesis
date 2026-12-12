@@ -18,6 +18,18 @@ is the audio-thumbnailing fitness of Muller, Grosche and Jiang 2011/2013 (score 
 repetitions, combined by their harmonic mean). Both sources are recorded in
 `docs/lab/engineering/rounds/round6/style-bands-sources.json` (no registry metric computes SI).
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run: each answer is the recommended reversible default (no blocking questions), recorded as a lead-reviewable decision.
+
+- Q: Should SI be one metric with three parts or three separate metrics? → A: Three metrics (short, mid, long), because a registry metric carries one value; FR-001.
+- Q: What time scales in bars replace the published second-based windows? → A: Short 2-4 bars, mid 5-8 bars, long 9-16 bars (about 2 s per bar maps 3-8 s, 8-15 s and 15 s+); Edge Cases.
+- Q: When does a candidate block count as a repetition of the segment? → A: When its mean diagonal similarity is at least 0.75, accepted greedily by similarity without overlaps; FR-004.
+- Q: What bounds the cost on very long songs? → A: Only the first 256 bars are analysed and the explanation says so when the cap applies; Edge Cases.
+- Q: Which category do the metrics belong to? → A: Longform (song structure), family `literature`; FR-001.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a person or agent reading the metric vector through `evaluate.metrics`, and a researcher comparing the
