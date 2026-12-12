@@ -114,7 +114,9 @@ In-flight reservation: RC1 step 0 reserved about 0.78 USD per cell against a lar
 
 Provider-billed USD of RP-031 stages 1 and 2, `claude-opus-5-5`, effort medium, 30 tuning briefs. Attempted and valid
 cells are kept apart: "per attempted" is what one try costs, "per valid" is the same total divided by the valid results
-only. Full table with medians and ranges: [v2/rp031-report.md](v2/rp031-report.md) section 7. No RC1 outcome is pooled
+only. Full table with medians and ranges: [v2/rp031-report.md](v2/rp031-report.md) section 7. The largest arm A cell over
+all 30 briefs is 0.191884, above the stage 1 maximum of 0.164776 used in the tables above, so the 0.60 planning price
+for W is about 3.1 times the measured maximum, not 3.6 times. No RC1 outcome is pooled
 with a new study or used as confirmatory evidence. The planning prices above are unchanged.
 
 | RC1 unit | total USD | attempted | valid | failed | refused | per attempted | per valid |
@@ -136,7 +138,8 @@ An analogue is a nearest cost, not a measure of the study's own cell.
 | CS-4 | LLM-written base plan | 0.118911 / 0.274409 (arm A); 0.068644 / 0.349038 (arm D, no repair) | analogue |
 | CS-4 | plan variant of a base | - | no RC1 measure; grammar plans cost 0 |
 | CS-5 | first plan without repair | 0.068644 / 0.349038 (arm D) | analogue |
-| CS-5 | located repair, generic repair, best of 2 | - | no RC1 measure: no arm sent a repair on its own |
+| CS-5 | one repair request | 0.058804 per request sent (1.587716 / 27, arm A second requests) | analogue: the route's own repair, inside an arm A cell; no valid count of its own |
+| CS-5 | located against generic repair; best of 2 | - | no RC1 measure: RC1 had no such arms |
 | CS-6 | interactive tools | 0.101187 / none (arm B) | attempted cost only; no arm B cell was valid |
 | CS-6 | no tools; supplied facts | - | no RC1 measure for a fault-locating unit |
 | CS-7 | coordinated roles | 0.565138 / 0.605505 (arm C) | measured on the `aisong` route, no matched budget |
