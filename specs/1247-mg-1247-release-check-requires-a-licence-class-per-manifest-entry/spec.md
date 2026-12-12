@@ -10,6 +10,17 @@
 requires a licence class on every release-manifest entry (code/MIT, model output/provider terms, SoundFont
 render/SoundFont licence) and the README lists the classes. Nearest: MG-955 (pass); MG-299, MG-353.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run (lead standing rule): each question resolved with the recommended default.
+
+- Q: Should the retained Python oracle (`evidence.py release`) also write licence classes? → A: No. evidence.py is the pinned "old side" (MG-915/MG-1083c3); the licence map, the README section and the licence defects are declared C++-only differences, and the equivalence harness (`evidence.r7_release`) strips exactly those before comparing.
+- Q: Which assembled release do the planted check cases copy? → A: The `mg_evidence`-assembled release (it carries the map); both tools check the same copy, and the intact copy verifies on both.
+- Q: Where are the class names and terms defined? → A: One table in tools/evidence (code_mit: "MIT licence of the MidiGenesis repository (LICENSE)"; model_output: "the model provider's terms of use for generated output"; soundfont_render: "the licence of the SoundFont used for the render"), used by assemble, the README writer and the check.
+- Q: How does the check read the README section? → A: It reads the release's README.md and requires one line per class that contains the class name in backticks under the "## Licence classes" heading; a missing README or heading reports `licence_readme` for every class.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every released file states its licence class (Priority: P1)
