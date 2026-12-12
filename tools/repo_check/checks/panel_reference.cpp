@@ -4,7 +4,7 @@
 // the planted cases below.
 //   mg_repo_check panel-reference [--root DIR] [--write] [--self-test] [--plant DIR]
 // The MG-584 catalogue resources/ux/ia-catalogue.json is the single source. Every item of kind
-// page, area, dock, tab, panel or dialog gets exactly one entry in docs/lab/engineering/rounds/round4/panel-reference.md
+// page, area, dock, tab, panel or dialog gets exactly one entry in tests/resources/generated/engineering/rounds/round4/panel-reference.md
 // with an explicit anchor "ref-" + the id lower-cased with every run of characters outside a-z and 0-9 replaced by "-".
 // Default: check the committed reference (compared byte for byte with a fresh render). --write renders it first
 // (refused while the catalogue has input defects). Defect classes: undocumented, extra, duplicate_anchor, field, stale,
@@ -25,7 +25,7 @@ namespace {
 using py::Value;
 
 constexpr const char* kCatalogue = "resources/ux/ia-catalogue.json";
-constexpr const char* kReference = "docs/lab/engineering/rounds/round4/panel-reference.md";
+constexpr const char* kReference = "tests/resources/generated/engineering/rounds/round4/panel-reference.md";
 
 const std::vector<std::string> kKinds = {"page", "area", "dock", "tab", "panel", "dialog"};
 const std::map<std::string, std::string> kKindWords = {{"page", "page"},
@@ -284,7 +284,7 @@ std::string render(const Catalogue& cat) {
         "One entry for every page, window area, panel (dock or dock tab) and window of the studio: what it does, when",
         "you need it, where it lives on the Studio tab pages and in the Panels tab, and its keys. \"Today\" is the state",
         "the catalogue records; \"Moved by\" names the Round 4 feature that places it. Design:",
-        "[information-architecture.md](ux/information-architecture.md).", "", "## Studio pages", "",
+        "[information-architecture.md](../../../../../../docs/lab/engineering/rounds/round4/ux/information-architecture.md).", "", "## Studio pages", "",
         "| Page | Key | Purpose |", "|---|---|---|"};
     for (const auto& p : cat.pages) out.push_back("| " + esc(p["name"]) + " | " + esc(p["key"]) + " | " + esc(p["purpose"]) + " |");
     for (const char* l : {"", "## Panels tab", "", "Every panel has one anchor group in the Panels tab.", "",

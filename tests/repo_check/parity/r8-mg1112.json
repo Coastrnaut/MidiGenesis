@@ -1,0 +1,16 @@
+{
+  "batch": "R8-MG1112",
+  "mg": "MG-1112",
+  "note": "new Round 8 check generated-out-of-docs (F43-A), no old tool replaced",
+  "checks": [
+    {
+      "check": "generated-out-of-docs",
+      "tests": [
+        "governance.r8_generated_out_of_docs",
+        "governance.r8_generated_out_of_docs_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    }
+  ]
+}

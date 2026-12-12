@@ -45,6 +45,7 @@ struct RoleToolPolicy {
     ToolLoopRunner runner;                        // null: ai::runToolLoop in memory
     std::string loopLabel = "in memory (not durable)";  // run-log wording of where turns are recorded
     std::shared_ptr<std::atomic<bool>> cancelled;  // set by the session's cancel; refuses further turns
+    ContentScope contentScope = ContentScope::LiteralNotes;  // MG-1227: statistics_only withholds note-event tools
     // True when `role` may use tools under this policy (enabled, not switched off, has a session set).
     bool allows(std::string_view role) const;
     int turns() const;
@@ -93,6 +94,11 @@ private:
 // role's kind (inspect first; generation/planning: draft with the domain tools, check the draft and fix every issue,
 // stage with the propose tool, then answer; analysis: measure before claiming, check the answer). Compact and free of
 // path- or secret-like text.
-std::string roleToolGuidance(std::string_view role, const std::vector<std::string>& providerToolNames);
+// MG-1227: under StatisticsOnly it also says what the tools leave out and, when no propose tool is offered, that the
+// change is described in the answer instead.
+std::string roleToolGuidance(std::string_view role, const std::vector<std::string>& providerToolNames,
+                             ContentScope scope = ContentScope::LiteralNotes);
+// The sentence of that scope for a role's system prompt. `canPropose`: a propose tool is offered.
+std::string statisticsOnlyGuidance(bool canPropose, bool proposes);
 
 }  // namespace mg::orch

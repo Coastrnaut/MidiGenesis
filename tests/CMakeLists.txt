@@ -66,6 +66,14 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/ai/multikey/multikey.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/ai/boundary/boundary.cmake")
 # MG-1155: provider capability fingerprint.
 include("${CMAKE_CURRENT_SOURCE_DIR}/ai/capability/capability.cmake")
+# MG-1227: statistics-only content scope for role tools.
+include("${CMAKE_CURRENT_SOURCE_DIR}/ai/scope/scope.cmake")
+# MG-1228: provider call identity records.
+include("${CMAKE_CURRENT_SOURCE_DIR}/ai/identity/identity.cmake")
+# MG-1254: optional grammar-constrained MGL decoding.
+include("${CMAKE_CURRENT_SOURCE_DIR}/ai/grammar/grammar.cmake")
+# MG-1235: album shared-bible arm.
+include("${CMAKE_CURRENT_SOURCE_DIR}/ai/album/album.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/keys/keys.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/roles/roles.cmake")  # MG-688
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/critique/critique.cmake")  # MG-731

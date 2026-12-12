@@ -187,11 +187,6 @@ private:
 // "no network or process module imported" assertions without importing the file.
 std::set<std::string> pythonImports(const std::string& source);
 
-// Runs the entry's residual Python file (python -I tests/r6/eNN/residual_eNN.py) and records one check; its output is
-// passed through.
-void residualStep(Checks& c, const Args& args, const std::string& entryFolder, const std::string& id,
-                  const std::vector<std::pair<std::string, std::string>>& env = {});
-
 }  // namespace he
 
 namespace he {

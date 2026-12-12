@@ -1,6 +1,6 @@
 # MG-529 Accessible naming: research note
 
-Round 3 research note. Access date for every source: 2026-11-30. Related: [keyboard.md](../ux/keyboard.md), [inventory.md](../ux/inventory.md).
+Round 3 research note. Access date for every source: 2026-11-30. Related: [keyboard.md](../ux/keyboard.md), [inventory.md](../../../../../../tests/resources/generated/engineering/rounds/round3/ux/inventory.md).
 
 ## Scope and non-goals
 

@@ -31,6 +31,9 @@ struct ProviderCapabilities {
     bool requiresCredential = false;
     bool requiresConsent = false;
     int maxOutputTokens = 0;         // 0 = unknown / not applicable
+    // MG-1254: the backend can restrict decoding to an attached grammar. No shipped factory sets it (mock backends only
+    // until a real server's grammar format is verified).
+    bool grammarConstrained = false;
 };
 ProviderCapabilities offlineCapabilities();
 ProviderCapabilities localCompatibleCapabilities(bool remote);
@@ -86,6 +89,16 @@ struct StructuredRequest {
     // MG-833: the role that makes this request (0..32 printable characters, e.g. "lead_composer"); a label for the
     // workspace provider ledger and audit only: never serialised to a provider and never hashed.
     std::string role;
+    // MG-1254: optional decoding grammar (ai/grammar_decoding.h attaches it only when the person's option is on and the
+    // backend advertises grammarConstrained). Absent: nothing changes (not serialised by the shipped adapters; hashed
+    // only when present).
+    struct Grammar {
+        std::string id;      // midigenesis.mgl.grammar.v1
+        std::string format;  // iso-14977-ebnf
+        std::string text;
+        std::string sha256;  // 64 lowercase hex of text
+    };
+    std::optional<Grammar> grammar;
 };
 bool validReasoningSetting(std::string_view value);  // "", off, low, medium, high
 

@@ -21,7 +21,7 @@ namespace {
 using notetext::startsWith;
 using regutil::Ordered;
 
-const char* kSourcesRel = "docs/lab/engineering/research";
+const char* kSourcesRel = "tools/repo_check/data/research";
 const char* kReviewRel = "docs/lab/engineering/rounds/round3/research/research-review.md";
 const char* kPlanRel = "docs/lab/engineering/rounds/archive/autocreator-round3.md";
 constexpr std::size_t kMinVerified = 40;

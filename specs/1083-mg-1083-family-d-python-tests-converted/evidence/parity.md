@@ -27,3 +27,9 @@ slices' evidence/ files on 2026-12-12; nothing was rerun for this note (no secon
   afterwards is for the lead and Codex.
 - The conversion is not finished: the census still has 100 files pending MG-1083 (9 active checks, 34 historical
   parity, 55 helpers, 2 oracles). The ledger acceptance names that residual; see quickstart.md and the slice rows.
+
+## Slice MG-1083-I (2026-12-12): ported, comparison written, not run
+
+`residual_e04.py` and `residual_e34.py` are ported into `tests/r6/e04/test_e04.cpp` and `tests/r6/e34/test_e34.cpp` and
+compile. `residual-parity.cmake` compares the whole output and exit code of old and new on 23 cases. It has not been run:
+equality is not shown yet, and both Python files stay in place. `waiting-files.md` gives the reason for every other file.
