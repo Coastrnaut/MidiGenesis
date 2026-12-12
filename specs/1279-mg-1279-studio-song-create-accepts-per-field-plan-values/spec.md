@@ -14,6 +14,22 @@ its source. Its scope names the CLI flag `--accept-plan-value <field>` on the st
 of MG-696 (`studio song create`) never offered it: the review step always restores the brief's values and the adoption
 records no decision. This feature adds the flag to that command.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Resolved by the lead agent under the autonomous-run rule (documented reversible defaults; no question was asked).
+
+- Q: Does one flag take one field, or a list? → A: One field per flag; the flag can be repeated (FR-001).
+- Q: Is the British spelling `metre` accepted as a field name? → A: No; the field names are the planner's `tempo` and
+  `meter`, matched exactly, and any other name is refused naming it (Edge Cases, FR-002).
+- Q: Where is the "run manifest" of this command? → A: The flow's durable run record on the draft branch plus the
+  command result; no new file is written (Assumptions, FR-005).
+- Q: What happens to a flag on a resumed flow whose plan is already adopted? → A: Refused with exit 2, nothing changed
+  (FR-007).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD; the plan prompt is unchanged (owner FC-039) (FR-008, FR-009).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Take the plan's value for one named field (Priority: P1)
