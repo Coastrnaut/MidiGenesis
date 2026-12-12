@@ -234,11 +234,6 @@ JValue loadProject(const std::string& path) {
     return parseJson(body);
 }
 
-// MG-1040 (FR-009): every clip of a version 3 pack, derived from the song file alone. The region is half-open
-// [start_tick, end_tick); a note starting inside and ending after it is cut at the end (a tail); a note starting before
-// and sounding into it is left out (a pickup); every clip file ends at its length, holds no event after it and no
-// event at it except note-offs and the end of track, pairs every note, and carries the song's tempo and meter in force
-// at the start (at local 0) and the changes inside at local ticks.
 // MG-1390: track of the song file that holds project track `idx` (1-based; track 0 is the conductor). An export with
 // exclude_muted leaves the muted tracks out of the song file, so a kept track moves down by the muted ones before it.
 // Exports written before that rule hold every track; their song file has one track more per muted entry.
@@ -267,6 +262,11 @@ static I songTrackOf(const JValue& meta, bool mutedLeftOut, I idx) {
     return place;
 }
 
+// MG-1040 (FR-009): every clip of a version 3 pack, derived from the song file alone. The region is half-open
+// [start_tick, end_tick); a note starting inside and ending after it is cut at the end (a tail); a note starting before
+// and sounding into it is left out (a pickup); every clip file ends at its length, holds no event after it and no
+// event at it except note-offs and the end of track, pairs every note, and carries the song's tempo and meter in force
+// at the start (at local 0) and the changes inside at local ticks.
 static void checkClips(const fs::path& folder, const JValue& meta, const SmfFile& song, const std::vector<Event>& cond, int ppq,
                 std::vector<std::string>& bad) {
     auto expect = [&](const std::string& what, const Py& got, const Py& want) {
