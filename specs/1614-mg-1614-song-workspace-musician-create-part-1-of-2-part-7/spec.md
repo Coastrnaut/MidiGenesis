@@ -9,6 +9,17 @@
 **Input**: MG-1614 (ledger AC-7): "When two takes are identical, the studio marks them as duplicates and shows a
 try-another-seed action that produces a different take." A "take" here is a generated variant, not a recorded MIDI take.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Compare with the duplicate only or with every variant of the task? â†’ A: Every stored variant of the task.
+- Q: Does the studio repeat by itself? â†’ A: Only with the offline engine, at most 3 seeds; never with a provider engine.
+- Q: Is the new variant added to the old job? â†’ A: No, it is a job of its own; stored jobs do not change.
+- Q: Which limits apply? â†’ A: Those shown in the window at that moment, as for Generate.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Replace a wasted variant (Priority: P1)
