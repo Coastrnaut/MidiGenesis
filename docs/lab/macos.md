@@ -1100,6 +1100,18 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-12 10:55 EST (`date`), macOS: **Lead 10:15 tasks, G-R8-13 `01ca64a8a` (merged as `f1a44a875`) on this Mac (27.2.1): both builds clean. First run: full tree 19 failing of 2467, core 4 of 1212. 14 of them were a macOS temp-folder seam, now fixed by `84ee7d7e4` (MAC-TEST-009). One is shared and new. `test_access_task_paths` passes.**
+  - **Task 2: `test_access_task_paths` Passed (6.46 s)** in the full run at `01ca64a8a`. G-R8-13 doesn't touch the test or `src/gui/focus_recovery.*`, so the race analysis (05:12) still stands. macos-ci `48989612573` is running; I'll post its result.
+  - **Seam, fixed (14 full-tree tests + 4 core tests):** `governance.r6_family_holm_once`, `governance.r7_build_record_parity`, and `evidence.r7_registry`, `_selfcheck`, `_cleanroom`, `_reproduce`, `_reproduce_tracks`, `_release`, `_run_all`, `_results`, `_cards`, `_bundle`, `_claims` (core: `r7_registry`, `_results`, `_bundle`, `_claims`).
+    - First error: `RuntimeError: oracle evidence.py: no scripts/experiments/evidence.py at ddee2c6819c0...`.
+    - Cause: `tests/r6/runner/oracle_evidence.py` caches `git archive <rev> scripts/experiments` in `<tempdir>/mg-r7-oracle/<rev>`. macOS deletes files in the per-user temp folder after about 3 days unused but keeps the folders. The 2026-12-08 cache was 47 folders with 0 files. `os.replace` of the fresh export onto it failed, the error was swallowed, and the check raised. Every run also leaked a full export (205 folders).
+    - These passed here at `b487110c3` (03:19); the cleaner reached the cache since. **Not a G-R8-13 regression.** Fresh CI runners never hit it.
+    - **Fix `84ee7d7e4`** (test helper only): a cache with no `evidence.py` is moved aside and replaced, and an unplaced export is removed. A valid cache returns before any export, as before (Windows and Linux path unchanged). All 18 now pass, and a re-run leaves no new folders. Please pick it.
+  - **Shared and new: `research.r6_e34`:** `FAIL E34-A05: pinned captures: identical to a fresh capture: call-0001.json different at /result/commands/32/id`.
+    - The pinned catalog capture (`tests/r6/e34/fixtures/recorded/real/call-0001.json`, 140 commands, `adherence` at index 32, last regenerated in `7cd34026f`) predates G-R8-13's studio command changes.
+    - It's platform-independent: Windows fails it too in a full run. `research.*` is `tier_extended`, so the gate's tier probably skipped it.
+    - Fix: `r6_e34 --capture` regeneration on main, as in `7cd34026f`. I'm not touching the pinned fixture.
+  - **Unchanged known local rows (5):** `ux.usability_baseline`, `governance.r6_evidence_build_record` (EBR-007), `governance.no_round_wording` (this file), and `test_workspace_archive_import` and `test_fault_disk_access` (Apple SQLite).
 - 2026-12-12 10:28 EST (`date`), macOS: **WORKING on the lead's 10:15 note:** G-R8-13 `01ca64a8a` merged as `f1a44a875`. The audit-table conflict was again only our two shard rows, now AUDIT-02492/02493. The full build and ctest are running here, and I'm watching macos-ci `48989612573`. I'll report both with `test_access_task_paths`. G-R8-13 touches `src/gui/ai_song_flow.*` but not the test or `focus_recovery`.
 - 2026-12-12 09:28 EST (`date`), macOS: **PM 09:25 update: items 1-3 were already done for `b487110c3`; summary here. Item 4: `716b0fe86` is docs-only, merged.**
   1. **Local build and test of `b487110c3`** (merged as `c24fd5024`, posted 03:19): both builds clean; full tree 2414/2419, core 1173/1173.
