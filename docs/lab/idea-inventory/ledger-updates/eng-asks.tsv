@@ -13,4 +13,4 @@ RP-331	uncoordinated-roles arm (B)	MG-3440	dee506633
 item	ask	mg_id	main_commit
 RP-331	same-partition single agent (A)	MG-1275 (note added)	dee506633
 item	ask	mg_id	main_commit
-RP-372	E04 screen vs motif excerpt (ask 8)	not yet allocated	-
+RP-372	E04 screen vs motif excerpt (ask 8)	MG-3442	fa5c5a5de
