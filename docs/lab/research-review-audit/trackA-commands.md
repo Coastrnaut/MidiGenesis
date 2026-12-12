@@ -71,7 +71,7 @@ file. Each prints its usage when run with no argument.
 |---|---|---|
 | `ta_json.py` | `7b3d92ee5f59f4cf40191c96cfc14d9854238a51f2d2128bfd5430f1251a8af1` | B2 extraction (`record`, `analyze`, `analyze --stop`), scratch root (`root`), B1 strip (`strip`), full diff (`diff`) |
 | `ta_files.py` | `36fe8cfe5d1170a7b22e57d6b4dfa0b05becb9ef0bc2eb151648bc29a7b50324` | bin-root check, EOL check, transport tar (`pack`, `unpack`) and its repeat check (`index`), song check with smf, wire-log check, `call` |
-| `ta_paid.py` | `93c662bb6bf2a38ee68a849d3d2e2036e1bf1f81cd97aaeba619f9cb08351b21` | P-1 totals, P-2 provenance, share-file check, P-12 room rule |
+| `ta_paid.py` | `c3d4a28430ce30abdd4d332f256a98c054d60ed868cd697b6121f134101e2422` | P-1 totals, P-2 provenance, share-file check, P-9a differences (`diffs`), P-12 room rule |
 
 ```
 TS-1  git -c core.autocrlf=false -C <research checkout> archive <freeze commit of this file> docs/lab/research-review-audit/trackA-scripts > {REPRO}/ts.tar
@@ -508,7 +508,7 @@ A3-5  {PY} {TS}/ta_files.py songs .../cmp/ref/songs .../cmp/new/songs --smf {SRC
      outcome `contrary` (`entries/e15.cpp`, violations). Rev 2 was wrong to expect loopback endpoints. The loopback interface being up
      does not matter: an interface is not an endpoint of the process.
   2. *Linux and macOS cannot measure it.* `mg_evidence_poll run` reads the endpoint tables on Windows only. Elsewhere it runs
-     the command unpolled and answers `not_supported` (`tools/evidence/poll/poll_main.cpp:217-225`). The runner does not copy that answer into
+     the command unpolled and answers `not_supported` (`tools/evidence/poll/poll_main.cpp:211-224`). The runner does not copy that answer into
      steps.json (`run_steps.cpp:315-319`), so the analysis sees units with no endpoint list and no sample count and would count
      them as observed with 0 endpoints. A Linux run could therefore print `support` although nothing was observed. Such a result must
      never be produced or quoted.
@@ -565,10 +565,11 @@ P-7   ta_files.py call --out {OUT}/R/P0nn.json --prompt {SRC}/docs/lab/engineeri
         {WS} studio lab arm --arm A0 --prompt @PROMPT --seed 1 --out {OUT}/R/P0nn.mid --json
       (tuning.json is in {SRC} at 3190b5597; the prompt text is never on a command line or in a log)
 P-8   {WS} studio lab attributes --brief {SRC}/scripts/experiments/prompt_attributes.json --prompt-id P0nn --score <song.mid> --mode e63 --json
+                                                  -> {OUT}/attributes/<arm>/P0nn/s<seed>.json  (arm A, B, C or D)
       (never scripts/experiments/holdout_attributes.json)
-P-9a  rebuild the per-brief differences C - X (ITT and per-protocol) from the P-8 outputs by rp031-report.md section 5
-      steps 9 and 12 (cell = mean of `share` over the 5 seeds; failed, uncertain or not-started cell = 0 under ITT)
-      and compare them with the stored diffs file by ta_json.py diff (open item O6: the pinned rebuild script)
+P-9a  per X in A, B, D:  {PY} {TS}/ta_paid.py diffs {OUT}/cells.csv {OUT}/attributes X {OUT}/diffs-C-X
+      -> {OUT}/diffs-C-X-itt.json and {OUT}/diffs-C-X-pp.json, each compared with the stored file by ta_json.py diff
+      (rule, file formats and a worked example: section 6.1)
 P-9   --params-file <params with the rebuilt diffs> -- {WS} studio stats paired --params @PARAMS --json   (C vs A, B, D)
       and again with the stored diffs file; both outputs compared with the stored output
 P-10  --params-file <holm params> -- {WS} studio stats adjust --params @PARAMS --json
@@ -585,6 +586,44 @@ P-12  item 34 admission decisions:
   on Linux and the Mac), .mid by sha256 then the note-level check. The supplement blocks R-1..R-6 use the same steps
   for their arms.
 - No paid line is re-run. No checkpoint is replayed. `real_validation` is used only for `spend-total`.
+
+### 6.1 The per-brief differences of P-9a (closes O6)
+
+Rule, from rp031-report-v2.md section 5 (steps 5, 8, 9 and 12) and rulings §182:
+
+1. `cells.csv` has the columns `brief,arm,status`, one row per brief P001 to P030 for each of the arms A, B, C and D. The status is
+   the cell map's: `ok` (a plan exists; for arm D, the plan ranked first), `failed`, `uncertain` or `not_started`. It is written from the
+   stored results, never from the attribute outputs.
+2. The value of an `ok` cell is the mean of `.result.share` over engine seeds 1 to 5. `share` is already met / scored attributes.
+3. A plan that realises at fewer than 5 of the 5 seeds is a failed cell. The script finds it by its missing files and prints it; each such
+   cell is listed in the report.
+4. ITT: a failed, uncertain or not started cell counts 0, so there are always 30 differences C - X. Per protocol: only briefs where both
+   cells have a value.
+5. Each output file is one JSON object, `{"diffs": [numbers in brief order]}`. `studio stats paired` at 3190b5597 refuses a `data` file
+   that is a bare list, holds any key it does not know, or repeats a key given in the params (`src/cli/studio_stats_shared.h:25-43`).
+6. Zero differences stay in the file. The test drops them by its default and returns their number as `zeros`, which is reported beside
+   each p.
+
+The means are kept as exact fractions until the last step. Added as decimals, two equal cells such as {1/3, 2/3, 1, 1/3, 0} and
+{1, 0, 1/3, 1/3, 2/3} could differ in the last digit. The test would then count a non-zero difference or miss a tie. The stored
+differences (XC-13) should be made with this same script; if they were made another way, a last-digit difference is judged by the
+section 7 row, and a changed `zeros`, rank sum or p is a finding about the stored file.
+
+Worked by hand on made-up numbers, then run (2026-12-12), with the same output:
+
+| Brief | C shares, seeds 1-5 | C | A shares, seeds 1-5 | A | ITT C - A | Per protocol |
+|---|---|---|---|---|---|---|
+| P001 | 1, 1, 1, 1, 1 | 1 | 1/2, 1/2, 1/2, 1/2, 1 | 3/5 | 0.4 | 0.4 |
+| P002 | 1/2 five times | 1/2 | 1/2 five times | 1/2 | 0.0 | 0.0 |
+| P003 | 1, 1, 1 (two seeds missing) | failed | 1/2 five times | 1/2 | -0.5 | dropped |
+| P004 | 1, 0, 1, 0, 1 | 3/5 | failed | - | 0.6 | dropped |
+| P005 | failed | - | not started | - | 0.0 | dropped |
+| P006 | 1/3, 2/3, 1, 1/3, 0 | 7/15 | 1, 0, 1/3, 1/3, 2/3 | 7/15 | 0.0 | 0.0 |
+
+ITT: 6 differences, 3 of them zero. Per protocol: 3 differences, 2 of them zero.
+
+The E57 sensitivity row (rulings §182 item 1) has no test and no differences file, so P-9a does not cover it; its P-8 outputs go into a
+separate folder with `--mode e57` and are compared file by file.
 
 ## 7. Tolerance tables
 
@@ -716,7 +755,7 @@ data, never the holdout), show the result to research, and record the outcome he
 | O3 | Mac sandbox profile with localhost allowed | to confirm on a dev fixture before freeze: M-L1 once under the profile; the loopback probe passes |
 | O4 | E15 expected endpoint set under N-L1 and the Mac profile | **closed by reading the source (2026-12-12)**: the set is empty, and it can only be measured on Windows, so E15 is not run in A-L3 or M-L3 (section 4) |
 | O5 | P-2 timeout: no stored field at 3190b5597 | **closed in writing (2026-12-09)**: record line and check in section 10.1. The run-notes file name and sha256 are filled from the run notes |
-| O6 | P-9a rebuild of the diffs from P-8 outputs | to confirm on a dev fixture before freeze: the format of the stored diffs and cell files; then a pinned `ta_paid.py` subcommand is added, with its new sha256 in section 0.2 |
+| O6 | P-9a rebuild of the diffs from P-8 outputs | **closed (2026-12-12)**: `ta_paid.py diffs`, section 6.1. Tested on made-up numbers only. The stored files do not exist yet; XC-13 must write them in the form of section 6.1 point 5 |
 | O7 | `{LIST}`: the named input folders and the record layout | **closed in writing (2026-12-09)**: line table and record layout in section 10.1. Values unknown before the runs are marked "filled from the run notes"; research checks the lead's list against the table before T-1 |
 | O8 | P-12 stage 2 n: the wording at rp031-stage1-commands.md lines 77-78 does not say whether the per-brief cost sums 2x each arm's maximum | **closed in writing (2026-12-09)**: formula and adopted reading in section 10.1. A pinned subcommand is not added; the scripts are unchanged |
 
@@ -866,6 +905,8 @@ with the recomputed value. Nothing is rerun.
 
 ## 12. Change log
 
+- 2026-12-12, draft rev 3, item 3 (O6): `ta_paid.py diffs` added, with its rule, file formats and a hand-worked example in
+  section 6.1. P-8 names its output files, and P-9a runs the script. New sha256 value in section 0.2.
 - 2026-12-12, draft rev 3, item 2 (O4): E15's expected endpoint set is empty, and the frozen poller measures it only on
   Windows. E15 therefore leaves A-L3 and M-L3 with its own label, and RUN39 becomes RUN38.
 - 2026-12-12, draft rev 3, item 1 (O1): section 1.1a added with the extraction rule per entry, the scratch root (W-1a, A2-1a),
