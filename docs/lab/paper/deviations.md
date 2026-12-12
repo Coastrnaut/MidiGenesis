@@ -366,3 +366,10 @@ Every post hoc analysis is labelled exploratory, reads the saved run outputs, an
    - Research accepted zero spend because only the loopback interface was present in both attempts, and that is in saved files.
    - *Results of the leg.* 200 of 202 tests passed at the first attempt, 2 of 2 in the labelled rerun, 5 not run (E15, Windows only).
    - *Approval.* Research rulings §212 and §213 (research/paper, 63b1f593e); lead record, append-only.
+
+74. **2026-12-12, Linux reproduction, leg A-L3: entries E05 and E10 ran in a second attempt.** Label beside both outcomes: "stopped by our own check; second attempt".
+   - *What happened.* A helper check of ours compared a relative source folder as text and didn't resolve it. It stopped E05 and E10 after about 2 seconds each, although the folder was right. Neither attempt produced a result file, so nothing had been compared. Both stopped folders are kept (A-L3/E-05 and A-L3/E-10).
+   - *Second attempt.* Run once into the separate folder A-L3-a2, 18:40:51 to 18:42:31 EST, with the same commands, programs, inputs and time limits. Only the check was corrected (watch_root2.py, sha256 619f0e56d76a65c62459c7ac04c73cd683dae45bd1da72f0ec3e37ee400e6f2c), and it was shown to still stop a folder outside the allowed one. Research allowed this before the start, because no result existed that a rerun could replace.
+   - *Results.* E05 support in the record and on Linux; E10 null in both. Every value of result.json is equal except the labels `mode` and `of_record`. For E10, raw.json and all 288 songs are equal too.
+   - *Counts of the main group.* 28 of 30 entries ended in the first attempt, 2 in the second. The timing group (E06, E29, E41, E46, E49) is still open. No paid request, and the five spend files are unchanged.
+   - *Approval.* Research rulings §229 (allowed), §235 and §237 (accepted), research/paper 8518991d6; lead record, append-only.
