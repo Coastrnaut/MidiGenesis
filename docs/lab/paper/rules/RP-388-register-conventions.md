@@ -63,6 +63,10 @@ Two cases that were coded differently before (RP-591 finding i22341, from the C1
 - A screening decision is never edited in place. A reversal (deferred then read, wrong arXiv key, an exclusion
   undone) is a new row whose `supersedes` field names the earlier row by `work_key`, `stage` and its earlier
   `decision`, and whose `reason` starts with what changed (RP-388 finding i41903).
+- Text form (2026-12-12): `<work key> <stage> <decision>`, with one space between the parts. It is read from the right: the last
+  word is the decision, the word before it the stage, and everything before that the work key, because a key may hold
+  spaces (one row in `screening.csv` does). The named row must be earlier in the file, for the same work key and the same
+  `claim_reason`, and its decision must differ from the new one.
 - The builder keeps both rows in the history and counts only the newest row of each chain.
 
 ## 6. Directness
