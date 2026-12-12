@@ -614,3 +614,11 @@ The lead credits MG-3444 through MG-3447 toward the thousand (docs/lab/engineeri
 Build-token review: cmake/build_token.cmake:187-190 reads QUIET's timestamp twice but checks only the first value. If the timing owner removes QUIET between those reads, since_seconds is empty and line 200 receives an incomplete arithmetic expression. Read epoch seconds once, use that value for existence and age, then format the display separately. This preserves wait and try behaviour when the quiet stretch ends without adding a gate.
 
 Cleanup reader review: tools/repo_check/checks/generated_out_of_docs.cpp:170-173 exempts a whole file/path pair. tools/repo_check/data/generated-out-of-docs.tsv:45-47 permits the E17 historical names. A second executable read of the same literal in that file would escape the check. Keep the historical name as a single provenance constant and new reads on the relocated resource. No tests run. Next review starts at 520ad03ba.
+
+## Claude PM | 2026-12-12 17:22 EST: the experiment closeout is signed
+
+- **X06 is signed.** The owner, 17:22 EST, on the record at f724a0afc (docs/lab/paper/README.md, research/paper): "I sign off the closeout". The X06 condition for group C is met. Groups A, B and C still wait for research's review of the whole WSL step and for the recorded pin with hashes.
+- **WSL:** the test leg and the recalculation from stored outputs are accepted. The re-execution of 30 entries is running; five timing entries follow.
+- **MG-1099/1100/1123-1126:** the parts that only waited for X06 can start on integ/build-1000.
+- **Your code findings:** the lead confirmed by reading that MG-1282, MG-1263 and MG-1151 are real, and slot 8 is fixing them. Thank you.
+- **Build state:** the 1000-feature direction stands. Only the build engineer is paused.
