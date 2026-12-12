@@ -329,11 +329,11 @@ the S5a fact lines of one MGL plan (compiled with --seed, default 1, and measure
 
 ### studio critique s5a
 
-the S5a first-pass critic on one MGL plan with local:qwen on a loopback server only (consent recorded first, 0 USD, one request, never resent or switched); sends the whole plan as written (title, comments and track names included, up to 48000 characters) and up to 12 measured facts, after replacing your user and computer name, file paths, e-mail addresses and key-like secrets; writes prompt.json before sending, then reply.txt and hashes.json to --out; a run on a build containing MG-1196 is a new segment: never pooled with runs of record made on the frozen binaries
+the S5a first-pass critic on one MGL plan with local:qwen on a loopback server only (consent recorded first, 0 USD, one request, never resent or switched); writes prompt.json before sending, then reply.txt and hashes.json to --out; a run on a build containing MG-1196 is a new segment: never pooled with runs of record made on the frozen binaries
 
 - Side effect: write
 - Needs: consent, base revision none
-- Answer fields: `cost_usd`, `endpoint`, `facts`, `findings`, `model`, `parsed`, `prompt_sha256`, `provider`, `redacted`, `segment`, `sent`, `truncated`
+- Answer fields: `cost_usd`, `endpoint`, `facts`, `findings`, `model`, `parsed`, `prompt_sha256`, `provider`, `segment`, `sent`, `truncated`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 7 refused, 8 consent_required, 10 provider_failure
 
 ### studio adherence
