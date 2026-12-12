@@ -1,0 +1,8 @@
+MG-1251 targeted tests, branch feat/mg-1248-1252-metrics, agent-ninja-release (slot-3), 2026-12-12.
+Relation-table sha256 before the literature rows: fbb14729409eecda0176825d2ab27e3c9bc5e3299802395bc1f615d07b075155
+Relation-table sha256 after the eight literature rows (MG-1248..MG-1252): dbace90dc1c7c08ea409428ffebc68a4c4c944900eac19c1f3efaa4393d0a478
+(E41 freezes the table hash: the lead records the change in a deviation note, MG-1058 precedent.)
+core.literature_beat_sync: Passed -- CBS same 1.0 half 0.5 late 1.0; CBD same 0.0 late 0.03125; kick-bass alignment unknown on the same song
+mcp.literature_metrics: Passed -- metrics.catalog lists 8 literature ids; evaluate.metrics family literature returns 8, equal to computeSymbolicMetrics
+core.metric_baseline, core.r6_metric_relation_declarations, core.r6_metric_cards, governance.r6_metric_validity_table, core.song_metrics, cli.analyze_all_metrics: Passed after regenerating the metric docs
+Logs: build/lit-t2.log, build/lit-t5.log, build/lit-t6.log (slot build folder, not committed)

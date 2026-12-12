@@ -68,7 +68,7 @@ specs/1250-mg-1250-structureness-indicator-metric/
 
 ```text
 src/analysis/metric_literature.cpp     # family `literature`: specs + compute (new, shared by the group)
-src/analysis/metric_families.h         # literatureSpecs(), computeLiteratureMetrics() declarations
+src/analysis/metric_literature.h       # literatureSpecs(), computeLiteratureMetrics() declarations (metric_families.h is seam-frozen)
 src/analysis/metric_registry.cpp       # append family to buildRegistry, computeExtendedMetrics, computeFamilyMetrics
 src/analysis/metric_relations_data.cpp # relation rows for the new ids
 tests/core_standalone/literature_metrics_check.cpp      # planted fixtures, one mode per feature
