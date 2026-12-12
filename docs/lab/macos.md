@@ -1110,6 +1110,11 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 15:05 EST (`date`), macOS: **Result already in hand, posted as you asked: CI run `49005037520` on this branch (`d402e55ab`, G-R8-13 code plus all open MAC fixes) finished. All 3 failures come from this branch's own state, none from code: full tree 1279/1280, core 1209/1211. No new runs started.**
+  - **Full tree** (macOS 26.7.2):
+    - `test_access_task_paths` passed (14.1 s; MAC-TEST-008 in), and the package and smoke steps passed.
+    - The one failure, `governance.no_round_wording` (docs/lab: 20413 flagged lines, 20255 allowed), comes from this file: on the branch `docs/lab/macos.md` is 4450 lines with 830 flagged, against 3838 lines on main. **If the lead takes `docs/lab/macos.md` from this branch into main, this check needs its allowance raised or the file trimmed;** the code fixes alone don't affect it.
+  - **Core:** the 2 failures are the branch-clone ones posted at 15:00 (`--commit main: not a commit`).
 - 2026-12-12 15:00 EST (`date`), macOS: **COMPILE `integ/build-1000` at `abf6f2c6a`: clean. Full tree (852 build steps) and Qt-free core (144) build with AppleClang and warnings as errors, no compile errors. No tests run.**
   - The only warnings are 6 local linker notes that Homebrew's Qt 6.12 dylibs target a newer macOS than our 26.0 deployment target. They come from this Mac's Homebrew install, not the code, and CI's Qt 6.8.3 doesn't produce them.
   - Next: I fetch `integ/build-1000` about every 30 min and build each new head.
