@@ -20,3 +20,10 @@ MG-3062	ready	medium	tests/r6/autonomy/album/auto_album_loop_check.cpp; a new al
 MG-2701	needs a decision (split)	large	src/analysis/similarity_representations.cpp; src/analysis/metric_form.cpp	owner; MG-2401; MG-2548; MG-2142
 MG-2704	needs a decision (split)	large	src/analysis/album/album_duplicates.cpp	owner; MG-2667; MG-792
 MG-3076	ready	medium	tests/unit/test_orch_revision.cpp; src/orchestration/specialists/revision_specialist.cpp	none
+MG-2495	ready	medium	src/gui/pianoroll_raster.cpp; src/gui/studio_shell.cpp; tests/gui/test_layered_roll_move.cpp	none
+MG-2890	ready	small	tests/gui/test_layered_roll_accessibility.cpp	none
+MG-2936	ready	small	tests/gui/test_section_edit_panel.cpp; tests/gui/test_responsive_layout.cpp	after MG-2495 (layout)
+MG-2566	needs a decision	medium	tests/tools/task_harness/journeys_round4.cpp; tests/usability.cmake	owner
+MG-2169	ready (default stated)	medium	src/cli/studio/studio_proposals.cpp; CLI reference	MG-2168; shares the CLI reference with MG-3008
+MG-2206	needs a decision (recommend close, duplicate of MG-3109)	large	src/orchestration/roles/role_context.cpp	owner
+MG-2853	ready in part; second line needs a decision	small	tests/ai/boundary/	MG-1154 merged
