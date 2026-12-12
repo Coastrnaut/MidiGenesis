@@ -4,7 +4,6 @@ If the limit stops this session, resume each agent with SendMessage by id (same 
 
 | Agent id | Task | Worktree, branch | Step | Next action on resume |
 |---|---|---|---|---|
-| ac37972db0ef05953 | X06 XC-08 spend, XC-09 run inventory, XC-10 custody, against main's v2/closing-records-2026-12-12.md | .claude/worktrees/xc-08, research/xc-08 (base c64ff26ab) | reading records (no commit yet) | commit WIP per step, finish xc08-10-checks.md and experiments.md 5.3/6.3/6.5, report |
 
 Lead-side state (research lead, not an agent):
 - research/paper is pushed at the commit that adds this note; every merged agent branch is deleted.
