@@ -36,7 +36,7 @@ never read.
 ## Phase 5: Polish
 
 - [X] T009 Add the two commands and the three codes to `docs/cli/README.md` and the exit-code catalog, in plain English, with the new-segment rule (a run on a build with MG-1196 is never pooled with frozen-build runs of record) in the README and in `critique s5a --help` (FR-013)
-- [ ] T010 Build Release; run through the test token `ctest -R "^cli\.studio\.|^orchestration\.|^(governance|docs)\."` and the runner's own tests; all pass; write the quickstart results to `evidence/quickstart.txt`
+- [x] T010 Build Release; run through the test token `ctest -R "^cli\.studio\.|^orchestration\.|^(governance|docs)\."` and the runner's own tests; all pass; write the quickstart results to `evidence/quickstart.txt`
 
 ## Dependencies
 

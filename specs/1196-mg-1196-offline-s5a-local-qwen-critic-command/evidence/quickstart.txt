@@ -1,0 +1,14 @@
+MG-1196 quickstart results (slot-6, Release, agent-ninja-release, through the build and test tokens)
+1. Build Release: rc 0.
+2. Feature tests: s5a 3/3 (core.s5a_reference, core.studio_critique_s5a, test_s5a_request_body), critique 20/20
+   (incl. core.studio_critique_facts, cli.studio_critique_facts), prompt_kit 5/5, real_validation 5/5, cli.* 342/342.
+   governance 410/417 and docs 50/51: the failures are generated pages the lead regenerates (r6_cli_reference_complete,
+   r6_studio_client_catalog, r6_studio_catalog_docs, r6_studio_cli_reference, r6_cli_parity report, test_audit_complete
+   for the 5 new tests, docs.check anchors into the regenerated command catalog) and the waived
+   r6_evidence_build_record (EBR-007).
+3. `critique facts` stdout sha256 equals the runner reference (reference-3190b5597.tsv) on all 5 dev fixtures
+   (core.s5a_reference, cli.studio_critique_facts; facts-pop.txt).
+4. `critique s5a` with the in-process stand-in host writes prompt.json, reply.txt and hashes.json; system equals the
+   S5a text; hashes.json matches the files (core.studio_critique_s5a). Request body byte-identical (request-bytes.txt).
+5. Non-loopback endpoint refused with studio.provider.not_loopback, no host call (core.studio_critique_s5a).
+   The released midigenesis_ws has no local-model host: studio.host.no_local_model, no connection (T011 parked).
