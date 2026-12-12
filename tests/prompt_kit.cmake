@@ -18,3 +18,10 @@ set_tests_properties(core.prompt_kit_plan PROPERTIES PASS_REGULAR_EXPRESSION "pr
 
 # The A/B protocol checks docs.prompt_kit_ab_mg625(_negative): mg_repo_check prompt-kit-ab,
 # tests/repo_check/batches/r6-279.cmake (MG-855).
+
+# MG-1273: the repair and upfront rule arms of an E29-style planner comparison (scripted mocks only).
+mg_test_program(mg_core_tests plan_rule_arms_check core_standalone/plan_rule_arms_check.cpp)
+target_link_libraries(plan_rule_arms_check PRIVATE mg_core)
+mg_apply_flags(plan_rule_arms_check)
+add_test(NAME core.plan_rule_arms COMMAND mg_core_tests plan_rule_arms_check)
+set_tests_properties(core.plan_rule_arms PROPERTIES PASS_REGULAR_EXPRESSION "plan_rule_arms_check: OK" TIMEOUT 300)
