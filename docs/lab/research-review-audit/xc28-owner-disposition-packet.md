@@ -6,8 +6,8 @@ the PM. Answer with the number and a letter, for example "1 A, 2 A".
 
 ## Where the experiments ended
 
-- 42 registered offline experiments: 25 ran, 10 could not be estimated, 7 did not run. Of the 25 that ran, 18 met
-  their registered rule for support, 3 found no effect and 4 went against the claim.
+- 42 registered offline experiments: 25 ran, 10 could not be estimated, 7 did not run. Of the 25 that ran, 18 are
+  recorded as support (15 met a registered criterion; three had none), 3 found no effect and 4 went against the claim.
 - "Met the registered rule" is not the same as "the claim is shown". Most of the 18 show
   something narrower than the claim's full wording (support-validity-review.md). For one of them, E50, the result
   also met the condition registered against it (3 of 83 codes), so the paper makes only a narrow claim from it.
