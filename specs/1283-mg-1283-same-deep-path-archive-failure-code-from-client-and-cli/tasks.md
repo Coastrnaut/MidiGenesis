@@ -4,7 +4,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Write tests/r6/operator/client/archive_deep_path.cmake: planted deep project per side, padded so both target folders have equal absolute length and both TEMP folders are equally deep; run the export through the studio Client and directly through `midigenesis_ws studio export --format archive`; Windows: same exit, `error.code` = `ws.archive.path_too_long` on both, messages contain "characters" and "259" and neither "permission" nor "extracted"; elsewhere both export; print `client_archive_deep_path: OK`; register `cli.r6_studio_client_archive_deep_path` beside the MG-752 client tests
+- [ ] T001 Write tests/r6/operator/client/archive_deep_path.cmake: planted deep project per side, padded so both target folders have equal absolute length and both TEMP folders are equally deep; run the export through the studio Client and directly through `midigenesis_ws studio export --format archive`; Windows: same exit, `error.code` = `ws.archive.path_too_long` on both, messages contain "characters" and "259" and neither "permission" nor "extracted"; elsewhere both export; print `client_archive_deep_path: OK`; register `cli.studio_client_archive_deep_path` beside the MG-752 client tests
 
 ## Phase 2: Foundational
 
@@ -12,14 +12,14 @@
 
 ## Phase 3: User Story 1 - One code and one plain cause (P1)
 
-**Independent test**: `cli.r6_studio_client_archive_deep_path` passes; MG-752 parity tests unchanged.
+**Independent test**: `cli.studio_client_archive_deep_path` passes; MG-752 parity tests unchanged.
 
 - [ ] T003 [US1] In exportArchive (src/workspace/archive.cpp) apply the helper to a failing backup snapshot (createBackup) and a failing read-back extraction (inspectArchive) when the deepest path of that step is at or over the limit; short-path failures keep their codes (`ws.store.permission`, `ws.archive.io`)
 - [ ] T004 [US1] Run the new test, `cli.archive_deep_path` and the MG-752 client parity tests
 
 ## Phase 4: Polish
 
-- [ ] T005 Audit row for `cli.r6_studio_client_archive_deep_path` in tests/test-audit.tsv; run `^(governance|docs)\.`
+- [ ] T005 Audit row for `cli.studio_client_archive_deep_path` in tests/test-audit.tsv; run `^(governance|docs)\.`
 
 ## Dependencies
 

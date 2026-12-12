@@ -1,11 +1,11 @@
-# MG-1283 cli.r6_studio_client_archive_deep_path: the same deep-path archive export, once through the studio client
+# MG-1283 cli.studio_client_archive_deep_path: the same deep-path archive export, once through the studio client
 # and once as a direct `midigenesis_ws studio export` call, at the same depth on both sides (each side's export folder
 # is padded to the same absolute length, 200 characters, and TEMP is one shared folder of that length). On Windows
 # both sides refuse with the same exit and error code ws.archive.path_too_long, and both messages name the path-length
 # cause (characters, the 259 limit) and neither speaks of permission or extraction; elsewhere both export. `cmake -P`
 # with -DPYTHON -DREPO -DWORK [-DWS]; offline, 0 USD; writes only below WORK.
 include("${CMAKE_CURRENT_LIST_DIR}/client_common.cmake")
-mg_cl_need_ws(r6_studio_client_archive_deep_path)
+mg_cl_need_ws(studio_client_archive_deep_path)
 mg_cl_py(s client_archive_deep_path.py "${MG_CL_HEAD}
 import subprocess
 work, bin_dir, ws, songs = sys.argv[1:5]
@@ -58,4 +58,4 @@ elif got[0] != 0 or want[0] != 0:
     problem(f'no path limit here: client exit {got[0]}, CLI exit {want[0]}')
 print(json.dumps({'client': got[:2], 'cli': want[:2], 'problems': len(problems)}))
 " "${WORK}" "${BIN}" "${WS}" "${MG_CL_SONGS}")
-mg_op_report(r6_studio_client_archive_deep_path "${s_LAST}")
+mg_op_report(studio_client_archive_deep_path "${s_LAST}")
