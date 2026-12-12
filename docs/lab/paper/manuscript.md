@@ -467,7 +467,7 @@ means only "fixed in that plan". It was committed at 8e671c2c (2026-12-03 04:36 
 logged run, and lodged with no registry. It fixes experiments, units, endpoints, tests, multiplicity policy, intervals
 and missing-data rules, and it forbids changing any brief, seed, level or threshold after the first run. It does not
 name the X4 fault types; the X4 harness that fixes them was committed after the X4 run. X8 has its own plan, committed
-before its run (Section 5.8). Departures are recorded in an append-only deviations file (Section 4.5), and analyses
+before its run (Section 5.8). Its scoring script was first committed about 3 minutes after the last command (deviations.md item 22). The only time stamps are git commit dates, which the project sets itself. Departures are recorded in an append-only deviations file (Section 4.5), and analyses
 added after an adversarial review are labelled post hoc.
 
 ### 4.2 Build and environment
@@ -527,7 +527,7 @@ The brief is the unit; seeds 1-3 are nested within it. Paired tests are exact Wi
 r, single constraints use exact McNemar, and Holm-Bonferroni applies within each experiment family (α = 0.05).
 Wilson intervals are given only where units are sampled (briefs, seeds, strategies). Outcomes of deterministic checks
 over enumerated cases (X1 repetition, X4 faults and all X8 measures 1-4) are reported as counts with the cases they
-cover. Technical report Section 5.1 gives the full rules.
+cover. Technical report Section 5.1 gives the full rules. Rule for text written from 2026-12-12 on (earlier tables were not re-rounded): a reported value is rounded once, from the stored value, with exact halves going to the even digit. A value that would look equal to a threshold is shown with enough digits to tell them apart (`paper/rules/RP-492-claim-and-coverage-wording.md`, rules 8 to 10).
 
 **Figure 2.** Units at each boundary of the pipeline at the pinned build. Each arrow names the unit that crosses it
 and what happens on failure. The bracket gives the counting unit our statistics use.
@@ -1052,6 +1052,25 @@ R-4 and R-6), 462 role answers were cut at the token limit and discarded: C 90, 
 high effort, R-6 48. These are comments. All note edits after the plan came from offline rules (Section 8.2, item 19). RP-031's arm R is an offline reference for context only. It is no
 part of any analysis and is counted nowhere (item 68; rulings §177). Sources: `rp031/stage1` and `rp031/stage2` cell
 files, `rc1-supp/songs/index.csv`, `paper/experiments.md` Sections 6.3 and 6.5.
+
+*Cost per accepted plan and tool use (RP-425; exploratory, no test).* Each figure is the charged cost of every cell of the line, accepted or not, divided by its accepted plans. Lines with fewer than 10 accepted plans give an unstable figure.
+
+| Line | charged USD | accepted plans | USD per accepted plan |
+|---|---|---|---|
+| RP-031 arm A | 3.567320 | 13 | 0.274 |
+| RP-031 arm B | 3.035612 | 0 | not defined |
+| RP-031 arm C | 16.954140 | 28 | 0.606 |
+| RP-031 arm D | 20.593260 | 59 | 0.349 |
+| RP-031 arm C2 | 16.138848 | 26 | 0.621 |
+| RP-031 var-A | 10.786708 | 44 | 0.245 |
+| R-1 | 8.584376 | 0 | not defined |
+| R-2 low / high effort | 2.529672 / 4.090120 | 6 / 17 | 0.422 / 0.241 |
+| R-3 | 16.867320 | 29 | 0.582 |
+| R-4 low / high effort | 9.113324 / 19.240020 | 19 / 30 | 0.480 / 0.641 |
+| R-5 | 20.195320 | 43 | 0.470 |
+| R-6 | 8.354504 | 14 | 0.597 |
+
+The tool arm did use its tools: 30 of 30 cells of arm B and 89 of 90 cells of R-1 made at least one tool call. In arm B every cell stopped at the limit of 2 tool steps, so its cost is that of an attempt, not of a finished plan. Arms A and D made no tool calls. Tool calls inside the role answers of arm C were not counted. Sources: `paper/v2/rp031-report-v2.md` Section 7 (RP-031) and `research-review-audit/agents-1210/a1-rc1-analysis-status.md` Sections 3.1, 3.2 and 3.4 (R-1 to R-6, tool calls).
 
 *Spend over all lanes and keys, RC1 and later studies together:* 934.212748 USD billed and 939.321898 USD on the
 wire logs' charge basis, of which the research share is 368.330323 USD (rulings §177). The first count missed one
@@ -1692,7 +1711,7 @@ one recorded answer per cell from one version of each model.
 contrast reflects parser coverage rather than a sampled effect, and exploratory provider runs support no inference. The
 protocol asked for pilot variance to inform sample sizes; no sample-size or sensitivity analysis was made. The X6 p
 values and X7 intervals treat the 24 pieces as independent although 19 of them (and 190 of 240 composites) share one
-preset, so they overstate precision.
+preset, so they overstate precision. The published comparisons of distribution metrics with listeners that we cite (claim C13) cover only 4, 7 and 12 systems. Samples of 4 or 7 systems say little either way.
 
 **Simulated reviews.** Every review of this report was a simulated, AI-assisted pass, not peer review; the record of the two simulated review waves and the fact audit is in technical report Section 10. The final audit (`reviews.md`, merged final audit; original at b3a560b02) keeps its counts as written on its date; they were not regenerated for
 this version.
@@ -1761,7 +1780,7 @@ Beyond the threats above (full list of the earlier limitations in technical repo
 18. **Literature audit scope.** The audit read every counted link and every contrary entry at its cited source.
    It did not read all 547 files of the paper folder or all 807 distinct cached PDFs (868 files) in full (REV-11 register item
    L01, `research-review-audit/rev11-limitations-register.md:546` at 550fa93f6). On 2026-12-12 the owner
-   decided not to have the archive's 807 PDFs audited, so this narrower scope stays.
+   decided not to have the archive's 807 PDFs audited, so this narrower scope stays. The first literature searches logged only the works that were considered, not every hit, so hit rates exist only for the later red-team searches. Eleven leads for the budget claim (C12) were never read (`research-review-audit/litlint-check.md`, RP-542).
 19. **Cut role answers, and who wrote the notes.** This concerns the paid lines whose route asks several roles:
     RP-031 arms C and C2, and supplement lines R-3, R-4 and R-6. Together they gave 146 songs (rulings §186;
     `research-review-audit/xc13-role-truncation.md`).

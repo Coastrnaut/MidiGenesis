@@ -1071,7 +1071,7 @@ Readings:
   this is untested. The material is also narrow: 19 of the 24 pieces share one preset.
 - **Agreement with MG-287:** leap recovery passes here but failed in MG-287 (19% lower). Phrase development passes
   here (79% lower) but narrowly failed there (69%). Material, n and generator differ. Of our 24 pieces, 19 share one
-  preset (`progressive_trance`), so genre diversity cannot explain the difference. Its cause is unknown.
+  preset (`progressive_trance`), so genre diversity cannot explain the difference. For phrase development the gap is small: 25 of 36 pieces there (the 70% rule needed 26) against 19 of 24 here, and 11 and 5 pieces did not change at all. For leap recovery the earlier study offers a reading, not a tested cause: on its 36 constructed pieces, a random pitch order produced more recovered leaps than the original (`engineering/metrics-studies/validity-study.md` Section 3). Running both sets through one analyzer build would be needed to name the cause.
 
 These are construct checks only. No metric here is a quality measure.
 
