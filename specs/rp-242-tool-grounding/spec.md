@@ -32,6 +32,23 @@ row one outcome with evidence, and writes a short study design for the wrong-fac
 - **Tool-call count per cell**: the `tool_calls` value (or equivalent count) in a recorded cell record.
 - **Wrong-fact cell**: a study cell where a tool returns a planted false musical fact.
 
+## Scope after the split (research lead, 2026-12-12 ~12:30 EST)
+
+main's research ledger split RP-242 (now "superseded") into three child items with field parent "RP-242". This
+folder serves them; every FR and task names the child it serves. Ledger status is recorded by the coordinator, not here.
+
+- **RP-340** (action rule): how tools-on versus tools-off studies are designed and reported. Acceptance: every
+  tools-arm result shows the share of cells calling at least one tool; analysis by offered arm; tool access is the only
+  change; wrong-fact cells included; loop-limit default decided by a frozen paired rule. Rows 1-6, 9, 12-14.
+- **RP-341** (action study): does grounding diagnosis in executable musical tools reduce unsupported diagnoses?
+  Acceptance: a seeded-fault harness with no-tools, supplied-facts and tool-call arms scored against an answer key;
+  real-run tool choice compared with mock coverage before any full-song claim. Rows 7, 10, 11, 17-31.
+- **RP-342** (action study): can failures in tool traces be attributed to stage and role reliably? Acceptance: coded
+  categories by two labellers with agreement, codes checked against causes, failed tasks replayable from the causing
+  step. Rows 8, 15, 16.
+- Rows 32-40 (Codex wave records and one reread list) were dropped by the split as information only; they still get
+  an outcome line here so the findings table stays fully addressed.
+
 ## Clarifications
 
 ### Session 2026-12-12
@@ -109,27 +126,31 @@ offered arm, and the stop and spend rule (no spend without an owner cap).
 
 ### Functional Requirements
 
-- **FR-001**: `docs/lab/paper/findings/RP-242-outcomes.tsv` (off main, like the findings table) MUST have the header `row_key	outcome	evidence	note` and one line per findings row,
+- **FR-001** [all]: `docs/lab/paper/findings/RP-242-outcomes.tsv` (off main, like the findings table) MUST have the header `row_key	outcome	evidence	note` and one line per findings row,
   same row_key, same order.
-- **FR-002**: Each outcome MUST be one of `closed`, `proposed`, `reopened`, `owner`.
-- **FR-003**: Each `closed` or `reopened` line MUST cite a file:line or recorded result as evidence; `reopened` is used
+- **FR-002** [all]: Each outcome MUST be one of `closed`, `proposed`, `reopened`, `owner`.
+- **FR-003** [all]: Each `closed` or `reopened` line MUST cite a file:line or recorded result as evidence; `reopened` is used
   only when the contradicted text is current (not archived or superseded).
-- **FR-004**: Each `proposed` line MUST name a file:line, the change and an acceptance test, and MUST NOT duplicate an
+- **FR-004** [all]: Each `proposed` line MUST name a file:line, the change and an acceptance test, and MUST NOT duplicate an
   existing MG id.
-- **FR-005**: Each `owner` line MUST state the exact question; research never resolves it.
-- **FR-006**: `research.md` MUST report tool-call counts per cell for each recorded tools-arm run that records them,
+- **FR-005** [all]: Each `owner` line MUST state the exact question; research never resolves it.
+- **FR-006** [RP-340]: `research.md` MUST report tool-call counts per cell for each recorded tools-arm run that records them,
   per run, never pooled, labelled unregistered descriptive.
-- **FR-007**: `study-design.md` MUST describe a wrong-fact tool study (arms, planted facts, outcome, analysis by
+- **FR-007** [RP-341]: `study-design.md` MUST describe a wrong-fact tool study (arms, planted facts, outcome, analysis by
   offered arm, spend rule).
-- **FR-008**: `status.md` MUST give the outcome counts, one line per proposed ask, the owner questions, the rules file
+- **FR-008** [all]: `status.md` MUST give the outcome counts, one line per proposed ask, the owner questions, the rules file
   path and its rule count, and the last commit.
-- **FR-011**: The rules file `docs/lab/paper/rules/RP-242-tool-grounding.md` (goes to main) MUST have a title, one line
+- **FR-009** [all]: No build, test, product binary, paid call, network download, sub-agent or push; only this folder, the
+  outcomes file and the rules file are edited.
+- **FR-010** [all]: The holdout paths and the forbidden files of the brief MUST NOT be opened, listed, hashed or searched.
+- **FR-011** [RP-340, RP-341, RP-342]: The rules file `docs/lab/paper/rules/RP-242-tool-grounding.md` (goes to main) MUST have a title, one line
   on what it applies to, 5-25 numbered imperative rules each with `Why:` (one line) and `From:` (at most 3 row_keys or
   RP ids, else a count), a `Checklist items` section of speckit-checklist questions, a `Prompt guidance` section only if
   rules apply to prompts or briefs, no row tables, no copied source text over 15 words, and stay under 8 KB.
-- **FR-009**: No build, test, product binary, paid call, network download, sub-agent or push; only this folder, the
-  outcomes file and the rules file are edited.
-- **FR-010**: The holdout paths and the forbidden files of the brief MUST NOT be opened, listed, hashed or searched.
+- **FR-012** [RP-342]: `study-design.md` MUST also give a trace-coding plan: coarse stage and role codes, two labellers
+  with agreement reported, codes checked against known causes, and replay from the causing step.
+- **FR-013** [all]: the converge report MUST state each child's outcome against its acceptance line and the status
+  research proposes for it.
 
 ### Key Entities
 
