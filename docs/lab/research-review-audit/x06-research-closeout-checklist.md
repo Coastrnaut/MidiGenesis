@@ -295,3 +295,7 @@ Q-R8-1).
   `rc1-disclosure-register.md`, `operator-contract.md`, `deviations.md`, `experiments.md`, `claim-table-rules.md`. In a
   fresh clone of MidiGenesis-out the E03-r2 and E06-r2 bundles must be joined from their parts first.
 - 2026-12-12 ~14:25 EST (owner, in the PM session, relayed by the PM): "i authorize cleanup of all these after doing a rereun in wsl. do the wsl rerun them clean them up". Order is now XC-17 (Linux), then XC-19 (Windows), then XC-32 (macOS); deviation item 70, main c1101c723. XC-17 no longer waits for XC-19. Its per-entry part does not wait for XC-12; the round-level and paid parts do (rulings §185, §188). XC-12 part a verified 2026-12-12: count 6 of 6.
+- 2026-12-12 ~15:32 EST (research lead): **XC-12, XC-13 and XC-28 done** (rulings §193, §198 to §200; packet sent at 15:22). XC-20 done except Slot K, which is being filled; Slot G filled, Slot L closed without counts (no
+  session before the 400 USD study). XC-21 done (Slot I). XC-22 done (items 70 to 72 added). XC-24 done (candidate-studies.md section 1.1.1). XC-25 done (rulings §201). XC-27: all 164 file paths cited in the two papers resolve,
+  by path on main or research/paper, at the commit named beside them, or in the results repository; the rights part is left for the final read. **Left before sign-off (XC-29):** the owner's three answers, Slot K, the final
+  read, and the README closeout record. The reproduction (XC-17, XC-19, XC-32) comes after it.

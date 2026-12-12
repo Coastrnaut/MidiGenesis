@@ -14,7 +14,8 @@ only copy of that moved text. The REV-16 split map (`docs/lab/research-review-au
 from the manuscript at commit 51932a979. It carries the fix-pass edits of commit 738e97a45. The split commit febaab8dd
 removed the moved text from `manuscript.md`.
 
-**Numbering.** Unprefixed section and table numbers refer to this report. Its tables carry a T prefix (Tables T1-T16), except Tables 7.2a and 7.2b.
+**Numbering.** Unprefixed section and table numbers refer to this report. Its tables carry a T prefix (Tables T1-T16), except Tables 7.2a and 7.2b. Source files under `src/`
+are named as they stood at the commit a section gives (mostly `f30c9b8d` or the frozen `3190b5597`); many were moved to other folders later.
 Tables T13-T15 were added after the first numbering and keep their numbers, so they do not follow the order of
 appearance (T13 in Section 2.1, T14 and T15 in Section 6.8).
 "Manuscript Section N", "manuscript Table N" and "manuscript limitation N" refer to `manuscript.md` as numbered after
