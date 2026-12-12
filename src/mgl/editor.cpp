@@ -9,6 +9,7 @@
 #include "midigenesis/core/text.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/fixits.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/lexer.h"
@@ -328,6 +329,17 @@ PlanLoad loadPlanSource(std::string_view text) {
     return out;
 }
 
+std::vector<Diagnostic> engineStageErrors(const Document& doc, const Composition* base) {
+    CompileOptions c;
+    c.base = base;
+    c.engineFallback = false;
+    const CompileResult r = compile(doc, c);
+    std::vector<Diagnostic> out;
+    for (const auto& d : r.diagnostics)
+        if (d.severity == Severity::Error) out.push_back(d);
+    return out;
+}
+
 PlanCheck checkPlan(std::string_view text, const Composition* base) {
     PlanCheck out;
     auto l = loadPlanSource(text);
@@ -337,6 +349,16 @@ PlanCheck checkPlan(std::string_view text, const Composition* base) {
         PreviewOptions o;
         o.base = base;
         out.preview = previewCompile(*out.document, o);
+        // MG-1258: engine stage. The generator-free stages cannot see an engine's own input checks (a bass register
+        // under an octave) or a patch that overlaps generated notes; run the strict compile once (engine fallback off,
+        // seed 1, same base), only when everything else passed within the limits, and keep its errors, so "ok" implies
+        // that the strict compile succeeds. Warnings and notes of that compile are not added.
+        if (out.preview->ok && out.preview->estimate.withinLimits) {
+            for (auto& d : engineStageErrors(*out.document, base)) {
+                out.preview->diagnostics.push_back(std::move(d));
+                out.preview->ok = false;
+            }
+        }
         out.diagnostics.insert(out.diagnostics.end(), out.preview->diagnostics.begin(), out.preview->diagnostics.end());
     }
     boundDiagnostics(out.diagnostics);  // MG-166: bounded and sanitized like the CLI

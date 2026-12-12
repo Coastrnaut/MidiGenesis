@@ -1,5 +1,9 @@
 # MG-1163 planted test-audit cases (CTest governance.test_audit_complete)
 
+What this is: planted cases for the test-audit check.
+How to run it: nothing to run here; the test `governance.test_audit_complete` runs each case (run with `ctest --preset
+windows-msvc-release`).
+
 Each folder holds a planted census (`mg.test_census/1`, configurations `core` and `release`, tests governance.alpha,
 ai.beta and core.gamma; its review columns hold `CENSUS-REVIEW-TEXT`, which must never reach a table, FR-011), an
 optional `table.tsv`, `tiers.tsv` and `dispositions.json`, and `expected-out.txt` (the exact stdout). The driver

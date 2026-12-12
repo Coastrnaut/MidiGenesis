@@ -40,6 +40,36 @@ std::string asciiLower(std::string s) {
     return s;
 }
 
+
+// MG-1139: the longest path suffix an export writes below its staging folder: the snapshot (createBackup's
+// ".staging-<26-char name>/backup.sqlite-journal"), the read-back copy ("verify/backup/..."), renders
+// ("verify/renders/<rev id, at most 48>.notes.json") and assets ("verify/assets/<name>").
+std::size_t stagingDepth(const ArchiveRequest& request) {
+    std::size_t depth = std::string("/.staging-").size() + 26 + std::string("/backup.sqlite-journal").size();
+    depth = std::max(depth, std::string("/verify/backup/backup.sqlite-journal").size());
+    if (request.renders) depth = std::max(depth, std::string("/verify/renders/").size() + 48 + std::string(".notes.json").size());
+    for (const auto& a : request.assets) depth = std::max(depth, std::string("/verify/assets/").size() + a.name.size());
+    return depth;
+}
+
+// MG-1139: the folder that holds the export's staging folder. Beside the target as before, except on Windows when the
+// deepest staging file would reach the 260-character limit there and the system temporary folder keeps it below.
+fs::path stagingParent(const fs::path& folder, const std::string& stagingName, std::size_t depth) {
+#ifdef _WIN32
+    constexpr std::size_t kLimit = 259;  // MAX_PATH without the terminator
+    std::error_code ec;
+    fs::path absFolder = fs::absolute(folder, ec);
+    if (ec) return folder;
+    if ((absFolder / stagingName).native().size() + depth < kLimit) return folder;
+    const fs::path temp = fs::temp_directory_path(ec);
+    if (ec || !fs::is_directory(temp, ec)) return folder;
+    if ((temp / stagingName).native().size() + depth < kLimit) return temp;
+#else
+    (void)stagingName;
+    (void)depth;
+#endif
+    return folder;
+}
 }  // namespace
 
 bool validArchiveAssetName(const std::string& name) {
@@ -242,8 +272,15 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
     std::random_device rd;
     char hex[16];
     std::snprintf(hex, sizeof(hex), "%08x", static_cast<unsigned>(rd()));
-    const fs::path staging = folder / (std::string(".mgarchive-staging-") + hex);
-    const fs::path partial = folder / ("." + pathToUtf8(target.filename()) + ".partial-" + hex);
+    const std::string stagingName = std::string(".mgarchive-staging-") + hex;
+    const fs::path staging = stagingParent(folder, stagingName, stagingDepth(request)) / stagingName;  // MG-1139
+    fs::path partial = folder / ("." + pathToUtf8(target.filename()) + ".partial-" + hex);
+#ifdef _WIN32
+    // MG-1139: the partial file stays beside the target (the final hard link or rename never crosses volumes); in a
+    // folder so deep that its usual name would reach the 260-character limit, it takes a short name instead.
+    if (fs::absolute(partial, ec).native().size() >= 259) partial = folder / (std::string(".mga-") + hex);
+    ec.clear();
+#endif
     struct Cleanup {
         fs::path staging, partial;
         ~Cleanup() {

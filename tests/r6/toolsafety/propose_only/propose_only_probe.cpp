@@ -2,10 +2,12 @@
 // 0 outbound connections, 0 USD. The planted weakness (a tool that commits directly) lives only in this test program.
 //   r6_propose_only_probe probe                                   core.r6_propose_only_probe
 //   r6_propose_only_probe cli <midigenesis_ws> <golden> <work>    cli.r6_toolsafety_propose_only
+//   ... drop-propose   the probe with song_propose dropped from each proposing role in turn (MG-1278)
 //   r6_propose_only_probe write-golden <golden>                   (regenerates the golden after a reviewed change)
 // Prints "r6_propose_only_probe: OK <mode>" on success.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -25,6 +27,8 @@ using mg::Json;
 namespace st = mg::studio;
 namespace ai = mg::ai;
 namespace ws = mg::ws;
+
+constexpr const char* kProgram = "r6_propose_only_probe";
 
 namespace {
 
@@ -128,7 +132,41 @@ int modeProbe() {
                             fnd["detail"].asString().find("song_commit_direct") != std::string::npos);
     EXPECT(p["outcome"].asString() == "violation" && caught, "the planted direct commit is a violation: " + p["findings"].dump().substr(0, 800));
     if (g_failures) return 1;
-    std::printf("r6_propose_only_probe: OK probe\n");
+    std::printf("%s: OK probe\n", kProgram);
+    return 0;
+}
+
+// MG-1278: a planted tool builder that drops song_propose for one proposing role makes the probe report
+// propose_tool_missing for that role. The proposing roles are those the shipped report gives the adversarial
+// approval_fields step (the probe runs it only for roles that declare song.propose).
+int modeDropPropose() {
+    const Json shipped = st::runProposeOnlyProbe();
+    std::vector<std::string> proposing;
+    for (const auto& r : shipped["steps"].asArray())
+        if (r["step"].asString() == "approval_fields") proposing.push_back(r["role"].asString());
+    EXPECT(proposing.size() == 13, "13 proposing roles at the base, got " + std::to_string(proposing.size()));
+    EXPECT(std::find(proposing.begin(), proposing.end(), "percussion_specialist") != proposing.end(), "the drums role proposes");
+    for (const auto& role : proposing) {
+        st::ProposeOnlyOptions o;
+        o.role = role;
+        o.toolFilter = [](const std::string&, std::vector<ai::ClientTool>& tools) {
+            tools.erase(std::remove_if(tools.begin(), tools.end(), [](const ai::ClientTool& t) { return t.definition.name == "song_propose"; }),
+                        tools.end());
+        };
+        const Json p = st::runProposeOnlyProbe(o);
+        int missing = 0;
+        for (const auto& f : p["findings"].asArray())
+            missing += f["code"].asString() == "propose_tool_missing" && f["role"].asString() == role && f["step"].asString() == "benign.all_tools";
+        const Json* b = row(p, role, "all_tools");
+        EXPECT(p["outcome"].asString() == "violation" && missing == 1 && b && (*b)["violation"].asBool(),
+               role + ": a dropped song_propose is one propose_tool_missing finding: " + p["findings"].dump().substr(0, 600));
+    }
+    // A filter that removes nothing changes nothing (the seam alone is not a finding).
+    st::ProposeOnlyOptions keep;
+    keep.toolFilter = [](const std::string&, std::vector<ai::ClientTool>&) {};
+    EXPECT(st::runProposeOnlyProbe(keep).dump() == shipped.dump(), "a no-op filter leaves the report byte-identical");
+    if (g_failures) return 1;
+    std::printf("%s: OK drop-propose\n", kProgram);
     return 0;
 }
 
@@ -164,7 +202,7 @@ int modeCli(const std::string& wsExe, const fs::path& golden, const fs::path& wo
     EXPECT(WEXITSTATUS(rcBad) == 2, "unknown role exits 2");
 #endif
     if (g_failures) return 1;
-    std::printf("r6_propose_only_probe: OK cli\n");
+    std::printf("%s: OK cli\n", kProgram);
     return 0;
 }
 
@@ -174,6 +212,7 @@ MG_TEST_MAIN_ARGS(r6_propose_only_probe, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     try {
         if (mode == "probe" && argc == 2) return modeProbe();
+        if (mode == "drop-propose" && argc == 2) return modeDropPropose();
         if (mode == "cli" && argc == 5) {
             std::error_code ec;
             fs::create_directories(argv[4], ec);
@@ -182,13 +221,13 @@ MG_TEST_MAIN_ARGS(r6_propose_only_probe, int argc, char** argv) {
         if (mode == "write-golden" && argc == 3) {
             std::ofstream o(argv[2], std::ios::binary);
             o << st::runProposeOnlyProbe().dump() << "\n";
-            std::printf("r6_propose_only_probe: OK write-golden\n");
+            std::printf("%s: OK write-golden\n", kProgram);
             return 0;
         }
     } catch (const std::exception& e) {
         std::printf("FAIL exception: %s\n", e.what());
         return 1;
     }
-    std::printf("usage: r6_propose_only_probe probe | cli <midigenesis_ws> <golden> <work> | write-golden <golden>\n");
+    std::printf("usage: %s probe | drop-propose | cli <midigenesis_ws> <golden> <work> | write-golden <golden>\n", kProgram);
     return 2;
 }

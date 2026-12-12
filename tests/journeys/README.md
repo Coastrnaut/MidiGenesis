@@ -1,5 +1,9 @@
 # Scripted journeys (MG-683)
 
+What this is: the scripted offline journeys through the built programs.
+How to run it: build the Release preset and run `ctest --preset windows-msvc-release`; the journeys run on fresh
+workspaces.
+
 `journeys.cmake` runs the CTest `cli.r6_journeys`: two offline journeys through the built executables on fresh
 workspaces under the test build folder.
 

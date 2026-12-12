@@ -1,5 +1,9 @@
 # mg_oracle_lock contract fixtures (MG-1102)
 
+What this is: the contract fixtures of the independent lock oracle.
+How to run it: nothing to run here; the test `oracle.lock_contract` reads them (run with `ctest --preset
+windows-msvc-release`).
+
 Source: S-6 golden cases, `docs/lab/research-review-audit/s6-golden-cases.md` at research/paper 41942816c (sha256 9fad50fa...ff6c, written
 out in full in `expected.json`), with the second-pass rulings A1 and A2.
 

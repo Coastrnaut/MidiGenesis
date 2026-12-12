@@ -167,8 +167,11 @@ Json DiversityReport::toJson() const {
     j["fingerprint_duplicate_rate"] = fingerprintDuplicateRate;
     j["fingerprint_mean_nearest"] = fingerprintMeanNearest;
     j["note"] = "research candidate; descriptor statistics, not a quality judgement";
+    if (referenceScreen.isObject()) j["reference_screen"] = referenceScreen;  // MG-1245
     return j;
 }
+
+const char* referencePolicyName(ReferencePolicy p) { return p == ReferencePolicy::Exclude ? "exclude" : "flag"; }
 
 // ---------------- Composition wrapper ----------------
 Result<DescriptorFn> baselineMetricDescriptor(const std::vector<std::string>& metricIds) {
@@ -195,6 +198,10 @@ Result<DiversityResult<Composition>> diversitySearchCompositions(const Compositi
                                                                  const CompositionSearchOptions& opt, const std::atomic<bool>* cancel) {
     using R = Result<DiversityResult<Composition>>;
     if (!fitness) return R::fail("diversity.bad_config", "fitness function required");
+    if (!opt.references.empty()) {  // MG-1245: a refused reference set stops the search before any evaluation
+        auto probe = analysis::originalityScreenJson(seed, opt.references);
+        if (!probe) return R::fail(probe.error().code, probe.error().message);
+    }
     auto desc = baselineMetricDescriptor(opt.descriptorMetrics);
     if (!desc) return R::fail(desc.error().code, desc.error().message);
     std::vector<std::string> ops = opt.mutationOps;
@@ -214,6 +221,53 @@ Result<DiversityResult<Composition>> diversitySearchCompositions(const Compositi
     auto res = runDiversitySearch(seed, p, cfg, cancel);
     if (!res) return res;
     auto out = std::move(res).take();
+    if (!opt.references.empty()) {  // MG-1245: screen the final set against the approved references
+        Json screen = Json::object();
+        screen["policy"] = referencePolicyName(opt.referencePolicy);
+        screen["threshold"] = analysis::kScreenDefaultThreshold;
+        screen["run_rule_version"] = analysis::kScreenRunVersion;
+        Json labels = Json::array();
+        for (const auto& r : opt.references) labels.push(r.label);
+        screen["references"] = std::move(labels);
+        Json items = Json::array(), flagged = Json::array();
+        std::vector<SearchIndividual<Composition>> kept;
+        for (const auto& m : out.finalSet) {
+            auto rep = analysis::originalityScreenJson(m.genome, opt.references);
+            if (!rep) return R::fail(rep.error().code, rep.error().message);
+            const Json& r = rep.value();
+            Json item = Json::object();
+            item["id"] = m.id;
+            item["outcome"] = r["outcome"];
+            item["max_overlap"] = r["max_overlap"];
+            bool runHit = false;
+            std::set<std::string> matched;
+            for (const auto& x : r["matches"].asArray()) {
+                if (x["run_hit"].asBool()) runHit = true;
+                if (x["hit"].asBool() || x["run_hit"].asBool()) matched.insert(x["source"].asString());
+            }
+            item["run_hit"] = runHit;
+            Json ml = Json::array();
+            for (const auto& l : matched) ml.push(l);
+            item["matched"] = std::move(ml);
+            items.push(std::move(item));
+            const bool hit = r["outcome"].asString() == "hit";
+            if (hit) flagged.push(m.id);
+            if (!(hit && opt.referencePolicy == ReferencePolicy::Exclude)) kept.push_back(m);
+        }
+        const std::size_t excluded = out.finalSet.size() - kept.size();
+        if (excluded > 0) {  // the final-set figures describe the kept candidates
+            out.finalSet = std::move(kept);
+            out.report.finalSetSize = out.finalSet.size();
+            std::vector<Descriptor> ds;
+            for (const auto& m : out.finalSet) ds.push_back(m.descriptor);
+            out.report.meanNearestDistance = detail::meanNearest(ds);
+            out.report.distinctDescriptors = detail::distinctCount(ds);
+        }
+        screen["items"] = std::move(items);
+        screen["flagged"] = std::move(flagged);
+        screen["excluded"] = static_cast<std::int64_t>(excluded);
+        out.report.referenceScreen = std::move(screen);
+    }
     std::vector<analysis::NamedComposition> batch;
     for (const auto& m : out.finalSet) batch.push_back({m.id, m.genome});
     if (auto bd = analysis::analyzeBatchDiversity(batch, {}); bd) {

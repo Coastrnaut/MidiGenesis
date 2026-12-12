@@ -84,12 +84,29 @@ struct Provenance {
     // MG-832: answer time in ms when an ok answer arrived after the role deadline (0 = on time). The answer is kept; its
     // tokens are in `usage` and its cost in the budget ledger of the same send. JSON "late_ms" only when non-zero.
     std::int64_t lateMillis = 0;
+    // MG-1141: answers that stopped at the output limit (single request and every tool-loop turn), the raw stop reason
+    // of the last answer ("" when none arrived) and one fallback reason code (kFallback*; "" when the answer was used or
+    // the role rejected an accepted answer). JSON "truncated_responses", "stop_reason_raw", "fallback_code" only when
+    // set, so earlier records are unchanged.
+    int truncatedResponses = 0;
+    std::string stopReasonRaw;
+    std::string fallbackCode;
     // "offline algorithmic (no model)" | "mock provider '<name>' (protocol test, not a real model)" |
     // "model '<model>' via provider '<name>'"; "; late answer kept (<n> ms)" (MG-832) and "; fallback: <reason>" appended
     // when set.
     std::string label() const;
 };
 Json provenanceToJson(const Provenance& p);
+
+// MG-1141: fallback reason codes (one per fallback role outcome).
+inline constexpr const char* kFallbackTruncated = "truncated";
+inline constexpr const char* kFallbackContextExhausted = "context_exhausted";
+inline constexpr const char* kFallbackRefusal = "refusal";
+inline constexpr const char* kFallbackInvalidAnswer = "invalid_answer";
+inline constexpr const char* kFallbackProviderFailure = "provider_failure";
+inline constexpr const char* kFallbackBudget = "budget";
+inline constexpr const char* kFallbackCancelled = "cancelled";
+inline constexpr const char* kFallbackPolicy = "policy";
 
 // First violation of payload minimization, if any: total size over budget, path-like text (drive letters, UNC,
 // /home/, /Users/, file://) or secret-like text (sk-..., api_key, x-api-key, Bearer, password, BEGIN PRIVATE KEY).

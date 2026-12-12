@@ -14,6 +14,7 @@
 #include "midigenesis/mgl/fixits.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/grammar_export.h"
+#include "midigenesis/mgl/preview.h"
 #include "midigenesis/mgl/lint.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/register_plan.h"
@@ -145,15 +146,38 @@ ToolOutcome runLint(const Json& args, ToolContext&) {
     }
     const auto report = mgl::lintPlan(*parsed.document);
     const Json j = mgl::lintReportJson(report);
-    o.structured["ok"] = j["ok"];
+    // MG-1258: the engine stage of validation (engine preconditions, patch overlaps) as error findings, run only when
+    // the generator-free stages pass within the limits, so a plan the strict compile refuses never lints ok.
+    std::vector<mgl::Diagnostic> engine;
+    if (const auto preview = mgl::previewCompile(*parsed.document); preview.ok && preview.estimate.withinLimits)
+        engine = mgl::engineStageErrors(*parsed.document);
+    mgl::boundDiagnostics(engine, kMaxDiagnostics);
+    Json findings = j["findings"];
+    for (const auto& d : engine) {
+        Json e = Json::object();
+        e["rule"] = Json(d.code);
+        e["severity"] = Json(mgl::severityName(d.severity));
+        e["line"] = Json(d.location.line);
+        e["column"] = Json(d.location.column);
+        e["path"] = Json(d.path);
+        e["message"] = Json(d.message);
+        e["hint"] = Json(d.hint);
+        e["track"] = Json(std::string());
+        e["section"] = Json(std::string());
+        e["theme"] = Json(std::string());
+        findings.push(std::move(e));
+    }
+    const auto engineErrors = static_cast<std::int64_t>(engine.size());
+    o.structured["ok"] = Json(j["ok"].asBool(false) && engineErrors == 0);
     o.structured["parseOk"] = Json(true);
-    o.structured["errors"] = j["errors"];
+    o.structured["errors"] = Json(j["errors"].asInt() + engineErrors);
     o.structured["warnings"] = j["warnings"];
-    o.structured["findings"] = j["findings"];
+    o.structured["findings"] = findings;
     o.structured["rulesSkipped"] = j["rulesSkipped"];
     std::string text;
     for (const auto& f : report.findings) text += mgl::formatLintFinding(f) + "\n";
-    text += "lint errors=" + std::to_string(report.errors()) + " warnings=" + std::to_string(report.warnings());
+    for (const auto& d : engine) text += "error " + d.code + ": " + d.message + "\n";
+    text += "lint errors=" + std::to_string(report.errors() + engine.size()) + " warnings=" + std::to_string(report.warnings());
     o.text = text;
     return o;
 }

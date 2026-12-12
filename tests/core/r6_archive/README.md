@@ -1,5 +1,8 @@
 # MG-676 (R6-023) archive data-only renders
 
+What this is: the tests of the data-only renders inside a portable archive.
+How to run it: build the Release preset and run `ctest --preset windows-msvc-release`; the two tests are named below.
+
 `core.r6_archive_data_only` and `core.r6_archive_cross_version` check the data-only renders of a portable archive
 (`renders/<revision-id>.mid`, `renders/<revision-id>.notes.json`, `renders/index.json`; contract:
 specs/676-mg-676-archive-data-only-renders-and-cross-version-fixt/contracts/archive-renders.md).

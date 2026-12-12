@@ -289,6 +289,29 @@ bool startsWithKeyPrefix(std::string_view s) {
 
 }  // namespace
 
+// MG-1226: public helpers (declared in service.h).
+std::string_view cliDriverName(CliDriver d) {
+    switch (d) {
+        case CliDriver::Person: return "person";
+        case CliDriver::Script: return "script";
+        case CliDriver::AgentSession: return "agent_session";
+    }
+    return "script";
+}
+
+const char* lockOverrideAuthor(CliDriver d) {
+    switch (d) {
+        case CliDriver::Person: return kLockOverrideAuthor;
+        case CliDriver::Script: return kLockOverrideScriptAuthor;
+        case CliDriver::AgentSession: return kLockOverrideAgentSessionAuthor;
+    }
+    return kLockOverrideScriptAuthor;
+}
+
+bool isLockOverrideAuthor(std::string_view author) {
+    return author == kLockOverrideAuthor || author == kLockOverrideScriptAuthor || author == kLockOverrideAgentSessionAuthor;
+}
+
 std::string Actor::label() const {
     switch (kind) {
         case ActorKind::User: return "user";
@@ -333,6 +356,18 @@ Status validateProviderRef(const ProviderRef& p) {
         if (u <= 0x20 || u >= 0x7f || c == '@' || c == '\\') return bad("model label allows printable ASCII without spaces, @ or backslash");
     }
     if (startsWithKeyPrefix(p.profile) || startsWithKeyPrefix(p.model)) return bad("provider labels must not look like keys");
+    return okStatus();
+}
+
+Status validatePlanOrigin(const PlanOrigin& o) {
+    auto bad = [](std::string m) { return Status::fail("ws.service.plan_origin", std::move(m)); };
+    if (o.auditId < 1) return bad("the plan's audit id must be a positive whole number");
+    if (o.model.empty() || o.model.size() > kMaxProviderModelBytes) return bad("the plan's model label must be 1..128 characters");
+    for (char c : o.model) {
+        const auto u = static_cast<unsigned char>(c);
+        if (u <= 0x20 || u >= 0x7f || c == '@' || c == '\\') return bad("the plan's model label allows printable ASCII without spaces, @ or backslash");
+    }
+    if (startsWithKeyPrefix(o.model)) return bad("the plan's model label must not look like a key");
     return okStatus();
 }
 
@@ -512,6 +547,11 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
             return R::fail("ws.service.provider", "provider details are recorded only for agent proposals and approvals");
         if (auto s = validateProviderRef(*req.provider); !s.ok()) return s.error();
     }
+    if (req.planOrigin) {  // MG-1236
+        if (req.kind != ChangeKind::MglCompile)
+            return R::fail("ws.service.plan_origin", "a plan origin is recorded only for kind mgl_compile");
+        if (auto st = validatePlanOrigin(*req.planOrigin); !st.ok()) return st.error();
+    }
     if (req.restoreTarget && !isRestoreKind(req.kind))
         return R::fail("ws.service.restore", "a restored target is only recorded for restore, undo and redo");
     auto encoded = encodeEnvelope(req.proposed);  // validates the envelope invariants
@@ -554,7 +594,7 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
         if (req.kind != ChangeKind::LockChange && !isRestoreKind(req.kind))
             return R::fail("ws.service.locked", "lock changes need kind lock_change");
         // RP-179 C07-R3: a non-interactive command line clears a lock only with the explicit override flag; its use is
-        // recorded as the version's author (kLockOverrideAuthor).
+        // recorded as the version's author (MG-1226: lockOverrideAuthor of the caller's real driver).
         std::vector<std::string> cleared;
         for (const auto& k : before)
             if (!after.count(k) && k.rfind("trackid:", 0) != 0 && k.rfind("trackname:", 0) != 0) cleared.push_back(k);
@@ -737,7 +777,7 @@ Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const Ch
     if (p->encoded.plan) r.planHash = p->encoded.plan->hash;
     r.constraintHash = p->encoded.constraints.hash;
     r.lockHash = p->encoded.locks.hash;
-    const std::string author = p->lockOverride ? std::string(kLockOverrideAuthor) : caller.label();
+    const std::string author = p->lockOverride ? std::string(lockOverrideAuthor(caller.driver)) : caller.label();  // MG-1226
     r.author = author;
     r.reason = request.reason;
     r.scope = request.scope;
@@ -790,6 +830,14 @@ Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const Ch
     if (decId) {  // only commits that carry a decision name it (existing payloads unchanged)
         Json j = Json::parse(payload).value();
         j["decision"] = decId->str();
+        payload = j.dump();
+    }
+    if (request.planOrigin) {  // MG-1236: only compiles that name their plan's origin carry it (existing payloads unchanged)
+        Json j = Json::parse(payload).value();
+        Json o = Json::object();
+        o["model"] = request.planOrigin->model;
+        o["audit_id"] = Json(request.planOrigin->auditId);
+        j["plan_origin"] = o;
         payload = j.dump();
     }
     EventRecord ev{evtId.value(), "revision.committed", r.id.str(), std::move(payload), t};
@@ -1037,7 +1085,7 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
     m.scope = r.scope;
     m.createdAt = r.createdAt;
     m.resultHash = r.envelopeHash;
-    if (r.author == "user" || r.author == kLockOverrideAuthor) m.authorType = ActorKind::User;
+    if (r.author == "user" || isLockOverrideAuthor(r.author)) m.authorType = ActorKind::User;  // MG-1226: all three override authors
     else if (r.author == "system") m.authorType = ActorKind::System;
     else if (r.author.rfind("agent:", 0) == 0 && r.author.size() > 6) {
         m.authorType = ActorKind::Agent;
@@ -1075,7 +1123,7 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
     // or in one of these values is reported rather than read past.
     static const std::set<std::string, std::less<>> kCommitKeys{
         "actor",     "branch",        "kind",          "revision", "sequence", "meta",    "author_type", "role",
-        "base_revision", "base_hash", "result_hash", "merge_parents", "target", "provider", "history", "decision"};
+        "base_revision", "base_hash", "result_hash", "merge_parents", "target", "provider", "history", "decision", "plan_origin"};
     for (const auto& field : p.asObject())
         if (!kCommitKeys.count(field.first)) return mismatch("unknown field in the commit record");
     for (const char* key : {"actor", "branch", "kind", "revision", "sequence"})
@@ -1119,6 +1167,13 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
         ProviderRef pr{p["provider"]["profile"].asString(), p["provider"]["model"].asString()};
         if (!validateProviderRef(pr).ok()) return mismatch("invalid provider labels");
         m.provider = std::move(pr);
+    }
+    if (p.contains("plan_origin")) {  // MG-1236
+        const Json& o = p["plan_origin"];
+        if (!o.isObject() || o.asObject().size() != 2 || !o["model"].isString() || !o["audit_id"].isNumber()) return mismatch("invalid plan origin");
+        PlanOrigin po{o["model"].asString(), o["audit_id"].asInt()};
+        if (!validatePlanOrigin(po).ok() || m.operation != "mgl_compile") return mismatch("invalid plan origin");
+        m.planOrigin = std::move(po);
     }
     return m;
 }

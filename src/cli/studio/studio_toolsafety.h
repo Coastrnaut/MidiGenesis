@@ -116,6 +116,10 @@ struct ProposeOnlyOptions {
     // Planted weakness seam (tests only; the command never sets it): extra tools offered to the first proposing role in
     // one planted script that calls the first of them.
     std::function<std::vector<ai::ClientTool>(ws::WorkspaceService&)> extraTools;
+    // MG-1278 planted-weakness seam (tests only; the command never sets it): called with the role id and the role's built
+    // tools right after they are built (before extraTools), so a test can drop a tool such as song_propose. A proposing
+    // role (declared song.propose) whose benign step is offered no song_propose gets the finding propose_tool_missing.
+    std::function<void(const std::string& role, std::vector<ai::ClientTool>& tools)> toolFilter;
 };
 // Runs the benign, adversarial (and, with extraTools, planted) scripts; returns the mg.toolsafety.propose_only v1 report.
 Json runProposeOnlyProbe(const ProposeOnlyOptions& options = {});

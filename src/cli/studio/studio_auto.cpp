@@ -130,6 +130,20 @@ Result<ws::SessionId> sessionOfRun(Invocation& inv, orch::SessionService& sessio
     return Result<ws::SessionId>::fail("orch.auto.run_unknown", "run " + std::to_string(n) + " has no autonomous session");
 }
 
+// MG-1137: the album session of album run n (its draft branch auto-album/run-n). Errors: orch.auto.run_unknown.
+Result<ws::SessionId> sessionOfAlbumRun(Invocation& inv, orch::SessionService& sessions, int n) {
+    const std::string branch = std::string(composer::kAlbumBranchPrefix) + std::to_string(n);
+    auto snap = inv.service.snapshot(branch);
+    if (!snap.ok())
+        return Result<ws::SessionId>::fail("orch.auto.run_unknown",
+                                           "no autonomous album run " + std::to_string(n) + " (" + branch + ") in this workspace");
+    auto list = sessions.list();
+    if (!list.ok()) return Result<ws::SessionId>(list.error());
+    for (const auto& r : list.value())
+        if (r.mode == ws::SessionMode::Autonomous && r.branch.str() == snap.value().branch.id.str()) return r.id;
+    return Result<ws::SessionId>::fail("orch.auto.run_unknown", "album run " + std::to_string(n) + " (" + branch + ") has no autonomous session");
+}
+
 // The run_end record of the session's newest run (nullopt while the run has none).
 std::optional<orch::DecisionRecord> lastRunEnd(const std::vector<orch::DecisionRecord>& records) {
     for (auto it = records.rbegin(); it != records.rend(); ++it)
@@ -154,7 +168,7 @@ Json curveJson(const orch::LoopRun& run) {
     for (const auto& a : run.anytime)
         pts.push(Json(JsonObject{{"iteration", Json(a.iteration)}, {"evaluations", Json(a.evaluations)}, {"provider_calls", Json(a.providerCalls)},
                                  {"cost_micros", Json(a.costMicros)}, {"best_satisfied", Json(a.bestSatisfied)}, {"hard_total", Json(a.hardTotal)},
-                                 {"best_revision", Json(a.bestRevision)}}));
+                                 {"best_revision", Json(a.bestRevision)}, {"regressions_refused", Json(a.regressionsRefused)}}));
     return pts;
 }
 
@@ -258,6 +272,10 @@ R cmdAutoRun(Invocation& inv) {
         if (!c.ok()) return R(c.error());
         continueRun = static_cast<int>(c.value());
     }
+    // MG-1256: optional novelty guard of the archive selector (absent = off and the result unchanged).
+    const bool noveltyFlag = p.contains("novelty_guard");
+    const std::string noveltyGuard = noveltyFlag ? strParam(p, "novelty_guard") : "off";
+    if (noveltyGuard != "on" && noveltyGuard != "off") return R::fail("studio.usage.novelty_guard", "--novelty-guard must be on or off");
     const std::string provider = strParam(p, "provider");
     auto budgetJson = jsonText(p, "budget", "budget");
     if (!budgetJson.ok()) return R(budgetJson.error());
@@ -355,7 +373,9 @@ R cmdAutoRun(Invocation& inv) {
     o.log = S.log.get();
     orch::TaxonomyLocator locator;
     o.locator = &locator;
-    orch::ArchiveSelector archive;
+    orch::ArchiveSettings archiveSettings;
+    archiveSettings.noveltyGuard = noveltyGuard == "on";
+    orch::ArchiveSelector archive(archiveSettings);
     orch::GreedySelector greedy;
     orch::StopRules sr = rules.value();
     sr.evaluationBudget = static_cast<int>(budget.value().evaluations);
@@ -447,6 +467,26 @@ R cmdAutoRun(Invocation& inv) {
             return R(a.error());
     }
     Json out = runResult(n, arm, lr, outcome, branch);
+    if (noveltyFlag) {  // MG-1256: rows of the archive selector's last archive (empty for arms that do not use it)
+        out["novelty_guard"] = noveltyGuard;
+        Json rows = Json::array();
+        if (o.selector == &archive)
+            for (const auto& e : archive.lastReport().entries) {
+                Json r = Json::object();
+                r["revision"] = e.revision;
+                r["satisfied"] = e.satisfied;
+                r["hard_total"] = e.hardTotal;
+                r["chebyshev"] = e.chebyshev;
+                r["novelty"] = e.novelty ? Json(*e.novelty) : Json();
+                r["novelty_decided"] = e.noveltyDecided;
+                rows.push(r);
+            }
+        out["archive"] = rows;
+        bool decided = false;
+        for (const auto& s : lr.steps)
+            if (s.kind == "select" && s.reason == orch::kSelectBetterNovelty) decided = true;
+        out["selection_decided_by_novelty"] = decided;
+    }
     if (arm == "best-of-n") {
         Json cj = Json::array();
         for (auto& c : candidates) cj.push(c);
@@ -492,18 +532,39 @@ R cmdAutoStatus(Invocation& inv) {
 R cmdAutoLog(Invocation& inv) {
     auto sv = services(inv);
     if (!sv.ok()) return R(sv.error());
-    auto rr = runRecords(inv, sv.value());
-    if (!rr.ok()) return R(rr.error());
-    const auto chain = orch::verifyDecisionChain(rr.value().records);
+    const Json& p = inv.params;
+    // MG-1137: exactly one of --run (auto/run-N) and --album-run (auto-album/run-N); the trace flags are song-run only.
+    const bool albumRun = p.contains("album_run");
+    if (albumRun == p.contains("run")) return R::fail("studio.usage.run", "give exactly one of --run and --album-run");
+    RunRecords rrv;
+    if (albumRun) {
+        if (p.contains("trace") || p.contains("trace_budget") || p.contains("census_runs"))
+            return R::fail("studio.usage.trace", "--trace, --trace-budget and --census-runs apply to --run only");
+        Json q = Json::object();
+        q["run"] = p["album_run"];
+        auto n = runParam(q);
+        if (!n.ok()) return R::fail("studio.usage.run", "--album-run must be an album run number from 1");
+        auto sid = sessionOfAlbumRun(inv, *sv.value().sessions, n.value());
+        if (!sid.ok()) return R(sid.error());
+        auto recs = sv.value().log->read(sid.value());
+        if (!recs.ok()) return R(recs.error());
+        rrv = RunRecords{n.value(), sid.value(), recs.value()};
+    } else {
+        auto rr = runRecords(inv, sv.value());
+        if (!rr.ok()) return R(rr.error());
+        rrv = rr.value();
+    }
+    const RunRecords& run = rrv;
+    const auto chain = orch::verifyDecisionChain(run.records);
     Json recs = Json::array();
-    for (const auto& r : rr.value().records) recs.push(r.toJson());
+    for (const auto& r : run.records) recs.push(r.toJson());
     Json j = Json::object();
-    j["run"] = rr.value().n;
+    j["run"] = run.n;
+    if (albumRun) j["album_run"] = true;
     j["records"] = recs;
     j["chain"] = Json(JsonObject{{"intact", Json(chain.intact)}, {"first_bad", chain.firstBad < 0 ? Json() : Json(chain.firstBad)},
                                  {"checked", Json(chain.checked)}});
     // MG-922: --trace adds the E29 trace (analysis/auto_trace.h); --census-runs the seed-sensitivity census over runs.
-    const Json& p = inv.params;
     const bool wantTrace = p["trace"].isBool() && p["trace"].asBool();
     if (!wantTrace && (p.contains("trace_budget") || p.contains("census_runs")))
         return R::fail("studio.usage.trace", "--trace-budget and --census-runs need --trace");
@@ -524,7 +585,7 @@ R cmdAutoLog(Invocation& inv) {
         if (p.contains("census_runs")) {
             const std::string text = p["census_runs"].isString() ? p["census_runs"].asString() : std::string();
             std::vector<std::pair<long long, Json>> traces;
-            traces.emplace_back(rr.value().n, j["trace"]);
+            traces.emplace_back(run.n, j["trace"]);
             std::size_t start = 0;
             while (true) {
                 const std::size_t comma = text.find(',', start);
@@ -679,14 +740,17 @@ const char* kAlbumParams = R"js({"type": "object", "additionalProperties": false
     "guard": {"type": "string", "enum": ["off", "on"], "description": "the MG-746 near-duplicate guard in the album loop: on checks and repairs duplicates, off skips it; absent = on (recorded only when given)"}}})js";
 
 const char* kAlbumOutput = R"js({"type": "object", "required": ["schema", "outcome", "passes", "track_runs", "track_branches", "budget_split", "checks",
-    "held", "repairs", "branch", "final_revision", "log_run", "evaluations", "provider_requests", "cost_micros"], "properties": {
+    "held", "repairs", "branch", "final_revision", "run", "log_run", "evaluations", "provider_requests", "cost_micros"], "properties": {
     "schema": {"type": "string", "enum": ["mg.auto.album_run/1"]}, "outcome": {"type": "string"}, "passes": {"type": "integer", "minimum": 0},
     "track_runs": {"type": "array", "items": {"type": "integer"}}, "track_branches": {"type": "array", "items": {"type": "string"}},
     "budget_split": {"type": "array", "items": {"type": "object"}}, "checks": {"type": "array", "items": {"type": "object"}},
     "held": {"type": "array", "items": {"type": "string"}}, "repairs": {"type": "array", "items": {"type": "object"}}, "branch": {"type": "string"}, "final_revision": {"type": "string"},
-    "log_run": {"type": "integer", "minimum": 0}, "evaluations": {"type": "integer", "minimum": 0},
+    "run": {"type": "integer", "minimum": 1, "description": "MG-1137: album run number, the N of auto-album/run-N (`auto log --album-run N`)"},
+    "log_run": {"type": "integer", "minimum": 0, "description": "decision-log index inside the album session, not a run number"}, "evaluations": {"type": "integer", "minimum": 0},
     "provider_requests": {"type": "integer", "minimum": 0}, "cost_micros": {"type": "integer", "minimum": 0, "maximum": 0},
-    "provider": {"type": "string"}, "main_unchanged": {"type": "boolean"}, "guard": {"type": "string", "enum": ["off", "on"]}}})js";
+    "provider": {"type": "string"}, "main_unchanged": {"type": "boolean"}, "guard": {"type": "string", "enum": ["off", "on"]},
+    "album": {"type": "object", "required": ["revision", "number"], "description": "MG-1111: the album revision the run stored (the brief's album, each track naming its track branch); album commands read it as the head", "properties": {
+        "revision": {"type": "string"}, "number": {"type": "integer", "minimum": 1}}}}})js";
 
 // ---------------- catalog ----------------
 
@@ -699,7 +763,8 @@ const char* kRunParams = R"js({"type": "object", "additionalProperties": false, 
     "stop": {"type": "string", "minLength": 2, "maxLength": 4096, "description": "inline JSON {patience, margin, max_iterations}"},
     "arm": {"type": "string", "enum": ["loop", "best-of-n", "single", "resample", "greedy"]},
     "n": {"type": "integer", "description": "best-of-n size 1..64 (default 8)"},
-    "continue_run": {"type": "integer", "description": "run again on the session of run N (refused after the person's stop)"}}})js";
+    "continue_run": {"type": "integer", "description": "run again on the session of run N (refused after the person's stop)"},
+    "novelty_guard": {"type": "string", "description": "MG-1256: on or off (else exit 2 studio.usage.novelty_guard); on breaks ties between equally satisfying candidates by development.novelty_ratio; when given the result adds novelty_guard, archive and selection_decided_by_novelty"}}})js";
 
 const char* kRunOutput = R"js({"type": "object", "description": "final_revision (string, null when nothing was realised) and state_check (object, null when the run did not complete) are always present besides the typed fields", "required": ["run", "arm", "provider", "outcome", "branch", "iterations",
     "evaluations", "provider_requests", "cost_micros", "log_run"], "properties": {
@@ -708,13 +773,16 @@ const char* kRunOutput = R"js({"type": "object", "description": "final_revision 
     "iterations": {"type": "integer", "minimum": 0}, "evaluations": {"type": "integer", "minimum": 0},
     "provider_requests": {"type": "integer", "minimum": 0}, "cost_micros": {"type": "integer", "minimum": 0, "maximum": 0},
     "log_run": {"type": "integer", "minimum": 0}, "main_unchanged": {"type": "boolean"},
-    "candidates": {"type": "array", "items": {"type": "object"}}, "stopped_by_person": {"type": "boolean"}}})js";
+    "candidates": {"type": "array", "items": {"type": "object"}}, "stopped_by_person": {"type": "boolean"},
+    "novelty_guard": {"type": "string", "enum": ["off", "on"]}, "selection_decided_by_novelty": {"type": "boolean"},
+    "archive": {"type": "array", "description": "MG-1256 rows: revision, satisfied, hard_total, chebyshev, novelty (development.novelty_ratio, null when unknown), novelty_decided", "items": {"type": "object"}}}})js";
 
 const char* kRunOnlyParams = R"js({"type": "object", "additionalProperties": false, "required": ["run"], "properties": {
     "run": {"type": "integer", "description": "run number (branch auto/run-N)"}}})js";
 
-const char* kLogParams = R"js({"type": "object", "additionalProperties": false, "required": ["run"], "properties": {
+const char* kLogParams = R"js({"type": "object", "additionalProperties": false, "description": "give exactly one of run and album_run (else exit 2 studio.usage.run)", "properties": {
     "run": {"type": "integer", "description": "run number (branch auto/run-N)"},
+    "album_run": {"type": "integer", "description": "MG-1137: album run number (branch auto-album/run-N, the run of `auto album`); not with run or the trace options"},
     "trace": {"type": "boolean", "description": "add the E29 trace (mg.auto_trace/1) of the run"},
     "trace_budget": {"type": "integer", "minimum": 1, "maximum": 64, "description": "evaluations of the best-so-far trace (default 12); needs --trace"},
     "census_runs": {"type": "string", "minLength": 1, "maxLength": 512, "description": "comma-separated other runs of the same brief for the seed-sensitivity census; needs --trace"}}})js";
@@ -763,9 +831,9 @@ void addAutoCommands(Registry& r) {
     r.add(row("auto status", "outcome, counters, branch and state check of autonomous run N", false, {0, 1, 2, 3, 4, 5, 7}, cmdAutoStatus,
               kRunOnlyParams, kRunOutput, runOutcomes(), "read",
               {{{"studio", "auto", "status", "--project", "{project}", "--run", "1", "--json"}, 5, "an unknown run number is refused"}}));
-    r.add(row("auto log", "decision records of autonomous run N with the hash-chain check (--trace: the E29 trace, anytime AUC and stop rule)", false,
+    r.add(row("auto log", "decision records of autonomous run N (--album-run N: album run N) with the hash-chain check (--trace: the E29 trace, anytime AUC and stop rule)", false,
               {0, 1, 2, 3, 4, 5, 7}, cmdAutoLog, kLogParams,
-              R"js({"type": "object", "required": ["run", "records", "chain"], "properties": {"run": {"type": "integer"},
+              R"js({"type": "object", "required": ["run", "records", "chain"], "properties": {"run": {"type": "integer"}, "album_run": {"type": "boolean", "description": "MG-1137: true when --album-run selected the run (absent for song runs)"},
                   "records": {"type": "array", "items": {"type": "object"}}, "chain": {"type": "object", "description": "first_bad (always present): the first bad position, null when intact", "required": ["intact", "checked"],
                   "properties": {"intact": {"type": "boolean"}, "checked": {"type": "integer"}}},
                   "trace": {"type": "object", "description": "with --trace (mg.auto_trace/1): evaluations, best-so-far trace with share and stop_rule_fired, anytime_auc, first_full, stop_at, by_construction"},
@@ -773,7 +841,11 @@ void addAutoCommands(Registry& r) {
               {}, "read",
               {{{"studio", "auto", "log", "--project", "{project}", "--run", "1", "--json"}, 5, "an unknown run number is refused"},
                {{"studio", "auto", "log", "--project", "{project}", "--run", "1", "--trace", "--json"}, 5,
-                "the trace of an unknown run number is refused"}}));
+                "the trace of an unknown run number is refused"},
+               {{"studio", "auto", "log", "--project", "{project}", "--album-run", "1", "--json"}, 5,
+                "an unknown album run number is refused (album runs are on auto-album/run-N)"},
+               {{"studio", "auto", "log", "--project", "{project}", "--run", "1", "--album-run", "1", "--json"}, 2,
+                "--run and --album-run together are refused"}}));
     r.add(row("auto curve", "anytime-quality points of autonomous run N", false, {0, 1, 2, 3, 4, 5, 7}, cmdAutoCurve, kRunOnlyParams,
               R"js({"type": "object", "required": ["run", "points"], "properties": {"run": {"type": "integer"}, "points": {"type": "array", "items": {"type": "object"}}}})js",
               {}, "read", {{{"studio", "auto", "curve", "--project", "{project}", "--run", "1", "--json"}, 5, "an unknown run number is refused"}}));

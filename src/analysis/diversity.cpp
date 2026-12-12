@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <limits>
 
 namespace mg::analysis {
@@ -185,6 +186,84 @@ Result<BatchDiversityReport> analyzeBatchDiversity(const std::vector<NamedCompos
             if (hit) { ++covered; rep.coveredReferences.push_back(refs[r].first); }
         }
         rep.coverage = double(covered) / double(refs.size());
+    }
+    return rep;
+}
+
+// ---------------- MG-1231 archive merge explanation ----------------
+
+namespace {
+std::string fixed3(double v) {
+    char b[32];
+    std::snprintf(b, sizeof b, "%.3f", v);
+    return b;
+}
+}  // namespace
+
+Result<ArchiveMergeReport> explainArchiveMerges(const RankingResult& ranking, double archiveMinDistance, const std::vector<NamedComposition>& music,
+                                                const std::map<std::string, std::string>& classOf, const ArchiveMergeOptions& o) {
+    using R = Result<ArchiveMergeReport>;
+    if (o.unitSteps < 1 || !(o.nearCopyThreshold > 0.0 && o.nearCopyThreshold <= 1.0))
+        return R::fail("originality.bad_options", "unitSteps >= 1 and 0 < nearCopyThreshold <= 1 are required");
+    std::map<std::string, const Composition*> byId;
+    for (const auto& [name, c] : music) byId.emplace(name, &c);
+    std::map<std::string, InvariantFingerprint> prints;
+    auto print = [&](const std::string& id) -> const InvariantFingerprint* {
+        auto it = byId.find(id);
+        if (it == byId.end()) return nullptr;
+        auto p = prints.find(id);
+        if (p == prints.end()) p = prints.emplace(id, invariantFingerprint(*it->second, o.unitSteps)).first;
+        return p->second.empty() ? nullptr : &p->second;
+    };
+    std::map<std::size_t, std::string> idOfIndex;
+    for (const auto& c : ranking.ranked) idOfIndex[c.index] = c.id;
+    ArchiveMergeReport rep;
+    rep.disclaimer = kSimilarityDisclaimer;
+    std::map<std::string, ArchiveClassRate> rates;
+    for (const auto& d : ranking.archiveDecisions) {
+        ArchiveMergeExplanation e;
+        e.id = d.id;
+        e.decision = d.decision;
+        e.minDistance = archiveMinDistance;
+        auto cl = classOf.find(d.id);
+        e.cls = cl == classOf.end() ? "unlabelled" : cl->second;
+        auto& rate = rates[e.cls];
+        rate.cls = e.cls;
+        ++rate.total;
+        if (d.decision == "kept") {
+            ++rate.kept;
+            e.explanation = "kept in the archive";
+        } else if (d.decision == "merged" && d.mergedInto) {
+            ++rate.dropped;
+            e.mergedInto = idOfIndex[*d.mergedInto];
+            e.objectiveDistance = d.distance;
+            const InvariantFingerprint* a = print(e.id);
+            const InvariantFingerprint* b = print(e.mergedInto);
+            if (a && b) {
+                e.musicKnown = true;
+                e.musicSimilarity = compareFingerprints(*a, *b).similarity;
+            }
+            const std::string dist = "RMS distance " + fixed3(e.objectiveDistance) + " < archive minimum distance " + fixed3(archiveMinDistance);
+            if (e.musicKnown && e.musicSimilarity >= o.nearCopyThreshold) {
+                e.reason = "near_copy";
+                e.explanation = "near copy of " + e.mergedInto + ": musical similarity " + fixed3(e.musicSimilarity) + " >= " + fixed3(o.nearCopyThreshold) +
+                                "; objective " + dist;
+            } else {
+                e.reason = "objective_vector_close";
+                e.explanation = "merged into " + e.mergedInto + " only because their objective vectors are close (" + dist + "); " +
+                                (e.musicKnown ? "musical similarity " + fixed3(e.musicSimilarity) + " is below " + fixed3(o.nearCopyThreshold) + ": musically distinct"
+                                              : std::string("musical similarity unknown"));
+            }
+        } else {
+            ++rate.notConsidered;
+            e.explanation = d.decision == "archive_full" ? "not considered: the archive was full" : "not considered: every objective is unknown";
+        }
+        rep.entries.push_back(std::move(e));
+    }
+    for (auto& [k, r] : rates) {
+        r.keepRate = r.total ? double(r.kept) / double(r.total) : 0.0;
+        r.dropRate = r.total ? double(r.dropped) / double(r.total) : 0.0;
+        rep.classes.push_back(r);
     }
     return rep;
 }

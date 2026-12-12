@@ -39,8 +39,9 @@ Run options:
   Without `--clock` the system clock is used. An invalid value exits 2 and writes nothing.
 - `--allow-lock-override`: lets a workspace command (`studio do change.commit`, `studio do revision.restore`) clear a
   track, chord, note, section or region lock. Without it such a change is refused with
-  `ws.service.lock_override_required` (exit 7) and nothing is stored; with it the version records the author
-  `user:lock-override`. A `lock_change` may change locks only: one that also edits the material it unlocks is refused
+  `ws.service.lock_override_required` (exit 7) and nothing is stored; with it the version records who drove the command
+  line: `user:lock-override` (a person at a terminal), `script:lock-override` (no terminal) or
+  `agent-session:lock-override` (an agent's shell: `MIDIGENESIS_AGENT_SESSION`, `CLAUDECODE` or `CODEX_SANDBOX` set). A `lock_change` may change locks only: one that also edits the material it unlocks is refused
   with `ws.service.lock_change_content` (exit 7); unlock first, then edit in a separate change.
 - `--request FILE|-`: read the whole request envelope from a file or standard input (at most 1 MiB). Command words
   given next to it must equal the request's `command`.

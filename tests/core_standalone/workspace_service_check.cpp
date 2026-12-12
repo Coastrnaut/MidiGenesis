@@ -419,7 +419,7 @@ int checkCliLockOverrideAndLockChangeContent() {
     CHECK(versions() == before && svc.snapshot("main").value().revision.id == locked.revision.id);
 
     // With the flag: allowed, and the version records the override as its author (also in the attribution metadata).
-    auto withFlag = executeCommand(svc, makeCommand("change.commit", mg::Json(unlock)), Actor::cli(true));
+    auto withFlag = executeCommand(svc, makeCommand("change.commit", mg::Json(unlock)), Actor::cli(true, CliDriver::Person));  // MG-1226: a person at a terminal
     CHECK(withFlag["ok"].asBool());
     auto unlocked = svc.snapshot("main").value();
     CHECK(unlocked.envelope.locks.notes.empty() && versions() == before + 1);

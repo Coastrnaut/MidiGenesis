@@ -1,5 +1,9 @@
 # NE5' contract fixtures (MG-1148)
 
+What this is: hand-typed contract fixtures of the independent NE5 endpoint.
+How to run it: nothing to run here; the test `ne5.independent_multiset` reads them (run with `ctest --preset
+windows-msvc-release`).
+
 Used by `ne5.independent_multiset` (`../Ne5Multiset.cmake`).
 
 - `hex/*.hex`: hand-typed SMF listings, one event per line with its delta and absolute tick in a `#` comment.

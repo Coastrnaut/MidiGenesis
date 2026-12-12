@@ -1,4 +1,8 @@
-# MG-1146 planted fixtures (tests only; FAKE values, not a study protocol)
+# MG-1146 planted fixtures (tests only; fake values, not a study protocol)
+
+What this is: planted guard-list fixtures for the generation tests.
+How to run it: nothing to run here; the generation tests in the table read them (run with `ctest --preset
+windows-msvc-release`).
 
 | File | Planted case | Expected |
 |---|---|---|

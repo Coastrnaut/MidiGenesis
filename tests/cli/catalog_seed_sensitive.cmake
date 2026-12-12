@@ -1,0 +1,22 @@
+# MG-1262: `midigenesis catalog <id>` prints seed_sensitive=, measured on the catalog fixture input with seeds 1 and 2.
+# catalan_contour ignores its seed (seed policy independent) and must print false; contour_arch must print true.
+# Usage: cmake -DEXE=<midigenesis> -P catalog_seed_sensitive.cmake
+cmake_minimum_required(VERSION 3.25)
+if(NOT EXE)
+    message(FATAL_ERROR "EXE is required")
+endif()
+foreach(_pair IN ITEMS "catalan_contour=false" "contour_arch=true")
+    string(REPLACE "=" ";" _parts "${_pair}")
+    list(GET _parts 0 _id)
+    list(GET _parts 1 _expected)
+    execute_process(COMMAND "${EXE}" catalog "${_id}" OUTPUT_VARIABLE _out RESULT_VARIABLE _rc)
+    if(NOT _rc EQUAL 0)
+        message(FATAL_ERROR "midigenesis catalog ${_id} exited ${_rc}")
+    endif()
+    string(FIND "${_out}" "\nseed_sensitive=${_expected}\n" _at)
+    if(_at EQUAL -1)
+        message(FATAL_ERROR "${_id}: expected seed_sensitive=${_expected}")
+    endif()
+    message(STATUS "${_id} seed_sensitive=${_expected}")
+endforeach()
+message(STATUS "catalog seed_sensitive: ok")

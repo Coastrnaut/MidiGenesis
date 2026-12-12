@@ -1,0 +1,4 @@
+{"event": "dispatch", "id": "plan-1", "role": "plan"}
+{"event": "result", "id": "plan-1", "ok": true, "stop_reason": "end_turn", "role": "plan"}
+{"event": "dispatch", "id": "lead_composer-1", "role": "lead_composer"}
+{"event": "result", "id": "lead_composer-1", "ok": true, "stop_reason": "end_turn", "role": "lead_composer"}

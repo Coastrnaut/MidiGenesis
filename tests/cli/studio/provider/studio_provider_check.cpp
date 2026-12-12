@@ -4,6 +4,7 @@
 //   r6_studio_provider_check select       <fixtures dir> <scratch dir>   core.r6_studio_provider_select
 //   r6_studio_provider_check consent_flag <fixtures dir> <scratch dir>   core.r6_studio_consent_flag
 //   r6_studio_provider_check no_fallback  <fixtures dir> <scratch dir>   core.r6_studio_no_fallback
+//   ... categories   <fixtures dir> <scratch dir>   the mock categories test of MG-1281 (provider.cmake)
 // Prints "r6_studio_provider_check: OK <mode>" on success.
 #include "mg_test_main.h"
 
@@ -43,13 +44,15 @@ struct RunOut {
 };
 
 // One in-memory workspace per project name (created on first open).
+constexpr const char* kProgram = "r6_studio_provider_check";
+
 struct Projects {
     std::map<std::string, std::shared_ptr<mg::ws::MemoryWorkspaceStore>> stores;
 };
 
 st::Host testHost(const std::shared_ptr<Projects>& projects) {
     st::Host h;
-    h.program = "r6_studio_provider_check";
+    h.program = kProgram;
     h.openProject = [projects](const std::string& dir, bool, bool) -> mg::Result<st::ProjectAccess> {
         auto& s = projects->stores[dir];
         if (!s) {
@@ -241,7 +244,7 @@ int modeSelect(const fs::path& fx, const fs::path& work) {
     none.program = "no-store";
     auto np = runStudio({"studio", "provider", "send", "--input", (fx / "ok.mock.json").generic_string(), "--prompt", "x"}, none);
     CHECK_MSG(np.code == 7 || np.code == 2, describe(np));
-    std::printf("r6_studio_provider_check: OK select\n");
+    std::printf("%s: OK select\n", kProgram);
     return 0;
 }
 
@@ -300,7 +303,7 @@ int modeConsentFlag(const fs::path& fx, const fs::path&) {
     auto sent = runStudio({"studio", "provider", "send", "--project", "c1", "--prompt", "hi", "--provider", mock}, host);
     CHECK_MSG(sent.code == 0 && sent.result()["provider_calls"].asInt() == 1, describe(sent));
     CHECK(consentCount(host, "c1") == 2);
-    std::printf("r6_studio_provider_check: OK consent_flag\n");
+    std::printf("%s: OK consent_flag\n", kProgram);
     return 0;
 }
 
@@ -390,7 +393,108 @@ int modeNoFallback(const fs::path& fx, const fs::path& work) {
                             host);
     CHECK_MSG(exists.code == 7 && exists.errCode() == "studio.output.exists", describe(exists));
     CHECK(attemptCount(host, "f1") == expectedAttempts);
-    std::printf("r6_studio_provider_check: OK no_fallback\n");
+    std::printf("%s: OK no_fallback\n", kProgram);
+    return 0;
+}
+
+// ---------------- categories (MG-1281) ----------------
+// The four E15 keys on every mock result: present, and a copy with them removed is rejected (planted failure).
+bool hasDispatchKeys(const Json& m) {
+    for (const char* k : {"payload_categories", "declared_categories", "transport_attempts", "network_objects"})
+        if (!m.contains(k)) return false;
+    return m["payload_categories"].isArray() && m["declared_categories"].isArray() && m["transport_attempts"].isInt() &&
+           m["network_objects"].isInt();
+}
+
+std::string categoriesOf(const Json& payload) {
+    std::string s;
+    for (const auto& e : payload.asArray()) s += (s.empty() ? "" : ",") + e["category"].asString();
+    return s;
+}
+
+std::string joined(const Json& a) {
+    std::string s;
+    for (const auto& x : a.asArray()) s += (s.empty() ? "" : ",") + x.asString();
+    return s;
+}
+
+int modeCategories(const fs::path& fx, const fs::path& work) {
+    auto projects = std::make_shared<Projects>();
+    const st::Host host = testHost(projects);
+    const std::string mock = "mock:" + (fx / "ok.mock.json").generic_string();
+    const std::string prompt = "MG1281 marker prompt";
+
+    // US1 s2: refused before dispatch (no consent): the written manifest has the keys; nothing was received.
+    const fs::path refusedOut = work / "refused.json";
+    auto refused = runStudio({"studio", "provider", "send", "--project", "c1", "--prompt", prompt, "--provider", mock, "--out",
+                              refusedOut.generic_string()},
+                             host);
+    CHECK_MSG(refused.code == 8, describe(refused));
+    auto rm = Json::parse(readFile(refusedOut));
+    CHECK_MSG(rm.ok() && hasDispatchKeys(rm.value()) && rm.value()["payload_categories"].asArray().empty(), readFile(refusedOut));
+
+    CHECK(prepare(host, "c1", "5") == 0);
+    // US1 s2: a dry run sends nothing: keys present, payload [].
+    auto dry = runStudio({"studio", "provider", "send", "--project", "c1", "--prompt", prompt, "--provider", mock, "--dry-run"}, host);
+    CHECK_MSG(dry.code == 0 && hasDispatchKeys(dry.result()) && dry.result()["payload_categories"].asArray().empty() &&
+                  dry.result()["absent_categories"].asArray().empty(),
+              describe(dry));
+
+    // US1 s1: a real mock send: categories from what the mock received.
+    auto sent = runStudio({"studio", "provider", "send", "--project", "c1", "--prompt", prompt, "--provider", mock}, host);
+    CHECK_MSG(sent.code == 0 && sent.result()["outcome"].asString() == "sent", describe(sent));
+    const Json& m = sent.result();
+    CHECK_MSG(hasDispatchKeys(m), describe(sent));
+    CHECK_MSG(categoriesOf(m["payload_categories"]) == "system,user_text", describe(sent));
+    CHECK(m["payload_categories"].asArray()[1]["text"].asString() == prompt);
+    CHECK(m["payload_categories"].asArray()[0]["text"].asString() == st::providerRequest(prompt).system);
+    CHECK(joined(m["declared_categories"]) == "system,user_text");
+    CHECK(m["undeclared_categories"].asArray().empty() && m["absent_categories"].asArray().empty());
+    CHECK(m["transport_attempts"].asInt() == 0 && m["network_objects"].asInt() == 0 &&
+          m["transport_source"].asString() == st::kTransportSource);
+    // Planted failure: the same result without its keys is rejected by the presence check.
+    for (const char* k : {"payload_categories", "declared_categories", "transport_attempts", "network_objects"}) {
+        Json stripped = m;
+        stripped.mutObject().erase(k);
+        CHECK_MSG(!hasDispatchKeys(stripped), std::string("presence check accepted a result without ") + k);
+    }
+
+    // US2: planted requests: an undeclared assistant turn and a declared tool_results that is not sent.
+    ai::StructuredRequest planted = st::providerRequest(prompt);
+    ai::ChatTurn reply;
+    reply.role = "assistant";
+    reply.text = "planted assistant text";
+    planted.turns.push_back(reply);
+    Json pm = Json::object();
+    pm["payload_categories"] = st::payloadCategories(planted);
+    pm["declared_categories"] = Json(mg::JsonArray{Json("system"), Json("user_text"), Json("tool_results")});
+    st::categoryReport(pm);
+    CHECK_MSG(categoriesOf(pm["payload_categories"]) == "system,user_text,assistant_text", pm.dump());
+    CHECK_MSG(joined(pm["undeclared_categories"]) == "assistant_text", pm.dump());
+    CHECK_MSG(joined(pm["absent_categories"]) == "tool_results", pm.dump());
+    // Never a copy of the declaration: the payload list differs from it whenever the payload differs.
+    CHECK(categoriesOf(pm["payload_categories"]) != joined(pm["declared_categories"]));
+    // Empty texts add no entry; nothing sent: no absent categories.
+    ai::StructuredRequest empty;
+    Json em = Json::object();
+    em["payload_categories"] = st::payloadCategories(empty);
+    em["declared_categories"] = Json(mg::JsonArray{Json("system")});
+    st::categoryReport(em);
+    CHECK(em["payload_categories"].asArray().empty() && em["absent_categories"].asArray().empty());
+
+    // US3: offline after the mock send in the same project: no consent, no attempt, counters 0.
+    const int consentsBefore = consentCount(host, "c1");
+    const int attemptsBefore = attemptCount(host, "c1");
+    CHECK(attemptsBefore == 1);
+    auto off = runStudio({"studio", "provider", "send", "--project", "c1", "--prompt", prompt, "--provider", "offline"}, host);
+    CHECK_MSG(off.code == 0 && off.result()["outcome"].asString() == "offline", describe(off));
+    const Json& om = off.result();
+    CHECK_MSG(om["consent_scope"].isNull() && om["attempt"].isNull() && om["provider_calls"].asInt() == 0 &&
+                  om["transport_attempts"].asInt() == 0 && om["network_objects"].asInt() == 0 && !om.contains("payload_categories"),
+              describe(off));
+    CHECK(consentCount(host, "c1") == consentsBefore && attemptCount(host, "c1") == attemptsBefore);
+
+    std::printf("%s: OK categories\n", kProgram);
     return 0;
 }
 
@@ -398,7 +502,7 @@ int modeNoFallback(const fs::path& fx, const fs::path& work) {
 
 MG_TEST_MAIN_ARGS(r6_studio_provider_check, int argc, char** argv) {
     if (argc != 4) {
-        std::fprintf(stderr, "usage: r6_studio_provider_check select|consent_flag|no_fallback <fixtures dir> <scratch dir>\n");
+        std::fprintf(stderr, "usage: r6_studio_provider_check select|consent_flag|no_fallback|categories <fixtures dir> <scratch dir>\n");
         return 2;
     }
     const std::string mode = argv[1];
@@ -410,6 +514,7 @@ MG_TEST_MAIN_ARGS(r6_studio_provider_check, int argc, char** argv) {
         if (mode == "select") return modeSelect(fx, work / mode);
         if (mode == "consent_flag") return modeConsentFlag(fx, work / mode);
         if (mode == "no_fallback") return modeNoFallback(fx, work / mode);
+        if (mode == "categories") return modeCategories(fx, work / mode);
     } catch (const std::exception& e) {
         std::fprintf(stderr, "exception: %s\n", e.what());
         return 1;

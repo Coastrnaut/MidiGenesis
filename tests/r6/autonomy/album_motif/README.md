@@ -1,5 +1,8 @@
 # MG-703 album motif map tests
 
+What this is: the album motif map tests.
+How to run it: build the Release preset and run `ctest --preset windows-msvc-release`; the tests are listed below.
+
 - `album_motif_map_check.cpp` - CTest `core.r6_album_motif_map`: frozen R6-004 main-01 with a track `plant` carrying
   the five-note test motif at bars 2 (exact), 6 (transposed +5), 10 (inverted), 14 (retrograde), 18 (re-rhythmed) and
   22 (augmented x2), and a track `inner` whose lower voice carries it under a held upper line (bar 26); main-02 as a
@@ -14,6 +17,6 @@
 - `r6_album_motif_map.cmake` - CTest `cli.r6_album_motif_map`: `midigenesis_ws studio album motif-map` (mapped with
   coverage, band and verdict, occurrences with place, no_motifs, refusals, byte-identical rerun). Registered only when
   `midigenesis_ws` is built.
-- `fixtures/album-tune.json` - album whose bible motifs are main-02's TUNE and a two-note TWO;
+- `fixtures/album-tune.json` - album whose bible motifs are main-02's `TUNE` and a two-note `TWO`;
   `fixtures/album-empty-bible.json` - album without bible motifs.
 - `golden/planted-map.json` - the reviewed map of the planted album.

@@ -15,6 +15,7 @@
 
 #include "studio_core.h"
 
+#include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/document_bridge.h"
@@ -125,10 +126,10 @@ Result<Json> cmdBranchCreate(Invocation& inv) {
     const std::string kindText = inv.params["kind"].isString() ? inv.params["kind"].asString() : std::string("draft");
     const BranchKind kind = kindText == "alternative" ? BranchKind::Alternative : BranchKind::Draft;
     const std::string from = inv.params["from"].isString() ? inv.params["from"].asString() : inv.branch();
-    auto created = inv.service.createBranch(name, kind, from, Actor::cli(inv.allowLockOverride));
+    auto created = inv.service.createBranch(name, kind, from, Actor::cli(inv.allowLockOverride, ws::detectedCliDriver()));
     if (!created.ok() && (created.error().code == "ws.service.branch" || created.error().code == "ws.service.revision") &&
         from.rfind("rev_", 0) != 0 && inv.service.findVersionName(from).ok())
-        created = inv.service.createBranchFromVersion(name, kind, from, Actor::cli(inv.allowLockOverride));  // a named version
+        created = inv.service.createBranchFromVersion(name, kind, from, Actor::cli(inv.allowLockOverride, ws::detectedCliDriver()));  // a named version
     if (!created.ok()) return Result<Json>(created.error());
     return branchJson(created.value());
 }
@@ -298,6 +299,10 @@ Result<Json> cmdRevisionShow(Invocation& inv) {
     out["parents"] = parents;
     if (meta->target) out["restore_target"] = meta->target->str();
     if (meta->provider) out["provider"] = providerJson(meta->provider);
+    if (meta->planOrigin) {  // MG-1236: the model and audit row of the exchange that wrote the compiled plan
+        out["plan_model"] = meta->planOrigin->model;
+        out["plan_audit_id"] = Json(meta->planOrigin->auditId);
+    }
     out["created_at"] = formatUtc(r.createdAt);
     std::uint64_t notes = 0;
     for (const auto& t : snap->envelope.score.tracks) notes += t.notes.size();
@@ -314,7 +319,15 @@ Result<Json> cmdHistoryList(Invocation& inv) {
     auto h = inv.service.history(inv.branch(), static_cast<std::size_t>(*limit));
     if (!h.ok()) return Result<Json>(h.error());
     Json arr = Json::array();
-    for (const auto& r : h.value()) arr.push(revisionToJson(r.record, r.token));
+    for (const auto& r : h.value()) {
+        Json row = revisionToJson(r.record, r.token);
+        // MG-1236 (FR-006): a compiled version whose plan a provider wrote names that model and audit row.
+        if (auto meta = inv.service.revisionMetadata(r.record.id.str()); meta.ok() && meta->planOrigin) {
+            row["plan_model"] = meta->planOrigin->model;
+            row["plan_audit_id"] = Json(meta->planOrigin->auditId);
+        }
+        arr.push(row);
+    }
     Json out = Json::object();
     out["branch"] = inv.branch();
     out["revisions"] = arr;
@@ -372,6 +385,10 @@ Result<Json> cmdHistorySearch(Invocation& inv) {
         j["author"] = e.author;
         j["operation"] = e.operation;
         if (e.provider) j["provider"] = providerJson(e.provider);
+        if (e.planOrigin) {  // MG-1236
+            j["plan_model"] = e.planOrigin->model;
+            j["plan_audit_id"] = Json(e.planOrigin->auditId);
+        }
         j["created_at"] = formatUtc(e.createdAt);
         Json tracks = Json::array();
         for (const auto& t : e.tracks) {
@@ -552,8 +569,8 @@ void addBranchCommands(Registry& r) {
                 "content_hash": {"type": "string"}, "score_hash": {"type": "string"}, "operation": {"type": "string"},
                 "author": {"type": "string"}, "author_type": {"type": "string"}, "role": {"type": "string"}, "reason": {"type": "string"},
                 "parents": {"type": "array", "items": {"type": "string"}}, "restore_target": {"type": "string"},
-                "provider": {"type": "object"}, "created_at": {"type": "string"}, "tracks": {"type": "integer"},
-                "notes": {"type": "integer"}}})",
+                "provider": {"type": "object"}, "plan_model": {"type": "string"}, "plan_audit_id": {"type": "integer"},
+                "created_at": {"type": "string"}, "tracks": {"type": "integer"}, "notes": {"type": "integer"}}})",
              "read", {{{"studio", "revision", "show", "--input", "{song}", "--json"}, 0, "facts of the head of main"}}));
 
     add(r, "history list", "versions of --branch newest first along first parents (--limit 1..1000, default 50)", false, {0, 1, 2, 3, 4, 5, 7},

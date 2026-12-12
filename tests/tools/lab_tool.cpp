@@ -3,14 +3,21 @@
 //   lab_tool promote ROOT                     rebuild docs/lab/promoted.json from every cycle's review
 //   lab_tool check ROOT                       CTest catalog.discovery_lab: reproduce every committed cycle exactly
 //   lab_tool selftest                         CTest catalog.discovery_lab_negative: negative table + independent oracle
+//   lab_tool shortlist-classes [--threshold X] CTest catalog.lab_shortlist_classes(_planted): per-class keep/drop (MG-1232)
+//   lab_tool no-effect ROOT                   CTest catalog.lab_no_effect: sampled values with no effect (MG-1261)
+//   lab_tool seed-sensitive ROOT              CTest catalog.lab_seed_sensitive: seed sensitivity (MG-1262)
+//   lab_tool raw-semitones ROOT               CTest catalog.lab_raw_semitones: raw semitones beside the band (MG-1265)
+//   lab_tool band-scope ROOT                  CTest catalog.lab_band_scope: whole-piece band scope warning (MG-1272)
 // Exit 0 ok, 1 check failure, 2 usage, 3 I/O.
 #include "mg_test_main.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
@@ -18,6 +25,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/generators/discovery_lab.h"
 #include "midigenesis/generators/semantic_diversity.h"
@@ -367,6 +375,295 @@ int cmdSelftest() {
     std::printf("lab selftest: %s %d defects detected (of %d)\n", detected == total ? "all" : "only", detected, total);
     return detected == total ? 0 : 1;
 }
+
+// ---------------- shortlist-classes (MG-1232) ----------------
+// A planted set built from one anchor melody in the catalog fixture context (D minor): transposed near-copies
+// (octave up, octave down, up a fourth) and distinct members (inversion about the first note, retrograde). Every
+// member goes through the lab's own shortlist decision (shortlistAdmits) in a fixed order; the report gives each
+// member's decision and per-class keep and drop rates.
+int cmdShortlistClasses(int argc, char** argv) {
+    double threshold = kNearDuplicateDistance;
+    for (int i = 2; i < argc; ++i) {
+        const std::string a = argv[i];
+        if (a == "--threshold" && i + 1 < argc) {
+            char* end = nullptr;
+            threshold = std::strtod(argv[++i], &end);
+            if (!end || *end != '\0' || !(threshold >= 0.0 && threshold <= 2.0)) { std::fprintf(stderr, "error: --threshold must be a number in 0..2\n"); return 2; }
+        } else { std::fprintf(stderr, "error: unknown option %s\n", a.c_str()); return 2; }
+    }
+    const Context ctx = catalogFixtureContext();
+    const Tick eighth = ctx.timeMap.ppq() / 2;
+    const std::vector<int> anchor = {62, 65, 69, 67, 65, 64, 62, 60, 62, 64, 65, 67, 69, 70, 69, 67};
+    auto melody = [&](const std::vector<int>& pitches) {
+        std::vector<Note> out;
+        for (std::size_t i = 0; i < pitches.size(); ++i) {
+            Note n; n.start = static_cast<Tick>(i) * eighth; n.duration = eighth; n.pitch = pitches[i]; n.velocity = 90;
+            out.push_back(n);
+        }
+        return out;
+    };
+    auto shifted = [&](int by) { std::vector<int> p = anchor; for (int& x : p) x += by; return p; };
+    std::vector<int> inversion = anchor, retrograde(anchor.rbegin(), anchor.rend());
+    for (int& x : inversion) x = 2 * anchor.front() - x;
+    struct Member { std::string name, cls; std::vector<int> pitches; };
+    const std::vector<Member> members = {
+        {"anchor", "anchor", anchor},
+        {"octave_up", "near-copy", shifted(12)}, {"octave_down", "near-copy", shifted(-12)}, {"up_fourth", "near-copy", shifted(5)},
+        {"inversion", "distinct", inversion}, {"retrograde", "distinct", retrograde}};
+    std::printf("shortlist classes: threshold %.3f\n", threshold);
+    std::vector<SemanticDescriptor> kept;
+    std::map<std::string, std::pair<int, int>> counts;  // class -> kept, dropped
+    std::map<std::string, std::pair<bool, double>> decision;
+    for (const auto& m : members) {
+        const SemanticDescriptor d = semanticDescriptor(melody(m.pitches), ctx);
+        double nearest = 1.0;
+        const bool admit = shortlistAdmits(d, kept, threshold, &nearest);
+        if (admit) kept.push_back(d);
+        decision[m.name] = {admit, nearest};
+        auto& c = counts[m.cls];
+        (admit ? c.first : c.second) += 1;
+        std::printf("member %s class=%s decision=%s nearest=%.3f\n", m.name.c_str(), m.cls.c_str(), admit ? "kept" : "dropped", nearest);
+    }
+    for (const char* cls : {"anchor", "near-copy", "distinct"}) {
+        const auto c = counts[cls];
+        const int n = c.first + c.second;
+        if (n == 0) { std::printf("class %s kept=0 dropped=0 keep_rate=n/a drop_rate=n/a\n", cls); continue; }
+        std::printf("class %s kept=%d dropped=%d keep_rate=%.3f drop_rate=%.3f\n", cls, c.first, c.second,
+                    static_cast<double>(c.first) / n, static_cast<double>(c.second) / n);
+    }
+    const bool pairKept = decision["anchor"].first && decision["inversion"].first;
+    std::printf("inversion pair kept: %s\n", pairKept ? "yes" : "no (FAIL)");
+    std::vector<std::string> misses;
+    for (const char* m : {"octave_up", "octave_down", "up_fourth"})
+        if (decision[m].first) {
+            misses.push_back(m);
+            std::printf("filter miss: %s kept at distance %.3f\n", m, decision[m].second);
+        }
+    if (misses.empty()) std::printf("transposed near-copies dropped: all\n");
+    const bool anyDropped = counts["near-copy"].second > 0;
+    if (!pairKept) { std::printf("shortlist classes: FAIL (inversion pair not kept)\n"); return 1; }
+    if (!anyDropped) { std::printf("shortlist classes: FAIL (no near-copy dropped)\n"); return 1; }
+    std::printf("shortlist classes: ok\n");
+    return 0;
+}
+
+// ---------------- report-field checks (MG-1261, MG-1262, MG-1265, MG-1272) ----------------
+// Replays one committed cycle (by directory prefix, e.g. "c03") from its brief.
+Result<LabReport> replayCycle(const fsys::path& root, const std::string& prefix) {
+    for (const auto& dir : cycleDirs(root))
+        if (dir.filename().string().rfind(prefix + "_", 0) == 0) {
+            auto b = loadBrief(dir / "brief.json");
+            if (!b) return Result<LabReport>(b.error());
+            return runLabCycle(b.value());
+        }
+    return Result<LabReport>::fail("io.read", "no committed cycle " + prefix);
+}
+// Committed report.json of every cycle (reproduced byte for byte by catalog.discovery_lab).
+std::vector<std::pair<std::string, Json>> committedReports(const fsys::path& root) {
+    std::vector<std::pair<std::string, Json>> out;
+    for (const auto& dir : cycleDirs(root))
+        if (auto text = readFile(dir / "report.json"))
+            if (auto j = Json::parse(*text)) out.emplace_back(dir.filename().string(), j.value());
+    return out;
+}
+int finish(const char* name, const std::vector<std::string>& problems, const std::string& okText) {
+    for (const auto& p : problems) std::printf("FAIL %s\n", p.c_str());
+    if (problems.empty()) { std::printf("lab %s: %s\n", name, okText.c_str()); return 0; }
+    std::printf("lab %s: %zu problems\n", name, problems.size());
+    return 1;
+}
+
+// MG-1261: sampled candidates whose notes equal the default candidate's are flagged, and only those.
+std::vector<std::string> noEffectProblems(const LabReport& r) {
+    std::vector<std::string> p;
+    const std::string pre = r.brief + "-";
+    auto flag = [&](const std::string& id) { const LabCandidate* c = r.candidate(pre + id); return c ? c->noEffectOf : std::string("(missing)"); };
+    if (flag("002") != pre + "000") p.push_back(pre + "002 not flagged no_effect against " + pre + "000");
+    if (flag("003") != pre + "001") p.push_back(pre + "003 not flagged no_effect against " + pre + "001");
+    std::size_t n = 0;
+    for (const auto& c : r.candidates) {
+        if (c.noEffectOf.empty()) continue;
+        ++n;
+        const LabCandidate* d = r.candidate(c.noEffectOf);
+        if (c.sample == 0) p.push_back(c.id + " is a default candidate but flagged");
+        if (!d || d->fingerprint != c.fingerprint) p.push_back(c.id + " flagged against a different fingerprint");
+    }
+    if (n != r.noEffect) p.push_back("noEffect count differs from the flagged candidates");
+    if (labReportMarkdown(r).find("## Sampled values with no effect") == std::string::npos) p.push_back("markdown section missing");
+    return p;
+}
+int cmdNoEffect(int argc, char** argv) {
+    if (argc != 3) return 2;
+    const fsys::path root = pathFromUtf8(argv[2]);
+    auto r = replayCycle(root, "c03");
+    if (!r) { std::printf("FAIL c03 replay: %s\n", r.error().message.c_str()); return 1; }
+    std::vector<std::string> problems = noEffectProblems(r.value());
+    // Planted defect: the same report with every flag removed must be refused.
+    LabReport planted = r.value();
+    for (auto& c : planted.candidates) c.noEffectOf.clear();
+    planted.noEffect = 0;
+    if (noEffectProblems(planted).empty()) problems.push_back("planted flag-free report was not refused");
+    // Every committed report: a flag only where the sampled candidate's fingerprint equals its default's.
+    for (const auto& [name, j] : committedReports(root)) {
+        std::map<std::string, std::string> fp;
+        for (const auto& c : j["candidates"].asArray()) fp[c["id"].asString()] = c["fingerprint"].asString();
+        for (const auto& c : j["candidates"].asArray())
+            if (c.contains("flag") && fp[c["sameAs"].asString()] != c["fingerprint"].asString()) problems.push_back(name + ": " + c["id"].asString() + " flagged against a different fingerprint");
+    }
+    return finish("no-effect", problems, "c03 flags ok, planted flag-free report refused");
+}
+
+// MG-1262: seed sensitivity with default parameters (seeds 1 and 2).
+using SensitivityFn = std::function<std::optional<bool>(const GeneratorRegistry&, const std::string&, const StrategyInput&)>;
+std::vector<std::string> sensitivityProblems(const SensitivityFn& measure) {
+    std::vector<std::string> p;
+    const auto& reg = GeneratorRegistry::builtin();
+    auto check = [&](const GeneratorRegistry& rg, const std::string& id, bool expected) {
+        auto info = rg.info(id);
+        if (!info) { p.push_back("unknown strategy " + id); return; }
+        auto v = measure(rg, id, catalogFixtureInput(info.value()));
+        std::printf("strategy %s seed_sensitive=%s (expected %s)\n", id.c_str(), v ? (*v ? "true" : "false") : "unknown", expected ? "true" : "false");
+        if (!v || *v != expected) p.push_back(id + " measured " + (v ? (*v ? "true" : "false") : "unknown") + ", expected " + (expected ? "true" : "false"));
+    };
+    check(reg, "catalan_contour", false);
+    check(reg, "contour_arch", true);
+    // A planted strategy that ignores its seed (same two notes for every seed) must measure false.
+    GeneratorRegistry planted;
+    StrategyInfo info;
+    info.id = "planted_seed_blind"; info.name = "planted seed-blind"; info.category = "labtest"; info.roles = {TrackRole::Lead};
+    info.description = "test fixture"; info.provenance = "test fixture (MG-1262)";
+    planted.add(info, [](const StrategyInput&, RandomStream&) {
+        Note a; a.start = 0; a.duration = 480; a.pitch = 62; a.velocity = 90;
+        Note b = a; b.start = 480; b.pitch = 65;
+        return Result<std::vector<Note>>(std::vector<Note>{a, b});
+    });
+    check(planted, "planted_seed_blind", false);
+    return p;
+}
+int cmdSeedSensitive(int argc, char** argv) {
+    if (argc != 3) return 2;
+    const fsys::path root = pathFromUtf8(argv[2]);
+    std::vector<std::string> problems = sensitivityProblems(measureSeedSensitivity);
+    // Planted defect: a measurement that always answers true must be caught.
+    std::printf("planted stand-in (always true):\n");
+    if (sensitivityProblems([](const GeneratorRegistry&, const std::string&, const StrategyInput&) { return std::optional<bool>(true); }).empty())
+        problems.push_back("an always-true measurement was not detected");
+    auto r = replayCycle(root, "c04");
+    if (!r) problems.push_back("c04 replay: " + r.error().message);
+    else {
+        auto it = r.value().seedSensitivity.find("catalan_contour");
+        if (it == r.value().seedSensitivity.end() || !it->second || *it->second) problems.push_back("c04 report does not list catalan_contour as seed-insensitive");
+        if (labReportMarkdown(r.value()).find("Seed-insensitive strategies (seeds 1 and 2 give the same notes with default parameters): ") == std::string::npos)
+            problems.push_back("c04 markdown line missing");
+    }
+    for (const auto& [name, j] : committedReports(root))
+        for (const auto& c : j["candidates"].asArray())
+            if (!j["seedSensitivity"].contains(c["strategy"].asString())) { problems.push_back(name + ": no seed sensitivity for " + c["strategy"].asString()); break; }
+    return finish("seed-sensitive", problems, "ok");
+}
+
+// MG-1265: raw semitones beside the normalised value and band.
+std::vector<std::string> rawProblems(const LabReport& r) {
+    std::vector<std::string> p;
+    const std::string md = labReportMarkdown(r);
+    if (md.find("| `pitch.range_semitones` | 0.2000 .. 0.6000 (12 .. 36 semitones) |") == std::string::npos) p.push_back("c04 band without raw semitones");
+    const LabCandidate* c = r.candidate(r.brief + "-002");
+    std::size_t k = 0;
+    while (k < r.targets.size() && r.targets[k].metric != "pitch.range_semitones") ++k;
+    if (!c || c->strategy != "collatz_melody" || k >= r.targets.size() || k >= c->rawValues.size() || !c->rawValues[k] || *c->rawValues[k] != 18.0 ||
+        !c->metricValues[k] || std::fabs(*c->metricValues[k] - 0.3) > 1e-12)
+        p.push_back(r.brief + "-002 is not collatz_melody at 0.3000 = 18 semitones");
+    // -002 is not in the Markdown tables (top 10 and shortlist); the first shortlisted candidate's cell is checked instead.
+    const LabCandidate* top = r.shortlist.empty() ? nullptr : r.candidate(r.shortlist.front());
+    if (!top || k >= top->rawValues.size() || !top->rawValues[k] || !top->metricValues[k]) p.push_back("no shortlisted candidate with a raw value");
+    else {
+        char cell[64];
+        std::snprintf(cell, sizeof cell, "%.4f (%g semitones)", *top->metricValues[k], *top->rawValues[k]);
+        if (md.find(cell) == std::string::npos) p.push_back(std::string("markdown cell '") + cell + "' missing");
+    }
+    for (const auto& x : r.candidates) {
+        if (x.status != CandidateStatus::Valid) continue;
+        for (std::size_t t = 0; t < r.targets.size(); ++t) {
+            const bool semitone = !r.targets[t].units.empty();
+            const bool has = t < x.rawValues.size() && x.rawValues[t].has_value();
+            if (semitone && r.targets[t].rawScale > 0 && has && x.metricValues[t] &&
+                std::fabs(std::min(1.0, *x.rawValues[t] / r.targets[t].rawScale) - *x.metricValues[t]) > 1e-9)
+                p.push_back(x.id + ": raw and normalised values disagree for " + r.targets[t].metric);
+        }
+    }
+    return p;
+}
+int cmdRawSemitones(int argc, char** argv) {
+    if (argc != 3) return 2;
+    const fsys::path root = pathFromUtf8(argv[2]);
+    auto r = replayCycle(root, "c04");
+    if (!r) { std::printf("FAIL c04 replay: %s\n", r.error().message.c_str()); return 1; }
+    std::vector<std::string> problems = rawProblems(r.value());
+    LabReport planted = r.value();
+    for (auto& t : planted.targets) { t.units.clear(); t.rawScale = 0; }
+    for (auto& c : planted.candidates) c.rawValues.clear();
+    if (rawProblems(planted).empty()) problems.push_back("planted raw-free report was not refused");
+    // Every committed report: a raw band exactly on the semitone targets.
+    for (const auto& [name, j] : committedReports(root))
+        for (const auto& t : j["targets"].asArray()) {
+            const analysis::MetricSpec* spec = analysis::findMetricSpec(t["metric"].asString());
+            const bool semitone = spec && spec->units.rfind("semitones", 0) == 0;
+            if (semitone != t.contains("units")) problems.push_back(name + ": " + t["metric"].asString() + (semitone ? " lacks" : " has") + " raw units");
+        }
+    return finish("raw-semitones", problems, "c04 band and -002 (18 semitones beside 0.3000) ok, planted raw-free report refused");
+}
+
+// MG-1272: band scope and the single-role warning.
+using ScopeFn = std::function<LabBandScope(const std::string&, std::optional<TrackRole>)>;
+std::vector<std::string> scopeProblems(const ScopeFn& rule, const std::map<std::string, LabReport>& cycles) {
+    std::vector<std::string> p;
+    for (const auto& [prefix, r] : cycles) {
+        const TrackRole role = r.candidates.empty() ? TrackRole::Lead : r.candidates.front().role;
+        for (const auto& t : r.targets) {
+            const LabBandScope s = rule(t.origin, role);
+            const bool calibrated = t.origin.rfind("calibrated:", 0) == 0;
+            if (s.scope != (calibrated ? "whole_piece" : "as_stated")) p.push_back(prefix + " " + t.metric + ": scope " + s.scope);
+            if (s.warn != calibrated) p.push_back(prefix + " " + t.metric + " (" + roleName(role) + "): warning " + (s.warn ? "given" : "missing"));
+        }
+    }
+    const LabBandScope whole = rule("calibrated:pop_rock", std::nullopt);
+    if (whole.scope != "whole_piece" || whole.warn) p.push_back("whole-song material: expected scope=whole_piece and no warning");
+    for (int i = 0; i <= static_cast<int>(TrackRole::Other); ++i)
+        if (!rule("calibrated:pop_rock", static_cast<TrackRole>(i)).warn) p.push_back("no warning for single role " + roleName(static_cast<TrackRole>(i)));
+    return p;
+}
+int cmdBandScope(int argc, char** argv) {
+    if (argc != 3) return 2;
+    const fsys::path root = pathFromUtf8(argv[2]);
+    std::map<std::string, LabReport> cycles;
+    std::vector<std::string> problems;
+    for (const char* c : {"c01", "c02", "c03", "c04"}) {
+        auto r = replayCycle(root, c);
+        if (!r) { problems.push_back(std::string(c) + " replay: " + r.error().message); continue; }
+        cycles[c] = r.value();
+    }
+    if (!problems.empty()) return finish("band-scope", problems, "");
+    problems = scopeProblems(labBandScope, cycles);
+    // The reports themselves: one warning per calibrated target in c01..c03, none in c04.
+    for (const auto& [prefix, r] : cycles) {
+        std::size_t calibrated = 0;
+        for (const auto& t : r.targets) calibrated += t.origin.rfind("calibrated:", 0) == 0;
+        if (r.scopeWarnings.size() != calibrated) problems.push_back(prefix + ": " + std::to_string(r.scopeWarnings.size()) + " warnings for " + std::to_string(calibrated) + " calibrated targets");
+        const std::string md = labReportMarkdown(r);
+        if ((md.find("Warning: `") != std::string::npos) != (calibrated > 0)) problems.push_back(prefix + ": markdown warning presence wrong");
+    }
+    const std::string c02 = labReportMarkdown(cycles["c02"]);
+    if (c02.find("Warning: `harmony.chord_tone_ratio` uses a whole-piece band (calibrated:common_practice, scope=whole_piece) on single-role material (bass); "
+                 "the band was measured on whole pieces, not on one bass track.") == std::string::npos)
+        problems.push_back("c02: chord_tone_ratio warning text missing");
+    int planted = 0;
+    ScopeFn bassOnly = [](const std::string& origin, std::optional<TrackRole> m) {
+        LabBandScope s = labBandScope(origin, m); s.warn = s.warn && m == TrackRole::Bass; return s; };
+    ScopeFn everyRun = [](const std::string& origin, std::optional<TrackRole> m) { LabBandScope s = labBandScope(origin, m); s.warn = true; return s; };
+    if (!scopeProblems(bassOnly, cycles).empty()) ++planted; else problems.push_back("planted 'bass only' rule not detected");
+    if (!scopeProblems(everyRun, cycles).empty()) ++planted; else problems.push_back("planted 'warn on every run' rule not detected");
+    return finish("band-scope", problems, "c01 lead, c02 bass, c03 drums warned; c04 and whole song silent; " + std::to_string(planted) + " planted defects detected");
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(lab_tool, int argc, char** argv) {
@@ -377,6 +674,11 @@ MG_TEST_MAIN_ARGS(lab_tool, int argc, char** argv) {
         if (cmd == "promote") return cmdPromote(argc, argv);
         if (cmd == "check") return cmdCheck(argc, argv);
         if (cmd == "selftest") return cmdSelftest();
+        if (cmd == "shortlist-classes") return cmdShortlistClasses(argc, argv);
+        if (cmd == "no-effect") return cmdNoEffect(argc, argv);
+        if (cmd == "seed-sensitive") return cmdSeedSensitive(argc, argv);
+        if (cmd == "raw-semitones") return cmdRawSemitones(argc, argv);
+        if (cmd == "band-scope") return cmdBandScope(argc, argv);
     } catch (const std::exception& e) {
         std::fprintf(stderr, "error: %s\n", e.what());
         return 1;

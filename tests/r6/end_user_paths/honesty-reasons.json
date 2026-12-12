@@ -187,6 +187,7 @@
         "robustness_cli.cmake",
         "round_diff.cmake",
         "sccache_optin_test.cmake",
+        "screen_modes.cmake",
         "screenshot_driver.cmake",
         "seam_cli.cmake",
         "seam_contract_frozen.cmake",
@@ -206,6 +207,7 @@
         "studio_action_audit.cmake",
         "studio_baseline_smoke.cmake",
         "studio_engine_mode.cmake",
+        "studio_export_ai_provenance.cmake",
         "studio_seams_block.cmake",
         "task_success_smoke.cmake",
         "temp_leak.cmake",
@@ -517,6 +519,14 @@
       "reason": "Round 8 group S2 (MG-1150/1151 ne6 driver cases; MG-1153 token-bound check and refusals). mg_ne6_test runs one named case, counts failed checks and returns non-zero when any check failed (77 when the case is skipped in a quiet window); its pass line is printed only after every check passed. The token_bound drivers compare each case's exit code and output and end with message(FATAL_ERROR) when any case differs; only a fully passing run prints the summary line that is the pass pattern."
     },
     {
+      "id": "mg-1202-gate-family",
+      "programs": [
+        "gate_preset_family_manifest_test.cmake",
+        "gate_family_parity_test.cmake"
+      ],
+      "reason": "MG-1202 gate preset family drivers (manifest family key, resume refusal and pins digest; VS and Ninja family parity). Each counts its failed checks and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any check failed; only a run where every check passed prints its summary line last (`gate_preset_family_manifest: OK`, `gate_family_parity: OK`), which is the pass pattern, and each also has the FAIL_REGULAR_EXPRESSION \"FAIL \"."
+    },
+    {
       "id": "c-r8-2-drivers",
       "programs": [
         "unknown_option_test.cmake",
@@ -531,6 +541,14 @@
       "id": "c-r8-2-round-wording-check",
       "match": "governance\\.no_round_wording",
       "reason": "MG-1185: mg_repo_check round-wording --check prints `round wording: OK` only when it found no defect and returns non-zero after printing `round wording: FAIL` otherwise, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "mg-1256-1257-auto-drivers",
+      "programs": [
+        "auto_novelty_guard.cmake",
+        "auto_regressions_refused.cmake"
+      ],
+      "reason": "MG-1256/MG-1257 studio auto drivers (novelty guard flag and result rows; curve regressions_refused). Each collects its failed cases and ends with message(FATAL_ERROR) (non-zero exit, no OK line) when any failed; the OK line is printed only after every case passed, so the pattern adds nothing to the exit code."
     }
   ]
 }

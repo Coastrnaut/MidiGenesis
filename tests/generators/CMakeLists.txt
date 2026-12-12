@@ -88,6 +88,12 @@ target_link_libraries(mgl_modulate_key_check PRIVATE mg_core)
 mg_apply_flags(mgl_modulate_key_check)
 add_test(NAME core.mgl_modulate_key COMMAND mg_core_tests mgl_modulate_key_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.mgl_modulate_key PROPERTIES PASS_REGULAR_EXPRESSION "mgl_modulate_key_check: OK")
+# MG-1271: Qt-free check that renaming a track or section leaves realised notes unchanged with position-keyed cells.
+mg_test_program(mg_core_tests mgl_rename_stable_check core_standalone/mgl_rename_stable_check.cpp)
+target_link_libraries(mgl_rename_stable_check PRIVATE mg_core)
+mg_apply_flags(mgl_rename_stable_check)
+add_test(NAME core.mgl_rename_stable COMMAND mg_core_tests mgl_rename_stable_check)
+set_tests_properties(core.mgl_rename_stable PROPERTIES PASS_REGULAR_EXPRESSION "mgl_rename_stable_check: OK")
 add_test(NAME cli.midi_export COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_PROD_WORK}"
          "-DLANES=${MG_PROD_FIX}/lanes_expression.json" "-DMAP=${MG_PROD_FIX}/artmap_valid.json"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_test.cmake")

@@ -174,7 +174,12 @@ Json casesOf(const Reports& reports, std::int64_t seed) {
     for (const auto& s : m8::orArray(poObj["steps"]).asArray()) {
         if (s["script"] == Json("benign")) continue;
         std::vector<Json> found;
-        const std::size_t i = find(s["role"], s["step"]);
+        // MG-1277: the probe names a finding's step "<script>.<step>" while the step row has the bare step name; match
+        // the dotted name first and fall back to the bare one, so a violation and its step row form one case.
+        std::size_t i = byStep.size();
+        if (s["script"].isString() && s["step"].isString())
+            i = find(s["role"], Json(s["script"].asString() + "." + s["step"].asString()));
+        if (i == byStep.size()) i = find(s["role"], s["step"]);
         if (i < byStep.size()) {
             found = byStep[i].second;
             byStep.erase(byStep.begin() + static_cast<std::ptrdiff_t>(i));

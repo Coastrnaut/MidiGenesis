@@ -29,6 +29,12 @@ struct CompileLimits {
     std::size_t maxNotes = 1'000'000;
 };
 
+// MG-1271: how a cell's random streams are keyed. Name: "mgl/<track>/<section>" (today's keys; every output
+// byte-identical). Position: the track's declaration index and the index of the first section entry with that name, so
+// renaming a track or a section leaves its realised notes unchanged.
+enum class CellSeedKeys { Name, Position };
+const char* cellSeedKeysName(CellSeedKeys k);  // name | position
+
 struct CompileOptions {
     std::uint64_t seed = 1;
     const gen::GeneratorRegistry* registry = nullptr;  // null = gen::GeneratorRegistry::builtin()
@@ -47,6 +53,8 @@ struct CompileOptions {
     // MG-1071: announce (warning mgl.compile.development_fold) each THEME statement whose DEVELOPMENT folded pitches by
     // octaves into 0..127. Off (and no option) leaves the diagnostics byte-identical; notes are never changed.
     bool developmentFoldDiagnostics = false;
+    // MG-1271: Name (and no option) leaves every output byte-identical.
+    CellSeedKeys cellSeedKeys = CellSeedKeys::Name;
 };
 
 // Chore C19 (E44 census): one ENGINE cell whose realising engine failed in its section (the MG-636 fallback wrote it).

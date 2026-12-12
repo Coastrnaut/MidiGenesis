@@ -36,8 +36,9 @@ machine-readable document.
   older version is refused as stale; locked notes and tracks stay protected.
 - A command line never clears a lock by itself: a `command` request whose change (or restore) removes a track, chord,
   note, section or region lock is refused with `ws.service.lock_override_required` (exit 7) and nothing is stored,
-  unless you add `--allow-lock-override`. The version written with the override records the author
-  `user:lock-override` in its history. A change of kind `lock_change` may change locks only; one that also edits the
+  unless you add `--allow-lock-override`. The version written with the override records who drove the command
+  line in its history: `user:lock-override` (a person at a terminal), `script:lock-override` (no terminal) or
+  `agent-session:lock-override` (an agent's shell: `MIDIGENESIS_AGENT_SESSION`, `CLAUDECODE` or `CODEX_SANDBOX` set). A change of kind `lock_change` may change locks only; one that also edits the
   material it unlocks is refused with `ws.service.lock_change_content` (exit 7): unlock first, then edit.
 - Exports are copies, never a second master: they are written to a temporary file and renamed into place, are never
   written inside the workspace directory and never replace an existing file unless you pass `--overwrite`.

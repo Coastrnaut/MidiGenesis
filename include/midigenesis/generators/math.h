@@ -125,6 +125,9 @@ Context catalogFixtureContext();                           // D minor, 128 BPM, 
 StrategyInput catalogFixtureInput(const StrategyInfo& s);  // range chosen from the strategy's first role
 std::string catalogFingerprint(const std::vector<Note>& notes);  // SHA-256 of canonical note list
 inline constexpr std::uint64_t kCatalogFixtureSeed = 2026;
+// MG-1262: runs strategy `id` on `input` with seeds 1 and 2 and compares the catalog fingerprints. true = the seed
+// changes the notes, false = both seeds give the same notes, nullopt = a run was refused (sensitivity unknown).
+std::optional<bool> measureSeedSensitivity(const GeneratorRegistry& reg, const std::string& id, const StrategyInput& input);
 
 // ---------------- MG-052 fractal ----------------
 struct FractalSpec { int depth = 3; int branching = 2; std::size_t maxEvents = 512; double keepProbability = 0.85; };

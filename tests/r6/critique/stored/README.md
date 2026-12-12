@@ -1,5 +1,9 @@
 # Stored Round 5 critique subset (MG-672, R6-160)
 
+What this is: the frozen subset of stored earlier critiques, the stored-critique arm of experiment E48.
+How to run it: nothing to run here; the stored corpus test checks the manifest (run with `ctest --preset
+windows-msvc-release`).
+
 `manifest.json` freezes every stored Round 5 LLM critique that has the fact list it was given, selected through the
 R6-220 recorded-plan corpus loader (`scripts/experiments/corpus.py`, MG-664), the single reader of recorded LLM data.
 It is the stored-critique arm of experiment E48 (R6-164): descriptive only, never tested against a threshold.

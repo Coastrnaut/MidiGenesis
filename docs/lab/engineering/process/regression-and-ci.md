@@ -59,6 +59,58 @@ cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-XXX -DGATE_WORKTREE=ON -DGATE_RESUME=<
   list). The harness of the former PowerShell runner was retired by MG-869
   (docs/lab/engineering/rounds/round6/retired-checks-mg869.md).
 
+### Ninja gate (MG-1202)
+
+A gate can build and test on the Ninja presets with the shared sccache cache instead of the Visual Studio presets.
+Chore C38 added the switch and MG-1202 completes it.
+
+- **Precondition (CLAUDE.md slot rules).** One batch gate must pass on Visual Studio with the Ninja merge in place
+  before gates move to Ninja. It did: gate G-R8-10 passed all six default steps at
+  `280442f82205e9a03d2c0e1e5ad5ff2babd1d645` with a clean worktree. Its manifest is
+  `.autonomy/evidence/MG-1000/20261212T030308Z/manifest.json` in the main-merge checkout.
+- **Run it from a checkout at the candidate commit.** `cmake/gate.cmake` takes its step definitions from the checkout
+  that runs it, not from the pinned `GATE_COMMIT`. A gate started from an older or newer checkout can run steps that
+  differ from the candidate's own. A later backlog item will make the gate re-run itself from the pinned commit. Until
+  then, check out the candidate first:
+
+  ```powershell
+  git -C <checkout> checkout --detach <candidate sha>
+  cd <checkout>
+  cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-XXX -DGATE_WORKTREE=ON -DGATE_COMMIT=<candidate sha> `
+      -DGATE_PRESET_FAMILY=windows-msvc-ninja -P cmake/gate.cmake
+  # workflow form: MG_GATE_PRESET_FAMILY=windows-msvc-ninja (with MG_GATE_FEATURE, ...) cmake --workflow --preset gate
+  ```
+
+- **What changes.** The configure, build, test and core steps use the `windows-msvc-ninja` presets, and each one runs
+  inside the MSVC developer environment (`cmake -P cmake/msvc_env.cmake -- <command>`). The install, stage, cpack and
+  zip-check steps stay on the Visual Studio family (`windows-msvc`). The manifest then has the line
+  `"preset_family": "windows-msvc-ninja"` right after `"kind"`. A Visual Studio gate writes no such line, so its
+  manifest is unchanged. A run cannot be resumed with a different family.
+- **Pinned files.** When every step has passed, the gate writes `pins-digest.txt` into the run folder. It holds one
+  line per file listed in `tests/fixtures/pins-manifest.json`: the file's SHA-256 (with Windows line ends counted as
+  plain line ends) and its path.
+- **Prove the results match.** After the Ninja gate, compare it with a Visual Studio gate run of the same commit:
+
+  ```powershell
+  cmake -DPARITY_VS=.autonomy/evidence/<feature>/<VS run> -DPARITY_NINJA=.autonomy/evidence/<feature>/<Ninja run> `
+      -P cmake/gate_family_parity.cmake
+  ```
+
+  It passes (`family-parity: PASS`) only when all of the following hold:
+  - both runs tested the same commit, with a clean worktree and every step passed;
+  - every test in each test step has the same final result in both runs;
+  - the pinned files are the same in both runs and match the committed files;
+  - every property-check test in the pins manifest and every test with "golden" in its name passed in both runs.
+
+  A required test that ran in neither gate is listed but does not fail the check. A Visual Studio run folder from
+  before MG-1202 has no `pins-digest.txt`; for it, the committed files are used and the report says so. The report is
+  written to `family-parity.txt` in the Ninja run folder. `governance.gate_family_parity` and
+  `governance.gate_preset_family_manifest` test all of this on planted runs.
+- **Recording.** `mg_ledger record` reads the Ninja manifest as it reads any other. The recorded-gate check
+  (`mg_repo_check gate-evidence`, section 2) accepts a manifest that names `windows-msvc-ninja` only if its steps ran
+  the Ninja presets. It compares the test logs with the `ctest -N` lists of the Visual Studio presets that have the same
+  names, because both families register the same tests.
+
 ## 2. Check the recorded gate offline
 
 ```powershell

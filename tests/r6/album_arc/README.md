@@ -1,5 +1,8 @@
 # MG-702 album arc tests
 
+What this is: the album arc tests and their fixture albums.
+How to run it: build the Release preset and run `ctest --preset windows-msvc-release`; the tests are listed below.
+
 - `r6_studio_album_arc.cmake` - CTest `cli.r6_studio_album_arc`: `midigenesis_ws studio album arc` on the fixture
   albums below (score, percentile, orders compared, golden `result.arc`, reruns byte-identical, no profile chosen,
   refusals). Registered only when `midigenesis_ws` is built.

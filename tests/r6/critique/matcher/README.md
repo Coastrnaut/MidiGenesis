@@ -1,5 +1,8 @@
 # Critique fact matcher check (MG-741, R6-210)
 
+What this is: the check of the critique fact matcher.
+How to run it: build the Release preset and run `ctest --preset windows-msvc-release`; the test is named below.
+
 `core.r6_critique_match` (`matcher_check.cpp`) checks the matcher in
 `include/midigenesis/orchestration/critique_check_match.h`, which labels each MG-723 statement `supported`,
 `contradicted` (number outside its stated precision, wrong direction, wrong locator), `unsupported` (unknown metric, no

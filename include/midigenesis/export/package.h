@@ -3,12 +3,14 @@
 #include <iosfwd>
 #include <map>
 #include <memory>
+#include <optional>
 #include <ostream>
 #include <string>
 #include <vector>
 
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/originality_screen.h"
+#include "midigenesis/export/ai_provenance.h"
 #include "midigenesis/export/audio.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/midi/smf.h"
@@ -58,8 +60,9 @@ std::string safeFileName(const std::string& raw);  // no path separators, reserv
 // purpose (fixed: same-pitch overlaps in MIDI files). track, tick and pitch are -1 when they do not apply (JSON null).
 struct ExportDrop {
     std::string target;       // "full_composition.mid", "variations/<name>.mid" or "score.musicxml"
-    std::string kind;         // tempo_change, key_change, chord_duration, duplicate_pitch, same_pitch_overlap,
-                              // overlap_truncated, percussion_track, microtiming, controllers, velocities, legato
+    std::string kind;         // tempo_change, key_change, same_pitch_overlap, overlap_truncated, percussion_track,
+                              // microtiming, controllers, velocities, legato (chord_duration and duplicate_pitch are no
+                              // longer produced: MG-1267/MG-1268 write such notes in further voices)
     std::string disposition;  // dropped, changed, fixed
     int track = -1;
     std::string trackName;
@@ -80,7 +83,9 @@ struct ExportDropReport {
 // ---------------- MG-102 MusicXML ----------------
 // unsupported: one line per kind of detail the score cannot carry (unchanged since MG-102); drops: the same, item by item.
 struct MusicXmlReport { std::string xml; std::vector<std::string> unsupported; int parts = 0; int measures = 0; std::vector<ExportDrop> drops; };
-Result<MusicXmlReport> toMusicXml(const Composition& c);
+// MG-1225: `aiProvenance` (opt-in, default none) adds the mark as the identification field
+// <miscellaneous-field name="midigenesis-ai-provenance">; without it the score bytes are unchanged.
+Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* aiProvenance = nullptr);
 // Structural check against the MusicXML partwise element order this exporter relies on (not a substitute for XSD).
 std::vector<std::string> checkMusicXmlStructure(const std::string& xml);
 
@@ -100,7 +105,10 @@ struct BundleOptions { bool renderAudio = true; bool includeVariations = true; b
                        // sources are the reference melodies to compare (none: outcome not_screened). Default off: other
                        // bundle callers are unchanged.
                        bool originalityScreen = false;
-                       std::vector<analysis::ScreenSource> screenSources; };
+                       std::vector<analysis::ScreenSource> screenSources;
+                       // MG-1225: opt-in AI provenance mark (default none: bytes unchanged). When set, every MIDI file and
+                       // the score carry the mark and export_report.json lists its text as "aiProvenance".
+                       std::optional<AiProvenanceMark> aiProvenance; };
 // musicXmlUnsupported: the MusicXML fidelity report (MusicXmlReport::unsupported) of score.musicxml, also written to
 // quality_report.json as musicxmlUnsupported; empty when no MusicXML was written. midiRewritten: SmfExportReport::describe()
 // of full_composition.mid, one line per same-key overlap the SMF v2 writer rewrote (research mismatch item 10, never

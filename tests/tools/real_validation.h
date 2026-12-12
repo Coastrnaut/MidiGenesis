@@ -120,12 +120,14 @@ inline constexpr const char* kWireResultFields[] = {"event",          "id",     
                                                     "request_id",     "response_model", "stop_reason",     "usage_reported",
                                                     "input_tokens",   "output_tokens", "cache_creation_tokens", "cache_read_tokens",
                                                     "reasoning_tokens", "tool_calls",  "wall_ms",         "charged_usd",
-                                                    "utc"};
+                                                    "max_tokens",     "utc"};
 inline constexpr const char* kWireResultOptionalFields[] = {"tool_names",   "window",      "failure_code", "failure_kind",
-                                                            "failure_message", "http_status", "failed_before_sending"};
+                                                            "failure_message", "http_status", "failed_before_sending", "role"};
 // MG-1079b FR-007: optional dispatch-line fields, written only when they apply (the budget profile's SHA-256, only with
 // --budget-profile). Listed in docs/guides/privacy-security.md ("Recorded fields").
-inline constexpr const char* kWireDispatchOptionalFields[] = {"budget_profile_sha256"};
+// MG-1128/MG-1141: `role` (dispatch and result), the role label of the request (`plan` for aisong plan calls), only
+// when the request names one; a local label, never sent or hashed.
+inline constexpr const char* kWireDispatchOptionalFields[] = {"budget_profile_sha256", "role"};
 // Key-ring notice line (chore C15): written before the first call on the next key when the ring rolls over or stops;
 // `text` holds key labels, the reason and amounts only.
 inline constexpr const char* kWireNoticeFields[] = {"event", "kind", "text", "utc"};

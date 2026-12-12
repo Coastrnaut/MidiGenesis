@@ -1,5 +1,9 @@
 # Claude Code CLI backend fixtures (MG-1205..1209)
 
+What this is: hand-written Claude Code stream examples replayed by the fake claude program in tests.
+How to run it: nothing to run here; the Claude Code backend tests replay them (run with `ctest --preset
+windows-msvc-release`).
+
 Hand-written stream-json examples in the documented Claude Code shapes (research.md R4 of spec 1205; stream fixtures of MG-1207 cover each parse outcome). They contain no
 real prompt, reply, account or credential data. They are replayed byte for byte by the fake claude executable
 (tests/tools/fake_claude_cli.cpp); every result made from them is a mock and never evidence.

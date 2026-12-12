@@ -1,5 +1,8 @@
 # MG-1162 planted reproduction legs (CTest evidence.reproduce_labels)
 
+What this is: planted reproduction legs for the reproduction label test of `mg_evidence`.
+How to run it: build the Release preset and run `ctest --preset windows-msvc-release`; the test is named in the title.
+
 Each row is one planted leg under legs/. The driver (tests/evidence/reproduce_labels.cmake) copies the leg into its own
 scratch folder, fills `@SHA@` with HEAD, `@TREE@` with HEAD's tree, `@OTHERTREE@` with a tree that differs, and
 `@LOGSHA@`/`@HOSTSHA@` with the sha256 of the build.log (naming HEAD) and host.txt it writes beside the leg. It runs

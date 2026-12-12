@@ -32,6 +32,7 @@
 
 class QLabel;
 class QPushButton;
+class QCheckBox;
 
 namespace mg::gui {
 
@@ -80,6 +81,13 @@ public:
     std::vector<orch::PlanReason> checkRepair(const QString& text) const;
     // The person's repair of the refused attempt: saved, then shown; a valid plan moves the flow to Review.
     Result<orch::LlmPlanOutcome> saveRepair(const QString& text);
+    // MG-1280: the plan-versus-brief conflicts of the proposal under review (empty outside plan review), and the person's
+    // per-field choice to use the plan's value (off by default; cleared by a new proposal, a reopen and the approval).
+    // At approval a chosen field takes the plan's value and every other conflicting field the brief's, whatever the Plan
+    // editor holds for it; the decisions are recorded in the adoption record (MG-674).
+    std::vector<orch::PlanDivergence> planValueConflicts() const;
+    void setUsePlanValue(const std::string& field, bool use);
+    std::vector<std::string> acceptedPlanValues() const { return acceptPlanValue_; }
 
 public slots:
     // Re-reads the durable records and shows the step they reached (no provider contact).
@@ -98,6 +106,7 @@ signals:
     void planReady(const mg::orch::PlanDraft& draft, const QString& mgl, const QString& source);
     void fallbackRequired(const QString& reason);
     void generationStarted();
+    void planValueChoicesChanged();  // MG-1280
 
 private:
     void setStep(composer::AiFlowStep s);
@@ -128,6 +137,7 @@ private:
     std::optional<orch::PlanAsk> ask_;
     std::optional<orch::LlmPlanOutcome> proposal_;
     QString attempt_;
+    std::vector<std::string> acceptPlanValue_;  // MG-1280: fields whose plan value the person chose
     bool generating_ = false;
     bool refused_ = false;  // MG-624: the newest attempt is refused
     QFutureWatcher<ai::StructuredResponse>* watcher_;
@@ -144,6 +154,8 @@ public:
     QLabel* stepsLabel() const { return steps_; }
     QLabel* statusLabel() const { return status_; }
     QPushButton* refusedButton() const { return refused_; }
+    // MG-1280: one checkbox per plan-versus-brief conflict at plan review (object name planValueChoice_<field>).
+    std::vector<QCheckBox*> planValueChoices() const { return choiceBoxes_; }
     // MG-624: opens (or raises) the refused plan view; nullptr when there is no refused plan.
     RefusedPlanDialog* openRefusedPlan();
     // Runs the action the primary button offers for the current step.
@@ -154,7 +166,11 @@ protected:
 
 private:
     void refresh();
+    void refreshChoices();
     AiSongFlow* flow_;
+    QWidget* choices_ = nullptr;
+    std::vector<QCheckBox*> choiceBoxes_;
+    QString choicesKey_;
     QLabel* steps_;
     QLabel* status_;
     QPushButton* primary_;

@@ -18,3 +18,5 @@ list(SORT MG_REPO_CHECK_BATCHES)
 foreach(batch IN LISTS MG_REPO_CHECK_BATCHES)
     include("${batch}")
 endforeach()
+# MG-1169: glossary and jargon check of the maintained docs (docs.jargon_check, _negative, _selftest).
+include("${PROJECT_SOURCE_DIR}/tests/docs/jargon/jargon.cmake")

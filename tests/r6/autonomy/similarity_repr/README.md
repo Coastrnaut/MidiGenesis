@@ -1,5 +1,8 @@
 # Similarity representations (MG-743, R6-219)
 
+What this is: the checks of the three near-duplicate representations of the shared detector library.
+How to run it: build the Release preset and run `ctest --preset windows-msvc-release`; the tests are listed below.
+
 Checks of the three near-duplicate representations of the shared detector library
 (`include/midigenesis/analysis/similarity_representations.h`, version `mg-743/1`; contract
 `specs/743-mg-743-near-duplicate-representations-in-the-shared-det/contracts/similarity-representations.md`).

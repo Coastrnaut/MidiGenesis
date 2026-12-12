@@ -1450,6 +1450,7 @@
   "combinations": 63,
   "evaluated": 63,
   "invalid": 0,
+  "noEffect": 0,
   "notEvaluated": 0,
   "refused": 0,
   "strategies": 7,
@@ -1460,7 +1461,24 @@
  "hypothesis": "The leap-ratio band is a property of the melodic line itself, so several melody strategies fall inside it even though the arrangement-level range band does not transfer to a single track.",
  "question": "Follow-up to c01: the single-line pitch range (about 0.48..0.52) stayed below the pop_rock range band, which was calibrated on whole arrangements. Does the pop_rock leap-ratio band alone hold for melody-category lead lines?",
  "schema": "midigenesis.lab.report",
+ "scopeWarnings": [
+  {
+   "metric": "interval.leap_ratio",
+   "origin": "calibrated:pop_rock",
+   "role": "lead",
+   "scope": "whole_piece"
+  }
+ ],
  "seed": 255,
+ "seedSensitivity": {
+  "contour_arch": true,
+  "contour_ascending": true,
+  "contour_descending": true,
+  "contour_flat": true,
+  "contour_inverted_arch": true,
+  "contour_wave": true,
+  "ornamented_phrase": true
+ },
  "shortlist": [
   "c06_lead_leap_band-022",
   "c06_lead_leap_band-062",
@@ -1475,6 +1493,7 @@
    "low": 0.031282051282051276,
    "metric": "interval.leap_ratio",
    "origin": "calibrated:pop_rock",
+   "scope": "whole_piece",
    "weight": 1.0
   }
  ],

@@ -12,6 +12,7 @@
 #include <string_view>
 
 #include "studio_audit_file.h"
+#include "studio_proposal_records.h"
 
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"
@@ -324,12 +325,67 @@ Result<ResolvedProvider> resolveProvider(const std::string& spec) {
     return RP::fail("studio.usage.provider", "--provider must be offline, mock:<mock script file> or replay:<session audit file>");
 }
 
+namespace {
+
+Json categoryEntry(const char* category, const std::string& text) {
+    Json e = Json::object();
+    e["category"] = category;
+    e["text"] = text;
+    return e;
+}
+
+}  // namespace
+
+Json payloadCategories(const ai::StructuredRequest& req) {
+    Json out = Json::array();
+    auto add = [&](const char* c, const std::string& text) {
+        if (!text.empty()) out.push(categoryEntry(c, text));
+    };
+    add("system", req.system);
+    for (const auto& t : req.turns) {
+        if (t.role == "assistant") {
+            add("assistant_text", t.text);
+            for (const auto& c : t.toolCalls) add("tool_calls", c.name + " " + c.input.dump());
+        } else {
+            add("user_text", t.text);
+            for (const auto& r : t.toolResults) add("tool_results", r.content);
+        }
+    }
+    for (const auto& d : req.tools) add("tool_definitions", d.name + ": " + d.description);
+    if (req.outputSchema) add("output_schema", req.outputSchema->dump());
+    return out;
+}
+
+void categoryReport(Json& m) {
+    std::set<std::string> payload, declared;
+    for (const auto& e : m["payload_categories"].asArray()) payload.insert(e["category"].asString());
+    for (const auto& d : m["declared_categories"].asArray()) declared.insert(d.asString());
+    Json undeclared = Json::array(), absent = Json::array();
+    for (const auto& c : payload)
+        if (!declared.count(c)) undeclared.push(Json(c));
+    if (!payload.empty())
+        for (const auto& c : declared)
+            if (!payload.count(c)) absent.push(Json(c));
+    m["undeclared_categories"] = undeclared;
+    m["absent_categories"] = absent;
+}
+
 Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, const ai::StructuredRequest& req, const std::string& session,
-                                        Json* manifestOnError) {
+                                        Json* manifestOnError, const std::vector<std::string>& declaredCategories) {
     using RD = Result<DispatchResult>;
     DispatchResult out;
     Json& m = out.manifest;
     m = baseManifest(p, session, ai::requestHash(req));
+    m["transport_attempts"] = 0;
+    m["network_objects"] = 0;
+    m["transport_source"] = kTransportSource;
+    if (p.provider) {
+        Json declared = Json::array();
+        for (const auto& d : declaredCategories) declared.push(Json(d));
+        m["declared_categories"] = declared;
+        m["payload_categories"] = Json::array();
+        categoryReport(m);
+    }
     auto fail = [&](const char* outcome, const std::string& code, const std::string& message) {
         markError(m, outcome, code);
         if (manifestOnError) *manifestOnError = m;
@@ -378,6 +434,9 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
         return fail("budget_refused", d.error().code, d.error().message + "; nothing was sent");
     }
     // 3. exactly one call: never retried, resent or sent to another provider
+    // MG-1281: the payload categories are read from `req`, the very object passed to the provider's send below.
+    m["payload_categories"] = payloadCategories(req);
+    categoryReport(m);
     const ai::StructuredResponse r = p.provider->send(req);
     m["provider_calls"] = 1;
     const bool replayRefused = !r.ok && startsWith(r.failure.code, "replay.");
@@ -552,7 +611,49 @@ R cmdConsentRecord(Invocation& inv) {
     return j;
 }
 
-R sessionJson(ws::ProviderBudgetLedger& ledger, const ws::ProviderBudgetRecord& b) {
+// MG-1260: one line per proposal charged to this session whose latest decision is a stale or locked refusal, with the
+// spend of its staging run's attempts, and a session total that counts each attempt once.
+Json refusedLines(const std::vector<RefusedProposal>& refused, const std::vector<ws::ProviderAttemptRecord>& atts, const std::string& label,
+                  Json& total) {
+    auto pick = [&](const std::set<std::string>& ids) {
+        std::vector<ws::ProviderAttemptRecord> out;
+        for (const auto& a : atts)
+            if (ids.count(a.id.str())) out.push_back(a);
+        return ws::sumUsage(out);
+    };
+    Json lines = Json::array();
+    std::set<std::string> all;
+    std::int64_t proposals = 0;
+    for (const auto& r : refused) {
+        if (r.record.budgetSession != label) continue;
+        const std::set<std::string> ids(r.record.providerAttempts.begin(), r.record.providerAttempts.end());
+        all.insert(ids.begin(), ids.end());
+        const ws::BudgetUsage u = pick(ids);
+        Json x = Json::object();
+        x["proposal"] = r.record.id;
+        x["role"] = r.record.role;
+        x["refusal"] = r.refusal;
+        x["refusals"] = Json(static_cast<std::int64_t>(r.refusals));
+        x["requests"] = Json(u.requests);
+        x["input_tokens"] = Json(u.inputTokens);
+        x["output_tokens"] = Json(u.outputTokens);
+        x["cost_usd"] = Json(usd(u.knownCostMicros));
+        x["unknown_cost_attempts"] = u.unknownCostAttempts;
+        lines.push(x);
+        ++proposals;
+    }
+    const ws::BudgetUsage u = pick(all);
+    total = Json::object();
+    total["proposals"] = Json(proposals);
+    total["requests"] = Json(u.requests);
+    total["input_tokens"] = Json(u.inputTokens);
+    total["output_tokens"] = Json(u.outputTokens);
+    total["cost_usd"] = Json(usd(u.knownCostMicros));
+    total["unknown_cost_attempts"] = u.unknownCostAttempts;
+    return lines;
+}
+
+R sessionJson(ws::ProviderBudgetLedger& ledger, const ws::ProviderBudgetRecord& b, const std::vector<RefusedProposal>& refused) {
     auto u = ledger.usage(b.sessionLabel);
     if (!u.ok()) return R(u.error());
     auto atts = ledger.attempts(b.sessionLabel);
@@ -574,17 +675,23 @@ R sessionJson(ws::ProviderBudgetLedger& ledger, const ws::ProviderBudgetRecord& 
     }
     j["attempts"] = states;
     j["open_attempts"] = u->openAttempts;
+    Json total;
+    j["refused_proposals"] = refusedLines(refused, atts.value(), b.sessionLabel, total);  // MG-1260
+    j["refused_proposals_total"] = total;
     return j;
 }
 
 R cmdBudgetShow(Invocation& inv) {
     auto ledger = ledgerFor(inv);
+    auto refusedR = loadRefusedProposals(inv.service);
+    if (!refusedR.ok()) return R(refusedR.error());
+    const std::vector<RefusedProposal> refused = std::move(refusedR).take();
     Json arr = Json::array();
     if (inv.params["session"].isString()) {
         auto b = ledger.sessionBudget(inv.params["session"].asString());
         if (!b.ok()) return R(b.error());
         if (!b.value()) return failJ("studio.budget.no_session", "no budget session '" + inv.params["session"].asString() + "'");
-        auto s = sessionJson(ledger, *b.value());
+        auto s = sessionJson(ledger, *b.value(), refused);
         if (!s.ok()) return s;
         arr.push(s.value());
     } else {
@@ -599,7 +706,7 @@ R cmdBudgetShow(Invocation& inv) {
             budgets = all.value();
         }
         for (const auto& b : budgets) {
-            auto s = sessionJson(ledger, b);
+            auto s = sessionJson(ledger, b, refused);
             if (!s.ok()) return s;
             arr.push(s.value());
         }
@@ -801,7 +908,16 @@ void addProviderCommands(Registry& r) {
                    R"({"type": "object", "required": ["sessions"], "properties": {"sessions": {"type": "array", "items": {"type": "object",
                        "required": ["label", "limits", "usage", "attempts", "open_attempts"], "properties": {"label": {"type": "string"},
                        "limits": {"type": "object"}, "usage": {"type": "object"}, "attempts": {"type": "object"},
-                       "open_attempts": {"type": "integer", "minimum": 0}}}}}})",
+                       "open_attempts": {"type": "integer", "minimum": 0},
+                       "refused_proposals": {"type": "array", "items": {"type": "object", "required": ["proposal", "role", "refusal", "refusals",
+                         "requests", "input_tokens", "output_tokens", "cost_usd", "unknown_cost_attempts"], "properties": {
+                         "proposal": {"type": "string"}, "role": {"type": "string"}, "refusal": {"type": "string"}, "refusals": {"type": "integer"},
+                         "requests": {"type": "integer"}, "input_tokens": {"type": "integer"}, "output_tokens": {"type": "integer"},
+                         "cost_usd": {"type": "number"}, "unknown_cost_attempts": {"type": "integer"}}}},
+                       "refused_proposals_total": {"type": "object", "required": ["proposals", "requests", "input_tokens", "output_tokens",
+                         "cost_usd", "unknown_cost_attempts"], "properties": {"proposals": {"type": "integer"}, "requests": {"type": "integer"},
+                         "input_tokens": {"type": "integer"}, "output_tokens": {"type": "integer"}, "cost_usd": {"type": "number"},
+                         "unknown_cost_attempts": {"type": "integer"}}}}}}}})",
                    "read", {{{"studio", "budget", "show", "--input", "{song}", "--json"}, 0, "list the budget sessions (none in a new song)"}})));
     r.add(row("budget check", "would a request be admitted by a budget session? (verdict in result.outcome; reserves nothing)", false, false,
               readCodes, cmdBudgetCheck,

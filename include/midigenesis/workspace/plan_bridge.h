@@ -48,10 +48,14 @@ struct CompileRequest {
     std::uint64_t seed = 1;
     std::string baseToken;   // token observed when the preview was made
     std::string label = "compile MGL plan";
+    // MG-1236: the provider audit row (MG-490 seq) of the exchange that wrote this plan; absent for a plan the person
+    // typed. Must exist, be completed and name a model (ws.plan.audit); its model label and id are recorded with the
+    // mgl_compile version. Never inferred from earlier exchanges.
+    std::optional<std::int64_t> planAuditId;
 };
 // Parses, checks and compiles `source` with the existing compiler over the bridge head (locks kept or refused by the
 // compiler), then commits kind mgl_compile prepared against `baseToken`. Errors: ws.plan.too_large, ws.plan.invalid
-// (diagnostics in the message), ws.plan.compile, ws.bridge.*, ws.service.{stale,locked,read_only}, ws.store.*.
+// (diagnostics in the message), ws.plan.compile, ws.plan.audit (MG-1236), ws.bridge.*, ws.service.{stale,locked,read_only}, ws.store.*.
 Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& request);
 
 // ---------------- drafts ----------------

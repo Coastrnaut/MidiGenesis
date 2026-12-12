@@ -1,5 +1,9 @@
 # Engineering records (docs/lab/engineering)
 
+What this is: the index of the engineering records folder: plans, release and security records, the source register
+and reports.
+How to run it: nothing to run; open the record you need from the tables below.
+
 This folder holds the engineering session's steering documents and records: the AutoCreator plan, the round
 folders, release and security records, the research source register, protocol and benchmark data, and generated
 reports. It is engineering-owned; the rest of `docs/lab/` belongs to the research session. Documentation for people
@@ -117,7 +121,7 @@ artifacts under `specs/` were left as written; they name the old paths as they w
 | `docs/licenses/distribution-claims.json` | `docs/lab/engineering/licenses-review/distribution-claims.json` | Claim register read by `distribution_check.py` |
 | `docs/pdf/.gitignore` | `docs/lab/pdf/.gitignore` | Ignore rule for the research PDF cache (PDFs are never committed) |
 | `docs/guides/owner-validation.md` | `docs/lab/owner/owner-validation.md` | Owner-only hardware and installation checks (read by `governance.owner_scripts`, `owner_walkthrough`, `final_reconcile`) |
-| `docs/guides/listening-loop.md` | `docs/lab/owner/listening-loop.md` | Owner blind listening loop (BLIND-LISTENING-R5 procedure) |
+| `docs/guides/listening-loop.md` | `docs/lab/owner/listening-loop.md` | Owner blind listening loop (`BLIND-LISTENING-R5` procedure) |
 | `docs/guides/regression-and-ci.md` | `docs/lab/engineering/process/regression-and-ci.md` | Regression gates and CI evidence process (MG-570) |
 | `docs/catalog/integration.md` | `docs/lab/catalog/integration.md` | Generated catalog integration report (MG-252; `catalog_tool integration-report`, `catalog.integration`) |
 | `docs/catalog/semantic-diversity.md` | `docs/lab/catalog/semantic-diversity.md` | Generated multi-seed diversity report (MG-253; `catalog_tool diversity-report`, `catalog.semantic_diversity`) |

@@ -394,6 +394,7 @@ Json AnytimeRecord::toJson() const {
     o["families"] = Json(std::move(f));
     o["best_revision"] = Json(bestRevision);
     o["objective"] = objective.toJson();
+    o["regressions_refused"] = Json(regressionsRefused);  // MG-1257
     return Json(std::move(o));
 }
 
@@ -508,6 +509,8 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         }
         a.bestRevision = best->evaluation.revision;
         a.objective = loopObjective(best->evaluation);
+        for (const auto& st : run.steps)  // MG-1257: the iteration's re-check refusals
+            if (st.iteration == iteration && st.kind == "recheck" && st.code == kRecheckBrokenCode) ++a.regressionsRefused;
         run.anytime.push_back(std::move(a));
         return okStatus();
     };

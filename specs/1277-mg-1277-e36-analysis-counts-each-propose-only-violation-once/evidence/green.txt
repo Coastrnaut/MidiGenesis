@@ -1,0 +1,2 @@
+1277 green (slot-3 build s3g-b3, 2026-12-12; agent-ninja-release + agent-ninja-tier-extended)
+4/6 Test #1071: research.r6_e36 ..................   Passed    1.13 sec

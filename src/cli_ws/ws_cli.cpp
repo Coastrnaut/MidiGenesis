@@ -14,6 +14,7 @@
 #include <sstream>
 #include <string_view>
 
+#include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
@@ -1636,8 +1637,8 @@ int cmdCommand(Ctx& c, const Args& a, std::istream& in) {
     }
     auto svc = WorkspaceService::open(*target);
     if (!svc.ok()) return refuse(c, svc.error());
-    // RP-179 C07-R3: a lock is cleared only with --allow-lock-override; the version then records the author user:lock-override.
-    const Json response = executeCommand(svc.value(), req.value(), Actor::cli(a.has("allow-lock-override")));
+    // RP-179 C07-R3: a lock is cleared only with --allow-lock-override; the version records the override author of the real driver (MG-1226: person, script or agent session).
+    const Json response = executeCommand(svc.value(), req.value(), Actor::cli(a.has("allow-lock-override"), detectedCliDriver()));
     c.out << response.dump(1) << "\n";
     if (response["ok"].asBool()) return kExitOk;
     return exitCodeFor(response["error"]["code"].asString());

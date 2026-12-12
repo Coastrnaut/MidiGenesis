@@ -474,7 +474,9 @@ void TestRealValidationBudget::profileShaOnDispatchLines() {
         auto j = Json::parse(line.toStdString());
         QVERIFY(j.ok());
         QCOMPARE(QByteArray::fromStdString(j.value()["budget_profile_sha256"].asString()), profileSha(profile));
-        QCOMPARE(j.value().asObject().size(), std::size(mgrv::kWireDispatchFields) + std::size(mgrv::kWireDispatchOptionalFields));
+        // the probe's requests name no role (MG-1128's optional `role` is absent), so the profile field is the one optional field
+        QCOMPARE(j.value().asObject().size(), std::size(mgrv::kWireDispatchFields) + 1);
+        QVERIFY(!j.value().contains("role"));
     }
     QCOMPARE(dispatches, 2);
 }

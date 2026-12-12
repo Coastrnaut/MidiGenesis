@@ -60,6 +60,12 @@ endif()
 # steps on the Ninja presets (windows-msvc-ninja, -release, -core, -core-release, ...) inside the MSVC developer
 # environment: each such step command becomes `cmake -P cmake/msvc_env.cmake -- <command>`. Install, cpack and stage
 # stay on the Visual Studio family (windows-msvc). Any other family, and no flag, keeps every command unchanged.
+# MG-1202: a run on a family other than the host default records it as "preset_family" after "kind" in its manifest
+# (host-default manifests keep the run-gates.ps1 keys); a resume with another family is refused; a run whose steps all
+# passed writes pins-digest.txt (see _gate_pins_digest), which cmake/gate_family_parity.cmake compares between the VS
+# and the Ninja gate of one revision. The step definitions come from the checkout that runs this script, not from the
+# pinned GATE_COMMIT: run a Ninja gate from a checkout at the candidate commit (docs/lab/engineering/process/
+# regression-and-ci.md, "Ninja gate").
 set(_GATE_INSTALL_FAMILY "${_GATE_FAMILY}")
 set(_GATE_ENV_WRAP OFF)
 if(_GATE_FAMILY STREQUAL "windows-msvc-ninja")
@@ -908,6 +914,14 @@ macro(_gate_prepare)
         if(NOT _gate_wsha STREQUAL GATE_WAIVER_SHA)
             _gate_fail("Resume refused: run ${GATE_RUN_ID} was started with waiver sha256 '${_gate_wsha}' but the waiver now is '${GATE_WAIVER_SHA}'.")
         endif()
+        # MG-1202 (FR-002): one run, one preset family. An absent key means the host default family.
+        string(JSON _gate_rfam ERROR_VARIABLE _gate_e GET "${_gate_mj}" preset_family)
+        if(NOT _gate_e STREQUAL "NOTFOUND")
+            set(_gate_rfam "${MG_HOST_PRESET_FAMILY}")
+        endif()
+        if(NOT _gate_rfam STREQUAL _GATE_FAMILY)
+            _gate_fail("Resume refused: run ${GATE_RUN_ID} was recorded with preset family '${_gate_rfam}', resumed with '${_GATE_FAMILY}'.")
+        endif()
         _gate_manifest_steps(_gate_recorded "${_gate_mj}")
         _gate_join(_gate_rj _gate_recorded)
         if(_gate_steps_explicit)
@@ -993,6 +1007,11 @@ macro(_gate_write_manifest)
     string(APPEND _t "  \"source_revision\": ${_q},\n")
     string(APPEND _t "  \"worktree_dirty\": ${GATE_DIRTY},\n")
     string(APPEND _t "  \"kind\": \"native-windows\",\n")
+    # MG-1202 (FR-001): a non-default preset family is named; a host-default run keeps the run-gates.ps1 keys.
+    if(NOT _GATE_FAMILY STREQUAL MG_HOST_PRESET_FAMILY)
+        _gate_json_str(_q "${_GATE_FAMILY}")
+        string(APPEND _t "  \"preset_family\": ${_q},\n")
+    endif()
     string(APPEND _t "  \"environment\": {\n")
     _gate_json_str(_q "${GATE_ENV_OS}")
     string(APPEND _t "    \"os\": ${_q},\n")
@@ -1235,7 +1254,53 @@ macro(_gate_do_step _step)
     endif()
 endmacro()
 
+# MG-1202 (FR-004): pins-digest.txt, the sha256 of every file tests/fixtures/pins-manifest.json lists, as the run left
+# them on disk, with CRLF line ends read as LF: lines "<sha256>  <path>" sorted by path, MISSING for an absent file, LF ends. The family-parity script
+# (cmake/gate_family_parity.cmake) compares it between a VS gate and a Ninja gate of one revision. The paths are read
+# from the manifest's "path" lines (one parse of the 1 MB file would be repeated per entry with string(JSON)); their
+# count must equal the length of "files", else the digest is not written and the gate says why.
+function(_gate_pins_digest repo out_file)
+    set(pm "${repo}/tests/fixtures/pins-manifest.json")
+    if(NOT EXISTS "${pm}")
+        return()
+    endif()
+    file(READ "${pm}" json)
+    string(JSON n ERROR_VARIABLE err LENGTH "${json}" files)
+    if(NOT err STREQUAL "NOTFOUND")
+        message("[gate] pins-digest.txt not written: ${pm} has no files array (${err})")
+        return()
+    endif()
+    file(STRINGS "${pm}" lines REGEX "^ *\"path\": \"[^\"]+\",?$")
+    set(paths "")
+    foreach(l IN LISTS lines)
+        if(l MATCHES "^ *\"path\": \"([^\"]+)\",?$")
+            list(APPEND paths "${CMAKE_MATCH_1}")
+        endif()
+    endforeach()
+    list(LENGTH paths np)
+    if(NOT np EQUAL n)
+        message("[gate] pins-digest.txt not written: ${np} path lines but ${n} files in ${pm}")
+        return()
+    endif()
+    list(SORT paths)
+    set(body "")
+    foreach(p IN LISTS paths)
+        if(EXISTS "${repo}/${p}" AND NOT IS_DIRECTORY "${repo}/${p}")
+            # Line ends normalised (CRLF read as LF): a worktree file's line ends depend on when it was checked out
+            # (core.autocrlf), not on the build; the pinned hash literals inside do not.
+            file(READ "${repo}/${p}" c)
+            string(REPLACE "\r\n" "\n" c "${c}")
+            string(SHA256 h "${c}")
+        else()
+            set(h "MISSING")
+        endif()
+        string(APPEND body "${h}  ${p}\n")
+    endforeach()
+    file(WRITE "${out_file}" "${body}")
+endfunction()
+
 macro(_gate_finish)
+    _gate_pins_digest("${GATE_EXEC_REPO}" "${GATE_RUN_DIR}/pins-digest.txt")
     _gate_write_manifest()
     if(GATE_USE_WT)
         message("All steps passed at ${GATE_HEAD} in the gate worktree. Manifest (main checkout): ${GATE_MAIN_RUN_DIR}/manifest.json")

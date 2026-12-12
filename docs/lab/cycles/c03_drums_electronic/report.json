@@ -54,6 +54,7 @@
   },
   {
    "fingerprint": "f9413db5204985444d761f5344272e6a6af42f505b100f3ca7ab4e23295dd9de",
+   "flag": "no_effect",
    "front": 13,
    "id": "c03_drums_electronic-002",
    "insideAll": false,
@@ -67,6 +68,7 @@
    },
    "rank": 40,
    "role": "drums",
+   "sameAs": "c03_drums_electronic-000",
    "seed": 1,
    "status": "valid",
    "strategy": "drums_ambient_pulse",
@@ -78,6 +80,7 @@
   },
   {
    "fingerprint": "bbcb78bb3d85c7d4de3a2a4e2b11862b550af6bfd68bf89195e1f620b506a8d9",
+   "flag": "no_effect",
    "front": 13,
    "id": "c03_drums_electronic-003",
    "insideAll": false,
@@ -91,6 +94,7 @@
    },
    "rank": 38,
    "role": "drums",
+   "sameAs": "c03_drums_electronic-001",
    "seed": 2,
    "status": "valid",
    "strategy": "drums_ambient_pulse",
@@ -950,6 +954,7 @@
   "combinations": 40,
   "evaluated": 40,
   "invalid": 0,
+  "noEffect": 2,
   "notEvaluated": 0,
   "refused": 0,
   "strategies": 13,
@@ -960,7 +965,36 @@
  "hypothesis": "Grid-based patterns (four on the floor, Euclidean layers) land inside the electronic bands more often than fill-heavy or broken patterns.",
  "question": "Which drum strategies produce syncopation and onset entropy inside the electronic calibrated bands?",
  "schema": "midigenesis.lab.report",
+ "scopeWarnings": [
+  {
+   "metric": "rhythm.syncopation",
+   "origin": "calibrated:electronic",
+   "role": "drums",
+   "scope": "whole_piece"
+  },
+  {
+   "metric": "rhythm.onset_entropy",
+   "origin": "calibrated:electronic",
+   "role": "drums",
+   "scope": "whole_piece"
+  }
+ ],
  "seed": 255,
+ "seedSensitivity": {
+  "drums_ambient_pulse": true,
+  "drums_breakbeat": true,
+  "drums_broken_beat": true,
+  "drums_four_on_floor": true,
+  "drums_half_time": true,
+  "drums_rock": true,
+  "euclid_drum_layers": false,
+  "pc_breakbeat_variation": true,
+  "pc_brush_accents": true,
+  "pc_call_response": true,
+  "pc_ostinato_development": true,
+  "pc_phrase_boundary_fills": true,
+  "pc_tom_fill": true
+ },
  "shortlist": [
   "c03_drums_electronic-030",
   "c03_drums_electronic-012",
@@ -975,6 +1009,7 @@
    "low": 0.39294642857142853,
    "metric": "rhythm.syncopation",
    "origin": "calibrated:electronic",
+   "scope": "whole_piece",
    "weight": 1.0
   },
   {
@@ -982,6 +1017,7 @@
    "low": 0.9763070340085629,
    "metric": "rhythm.onset_entropy",
    "origin": "calibrated:electronic",
+   "scope": "whole_piece",
    "weight": 1.0
   }
  ],

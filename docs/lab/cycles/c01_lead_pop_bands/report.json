@@ -19,6 +19,10 @@
     "rest": 0.1
    },
    "rank": 30,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -44,6 +48,10 @@
     "rest": 0.1
    },
    "rank": 32,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -69,6 +77,10 @@
     "rest": 0.1
    },
    "rank": 33,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 3,
    "status": "valid",
@@ -94,6 +106,10 @@
     "rest": 0.0858262267050297
    },
    "rank": 27,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -119,6 +135,10 @@
     "rest": 0.0858262267050297
    },
    "rank": 34,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -144,6 +164,10 @@
     "rest": 0.0858262267050297
    },
    "rank": 29,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 3,
    "status": "valid",
@@ -169,6 +193,10 @@
     "rest": 0.17245428393858775
    },
    "rank": 35,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -194,6 +222,10 @@
     "rest": 0.17245428393858775
    },
    "rank": 36,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -219,6 +251,10 @@
     "rest": 0.17245428393858775
    },
    "rank": 37,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 3,
    "status": "valid",
@@ -244,6 +280,10 @@
     "rest": 0.1
    },
    "rank": 38,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -269,6 +309,10 @@
     "rest": 0.1
    },
    "rank": 39,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -294,6 +338,10 @@
     "rest": 0.1
    },
    "rank": 40,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 3,
    "status": "valid",
@@ -319,6 +367,10 @@
     "rest": 0.39580549993692593
    },
    "rank": 28,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -344,6 +396,10 @@
     "rest": 0.39580549993692593
    },
    "rank": 9,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -369,6 +425,10 @@
     "rest": 0.39580549993692593
    },
    "rank": 26,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 3,
    "status": "valid",
@@ -394,6 +454,10 @@
     "rest": 0.250036137469804
    },
    "rank": 41,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -419,6 +483,10 @@
     "rest": 0.250036137469804
    },
    "rank": 42,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -444,6 +512,10 @@
     "rest": 0.250036137469804
    },
    "rank": 24,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 3,
    "status": "valid",
@@ -469,6 +541,10 @@
     "rest": 0.1
    },
    "rank": 22,
+   "raw": [
+    29.0,
+    null
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -494,6 +570,10 @@
     "rest": 0.1
    },
    "rank": 43,
+   "raw": [
+    29.0,
+    null
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -519,6 +599,10 @@
     "rest": 0.1
    },
    "rank": 44,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 3,
    "status": "valid",
@@ -544,6 +628,10 @@
     "rest": 0.35627622829329836
    },
    "rank": 45,
+   "raw": [
+    29.0,
+    null
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -569,6 +657,10 @@
     "rest": 0.35627622829329836
    },
    "rank": 23,
+   "raw": [
+    29.0,
+    null
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -594,6 +686,10 @@
     "rest": 0.35627622829329836
    },
    "rank": 46,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 3,
    "status": "valid",
@@ -619,6 +715,10 @@
     "rest": 0.17817811079792972
    },
    "rank": 1,
+   "raw": [
+    29.0,
+    null
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -644,6 +744,10 @@
     "rest": 0.17817811079792972
    },
    "rank": 3,
+   "raw": [
+    29.0,
+    null
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -669,6 +773,10 @@
     "rest": 0.17817811079792972
    },
    "rank": 4,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 3,
    "status": "valid",
@@ -694,6 +802,10 @@
     "rest": 0.1
    },
    "rank": 13,
+   "raw": [
+    7.0,
+    null
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -719,6 +831,10 @@
     "rest": 0.1
    },
    "rank": 15,
+   "raw": [
+    5.0,
+    null
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -744,6 +860,10 @@
     "rest": 0.1
    },
    "rank": 10,
+   "raw": [
+    7.0,
+    null
+   ],
    "role": "lead",
    "seed": 3,
    "status": "valid",
@@ -769,6 +889,10 @@
     "rest": 0.07310437324024321
    },
    "rank": 11,
+   "raw": [
+    7.0,
+    null
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -794,6 +918,10 @@
     "rest": 0.07310437324024321
    },
    "rank": 8,
+   "raw": [
+    5.0,
+    null
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -819,6 +947,10 @@
     "rest": 0.07310437324024321
    },
    "rank": 16,
+   "raw": [
+    5.0,
+    null
+   ],
    "role": "lead",
    "seed": 3,
    "status": "valid",
@@ -844,6 +976,10 @@
     "rest": 0.48768811472952395
    },
    "rank": 17,
+   "raw": [
+    7.0,
+    null
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -869,6 +1005,10 @@
     "rest": 0.48768811472952395
    },
    "rank": 18,
+   "raw": [
+    5.0,
+    null
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -894,6 +1034,10 @@
     "rest": 0.48768811472952395
    },
    "rank": 19,
+   "raw": [
+    3.0,
+    null
+   ],
    "role": "lead",
    "seed": 3,
    "status": "valid",
@@ -919,6 +1063,10 @@
     "rest": 0.1
    },
    "rank": 47,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -944,6 +1092,10 @@
     "rest": 0.1
    },
    "rank": 48,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -969,6 +1121,10 @@
     "rest": 0.1
    },
    "rank": 49,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 3,
    "status": "valid",
@@ -994,6 +1150,10 @@
     "rest": 0.25539621842508786
    },
    "rank": 50,
+   "raw": [
+    27.0,
+    null
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -1019,6 +1179,10 @@
     "rest": 0.25539621842508786
    },
    "rank": 51,
+   "raw": [
+    27.0,
+    null
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -1044,6 +1208,10 @@
     "rest": 0.25539621842508786
    },
    "rank": 52,
+   "raw": [
+    29.0,
+    null
+   ],
    "role": "lead",
    "seed": 3,
    "status": "valid",
@@ -1069,6 +1237,10 @@
     "rest": 0.04478672521895105
    },
    "rank": 53,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -1094,6 +1266,10 @@
     "rest": 0.04478672521895105
    },
    "rank": 54,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -1119,6 +1295,10 @@
     "rest": 0.04478672521895105
    },
    "rank": 55,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 3,
    "status": "valid",
@@ -1144,6 +1324,10 @@
     "rest": 0.1
    },
    "rank": 56,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -1169,6 +1353,10 @@
     "rest": 0.1
    },
    "rank": 57,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -1194,6 +1382,10 @@
     "rest": 0.1
    },
    "rank": 58,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 3,
    "status": "valid",
@@ -1219,6 +1411,10 @@
     "rest": 0.16785651642165267
    },
    "rank": 59,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -1244,6 +1440,10 @@
     "rest": 0.16785651642165267
    },
    "rank": 60,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -1269,6 +1469,10 @@
     "rest": 0.16785651642165267
    },
    "rank": 61,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 3,
    "status": "valid",
@@ -1294,6 +1498,10 @@
     "rest": 0.4787901963903615
    },
    "rank": 62,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -1319,6 +1527,10 @@
     "rest": 0.4787901963903615
    },
    "rank": 63,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -1344,6 +1556,10 @@
     "rest": 0.4787901963903615
    },
    "rank": 31,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 3,
    "status": "valid",
@@ -1368,6 +1584,10 @@
     "amount": 0.4
    },
    "rank": 12,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -1392,6 +1612,10 @@
     "amount": 0.4
    },
    "rank": 5,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -1416,6 +1640,10 @@
     "amount": 0.4
    },
    "rank": 20,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 3,
    "status": "valid",
@@ -1440,6 +1668,10 @@
     "amount": 0.32907499282735797
    },
    "rank": 6,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -1452,6 +1684,7 @@
   },
   {
    "fingerprint": "e03ad4fefbea3854b04bee9d7693e700b6e371b8ae214ca2420dabc76b3b8a52",
+   "flag": "no_effect",
    "front": 0,
    "id": "c01_lead_pop_bands-058",
    "insideAll": false,
@@ -1464,7 +1697,12 @@
     "amount": 0.32907499282735797
    },
    "rank": 7,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
+   "sameAs": "c01_lead_pop_bands-055",
    "seed": 2,
    "status": "valid",
    "strategy": "ornamented_phrase",
@@ -1488,6 +1726,10 @@
     "amount": 0.32907499282735797
    },
    "rank": 14,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 3,
    "status": "valid",
@@ -1512,6 +1754,10 @@
     "amount": 0.7133971066229597
    },
    "rank": 25,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -1536,6 +1782,10 @@
     "amount": 0.7133971066229597
    },
    "rank": 21,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -1560,6 +1810,10 @@
     "amount": 0.7133971066229597
    },
    "rank": 2,
+   "raw": [
+    31.0,
+    null
+   ],
    "role": "lead",
    "seed": 3,
    "status": "valid",
@@ -1576,6 +1830,7 @@
   "combinations": 63,
   "evaluated": 63,
   "invalid": 0,
+  "noEffect": 1,
   "notEvaluated": 0,
   "refused": 0,
   "strategies": 7,
@@ -1586,7 +1841,30 @@
  "hypothesis": "Contour strategies with default density produce lead lines whose range and leap ratio sit inside the pop_rock bands for at least one parameter sample and seed.",
  "question": "Which melody-category strategies, alone on a lead line in the catalog context, fall inside the pop_rock calibrated bands for pitch range and leap ratio?",
  "schema": "midigenesis.lab.report",
+ "scopeWarnings": [
+  {
+   "metric": "pitch.range_semitones",
+   "origin": "calibrated:pop_rock",
+   "role": "lead",
+   "scope": "whole_piece"
+  },
+  {
+   "metric": "interval.leap_ratio",
+   "origin": "calibrated:pop_rock",
+   "role": "lead",
+   "scope": "whole_piece"
+  }
+ ],
  "seed": 255,
+ "seedSensitivity": {
+  "contour_arch": true,
+  "contour_ascending": true,
+  "contour_descending": true,
+  "contour_flat": true,
+  "contour_inverted_arch": true,
+  "contour_wave": true,
+  "ornamented_phrase": true
+ },
  "shortlist": [
   "c01_lead_pop_bands-024",
   "c01_lead_pop_bands-062",
@@ -1601,6 +1879,10 @@
    "low": 0.7633333333333333,
    "metric": "pitch.range_semitones",
    "origin": "calibrated:pop_rock",
+   "rawHigh": 56.6,
+   "rawLow": 45.8,
+   "scope": "whole_piece",
+   "units": "semitones",
    "weight": 1.0
   },
   {
@@ -1608,6 +1890,7 @@
    "low": 0.031282051282051276,
    "metric": "interval.leap_ratio",
    "origin": "calibrated:pop_rock",
+   "scope": "whole_piece",
    "weight": 1.0
   }
  ],

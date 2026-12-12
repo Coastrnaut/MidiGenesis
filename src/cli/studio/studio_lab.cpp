@@ -559,12 +559,28 @@ R cmdQd(Invocation& inv) {
     if (!evals) return evals.error();
     auto cs = compileSeedOf(inv);
     if (!cs) return cs.error();
+    // MG-1245: optional approved references (an MG-669 references manifest) and what to do with flagged candidates.
+    const bool hasRefs = inv.params["references"].isString();
+    evo::ReferencePolicy policy = evo::ReferencePolicy::Flag;
+    if (inv.params["reference_policy"].isString()) {
+        const std::string p = str(inv, "reference_policy");
+        if (!hasRefs) return R::fail("studio.usage.reference_policy", "--reference-policy needs --references");
+        if (p == "exclude") policy = evo::ReferencePolicy::Exclude;
+        else if (p != "flag") return R::fail("studio.usage.reference_policy", "unknown reference policy '" + p + "' (flag, exclude)");
+    }
+    std::vector<analysis::ScreenSource> refs;
+    if (hasRefs) {
+        auto loaded = loadScreenReferences(str(inv, "references"));
+        if (!loaded) return loaded.error();
+        refs = std::move(loaded).take();
+    }
     auto song = readSong(str(inv, "song"), static_cast<std::uint64_t>(cs.value()));
     if (!song) return song.error();
-    auto r = labcmd::qd(song.value(), method, static_cast<int>(evals.value()), seed.value());
+    auto r = labcmd::qd(song.value(), method, static_cast<int>(evals.value()), seed.value(), refs, policy);
     if (!r) return mapError(r.error());
     Json j = r.value();
     j["song"] = fileName(str(inv, "song"));
+    if (hasRefs) j["references"] = fileName(str(inv, "references"));
     return j;
 }
 
@@ -713,10 +729,13 @@ void addLabCommand(Registry& r) {
                 {{{"studio", "lab", "critique-loop", "--song", "{song}", "--seed", "1", "--mode", "a1", "--budget", "4", "--json"}, 0, "the A1 refinement, 4 proposals"},
                  {{"studio", "lab", "critique-loop", "--song", "{song}", "--seed", "1", "--mode", "nosuch", "--json"}, 2, "an unknown mode is a usage error"}}));
     addRow(r, "lab qd", "quality-diversity (or novelty, crowding) search from a song with a fixed seed", false, cmdQd,
-           info(kSongProps + ", \"method\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 32}, \"evaluations\": " + wholeSchema("1..100000 (default 64)"),
+           info(kSongProps + ", \"method\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 32}, \"evaluations\": " + wholeSchema("1..100000 (default 64)") +
+                    ", \"references\": " + file("approved references (MG-669 references manifest; MG-1245 screens the final set)") +
+                    ", \"reference_policy\": {\"type\": \"string\", \"enum\": [\"flag\", \"exclude\"], \"description\": \"flagged candidates: flag (default) or exclude; needs references\"}",
                 "[\"song\"]", R"js({"type": "object", "required": ["method", "evaluations", "seed", "report", "final_set"], "properties": {
-                    "method": {"type": "string"}, "evaluations": {"type": "integer"}, "seed": {"type": "integer"}, "report": {"type": "object"},
-                    "final_set": {"type": "array", "items": {"type": "object"}}}})js",
+                    "method": {"type": "string"}, "evaluations": {"type": "integer"}, "seed": {"type": "integer"},
+                    "report": {"type": "object", "description": "reference_screen (policy, threshold, references, items, flagged, excluded) only with --references"},
+                    "final_set": {"type": "array", "items": {"type": "object"}}, "references": {"type": "string"}}})js",
                 {}, "read",
                 {{{"studio", "lab", "qd", "--song", "{song}", "--seed", "1", "--evaluations", "6", "--json"}, 0, "a 6-evaluation QD search"}}));
     addRow(r, "lab retry", "the retry runner over the scripted fault-injection mock (mg.mock_script v1); never a real provider, 0 USD", false, cmdRetry,

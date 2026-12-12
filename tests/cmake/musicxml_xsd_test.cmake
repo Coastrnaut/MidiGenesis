@@ -51,6 +51,21 @@ foreach(_needle "<sound tempo=\"120\"/>" "<offset sound=\"yes\">" "<attributes><
   endif()
 endforeach()
 list(APPEND _files ${_x})
+# MG-1269 / MG-1266: the drum tracks of the presets are written as percussion parts (<unpitched> notes) and the
+# velocities as dynamics marks, so the schema check below covers both.
+foreach(_needle "<unpitched>" "<dynamics>")
+  set(_seen FALSE)
+  foreach(_f IN LISTS _files)
+    file(READ "${_f}" _fx)
+    string(FIND "${_fx}" "${_needle}" _at)
+    if(NOT _at EQUAL -1)
+      set(_seen TRUE)
+    endif()
+  endforeach()
+  if(NOT _seen)
+    message(FATAL_ERROR "no exported score holds ${_needle}, so the schema check would not cover it")
+  endif()
+endforeach()
 execute_process(COMMAND "${VALIDATOR}" --xsd "${XSD}" ${_files}
                 RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
 message("${out}")

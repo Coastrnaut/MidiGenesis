@@ -82,7 +82,14 @@ struct PlanCheck {
 };
 
 // loadPlanSource + previewCompile (base optional); same diagnostics as `midigenesis mgl validate` / `inspect --base`.
+// MG-1258: when the preview passed within the compile limits, an engine stage runs the strict compile once (engine
+// fallback off, seed 1, same base) and appends its errors (engine preconditions, patch overlaps) to the preview and
+// the merged list, so ok() implies that the strict compile succeeds. previewCompile itself stays generator-free.
 PlanCheck checkPlan(std::string_view text, const Composition* base = nullptr);
+
+// MG-1258: the engine stage alone: the error diagnostics of one strict compile of `doc` (engine fallback off, seed 1,
+// over `base` when given). Callers run it only after the generator-free stages passed within the compile limits.
+std::vector<Diagnostic> engineStageErrors(const Document& doc, const Composition* base = nullptr);
 
 // True if any track, note, chord or section of `c` is locked.
 bool compositionHasLocks(const Composition& c);

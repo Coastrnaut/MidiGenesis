@@ -1,0 +1,12 @@
+budget_skip	q11: fail record: all_roles_model_written is false
+clean	q11: pass
+consulted_without_wire	q11: fail disagreement: role melody_specialist has no wire result
+fallback_count	q11: fail record: roles_fallback is not 0
+flag_wire_disagree	q11: fail wire: role music_theorist last result stop_reason max_tokens
+last_result_failed	q11: fail wire: role music_theorist last result not ok
+missing_flag	q11: fail record: missing generation.all_roles_model_written
+mock_source	q11: fail record: role lead_composer outcome source mock
+recovered_truncation	q11: pass
+result_without_role	q11: fail wire: result line 7 has no role
+truncated_role	q11: fail record: all_roles_model_written is false
+unreadable_wire	q11: fail wire: unreadable line 1

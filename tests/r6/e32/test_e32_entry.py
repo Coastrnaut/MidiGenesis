@@ -162,8 +162,8 @@ def same(c, name, old, new):
     c.expect(so.excluded == sn.excluded, f"P {name}: exclusions identical ({len(so.excluded)} vs {len(sn.excluded)}) "
              f"{[x for x in so.excluded if x not in sn.excluded][:3]} {[x for x in sn.excluded if x not in so.excluded][:3]}")
     c.expect(so.checks == rec.checks, f"P {name}: route check lines identical {so.checks} {rec.checks}")
-    def norm(calls, root):
-        return [[x.replace(str(root), "<root>") for x in a] for a in calls]
+    def norm(calls, root):  # MG-1111: the oracle predates the album step (`album check` after `auto album`)
+        return [[x.replace(str(root), "<root>") for x in a] for a in calls if a[:2] != ["album", "check"]]
     c.expect(norm(so.calls, so.root) == norm(rec.argv, sn.root), f"P {name}: studio argv sequence identical ({len(so.calls)} vs {len(rec.argv)})")
     want = [x.replace(str(so.root), "<root>") for x in declared_imports(so.calls)]
     got = [x[1].replace(str(sn.root), "<root>") for x in rec.imports]
@@ -416,7 +416,8 @@ def d_root_files():
     return files, genres, album
 
 
-FOLLOW_ON = (["album", "add-track"], ["album", "duplicates"])  # the calls after a project exists (chore C58)
+FOLLOW_ON = (["album", "add-track"], ["album", "duplicates"],  # the calls after a project exists (chore C58)
+             ["album", "check"])  # MG-1111: the album step after `auto album`
 
 
 def scored_chains(out):

@@ -87,7 +87,7 @@ Templates are generic form conventions; none reproduces the structure of a speci
 `--preset`, `--tempo` and `--key` override what the parser reads from the text. The command-line tool never contacts
 a model, and its output always reports `engine=algorithmic`.
 
-- **Genre.** One alias table maps words to presets: whole words only, case ignored ("lo-fi", "Lo Fi" and "LOFI"
+- **Genre.** One alias table maps words to presets: whole words only, case ignored (`lo-fi`, `Lo Fi` and `LOFI`
   read the same). When several phrases match, the earliest wins, then the longest; the others are reported as "also
   matched". With no genre word the default `progressive_trance` is used and a notice says so.
 - **Key.** A note letter with an optional accidental and a mode ("E minor", "B-flat", "C-sharp dorian"), or a bare

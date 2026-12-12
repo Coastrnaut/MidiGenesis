@@ -1,5 +1,9 @@
 # E32 (MG-792, R6-105): pre-build divergence note
 
+What this is: a note on experiment E32 before its run of record.
+How to run it: build the Release preset and run `ctest --preset windows-msvc-release`; the E32 research test runs on a
+simulated studio command line only.
+
 `research.r6_e32` drives `scripts/experiments/e32/analysis.py` on a simulated studio CLI only. The run of record has
 not happened and waits for:
 

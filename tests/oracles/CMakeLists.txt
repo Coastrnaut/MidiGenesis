@@ -111,3 +111,5 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/theory/Register.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/lock/Register.cmake")
 # MG-1148: independent NE5' endpoint (mg_oracle_ne5), ne5.link_check and ne5.independent_multiset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/ne5/Register.cmake")
+# MG-1141: independent study qualification Q11 (mg_oracle_q11) and oracle.q11_planted.
+include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/q11/Register.cmake")

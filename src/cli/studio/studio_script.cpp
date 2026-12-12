@@ -21,6 +21,7 @@
 
 #include "studio_core.h"
 
+#include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
@@ -218,7 +219,7 @@ Result<ScriptRun> execute(Invocation& inv, const std::vector<Json>& lines, bool 
     ScriptRun run;
     if (atomic) {
         run.draft = uniqueDraftName(inv.service, "script-" + scriptSha.substr(0, 12));
-        auto created = inv.service.createBranch(run.draft, BranchKind::Draft, start.revision.id.str(), Actor::cli(inv.allowLockOverride));
+        auto created = inv.service.createBranch(run.draft, BranchKind::Draft, start.revision.id.str(), Actor::cli(inv.allowLockOverride, ws::detectedCliDriver()));
         if (!created.ok()) return Result<ScriptRun>(created.error());
     }
     RequestOptions opt;

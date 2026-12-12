@@ -5,6 +5,11 @@
 ![C++](https://img.shields.io/badge/C%2B%2B-20-blue)
 ![Qt](https://img.shields.io/badge/GUI-Qt%206-green)
 
+What this is: the main page of MidiGenesis, an offline song and album studio that writes MIDI files, with optional
+help from a language model.
+How to run it: build it as described under Quick start below (or in docs/guides/build.md), then start the studio app or the
+`midigenesis` command line; the quick start in docs/guides/quickstart.md walks through a first song.
+
 An open-source, local-first music composition engine for generating original, editable multitrack MIDI
 using music theory, procedural algorithms, optional language models and evolutionary refinement.
 
@@ -37,8 +42,8 @@ AI generation and choose an explicitly allowlisted HTTPS provider such as the Cl
 
 **Research preview**, version 0.1.0, native Windows x64. **No release has been published: distribution is on hold**;
 nothing is tagged or uploaded. Development is tracked in [`.autonomy/ledger.json`](.autonomy/ledger.json): the latest
-round is <!--status:round-->Round 8 and the ledger holds <!--status:records-->1280 records (136 Round 1, 165 Round 2,
-280 Round 3, 30 Round 4, 32 Round 5, 350 Round 6 with the Round 7 amendment and 287 Round 8). Package and readiness records:
+round is <!--status:round-->Round 8 and the ledger holds <!--status:records-->3428 records (136 Round 1, 165 Round 2,
+280 Round 3, 30 Round 4, 32 Round 5, 350 Round 6 with the Round 7 amendment and 2435 Round 8). Package and readiness records:
 [release and packaging](docs/lab/engineering/release/packaging.md),
 [release readiness](docs/lab/engineering/release/release-readiness.md). Metrics are explained estimates, not
 judgements of quality; no listening study was run. What is not done or not verified is listed in the

@@ -17,7 +17,10 @@
 // (its branch and log run), the album check per pass and every repair with its fault code and reason.
 // Branches: the album session's draft `auto-album/run-N`, the tracks' drafts `auto-album/run-N/<id>` and each repair
 // attempt `auto-album/run-N/<id>/p<pass>`. Every branch is a draft. The album loop never promotes and never changes
-// main or the stored album. Deterministic: no wall-clock value in results or records. Offline: plan texts, or the mock
+// main. MG-1111 (owner 2026-12-10, "Auto album saves an album"): when the run has tracks it stores its album as the
+// next album revision of the workspace (ws::AlbumService, on top of the current head, as the person): the brief's album
+// with each track naming the branch it ended on, so the album commands read the album the run made; the result and the
+// album_stop record carry its token and number. Deterministic: no wall-clock value in results or records. Offline: plan texts, or the mock
 // provider scripts of mg.auto.mock_script/1 for repairs; nothing is sent anywhere, 0 USD. Part of mg_core: no Qt, no
 // network, no file I/O.
 // Contract: specs/768-mg-768-autonomous-album-production-loop/contracts/auto-album.md.
@@ -83,6 +86,12 @@ struct AlbumRepair {
     Json toJson() const;
 };
 
+// MG-1111: the album revision a run stored.
+struct AlbumStored {
+    std::string token;         // "a<number>-<hash>"
+    std::uint64_t number = 0;  // 1, 2, ...
+};
+
 struct AlbumRun {
     std::string outcome;  // satisfied | patience | max_album_passes | budget_* | cancelled | no_tracks
     int passes = 0;       // repair passes run (pass 0, the track loops, not counted)
@@ -92,12 +101,14 @@ struct AlbumRun {
     Json checks;                         // album check results per check round (0 = after pass 0)
     std::vector<std::string> held;       // check ids satisfied after the first album check (sorted)
     std::vector<AlbumRepair> repairs;
+    int run = 0;                         // MG-1137: album run number (the N of auto-album/run-N)
     std::string branch;                  // the album session's draft branch
     std::string finalRevision;           // sha256 over the tracks' final song revisions (album order)
-    int logRun = 0;
+    int logRun = 0;                      // decision-log index inside the album session, not a run number
     int evaluations = 0;
     int providerRequests = 0;
     std::optional<bool> duplicateGuard;  // chore C57: the options' setting when given ("guard": "on"|"off"), else omitted
+    std::optional<AlbumStored> album;    // MG-1111: "album": {"revision", "number"}; absent for no_tracks
     Json toJson() const;                 // schema mg.auto.album_run/1
 };
 
@@ -120,8 +131,9 @@ public:
     // may be null (no records; track runs then report log run 0).
     AutonomousAlbum(ws::WorkspaceService& song, orch::SessionService& sessions, orch::AutonomousMode& autonomy, orch::AutonomyLoop& loop,
                     orch::DecisionLog* log, orch::DecisionLog* trackLog = nullptr);
-    // Creates the album run's branches and sessions and runs the album loop. Errors (before anything is written):
-    // orch.auto.album.options, orch.auto.budget_cap; ws.* and orch.* of the services afterwards.
+    // Creates the album run's branches and sessions, runs the album loop and (MG-1111) stores the run's album. Errors
+    // (before anything is written): orch.auto.album.options, orch.auto.budget_cap; ws.* (including the album store's
+    // ws.album.*) and orch.* of the services afterwards.
     Result<AlbumRun> run(const AlbumRunOptions& options);
     // The run number the next run gets (branches auto-album/run-N).
     Result<int> nextRunNumber();
