@@ -25,6 +25,9 @@ Grades:
 | E08 | contrast, C09-R1 | informative but narrow | 595 processes were killed, not 1,000; still below 0.05 at n = 595 |
 | E47 | contrast, C04-R3 | informative but narrow | 58% of the planted places were already flagged in the unfaulted song |
 | E50 | contrast, C05-R3 | informative but narrow | Rests on 3 of 83 codes; the registered falsifier text is also met |
+| E01 | check | informative | The fast-math arm differs in 84 of 150 cases, so the comparison can detect a change |
+| E07 | check | informative but narrow | Re-import of our own export is stable; the first export was not compared with the composition |
+| E09 | check | informative but narrow | Plans are fixed text; the seed changes only the generated parts |
 
 ## Entries
 
@@ -136,3 +139,35 @@ Recorded: mean difference 0.0361 [0.0, 0.107], p 0.0416, n = 83 codes. Recompute
   Overall success rises only from 5.8% to 10.5%.
 
 Narrow claim: a "did you mean" hint lets a rule-based repairer fix three unknown-name error codes.
+
+### E01: repeatability of one toolchain (check)
+
+Recorded: 150 of 150 identical on repeat and between two build configurations. Recomputed: 150 rows, 126 distinct hashes;
+12 of the 50 units do not respond to the seed.
+
+The fast-math build matches in only 66 of 150, so the hash comparison does detect numerical differences. Both compared
+builds come from one compiler version, and the registered consequence already limits the sentence to that. No change needed.
+
+### E07: MIDI round trip (check)
+
+Recorded: 68,580 of 68,580 notes preserved, 0 unreported differences.
+
+- **What was compared.** The first exported file is re-imported, exported again and compared with itself
+  (`scripts/experiments/e07/analysis.py`, `roundtrip()`). All 50 pairs are byte-identical. The composition is never compared
+  with the first export, so losses in the first export are outside the measurement.
+- **No difference occurred,** so "differences are enumerable and listed" was not tested. The same program wrote and read
+  the files. The decompile path and the recorded plans that lost notes earlier were not estimable.
+
+Narrow claim: re-importing and re-exporting MidiGenesis's own MIDI files changed nothing in 50 songs.
+
+### E09: seed variance (check)
+
+Recorded: ICC 0.9958 [0.989, 0.999] against 0.5.
+
+The units are 24 fixed written plans with 20 seeds each. Melodies are written in the plan and the seed moves only
+engine-made parts; five plans have a composite that does not move at all. The result file itself notes that a high value
+follows partly from the engine's construction. A value below 0.5 was possible in principle but very unlikely. 118 of 119
+metrics are at or above 0.5, so one metric did fall below. The per-plan ranges were not recomputed.
+
+Narrow claim: for a fixed plan, seed noise is small beside the differences between plans. It says nothing about the
+variance when a model writes the plan again.
