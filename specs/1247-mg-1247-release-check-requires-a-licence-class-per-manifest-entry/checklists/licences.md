@@ -8,31 +8,31 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item met; it 
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all three classes named with their governing terms? [Completeness, Spec §FR-004, contracts/licence-classes.md]
-- [ ] CHK002 Is the assembly classification rule specified for every file (no file left unclassified)? [Completeness, Spec §Edge Cases]
-- [ ] CHK003 Are all licence defect codes and their triggers listed? [Completeness, Spec §FR-003]
+- [x] CHK001 Are all three classes named with their governing terms? [Completeness, Spec §FR-004, contracts/licence-classes.md]
+- [x] CHK002 Is the assembly classification rule specified for every file (no file left unclassified)? [Completeness, Spec §Edge Cases]
+- [x] CHK003 Are all licence defect codes and their triggers listed? [Completeness, Spec §FR-003]
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "manifest entry" defined (released file in `outputs`, not registered experiment rows)? [Clarity, Spec §Assumptions]
-- [ ] CHK005 Is "refused" defined against the existing exit contract (outcome `defects`, not verified)? [Clarity, Spec §US2, §Assumptions]
-- [ ] CHK006 Is the README rule (heading and one line per class in backticks) precise? [Clarity, Spec §Clarifications]
+- [x] CHK004 Is "manifest entry" defined (released file in `outputs`, not registered experiment rows)? [Clarity, Spec §Assumptions]
+- [x] CHK005 Is "refused" defined against the existing exit contract (outcome `defects`, not verified)? [Clarity, Spec §US2, §Assumptions]
+- [x] CHK006 Is the README rule (heading and one line per class in backticks) precise? [Clarity, Spec §Clarifications]
 
 ## Requirement Consistency
 
-- [ ] CHK007 Are the declared differences from the pinned Python oracle consistent between spec FR-005, clarifications and plan? [Consistency]
-- [ ] CHK008 Are README.md and release-manifest.json treated consistently as unclassified (not in `outputs`)? [Consistency, Spec §Edge Cases]
+- [x] CHK007 Are the declared differences from the pinned Python oracle consistent between spec FR-005, clarifications and plan? [Consistency]
+- [x] CHK008 Are README.md and release-manifest.json treated consistently as unclassified (not in `outputs`)? [Consistency, Spec §Edge Cases]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 Does each planted case name exactly one expected defect? [Measurability, Spec §SC-002]
-- [ ] CHK010 Is the three-kind development release described with one file of each kind? [Measurability, Spec §US1, §SC-001]
+- [x] CHK009 Does each planted case name exactly one expected defect? [Measurability, Spec §SC-002]
+- [x] CHK010 Is the three-kind development release described with one file of each kind? [Measurability, Spec §US1, §SC-001]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK011 Are the stale-entry (class without file) and unknown-class cases covered? [Edge Case, Spec §FR-003]
-- [ ] CHK012 Is the missing-map case covered? [Edge Case, Spec §US1 scenario 3]
-- [ ] CHK013 Is the effect on existing check defects stated (unchanged)? [Coverage, Spec §Edge Cases]
+- [x] CHK011 Are the stale-entry (class without file) and unknown-class cases covered? [Edge Case, Spec §FR-003]
+- [x] CHK012 Is the missing-map case covered? [Edge Case, Spec §US1 scenario 3]
+- [x] CHK013 Is the effect on existing check defects stated (unchanged)? [Coverage, Spec §Edge Cases]
 
 ## Notes
 
