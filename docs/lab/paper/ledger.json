@@ -15,7 +15,11 @@
    ],
    "blockers": [
     "main-checkout binary used for reproduced counts carried uncommitted engineering edits; a clean pinned Release build in the research worktree is needed before citing reproduced numbers (RP-030)"
-   ]
+   ],
+   "findings_table": [
+    "docs/lab/paper/findings/RP-001-addenda.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-002",
@@ -258,7 +262,12 @@
     "novelty-matrix.md",
     "novelty-matrix.md (16 systems)"
    ],
-   "note": "Open before citing: SeraEdit full text (403), ComposerX camera-ready pages, M6(GPT)3 and MusicAgent full reads, model licences."
+   "note": "Open before citing: SeraEdit full text (403), ComposerX camera-ready pages, M6(GPT)3 and MusicAgent full reads, model licences.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-025.tsv",
+    "docs/lab/paper/findings/RP-025-addenda.tsv"
+   ],
+   "findings_rows": 2
   },
   {
    "id": "RP-026",
@@ -277,7 +286,11 @@
    "evidence": [
     "validation-report.md generated",
     "validation-report.md, final-audit.md"
-   ]
+   ],
+   "findings_table": [
+    "docs/lab/paper/findings/RP-027-addenda.tsv"
+   ],
+   "findings_rows": 2
   },
   {
    "id": "RP-028",
@@ -301,7 +314,11 @@
     "docs/lab/paper/exp/briefs.json",
     "docs/lab/paper/deviations.md"
    ],
-   "blockers": []
+   "blockers": [],
+   "findings_table": [
+    "docs/lab/paper/findings/RP-029.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-030",
@@ -315,7 +332,11 @@
    ],
    "blockers": [
     "X4 running"
-   ]
+   ],
+   "findings_table": [
+    "docs/lab/paper/findings/RP-030-addenda.tsv"
+   ],
+   "findings_rows": 15
   },
   {
    "id": "RP-031",
@@ -340,7 +361,12 @@
     "waits for MG-769 (evidence build freeze); MG-871/872 passed. Owner 2026-12-06 chose 'Exploratory, evidence build' and 'Newest Opus, smaller n': plan-first vs one-shot on real Claude (newest Opus; local Qwen alongside at 0 USD) on the evidence build, protocol frozen in docs/lab/paper/v2/deviation-log.md before any call, exploratory (no p, outside the 17-primary Holm family), 40 USD hard stop with announced key rollover; step 0 of the frozen protocol (engineering lead caution 2026-12-06): dry-run the paid path on the frozen build with the mock provider before the first real call: cap stop at 40 USD, announced key rollover, no silent resend; mock results never count as model evidence; any runner defect found goes to engineering before money is spent",
     "2026-12-06 late: waiting on engineering chore C15 (accepted by the lead): real_validation charges Claude spend to the MG-871 key ring and ledger (combined cap 491.711733, research sub-cap 40 USD), announces rollover before the first call on the next key, keeps worst-case charging, wire log and no-resend, with mock tests for a refusal before sending and for a scripted rollover; lands before MG-769 (Round 7 now before the freeze). Protocol draft docs/lab/paper/v2/rp031-protocol.md (92484a4ab), frozen by a deviation-log row after MG-769."
    ],
-   "blockers": []
+   "blockers": [],
+   "findings_table": [
+    "docs/lab/paper/findings/RP-031.tsv",
+    "docs/lab/paper/findings/RP-031-addenda.tsv"
+   ],
+   "findings_rows": 11
   },
   {
    "id": "RP-032",
@@ -353,7 +379,11 @@
    ],
    "blockers": [
     "X4 pending"
-   ]
+   ],
+   "findings_table": [
+    "docs/lab/paper/findings/RP-032-addenda.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-033",
@@ -2284,7 +2314,12 @@
     ],
     "speckit": "closed by review-round6-C17 (fixes applied 2026-12-03); counts R1 4/4 R2 2/1 R3 7/5 R4 3/3"
    },
-   "spec": "specs/rp-104-c17-r3-evidence"
+   "spec": "specs/rp-104-c17-r3-evidence",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-104.tsv",
+    "docs/lab/paper/findings/RP-104-addenda.tsv"
+   ],
+   "findings_rows": 4
   },
   {
    "id": "RP-105",
@@ -2728,7 +2763,11 @@
    "spec": "specs/rp-122-c05-argument",
    "progress": {
     "speckit": "closed by review-round6-C05 (fixes 1-7 applied 2026-12-03); counts R1 3/1 R2 4/2 R3 5/4 R4 4/4; OpenAlex identity of 3 contraries pending"
-   }
+   },
+   "findings_table": [
+    "docs/lab/paper/findings/RP-122-addenda.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-123",
@@ -3025,7 +3064,11 @@
    "spec": "specs/rp-141-c04-redteam",
    "progress": {
     "speckit": "closed by review-round6-C04 (fixes R6-1..R6-4 applied 2026-12-03); counts R1 7/2 R2 8/3 R3 4/1 R4 3/2; OpenAlex identity of AECP/CooperBench pending"
-   }
+   },
+   "findings_table": [
+    "docs/lab/paper/findings/RP-141-addenda.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-142",
@@ -3269,7 +3312,11 @@
    "progress": {
     "speckit": "all eight skills; checklists 42/42; tasks T001-T018 ticked",
     "commits": "0f939fec plan before run; 826ebb78 results; 660fa39a verification fixes"
-   }
+   },
+   "findings_table": [
+    "docs/lab/paper/findings/RP-164-addenda.tsv"
+   ],
+   "findings_rows": 2
   },
   {
    "id": "RP-165",
@@ -3317,7 +3364,11 @@
    "status": "done",
    "evidence": [],
    "blockers": [],
-   "spec": "specs/rp-168-claims-code-delta"
+   "spec": "specs/rp-168-claims-code-delta",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-168-addenda.tsv"
+   ],
+   "findings_rows": 3
   },
   {
    "id": "RP-169",
@@ -3328,7 +3379,11 @@
    "status": "done",
    "evidence": [],
    "blockers": [],
-   "spec": "specs/rp-169-cli-scriptability"
+   "spec": "specs/rp-169-cli-scriptability",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-169-addenda.tsv"
+   ],
+   "findings_rows": 3
   },
   {
    "id": "RP-170",
@@ -3372,7 +3427,11 @@
    "status": "done",
    "evidence": [],
    "blockers": [],
-   "spec": "specs/rp-173-r5-traceability"
+   "spec": "specs/rp-173-r5-traceability",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-173-addenda.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-174",
@@ -3383,7 +3442,11 @@
    "status": "done",
    "evidence": [],
    "blockers": [],
-   "spec": "specs/rp-174-source-register-validator"
+   "spec": "specs/rp-174-source-register-validator",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-174-addenda.tsv"
+   ],
+   "findings_rows": 7
   },
   {
    "id": "RP-175",
@@ -3394,7 +3457,12 @@
    "status": "done",
    "evidence": [],
    "blockers": [],
-   "spec": "specs/rp-175-r6-power-recheck"
+   "spec": "specs/rp-175-r6-power-recheck",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-175.tsv",
+    "docs/lab/paper/findings/RP-175-addenda.tsv"
+   ],
+   "findings_rows": 3
   },
   {
    "id": "RP-176",
@@ -3411,7 +3479,12 @@
     "docs/lab/paper/evidence-register.json sha256 5baf8771c9354e0a (372 counted, 298 works, 372/372 hash-verified)"
    ],
    "blockers": [],
-   "spec": "specs/rp-176-reread-audit"
+   "spec": "specs/rp-176-reread-audit",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-176.tsv",
+    "docs/lab/paper/findings/RP-176-addenda.tsv"
+   ],
+   "findings_rows": 30
   },
   {
    "id": "RP-177",
@@ -3427,7 +3500,11 @@
     "chores handed to engineering: wizard sliders, calibration split v2, prompt-kit DEVELOPMENT text"
    ],
    "blockers": [],
-   "spec": "specs/rp-177-engineering-opportunities"
+   "spec": "specs/rp-177-engineering-opportunities",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-177.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-178",
@@ -3444,7 +3521,11 @@
     "handed to engineering 2026-12-04: chore/studio-help-flag (accepted) and all verified findings with placements"
    ],
    "blockers": [],
-   "spec": "specs/rp-178-end-user-bug-audit"
+   "spec": "specs/rp-178-end-user-bug-audit",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-178-addenda.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-179",
@@ -3463,7 +3544,11 @@
     "checks: citation_integrity pass; governance/docs ctest 94/98 (4 fail only because this doc worktree has no product executables); T10 grep clean"
    ],
    "blockers": [],
-   "spec": "specs/rp-179-peer-review-panel"
+   "spec": "specs/rp-179-peer-review-panel",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-179.tsv"
+   ],
+   "findings_rows": 6
   },
   {
    "id": "RP-180",
@@ -3484,7 +3569,12 @@
     "Engineering handoff: 10 findings sent to the engineering session 2026-12-05 (chores #1 and #7, new Round 6 ids for the rest)"
    ],
    "blockers": [],
-   "spec": "specs/rp-180-review-wave-fact-audit"
+   "spec": "specs/rp-180-review-wave-fact-audit",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-180.tsv",
+    "docs/lab/paper/findings/RP-180-addenda.tsv"
+   ],
+   "findings_rows": 21
   },
   {
    "id": "RP-181",
@@ -3498,7 +3588,11 @@
     "specs/rp-181-stale-script-refs/"
    ],
    "blockers": [],
-   "spec": "specs/rp-181-stale-script-refs"
+   "spec": "specs/rp-181-stale-script-refs",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-181.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-182",
@@ -3542,7 +3636,11 @@
     "checklists 16/16 + 26/26, tasks 15/15, analyze 0 critical/high"
    ],
    "blockers": [],
-   "spec": "specs/rp-184-paper-v2-prebuild"
+   "spec": "specs/rp-184-paper-v2-prebuild",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-184-addenda.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-185",
@@ -3576,7 +3674,11 @@
    ],
    "blockers": [],
    "spec": "specs/rp-186-doc-layout",
-   "description": "Owner assignment 2026-12-05 (PM relay, confirmed and widened in the research session): move every markdown file that is not standard for a project like this into docs/lab and trim the kept public docs in place. Plan out/rp186 (gitignored): 38 moves to docs/lab/reference/<path>, 12 merges, 14 hand-written public pages plus the generated MCP tool catalog (about 2,280 lines from about 10,100). Branch research/doc-layout from main; engineering follows with 123 code references (file:line to new path) in two slots and merges all together between gates."
+   "description": "Owner assignment 2026-12-05 (PM relay, confirmed and widened in the research session): move every markdown file that is not standard for a project like this into docs/lab and trim the kept public docs in place. Plan out/rp186 (gitignored): 38 moves to docs/lab/reference/<path>, 12 merges, 14 hand-written public pages plus the generated MCP tool catalog (about 2,280 lines from about 10,100). Branch research/doc-layout from main; engineering follows with 123 code references (file:line to new path) in two slots and merges all together between gates.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-186.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-187",
@@ -3593,7 +3695,11 @@
    ],
    "blockers": [],
    "spec": "specs/rp-187-commit-repoint",
-   "description": "Engineering rewrote history 2026-12-05 (owner-directed force push). Research-owned files (docs/lab except docs/lab/engineering, specs/rp-*) cite about 667 distinct old commit ids in about 3,700 places, including the paper pin f30c9b8d and Table A1. Re-point them with the local untracked map (never committed, no extract); preregistered frozen text stays and gets a dated note; hashed manifests are re-hashed with a note; generated plan files via their generator."
+   "description": "Engineering rewrote history 2026-12-05 (owner-directed force push). Research-owned files (docs/lab except docs/lab/engineering, specs/rp-*) cite about 667 distinct old commit ids in about 3,700 places, including the paper pin f30c9b8d and Table A1. Re-point them with the local untracked map (never committed, no extract); preregistered frozen text stays and gets a dated note; hashed manifests are re-hashed with a note; generated plan files via their generator.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-187.tsv"
+   ],
+   "findings_rows": 3
   },
   {
    "id": "RP-188",
@@ -3605,7 +3711,12 @@
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-188-rc1-internal-first-draft",
-   "description": "Finish the internal draft now (steer §5 item 5): REV-16 split, line reviews b115/b118/b139, fix logs b123/b142. No RC1 outcome text before T6. Origin/state: new (audit RP-188); folds RP-C (R19-10, 25-27); in progress: b142 log and ms/TR edits uncommitted. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "Finish the internal draft now (steer §5 item 5): REV-16 split, line reviews b115/b118/b139, fix logs b123/b142. No RC1 outcome text before T6. Origin/state: new (audit RP-188); folds RP-C (R19-10, 25-27); in progress: b142 log and ms/TR edits uncommitted. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-188.tsv",
+    "docs/lab/paper/findings/RP-188-addenda.tsv"
+   ],
+   "findings_rows": 25
   },
   {
    "id": "RP-189",
@@ -3617,7 +3728,12 @@
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-189-docs-lab-inventory-merge",
-   "description": "Inventory every git-tracked docs/lab file outside docs/lab/engineering (687 .md today, holdout pruned): owner, readers, frozen/registered or living. Map each living doc to one of the 19 research targets; the plan moves and deletes nothing. Aligns with eng MG-1099, 1121, 1122, 1125, 1126 and the spec-file one-home rule (specs/NNN-… only, never copied). Origin/state: new (audit RP-189, subject changed: see §0). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "Inventory every git-tracked docs/lab file outside docs/lab/engineering (687 .md today, holdout pruned): owner, readers, frozen/registered or living. Map each living doc to one of the 19 research targets; the plan moves and deletes nothing. Aligns with eng MG-1099, 1121, 1122, 1125, 1126 and the spec-file one-home rule (specs/NNN-… only, never copied). Origin/state: new (audit RP-189, subject changed: see §0). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-189.tsv",
+    "docs/lab/paper/findings/RP-189-addenda.tsv"
+   ],
+   "findings_rows": 5
   },
   {
    "id": "RP-190",
@@ -3631,7 +3747,12 @@
     "predecessors: RP-191"
    ],
    "spec": "specs/rp-190-400-usd-study-design",
-   "description": "Close v6.5 from the existing dispositions (b140 F1-F20, b141 gaps 1-5, owner literals b136 incl. L2/L3/L6 of 18:19); recompute ρ, W, U, n_G and fixture domain at N = 3 (144 dispatches) and state N = 4 (192) in Appendix Z. Fix pilot rules G2 and estimand rules G3 in the text. Place the 6 findings-backlog entries that block the study pilot. Origin/state: new (audit RP-190, superseded by RP-D; reuses the number); folds RP-D (R19-07 rubric text, 16, 28, 32; R19-21 deferred per b103) and R19-15, 19 (b84 B2); folds the audit's old RP-195 subject (6 pilot-blocking findings-backlog entries); v6.5 and its dispositions file exist (f8ed5578f); cites done RP-175 (power recheck). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "Close v6.5 from the existing dispositions (b140 F1-F20, b141 gaps 1-5, owner literals b136 incl. L2/L3/L6 of 18:19); recompute ρ, W, U, n_G and fixture domain at N = 3 (144 dispatches) and state N = 4 (192) in Appendix Z. Fix pilot rules G2 and estimand rules G3 in the text. Place the 6 findings-backlog entries that block the study pilot. Origin/state: new (audit RP-190, superseded by RP-D; reuses the number); folds RP-D (R19-07 rubric text, 16, 28, 32; R19-21 deferred per b103) and R19-15, 19 (b84 B2); folds the audit's old RP-195 subject (6 pilot-blocking findings-backlog entries); v6.5 and its dispositions file exist (f8ed5578f); cites done RP-175 (power recheck). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-190.tsv",
+    "docs/lab/paper/findings/RP-190-addenda.tsv"
+   ],
+   "findings_rows": 35
   },
   {
    "id": "RP-191",
@@ -3657,7 +3778,12 @@
     "predecessors: T6; RP-031"
    ],
    "spec": "specs/rp-192-rc1-internal-closeout",
-   "description": "Receipts 1-4, M-28/M-29, the 20 placeholders, REV-17/A-D, per-entry disclosure register (REV-11), E44-r2 class D final in its own row with no rerun. Separate from any study, registration or publication. Origin/state: new (audit RP-192); folds RP-A (R19-01, 02, 09, 17, 36; b70 row 36 / b76 r19-36 \"extend RP-189\" superseded); templates b134, b109/b96 inventories ready. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "Receipts 1-4, M-28/M-29, the 20 placeholders, REV-17/A-D, per-entry disclosure register (REV-11), E44-r2 class D final in its own row with no rerun. Separate from any study, registration or publication. Origin/state: new (audit RP-192); folds RP-A (R19-01, 02, 09, 17, 36; b70 row 36 / b76 r19-36 \"extend RP-189\" superseded); templates b134, b109/b96 inventories ready. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-192.tsv",
+    "docs/lab/paper/findings/RP-192-addenda.tsv"
+   ],
+   "findings_rows": 5
   },
   {
    "id": "RP-193",
@@ -3671,7 +3797,11 @@
     "predecessors: T6; RP-031"
    ],
    "spec": "specs/rp-193-rc1-supplement-r-1",
-   "description": "Report the six supplement blocks apart from RC1 (XC-13), descriptive only, from the frozen protocol (943095e2f, fe52db931). Origin/state: new (audit RP-193); blocks recorded, report open. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "Report the six supplement blocks apart from RC1 (XC-13), descriptive only, from the frozen protocol (943095e2f, fe52db931). Origin/state: new (audit RP-193); blocks recorded, report open. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-193-addenda.tsv"
+   ],
+   "findings_rows": 2
   },
   {
    "id": "RP-194",
@@ -3685,7 +3815,11 @@
     "predecessors: RP-189; RP-223; X06; eng: B16 (MG-1126), MG-1099; owner per-path approval"
    ],
    "spec": "specs/rp-194-document-cut-after-x06",
-   "description": "Delete the files the RP-223 waves emptied, only after X06 and per-path owner approval (11.10 Q6/Q8), from the RP-189 map; delete, not archive (12-09), except parked records, which are the only protected ones (owner 18:19). Aligns with eng MG-1099, 1121, 1122, 1125, 1126 and the one-home rule for spec files. Origin/state: new (audit RP-194 rescoped); rescopes R19-37 (topic merge packet); refresh index rows REG:L-07 and R19-37 when allocated (research supplies text, lead writes the index). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "Delete the files the RP-223 waves emptied, only after X06 and per-path owner approval (11.10 Q6/Q8), from the RP-189 map; delete, not archive (12-09), except parked records, which are the only protected ones (owner 18:19). Aligns with eng MG-1099, 1121, 1122, 1125, 1126 and the one-home rule for spec files. Origin/state: new (audit RP-194 rescoped); rescopes R19-37 (topic merge packet); refresh index rows REG:L-07 and R19-37 when allocated (research supplies text, lead writes the index). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-194-addenda.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-195",
@@ -3699,7 +3833,11 @@
     "predecessors: RP-189; eng: backlog view merge (chore/cr19-living-backlog, `mg_ledger backlog --write`, steer §4.1)"
    ],
    "spec": "specs/rp-195-living-doc-terminology-backlog",
-   "description": "Terminology-only commits on every research living doc in the RP-189 map (first the six of b103 part 3 §B): \"backlog\"/\"feature\" for live planning; no folder renames; frozen and dated records untouched. First wave of RP-235. Origin/state: new (audit RP-195, subject changed: see §0; the audit's old subject is in RP-190). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "Terminology-only commits on every research living doc in the RP-189 map (first the six of b103 part 3 §B): \"backlog\"/\"feature\" for live planning; no folder renames; frozen and dated records untouched. First wave of RP-235. Origin/state: new (audit RP-195, subject changed: see §0; the audit's old subject is in RP-190). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-195.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-196",
@@ -3727,7 +3865,11 @@
     "predecessors: eng: MG-1145 (B2 G1 census)"
    ],
    "spec": "specs/rp-197-q9-reference-provenance-bounded",
-   "description": "Independent reference provenance, bounded domain, and a uniform descriptive fallback fixed before freeze (b108 §Q9). Calibration on synthetic cases only by a blind Q9 reviewer; cases from b76 r19-07 used as planted cases (the R19-07 fold stays in RP-190). Origin/state: new; plan b108, cases r19-07 (b76). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "Independent reference provenance, bounded domain, and a uniform descriptive fallback fixed before freeze (b108 §Q9). Calibration on synthetic cases only by a blind Q9 reviewer; cases from b76 r19-07 used as planted cases (the R19-07 fold stays in RP-190). Origin/state: new; plan b108, cases r19-07 (b76). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-197-addenda.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-198",
@@ -3783,7 +3925,12 @@
     "predecessors: RP-191; RP-190; eng: MG-1152 (B1 receipt), MG-1147 (G6 mock); steer B2 per CR-15"
    ],
    "spec": "specs/rp-201-b1-study-method-closure",
-   "description": "Close B1 on all five items of steer §8: lead's both-arm F0b-4 receipt (G1 ≤ 4/40 per arm, RT-reviewed), ST re-run of d*, same-ceiling mock, decision-table hash, owner floor record. Origin/state: new; d* code b103 (dstar_r12.py), b113 lemma. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "Close B1 on all five items of steer §8: lead's both-arm F0b-4 receipt (G1 ≤ 4/40 per arm, RT-reviewed), ST re-run of d*, same-ceiling mock, decision-table hash, owner floor record. Origin/state: new; d* code b103 (dstar_r12.py), b113 lemma. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-201.tsv",
+    "docs/lab/paper/findings/RP-201-addenda.tsv"
+   ],
+   "findings_rows": 3
   },
   {
    "id": "RP-202",
@@ -3797,7 +3944,11 @@
     "predecessors: eng: MG-1079 (FR-002 journal, 003 fixtures), MG-1127, B4 NE6' (MG-1150/1151)"
    ],
    "spec": "specs/rp-202-b2-money-safety-independent",
-   "description": "Independent proof of κ(S + H) + R ≤ Cap per pot and Σ ≤ 400,000,000 micro-USD, and review of the lead's exact-binary zero-send fixtures (§9 list). Origin/state: new; b98 part 3 money notes as base. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "Independent proof of κ(S + H) + R ≤ Cap per pot and Σ ≤ 400,000,000 micro-USD, and review of the lead's exact-binary zero-send fixtures (§9 list). Origin/state: new; b98 part 3 money notes as base. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-202-addenda.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-203",
@@ -3811,7 +3962,11 @@
     "predecessors: RP-190, 196, 197, 198, 199, 200, 201, 202; eng: MG-1096; owner authority (CR-31)"
    ],
    "spec": "specs/rp-203-h1-registration-package",
-   "description": "Turn the registration v2 draft `A/b143-h1-registration-v2.md` (f8ed5578f; replaces b141, 57c7d1783) into the package text on the locked v6.5. Registration itself, the dated 400 cap, keys and publication wait for separate owner authority (CR-31). Origin/state: new; registration v2 (b143) drafted; L2/L3/L6 given 18:19. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "Turn the registration v2 draft `A/b143-h1-registration-v2.md` (f8ed5578f; replaces b141, 57c7d1783) into the package text on the locked v6.5. Registration itself, the dated 400 cap, keys and publication wait for separate owner authority (CR-31). Origin/state: new; registration v2 (b143) drafted; L2/L3/L6 given 18:19. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-203-addenda.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-204",
@@ -3825,7 +3980,11 @@
     "predecessors: O ends; eng: MG-1101"
    ],
    "spec": "specs/rp-204-p5-mg-1101-probe",
-   "description": "P5 protocol for cost and process only, with the probe's funding stated inside P5's 5 USD; GO needs the driver sha and a passing no-send test. Origin/state: new; rulings 112 (package verified, GO conditions). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "P5 protocol for cost and process only, with the probe's funding stated inside P5's 5 USD; GO needs the driver sha and a passing no-send test. Origin/state: new; rulings 112 (package verified, GO conditions). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-204.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-205",
@@ -3853,7 +4012,11 @@
     "predecessors: lane wrappers (CR-23, lead-owned; lane-to-wrapper list from the lead)"
    ],
    "spec": "specs/rp-206-quiet-window-readiness",
-   "description": "Research verifies that every lane logged \"paused\" and every driver checks the PAUSE marker before E06/E29/E41/E46/E49 run with nothing else on the machine; the lead owns the wrappers (incl. the offline drivers, which do not reference PAUSE today, b148 A2-3). Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "Research verifies that every lane logged \"paused\" and every driver checks the PAUSE marker before E06/E29/E41/E46/E49 run with nothing else on the machine; the lead owns the wrappers (incl. the offline drivers, which do not reference PAUSE today, b148 A2-3). Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-206-addenda.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-207",
@@ -3867,7 +4030,12 @@
     "predecessors: lanes end; lead's process facts"
    ],
    "spec": "specs/rp-207-exploratory-lane-closeout-reports",
-   "description": "T1b, RR, P3, O, P5, P2 reports from the b134 templates; P1 only as cost/process scale reference from a pre-fixed field list (steer §3). Never pooled, never evidence. Origin/state: new; templates b134. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "T1b, RR, P3, O, P5, P2 reports from the b134 templates; P1 only as cost/process scale reference from a pre-fixed field list (steer §3). Never pooled, never evidence. Origin/state: new; templates b134. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-207.tsv",
+    "docs/lab/paper/findings/RP-207-addenda.tsv"
+   ],
+   "findings_rows": 4
   },
   {
    "id": "RP-208",
@@ -3881,7 +4049,11 @@
     "predecessors: eng: MG-1129 (after T6)"
    ],
    "spec": "specs/rp-208-method-10-independent-check",
-   "description": "Research's independent check of MG-1129's method 10 against Newcombe Table III; method 8 stays the RC1 method. Origin/state: new; b11, b18, b26. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "Research's independent check of MG-1129's method 10 against Newcombe Table III; method 8 stays the RC1 method. Origin/state: new; b11, b18, b26. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-208.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-209",
@@ -3895,7 +4067,11 @@
     "predecessors: eng: governance.coverage_index_counts (4a617437b; family holding the 50 red-team lines to be confirmed, b148 A2-4)"
    ],
    "spec": "specs/rp-209-coverage-index-research-rows",
-   "description": "Supply the research and red-team rows (b104) for the lead's coverage-index.tsv: 281 primary entries and 50 red-team lines; research supplies text, the lead writes the index. Also research's share of the residual allocation (steer §10, decision 8). Origin/state: new; b104-coverage-rows.tsv. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "Supply the research and red-team rows (b104) for the lead's coverage-index.tsv: 281 primary entries and 50 red-team lines; research supplies text, the lead writes the index. Also research's share of the residual allocation (steer §10, decision 8). Origin/state: new; b104-coverage-rows.tsv. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-209-addenda.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-210",
@@ -3909,7 +4085,12 @@
     "predecessors: T6"
    ],
    "spec": "specs/rp-210-t1-t2-reports",
-   "description": "After-T6 item 1: reports of T1 and T2 from released files. Origin/state: new; prep b4. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "After-T6 item 1: reports of T1 and T2 from released files. Origin/state: new; prep b4. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-210.tsv",
+    "docs/lab/paper/findings/RP-210-addenda.tsv"
+   ],
+   "findings_rows": 5
   },
   {
    "id": "RP-211",
@@ -3923,7 +4104,12 @@
     "predecessors: T6"
    ],
    "spec": "specs/rp-211-metric-falsification-residue",
-   "description": "After-T6 item 2. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "After-T6 item 2. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-211.tsv",
+    "docs/lab/paper/findings/RP-211-addenda.tsv"
+   ],
+   "findings_rows": 4
   },
   {
    "id": "RP-212",
@@ -3937,7 +4123,11 @@
     "predecessors: T6"
    ],
    "spec": "specs/rp-212-local-qwen-critique-calibration",
-   "description": "After-T6 item 3, local model only, 0 USD, on released/bin-root binaries; no build. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "After-T6 item 3, local model only, 0 USD, on released/bin-root binaries; no build. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-212-addenda.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-213",
@@ -3951,7 +4141,11 @@
     "predecessors: T6"
    ],
    "spec": "specs/rp-213-metamorphic-residue",
-   "description": "After-T6 item 4. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "After-T6 item 4. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-213-addenda.tsv"
+   ],
+   "findings_rows": 2
   },
   {
    "id": "RP-214",
@@ -3965,7 +4159,11 @@
     "predecessors: T6"
    ],
    "spec": "specs/rp-214-seed-sensitivity",
-   "description": "After-T6 item 5, offline. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "After-T6 item 5, offline. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-214-addenda.tsv"
+   ],
+   "findings_rows": 3
   },
   {
    "id": "RP-215",
@@ -3979,7 +4177,11 @@
     "predecessors: T6"
    ],
    "spec": "specs/rp-215-declared-realised-structure",
-   "description": "After-T6 item 6. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "After-T6 item 6. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-215-addenda.tsv"
+   ],
+   "findings_rows": 2
   },
   {
    "id": "RP-216",
@@ -4021,7 +4223,11 @@
     "predecessors: T6; eng: MG-1156 (B11 DAW sandbox), MG-1090; owner REAPER install/licence decision (steer §10); no purchase"
    ],
    "spec": "specs/rp-218-reaper-comparisons",
-   "description": "After-T6 item 9; automated REAPER only, no manual DAW steps, no tested-Live claims; no purchase under this feature. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "After-T6 item 9; automated REAPER only, no manual DAW steps, no tested-Live claims; no purchase under this feature. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-218-addenda.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-219",
@@ -4035,7 +4241,11 @@
     "predecessors: T6"
    ],
    "spec": "specs/rp-219-local-qwen-formats",
-   "description": "After-T6 item 10; local only, on released/bin-root binaries; no build. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "After-T6 item 10; local only, on released/bin-root binaries; no build. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-219-addenda.tsv"
+   ],
+   "findings_rows": 2
   },
   {
    "id": "RP-220",
@@ -4049,7 +4259,11 @@
     "predecessors: T6; eng: MG-1161 (B12 album contract)"
    ],
    "spec": "specs/rp-220-album-continuity",
-   "description": "After-T6 item 11. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "After-T6 item 11. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-220-addenda.tsv"
+   ],
+   "findings_rows": 3
   },
   {
    "id": "RP-221",
@@ -4063,7 +4277,11 @@
     "predecessors: T6"
    ],
    "spec": "specs/rp-221-symbolic-checks",
-   "description": "After-T6 item 12. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "After-T6 item 12. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-221-addenda.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-222",
@@ -4077,7 +4295,12 @@
     "predecessors: X06; eng: MG-1162 (B10)"
    ],
    "spec": "specs/rp-222-reproduction-tracks",
-   "description": "Windows, WSL and macOS legs at one SHA, labelled exact / tolerance / unavailable; a patched build is never \"same-commit\". Origin/state: new; folds RP-H (REV-13); cites done RP-033 (Replication). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "Windows, WSL and macOS legs at one SHA, labelled exact / tolerance / unavailable; a patched build is never \"same-commit\". Origin/state: new; folds RP-H (REV-13); cites done RP-033 (Replication). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-222.tsv",
+    "docs/lab/paper/findings/RP-222-addenda.tsv"
+   ],
+   "findings_rows": 8
   },
   {
    "id": "RP-223",
@@ -4091,7 +4314,12 @@
     "predecessors: RP-189; RP-234 (renames first); eng: MG-1183, MG-1053/1113 (B17), MG-1099 am. 002; waves wait for a working dangling-reader check (MG-1053 + MG-1006 confirmed, or the check part of PARKED MG-1113 unparked; b148 A2-8/9)"
    ],
    "spec": "specs/rp-223-consolidation-waves",
-   "description": "Merge living research docs into the 19 targets in small waves from the RP-189 map, re-pointing readers; originals stay until RP-194. Parked docs-system records are carried as they are. Owner basis O-18:11: \"the repo needs to be easier to read and understand, it shouldnt expect an understanding of regex to understand, it should only require english and basic programming skills\" (full quote §0). Origin/state: new; cites done RP-186 (docs to lab). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "Merge living research docs into the 19 targets in small waves from the RP-189 map, re-pointing readers; originals stay until RP-194. Parked docs-system records are carried as they are. Owner basis O-18:11: \"the repo needs to be easier to read and understand, it shouldnt expect an understanding of regex to understand, it should only require english and basic programming skills\" (full quote §0). Origin/state: new; cites done RP-186 (docs to lab). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-223.tsv",
+    "docs/lab/paper/findings/RP-223-addenda.tsv"
+   ],
+   "findings_rows": 4
   },
   {
    "id": "RP-224",
@@ -4105,7 +4333,11 @@
     "predecessors: RP-223 (per doc); eng: MG-1169 (shared glossary with a named owner)"
    ],
    "spec": "specs/rp-224-plain-english-pass-research",
-   "description": "Rewrite the target docs so a reader needs only English and basic programming: short sentences, defined terms, one glossary, no unexplained symbols or regex. Owner basis O-18:11 (§0). Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "Rewrite the target docs so a reader needs only English and basic programming: short sentences, defined terms, one glossary, no unexplained symbols or regex. Owner basis O-18:11 (§0). Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-224-addenda.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-225",
@@ -4119,7 +4351,12 @@
     "predecessors: RP-189 (which tools stay)"
    ],
    "spec": "specs/rp-225-research-python-readability",
-   "description": "Make research-owned, non-frozen Python under docs/lab (108 files, ~30.9k lines today) readable with basic programming: plain names, comments, short functions, no clever one-liners; small changes only. Excluded: frozen tools, tools/ledger/repath.cpp registration paths, and tools the Round 8 all-C++ plan ports (owner 12-07; known now: docs/lab/paper/exp/stats.py (stats oracle, R8F33/23B), the independent theory reference (R8F34/R8-08), docs/lab/round6/tools and tools/blocks (plan generator, B28), docs/lab/engineering/owner-tools/daw/ableton/MidiGenesisCheck/__init__.py (moved by the plan); the full list is taken from the plan's per-script census before the first edit). Owner basis O-18:11 (§0). Origin/state: new; cites done RP-181 (stale script lines). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "Make research-owned, non-frozen Python under docs/lab (108 files, ~30.9k lines today) readable with basic programming: plain names, comments, short functions, no clever one-liners; small changes only. Excluded: frozen tools, tools/ledger/repath.cpp registration paths, and tools the Round 8 all-C++ plan ports (owner 12-07; known now: docs/lab/paper/exp/stats.py (stats oracle, R8F33/23B), the independent theory reference (R8F34/R8-08), docs/lab/round6/tools and tools/blocks (plan generator, B28), docs/lab/engineering/owner-tools/daw/ableton/MidiGenesisCheck/__init__.py (moved by the plan); the full list is taken from the plan's per-script census before the first edit). Owner basis O-18:11 (§0). Origin/state: new; cites done RP-181 (stale script lines). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-225.tsv",
+    "docs/lab/paper/findings/RP-225-addenda.tsv"
+   ],
+   "findings_rows": 3
   },
   {
    "id": "RP-226",
@@ -4145,7 +4382,12 @@
     "predecessors: RP-225; eng: MG-1164 (B13), MG-1166 (B15)"
    ],
    "spec": "specs/rp-227-regex-removal-audit-research",
-   "description": "Inventory every regex in research-owned checkers (54 Python files use `re` across scripts/experiments and docs/lab) and every regex a research doc asks a reader to type (for example `ctest -R \"^(governance|docs)\\.\"`). Replace in research-owned non-frozen files with plain string checks or named commands. Owner basis O-18:11 (§0). Origin/state: new; cites done RP-181. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "Inventory every regex in research-owned checkers (54 Python files use `re` across scripts/experiments and docs/lab) and every regex a research doc asks a reader to type (for example `ctest -R \"^(governance|docs)\\.\"`). Replace in research-owned non-frozen files with plain string checks or named commands. Owner basis O-18:11 (§0). Origin/state: new; cites done RP-181. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-227.tsv",
+    "docs/lab/paper/findings/RP-227-addenda.tsv"
+   ],
+   "findings_rows": 2
   },
   {
    "id": "RP-228",
@@ -4220,7 +4462,11 @@
     "PARKED until after rc.2 (owner 18:19); never deleted in a doc restructure"
    ],
    "spec": "specs/rp-232-research-inputs-spec-kit",
-   "description": "Inventory of every research pin on specs/ and other gated paths (registration list, paper citations, rulings), so pinned folders stay live; research review of the retirement catalog and resolver. PARKED until after rc.2 (owner 18:19 EST); never deleted in a doc restructure. Owner basis O-18:11 (§0). Origin/state: new; PARKED. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f. PARKED until after rc.2 (owner 18:19); never deleted in a doc restructure."
+   "description": "Inventory of every research pin on specs/ and other gated paths (registration list, paper citations, rulings), so pinned folders stay live; research review of the retirement catalog and resolver. PARKED until after rc.2 (owner 18:19 EST); never deleted in a doc restructure. Owner basis O-18:11 (§0). Origin/state: new; PARKED. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f. PARKED until after rc.2 (owner 18:19); never deleted in a doc restructure.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-232-addenda.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-233",
@@ -4260,7 +4506,11 @@
     "predecessors: RP-233; RP-195; eng: B27 (no MG home yet)"
    ],
    "spec": "specs/rp-235-remove-rounds-3-reword",
-   "description": "Reword all remaining live research text and Python comments/strings to \"current engineering work\" and \"feature backlog\"; RP-195 is its first wave (six docs). Frozen text and quotes of frozen records keep their names. Owner basis O-18:14 and O-18:15 (verbatim §0). Origin/state: new; cites done RP-182. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "Reword all remaining live research text and Python comments/strings to \"current engineering work\" and \"feature backlog\"; RP-195 is its first wave (six docs). Frozen text and quotes of frozen records keep their names. Owner basis O-18:14 and O-18:15 (verbatim §0). Origin/state: new; cites done RP-182. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-235.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-236",
@@ -4274,7 +4524,11 @@
     "predecessors: RP-233; owner words in lead session"
    ],
    "spec": "specs/rp-236-remove-rounds-4-research",
-   "description": "Reword the research section of CLAUDE.md to backlog/feature terms in its own commit (CLAUDE.md alone, research section only). Owner basis O-18:14 and O-18:15 (verbatim §0). Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "Reword the research section of CLAUDE.md to backlog/feature terms in its own commit (CLAUDE.md alone, research section only). Owner basis O-18:14 and O-18:15 (verbatim §0). Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-236-addenda.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-237",
@@ -4288,7 +4542,11 @@
     "predecessors: RP-233; RP-234; eng: B26, B27 (no MG home yet)"
    ],
    "spec": "specs/rp-237-remove-rounds-5-one",
-   "description": "Move frozen research records whose hashes and registration paths allow it under one labelled history folder with a README stating what each is and why it is kept; records that cannot move stay and are listed. Owner basis, verbatim: O-18:14 \"its needs to remove all mentions of rounds and things from tests and source code and documentation. we dont work in rounds anymore, its just current engineering work and the feature backlog, that is a big part of the refactor and simplification\" (2026-12-10 18:14 EST, PM relay) and O-18:15 \"All live files; frozen kept (Rec.)\" (18:15 EST); for this row they supersede steer §4's \"no folder renames\". Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+   "description": "Move frozen research records whose hashes and registration paths allow it under one labelled history folder with a README stating what each is and why it is kept; records that cannot move stay and are listed. Owner basis, verbatim: O-18:14 \"its needs to remove all mentions of rounds and things from tests and source code and documentation. we dont work in rounds anymore, its just current engineering work and the feature backlog, that is a big part of the refactor and simplification\" (2026-12-10 18:14 EST, PM relay) and O-18:15 \"All live files; frozen kept (Rec.)\" (18:15 EST); for this row they supersede steer §4's \"no folder renames\". Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-237.tsv"
+   ],
+   "findings_rows": 1
   },
   {
    "id": "RP-238",
@@ -4303,6 +4561,326 @@
    ],
    "spec": "specs/rp-238-mg-1010-ac06-rc1",
    "description": "Billed vs booked per RC1 entry from released files, frozen build only, never pooled (steer §5 item 6, CR-04: \"a post-X06 research receipt\"). Origin/state: new (steer §5.6, CR-04; b146 M1). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-239",
+   "title": "Role agents versus a budget-matched single agent",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Every row of the findings table has a rationale and a reopen_if; the named analysis is done or an owner ruling is recorded; every row ends closed (information only, kept), proposed (new MG ask to engineering, with evidence) or reopened",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-239-roles-vs-single-agent",
+   "description": "Research question: Do separate role agents (and fixed per-role budgets, gatekeeping roles, personas) beat one budget-matched agent that follows the same role split? Further analysis: design a matched-budget comparison on recorded or offline material, literature check of contrary sources, and an owner ruling on any paid arm. Findings table: research/paper:docs/lab/paper/findings/RP-239.tsv (38 c-research rows: 35 research, 3 engineering/Codex). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-239. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-239.tsv"
+   ],
+   "findings_rows": 42
+  },
+  {
+   "id": "RP-240",
+   "title": "Plan-then-compile versus direct notes and plan format",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Every row of the findings table has a rationale and a reopen_if; the named analysis is done or an owner ruling is recorded; every row ends closed (information only, kept), proposed (new MG ask to engineering, with evidence) or reopened",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-240-plan-vs-direct-notes",
+   "description": "Research question: Does the typed plan route (MGL plan compiled by engines, bounded edits, hierarchical plans) do better than an LLM writing notes directly, free-format drafts, or whole rewrites at matched budget? Further analysis: matched comparison design using recorded X8/MIDI-lane plans offline, re-read against run evidence, and owner ruling on any provider arm. Findings table: research/paper:docs/lab/paper/findings/RP-240.tsv (30 c-research rows: 25 research, 5 engineering/Codex). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-240. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-240.tsv"
+   ],
+   "findings_rows": 38
+  },
+  {
+   "id": "RP-241",
+   "title": "Constrained decoding, validation feedback and repair loops",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Every row of the findings table has a rationale and a reopen_if; the named analysis is done or an owner ruling is recorded; every row ends closed (information only, kept), proposed (new MG ask to engineering, with evidence) or reopened",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-241-constrained-decoding-repair",
+   "description": "Research question: Does grammar or schema constrained decoding, validator-guided repair or external feedback beat post-hoc validation, resampling, self-critique or random search at equal cost? Further analysis: offline comparison on the local model or recorded plans, re-read of repair logs against run evidence, and owner ruling on paid arms. Findings table: research/paper:docs/lab/paper/findings/RP-241.tsv (24 c-research rows: 18 research, 6 engineering/Codex). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-241. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-241.tsv"
+   ],
+   "findings_rows": 43
+  },
+  {
+   "id": "RP-242",
+   "title": "Tool grounding and plan-only versus tool-use",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Every row of the findings table has a rationale and a reopen_if; the named analysis is done or an owner ruling is recorded; every row ends closed (information only, kept), proposed (new MG ask to engineering, with evidence) or reopened",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-242-tool-grounding",
+   "description": "Research question: Does giving models musical tools (tool calls, injected facts, tool subsets, loop limits) change outcomes versus plan-only work, and how often are tools actually called? Further analysis: count tool calls per cell on recorded runs, re-read RQ05/plan-only windows against run evidence, and design a wrong-fact tool study. Findings table: research/paper:docs/lab/paper/findings/RP-242.tsv (22 c-research rows: 16 research, 6 engineering/Codex). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-242. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-242.tsv"
+   ],
+   "findings_rows": 40
+  },
+  {
+   "id": "RP-243",
+   "title": "Provider, model, locality, repeatability and payload-privacy comparisons",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Every row of the findings table has a rationale and a reopen_if; the named analysis is done or an owner ruling is recorded; every row ends closed (information only, kept), proposed (new MG ask to engineering, with evidence) or reopened",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-243-provider-locality-privacy",
+   "description": "Research question: How much of an outcome is the model, the harness, locality (local vs hosted weights), effort setting, prompt wording or run-to-run variance, and what does each cost? It also holds the offline-guarantee and payload-privacy measurements (packet capture, relay audit, LM Studio logging, personal content in payloads). Further analysis: repeatability and spread measurements on local Qwen offline, re-read of recorded provider logs (tokens, caps, refusals), and owner ruling on any paid or hosted arm. Findings table: research/paper:docs/lab/paper/findings/RP-243.tsv (59 c-research rows: 49 research, 10 engineering/Codex). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-243. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-243.tsv"
+   ],
+   "findings_rows": 89
+  },
+  {
+   "id": "RP-244",
+   "title": "Metric validity, calibration and structure measures",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Every row of the findings table has a rationale and a reopen_if; the named analysis is done or an owner ruling is recorded; every row ends closed (information only, kept), proposed (new MG ask to engineering, with evidence) or reopened",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-244-metric-validity-calibration",
+   "description": "Research question: Do the guard metrics, calibrated bands and structure, recurrence, coordination and novelty measures track what they claim, against shuffled baselines and annotated references? Further analysis: offline measurement on recorded songs and lawful reference sets with the studio analyze commands, plus literature check of each measure. Findings table: research/paper:docs/lab/paper/findings/RP-244.tsv (72 c-research rows: 48 research, 24 engineering/Codex). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-244. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-244.tsv"
+   ],
+   "findings_rows": 139
+  },
+  {
+   "id": "RP-245",
+   "title": "Memorisation, copy screening and licence questions for model-written music",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Every row of the findings table has a rationale and a reopen_if; the named analysis is done or an owner ruling is recorded; every row ends closed (information only, kept), proposed (new MG ask to engineering, with evidence) or reopened",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-245-memorisation-copy-licence",
+   "description": "Research question: Do model-written THEME/MOTIF lines, reference sets and cached sources stay clear of copying, artist imitation and licence problems, and how well does the copy screen catch planted cases? Further analysis: offline screen of recorded model-written motifs against public-domain corpora and planted variants with the existing binaries; licence review of cached sources; owner ruling where a fetch or redistribution is needed. Findings table: research/paper:docs/lab/paper/findings/RP-245.tsv (22 c-research rows: 16 research, 6 engineering/Codex). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-245. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-245.tsv"
+   ],
+   "findings_rows": 39
+  },
+  {
+   "id": "RP-246",
+   "title": "Listening and human-judgement questions under the no-participant rule",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Every row of the findings table has a rationale and a reopen_if; the named analysis is done or an owner ruling is recorded; every row ends closed (information only, kept), proposed (new MG ask to engineering, with evidence) or reopened",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-246-listening-human-judgement",
+   "description": "Research question: Which claims (listener preference, blind comparisons, musician comprehension, hook recognition) need human judgement, and which can be bounded by owner-only listening or by measurement? Further analysis: classify each question as owner-only listening, measurable proxy, or out of scope under the owner no-participant rule; owner ruling where listening is proposed. Findings table: research/paper:docs/lab/paper/findings/RP-246.tsv (34 c-research rows: 3 research, 31 engineering/Codex). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-246. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-246.tsv"
+   ],
+   "findings_rows": 143
+  },
+  {
+   "id": "RP-247",
+   "title": "Literature register, contrary works and citation health",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Every row of the findings table has a rationale and a reopen_if; the named analysis is done or an owner ruling is recorded; every row ends closed (information only, kept), proposed (new MG ask to engineering, with evidence) or reopened",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-247-literature-register",
+   "description": "Research question: Is every relevant work (especially contrary ones) read, identified once, lawfully cached with a hash and dispositioned, and do counted links hold? Further analysis: literature check: lawful-copy search, re-review of awaiting entries, register lint and identity checks with the existing paper tools, owner ruling for keys or paid access. Findings table: research/paper:docs/lab/paper/findings/RP-247.tsv (75 c-research rows: 58 research, 17 engineering/Codex). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-247. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-247.tsv"
+   ],
+   "findings_rows": 312
+  },
+  {
+   "id": "RP-248",
+   "title": "Experiment entry redesign, reruns and robustness arms",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Every row of the findings table has a rationale and a reopen_if; the named analysis is done or an owner ruling is recorded; every row ends closed (information only, kept), proposed (new MG ask to engineering, with evidence) or reopened",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-248-experiment-entry-redesign",
+   "description": "Research question: Which registered offline entries need redesign, reruns or extra robustness arms (power cut, crash, environment change, regenerated corpus) before their evidence is reused? Further analysis: measurement with offline binaries on dev and regenerated fixtures, re-read against run evidence, and owner ruling on hardware or provider arms. Findings table: research/paper:docs/lab/paper/findings/RP-248.tsv (37 c-research rows: 33 research, 4 engineering/Codex). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-248. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-248.tsv"
+   ],
+   "findings_rows": 81
+  },
+  {
+   "id": "RP-249",
+   "title": "Statistics, power and preregistered reporting rules",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Every row of the findings table has a rationale and a reopen_if; the named analysis is done or an owner ruling is recorded; every row ends closed (information only, kept), proposed (new MG ask to engineering, with evidence) or reopened",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-249-statistics-reporting",
+   "description": "Research question: Are effect sizes, intervals, power, missing data, independence and multiple testing reported and preregistered correctly for every comparison? Further analysis: recompute from recorded data with mg_evidence/studio stats, check against published worked values, and owner ruling on preregistration changes. Findings table: research/paper:docs/lab/paper/findings/RP-249.tsv (41 c-research rows: 10 research, 31 engineering/Codex). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-249. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-249.tsv"
+   ],
+   "findings_rows": 327
+  },
+  {
+   "id": "RP-250",
+   "title": "Reproducibility, records, packaging and publication",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Every row of the findings table has a rationale and a reopen_if; the named analysis is done or an owner ruling is recorded; every row ends closed (information only, kept), proposed (new MG ask to engineering, with evidence) or reopened",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-250-records-publication",
+   "description": "Research question: Are records, deposits, deviation notes, manifests and paper packages complete and traceable to raw results, and what is the publication path? Further analysis: re-read against committed records and run evidence, check manifests and hashes with mg_evidence, and owner ruling on deposit and publication. Findings table: research/paper:docs/lab/paper/findings/RP-250.tsv (81 c-research rows: 25 research, 56 engineering/Codex). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-250. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-250.tsv"
+   ],
+   "findings_rows": 583
+  },
+  {
+   "id": "RP-251",
+   "title": "Information-only findings: paper/evidence",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Every row of the findings table has a rationale and a reopen_if; the named analysis is done or an owner ruling is recorded; every row ends closed (information only, kept), proposed (new MG ask to engineering, with evidence) or reopened",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-251-info-paper-evidence",
+   "description": "Research question: Do the information-only rows from the evidence register still hold against the recorded evidence, or does any need an MG ask? Scope: c-none (information only) rows whose source is docs/lab/paper/evidence and the evidence register. Further analysis: re-read each row against the run evidence and the cited code or record; confirm it as closed, or propose an MG ask with evidence. Findings table: research/paper:docs/lab/paper/findings/RP-251.tsv (18 c-none rows: 18 research, 0 engineering/Codex). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-251. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-251.tsv"
+   ],
+   "findings_rows": 46
+  },
+  {
+   "id": "RP-252",
+   "title": "Information-only findings: paper/literature",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Every row of the findings table has a rationale and a reopen_if; the named analysis is done or an owner ruling is recorded; every row ends closed (information only, kept), proposed (new MG ask to engineering, with evidence) or reopened",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-252-info-paper-literature",
+   "description": "Research question: Do the information-only literature rows (register, bibliography, screening, search logs, literature evidence) still hold, and is any a missed research or MG ask? Scope: c-none (information only) rows whose source is the paper literature files (sources, bibliography, screening, search logs, literature evidence, counterarguments). Further analysis: re-read each row against the run evidence and the cited code or record; confirm it as closed, or propose an MG ask with evidence. Findings table: research/paper:docs/lab/paper/findings/RP-252.tsv (141 c-none rows: 131 research, 10 engineering/Codex). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-252. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-252.tsv"
+   ],
+   "findings_rows": 1651
+  },
+  {
+   "id": "RP-253",
+   "title": "Information-only findings: paper other",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Every row of the findings table has a rationale and a reopen_if; the named analysis is done or an owner ruling is recorded; every row ends closed (information only, kept), proposed (new MG ask to engineering, with evidence) or reopened",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-253-info-paper-other",
+   "description": "Research question: Do the information-only rows from the remaining paper folders (archive, v2, reviews, argument nodes, technical report) still hold against the RC1 record? Scope: c-none (information only) rows whose source is the remaining paper folders (archive, v2, reviews, argument nodes, technical report, manuscript). Further analysis: re-read each row against the run evidence and the cited code or record; confirm it as closed, or propose an MG ask with evidence. Findings table: research/paper:docs/lab/paper/findings/RP-253.tsv (233 c-none rows: 218 research, 15 engineering/Codex; 2 funding rows kept for the owner). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-253. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-253.tsv"
+   ],
+   "findings_rows": 290
+  },
+  {
+   "id": "RP-254",
+   "title": "Information-only findings: round plans and tools",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Every row of the findings table has a rationale and a reopen_if; the named analysis is done or an owner ruling is recorded; every row ends closed (information only, kept), proposed (new MG ask to engineering, with evidence) or reopened",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-254-info-round-plans",
+   "description": "Research question: Do the information-only rows from the round 6-8 plans and tools still match what was built and recorded? Scope: c-none (information only) rows whose source is docs/lab/round6..8 and the engineering round folders. Further analysis: re-read each row against the run evidence and the cited code or record; confirm it as closed, or propose an MG ask with evidence. Findings table: research/paper:docs/lab/paper/findings/RP-254.tsv (255 c-none rows: 236 research, 19 engineering/Codex). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-254. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-254.tsv"
+   ],
+   "findings_rows": 293
+  },
+  {
+   "id": "RP-255",
+   "title": "Information-only findings: research-review-audit",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Every row of the findings table has a rationale and a reopen_if; the named analysis is done or an owner ruling is recorded; every row ends closed (information only, kept), proposed (new MG ask to engineering, with evidence) or reopened",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-255-info-review-audit",
+   "description": "Research question: Do the information-only rows from the research review audit still match the recorded fixes and rulings? Scope: c-none (information only) rows whose source is docs/lab/research-review-audit (lanes, agent folders, review passes). Further analysis: re-read each row against the run evidence and the cited code or record; confirm it as closed, or propose an MG ask with evidence. Findings table: research/paper:docs/lab/paper/findings/RP-255.tsv (220 c-none rows: 172 research, 48 engineering/Codex). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-255. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-255.tsv"
+   ],
+   "findings_rows": 365
+  },
+  {
+   "id": "RP-256",
+   "title": "Information-only findings: engineering/research and eng-support",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Every row of the findings table has a rationale and a reopen_if; the named analysis is done or an owner ruling is recorded; every row ends closed (information only, kept), proposed (new MG ask to engineering, with evidence) or reopened",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-256-info-engineering",
+   "description": "Research question: Do the information-only engineering and Codex rows (engineering research register, eng-support, round folders, CLI docs) still match delivered code and records? Scope: c-none (information only) rows whose source is docs/lab/engineering, docs/lab/eng-support and docs/cli. Further analysis: re-read each row against the run evidence and the cited code or record; confirm it as closed, or propose an MG ask with evidence. Findings table: research/paper:docs/lab/paper/findings/RP-256.tsv (103 c-none rows: 0 research, 103 engineering/Codex). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-256. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-256.tsv"
+   ],
+   "findings_rows": 159
+  },
+  {
+   "id": "RP-257",
+   "title": "Information-only findings: agents and process",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Every row of the findings table has a rationale and a reopen_if; the named analysis is done or an owner ruling is recorded; every row ends closed (information only, kept), proposed (new MG ask to engineering, with evidence) or reopened",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-257-info-agents-process",
+   "description": "Research question: Do the information-only rows from the agent roles and process notes still describe current practice? Scope: c-none (information only) rows whose source is docs/lab/agents, docs/lab/process and other process notes. Further analysis: re-read each row against the run evidence and the cited code or record; confirm it as closed, or propose an MG ask with evidence. Findings table: research/paper:docs/lab/paper/findings/RP-257.tsv (65 c-none rows: 59 research, 6 engineering/Codex). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-257. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-257.tsv"
+   ],
+   "findings_rows": 746
+  },
+  {
+   "id": "RP-258",
+   "title": "Information-only findings: docs/lab other",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Every row of the findings table has a rationale and a reopen_if; the named analysis is done or an owner ruling is recorded; every row ends closed (information only, kept), proposed (new MG ask to engineering, with evidence) or reopened",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-258-info-lab-other",
+   "description": "Research question: Do the information-only rows from docs/lab/reference and the small lab folders still hold? Scope: c-none (information only) rows whose source is docs/lab/reference and the small lab folders (songs, cookbook, catalog, prompt kit, pilots). Further analysis: re-read each row against the run evidence and the cited code or record; confirm it as closed, or propose an MG ask with evidence. Findings table: research/paper:docs/lab/paper/findings/RP-258.tsv (117 c-none rows: 117 research, 0 engineering/Codex). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-258. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
+   "findings_table": [
+    "docs/lab/paper/findings/RP-258.tsv"
+   ],
+   "findings_rows": 191
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main f30c9b8d (previous value 5367ddd1 did not match docs/research.md, which names c1506e00; changes since c1506e00 are listed in baseline.md).",
@@ -5430,6 +6008,10 @@
    "date": "2026-12-10",
    "feature": "RP-238",
    "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-11",
+   "event": "bind RP-239..RP-258 (20 records) for 1,687 c-research/c-none inventory rows; 140 rows added as addenda to 38 existing RPs via findings tables; owner 18:10 ruling"
   }
  ]
 }
