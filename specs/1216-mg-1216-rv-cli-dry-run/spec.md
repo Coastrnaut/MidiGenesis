@@ -77,6 +77,8 @@ command line, the bridge configuration, the tools, the limits and the estimated 
 - **FR-006**: the dry run starts zero processes and makes zero chain builds and sends (transport spy all zero; a dry
   run that sent fails as `real.dry_run_send`, as on the API backend).
 - **FR-007**: API dry plans are unchanged apart from the MG-1215 `backend` field.
+- **FR-008**: a refused CLI dry run (exit 2 or 3) writes no dry-run.json; exit codes match the MG-1215 option and
+  preflight codes (2 usage, 3 preflight or flag refusal).
 
 ### Key Entities
 
