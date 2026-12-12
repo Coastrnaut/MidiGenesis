@@ -100639,13 +100639,15 @@
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
+      "started_utc": "2026-12-10T06:28:39+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): CLAUDE.md spec-folder retirement amendment approved, effective after X06 (signed waves of at most 100; archive tag needs separate authorization). CLAUDE.md text applied only with the owner words confirmed in the lead session."
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -104328,8 +104330,8 @@
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-11T00:04:20+00:00",
+      "started_utc": "2026-12-11T03:02:09+00:00",
+      "updated_utc": "2026-12-12T18:24:59+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -104338,7 +104340,8 @@
         "Allocated from the engineering allocation draft alloc-eng.md (steer.md 844e3741f + a6314cbee) for the owner, PM session 18:48 EST: 'both research and engineering needs to put all these features on the ledger'. Priority P2. Kind: new. Predecessors as drafted: MG-1083 ; RP-226 (findings)",
         "full review a codex-wave-019:26: residual on pending MG-1170 (no new id)",
         "full review research_a R-IDEA-11815: residual on pending MG-1170 (no new id)",
-        "full review research_a R-IDEA-11816: residual on pending MG-1170 (no new id)"
+        "full review research_a R-IDEA-11816: residual on pending MG-1170 (no new id)",
+        "research cleanup lane D (docs/lab/research-review-audit/lane-d/engineering-asks.md on research/paper) LD-02 (RP-226): readability findings for scripts/experiments (experiments-readability.tsv: 58 files; regex call lines, long and branchy functions) are input to this feature; stats.py and theory_reference change only under the oracle-independence note; acceptance per file is byte-identical output before and after on dev, synthetic and planted inputs."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -110786,13 +110789,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T04:14:07+00:00",
+      "updated_utc": "2026-12-12T17:30:22+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-52 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-286."
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-52 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-286.",
+        "Research ask RP-331 A (specs/rp-239-roles-vs-single-agent on research/paper): one agent with the same role partition, tools and budget limits as the role agents; mock-model test shows identical tool list and limits and one agent. Fold into this id at specify."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -115578,13 +115582,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0131 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Full review: split (full-review-cap1:132; research-check-R3:102; research-rulings-R3:4). blocker: owner decision Not allocated. iOS is outside the platform rule (Windows primary; Linux and macOS for development only) and needs an owner amendment first. Research makes no ruling; the portability notes stay as refe"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0131 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Full review: split (full-review-cap1:132; research-check-R3:102; research-rulings-R3:4). blocker: owner decision Not allocated. iOS is outside the platform rule (Windows primary; Linux and macOS for development only) and needs an owner amendment first. Research makes no ruling; the portability notes stay as refe",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): RP-758: keep both shells, Studio 2.0 primary, classic kept; iOS and visual bridges to backlog, not started."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -115604,13 +115609,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0131 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Split part 2 of CAP-0131 by the full review. blocker: owner decision Not allocated. iOS is outside the platform rule (Windows primary; Linux and macOS for development only) and needs an owner amendment first. Research makes no ruling; the portability notes stay as refe"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0131 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Split part 2 of CAP-0131 by the full review. blocker: owner decision Not allocated. iOS is outside the platform rule (Windows primary; Linux and macOS for development only) and needs an owner amendment first. Research makes no ruling; the portability notes stay as refe",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): RP-758: keep both shells, Studio 2.0 primary, classic kept; iOS and visual bridges to backlog, not started."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -115630,13 +115636,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0131 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Split part 3 of CAP-0131 by the full review. blocker: owner decision Not allocated. iOS is outside the platform rule (Windows primary; Linux and macOS for development only) and needs an owner amendment first. Research makes no ruling; the portability notes stay as refe"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0131 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Split part 3 of CAP-0131 by the full review. blocker: owner decision Not allocated. iOS is outside the platform rule (Windows primary; Linux and macOS for development only) and needs an owner amendment first. Research makes no ruling; the portability notes stay as refe",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): RP-758: keep both shells, Studio 2.0 primary, classic kept; iOS and visual bridges to backlog, not started."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -118386,13 +118393,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0191 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-1054; MG-260; MG-188; MG-111; MG-439. Full review: fix_ac (full-review-cap1:192; research-rulings-R4a:15). blocker: owner decision Owner question, not resolved here: may the product ship keyswitch tables for named commercial libraries, and from which sources? Until then the generic profiles and user map files stay the route. Rese"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0191 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-1054; MG-260; MG-188; MG-111; MG-439. Full review: fix_ac (full-review-cap1:192; research-rulings-R4a:15). blocker: owner decision Owner question, not resolved here: may the product ship keyswitch tables for named commercial libraries, and from which sources? Until then the generic profiles and user map files stay the route. Rese",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): user-supplied keyswitch maps only (no shipped tables for named commercial libraries); blocker resolved."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -123326,13 +123334,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0274 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-1097; MG-1113; MG-429; MG-1052; MG-096. Full review: split (full-review-cap1:275; research-check-R4:465; research-check-R4:467; research-rulings-R4a:45; research-rulings-R4a:46; research-rulings-R4a:47). Dropped ACs: AC-3 covered: Covered by the Round 7 platform work; AC5 (title-only, includes mobile) is dropped as out of scope. would_fail_on_plant: yes for a core-only build, since the CI builds the studio.; AC-5 covered: Title-only (NA-0582).. blocker: owner decision Owner question, not resolved here: whether to make a double-blind package and anonymise the owner's handle. The path half needs no owner choice: machine paths are rewritten to repository-relative at c Restored CAP-0274 AC3 (codex-handoff-3-review:131)"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0274 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-1097; MG-1113; MG-429; MG-1052; MG-096. Full review: split (full-review-cap1:275; research-check-R4:465; research-check-R4:467; research-rulings-R4a:45; research-rulings-R4a:46; research-rulings-R4a:47). Dropped ACs: AC-3 covered: Covered by the Round 7 platform work; AC5 (title-only, includes mobile) is dropped as out of scope. would_fail_on_plant: yes for a core-only build, since the CI builds the studio.; AC-5 covered: Title-only (NA-0582).. blocker: owner decision Owner question, not resolved here: whether to make a double-blind package and anonymise the owner's handle. The path half needs no owner choice: machine paths are rewritten to repository-relative at c Restored CAP-0274 AC3 (codex-handoff-3-review:131)",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): deferred to the venue (double-blind package decided when a venue is chosen)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -123352,13 +123361,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0274 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-1097; MG-1113; MG-429; MG-1052; MG-096. Split part 2 of CAP-0274 by the full review. blocker: owner decision Owner question, not resolved here: whether to make a double-blind package and anonymise the owner's handle. The path half needs no owner choice: machine paths are rewritten to repository-relative at c"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0274 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-1097; MG-1113; MG-429; MG-1052; MG-096. Split part 2 of CAP-0274 by the full review. blocker: owner decision Owner question, not resolved here: whether to make a double-blind package and anonymise the owner's handle. The path half needs no owner choice: machine paths are rewritten to repository-relative at c",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): deferred to the venue (double-blind package decided when a venue is chosen)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -123378,13 +123388,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0274 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-1097; MG-1113; MG-429; MG-1052; MG-096. Split part 3 of CAP-0274 by the full review. blocker: owner decision Owner question, not resolved here: whether to make a double-blind package and anonymise the owner's handle. The path half needs no owner choice: machine paths are rewritten to repository-relative at c"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0274 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-1097; MG-1113; MG-429; MG-1052; MG-096. Split part 3 of CAP-0274 by the full review. blocker: owner decision Owner question, not resolved here: whether to make a double-blind package and anonymise the owner's handle. The path half needs no owner choice: machine paths are rewritten to repository-relative at c",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): deferred to the venue (double-blind package decided when a venue is chosen)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -123560,13 +123571,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0280 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-1155; MG-798; MG-124. Full review: merged into CAP-0281; kept, never deleted (full-review-cap1:281; research-rulings-R1:7). blocker: owner decision Owner question, not resolved here: should future registered runs keep the fixed 900 s analysis-step bound, or use a sized or load-isolated bound? The E44 ruling keeps the identical 900 s bound for the"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0280 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-1155; MG-798; MG-124. Full review: merged into CAP-0281; kept, never deleted (full-review-cap1:281; research-rulings-R1:7). blocker: owner decision Owner question, not resolved here: should future registered runs keep the fixed 900 s analysis-step bound, or use a sized or load-isolated bound? The E44 ruling keeps the identical 900 s bound for the",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): hold kept: fixed 900 s analysis-step bound stays."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -123586,13 +123598,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0281 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-1155; MG-798; MG-124. Full review: fix_ac (full-review-cap1:282; research-rulings-R4a:50). blocker: owner decision 900 s analysis-step bound is in the frozen E44 command (merged with CAP-0280)"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0281 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-1155; MG-798; MG-124. Full review: fix_ac (full-review-cap1:282; research-rulings-R4a:50). blocker: owner decision 900 s analysis-step bound is in the frozen E44 command (merged with CAP-0280)",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): hold kept: fixed 900 s analysis-step bound stays."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -123664,13 +123677,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0284 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-1155; MG-798; MG-124. Full review: fix_ac (full-review-cap1:285; research-rulings-R4a:51). blocker: owner decision No separate ruling. It stays merged into CAP-0281 AC1 and goes to the owner with it"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0284 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-1155; MG-798; MG-124. Full review: fix_ac (full-review-cap1:285; research-rulings-R4a:51). blocker: owner decision No separate ruling. It stays merged into CAP-0281 AC1 and goes to the owner with it",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): hold kept: fixed 900 s analysis-step bound stays."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -123950,13 +123964,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0291 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-199; MG-340; MG-791. Full review: fix_ac (full-review-cap1:292; research-rulings-R4b:5; research-rulings-R4b:6; research-rulings-R4b:7; research-rulings-R4b:8; research-rulings-R4b:9; research-rulings-R4b:10; research-rulings-R4b:11). blocker: owner decision Owner question, not resolved here: the 24-hour wait with no open incident is paid-run restart policy from the b105 study draft (v6.6 b145-A9). Research makes no ruling. If adopted, the check reads a r"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0291 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-199; MG-340; MG-791. Full review: fix_ac (full-review-cap1:292; research-rulings-R4b:5; research-rulings-R4b:6; research-rulings-R4b:7; research-rulings-R4b:8; research-rulings-R4b:9; research-rulings-R4b:10; research-rulings-R4b:11). blocker: owner decision Owner question, not resolved here: the 24-hour wait with no open incident is paid-run restart policy from the b105 study draft (v6.6 b145-A9). Research makes no ruling. If adopted, the check reads a r",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): hold kept: paid-run restart policy unchanged."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -123976,13 +123991,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0292 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-737; MG-888; MG-534; MG-1147; MG-1134. Full review: split (full-review-cap1:293; research-rulings-R4b:12; research-rulings-R4b:13; research-rulings-R4b:14; research-rulings-R4b:15). blocker: owner decision Same owner question as AC4; no separate behaviour"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0292 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-737; MG-888; MG-534; MG-1147; MG-1134. Full review: split (full-review-cap1:293; research-rulings-R4b:12; research-rulings-R4b:13; research-rulings-R4b:14; research-rulings-R4b:15). blocker: owner decision Same owner question as AC4; no separate behaviour",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): hold kept: paid-run restart policy unchanged."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -124002,13 +124018,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0292 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-737; MG-888; MG-534; MG-1147; MG-1134. Split part 2 of CAP-0292 by the full review. blocker: owner decision Same owner question as AC4; no separate behaviour"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0292 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-737; MG-888; MG-534; MG-1147; MG-1134. Split part 2 of CAP-0292 by the full review. blocker: owner decision Same owner question as AC4; no separate behaviour",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): hold kept: paid-run restart policy unchanged."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -124028,13 +124045,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0292 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-737; MG-888; MG-534; MG-1147; MG-1134. Split part 3 of CAP-0292 by the full review. blocker: owner decision Same owner question as AC4; no separate behaviour"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0292 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-737; MG-888; MG-534; MG-1147; MG-1134. Split part 3 of CAP-0292 by the full review. blocker: owner decision Same owner question as AC4; no separate behaviour",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): hold kept: paid-run restart policy unchanged."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -124054,13 +124072,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0292 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-737; MG-888; MG-534; MG-1147; MG-1134. Split part 4 of CAP-0292 by the full review. blocker: owner decision Same owner question as AC4; no separate behaviour"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0292 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-737; MG-888; MG-534; MG-1147; MG-1134. Split part 4 of CAP-0292 by the full review. blocker: owner decision Same owner question as AC4; no separate behaviour",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): hold kept: paid-run restart policy unchanged."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -124652,13 +124671,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0305 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-698. Full review: split (full-review-cap1:306; research-rulings-R4b:44; research-rulings-R4b:45; research-rulings-R4b:46; research-rulings-R4b:47; research-rulings-R4b:48). blocker: owner decision Owner question, not resolved here: the guard's subject is sealed-set custody. Research supports it as the checklist states: hash out/experiments from an explicit root behind a mode flag, refuse any pa"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0305 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-698. Full review: split (full-review-cap1:306; research-rulings-R4b:44; research-rulings-R4b:45; research-rulings-R4b:46; research-rulings-R4b:47; research-rulings-R4b:48). blocker: owner decision Owner question, not resolved here: the guard's subject is sealed-set custody. Research supports it as the checklist states: hash out/experiments from an explicit root behind a mode flag, refuse any pa",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): hold kept: sealed-set custody guard as recommended."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -124678,13 +124698,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0305 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-698. Split part 2 of CAP-0305 by the full review. blocker: owner decision Owner question, not resolved here: the guard's subject is sealed-set custody. Research supports it as the checklist states: hash out/experiments from an explicit root behind a mode flag, refuse any pa"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0305 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-698. Split part 2 of CAP-0305 by the full review. blocker: owner decision Owner question, not resolved here: the guard's subject is sealed-set custody. Research supports it as the checklist states: hash out/experiments from an explicit root behind a mode flag, refuse any pa",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): hold kept: sealed-set custody guard as recommended."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -124704,13 +124725,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0305 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-698. Split part 3 of CAP-0305 by the full review. blocker: owner decision Owner question, not resolved here: the guard's subject is sealed-set custody. Research supports it as the checklist states: hash out/experiments from an explicit root behind a mode flag, refuse any pa"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0305 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-698. Split part 3 of CAP-0305 by the full review. blocker: owner decision Owner question, not resolved here: the guard's subject is sealed-set custody. Research supports it as the checklist states: hash out/experiments from an explicit root behind a mode flag, refuse any pa",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): hold kept: sealed-set custody guard as recommended."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -124730,13 +124752,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0305 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-698. Split part 4 of CAP-0305 by the full review. blocker: owner decision Owner question, not resolved here: the guard's subject is sealed-set custody. Research supports it as the checklist states: hash out/experiments from an explicit root behind a mode flag, refuse any pa"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0305 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-698. Split part 4 of CAP-0305 by the full review. blocker: owner decision Owner question, not resolved here: the guard's subject is sealed-set custody. Research supports it as the checklist states: hash out/experiments from an explicit root behind a mode flag, refuse any pa",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): hold kept: sealed-set custody guard as recommended."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -124756,13 +124779,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0305 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-698. Split part 5 of CAP-0305 by the full review. blocker: owner decision Owner question, not resolved here: the guard's subject is sealed-set custody. Research supports it as the checklist states: hash out/experiments from an explicit root behind a mode flag, refuse any pa"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0305 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-698. Split part 5 of CAP-0305 by the full review. blocker: owner decision Owner question, not resolved here: the guard's subject is sealed-set custody. Research supports it as the checklist states: hash out/experiments from an explicit root behind a mode flag, refuse any pa",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): hold kept: sealed-set custody guard as recommended."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -124782,13 +124806,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0305 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-698. Split part 6 of CAP-0305 by the full review. blocker: owner decision Owner question, not resolved here: the guard's subject is sealed-set custody. Research supports it as the checklist states: hash out/experiments from an explicit root behind a mode flag, refuse any pa"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0305 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-698. Split part 6 of CAP-0305 by the full review. blocker: owner decision Owner question, not resolved here: the guard's subject is sealed-set custody. Research supports it as the checklist states: hash out/experiments from an explicit root behind a mode flag, refuse any pa",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): hold kept: sealed-set custody guard as recommended."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -124808,13 +124833,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0305 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-698. Split part 7 of CAP-0305 by the full review. blocker: owner decision Owner question, not resolved here: the guard's subject is sealed-set custody. Research supports it as the checklist states: hash out/experiments from an explicit root behind a mode flag, refuse any pa"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0305 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-698. Split part 7 of CAP-0305 by the full review. blocker: owner decision Owner question, not resolved here: the guard's subject is sealed-set custody. Research supports it as the checklist states: hash out/experiments from an explicit root behind a mode flag, refuse any pa",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): hold kept: sealed-set custody guard as recommended."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -133961,13 +133987,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0522 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-792; MG-687; MG-703; MG-028; MG-493. Full review: fix_ac (full-review-cap2:207; research-check-R6:125; research-rulings-R6:25; research-rulings-R6:26). Dropped ACs: AC-4 merge_with:CAP-0522: Garbled restatement of AC1.. blocker: owner decision Not allocated. Which public-domain melody corpora may be used, and whether any may be bundled, is a licence question for the owner; nothing is downloaded or shipped. Once the owner names a corpus and Restored CAP-0522 AC1 (codex-handoff-3-review:159)"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0522 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-792; MG-687; MG-703; MG-028; MG-493. Full review: fix_ac (full-review-cap2:207; research-check-R6:125; research-rulings-R6:25; research-rulings-R6:26). Dropped ACs: AC-4 merge_with:CAP-0522: Garbled restatement of AC1.. blocker: owner decision Not allocated. Which public-domain melody corpora may be used, and whether any may be bundled, is a licence question for the owner; nothing is downloaded or shipped. Once the owner names a corpus and Restored CAP-0522 AC1 (codex-handoff-3-review:159)",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): user-supplied corpora until a cleared list exists (B then A); blocker resolved."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -134793,13 +134820,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0548 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-654. Full review: fix_ac (codex-pcps-r6:3; full-review-cap2:233; research-rulings-R6:31). blocker: owner decision Not allocated. Transcripts stay out of the portable archive by default and stored with redacted encryption, as now. Whether an archive may carry transcripts, and with which portable key scheme (DPAPI Restored CAP-0530 AC5 (codex-handoff-3-review:160). Restored CAP-0548 AC8 (codex-handoff-3-review:163)"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0548 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-654. Full review: fix_ac (codex-pcps-r6:3; full-review-cap2:233; research-rulings-R6:31). blocker: owner decision Not allocated. Transcripts stay out of the portable archive by default and stored with redacted encryption, as now. Whether an archive may carry transcripts, and with which portable key scheme (DPAPI Restored CAP-0530 AC5 (codex-handoff-3-review:160). Restored CAP-0548 AC8 (codex-handoff-3-review:163)",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): option A as Codex recommends; blocker resolved."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -135781,13 +135809,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0583 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Full review: fix_ac (codex-pcps-r6:6; full-review-cap2:268; research-rulings-R6:36). blocker: owner decision Not allocated. A listening HTTP transport changes the offline and egress rules, which only the owner can amend; stdio stays the only MCP transport. If the owner allows it: off by default, loopback onl"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0583 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Full review: fix_ac (codex-pcps-r6:6; full-review-cap2:268; research-rulings-R6:36). blocker: owner decision Not allocated. A listening HTTP transport changes the offline and egress rules, which only the owner can amend; stdio stays the only MCP transport. If the owner allows it: off by default, loopback onl",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): stdio only (no listening HTTP transport); blocker resolved."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -135833,13 +135862,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0585 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Full review: fix_ac (codex-pcps-r6:7; full-review-cap2:270; research-rulings-R6:37). blocker: owner decision Owner decision under the no-silent-switch rule. Research's position if allowed: keep the AC; the offer names Claude and the verifier failure, cloud consent is recorded before any send, the payload is"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0585 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Full review: fix_ac (codex-pcps-r6:7; full-review-cap2:270; research-rulings-R6:37). blocker: owner decision Owner decision under the no-silent-switch rule. Research's position if allowed: keep the AC; the offer names Claude and the verifier failure, cloud consent is recorded before any send, the payload is",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): option A: fresh confirmation; blocker resolved."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -140931,7 +140961,7 @@
       "slug": "mg-2410-extends-mg-264-cross-track-groove-descriptors",
       "spec_path": "specs/2410-mg-2410-extends-mg-264-cross-track-groove-descriptors",
       "scope": "Rule-8 addition to the passed MG-264 (a change to a passed feature gets a new id). Class rule-8. Source R8-137; source units: CX008-0167; CX015-0219; R-IDEA-41672; NA-0939. Start: owner-start",
-      "acceptance": "AC-1: show rhythm complexity ordering disagreement @ cli-evaluate-output [extension]. Test backlog.r8_137.ac01 [fail: planted: MG-264 behaviour reverted to its passed state, so this ask fails] | AC-2: attribute arrangement difference alignment content @ metric-delta-report [extension]. Test backlog.r8_137.ac02 [fail: planted: MG-264 behaviour reverted to its passed state, so this ask fails] | AC-3: Measure cross-track rhythmic coordination (kick-bass alignment, onset synchrony) and condition drums on bass and guitar. Test backlog.r8_137.ac03 [fail: planted: MG-264 behaviour reverted to its passed state, so this ask fails] | AC-4: Detect kicks beyond GM pitches 35/36 {source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:685}. Test backlog.r8_137.ac04 [fail: planted: MG-264 behaviour reverted to its passed state, so this ask fails]",
+      "acceptance": "AC-1: show rhythm complexity ordering disagreement @ cli-evaluate-output [extension]. Test backlog.r8_137.ac01 [fail: planted: MG-264 behaviour reverted to its passed state, so this ask fails] | AC-2: attribute arrangement difference alignment content @ metric-delta-report [extension]. Test backlog.r8_137.ac02 [fail: planted: MG-264 behaviour reverted to its passed state, so this ask fails] | AC-3: Measure cross-track rhythmic coordination (kick-bass alignment, onset synchrony) and condition drums on bass and guitar. Test backlog.r8_137.ac03 [fail: planted: MG-264 behaviour reverted to its passed state, so this ask fails] | AC-4: Detect kicks beyond GM pitches 35/36 {source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:685}. Test backlog.r8_137.ac04 [fail: planted: MG-264 behaviour reverted to its passed state, so this ask fails] | Analytic fixed-offset timing test verifies units; asymmetrical cardinality/swap is required to judge pairing symmetry. (full review NA-0917 on MG-264, Codex handoff-2 row realigned)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -140943,7 +140973,8 @@
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-137 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-264 (pass). Full review: not_covered (r8-full-review-1:138)",
-        "[on MG-264] full review traces: r8_covered NA-0917"
+        "[on MG-264] full review traces: r8_covered NA-0917",
+        "Codex 11.7.185 closing-record correction: NA-0917 verdict partial (misaligned row)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -142162,13 +142193,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-180 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-342 (pass). Full review: not_covered (r8-full-review-1:181). blocker: owner decision MG-342 FR-002"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-180 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-342 (pass). Full review: not_covered (r8-full-review-1:181). blocker: owner decision MG-342 FR-002",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): option A as Codex recommends; owner decision blocker resolved."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -143482,14 +143514,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-226 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-429 (pass). Full review: AC-1 not_covered; AC-2 partial. blocker: owner decision MG-429 FR-003 Full review adds AC-3 from covered CX014-0079",
-        "[on MG-429] full review 2026-12-12: full review covered codex-wave-009:381 (codex-handoff-2-review:406): delivered; covered by MG-429 \"tests/core_standalone/pianoroll_backend_check.cpp:81 [CHECK(decideBackend(RenderPreference::Auto, sw).reason == \"\"software_renderer\"\");]\" || full review covered CX014-0079 (a-review-l2:108): partial; residual allocated as a new id: edge-pixel hit equality; hardware GL path and extreme tick/zoom edge pixels not covered; edge-pixel hits at extreme tick (near 2^40) and extreme zoom on both paths"
+        "[on MG-429] full review 2026-12-12: full review covered codex-wave-009:381 (codex-handoff-2-review:406): delivered; covered by MG-429 \"tests/core_standalone/pianoroll_backend_check.cpp:81 [CHECK(decideBackend(RenderPreference::Auto, sw).reason == \"\"software_renderer\"\");]\" || full review covered CX014-0079 (a-review-l2:108): partial; residual allocated as a new id: edge-pixel hit equality; hardware GL path and extreme tick/zoom edge pixels not covered; edge-pixel hits at extreme tick (near 2^40) and extreme zoom on both paths",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): option A as Codex recommends; blocker resolved."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -146044,7 +146077,7 @@
       "slug": "mg-2589-extends-mg-615-theme-recurrence-for-mgl-songs",
       "spec_path": "specs/2589-mg-2589-extends-mg-615-theme-recurrence-for-mgl-songs",
       "scope": "Rule-8 addition to the passed MG-615 (a change to a passed feature gets a new id). Class rule-8. Source R8-316; source units: CX012-0002; CX013-0013; CX013-0049; R-IDEA-21204:child; RR11-0016. Start: owner-start",
-      "acceptance": "AC-1: separate within section cross section motif recurrence @ motif-recurrence-report [extension]. Test backlog.r8_316.ac01 [fail: planted: MG-615 behaviour reverted to its passed state, so this ask fails] | AC-2: detect theme return note not tags @ motif-return-report [test-addition]. Test backlog.r8_316.ac02 [fail: planted: MG-615 behaviour reverted to its passed state, so this ask fails] | AC-3: mark hook manually hook metrics @ hook-ranking [test-addition]. Test backlog.r8_316.ac03 [fail: planted: MG-615 behaviour reverted to its passed state, so this ask fails] | AC-4: measure theme recurrence realised interval @ theme-recurrence-metric [extension]. Test backlog.r8_316.ac04 [fail: planted: MG-615 behaviour reverted to its passed state, so this ask fails] | AC-5: measure hook recurrence declared hook @ metrics.hook-recurrence [extension]. Test backlog.r8_316.ac05 [fail: planted: MG-615 behaviour reverted to its passed state, so this ask fails] | AC-6: Untagged imported MIDI with repeated figure and unrelated control.; oracle: Treat all no-tag material as unknown regardless of repeated pattern. [r8_covered NA-0933]",
+      "acceptance": "AC-1: separate within section cross section motif recurrence @ motif-recurrence-report [extension]. Test backlog.r8_316.ac01 [fail: planted: MG-615 behaviour reverted to its passed state, so this ask fails] | AC-2: detect theme return note not tags @ motif-return-report [test-addition]. Test backlog.r8_316.ac02 [fail: planted: MG-615 behaviour reverted to its passed state, so this ask fails] | AC-3: mark hook manually hook metrics @ hook-ranking [test-addition]. Test backlog.r8_316.ac03 [fail: planted: MG-615 behaviour reverted to its passed state, so this ask fails] | AC-4: measure theme recurrence realised interval @ theme-recurrence-metric [extension]. Test backlog.r8_316.ac04 [fail: planted: MG-615 behaviour reverted to its passed state, so this ask fails] | AC-5: measure hook recurrence declared hook @ metrics.hook-recurrence [extension]. Test backlog.r8_316.ac05 [fail: planted: MG-615 behaviour reverted to its passed state, so this ask fails] | AC-6: Untagged imported MIDI with repeated figure and unrelated control.; oracle: Treat all no-tag material as unknown regardless of repeated pattern. [r8_covered NA-0933] | Current branch and test explicitly return unknown on untagged notes. That is the exact behavior the source proposes to change. (full review NA-0933 on MG-615, Codex handoff-2 row realigned)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -146055,7 +146088,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-316 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-615 (pass). Full review: not_covered (r8-full-review-2:53). Full review adds AC-6 from r8_covered NA-0933"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-316 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-615 (pass). Full review: not_covered (r8-full-review-2:53). Full review adds AC-6 from r8_covered NA-0933",
+        "Codex 11.7.185 closing-record correction: NA-0933 verdict partial (misaligned row)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -146444,7 +146478,7 @@
       "slug": "mg-2603-extends-mg-634-prompt-aliases-and-analysis-profiles",
       "spec_path": "specs/2603-mg-2603-extends-mg-634-prompt-aliases-and-analysis-profiles",
       "scope": "Rule-8 addition to the passed MG-634 (a change to a passed feature gets a new id). Class rule-8. Source R8-330; source units: P-E-0203; R-IDEA-41028; R-IDEA-41701; R-IDEA-7326; R-IDEA-7860. Start: owner-start",
-      "acceptance": "AC-1: AC1 tempo words; AC2 cultural-scope statement; AC3 per-field honour-or-announce; AC4 hyphenated accidentals and bare-tonic keys; AC5 weight profiles shown (residual after MG-634) | AC-2: alias page generated from aliases output and detected stale after preset/synonym change; freshness of the alias page against the command output is not checked (rerun after preset or synonym changes is a manual step) [r8_covered R-IDEA-6236] | AC-3: Fallback alias assertion does not inspect full prompt-to-announcement for all attributes. [r8_covered R-IDEA-7375] | AC-4: Separate derived/neutral presets with independent calibration examples.; oracle: Separate derived/neutral presets with independent calibration examples. [r8_covered NA-0617] | AC-5: The fallback notice names the used (default) preset but not the requested genre; no test checks a requested-but-unknown genre is named [research_a R-IDEA-7073]",
+      "acceptance": "AC-1: AC1 tempo words; AC2 cultural-scope statement; AC3 per-field honour-or-announce; AC4 hyphenated accidentals and bare-tonic keys; AC5 weight profiles shown (residual after MG-634) | AC-2: alias page generated from aliases output and detected stale after preset/synonym change; freshness of the alias page against the command output is not checked (rerun after preset or synonym changes is a manual step) [r8_covered R-IDEA-6236] | AC-3: Fallback alias assertion does not inspect full prompt-to-announcement for all attributes. [r8_covered R-IDEA-7375] | AC-4: Separate derived/neutral presets with independent calibration examples.; oracle: Separate derived/neutral presets with independent calibration examples. [r8_covered NA-0617] | AC-5: The fallback notice names the used (default) preset but not the requested genre; no test checks a requested-but-unknown genre is named [research_a R-IDEA-7073] | Direct alias and normalized spelling are tested. Edit-distance correction and multilingual semantics are distinct. (full review NA-0615 on MG-634, Codex handoff-2 row realigned) | MG-634 explicitly describes derived/neutral weights as uncalibrated. Cardinality assertion cannot satisfy request for calibration. (full review NA-0617 on MG-634, Codex handoff-2 row realigned)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -146456,7 +146490,9 @@
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-330 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-634 (pass). Full review: partial (r8-full-review-2:67); acceptance narrowed to the residual; drafted: AC-1: apply tempo word prompt @ cli-generate-output [extension]. Test backlog.r8_330.ac01 [fail: planted: MG-634 behaviour reverted to its passed state, so this ask fails] | AC-2: State the cultural scope (12-TET, metric grids, functional tonality, Euro-American genre profiles) and warn instead of s. Test backlog.r8_330.ac02 [fail: planted: MG-634 behaviour reverted to its passed state, so this ask fails] | AC-3: A plain prose request (genre word, key and mode, BPM, time signature, length in seconds) should give the same song setti. Test backlog.r8_330.ac03 [fail: planted: MG-634 behaviour reverted to its passed state, so this ask fails] | AC-4: Rule parser: announce genre fallback instead of silent default; cover hyphenated accidentals and bare-tonic key phrasing. Test backlog.r8_330.ac04 [fail: planted: MG-634 behaviour reverted to its passed state, so this ask fails] | AC-5: Document the hand-set genre weight profiles as developer value choices and show them to the person whose candidates are. Test backlog.r8_330.ac05 [fail: planted: MG-634 behaviour reverted to its passed state, so this ask fails] Full review adds AC-2 from r8_covered R-IDEA-6236. Full review adds AC-3 from r8_covered R-IDEA-7375. Full review adds AC-4 from r8_covered NA-0617. Full review adds AC-5 from research_a R-IDEA-7073",
-        "[on MG-634] full review 2026-12-12: full review r8_covered R-IDEA-6236 (r8-full-review-2:289): partial; residual allocated as a new id: alias page generated from aliases output and detected stale after preset/synonym change; freshness of the alias page against the command output is not checked (rerun after preset or synonym changes is a manual step) || full review r8_covered R-IDEA-7375 (codex-handoff-2-review:80): partial; residual allocated as a new id: Fallback alias assertion does not inspect full prompt-to-announcement for all attributes. || full review research_a R-IDEA-31334 (research-a-review-08:20): delivered; covered by MG-634 tests/core_standalone/preset_aliases_check.cpp:33 (preset_aliases_check) || full review research_a R-IDEA-6235 (research-a-review-10:26): delivered; covered by MG-634 tests/core_standalone/preset_aliases_check.cpp:72-166 (preset aliases check) || full review research_a R-IDEA-6240 (research-a-review-10:28): delivered; covered by MG-634 tests/core_standalone/preset_aliases_check.cpp:170-203; tests/cli/CMakeLists.txt:185 (profileNote) || full review research_a R-IDEA-7073 (research-a-review-11:75): partial; residual allocated as a new id: The fallback notice names the used (default) preset but not the requested genre; no test checks a requested-but-unknown genre is named || full review research_a R-IDEA-7088 (research-a-review-11:79): delivered; covered by MG-634 tests/core_standalone/preset_aliases_check.cpp:33-42,77-79; tests/cli/CMakeLists.txt:138-149 cli.aliases_resolve_* (lofi, boom bap, pop, jazz; fallback announcement) || full review research_a R-IDEA-7855 (research-a-review-12:6): delivered; covered by MG-634 tests/cli/CMakeLists.txt:144-145 (cli.aliases_resolve_fallback); tests/core_standalone/preset_aliases_check.cpp:37-41 || [on MG-634] full review traces: r8_covered NA-0615"
+        "[on MG-634] full review 2026-12-12: full review r8_covered R-IDEA-6236 (r8-full-review-2:289): partial; residual allocated as a new id: alias page generated from aliases output and detected stale after preset/synonym change; freshness of the alias page against the command output is not checked (rerun after preset or synonym changes is a manual step) || full review r8_covered R-IDEA-7375 (codex-handoff-2-review:80): partial; residual allocated as a new id: Fallback alias assertion does not inspect full prompt-to-announcement for all attributes. || full review research_a R-IDEA-31334 (research-a-review-08:20): delivered; covered by MG-634 tests/core_standalone/preset_aliases_check.cpp:33 (preset_aliases_check) || full review research_a R-IDEA-6235 (research-a-review-10:26): delivered; covered by MG-634 tests/core_standalone/preset_aliases_check.cpp:72-166 (preset aliases check) || full review research_a R-IDEA-6240 (research-a-review-10:28): delivered; covered by MG-634 tests/core_standalone/preset_aliases_check.cpp:170-203; tests/cli/CMakeLists.txt:185 (profileNote) || full review research_a R-IDEA-7073 (research-a-review-11:75): partial; residual allocated as a new id: The fallback notice names the used (default) preset but not the requested genre; no test checks a requested-but-unknown genre is named || full review research_a R-IDEA-7088 (research-a-review-11:79): delivered; covered by MG-634 tests/core_standalone/preset_aliases_check.cpp:33-42,77-79; tests/cli/CMakeLists.txt:138-149 cli.aliases_resolve_* (lofi, boom bap, pop, jazz; fallback announcement) || full review research_a R-IDEA-7855 (research-a-review-12:6): delivered; covered by MG-634 tests/cli/CMakeLists.txt:144-145 (cli.aliases_resolve_fallback); tests/core_standalone/preset_aliases_check.cpp:37-41 || [on MG-634] full review traces: r8_covered NA-0615",
+        "Codex 11.7.185 closing-record correction: NA-0615 verdict partial (misaligned row)",
+        "Codex 11.7.185 closing-record correction: NA-0617 verdict partial (misaligned row)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -148604,7 +148640,7 @@
       "slug": "mg-2678-extends-mg-707-metamorphic-relation-library",
       "spec_path": "specs/2678-mg-2678-extends-mg-707-metamorphic-relation-library",
       "scope": "Rule-8 addition to the passed MG-707 (a change to a passed feature gets a new id). Class rule-8. Source R8-405; source units: R-IDEA-31941; R-IDEA-32017. Start: owner-start",
-      "acceptance": "AC-1: AC1/AC2: applying the relations to engines, analyzers and metrics, shrinking harness, validity commands, per-component verdicts and parser paraphrase checks (residual after MG-707) | AC-2: Relation classes and equivariance tests exist; whole corpus/relation matrix not fully evidenced here. [covered eng-e1-remainder-receipts:130] | AC-3: MG-707 inverses don't verify shrinking, parser, metric declarations, command and construct-level calibration.; other controls owned by other passed MGs [covered codex-wave-027:8]",
+      "acceptance": "AC-1: AC1/AC2: applying the relations to engines, analyzers and metrics, shrinking harness, validity commands, per-component verdicts and parser paraphrase checks (residual after MG-707) | AC-2: Relation classes and equivariance tests exist; whole corpus/relation matrix not fully evidenced here. [covered eng-e1-remainder-receipts:130] | AC-3: MG-707 inverses don't verify shrinking, parser, metric declarations, command and construct-level calibration.; other controls owned by other passed MGs [covered codex-wave-027:8] | Section order acceptance and declared-change validation are insufficient without map-specific expectations. (full review NA-0909 on MG-707, Codex handoff-2 row realigned)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -148616,7 +148652,8 @@
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-405 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-707 (pass). Full review: partial (r8-full-review-2:142); acceptance narrowed to the residual; drafted: AC-1: Metamorphic testing of metrics, engines, analyzers and export: inverse-checked transforms, a seeded property harness wit. Test backlog.r8_405.ac01 [fail: planted: MG-707 behaviour reverted to its passed state, so this ask fails] | AC-2: Check engines, analyzers and metrics against declared metamorphic relations (transpose, tempo scale, time shift, track r. Test backlog.r8_405.ac02 [fail: planted: MG-707 behaviour reverted to its passed state, so this ask fails] Full review adds AC-2 from covered eng-e1-remainder-receipts:130. Full review adds AC-3 from covered codex-wave-027:8",
-        "[on MG-707] full review 2026-12-12: full review covered eng-e1-remainder-receipts:130 (codex-handoff-2-review:292): partial; residual allocated as a new id: Relation classes and equivariance tests exist; whole corpus/relation matrix not fully evidenced here. || full review covered codex-wave-027:8 (codex-handoff-2-review:492): partial; residual allocated as a new id: MG-707 inverses don't verify shrinking, parser, metric declarations, command and construct-level calibration.; other controls owned by other passed MGs || full review research_a R-IDEA-1105 (research-a-review-01:114): delivered; covered by MG-707 tests/r6/metamorphic/inverse_check.cpp:147 core.r6_metamorphic_inverse; tests/r6/metamorphic/transforms_check.cpp:68 core.r6_metamorphic_transforms || full review research_a R-IDEA-3105 (research-a-review-02:63): delivered; covered by MG-707 tests/r6/metamorphic/transforms_check.cpp:68 core.r6_metamorphic_transforms; core.r6_metamorphic_inverse || full review research_a R-IDEA-5063 (research-a-review-06:39): delivered; covered by MG-707 tests/r6/metamorphic/transforms_check.cpp (core.r6_metamorphic_transforms: seven relations catalogued, checkDeclared on 24 songs); tests/r6/metamorphic/inverse_check.cpp:45-59 (core.r6_metamorphic_inverse: inverse round trip byte-identical SMF) || full review research_a R-IDEA-32120 (research-a-review-09:14): delivered; covered by MG-707 tests/r6/metamorphic/transforms_check.cpp:53-115 (core.r6_metamorphic_transforms); tests/r6/metamorphic/inverse_check.cpp:1 (core.r6_metamorphic_inverse) || [on MG-707] full review traces: r8_covered NA-0909"
+        "[on MG-707] full review 2026-12-12: full review covered eng-e1-remainder-receipts:130 (codex-handoff-2-review:292): partial; residual allocated as a new id: Relation classes and equivariance tests exist; whole corpus/relation matrix not fully evidenced here. || full review covered codex-wave-027:8 (codex-handoff-2-review:492): partial; residual allocated as a new id: MG-707 inverses don't verify shrinking, parser, metric declarations, command and construct-level calibration.; other controls owned by other passed MGs || full review research_a R-IDEA-1105 (research-a-review-01:114): delivered; covered by MG-707 tests/r6/metamorphic/inverse_check.cpp:147 core.r6_metamorphic_inverse; tests/r6/metamorphic/transforms_check.cpp:68 core.r6_metamorphic_transforms || full review research_a R-IDEA-3105 (research-a-review-02:63): delivered; covered by MG-707 tests/r6/metamorphic/transforms_check.cpp:68 core.r6_metamorphic_transforms; core.r6_metamorphic_inverse || full review research_a R-IDEA-5063 (research-a-review-06:39): delivered; covered by MG-707 tests/r6/metamorphic/transforms_check.cpp (core.r6_metamorphic_transforms: seven relations catalogued, checkDeclared on 24 songs); tests/r6/metamorphic/inverse_check.cpp:45-59 (core.r6_metamorphic_inverse: inverse round trip byte-identical SMF) || full review research_a R-IDEA-32120 (research-a-review-09:14): delivered; covered by MG-707 tests/r6/metamorphic/transforms_check.cpp:53-115 (core.r6_metamorphic_transforms); tests/r6/metamorphic/inverse_check.cpp:1 (core.r6_metamorphic_inverse) || [on MG-707] full review traces: r8_covered NA-0909",
+        "Codex 11.7.185 closing-record correction: NA-0909 verdict partial (misaligned row)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -149096,7 +149133,7 @@
       "slug": "mg-2695-extends-mg-735-diagnostic-code-registry-and-diagnostic-quali",
       "spec_path": "specs/2695-mg-2695-extends-mg-735-diagnostic-code-registry-and-diagnostic-quali",
       "scope": "Rule-8 addition to the passed MG-735 (a change to a passed feature gets a new id). Class rule-8. Source R8-422; source units: RR11-0036; NA-0874; NA-0876. Start: owner-start",
-      "acceptance": "AC-1: show unknown mode key diagnostic @ cli-mgl-validate-output [extension]. Test backlog.r8_422.ac01 [fail: planted: MG-735 behaviour reverted to its passed state, so this ask fails] | AC-2: Make diagnostic messages name the offending text where quality is low {source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:618}. Test backlog.r8_422.ac02 [fail: planted: MG-735 behaviour reverted to its passed state, so this ask fails] | AC-3: mgl.compile.no_effect registered but never emitted; emit or remove {source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:620}. Test backlog.r8_422.ac03 [fail: planted: MG-735 behaviour reverted to its passed state, so this ask fails] | AC-4: Related diagnostics suite does not itself prove full example output.; no guarantee that the missing-bar-line diagnostic carries line/col and an add-a-bar-line hint; only rates are reported [covered RR10-0027] | AC-5: Metric-catalogue comment assertion is unrelated. No source-to-diagnostic census closure claimed. [covered eng-e1-remainder-receipts:157] | AC-6: Census/registry checks actual emissions. Frequency-based fixability and post-apply outcome require additional proof. [r8_covered R-IDEA-31949]",
+      "acceptance": "AC-1: show unknown mode key diagnostic @ cli-mgl-validate-output [extension]. Test backlog.r8_422.ac01 [fail: planted: MG-735 behaviour reverted to its passed state, so this ask fails] | AC-2: Make diagnostic messages name the offending text where quality is low {source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:618}. Test backlog.r8_422.ac02 [fail: planted: MG-735 behaviour reverted to its passed state, so this ask fails] | AC-3: mgl.compile.no_effect registered but never emitted; emit or remove {source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:620}. Test backlog.r8_422.ac03 [fail: planted: MG-735 behaviour reverted to its passed state, so this ask fails] | AC-4: Related diagnostics suite does not itself prove full example output.; no guarantee that the missing-bar-line diagnostic carries line/col and an add-a-bar-line hint; only rates are reported [covered RR10-0027] | AC-5: Metric-catalogue comment assertion is unrelated. No source-to-diagnostic census closure claimed. [covered eng-e1-remainder-receipts:157] | AC-6: Census/registry checks actual emissions. Frequency-based fixability and post-apply outcome require additional proof. [r8_covered R-IDEA-31949] | Registry source scanner is not evidence that every gap has received a specific hint. (full review NA-0873 on MG-735, Codex handoff-2 row realigned) | Code registry scans membership, not every emitted locator. (full review NA-0875 on MG-735, Codex handoff-2 row realigned) | Census reports missing codes; presence of that report does not establish new seed coverage. (full review NA-0877 on MG-735, Codex handoff-2 row realigned)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -149108,7 +149145,10 @@
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-422 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-735 (pass). Full review: not_covered (r8-full-review-2:159). Full review adds AC-4 from covered RR10-0027. Full review adds AC-5 from covered eng-e1-remainder-receipts:157. Full review adds AC-6 from r8_covered R-IDEA-31949",
-        "[on MG-735] full review 2026-12-12: full review covered RR10-0027 (codex-handoff-2-review:182): partial; residual allocated as a new id: Related diagnostics suite does not itself prove full example output.; no guarantee that the missing-bar-line diagnostic carries line/col and an add-a-bar-line hint; only rates are reported || full review covered eng-e1-remainder-receipts:157 (codex-handoff-2-review:319): partial; residual allocated as a new id: Metric-catalogue comment assertion is unrelated. No source-to-diagnostic census closure claimed. || full review r8_covered R-IDEA-31949 (codex-handoff-2-review:11): partial; residual allocated as a new id: Census/registry checks actual emissions. Frequency-based fixability and post-apply outcome require additional proof. || full review research_a R-IDEA-2022 (research-a-review-03:4): delivered; covered by MG-735 tests/r6/mgl/diagnostics/registry_check.cpp:1 core.r6_mgl_diag_registry; tests/r6/mgl/diagnostics/quality_check.cpp:65 core.r6_mgl_diag_quality; tests/r6/mgl/diagnostics/fresh_check.cpp:79 governance.r6_mgl_diag_registry_fresh || full review research_a R-IDEA-3132 (research-a-review-02:90): delivered; covered by MG-735 tests/r6/mgl/diagnostics/registry_check.cpp:71 core.r6_mgl_diag_registry; quality_check.cpp:66 || full review research_a R-IDEA-5091 (research-a-review-06:67): delivered; covered by MG-735 tests/r6/mgl/diagnostics/registry_check.cpp (core.r6_mgl_diag_registry: every code literal registered, planted unregistered/duplicate refused); quality_check.cpp (core.r6_mgl_diag_quality: census >=25 per code, Wilson intervals, committed table equal); fresh_check.cpp || full review research_a R-IDEA-32156 (research-a-review-09:42): delivered; covered by MG-735 tests/r6/mgl/diagnostics/registry_check.cpp:1; quality_check.cpp:1-5,59 (core.r6_mgl_diag_quality); locators_check.cpp:2; fresh_check.cpp:1 || [on MG-735] full review traces: r8_covered NA-0873; r8_covered NA-0875; r8_covered NA-0877"
+        "[on MG-735] full review 2026-12-12: full review covered RR10-0027 (codex-handoff-2-review:182): partial; residual allocated as a new id: Related diagnostics suite does not itself prove full example output.; no guarantee that the missing-bar-line diagnostic carries line/col and an add-a-bar-line hint; only rates are reported || full review covered eng-e1-remainder-receipts:157 (codex-handoff-2-review:319): partial; residual allocated as a new id: Metric-catalogue comment assertion is unrelated. No source-to-diagnostic census closure claimed. || full review r8_covered R-IDEA-31949 (codex-handoff-2-review:11): partial; residual allocated as a new id: Census/registry checks actual emissions. Frequency-based fixability and post-apply outcome require additional proof. || full review research_a R-IDEA-2022 (research-a-review-03:4): delivered; covered by MG-735 tests/r6/mgl/diagnostics/registry_check.cpp:1 core.r6_mgl_diag_registry; tests/r6/mgl/diagnostics/quality_check.cpp:65 core.r6_mgl_diag_quality; tests/r6/mgl/diagnostics/fresh_check.cpp:79 governance.r6_mgl_diag_registry_fresh || full review research_a R-IDEA-3132 (research-a-review-02:90): delivered; covered by MG-735 tests/r6/mgl/diagnostics/registry_check.cpp:71 core.r6_mgl_diag_registry; quality_check.cpp:66 || full review research_a R-IDEA-5091 (research-a-review-06:67): delivered; covered by MG-735 tests/r6/mgl/diagnostics/registry_check.cpp (core.r6_mgl_diag_registry: every code literal registered, planted unregistered/duplicate refused); quality_check.cpp (core.r6_mgl_diag_quality: census >=25 per code, Wilson intervals, committed table equal); fresh_check.cpp || full review research_a R-IDEA-32156 (research-a-review-09:42): delivered; covered by MG-735 tests/r6/mgl/diagnostics/registry_check.cpp:1; quality_check.cpp:1-5,59 (core.r6_mgl_diag_quality); locators_check.cpp:2; fresh_check.cpp:1 || [on MG-735] full review traces: r8_covered NA-0873; r8_covered NA-0875; r8_covered NA-0877",
+        "Codex 11.7.185 closing-record correction: NA-0873 verdict partial (misaligned row)",
+        "Codex 11.7.185 closing-record correction: NA-0875 verdict partial (misaligned row)",
+        "Codex 11.7.185 closing-record correction: NA-0877 verdict partial (misaligned row)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -149531,7 +149571,7 @@
       "slug": "mg-2710-extends-mg-753-located-harmony-and-cadence-checkers",
       "spec_path": "specs/2710-mg-2710-extends-mg-753-located-harmony-and-cadence-checkers",
       "scope": "Rule-8 addition to the passed MG-753 (a change to a passed feature gets a new id). Class rule-8. Source R8-437; source units: CX007-0028; CX015-0186; R-IDEA-42320:res1. Start: owner-start",
-      "acceptance": "AC-1: AC1 normalisation and voice-separation versions and route to pre-quantised notes; AC2 two-mode audition with ambiguity source and coverage; AC3 half cadence not counted closed (contradicted by MG-756 rule) (residual after MG-753) | AC-2: MG-753 cadence invariance/ambiguity cannot certify independent critique statement-locator classification. [covered codex-wave-027:40] | AC-3: new_r8_needed: MG-753 explicitly uses one song key in the realised mode, so a per-section local key is out of scope and untested. [r8_covered R-IDEA-42307:res1] | AC-4: Realized span fixture exists; historical E17 grading version unresolved. [r8_covered R-IDEA-7175] | AC-5: Merged span assertion checks recognized boundary, not optional style-relative behavior. [r8_covered R-IDEA-7752]",
+      "acceptance": "AC-1: AC1 normalisation and voice-separation versions and route to pre-quantised notes; AC2 two-mode audition with ambiguity source and coverage; AC3 half cadence not counted closed (contradicted by MG-756 rule) (residual after MG-753) | AC-2: MG-753 cadence invariance/ambiguity cannot certify independent critique statement-locator classification. [covered codex-wave-027:40] | AC-3: new_r8_needed: MG-753 explicitly uses one song key in the realised mode, so a per-section local key is out of scope and untested. [r8_covered R-IDEA-42307:res1] | AC-4: Realized span fixture exists; historical E17 grading version unresolved. [r8_covered R-IDEA-7175] | AC-5: Merged span assertion checks recognized boundary, not optional style-relative behavior. [r8_covered R-IDEA-7752] | No-key assertion does not establish map lookup for modulating passages. (full review NA-0922 on MG-753, Codex handoff-2 row realigned) | Dedicated checker assertion shows checker provenance, not routing of three individual metrics. (full review NA-0937 on MG-753, Codex handoff-2 row realigned)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -149543,7 +149583,9 @@
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-437 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-753 (pass). Full review: partial (r8-full-review-2:174); acceptance narrowed to the residual; drafted: AC-1: show import normalisation behind theory finding @ cli-evaluate-output [extension]. Test backlog.r8_437.ac01 [fail: planted: MG-753 behaviour reverted to its passed state, so this ask fails] | AC-2: show expected played cadence note @ cadence-report [extension]. Test backlog.r8_437.ac02 [fail: planted: MG-753 behaviour reverted to its passed state, so this ask fails] | AC-3: Seam cadence reports subtype counts beside the rate, half cadence not counted as closed. Test backlog.r8_437.ac03 [fail: planted: MG-753 behaviour reverted to its passed state, so this ask fails] Full review adds AC-2 from covered codex-wave-027:40. Full review adds AC-3 from r8_covered R-IDEA-42307:res1. Full review adds AC-4 from r8_covered R-IDEA-7175. Full review adds AC-5 from r8_covered R-IDEA-7752",
-        "[on MG-753] full review 2026-12-12: full review covered RR10-0035 (codex-handoff-2-review:190): delivered; covered by MG-753 tests/r6/theory/cadence/chord_labeller_check.cpp:119,152,114,108; tests/r6/theory/cadence/cadence_modes_check.cpp:184,175,188,150; tests/r6/theory/cadence/chord_labeller_check.cpp:54; tests/r6/theory/cadence/cadence_checker_check.cpp:434; [historical gate] Historical local gate MG-685 at 019eaf3f706672df5c0443b523f230ad06858b1a, SHA-256 checked against manifest: core.r6_theory_cadence_modes .autonomy/evidence/MG-685/20261206T055038Z/test-release.log:876, core.r6_theory_cadence_checker .autonomy/evidence/MG-685/20261206T055038Z/test-release.log:1170, core.r6_theory_chord_labeller .autonomy/evidence/MG-685/20261206T055038Z/test-release.log:2567 || full review covered eng-e1-remainder-receipts:186 (codex-handoff-2-review:348): delivered; covered by MG-753 tests/r6/theory/cadence/cadence_modes_check.cpp:184,175,188,150; tests/r6/theory/cadence/chord_labeller_check.cpp:152,119,114,108; tests/r6/theory/cadence/cadence_modes_check.cpp:184,34,70; tests/r6/theory/cadence/chord_labeller_check.cpp:54,132; [historical gate] Historical local gate MG-685 at 019eaf3f706672df5c0443b523f230ad06858b1a, SHA-256 checked against manifest: core.r6_theory_cadence_modes .autonomy/evidence/MG-685/20261206T055038Z/test-release.log:876, core.r6_theory_cadence_checker .autonomy/evidence/MG-685/20261206T055038Z/test-release.log:1170, core.r6_theory_chord_labeller .autonomy/evidence/MG-685/20261206T055038Z/test-release.log:2567 || full review covered codex-wave-027:40 (codex-handoff-2-review:520): partial; residual allocated as a new id: MG-753 cadence invariance/ambiguity cannot certify independent critique statement-locator classification. || full review r8_covered R-IDEA-7175 (codex-handoff-2-review:75): partial; residual allocated as a new id: Realized span fixture exists; historical E17 grading version unresolved. || full review r8_covered R-IDEA-7752 (codex-handoff-2-review:86): partial; residual allocated as a new id: Merged span assertion checks recognized boundary, not optional style-relative behavior. || full review r8_covered NA-0705: stricter verdict from r8-full-review-2:382 without separate product-gap evidence; no new id: Classify cadence using local map on both sides of boundary.; oracle: Classify cadence using local map on both sides of boundary. || full review research_a R-IDEA-2050 (research-a-review-03:32): delivered; covered by MG-753 tests/r6/theory/cadence/cadence_checker_check.cpp:45 core.r6_theory_cadence_checker; tests/r6/theory/cadence/cadence_modes_check.cpp:28; tests/r6/theory/cadence/chord_labeller_check.cpp:25 || full review research_a R-IDEA-3160 (research-a-review-02:118): delivered; covered by MG-753 tests/r6/theory/cadence/cadence_checker_check.cpp:132 core.r6_theory_cadence_checker/modes/chord_labeller || full review research_a R-IDEA-5109 (research-a-review-06:85): delivered; covered by MG-753 tests/r6/theory/cadence/cadence_checker_check.cpp (core.r6_theory_cadence_checker: findings equal labels on 31 dev cadence passages); chord_labeller_check.cpp (62 spans); cadence modes test || full review research_a R-IDEA-32167 (research-a-review-09:52): delivered; covered by MG-753 tests/r6/theory/cadence/cadence_checker_check.cpp:1-9 (core.r6_theory_cadence_checker); cadence_modes_check.cpp; chord_labeller_check.cpp; tests/r6/seams/seam_contract_frozen.cmake:9 || [on MG-753] full review traces: r8_covered R-IDEA-44214 (covered claim, plant proof missing); r8_covered NA-0922; r8_covered NA-0937"
+        "[on MG-753] full review 2026-12-12: full review covered RR10-0035 (codex-handoff-2-review:190): delivered; covered by MG-753 tests/r6/theory/cadence/chord_labeller_check.cpp:119,152,114,108; tests/r6/theory/cadence/cadence_modes_check.cpp:184,175,188,150; tests/r6/theory/cadence/chord_labeller_check.cpp:54; tests/r6/theory/cadence/cadence_checker_check.cpp:434; [historical gate] Historical local gate MG-685 at 019eaf3f706672df5c0443b523f230ad06858b1a, SHA-256 checked against manifest: core.r6_theory_cadence_modes .autonomy/evidence/MG-685/20261206T055038Z/test-release.log:876, core.r6_theory_cadence_checker .autonomy/evidence/MG-685/20261206T055038Z/test-release.log:1170, core.r6_theory_chord_labeller .autonomy/evidence/MG-685/20261206T055038Z/test-release.log:2567 || full review covered eng-e1-remainder-receipts:186 (codex-handoff-2-review:348): delivered; covered by MG-753 tests/r6/theory/cadence/cadence_modes_check.cpp:184,175,188,150; tests/r6/theory/cadence/chord_labeller_check.cpp:152,119,114,108; tests/r6/theory/cadence/cadence_modes_check.cpp:184,34,70; tests/r6/theory/cadence/chord_labeller_check.cpp:54,132; [historical gate] Historical local gate MG-685 at 019eaf3f706672df5c0443b523f230ad06858b1a, SHA-256 checked against manifest: core.r6_theory_cadence_modes .autonomy/evidence/MG-685/20261206T055038Z/test-release.log:876, core.r6_theory_cadence_checker .autonomy/evidence/MG-685/20261206T055038Z/test-release.log:1170, core.r6_theory_chord_labeller .autonomy/evidence/MG-685/20261206T055038Z/test-release.log:2567 || full review covered codex-wave-027:40 (codex-handoff-2-review:520): partial; residual allocated as a new id: MG-753 cadence invariance/ambiguity cannot certify independent critique statement-locator classification. || full review r8_covered R-IDEA-7175 (codex-handoff-2-review:75): partial; residual allocated as a new id: Realized span fixture exists; historical E17 grading version unresolved. || full review r8_covered R-IDEA-7752 (codex-handoff-2-review:86): partial; residual allocated as a new id: Merged span assertion checks recognized boundary, not optional style-relative behavior. || full review r8_covered NA-0705: stricter verdict from r8-full-review-2:382 without separate product-gap evidence; no new id: Classify cadence using local map on both sides of boundary.; oracle: Classify cadence using local map on both sides of boundary. || full review research_a R-IDEA-2050 (research-a-review-03:32): delivered; covered by MG-753 tests/r6/theory/cadence/cadence_checker_check.cpp:45 core.r6_theory_cadence_checker; tests/r6/theory/cadence/cadence_modes_check.cpp:28; tests/r6/theory/cadence/chord_labeller_check.cpp:25 || full review research_a R-IDEA-3160 (research-a-review-02:118): delivered; covered by MG-753 tests/r6/theory/cadence/cadence_checker_check.cpp:132 core.r6_theory_cadence_checker/modes/chord_labeller || full review research_a R-IDEA-5109 (research-a-review-06:85): delivered; covered by MG-753 tests/r6/theory/cadence/cadence_checker_check.cpp (core.r6_theory_cadence_checker: findings equal labels on 31 dev cadence passages); chord_labeller_check.cpp (62 spans); cadence modes test || full review research_a R-IDEA-32167 (research-a-review-09:52): delivered; covered by MG-753 tests/r6/theory/cadence/cadence_checker_check.cpp:1-9 (core.r6_theory_cadence_checker); cadence_modes_check.cpp; chord_labeller_check.cpp; tests/r6/seams/seam_contract_frozen.cmake:9 || [on MG-753] full review traces: r8_covered R-IDEA-44214 (covered claim, plant proof missing); r8_covered NA-0922; r8_covered NA-0937",
+        "Codex 11.7.185 closing-record correction: NA-0922 verdict partial (misaligned row)",
+        "Codex 11.7.185 closing-record correction: NA-0937 verdict partial (misaligned row)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -149560,7 +149602,7 @@
       "slug": "mg-2711-extends-mg-756-seam-metrics-frozen-before-any-boundary-aware",
       "spec_path": "specs/2711-mg-2711-extends-mg-756-seam-metrics-frozen-before-any-boundary-aware",
       "scope": "Rule-8 addition to the passed MG-756 (a change to a passed feature gets a new id). Class rule-8. Source R8-438; source units: CX015-0195; R-IDEA-31913; R-IDEA-7185. Start: owner-start",
-      "acceptance": "AC-1: AC1 local vs global key, authored vs unhumanised, per-part fill/pedal/rest context; AC2 boundary-aware modes are MG-760/766; AC3 onset-only quantisation with pre/1 snapping (MG-885) (residual after MG-756) | AC-2: Test asserts seam.density_step; named displayed location unverified. [covered RR10-0036] | AC-3: Require sourced interval and calibrated range behavior for each descriptor.; oracle: Require sourced interval and calibrated range behavior for each descriptor. [r8_covered NA-0726]",
+      "acceptance": "AC-1: AC1 local vs global key, authored vs unhumanised, per-part fill/pedal/rest context; AC2 boundary-aware modes are MG-760/766; AC3 onset-only quantisation with pre/1 snapping (MG-885) (residual after MG-756) | AC-2: Test asserts seam.density_step; named displayed location unverified. [covered RR10-0036] | AC-3: Require sourced interval and calibrated range behavior for each descriptor.; oracle: Require sourced interval and calibrated range behavior for each descriptor. [r8_covered NA-0726] | Duplicate umbrella ask; unknown and pooling tests cover specific limits but unspecified remainder lacks a pass condition. (full review NA-0858 on MG-756, Codex handoff-2 row realigned)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -149572,7 +149614,8 @@
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-438 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-756 (pass). Full review: partial (r8-full-review-2:175); acceptance narrowed to the residual; drafted: AC-1: show local key seam @ cli-lab-seam-table-output [extension]. Test backlog.r8_438.ac01 [fail: planted: MG-756 behaviour reverted to its passed state, so this ask fails] | AC-2: Section seams are measured (pitch jump, density and energy change at boundaries) and opt-in boundary-aware melody and tr. Test backlog.r8_438.ac02 [fail: planted: MG-756 behaviour reverted to its passed state, so this ask fails] | AC-3: Seam contract deviations: freeze hashes the measure's code and fixture reports, wider held-out guard, deviation-chain an. Test backlog.r8_438.ac03 [fail: planted: MG-756 behaviour reverted to its passed state, so this ask fails] Full review adds AC-2 from covered RR10-0036. Full review adds AC-3 from r8_covered NA-0726",
-        "[on MG-756] full review 2026-12-12: full review covered RR10-0036 (codex-handoff-2-review:191): partial; residual allocated as a new id: Test asserts seam.density_step; named displayed location unverified. || full review r8_covered NA-0725: stricter verdict from r8-full-review-2:383 without separate product-gap evidence; no new id: Inspect each original limitation separately and assert meaningful unknown/outcome.; oracle: Inspect each original limitation separately and assert meaningful unknown/outcome. || full review research_a R-IDEA-1013 (research-a-review-01:22): delivered; covered by MG-756 tests/core/CMakeLists.txt:223 core.r6_seam_metrics; tests/r6/seams/seam_metrics_check.cpp:22-23; tests/r6/seams/seam_contract_frozen.cmake:213 || full review research_a R-IDEA-3013 (research-a-review-03:111): delivered; covered by MG-756 tests/r6/seams/seam_metrics_check.cpp:1 core.r6_seam_metrics; tests/r6/seams/seam_contract_frozen.cmake:1 governance.r6_seam_contract_frozen; tests/cli/CMakeLists.txt:395 cli.r6_seam_metrics_in_analyze || full review research_a R-IDEA-5112 (research-a-review-06:88): delivered; covered by MG-756 tests/r6/seams/seam_metrics_check.cpp (core.r6_seam_metrics: contract worked example gives stated values); seam_contract_frozen.cmake (governance.r6_seam_contract_frozen); cli.r6_seam_metrics_in_analyze || full review research_a R-IDEA-32232 (research-a-review-09:95): delivered; covered by MG-756 tests/core/CMakeLists.txt:219 (seam metrics worked example, 24 songs); tests/r6/seams/seam_contract_frozen.cmake:9-16 (frozen hash, no engine references); tests/cli/CMakeLists.txt:392 || [on MG-756] full review traces: r8_covered NA-0858"
+        "[on MG-756] full review 2026-12-12: full review covered RR10-0036 (codex-handoff-2-review:191): partial; residual allocated as a new id: Test asserts seam.density_step; named displayed location unverified. || full review r8_covered NA-0725: stricter verdict from r8-full-review-2:383 without separate product-gap evidence; no new id: Inspect each original limitation separately and assert meaningful unknown/outcome.; oracle: Inspect each original limitation separately and assert meaningful unknown/outcome. || full review research_a R-IDEA-1013 (research-a-review-01:22): delivered; covered by MG-756 tests/core/CMakeLists.txt:223 core.r6_seam_metrics; tests/r6/seams/seam_metrics_check.cpp:22-23; tests/r6/seams/seam_contract_frozen.cmake:213 || full review research_a R-IDEA-3013 (research-a-review-03:111): delivered; covered by MG-756 tests/r6/seams/seam_metrics_check.cpp:1 core.r6_seam_metrics; tests/r6/seams/seam_contract_frozen.cmake:1 governance.r6_seam_contract_frozen; tests/cli/CMakeLists.txt:395 cli.r6_seam_metrics_in_analyze || full review research_a R-IDEA-5112 (research-a-review-06:88): delivered; covered by MG-756 tests/r6/seams/seam_metrics_check.cpp (core.r6_seam_metrics: contract worked example gives stated values); seam_contract_frozen.cmake (governance.r6_seam_contract_frozen); cli.r6_seam_metrics_in_analyze || full review research_a R-IDEA-32232 (research-a-review-09:95): delivered; covered by MG-756 tests/core/CMakeLists.txt:219 (seam metrics worked example, 24 songs); tests/r6/seams/seam_contract_frozen.cmake:9-16 (frozen hash, no engine references); tests/cli/CMakeLists.txt:392 || [on MG-756] full review traces: r8_covered NA-0858",
+        "Codex 11.7.185 closing-record correction: NA-0858 verdict partial (misaligned row)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -151255,7 +151298,7 @@
       "slug": "mg-2770-extends-mg-989-credential-store-and-transcript-cipher-on-lin",
       "spec_path": "specs/2770-mg-2770-extends-mg-989-credential-store-and-transcript-cipher-on-lin",
       "scope": "Rule-8 addition to the passed MG-989 (a change to a passed feature gets a new id). Class rule-8. Source R8-497; source units: CX015-0172; RR13-0010. Start: owner-start",
-      "acceptance": "AC-1: show same credential capability across host @ credential-status [extension]. Test backlog.r8_497.ac01 [fail: planted: MG-989 behaviour reverted to its passed state, so this ask fails] | AC-2: record keys linux secret service @ cli-studio-keys-output [extension]. Test backlog.r8_497.ac02 [fail: planted: MG-989 behaviour reverted to its passed state, so this ask fails]",
+      "acceptance": "AC-1: show same credential capability across host @ credential-status [extension]. Test backlog.r8_497.ac01 [fail: planted: MG-989 behaviour reverted to its passed state, so this ask fails] | AC-2: record keys linux secret service @ cli-studio-keys-output [extension]. Test backlog.r8_497.ac02 [fail: planted: MG-989 behaviour reverted to its passed state, so this ask fails] | Linux credential test and GUI path do not prove CLI cross-platform behavior or limitation. (full review NA-0635 on MG-989, Codex handoff-2 row realigned)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -151267,7 +151310,8 @@
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-497 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-989 (pass). Full review: AC-1 not_covered; AC-2 not_covered",
-        "[on MG-989] full review 2026-12-12: full review r8_covered NA-0478: stricter verdict from r8-full-review-2:364 without separate product-gap evidence; no new id: Check version dispatch and explicit migration/retention, no cross-backend misdecrypt.; oracle: Check version dispatch and explicit migration/retention, no cross-backend misdecrypt. || full review r8_covered NA-0537: stricter verdict from r8-full-review-2:371 without separate product-gap evidence; no new id: Check version dispatch and explicit migration/retention, no cross-backend misdecrypt.; oracle: Check version dispatch and explicit migration/retention, no cross-backend misdecrypt || [on MG-989] full review traces: covered RR09-0040 (covered claim, plant proof missing); covered RR26-0030 (covered claim, plant proof missing); r8_covered NA-0635"
+        "[on MG-989] full review 2026-12-12: full review r8_covered NA-0478: stricter verdict from r8-full-review-2:364 without separate product-gap evidence; no new id: Check version dispatch and explicit migration/retention, no cross-backend misdecrypt.; oracle: Check version dispatch and explicit migration/retention, no cross-backend misdecrypt. || full review r8_covered NA-0537: stricter verdict from r8-full-review-2:371 without separate product-gap evidence; no new id: Check version dispatch and explicit migration/retention, no cross-backend misdecrypt.; oracle: Check version dispatch and explicit migration/retention, no cross-backend misdecrypt || [on MG-989] full review traces: covered RR09-0040 (covered claim, plant proof missing); covered RR26-0030 (covered claim, plant proof missing); r8_covered NA-0635",
+        "Codex 11.7.185 closing-record correction: NA-0635 verdict partial (misaligned row)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -160864,13 +160908,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-12T18:05:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "full review c P-E-0024 (full-review-b:1153); backlog only, owner-start"
+        "full review c P-E-0024 (full-review-b:1153); backlog only, owner-start",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): option A: warn on tempo/key edits with locked tracks."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -169446,9 +169491,637 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3435",
+      "name": "Comparative benchmark direct-notes arm",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3435-benchmark-direct-notes-arm",
+      "spec_path": "specs/3435-mg-3435-benchmark-direct-notes-arm",
+      "scope": "src/evolution/comparative_benchmark.cpp arms",
+      "acceptance": "AC-1: the comparative benchmark lists a direct-notes arm in which the model writes notes, not an MGL plan. | AC-2: the arm runs offline on the dev fixtures with a mock model and is recorded in the run manifest; a test fails if the arm is missing",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:30:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ask RP-333 (specs/rp-240-* on research/paper)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3436",
+      "name": "Plan cell edit recompiles other cells byte-identically",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3436-plan-cell-edit-isolation",
+      "spec_path": "specs/3436-mg-3436-plan-cell-edit-isolation",
+      "scope": "src/mgl/compiler.cpp",
+      "acceptance": "AC-1: a test edits one plan cell and recompiles; the SMF outside the edited cell is byte-identical to the unedited compile, and a planted change outside the cell fails the test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:30:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ask RP-334 (specs/rp-240-*)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3437",
+      "name": "smf diff --target TRACK:BARS out-of-scope change count",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3437-smf-diff-target-scope",
+      "spec_path": "specs/3437-mg-3437-smf-diff-target-scope",
+      "scope": "src/cli smf diff",
+      "acceptance": "AC-1: smf diff --target TRACK:BARS reports the number of note changes outside the edited bars. | AC-2: 0 on a scoped edit fixture; greater than 0 on a planted out-of-scope change",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:30:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ask RP-335 (specs/rp-240-*)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3438",
+      "name": "MGL schema accepted by the provider schema checker",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3438-mgl-schema-provider-check",
+      "spec_path": "specs/3438-mg-3438-mgl-schema-provider-check",
+      "scope": "src/ai/provider/structured.cpp checkProviderSchema; docs/mgl/mgl-1.schema.json",
+      "acceptance": "AC-1: a core test calls checkProviderSchema on docs/mgl/mgl-1.schema.json and asserts the result. | AC-2: if the schema is refused, the schema or the checker is fixed so the shipped schema is accepted, with a planted unsupported keyword still refused",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:30:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ask RP-336 (manual reading, unverified)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3439",
+      "name": "Offline critic-guided vs random search with paired test",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3439-critic-vs-random-search-offline",
+      "spec_path": "specs/3439-mg-3439-critic-vs-random-search-offline",
+      "scope": "src/evolution search; experiment pipeline",
+      "acceptance": "AC-1: an offline run compares critic-guided and random search on the frozen dev song set with a paired significance test. | AC-2: the effect and its confidence interval are recorded on dev data; no paid run",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:30:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ask RP-338 (specs/rp-241-*)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3440",
+      "name": "Uncoordinated-roles offline arm",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3440-uncoordinated-roles-arm",
+      "spec_path": "specs/3440-mg-3440-uncoordinated-roles-arm",
+      "scope": "src/orchestration/parallel_roles.cpp arms",
+      "acceptance": "AC-1: an offline arm runs the role agents with no coordinating plan, at 0 USD with a mock model, on the dev fixtures. | AC-2: the arm is recorded in the run manifest; a test fails if the arm uses a coordinating plan",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:30:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ask RP-331 B (specs/rp-239-roles-vs-single-agent)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3441",
+      "name": "agent_slot refuses to reset an existing branch with unmerged commits",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3441-agent-slot-no-branch-reset",
+      "spec_path": "specs/3441-mg-3441-agent-slot-no-branch-reset",
+      "scope": "cmake/agent_slot.cmake; tests for it",
+      "acceptance": "AC-1: cmake/agent_slot.cmake with BRANCH naming an existing branch that has commits not on main refuses (non-zero exit, message naming the branch and the count) and leaves the branch and slot unchanged, unless an explicit flag (for example -DRESET_BRANCH=ON) is passed. | AC-2: an existing branch is checked out as-is when it is already contained in main or when the flag is given; a new branch is still created from main. | AC-3: a test plants a branch with one unmerged commit and fails if agent_slot moves it",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:31:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lesson 2026-12-12: agent_slot reset feat/mg-1248-1252-metrics a87843031 to main (restored from reflog); PM ask."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3442",
+      "name": "E04 memorisation screen against the motif excerpt, with a miss rate",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3442-e04-screen-motif-excerpt",
+      "spec_path": "specs/3442-mg-3442-e04-screen-motif-excerpt",
+      "scope": "scripts/experiments/e04/analysis.py and the studio screen command it calls",
+      "acceptance": "AC-1: the E04 analysis screens each planted song against the motif source excerpt, not the whole source song. | AC-2: on dev or planted data the screen scores vary with transform and level (not all 1.0), and the report states the miss rate with its denominator. | AC-3: recorded E04 results are not rewritten; the change is a new analysis version, and the report says which recorded entries it does not cover",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:32:27+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Research ask RP-372 (specs/rp-245-memorisation-copy-licence on research/paper): measurement defect; in the recorded E04 run all 670 planted copies score 1.0 (analysis.py:83). Priority above RP-333..338."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3443",
+      "name": "Residual on MG-609: observed OS contrast theme vs internal theme list",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-609"
+      ],
+      "slug": "mg-3443-residual-mg-609-os-contrast-theme",
+      "spec_path": "specs/3443-mg-3443-residual-mg-609-os-contrast-theme",
+      "scope": "full review NA-0602 (MG-609, passed)",
+      "acceptance": "AC-1: Internal theme list is distinct from observed Windows contrast theme. (full review NA-0602 on MG-609, Codex handoff-2 row realigned) -- covered by a test assertion that fails when the behaviour is planted out",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:35:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Codex 11.7.185 closing-record correction: NA-0602 verdict partial (misaligned row)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3444",
+      "name": "Research ledger schema check",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3444-research-ledger-schema-check",
+      "spec_path": "specs/3444-mg-3444-research-ledger-schema-check",
+      "scope": "tools/evidence or tools/ledger check; docs/lab/paper/ledger.json (read-only)",
+      "acceptance": "AC-1: a read-only check of docs/lab/paper/ledger.json validates schema fields, unique ids, parent links that resolve and statuses in {pending, in_progress, done, superseded}, per docs/lab/paper/rules/RP-723-ledger-schema.md. | AC-2: it passes on the current file and fails with a named reason on planted bad copies (duplicate id, dangling parent, unknown status, missing field); registered as a governance test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T18:05:05+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ask RP-723 E1 (specs/rp-723-ledger-hygiene on research/paper); tech debt (cleanup lane)",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): RP-723 A (separate research ledger with full Spec Kit; the file moves to .autonomy/research-ledger.json later; this check follows the move)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3445",
+      "name": "Lint for source: RP-NNN notes in research rules files",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3445-research-rules-source-note-lint",
+      "spec_path": "specs/3445-mg-3445-research-rules-source-note-lint",
+      "scope": "docs/lab/paper/rules/*.md check",
+      "acceptance": "AC-1: a check lints the source: RP-NNN note form in docs/lab/paper/rules files (form, and the RP id exists in docs/lab/paper/ledger.json). | AC-2: passes on main; fails on a planted rules file with a malformed or unknown source note",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T18:05:05+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ask RP-723 E2 / RP-591; tech debt (cleanup lane)",
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): RP-723 A (separate research ledger with full Spec Kit; the file moves to .autonomy/research-ledger.json later; this check follows the move)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3446",
+      "name": "Register-builder checks for the literature and screening registers",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3446-register-builder-literature-screening-checks",
+      "spec_path": "specs/3446-mg-3446-register-builder-literature-screening-checks",
+      "scope": "register builder (build_sources) checks and fields",
+      "acceptance": "AC-1: the register builder checks the fields and conventions of the literature and screening registers per docs/lab/paper/rules/RP-388-register-conventions.md (RP-388, RP-385). | AC-2: passes on the current registers; fails on planted rows with a missing field or broken convention, naming the row",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:55:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ask RP-723 E3 (RP-388, RP-385); tech debt (cleanup lane)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3447",
+      "name": "Wording-proposal check",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3447-wording-proposal-check",
+      "spec_path": "specs/3447-mg-3447-wording-proposal-check",
+      "scope": "research wording proposals check",
+      "acceptance": "AC-1: a check validates research wording proposals against their rules (as named in specs/rp-723-ledger-hygiene/status.md on research/paper). | AC-2: passes on current proposals; fails on a planted malformed proposal with a named reason",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:55:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ask RP-723 E4; tech debt (cleanup lane)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3448",
+      "name": "Tested holdout-pruned repository search helper",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3448-holdout-pruned-search-helper",
+      "spec_path": "specs/3448-mg-3448-holdout-pruned-search-helper",
+      "scope": "cmake or tools helper; tests",
+      "acceptance": "AC-1: one helper searches the repository (text or names) with every holdout path excluded by construction (out/r6-holdout, any folder named holdout, tests/fixtures/r6/holdout, the holdout prompt file), never by a pathspec that can silently match nothing. | AC-2: a test plants a matching line inside and outside a holdout-named folder and asserts the helper reports only the outside one and never opens the inside path; a test proves a search under a subfolder still returns its files (the ':(exclude,icase)*holdout*' empty-result trap)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T18:04:59+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): RP-711 A (lead adds a tested holdout-pruned search helper)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3449",
+      "name": "Ask the person to confirm they may send imported or third-party tracks",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3449-send-rights-prompt",
+      "spec_path": "specs/3449-mg-3449-send-rights-prompt",
+      "scope": "consent pipeline before provider send",
+      "acceptance": "AC-1: before imported or third-party material is sent to a provider, the person confirms they may send it; the confirmation is recorded with the request and is separate from send consent. | AC-2: refusing stops the send with no outbound connection; a mock-provider test fails if imported material is sent without the confirmation",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T18:04:59+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): RP-743 A (send prompt as a new MG id after the runs)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3450",
+      "name": "Flag personal details in the free-text brief before sending",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3450-brief-personal-data-flag",
+      "spec_path": "specs/3450-mg-3450-brief-personal-data-flag",
+      "scope": "consent pipeline payload review",
+      "acceptance": "AC-1: before a send, the free-text brief is scanned for personal details (names, health, places) and each finding is shown with a sanitise suggestion; the person can edit, keep or cancel. | AC-2: offline test fixtures with planted personal details are flagged and a clean brief is not; no detail is logged unredacted",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T18:04:59+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): RP-743 A (personal-data flag as a new MG id after the runs)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3451",
+      "name": "Independent chord labeller for the chord-only study ask",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3451-independent-chord-labeller",
+      "spec_path": "specs/3451-mg-3451-independent-chord-labeller",
+      "scope": "analysis (Qt-free core), separate from the product chord analysis",
+      "acceptance": "AC-1: a chord labeller independent of the product's harmony analysis (separate code path and rules) labels chords from notes for the study's chord-only kind. | AC-2: hand fixtures with known labels pass; a test shows it shares no labelling code with the product analysis; agreement with the product analysis is reported, not assumed",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T18:04:59+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): RP-701 B (adopt all ten asks; the chord-only kind needs an independent chord labeller)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3452",
+      "name": "real_validation connect uses the key ring like bench and aisong",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3452-connect-uses-key-ring",
+      "spec_path": "specs/3452-mg-3452-connect-uses-key-ring",
+      "scope": "real_validation connect",
+      "acceptance": "AC-1: real_validation connect without --preflight resolves the key through the key ring as bench and aisong do, instead of failing with keyfile.path_empty. | AC-2: a test with a mock key ring and no key file shows connect resolves the ring key; no key value is printed or logged; no network in the test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T18:04:59+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): RP-758 (key-ring bug fixed by the lead; both shells kept, Studio 2.0 primary)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3453",
+      "name": "citations.py drops the old docs/pdf fallback",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3453-citations-pdf-dir-fallback-removal",
+      "spec_path": "specs/3453-mg-3453-citations-pdf-dir-fallback-removal",
+      "scope": "scripts/experiments/citations.py:30",
+      "acceptance": "AC-1: DEFAULT_PDF_DIRS keeps only docs/lab/pdf. | AC-2: the MG-1116 citations tests pass; with docs/lab/pdf present the report is byte-identical before and after except pdf_dirs_searched loses docs/pdf; with --pdf-dir given the output is identical",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T18:26:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research cleanup lane D (docs/lab/research-review-audit/lane-d/engineering-asks.md on research/paper) LD-01 (RP-325); tech debt."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3454",
+      "name": "Owner validation guide points to the moved DAW page",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3454-owner-validation-daw-link",
+      "spec_path": "specs/3454-mg-3454-owner-validation-daw-link",
+      "scope": "docs/lab/owner/owner-validation.md:111",
+      "acceptance": "AC-1: the line names docs/lab/reference/guides/daw-compatibility.md, which exists on main; no other line of the file changes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T18:26:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research cleanup lane D (docs/lab/research-review-audit/lane-d/engineering-asks.md on research/paper) LD-03 (RP-288); cleanup."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3455",
+      "name": "Stale-reference scan of engineering docs and code comments",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3455-engineering-stale-reference-scan",
+      "spec_path": "specs/3455-mg-3455-engineering-stale-reference-scan",
+      "scope": "docs/lab/engineering (all files); comments in src, tools, tests, cmake",
+      "acceptance": "AC-1: a scan (paths not on main, commit ids that are not commits) of the scope produces a classification table with every hit marked fixed, noted, record or false positive. | AC-2: 0 unfixed run-instructions; dated records are left unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T18:26:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research cleanup lane D (docs/lab/research-review-audit/lane-d/engineering-asks.md on research/paper) LD-04 (RP-288); cleanup."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3456",
+      "name": "Offline song indexes in the results repository",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3456-offline-song-indexes",
+      "spec_path": "specs/3456-mg-3456-offline-song-indexes",
+      "scope": "MidiGenesis-out rc1/offline/<entry>/songs/index.csv",
+      "acceptance": "AC-1: one step writes path,sha256,bytes sorted by path for every .mid under the 12 offline entries listed in offline-song-index.md, with holdout paths pruned; no .mid moved or rewritten; committed in the results repository. | AC-2: 12 files, 33,325 rows; a second run gives identical bytes; every .mid has one row and every hash matches; run outside quiet windows",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T18:26:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research cleanup lane D (docs/lab/research-review-audit/lane-d/engineering-asks.md on research/paper) LD-06 (RP-708); matches research \u00a7175 gap 8."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3457",
+      "name": "Delete the RP-187 commit map",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3457-rp187-commit-map-removal",
+      "spec_path": "specs/3457-mg-3457-rp187-commit-map-removal",
+      "scope": "RP-187 commit map file",
+      "acceptance": "AC-1: the RP-187 commit map is deleted from main (git history only) after git grep shows no reader; any reference becomes a plain name marked (git history)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T18:26:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research cleanup lane D (docs/lab/research-review-audit/lane-d/engineering-asks.md on research/paper) LD-07: research no longer needs it; lead decides deletion."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3458",
+      "name": "Engineering doc reader of the RP-330 history record",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3458-rp330-history-reader-move",
+      "spec_path": "specs/3458-mg-3458-rp330-history-reader-move",
+      "scope": "the engineering doc named in LD-08",
+      "acceptance": "AC-1: when the RP-330 history record moves, the engineering doc that reads it points to the new path in the same commit; a link check passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T18:26:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research cleanup lane D (docs/lab/research-review-audit/lane-d/engineering-asks.md on research/paper) LD-08 (RP-330); do it with the history move."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-12T17:22:07+00:00",
+  "updated_utc": "2026-12-12T18:26:18+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -169634,13 +170307,13 @@
   "round8": {
     "baseline_revision": "ceb5804e46eb5aff1e2a21d32af81c0daaaf23b0",
     "baseline_count": 993,
-    "new_count": 2435,
+    "new_count": 2459,
     "baseline_records_sha256": "2326fe64d55ce8f862c2b0c7209749c4a9219c7f43cad62dc9bdeaffdc4041a9",
     "plan": "docs/lab/engineering/rounds/round8/round8-plan.md",
     "historical_plan": "docs/lab/engineering/autocreator.md",
     "append_manifest": "docs/lab/engineering/rounds/round8/ledger-append.json",
     "owner_plan": "docs/lab/engineering/rounds/round8/round8-master-plan.md",
-    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 2435 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
+    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 2453 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
     "first_id": "MG-1000",
     "reserved_ids": "MG-994..MG-999"
   }
