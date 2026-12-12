@@ -365,6 +365,10 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
     pickups.role = TrackRole::Other;
     pickups.program = 0;
     for (const auto& [si, w] : transitionWindows(c.timeMap, req.sections)) {
+        if (!req.transitions) {  // MG-1418: transitions off, nothing generated or replaced
+            rep.notes.push_back("section " + req.sections[si].label + ": " + w.kind + " left out (transitions off)");
+            continue;
+        }
         const auto& prev = req.sections[si - 1];
         if (auto e = stop()) return *e;
         gen::TransitionSpec ts{w.kind, c.sections[si].startBar, 4};
@@ -441,7 +445,8 @@ std::vector<analysis::Finding> diagnoseArrangement(const Composition& song, cons
         if (same) out.push_back(finding("arrangement.repeat_only", "an arrangement", "the source repeated", "every track equals the plain repetition of the source",
                                         analysis::songLocation(song)));
     }
-    const auto windows = transitionWindows(tm, req.sections);
+    // MG-1418: with transitions off no join is a transition window.
+    const auto windows = req.transitions ? transitionWindows(tm, req.sections) : decltype(transitionWindows(tm, req.sections)){};
     auto inWindow = [&](Tick t) {
         for (const auto& [i, w] : windows)
             if (t >= w.start && t < w.end) return true;

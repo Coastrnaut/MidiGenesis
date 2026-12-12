@@ -62,3 +62,11 @@ target_link_libraries(album_undeclared_links_check PRIVATE mg_core)
 mg_apply_flags(album_undeclared_links_check)
 add_test(NAME core.album_links_undeclared COMMAND mg_core_tests album_undeclared_links_check)
 set_tests_properties(core.album_links_undeclared PROPERTIES PASS_REGULAR_EXPRESSION "album_undeclared_links_check: OK" TIMEOUT 300)
+
+# MG-1418: the optional `intended` mark of a relation-plan pair: round trip, unmarked plans keep their keys and bytes,
+# non-boolean marks refused, no validation change. Written and compiled; run in the owner's final test run.
+mg_test_program(mg_core_tests relation_plan_intended_check "${PROJECT_SOURCE_DIR}/tests/album/checks/relation_plan_intended_check.cpp")
+target_link_libraries(relation_plan_intended_check PRIVATE mg_core)
+mg_apply_flags(relation_plan_intended_check)
+add_test(NAME core.album_relation_plan_intended COMMAND mg_core_tests relation_plan_intended_check)
+set_tests_properties(core.album_relation_plan_intended PROPERTIES PASS_REGULAR_EXPRESSION "relation_plan_intended_check: OK" TIMEOUT 300)
