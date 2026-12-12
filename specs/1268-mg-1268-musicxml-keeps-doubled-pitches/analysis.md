@@ -23,3 +23,7 @@
 **Metrics**: 6 FR, 3 SC, 6 tasks, coverage 100%, ambiguities 0, duplications 0, critical 0 (1 HIGH fixed).
 
 **Next Actions**: proceed to /speckit-implement.
+
+## Re-check 2026-12-12
+
+After the T002 fix: 0 CRITICAL, 0 HIGH, 0 MEDIUM; coverage 100%. Proceed to /speckit-implement.
