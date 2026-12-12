@@ -145,7 +145,7 @@ CellResult runCell(const CellSpec& spec) {
     std::vector<std::string> args = spec.args;
     args.insert(args.end(), {"--cell-id", spec.cellId, "--arm", spec.arm});
     // MG-1151: the child is recorded (PID file first, then the cell log and the operator log) before it runs its own
-    // code on Windows, right after it starts on POSIX (BoundedOptions::onStarted).
+    // code (BoundedOptions::onStarted).
     opt.onStarted = [&](long long pid, const std::string& start) {
         recordChild(spec.record, pid, start, spec.cellId);
         r.childPid = pid;

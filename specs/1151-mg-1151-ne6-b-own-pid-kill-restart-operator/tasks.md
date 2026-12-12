@@ -92,6 +92,11 @@ targeted tests at the end of each story; one commit per task group.
 - T002: MG-1134 has no spec folder, so q-fields.txt uses the defaults `q_count_gen`, `q_count_pplus` and
   `q_pass_count` after `Q1`..`Q11` and `Q`. sha256 5e1ce2fe5da261e871cf6b54e49b6924a2fb3a6548e6ae0735ebae9f8c7b5d95,
   pinned in ne6_test.cpp.
+- T023 (2026-12-12, replaces the T007 note below): Linux forks a child that waits for one byte on a gate pipe before its
+  exec (fork, because posix_spawn would hold the parent until the exec); macOS uses POSIX_SPAWN_START_SUSPENDED and
+  SIGCONT. On Linux a program that cannot be executed is still reported through `onStarted`, then as StartFailed.
+  Written, not run and not compiled for either system: only the Linux and macOS CI can prove it. Windows code is
+  unchanged.
 - T007 (POSIX): posix_spawn offers no suspended start, so `onStarted` runs right after `posix_spawnp` returns, and the
   child may already be running. The "before any of its own code" ordering holds on Windows only, where the child
   starts suspended and is resumed after the callback. The header comment says so. Linux and macOS are built by CI,
@@ -132,4 +137,4 @@ targeted tests at the end of each story; one commit per task group.
 
 ## Phase 7: Convergence
 
-- [ ] T023 Make POSIX `BoundedOptions::onStarted` run before the child runs any of its own code (a start gate: the child blocks on a pipe the parent closes after the callback, or POSIX_SPAWN_START_SUSPENDED on macOS) in src/platform/platform_posix.cpp, and build and run `core.platform_*` on the Linux and macOS CI, per contracts/ne6-restart.md platform seam and FR-001 (partial)
+- [ ] T023 Make POSIX `BoundedOptions::onStarted` run before the child runs any of its own code (a start gate: the child blocks on a pipe the parent closes after the callback, or POSIX_SPAWN_START_SUSPENDED on macOS) in src/platform/platform_posix.cpp, and build and run `core.platform_*` on the Linux and macOS CI, per contracts/ne6-restart.md platform seam and FR-001 (partial). Code written, not run; run deferred to the final test run and the Linux and macOS CI
