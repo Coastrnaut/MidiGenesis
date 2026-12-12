@@ -1826,7 +1826,10 @@ Beyond the threats above (full list of the earlier limitations in technical repo
     ledger books an answer that was cut off at the length limit before any text as free, although the provider bills
     it. Over the evidence lines, 39 such answers and two requests booked at their
     maximum cost explain the whole difference of 1.752356 USD between share and key ledger (rulings §20.5). For the
-    other lines the rest has not been itemised. Key 1 differs by 0.000454 USD. The wire total is the record. This is a different measure from the gap in Section
+    other lines the rest has not been itemised. Key 1 differs by 0.000454 USD. The wire total is the record, but not an
+    independent check: at the frozen commit a failed write to the request log, the checkpoint or the spend file goes
+    unnoticed, so a line could be missing, although nothing found suggests it. The records alone do not prove that
+    the spending limits held (rulings §225). This is a different measure from the gap in Section
     8.3, item 23 (rulings §183).
     (k) E50 meets its criterion and its falsifier at once, because the registration did not say which one governs,
     and its measure is narrower than registered (Section 6.2, Slot E).
