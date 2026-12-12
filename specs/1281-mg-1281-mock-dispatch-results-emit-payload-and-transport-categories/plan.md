@@ -4,8 +4,8 @@
 
 ## Summary
 
-The studio's single dispatch point (`dispatchProvider`) wraps the mock or replay provider in a small receive recorder,
-derives `payload_categories` from the request the provider received, compares it with the caller's declared categories
+The studio's single dispatch point (`dispatchProvider`) reads the request object it passes to the mock or
+replay provider's `send` (by reference, so the provider receives that very object), derives `payload_categories` from it, compares it with the caller's declared categories
 and writes the result keys into the `mg.studio.provider_run` manifest. Offline manifests get the two transport counters.
 Two pure helpers (category list, category report) are exported so planted requests can be tested without a workspace.
 
@@ -33,7 +33,7 @@ Post-design: unchanged.
 
 ```text
 src/cli/studio/studio_provider.h     # payloadCategories(), categoryReport(), declared parameter
-src/cli/studio/studio_provider.cpp   # receive recorder, manifest keys
+src/cli/studio/studio_provider.cpp   # categories from the sent request, manifest keys
 src/cli/studio/studio_song.cpp       # declares system, user_text, assistant_text
 tests/cli/studio/provider/studio_provider_check.cpp, provider.cmake   # mode categories
 ```

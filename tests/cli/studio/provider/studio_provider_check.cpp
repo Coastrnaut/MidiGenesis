@@ -4,7 +4,7 @@
 //   r6_studio_provider_check select       <fixtures dir> <scratch dir>   core.r6_studio_provider_select
 //   r6_studio_provider_check consent_flag <fixtures dir> <scratch dir>   core.r6_studio_consent_flag
 //   r6_studio_provider_check no_fallback  <fixtures dir> <scratch dir>   core.r6_studio_no_fallback
-//   r6_studio_provider_check categories   <fixtures dir> <scratch dir>   core.r6_studio_mock_categories (MG-1281)
+//   ... categories   <fixtures dir> <scratch dir>   the mock categories test of MG-1281 (provider.cmake)
 // Prints "r6_studio_provider_check: OK <mode>" on success.
 #include "mg_test_main.h"
 
@@ -44,13 +44,15 @@ struct RunOut {
 };
 
 // One in-memory workspace per project name (created on first open).
+constexpr const char* kProgram = "r6_studio_provider_check";
+
 struct Projects {
     std::map<std::string, std::shared_ptr<mg::ws::MemoryWorkspaceStore>> stores;
 };
 
 st::Host testHost(const std::shared_ptr<Projects>& projects) {
     st::Host h;
-    h.program = "r6_studio_provider_check";
+    h.program = kProgram;
     h.openProject = [projects](const std::string& dir, bool, bool) -> mg::Result<st::ProjectAccess> {
         auto& s = projects->stores[dir];
         if (!s) {
@@ -242,7 +244,7 @@ int modeSelect(const fs::path& fx, const fs::path& work) {
     none.program = "no-store";
     auto np = runStudio({"studio", "provider", "send", "--input", (fx / "ok.mock.json").generic_string(), "--prompt", "x"}, none);
     CHECK_MSG(np.code == 7 || np.code == 2, describe(np));
-    std::printf("r6_studio_provider_check: OK select\n");
+    std::printf("%s: OK select\n", kProgram);
     return 0;
 }
 
@@ -301,7 +303,7 @@ int modeConsentFlag(const fs::path& fx, const fs::path&) {
     auto sent = runStudio({"studio", "provider", "send", "--project", "c1", "--prompt", "hi", "--provider", mock}, host);
     CHECK_MSG(sent.code == 0 && sent.result()["provider_calls"].asInt() == 1, describe(sent));
     CHECK(consentCount(host, "c1") == 2);
-    std::printf("r6_studio_provider_check: OK consent_flag\n");
+    std::printf("%s: OK consent_flag\n", kProgram);
     return 0;
 }
 
@@ -391,7 +393,7 @@ int modeNoFallback(const fs::path& fx, const fs::path& work) {
                             host);
     CHECK_MSG(exists.code == 7 && exists.errCode() == "studio.output.exists", describe(exists));
     CHECK(attemptCount(host, "f1") == expectedAttempts);
-    std::printf("r6_studio_provider_check: OK no_fallback\n");
+    std::printf("%s: OK no_fallback\n", kProgram);
     return 0;
 }
 
@@ -492,7 +494,7 @@ int modeCategories(const fs::path& fx, const fs::path& work) {
               describe(off));
     CHECK(consentCount(host, "c1") == consentsBefore && attemptCount(host, "c1") == attemptsBefore);
 
-    std::printf("r6_studio_provider_check: OK categories\n");
+    std::printf("%s: OK categories\n", kProgram);
     return 0;
 }
 

@@ -326,25 +326,6 @@ Result<ResolvedProvider> resolveProvider(const std::string& spec) {
 
 namespace {
 
-// MG-1281: records the request the wrapped provider receives at send, so payload categories come from what was sent.
-class ReceiveRecorder final : public ai::ModelProvider {
-public:
-    explicit ReceiveRecorder(ai::ModelProvider& inner) : inner_(inner) {}
-    std::string name() const override { return inner_.name(); }
-    bool isMock() const override { return inner_.isMock(); }
-    ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
-    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
-        received = req;
-        return inner_.send(req);
-    }
-    void cancel() override { inner_.cancel(); }
-    void resetCancel() override { inner_.resetCancel(); }
-    std::optional<ai::StructuredRequest> received;
-
-private:
-    ai::ModelProvider& inner_;
-};
-
 Json categoryEntry(const char* category, const std::string& text) {
     Json e = Json::object();
     e["category"] = category;
@@ -452,13 +433,11 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
         return fail("budget_refused", d.error().code, d.error().message + "; nothing was sent");
     }
     // 3. exactly one call: never retried, resent or sent to another provider
-    ReceiveRecorder recorder(*p.provider);
-    const ai::StructuredResponse r = recorder.send(req);
+    // MG-1281: the payload categories are read from `req`, the very object passed to the provider's send below.
+    m["payload_categories"] = payloadCategories(req);
+    categoryReport(m);
+    const ai::StructuredResponse r = p.provider->send(req);
     m["provider_calls"] = 1;
-    if (recorder.received) {
-        m["payload_categories"] = payloadCategories(*recorder.received);
-        categoryReport(m);
-    }
     const bool replayRefused = !r.ok && startsWith(r.failure.code, "replay.");
     const bool uncertain = !r.ok && r.failure.code == "mock.uncertain_delivery";
     m["delivery"] = r.ok ? "delivered" : uncertain ? "uncertain" : replayRefused ? "not_sent" : "failed";

@@ -1,9 +1,11 @@
 # Research: MG-1281
 
 ## R1 Where to derive the categories
-- Decision: a receive recorder (a ModelProvider decorator) around the provider inside dispatchProvider records the
-  request at `send`; categories come from that recorded request.
-- Rationale: AC-2 asks for categories from what the mock receives; the decorator sees exactly the object passed on.
+- Decision: dispatchProvider reads the categories from `req`, the object it passes by reference to
+  `p.provider->send(req)`, so they describe exactly what the provider receives.
+- Rationale: AC-2 asks for categories from what the mock receives. A decorator around the provider was tried first and
+  dropped: `governance.r6_cli_parity` requires the studio CLI to call `provider->send(` directly (lead decision, build
+  s3g-b3 governance run).
 - Alternative: derive from the caller's request before dispatch (same bytes today, but not "received").
 
 ## R2 Category set
