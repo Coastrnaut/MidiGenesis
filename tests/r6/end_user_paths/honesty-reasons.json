@@ -75,6 +75,8 @@
         "repro_manifest_test.cmake",
         "core_only_test.cmake",
         "oracle_warnings_test.cmake",
+        "core_warnings_fatal_test.cmake",
+        "note_identity_receipts.cmake",
         "incremental_graph_test.cmake",
         "option_split_fp_test.cmake",
         "tiers_test.cmake",

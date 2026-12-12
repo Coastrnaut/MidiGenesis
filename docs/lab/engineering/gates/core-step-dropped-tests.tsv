@@ -9,6 +9,7 @@ build.autogen_guard	same test, same sources, runs in test-release	yes
 build.ci_signal_policy	same test, same sources, runs in test-release	yes
 build.compiler_cache	same test, same sources, runs in test-release	yes
 build.core_only	same test, same sources, runs in test-release	yes
+build.core_warnings_fatal	same test, same sources, runs in test-release	yes
 build.incremental_graph	same test, same sources, runs in test-release	yes
 build.option_split_fp	same test, same sources, runs in test-release	yes
 build.oracle_warnings	same test, same sources, runs in test-release	yes
