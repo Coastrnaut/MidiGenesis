@@ -50,3 +50,14 @@ the correct value comes from, and what to do. `litlint-links.tsv` lists the verd
 
 Remains: apply the fixes; whoever read the 56 works without a version must state the edition; add the citation-tool flags
 (tool work is with RP-285); confirm one Zenodo author and year, one Zenodo date and one name order.
+
+## RP-385: own experiments in the literature register
+
+One entry: "paper X7 (repository experiment, not literature)", a contrary entry of C14-R1. It reaches five generated files
+from `C14.json` and is counted as one of 715 works and one of 540 contrary entries.
+
+Proposed: move it to a separate `internal_evidence` list of C14-R1, make the two generators skip that list, and regenerate.
+The counts become 714 works and 539 contrary entries. Any text that gives 715 or 540 changes with it. C14-R1 keeps the
+result as its own evidence, with the same wording.
+
+Remains: apply it.
