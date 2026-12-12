@@ -12,6 +12,16 @@ Ledger acceptance (verbatim):
 - AC-1: An experiment arm has several roles realise tracks concurrently from one MGL plan, scored per track and with the MG-745 merge check, against an arm where one role writes all tracks. [pass: offline mock-provider run on a synthetic plan gives per-track scores and a merge-check result for both arms / fail: concurrent arm that skips the merge check]
 - AC-2: Planned and checked offline on synthetic fixtures; no paid run without owner approval. [pass: offline dry plan / fail: arm that contacts a provider]
 
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: Which role realises each track in the concurrent arm? → A: Bass-named tracks `bass_specialist`, Lead/Melody-named tracks `melody_specialist`, percussion-channel tracks `rhythm_specialist`, every other track `orchestrator`; the single arm uses `lead_composer`. No concurrent role is a harmony role, because the plan fixes the chords (so the MG-1237 context check does not hold back tracks that only realise the plan).
+- Q: What does a track score contain? → A: Notes count and chord-tone time share (MG-742 per-track chord fit, 0 when not scored); percussion tracks report notes only. FR-005.
+- Q: What is the merge check compared against? → A: The common base (the compiled plan with empty tracks): findings of the arm's song absent from the base (MG-745 semanticFindings). FR-005.
+- Q: Does a non-mock provider ever get used, even for a dry plan? → A: Never: both modes refuse it first with `orch.realise.not_offline` (AC-2); a paid arm needs a separate owner-approved protocol. FR-002.
+- Q: Where does the experiment run from? → A: A Qt-free library function in the product core, exercised by CTest on a committed synthetic plan; no CLI command in this feature (offline arm only).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Compare concurrent roles with one role on the same plan (Priority: P1)
