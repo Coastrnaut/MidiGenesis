@@ -14,4 +14,6 @@
 
 Window: the button "Prepare it on the current song" (`developReapply`) is visible only while the part is out of date, the
 project is writable and the call succeeds. Choosing it repeats the call on the current version. History text after Accept:
-`Add bass and drums (made on <version>, placed on <version>)`.
+`Add bass and drums (made on version <number>, placed on version <number>)`, at most 80 characters.
+
+Reasons name tracks by name and the form as "sections": `chords bars 3; sections bars 5; track "Lead" bars 2`.

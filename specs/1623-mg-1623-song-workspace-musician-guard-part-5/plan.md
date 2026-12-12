@@ -8,7 +8,8 @@
 
 A small Qt-free unit in the workspace module (`stale_edit.h/.cpp`) turns the MG-1238 context findings into the harmony
 findings of a part's bars and one warning sentence. Three studio windows append that sentence to the refusal they already
-show: the Develop idea panel, the composer session (running and restored) and the register planner. Nothing is committed.
+show: the Develop idea panel, the composer session (running and restored) and the register planner. The approval inbox adds
+it to its out-of-date items and to their refusal. Nothing is committed.
 
 ## Technical Context
 
@@ -43,6 +44,8 @@ src/workspace/stale_edit.cpp                 new
 src/gui/develop_idea_panel.cpp               both stale branches of acceptProposal
 src/gui/composer_session.h/.cpp              keeps the song the session was prepared on; approveRow, approveRestored
 src/gui/register_planner_dialog.cpp          applyProposal
+include/midigenesis/orchestration/approval_inbox.h, src/orchestration/approval_inbox.cpp   item text and refused approval
+tests/core_standalone/approval_inbox_check.cpp   harmony case
 tests/workspace/stale_edit/stale_harmony_check.cpp   new core check
 tests/workspace/CMakeLists.txt               registers it
 tests/gui/test_develop_idea_task_path.cpp    harmony case

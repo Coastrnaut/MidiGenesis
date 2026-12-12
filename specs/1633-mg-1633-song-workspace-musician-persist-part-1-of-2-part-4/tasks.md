@@ -32,6 +32,11 @@
 - [X] T007 [US2] Add the slot `noOfferWhenOverlapping` to tests/gui/test_develop_idea_task_path.cpp: chord in the bars, hook
   note, own bass track, offer withdrawn by a later edit
 
+- [ ] T010 [US1] Use version numbers in the history text and the report (`StudioDocument::HistoryEntry` gives the number), and
+  adapt `staleEditPreparedAgain` (FR-004, FR-006)
+- [ ] T011 [US2] Name tracks and sections as the studio shows them in the reasons of `prepareReapplication`, with checks in
+  tests/workspace/stale_edit/stale_reapply_check.cpp (FR-007)
+
 ## Phase 5: Polish
 
 - [X] T008 Compile the touched targets, warnings as errors

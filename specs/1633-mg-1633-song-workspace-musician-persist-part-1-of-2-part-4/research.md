@@ -17,5 +17,7 @@
 - Rationale: a clash the person already had in the part they chose is not a result of moving it.
 
 ## R4 Version names in the history
-- Decision: the label names the revision ids of the workspace, or the version tokens without a workspace.
-- Rationale: the history list shows the same ids; the stored record keeps its format.
+- Decision: the label gives version numbers, "made on version 12, placed on version 14"; without a workspace the number of
+  the song's own change counter.
+- Rationale: the history list shows the same numbers and cuts a label after 80 characters; two revision ids of 40
+  characters do not fit. The stored record keeps its format.

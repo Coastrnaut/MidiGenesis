@@ -88,11 +88,13 @@ through an edit that has nothing to do with it.
 - **FR-003**: Choosing the offer MUST only stage a new proposal on the current version. It MUST hold the current song with
   the part's notes placed unchanged (start, length, pitch, velocity).
 - **FR-004**: The staged proposal MUST come with a report: the tracks and bars, the number of notes added and removed, the
-  version it was made on, the version it is placed on, and that nothing changes until it is accepted.
+  version it was made on, the version it is placed on (by number), and that nothing changes until it is accepted.
 - **FR-005**: The staged proposal MUST be accepted only by the person's Accept, through the same version and lock checks as
   any other proposal.
-- **FR-006**: The added version MUST name both versions in its history text.
-- **FR-007**: When there is no offer, the existing way on (make a new proposal) MUST stay as it is.
+- **FR-006**: The added version MUST name both versions by their version number in its history text, and both numbers MUST
+  be visible in the history list, which shows the first 80 characters.
+- **FR-007**: When there is no offer, the existing way on (make a new proposal) MUST stay as it is. A reason given to the
+  person MUST use the names shown in the studio: a track by its name, the form as "sections".
 - **FR-008**: The offer MUST be reachable by keyboard and have an accessible name equal to its visible text.
 - **FR-009**: No stored format, error code or existing version may change.
 

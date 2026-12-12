@@ -33,7 +33,7 @@
 
 Each item was read against spec.md, plan.md and the contracts.
 
-- CHK001: Met: four paths are listed; the workbench, text editor and candidate promotion are named with the reason.
+- CHK001: Met: five paths are listed; the workbench, text editor and candidate promotion are named with the reason.
 - CHK002: Met: chords or key, every changed bar, counted from 1.
 - CHK003: Met: the existing refusal, no guess.
 - CHK004: Met: declared bars, else first to last changed bar.

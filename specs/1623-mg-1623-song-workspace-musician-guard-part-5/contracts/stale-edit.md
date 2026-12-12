@@ -13,3 +13,6 @@ Namespace `mg::ws`; pure, Qt-free, no service access.
   `changedRange(base, prepared)`; "" when no note differs.
 
 Studio: the sentence follows the existing refusal text after one space. The existing text is never changed.
+
+Approval inbox: `InboxItem::harmony` holds the sentence for an out-of-date candidate ("" otherwise, or when a version cannot
+be read); `InboxItem::text()` ends with it, and a refused approval (`ws.service.stale`, code unchanged) adds it to its message.

@@ -62,6 +62,8 @@ A musician approves a change of a composer session, or applies a register layout
 2. **Given** a composer session restored from disk, **When** the same happens, **Then** the same warning is given.
 3. **Given** an open register planner with a proposal, **When** a chord changed and the person applies it, **Then** nothing
    is applied and the message names the changed bars.
+4. **Given** a candidate waiting in the Approvals tab, **When** a chord in its bars changed and the person approves it,
+   **Then** nothing is applied, and both the item and the refusal name the changed bars.
 
 ### Edge Cases
 
@@ -84,7 +86,8 @@ A musician approves a change of a composer session, or applies a register layout
 - **FR-004**: The warning MUST NOT commit, store or change anything, and MUST NOT weaken the existing refusal of an
   out-of-date part: its code and the stored format stay as they are.
 - **FR-005**: The warning MUST appear when accepting a Develop idea proposal, approving a composer session change (running
-  or restored) and applying a register layout.
+  or restored), applying a register layout and approving a candidate in the Approvals tab (there the waiting item names
+  the bars too).
 - **FR-006**: The comparison MUST use the same rules for "changed" as the existing proposal context check.
 - **FR-007**: The warning MUST be part of the status text that keyboard and screen reader users already reach.
 
@@ -101,8 +104,8 @@ A musician approves a change of a composer session, or applies a register layout
 - **SC-001**: In every scenario above the number of stored versions after the refusal equals the number before it.
 - **SC-002**: The named bars equal the changed bars inside the part in all planted cases: 0 missing, 0 extra.
 - **SC-003**: 0 harmony warnings when no chord or key in the part's bars differs.
-- **SC-004**: 4 of 4 approval paths of FR-005 give the warning (Develop idea, running session, restored session, register
-  planner).
+- **SC-004**: 5 of 5 approval paths of FR-005 give the warning (Develop idea, running session, restored session, register
+  planner, Approvals tab).
 
 ## Assumptions
 
