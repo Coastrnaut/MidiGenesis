@@ -13,11 +13,11 @@ compiled, not run; test tasks end at "compiles", and T013 is the run in the owne
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the lane files exist and nothing else is touched: `include/midigenesis/composer/album_metrics.h`, `src/composer/album_metrics.cpp`, `tests/album/checks/`, `tests/composer.cmake`
+- [X] T001 Confirm the lane files exist and nothing else is touched: `include/midigenesis/composer/album_metrics.h`, `src/composer/album_metrics.cpp`, `tests/album/checks/`, `tests/composer.cmake`
 
 ## Phase 2: Foundational
 
-- [ ] T002 Declare `LinkFigure` (`intervals`: 5 integers; `tracks`: album track ids, album order, each once) and `AlbumLinks` (`status` `measured` | `not_applicable`; `reason`; `figureNotes` = 6; `declared`; `undeclared`; `pairs` "unordered pairs sharing at least one undeclared figure; earlier song first; album order"; `figures` "up to 8 ... most songs first, then intervals ascending"; `notMeasured`; `note`) plus `albumLinks()` and `albumLinksToJson()` in `include/midigenesis/composer/album_metrics.h`, with the contract comment
+- [X] T002 Declare `LinkFigure` (`intervals`: 5 integers; `tracks`: album track ids, album order, each once) and `AlbumLinks` (`status` `measured` | `not_applicable`; `reason`; `figureNotes` = 6; `declared`; `undeclared`; `pairs` "unordered pairs sharing at least one undeclared figure; earlier song first; album order"; `figures` "up to 8 ... most songs first, then intervals ascending"; `notMeasured`; `note`) plus `albumLinks()` and `albumLinksToJson()` in `include/midigenesis/composer/album_metrics.h`, with the contract comment
 
 ## Phase 3: User Story 1 - See links the bible does not declare (P1) MVP
 
@@ -25,13 +25,13 @@ compiled, not run; test tasks end at "compiles", and T013 is the run in the owne
 
 **Independent Test**: `core.album_links_undeclared` scenarios 1-4 and 6 of quickstart.md (written, not run).
 
-- [ ] T003 [US1] Implement figure collection in `src/composer/album_metrics.cpp`: for each produced song, every six consecutive notes of each `searchLines()` line give a five-interval key; skip keys whose intervals are all 0 (FR-002); a set of song indexes per key (a figure repeated in one song counts once)
-- [ ] T004 [US1] Implement the declared rule in `src/composer/album_metrics.cpp`: forms of every searchable declared motif (`formsOf`); a key is declared when a form's intervals contain it contiguously or it contains a whole form (FR-003)
-- [ ] T005 [US1] Implement counts in `src/composer/album_metrics.cpp`: `declared` = searchable declared motifs with hits (`findMotif`) in 2 or more songs; `undeclared` = undeclared keys in 2 or more songs; `pairs` from those keys (each unordered pair once, earlier song first, album order); `figures` first 8 by songs descending then intervals ascending (FR-004, FR-005)
-- [ ] T006 [US1] Implement status, refusals and `notMeasured` in `src/composer/album_metrics.cpp`: `ws.album.metrics` when `scores.size() != a.tracks.size()`, `ws.album.bible` when a motif does not resolve, `not_applicable` with a reason when fewer than 2 songs have a version (FR-006, FR-010)
-- [ ] T007 [US1] Implement `albumLinksToJson()` in `src/composer/album_metrics.cpp` with the contract keys (`status`, `reason`, `figure_notes`, `declared`, `undeclared`, `pairs`, `figures`, `not_measured`, `note`; serialized sorted by the project `Json`)
-- [ ] T008 [P] [US1] Write `tests/album/checks/album_links_check.cpp`: constructed albums for quickstart scenarios 1-6 (shared figure at two transpositions, the same figure declared, no shared figure, six repeated notes, one produced song, the planted declared-only measurement that must read 0 and be rejected); an album with more than 8 shared undeclared figures whose `undeclared` count exceeds the 8 listed (SC-005); two calls on the same album give identical JSON bytes (FR-009); prints `album_links_check: OK`
-- [ ] T009 [US1] Register `album_links_check` (mg_core_tests, linked to mg_core, `mg_apply_flags`) and CTest `core.album_links_undeclared` (PASS_REGULAR_EXPRESSION `album_links_check: OK`, TIMEOUT 300) in `tests/composer.cmake`; build the core and full trees: compiles (written, not run)
+- [X] T003 [US1] Implement figure collection in `src/composer/album_metrics.cpp`: for each produced song, every six consecutive notes of each `searchLines()` line give a five-interval key; skip keys whose intervals are all 0 (FR-002); a set of song indexes per key (a figure repeated in one song counts once)
+- [X] T004 [US1] Implement the declared rule in `src/composer/album_metrics.cpp`: forms of every searchable declared motif (`formsOf`); a key is declared when a form's intervals contain it contiguously or it contains a whole form (FR-003)
+- [X] T005 [US1] Implement counts in `src/composer/album_metrics.cpp`: `declared` = searchable declared motifs with hits (`findMotif`) in 2 or more songs; `undeclared` = undeclared keys in 2 or more songs; `pairs` from those keys (each unordered pair once, earlier song first, album order); `figures` first 8 by songs descending then intervals ascending (FR-004, FR-005)
+- [X] T006 [US1] Implement status, refusals and `notMeasured` in `src/composer/album_metrics.cpp`: `ws.album.metrics` when `scores.size() != a.tracks.size()`, `ws.album.bible` when a motif does not resolve, `not_applicable` with a reason when fewer than 2 songs have a version (FR-006, FR-010)
+- [X] T007 [US1] Implement `albumLinksToJson()` in `src/composer/album_metrics.cpp` with the contract keys (`status`, `reason`, `figure_notes`, `declared`, `undeclared`, `pairs`, `figures`, `not_measured`, `note`; serialized sorted by the project `Json`)
+- [X] T008 [P] [US1] Write `tests/album/checks/album_links_check.cpp`: constructed albums for quickstart scenarios 1-6 (shared figure at two transpositions, the same figure declared, no shared figure, six repeated notes, one produced song, the planted declared-only measurement that must read 0 and be rejected); an album with more than 8 shared undeclared figures whose `undeclared` count exceeds the 8 listed (SC-005); two calls on the same album give identical JSON bytes (FR-009); prints `album_links_check: OK`
+- [X] T009 [US1] Register `album_links_check` (mg_core_tests, linked to mg_core, `mg_apply_flags`) and CTest `core.album_links_undeclared` (PASS_REGULAR_EXPRESSION `album_links_check: OK`, TIMEOUT 300) in `tests/composer.cmake`; build the core and full trees: compiles (written, not run)
 
 ## Phase 4: User Story 2 - Count beside the verdict, verdict unchanged (P2)
 
@@ -39,13 +39,19 @@ compiled, not run; test tasks end at "compiles", and T013 is the run in the owne
 
 **Independent Test**: scenario 7 of quickstart.md (written, not run).
 
-- [ ] T010 [US2] Add to `tests/album/checks/album_links_check.cpp` the comparison of `albumChecksToJson(checkAlbumConstraints(...))` bytes before and after `albumLinks()` on every constructed album (SC-004), and confirm by reading the diff that `checkAlbumConstraints`, `measureAlbum`, `albumCheckReport` and `checkItems` are not changed (FR-007): compiles
+- [X] T010 [US2] Add to `tests/album/checks/album_links_check.cpp` the comparison of `albumChecksToJson(checkAlbumConstraints(...))` bytes before and after `albumLinks()` on every constructed album (SC-004), and confirm by reading the diff that `checkAlbumConstraints`, `measureAlbum`, `albumCheckReport` and `checkItems` are not changed (FR-007): compiles
 
 ## Phase 5: Requests and polish
 
-- [ ] T011 Post under "Needs from other lanes" in `docs/lab/macos.md`: the CLI lane wires `links` into `cmdAlbumCheck` (`src/cli/studio/studio_album_export.cpp`), adds `links` as an optional object to its output schema, and adds `cli.studio.album_check_undeclared_links` (tests/cli); the lead adds the test-audit and dispositions rows for `core.album_links_undeclared`
-- [ ] T012 Build both macOS trees with warnings as errors (`macos-appleclang`, `macos-appleclang-core`): no errors
+- [X] T011 Post under "Needs from other lanes" in `docs/lab/macos.md`: the CLI lane wires `links` into `cmdAlbumCheck` (`src/cli/studio/studio_album_export.cpp`), adds `links` as an optional object to its output schema, and adds `cli.studio.album_check_undeclared_links` (tests/cli); the lead adds the test-audit and dispositions rows for `core.album_links_undeclared`
+- [X] T012 Build both macOS trees with warnings as errors (`macos-appleclang`, `macos-appleclang-core`): no errors
 - [ ] T013 Deferred to the owner's final test run: run `core.album_links_undeclared` (and, once the CLI lane lands, `cli.studio.album_check_undeclared_links`); until then the status is "written, not run"
+
+## Status (2026-12-12)
+
+- T001-T012 done: code commit def96c9cb; both macOS trees build with warnings as errors.
+- T011 posted in docs/lab/macos.md ("Needs from other lanes").
+- T013 open on purpose: the run waits for the owner's final test run; status "written, not run".
 
 ## Dependencies
 
