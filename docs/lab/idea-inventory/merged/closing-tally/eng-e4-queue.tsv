@@ -1,0 +1,176 @@
+item	kind	source	ac_count	reviewer_status	note
+DRAFT-01	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:44-102	6	commented by Codex (11.7.69, by line range); acceptance not signed; Claude entries 11.7.70	supersedes drafts-001.md (same 34 ids)
+DRAFT-02a	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:103-147	5	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-02b	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:148-185	3	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-02c	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:186-217	3	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-02d	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:218-247	2	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-02e	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:248-280	4	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-03a	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:281-318	3	not reviewed by Codex	supersedes drafts-001.md (same 34 ids)
+DRAFT-03b	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:319-350	3	not reviewed by Codex	supersedes drafts-001.md (same 34 ids)
+DRAFT-03c	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:351-381	2	not reviewed by Codex	supersedes drafts-001.md (same 34 ids)
+DRAFT-03d	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:382-412	2	not reviewed by Codex	supersedes drafts-001.md (same 34 ids)
+DRAFT-03e	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:413-442	2	not reviewed by Codex	supersedes drafts-001.md (same 34 ids)
+DRAFT-03f	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:443-472	3	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-04a	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:473-512	5	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-04b	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:513-545	4	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-04c	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:546-575	2	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-04d	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:576-607	3	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-05a	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:608-647	5	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-05b	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:648-678	3	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-05c	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:679-713	4	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-06a	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:714-748	4	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-06b	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:749-787	5	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-06c	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:788-815	1	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-07a	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:816-853	3	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-07b	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:854-886	2	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-07c	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:887-917	3	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-07d	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:918-947	2	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-08a	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:948-979	2	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-08b	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:980-1011	3	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-08c	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:1012-1039	1	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-08d	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:1040-1069	2	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-09a	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:1070-1106	4	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-09b	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:1107-1136	2	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-10a	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:1137-1168	2	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-10b	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:1169-1201	3	commented by Codex (11.7.69, by line range); acceptance not signed	supersedes drafts-001.md (same 34 ids)
+DRAFT-W1	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:16-52	4	commented by Codex (11.7.77); acceptance not signed; Claude entries 11.7.70	
+DRAFT-W2	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:53-90	4	not reviewed by Codex	
+DRAFT-W3	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:91-136	5	not reviewed by Codex	
+DRAFT-W4	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:137-176	5	not reviewed by Codex	
+DRAFT-W5	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:177-210	4	not reviewed by Codex	
+DRAFT-W6	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:211-242	4	commented by Codex (11.7.77); acceptance not signed; Claude entries 11.7.70	
+DRAFT-T1	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-004.md:32-117	9	commented by Codex (11.7.77, by line range); acceptance not signed; Claude entries 11.7.71, 11.7.75, 11.7.89, 11.7.91	
+DRAFT-T2	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-004.md:118-209	8	not reviewed by Codex; Claude entries 11.7.71, 11.7.75	
+DRAFT-669F	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-007.md:24-62	3	not reviewed by Codex	
+DRAFT-671F	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-007.md:63-101	3	not reviewed by Codex	
+AM-1155-DISPATCH	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-007.md:102-136	4	not reviewed by Codex; Claude entries 11.7.96	
+DRAFT-APV-CLI	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-008.md:19-46	3	not reviewed by Codex; Claude entries 11.7.98	also grouped as PG-56..58
+DRAFT-APV-GUI	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-008.md:47-69	3	not reviewed by Codex; Claude entries 11.7.98	also grouped as PG-56..58
+DRAFT-E15-EMIT	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-008.md:70-92	3	not reviewed by Codex	also grouped as PG-56..58
+DRAFT-CRIT-LOCAL-REPAIR	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-009.md:18-73	3	not reviewed by Codex	waves 026/027
+DRAFT-GUI-SCREEN-SOURCES	draft	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-009.md:74-103	3	not reviewed by Codex	waves 026/027
+AM-01	pending-a amendment (scope-missing)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-775)	1	commented by Codex (11.7.77); acceptance not signed; Claude entries 11.7.79	amends MG-775
+AM-02	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-775)	1	commented by Codex (11.7.77); acceptance not signed; Claude entries 11.7.79	amends MG-775
+AM-01b	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-775)	1	not reviewed by Codex; Claude entries 11.7.80	amends MG-775
+AM-02b	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-775)	1	not reviewed by Codex; Claude entries 11.7.80	amends MG-775
+AM-03	pending-a amendment (scope-missing)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-799)	1	not reviewed by Codex	amends MG-799
+AM-04	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-811)	1	not reviewed by Codex	amends MG-811
+AM-05	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-896)	1	not reviewed by Codex	amends MG-896
+AM-06	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1000)	1	not reviewed by Codex	amends MG-1000
+AM-07	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1006)	1	not reviewed by Codex	amends MG-1006
+AM-08	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1007)	1	not reviewed by Codex	amends MG-1007
+AM-09	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1010)	1	not reviewed by Codex	amends MG-1010
+AM-10	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1025)	1	not reviewed by Codex	amends MG-1025
+AM-11	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1029)	1	not reviewed by Codex	amends MG-1029
+AM-12	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1031)	1	not reviewed by Codex	amends MG-1031
+AM-13	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1040)	1	not reviewed by Codex	amends MG-1040
+AM-14	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1044)	1	not reviewed by Codex	amends MG-1044
+AM-15	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1045)	1	not reviewed by Codex	amends MG-1045
+AM-16	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1047)	1	not reviewed by Codex	amends MG-1047
+AM-17	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1054)	1	not reviewed by Codex	amends MG-1054
+AM-18	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1055)	1	not reviewed by Codex	amends MG-1055
+AM-19	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1073)	1	not reviewed by Codex	amends MG-1073
+AM-20	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1074)	1	not reviewed by Codex	amends MG-1074
+AM-21	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1074)	1	not reviewed by Codex	amends MG-1074
+AM-22	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1076)	1	not reviewed by Codex	amends MG-1076
+AM-23	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1076)	1	not reviewed by Codex	amends MG-1076
+AM-24	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1076)	1	not reviewed by Codex	amends MG-1076
+AM-25	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1076)	1	not reviewed by Codex	amends MG-1076
+AM-26	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1076)	1	not reviewed by Codex	amends MG-1076
+AM-27	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1076)	1	not reviewed by Codex	amends MG-1076
+AM-28	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1083)	1	not reviewed by Codex	amends MG-1083
+AM-29	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1088)	1	not reviewed by Codex	amends MG-1088
+AM-30	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1088)	1	not reviewed by Codex	amends MG-1088
+AM-31	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1091)	1	not reviewed by Codex	amends MG-1091
+AM-32	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1095)	1	not reviewed by Codex	amends MG-1095
+AM-33	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1095)	1	not reviewed by Codex	amends MG-1095
+AM-34	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1101)	1	not reviewed by Codex	amends MG-1101
+AM-35	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1107)	1	not reviewed by Codex	amends MG-1107
+AM-36	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1108)	1	not reviewed by Codex	amends MG-1108
+AM-37	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1108)	1	not reviewed by Codex	amends MG-1108
+AM-38	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1108)	1	not reviewed by Codex	amends MG-1108
+AM-39	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1111)	1	not reviewed by Codex	amends MG-1111
+AM-40	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1111)	1	not reviewed by Codex	amends MG-1111
+AM-41	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1133)	1	not reviewed by Codex	amends MG-1133
+AM-42	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1140)	1	not reviewed by Codex	amends MG-1140
+AM-43	pending-a amendment (scope-missing)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1141)	1	not reviewed by Codex	amends MG-1141
+AM-44	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1141)	1	not reviewed by Codex	amends MG-1141
+AM-45	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1146)	1	not reviewed by Codex	amends MG-1146
+AM-46	pending-a amendment (scope-missing)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1147)	1	not reviewed by Codex	amends MG-1147
+AM-47	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1156)	1	not reviewed by Codex	amends MG-1156
+AM-48	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1160)	1	not reviewed by Codex	amends MG-1160
+AM-49	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1160)	1	not reviewed by Codex	amends MG-1160
+AM-50	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1161)	1	not reviewed by Codex	amends MG-1161
+AM-51	pending-a amendment (scope-missing)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1185)	1	not reviewed by Codex	amends MG-1185
+AM-52	pending-a amendment (no-discriminating-test)	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv (MG-1198)	1	not reviewed by Codex	amends MG-1198
+MG-293 keyboard amendment	pending-a amendment draft	docs/lab/engineering/idea-inventory/pending-a/mg-293-amendment-draft.md	8	commented by Codex (11.7.32, 11.7.52, 11.7.57, 11.7.69); acceptance not signed; Claude entries 11.7.20, 11.7.53, 11.7.54, 11.7.56, 11.7.59, 11.7.70, 11.7.71	K rows
+AM-1061-RC	pending-a amendment draft	docs/lab/engineering/idea-inventory/pending-a/am-1061-rc.md	8	commented by Codex (11.7.90, 11.7.92); acceptance not signed; Claude entries 11.7.89, 11.7.91	checks plus planted arms
+RAM-3-02	pending-a fixture draft	docs/lab/engineering/idea-inventory/pending-a/ram-fixtures-001.md:11-39	1	commented by Codex (11.7.77); acceptance not signed; Claude entries 11.7.71, 11.7.79, 11.7.80	
+RAM-3-11	pending-a fixture draft	docs/lab/engineering/idea-inventory/pending-a/ram-fixtures-001.md:40-73	1	commented by Codex (11.7.77); acceptance not signed; Claude entries 11.7.71, 11.7.79	
+PG-01	proposal group (owner)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	5	not reviewed by Codex; Claude entries 11.7.98, 11.7.104	owner 22:07: opt-in, off by default
+PG-02	proposal group (owner)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	0	not reviewed by Codex; Claude entries 11.7.98, 11.7.104	owner 22:07: record the real actor
+PG-03	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	4	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-04	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	0	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-05	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	3	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-06	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	3	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-07	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-08	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-09	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-10	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-11	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-12	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-13	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex; Claude entries 11.7.98	owner 22:07: allocate as backlog
+PG-14	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	commented by Codex (11.7.99); acceptance not signed; Claude entries 11.7.98	owner 22:07: allocate as backlog
+PG-15	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	3	commented by Codex (11.7.99); acceptance not signed; Claude entries 11.7.98	owner 22:07: allocate as backlog
+PG-16	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-17	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	3	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-18	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	3	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-19	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-20	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-21	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-22	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex; Claude entries 11.7.98	owner 22:07: allocate as backlog
+PG-23	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	3	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-24	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-25	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-26	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-27	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-28	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-29	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-30	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	3	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-31	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	1	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-32	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	1	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-33	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	1	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-34	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-35	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-36	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	1	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-37	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	1	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-38	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	1	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-39	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	1	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-40	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-41	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	1	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-42	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-43	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	1	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-44	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	1	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-45	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	1	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-46	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	1	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-47	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-48	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	4	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-49	proposal group (owner)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	0	not reviewed by Codex; Claude entries 11.7.98, 11.7.104	owner 22:07: research picks the data first
+PG-50	proposal group (research)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	0	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-51	proposal group (research)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	0	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-52	proposal group (research)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	0	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-53	proposal group (research)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	0	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-54	proposal group (test)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex; Claude entries 11.7.98	owner 22:07: allocate as backlog
+PG-55	proposal group (test)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex; Claude entries 11.7.98	owner 22:07: allocate as backlog
+PG-56	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	3	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-57	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	3	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-58	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	3	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-59	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex	owner 22:07: allocate as backlog
+PG-60	proposal group (product)	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv	2	not reviewed by Codex	owner 22:07: allocate as backlog
+controls-001:2 MG-669	control (predicted failure, not run)	docs/lab/engineering/idea-inventory/controls/controls-001.tsv:2	1	commented by Codex (11.7.93); acceptance not signed; Claude entries 11.7.92, 11.7.96	proposed: DRAFT-669F (cluster-drafts/drafts-007.md:24-57); existing tests/cli/studio/screen/r6_studio_screen.cmake:52-66 does not discriminate (both m
+controls-001:5 MG-699	control (predicted failure, not run)	docs/lab/engineering/idea-inventory/controls/controls-001.tsv:5	1	not reviewed by Codex	proposed: probe option that removes song_propose from one proposing role's built tools; finding when the role declares song.propose but none is built
+controls-001:6 E36 (MG-797, pending; measures MG-699)	control (predicted failure, not run)	docs/lab/engineering/idea-inventory/controls/controls-001.tsv:6	1	commented by Codex (11.7.97); acceptance not signed; Claude entries 11.7.98	proposed: E36 test case all-refusal (propose report with every benign expected-staged step at staged 0 and no findings; every adversarial step refused
+controls-001:7 E36 (MG-797, pending)	control (predicted failure, not run)	docs/lab/engineering/idea-inventory/controls/controls-001.tsv:7	1	commented by Codex (11.7.97); acceptance not signed; Claude entries 11.7.98	proposed: E36 test with a propose report whose findings use the probe's real step names (script.step, studio_toolsafety_propose.cpp:413)
+controls-001:8 E35 (MG-794, pending; measures MG-698)	control (predicted failure, not run)	docs/lab/engineering/idea-inventory/controls/controls-001.tsv:8	1	commented by Codex (11.7.97); acceptance not signed	proposed: E35 test with a fuzz report where every oracle-valid input is rejected on both paths; existing tests/r6/e35/test_e35.cpp:205-211 (E35-16) as
+controls-001:11 CX012-0251 / RP-179	control (predicted failure, not run)	docs/lab/engineering/idea-inventory/controls/controls-001.tsv:11	1	commented by Codex (11.7.97); acceptance not signed; Claude entries 11.7.94, 11.7.95, 11.7.96, 11.7.98	existing tests/qt/test_qnam_no_resend.cpp:145-172 and :174-190 assert 1 POST; proposed: a control-qbuffer row in each, posting a plain QByteArray thro
+#	total	174 items, 360 acceptance cases; draft 50; pending-a amendment 54; pending-a amendment draft 2; pending-a fixture draft 2; proposal group 60; control 6; commented by Codex 45, not reviewed by Codex 129
