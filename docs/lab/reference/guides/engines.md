@@ -10,7 +10,7 @@ The catalog holds <!--count:strategies-->292 strategies; each is a distinct, ver
 roles, parameter ranges, provenance and a fixture hash. `midigenesis catalog` lists them as `id`, `category`, version
 and name, `midigenesis catalog ID` describes one and runs it on the catalog fixture, and `midigenesis strategies`
 searches them by text, category, role and seed policy. The full table is
-[docs/catalog/strategies.md](../catalog/strategies.md); the [catalog overview](../catalog/README.md) has worked
+[docs/lab/reference/catalog/strategies.md](../catalog/strategies.md); the [catalog overview](../catalog/README.md) has worked
 examples. `test_catalog` checks every strategy and that no two are aliases (no two produce the same output from the
 same random stream); the semantic-diversity check compares them across seeds and contexts.
 

@@ -16,10 +16,10 @@
 
 Independent test: quickstart step 2.
 
-- [ ] T003 [US1] Fix the stale paths in living reference pages (free-text cells only) in docs/lab/reference/mcp/protocol.md,
+- [X] T003 [US1] Fix the stale paths in living reference pages (free-text cells only) in docs/lab/reference/mcp/protocol.md,
   docs/lab/reference/mcp/end-to-end.md, docs/lab/reference/guides/engines.md, docs/lab/reference/guides/developer-architecture.md,
   docs/lab/reference/architecture/portability.md, docs/lab/reference/architecture/boundaries.md
-- [ ] T004 [US1] Add a dated note for the moved paths in docs/lab/pipeline-map.md (map text kept as written)
+- [X] T004 [US1] Add a dated note for the moved paths in docs/lab/pipeline-map.md (map text kept as written)
 - [ ] T005 [US1] Write the classified rows (`file`, `line`, `kind`, `token`, `class`, `action`) and per-folder counts
   in docs/lab/research-review-audit/lane-d/stale-refs.tsv
 

@@ -3,6 +3,11 @@
 Research map (2026-12-02), compiled by reading the source; paths for engineering to verify. Inputs to the
 [production strategy](production-strategy.md) and the [engineering plan](engineering-plan.md).
 
+Note (2026-12-12, RP-288): two paths in the first list item below have moved on main since a52136ad. The role
+profiles are now in `src/orchestration/roles/role_tools.cpp`, and the generated `role-toolsets.md` page now lives in
+engineering's plan archive under `docs/lab/engineering/` (find it with `git ls-files "*role-toolsets.md"`). The map
+itself is kept as written.
+
 ## Roles and tools
 - 20 role profiles (`src/orchestration/role_tools.cpp`, generated doc `docs/round4/role-toolsets.md`):
   - **Planning (3):** lead_composer, form, genre.
