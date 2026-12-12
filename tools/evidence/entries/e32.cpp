@@ -4,7 +4,8 @@
 // The step list records the studio catalog (`--help`), calls `entry analyze --entry E32 --stage route` (the old ROUTE
 // rule: every missing studio step or frozen fixture refuses the run before any other call; when it passes the stage
 // returns the fixture pairs and album briefs to measure), then records the plantings, the album calls and the part-2
-// `auto album` runs in the old order and lists every call with its unit and step in steps.json. The full analysis
+// `auto album` runs in the old order (MG-1111: each successful `auto album` may be followed by its album step, `album
+// check`, which is consumed when recorded and otherwise skipped) and lists every call with its unit and step in steps.json. The full analysis
 // replays the old call() rule over those recorded calls (exclusions in call order), rebuilds the pair records from the
 // guard reports and computes `grade` exactly: folds, calibration, cross-fit, primary (cluster_mean_t against 0.8, limit
 // p, sign-test fallback), t interval, Wilson rates, McNemar, AUC, Wilcoxon, Hodges-Lehmann, MDE, outcome and notes.
@@ -232,6 +233,14 @@ struct E32 {
                                 "steps.json call " + std::to_string(next) + " is " + get(c, "step").asString() + " of " +
                                     get(c, "unit").asString() + ", expected " + step + " of " + unit);
         return c;
+    }
+
+    // MG-1111: whether the next recorded call of steps.json is `step` of `unit` (an optional call).
+    bool nextIs(const std::string& unit, const std::string& step) const {
+        const Json& calls = callsList();
+        if (next >= calls.size()) return false;
+        const Json& c = calls.asArray()[next];
+        return get(c, "unit").asString() == unit && get(c, "step").asString() == step;
     }
 
     // A recorded call read under MG-909. E32's call plan depends on every call (a failed plant drops its add-track), so
@@ -526,6 +535,9 @@ struct E32 {
                     const std::string unit = stem + "|" + guard + "|" + std::to_string(seed);
                     Row row{stem, guard, seed, std::nullopt};
                     if (call(unit, "auto_album")) {
+                        // MG-1111: the album step (`album check` on the run's project, unit <unit>|album) when the
+                        // step list recorded it; step lists recorded before it replay unchanged
+                        if (nextIs(unit + "|album", "album")) (void)call(unit + "|album", "album");
                         if (const auto d = call(unit + "|duplicates", "duplicates")) {
                             const Json& rep = needObject(*d, "report", "result", lastPath);
                             std::int64_t n = 0;

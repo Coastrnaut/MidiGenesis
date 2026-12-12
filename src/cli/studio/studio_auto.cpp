@@ -686,7 +686,9 @@ const char* kAlbumOutput = R"js({"type": "object", "required": ["schema", "outco
     "held": {"type": "array", "items": {"type": "string"}}, "repairs": {"type": "array", "items": {"type": "object"}}, "branch": {"type": "string"}, "final_revision": {"type": "string"},
     "log_run": {"type": "integer", "minimum": 0}, "evaluations": {"type": "integer", "minimum": 0},
     "provider_requests": {"type": "integer", "minimum": 0}, "cost_micros": {"type": "integer", "minimum": 0, "maximum": 0},
-    "provider": {"type": "string"}, "main_unchanged": {"type": "boolean"}, "guard": {"type": "string", "enum": ["off", "on"]}}})js";
+    "provider": {"type": "string"}, "main_unchanged": {"type": "boolean"}, "guard": {"type": "string", "enum": ["off", "on"]},
+    "album": {"type": "object", "required": ["revision", "number"], "description": "MG-1111: the album revision the run stored (the brief's album, each track naming its track branch); album commands read it as the head", "properties": {
+        "revision": {"type": "string"}, "number": {"type": "integer", "minimum": 1}}}}})js";
 
 // ---------------- catalog ----------------
 

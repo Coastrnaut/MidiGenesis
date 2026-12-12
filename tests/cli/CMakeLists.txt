@@ -960,6 +960,14 @@ if(TARGET midigenesis_ws)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_auto_album" -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album/auto_album_cli.cmake")
     set_tests_properties(cli.r6_auto_album PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_album: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1111: `studio auto album` stores its album (revision 1, then 2 on the same project; album check, duplicates and
+    # export read it; track sources are the run's track branch ids; the accepted repair branch for seam-1-2).
+    add_test(NAME cli.r6_auto_album_saves_album
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_auto_album_saves_album"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album/auto_album_saves_album_cli.cmake")
+    set_tests_properties(cli.r6_auto_album_saves_album PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_album_saves_album: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-765 (R6-101): `studio album sequence` (stored relation plan, profile, nothing_to_order, refusals, album unchanged,
 # byte-identical rerun); midigenesis_ws only.

@@ -2,9 +2,11 @@
 // albums of tests/r6/autonomy/album/albums (offline and mock only, 0 USD).
 //  - clean-4: satisfied after pass 0; budget split first (equal shares, remainder to the last); one track record per
 //    track in plan order; every album check recorded (6 duplicate pairs; free relations measured, no item); main unchanged; one intact decision chain; rerun on a fresh
-//    workspace gives byte-identical result JSON and record steps.
+//    workspace gives byte-identical result JSON and record steps. MG-1111: the run stores its album as revision 1 (the
+//    brief's album, each track naming the branch id of its track branch), the result and the stop record carry
+//    album {revision, number}; the record count is unchanged.
 //  - empty: no_tracks with only the budget and stop records; a 1-track album has no pair checks (duplicates,
-//    relations, seams not applicable).
+//    relations, seams not applicable). MG-1111: no_tracks stores no album and has no album member.
 //  - seam-1-2 offline (the repair cannot fix the tempo): album patience 1 ends `patience` after one pass; patience 4
 //    with 3 passes ends `max_album_passes`; held-break with a 1-request budget ends `budget_requests`; a budget of one
 //    second per track ends `budget_seconds` (album session clock).
@@ -74,6 +76,28 @@ MG_TEST_MAIN_ARGS(r6_auto_album_loop_check, int argc, char** argv) {
         CHECK(recs.back().step["kind"].asString() == "album_stop" && recs.back().step["reason"].asString() == "satisfied");
         CHECK(verifyDecisionChain(recs).intact);
         CHECK(heldStillHolds(r));
+        // MG-1111: the stored album
+        CHECK(r.album.has_value() && r.album->number == 1);
+        CHECK(recs.back().step["evaluation"]["album"]["number"].asInt() == 1);
+        {
+            ws::AlbumService albums(*aw.w.song);
+            auto head = albums.head();
+            CHECK(head.ok() && head.value().has_value());
+            auto branches = aw.w.song->branches();
+            CHECK(branches.ok());
+            if (head.ok() && head.value() && branches.ok() && r.album) {
+                const auto& stored = *head.value();
+                CHECK(stored.token() == r.album->token && stored.number == 1);
+                CHECK(stored.album.tracks.size() == r.trackBranches.size());
+                for (std::size_t i = 0; i < stored.album.tracks.size() && i < r.trackBranches.size(); ++i) {
+                    std::string id;
+                    for (const auto& b : branches.value())
+                        if (b.name == r.trackBranches[i]) id = b.id.str();
+                    CHECK(!id.empty() && stored.album.tracks[i].branch && *stored.album.tracks[i].branch == id);
+                    CHECK(stored.album.tracks[i].id == o->album.tracks[i].id);
+                }
+            }
+        }
         if (rep == 0) {
             firstJson = r.toJson().dump();
             firstSteps = stepsDump(recs);
@@ -92,6 +116,10 @@ MG_TEST_MAIN_ARGS(r6_auto_album_loop_check, int argc, char** argv) {
         CHECK(run.ok() && run.value().outcome == "no_tracks");
         const auto recs = aw.records(run.value());
         CHECK(recs.size() == 2 && recs[0].step["kind"].asString() == "album_budget" && recs[1].step["kind"].asString() == "album_stop");
+        CHECK(!run.value().album.has_value() && !run.value().toJson().contains("album"));  // MG-1111
+        ws::AlbumService albums(*aw.w.song);
+        auto head = albums.head();
+        CHECK(head.ok() && !head.value().has_value());
     }
     {
         auto o = loadAlbum(root, "clean-4", false);
