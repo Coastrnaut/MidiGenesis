@@ -17,6 +17,8 @@ namespace {
 using namespace mg::ws;
 using mg::Composition;
 using mg::Tick;
+using mg::Result;
+using mg::StableId;
 
 constexpr int kBars = 16;
 

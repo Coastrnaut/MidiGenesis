@@ -18,6 +18,8 @@ namespace {
 using namespace mg::ws;
 using mg::Composition;
 using mg::Tick;
+using mg::Result;
+using mg::StableId;
 
 constexpr int kBars = 16;
 const int kRoots[] = {0, 9, 5, 7};
