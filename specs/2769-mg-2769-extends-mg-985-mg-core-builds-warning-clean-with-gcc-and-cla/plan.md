@@ -5,7 +5,7 @@
 
 ## Summary
 
-Three small additions to what MG-984 and MG-985 left in place. (1) One compiler-flag change and 7 source fixes make the
+Three small additions to what MG-984 and MG-985 left in place. (1) One compiler-flag change and 8 source fixes make the
 core library warning-clean with GCC; a new option, ON in the Linux presets, makes its warnings fatal. (2) The existing
 portable-source scan (`tests/core_standalone/r7_portable_source.h`) gets one more rule, `unspecified-order`, with a
 reviewed site list. (3) The existing note-identity test writes a receipt; a CMake script compares receipts.
@@ -21,7 +21,7 @@ reviewed site list. (3) The existing note-identity test writes a receipt; a CMak
 **Project Type**: core library, tests and build files
 **Performance Goals**: the order scan ends within 30 s
 **Constraints**: Windows outputs byte-identical; no pin or golden edited; diagnostics flags only, no code-generation flag
-**Scale/Scope**: 7 warning sites, 194 ordering uses, 4 unordered-container files
+**Scale/Scope**: 8 warning sites, 194 ordering uses, 4 unordered-container files
 
 ## Constitution Check
 
@@ -46,7 +46,7 @@ Post-design re-check: unchanged (pass).
 2. **Fixes**: wider buffers or a checked range at `src/analysis/listening/listening_draw.cpp` (2 sites),
    `src/export/package.cpp`, `src/export/production_midi.cpp` (2 sites), `src/workspace/utc_time.cpp`; the
    write-past-end report at `src/generators/rhythm_grammar.cpp` line 131 gets a size guard that is never taken for
-   the grids in use. Line numbers are of db4cb7b6b; the build log is the authority.
+   the grids in use; `src/orchestration/contextual_actions.cpp` gets an initialised value. Line numbers are of db4cb7b6b; the build log is the authority.
 3. **Order rule**: a new mode `order` of `r7_linux_build_check` scans the part 1 and part 2 folders with the existing
    comment and literal stripping. Site key: file plus trimmed original line. It reads `order_sites.tsv`.
 4. **Site review**: classify all sites once; a real tie follows the clarification (order-keeping sort only with equal
@@ -64,7 +64,7 @@ specs/2769-mg-2769-extends-mg-985-mg-core-builds-warning-clean-with-gcc-and-cla/
   spec.md  plan.md  research.md  data-model.md  quickstart.md  contracts/order-and-receipts.md  tasks.md
 CMakeLists.txt, CMakePresets.json, cmake/MidiGenesisCompilerFlags.cmake, src/CMakeLists.txt
 src/analysis/listening/listening_draw.cpp, src/export/{package,production_midi}.cpp,
-src/workspace/utc_time.cpp, src/generators/rhythm_grammar.cpp
+src/workspace/utc_time.cpp, src/generators/rhythm_grammar.cpp, src/orchestration/contextual_actions.cpp
 tests/core_standalone/{r7_portable_source.h,r7_linux_build_check.cpp,r7_note_identity_check.cpp}
 tests/core_standalone/{order_sites.tsv,note_identity_receipts.cmake}      # new
 tests/cmake/core_warnings_fatal_test.cmake                               # new, tests/build.cmake registers it

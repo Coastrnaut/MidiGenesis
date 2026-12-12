@@ -2,10 +2,10 @@
 
 Source: tracked files at db4cb7b6b and the log of linux-ci run 49010571320 (GCC, libstdc++ 15 headers).
 
-- **R1 What warns today.** Decision: fix 7 sites, switch off one diagnostic. Core library, distinct lines: 265
+- **R1 What warns today.** Decision: fix 8 sites, switch off one diagnostic. Core library, distinct lines: 265
   `-Wmissing-field-initializers`, 6 `-Wformat-truncation`, 1 `-Wstringop-overflow`. The 5 `-Wmaybe-uninitialized` and
   `shared_ptr` reports come from compiling `contextual_actions.cpp` (core unit orchestration, 1) and a GUI panel (4).
-  The one in the core unit sits in a standard header; if it remains, initialise the value at its call site. Rejected:
+  The one in the core unit is reported inside a standard header and is the 8th site: initialise the value at its call site. Rejected:
   `-Wno-maybe-uninitialized`, because FR-002 allows only one switched-off warning.
 - **R2 Same-flag precedent.** Clang already compiles with `-Wno-missing-field-initializers` (MAC-WARN-001) and with
   warnings as errors on macOS. Rejected: filling about 400 initializer sites by hand.

@@ -20,9 +20,9 @@ claim three things, and the full review of 2026-12-12 listed them as residuals:
 - AC-3: one build's hash comparison is not a cross-platform comparison; that needs a receipt from each build.
 
 Measured state on 2026-12-12 (linux-ci run 49010571320, GCC, commit db4cb7b6b, build job green): `core.r7_note_identity`
-passes on Linux. The core library (mg_core and its units) still prints 272 distinct warnings: 265 say that an
+passes on Linux. The core library (mg_core and its units) still prints 273 distinct warnings: 265 say that an
 initializer leaves later members to their defaults, 6 that a formatted number could be cut, 1 that a write could pass
-the end of a buffer. macOS already builds with warnings as errors. The scanned core folders hold 194 uses of an
+the end of a buffer and 1 that a value may be used before it is set. macOS already builds with warnings as errors. The scanned core folders hold 194 uses of an
 unstable ordering function and 4 files that use an unordered container.
 
 ## Clarifications
@@ -60,7 +60,7 @@ warning to thousands nobody reads.
    0 warnings and the build passes with core warnings treated as errors.
 2. **Given** a core source with a planted unused function, **When** the same settings compile it, **Then** the compile
    fails and names the file.
-3. **Given** the 7 distinct real warning sites, **When** they are fixed, **Then** the 40 note pins and every golden
+3. **Given** the 8 distinct other warning sites, **When** they are fixed, **Then** the 40 note pins and every golden
    file stay unchanged on Windows.
 
 ---
@@ -122,7 +122,7 @@ gave the same 40 hashes, or names the cell that differs.
   the project's warning level, and the Linux presets MUST treat its warnings as errors.
 - **FR-002**: The warning about initializers that leave later members to their defaults MUST be switched off for GCC as
   it already is for Clang, with the same written reason; no other warning is switched off for the core.
-- **FR-003**: The 7 real warning sites in the core (6 cut-number, 1 write-past-end) MUST be fixed in the source with
+- **FR-003**: The 8 other warning sites in the core (6 cut-number, 1 write-past-end, 1 value used before set) MUST be fixed in the source with
   unchanged output.
 - **FR-004**: Warnings outside the core library MUST stay non-fatal on Linux (out of scope here).
 - **FR-005**: A test MUST report every use of `std::sort`, `std::partial_sort`, `std::nth_element`, the
@@ -133,7 +133,8 @@ gave the same 40 hashes, or names the cell that differs.
   notes, files or reported values) or `open-tie` (a known tie with the id of its follow-up).
 - **FR-007**: A malformed row, an unknown reason, an `open-tie` row without an id and a stale row MUST fail the test.
 - **FR-008**: `core.r7_note_identity` MUST write a receipt with the platform, compiler name and version, source commit
-  and the 40 computed hashes, also when a hash differs from its pin; the pins and the verdict stay as they are.
+  and the 40 computed hashes, also when a hash differs from its pin; the pins stay one table used on every platform,
+  and the verdict rule stays as it is.
 - **FR-009**: A comparison command MUST accept two or more receipts and report "same" only when all 40 hashes are
   equal, the commits are equal and at least two platforms differ; otherwise it fails with the reason.
 - **FR-010**: The three CI workflows MUST keep the receipt as a run artifact.
@@ -150,7 +151,7 @@ gave the same 40 hashes, or names the cell that differs.
 
 ### Measurable Outcomes
 
-- **SC-001**: The core library prints 0 warnings in the Linux CI build (272 distinct on 2026-12-12).
+- **SC-001**: The core library prints 0 warnings in the Linux CI build (273 distinct on 2026-12-12).
 - **SC-002**: 100% of the sites found in the core folders (194 ordering uses and 4 unordered-container files measured on 2026-12-12) carry a reviewed reason; each
   planted site is reported.
 - **SC-003**: One commit has receipts from 3 platforms with 40 of 40 equal hashes, or each differing cell is named.
