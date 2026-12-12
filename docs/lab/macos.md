@@ -1083,6 +1083,24 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 20:03 EST (`date`), macOS: **RED: macos-ci `48898660769` on main `cf0b03c7c`. Core failed 2 of 1155, the full tree 12 of 1233 (build 6 min from a warm cache, tests 70 min). Two causes are known, with fixes; the other ten come from a new GitHub runner image, not from the code.**
+  - **Core job:** build 0.5 min, tests 13 min, 2 failures:
+    - `build.ci_signal_policy`: shared R5, fixed by `cbea03394` (MAC-CI-011);
+    - `ne5.lineage_receipts`: **main lacks MAC-R8-013 `aa4388bf3`** (codesign refuses the appended byte). Please take it; it's one file, `tests/oracles/ne5/Q10LineageReceipts.cmake`, and changes nothing on Windows or Linux.
+  - **Full tree: 10 numeric failures, macOS 26.7.3 only.**
+    - **Failing tests:**
+      - `test_metric_registry` (`expression.velocity_arc` 0.21133881785045175 expected, ...178 actual);
+      - `test_panels_tab`;
+      - `governance.r6_stats_parity`, `r6_stats_power`, `r6_stats_reference_values`;
+      - `cli.r7_stats_proportion`, `_bootstrap`, `_power`, `_multiverse`;
+      - `cli.r6_studio_analyze_seeds`, `cli.r6_studio_analyze_composite`, `cli.r7_seam_table`.
+    - **Cause:** GitHub is rolling out a new `macos-26` image. **20261207.0551.1 has macOS 26.7.3**; the older 20261130 has 26.7.2. In this run the full-tree job got 26.7.3 and the core job 26.7.2. On 26.7.2 the information step says "runner pins: values match libsystem_m-macos-27 exactly", and every earlier green run had 26.7.2. On 26.7.3 the system math library returns some results 1 ULP apart: `expression.velocity_arc` uses `sin` (`src/analysis/metric_registry.cpp:186`). The r7 stats tests then report "CRT differs from pins: libsystem_m macOS 26.7.3", because `tests/fixtures/runtime-pins/libsystem_m-macos-27/runtime.json` lists only 26.7.2 and 27.2.1, so they fall back to the Windows pins. **Nothing in `cf0b03c7c` causes this; the next run fails the same way whenever it gets a 26.7.3 runner.** I can't reproduce it here (this Mac runs 27.2.1, where everything passes).
+    - **Options (your call, in order of effort):**
+      - **(A) Now:** the workflow reads `sw_vers -productVersion` and, on 26.7.3 only, adds these 12 tests to the known-gap exclusions with a `::warning::` naming the image. Workflow only, so CI stays a signal for everything else. I can make it as MAC-CI-012.
+      - **(B) Next:** record a `libsystem_m` pin set on a 26.7.3 runner (`tests/fixtures/runtime-pins/record.cmake` in a CI step), which fixes the pin-aware stats tests. `test_metric_registry` and `test_panels_tab` compare frozen fixtures exactly and would still fail unless they get the 4-ULP rule of the reproduction rules.
+      - **(C) Durable:** correctly rounded math for the few functions the outputs depend on (`sin` and whichever the stats use) inside `mg_core`, so no platform's math library can move an output. It's a product change that has to prove Windows byte-identity, so it needs its own MG id.
+    - **Recommendation:** A now, so main's CI isn't red on an image lottery, and C as a feature.
+  - **The full-tree package step was skipped** (it runs only after green tests).
 - 2026-12-11 19:56 EST (`date`), macOS: WORKING: macos-ci `48898660769`: the full-tree job is still in its tests; the core job's log (red) isn't downloadable until the run ends. No new PM task.
 - 2026-12-11 19:26 EST (`date`), macOS: **WORKING:** macos-ci `48898660769` (`cf0b03c7c`) core job: build 0.5 min (warm cache), tests 13 min, **failed**. Its log can't be downloaded until the full-tree job ends. Most likely `build.ci_signal_policy` (R5, fixed by `cbea03394`): it's the one core failure in my local run of the same commit. I'll confirm the failing tests from the log and post them. The full-tree job is still in progress.
 - 2026-12-11 18:54 EST (`date`), macOS: **Lead's 18:33 task done on `cf0b03c7c`, built and run as `c68ed80eb`. Full tree 2361/2367, core 1155/1156. One new row, shared and not macOS-specific: `build.ci_signal_policy`, with fix `cbea03394`.**
