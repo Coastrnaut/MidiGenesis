@@ -296,11 +296,19 @@ with Claude.
 
 ## 8. Deviations and rulings
 
-Deviation items 32-35 are in `docs/lab/paper/deviations.md`; each also has a row in v2/deviation-log.md. The log's
-rows carry no numbers in the file, and commit messages number them inconsistently, so this report cites each
-deviation by its deviations.md item number and its append commit only, never by a log row number. Items 32-34 are
-on origin/main. Item 35 (412db032c) is on local main and reaches origin with the MG-769 re-record push.
-Rulings are in `rp031-stage1-commands.md`.
+XC-11 review (research, 2026-12-12; full rows in `docs/lab/research-review-audit/xc11-deviation-review.tsv`, 144 rows):
+1. Deviations are cited by deviations.md item number and append commit, never by a deviation-log row number.
+2. Items 32-65 (34 items, 9 addenda to item 64), R0-R10, 6 command-file notes, BLK rulings 1-5 with the standing GO,
+   its amendment and the key-switch rule, 62 run-changing research rulings and item 26's 13 open D items are listed.
+3. No item was edited after its commit: each text equals its first commit; item 64 only gained appended addenda.
+4. For RP-031 every ruling that changes a call predates it: R1 by 29 s (17:34:08 vs 17:34:37), R2 by 47 s, R5, R6.
+5. R4 (arm B as registered, committed 19:08) changes no call; R10 (truncated answers) follows P014 but sets a column only.
+6. Item 35 was appended after stage 1 (19:01); its ruling R1 predates the first call. R7-R9 await the offline analysis.
+7. Items appended after their first affected call, with the governing ruling or owner words earlier: 53, 55, 60,
+   64 addenda 6 and 7. Post-run disclosures that changed no call: 52, 64 addendum 3, 65.
+8. Research rulings later than their first call: §32 (27 s), §94-§96 (E39-r2 under way), §155 (restart record).
+9. Items 38-40 (reproduction) have no call yet; §174's lane stop times await the lead's closing record.
+10. Item 26's open D items sit beside their entries' runs of record; D5, D20 and D22 cannot close in RC1 (item 42).
 
 | # | What | Where | sha |
 |---|---|---|---|
