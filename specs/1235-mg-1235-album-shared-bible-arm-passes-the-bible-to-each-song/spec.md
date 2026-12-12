@@ -40,7 +40,9 @@ Resolved autonomously with reversible documented defaults (owner standing rule: 
   tool steps; both are follow-ups. Arm A (the album loop) is unchanged.
 - Q: What is the planted brief? → A: Two short in-repo MGL plans written for the test (no copied music): song one in
   E minor at 150 BPM, song two in F# major at 64 BPM, with a bible of keys {C major, A minor} and tempo band 90..120.
-  Arm B must move song one to A minor (1 step) or C major and 150 to 120; song two to its nearest bible key and 64 to 90.
+  Both bible keys sit at the same circle-of-fifths position (C major and its relative A minor), so the tie rule picks
+  C major for both songs: arm B moves song one from E minor (1 step) to C major and 150 to 120 BPM, and song two from
+  F# major (6 steps) to C major and 64 to 90 BPM.
 
 ## User Scenarios & Testing *(mandatory)*
 
