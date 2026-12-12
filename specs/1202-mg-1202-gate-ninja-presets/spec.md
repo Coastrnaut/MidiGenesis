@@ -1,131 +1,161 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Gate on Ninja + sccache presets (MG-1202)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1202-gate-ninja`
 
-**Created**: [DATE]
+**Created**: 2026-12-11
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-1202 Gate on Ninja + sccache presets (chore C38 completion): a batch gate can run its
+configure, build, test and core steps on the windows-msvc-ninja presets selected by -DGATE_PRESET_FAMILY=windows-msvc-ninja;
+the manifest names the preset family; install and cpack stay on the Visual Studio family; a family-parity comparison
+fails on any difference in per-test results or pinned-fixture hashes between a VS gate and a Ninja gate of the same
+revision."
+
+## Background
+
+- Chore C38 (merged 4011052c1) already resolves the gate's step commands for `-DGATE_PRESET_FAMILY=windows-msvc-ninja`:
+  configure, build, test and core-* steps use the Ninja presets inside the MSVC developer environment
+  (`cmake -P cmake/msvc_env.cmake -- <command>`); install, stage and cpack stay on `windows-msvc`. CTest
+  `governance.cmake_scripts_portable` checks the command list.
+- CLAUDE.md slot rules: "Gates move to the Ninja presets only after one batch gate has passed on VS with the Ninja merge
+  in place." Precondition met: gate G-R8-10 passed on VS at 280442f82205e9a03d2c0e1e5ad5ff2babd1d645 with the Ninja
+  merge in place, all six default steps exit 0, worktree clean (manifest
+  `.claude/worktrees/main-merge/.autonomy/evidence/MG-1000/20261212T030308Z/manifest.json`).
+- Plan source: the lead's gate-time plan, row 8 (`C:/GIT/MidiGenesis-tmp/gate-time-plan.md`, not in the repository):
+  "Windows output unchanged: pins-manifest fixture hashes and golden tests identical between the VS and Ninja gates;
+  install/cpack stay on VS".
+- Known limitation (build engineer): `cmake/gate.cmake`'s step definitions come from the checkout that invokes it, not
+  from the pinned `GATE_COMMIT`. A separate backlog id will make the gate re-run itself from the pinned commit; it is out
+  of scope here.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Lead runs a batch gate on Ninja + sccache (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+The lead runs the batch gate with `-DGATE_PRESET_FAMILY=windows-msvc-ninja`, from a checkout at the candidate commit.
+Every default step runs on the Ninja presets with the shared sccache, the run passes, and its manifest says which preset
+family produced it, so `mg_ledger record` and later readers can tell a Ninja gate from a VS gate.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: it is the time saving the feature exists for (warm Ninja + sccache builds instead of cold VS).
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: list the commands of a Ninja gate (`GATE_ACTION=commands`) and run a planted gate with a
+non-default family; the manifest carries `preset_family`, a default-family manifest does not.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a gate run with `-DGATE_PRESET_FAMILY=windows-msvc-ninja`, **When** a step finishes, **Then** the manifest
+   has a top-level `"preset_family": "windows-msvc-ninja"` right after `"kind"`.
+2. **Given** a gate run without the option (host default family), **When** it writes its manifest, **Then** the keys and
+   key order are unchanged from today (no `preset_family` key), so `governance.r6_gate_workflow_manifest_equal` still
+   passes.
+3. **Given** a run recorded with one family, **When** it is resumed with another family, **Then** the gate refuses
+   before any step, naming both families.
+4. **Given** the Ninja family, **When** the install, stage or cpack steps are listed, **Then** they name the
+   `windows-msvc` family (unchanged from C38).
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Lead proves Windows output is unchanged between VS and Ninja (Priority: P1)
 
-[Describe this user journey in plain language]
+After a Ninja gate passes, the lead runs one family-parity comparison over the VS gate run folder and the Ninja gate run
+folder of the same source revision. It passes only when the per-test results of the common test steps are identical,
+the pinned-fixture hashes are identical (and equal to the committed content), and every property-check test named in
+`tests/fixtures/pins-manifest.json` and every golden test passed in both runs. Any difference fails, naming it.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: it is the acceptance condition of row 8; without it the switch to Ninja is unproven.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: planted pairs of run folders: identical pair passes; a pair with one differing per-test result, one
+differing pins-digest line, or a missing property-check test fails with that difference named.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** two passed run folders of the same revision whose test logs list the same tests with the same results and
+   whose pins digests match, **When** the comparison runs, **Then** it exits 0 and writes a parity report.
+2. **Given** one test that passed in one run and failed or is absent in the other, **When** the comparison runs, **Then**
+   it exits non-zero and names the test and both results.
+3. **Given** a pins digest line that differs between the runs (or from the committed content), **When** the comparison
+   runs, **Then** it exits non-zero naming the file.
+4. **Given** a property-check test from the pins manifest, or a test whose name contains `golden`, that is missing or
+   not passed in either run, **When** the comparison runs, **Then** it exits non-zero naming it.
+5. **Given** run folders of different source revisions, a dirty worktree, a failed step, or a Ninja-side manifest that
+   does not record `windows-msvc-ninja`, **When** the comparison runs, **Then** it refuses, naming the reason.
+6. **Given** an older VS run folder without `pins-digest.txt` (such as G-R8-10), **When** the comparison runs, **Then**
+   it uses the committed content at that run's revision for the VS side and says so in the report.
 
 ---
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A test that passed only on the gate's rerun (`--repeat until-pass:2`, listed in known-flaky.txt) counts by its final
+  result; the report lists each run's known-flaky tests so a flake on one side only is visible but not a failure.
+- Test numbers (`Test #N`) may differ between generators; tests are matched by name only.
+- Timings and the order of result lines differ between runs and are ignored.
+- A repository without `tests/fixtures/pins-manifest.json` (gate self-test fixtures) writes no pins digest and the
+  manifest is unchanged.
+- A test step present in only one run (for example test-extended) is reported and fails the comparison: both gates must
+  run the same test steps.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: A gate run whose preset family differs from the host default family MUST record it as a top-level
+  manifest key `preset_family` (string) placed right after `kind`; a run on the host default family MUST write the
+  manifest with today's keys and order.
+- **FR-002**: Resuming a run MUST refuse, before any step, when the recorded family (`preset_family`, or the host
+  default when absent) differs from the family of the resuming invocation.
+- **FR-003**: Install, stage, cpack and zip-check MUST keep using the `windows-msvc` family when the gate family is
+  `windows-msvc-ninja` (C38 behaviour, kept under test).
+- **FR-004**: When all requested steps have passed and the executing checkout has `tests/fixtures/pins-manifest.json`,
+  the gate MUST write `pins-digest.txt` in the run folder: one line `<sha256>  <path>` per file listed in the pins
+  manifest, as found on disk after the run, sorted by path, with `MISSING` in place of the hash for an absent file.
+- **FR-005**: A family-parity comparison MUST take a VS run folder and a Ninja run folder and refuse unless both
+  manifests have the same `source_revision`, `worktree_dirty` false, every step exit code 0, the VS side's family
+  `windows-msvc` (recorded or default) and the Ninja side's recorded family `windows-msvc-ninja`.
+- **FR-006**: The comparison MUST require the same set of test steps in both runs and, for each, identical sets of test
+  names with identical final results; any difference fails and is named (test, step, both results).
+- **FR-007**: The comparison MUST require both pins digests to be identical to each other and to the committed content
+  of the pinned files at the source revision; a run folder without `pins-digest.txt` uses the committed digest for that
+  side, labelled in the report.
+- **FR-008**: The comparison MUST require every `property_check.test` named in the pins manifest at the source revision
+  and every test whose name contains `golden` to be present and passed in both runs' test steps.
+- **FR-009**: The comparison MUST write a plain-text report (`family-parity.txt` in the Ninja run folder by default, or
+  a given path) listing the inputs, each check's result and every difference, and exit 0 only when all checks pass.
+- **FR-010**: The comparison MUST use standard CMake and git only (portable rule of cmake/gate.cmake), read no holdout
+  path, and write nothing outside its report and a temporary folder it removes.
+- **FR-011**: The documentation MUST state that a Ninja gate is invoked from a checkout at the candidate commit (the
+  gate's steps come from the invoking checkout), give the exact Ninja gate command and the parity command, and cite the
+  G-R8-10 precondition.
+- **FR-012**: New CTests MUST cover FR-001..FR-009 with planted inputs (no real build), including a negative case for
+  each refusal and difference class.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Gate run folder**: `.autonomy/evidence/<feature>/<run id>/` with manifest.json, step logs, known-flaky.txt and now
+  pins-digest.txt.
+- **Preset family**: the configure/build/test preset prefix a gate used (`windows-msvc`, `windows-msvc-ninja`, ...).
+- **Pins digest**: sorted sha256 list of the files named in tests/fixtures/pins-manifest.json after a run.
+- **Parity report**: the comparison's verdict and differences.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: A Ninja batch gate passes all six default steps and its manifest names `windows-msvc-ninja` (lead's gate).
+- **SC-002**: The parity comparison over the G-R8-10 VS run and the Ninja run of the same revision reports zero
+  differences in per-test results (all tests of test-release and core-test-release) and zero pinned-file differences.
+- **SC-003**: Each of the planted difference classes (per-test result, missing test, pins digest, missing property-check
+  test, revision mismatch, failed step, wrong family) makes the comparison fail: 7 of 7 negatives.
+- **SC-004**: Default-family manifests are unchanged: the existing manifest key-order test passes unmodified.
+- **SC-005**: Install and cpack step commands under the Ninja family name the VS family: 2 of 2.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The lead's VS gate G-R8-10 and the Ninja gate are compared on the same revision; when the Ninja gate's candidate is a
+  later revision, the lead runs a VS gate on it first or compares revisions with the same tree (out of scope: tree
+  equivalence is not proven by this feature, the comparison refuses different revisions).
+- `mg_ledger record` and `mg_repo_check` accept an extra top-level manifest key (they read named keys only).
+- "Golden test" means a CTest whose name contains `golden`; the full per-test parity covers every other golden-file
+  comparison test as well.
+- The gate's own self re-run from the pinned commit is a separate backlog id.
