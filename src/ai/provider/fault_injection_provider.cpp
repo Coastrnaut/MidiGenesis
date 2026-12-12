@@ -168,6 +168,15 @@ Result<std::vector<StructuredResponse>> authoredRepliesFromJson(const Json& j) {
         s.text = r["text"].asString();
         s.stopReasonRaw = r["stop_reason"].asString("end_turn");
         s.stopReason = parseStopReason(s.stopReasonRaw);
+        if (r.contains("usage")) {  // MG-1260: reported usage of a scripted reply
+            const Json& u = r["usage"];
+            if (!u.isObject() || !u["input_tokens"].isInt() || !u["output_tokens"].isInt() || u["input_tokens"].asInt() < 0 ||
+                u["output_tokens"].asInt() < 0)
+                return R::fail("replies.format", "authored reply " + std::to_string(i) + ": usage needs whole input_tokens and output_tokens >= 0");
+            s.usage.inputTokens = u["input_tokens"].asInt();
+            s.usage.outputTokens = u["output_tokens"].asInt();
+            s.usage.reported = true;
+        }
         if (r.contains("tool_calls")) {
             if (!r["tool_calls"].isArray()) return R::fail("replies.format", "authored reply " + std::to_string(i) + ": tool_calls must be an array");
             for (const auto& c : r["tool_calls"].asArray()) {
