@@ -12,6 +12,160 @@
 ## Blocked reasons
 
 
+## Link fields that are missing or not usable (111)
+
+- C01-R1 doi:10.5281/zenodo.5574609: read in an arXiv copy, but the version does not say so
+- C01-R2 arxiv:2201.11227: read in an arXiv copy, but the version does not say so
+- C01-R2 doi:10.18653/v1/2021.emnlp-main.779: read in an arXiv copy, but the version does not say so
+- C01-R3 doi:10.18653/v1/2021.emnlp-main.779: read in an arXiv copy, but the version does not say so
+- C02-R1 doi:10.1109/icassp43922.2022.9747802: read in an arXiv copy, but the version does not say so
+- C02-R1 doi:10.1109/icassp49357.2023.10095098: read in an arXiv copy, but the version does not say so
+- C02-R2 doi:10.1109/tmm.2022.3161851: read in an arXiv copy, but the version does not say so
+- C02-R2 arxiv:2208.14345: read in an arXiv copy, but the version does not say so
+- C02-R2 doi:10.1109/taffc.2017.2737984: read in an arXiv copy, but the version does not say so
+- C02-R2 doi:10.1007/978-3-031-90167-6_1: read in an arXiv copy, but the version does not say so
+- C02-R3 arxiv:2209.00182: read in an arXiv copy, but the version does not say so
+- C02-R4 arxiv:2305.15771: read in an arXiv copy, but the version does not say so
+- C02-R4 arxiv:2310.01798: read in an arXiv copy, but the version does not say so
+- C02-R4 doi:10.52202/075280-3459: read in an arXiv copy, but the version does not say so
+- C03-R1 doi:10.1613/jair.3908: read in an arXiv copy, but the version does not say so
+- C03-R1 doi:10.1145/3108242: read in an arXiv copy, but the version does not say so
+- C03-R1 doi:10.1109/taffc.2017.2737984: read in an arXiv copy, but the version does not say so
+- C03-R2 arxiv:2208.14345: read in an arXiv copy, but the version does not say so
+- C03-R2 doi:10.1109/taffc.2017.2737984: read in an arXiv copy, but the version does not say so
+- C03-R4 doi:10.1609/aaai.v32i1.11694: read in an arXiv copy, but the version does not say so
+- C03-R4 arxiv:2103.03098: read in an arXiv copy, but the version does not say so
+- C04-R1 doi:10.5281/zenodo.14877425: read in an arXiv copy, but the version does not say so
+- C04-R1 doi:10.18653/v1/2024.acl-long.810: read in an arXiv copy, but the version does not say so
+- C04-R1 doi:10.1145/3672459: read in an arXiv copy, but the version does not say so
+- C04-R2 arxiv:2308.00352: read in an arXiv copy, but the version does not say so
+- C04-R2 doi:10.1145/3672459: read in an arXiv copy, but the version does not say so
+- C04-R2 arxiv:2405.09901: read in an arXiv copy, but the version does not say so
+- C04-R3 arxiv:2402.08115: read in an arXiv copy, but the version does not say so
+- C05-R1 arxiv:2210.03629: read in an arXiv copy, but the version does not say so
+- C05-R1 arxiv:2305.11738: read in an arXiv copy, but the version does not say so
+- C05-R1 doi:10.1145/3805712.3809923: read in an arXiv copy, but the version does not say so
+- C05-R2 arxiv:2405.15793: read in an arXiv copy, but the version does not say so
+- C05-R2 arxiv:2310.06770: read in an arXiv copy, but the version does not say so
+- C05-R3 arxiv:2405.15793: read in an arXiv copy, but the version does not say so
+- C05-R3 doi:10.1162/tacl_a_00713: read in an arXiv copy, but the version does not say so
+- C05-R3 doi:10.1145/3613904.3642495: read in an arXiv copy, but the version does not say so
+- C05-R4 doi:10.52202/085713-4082: read in an arXiv copy, but the version does not say so
+- C05-R4 arxiv:2505.00212: read in an arXiv copy, but the version does not say so
+- C05-R4 doi:10.1145/3491102.3517582: read in an arXiv copy, but the version does not say so
+- C05-R4 doi:10.1145/3706598.3713581: read in an arXiv copy, but the version does not say so
+- C06-R1 arxiv:2303.17651: read in an arXiv copy, but the version does not say so
+- C06-R2 arxiv:2310.01798: read in an arXiv copy, but the version does not say so
+- C06-R2 doi:10.18653/v1/2024.findings-acl.826: read in an arXiv copy, but the version does not say so
+- C06-R2 doi:10.1109/icst.2019.00020: read in an arXiv copy, but the version does not say so
+- C06-R2 arxiv:2408.03314: read in an arXiv copy, but the version does not say so
+- C06-R2 doi:10.1145/3767308.3835589: read in an arXiv copy, but the version does not say so
+- C06-R3 arxiv:2303.17651: read in an arXiv copy, but the version does not say so
+- C06-R3 arxiv:2304.05128: read in an arXiv copy, but the version does not say so
+- C06-R3 arxiv:2410.08105: read in an arXiv copy, but the version does not say so
+- C06-R4 arxiv:2310.01798: read in an arXiv copy, but the version does not say so
+- C06-R4 arxiv:2402.08115: read in an arXiv copy, but the version does not say so
+- C06-R4 doi:10.1145/3613904.3642495: read in an arXiv copy, but the version does not say so
+- C07-R1 doi:10.1145/223784.223785: read in an arXiv copy, but the version does not say so
+- C07-R4 arxiv:1612.01010: read in an arXiv copy, but the version does not say so
+- C08-R4 doi:10.1007/978-3-031-70552-6_4: read in an arXiv copy, but the version does not say so
+- C09-R4 doi:10.1145/2723872.2723882: read in an arXiv copy, but the version does not say so
+- C10-R1 doi:10.18653/v1/2025.naacl-long.173: read in an arXiv copy, but the version does not say so
+- C10-R2 arxiv:2310.07298: read in an arXiv copy, but the version does not say so
+- C10-R2 doi:10.18653/v1/2025.findings-acl.1343: read in an arXiv copy, but the version does not say so
+- C10-R2 doi:10.1145/3730567.3732912: read in an arXiv copy, but the version does not say so
+- C10-R2 doi:10.1145/3706598.3713701: read in an arXiv copy, but the version does not say so
+- C10-R3 doi:10.1109/eit68936.2026.11670372: read in an arXiv copy, but the version does not say so
+- C10-R3 doi:10.14722/ndss.2025.241131: read in an arXiv copy, but the version does not say so
+- C10-R4 doi:10.1609/aies.v8i3.36735: read in an arXiv copy, but the version does not say so
+- C10-R4 doi:10.18653/v1/2025.acl-long.1227: read in an arXiv copy, but the version does not say so
+- C10-R4 doi:10.1145/3772318.3791054: read in an arXiv copy, but the version does not say so
+- C11-R1 arxiv:2211.09110: read in an arXiv copy, but the version does not say so
+- C11-R1 arxiv:2407.01502: read in an arXiv copy, but the version does not say so
+- C11-R1 doi:10.18653/v1/2025.findings-naacl.282: read in an arXiv copy, but the version does not say so
+- C11-R1 arxiv:2510.11977: read in an arXiv copy, but the version does not say so
+- C11-R1 doi:10.52202/085713-5547: read in an arXiv copy, but the version does not say so
+- C11-R2 arxiv:2410.20247: read in an arXiv copy, but the version does not say so
+- C11-R3 arxiv:2305.05176: read in an arXiv copy, but the version does not say so
+- C11-R3 arxiv:2407.01502: read in an arXiv copy, but the version does not say so
+- C11-R3 arxiv:2404.14618: read in an arXiv copy, but the version does not say so
+- C11-R3 arxiv:2502.07776: read in an arXiv copy, but the version does not say so
+- C11-R4 doi:10.18653/v1/2024.emnlp-industry.91: read in an arXiv copy, but the version does not say so
+- C11-R4 arxiv:2510.11977: read in an arXiv copy, but the version does not say so
+- C12-R1 arxiv:2503.04697: read in an arXiv copy, but the version does not say so
+- C12-R1 doi:10.18653/2026.findings-emnlp.363: read in an arXiv copy, but the version does not say so
+- C12-R1 doi:10.1109/hpca68181.2026.11408569: read in an arXiv copy, but the version does not say so
+- C12-R1 doi:10.18653/v1/2023.emnlp-main.614: read in an arXiv copy, but the version does not say so
+- C12-R2 arxiv:2401.00588: read in an arXiv copy, but the version does not say so
+- C12-R4 doi:10.52202/085713-0793: read in an arXiv copy, but the version does not say so
+- C12-R4 arxiv:2308.03688: read in an arXiv copy, but the version does not say so
+- C12-R4 doi:10.1007/978-3-032-37682-4_29: read in an arXiv copy, but the version does not say so
+- C13-R1 arxiv:1511.01844: read in an arXiv copy, but the version does not say so
+- C13-R2 arxiv:2008.01951: read in an arXiv copy, but the version does not say so
+- C13-R2 arxiv:2607.13903: read in an arXiv copy, but the version does not say so
+- C13-R3 arxiv:2201.03544: read in an arXiv copy, but the version does not say so
+- C14-R1 arxiv:2410.06084: read in an arXiv copy, but the version does not say so
+- C14-R2 doi:10.52202/075280-2106: read in an arXiv copy, but the version does not say so
+- C14-R3 arxiv:2310.13032: read in an arXiv copy, but the version does not say so
+- C16-R1 doi:10.1145/3394171.3413671: read in an arXiv copy, but the version does not say so
+- C16-R2 arxiv:2407.10462: read in an arXiv copy, but the version does not say so
+- C16-R3 arxiv:1905.06118: read in an arXiv copy, but the version does not say so
+- C17-R1 doi:10.5281/zenodo.4245389: read in an arXiv copy, but the version does not say so
+- C17-R1 doi:10.1109/tmm.2022.3161851: read in an arXiv copy, but the version does not say so
+- C17-R1 arxiv:2209.00182: read in an arXiv copy, but the version does not say so
+- C17-R1 doi:10.1109/icmew68306.2025.11152218: read in an arXiv copy, but the version does not say so
+- C17-R3 arxiv:2108.05064: read in an arXiv copy, but the version does not say so
+- C17-R3 arxiv:1907.01164: read in an arXiv copy, but the version does not say so
+- C17-R3 doi:10.5281/zenodo.5574609: read in an arXiv copy, but the version does not say so
+- C17-R4 doi:10.1109/taffc.2017.2737984: read in an arXiv copy, but the version does not say so
+- C20-R1 doi:10.1145/2723872.2723882: read in an arXiv copy, but the version does not say so
+- C20-R2 doi:10.1007/978-3-030-58595-2_41: read in an arXiv copy, but the version does not say so
+- C20-R3 doi:10.1145/3298689.3347058: read in an arXiv copy, but the version does not say so
+- C20-R3 arxiv:1707.05589: read in an arXiv copy, but the version does not say so
+- C20-R3 doi:10.1007/978-3-030-58595-2_41: read in an arXiv copy, but the version does not say so
+- C20-R4 url:jmlr.org/papers/v22/20-303.html: read in an arXiv copy, but the version does not say so
+- C20-R4 doi:10.1145/3351095.3372873: read in an arXiv copy, but the version does not say so
+
+## Counted works of one reason that share an author (35 pairs in 26 reasons)
+
+Exact names only: a spelling variant is missed, and two people may have the same name. Report only.
+
+- C02-R1: Chen2025segmentfactorized, Wu2023compose (yi-hsuan yang)
+- C02-R3: Dai2020automatic, Dai2022what (roger b. dannenberg, shuqi dai)
+- C02-R4: Valmeekam2023on, Valmeekam2023can (karthik valmeekam, matthew marquez, subbarao kambhampati)
+- C02-R4: Valmeekam2023on, Gundawar2024robust (karthik valmeekam, subbarao kambhampati)
+- C02-R4: Valmeekam2023on, Guan2023leveraging (karthik valmeekam, sarath sreedharan, subbarao kambhampati)
+- C02-R4: Valmeekam2023can, Gundawar2024robust (karthik valmeekam, subbarao kambhampati)
+- C02-R4: Valmeekam2023can, Guan2023leveraging (karthik valmeekam, subbarao kambhampati)
+- C02-R4: Gundawar2024robust, Guan2023leveraging (karthik valmeekam, subbarao kambhampati)
+- C03-R1: Herremans2013composing, Herremans2019morpheus (dorien herremans)
+- C03-R1: Herremans2013composing, Herremans2017a (dorien herremans)
+- C03-R1: Herremans2019morpheus, Herremans2017a (dorien herremans, elaine chew)
+- C04-R1: Huang2020ai, Louie2020noviceai (carrie j. cai)
+- C04-R1: Louie2020noviceai, Wu2022ai (michael terry)
+- C04-R2: Jiang2024selfplanning, Dong2024selfcollaboration (ge li, xue jiang, yihong dong)
+- C04-R3: Saunders2022selfcritiquing, McAleese2024llm (jan leike)
+- C05-R2: Jimenez2024swebench, Yang2024sweagent (alexander wettig, carlos e. jimenez, john yang, karthik narasimhan, ofir press, shunyu yao)
+- C07-R1: Berenson1995a, Gray1981the (jim gray)
+- C08-R4: Mayer2024practical, Hajic2016further (pavel pecina)
+- C09-R3: Maddox2016decibel, Huang2017orpheusdb (aaron j. elmore, aditya parameswaran)
+- C10-R3: Debenedetti2025defeating, Debenedetti2024agentdojo (edoardo debenedetti)
+- C11-R1: Liang2023holistic, Kapoor2026holistic (percy liang, peter henderson, rishi bommasani, yifan mai)
+- C12-R3: Li2026where, Li2026checking (jiapeng li)
+- C13-R1: Yang2020on, Lerch2025survey (alexander lerch)
+- C13-R3: Jaques2017sequence, Wu2026generative (natasha jaques)
+- C13-R4: Urbano2013evaluation, Urbano2011audio (julián urbano)
+- C14-R3: Mouret2015illuminating, Bradley2024qualitydiversity (jeff clune)
+- C15-R4: Fischer2021instrument, McAdams2022a (kit soden, stephen mcadams)
+- C16-R2: Luo2025bandcondinet, Makris2022conditional (dorien herremans)
+- C16-R3: Gillick2019learning, Oore2020this (douglas eck)
+- C16-R4: Gouyon2004dance, Dixon2004towards (fabien gouyon, simon dixon)
+- C17-R1: Shih2023theme, Wu2020the (shih-lun wu, yi-hsuan yang)
+- C17-R3: Dai2020automatic, Dai2021controllable (roger b. dannenberg, shuqi dai)
+- C17-R3: Chang2021variablelength, Tan2022melody (yi-hsuan yang)
+- C17-R4: Guo2020a, Herremans2019morpheus (dorien herremans)
+- C18-R3: Neto2023the, Neto2025an (geoff luck, martin hartmann, petri toiviainen)
+
 ## Reused works (cited under more than one reason)
 
 - Dai2020automatic: C02-R3, C15-R1, C15-R3, C17-R2, C17-R3

@@ -1777,6 +1777,8 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    L01, `research-review-audit/rev11-limitations-register.md:546` at 550fa93f6). On 2026-12-12 the owner
    decided not to have the archive's 807 PDFs audited, so this narrower scope stays. The first literature searches logged only the works that were considered, not every hit, so hit rates exist only for the later red-team searches. Of eleven further leads for the budget claim (C12), five were read on 2026-12-12, four only as abstracts, and two could not be opened; none is counted (`research-review-audit/rp542-c12-leads.md`).
    The search rules call for a retraction check when a work is a candidate (`search-design.md`). No later check of every counted work for retraction or a newer published version was made (RP-285).
+  Of the 501 recorded links, 111 name a published work that was read in an arXiv copy without saying so in the record
+  (`validation-report.md`). Whether those copies differ from the published texts was not checked.
 19. **Cut role answers, and who wrote the notes.** This concerns the paid lines whose route asks several roles:
     RP-031 arms C and C2, and supplement lines R-3, R-4 and R-6. Together they gave 146 songs (rulings §186;
     `research-review-audit/xc13-role-truncation.md`).

@@ -8,7 +8,22 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import integrate  # noqa: E402
 
 
+def test_link_fields():
+    good = {"music_domain": False, "version": "published"}
+    assert integrate.link_problems(good) == []
+    for bad in (None, "symbolic", 1):
+        assert integrate.link_problems({**good, "music_domain": bad}) == ["music_domain is not true or false"]
+    assert integrate.link_problems({**good, "version": " "}) == ["no version stated"]
+    copy = {**good, "cache_source_url": "https://arxiv.org/pdf/1"}
+    assert integrate.link_problems(copy) == ["read in an arXiv copy, but the version does not say so"]
+    assert integrate.link_problems({**copy, "version": "published (arXiv v1 read)"}) == []
+    works = {"a": {"authors": "Ann Lee; Bo Li"}, "b": {"authors": "bo li; Cy Ma"}, "c": {"authors": "Di Wu"}}
+    links = [{"reason": "C99-R1", "work_key": k} for k in "abc"] + [{"reason": "C99-R2", "work_key": "b"}]
+    assert integrate.shared_authors(links, works) == [("C99-R1", "a", "b", ["bo li"])]
+
+
 def main():
+    test_link_fields()
     d = {
         "claim_contrary": [{"work_key": "arxiv:1", "title": "T1", "stance": "mixed"}],
         "redteam_response": {

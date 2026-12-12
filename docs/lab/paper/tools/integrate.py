@@ -11,9 +11,11 @@ usage: python -I tools/integrate.py   (run from docs/lab/paper)
 import csv
 import glob
 import io
+import itertools
 import json
 import os
 import re
+import sys
 from collections import defaultdict
 
 CLAIMS = [f"C{i:02d}" for i in range(1, 21)]
@@ -320,8 +322,39 @@ def bibtex(w, key):
     return f"@{typ}{{{key},\n{body}\n}}\n"
 
 
+def link_problems(link):
+    """Fields of one source link that a reader must be able to rely on (RP-735). An empty list means no problem."""
+    problems = []
+    if not isinstance(link.get("music_domain"), bool):
+        problems.append("music_domain is not true or false")
+    version = str(link.get("version") or "").strip().lower()
+    source = str(link.get("cache_source_url") or link.get("source_url") or "").lower()
+    if not version:
+        problems.append("no version stated")
+    elif "arxiv" in source and "arxiv" not in version and not version.startswith("preprint"):
+        problems.append("read in an arXiv copy, but the version does not say so")
+    return problems
+
+
+def author_names(text):
+    """Author names for comparison: lower case, without "et al." """
+    return {a.strip().lower() for a in (text or "").replace(" and ", ";").split(";") if a.strip()} - {"et al.", "et al"}
+
+
+def shared_authors(counted, works):
+    """Pairs of different counted works of one reason that share an author's exact name: (reason, work, work, names)."""
+    pairs = []
+    for a, b in itertools.combinations(sorted(counted, key=lambda l: (l["reason"], l["work_key"])), 2):
+        if a["reason"] == b["reason"] and a["work_key"] != b["work_key"]:
+            both = author_names(works[a["work_key"]].get("authors")) & author_names(works[b["work_key"]].get("authors"))
+            if both:
+                pairs.append((a["reason"], a["work_key"], b["work_key"], sorted(both)))
+    return pairs
+
+
 def main():
     rev, rclaims, missed = load_reviews()
+    field_problems = []
     crev = load_contrary_reviews()
     sides = []
     works, links, reasons_out, claims_out = {}, [], [], []
@@ -343,6 +376,7 @@ def main():
             seen = set()
             for l in r.get("links", []):
                 k = norm_key(l.get("work_key"))
+                field_problems += [f"{r['id']} {k}: {p}" for p in link_problems(l)]
                 w = works.setdefault(k, {kk: l.get(kk) for kk in ("work_key", "title", "authors", "year", "venue", "doi",
                                                                    "arxiv", "openalex", "url", "version")})
                 rv = rev.get((r["id"], k))
@@ -488,6 +522,13 @@ def main():
     for r in reasons_out:
         if r["gate"] != "ok":
             v.append(f"- {r['id']}: {r['countable']} verified")
+    v += ["", f"## Link fields that are missing or not usable ({len(field_problems)})", ""]
+    v += [f"- {p}" for p in field_problems]
+    pairs = shared_authors(counted, works)
+    v += ["", f"## Counted works of one reason that share an author ({len(pairs)} pairs in "
+          f"{len({p[0] for p in pairs})} reasons)", "",
+          "Exact names only: a spelling variant is missed, and two people may have the same name. Report only.", ""]
+    v += [f"- {reason}: {keys[a]}, {keys[b]} ({', '.join(names)})" for reason, a, b, names in pairs]
     v += ["", "## Reused works (cited under more than one reason)", ""]
     use = defaultdict(set)
     for l in counted:
@@ -497,6 +538,8 @@ def main():
             v.append(f"- {keys[k]}: {', '.join(sorted(rs))}")
     open("validation-report.md", "w", encoding="utf-8").write("\n".join(v) + "\n")
     print("\n".join(v[:12]))
+    if any("music_domain" in p for p in field_problems):
+        sys.exit("integrate: a music_domain value is not true or false, see validation-report.md")
 
 
 if __name__ == "__main__":
