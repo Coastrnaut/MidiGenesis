@@ -47,4 +47,4 @@ MVP is US1 (all 40 rows judged). US2 is already drafted in research.md; US3 and 
 
 ## Phase 8: Convergence
 
-- [ ] T012 [all] Write the last commit sha and the per-child outcome against each acceptance line into specs/rp-242-tool-grounding/status.md per FR-008, FR-013 (partial)
+- [X] T012 [all] Write the last commit sha and the per-child outcome against each acceptance line into specs/rp-242-tool-grounding/status.md per FR-008, FR-013 (partial)

@@ -39,6 +39,18 @@ docs/lab/paper/rules/RP-242-tool-grounding.md: 18 rules, 12 checklist items, pro
 - RP-341 (study): **pending, blocked on owner**. Design is in study-design.md Part A; the run needs a cap (owner question 1).
 - RP-342 (study): **pending**. Design is in study-design.md Part B; the coding study is 0 USD research work not yet done.
 
+## Each child against its acceptance line
+
+- **RP-340**: the share of calling cells is given per folder (research.md §D1; rule 1). Analysis by offered arm (rule 2).
+  Tool access is the only change (rule 3). Wrong-fact cells included (rule 9; study-design.md Part A). The loop-limit
+  default is decided by a frozen paired rule (rule 5); the decision itself waits on owner question 2. **Met as rules.**
+- **RP-341**: the seeded-fault harness with no-tools, supplied-facts and tool-call arms, scored against an answer key, is
+  designed (study-design.md Part A) but not run (needs a cap, owner question 1). The comparison of real tool choice with
+  mock coverage before a full-song claim is required (rule 11). **Not met; blocked on the owner.**
+- **RP-342**: the coding plan (two labellers, agreement, cause check, replay step) is designed (study-design.md Part B).
+  No labelling done. **Not met; 0 USD research work remains.**
+
 ## Last commit
 
-See `git log -1 -- specs/rp-242-tool-grounding/status.md` on research/rp-242.
+Analysis complete at 8e6e4bad7 (converge). This status update is the next commit on research/rp-242 (local only, not
+pushed).
