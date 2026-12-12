@@ -11,6 +11,7 @@
 #include <QtTest>
 
 #include "../tools/real_validation.h"
+#include "midigenesis/ai/key_ring.h"
 #include "midigenesis/core/json.h"
 
 using namespace mg;
@@ -545,7 +546,18 @@ void TestRealValidationCli::midiParityAcrossBackends() {
     // 2. fullsong tool_use: the same window outcome on both backends
     const QStringList fs = {"--provider", "claude", "--mock", "yes", "--variant", "tool_use", "--windows", "first-window-per-track", "--repairs", "0", "--critique", "0",
                             "--loop-turn-budget", "3"};
-    code = run("fullsong", fs + apiKey + QStringList{"--out", path("pfs-api"), "--work", path("pfs-api-work")});
+    // MG-1127 FR-002 (merged at G-R8-10): fullsong reads no key file; the API mock arm runs on a planted mock key ring
+    // (labels and caps only, in the temporary folder) with a song cap, as tests/qt/fs/fsa_route.cpp does.
+    QString ringLedger;
+    {
+        QDir().mkpath(path("par-ring"));
+        ai::KeyRingLedger l;
+        QVERIFY(ai::addKey(l, "k1", 200'000'000, false).ok());
+        ringLedger = QDir(path("par-ring")).filePath("keyring-ledger.json");
+        QVERIFY(ai::saveKeyRingLedger(ringLedger.toStdString(), l).ok());
+    }
+    const QStringList apiRing = {"--share", "research", "--key-ring-ledger", ringLedger, "--song-cap-usd", "5"};
+    code = run("fullsong", fs + apiRing + QStringList{"--out", path("pfs-api"), "--work", path("pfs-api-work")});
     QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
     code = run("fullsong", fs + fakeSingle() + fakeLoop() + QStringList{"--backend", "cli", "--out", path("pfs-cli"), "--work", path("pfs-cli-work")});
     QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
