@@ -56,7 +56,7 @@ Independent test: quickstart step 5.
 
 - [X] T013 [P] [US5] Recount readers of the 539 RP-237 records and write
   docs/lab/research-review-audit/lane-d/history-move-list.tsv
-- [ ] T014 [P] [US5] Write the offline song index proposal with per-folder counts and readers in
+- [X] T014 [P] [US5] Write the offline song index proposal with per-folder counts and readers in
   docs/lab/research-review-audit/lane-d/offline-song-index.md
 
 ## Phase 8: Polish
