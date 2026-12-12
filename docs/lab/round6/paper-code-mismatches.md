@@ -13,6 +13,9 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
    software: shared bible vs independent songs vs shuffled order can run offline at 0 USD. Also say: palette and
    harmonic signature are stored and validated but never checked (`album.cpp:266-284`); one fixed arc template
    (`classic-v1`), so order profiles are not user-chosen; no album duplication screen. [T13]
+   Status 2026-12-12 (EST): paper side closed; not a code fix. MG-629 and MG-630 are recorded pass
+   (`docs/lab/engineering/reports/feature-evidence.md`). The paper says the pinned build has no album layer (manuscript
+   Section 3.9) and that the later layer is not evaluated (technical report Section 4, Table T2; node C18).
 2. **C12-R3 "automatic resend only for rate limits":** the durable retry policy classifies 500/502/503 as transient
    and retries up to twice (`src/workspace/retry_policy.cpp:60-63`, `:94`; `include/midigenesis/workspace/retry_policy.h:45`).
    Its runner `runWithRetryPolicy` has no caller in `src/` (tests only). Either say "on reachable paths" or engineering
@@ -124,6 +127,8 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
     rescales). [T2/T12]
     Status 2026-12-04 (UTC): CLI part fixed on main at c68c9b4d: `analyze --all` reports all 118 catalogue metrics.
     The unguarded `campaign` composite and the four unknown-value rules stay open (Round 6). Table A1 (13, 15, 23).
+    Status 2026-12-12 (EST): the campaign part is closed: MG-671 (recorded pass) runs the guards on campaigns by default
+    and adds `--guard on|off`. The four unknown-value rules are still different; the paper states them as they are.
 14. **C17-R4 TENSION:** stored and measured (`tension.curve_correlation`) but realised by no engine; CADENCE gets a
     no-effect warning only (MG-637). The "control" is untested. [T7]
     Status: fixed on main at 5189a7a7 (2026-12-04 UTC; merged 2026-12-03 20:23 -05:00): the MGL engines realise section
@@ -208,6 +213,8 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
     default still applies the 1.25 final-chord weight), and `section.key_estimate` uses only the section's own chords
     with NotesOnly; manuscript Section 7.1 now states the pinned-build behaviour and the fix. Estimator accuracy
     [R6-180, E52] remains open.
+    Status 2026-12-12 (EST): still not measured. E52 is `not run (method_not_validated)`: its data hold 10 clusters and
+    the method needs 12 (`docs/lab/paper/experiments.md` Section 5.3). This is a limit, not a paper-code mismatch.
     Note 2026-12-06: amendment window 2026-12-06b deferred MG-876 (key-estimate `as` profile with verified values)
     past Round 6 (owner: "Defer past Round 6"), so E52 measures estimator accuracy without the `as` arm (deviation
     log row "E52 `as` arm not run"). The paper's key wording is unaffected.
