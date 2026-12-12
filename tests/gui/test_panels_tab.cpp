@@ -330,7 +330,14 @@ void TestPanelsTab::studioDocksComeBack() {
     QVERIFY(openDocks(w).empty());  // the Panels tab shows panels in one place, without the Studio docks around it
     QVERIFY(s->showTopTab(TopTab::Studio));
     settle();
-    QCOMPARE(openDocks(w), before);
+    const auto after = openDocks(w);
+    // Same check as comparing the two sets; the message names the docks that differ (QCOMPARE prints no std::set).
+    QStringList missing, extra;
+    for (const auto& n : before)
+        if (!after.count(n)) missing << n;
+    for (const auto& n : after)
+        if (!before.count(n)) extra << n;
+    QVERIFY2(after == before, qPrintable("docks not back: missing [" + missing.join(", ") + "], extra [" + extra.join(", ") + "]"));
     QCOMPARE(s->workspace(), Workspace::Edit);
 }
 
