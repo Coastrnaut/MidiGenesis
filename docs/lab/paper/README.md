@@ -109,7 +109,7 @@ from the feature backlog renders it.
 
 ## RC1 closeout record
 
-**Signed by the owner on 2026-12-12 at about 17:22 EST, at commit f724a0afc; owner confirmation pending (see the sign-off row).** The owner had answered the
+**Signed by the owner on 2026-12-12 at about 17:22 EST, at commit f724a0afc, and confirmed at about 17:30 EST for commit e8b8bbf49, with three added gaps.** The owner had answered the
 [disposition packet](../research-review-audit/xc28-owner-disposition-packet.md) and the final read was done. Later changes to this section are dated. The research work-item ledger
 (`ledger.json`) stays in use on the main branch; this record does not replace it.
 
@@ -129,7 +129,7 @@ from the feature backlog renders it.
 | Reproduction | Owed after sign-off: Linux, then Windows, then macOS. The Linux step began on 2026-12-12 and is not complete. No outcome is part of this sign-off. | rulings §179, §185 |
 | Research verdict | 17:08 EST: the record is fit for the owner's sign-off. REV-06, REV-11 and REV-14 are closed. Every item due before the sign-off is done or listed as a gap below. The results are exploratory. | rulings §222; the checklist's "State at sign-off" |
 | PM verdict | 17:07 EST, on commit 8d2b7631f: the record is fit for the owner's sign-off, with its known gaps as listed. The PM checked the inventory counts, both custody commits, the 73 deviation items, the frozen commit and the three pending ledger items. The PM did not recheck the program hashes, p values, grades or request logs. | PM message; rulings §222 |
-| Owner's sign-off | 2026-12-12, about 17:22 EST, in the PM session. Asked "Do you sign off the experiment closeout record (version f724a0afc), with the gaps I listed?", the owner chose: "I sign off the closeout". **Owner confirmation pending:** the owner did not yet know of rulings §225 and its correction, written at about the same time. They add the three gaps marked "added after the sign-off" below. The PM is asking whether the sign-off stands. | PM messages; rulings §225 to §227 |
+| Owner's sign-off | 2026-12-12, about 17:22 EST, in the PM session. Asked "Do you sign off the experiment closeout record (version f724a0afc), with the gaps I listed?", the owner chose: "I sign off the closeout". The owner did not yet know of ruling §225 and its correction, written at about the same time, which add the three gaps marked "added after the sign-off" below. **Confirmed at about 17:30 EST.** Asked "Do you confirm your sign-off of the experiment closeout record, version e8b8bbf49, with these three added gaps?", the owner answered: "yes, I confirm the sign off". | PM messages; rulings §225 to §228 |
 
 ### Known gaps the sign-off accepts
 
@@ -143,7 +143,7 @@ None of these changes a registered result. Each is disclosed in the papers or in
 - Per-attempt cost figures from the request logs were not made (RP-238, rulings §211).
 - The papers were reviewed with AI help. No second person has read the filled papers closely.
 
-**Added after the sign-off, 2026-12-12 (owner confirmation pending):**
+**Added after the sign-off, 2026-12-12 (confirmed by the owner at about 17:30 EST):**
 
 - **Unnoticed write failures.** At the frozen commit 3190b5597 the program does not notice a failed write to the checkpoint, the request log or the spend file. So the records alone cannot prove that every request was logged or that the spending limits held. The spend total could miss a line. Nothing found so far suggests that it does. The provider's own billing page would be the independent check.
 - **Key ledgers below the request logs.** For keys 2 to 5 the gaps are 11.906370, 2.232813, 1.962229 and 4.608128 USD. One cause is known: answers cut off before any text are billed, but the key ledger books them as free. Over the evidence lines, 39 such answers and two requests booked at maximum cost explain the whole difference of 1.752356 USD between share and key ledger. For the other lines the cause has not been itemised. The key limits were checked against these ledgers, which were too low.
