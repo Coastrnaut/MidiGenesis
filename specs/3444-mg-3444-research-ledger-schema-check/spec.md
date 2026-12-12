@@ -16,6 +16,19 @@ reads it, so a repeated id, a wrong status word or a link to an item that does n
 the schema down in `docs/lab/paper/rules/RP-723-ledger-schema.md` (on `research/paper`, not yet on main). The file will
 later move to `.autonomy/research-ledger.json`.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous defaults (reversible lead decisions; nobody was asked).
+
+- Q: Does a field the schema does not name fail the check? → A: No, it is printed as a note. A wrong name for a required
+  field fails anyway as a missing field, and research can add a field without waiting for a tool change. (Research
+  proposed a failure, check C4; `outcome`, on 22 items, is not in its field table yet.)
+- Q: Does a done item without evidence fail? → A: No; about 130 old items would fail today and AC-2 asks the current file
+  to pass. Research owns that clean-up (RP-723 rule W1).
+- Q: What if a parent field names several items? → A: The ids are split at `|` and each must exist.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A broken research ledger is caught before it is merged (Priority: P1) [AC-1, AC-2]
@@ -66,7 +79,9 @@ that says which item and which field is wrong.
 - **FR-007**: Every id named in `parent` MUST exist and MUST NOT lead back to the item.
 - **FR-008**: A `superseded` item MUST have a non-empty `superseded_by` text.
 - **FR-009**: All failures of one run MUST be listed, each with the item's id and a plain reason.
-- **FR-010**: The check MUST run as a governance test on every gate and CI run, and its planted copies as a second test.
+- **FR-010**: A field the schema does not name MUST be printed as a note with the number of items that have it, and MUST NOT
+  fail the check.
+- **FR-011**: The check MUST run as a governance test on every gate and CI run, and its planted copies as a second test.
 
 ### Key Entities
 
