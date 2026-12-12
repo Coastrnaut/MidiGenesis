@@ -9,7 +9,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item met; it 
 ## Requirement Completeness
 
 - [x] CHK001 Are both surfaces (client and CLI) and what each compares (code, exit, message cause) named? [Completeness, Spec §FR-003]
-- [x] CHK002 Are the later steps that are reclassified listed by name? [Completeness, Spec §Clarifications]
+- [x] CHK002 Are the later steps that keep their own codes listed by name? [Completeness, Spec §Clarifications]
 
 ## Requirement Clarity
 
@@ -27,7 +27,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item met; it 
 
 ## Scenario and Edge Case Coverage
 
-- [x] CHK008 Is the short-path permission failure excluded from reclassification? [Edge Case, Spec §FR-004, §Edge Cases]
+- [x] CHK008 Is the short-path permission failure stated to keep its own code? [Edge Case, Spec §FR-004, §Edge Cases]
 - [x] CHK009 Is the client's role (adds no wording) stated so a client-side mapping is ruled out? [Coverage, Spec §Edge Cases]
 - [x] CHK010 Is the unchanged MG-752 parity suite a stated criterion? [Coverage, Spec §SC-003]
 

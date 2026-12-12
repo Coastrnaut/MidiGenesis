@@ -111,17 +111,6 @@ std::string pathTooLongMessage(std::size_t length, bool inTemp) {
            "; move the project or export to a shorter folder";
 }
 
-// MG-1283: a later step that failed while its deepest path was at or over the limit reports the path-length cause,
-// whatever code the step itself gave; any other failure keeps its own code.
-template <class T>
-Result<T> stepFailure(const Error& error, const fs::path& stagingFolder, std::size_t depth, bool inTemp) {
-    if constexpr (kPathLimited) {
-        std::error_code ec;
-        const std::size_t length = fs::absolute(stagingFolder, ec).native().size() + depth;
-        if (!ec && length >= kPathLimit) return Result<T>::fail(kArchivePathTooLong, pathTooLongMessage(length, inTemp));
-    }
-    return Result<T>(error);
-}
 }  // namespace
 
 bool validArchiveAssetName(const std::string& name) {
@@ -338,7 +327,6 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
     const ExportPlan plan = planExport(folder, target, partial, stagingName, depth, request.siblings);
     if (!plan.fits) return R::fail(kArchivePathTooLong, pathTooLongMessage(plan.deepest, plan.deepestInTemp));
     const fs::path staging = plan.stagingParent / stagingName;  // MG-1139
-    const bool stagingInTemp = plan.stagingParent != folder;
     struct Cleanup {
         fs::path staging, partial;
         ~Cleanup() {
@@ -360,7 +348,7 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
     br.includeLocalOnlyDrafts = request.localDrafts == ArchiveLocalDrafts::Included;  // MG-624: excluded by default
     br.now = now;
     auto backup = createBackup(live, br, open);
-    if (!backup.ok()) return stepFailure<ArchiveReport>(backup.error(), staging, depth, stagingInTemp);  // MG-1283
+    if (!backup.ok()) return backup.error();
     const fs::path backupDir = pathFromUtf8(backup->directory);
     ArchiveManifest m;
     m.archiveId = backupFolderName(now, static_cast<std::uint32_t>(rd()));
@@ -411,7 +399,7 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
     if (auto s = writeContainer(pathToUtf8(partial), sources); !s.ok()) return s.error();
     // Independent re-read of what was written before it gets its name.
     auto check = inspectArchive(pathToUtf8(partial), pathToUtf8(staging / "verify"), open);
-    if (!check.ok()) return stepFailure<ArchiveReport>(check.error(), staging, depth, stagingInTemp);  // MG-1283
+    if (!check.ok()) return check.error();
     if (!(check->manifest == m)) return R::fail("ws.archive.manifest", "the written archive does not read back as written");
     // Publish without replacing: a hard link fails when the name exists; where links are unsupported, rename after a
     // fresh existence check.

@@ -4,10 +4,9 @@
 
 ## Summary
 
-Builds on MG-1282's `ws.archive.path_too_long`. (1) In `exportArchive`, a failure of the backup snapshot step or of
-the read-back extraction whose path is at or over the Windows limit is returned as `ws.archive.path_too_long` with the
-path-length message (helper `pathLengthFailure(path, folder)`), so a step the bound did not predict still gives the one
-code. (2) A new client/CLI parity CTest `cli.studio_client_archive_deep_path` (tests/r6/operator/client) runs the
+Builds on MG-1282's `ws.archive.path_too_long`. (1) The up-front check of MG-1282 runs before the
+backup snapshot and the read-back extraction and bounds every file they write, so both surfaces get the one code and
+those steps keep their own codes for other causes (no extra code; revised at converge, T006). (2) A new client/CLI parity CTest `cli.studio_client_archive_deep_path` (tests/r6/operator/client) runs the
 planted deep export once through the studio client and once directly, at equal depth, and compares code, exit and
 message cause.
 
@@ -27,7 +26,7 @@ test script in the existing client test family (CLAUDE.md experiments exception 
 ## Project Structure
 
 ```text
-src/workspace/archive.cpp                         # reclassify path-length failures at snapshot / extraction
+src/workspace/archive.cpp                         # up-front refusal (MG-1282); no later-step change
 tests/r6/operator/client/client_archive_deep_path.cmake  # new client vs CLI test
 tests/r6/operator/client/client.cmake or CMakeLists # registration (Qt builds with Python)
 ```
