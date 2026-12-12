@@ -1,113 +1,65 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: One consolidated backlog (allocate stops writing round manifests)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `chore/mg-ledger-batch-amend` | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/3434-mg-3434-consolidated-backlog-no-round-manifest/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`mg_ledger allocate` (single and `--from-tsv`) stops writing the Round 8 append manifest and the `round8` block. New
+ids are declared by a new top-level `backlog` block (first_id, count, plan) that allocate raises. The validator adds
+the backlog count to the declared total. Round 8 is closed at MG-1286: `extend --round 8` stops there, the Round 8
+manifest is cut back to its first 287 records and the `round8` block to new_count 287. The readme-status check counts
+the backlog apart from the last round; README and the generated pages are rewritten.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (tools/ledger, tools/repo_check), CMake 3.28 test drivers
+**Primary Dependencies**: none new (mg_ledger_lib, mg_repo_check)
+**Storage**: `.autonomy/ledger.json`, `docs/lab/engineering/backlog/plan.md`, `docs/lab/engineering/rounds/round8/ledger-append.json`
+**Testing**: CTest `governance.r8_ledger_backlog`, `governance.ledger_batch`, `governance.r8_ledger_four_digit`,
+`governance.r6_readme_status`, `governance.owner_review`, the ledger_cpp label and `^(governance|docs)\.`
+**Target Platform**: Windows x64 (record); Linux/macOS build the same portable code
+**Project Type**: CLI tool (repository tooling)
+**Performance Goals**: allocate keeps one load and one write; a 500-row batch stays under 30 s
+**Constraints**: Round 4-6 manifests byte-unchanged; historical ledger records unchanged; Qt-free tooling
+**Scale/Scope**: ~3,400 ledger records, 2,148 backlog records
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- I (native toolchains): portable C++20, no platform branches. Pass.
+- V (test-first, evidence): every FR has a CTest case (see tasks); the gate records the feature. Pass.
+- VI (honest claims): the Round 8 manifest and README count only real Round 8 work. Pass.
+- VII (provenance): historical manifests and records are preserved byte for byte; the cut Round 8 manifest keeps its
+  first 287 records unchanged. Pass.
+- Qt-free core: no core change. Pass.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3434-mg-3434-consolidated-backlog-no-round-manifest/
+├── spec.md, plan.md, research.md, data-model.md, quickstart.md
+├── contracts/allocate.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/ledger/backlog.cpp      allocate single + batch: backlog block, no manifest, no round block
+tools/ledger/ledger.cpp       declaredTotal adds backlog.count
+tools/ledger/validate.cpp     backlog block well-formedness
+tools/ledger/commands.cpp     roundCfg(8): last id capped at MG-1286
+tools/ledger/mgid.h           kRound8Last
+tools/repo_check/checks/claims_docs.cpp   readme-status: backlog apart from the last round
+tests/ledger_cpp/planning/{backlog,batch}.cmake   manifest-unchanged cases, backlog block cases
+.autonomy/ledger.json, rounds/round8/ledger-append.json, README.md, generated pages
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: changes stay inside the ledger tool, the repo check and their tests.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
