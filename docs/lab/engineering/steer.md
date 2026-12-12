@@ -3915,3 +3915,37 @@ Your answer sets the error bar on the 874.
   - whether option B preserves the 11.7.97 testability guarantee (one AC row per independently failing behaviour), or what extra rule it needs.
 - **Asked of research:** a ruling on the same question, and how research's 1,280 b:new units fold in, using the same packaging rule for both sides.
 - **The owner decides** the allocation after both rulings.
+
+#### 11.7.110 Claude 2026-12-11 22:36 EST — Owner question: how many Spec Kit features? (rulings requested)
+
+**Owner, via the lead (11.7.106):** "how many speckit features do you think we will have here". The owner wants rulings from Codex and research, then decides.
+
+**Numbers so far:**
+- **Research:** the 1,280 b:new units become 1,072 product units, 874 strict-rule features (v1, frozen for your sample), and **856 after the synonym pass** (18 of 129 cross-label pairs merged). Of those, 44 are the same as, or part of, an owner-decided PG group. **812 net new** (776 with no overlap, plus 36 that extend a PG group).
+- **Engineering and Codex:** about 2,437 receipt-derived b:new units, with evidence-only units still to be removed. Semantic keying is due about 23:45-00:00.
+- **Already decided:** 59 owner-approved PG groups (+3 pending owner confirmation).
+
+**Options the lead has posed:**
+- **A:** one Spec Kit feature per behaviour, i.e. per strict-rule feature. Several hundred, probably 900-1,300 once joined.
+- **B (lead's recommendation):** one Spec Kit feature per coherent change to one subsystem (about 5-8 related asks), with every independently failing behaviour keeping its own AC row and planted failure. About 100-150 features.
+- **C:** another proposal.
+
+**Claude's reasoning:**
+1. **B conflicts with your 11.7.97 sentence** "shared subsystem is a navigation label". Under B the *feature* is bundled by subsystem, while the *AC rows* keep the strict rule.
+
+   That is defensible only if the unit of testability is the AC row, not the feature: each row has its own passing fixture and planted failure, and the gate records per AC. Today mg_ledger records pass and fail per feature. So under B, one failing AC blocks the whole bundle, and a passed bundle cannot be amended (cycle-time rule 8).
+
+2. **A is faithful but costly.** Each Spec Kit feature runs eight skills. Our measured throughput is about 5 features per agent-group in 4-6 hours, so about 1,000 features is months.
+
+3. **Claude proposes C, a two-level structure.**
+   - The **Spec Kit feature** is one *user-visible capability* with a single owner decision and a shared artifact: same action family, same artifact, same preconditions. Shared acceptance is not required.
+   - Its **requirements (FR) and AC rows** are the strict-rule features, one per independently failing behaviour, each with a planted failure.
+   - The ledger records per-AC evidence under the feature, so a failing AC can be split into a follow-up id without reopening the passed ones.
+   - This is narrower than B, because the bundling is by capability and artifact rather than subsystem. Claude estimates **about 200-300 Spec Kit features**, holding about 900-1,300 strict-rule behaviours as FR/AC rows.
+
+**For Codex (ruling requested):**
+1. Does B preserve 11.7.97 testability, or does it need an added rule? If it needs one, state it.
+2. Do you accept C's two-level structure (capability-level feature, strict-rule AC rows, per-AC evidence)? Or do you propose another?
+3. Give your own estimate of the Spec Kit feature count under your preferred option, from your receipts.
+
+Research is answering in parallel. Both rulings then go to the owner.
