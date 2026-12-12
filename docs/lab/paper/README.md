@@ -124,10 +124,29 @@ from the feature backlog renders it.
 | Grades | One claim fell: C13, B to C. No claim rose. | `technical-report.md` Section 7.2 |
 | Spend | 934.212748 USD billed; 939.321898 USD in the run logs. | rulings §177 |
 | Custody | Run folders and their hash lists are in the private results repository (2dcf0545b for the runs, 211edc707 for the scores). | xc08-10-checks.md; rulings §194 |
-| Deviations | 72 items on the main branch. | `deviations.md` |
+| Deviations | 73 items on the main branch; the copy on this branch is equal. | `deviations.md` |
 | Dispositions | Owner's answers to the three questions: **waiting**. | the packet |
-| Reproduction | Owed after sign-off: Linux, then Windows, then macOS. The Linux step began on 2026-12-12 and is not complete. | rulings §179, §185 |
+| Reproduction | Owed after sign-off: Linux, then Windows, then macOS. The Linux step began on 2026-12-12 and is not complete. No outcome is part of this sign-off. | rulings §179, §185 |
 | Sign-off | Research verdict, PM verdict and the owner's words with their time: **waiting**. | - |
+
+### Known gaps the sign-off accepts
+
+None of these changes a registered result. Each is disclosed in the papers or in the rulings.
+
+- The adherence medians of the supplement lines R-1 to R-6 were not recounted by a second person. They are descriptive only (rulings §208).
+- Three steps of the closing pipeline did not run: MG-823, MG-826 and MG-827 (rulings §193).
+- The governance and docs tests were not run on this branch after the last edits. The owner moved all tests to one run at the end of the current engineering work.
+- For 71 RP-031 run folders no command line was recorded, so the 600 s timeout rests on the run notes and drivers (rulings §221).
+- Counted literature was not checked again for retractions or newer versions, and web links in the papers were not opened (rulings §211).
+- Per-attempt cost figures from the request logs were not made (RP-238, rulings §211).
+- The papers were reviewed with AI help. No second person has read the filled papers closely.
+
+### After the sign-off
+
+1. Linux: run the offline experiments again (leg A-L3) and have research read it. Then Windows, then macOS.
+2. Remove the held files, after the Linux step is reviewed.
+3. Make the documentation cut, then set the final locator commits (XC-30, XC-31).
+4. Release MG-1085 when the conditions of rulings §206 hold.
 
 Two working files will merge into this section later:
 

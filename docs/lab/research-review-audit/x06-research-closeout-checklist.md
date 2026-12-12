@@ -300,3 +300,28 @@ Q-R8-1).
   by path on main or research/paper, at the commit named beside them, or in the results repository; the rights part is left for the final read. **Left before sign-off (XC-29):** the owner's three answers, Slot K, the final
   read, and the README closeout record. The reproduction (XC-17, XC-19, XC-32) comes after it.
 - 2026-12-12 ~15:54 EST (research lead): **XC-20 and XC-27 done** (rulings §205, §208, §209). Left before XC-29: the owner's three answers and the final numbers of the README closeout record.
+
+## State at sign-off (2026-12-12 17:06 EST, research lead)
+
+This table replaces the state column above, which was last updated during the runs. "Done" names its source. "Gap" means accepted and disclosed, not done.
+
+| Items | State | Source |
+|---|---|---|
+| XC-01, XC-02a-c, XC-03, XC-06 | done; the runs have ended. E15's fourth attempt overlapped other load and is not run. Custody rests on the compare at the end (46 of 46); the per-window lines were not read again for this table | rulings §19, §20, §174, §175, §177 |
+| XC-04 | done: main merged in; both deviation files equal main's (73 items) | this branch, 2026-12-12 |
+| XC-05 | **gap:** tests not run on this branch; the owner moved all tests to one final run | owner, ~14:30 EST |
+| XC-07 to XC-11 | done | xc07-provenance.tsv; xc08-10-checks.md; xc11-deviation-review.tsv; §175, §177 |
+| XC-12 | done for MG-820, 821 and 824, compared with the papers; **gap:** MG-823, 826 and 827 not run | §188, §193; xc25-review.md section 3 |
+| XC-13 to XC-15 | done | §178, §194 to §202; xc15-holm-recompute.md |
+| XC-16 | done | item 38 |
+| XC-20 to XC-25 | done; Table 11 now runs to item 73 | §180, §201, §205, §208 |
+| XC-26 | done: the owner accepted all recommendations on 2026-12-09 | packet, "Already decided" |
+| XC-27 | done: final read (§209); cited file paths of the four papers checked again on the final text, each found on this branch, at its pinned commit, in Git history or in the private results repository; one is already marked "not found". **Gap:** web links not opened | §209; this check |
+| XC-28 | **waiting for the owner's three answers** | the packet |
+| XC-29 | draft ready in `docs/lab/paper/README.md`; waits for XC-28 and the PM's verdict | - |
+| XC-17, XC-18 | Linux: A-L1 and A-L2 accepted, A-L3 owed. After the sign-off by the owner's choice | §179, §213, §221 |
+| XC-19, XC-32 | Windows and macOS owed, after the sign-off | §179, §185 |
+| XC-30, XC-31, XC-33 to XC-35 | after the sign-off | this checklist |
+| XC-36 | done (item 42); the rerun on the new corpus is a later backlog item | item 42 |
+| XC-37 | done for the disclosures; the worktrees stay until reproduction is reviewed | §179 |
+| XC-38 | done | above |
