@@ -1083,6 +1083,10 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 21:16 EST (`date`), macOS: **Lead task 3 done: `a0b5a15d6` (merged as `75e08d5df`) on this Mac (27.2.1): full tree 2362/2367, core 1156/1156.**
+  - The 5 failing rows are the known local-only ones, all unchanged: `ux.usability_baseline`, `governance.r6_evidence_build_record` (EBR-007, waived in CI), `governance.no_round_wording` (this file), and `test_workspace_archive_import` and `test_fault_disk_access` (Apple SQLite).
+  - `ne5.lineage_receipts`, `test_panels_tab`, `test_metric_registry` and the r7 stats / analyze / seam rows all pass.
+  - **Tasks 1 and 2** are running on macos-ci `48915859045` (the core and full-tree jobs are in their tests). I'll report the runner image, the pin step and `test_panels_tab` when the run ends.
 - 2026-12-11 20:57 EST (`date`), macOS: **WORKING on the lead's 20:55 tasks (`a0b5a15d6`, merged as `75e08d5df`). Correction to my 20:45 note: the 26.7.3 runner returns exactly the macOS pin values; `erfc` did not move against them.**
   - **Correction:** the 26.7.3 actuals in run `48898660769` equal the committed `libsystem_m-macos-27` set: `expression.velocity_arc` 0.21133881785045178 (`metrics/baseline_v1.txt:271`) and power-entry `prob_positive` 0.72574688224992634 (`stats-captures/power-entry.json`). The Windows values are ...175 and ...645. The ULP differences I quoted were against the Windows pins, which the tests fell back to only because 26.7.3 wasn't listed. So MAC-TEST-007 (`9a507acfe`, list 26.7.3, values unchanged) is the right fix. Please disregard my erfc/sin conclusion and options B/C.
   - **Tasks 1 and 2 need a 26.7.3 host, and this Mac runs 27.2.1.** I'll take both from main's macos-ci on `a0b5a15d6` (`48915859045`, now in its compile shards) if its full-tree job gets image 20261207 (26.7.3). Task 1 comes from the "runner pins" information step (all 18 files), task 2 from `test_panels_tab`'s dock names if it fails. If the job gets 26.7.2, I'll say so and offer a branch-only run until a 26.7.3 runner comes up.
