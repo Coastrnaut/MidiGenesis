@@ -20,14 +20,14 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 19	MG-3001	language			compile only; use a leaf implementation where possible	New capability cli-mcp: cli-mgl-validate-output (eng)	Tools and interoperability	no tracked checklist found
 20	MG-2989	studio			compile only; use a leaf implementation where possible	New capability gui-studio: control-slider (eng)	Other product work	no tracked checklist found
 21	MG-2994	metrics			compile only; use a leaf implementation where possible	New capability evaluation-metrics: theory-check-report (eng)	Experiments and metrics	no tracked checklist found
-22	MG-1253	metrics			compile only	Exact section repeat share metric	Experiments and metrics	no tracked checklist found
-23	MG-1264	metrics			compile only	Bar-copy and looping findings for leads	Other product work	no tracked checklist found
-24	MG-1270	metrics			compile only	Theme check verifies that tagged notes realise the theme	Other product work	no tracked checklist found
+22	MG-1253	metrics			credited by lead; skip dispatch; written, not run; relation table hash waits for research's ruling	Exact section repeat share metric	Experiments and metrics	no tracked checklist found
+23	MG-1264	metrics			credited by lead; skip dispatch; written, not run	Bar-copy and looping findings for leads	Other product work	no tracked checklist found
+24	MG-1270	metrics			credited by lead; skip dispatch; written, not run	Theme check verifies that tagged notes realise the theme	Other product work	no tracked checklist found
 25	MG-3436	language			compile only	Plan cell edit recompiles other cells byte-identically	Other product work	no tracked checklist found
 26	MG-3437	io			compile only	smf diff --target TRACK:BARS out-of-scope change count	Other product work	no tracked checklist found
 27	MG-2981	provider			compile only; use a leaf implementation where possible	New capability budget-cost: run-record (pcps)	Other product work	no tracked checklist found
-28	MG-1233	metrics			compile only	Groove descriptors with a shuffled-pairing baseline	Other product work	no tracked checklist found
-29	MG-1234	metrics			compile only	Album cross-track motif link rate with a chance baseline	Other product work	no tracked checklist found
+28	MG-1233	metrics			credited by lead; skip dispatch; written, not run; time of --all on a long song not measured	Groove descriptors with a shuffled-pairing baseline	Other product work	no tracked checklist found
+29	MG-1234	metrics			credited by lead; skip dispatch; written, not run	Album cross-track motif link rate with a chance baseline	Other product work	no tracked checklist found
 30	MG-1600	language			compile only	song import, musician: create (CAP-0220)	Song creation and editing	no tracked checklist found
 31	MG-1381	studio			compile only	A/B player, musician: create	Song creation and editing	no tracked checklist found
 32	MG-1382	studio			compile only	A/B player, musician: interact	Song creation and editing	no tracked checklist found
@@ -993,12 +993,14 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 992	MG-2199	integration			compile only	user documentation, system: create	Other product work	no tracked checklist found
 993	MG-2203	integration			compile only	user documentation, system: present	Other product work	no tracked checklist found
 994	MG-2207	integration			compile only	RS-004 residual: compilePrompt (src/ai/ai.cpp:544-640) emits only the key-not-stated notice and never names	Other product work	no tracked checklist found
-995	MG-2209	integration			compile only	RS-009 residual: contextual AI actions (MG-594) carry no musical constraint fields such as notes per bar, a	Other product work	no tracked checklist found
-996	MG-2215	integration			compile only	RS-014 residual: cmdCommand (src/cli_ws/ws_cli.cpp:1603-1605) reads --request - to EOF with no time or size	Tools and interoperability	no tracked checklist found
-997	MG-3444	integration			already in lead count; skip dispatch; written, not run	Research ledger schema check	Documentation	no tracked checklist found
-998	MG-3445	integration			already in lead count; skip dispatch; written, not run; T006 open until the rules files arrive	Lint for source: RP-NNN notes in research rules files	Documentation	no tracked checklist found
-999	MG-3446	integration			already in lead count; skip dispatch; written, not run	Register-builder checks for the literature and screening registers	Documentation	no tracked checklist found
-1000	MG-3447	integration			already in lead count; skip dispatch; written, not run	Wording-proposal check	Documentation	no tracked checklist found
+995	MG-3463	integration			ready for lead dispatch; isolated cleanup, compile only	Remove the unused comparison mode in the CI evidence test		
+996	MG-3464	integration			ready for lead dispatch; isolated cleanup, compile only	Research register check reads the feature ids from the ledger		
+997	MG-3444	integration			credited by lead; skip dispatch; written, not run	Research ledger schema check	Documentation	no tracked checklist found
+998	MG-3445	integration			credited by lead; skip dispatch; written, not run; T006 open until the rules files arrive	Lint for source: RP-NNN notes in research rules files	Documentation	no tracked checklist found
+999	MG-3446	integration			credited by lead; skip dispatch; written, not run	Register-builder checks for the literature and screening registers	Documentation	no tracked checklist found
+1000	MG-3447	integration			credited by lead; skip dispatch; written, not run	Wording-proposal check	Documentation	no tracked checklist found
+	MG-2209				available reserve; displaced by isolated cleanup	RS-009 residual: contextual AI actions (MG-594) carry no musical constraint fields such as notes per bar, a	Other product work	no tracked checklist found
+	MG-2215				available reserve; displaced by isolated cleanup	RS-014 residual: cmdCommand (src/cli_ws/ws_cli.cpp:1603-1605) reads --request - to EOF with no time or size	Tools and interoperability	no tracked checklist found
 	MG-2219				available reserve; displaced by actual lead count	"RS-018 residual: no cache_control or prompt-cache layout in src (0 hits); backlog.md:36 R-10 ""Prompt cache;"	Other product work	no tracked checklist found
 	MG-2222				available reserve; displaced by actual lead count	CC-007 Planner prompt: tempo, key and metre only as the person set them	Other product work	no tracked checklist found
 	MG-2264				available reserve; displaced by actual lead count	experiment runner (mg_evidence), operator: persist (part 1 of 3) (continued 2 of 2, 8-row ceiling)	Experiments and metrics	no tracked checklist found
@@ -2434,3 +2436,80 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 	MG-3456				reserve; outside published ranks	Offline song indexes in the results repository		
 	MG-3457				reserve; outside published ranks	Delete the RP-187 commit map		
 	MG-3458				reserve; outside published ranks	Engineering doc reader of the RP-330 history record		
+	MG-3459		MG-1113		reserve; allocated on integration 950d58031	Retire or merge the planning pages of documentation wave 2		
+	MG-3460				reserve; allocated on integration 950d58031	Import messages give the real reason		
+	MG-3461				reserve; allocated on integration 950d58031	Recovery text for a refused redirect		
+	MG-3462				reserve; allocated on integration 950d58031	Programs accept file paths with any letters on Windows		
+	MG-3465				reserve; allocated on integration 950d58031	The quiet marker stops gates, builds and tests		
+	MG-3466		MG-2769		reserve; allocated on integration 950d58031	Sorts with real ties get a stated order		
+	MG-3467				reserve; allocated on integration 950d58031	The CLI backend runbook lists the preflight and switch commands		
+	MG-3468		MG-1035		reserve; allocated on integration 950d58031	The old round test folders are emptied		
+	MG-3469		MG-1078		reserve; allocated on integration 950d58031	Dry run worst case is never below the charge		
+	MG-3470		MG-1080		reserve; allocated on integration 950d58031	Leak check measured on a labelled set		
+	MG-3471		MG-1092		reserve; allocated on integration 950d58031	Saved work survives a pause, a cut title and an open write-ahead log		
+	MG-3472		MG-1060		reserve; allocated on integration 950d58031	Regeneration reports only what it really did		
+	MG-3473		MG-1102		reserve; allocated on integration 950d58031	Locked notes stay unchanged across a metre change with held notes		
+	MG-3474		MG-1031		reserve; allocated on integration 950d58031	One redaction result on the desktop, the CLI and the consent preview		
+	MG-3475		MG-1141		reserve; allocated on integration 950d58031	Check that the model wrote every role of a full song		
+	MG-3476		MG-1150		reserve; allocated on integration 950d58031	Validation runs can pick one cell and one arm		
+	MG-3477				reserve; allocated on integration 950d58031	Packaging claims are proven again before a release		
+	MG-3478				reserve; allocated on integration 950d58031	Result check wants an interval only where one exists		
+	MG-3479		MG-1010		reserve; allocated on integration 950d58031	Musical baseline: measured bars and roles, and a case with a metre and key change		
+	MG-3480		MG-1010,MG-1090		reserve; allocated on integration 950d58031	DAW round trip with zero note and timing differences is recorded		
+	MG-3481		MG-1040		reserve; allocated on integration 950d58031	Clips start with the bend in force		
+	MG-3482		MG-1040		reserve; allocated on integration 950d58031	Export one generated part as a named clip with an audition file		
+	MG-3483		MG-1041		reserve; allocated on integration 950d58031	Bundle manifest names renderer, SoundFont and versions		
+	MG-3484		MG-1052		reserve; allocated on integration 950d58031	Installed package opens, plays, exports and serves a song		
+	MG-3485		MG-1102		reserve; allocated on integration 950d58031	Edit comparison lists notes, notation and expression apart		
+	MG-3486		MG-1012		reserve; allocated on integration 950d58031	Build evidence records use the release-folder manifest		
+	MG-3487				reserve; allocated on integration 950d58031	Arpeggio without a chord follows the key's mode		
+	MG-3488		MG-1227		reserve; allocated on integration 950d58031	Statistics-only mode can still propose a change		
+	MG-3489		MG-1604,MG-1037		reserve; allocated on integration 950d58031	A damaged MIDI file opens what can be saved and names the damaged track		
+	MG-3490		MG-1054		reserve; allocated on integration 950d58031	Findings: sections by label, denominators, tempo unit and grouping		
+	MG-3491		MG-1055		reserve; allocated on integration 950d58031	Inspector: select a finding's notes and keep a list of accepted findings		
+	MG-3492		MG-1057		reserve; allocated on integration 950d58031	Repair refusals show code and revision everywhere		
+	MG-3493		MG-1057		reserve; allocated on integration 950d58031	Repair refuses a role without permission with its own code		
+	MG-3494		MG-1060		reserve; allocated on integration 950d58031	Reject and undo show what changed, note by note		
+	MG-3495		MG-1061		reserve; allocated on integration 950d58031	Region context: a full table worked out by hand, and held notes		
+	MG-3496		MG-1063		reserve; allocated on integration 950d58031	Rhythm guide: downbeat delay, kick budget and swing by region		
+	MG-3497		MG-1065		reserve; allocated on integration 950d58031	7/8 groupings by role, density and hats only		
+	MG-3498		MG-1066		reserve; allocated on integration 950d58031	Source to song: one whole section unchanged, and no drum spill		
+	MG-3499		MG-1068		reserve; allocated on integration 950d58031	Recipes come with examples that were played, edited and kept		
+	MG-3500		MG-1070		reserve; allocated on integration 950d58031	Motifs: preview beside a linked copy, acceleration, contrast and chord fit		
+	MG-3501		MG-1072		reserve; allocated on integration 950d58031	Variants: engine per section and the first different bar		
+	MG-3502		MG-1073		reserve; allocated on integration 950d58031	Audition: jump to the changed section and matched loudness		
+	MG-3503		MG-1074		reserve; allocated on integration 950d58031	First song: start from the icon and show new proposals		
+	MG-3504		MG-1076		reserve; allocated on integration 950d58031	Keyboard and large text: the controls that are still missing		
+	MG-3505		MG-1077		reserve; allocated on integration 950d58031	Recovery: where the saved song is, and why a folder refuses		
+	MG-3506		MG-1101		reserve; allocated on integration 950d58031	After the last try: can it be repaired, and what was tried		
+	MG-3507		MG-1145		reserve; allocated on integration 950d58031	Each tool call has a recorded state		
+	MG-3508		MG-1147		reserve; allocated on integration 950d58031	History shows the chosen suggestion and its merge		
+	MG-3509		MG-1148		reserve; allocated on integration 950d58031	Song check shows new notes and sounding notes for each role		
+	MG-3510		MG-1149		reserve; allocated on integration 950d58031	Independent check tells quiet notes, refusals and stopped windows apart		
+	MG-3511		MG-1044		reserve; allocated on integration 950d58031	Attempt records: commands, limits and tool counts		
+	MG-3512		MG-1047		reserve; allocated on integration 950d58031	Statistics check: ties with zeros, status names and shared inputs		
+	MG-3513		MG-1048		reserve; allocated on integration 950d58031	Resampling check: changed order, the right unit and named rules		
+	MG-3514		MG-1049		reserve; allocated on integration 950d58031	Product theory checks run on the hand-made cases		
+	MG-3515		MG-1153		reserve; allocated on integration 950d58031	Token bound checked on every recorded call		
+	MG-3516		MG-1101		reserve; allocated on integration 950d58031	Real provider accepts the final turn without tools		
+	MG-3517				reserve; allocated on integration 950d58031	AI songs use the harmony, percussion, counterpoint and expression specialists, or say they do not		
+	MG-3518				reserve; allocated on integration 950d58031	Scoring tools are kept from the writer in a comparison		
+	MG-3519				reserve; allocated on integration 950d58031	"Key is ""cannot be estimated"" when no pitched note sounds"		
+	MG-3520				reserve; allocated on integration 950d58031	Long redaction test has enough time on shared CI machines		
+	MG-3521				reserve; allocated on integration 950d58031	Write one part into an existing song		
+	MG-3522				reserve; allocated on integration 950d58031	Sound export records the SoundFont and its licence		
+	MG-3523				reserve; allocated on integration 950d58031	Roles still working get the budget another role left		
+	MG-3524		MG-2119		reserve; allocated on integration 950d58031	An interrupted export leaves MIDI and its data from the same take		
+	MG-3525				reserve; allocated on integration 950d58031	MIDI reader refusals and the Enter key have tests		
+	MG-3526				reserve; allocated on integration 950d58031	Result cells store the billed charge and the settings		
+	MG-3527				reserve; allocated on integration 950d58031	"Metrics say ""unknown"" when their input is missing"		
+	MG-3528				reserve; allocated on integration 950d58031	Paid-run records name the version of the provider's terms		
+	MG-3529				reserve; allocated on integration 950d58031	Provider guide says that no switch is silent		
+	MG-3530				reserve; allocated on integration 950d58031	Guides: Python in troubleshooting and SoundFont limits		
+	MG-3531				reserve; allocated on integration 950d58031	Tests for the user flows that are partly tested or not tested		
+	MG-3532				reserve; allocated on integration 950d58031	Each failure, cancel and recovery path names its test		
+	MG-3533				reserve; allocated on integration 950d58031	Product limits are stated, and deleted transcripts are gone		
+	MG-3534				reserve; allocated on integration 950d58031	Two proposed limits (P3 and P7) are adopted or closed		
+	MG-3535				reserve; allocated on integration 950d58031	Six records of the engineering source register are corrected		
+	MG-3536				reserve; allocated on integration 950d58031	Generated research register shows whole verdicts and titles		
+	MG-3537				reserve; allocated on integration 950d58031	Citation matcher faults are fixed		
