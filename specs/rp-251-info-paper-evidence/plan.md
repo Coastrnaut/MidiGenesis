@@ -4,8 +4,8 @@
 
 ## Summary
 
-Re-read each of the 46 information-only rows of `docs/lab/paper/findings/RP-251.tsv` against its cited lines, the
-recorded experiment results and the current code at main, give each one outcome, distil a short rules file, and
+For each of the six child items RP-495..RP-500 (the ledger split of RP-251), check that the paper records cite the
+measured result with its denominator and limit as the child acceptance says, give each one outcome, distil a short rules file, and
 write a status file. No product change, no build, no binary run.
 
 ## Technical Context
@@ -14,13 +14,13 @@ write a status file. No product change, no build, no binary run.
 **Primary Dependencies**: git; the paper records (argument nodes, experiments.md, adversarial-review.md,
 paper-code-mismatches.md, artifact-manifest.json); the main ledger for MG pass states
 **Storage**: three text outputs: outcomes TSV, rules markdown, status markdown
-**Testing**: row-key parity check (46 keys in, 46 keys out, same order), size check on the rules file
+**Testing**: one outcome line per child (6 lines), size check on the rules file
 **Target Platform**: research/paper branch (outcomes and spec stay off main; the rules file goes to main)
 **Project Type**: research record
 **Performance Goals**: n/a
 **Constraints**: holdout never touched; no builds, tests or product binaries; no paid calls; no push; no sub-agents;
 edit only the spec folder, `docs/lab/paper/findings/RP-251-outcomes.tsv` and `docs/lab/paper/rules/RP-251-info-paper-evidence.md`
-**Scale/Scope**: 46 rows in three groups: 18 evidence-register idea rows, 17 argument-node rows, 11 review-cycle blobs
+**Scale/Scope**: 6 child items (X1, X3, X4, X5/X8, X6, X7); the other 40 parent rows were dropped by the owner split
 
 ## Constitution Check
 
@@ -46,15 +46,14 @@ docs/lab/paper/rules/RP-251-info-paper-evidence.md   (goes to main)
 
 ## Method
 
-1. Group A (rows 1-18, evidence-register ideas): for each, read the inventory evidence
-   (`docs/lab/idea-inventory/parts/dr-s16/ideas.tsv`), check each cited file and line at main, and check the MG
-   pass state in main's ledger. Moved lines or files count as present.
-2. Group B (rows 19-35, argument nodes): read the node line at research/paper HEAD, compare its number with the
-   recorded check (experiments.md, adversarial-review.md, manifest), and compare any code statement with main and
-   with `docs/lab/round6/paper-code-mismatches.md`.
-3. Group C (rows 36-46, review-cycle blobs): `git show` each blob; confirm it is an immutable record and that no
-   later record contradicts the reading; check the reopen condition for a live request.
-4. Write outcomes, commit at row 25 and at row 46; distil rules; write status.md.
+1. For each child, read its experiment section in `docs/lab/paper/experiments.md` (X1 289, X3 323, X4 345, X5 377,
+   X6 396, X7 428) and `docs/lab/paper/exp/x8-results.md` for X8.
+2. Read the argument node line the child's finding keys point to, and the manuscript or technical report wording.
+3. Read the adversarial review match rows (`docs/lab/paper/adversarial-review.md`) against the hashed result files.
+4. Compare each number and limit with the child acceptance; outcome closed if all are cited, reopened if a recorded
+   result contradicts the text, proposed if a paper text edit is needed (paper edits are research's own, so a
+   wording gap is recorded as a note for the paper pass, not an MG ask).
+5. Write the outcomes table, the rules file and status.md with the proposed ledger status per child.
 
 ## Complexity Tracking
 
