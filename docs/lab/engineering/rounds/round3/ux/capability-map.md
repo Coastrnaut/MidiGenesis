@@ -653,6 +653,9 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `abAuditionStop` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab (Alt+S) | 2 | MG-1073 releases every note, all-notes-off, back to the start bar |
 | `abAuditionCancel` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab (Alt+Q or Escape) | 2 | MG-1073 cancel: stop and unload the pair |
 | `abAuditionAlignment` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab (Alt+K) | 2 | MG-1381 what a switch keeps: the same bar and beat, or the same elapsed time |
+| `abAuditionAccept` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab (Ctrl+Shift+A) | 2 | MG-1382 works out the result, asks, and adds side B to the song as one version |
+| `abAuditionKeys` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-1382 the panel's current keys in words |
+| `abAuditionOutcome` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-1382 what happened to the candidate, in words |
 
 | `compareMetricsPanel` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-502 Compare metrics panel |
 | `compareMetricsInputs` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-502 candidates being compared |

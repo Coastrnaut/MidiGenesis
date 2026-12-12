@@ -9,8 +9,12 @@
 // are the Tools and Transport menu-bar access keys, so they are not used here); the state text says
 // "from bar N", the state word (playing, paused, stopped, cleared) and "released K notes" after a switch or stop.
 // MG-1381: "&Keep when switching" (Alt+K) chooses what a switch keeps: the same bar and beat, or the same elapsed time.
+// MG-1382: four shortcuts work while the focus is in this panel, each listed and changeable in the keyboard action map:
+// switch (Ctrl+T), play or pause (Ctrl+P), stop (Ctrl+.) and accept the candidate (Ctrl+Shift+A). One line names the
+// current keys. The panel only asks its host to accept (setAcceptHandler) and states the outcome in words.
 #include <QString>
 #include <QWidget>
+#include <functional>
 
 #include "ab_audition_controller.h"
 
@@ -19,6 +23,7 @@ class QKeyEvent;
 class QLabel;
 class QPlainTextEdit;
 class QPushButton;
+class QShortcut;
 class QSpinBox;
 
 namespace mg::gui {
@@ -31,9 +36,18 @@ public:
     QString stateText() const;
     QString alignedText() const;
     void refresh();
+    // MG-1382: the host decides whether side B can be accepted (`why` says what to do first when it can't) and does the
+    // work; the handler returns the outcome sentence. A new accept state clears the last outcome.
+    void setAcceptHandler(std::function<QString()> accept) { accept_ = std::move(accept); }
+    void setAcceptState(bool available, const QString& why);
+    void requestAccept();
+    QString outcomeText() const;
+    QString keysText() const;
 
 protected:
     void keyPressEvent(QKeyEvent* event) override;  // Escape cancels the preview (MG-1073)
+    void changeEvent(QEvent* event) override;       // the window is active again: a key may have been changed (MG-1382)
+    void showEvent(QShowEvent* event) override;
 
 private:
     AbAuditionController* ab_;
@@ -55,6 +69,20 @@ private:
     QSpinBox* startBar_ = nullptr;
     QPushButton* stop_ = nullptr;
     QPushButton* cancel_ = nullptr;
+    // MG-1382 keyboard accept.
+    QShortcut* addKey(const char* id, const QString& label, const QKeySequence& key, std::function<void()> run);
+    void showKeys();
+    void setOutcome(const QString& text);
+    QShortcut* toggleKey_ = nullptr;
+    QShortcut* playKey_ = nullptr;
+    QShortcut* stopKey_ = nullptr;
+    QShortcut* acceptKey_ = nullptr;
+    QPushButton* acceptButton_ = nullptr;
+    QLabel* keys_ = nullptr;
+    QLabel* outcome_ = nullptr;
+    std::function<QString()> accept_;
+    bool acceptAvailable_ = false;
+    QString acceptWhy_;
     QString refusal_;  // the last refused start bar, shown until the next state change
 };
 
