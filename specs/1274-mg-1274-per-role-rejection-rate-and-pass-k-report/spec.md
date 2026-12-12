@@ -33,7 +33,7 @@ FILE --k K` and get one row per role with the rejection rate, pass^k and, for co
 
 **Why this priority**: It is the deliverable.
 
-**Independent Test**: CTest `evidence.r8_role_passk` on planted record files with hand-computed expected reports.
+**Independent Test**: CTest `evidence.role_passk` on planted record files with hand-computed expected reports.
 
 **Acceptance Scenarios**:
 
@@ -52,7 +52,7 @@ FILE --k K` and get one row per role with the rejection rate, pass^k and, for co
 
 The command runs from files only and refuses records it cannot use instead of guessing.
 
-**Independent Test**: CTest `evidence.r8_role_passk_refusals`.
+**Independent Test**: CTest `evidence.role_passk_refusals`.
 
 **Acceptance Scenarios**:
 

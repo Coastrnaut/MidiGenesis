@@ -7,9 +7,9 @@
 
 - [x] T001 [US1] Write `tests/evidence/role_passk/fixtures/three-roles.jsonl` (bass: (b1,1) 3/3 and (b2,2) 2/3, 4 proposals and 1 rejected per record; drums: (d1,7) 3 of 4 and an excluded (d2,8) with 2 repeats, 2 proposals per record, 4 rejected in all; critic: (c1,1) 3/3 with 0 proposals) and the hand-computed `expected-k3.json` (bass 0.25 / pass_k 0.5 / pass_at_k 1.0; drums 0.333333 / 0.25 / 1.0, tasks 1, tasks_excluded 1; critic null / 1.0 / 1.0)
 - [x] T002 [US1] Build the planted wrong reports in `tests/evidence/role_passk/check.cmake` from expected-k3.json (pooled pass_k 0.5625 in every role; pass@k copied into pass_k)
-- [x] T003 [US1] Write `tests/evidence/role_passk/check.cmake`: run `mg_evidence role-passk --records three-roles.jsonl --k 3 --out`, require exit 0, byte-equal to expected-k3.json, not equal to either planted file, `"provider_calls": 0` present; plus an empty-file case giving `"roles": []`; prints `r8_role_passk: OK`
-- [x] T004 [P] [US2] Write refusal fixtures (`bad-schema.jsonl`, `extra-key.jsonl`, `duplicate.jsonl`, `negative.jsonl`, `over-rejected.jsonl`) and `tests/evidence/role_passk/refusals.cmake` (each exit 7 with its code and line, no report file; missing --records and `--k 0` exit 2; missing file exit 3); prints `r8_role_passk_refusals: OK`
-- [x] T005 Register `evidence.r8_role_passk` and `evidence.r8_role_passk_refusals` (LABELS evidence) in `tests/evidence/CMakeLists.txt`
+- [x] T003 [US1] Write `tests/evidence/role_passk/check.cmake`: run `mg_evidence role-passk --records three-roles.jsonl --k 3 --out`, require exit 0, byte-equal to expected-k3.json, not equal to either planted file, `"provider_calls": 0` present; plus an empty-file case giving `"roles": []`; prints `role_passk: OK`
+- [x] T004 [P] [US2] Write refusal fixtures (`bad-schema.jsonl`, `extra-key.jsonl`, `duplicate.jsonl`, `negative.jsonl`, `over-rejected.jsonl`) and `tests/evidence/role_passk/refusals.cmake` (each exit 7 with its code and line, no report file; missing --records and `--k 0` exit 2; missing file exit 3); prints `role_passk_refusals: OK`
+- [x] T005 Register `evidence.role_passk` and `evidence.role_passk_refusals` (LABELS evidence) in `tests/evidence/CMakeLists.txt`
 
 ## Phase 2: Command
 
@@ -18,7 +18,7 @@
 
 ## Phase 3: Verify
 
-- [x] T008 Check QUIET, build through the build token, run `^evidence\.r8_role_passk` through the test pool; save the log to `specs/1274-.../evidence/green.txt`
+- [x] T008 Check QUIET, build through the build token, run `^evidence\.role_passk` through the test pool; save the log to `specs/1274-.../evidence/green.txt`
 
 ## Dependencies
 

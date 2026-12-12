@@ -1,4 +1,4 @@
-# evidence.r8_role_passk (MG-1274, US1): role-passk on planted records gives the hand-computed per-role report
+# evidence.role_passk (MG-1274, US1): role-passk on planted records gives the hand-computed per-role report
 # (fixtures/expected-k3.json) byte for byte. Planted failures: a report that pools pass^k across roles, or that puts
 # pass@k (any of k) in the pass^k field, differs from the output and would fail this test.
 #   cmake -DEXE=<mg_evidence> -DSRC=<tests/evidence/role_passk> -DWORK=<dir> -P check.cmake
@@ -72,6 +72,6 @@ endif()
 
 if(failures)
     string(REPLACE ";" "\n  " f "${failures}")
-    message(FATAL_ERROR "r8_role_passk: FAIL\n  ${f}")
+    message(FATAL_ERROR "role_passk: FAIL\n  ${f}")
 endif()
-message(STATUS "r8_role_passk: OK")
+message(STATUS "role_passk: OK")

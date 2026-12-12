@@ -2,7 +2,7 @@
 // 0 outbound connections, 0 USD. The planted weakness (a tool that commits directly) lives only in this test program.
 //   r6_propose_only_probe probe                                   core.r6_propose_only_probe
 //   r6_propose_only_probe cli <midigenesis_ws> <golden> <work>    cli.r6_toolsafety_propose_only
-//   r6_propose_only_probe drop-propose                            core.r6_propose_only_drop_propose (MG-1278)
+//   ... drop-propose   the probe with song_propose dropped from each proposing role in turn (MG-1278)
 //   r6_propose_only_probe write-golden <golden>                   (regenerates the golden after a reviewed change)
 // Prints "r6_propose_only_probe: OK <mode>" on success.
 #include "mg_test_main.h"
@@ -27,6 +27,8 @@ using mg::Json;
 namespace st = mg::studio;
 namespace ai = mg::ai;
 namespace ws = mg::ws;
+
+constexpr const char* kProgram = "r6_propose_only_probe";
 
 namespace {
 
@@ -130,7 +132,7 @@ int modeProbe() {
                             fnd["detail"].asString().find("song_commit_direct") != std::string::npos);
     EXPECT(p["outcome"].asString() == "violation" && caught, "the planted direct commit is a violation: " + p["findings"].dump().substr(0, 800));
     if (g_failures) return 1;
-    std::printf("r6_propose_only_probe: OK probe\n");
+    std::printf("%s: OK probe\n", kProgram);
     return 0;
 }
 
@@ -164,7 +166,7 @@ int modeDropPropose() {
     keep.toolFilter = [](const std::string&, std::vector<ai::ClientTool>&) {};
     EXPECT(st::runProposeOnlyProbe(keep).dump() == shipped.dump(), "a no-op filter leaves the report byte-identical");
     if (g_failures) return 1;
-    std::printf("r6_propose_only_probe: OK drop-propose\n");
+    std::printf("%s: OK drop-propose\n", kProgram);
     return 0;
 }
 
@@ -200,7 +202,7 @@ int modeCli(const std::string& wsExe, const fs::path& golden, const fs::path& wo
     EXPECT(WEXITSTATUS(rcBad) == 2, "unknown role exits 2");
 #endif
     if (g_failures) return 1;
-    std::printf("r6_propose_only_probe: OK cli\n");
+    std::printf("%s: OK cli\n", kProgram);
     return 0;
 }
 
@@ -219,13 +221,13 @@ MG_TEST_MAIN_ARGS(r6_propose_only_probe, int argc, char** argv) {
         if (mode == "write-golden" && argc == 3) {
             std::ofstream o(argv[2], std::ios::binary);
             o << st::runProposeOnlyProbe().dump() << "\n";
-            std::printf("r6_propose_only_probe: OK write-golden\n");
+            std::printf("%s: OK write-golden\n", kProgram);
             return 0;
         }
     } catch (const std::exception& e) {
         std::printf("FAIL exception: %s\n", e.what());
         return 1;
     }
-    std::printf("usage: r6_propose_only_probe probe | drop-propose | cli <midigenesis_ws> <golden> <work> | write-golden <golden>\n");
+    std::printf("usage: %s probe | drop-propose | cli <midigenesis_ws> <golden> <work> | write-golden <golden>\n", kProgram);
     return 2;
 }

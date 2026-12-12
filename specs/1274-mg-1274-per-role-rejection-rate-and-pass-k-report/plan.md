@@ -12,8 +12,8 @@ report and planted refusals.
 ## Technical Context
 
 **Language/Version**: C++20 | **Primary Dependencies**: mg_evidence_lib (cli.h, canonjson.h), mg_core Json
-**Storage**: input record file, output report file | **Testing**: CTest `evidence.r8_role_passk`,
-`evidence.r8_role_passk_refusals` (cmake -P scripts) | **Target**: Windows x64 of record; Linux/macOS CI
+**Storage**: input record file, output report file | **Testing**: CTest `evidence.role_passk`,
+`evidence.role_passk_refusals` (cmake -P scripts) | **Target**: Windows x64 of record; Linux/macOS CI
 **Project Type**: CLI tool | **Constraints**: offline, no provider, reads only the named file
 **Scale/Scope**: one source file (~200 lines), two test scripts, a few fixtures
 

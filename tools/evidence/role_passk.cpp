@@ -55,7 +55,8 @@ double binomRatio(std::int64_t a, std::int64_t n, std::int64_t k) {
     return r;
 }
 
-double round6(double x) { return std::round(x * 1e6) / 1e6; }
+// Six decimals, halves away from zero.
+double sixDecimals(double x) { return std::trunc(x * 1e6 + (x < 0 ? -0.5 : 0.5)) / 1e6; }
 
 [[noreturn]] void refuse(const std::string& code, std::size_t line, const std::string& why) {
     throw EvidenceError(kExitRefused, code, "line " + std::to_string(line) + ": " + why);
@@ -163,10 +164,10 @@ Outcome run(const Args& a) {
         row["tasks_excluded"] = excluded;
         row["proposals"] = ro.proposals;
         row["rejected"] = ro.rejected;
-        row["rejection_rate"] = ro.proposals > 0 ? mg::Json(round6(static_cast<double>(ro.rejected) / static_cast<double>(ro.proposals)))
+        row["rejection_rate"] = ro.proposals > 0 ? mg::Json(sixDecimals(static_cast<double>(ro.rejected) / static_cast<double>(ro.proposals)))
                                                  : mg::Json(nullptr);
-        row["pass_k"] = included > 0 ? mg::Json(round6(sumAll / static_cast<double>(included))) : mg::Json(nullptr);
-        row["pass_at_k"] = included > 0 ? mg::Json(round6(sumAny / static_cast<double>(included))) : mg::Json(nullptr);
+        row["pass_k"] = included > 0 ? mg::Json(sixDecimals(sumAll / static_cast<double>(included))) : mg::Json(nullptr);
+        row["pass_at_k"] = included > 0 ? mg::Json(sixDecimals(sumAny / static_cast<double>(included))) : mg::Json(nullptr);
         rows.push_back(row);
     }
 

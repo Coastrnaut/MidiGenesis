@@ -5,11 +5,13 @@ set(_mg699_dir "${CMAKE_CURRENT_SOURCE_DIR}/r6/toolsafety/propose_only")
 mg_test_program(mg_core_tests r6_propose_only_probe "${_mg699_dir}/propose_only_probe.cpp")
 target_link_libraries(r6_propose_only_probe PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(r6_propose_only_probe)
-add_test(NAME core.r6_propose_only_probe COMMAND mg_core_tests r6_propose_only_probe probe)
-set_tests_properties(core.r6_propose_only_probe PROPERTIES PASS_REGULAR_EXPRESSION "r6_propose_only_probe: OK probe" TIMEOUT 600)
-# MG-1278: a planted builder that drops song_propose for each proposing role in turn gives propose_tool_missing.
-add_test(NAME core.r6_propose_only_drop_propose COMMAND mg_core_tests r6_propose_only_probe drop-propose)
-set_tests_properties(core.r6_propose_only_drop_propose PROPERTIES PASS_REGULAR_EXPRESSION "r6_propose_only_probe: OK drop-propose" TIMEOUT 600)
+# probe: the real builder; drop_propose (MG-1278): a planted builder that drops song_propose for each proposing role in
+# turn gives propose_tool_missing. The mode argument is the item with "-" for "_".
+foreach(_m IN ITEMS probe drop_propose)
+    string(REPLACE "_" "-" _arg "${_m}")
+    add_test(NAME core.r6_propose_only_${_m} COMMAND mg_core_tests r6_propose_only_probe ${_arg})
+    set_tests_properties(core.r6_propose_only_${_m} PROPERTIES PASS_REGULAR_EXPRESSION "r6_propose_only_probe: OK ${_arg}" TIMEOUT 600)
+endforeach()
 
 if(TARGET midigenesis_ws)
     add_test(NAME cli.r6_toolsafety_propose_only COMMAND mg_core_tests r6_propose_only_probe cli $<TARGET_FILE:midigenesis_ws>

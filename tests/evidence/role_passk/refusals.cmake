@@ -1,4 +1,4 @@
-# evidence.r8_role_passk_refusals (MG-1274, US2): every input refusal of contracts/role-passk.md gives its exit and
+# evidence.role_passk_refusals (MG-1274, US2): every input refusal of contracts/role-passk.md gives its exit and
 # code, names the line, and writes no report; usage errors exit 2 and a missing file exits 3.
 #   cmake -DEXE=<mg_evidence> -DSRC=<tests/evidence/role_passk> -DWORK=<dir> -P refusals.cmake
 cmake_minimum_required(VERSION 3.25)
@@ -41,6 +41,6 @@ refused(missing-file 3 evidence.io.read "cannot read" --records "${F}/no-such-fi
 
 if(failures)
     string(REPLACE ";" "\n  " f "${failures}")
-    message(FATAL_ERROR "r8_role_passk_refusals: FAIL\n  ${f}")
+    message(FATAL_ERROR "role_passk_refusals: FAIL\n  ${f}")
 endif()
-message(STATUS "r8_role_passk_refusals: OK")
+message(STATUS "role_passk_refusals: OK")
