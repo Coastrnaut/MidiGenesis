@@ -5,12 +5,12 @@
 
 ## Phase 1: User Story 1 - deleted scripts cannot return (P1)
 
-- [ ] T001 [US1] Add the returned-names table (name, deleting MG id, successor; MG-869's 14 plus `source_register_replay.py` from MG-854) and the `[deleted-returned]` loop in `scan()` of `tools/repo_check/checks/no_python_tooling.cpp`; update the file header comment (FR-001, FR-002)
-- [ ] T002 [US1] Self-test cases in the same file: `deleted-returned-eng-support` (docs/lab/eng-support/tools/register_layout_measure.py), `deleted-returned-docs-lab` (docs/lab/x/source_register_replay.py), `deleted-returned-allowed-tests` (tests/r6/runner/ledger.py), `deleted-returned-look-alike` (docs/lab/x/my_ledger.py and docs/lab/x/ledger.pyx pass) (FR-003)
+- [X] T001 [US1] Add the returned-names table (name, deleting MG id, successor; MG-869's 14 plus `source_register_replay.py` from MG-854) and the `[deleted-returned]` loop in `scan()` of `tools/repo_check/checks/no_python_tooling.cpp`; update the file header comment (FR-001, FR-002)
+- [X] T002 [US1] Self-test cases in the same file: `deleted-returned-eng-support` (docs/lab/eng-support/tools/register_layout_measure.py), `deleted-returned-docs-lab` (docs/lab/x/source_register_replay.py), `deleted-returned-allowed-tests` (tests/r6/runner/ledger.py), `deleted-returned-look-alike` (docs/lab/x/my_ledger.py and docs/lab/x/ledger.pyx pass) (FR-003)
 
 ## Phase 2: User Story 2 - trace (P2)
 
-- [ ] T003 [P] [US2] Write `specs/2739-mg-2739-extends-mg-869-close-no-python-or-powershell-tooling-outside/trace.md` (AC-1..AC-4) and `disposition.md` (the two one-off scripts) (FR-005)
+- [X] T003 [P] [US2] Write `specs/2739-mg-2739-extends-mg-869-close-no-python-or-powershell-tooling-outside/trace.md` (AC-1..AC-4) and `disposition.md` (the two one-off scripts) (FR-005)
 
 ## Phase 3: Polish
 
