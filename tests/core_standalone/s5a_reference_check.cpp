@@ -116,7 +116,8 @@ MG_TEST_MAIN_ARGS(s5a_reference_check, int argc, char** argv) {
     // The prompt kit equals the reference: system text, facts text, user text (SC-005).
     EXPECT(std::string(mg::orch::kS5aSystem) == std::string(frozen::kS5aSystem), "S5a system text byte-identical");
     EXPECT(mg::sha256Hex(std::string(mg::orch::kS5aSystem)) == tsv["s5a_system"], "S5a system sha256 equals 3190b5597");
-    EXPECT(mg::orch::kS5aFactBound == frozen::kFactBound && mg::orch::kS5aMaxFacts == frozen::kMaxFacts && mg::orch::kS5aPlanBound == frozen::kPlanBound, "bounds unchanged");
+    static_assert(mg::orch::kS5aFactBound == frozen::kFactBound && mg::orch::kS5aMaxFacts == frozen::kMaxFacts && mg::orch::kS5aPlanBound == frozen::kPlanBound,
+                  "bounds unchanged");  // compile-time check (a runtime EXPECT on constants trips MSVC C4127 in Debug)
     int nonEmpty = 0;
     for (const auto& f : files) {
         const std::string plan = readFile(f);

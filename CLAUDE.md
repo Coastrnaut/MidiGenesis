@@ -27,6 +27,9 @@ Engineering plans, round folders, release, security, research register and repor
 - Tooling is C++ and CMake. The only Python tooling is the experiment and paper-evidence pipeline in
   `scripts/experiments/` (owner 2026-12-05: renamed from `scripts/r6/`). Keep that Python brief and easy for a person
   to read, in as few files as reasonable: add to an existing file unless a new one is clearly needed.
+  Owner amendment 2026-12-12 (PM session ~13:03 EST, RP-711 "A"; confirmed in the lead session, "Yes, apply both"):
+  REAPER Lua host scripts are allowed for DAW automation. They run inside REAPER, which the owner installs; the build,
+  tests and gates never need REAPER, and no other new scripting language is added under this exception.
   Owner amendment 2026-12-06 (Round 7, before the MG-769 freeze): "the python experiments are too complex to follow,
   add more c++ code to simplify the python scripting". Heavy experiment logic (statistics, including the stats.py port
   to C++, metrics, MIDI/MGL handling, hashing, manifests, registry and evidence checks) moves into Qt-free C++ behind
@@ -364,6 +367,12 @@ Kit output (for example writing needs pages or temporary spec folders) needs a p
 the constitution's canonical-folder rule is reviewed then. Spec files have one home: `specs/NNN-…` (until an owner-approved pilot moves them into the manual). The manual reads them in place at build time; rendered output stays in the build folder and is never committed, and no spec file is copied or mirrored elsewhere (owner 2026-12-10, PM session 15:14 EST "Yes, make it explicit": "i dont want to copy spec kit files into two places, that seems redundant"; confirmed in the lead session, "Yes, add it"). Historical spec folders are retired only after X06 and an
 explicit amendment: readers are migrated first, each record's exact commit, path and bytes stay preserved and verifiable,
 an archive tag is authorized separately, and eligible folders retire in signed waves. Unresolved or live-pinned folders stay.
+Owner amendment 2026-12-12 (PM session ~13:03 EST, "Approve (Recommended)" on the lead's MG-1086 draft; confirmed in
+the lead session, "Yes, apply both"): MG-1086 may retire historical spec folders after the X06 closeout, in signed waves
+of at most 100 folders, one gated commit per wave, never with a force push. Every reader of a folder (tests, tools, docs,
+ledger spec_path, the manual) is migrated first and a test fails if one still points at a retired path; each retired
+folder's commit, path and file hashes stay printable from git history; folders of pending, blocked or live-pinned
+features and folders cited by a registration or freeze record stay. The archive tag still needs separate authorization.
 **Review checklists before implement, not after the gate (lesson 2026-12-03)**: Round 5 agents generated checklists
 but left every item `[ ]`. `mg_ledger set ... pass` refuses unchecked items, and editing spec.md/plan.md after the gated
 revision makes the evidence stale, so 23 of 27 gated features needed spec fixes and a second gate. Every feature agent
