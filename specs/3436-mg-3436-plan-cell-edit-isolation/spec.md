@@ -9,6 +9,19 @@
 **Input**: User description: "MG-3436 (research ask RP-334). AC-1: a test edits one plan cell and recompiles; the SMF
 outside the edited cell is byte-identical to the unedited compile, and a planted change outside the cell fails the test."
 
+## Clarifications
+
+### Session 2026-12-12
+
+Resolved with reversible defaults under the standing autonomy rule, no owner question.
+
+- Q: Which bar numbers does `TRACK:BARS` use when the song has a pickup? → A: File bars, counted from 1 at tick 0 (a pickup
+  is bar 1); the compiler converts plan cells, because a MIDI file does not say that its first bar is a pickup.
+- Q: What belongs to the cell? → A: Only note events whose note starts inside the cell; controllers, program changes and
+  meta events stay outside, so any change to them is reported.
+- Q: How can a later event in the edited track be byte-identical when MIDI stores time differences? → A: The edited
+  track is compared as exact event bytes with absolute ticks; every other track and the header are compared raw.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Change one cell, keep the rest of the song (Priority: P1)
