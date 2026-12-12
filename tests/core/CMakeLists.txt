@@ -390,6 +390,7 @@ set_tests_properties(core.melody_guards PROPERTIES PASS_REGULAR_EXPRESSION "melo
 # gate-passing compose and MGL fixtures; every preset incl. core-only).
 mg_test_program(mg_core_tests genre_presets_check core_standalone/genre_presets_check.cpp)
 target_link_libraries(genre_presets_check PRIVATE mg_core)
+target_include_directories(genre_presets_check PRIVATE "${PROJECT_SOURCE_DIR}/tools/repo_check")
 target_compile_definitions(genre_presets_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
 mg_apply_flags(genre_presets_check)
 add_test(NAME core.genre_presets COMMAND mg_core_tests genre_presets_check)
