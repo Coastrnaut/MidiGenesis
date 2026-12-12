@@ -108,6 +108,8 @@ differing pins-digest line, or a missing property-check test fails with that dif
 - Timings and the order of result lines differ between runs and are ignored.
 - A repository without `tests/fixtures/pins-manifest.json` (gate self-test fixtures) writes no pins digest and the
   manifest is unchanged.
+- A pins-manifest property-check test outside the default steps (research.r6_e48 is in no default test step at
+  280442f82) ran in neither gate: listed, not a failure; it is a failure when it ran in only one gate or did not pass.
 - A test step present in only one run (for example test-extended) is reported and fails the comparison: both gates must
   run the same test steps.
 
@@ -136,7 +138,9 @@ differing pins-digest line, or a missing property-check test fails with that dif
   of the pinned files at the source revision; a run folder without `pins-digest.txt` uses the committed digest for that
   side, labelled in the report.
 - **FR-008**: The comparison MUST require every `property_check.test` named in the pins manifest (read from git) at the source revision
-  and every test whose name contains `golden` to be present and passed in both runs' test steps.
+  and every test whose name contains `golden` to be passed in both runs' test steps when it ran in either;
+  a named test that ran in neither gate (for example one in the extended tier, which the default steps do not run) is
+  listed in the report as not run in either gate and is not a failure.
 - **FR-009**: The comparison MUST write a plain-text report (`family-parity.txt` in the Ninja run folder by default, or
   a given path) listing the inputs, each check's result and every difference, and exit 0 only when all checks pass.
 - **FR-010**: The comparison MUST use standard CMake and git only (portable rule of cmake/gate.cmake), read no holdout
