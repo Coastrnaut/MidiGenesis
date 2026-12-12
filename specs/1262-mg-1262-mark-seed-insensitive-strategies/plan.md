@@ -1,113 +1,71 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Mark seed-insensitive strategies
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-1232-1272-lab` (spec folder `specs/1262-mg-1262-mark-seed-insensitive-strategies`) | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1262-mg-1262-mark-seed-insensitive-strategies/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add `measureSeedSensitivity(registry, id, input)` to the generator catalog (declared in `generators/math.h` beside the
+other catalog fixture helpers, defined in `catalog.cpp`): runs the strategy with `RandomStream(1)` and `RandomStream(2)`
+and answers true, false or unknown (nullopt) when either run is refused. `midigenesis catalog <id>` prints
+`seed_sensitive=...` after the seed-policy lines (catalog fixture input). `runLabCycle` measures every strategy of the
+cycle once on its default-parameter candidate input and the report gains `seedSensitivity` (JSON) and a
+"Seed-insensitive strategies" line (Markdown). Tests: `cli.catalog_seed_sensitive` (describe output for
+`catalan_contour` and `contour_arch`) and `catalog.lab_seed_sensitive` (`lab_tool seed-sensitive`: real routine on both
+strategies and on a planted seed-blind strategy; an always-true stand-in must be reported as a defect).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (mg_core Qt-free; CLI `midigenesis`)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: GeneratorRegistry, catalog fixture input, catalog fingerprint, MG-253 seed policy
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: committed cycle reports regenerated (shared with MG-1261/1265/1272)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `cli.catalog_seed_sensitive`, `catalog.lab_seed_sensitive`; existing `cli.catalog_describe_limits`, `catalog.discovery_lab`
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS CI
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library routine, CLI line, lab report field
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: two extra runs per strategy per cycle (at most 64 runs per cycle)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: declared seed policy unchanged; MCP `generator.describe` unchanged (pinned schema)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: one routine, one CLI line, two report fields, two CTest entries
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status | Note |
+|---|---|---|
+| I Native toolchains | PASS | C++20 |
+| II Deterministic core | PASS | fixed seeds 1 and 2, fixed inputs |
+| III Modular engines | PASS | no change to strategies or registry contents |
+| V Test-first evidence | PASS | planted seed-blind strategy and always-true defect |
+| VI Honest claims | PASS | a two-seed measurement, stated as such |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/generators/math.h            # measureSeedSensitivity declaration
+src/generators/catalog.cpp                       # definition
+src/cli/main.cpp                                 # cmdCatalog: seed_sensitive line
+src/generators/discovery_lab.cpp (+ .h)          # LabReport.seedSensitivity, JSON, Markdown
+tests/tools/lab_tool.cpp                         # seed-sensitive command
+tests/catalog/CMakeLists.txt, tests/cli/CMakeLists.txt   # CTest entries
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+**Structure Decision**: one routine in the catalog layer used by both the CLI and the lab.
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Phase outputs
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+[research.md](research.md), [data-model.md](data-model.md), [contracts/seed-sensitivity.md](contracts/seed-sensitivity.md), [quickstart.md](quickstart.md)
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+## Post-design Constitution Check
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Unchanged, all PASS.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
