@@ -1,0 +1,138 @@
+path	git_blob	bytes	physical_lines	treatment
+docs/lab/paper/evidence/literature/candidates/scout-contra/C04.json	8e8b5cbddfc57b9e00c61dd796209438558edcf1	4760	60	source
+docs/lab/paper/evidence/literature/candidates/scout-eval/C19-R4.json	ad1be9b38823d5896f425d8d4a6167ae5174c316	4713	83	source
+docs/lab/paper/evidence/literature/review-round11-C03.json	8be71719e930fd1900e11414c1987214193003c9	12731	138	source
+docs/lab/paper/evidence/literature/review-round8-C14.json	c05aae97eed6949ffa02b1e0c5dddcdc9cf3fa19	4485	56	source
+docs/lab/paper/evidence/literature/screening-C02.csv	d2d79cb45accc1209ba35932dd2bfe8c2ca15183	12618	63	source
+docs/lab/paper/evidence/literature/screening-C05.csv	60a8867196624171c2b0139bbeac691eefb583cf	15093	70	source
+docs/lab/paper/evidence/literature/screening-C08.csv	c12320aa44cc92ae391816b818577e492794461b	9728	48	source
+docs/lab/paper/evidence/literature/screening-C11.csv	6799d9ee634016577aac4e7bd1e5bc0c00003bb0	11411	51	source
+docs/lab/paper/evidence/literature/screening-C15.csv	bc9ee9da4e866f2ac3feae434855d8be1ab7f90c	10383	49	source
+docs/lab/paper/evidence/literature/screening-C19.csv	0439be812eaf185c2384f0fff7673d1082d59909	13964	61	source
+docs/lab/paper/evidence/literature/screening-redteam-C02.csv	9ea10f2f7c234e82cbd1c684f1a6a6b40e3c6f0c	84236	482	source
+docs/lab/paper/evidence/literature/screening-redteam-C04.csv	f7b73c41adb38bc15e45a01c654346fbbeb44d55	135660	674	source
+docs/lab/paper/evidence/literature/screening-redteam-C08.csv	60672f900c625ae93e688ba0c20c4ba7c5d7da7d	325828	1617	source
+docs/lab/paper/evidence/literature/search-log-C01.jsonl	03adf0900560f5b1d0d02ff049e58b0e0e11c5b2	43076	136	source
+docs/lab/paper/evidence/literature/search-log-C17.jsonl	eb643511004fa15f4d70658bba3b26d40f8aa50c	16743	50	source
+docs/lab/paper/evidence/literature/search-log-redteam-C01.jsonl	476275ff82b603f5995c94f67b523cd1d7bbe2c0	7540	42	source
+docs/lab/paper/evidence/literature/search-log-redteam-C03-R3.jsonl	5241961177c006a0b147c93945b22ca4b0492e31	19233	68	source
+docs/lab/paper/evidence/literature/search-log-redteam-C04.jsonl	0d860e24d6b8cc2b21c0ef00c414e8b6adf2f620	8559	47	source
+docs/lab/paper/evidence/literature/search-log-redteam-C06.jsonl	0fa41ded3aa345fbfe43684f65d844a4c0475979	11126	58	source
+docs/lab/paper/evidence/literature/search-log-redteam-C08.jsonl	faac257aa37f6d3e105fcad95b113c1a80a5e9e3	78253	253	source
+docs/lab/paper/evidence/literature/search-log-redteam-C13.jsonl	8739446226a6617369ea9ff02758b7d745a3bb12	74308	236	source
+docs/lab/paper/evidence/literature/search-log-redteam-C18.jsonl	b8ceb79f2eddd8c8a4470a4c8f4734fd23dc67e1	88987	252	source
+docs/lab/research-review-audit/agents-1210b/b101-v5-redteam.md	710ff536c2f4b99dcb97dd7b1c49df46ae14fd8d	23231	335	source
+docs/lab/research-review-audit/agents-1210b/b103-r12-research-input.md	591bddca4ba35feaa65924eb3eb48531358f21aa	5540	62	source
+docs/lab/research-review-audit/agents-1210b/b103/dstar_r12.py	aff54bfa5711064a0dfe95b2cbe70f5b02fd82c4	6252	124	source
+docs/lab/research-review-audit/agents-1210b/b103/part-1-b1-b2-rows.md	71f792f52cd459655cca1edcf37e0f0307191f1b	21506	223	source
+docs/lab/research-review-audit/agents-1210b/b104-coverage-rows.tsv	7aa9fd4199fb06ceab72965f4906993294df4f0d	80538	324	source
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.3.md	909b647d9b507da8756c3633741c935c6065c784	55693	480	source
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.7.md	1a325e6be25a2b290e6237bcf0ea46b3a5a9b76d	122796	952	source
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v7.0.md	b2b323dd4b4708dfd49ef686aca5236c448910fb	137750	1049	source
+docs/lab/research-review-audit/agents-1210b/b111-rc1-fixes-log.md	7819b286b614d8a2b91784ff8b075b91c8a578be	5905	51	source
+docs/lab/research-review-audit/agents-1210b/b113/st_check.py	28694a3e73d87a68fb05592a02bcb47e0ea4dba8	8594	180	source
+docs/lab/research-review-audit/agents-1210b/b118-ms-line-review.md	87d8c80366f5ef83f581de5ab531190cd381ab1b	17067	193	source
+docs/lab/research-review-audit/agents-1210b/b123-ms-fixes-log.md	326d36a7f734e3a722f21cccb3ad12bf6f991a72	5185	47	source
+docs/lab/research-review-audit/agents-1210b/b125-listening-protocol-review.md	1bbc138a2e3c33e0c34c203023d7c14dd0f8550b	10568	80	source
+docs/lab/research-review-audit/agents-1210b/b126/st_check63.py	de02354476c71062cc80924b2e129216c80d5598	5441	101	source
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/A/pairs.csv	c9d89865d0ce2b570795ebaa7c8c6f11e9c86a15	8622	41	source
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/A/pool.csv	ca4bfab679547f93ca692315bca0ecd26ab2ec26	8406	88	source
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/B/pool.csv	ca4bfab679547f93ca692315bca0ecd26ab2ec26	8406	88	source
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/C/pairs.csv	c9d89865d0ce2b570795ebaa7c8c6f11e9c86a15	8622	41	source
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/C/pool.csv	a31dedb61f7e8b397150cd4eac282f883fd3cb22	8498	89	source
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/D/key.json	cabb85981586ae4405781af438b9bd07746a5e6b	3886	149	source
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G3/pairs.csv	c9d89865d0ce2b570795ebaa7c8c6f11e9c86a15	8622	41	source
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G3/pool.csv	ca4bfab679547f93ca692315bca0ecd26ab2ec26	8406	88	source
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G5/pairs.csv	a8a767530c60318c146c6e651d39dcde5cc4293f	1775	9	source
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/README.md	44adb4f69e01e86d4be1f7d05cfc1d5a75351bb5	4231	40	source
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/X5L/pairs.csv	924331da29c6f28281fb229a5ab0be72127be87c	1356	7	source
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/X7/pairs.csv	924331da29c6f28281fb229a5ab0be72127be87c	1356	7	source
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/X7/pool.csv	e99223069f2eb42b51b2a4c6e261c0ce5ebe3838	1270	14	source
+docs/lab/research-review-audit/agents-1210b/b132-owner-packet-v6.4.md	d1df5ac48538027454c4194f37fc488c915488aa	12602	149	source
+docs/lab/research-review-audit/agents-1210b/b136-h1-literals.md	c2f61e024c5aa9b96365ce09bb88f5f13f56b863	5258	75	source
+docs/lab/research-review-audit/agents-1210b/b138-open-items-log.md	22af7728b14d2b3adf07511e1e45609579cda13c	3965	63	source
+docs/lab/research-review-audit/agents-1210b/b140-v6.4-redteam.md	9c8878ab7c42c4242e0194a70cc2997142c4493f	15118	134	source
+docs/lab/research-review-audit/agents-1210b/b143-h1-registration-v2.md	2e299a6d4c59e45da68e5d67d049813ebc731557	28666	305	source
+docs/lab/research-review-audit/agents-1210b/b151-h1-registration-v3.md	92dc2f1a81b7839f4fad357f39de443029736d60	32854	336	source
+docs/lab/research-review-audit/agents-1210b/b164-v6.7-h1-readiness.md	2a989efeaff4616db50d066831d7cfc906d01ef0	11591	100	source
+docs/lab/research-review-audit/agents-1210b/b169-v6.8-readiness.md	41a3640f2d9e1dab84689d35f7a3d76c261956f2	9244	90	source
+docs/lab/research-review-audit/agents-1210b/b175-v6.9-readiness.md	963857fe0280ef93fdb945c8fcb1fcf6cbdc67de	6577	73	source
+docs/lab/research-review-audit/agents-1210b/b178/h1-lock-values-draft.md	fe96c6e46c6202ecceda0bcc30fe2b8327ec8443	9169	72	source
+docs/lab/research-review-audit/agents-1210b/b178/h1-lock-values-v2.md	41904de2ace0680825e2a88c514fa64bbbedd52d	13647	110	source
+docs/lab/research-review-audit/agents-1210b/b18-method10-callers.md	7525d0387e5af6efb23fdf7092510604ae0d1628	12947	140	source
+docs/lab/research-review-audit/agents-1210b/b194-v7.0-readiness.md	5bbdf68561dc1a8802a4ab2b7c674c636dc58842	8887	137	source
+docs/lab/research-review-audit/agents-1210b/b197-v7.1-readiness.md	660bc87b8409d8fbc17b314735521e4611811a9e	8119	103	source
+docs/lab/research-review-audit/agents-1210b/b20-offline-entries-integrity.md	3dabe32184f98240640c45ec8f20c445fd23abd9	14530	144	source
+docs/lab/research-review-audit/agents-1210b/b22-post-run-backlog.md	16adbb27be80ce5e03011ccbfade999581d2a89f	36658	194	source
+docs/lab/research-review-audit/agents-1210b/b27/README.md	d5eadcdf0d79641b7e8983fdd306d84e91cb1374	9029	128	source
+docs/lab/research-review-audit/agents-1210b/b27/test_t2_analysis.py	17e0487213dbb9af61fa72d1a628a6de13e41080	7987	143	source
+docs/lab/research-review-audit/agents-1210b/b3-literature-tool-use-music.md	7de61c514b35094e39adfcefa53bd506e70d70a0	32502	378	source
+docs/lab/research-review-audit/agents-1210b/b31/test_paired_analysis.py	b010fc92ce8e541ec63117aeb06d1dd67e045c2a	14045	267	source
+docs/lab/research-review-audit/agents-1210b/b36-listening-spec-o8-delta.md	3e59794f6c798f356621538b297e56bba56c5282	25056	340	source
+docs/lab/research-review-audit/agents-1210b/b39/o_analysis.py	94e6c5b65b56cec593a320ead491f1ba4ea1fa69	31450	563	source
+docs/lab/research-review-audit/agents-1210b/b41/test_t2_runlog.py	3ac984ea467ffc1b0b87a46a72231dd83b816423	5649	86	source
+docs/lab/research-review-audit/agents-1210b/b42-owner-decision-packet.md	ba341014c4c977065899cc2fa91662517d365bff	25478	372	source
+docs/lab/research-review-audit/agents-1210b/b45/test_rr_samples.py	9e92dd7e6e4e8ae055dae4cde30c501b6b15d5c6	11139	237	source
+docs/lab/research-review-audit/agents-1210b/b49-t6-status-snapshot.md	7abe978a416f683c141fe5c92f19e9617ac5d22c	17095	187	source
+docs/lab/research-review-audit/agents-1210b/b52/README.md	5d65db5b3481b78936b4d117aa76d9359439219c	7565	113	source
+docs/lab/research-review-audit/agents-1210b/b52/sweep.py	d1615086399cf0f43717c056dfd3c9d8f0894c6c	8586	198	source
+docs/lab/research-review-audit/agents-1210b/b54-prereg-redteam.md	2733631c56f278cde0bd888b0656d4c93c9da476	15942	246	source
+docs/lab/research-review-audit/agents-1210b/b56/test_offline.py	31c92a34a474b8f94bf41ec68345474151d04b16	6757	147	source
+docs/lab/research-review-audit/agents-1210b/b62-blk-record.md	c741b3816abdd581b502b122bb50d0dc4f313970	19716	165	source
+docs/lab/research-review-audit/agents-1210b/b64/draw_codes.py	4b425ef4a6eea97dd2254a3bc0e6983779700d75	12926	283	source
+docs/lab/research-review-audit/agents-1210b/b70-r4-research-input.md	c32cbd4cf8b721f131c02228ea592cded6c5d140	172405	1436	source
+docs/lab/research-review-audit/agents-1210b/b76/r19-36-rev-closeout.md	e92ad7e36bcc5830503ed5aeb8b5d1dff3c0b443	14329	130	source
+docs/lab/research-review-audit/agents-1210b/b80-t6-checklist.md	7ea13f1b15e9c1c67f5d65acfb2566af886a3cae	26462	156	source
+docs/lab/research-review-audit/agents-1210b/b83-t6-ready-drafts.md	5dbca6311b93c228e1b3f22fe57f3d137405fb3d	33658	345	source
+docs/lab/research-review-audit/agents-1210b/b85r6/part-3.md	2a65d93bcda626ec4dfb2efeec65ee3d4f6c1de0	14374	118	source
+docs/lab/research-review-audit/agents-1210b/b85r6/part-5-6-9.md	7d3aa4f03959c964af34ae43f685a54d6840488f	32503	356	source
+docs/lab/research-review-audit/agents-1210b/b88-ms-fallback-log.md	aa6cba993cbd0c9c95eb621194ef8602ad552794	4930	88	source
+docs/lab/research-review-audit/agents-1210b/b9-fullsong-route-handoff.md	dca28616ffa8b2d83a486d397753a898d04cc1e9	26716	280	source
+docs/lab/research-review-audit/agents-1210b/b94-table11-37-41-log.md	6640c8c9e43345b853e1d649c208dfdc828b17ff	5180	46	source
+docs/lab/research-review-audit/agents-1210b/b95/check_o.py	0fea8b171a1aa2300f49729724ecdff13e291058	6749	147	source
+docs/lab/research-review-audit/agents-1210b/b95/check_t1b.py	ce5a4a2f352dcc018603407ee666b0e8de6b246b	4456	107	source
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-copy.jsonl	52426cc12dacb9b0e7f7b0832850906aa13ffcf4	13481	80	source
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-lock.jsonl	48d3add01ba71d1da112cf613f65e0acfe1ee743	13519	80	source
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-1b-short/notrun.jsonl	aa7a392ad07bfa0d28eb223247e88d8dabecb686	81	1	source
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-cut/notrun-lock.jsonl	557a4e3e3a8cfee4065a40b3243dc4c5a7d364d3	1020	10	source
+docs/lab/research-review-audit/agents-1210b/b95/make_fixtures.py	b2dbb3e57a2885183e68abe93c46747980cd6ad9	4557	107	source
+docs/lab/research-review-audit/agents-1210b/b95/run_tests.py	ecb2c60141b59ef5ff721d726c6f5a857921335e	4124	59	source
+docs/lab/research-review-audit/agents-1210b/b96-receipt1-process-inventory.md	fcf74dea8344547654a56d99c3c9144775b0a114	23433	207	source
+docs/lab/research-review-audit/agents-1210b/b98/part-3-money.md	811377c40c5ec942230b87bcb5cccfb0666f33c5	10384	133	source
+docs/lab/research-review-audit/agents-1210b/b98/stats_r8.py	a93af4610ea6055e49a5852cae49ef8ad2164e49	15248	302	source
+docs/lab/research-review-audit/agents-1210b/h1-staging/dry-run-checklist-v2.md	6fe8ccc84d671f1b74ed70ce94db534f41e34907	11685	58	source
+docs/lab/research-review-audit/agents-1210b/h1-staging/dry-run-checklist.md	b6e6b3e9292c02c801ce9f459d2bd02bd158eae7	6449	41	source
+docs/lab/research-review-audit/agents-1210b/h1-staging/f16-table.md	cce94a7cd21b8c9934a8214415930068b2838e2f	11500	116	source
+docs/lab/research-review-audit/agents-1210b/h1-staging/grammar.md	b4e34e6d19d23f576fd87dea68b93553ea4f3785	11241	168	source
+docs/lab/research-review-audit/agents-1210b/h1-staging/h1-runbook-v3-note-001.md	c907dec407e913a0095a4b06f3b33f907127d3c3	808	5	source
+docs/lab/research-review-audit/agents-1210b/h1-staging/h1-runbook-v3-note-002.md	6eb8f0ebe26a4d3e7c97fc0b77ecb4f43be7497a	1541	14	source
+docs/lab/research-review-audit/agents-1210b/h1-staging/h1-runbook-v3-note-003.md	2b8900258f68b7a0b8db4ab0b9f64c27e198f38a	19651	260	source
+docs/lab/research-review-audit/agents-1210b/h1-staging/redteam-h1-runbook.md	adbfb7eff4fc410cbe8223707b2ff188b6cd66eb	21242	309	source
+docs/lab/research-review-audit/agents-1210b/h1-staging/rt-rehearsal-grammar.md	cdda3a92ccf0328ca3ca088ab4dd22dc059d9a7d	13822	178	source
+docs/lab/research-review-audit/agents-1210b/q9-q11/q10-rule-v2.md	b8bb65f3e2c719e800a332116fbffe080264ecc1	9647	122	source
+docs/lab/research-review-audit/agents-1210b/q9-q11/q11-cases.md	b9a6bb396b0df8600fbdf180797d372f0c567610	7245	86	source
+docs/lab/research-review-audit/agents-1210b/q9-q11/q11-variant-record.md	6896e0a4cede83943b9e90b3ba538987562fdb97	1872	34	source
+docs/lab/research-review-audit/agents-1210b/q9-q11/q9-cases-v2.md	84b1fea1b6e0b408a09f72502e3c58f13995a7a9	15083	137	source
+docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule-v2.md	0de66395f360f8579b6c52ef31b8434ad107b538	14768	197	source
+docs/lab/research-review-audit/agents-1210b/rp188-recheck.md	4ef36bf152a2a87f19c2fd615a0f8fbbb6f97c93	10868	125	source
+docs/lab/research-review-audit/agents-1210b/t2-result/t2-analysis.md	bbf0c1092338fcc9cc8ed4769bc0f60e3bd6c05d	12497	156	source
+docs/lab/clean.md	630b0d26a03d12b8502f8171b3007c0a9f7cd593	145	1	source
+docs/lab/engine-cookbook.md	652b96b7c9a85cf2253006459a58c8729f71c219	17774	212	source
+docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	75f2a1b9deb85c8bd31bc4d38fef2cf2d20ccd12	505732	688	dialogue or inventory comparison
+docs/lab/engineering/idea-inventory/parts/round7/missing.md	4f7f5120a36cb7251fca92caea46faab82b452a9	7896	99	dialogue or inventory comparison
+docs/lab/engineering/idea-inventory/parts/round8a/missing.md	8aff78679fb197f1906f716afe21eef9d6b394e0	6095	82	dialogue or inventory comparison
+docs/lab/engineering/idea-inventory/parts/round8b/coverage.tsv	383bc9250820f20805a59622a00760a5f4dd9172	3872	26	dialogue or inventory comparison
+docs/lab/engineering/idea-inventory/parts/round8b/ideas.tsv	d8dceff69e182ddea7e329daafa27cd9b8f12c9d	81412	240	dialogue or inventory comparison
+docs/lab/history-words/research-allow-list.tsv	619d0f5dc410577c735b928e15f74ab29a8f930c	2602	51	source
+docs/lab/idea-inventory/parts/a-round8-round7/missing.md	bbda892df3131c2d53ebecc6eade3c591bd92314	5035	77	dialogue or inventory comparison
+docs/lab/idea-inventory/parts/b1-prompts-1/missing.md	610890e9668047187c45a30f07c8a5b9fb37dd4f	2434	24	dialogue or inventory comparison
+docs/lab/idea-inventory/parts/b2-prompts-2/coverage.tsv	e239d604d829dfb8d62b2d3a4dd1667827e2e369	187	2	dialogue or inventory comparison
+docs/lab/idea-inventory/parts/b2-prompts-2/ideas.tsv	2eb9773900141fcba806a33d055646cbd5996348	34653	128	dialogue or inventory comparison
+docs/lab/idea-inventory/parts/c-ledger-proposal/missing.md	063e9dfce4fea6515ece9c63945c3281a676f4fc	1610	26	dialogue or inventory comparison
+docs/lab/idea-inventory/parts/d-round6-docs/coverage.tsv	85feff76140c11d165d21d4eecde8e5e22c0df57	4190	34	dialogue or inventory comparison
+docs/lab/idea-inventory/parts/d-round6-docs/ideas.tsv	7a18fafef311fd907668feda9bb6f67850092564	48884	186	dialogue or inventory comparison
+docs/lab/idea-inventory/parts/e-round6-tools/coverage.tsv	a09db2ec37662251cf134d6242ed40d2d6555821	3179	21	dialogue or inventory comparison
+docs/lab/idea-inventory/parts/e-round6-tools/missing.md	e9bff61c62759410946ff6c97f269d60d914f54a	6554	84	dialogue or inventory comparison
+docs/lab/idea-inventory/rejected-with-authority.tsv	6581a62f45ad551d424945542e55b443ff2cc5d6	13704	46	dialogue or inventory comparison
+docs/lab/literature-llm-composition.md	c9f297015b152505bd16451170e2893c24bb3247	28424	367	source
+docs/lab/reference/cli/command-catalog.md	22321a555588857287369fa36f3d859b006323be	409429	18715	source

@@ -1,0 +1,3 @@
+# pin f91f77541; reader: claude e1-gap shard 1b
+# method: git show f91f77541:<path> printed in consecutive line ranges (lines over 2,000 chars folded at 2000), every line read; source-file reading only
+pin	path	blob	bytes	physical_lines	line_ranges_read	credit	ideas
