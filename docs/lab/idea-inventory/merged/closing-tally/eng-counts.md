@@ -118,3 +118,6 @@ review/discovery 705a5cc51. Rows: `eng-crosswalk-dedup.tsv`. E4 queue: `eng-e4-q
   - `crosswalk_binding` (the binding as written in the crosswalk);
   - `overlay` (any later decision not yet in the crosswalk file, e.g. lead 108-214);
   - `same_passage_units`.
+
+## E3 confirmation (2026-12-11 22:39 EST)
+Research confirmed all 71 suggested RPs for the r rows of eng-e3-destinations.tsv (research/paper 1e07cafae, rp-mapping-eng-e3-008.tsv): RP-252 56, RP-247 4, RP-257 5, RP-258 5, RP-254 1. The two steer.md governance rows keep RP-258 as their record home; delivery stays an engineering ratchet (CTest governance.coverage_index_counts, chore CR-19). The RP-257 umbrellas stay closed only while every RS residual they list (RS-064..083) has its own destination.
