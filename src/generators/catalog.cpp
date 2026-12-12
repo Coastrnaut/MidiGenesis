@@ -182,8 +182,9 @@ const ParamSpec kRest{"rest", 0.0, 0.5, 0.1, "probability of a rest at each grid
 // Not marked integer (MG-621): historical MGL fixtures and saved plans use fractional values (e.g. 2.5, read as 2).
 // Marked truncated (mismatch item 15): the rounding stays, but MGL validation warns mgl.sem.param_truncated.
 const ParamSpec kDensity{"density", 1.0, 4.0, 2.0, "notes per beat, a whole number; a fraction is rounded down (2.5 plays as 2)", false, false, true};
-// MG-1263: an opt-in continuous density for the contour family (default 0 leaves density in charge, outputs unchanged).
-const ParamSpec kDensityLevel{"density_level", 0.0, 1.0, 0.0, "density as a level from 0 to 1: 1 + 3 x level notes per beat on average, fractions spread evenly over the beats (0 = off, density decides)", false, true};
+// MG-1263: an opt-in continuous density for the contour family (the default -1 leaves density in charge, outputs
+// unchanged). Off is not 0: 0 is the lowest level, so the default filled in by a caller never changes the sound.
+const ParamSpec kDensityLevel{"density_level", -1.0, 1.0, -1.0, "density as a level from 0 to 1: 1 + 3 x level notes per beat on average, fractions spread evenly over the beats (0 = one note per beat; below 0 = off, density decides)", false, true};
 // MG-621: scale degrees the contour covers, centred in the register (0 = the whole register, the original behaviour).
 const ParamSpec kSpan{"span", 0.0, 14.0, 0.0, "scale degrees the contour spans, centred in the register (0 = whole register)", true, true};
 

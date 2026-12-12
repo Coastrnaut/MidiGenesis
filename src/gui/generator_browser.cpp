@@ -377,7 +377,8 @@ void GeneratorBrowserPanel::rebuildParams(const gen::StrategyInfo& s) {
         box->setObjectName(qs("generatorParam_" + p.name));
         box->setAccessibleName(tr("Parameter %1").arg(qs(p.name)));
         box->setToolTip(qs(p.description));
-        const bool integral = p.min == std::floor(p.min) && p.max == std::floor(p.max) && p.def == std::floor(p.def);
+        // An opt-in parameter states whether it is whole-numbered (MG-621); the others are judged by their bounds (MG-1263).
+        const bool integral = p.optIn ? p.integer : p.min == std::floor(p.min) && p.max == std::floor(p.max) && p.def == std::floor(p.def);
         box->setDecimals(integral ? 0 : 3);
         box->setSingleStep(integral ? 1.0 : (p.max - p.min) / 20.0);
         box->setRange(p.min, p.max);
