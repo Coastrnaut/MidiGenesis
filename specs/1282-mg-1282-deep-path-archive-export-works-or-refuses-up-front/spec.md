@@ -10,6 +10,17 @@
 archive` on a deep project path either works or refuses up front with one named code before writing anything.
 Nearest: MG-355, MG-624, MG-676, MG-1139 (archive staging beside the target or in the temporary folder).
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run (lead standing rule): each question resolved with the recommended default.
+
+- Q: Which branch of the acceptance ("works" or "refuses up front") is taken? → A: Refuses up front with `ws.archive.path_too_long`; long-path support depends on a machine-wide setting the product does not control (Assumptions).
+- Q: How is "byte-identical to the short-path archive" verified when the archive id and time differ per export? → A: With the request's fixed clock (`--clock`, as the MG-752 parity tests pin it) the manifest entries (names, sizes, sha256) are compared; the archive id has a random part by design (MG-353), so whole-file bytes are not compared.
+- Q: Where is the planted deep project test run? → A: A CTest (`cli.archive_deep_path`) that creates a project below a working folder padded to about 130 characters with TEMP/TMP pointed at an equally deep folder, runs `midigenesis_ws studio export --format archive`, and lists the target and temporary folders afterwards; on Linux and macOS it asserts the export succeeds (no limit).
+- Q: What exit code does the refusal use? → A: The studio refusal class (`kExitRefused`), mapped explicitly; the code is new so no existing caller changes.
+
 ## Background
 
 Gate G-R8-10 measured the portable-archive export from a project below a padded working folder (WORK): up to 116
