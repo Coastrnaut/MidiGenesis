@@ -12,6 +12,17 @@ bars and tracks. An option beside the whole-head refusal. AC-1: bass bars 9-16 o
 bars 1-8: accepted with a semantic_check field. AC-2: rev 4 changed chords under bars 9-16: refused with the chord bars
 named. AC-3: disjoint scope but MG-745 finds a register collision on the new head: refused with that finding."
 
+## Clarifications
+
+### Session 2026-12-12
+
+Resolved by the agent with reversible defaults (no owner question, per the standing autonomy rule):
+
+- Q: Which tracks are in the read set when the caller names none? → A: Only the proposal's scope tracks plus the shared context (chords, key, meter and tempo, form), as in MG-1238; other tracks are covered by the semantic check, not the read set.
+- Q: Which semantic findings refuse? → A: Every finding the placement adds (kinds register_collision, parallel_fifths, parallel_octaves, chord_fit_drop); none is downgraded to a warning (the conservative choice).
+- Q: Who is the author of the placed version? → A: The accepting caller, exactly as for plain acceptance; the reason names the base and head revisions.
+- Q: Where is the option exposed? → A: As a core acceptance mode in this feature; the studio CLI flag is a follow-up (recorded in Assumptions).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Keep a proposal when only unrelated music moved (Priority: P1)
