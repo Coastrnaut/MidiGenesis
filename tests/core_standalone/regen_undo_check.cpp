@@ -7,7 +7,8 @@
 // a planted out-of-scope result is refused by the workspace with nothing stored.
 // US3: an owned synthetic 4-bar hook is written, imported (source smf-import) and locked; empty Bass and Drums tracks are
 // regenerated in bars 1-4 with role defaults and accepted; the hook stays exact and the song is not study-eligible after
-// import, accept and undo. With "--write DIR" it writes hook.mid and out.mid for RegenImportOracle.cmake.
+// import, accept and undo. This flow has its own hash control: rejecting a proposal writes nothing, and undo of the
+// accepted one restores the score, envelope and canonical event hashes of the imported song. With "--write DIR" it writes hook.mid and out.mid for RegenImportOracle.cmake.
 #include "mg_test_main.h"
 #include <cstdio>
 #include <string>
@@ -235,6 +236,7 @@ int us3(const char* dir) {
     auto person = ws::DocumentBridge::attach(s).take();
     CHECK(person.edit(c, "imported hook").ok());
     auto head = s.snapshot("main").take();
+    const Identity a = identity(s).take();
     edit::RegenSpec rs;
     rs.tracks = {bass.id, drums.id};
     rs.startBar = 0;
@@ -246,8 +248,23 @@ int us3(const char* dir) {
     CHECK(p.value().report.strategies.size() == 2);
     for (const auto& st : p.value().report.strategies) CHECK(st.second.origin == edit::StrategyOrigin::RoleDefault);
     edit::ProposalSet set;
+    // Reject: head, token, content and event hashes, history and undo depth stay as they were.
+    {
+        edit::RegenSpec other = rs;
+        other.seed = 12;
+        auto q = edit::proposeRegeneration(head.envelope.score, head.token.str(), other);
+        CHECK(q.ok());
+        const auto rejected = set.add(std::move(q).take(), 12);
+        CHECK(edit::canonicalEventHash(set.get(rejected)->result) != a.eventHash);
+        CHECK(set.reject(rejected).ok());
+        CHECK(identity(s).take() == a);
+        CHECK(CODE(ws::acceptFromSet(s, set, rejected, "main", ws::Actor::user()), "regen.proposal_rejected"));
+        CHECK(identity(s).take() == a);
+    }
     const auto id = set.add(std::move(p).take(), 11);
     CHECK(ws::acceptFromSet(s, set, id, "main", ws::Actor::user()).ok());
+    const Identity b = identity(s).take();
+    CHECK(b.scoreHash != a.scoreHash && b.eventHash != a.eventHash && b.versions == a.versions + 1);
     const Composition out = s.snapshot("main").take().envelope.score;
     CHECK(out.tracks[0].notes == hookNotes);
     CHECK(!out.tracks[1].notes.empty() && !out.tracks[2].notes.empty());
@@ -258,7 +275,13 @@ int us3(const char* dir) {
     CHECK(!studyEligibility(out).eligible);
     CHECK(person.refresh().ok());
     CHECK(person.undo().ok());
-    CHECK(!studyEligibility(s.snapshot("main").take().envelope.score).eligible);
+    // Undo: the imported song again, by hash and by notes.
+    const Identity ua = identity(s).take();
+    CHECK(ua.scoreHash == a.scoreHash && ua.envelopeHash == a.envelopeHash && ua.eventHash == a.eventHash);
+    const Composition undone = s.snapshot("main").take().envelope.score;
+    CHECK(undone.tracks.size() == 3 && undone.tracks[0].notes == hookNotes);
+    CHECK(undone.tracks[1].notes.empty() && undone.tracks[2].notes.empty());
+    CHECK(!studyEligibility(undone).eligible);
     {
         Composition marked = out;
         marked.metadata[kSourceRightsKey] = kOwnedShareable;

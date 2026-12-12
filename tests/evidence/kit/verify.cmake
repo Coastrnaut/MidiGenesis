@@ -9,7 +9,8 @@
 #   compare    equal files pass; D_lock 3 on G02 gives exactly one mismatch; a case on one side only is listed
 #   paired     20 units, b 6, c 1, p 0.125, 2 non-ok units kept in the denominator, byte-identical reruns
 #   faults     one planted output per fault kind; lock values unchanged except a locked program change (S-6 ruling 2:
-#              the track's notes leave O); scope start inside, end outside
+#              the track's notes leave O); scope start inside, end outside; three invalid outputs (bytes after End Of
+#              Track, ppq_not_integral, an unnamed note track) score O empty and E = E_max, round_trip_ok false
 #   packet     12 neutral files, key outside, blank 5-option answer form, 0 leaks; refusals and a planted leak
 #   boundary   no tests/oracles include and no mg_oracle_* link in tools/evidence/kit/{verify,packet}
 # Dev fixtures only; no network, no provider, never out/.
@@ -420,6 +421,32 @@ elseif(MODE STREQUAL "faults")
         else()
             check_eq("${f_RC}|${pn}/${pd}|${dl}" "0|${wp}|${wd}" "faults: ${id} gives the listed lock values (S-6 ruling 2)")
         endif()
+    endforeach()
+    # T028 (FR-002, SC-006): invalid outputs; the hand derivation of every value is the note in invalid/expected.json
+    file(READ "${V}/invalid/expected.json" ix)
+    json_len("${ix}" ni cases)
+    check_eq("${ni}" "3" "invalid: three planted outputs")
+    math(EXPR li "${ni} - 1")
+    foreach(i RANGE ${li})
+        string(JSON id GET "${ix}" cases ${i} id)
+        string(JSON wcode GET "${ix}" cases ${i} fault)
+        string(JSON wfield GET "${ix}" cases ${i} field)
+        string(JSON wvalue GET "${ix}" cases ${i} value)
+        ev(v kit check --base "${M}/g/base.mid" --output "${M}/invalid/${id}.mid" --locks "${V}/g/G01/locks.json" --out "${WORK}/v-${id}.json" --json)
+        check_eq("${v_RC}" "0" "invalid: ${id} runs")
+        file(READ "${WORK}/v-${id}.json" got)
+        json_len("${got}" ng faults)
+        string(JSON c ERROR_VARIABLE e GET "${got}" faults 0 code)
+        string(JSON ff ERROR_VARIABLE e GET "${got}" faults 0 file)
+        string(JSON fv ERROR_VARIABLE e GET "${got}" faults 0 ${wfield})
+        check_eq("${ng}|${c}|${ff}|${fv}" "1|${wcode}|output|${wvalue}" "invalid: ${id} has exactly one fault, ${wcode} on the output")
+        set(line "")
+        foreach(f output_present L_size O_size P_num P_den D_lock R_scope E E_max acceptable round_trip_ok)
+            string(JSON g ERROR_VARIABLE e GET "${got}" ${f})
+            string(APPEND line "${f}=${g} ")
+        endforeach()
+        check_eq("${line}" "output_present=ON L_size=8 O_size=0 P_num=0 P_den=8 D_lock=8 R_scope=10 E=50 E_max=50 acceptable=OFF round_trip_ok=OFF "
+                 "invalid: ${id} scores O empty and E = E_max")
     endforeach()
 elseif(MODE STREQUAL "packet")
     file(COPY "${V}/packet/" DESTINATION "${WORK}/pk")

@@ -159,6 +159,10 @@ struct SessionAudit {
 };
 
 Json auditToJson(const SessionAudit& a);
+// MG-1155 (FR-003): the run record's `capability_fingerprints`: one {provider, model, fingerprint} object per distinct
+// value over the audits' records, sorted by provider, model and fingerprint. The offered tool schemas are a fact, so a
+// model used with two tool sets is listed once per set. Empty when nothing was recorded.
+Json capabilityFingerprintsJson(const std::vector<const SessionAudit*>& audits);
 Result<SessionAudit> auditFromJson(const Json& j);  // audit.format | audit.version
 void markAccepted(SessionAudit& a, const std::string& scoreHash);
 

@@ -492,3 +492,11 @@ endforeach()
 
 # MG-1220..1224: Claude Code CLI experiment backend, group D (lane switch, backend fields and check, runbook).
 include("${CMAKE_CURRENT_LIST_DIR}/cli_backend/cli_backend.cmake")
+
+# MG-1062: the basic and context arms of selective regeneration as kit operations in a paired dev run, a planted
+# register conflict recorded as failures, the basic arm's parameter refusal, and the anonymous listening pair.
+# Registered again here: merges 7108f919b and 3b3b2ae87 dropped the registration of 2ddb610dc.
+add_test(NAME evidence.kit_regen_arms
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit"
+                 "-DWORK=${CMAKE_BINARY_DIR}/evidence/kit_regen_arms" -P "${CMAKE_CURRENT_LIST_DIR}/kit/regen_arms.cmake")
+set_tests_properties(evidence.kit_regen_arms PROPERTIES LABELS evidence TIMEOUT 600)
