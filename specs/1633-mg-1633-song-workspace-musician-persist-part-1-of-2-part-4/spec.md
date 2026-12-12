@@ -60,8 +60,8 @@ through an edit that has nothing to do with it.
    part, **When** the person accepts, **Then** no offer is shown and the refusal says what changed where it is harmony.
 2. **Given** the person has since added their own bass or drums track, **When** they accept the older part, **Then** no offer
    is shown.
-3. **Given** placing the part would add clashes that were not there (the existing check after a merge), **When** the person
-   accepts, **Then** no offer is shown.
+3. **Given** placing the part would add clashes (the existing check after a merge) that neither the current song nor the part
+   as it was first proposed had, **When** the person accepts, **Then** no offer is shown.
 
 ### Edge Cases
 
@@ -84,7 +84,7 @@ through an edit that has nothing to do with it.
 - **FR-002**: After such a refusal the studio MUST offer to prepare the part on the current song only when all hold: nothing
   the part read changed in its bars (chords, key, meter and tempo, sections, its own tracks, the hook tracks), every existing
   track of the part is still there and unlocked, no track of the same role was added for a track the part would create, the
-  existing clash check finds nothing new, and the project is writable.
+  existing clash check finds nothing that the current song or the part as first proposed did not already have, and the project is writable.
 - **FR-003**: Choosing the offer MUST only stage a new proposal on the current version. It MUST hold the current song with
   the part's notes placed unchanged (start, length, pitch, velocity).
 - **FR-004**: The staged proposal MUST come with a report: the tracks and bars, the number of notes added and removed, the
