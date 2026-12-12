@@ -21,7 +21,7 @@
      "level": "reason",
      "scope": "C01-R1",
      "work_key": "doi:10.24963/ijcai.2025/1134",
-     "title": "NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Train",
+     "title": "NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Training Paradigms",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -32,7 +32,7 @@
      "level": "reason",
      "scope": "C01-R1",
      "work_key": "arxiv:2609.23665",
-     "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symboli",
+     "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -44,7 +44,7 @@
      "level": "reason",
      "scope": "C01-R1",
      "work_key": "doi:10.48550/arxiv.2407.04331",
-     "title": "MuseBarControl: Enhancing Fine-Grained Control in Symbolic Music Generation through Pre-Tr",
+     "title": "MuseBarControl: Enhancing Fine-Grained Control in Symbolic Music Generation through Pre-Training and Counterfactual Loss",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -65,7 +65,7 @@
      "level": "reason",
      "scope": "C01-R1",
      "work_key": "doi:10.1145/3839592.3839710",
-     "title": "Personalized Music Composition with Large Language Models: A Pilot Study of Profile-Condit",
+     "title": "Personalized Music Composition with Large Language Models: A Pilot Study of Profile-Conditioned Generation and Rule-Based Quality Evaluation",
      "stance": "mixed",
      "review_status": "unreviewed",
      "reviewed_by": []
@@ -101,7 +101,7 @@
      "level": "reason",
      "scope": "C01-R2",
      "work_key": "doi:10.18653/v1/2024.emnlp-industry.91",
-     "title": "Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large ",
+     "title": "Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -121,7 +121,7 @@
      "level": "reason",
      "scope": "C01-R2",
      "work_key": "arxiv:2607.11334",
-     "title": "Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Mus",
+     "title": "Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -185,7 +185,7 @@
      "level": "reason",
      "scope": "C01-R3",
      "work_key": "arxiv:2609.23665",
-     "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symboli",
+     "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -198,7 +198,7 @@
      "level": "reason",
      "scope": "C01-R3",
      "work_key": "arxiv:2607.11334",
-     "title": "Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Mus",
+     "title": "Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -233,7 +233,7 @@
      "level": "reason",
      "scope": "C01-R3",
      "work_key": "doi:10.1007/978-3-031-37703-7_18",
-     "title": "nl2spec: Interactively Translating Unstructured Natural Language to Temporal Logics with L",
+     "title": "nl2spec: Interactively Translating Unstructured Natural Language to Temporal Logics with Large Language Models",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -245,7 +245,7 @@
      "level": "reason",
      "scope": "C01-R3",
      "work_key": "doi:10.48550/arxiv.2608.14588",
-     "title": "The Hallucination Snowball: Modeling Error Propagation as State Transitions in Multi-Agent",
+     "title": "The Hallucination Snowball: Modeling Error Propagation as State Transitions in Multi-Agent LLM Pipelines",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -256,7 +256,7 @@
      "level": "reason",
      "scope": "C01-R3",
      "work_key": "arxiv:2607.01953",
-     "title": "Underspecification does not imply Incoherence: The Risks of Semantic Collapse in Coding Mo",
+     "title": "Underspecification does not imply Incoherence: The Risks of Semantic Collapse in Coding Models",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -278,7 +278,7 @@
      "level": "reason",
      "scope": "C01-R3",
      "work_key": "arxiv:2402.08115",
-     "title": "On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Ta",
+     "title": "On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -302,7 +302,7 @@
      "level": "reason",
      "scope": "C01-R3",
      "work_key": "doi:10.48550/arxiv.2608.11899",
-     "title": "Beyond Prompted Agreement: Instruction Effects on Key and Beat Grouping in Text-to-Music G",
+     "title": "Beyond Prompted Agreement: Instruction Effects on Key and Beat Grouping in Text-to-Music Generation",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -322,7 +322,7 @@
      "level": "reason",
      "scope": "C01-R4",
      "work_key": "doi:10.24963/ijcai.2025/1134",
-     "title": "NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Train",
+     "title": "NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Training Paradigms",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -331,7 +331,7 @@
      "level": "reason",
      "scope": "C01-R4",
      "work_key": "arxiv:2609.23665",
-     "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symboli",
+     "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -402,7 +402,7 @@
      "level": "reason",
      "scope": "C01-R4",
      "work_key": "doi:10.48550/arxiv.2608.11899",
-     "title": "Beyond Prompted Agreement: Instruction Effects on Key and Beat Grouping in Text-to-Music G",
+     "title": "Beyond Prompted Agreement: Instruction Effects on Key and Beat Grouping in Text-to-Music Generation",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -413,7 +413,7 @@
      "level": "displaced",
      "scope": "C01-displaced_reasons[0]",
      "work_key": "doi:10.48550/arxiv.2109.08203",
-     "title": "Torch.manual_seed(3407) is all you need: On the influence of random seeds in deep learning",
+     "title": "Torch.manual_seed(3407) is all you need: On the influence of random seeds in deep learning architectures for computer vision",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -431,7 +431,7 @@
      "level": "displaced",
      "scope": "C01-displaced_reasons[1]",
      "work_key": "arxiv:2609.34994",
-     "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Inst",
+     "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -485,7 +485,7 @@
      "level": "reason",
      "scope": "C02-R1",
      "work_key": "doi:10.5281/zenodo.4245389",
-     "title": "The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music th",
+     "title": "The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -494,7 +494,7 @@
      "level": "reason",
      "scope": "C02-R1",
      "work_key": "doi:10.60588/d7ck-vb39",
-     "title": "Negative Results for Structure-Aware Extensions of Museformer for Symbolic Music Generatio",
+     "title": "Negative Results for Structure-Aware Extensions of Museformer for Symbolic Music Generation",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -503,7 +503,7 @@
      "level": "reason",
      "scope": "C02-R1",
      "work_key": "doi:10.1007/s10994-023-06309-w",
-     "title": "Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music ",
+     "title": "Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music generation",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -592,7 +592,7 @@
      "level": "reason",
      "scope": "C02-R2",
      "work_key": "doi:10.1109/tmm.2022.3161851",
-     "title": "Theme Transformer: Symbolic Music Generation With Theme-Conditioned Transformer (Sec VIII-",
+     "title": "Theme Transformer: Symbolic Music Generation With Theme-Conditioned Transformer (Sec VIII-C, development failure)",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -604,7 +604,7 @@
      "level": "reason",
      "scope": "C02-R2",
      "work_key": "arxiv:2407.21531",
-     "title": "Can LLMs \"Reason\" in Music? An Evaluation of LLMs' Capability of Music Understanding and G",
+     "title": "Can LLMs \"Reason\" in Music? An Evaluation of LLMs' Capability of Music Understanding and Generation",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -639,7 +639,7 @@
      "level": "reason",
      "scope": "C02-R3",
      "work_key": "arxiv:2209.00182",
-     "title": "What is missing in deep music generation? A study of repetition and structure in popular m",
+     "title": "What is missing in deep music generation? A study of repetition and structure in popular music",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -679,7 +679,7 @@
      "level": "reason",
      "scope": "C02-R4",
      "work_key": "arxiv:2402.08115",
-     "title": "On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Ta",
+     "title": "On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -787,7 +787,7 @@
      "level": "claim",
      "scope": "C03",
      "work_key": "doi:10.48550/arxiv.2407.21531",
-     "title": "Can LLMs \"Reason\" in Music? An Evaluation of LLMs' Capability of Music Understanding and G",
+     "title": "Can LLMs \"Reason\" in Music? An Evaluation of LLMs' Capability of Music Understanding and Generation",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -839,7 +839,7 @@
      "level": "reason",
      "scope": "C03-R1",
      "work_key": "doi:10.1007/s00521-018-3868-4",
-     "title": "Anticipation-RNN: enforcing unary constraints in sequence generation, with application to ",
+     "title": "Anticipation-RNN: enforcing unary constraints in sequence generation, with application to interactive music generation",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -874,7 +874,7 @@
      "level": "reason",
      "scope": "C03-R1",
      "work_key": "doi:10.1609/aies.v9i3.43269",
-     "title": "Missing Melodies: AI Music Generation and its \"Nearly\" Complete Omission of the Global Sou",
+     "title": "Missing Melodies: AI Music Generation and its \"Nearly\" Complete Omission of the Global South",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -938,7 +938,7 @@
      "level": "reason",
      "scope": "C03-R3",
      "work_key": "arxiv:2609.23665",
-     "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symboli",
+     "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -951,7 +951,7 @@
      "level": "reason",
      "scope": "C03-R3",
      "work_key": "arxiv:2604.18489",
-     "title": "Aligning Language Models for Lyric-to-Melody Generation with Rule-Based Musical Constraint",
+     "title": "Aligning Language Models for Lyric-to-Melody Generation with Rule-Based Musical Constraints",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -962,7 +962,7 @@
      "level": "reason",
      "scope": "C03-R3",
      "work_key": "doi:10.5334/tismir.65",
-     "title": "Attend to Chords: Improving Harmonic Analysis of Symbolic Music Using Transformer-Based Mo",
+     "title": "Attend to Chords: Improving Harmonic Analysis of Symbolic Music Using Transformer-Based Models",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -974,7 +974,7 @@
      "level": "reason",
      "scope": "C03-R3",
      "work_key": "arxiv:2307.03544",
-     "title": "Roman Numeral Analysis with Graph Neural Networks: Onset-wise Predictions from Note-wise F",
+     "title": "Roman Numeral Analysis with Graph Neural Networks: Onset-wise Predictions from Note-wise Features",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -985,7 +985,7 @@
      "level": "reason",
      "scope": "C03-R3",
      "work_key": "arxiv:1810.10002",
-     "title": "Chord Recognition in Symbolic Music: A Segmental CRF Model, Segment-Level Features, and Co",
+     "title": "Chord Recognition in Symbolic Music: A Segmental CRF Model, Segment-Level Features, and Comparative Evaluations on Classical and Popular Music",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -1103,7 +1103,7 @@
      "level": "displaced",
      "scope": "C03-displaced_reasons[0]",
      "work_key": "doi:10.1007/s10994-023-06309-w",
-     "title": "Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music ",
+     "title": "Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music generation",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -1160,7 +1160,7 @@
      "level": "reason",
      "scope": "C04-R1",
      "work_key": "arxiv:2604.02460",
-     "title": "Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinki",
+     "title": "Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinking Token Budgets",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -1191,7 +1191,7 @@
      "level": "reason",
      "scope": "C04-R1",
      "work_key": "doi:10.18653/v1/2024.findings-emnlp.888",
-     "title": "When ”A Helpful Assistant” Is Not Really Helpful: Personas in System Prompts Do Not Improv",
+     "title": "When ”A Helpful Assistant” Is Not Really Helpful: Personas in System Prompts Do Not Improve Performances of Large Language Models",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -1249,7 +1249,7 @@
      "level": "reason",
      "scope": "C04-R1",
      "work_key": "openalex:w7233915691",
-     "title": "PACE: More Agents, More Samples, or More Thinking? Untangling Coordination, Ensembling, an",
+     "title": "PACE: More Agents, More Samples, or More Thinking? Untangling Coordination, Ensembling, and Test-Time Compute in Multi-Agent LLMs",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": []
@@ -1258,7 +1258,7 @@
      "level": "reason",
      "scope": "C04-R1",
      "work_key": "arxiv:2604.25737",
-     "title": "SAFEdit: Does Multi-Agent Decomposition Resolve the Reliability Challenges of Instructed C",
+     "title": "SAFEdit: Does Multi-Agent Decomposition Resolve the Reliability Challenges of Instructed Code Editing?",
      "stance": "mixed",
      "review_status": "unreviewed",
      "reviewed_by": []
@@ -1288,7 +1288,7 @@
      "level": "reason",
      "scope": "C04-R2",
      "work_key": "arxiv:2604.02460",
-     "title": "Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinki",
+     "title": "Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinking Token Budgets",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -1297,7 +1297,7 @@
      "level": "reason",
      "scope": "C04-R2",
      "work_key": "arxiv:2603.04474",
-     "title": "From Spark to Fire: Modeling and Mitigating Error Cascades in LLM-Based Multi-Agent Collab",
+     "title": "From Spark to Fire: Modeling and Mitigating Error Cascades in LLM-Based Multi-Agent Collaboration",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -1383,7 +1383,7 @@
      "level": "reason",
      "scope": "C04-R3",
      "work_key": "arxiv:2502.08788",
-     "title": "Stop Overvaluing Multi-Agent Debate -- We Must Rethink Evaluation and Embrace Model Hetero",
+     "title": "Stop Overvaluing Multi-Agent Debate -- We Must Rethink Evaluation and Embrace Model Heterogeneity",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -1461,7 +1461,7 @@
      "level": "reason",
      "scope": "C04-R4",
      "work_key": "arxiv:2505.00212",
-     "title": "Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-A",
+     "title": "Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-Agent Systems",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -1570,7 +1570,7 @@
      "level": "reason",
      "scope": "C05-R1",
      "work_key": "doi:10.18653/v1/2024.emnlp-main.637",
-     "title": "ToolBeHonest: A Multi-level Hallucination Diagnostic Benchmark for Tool-Augmented Large La",
+     "title": "ToolBeHonest: A Multi-level Hallucination Diagnostic Benchmark for Tool-Augmented Large Language Models",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -1582,7 +1582,7 @@
      "level": "reason",
      "scope": "C05-R1",
      "work_key": "arxiv:2410.19385",
-     "title": "Investigating the Role of Prompting and External Tools in Hallucination Rates of Large Lan",
+     "title": "Investigating the Role of Prompting and External Tools in Hallucination Rates of Large Language Models",
      "stance": "mixed",
      "review_status": "reviewed",
      "reviewed_by": [
@@ -1594,7 +1594,7 @@
      "level": "reason",
      "scope": "C05-R1",
      "work_key": "doi:10.52202/079017-1053",
-     "title": "ClashEval: Quantifying the tug-of-war between an LLM’s internal prior and external evidenc",
+     "title": "ClashEval: Quantifying the tug-of-war between an LLM’s internal prior and external evidence",
      "stance": "mixed",
      "review_status": "reviewed",
      "reviewed_by": [
@@ -1619,7 +1619,7 @@
      "level": "reason",
      "scope": "C05-R1",
      "work_key": "arxiv:2609.23665",
-     "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symboli",
+     "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
      "stance": "mixed",
      "review_status": "reviewed",
      "reviewed_by": [
@@ -1631,7 +1631,7 @@
      "level": "reason",
      "scope": "C05-R1",
      "work_key": "doi:10.1109/icassp55912.2026.11463289",
-     "title": "ABC-Eval: Benchmarking Large Language Models on Symbolic Music Understanding and Instructi",
+     "title": "ABC-Eval: Benchmarking Large Language Models on Symbolic Music Understanding and Instruction Following",
      "stance": "mixed",
      "review_status": "reviewed",
      "reviewed_by": [
@@ -1643,7 +1643,7 @@
      "level": "reason",
      "scope": "C05-R1",
      "work_key": "arxiv:2407.21531",
-     "title": "Can LLMs \"Reason\" in Music? An Evaluation of LLMs' Capability of Music Understanding and G",
+     "title": "Can LLMs \"Reason\" in Music? An Evaluation of LLMs' Capability of Music Understanding and Generation",
      "stance": "mixed",
      "review_status": "reviewed",
      "reviewed_by": [
@@ -1694,7 +1694,7 @@
      "level": "reason",
      "scope": "C05-R2",
      "work_key": "doi:10.18653/v1/2024.emnlp-industry.91",
-     "title": "Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model ",
+     "title": "Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance.",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -1705,7 +1705,7 @@
      "level": "reason",
      "scope": "C05-R2",
      "work_key": "arxiv:2609.05779",
-     "title": "Diffs vs. Whole Files: An Empirical Comparison of Iterative Edit-Based and Direct Generati",
+     "title": "Diffs vs. Whole Files: An Empirical Comparison of Iterative Edit-Based and Direct Generation for Flutter/Dart Code Models",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -1714,7 +1714,7 @@
      "level": "reason",
      "scope": "C05-R2",
      "work_key": "doi:10.18653/v1/2026.findings-acl.1483",
-     "title": "To Diff or Not to Diff? Structure-Aware and Adaptive Output Formats for Efficient LLM-base",
+     "title": "To Diff or Not to Diff? Structure-Aware and Adaptive Output Formats for Efficient LLM-based Code Editing",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -1762,7 +1762,7 @@
      "level": "reason",
      "scope": "C05-R2",
      "work_key": "arxiv:2609.34994",
-     "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Inst",
+     "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
      "stance": "mixed",
      "review_status": "reviewed",
      "reviewed_by": [
@@ -1774,7 +1774,7 @@
      "level": "reason",
      "scope": "C05-R3",
      "work_key": "doi:10.1162/tacl_a_00713",
-     "title": "When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of",
+     "title": "When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -1783,7 +1783,7 @@
      "level": "reason",
      "scope": "C05-R3",
      "work_key": "doi:10.1145/3654777.3676450",
-     "title": "Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human P",
+     "title": "Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -1843,7 +1843,7 @@
      "level": "reason",
      "scope": "C05-R3",
      "work_key": "arxiv:2609.23665",
-     "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symboli",
+     "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
      "stance": "mixed",
      "review_status": "reviewed",
      "reviewed_by": [
@@ -1868,7 +1868,7 @@
      "level": "reason",
      "scope": "C05-R4",
      "work_key": "arxiv:2505.00212",
-     "title": "Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-A",
+     "title": "Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-Agent Systems",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -1902,7 +1902,7 @@
      "level": "reason",
      "scope": "C05-R4",
      "work_key": "doi:10.5281/zenodo.23072657",
-     "title": "How Well Do Agent Failure Taxonomies Travel? A Cross-Dataset Empirical Analysis of Failure",
+     "title": "How Well Do Agent Failure Taxonomies Travel? A Cross-Dataset Empirical Analysis of Failure Labels in Public Agent Trajectory Datasets",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -1914,7 +1914,7 @@
      "level": "reason",
      "scope": "C05-R4",
      "work_key": "doi:10.52202/075280-3275",
-     "title": "Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thou",
+     "title": "Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting",
      "stance": "mixed",
      "review_status": "reviewed",
      "reviewed_by": [
@@ -1993,7 +1993,7 @@
      "level": "reason",
      "scope": "C06-R1",
      "work_key": "arxiv:2402.08115",
-     "title": "On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Ta",
+     "title": "On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -2039,7 +2039,7 @@
      "level": "reason",
      "scope": "C06-R1",
      "work_key": "arxiv:2608.30694",
-     "title": "Inferring Value Criteria from Ordinal Preferences: An Iterative In-Context Learning Framew",
+     "title": "Inferring Value Criteria from Ordinal Preferences: An Iterative In-Context Learning Framework for Music Generation",
      "stance": null,
      "review_status": "awaiting-re-review",
      "reviewed_by": [
@@ -2051,7 +2051,7 @@
      "level": "reason",
      "scope": "C06-R1",
      "work_key": "doi:10.1162/tacl_a_00713",
-     "title": "When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of",
+     "title": "When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs",
      "stance": null,
      "review_status": "awaiting-re-review",
      "reviewed_by": [
@@ -2084,7 +2084,7 @@
      "level": "reason",
      "scope": "C06-R2",
      "work_key": "arxiv:2609.34994",
-     "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Inst",
+     "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
      "stance": null,
      "review_status": "awaiting-re-review",
      "reviewed_by": [
@@ -2117,7 +2117,7 @@
      "level": "reason",
      "scope": "C06-R2",
      "work_key": "doi:10.24963/ijcai.2023/640",
-     "title": "Evaluating Human-AI Interaction via Usability, User Experience and Acceptance Measures for",
+     "title": "Evaluating Human-AI Interaction via Usability, User Experience and Acceptance Measures for MMM-C: A Creative AI System for Music Composition",
      "stance": "mixed",
      "review_status": "unreviewed",
      "reviewed_by": []
@@ -2153,7 +2153,7 @@
      "level": "reason",
      "scope": "C06-R3",
      "work_key": "arxiv:2408.03314",
-     "title": "Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameter",
+     "title": "Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters",
      "stance": null,
      "review_status": "awaiting-re-review",
      "reviewed_by": [
@@ -2197,7 +2197,7 @@
      "level": "reason",
      "scope": "C06-R4",
      "work_key": "doi:10.1162/tacl_a_00713",
-     "title": "When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of",
+     "title": "When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -2215,7 +2215,7 @@
      "level": "reason",
      "scope": "C06-R4",
      "work_key": "doi:10.1145/3654777.3676450",
-     "title": "Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human P",
+     "title": "Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences",
      "stance": null,
      "review_status": "awaiting-re-review",
      "reviewed_by": [
@@ -2226,7 +2226,7 @@
      "level": "reason",
      "scope": "C06-R4",
      "work_key": "doi:10.52202/075280-0943",
-     "title": "Is Your Code Generated by ChatGPT Really Correct? Rigorous Evaluation of Large Language Mo",
+     "title": "Is Your Code Generated by ChatGPT Really Correct? Rigorous Evaluation of Large Language Models for Code Generation",
      "stance": null,
      "review_status": "awaiting-re-review",
      "reviewed_by": [
@@ -2294,7 +2294,7 @@
      "level": "reason",
      "scope": "C06-R4",
      "work_key": "doi:10.1109/access.2026.3751322",
-     "title": "Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI ",
+     "title": "Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI Control",
      "stance": "mixed",
      "review_status": "unreviewed",
      "reviewed_by": []
@@ -2459,7 +2459,7 @@
      "level": "reason",
      "scope": "C07-R1",
      "work_key": "arxiv:2606.17182",
-     "title": "Verified Detection and Prevention of Concurrency Anomalies in Multi-Agent Large Language M",
+     "title": "Verified Detection and Prevention of Concurrency Anomalies in Multi-Agent Large Language Model Systems",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -2495,7 +2495,7 @@
      "level": "reason",
      "scope": "C07-R2",
      "work_key": "url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai",
-     "title": "All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent App",
+     "title": "All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent Applications",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -2529,7 +2529,7 @@
      "level": "reason",
      "scope": "C07-R2",
      "work_key": "doi:10.5281/zenodo.23371574",
-     "title": "Recovery That Re-Asks the Model: Duplicate and Lost Side Effects in Crash-Recovered LLM Ag",
+     "title": "Recovery That Re-Asks the Model: Duplicate and Lost Side Effects in Crash-Recovered LLM Agents",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -2540,7 +2540,7 @@
      "level": "reason",
      "scope": "C07-R2",
      "work_key": "doi:10.48550/arxiv.2611.27090",
-     "title": "Exercised, Rarely Recovered: What Public Reports Say About Recovery in 50 AI Agent Harness",
+     "title": "Exercised, Rarely Recovered: What Public Reports Say About Recovery in 50 AI Agent Harnesses and Runtimes",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -2560,7 +2560,7 @@
      "level": "reason",
      "scope": "C07-R3",
      "work_key": "doi:10.48550/arxiv.2606.22528",
-     "title": "Governance Decay: How Context Compaction Silently Erases Safety Constraints in Long-Horizo",
+     "title": "Governance Decay: How Context Compaction Silently Erases Safety Constraints in Long-Horizon LLM Agents",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -2583,7 +2583,7 @@
      "level": "reason",
      "scope": "C07-R3",
      "work_key": "doi:10.1145/192844.193011",
-     "title": "Real time groupware as a distributed system: concurrency control and its effect on the int",
+     "title": "Real time groupware as a distributed system: concurrency control and its effect on the interface",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -2644,7 +2644,7 @@
      "level": "displaced",
      "scope": "C07-displaced_reasons[0]",
      "work_key": "doi:10.1016/j.softx.2026.103158",
-     "title": "SeraEdit: Scoped and validated language-guided MusicXML editing (Yuan Gao; SoftwareX 36, 2",
+     "title": "SeraEdit: Scoped and validated language-guided MusicXML editing (Yuan Gao; SoftwareX 36, 2026)",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -2771,7 +2771,7 @@
      "level": "reason",
      "scope": "C08-R2",
      "work_key": "doi:10.1145/3394171.3413671",
-     "title": "Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Composit",
+     "title": "Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Compositions",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -2834,7 +2834,7 @@
      "level": "reason",
      "scope": "C08-R3",
      "work_key": "doi:10.17613/qs67n-sf047",
-     "title": "Preventing Conversion Failure across Encoding Formats: A Transcription Protocol and Repres",
+     "title": "Preventing Conversion Failure across Encoding Formats: A Transcription Protocol and Representation Scheme Considerations",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -3008,7 +3008,7 @@
      "level": "reason",
      "scope": "C09-R1",
      "work_key": "url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai",
-     "title": "All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent App",
+     "title": "All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent Applications",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -3084,7 +3084,7 @@
      "level": "reason",
      "scope": "C09-R2",
      "work_key": "url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai",
-     "title": "All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent App",
+     "title": "All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent Applications",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -3214,7 +3214,7 @@
      "level": "reason",
      "scope": "C09-R4",
      "work_key": "doi:10.1162/comj_a_00147",
-     "title": "Following Gesture Following: Grounding the Documentation of a Multi-Agent Music Creation P",
+     "title": "Following Gesture Following: Grounding the Documentation of a Multi-Agent Music Creation Process",
      "stance": null,
      "review_status": "accepted-as-contrary",
      "reviewed_by": [
@@ -3349,7 +3349,7 @@
      "level": "reason",
      "scope": "C10-R1",
      "work_key": "doi:10.1145/3777912.3839823",
-     "title": "Ollama in the Wild: A Longitudinal Measurement of Exposed Ollama LLM Endpoints at Internet",
+     "title": "Ollama in the Wild: A Longitudinal Measurement of Exposed Ollama LLM Endpoints at Internet Scale",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -3424,7 +3424,7 @@
      "level": "reason",
      "scope": "C10-R2",
      "work_key": "arxiv:2604.12064",
-     "title": "LLM-Redactor: An Empirical Evaluation of Eight Techniques for Privacy-Preserving LLM Reque",
+     "title": "LLM-Redactor: An Empirical Evaluation of Eight Techniques for Privacy-Preserving LLM Requests",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -3447,7 +3447,7 @@
      "level": "reason",
      "scope": "C10-R2",
      "work_key": "doi:10.1109/satml68715.2026.00065",
-     "title": "A False Sense of Privacy: Evaluating Textual Data Sanitization Beyond Surface-level Privac",
+     "title": "A False Sense of Privacy: Evaluating Textual Data Sanitization Beyond Surface-level Privacy Leakage",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -3502,7 +3502,7 @@
      "level": "reason",
      "scope": "C10-R3",
      "work_key": "doi:10.1609/aaaiss.v7i1.36899",
-     "title": "EchoLeak: The First Real-World Zero-Click Prompt Injection Exploit in a Production LLM Sys",
+     "title": "EchoLeak: The First Real-World Zero-Click Prompt Injection Exploit in a Production LLM System",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -3524,7 +3524,7 @@
      "level": "reason",
      "scope": "C10-R3",
      "work_key": "doi:10.1145/2976749.2978363",
-     "title": "CSP Is Dead, Long Live CSP! On the Insecurity of Whitelists and the Future of Content Secu",
+     "title": "CSP Is Dead, Long Live CSP! On the Insecurity of Whitelists and the Future of Content Security Policy",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -3579,7 +3579,7 @@
      "level": "reason",
      "scope": "C10-R4",
      "work_key": "doi:10.48550/arxiv.2609.18526",
-     "title": "The Illusion of Local Privacy: Confidentiality Boundary Failures in Consumer LLM Serving S",
+     "title": "The Illusion of Local Privacy: Confidentiality Boundary Failures in Consumer LLM Serving Systems",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -3626,7 +3626,7 @@
      "level": "reason",
      "scope": "C11-R1",
      "work_key": "arxiv:2310.11324",
-     "title": "Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design or: How I l",
+     "title": "Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design or: How I learned to start worrying about prompt formatting",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -3635,7 +3635,7 @@
      "level": "reason",
      "scope": "C11-R1",
      "work_key": "doi:10.18653/v1/2024.emnlp-industry.91",
-     "title": "Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model ",
+     "title": "Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance.",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -3665,7 +3665,7 @@
      "level": "reason",
      "scope": "C11-R1",
      "work_key": "doi:10.21203/rs.3.rs-9776212/v1",
-     "title": "Same Weights, Different Words: Measuring Inter-Provider Divergence and Temperature-Zero No",
+     "title": "Same Weights, Different Words: Measuring Inter-Provider Divergence and Temperature-Zero Non-Determinism in Open-Weight LLM Inference",
      "stance": null,
      "review_status": "awaiting-re-review",
      "reviewed_by": [
@@ -3678,7 +3678,7 @@
      "level": "reason",
      "scope": "C11-R1",
      "work_key": "openalex:w7242029918",
-     "title": "Can Coding-Agent Leaderboards Tell Whether a Harness Advantage Is Model-Specific? An Audit",
+     "title": "Can Coding-Agent Leaderboards Tell Whether a Harness Advantage Is Model-Specific? An Audit of Terminal-Bench and SWE-bench",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -3699,7 +3699,7 @@
      "level": "reason",
      "scope": "C11-R2",
      "work_key": "doi:10.18653/v1/2024.emnlp-main.637",
-     "title": "ToolBeHonest: A Multi-level Hallucination Diagnostic Benchmark for Tool-Augmented Large La",
+     "title": "ToolBeHonest: A Multi-level Hallucination Diagnostic Benchmark for Tool-Augmented Large Language Models",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -3723,7 +3723,7 @@
      "level": "reason",
      "scope": "C11-R2",
      "work_key": "doi:10.21203/rs.3.rs-9776212/v1",
-     "title": "Same Weights, Different Words: Measuring Inter-Provider Divergence and Temperature-Zero No",
+     "title": "Same Weights, Different Words: Measuring Inter-Provider Divergence and Temperature-Zero Non-Determinism in Open-Weight LLM Inference",
      "stance": null,
      "review_status": "awaiting-re-review",
      "reviewed_by": [
@@ -3747,7 +3747,7 @@
      "level": "reason",
      "scope": "C11-R2",
      "work_key": "arxiv:2510.25506",
-     "title": "Reflections on the Reproducibility of Commercial LLM Performance in Empirical Software Eng",
+     "title": "Reflections on the Reproducibility of Commercial LLM Performance in Empirical Software Engineering Studies",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -3756,7 +3756,7 @@
      "level": "reason",
      "scope": "C11-R3",
      "work_key": "arxiv:2604.02460",
-     "title": "Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinki",
+     "title": "Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinking Token Budgets",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -3795,7 +3795,7 @@
      "level": "reason",
      "scope": "C11-R3",
      "work_key": "arxiv:2511.05502",
-     "title": "Production-Grade Local LLM Inference on Apple Silicon: A Comparative Study of MLX, MLC-LLM",
+     "title": "Production-Grade Local LLM Inference on Apple Silicon: A Comparative Study of MLX, MLC-LLM, Ollama, llama.cpp, and PyTorch MPS",
      "stance": null,
      "review_status": "awaiting-re-review",
      "reviewed_by": [
@@ -3840,7 +3840,7 @@
      "level": "reason",
      "scope": "C11-R4",
      "work_key": "doi:10.21203/rs.3.rs-9776212/v1",
-     "title": "Same Weights, Different Words: Measuring Inter-Provider Divergence and Temperature-Zero No",
+     "title": "Same Weights, Different Words: Measuring Inter-Provider Divergence and Temperature-Zero Non-Determinism in Open-Weight LLM Inference",
      "stance": null,
      "review_status": "awaiting-re-review",
      "reviewed_by": [
@@ -3852,7 +3852,7 @@
      "level": "reason",
      "scope": "C11-R4",
      "work_key": "doi:10.18653/2026.findings-emnlp.1963",
-     "title": "Where Do Apparent LLM Clinical Triage Failures Arise? Localizing the Multiple-Choice Forma",
+     "title": "Where Do Apparent LLM Clinical Triage Failures Arise? Localizing the Multiple-Choice Format Effect",
      "stance": null,
      "review_status": "awaiting-re-review",
      "reviewed_by": [
@@ -3864,7 +3864,7 @@
      "level": "reason",
      "scope": "C11-R4",
      "work_key": "arxiv:2505.00212",
-     "title": "Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-A",
+     "title": "Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-Agent Systems",
      "stance": null,
      "review_status": "awaiting-re-review",
      "reviewed_by": [
@@ -3993,7 +3993,7 @@
      "level": "reason",
      "scope": "C12-R1",
      "work_key": "openalex:w7241633487",
-     "title": "Did You Get the Reasoning You Paid For? Reference-Free Effort Auditing for LLM APIs via Pa",
+     "title": "Did You Get the Reasoning You Paid For? Reference-Free Effort Auditing for LLM APIs via Pairwise Exchangeability",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -4056,7 +4056,7 @@
      "level": "reason",
      "scope": "C12-R2",
      "work_key": "arxiv:2604.05164",
-     "title": "Not All Turns Are Equally Hard: Adaptive Thinking Budgets For Efficient Multi-Turn Reasoni",
+     "title": "Not All Turns Are Equally Hard: Adaptive Thinking Budgets For Efficient Multi-Turn Reasoning in Agents",
      "stance": null,
      "review_status": "accepted-as-contrary",
      "reviewed_by": [
@@ -4090,7 +4090,7 @@
      "level": "reason",
      "scope": "C12-R3",
      "work_key": "arxiv:2609.29095",
-     "title": "Where Does Exactly-Once Live? Model, Harness, and Tool-Contract Effects on Duplicate Side ",
+     "title": "Where Does Exactly-Once Live? Model, Harness, and Tool-Contract Effects on Duplicate Side Effects in LLM Agents",
      "stance": null,
      "review_status": "accepted-as-contrary",
      "reviewed_by": [
@@ -4125,7 +4125,7 @@
      "level": "reason",
      "scope": "C12-R3",
      "work_key": "doi:10.1145/3676151.3719372",
-     "title": "An Empirical Characterization of Outages and Incidents in Public Services for Large Langua",
+     "title": "An Empirical Characterization of Outages and Incidents in Public Services for Large Language Models",
      "stance": null,
      "review_status": "accepted-as-contrary",
      "reviewed_by": [
@@ -4138,7 +4138,7 @@
      "level": "reason",
      "scope": "C12-R3",
      "work_key": "arxiv:2512.16959",
-     "title": "Resilient Microservices: A Systematic Review of Recovery Patterns, Strategies, and Evaluat",
+     "title": "Resilient Microservices: A Systematic Review of Recovery Patterns, Strategies, and Evaluation Frameworks",
      "stance": null,
      "review_status": "accepted-as-contrary",
      "reviewed_by": [
@@ -4210,7 +4210,7 @@
      "level": "reason",
      "scope": "C12-R4",
      "work_key": "doi:10.18653/v1/2024.trustnlp-1.13",
-     "title": "Overconfidence is Key: Verbalized Uncertainty Evaluation in Large Language and Vision-Lang",
+     "title": "Overconfidence is Key: Verbalized Uncertainty Evaluation in Large Language and Vision-Language Models",
      "stance": null,
      "review_status": "accepted-as-contrary",
      "reviewed_by": [
@@ -4222,7 +4222,7 @@
      "level": "reason",
      "scope": "C12-R4",
      "work_key": "arxiv:2502.11028",
-     "title": "Mind the Confidence Gap: Overconfidence, Calibration, and Distractor Effects in Large Lang",
+     "title": "Mind the Confidence Gap: Overconfidence, Calibration, and Distractor Effects in Large Language Models",
      "stance": null,
      "review_status": "accepted-as-contrary",
      "reviewed_by": [
@@ -4234,7 +4234,7 @@
      "level": "reason",
      "scope": "C12-R4",
      "work_key": "arxiv:2609.08589",
-     "title": "The Unreliable Progress Bar: Can LLM Agents Reliably Report Task Progress Throughout Execu",
+     "title": "The Unreliable Progress Bar: Can LLM Agents Reliably Report Task Progress Throughout Execution?",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -4323,7 +4323,7 @@
      "level": "reason",
      "scope": "C13-R1",
      "work_key": "doi:10.5281/zenodo.4245389",
-     "title": "The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music th",
+     "title": "The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -4380,7 +4380,7 @@
      "level": "reason",
      "scope": "C13-R1",
      "work_key": "acl:2026.nlp4musa-1.5",
-     "title": "How Far Can Pretrained LLMs Go in Symbolic Music? Controlled Comparisons of Supervised and",
+     "title": "How Far Can Pretrained LLMs Go in Symbolic Music? Controlled Comparisons of Supervised and Preference-based Adaptation",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -4407,7 +4407,7 @@
      "level": "reason",
      "scope": "C13-R1",
      "work_key": "doi:10.3389/frai.2020.00014",
-     "title": "Computational Creativity and Music Generation Systems: An Introduction to the State of the",
+     "title": "Computational Creativity and Music Generation Systems: An Introduction to the State of the Art",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -4416,7 +4416,7 @@
      "level": "reason",
      "scope": "C13-R1",
      "work_key": "arxiv:2611.14634",
-     "title": "Evaluating AI Musical Creativity: Towards a Quantitative Multi-Dimensional Framework Based",
+     "title": "Evaluating AI Musical Creativity: Towards a Quantitative Multi-Dimensional Framework Based on Value, Novelty, and Surprise",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -4436,7 +4436,7 @@
      "level": "reason",
      "scope": "C13-R3",
      "work_key": "arxiv:2503.21878",
-     "title": "Is Best-of-N the Best of Them? Coverage, Scaling, and Optimality in Inference-Time Alignme",
+     "title": "Is Best-of-N the Best of Them? Coverage, Scaling, and Optimality in Inference-Time Alignment",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -4447,7 +4447,7 @@
      "level": "reason",
      "scope": "C13-R3",
      "work_key": "doi:10.24963/ijcai.2025/1134",
-     "title": "NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Train",
+     "title": "NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Training Paradigms",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -4505,7 +4505,7 @@
      "level": "reason",
      "scope": "C13-R3",
      "work_key": "arxiv:2609.23665",
-     "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symboli",
+     "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -4540,7 +4540,7 @@
      "level": "reason",
      "scope": "C13-R3",
      "work_key": "doi:10.1109/access.2026.3751322",
-     "title": "Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI ",
+     "title": "Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI Control",
      "stance": "mixed",
      "review_status": "unreviewed",
      "reviewed_by": []
@@ -4626,7 +4626,7 @@
      "level": "reason",
      "scope": "C14-R1",
      "work_key": "doi:10.52202/085713-3757",
-     "title": "Mix Data or Merge Models? Balancing the Helpfulness, Honesty, and Harmlessness of Large La",
+     "title": "Mix Data or Merge Models? Balancing the Helpfulness, Honesty, and Harmlessness of Large Language Model via Model Merging",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -4659,7 +4659,7 @@
      "level": "reason",
      "scope": "C14-R2",
      "work_key": "doi:10.1016/j.cor.2022.105857",
-     "title": "What if we increase the number of objectives? Theoretical and empirical implications for m",
+     "title": "What if we increase the number of objectives? Theoretical and empirical implications for many-objective combinatorial optimization",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -4763,7 +4763,7 @@
      "level": "reason",
      "scope": "C14-R4",
      "work_key": "doi:10.1038/s43856-023-00356-z",
-     "title": "The impact of imputation quality on machine learning classifiers for datasets with missing",
+     "title": "The impact of imputation quality on machine learning classifiers for datasets with missing values",
      "stance": null,
      "review_status": "awaiting-re-review",
      "reviewed_by": []
@@ -4772,7 +4772,7 @@
      "level": "reason",
      "scope": "C14-R4",
      "work_key": "doi:10.1177/2050312118822912",
-     "title": "How handling missing data may impact conclusions: A comparison of six different imputation",
+     "title": "How handling missing data may impact conclusions: A comparison of six different imputation methods for categorical questionnaire data",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -4830,7 +4830,7 @@
      "level": "reason",
      "scope": "C15-R1",
      "work_key": "doi:10.1609/aaai.v32i1.11312",
-     "title": "MuseGAN: Multi-track Sequential Generative Adversarial Networks for Symbolic Music Generat",
+     "title": "MuseGAN: Multi-track Sequential Generative Adversarial Networks for Symbolic Music Generation and Accompaniment",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -4876,7 +4876,7 @@
      "level": "reason",
      "scope": "C15-R1",
      "work_key": "arxiv:2011.06801",
-     "title": "A Comprehensive Survey on Deep Music Generation: Multi-level Representations, Algorithms, ",
+     "title": "A Comprehensive Survey on Deep Music Generation: Multi-level Representations, Algorithms, Evaluations, and Future Directions",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -4900,7 +4900,7 @@
      "level": "reason",
      "scope": "C15-R1",
      "work_key": "doi:10.1609/aies.v9i3.43269",
-     "title": "Missing Melodies: AI Music Generation and its \"Nearly\" Complete Omission of the Global Sou",
+     "title": "Missing Melodies: AI Music Generation and its \"Nearly\" Complete Omission of the Global South",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -4909,7 +4909,7 @@
      "level": "reason",
      "scope": "C15-R1",
      "work_key": "arxiv:1612.04742",
-     "title": "Imposing Higher-Level Structure in Polyphonic Music Generation using Convolutional Restric",
+     "title": "Imposing Higher-Level Structure in Polyphonic Music Generation using Convolutional Restricted Boltzmann Machines and Constraints",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -4918,7 +4918,7 @@
      "level": "reason",
      "scope": "C15-R2",
      "work_key": "ismir:2013-161",
-     "title": "SIARCT-CFP: Improving Precision and the Discovery of Inexact Musical Patterns in Point-Set",
+     "title": "SIARCT-CFP: Improving Precision and the Discovery of Inexact Musical Patterns in Point-Set Representations",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -4969,7 +4969,7 @@
      "level": "reason",
      "scope": "C15-R3",
      "work_key": "doi:10.1007/s10994-023-06309-w",
-     "title": "Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music ",
+     "title": "Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music generation",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -4994,7 +4994,7 @@
      "level": "reason",
      "scope": "C15-R3",
      "work_key": "doi:10.52202/075280-3187",
-     "title": "Repetition In Repetition Out: Towards Understanding Neural Text Degeneration from the Data",
+     "title": "Repetition In Repetition Out: Towards Understanding Neural Text Degeneration from the Data Perspective",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -5006,7 +5006,7 @@
      "level": "reason",
      "scope": "C15-R4",
      "work_key": "doi:10.3389/fnins.2018.00121",
-     "title": "Assessing Top-Down and Bottom-Up Contributions to Auditory Stream Segregation and Integrat",
+     "title": "Assessing Top-Down and Bottom-Up Contributions to Auditory Stream Segregation and Integration With Polyphonic Music",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -5093,7 +5093,7 @@
      "level": "reason",
      "scope": "C16-R1",
      "work_key": "doi:10.1145/3394171.3413671",
-     "title": "Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Composit",
+     "title": "Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Compositions",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -5117,7 +5117,7 @@
      "level": "reason",
      "scope": "C16-R1",
      "work_key": "doi:10.5281/zenodo.4245389",
-     "title": "The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music th",
+     "title": "The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -5150,7 +5150,7 @@
      "level": "reason",
      "scope": "C16-R2",
      "work_key": "arxiv:2210.06007",
-     "title": "JukeDrummer: Conditional Beat-aware Audio-domain Drum Accompaniment Generation via Transfo",
+     "title": "JukeDrummer: Conditional Beat-aware Audio-domain Drum Accompaniment Generation via Transformer VQ-VAE",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -5163,7 +5163,7 @@
      "level": "reason",
      "scope": "C16-R2",
      "work_key": "doi:10.1609/aaai.v32i1.11312",
-     "title": "MuseGAN: Multi-track Sequential Generative Adversarial Networks for Symbolic Music Generat",
+     "title": "MuseGAN: Multi-track Sequential Generative Adversarial Networks for Symbolic Music Generation and Accompaniment",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -5211,7 +5211,7 @@
      "level": "reason",
      "scope": "C16-R2",
      "work_key": "doi:10.1098/rstb.2020.0331",
-     "title": "Extreme precision in rhythmic interaction is enabled by role-optimized sensorimotor coupli",
+     "title": "Extreme precision in rhythmic interaction is enabled by role-optimized sensorimotor coupling: analysis and modelling of West African drum ensemble music",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -5255,7 +5255,7 @@
      "level": "reason",
      "scope": "C16-R3",
      "work_key": "doi:10.3389/fpsyg.2016.01487",
-     "title": "The Effect of Expert Performance Microtiming on Listeners' Experience of Groove in Swing o",
+     "title": "The Effect of Expert Performance Microtiming on Listeners' Experience of Groove in Swing or Funk Music",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -5266,7 +5266,7 @@
      "level": "reason",
      "scope": "C16-R3",
      "work_key": "doi:10.1145/3394171.3413671",
-     "title": "Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Composit",
+     "title": "Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Compositions",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -5319,7 +5319,7 @@
      "level": "reason",
      "scope": "C16-R4",
      "work_key": "arxiv:1306.1461",
-     "title": "The GTZAN dataset: Its contents, its faults, their effects on evaluation, and its future u",
+     "title": "The GTZAN dataset: Its contents, its faults, their effects on evaluation, and its future use",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -5402,7 +5402,7 @@
      "level": "reason",
      "scope": "C17-R1",
      "work_key": "doi:10.1007/s10994-023-06309-w",
-     "title": "Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music ",
+     "title": "Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music generation",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -5422,7 +5422,7 @@
      "level": "reason",
      "scope": "C17-R1",
      "work_key": "doi:10.24963/ijcai.2025/1134",
-     "title": "NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Train",
+     "title": "NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Training Paradigms",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -5433,7 +5433,7 @@
      "level": "reason",
      "scope": "C17-R1",
      "work_key": "arxiv:2506.23094",
-     "title": "TOMI: Transforming and Organizing Music Ideas for Multi-Track Compositions with Full-Song ",
+     "title": "TOMI: Transforming and Organizing Music Ideas for Multi-Track Compositions with Full-Song Structure",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -5470,7 +5470,7 @@
      "level": "reason",
      "scope": "C17-R1",
      "work_key": "arxiv:2510.05881",
-     "title": "Segment-Factorized Full-Song Generation on Symbolic Piano Music (Chen, Tan, Yang; NeurIPS ",
+     "title": "Segment-Factorized Full-Song Generation on Symbolic Piano Music (Chen, Tan, Yang; NeurIPS 2025 Workshop: AI for Music, arXiv preprint)",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -5479,7 +5479,7 @@
      "level": "reason",
      "scope": "C17-R1",
      "work_key": "arxiv:2512.11348",
-     "title": "PhraseVAE and PhraseLDM: Latent Diffusion for Full-Song Multitrack Symbolic Music Generati",
+     "title": "PhraseVAE and PhraseLDM: Latent Diffusion for Full-Song Multitrack Symbolic Music Generation",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -5539,7 +5539,7 @@
      "level": "reason",
      "scope": "C17-R2",
      "work_key": "doi:10.52202/075280-3187",
-     "title": "Repetition In Repetition Out: Towards Understanding Neural Text Degeneration from the Data",
+     "title": "Repetition In Repetition Out: Towards Understanding Neural Text Degeneration from the Data Perspective",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -5571,7 +5571,7 @@
      "level": "reason",
      "scope": "C17-R2",
      "work_key": "doi:10.5334/tismir.104",
-     "title": "On Creativity, Music's AI Completeness, and Four Challenges for Artificial Musical Creativ",
+     "title": "On Creativity, Music's AI Completeness, and Four Challenges for Artificial Musical Creativity",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -5603,7 +5603,7 @@
      "level": "reason",
      "scope": "C17-R4",
      "work_key": "arxiv:2007.15474",
-     "title": "Music FaderNets: Controllable Music Generation Based On High-Level Features via Low-Level ",
+     "title": "Music FaderNets: Controllable Music Generation Based On High-Level Features via Low-Level Feature Modelling",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -5621,7 +5621,7 @@
      "level": "reason",
      "scope": "C17-R4",
      "work_key": "arxiv:2511.19342",
-     "title": "Explicit Tonal Tension Conditioning via Dual-Level Beam Search for Symbolic Music Generati",
+     "title": "Explicit Tonal Tension Conditioning via Dual-Level Beam Search for Symbolic Music Generation (Ebrahimzadeh et al., 2025)",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -5645,7 +5645,7 @@
      "level": "reason",
      "scope": "C17-R4",
      "work_key": "doi:10.1109/taslp.2023.3270726",
-     "title": "MuseMorphose: Full-Song and Fine-Grained Piano Music Style Transfer With One Transformer V",
+     "title": "MuseMorphose: Full-Song and Fine-Grained Piano Music Style Transfer With One Transformer VAE",
      "stance": "mixed",
      "review_status": "reviewed",
      "reviewed_by": [
@@ -5792,7 +5792,7 @@
      "level": "reason",
      "scope": "C18-R2",
      "work_key": "doi:10.5429/2079-3871(2016)v6i2.6en",
-     "title": "The Concept Album as Visual-Sonic-Textual Spectacle: The Transmedial Storyworld of Coldpla",
+     "title": "The Concept Album as Visual-Sonic-Textual Spectacle: The Transmedial Storyworld of Coldplay's Mylo Xyloto",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -5812,7 +5812,7 @@
      "level": "reason",
      "scope": "C18-R3",
      "work_key": "ismir:2013-210",
-     "title": "Empirical Analysis of Track Selection and Ordering in Electronic Dance Music Using Audio F",
+     "title": "Empirical Analysis of Track Selection and Ordering in Electronic Dance Music Using Audio Feature Extraction",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -5832,7 +5832,7 @@
      "level": "reason",
      "scope": "C18-R3",
      "work_key": "doi:10.48550/arxiv.1810.01520",
-     "title": "An Analysis of Approaches Taken in the ACM RecSys Challenge 2018 for Automatic Music Playl",
+     "title": "An Analysis of Approaches Taken in the ACM RecSys Challenge 2018 for Automatic Music Playlist Continuation",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -5866,7 +5866,7 @@
      "level": "reason",
      "scope": "C18-R4",
      "work_key": "arxiv:2407.14364",
-     "title": "Towards Assessing Data Replication in Music Generation with Music Similarity Metrics on Ra",
+     "title": "Towards Assessing Data Replication in Music Generation with Music Similarity Metrics on Raw Audio",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -6038,7 +6038,7 @@
      "level": "reason",
      "scope": "C19-R1",
      "work_key": "arxiv:2609.40126",
-     "title": "Who Asked for This? Inline Annotations as Authoring Transactions for Provenance in Agentic",
+     "title": "Who Asked for This? Inline Annotations as Authoring Transactions for Provenance in Agentic Authoring",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -6093,7 +6093,7 @@
      "level": "reason",
      "scope": "C19-R2",
      "work_key": "doi:10.1162/coli_a_00153",
-     "title": "Plagiarism Meets Paraphrasing: Insights for the Next Generation in Automatic Plagiarism De",
+     "title": "Plagiarism Meets Paraphrasing: Insights for the Next Generation in Automatic Plagiarism Detection",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -6106,7 +6106,7 @@
      "level": "reason",
      "scope": "C19-R2",
      "work_key": "arxiv:2407.14364",
-     "title": "Towards Assessing Data Replication in Music Generation with Music Similarity Metrics on Ra",
+     "title": "Towards Assessing Data Replication in Music Generation with Music Similarity Metrics on Raw Audio",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -6193,7 +6193,7 @@
      "level": "reason",
      "scope": "C19-R3",
      "work_key": "doi:10.1145/3776739",
-     "title": "An Empirical Analysis of Machine Learning Model and Dataset Documentation, Supply Chain, a",
+     "title": "An Empirical Analysis of Machine Learning Model and Dataset Documentation, Supply Chain, and Licensing Challenges on Hugging Face",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -6204,7 +6204,7 @@
      "level": "reason",
      "scope": "C19-R3",
      "work_key": "doi:10.1609/aaai.v40i45.41225",
-     "title": "How Do Data Owners Say No? A Case Study of Data Consent Mechanisms in Web-Scraped Vision-L",
+     "title": "How Do Data Owners Say No? A Case Study of Data Consent Mechanisms in Web-Scraped Vision-Language AI Training Datasets",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -6235,7 +6235,7 @@
      "level": "reason",
      "scope": "C19-R3",
      "work_key": "doi:10.1002/poi3.70041",
-     "title": "Missing the Mark: Adoption of Watermarking for Generative AI Systems in Practice and Impli",
+     "title": "Missing the Mark: Adoption of Watermarking for Generative AI Systems in Practice and Implications under the new EU AI Act",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -6244,7 +6244,7 @@
      "level": "reason",
      "scope": "C19-R4",
      "work_key": "doi:10.3389/fnhum.2017.00263",
-     "title": "A Statistical Analysis of the Relationship between Harmonic Surprise and Preference in Pop",
+     "title": "A Statistical Analysis of the Relationship between Harmonic Surprise and Preference in Popular Music",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -6256,7 +6256,7 @@
      "level": "reason",
      "scope": "C19-R4",
      "work_key": "doi:10.3389/fpsyg.2021.694927",
-     "title": "Familiarity and Novelty in Aesthetic Preference: The Effects of the Properties of the Artw",
+     "title": "Familiarity and Novelty in Aesthetic Preference: The Effects of the Properties of the Artwork and the Beholder",
      "stance": null,
      "review_status": "reviewed",
      "reviewed_by": [
@@ -6314,7 +6314,7 @@
      "level": "reason",
      "scope": "C20-R1",
      "work_key": "arxiv:2408.04667",
-     "title": "Non-Determinism of \"Deterministic\" LLM System Settings in Hosted Environments (Atil et al.",
+     "title": "Non-Determinism of \"Deterministic\" LLM System Settings in Hosted Environments (Atil et al.; Eval4NLP 2025, pp. 135-148; arXiv 2408.04667)",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -6359,7 +6359,7 @@
      "level": "reason",
      "scope": "C20-R1",
      "work_key": "doi:10.21203/rs.3.rs-11098237/v1",
-     "title": "Identical runs disagree more than different models: reproducibility limits in deep learnin",
+     "title": "Identical runs disagree more than different models: reproducibility limits in deep learning for brain-tumour MRI classification",
      "stance": null,
      "review_status": "awaiting-re-review",
      "reviewed_by": [
@@ -6414,7 +6414,7 @@
      "level": "reason",
      "scope": "C20-R1",
      "work_key": "arxiv:2312.13463",
-     "title": "The Devil Is in the Command Line: Associating the Compiler Flags With the Binary and Build",
+     "title": "The Devil Is in the Command Line: Associating the Compiler Flags With the Binary and Build Metadata",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -6423,7 +6423,7 @@
      "level": "reason",
      "scope": "C20-R1",
      "work_key": "doi:10.21203/rs.3.rs-9096283/v1",
-     "title": "Same Prompt, Different Answer: Exposing the Reproducibility Illusion in Large Language Mod",
+     "title": "Same Prompt, Different Answer: Exposing the Reproducibility Illusion in Large Language Model APIs",
      "stance": "mixed",
      "review_status": "unreviewed",
      "reviewed_by": []
@@ -6526,7 +6526,7 @@
      "level": "reason",
      "scope": "C20-R3",
      "work_key": "doi:10.1177/17456916211072525",
-     "title": "Is Psychological Science Self-Correcting? Citations Before and After Successful and Failed",
+     "title": "Is Psychological Science Self-Correcting? Citations Before and After Successful and Failed Replications",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -6571,7 +6571,7 @@
      "level": "reason",
      "scope": "C20-R4",
      "work_key": "url:jmlr.org/papers/v22/20-303.html",
-     "title": "Improving Reproducibility in Machine Learning Research (A Report from the NeurIPS 2019 Rep",
+     "title": "Improving Reproducibility in Machine Learning Research (A Report from the NeurIPS 2019 Reproducibility Program)",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -6580,7 +6580,7 @@
      "level": "reason",
      "scope": "C20-R4",
      "work_key": "arxiv:1909.06674",
-     "title": "A Step Toward Quantifying Independently Reproducible Machine Learning Research (Raff; Neur",
+     "title": "A Step Toward Quantifying Independently Reproducible Machine Learning Research (Raff; NeurIPS 2019)",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
