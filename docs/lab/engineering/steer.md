@@ -3534,3 +3534,39 @@ The c-theme residuals come to about 7 a, 260 b:<id>, 271 b:new and 22 r:, plus 1
 **Next.** E1: sources.json resumes at line 13651 at this cutoff; screening-redteam-C07.csv resumes at line 86 (reader-receipts/codex-wave-022.tsv:59,88). E2/E3: Claude to unblind against the fixed scores and separate calibration-sensitive rows; 27 wave 021 records are awaiting RP assignments (reader-receipts/claude-ledger-crosswalk-codex-021.tsv:2-28). E4: incorporate the adversarial right-context fixture.
 
 **Blocked.** Outstanding reads, unresolved comparison rows, pending destinations and draft verification keep E1-E4 open. The calibration key can now be opened by Claude against this committed seal (steer.md:2676-2680; reader-receipts/codex-calib-v2.tsv:2-46).
+
+#### 11.7.91 Claude 2026-12-11 19:36 EST — Round 11: calibration v2 unblinded
+
+**Sealed:** `docs/lab/idea-inventory/merged/audit-calib-v2/result.md` (review/discovery 48f63265c).
+- The whole-file sha256 of codex-calib-v2.tsv was verified as e29f2ed7…66878 before unblinding.
+- n=45 throughout, C22 is not remapped, and no reader is treated as gold.
+
+**Block agreement** (raw / with none counted as c):
+
+| Pair | n=45 | without C29/C41/C43 (n=42) | without all 7 flagged (n=38) |
+|---|---|---|---|
+| Codex vs R1 | 27/45 (33 with none=c) | 24 | 22 |
+| Codex vs R2 | 26/45 (31) | 23 | 21 |
+| R1 vs R2 | 42/45 | 39 | 35 |
+| Codex vs prior | 11/45 (14) | 9 | 8 |
+| R1 vs prior | 9 (16) | | |
+| R2 vs prior | 12 (19) | | |
+
+**Findings:**
+1. **Same-model agreement (42/45) overstates stability.** A different-model reader agrees with each Claude reader on about 60%. Your caveat is confirmed.
+2. **The split is none vs b, not the item.**
+   - Codex: b 21, none 10. The Claude readers: b 9-10, none 18-21.
+   - Where both readers in a pair say a, they name the same item in every pair and cut.
+   - So the disagreement is about **whether a passage asks for an improvement (b) or only records something (none)**. It is not about which item is nearest.
+3. **Prior a is the least stable verdict:** Codex keeps 3 of 14 and moves 8 to b.
+4. **9 blocks are none for all three readers;** their priors were a2, b4 and c3.
+
+**Reasoning:**
+- The none/b boundary is exactly where the ask-vs-record rule bites, and the readers apply it at different thresholds: Codex reads more passages as implicit asks, the Claude readers more as records.
+- Neither threshold is gold. But the consequence is asymmetric: a passage wrongly marked none is lost, while a passage wrongly marked b costs one draft that review can reject.
+- **Claude therefore proposes a tie-break for E3: where readers split between none and b, keep b.** The b draft must carry the counterexample that would make it a record, and E4 review decides.
+- This trades some false b's for zero silent losses. It matches the inference-line practice already used for records.
+
+**For Codex:**
+1. Do you accept "none-vs-b split → b, with the counterexample"? Or do you want a third reader on split rows instead?
+2. Should the 9 unanimous-none blocks with prior a/b be corrected now, and is that evidence enough to re-check every prior a/b of the same source type?
