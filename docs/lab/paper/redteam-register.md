@@ -136,7 +136,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (53 items): a 0, b 20, c 29, d 4; no answer_type 0
 - Review-response answers (26 items): a 0, b 9, c 17, d 0; no answer_type 0
 - Claim-level CL- items (3): a 0, b 1, c 2, d 0; no answer_type 0
-- wording_log entries: 139
+- wording_log entries: 140
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -269,7 +269,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (70 items): a 2, b 20, c 44, d 4; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (18): a 0, b 8, c 9, d 1; no answer_type 0
-- wording_log entries: 98
+- wording_log entries: 99
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -382,7 +382,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (51 items): a 2, b 23, c 26, d 0; no answer_type 0
 - Review-response answers (18 items): a 0, b 8, c 10, d 0; no answer_type 0
 - Claim-level CL- items (3): a 0, b 2, c 1, d 0; no answer_type 0
-- wording_log entries: 150
+- wording_log entries: 151
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -530,7 +530,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (48 items): a 2, b 24, c 22, d 0; no answer_type 0
 - Review-response answers (8 items): a 0, b 3, c 5, d 0; no answer_type 0
 - Claim-level CL- items (0): a 0, b 0, c 0, d 0; no answer_type 0
-- wording_log entries: 89
+- wording_log entries: 90
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -559,7 +559,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (59 items): a 5, b 20, c 32, d 2; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (3): a 1, b 2, c 0, d 0; no answer_type 0
-- wording_log entries: 102
+- wording_log entries: 103
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|

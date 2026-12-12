@@ -790,7 +790,7 @@
      "access": "full_text",
      "locator": "Sec 4.1-4.2, Figs. 1-5 (pp. 5-6)",
      "finding": "Repeated melodic phrases covered 50-90% of most songs; most phrases were 4 or 8 bars; 20% of sections exactly repeated the previous section and 29% repeated a suffix.",
-     "entailment": "Gives corpus baselines showing phrase-level repetition with variation is pervasive and quantifiable.",
+     "entailment": "Gives a corpus baseline: in one mostly Chinese pop corpus, repeated phrases cover much of most songs; variation is not measured.",
      "context": "Pop MIDI corpus (POP909), automatic repetition-structure analysis.",
      "limitations": "One genre/corpus; descriptive. REV-02 source audit: Phrases come from the authors' repetition-finding algorithm, whose description-length weights were hand-tuned to favour repetition (p. 4), so repetition coverage is partly a property of the analyser; only repeats of 4-20 measures are matched.",
      "directness": "direct",
@@ -1626,7 +1626,8 @@
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; REV-08 overstated: the authors hedge (\"may be too conservative\") (ax-2001.02360.pdf PDF p.18)): reasons[id=C15-R1].contrary[work_key=doi:10.1080/09298215.2021.1873392].finding was: 'were judged too conservative'; now: 'scored high in PCS and low in MCTD, which the authors read as harmonization that may be too conservative'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; REV-08 overstated: Table 2 caption says smaller TD is better; larger TD means weaker relations (ax-1709.06298.pdf PDF pp.5-6)): reasons[id=C15-R1].contrary[work_key=doi:10.1609/aaai.v32i1.11312].finding was: 'so tighter harmonic coupling overshot the human reference.'; now: 'which the authors read as stronger harmonic relations (Table 2: smaller values are better); reading it as overshooting the human reference is this record's inference.'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; inter-track TD is Table 2 only (Table 1 is intra-track), PDF p.6): reasons[id=C15-R1].contrary[work_key=doi:10.1609/aaai.v32i1.11312].locator was: 'Tables 1-2'; now: 'Table 2 and its discussion (p. 6)'",
-  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C15-R1].contrary[7] doi:10.1609/aies.v9i3.43269 authors: was '(missing)'; reasons[C15-R1].contrary[7] doi:10.1609/aies.v9i3.43269 year: was '(missing)'; reasons[C15-R1].contrary[7] doi:10.1609/aies.v9i3.43269 title: was 'Missing Melodies: AI Music Generation and its \"Nearly\" Complete Omission of the Global South (Mehta, Chauhan, Choudhury; AIES 2026)'"
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C15-R1].contrary[7] doi:10.1609/aies.v9i3.43269 authors: was '(missing)'; reasons[C15-R1].contrary[7] doi:10.1609/aies.v9i3.43269 year: was '(missing)'; reasons[C15-R1].contrary[7] doi:10.1609/aies.v9i3.43269 title: was 'Missing Melodies: AI Music Generation and its \"Nearly\" Complete Omission of the Global South (Mehta, Chauhan, Choudhury; AIES 2026)'",
+  "2026-12-12 RP-764 link recheck (research-review-audit/counts-check.md; repetition coverage only): reasons[C15-R3].links[work_key=arxiv:2010.07518].entailment was: 'Gives corpus baselines showing phrase-level repetition with variation is pervasive and quantifiable.'"
  ],
  "redteam_response": {
   "rp": "RP-152",

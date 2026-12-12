@@ -2372,7 +2372,7 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 4.1-4.3, Figs. 4-6 (pp. 1361-1362)",
-     "finding": "In nine open-source projects, 16% of merges had textual conflicts and a third of textually clean merges in three projects then failed to build or pass tests; textual conflicts persisted on average 3.2 days and 18.3 changesets before resolution, and speculative merging of developers' copies would have flagged them at creation.",
+     "finding": "In nine open-source projects, 16% of merges had textual conflicts; in three projects, a third of all conflicts were build or test conflicts that a textual merge does not show; textual conflicts persisted on average 3.2 days and 18.3 changesets before resolution, and speculative merging of developers' copies would have flagged them at creation.",
      "entailment": "Conflicts between concurrent lines of work stay hidden until integration unless they are checked explicitly and early, and many are invisible to the merge step alone and appear only under build or test checks.",
      "context": "Version histories of Git, Perl5, Voldemort and six other projects (3.4M lines of code); retrospective analysis motivating the Crystal tool.",
      "limitations": "Retrospective: what a tool would have reported is inferred from history, not observed with developers. Speculative merging is early detection, not scheduling. Software, not music or LLM agents. The FSE 2011 conference version (doi:10.1145/2025113.2025139) is the same study and is not counted separately. REV-02 source audit: The means are skewed. Median persistence was 0.7 days and 6 changesets (one conflict lasted 334 days), so 3.2 days and 18.3 changesets overstate the typical case.",
@@ -3239,7 +3239,8 @@
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; same locator correction inside the finding): reasons[id=C04-R2].contrary[work_key=arxiv:2502.05227].finding was: '(Abstract; Sec 5)'; now: '(Abstract; Sec 4.2.1)'",
   "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C04-R1].contrary added arxiv:2604.25737 (SAFEdit: Does Multi-Agent Decomposition Resolve the Reliability Challenges of Instructed Code Editing?; stance mixed, directness indirect; contrary entry, never counted)",
   "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C04-R1].contrary added arxiv:2609.04217 (At Equal Inference Cost, Multi-Agent Structure Does Not Beat a Single Frozen Agent; stance contrary, directness indirect; contrary entry, never counted; supplementary only, date caveat)",
-  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C04-R3].links[0] arxiv:2306.09896 venue: was 'ICLR 2024 (per arXiv comment)'; C04-R2 arxiv:2610.06481 version: was None; C04-R4 arxiv:2601.13295 version: was None"
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C04-R3].links[0] arxiv:2306.09896 venue: was 'ICLR 2024 (per arXiv comment)'; C04-R2 arxiv:2610.06481 version: was None; C04-R4 arxiv:2601.13295 version: was None",
+  "2026-12-12 RP-764 link recheck (research-review-audit/counts-check.md; a third of all conflicts, not of clean merges; the source contradicts itself in Sec 4.2, p. 1362): reasons[C04-R4].links[work_key=doi:10.1109/tse.2013.28].finding was: \"In nine open-source projects, 16% of merges had textual conflicts and a third of textually clean merges in three projects then failed to build or pass tests; textual conflicts persisted on average 3.2 days and 18.3 changesets before resolution, and speculative merging of developers' copies would have flagged them at creation.\""
  ],
  "round5_review_response": [
   {

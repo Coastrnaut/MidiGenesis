@@ -1080,7 +1080,7 @@
    "finding_accurate": "yes",
    "verdict": "supports",
    "directness": "direct",
-   "notes": "REV-02 verdict: accurate / supports-narrowly (entailment narrowed); the verdict applies to the wording in lit/C05.json as of this round. Sec 4.3 (p4) and App. B match: 73.88%, 95.90%, kappa 0.62 and 0.81, 113/536 (21.08%), none-supported 100 (18.66%). Table 4 (p6): Suspicious-Node 20.15% vs Unguided Full Rerun 6.90% (pass@3), Random-Node 3.73, Last-Node 1.31; reruns reproduce 67.97%."
+   "notes": "REV-02 verdict: accurate / supports-narrowly (entailment narrowed); the verdict applies to the wording in lit/C05.json as of this round. Sec 4.3 (p4) and App. B match: 73.88%, 95.90%, kappa 0.62 and 0.81, 113/536 (21.08%), none-supported 100 (18.66%). Table 4 (p6): of 536 failures, Suspicious-Node 20.15% (one attempt) vs Unguided Full Rerun 6.90% (pass@3, three attempts), Random-Node 3.73, Last-Node 1.31 [attempts and denominator added 2026-12-12 from Table 4, RP-659]; reruns reproduce 67.97%."
   },
   {
    "reason": "C06-R1",
