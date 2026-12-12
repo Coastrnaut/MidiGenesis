@@ -42,7 +42,7 @@ while i < len(lines):
         fixed.add(f["id"])
     if r:
         st = r["status"]
-        f["status"] = "done" if st == "done" else "pending"
+        f["status"] = "done" if st == "done" else "in_progress" if f["status"] == "in_progress" else "pending"
         f["outcome"] = ("blocked: " if st == "blocked" else "") + r["claim_fix"] if r["claim_fix"] else st
         ev = r["evidence"] if r["evidence"] != "same" else prev_ev
         prev_ev = ev
