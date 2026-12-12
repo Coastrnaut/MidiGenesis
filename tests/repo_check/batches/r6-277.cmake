@@ -3,7 +3,7 @@
 #
 # The docs check and the grammar check run the built product tools. mg_repo_check starts no process, so these tests run
 # the job driver tests/repo_check/drivers/r6-277-jobs.cmake: it runs the program runs the check asks for with
-# execute_process and calls the check again until it gives its verdict (protocol in tools/repo_check/checks/r6_277_jobs.h).
+# execute_process and calls the check again until it gives its verdict (protocol in tools/repo_check/checks/doc_jobs.h).
 function(_mg_r6_277_jobs_test)
     cmake_parse_arguments(JT "" "NAME;CHECK;TIMEOUT;PASS_REGULAR_EXPRESSION" "ARGS" ${ARGN})
     set(arg_defs "")

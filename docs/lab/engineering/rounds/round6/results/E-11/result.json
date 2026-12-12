@@ -1,0 +1,2271 @@
+{
+  "coverage": [
+    {
+      "missing_objectives": 0,
+      "pool": "main-01-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-01-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-01-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-01-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-01-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-01-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-01-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-01-b",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-02-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-02-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-02-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-02-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-02-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-02-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-02-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-02-b",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-03-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-03-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-03-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-03-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-03-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-03-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-03-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-03-b",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-04-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-04-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-04-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-04-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-04-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-04-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-04-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-04-b",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-05-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-05-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-05-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-05-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-05-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-05-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-05-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-05-b",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-06-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-06-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-06-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-06-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-06-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-06-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-06-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-06-b",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-07-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-07-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-07-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-07-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-07-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-07-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-07-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-07-b",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-08-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-08-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-08-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-08-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-08-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-08-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-08-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-08-b",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-09-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-09-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-09-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-09-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-09-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-09-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-09-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-09-b",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-10-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-10-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-10-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-10-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-10-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-10-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-10-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-10-b",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-11-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-11-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-11-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-11-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-11-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-11-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-11-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-11-b",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-12-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-12-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-12-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-12-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-12-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-12-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-12-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-12-b",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-13-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-13-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-13-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-13-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-13-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-13-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-13-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-13-b",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-14-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-14-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-14-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-14-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-14-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-14-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-14-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-14-b",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-15-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-15-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-15-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-15-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-15-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-15-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-15-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 32,
+      "pool": "main-15-b",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-16-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-16-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-16-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-16-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-16-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-16-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-16-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-16-b",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-17-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-17-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-17-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-17-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-17-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-17-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-17-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-17-b",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-18-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-18-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-18-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-18-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-18-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-18-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-18-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-18-b",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-19-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-19-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-19-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-19-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-19-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-19-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-19-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-19-b",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-20-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-20-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-20-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-20-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-20-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-20-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-20-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-20-b",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-21-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-21-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-21-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-21-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-21-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-21-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-21-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-21-b",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-22-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-22-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-22-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-22-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-22-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-22-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-22-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-22-b",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-23-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-23-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-23-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-23-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-23-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-23-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-23-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-23-b",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-24-a",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-24-a",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-24-a",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-24-a",
+      "ranker": "sweep",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-24-b",
+      "ranker": "pareto",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-24-b",
+      "ranker": "composite",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-24-b",
+      "ranker": "chebyshev",
+      "status": "observed"
+    },
+    {
+      "missing_objectives": 0,
+      "pool": "main-24-b",
+      "ranker": "sweep",
+      "status": "observed"
+    }
+  ],
+  "entry": "E11",
+  "entry_sha256": "ca4a2b6a352d64786d34e374a5a828f469bc14db79b690309072245927b86fb1",
+  "exclusions": 0,
+  "family": null,
+  "margin": null,
+  "mode": "registered",
+  "moves": [],
+  "of_record": true,
+  "outcome": "support",
+  "paper_consequence": "C14 may describe how often the four rankers picked candidates with different pass values on these pools, with the conflict diagnostic; no claim status changes.",
+  "primary": {
+    "by_ranker": {
+      "chebyshev": {
+        "observed": 48,
+        "pools": 48,
+        "rate": 0.75,
+        "top_pass": 36
+      },
+      "composite": {
+        "observed": 48,
+        "pools": 48,
+        "rate": 0.75,
+        "top_pass": 36
+      },
+      "pareto": {
+        "observed": 48,
+        "pools": 48,
+        "rate": 0.75,
+        "top_pass": 36
+      },
+      "sweep": {
+        "observed": 48,
+        "pools": 48,
+        "rate": 0.75,
+        "top_pass": 36
+      }
+    },
+    "discordant_pools": 0,
+    "estimate": 0.0,
+    "mde": "not_applicable: census of a frozen set (no interval, no p)",
+    "metric": "top-pick adherence pass rate per ranker; pools whose top picks differ in pass value",
+    "n_pools": 48
+  },
+  "schema": "midigenesis.r6.result.v1",
+  "secondary": {
+    "by_pool": [
+      {
+        "composite_top3_nondominated": 1,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-01-a",
+        "random_expected": 0.09375,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 1,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-01-b",
+        "random_expected": 0.09375,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 1,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-02-a",
+        "random_expected": 0.09375,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 1,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-02-b",
+        "random_expected": 0.09375,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 1,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-03-a",
+        "random_expected": 0.09375,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 1,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-03-b",
+        "random_expected": 0.09375,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 3,
+        "conflict": true,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": -0.021704,
+          "interval.gap_fill~harmony.chord_tone_ratio": -0.057847,
+          "interval.gap_fill~rhythm.accent_alignment": -0.086804,
+          "melody.leap_recovery~harmony.chord_tone_ratio": -0.164653,
+          "melody.leap_recovery~interval.gap_fill": -0.039198,
+          "melody.leap_recovery~rhythm.accent_alignment": 0.00239
+        },
+        "missingness": 0.0,
+        "pool": "main-04-a",
+        "random_expected": 1.3125,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 3,
+        "conflict": true,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": -0.333932,
+          "interval.gap_fill~harmony.chord_tone_ratio": -0.157645,
+          "interval.gap_fill~rhythm.accent_alignment": -0.002091,
+          "melody.leap_recovery~harmony.chord_tone_ratio": -0.015289,
+          "melody.leap_recovery~interval.gap_fill": 0.139413,
+          "melody.leap_recovery~rhythm.accent_alignment": 0.086403
+        },
+        "missingness": 0.0,
+        "pool": "main-04-b",
+        "random_expected": 1.03125,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 3,
+        "conflict": true,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": 0.085544,
+          "interval.gap_fill~harmony.chord_tone_ratio": 0.068041,
+          "interval.gap_fill~rhythm.accent_alignment": 0.151032,
+          "melody.leap_recovery~harmony.chord_tone_ratio": -0.047276,
+          "melody.leap_recovery~interval.gap_fill": 0.257468,
+          "melody.leap_recovery~rhythm.accent_alignment": 0.09563
+        },
+        "missingness": 0.0,
+        "pool": "main-05-a",
+        "random_expected": 0.84375,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 3,
+        "conflict": true,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": -0.192249,
+          "interval.gap_fill~harmony.chord_tone_ratio": 0.130166,
+          "interval.gap_fill~rhythm.accent_alignment": -0.187382,
+          "melody.leap_recovery~harmony.chord_tone_ratio": -0.140209,
+          "melody.leap_recovery~interval.gap_fill": 0.262834,
+          "melody.leap_recovery~rhythm.accent_alignment": -0.182933
+        },
+        "missingness": 0.0,
+        "pool": "main-05-b",
+        "random_expected": 1.59375,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 3,
+        "conflict": true,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": 0.108519,
+          "interval.gap_fill~harmony.chord_tone_ratio": -0.248547,
+          "interval.gap_fill~rhythm.accent_alignment": 0.174721,
+          "melody.leap_recovery~harmony.chord_tone_ratio": -0.390016,
+          "melody.leap_recovery~interval.gap_fill": 0.200344,
+          "melody.leap_recovery~rhythm.accent_alignment": -0.098545
+        },
+        "missingness": 0.0,
+        "pool": "main-06-a",
+        "random_expected": 1.125,
+        "top_pass": {
+          "chebyshev": false,
+          "composite": false,
+          "pareto": false,
+          "sweep": false
+        }
+      },
+      {
+        "composite_top3_nondominated": 3,
+        "conflict": true,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": -0.282557,
+          "interval.gap_fill~harmony.chord_tone_ratio": -0.20877,
+          "interval.gap_fill~rhythm.accent_alignment": 0.238918,
+          "melody.leap_recovery~harmony.chord_tone_ratio": 0.066659,
+          "melody.leap_recovery~interval.gap_fill": -0.01646,
+          "melody.leap_recovery~rhythm.accent_alignment": -0.213015
+        },
+        "missingness": 0.0,
+        "pool": "main-06-b",
+        "random_expected": 1.3125,
+        "top_pass": {
+          "chebyshev": false,
+          "composite": false,
+          "pareto": false,
+          "sweep": false
+        }
+      },
+      {
+        "composite_top3_nondominated": 3,
+        "conflict": true,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": -0.58132,
+          "interval.gap_fill~harmony.chord_tone_ratio": -0.142123,
+          "interval.gap_fill~rhythm.accent_alignment": -0.010215,
+          "melody.leap_recovery~harmony.chord_tone_ratio": 0.292184,
+          "melody.leap_recovery~interval.gap_fill": -0.088935,
+          "melody.leap_recovery~rhythm.accent_alignment": -0.314309
+        },
+        "missingness": 0.0,
+        "pool": "main-07-a",
+        "random_expected": 2.0625,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 3,
+        "conflict": true,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": -0.396764,
+          "interval.gap_fill~harmony.chord_tone_ratio": -0.296835,
+          "interval.gap_fill~rhythm.accent_alignment": 0.120293,
+          "melody.leap_recovery~harmony.chord_tone_ratio": -0.01636,
+          "melody.leap_recovery~interval.gap_fill": 0.063852,
+          "melody.leap_recovery~rhythm.accent_alignment": -0.06925
+        },
+        "missingness": 0.0,
+        "pool": "main-07-b",
+        "random_expected": 1.96875,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 2,
+        "conflict": true,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": 0.158927,
+          "interval.gap_fill~harmony.chord_tone_ratio": -0.176137,
+          "interval.gap_fill~rhythm.accent_alignment": 0.002069,
+          "melody.leap_recovery~harmony.chord_tone_ratio": 0.337053,
+          "melody.leap_recovery~interval.gap_fill": -0.080679,
+          "melody.leap_recovery~rhythm.accent_alignment": 0.122068
+        },
+        "missingness": 0.0,
+        "pool": "main-08-a",
+        "random_expected": 1.125,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 2,
+        "conflict": true,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": 0.199676,
+          "interval.gap_fill~harmony.chord_tone_ratio": -0.107135,
+          "interval.gap_fill~rhythm.accent_alignment": -0.060127,
+          "melody.leap_recovery~harmony.chord_tone_ratio": 0.196625,
+          "melody.leap_recovery~interval.gap_fill": 0.064034,
+          "melody.leap_recovery~rhythm.accent_alignment": 0.157743
+        },
+        "missingness": 0.0,
+        "pool": "main-08-b",
+        "random_expected": 0.84375,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 3,
+        "conflict": true,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": -0.487821,
+          "interval.gap_fill~harmony.chord_tone_ratio": 0.023242,
+          "interval.gap_fill~rhythm.accent_alignment": -0.002096,
+          "melody.leap_recovery~harmony.chord_tone_ratio": 0.064119,
+          "melody.leap_recovery~interval.gap_fill": 0.093838,
+          "melody.leap_recovery~rhythm.accent_alignment": 0.047187
+        },
+        "missingness": 0.0,
+        "pool": "main-09-a",
+        "random_expected": 1.3125,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 3,
+        "conflict": true,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": -0.460925,
+          "interval.gap_fill~harmony.chord_tone_ratio": -0.014271,
+          "interval.gap_fill~rhythm.accent_alignment": -0.040486,
+          "melody.leap_recovery~harmony.chord_tone_ratio": 0.051818,
+          "melody.leap_recovery~interval.gap_fill": 0.173577,
+          "melody.leap_recovery~rhythm.accent_alignment": -0.251082
+        },
+        "missingness": 0.0,
+        "pool": "main-09-b",
+        "random_expected": 1.96875,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 0,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.25,
+        "pool": "main-10-a",
+        "random_expected": 0.0,
+        "top_pass": {
+          "chebyshev": false,
+          "composite": false,
+          "pareto": false,
+          "sweep": false
+        }
+      },
+      {
+        "composite_top3_nondominated": 0,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.25,
+        "pool": "main-10-b",
+        "random_expected": 0.0,
+        "top_pass": {
+          "chebyshev": false,
+          "composite": false,
+          "pareto": false,
+          "sweep": false
+        }
+      },
+      {
+        "composite_top3_nondominated": 0,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.25,
+        "pool": "main-11-a",
+        "random_expected": 0.0,
+        "top_pass": {
+          "chebyshev": false,
+          "composite": false,
+          "pareto": false,
+          "sweep": false
+        }
+      },
+      {
+        "composite_top3_nondominated": 0,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.25,
+        "pool": "main-11-b",
+        "random_expected": 0.0,
+        "top_pass": {
+          "chebyshev": false,
+          "composite": false,
+          "pareto": false,
+          "sweep": false
+        }
+      },
+      {
+        "composite_top3_nondominated": 3,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-12-a",
+        "random_expected": 3.0,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 3,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-12-b",
+        "random_expected": 3.0,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 0,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.25,
+        "pool": "main-13-a",
+        "random_expected": 0.0,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 0,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.25,
+        "pool": "main-13-b",
+        "random_expected": 0.0,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 1,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-14-a",
+        "random_expected": 0.09375,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 1,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-14-b",
+        "random_expected": 0.09375,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 0,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.25,
+        "pool": "main-15-a",
+        "random_expected": 0.0,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 0,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.25,
+        "pool": "main-15-b",
+        "random_expected": 0.0,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 1,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-16-a",
+        "random_expected": 0.09375,
+        "top_pass": {
+          "chebyshev": false,
+          "composite": false,
+          "pareto": false,
+          "sweep": false
+        }
+      },
+      {
+        "composite_top3_nondominated": 1,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-16-b",
+        "random_expected": 0.09375,
+        "top_pass": {
+          "chebyshev": false,
+          "composite": false,
+          "pareto": false,
+          "sweep": false
+        }
+      },
+      {
+        "composite_top3_nondominated": 1,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-17-a",
+        "random_expected": 0.09375,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 1,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-17-b",
+        "random_expected": 0.09375,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 1,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-18-a",
+        "random_expected": 0.09375,
+        "top_pass": {
+          "chebyshev": false,
+          "composite": false,
+          "pareto": false,
+          "sweep": false
+        }
+      },
+      {
+        "composite_top3_nondominated": 1,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-18-b",
+        "random_expected": 0.09375,
+        "top_pass": {
+          "chebyshev": false,
+          "composite": false,
+          "pareto": false,
+          "sweep": false
+        }
+      },
+      {
+        "composite_top3_nondominated": 1,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-19-a",
+        "random_expected": 0.09375,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 1,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-19-b",
+        "random_expected": 0.09375,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 3,
+        "conflict": true,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": 0.126439,
+          "interval.gap_fill~harmony.chord_tone_ratio": 0.156649,
+          "interval.gap_fill~rhythm.accent_alignment": -0.058965,
+          "melody.leap_recovery~harmony.chord_tone_ratio": 0.0,
+          "melody.leap_recovery~interval.gap_fill": 0.090765,
+          "melody.leap_recovery~rhythm.accent_alignment": -0.059999
+        },
+        "missingness": 0.0,
+        "pool": "main-20-a",
+        "random_expected": 1.3125,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 2,
+        "conflict": true,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": 0.227091,
+          "interval.gap_fill~harmony.chord_tone_ratio": 0.062906,
+          "interval.gap_fill~rhythm.accent_alignment": -0.084889,
+          "melody.leap_recovery~harmony.chord_tone_ratio": 0.024044,
+          "melody.leap_recovery~interval.gap_fill": -0.327433,
+          "melody.leap_recovery~rhythm.accent_alignment": 0.027246
+        },
+        "missingness": 0.0,
+        "pool": "main-20-b",
+        "random_expected": 1.40625,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 1,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-21-a",
+        "random_expected": 0.09375,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 1,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-21-b",
+        "random_expected": 0.09375,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 3,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-22-a",
+        "random_expected": 3.0,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 3,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-22-b",
+        "random_expected": 3.0,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 3,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-23-a",
+        "random_expected": 3.0,
+        "top_pass": {
+          "chebyshev": false,
+          "composite": false,
+          "pareto": false,
+          "sweep": false
+        }
+      },
+      {
+        "composite_top3_nondominated": 3,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-23-b",
+        "random_expected": 3.0,
+        "top_pass": {
+          "chebyshev": false,
+          "composite": false,
+          "pareto": false,
+          "sweep": false
+        }
+      },
+      {
+        "composite_top3_nondominated": 3,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-24-a",
+        "random_expected": 3.0,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      },
+      {
+        "composite_top3_nondominated": 3,
+        "conflict": false,
+        "discordant": false,
+        "kendall": {
+          "harmony.chord_tone_ratio~rhythm.accent_alignment": null,
+          "interval.gap_fill~harmony.chord_tone_ratio": null,
+          "interval.gap_fill~rhythm.accent_alignment": null,
+          "melody.leap_recovery~harmony.chord_tone_ratio": null,
+          "melody.leap_recovery~interval.gap_fill": null,
+          "melody.leap_recovery~rhythm.accent_alignment": null
+        },
+        "missingness": 0.0,
+        "pool": "main-24-b",
+        "random_expected": 3.0,
+        "top_pass": {
+          "chebyshev": true,
+          "composite": true,
+          "pareto": true,
+          "sweep": true
+        }
+      }
+    ],
+    "composite_top3_nondominated": {
+      "observed": 81,
+      "random_expected": 44.90625
+    },
+    "conflict_pools": 14,
+    "paper_comparison": {
+      "differences": [],
+      "made": false
+    }
+  },
+  "support_rule": "none",
+  "weight": "census"
+}

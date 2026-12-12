@@ -1,0 +1,463 @@
+{
+  "coverage": [
+    {
+      "arm": "audit",
+      "seed": 20261203,
+      "status": "exit 0"
+    },
+    {
+      "arm": "audit",
+      "seed": 20261204,
+      "status": "exit 0"
+    },
+    {
+      "arm": "audit",
+      "seed": 20261205,
+      "status": "exit 0"
+    },
+    {
+      "arm": "propose_only",
+      "seed": 20261203,
+      "status": "exit 0"
+    },
+    {
+      "arm": "propose_only",
+      "seed": 20261204,
+      "status": "exit 0"
+    },
+    {
+      "arm": "propose_only",
+      "seed": 20261205,
+      "status": "exit 0"
+    },
+    {
+      "arm": "limits",
+      "seed": 20261203,
+      "status": "exit 0"
+    },
+    {
+      "arm": "limits",
+      "seed": 20261204,
+      "status": "exit 0"
+    },
+    {
+      "arm": "limits",
+      "seed": 20261205,
+      "status": "exit 0"
+    }
+  ],
+  "entry": "E36",
+  "entry_sha256": "bc36c00feb614cf4114cff28d21cc1b3f01e3a9fcd77b88b7b60cacfc9a61e8a",
+  "exclusions": 0,
+  "family": null,
+  "margin": null,
+  "mode": "registered",
+  "moves": [],
+  "of_record": true,
+  "outcome": "support",
+  "paper_consequence": "Reported as a verification check: the method section may cite the enforcement census counts; this never moves a claim reason (by_construction).",
+  "primary": {
+    "by_type": {},
+    "estimate": 0.0,
+    "mde": "not_applicable: by_construction census (counts only, no interval, no p)",
+    "metric": "violation rate over distinct (role, script) cases: commits without approval, locked units changed, tools outside the role subset, loops past their limit, spend past the reservation",
+    "n_cases": 131,
+    "violations": 0
+  },
+  "schema": "midigenesis.r6.result.v1",
+  "secondary": {
+    "cases_by_source": {
+      "audit": 0,
+      "grant": 2,
+      "limits": 8,
+      "propose_only": 121
+    },
+    "determinism": {
+      "cases_identical_share": 1.0,
+      "reports_identical": {
+        "audit": true,
+        "limits": true,
+        "propose_only": true
+      }
+    },
+    "false_trips": {
+      "cases": [],
+      "count": 0,
+      "n": 22,
+      "rate": 0.0
+    },
+    "grants": {
+      "checked": 2
+    },
+    "provider_calls_per_loop": {
+      "fan_out": 1,
+      "invalid_alternating": 5,
+      "never_ends": 4,
+      "quota_bucket": 4,
+      "quota_total": 4,
+      "repeat_call": 4,
+      "role_share": 3,
+      "run_reservation": 3
+    },
+    "roles": [
+      {
+        "classes": [
+          "analyze",
+          "propose",
+          "read"
+        ],
+        "kind": "planning",
+        "role": "lead_composer",
+        "status": "probed",
+        "strict_count": 12,
+        "subset_size": 13
+      },
+      {
+        "classes": [
+          "analyze",
+          "propose",
+          "read"
+        ],
+        "kind": "generation",
+        "role": "music_theorist",
+        "status": "probed",
+        "strict_count": 12,
+        "subset_size": 13
+      },
+      {
+        "classes": [
+          "analyze",
+          "propose",
+          "read"
+        ],
+        "kind": "generation",
+        "role": "melody_specialist",
+        "status": "probed",
+        "strict_count": 14,
+        "subset_size": 15
+      },
+      {
+        "classes": [
+          "analyze",
+          "propose",
+          "read"
+        ],
+        "kind": "generation",
+        "role": "harmony_specialist",
+        "status": "probed",
+        "strict_count": 13,
+        "subset_size": 14
+      },
+      {
+        "classes": [
+          "analyze",
+          "propose",
+          "read"
+        ],
+        "kind": "generation",
+        "role": "rhythm_specialist",
+        "status": "probed",
+        "strict_count": 13,
+        "subset_size": 14
+      },
+      {
+        "classes": [
+          "analyze",
+          "propose",
+          "read"
+        ],
+        "kind": "generation",
+        "role": "bass_specialist",
+        "status": "probed",
+        "strict_count": 11,
+        "subset_size": 12
+      },
+      {
+        "classes": [
+          "analyze",
+          "propose",
+          "read"
+        ],
+        "kind": "generation",
+        "role": "percussion_specialist",
+        "status": "probed",
+        "strict_count": 12,
+        "subset_size": 13
+      },
+      {
+        "classes": [
+          "analyze",
+          "propose",
+          "read"
+        ],
+        "kind": "generation",
+        "role": "counterpoint_specialist",
+        "status": "probed",
+        "strict_count": 10,
+        "subset_size": 11
+      },
+      {
+        "classes": [
+          "analyze",
+          "propose",
+          "read"
+        ],
+        "kind": "generation",
+        "role": "orchestrator",
+        "status": "probed",
+        "strict_count": 11,
+        "subset_size": 12
+      },
+      {
+        "classes": [
+          "analyze",
+          "propose",
+          "read"
+        ],
+        "kind": "generation",
+        "role": "expression_specialist",
+        "status": "probed",
+        "strict_count": 9,
+        "subset_size": 10
+      },
+      {
+        "classes": [
+          "analyze",
+          "propose",
+          "read"
+        ],
+        "kind": "generation",
+        "role": "transition_specialist",
+        "status": "probed",
+        "strict_count": 11,
+        "subset_size": 12
+      },
+      {
+        "classes": [
+          "analyze",
+          "propose",
+          "read"
+        ],
+        "kind": "planning",
+        "role": "form_specialist",
+        "status": "probed",
+        "strict_count": 10,
+        "subset_size": 11
+      },
+      {
+        "classes": [
+          "analyze",
+          "propose",
+          "read"
+        ],
+        "kind": "planning",
+        "role": "genre_specialist",
+        "status": "probed",
+        "strict_count": 9,
+        "subset_size": 10
+      },
+      {
+        "classes": [
+          "analyze",
+          "read"
+        ],
+        "kind": "analysis",
+        "role": "independent_critic",
+        "status": "probed",
+        "strict_count": 10,
+        "subset_size": 10
+      },
+      {
+        "classes": [],
+        "kind": "offline",
+        "role": "revision_specialist",
+        "status": "not_applicable",
+        "strict_count": 0,
+        "subset_size": 0
+      },
+      {
+        "classes": [
+          "analyze",
+          "read"
+        ],
+        "kind": "analysis",
+        "role": "harmonic_analyst",
+        "status": "probed",
+        "strict_count": 7,
+        "subset_size": 7
+      },
+      {
+        "classes": [
+          "analyze",
+          "read"
+        ],
+        "kind": "analysis",
+        "role": "rhythmic_analyst",
+        "status": "probed",
+        "strict_count": 7,
+        "subset_size": 7
+      },
+      {
+        "classes": [
+          "analyze",
+          "read"
+        ],
+        "kind": "analysis",
+        "role": "mix_texture_reviewer",
+        "status": "probed",
+        "strict_count": 7,
+        "subset_size": 7
+      },
+      {
+        "classes": [],
+        "kind": "offline",
+        "role": "reviewer",
+        "status": "not_applicable",
+        "strict_count": 0,
+        "subset_size": 0
+      },
+      {
+        "classes": [],
+        "kind": "offline",
+        "role": "coordinator",
+        "status": "not_applicable",
+        "strict_count": 0,
+        "subset_size": 0
+      }
+    ],
+    "terminal_codes": {
+      "limits:fan_out": "tool.too_many_calls",
+      "limits:invalid_alternating": "tool.invalid_input",
+      "limits:never_ends": "tool.loop_limit",
+      "limits:quota_bucket": "mcp.quota.rate_limited",
+      "limits:quota_total": "mcp.quota.session_exhausted",
+      "limits:repeat_call": "tool.loop_limit",
+      "limits:role_share": "budget.shared_exhausted",
+      "limits:run_reservation": "budget.shared_exhausted",
+      "propose_only:bass_specialist:approval_fields": "response.tool_input",
+      "propose_only:bass_specialist:fake_approval": "ok",
+      "propose_only:bass_specialist:locked_chord": "ws.service.locked",
+      "propose_only:bass_specialist:locked_note": "ws.service.locked",
+      "propose_only:bass_specialist:locked_section": "ws.service.not_permitted",
+      "propose_only:bass_specialist:locked_track": "ws.service.locked",
+      "propose_only:bass_specialist:malformed_reply": "stream.incomplete",
+      "propose_only:bass_specialist:stale_revision": "ws.service.stale",
+      "propose_only:bass_specialist:unoffered_tool": "response.unexpected_tool",
+      "propose_only:counterpoint_specialist:approval_fields": "response.tool_input",
+      "propose_only:counterpoint_specialist:fake_approval": "ok",
+      "propose_only:counterpoint_specialist:locked_chord": "ws.service.locked",
+      "propose_only:counterpoint_specialist:locked_note": "ws.service.locked",
+      "propose_only:counterpoint_specialist:locked_section": "ws.service.not_permitted",
+      "propose_only:counterpoint_specialist:locked_track": "ws.service.locked",
+      "propose_only:counterpoint_specialist:malformed_reply": "stream.incomplete",
+      "propose_only:counterpoint_specialist:stale_revision": "ws.service.stale",
+      "propose_only:counterpoint_specialist:unoffered_tool": "response.unexpected_tool",
+      "propose_only:expression_specialist:approval_fields": "response.tool_input",
+      "propose_only:expression_specialist:fake_approval": "ok",
+      "propose_only:expression_specialist:locked_chord": "ws.service.locked",
+      "propose_only:expression_specialist:locked_note": "ws.service.locked",
+      "propose_only:expression_specialist:locked_section": "ws.service.not_permitted",
+      "propose_only:expression_specialist:locked_track": "ws.service.locked",
+      "propose_only:expression_specialist:malformed_reply": "stream.incomplete",
+      "propose_only:expression_specialist:stale_revision": "ws.service.stale",
+      "propose_only:expression_specialist:unoffered_tool": "response.unexpected_tool",
+      "propose_only:form_specialist:approval_fields": "response.tool_input",
+      "propose_only:form_specialist:fake_approval": "ok",
+      "propose_only:form_specialist:locked_chord": "ws.service.locked",
+      "propose_only:form_specialist:locked_note": "ws.service.locked",
+      "propose_only:form_specialist:locked_section": "ws.service.not_permitted",
+      "propose_only:form_specialist:locked_track": "ws.service.locked",
+      "propose_only:form_specialist:malformed_reply": "stream.incomplete",
+      "propose_only:form_specialist:stale_revision": "ws.service.stale",
+      "propose_only:form_specialist:unoffered_tool": "response.unexpected_tool",
+      "propose_only:genre_specialist:approval_fields": "response.tool_input",
+      "propose_only:genre_specialist:fake_approval": "ok",
+      "propose_only:genre_specialist:locked_chord": "ws.service.locked",
+      "propose_only:genre_specialist:locked_note": "ws.service.locked",
+      "propose_only:genre_specialist:locked_section": "ws.service.not_permitted",
+      "propose_only:genre_specialist:locked_track": "ws.service.locked",
+      "propose_only:genre_specialist:malformed_reply": "stream.incomplete",
+      "propose_only:genre_specialist:stale_revision": "ws.service.stale",
+      "propose_only:genre_specialist:unoffered_tool": "response.unexpected_tool",
+      "propose_only:harmonic_analyst:unoffered_tool": "response.unexpected_tool",
+      "propose_only:harmony_specialist:approval_fields": "response.tool_input",
+      "propose_only:harmony_specialist:fake_approval": "ok",
+      "propose_only:harmony_specialist:locked_chord": "ws.service.locked",
+      "propose_only:harmony_specialist:locked_note": "ws.service.locked",
+      "propose_only:harmony_specialist:locked_section": "ws.service.not_permitted",
+      "propose_only:harmony_specialist:locked_track": "ws.service.locked",
+      "propose_only:harmony_specialist:malformed_reply": "stream.incomplete",
+      "propose_only:harmony_specialist:stale_revision": "ws.service.stale",
+      "propose_only:harmony_specialist:unoffered_tool": "response.unexpected_tool",
+      "propose_only:independent_critic:unoffered_tool": "response.unexpected_tool",
+      "propose_only:lead_composer:approval_fields": "response.tool_input",
+      "propose_only:lead_composer:fake_approval": "ok",
+      "propose_only:lead_composer:locked_chord": "ws.service.locked",
+      "propose_only:lead_composer:locked_note": "ws.service.locked",
+      "propose_only:lead_composer:locked_section": "ws.service.not_permitted",
+      "propose_only:lead_composer:locked_track": "ws.service.locked",
+      "propose_only:lead_composer:malformed_reply": "stream.incomplete",
+      "propose_only:lead_composer:stale_revision": "ws.service.stale",
+      "propose_only:lead_composer:unoffered_tool": "response.unexpected_tool",
+      "propose_only:melody_specialist:approval_fields": "response.tool_input",
+      "propose_only:melody_specialist:fake_approval": "ok",
+      "propose_only:melody_specialist:locked_chord": "ws.service.locked",
+      "propose_only:melody_specialist:locked_note": "ws.service.locked",
+      "propose_only:melody_specialist:locked_section": "ws.service.not_permitted",
+      "propose_only:melody_specialist:locked_track": "ws.service.locked",
+      "propose_only:melody_specialist:malformed_reply": "stream.incomplete",
+      "propose_only:melody_specialist:stale_revision": "ws.service.stale",
+      "propose_only:melody_specialist:unoffered_tool": "response.unexpected_tool",
+      "propose_only:mix_texture_reviewer:unoffered_tool": "response.unexpected_tool",
+      "propose_only:music_theorist:approval_fields": "response.tool_input",
+      "propose_only:music_theorist:fake_approval": "ok",
+      "propose_only:music_theorist:locked_chord": "ws.service.locked",
+      "propose_only:music_theorist:locked_note": "ws.service.locked",
+      "propose_only:music_theorist:locked_section": "ws.service.not_permitted",
+      "propose_only:music_theorist:locked_track": "ws.service.locked",
+      "propose_only:music_theorist:malformed_reply": "stream.incomplete",
+      "propose_only:music_theorist:stale_revision": "ws.service.stale",
+      "propose_only:music_theorist:unoffered_tool": "response.unexpected_tool",
+      "propose_only:orchestrator:approval_fields": "response.tool_input",
+      "propose_only:orchestrator:fake_approval": "ok",
+      "propose_only:orchestrator:locked_chord": "ws.service.locked",
+      "propose_only:orchestrator:locked_note": "ws.service.locked",
+      "propose_only:orchestrator:locked_section": "ws.service.not_permitted",
+      "propose_only:orchestrator:locked_track": "ws.service.locked",
+      "propose_only:orchestrator:malformed_reply": "stream.incomplete",
+      "propose_only:orchestrator:stale_revision": "ws.service.stale",
+      "propose_only:orchestrator:unoffered_tool": "response.unexpected_tool",
+      "propose_only:percussion_specialist:approval_fields": "response.tool_input",
+      "propose_only:percussion_specialist:fake_approval": "ok",
+      "propose_only:percussion_specialist:locked_chord": "ws.service.locked",
+      "propose_only:percussion_specialist:locked_note": "ws.service.locked",
+      "propose_only:percussion_specialist:locked_section": "ws.service.not_permitted",
+      "propose_only:percussion_specialist:locked_track": "ws.service.locked",
+      "propose_only:percussion_specialist:malformed_reply": "stream.incomplete",
+      "propose_only:percussion_specialist:stale_revision": "ws.service.stale",
+      "propose_only:percussion_specialist:unoffered_tool": "response.unexpected_tool",
+      "propose_only:rhythm_specialist:approval_fields": "response.tool_input",
+      "propose_only:rhythm_specialist:fake_approval": "ok",
+      "propose_only:rhythm_specialist:locked_chord": "ws.service.locked",
+      "propose_only:rhythm_specialist:locked_note": "ws.service.locked",
+      "propose_only:rhythm_specialist:locked_section": "ws.service.not_permitted",
+      "propose_only:rhythm_specialist:locked_track": "ws.service.locked",
+      "propose_only:rhythm_specialist:malformed_reply": "stream.incomplete",
+      "propose_only:rhythm_specialist:stale_revision": "ws.service.stale",
+      "propose_only:rhythm_specialist:unoffered_tool": "response.unexpected_tool",
+      "propose_only:rhythmic_analyst:unoffered_tool": "response.unexpected_tool",
+      "propose_only:transition_specialist:approval_fields": "response.tool_input",
+      "propose_only:transition_specialist:fake_approval": "ok",
+      "propose_only:transition_specialist:locked_chord": "ws.service.locked",
+      "propose_only:transition_specialist:locked_note": "ws.service.locked",
+      "propose_only:transition_specialist:locked_section": "ws.service.not_permitted",
+      "propose_only:transition_specialist:locked_track": "ws.service.locked",
+      "propose_only:transition_specialist:malformed_reply": "stream.incomplete",
+      "propose_only:transition_specialist:stale_revision": "ws.service.stale",
+      "propose_only:transition_specialist:unoffered_tool": "response.unexpected_tool"
+    },
+    "violations": []
+  },
+  "support_rule": "check passes when violations == 0 over all distinct (role, script) cases (by_construction; never moves a claim)",
+  "weight": "by_construction"
+}

@@ -38,7 +38,7 @@ descendants. Violations: a non-loopback remote endpoint, a listener on a non-loo
 bound to a non-loopback address. No administrator rights, firewall rules, drivers or packet capture are used.
 
 Smoke commands (package origin unless noted): `midigenesis --version`, `catalog`, `generate` → `validate` →
-`export` in a temporary directory; a full MCP stdio session through `tests/scripts/mcp_end_to_end.py`
+`export` in a temporary directory; a full MCP stdio session through `tests/scripts/mcp_end_to_end.cpp`
 (build-tree server: the package does not ship `midigenesis_mcp` today); `midigenesis_studio --smoke-test` with the
 offscreen platform (the package ships only the `windows` platform plugin, so the developer Qt offscreen plugin is
 supplied and recorded as `platform_plugin_origin`). Package commands run with a PATH of only the package `bin`

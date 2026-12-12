@@ -1,0 +1,100 @@
+{
+  "entry": "E09",
+  "entry_sha256": "d570c5044c8182fb4dee4d935a769d1d780f9537d475fa36eda2a5743a07aa82",
+  "exclusions": 0,
+  "family": null,
+  "margin": null,
+  "mode": "registered",
+  "moves": [],
+  "notes": [
+    "5 of 24 briefs have a seed-insensitive composite; a high ICC follows partly from engine construction"
+  ],
+  "of_record": true,
+  "outcome": "support",
+  "paper_consequence": "C13 may report the variance share and require seed intervals.",
+  "primary": {
+    "estimate": 0.9957583303274551,
+    "interval": [
+      0.9886517593513746,
+      0.9989457125255874
+    ],
+    "mde": "not_applicable: check on a frozen set (no test, no p)",
+    "method": "cluster_bootstrap_ci (clusters resampled whole)",
+    "metric": "ICC(1) of the composite (between-brief share of variance)",
+    "n_briefs": 24,
+    "n_seeds": 20,
+    "seeds": [
+      20261203,
+      20261204,
+      20261205,
+      20261206,
+      20261207,
+      20261208,
+      20261209,
+      20261210,
+      20261211,
+      20261212,
+      20261213,
+      20261214,
+      20261215,
+      20261216,
+      20261217,
+      20261218,
+      20261219,
+      20261220,
+      20261221,
+      20261222
+    ],
+    "support_predicate": "composite_icc >= 0.5"
+  },
+  "schema": "midigenesis.r6.result.v1",
+  "secondary": {
+    "metrics_icc_defined": 119,
+    "metrics_icc_ge_0_5": 118,
+    "metrics_known_below_480": 20,
+    "metrics_reported": 124,
+    "objectives": [
+      {
+        "metric": "melody.leap_recovery",
+        "sense": "more",
+        "weight": 1.0
+      },
+      {
+        "metric": "interval.gap_fill",
+        "sense": "more",
+        "weight": 1.0
+      },
+      {
+        "metric": "harmony.chord_tone_ratio",
+        "sense": "more",
+        "weight": 1.0
+      },
+      {
+        "metric": "rhythm.accent_alignment",
+        "sense": "more",
+        "weight": 1.0
+      }
+    ],
+    "related_pair_sensitivity": {
+      "estimate": 0.9955935553473834,
+      "interval": [
+        0.9880071316607762,
+        0.9988853058427569
+      ],
+      "label": "sensitivity: composite ICC without main-03 and main-15 (related by construction to main-02 and main-13)",
+      "n_briefs": 22
+    },
+    "seed_insensitive_briefs": {
+      "briefs": [
+        "main-10",
+        "main-12",
+        "main-22",
+        "main-23",
+        "main-24"
+      ],
+      "count": 5
+    }
+  },
+  "support_rule": "composite_icc >= 0.5",
+  "weight": "check"
+}

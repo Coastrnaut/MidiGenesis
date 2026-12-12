@@ -1,7 +1,7 @@
 # Contract: studio theory commands (MG-757, R6-218)
 
 The headless reach of the theory checkers and the key module through the one studio command table (R6-061,
-`mg.studio.cli/1`). Handler `src/cli/studio_theory.cpp` (mg_studio_cli, Qt-free). Feature spec:
+`mg.studio.cli/1`). Handler `src/cli/studio/studio_theory.cpp` (mg_studio_cli, Qt-free). Feature spec:
 `specs/757-mg-757-studio-theory-cli/`. Experiments E51 and E52 run these commands only through the studio CLI; the
 legacy `midigenesis` program has no theory command.
 

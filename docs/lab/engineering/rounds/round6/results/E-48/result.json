@@ -1,0 +1,671 @@
+{
+  "consistency": {
+    "note": "a flip is a property of the typicality design, reported as a count, not a defect",
+    "repeat_identical": {
+      "k": 24,
+      "n": 24,
+      "rate": 1.0
+    },
+    "seeds": [
+      20261203,
+      20261204,
+      20261205,
+      20261206,
+      20261207
+    ],
+    "songs": [
+      {
+        "flips": 1,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-01",
+        "unchanged": 1423
+      },
+      {
+        "flips": 0,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-02",
+        "unchanged": 1214
+      },
+      {
+        "flips": 0,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-03",
+        "unchanged": 1751
+      },
+      {
+        "flips": 0,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-04",
+        "unchanged": 1959
+      },
+      {
+        "flips": 243,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-05",
+        "unchanged": 1586
+      },
+      {
+        "flips": 92,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-06",
+        "unchanged": 2018
+      },
+      {
+        "flips": 38,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-07",
+        "unchanged": 860
+      },
+      {
+        "flips": 60,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-08",
+        "unchanged": 1238
+      },
+      {
+        "flips": 46,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-09",
+        "unchanged": 687
+      },
+      {
+        "flips": 0,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-10",
+        "unchanged": 1420
+      },
+      {
+        "flips": 0,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-11",
+        "unchanged": 1480
+      },
+      {
+        "flips": 0,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-12",
+        "unchanged": 1440
+      },
+      {
+        "flips": 1,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-13",
+        "unchanged": 930
+      },
+      {
+        "flips": 0,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-14",
+        "unchanged": 1064
+      },
+      {
+        "flips": 6,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-15",
+        "unchanged": 1359
+      },
+      {
+        "flips": 0,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-16",
+        "unchanged": 2787
+      },
+      {
+        "flips": 1,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-17",
+        "unchanged": 1368
+      },
+      {
+        "flips": 0,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-18",
+        "unchanged": 1510
+      },
+      {
+        "flips": 0,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-19",
+        "unchanged": 1362
+      },
+      {
+        "flips": 6,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-20",
+        "unchanged": 1326
+      },
+      {
+        "flips": 18,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-21",
+        "unchanged": 1089
+      },
+      {
+        "flips": 0,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-22",
+        "unchanged": 1770
+      },
+      {
+        "flips": 0,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-23",
+        "unchanged": 1150
+      },
+      {
+        "flips": 0,
+        "pairs": 10,
+        "repeat_identical": true,
+        "song": "main-24",
+        "unchanged": 1160
+      }
+    ],
+    "totals": {
+      "flips": 512,
+      "rate": 0.015080557273718005,
+      "unchanged": 33951
+    }
+  },
+  "cost_usd": 0.0,
+  "coverage": [
+    {
+      "status": "600 checked of 600",
+      "unit": "statements"
+    }
+  ],
+  "entry": "E48",
+  "entry_sha256": "e418ede11842bc714625fd99802838059ef0d8699dc885362f242f7e4130bd8c",
+  "exclusions": 0,
+  "family": null,
+  "margin": null,
+  "mode": "registered",
+  "moves": [],
+  "of_record": true,
+  "outcome": "support",
+  "paper_consequence": "C04/C05/C06 may cite a checker validated on independently generated statements, its real-text splitting recall, the described share of stored critique statements backed by facts (with n) and the stability of findings; weight check (pass/fail against the frozen validation thresholds): it validates an instrument and moves no claim reason.",
+  "primary": {
+    "estimate": 1.0,
+    "false_flag": {
+      "k": 0,
+      "n": 200,
+      "rate": 0.0
+    },
+    "false_flag_rate": 0.0,
+    "mde": "not_applicable: a census of a frozen constructed set (no test, no p)",
+    "metric": "checker recall of contradicted-or-unsupported statements on the frozen R6-211 set (validated jointly with the false-flag rate on supported statements)",
+    "not_checkable_class": {
+      "k": 200,
+      "n": 200,
+      "rate": 1.0
+    },
+    "passes": true,
+    "recall": {
+      "k": 200,
+      "n": 200,
+      "rate": 1.0
+    },
+    "thresholds": {
+      "false_flag_max": 0.02,
+      "recall_min": 0.9
+    }
+  },
+  "schema": "midigenesis.r6.result.v1",
+  "stage2": {
+    "basis": "counts and proportions with n; never tested against each other or a threshold",
+    "critic": {
+      "contradicted": 377,
+      "items": 24,
+      "label": "offline",
+      "not_checkable": 0,
+      "not_checkable_share": {
+        "k": 0,
+        "n": 709,
+        "rate": 0.0
+      },
+      "per_item": [
+        {
+          "flagged": 19,
+          "item": "main-01",
+          "statements": 32
+        },
+        {
+          "flagged": 10,
+          "item": "main-02",
+          "statements": 12
+        },
+        {
+          "flagged": 13,
+          "item": "main-03",
+          "statements": 34
+        },
+        {
+          "flagged": 18,
+          "item": "main-04",
+          "statements": 35
+        },
+        {
+          "flagged": 30,
+          "item": "main-05",
+          "statements": 64
+        },
+        {
+          "flagged": 37,
+          "item": "main-06",
+          "statements": 55
+        },
+        {
+          "flagged": 33,
+          "item": "main-07",
+          "statements": 39
+        },
+        {
+          "flagged": 30,
+          "item": "main-08",
+          "statements": 50
+        },
+        {
+          "flagged": 20,
+          "item": "main-09",
+          "statements": 32
+        },
+        {
+          "flagged": 4,
+          "item": "main-10",
+          "statements": 9
+        },
+        {
+          "flagged": 7,
+          "item": "main-11",
+          "statements": 25
+        },
+        {
+          "flagged": 4,
+          "item": "main-12",
+          "statements": 18
+        },
+        {
+          "flagged": 13,
+          "item": "main-13",
+          "statements": 25
+        },
+        {
+          "flagged": 30,
+          "item": "main-14",
+          "statements": 56
+        },
+        {
+          "flagged": 1,
+          "item": "main-15",
+          "statements": 4
+        },
+        {
+          "flagged": 21,
+          "item": "main-16",
+          "statements": 64
+        },
+        {
+          "flagged": 8,
+          "item": "main-17",
+          "statements": 11
+        },
+        {
+          "flagged": 22,
+          "item": "main-18",
+          "statements": 46
+        },
+        {
+          "flagged": 10,
+          "item": "main-19",
+          "statements": 14
+        },
+        {
+          "flagged": 17,
+          "item": "main-20",
+          "statements": 33
+        },
+        {
+          "flagged": 14,
+          "item": "main-21",
+          "statements": 21
+        },
+        {
+          "flagged": 6,
+          "item": "main-22",
+          "statements": 11
+        },
+        {
+          "flagged": 2,
+          "item": "main-23",
+          "statements": 2
+        },
+        {
+          "flagged": 8,
+          "item": "main-24",
+          "statements": 17
+        }
+      ],
+      "rate": {
+        "k": 377,
+        "n": 709,
+        "rate": 0.5317348377997179
+      },
+      "run": true,
+      "songs_refused": [],
+      "statements": 709,
+      "supported": 332,
+      "unsupported": 0
+    },
+    "described": true,
+    "mock_faithful": {
+      "contradicted": 0,
+      "items": 24,
+      "label": "mock",
+      "not_checkable": 0,
+      "not_checkable_share": {
+        "k": 0,
+        "n": 120,
+        "rate": 0.0
+      },
+      "per_item": [
+        {
+          "flagged": 0,
+          "item": "main-01",
+          "statements": 5
+        },
+        {
+          "flagged": 0,
+          "item": "main-02",
+          "statements": 5
+        },
+        {
+          "flagged": 0,
+          "item": "main-03",
+          "statements": 5
+        },
+        {
+          "flagged": 0,
+          "item": "main-04",
+          "statements": 5
+        },
+        {
+          "flagged": 0,
+          "item": "main-05",
+          "statements": 5
+        },
+        {
+          "flagged": 0,
+          "item": "main-06",
+          "statements": 5
+        },
+        {
+          "flagged": 0,
+          "item": "main-07",
+          "statements": 5
+        },
+        {
+          "flagged": 0,
+          "item": "main-08",
+          "statements": 5
+        },
+        {
+          "flagged": 0,
+          "item": "main-09",
+          "statements": 5
+        },
+        {
+          "flagged": 0,
+          "item": "main-10",
+          "statements": 5
+        },
+        {
+          "flagged": 0,
+          "item": "main-11",
+          "statements": 5
+        },
+        {
+          "flagged": 0,
+          "item": "main-12",
+          "statements": 5
+        },
+        {
+          "flagged": 0,
+          "item": "main-13",
+          "statements": 5
+        },
+        {
+          "flagged": 0,
+          "item": "main-14",
+          "statements": 5
+        },
+        {
+          "flagged": 0,
+          "item": "main-15",
+          "statements": 5
+        },
+        {
+          "flagged": 0,
+          "item": "main-16",
+          "statements": 5
+        },
+        {
+          "flagged": 0,
+          "item": "main-17",
+          "statements": 5
+        },
+        {
+          "flagged": 0,
+          "item": "main-18",
+          "statements": 5
+        },
+        {
+          "flagged": 0,
+          "item": "main-19",
+          "statements": 5
+        },
+        {
+          "flagged": 0,
+          "item": "main-20",
+          "statements": 5
+        },
+        {
+          "flagged": 0,
+          "item": "main-21",
+          "statements": 5
+        },
+        {
+          "flagged": 0,
+          "item": "main-22",
+          "statements": 5
+        },
+        {
+          "flagged": 0,
+          "item": "main-23",
+          "statements": 5
+        },
+        {
+          "flagged": 0,
+          "item": "main-24",
+          "statements": 5
+        }
+      ],
+      "rate": {
+        "k": 0,
+        "n": 120,
+        "rate": 0.0
+      },
+      "statements": 120,
+      "supported": 120,
+      "unsupported": 0
+    },
+    "mock_planted": {
+      "contradicted": 120,
+      "items": 24,
+      "label": "mock",
+      "not_checkable": 0,
+      "not_checkable_share": {
+        "k": 0,
+        "n": 120,
+        "rate": 0.0
+      },
+      "per_item": [
+        {
+          "flagged": 5,
+          "item": "main-01",
+          "statements": 5
+        },
+        {
+          "flagged": 5,
+          "item": "main-02",
+          "statements": 5
+        },
+        {
+          "flagged": 5,
+          "item": "main-03",
+          "statements": 5
+        },
+        {
+          "flagged": 5,
+          "item": "main-04",
+          "statements": 5
+        },
+        {
+          "flagged": 5,
+          "item": "main-05",
+          "statements": 5
+        },
+        {
+          "flagged": 5,
+          "item": "main-06",
+          "statements": 5
+        },
+        {
+          "flagged": 5,
+          "item": "main-07",
+          "statements": 5
+        },
+        {
+          "flagged": 5,
+          "item": "main-08",
+          "statements": 5
+        },
+        {
+          "flagged": 5,
+          "item": "main-09",
+          "statements": 5
+        },
+        {
+          "flagged": 5,
+          "item": "main-10",
+          "statements": 5
+        },
+        {
+          "flagged": 5,
+          "item": "main-11",
+          "statements": 5
+        },
+        {
+          "flagged": 5,
+          "item": "main-12",
+          "statements": 5
+        },
+        {
+          "flagged": 5,
+          "item": "main-13",
+          "statements": 5
+        },
+        {
+          "flagged": 5,
+          "item": "main-14",
+          "statements": 5
+        },
+        {
+          "flagged": 5,
+          "item": "main-15",
+          "statements": 5
+        },
+        {
+          "flagged": 5,
+          "item": "main-16",
+          "statements": 5
+        },
+        {
+          "flagged": 5,
+          "item": "main-17",
+          "statements": 5
+        },
+        {
+          "flagged": 5,
+          "item": "main-18",
+          "statements": 5
+        },
+        {
+          "flagged": 5,
+          "item": "main-19",
+          "statements": 5
+        },
+        {
+          "flagged": 5,
+          "item": "main-20",
+          "statements": 5
+        },
+        {
+          "flagged": 5,
+          "item": "main-21",
+          "statements": 5
+        },
+        {
+          "flagged": 5,
+          "item": "main-22",
+          "statements": 5
+        },
+        {
+          "flagged": 5,
+          "item": "main-23",
+          "statements": 5
+        },
+        {
+          "flagged": 5,
+          "item": "main-24",
+          "statements": 5
+        }
+      ],
+      "rate": {
+        "k": 120,
+        "n": 120,
+        "rate": 1.0
+      },
+      "statements": 120,
+      "supported": 0,
+      "unsupported": 0
+    },
+    "stored": {
+      "reason": "stored critiques unavailable: ModuleNotFoundError: No module named 'stored_subset'",
+      "run": false
+    }
+  },
+  "support_rule": "check passes when checker recall >= 0.9 and false-flag rate <= 0.02 on the frozen R6-211 set (instrument validation; never moves a claim)",
+  "weight": "check"
+}

@@ -1,6 +1,6 @@
 # Contract: `studio analyze seeds` (MG-667, R6-005)
 
-Command family `mg.studio.cli/1` (R6-061, docs/cli/studio-cli.md). Offline, writes nothing, 0 USD.
+Command family `mg.studio.cli/1` (R6-061, docs/lab/reference/cli/studio-cli.md). Offline, writes nothing, 0 USD.
 
 ## Invocation
 

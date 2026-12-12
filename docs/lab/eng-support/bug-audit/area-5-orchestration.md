@@ -140,7 +140,7 @@ guided, collaborative and autonomous modes with draft promotion. Mock or offline
 - Dedup: new
 
 ### F5-06 [major] Composer-session provider requests outside the durable tool loop are not journaled (no save-first, no pause on save failure, nothing to recover on reopen)
-- Impact: Round 3 rule "save prompts/assignments before requests ... pause potentially billable work on save failure ...
+- Impact: Studio 2.0 rule "save prompts/assignments before requests ... pause potentially billable work on save failure ...
   do not auto-resend uncertain requests" holds only on the durable tool-loop path. A composer session started from the
   Composer session dock (always), and AI-flow roles whose tools are switched off or whose provider reports no tool use,
   send requests that are never recorded before sending. When saving is failing the requests still go out; after a crash
