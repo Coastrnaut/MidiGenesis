@@ -1,0 +1,38 @@
+# Tasks: Remaining generator math through portable_math (MG-1246)
+
+**Input**: plan.md, spec.md, research.md, contracts/portable-math-calls.md, quickstart.md
+
+## Phase 1: Setup
+
+- [ ] T001 Write the X8 census driver tests/cmake/x8_contour_wave_census.cmake (9 outputs: progressive_trance, synthwave, ambient x seeds 1-3, `--strategy lead=contour_wave`; modes check/write; pass line `x8_contour_wave_census: OK 9 outputs`)
+- [ ] T002 Write tests/fixtures/x8_census/contour_wave_v1.tsv from the unchanged (baseline) build and register `regression.x8_contour_wave_census` in tests/regression/CMakeLists.txt
+
+## Phase 2: Foundational
+
+- [ ] T003 Add `pmath::log2` (exact for powers of two via frexp, else log x 1.4426950408889634) and `pmath::sqrt` (std::sqrt, IEEE correctly rounded) to include/midigenesis/core/portable_math.h and src/core/portable_math.cpp
+- [ ] T004 [P] Add log2/sqrt reference cases to tests/core_standalone/portable_math_check.cpp
+
+## Phase 3: User Story 1 - Same seed, same song on every platform (P1)
+
+**Independent test**: X1 census, X8 census and golden tests pass with unchanged Windows hashes.
+
+- [ ] T005 [P] [US1] Convert sin/cos/log/log2/sqrt in src/generators/melody.cpp, catalog.cpp, melodic_expectation.cpp, rhythm_arrangement.cpp, arrangement_templates.cpp
+- [ ] T006 [P] [US1] Convert src/generators/engines/{math_engines,spectral_mappings,integer_sequences}.cpp and src/generators/textures/groove_algorithms.cpp
+- [ ] T007 [P] [US1] Convert src/orchestration/specialists/{expression_specialist,specialist_stage}.cpp
+- [ ] T008 [US1] Build; run regression.x1_census, regression.x8_contour_wave_census, golden and core.portable_math tests; any moved hash: revert that call site and list it as a follow-up (spec Clarifications)
+
+## Phase 4: User Story 2 - A new platform-dependent call is caught (P2)
+
+**Independent test**: `governance.portable_math_calls_selftest` finds the planted call; the real tree reports OK.
+
+- [ ] T009 [US2] Add tools/repo_check/checks/portable_math_calls.cpp (scan src/generators and src/orchestration/specialists .cpp/.h; skip comments and `pmath::`-qualified calls; output per contract) with a planted self-test
+- [ ] T010 [US2] Register the check and self-test in tests/repo_check/batches/r8-mg1246.cmake
+
+## Phase 5: Polish
+
+- [ ] T011 Add audit rows for the new tests to tests/test-audit.tsv (and dispositions if required); run `^(governance|docs)\.`
+
+## Dependencies
+
+T001-T002 before T005-T007 (baseline). T003 before T005-T007. T009 after T005-T007 (the tree must be clean). T011 last.
+MVP: Phase 1-3.
