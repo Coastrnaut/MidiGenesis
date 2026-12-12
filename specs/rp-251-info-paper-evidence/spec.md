@@ -1,0 +1,111 @@
+# Feature Specification: RP-251 information-only findings (paper and evidence)
+
+**Feature Branch**: `research/rp-251`
+
+**Created**: 2026-12-12
+
+**Status**: Draft
+
+**Input**: User description: "RP-251 Information-only findings: paper/evidence. Do the 46 information-only rows of docs/lab/paper/findings/RP-251.tsv (evidence register, argument nodes, review-cycle records) still hold against recorded evidence and current main, or does any need an MG ask? Research only, no builds, no paid calls, holdout never touched."
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Every findings row gets one outcome with evidence (Priority: P1)
+
+The research lead opens the outcomes table and sees, for each of the 46 rows, one outcome (closed, proposed,
+reopened or owner) and the file:line or recorded result that settles it.
+
+**Why this priority**: It is the record's acceptance text; without it the record cannot pass.
+
+**Independent Test**: Count the lines of `docs/lab/paper/findings/RP-251-outcomes.tsv`; every row_key of
+`docs/lab/paper/findings/RP-251.tsv` appears exactly once with a non-empty outcome and evidence.
+
+**Acceptance Scenarios**:
+
+1. **Given** the 46-row findings table, **When** the analysis ends, **Then** the outcomes table has 46 rows with
+   the same row_keys, each with one of the four outcomes and an evidence cell.
+2. **Given** a row whose cited code or text is unchanged at current main, **When** it is re-read, **Then** it is
+   `closed` and the evidence names the file:line read.
+3. **Given** a row whose cited feature is only partly present, **When** it is re-read, **Then** it is `proposed`
+   with a file:line, the change and an acceptance test, or `closed` with the gap named in the note.
+
+---
+
+### User Story 2 - Engineering gets each actionable gap as an ask (Priority: P2)
+
+The engineering lead reads the status file and finds each proposed ask in one line.
+
+**Why this priority**: Gaps found while re-reading must reach engineering, not stay in a table.
+
+**Independent Test**: Every `proposed` row in the outcomes table has one line in status.md.
+
+**Acceptance Scenarios**:
+
+1. **Given** a proposed row, **When** status.md is read, **Then** it lists the ask with its row_key.
+
+---
+
+### User Story 3 - A short reusable rules file (Priority: P3)
+
+A later feature author reads `docs/lab/paper/rules/RP-251-info-paper-evidence.md` and gets 3-10 plain rules for
+keeping paper evidence statements checkable, each with `Why:` and `From:`, plus checklist items and prompt guidance.
+
+**Why this priority**: Owner 2026-12-12: main gets a short instruction set, not raw tables.
+
+**Independent Test**: The rules file exists, is under 8 KB, and each rule has `Why:` and `From:` lines.
+
+**Acceptance Scenarios**:
+
+1. **Given** the outcomes, **When** the rules are distilled, **Then** each rule cites at most 3 row_keys or a count.
+
+### Edge Cases
+
+- A cited path moved (for example a file renamed or a line shifted): read the new location; it is not a removal.
+- A cited file exists only on an unmerged branch: note it; judge the row on what main holds.
+- A paper statement describes the pinned build while main has since changed: closed when the change is recorded in
+  the paper-code mismatch table; reopened only when the paper presents it as current and nothing records the change.
+- Docs on research/paper are newer than on main: read paper text at research/paper, code at main.
+- A row whose reopen condition names a future request (for example "if a spec item asks..."): closed unless such a
+  request exists.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The analysis MUST give every one of the 46 rows exactly one outcome: closed, proposed, reopened or owner.
+- **FR-002**: Each outcome MUST carry evidence: a file:line, a commit, or a recorded result.
+- **FR-003**: A `proposed` row MUST name the file:line, the change and an acceptance test.
+- **FR-004**: A `reopened` row MUST name the recorded result that contradicts the current text.
+- **FR-005**: An `owner` row MUST give the exact question; research never resolves it.
+- **FR-006**: Outcomes MUST be written to `docs/lab/paper/findings/RP-251-outcomes.tsv` with columns
+  `row_key outcome evidence note` (brief v2).
+- **FR-007**: A rules file `docs/lab/paper/rules/RP-251-info-paper-evidence.md` MUST hold 3-10 rules with `Why:` and
+  `From:`, a Checklist items section and a Prompt guidance section, under 8 KB, with no row tables.
+- **FR-008**: `specs/rp-251-info-paper-evidence/status.md` MUST give outcome counts, proposed asks (one line each),
+  owner questions, the rules file path and rule count, and the last commit.
+- **FR-009**: The work MUST NOT touch the holdout, run builds, tests or product binaries, make paid calls, push, or
+  edit files outside this spec folder, the outcomes table and the rules file.
+- **FR-010**: Work in progress MUST be committed after every skill and every 25 rows or fewer.
+
+### Key Entities
+
+- **Findings row**: row_key, source path and lines, summary, rationale, reopen condition.
+- **Outcome**: row_key, outcome, evidence, note.
+- **Rule**: imperative line, Why, From.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: 46 of 46 rows have an outcome and evidence (100%).
+- **SC-002**: Every proposed row appears once in status.md; every owner row has a question.
+- **SC-003**: The rules file has 3-10 rules and is under 8 KB.
+- **SC-004**: No commit touches a forbidden path (holdout, src, tests, tools, scripts, CMake, ledger, findings table).
+
+## Assumptions
+
+- "Current main" for code is local `main` at the time of analysis; paper text is read at research/paper HEAD,
+  which is newer than main for docs/lab/paper.
+- Recorded raw result files that are not on disk are judged through the paper's recorded checks (adversarial
+  review, experiments.md, artifact manifest hashes).
+- Historical review-cycle blobs are immutable records; they close unless a later record contradicts them.
