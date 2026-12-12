@@ -13,6 +13,7 @@ if(Python3_FOUND)
                "governance.r6_studio_client_schema|client/client_schema|r6_studio_client_schema: OK|governance|300"
                "cli.r6_studio_client_smoke|client/client_smoke|r6_studio_client_smoke: OK|cli|600"
                "cli.r6_studio_client_cli_parity|client/client_parity|r6_studio_client_cli_parity: OK|cli|900"
+               "cli.r6_studio_client_archive_deep_path|client/client_archive_deep_path|r6_studio_client_archive_deep_path: OK|cli|600"
                "governance.r6_experiment_scaffold|scaffold/experiment_scaffold|r6_experiment_scaffold: OK|governance|600"
                "governance.r6_experiment_freeze|scaffold/experiment_freeze|r6_experiment_freeze: OK|governance|300"
                "governance.r6_experiment_script_lint|scaffold/experiment_lint|r6_experiment_script_lint: OK|governance|300"
@@ -24,6 +25,9 @@ if(Python3_FOUND)
         list(GET _t 3 _label)
         list(GET _t 4 _timeout)
         string(REPLACE "/" "_" _work "${_script}")
+        if(_script STREQUAL "client/client_archive_deep_path")
+            set(_work "ad")  # MG-1283: pads its export folders to 200 characters below WORK, so WORK stays short
+        endif()
         # MG-1204: the two heavy client checks run as 4 case shards each (`-DSHARD=K/4`): shard 1 keeps the old name
         # and is registered here; shards 2..4 are recorded below and registered by tests/operator_shards.cmake as
         # cli.studio_client_cli_parity.shardK and cli.operator_authored_replay.shardK, each with its own WORK folder and
