@@ -233,7 +233,7 @@ idempotence R6-168).
   --per-outcome --json` (R6-061 envelope) and the audit export. No new provider call.
 - Acceptance test: offline on a hand-built workspace fixture with synthetic audit records priced by a test price table
   (known answer: 3 roles, 2 providers, 2 effort levels, one task with spend and no approval): every cell of the report
-  matches the answer key exactly; unknown-cost attempts make the cell an upper bound, labelled as such; two runs give
+  matches the answer key exactly; unknown-cost attempts make the cell a lower bound, labelled as such; two runs give
   byte-identical JSON; mock and replay attempts stay at 0 USD and are labelled.
 - Size: M (parts: attribution join and report type, CLI and view surface, fixture test; about 3 h)
 - Placement: feature backlog proposal

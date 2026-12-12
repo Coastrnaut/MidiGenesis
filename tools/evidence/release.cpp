@@ -16,6 +16,7 @@
 #include "cli.h"
 #include "experiments.h"
 #include "files.h"
+#include "licences.h"
 #include "freeze.h"
 #include "proc.h"
 #include "pyfmt.h"
@@ -423,7 +424,7 @@ Json releaseRows(const fs::path& root, const Json& reg, const Json& summary, con
 std::string readmeMd(const Json& m) {
     const Json& ev = m["evidence"];
     const bool ofRecord = pyTruthy(m["of_record"]);
-    const std::vector<std::string> lines = {
+    std::vector<std::string> lines = {
         "# Round 6 evidence release (Paper v2 evidence pack)", "",
         "Written by `python -I scripts/experiments/evidence.py release assemble`. Do not edit; verify with "
         "`python -I scripts/experiments/evidence.py release check`.",
@@ -446,6 +447,11 @@ std::string readmeMd(const Json& m) {
         "- Drift: " + pyStr(at(m["drift"], "outcome")) + "; citations: " + pyStr(at(m["citations"], "outcome")) +
             "; reproduce: " + pyStr(at(m["reproduce"], "outcome")) + "; E26: " + pyStr(at(m["e26"], "outcome")),
         "- Self-check: " + pyStr(at(m["selfcheck"], "outcome")), ""};
+    // MG-1247 (declared C++-only difference): the licence classes section after "## Contents".
+    const auto at2 = std::find(lines.begin(), lines.end(), std::string("## Findings for the research lead"));
+    std::vector<std::string> lic = licenceReadmeLines();
+    lic.push_back("");
+    lines.insert(at2, lic.begin(), lic.end());
     std::string text;
     for (std::size_t i = 0; i < lines.size(); ++i) text += (i ? "\n" : "") + lines[i];
     return text;
@@ -746,6 +752,7 @@ Json releaseAssemble(const Options& a) {
         outputs[pathToUtf8(fs::path(it->path().lexically_relative(out).generic_string()))] = Json(sha256(readBytes(it->path()).value_or("")));
     }
     m["outputs"] = outputs;
+    m["licences"] = licenceMap(outputs);  // MG-1247
     bool findings = !pyEqual(drift["outcome"], Json("clean")) ||
                     !(pyEqual(citations["outcome"], Json("pass")) || pyEqual(citations["outcome"], Json("ok"))) ||
                     !pyEqual(reproduce["outcome"], Json("reproduced")) || !pyEqual(self["outcome"], Json("pass"));
@@ -919,6 +926,10 @@ Json releaseCheck(const Options& a) {
         bad("claim_status_mismatch", "family-table.json or claim-table.json missing");
     }
     for (const auto& d : pinDefects(root, rel)) defects.push(d);
+    {  // MG-1247: every released file needs a known licence class; README lists every class
+        const auto readme = fs::is_regular_file(rel / "README.md", ec) ? readBytes(rel / "README.md") : std::nullopt;
+        for (const auto& [code, detail] : licenceDefects(m, readme.value_or(""), readme.has_value())) bad(code, detail);
+    }
     const Json rp = at(orEmpty(at(m, "reproduce")), "outcome");
     if (pyEqual(rp, Json("differs")) || pyEqual(rp, Json("wrong_build")) || (!pyEqual(rp, Json("reproduced")) && pyTruthy(at(m, "of_record"))))
         bad("reproduce_differs", "reproduce " + pyStr(rp) + ": " + pyStr(at(orEmpty(at(m, "reproduce")), "reason")));
@@ -927,6 +938,7 @@ Json releaseCheck(const Options& a) {
     doc["outcome"] = Json(defects.asArray().empty() ? "verified" : "defects");
     doc["defects"] = defects;
     doc["of_record"] = at(m, "of_record");
+    doc["licences"] = orEmpty(at(m, "licences"));  // MG-1247
     Json findings = Json::object();
     for (const char* k : {"drift", "citations", "e26", "claim_statuses"}) findings[k] = at(m, k);
     doc["findings"] = findings;

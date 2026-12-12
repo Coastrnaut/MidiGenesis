@@ -139,11 +139,15 @@ named in the retirement record.
 - **FR-002**: The policy check MUST fail when any registered test's command line or launcher names a Python
   interpreter (`python`, `python3`, `py` launcher, a path ending in `python` or `python.exe`, or the
   `Python3_EXECUTABLE` variable), naming each test.
-- **FR-003**: The allowed places MUST be exactly: `.specify/` (Spec Kit scripts), `tools/daw/ableton/` (the Ableton
-  host script), and historical files under `specs/` listed with sha256 and never run. The parked documentation-system
-  exception is listed as not active and admits no file.
+- **FR-003**: The allowed places MUST be exactly the approved exception classes of CLAUDE.md and the MG-1082 census:
+  `spec-kit` (`.specify/`), `daw-host` (`tools/daw/ableton/`), `stats-oracle` (the stats parity oracle until
+  `governance.r6_stats_parity` covers every method), `theory-reference` and `citations`, plus `historical` files listed
+  with sha256 and never run (wherever the census keeps them: `docs/lab/`, `scripts/experiments/`, `specs/`). The parked
+  documentation-system exception is listed as not active and admits no file. (Lead alignment 2026-12-12: the first
+  draft named only three places and would have contradicted CLAUDE.md's stats-oracle, theory-reference and citations
+  allowances; the census already uses these five.)
 - **FR-004**: The exception list MUST be one committed file; each entry names its path pattern, its approval reference
-  (owner direction or CLAUDE.md rule) and its class (`spec-kit`, `daw-host`, `historical`, `parked`). The check MUST
+  (owner direction or CLAUDE.md rule) and its class (`spec-kit`, `daw-host`, `stats-oracle`, `theory-reference`, `citations`, `historical`, `parked`). The check MUST
   fail on an unapproved entry, a stale entry (admits no file) and a historical file whose sha256 changed or which
   became active.
 - **FR-005**: The check MUST have registered planted negative cases (`governance.r8_no_python_selftest`) for FR-001,

@@ -117,6 +117,22 @@ void specialValues() {
     check(pmath::log(0.0) == -inf && std::isnan(pmath::log(-1.0)) && pmath::log(inf) == inf && std::isnan(pmath::log(nan)),
           "log special values");
     check(std::isfinite(pmath::log(std::numeric_limits<double>::denorm_min())), "log of the smallest subnormal is finite");
+    // MG-1246: log2 exact at powers of two, within 4e-16 relative elsewhere; sqrt correctly rounded (as std::sqrt).
+    bool l2 = true;
+    for (int e = -1074; e <= 1023; ++e) l2 = l2 && pmath::log2(std::ldexp(1.0, e)) == static_cast<double>(e);
+    check(l2, "log2 of every power of two is the exact exponent");
+    check(pmath::log2(0.0) == -inf && std::isnan(pmath::log2(-1.0)) && pmath::log2(inf) == inf && std::isnan(pmath::log2(nan)),
+          "log2 special values");
+    const double l2cases[][2] = {{3.0, 1.5849625007211562}, {10.0, 3.3219280948873622}, {0.1, -3.3219280948873622},
+                                 {12345.678, 13.59171844813855}, {1.5, 0.5849625007211562}};
+    for (const auto& lc : l2cases)
+        check(std::abs(pmath::log2(lc[0]) - lc[1]) <= 4e-16 * std::abs(lc[1]), "log2(" + std::to_string(lc[0]) + ")");
+    bool sq = true;
+    for (int k = 0; k < 4096; ++k) {
+        const double x = k * 0.37 + 1e-3;
+        sq = sq && pmath::sqrt(x) == std::sqrt(x);
+    }
+    check(sq && pmath::sqrt(4.0) == 2.0 && pmath::sqrt(0.0) == 0.0 && std::isnan(pmath::sqrt(-1.0)), "sqrt correctly rounded");
     // Symmetry holds exactly (the reduction and kernels are odd/even in their arguments).
     bool sym = true;
     for (int k = 1; k < 2000; ++k) {
