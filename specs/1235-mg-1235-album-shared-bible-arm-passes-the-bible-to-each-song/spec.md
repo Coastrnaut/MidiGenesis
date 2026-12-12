@@ -104,8 +104,7 @@ differ from arm C's for both songs; arm C's songs equal the brief's songs realis
   The two other arms MUST return `mg.album_bible_arm/1`, MUST NOT change the project, MUST take the bible and the plans
   from the album brief, and MUST refuse the options that only the loop uses (`--scripts`, `--budget`, `--stop`,
   `--passes`, `--album-patience`, `--guard`) and every provider but `offline`.
-- **FR-010**: `--arm shared-bible` with a brief whose bible is empty MUST be refused, since it could not differ from
-  `--arm independent`.
+- **FR-010**: A bible that changes nothing in a song MUST show as an empty `applied` list, so equal songs are explained.
 
 ### Key Entities
 

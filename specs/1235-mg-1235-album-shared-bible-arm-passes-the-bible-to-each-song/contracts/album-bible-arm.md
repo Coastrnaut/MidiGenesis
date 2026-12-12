@@ -11,8 +11,8 @@ Bible block: `Album bible <id>: keys K1, K2; tempo band MIN-MAX BPM; harmonic si
 motifs NAME: MGL; ...` (empty fields omitted).
 
 Command: `studio auto album --project P --album-brief FILE --arm shared-bible|independent [--seed N] --json` returns the
-result JSON; offline, writes nothing. Usage errors (exit 2): `studio.usage.arm` (unknown arm, or an option of the loop),
-`studio.usage.bible` (shared-bible with an empty bible).
+result JSON; offline, writes nothing. Usage error (exit 2): `studio.usage.arm` (unknown arm, or an option
+of the loop). An error below is reported as `studio.validation.<code>` (exit 5).
 
 Errors: `album.bible_arm.songs` (no songs), `album.bible_arm.provider` (provider failure, names the track),
 `album.bible_arm.mgl` (parse or compile error, names the track). Result JSON schema `mg.album_bible_arm/1`.
