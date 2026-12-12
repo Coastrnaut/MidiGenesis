@@ -41,7 +41,7 @@ blocks, with no effort comparison drawn.
 
 Result: **unchanged** (3 of 3 protocol values equal; 0 later commits; stage 2 text equal).
 
-## 3. Blocks as planned (protocol §3; experiments.md lines 749-754)
+## 3. Blocks as planned (protocol §3; experiments.md section 6.5, at 68ad87f43 lines 749-754)
 
 | Block | Content | Arm | Planned units | Unit | Planned USD (2x) | Status |
 |---|---|---|---|---|---|---|
@@ -150,7 +150,7 @@ K14 was replaced on 2026-12-10 by a row in the Record section (line 91 points to
 | R-4 K05 | Cell count | 82 | 139 | pass | BC 463 |
 | R-4 K06 | Spend | 83 | 135, 136 | pass | BC 463 |
 | R-4 K07 | Ring reserved | 84 | 135 | pass | BC 463 |
-| R-4 K08 | Lock free and order | 85 | 142 | pass | BC 463 |
+| R-4 K08 | Lock free and order | 85 | 142 | pass | BC 463: in the order as amended by the standing GO (block-checks, amendment item 4), not as line 85 states it: the rest of MIDI batch M1 and the T1 study ran between R-3 and R-4 (room.log:139-141; register item 13) |
 | R-4 K09 | Binary | 86 | 140 | pass | BC 463 |
 | R-4 K10 | Songs index | 87 | 141; research re-hash (§5) | pass | BC 463 |
 | R-4 K11 | Run records | 88 | 141 | pass | BC 463 |
@@ -184,7 +184,7 @@ K14 was replaced on 2026-12-10 by a row in the Record section (line 91 points to
 | R-5 K13 | Time stops | 90 | 134 | pass | BC 464 |
 | R-5 K14 | Quiet windows | 91 | 145 | pass | BC 464, 484 |
 | R-5 K15 | Research stayed blind | 92 | research command log (§5) | pass | BC 464: as ruled; an agent tallied status values by accident, not recorded or used (register item 55) |
-| R-5 D1 | Offline rank | 119 | 143, 135 | pass | BC 464: five earlier tries sent nothing and were overwritten; same frozen program, hash equal (rulings §3b, §23) |
+| R-5 D1 | Offline rank | 119 | 143, 135 | pass | BC 464: four earlier tries failed, sent nothing and were overwritten by the fifth (R5-D2-rank/rank-run.log; rulings §3b); same frozen program, hash equal (rulings §23) |
 
 ### 5.6 R-6 (18 checks)
 
@@ -242,4 +242,5 @@ Result at writing: 0 pooled or inferential statements. Repeated on the filled te
 
 ## 8. Review
 
-A read by someone who did not fill this report is still owed.
+Read on 2026-12-12 by someone who did not fill this report: [slotk-rp193-second-read.md](../slotk-rp193-second-read.md). Not covered by that read: a recount
+of the adherence values from the raw score files.

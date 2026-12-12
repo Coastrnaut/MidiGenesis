@@ -99,6 +99,7 @@ Check: T1, T1b, add-on, plan16k and M0-M4 sum to 220.139392, the engineering sha
    protocol gives `--effort high` in its command, as O does. The reason should be checked again.
 5. **T2's missing blocks have two reasons on record.** Rulings §56 closed T2 at 6 blocks because more would be an extension made after
    seeing the result. Rulings §175 and item 66 say "owner end". Slot K gives the launch range and the recorded reason.
+   The lead's closing record says that no reason was found for blocks 7-24; §56 was one.
 6. **T2's stopped plan.** Rulings §55 calls it "a refused plan". The result file says `provider_failed`, `provider.max_tokens`. Slot K
    says "cut off at the output limit".
 7. **O's production batches** (protocol O, O2 and O3) were never started. I found no recorded reason; rulings §61 (line 1241) only says they

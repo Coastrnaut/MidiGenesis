@@ -33,7 +33,7 @@ first; this report holds the detail.
 
 **Glossary of internal identifiers.**
 - MG-NNN: an engineering feature id in the project ledger; RP-NNN and R6-NNN: research ids (R6-242 is the Paper v2
-  claim-table item, built as MG-821); EP-NN: an engineering proposal of the P1 pilot record (`docs/lab/p1/RESULTS.md`).
+  claim-table item, built as MG-820); EP-NN: an engineering proposal of the P1 pilot record (`docs/lab/p1/RESULTS.md`).
 - REV-N: item N of the advisory research review of 2026-12-07 (`docs/lab/research-review.md`); files `docs/lab/research-review-audit/revNN-*.md`, status in
   `rev-status-2026-12-09.md` there.
 - 10A.N-M: item M of section 10A.N of the steering document's full-text audit list (status in
