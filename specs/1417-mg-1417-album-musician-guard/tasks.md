@@ -11,6 +11,13 @@ compiled, not run; test tasks end at "compiles", and T013 is the run in the owne
 
 ## Format: `[ID] [P?] [Story] Description`
 
+## Amendment tasks (2026-12-12, lead decision 17:58)
+
+- [ ] T014 [US1] Replace the figure collection, declared rule and counts in `src/composer/album_metrics.cpp` with a call to `mg::analysis::albumLinks` (bible motifs as `AlbumMotifInput` at the first produced song's ppq, `draws` 1); `undeclared` = its `linkCount`; figures = its first 8 links (steps, songs from places); pairs from the places of every listed link; `pairsComplete` = links listed == link count; `not_applicable` with its reason when it measures nothing
+- [ ] T015 [US1] Change `LinkFigure` to MG-1234 steps and add `pairsComplete` and `source` in `include/midigenesis/composer/album_metrics.h` and `albumLinksToJson()`
+- [ ] T016 [US1] Rework `tests/album/checks/album_links_check.cpp` for MG-1234 figures: shared figure (also at another transposition and tempo), declared motif held out, partial overlap undeclared, no shared figure, repeated notes now a figure, one produced song, planted declared-only failure, more than 8 figures, refusals, deterministic bytes, MG-695 results unchanged; compiles
+- [ ] T017 Build both macOS trees with warnings as errors; read the whole diff of the feature
+
 ## Phase 1: Setup
 
 - [X] T001 Confirm the lane files exist and nothing else is touched: `include/midigenesis/composer/album_metrics.h`, `src/composer/album_metrics.cpp`, `tests/album/checks/`, `tests/composer.cmake`

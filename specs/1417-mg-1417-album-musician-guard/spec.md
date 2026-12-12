@@ -15,6 +15,14 @@ src/generators, src/arrange, src/composer, src/theory and their tests; work in s
 or catalogs is written as a request under "Needs from other lanes" in docs/lab/macos.md. Tests are written and
 compiled, never run, and are reported as "written, not run".
 
+**Amendment 2026-12-12 18:10 EST (lead decision of 17:58, reversible)**: MG-1234 (`studio album links`,
+`mg::analysis::albumLinks`) already measures six-note figures shared between songs with declared motifs held out. Two
+link counts for one album would confuse people, so MG-1234's calculation is the one measure: MG-1417 takes its
+figures and their places from MG-1234 and adds what MG-1234 does not report, the undeclared figures listed with their
+songs and the linked song pairs, beside the declared-motif recurrence. The first version (own interval-only figures,
+code commit def96c9cb) is replaced. FR-001..FR-006, the edge cases, the clarifications and the key entities below are
+rewritten for it.
+
 ## Clarifications
 
 ### Session 2026-12-12
@@ -22,10 +30,11 @@ compiled, never run, and are reported as "written, not run".
 Autonomous run: each answer is the recommended reversible default (no blocking questions, owner rule 2026-12-04),
 recorded as a lead-reviewable decision.
 
-- Q: Should common stepwise runs (a plain scale fragment shared by two songs) count as undeclared links? → A: Yes; every shared six-note figure counts and is listed with its intervals, so the reader judges it; only runs of six repeated notes are skipped (FR-002). A filter of "common" figures would need a corpus baseline this check does not have.
-- Q: Does a figure that only partly overlaps a declared motif (shares some intervals but neither contains the other) count as declared? → A: No; only the two containment rules of FR-003 make a figure declared, so a near-copy of a motif stays visible as undeclared.
+- Q: Should common stepwise runs (a plain scale fragment shared by two songs) count as undeclared links? → A: Yes; every shared figure MG-1234 finds counts and is listed with its steps, so the reader judges it (FR-002). A filter of "common" figures would need a corpus baseline this check does not have.
+- Q: Does a figure that only partly overlaps a declared motif (shares some steps but neither contains the other) count as declared? → A: No; MG-1234 holds out only figures inside a declared motif or holding a whole one, so a near-copy of a motif stays visible as undeclared (FR-003).
 - Q: How is a linked pair named, and is it listed once? → A: Once per unordered pair, the earlier song in album order first (FR-004).
-- Q: How large may the measured album be? → A: Any album the album store accepts; the measurement is one pass over the notes plus a sorted figure table, with no per-pair search, and its counts are exact (no sampling) (SC-005).
+- Q: How large may the measured album be? → A: Any album the album store accepts. The undeclared count is exact (MG-1234's link count). MG-1234 gives places for at most 100 figures, so the pairs are read from those, and the report says when they may be incomplete (SC-005).
+- Q (amendment): Which figure definition is used? → A: MG-1234's: six notes of one voice line, four steps of interval and timing class, unchanged by transposition and tempo; declared motifs of four or more notes held out in their prime form (lead decision 2026-12-12 17:58).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -79,37 +88,37 @@ albums with the link measurement present, and compared with the results without 
 ### Edge Cases
 
 - A song with no song version (nothing produced) is not searched and is listed as not measured.
-- Drum parts (drum role or the percussion channel) are never searched.
-- Rests do not break a figure: the search line is the sequence of onsets, so a figure may span a rest, as in the
-  declared motif search.
-- A run of six repeated notes (every interval 0) is not a figure: it would link any two songs with a held pedal.
+- Drum parts (drum or percussion role) are never read, as in MG-1234.
+- A run of repeated notes is a figure like any other (MG-1234 has no exception); two songs that both hold a pedal
+  in the same rhythm share it, and the listed steps (interval 0) show the reader why.
 - A figure that appears several times in one song but in no other song is not a link.
-- The same figure found at different transpositions counts once; it is compared by its intervals.
-- A declared motif shorter than three notes cannot be searched; it is reported as too short and cannot hide a figure.
-- An album with many shared figures lists at most 8 example figures; the counts always cover all of them.
+- The same figure found at different transpositions or tempos counts once.
+- A declared motif shorter than four notes cannot be held out (MG-1234); it is reported as too short and cannot hide
+  a figure. A declared motif's inversion or retrograde is not held out by MG-1234, so a song using only that form
+  shows it as undeclared.
+- An album with many shared figures lists at most 8 figures; the undeclared count always covers all of them. When
+  more than 100 figures are shared, the pairs are read from the 100 MG-1234 lists and are marked possibly incomplete.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The album link measurement MUST search every produced song of the album, on one melodic line per
-  non-drum part (the highest note at each onset, in time order), the same lines the MG-695 motif search reads.
-- **FR-002**: A figure MUST be six consecutive notes of one such line, compared by its five pitch intervals only
-  (transposition and rhythm ignored); a figure whose five intervals are all 0 MUST be skipped. Every other shared
-  figure counts, stepwise runs included (no "common figure" filter).
-- **FR-003**: A figure MUST count as declared when it is part of a declared bible motif in any of its four forms
-  (prime, inversion, retrograde, retrograde inversion): the form's interval sequence contains the figure's five
-  intervals as a contiguous run, or the figure contains the whole interval sequence of the form (motifs of three to
-  six notes). A figure that only partly overlaps a declared form is undeclared.
-- **FR-004**: A link MUST be a figure found in at least two different songs. The measurement MUST report the number
-  of declared links (declared searchable motifs found in at least two songs, as the MG-695 recurrence reads them),
-  the number of undeclared links (distinct undeclared figures found in at least two songs), and the linked song pairs
-  (pairs sharing at least one undeclared figure; each unordered pair once, the earlier song in album order first,
-  pairs in album order).
-- **FR-005**: Each listed undeclared figure MUST give its five intervals and the songs it occurs in; at most 8 are
-  listed (most songs first, then by intervals), and the counts MUST cover every figure.
-- **FR-006**: When fewer than two songs have a song version, the measurement MUST report "not_applicable" with the
-  reason; otherwise "measured". Songs without a version MUST be listed as not measured.
+- **FR-001**: The undeclared figures and their places MUST come from the MG-1234 album link measurement on the album's
+  produced songs, with the bible's motifs as the declared motifs (each motif's notes at the songs' ticks per quarter).
+- **FR-002**: A figure is MG-1234's: six notes of one voice line of a non-drum part, described by four steps of interval
+  and timing class. MG-1417 MUST NOT add or remove figures; every shared figure MG-1234 reports counts.
+- **FR-003**: A figure is declared when MG-1234 holds it out (inside a declared motif of four or more notes, or holding
+  a whole one); every other shared figure is undeclared.
+- **FR-004**: The measurement MUST report the number of declared links (declared searchable motifs found in at least
+  two songs, as the MG-630 recurrence reads them), the number of undeclared links (MG-1234's link count: different
+  undeclared figures found in two or more songs), and the linked song pairs (pairs sharing at least one listed
+  undeclared figure; each unordered pair once, the earlier song in album order first, pairs in album order), with
+  `pairs_complete` false when MG-1234 lists fewer figures than it counts.
+- **FR-005**: Each listed undeclared figure MUST give its steps (interval, timing class) and the songs it occurs in, in
+  MG-1234's order (most songs first, then by steps); at most 8 are listed.
+- **FR-006**: When MG-1234 measures nothing (fewer than two songs with a figure to compare), the measurement MUST
+  report "not_applicable" with MG-1234's reason; otherwise "measured". Songs without a song version MUST be listed as
+  not measured.
 - **FR-007**: The link measurement MUST be a descriptor: it MUST NOT change the album check outcome, the palette,
   signature or order results, or the pass/fail items an autonomous album run scores.
 - **FR-008**: `studio album check` MUST report the links in a `links` section beside `palette` and `order`
@@ -122,7 +131,7 @@ albums with the link measurement present, and compared with the results without 
 
 ### Key Entities
 
-- **Figure**: five consecutive pitch intervals taken from one melodic line of one song.
+- **Figure**: MG-1234's six-note unit of one voice line, four steps of interval and timing class.
 - **Album links report**: status, declared link count, undeclared link count, linked pairs, example figures, songs
   not measured.
 
@@ -136,13 +145,13 @@ albums with the link measurement present, and compared with the results without 
 - **SC-003**: A declared figure is never counted as undeclared (0 double counts on the declared-motif fixture).
 - **SC-004**: For every fixture album, the album check outcome and its palette, signature and order results are
   identical with and without the link measurement.
-- **SC-005**: The counts are exact for any album the album store accepts (no sampling or per-pair cap); only the
-  example list is capped at 8.
+- **SC-005**: The undeclared count is exact for any album the album store accepts; the listed figures are capped at 8,
+  and the pairs are complete whenever 100 or fewer figures are shared (otherwise flagged incomplete).
 
 ## Assumptions
 
-- The figure length of six notes (five intervals) follows the MG-743 interval representation the MG-695 duplication
-  screen uses (n 6), so "figure" means the same span across the album checks.
+- The figure definition and the hold-out rule are MG-1234's (lead decision 2026-12-12 17:58), so `studio album links`
+  and `studio album check` count the same undeclared links.
 - "Signature results" are the MG-695 harmonic-signature results; `studio album check` today shows the order and
   palette results, so the links go beside those, and the signature is reported where MG-695 reports it.
 - The tests in this lane are written and compiled but not run, by the owner's 2026-12-12 direction; they are reported
@@ -153,6 +162,7 @@ albums with the link measurement present, and compared with the results without 
 
 ## Dependencies
 
-- MG-695 album checks (motif search lines, declared motif forms) in `src/composer/album_metrics.cpp`.
+- MG-1234 album link measurement (`include/midigenesis/analysis/album_links.h`), called, not changed.
+- MG-630 motif recurrence (`findMotif`) in `src/composer/album_metrics.cpp` for the declared count.
 - CLI lane: add the `links` section to `cmdAlbumCheck` and its catalog output schema, and the CLI test.
 - Test-audit and dispositions rows for the new core test are regenerated by the lead.

@@ -1,5 +1,13 @@
 # Research: Undeclared cross-track links in the album check
 
+## R0 (amendment 2026-12-12). One measure
+
+- Decision: figures, hold-out and link count come from MG-1234 (`mg::analysis::albumLinks`); R1-R3 below are kept as
+  the history of the first version and are superseded where they differ.
+- Rationale: lead decision of 17:58; two link counts for one album would disagree (interval-only against interval and
+  timing class) and confuse readers.
+- Alternatives: keep the interval-only figures (rejected by the lead); move MG-1234 into composer (outside the lane).
+
 ## R1. Which notes are searched
 
 - Decision: the MG-695/MG-630 search lines (`searchLines`): one line per non-drum track, the highest note at each

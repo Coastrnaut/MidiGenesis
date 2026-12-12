@@ -6,10 +6,10 @@
 
 ## Summary
 
-Add an album link measurement to the MG-695/MG-630 album code in `src/composer/album_metrics.cpp`: six-note figures
-(five intervals) of the same melodic search lines the motif search reads, collected per produced song, compared by
-intervals, split into declared (contained in or containing a form of a declared bible motif) and undeclared, and
-counted as links when found in two or more songs. The result (`AlbumLinks`) and its JSON (`albumLinksToJson`) are
+Amended 2026-12-12 (lead decision 17:58): `album::albumLinks` in `src/composer/album_metrics.cpp` calls the MG-1234
+measurement (`mg::analysis::albumLinks`, one draw: only its figures, link count and places are read) on the album's
+produced songs with the bible motifs as declared motifs, and adds the undeclared figures with their songs, the linked
+song pairs and the MG-630 declared-motif recurrence count. The result (`AlbumLinks`) and its JSON (`albumLinksToJson`) are
 new; nothing existing changes. The `studio album check` wiring (a `links` section beside `palette` and `order`), its
 catalog schema and the CLI test are requested from the CLI lane. One core test is written and compiled, not run.
 
@@ -17,7 +17,7 @@ catalog schema and the CLI test are requested from the CLI lane. One core test i
 
 **Language/Version**: C++20 (the project toolchains: MSVC of record, AppleClang and GCC/Clang for the platform builds)
 
-**Primary Dependencies**: `mg_core` only (album types, MGL motif resolution, `Json`); no Qt, no network
+**Primary Dependencies**: `mg_core` only (album types, MGL motif resolution, MG-1234 `analysis::albumLinks`, `Json`); no Qt, no network
 
 **Storage**: N/A (reads the album and its song versions given by the caller)
 
@@ -28,7 +28,7 @@ in `tests/composer.cmake`; written and compiled, not run (owner 2026-12-12)
 
 **Project Type**: library function in the Qt-free core
 
-**Performance Goals**: one pass over each search line plus a sorted figure table: O(total notes x log)
+**Performance Goals**: MG-1234 with one chance draw (two passes over the voice lines) plus the MG-630 motif search
 
 **Constraints**: deterministic output bytes; existing outputs (MG-695 checks, MG-630 metrics, autonomous album items)
 byte-identical; exact counts (SC-005)
@@ -74,8 +74,8 @@ tests/album/checks/album_links_check.cpp       core test (constructed albums, pl
 tests/composer.cmake                           registers core.album_links_undeclared
 ```
 
-**Structure Decision**: extend the existing album metrics unit; it already owns the search lines and the declared
-motif forms (`formsOf`), so the figure rules share one definition with the MG-695 motif search.
+**Structure Decision**: extend the existing album metrics unit, which owns the declared-motif recurrence, and take the
+figures from MG-1234 so `studio album links` and `studio album check` agree.
 
 ## Requests to other lanes
 
