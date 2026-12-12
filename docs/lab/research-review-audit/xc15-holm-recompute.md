@@ -1,5 +1,8 @@
 # XC-15: independent Holm recompute for the 17 registered contrasts
 
+**Note (2026-12-12):** the arithmetic below stands. Its premise that E04 carries no evidence was wrong and is withdrawn by rulings
+§184, so the rows with E04 at p = 1 are a sensitivity check that the paper does not print.
+
 Date: 2026-12-12 (~14:10 EST). Author: research analyst. Status: recomputed by research; waiting for the frozen claim
 table (XC-12). The frozen tool's output was not looked for or read. All values are exploratory.
 

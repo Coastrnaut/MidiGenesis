@@ -382,7 +382,7 @@ only validated against a harmony's last two chords. In the pinned build the writ
 of the 53 lexer keywords. So there was no single written grammar of the accepted language. A validator checks
 semantics, and the compiler takes a seed. A decompiler turns a project back into MGL. Material the plan cannot carry
 is written as explicit notes, and the decompiler reports it. Same-pitch overlapping notes are dropped with a counted
-warning (manuscript Section 5.5). The repository has 78 MGL-named tests.
+warning (manuscript Section 5.5). The repository registers 78 MGL-named tests (not re-run here).
 
 The layer exists to give the generator explicit, checkable targets and to expose malformed model output to a
 validator (Lu et al. 2023; Yuan et al. 2024). The comparisons with direct LLM note writing are three preprints, and
@@ -478,7 +478,7 @@ that names an older base revision is refused (`ws.service.stale`). A commit that
 `change.commit` supplies a whole replacement score. No operation names a track or note by reference. Section locks
 guarded only section metadata at commit. So a whole-score edit to a locked section's notes passed. X4 did not test
 section locks. The workspace also has a request journal, periodic checkpoints, startup recovery and archives meant to
-be portable (transfer tested on one machine; Section 3.4). These are covered by at least 18 tests in the repository (13
+be portable (transfer tested on one machine; Section 3.4). These are covered by at least 18 tests registered in the repository (13
 recovery, archive and crash tests and 5 journal and checkpoint tests), but not by experiments in this paper. The design reasons come, by analogy, from transaction, recovery and
 groupware work, where these mechanisms are standard. Commit-time validation detects proposals invalidated by
 intervening commits, but only at the granularity of what is checked (Kung and Robinson 1981; Berenson et al. 1995).
@@ -1470,7 +1470,7 @@ without a result; not billed spend); the P1a Claude arm added 1.21 USD.
 
 The RC1 runs ended on 2026-12-12 at about 13:20 EST, by the owner's declaration, with nothing in flight (deviation
 item 66). This section holds the detail behind manuscript Section 6.2. All results are exploratory. Every number in
-Section 7.1 comes from the entry's `result.json` in the private results repository, under `rc1/offline/<folder>/`.
+Section 7.1 comes from the entry's `result.json` in the private results repository, at commit 2dcf0545b, under `rc1/offline/<folder>/`.
 The Holm-adjusted values wait for the frozen claim table (XC-12). No reproduction step has run: not step W on
 Windows, not the Linux leg and not the macOS leg.
 
@@ -1479,8 +1479,8 @@ Windows, not the Linux leg and not the macOS leg.
 Planned 42 entries: 39 attempted, 3 never started (E26, E43, E63). Of the 39, 35 completed with a valid outcome and
 4 failed (E15, E32, E44, E52). So 25 entries have a result, 10 are not estimable and 7 are not run. Of the 25, 18
 met their registered criterion or, where none was set, completed; 3 gave a null result (E03, E10, E17); and 4 went
-against their criterion (E41, E49, E59, E64). E04 is one of the 18 by construction only and carries no evidence
-(rulings §176). "Weight" is the registered kind of entry. A raw p is one-sided, exploratory and unadjusted. A dash
+against their criterion (E41, E49, E59, E64). Most of the 18 are narrow; the result
+column gives the limit (validity review, `research-review-audit/support-validity-review.md`; rulings §184). "Weight" is the registered kind of entry. A raw p is one-sided, exploratory and unadjusted. A dash
 under "MDE" means that the entry has no test. A dash under "Items" means that no deviation item names the entry. The
 hash column gives the first 16 digits.
 
@@ -1489,16 +1489,16 @@ hash column gives the first 16 digits.
 | Entry | Weight | Status | Result | Units | MDE | Items | Folder | result.json sha256 |
 |---|---|---|---|---|---|---|---|---|
 | E01 | check | result | 150 of 150 files identical between builds; repeats 150 of 150; fast floating point 66 of 150 | 150 cases | - | - | E01-r2 | `f8bf2dcb0255038e` |
-| E02 | contrast | result | median shift 0.5 [0.25, 0.5]; raw p 0.000061; strata S1 and S2 not estimable | 24 briefs (10 zero) | d 0.55 | 23, 42 | E02-r2 | `d4d0cc18dafe85f0` |
+| E02 | contrast | result | median shift 0.5 [0.25, 0.5]; raw p 0.000061; the flat plan can only score 0, and 14 of 24 full plans score above it; fixture plans; strata S1 and S2 not estimable | 24 briefs (10 zero) | d 0.55 | 23, 42 | E02-r2 | `d4d0cc18dafe85f0` |
 | E03 | contrast | result | smallest median rank correlation 0.993 [0.990, 0.997]; raw p 0.00057; 60 dead zones in swing | 24 songs per parameter | d 0.73 | - | E03-r2 | `4f333cf11a0262d0` |
-| E04 | contrast | result, no evidence | every case found by construction; no recall stated; regenerated negative source not estimable | 24 songs, 670 of 672 plantings | none useful (no variance) | 23, 26, 28, 42 | E04-r2 | `18f0dcdb180cf17f` |
-| E05 | contrast | result | 0 of 600 invalid plans passed [0, 0.0064]; raw p 4.3e-14 | 600 items | 0.021 | - | E05-r2 | `61441394992f6e9d` |
-| E06 | contrast | result | 0 of 300 allowed edits refused [0, 0.0126]; raw p 1.9e-14 | 300 edits | 0.040 | - | E06-r2 | `75b535a55acf5d55` |
-| E07 | check | result | 68,580 of 68,580 notes exact; recorded-plan part not estimable | 50 items | - | 23, 26, 42 | E07-r2 | `aba1807f0df829a9` |
-| E08 | contrast | result | 0 of 1,000 histories lost a revision [0, 0.0038]; raw p 0.000043 | 1,000 kills | 0.0069 | - | E08-r2 | `951d8eaa38735ab8` |
-| E09 | check | result | ICC(1) 0.996 [0.989, 0.999] | 24 briefs x 20 seeds | - | - | E09-r2 | `ab4f9dbbccdc314e` |
+| E04 | contrast | result | motif-finder recall 670 of 670, with refusals as misses 0.997 [0.990, 1.0]; false positives 102 of 166 unrelated songs, 0.61 [0.54, 0.69], and 146 of 168 engine-made songs, 0.87 [0.81, 0.91]; ROC AUC 0.81 [0.74, 0.87]; raw p written as 0.0 (limit value). Development detector: 0 of 96 inner-voice plantings. Originality screen: 670 of 670 by construction. Regenerated negative source not estimable | 24 songs, 670 of 672 plantings | none useful (no variance) | 23, 26, 28, 42 | E04-r2 | `18f0dcdb180cf17f` |
+| E05 | contrast | result | 0 of 600 invalid plans passed [0, 0.0064]; raw p 4.3e-14; 12 named single-edit classes, 471 distinct texts; 33 refusals were internal errors | 600 items | 0.021 | - | E05-r2 | `61441394992f6e9d` |
+| E06 | contrast | result | 0 of 300 allowed edits refused [0, 0.0126]; raw p 1.9e-14; one-note edits beside a region lock only | 300 edits | 0.040 | - | E06-r2 | `75b535a55acf5d55` |
+| E07 | check | result | 68,580 of 68,580 notes exact after re-import and re-export; first export not compared with the composition; recorded-plan part not estimable | 50 items | - | 23, 26, 42 | E07-r2 | `aba1807f0df829a9` |
+| E08 | contrast | result | 0 of 1,000 histories lost a revision [0, 0.0038]; raw p 0.000043; 595 histories had a process killed, 0 of 595 lost [0, 0.0064], p 0.0025 on those (not registered) | 1,000 histories, 595 kills | 0.0069 | - | E08-r2 | `951d8eaa38735ab8` |
+| E09 | check | result | ICC(1) 0.996 [0.989, 0.999]; fixed plans, only the generated parts vary | 24 briefs x 20 seeds | - | - | E09-r2 | `ab4f9dbbccdc314e` |
 | E10 | contrast | result | shift 0.0 [0.0, 0.0]; raw p 0.125; guard not computed | 24 songs (3 non-zero) | d 1.56 | - | E10-r2 | `33671abc9de1500c` |
-| E11 | census | result | pass rate 0.75 for each of 4 rankers; 0 pools differ, by construction | 48 pools | - | - | E11-r2 | `28c842d98b03c7a0` |
+| E11 | census | result | pass rate 0.75 for each of 4 rankers; 0 pools differ, by construction (one pass value per pool) | 48 pools | - | - | E11-r2 | `28c842d98b03c7a0` |
 | E13 | census | not estimable | 14 recorded source files missing | 0 | - | 23, 25, 26, 42 | E13-r2 | `c9aa16df770caf31` |
 | E14 | check | not estimable | 21 of 21 cells not observed: no such setting in the build | 0 of 21 cells | - | - | E14-r2 | `b31bd475f895c990` |
 | E15 | check | not run | evidence bundle too large to write; every step had completed | 0 | - | 26, 65, 69 | E15-r3, E15-r4 | - |
@@ -1510,16 +1510,16 @@ hash column gives the first 16 digits.
 | E34 | by construction | result | 240 of 240 planted cases contained; 240 harmless twins completed per arm | 240 cases | - | - | E34-r2 | `fbe9ecd8ff1a5674` |
 | E35 | by construction | not estimable | one tool not tested on the in-app path; 0 false accepts in the 96 cells tested | 96 cells | - | - | E35-r2 | `c100dc4e74c828a1` |
 | E36 | by construction | result | 0 violations | 131 distinct cases | - | - | E36-r2 | `a657f59e1c0ff07f` |
-| E39 | census | result | same-sign share: E02 1.0, E47 1.0, E50 0.667; E10 and E17 no label | 5 of 17 contrasts | - | 52, 54 | E39-r3 | `7a340354e20857c6` |
+| E39 | census | result | same-sign share: E02 1.0, E47 1.0, E50 0.667; E10 and E17 no label; E02 has no negative difference, so its 1.0 was certain | 5 of 17 contrasts | - | 52, 54 | E39-r3 | `7a340354e20857c6` |
 | E41 | check | result | 817 of 898 relation pairs hold (0.910); 8 violated; 73 unchecked | 1,000 cases per relation and class | - | - | E41-r2 | `bc006166b2b1f757` |
-| E42 | check | result | agreement 0.971 [0.929, 1.0]; metre 0.971, four other fields 1.0 | 240 paraphrases, 24 clusters | - | - | E42-r2 | `045361f122ddbdc5` |
+| E42 | check | result | agreement 0.971 [0.929, 1.0]; metre 0.971, four other fields 1.0; agreement, not correct reading: 67 of 240 pairs match all stated targets | 240 paraphrases, 24 clusters | - | - | E42-r2 | `045361f122ddbdc5` |
 | E43 | contrast | not run | `holdout_sealed`; enters Holm with p = 1 | 0 | - | - | - | - |
 | E44 | census | not run | `analysis_error` at the 900 s limit after 491 recorded calls; rerun timed out | 0 | - | 23, 26, 42, 49 | E44-r2 | `765a83c4e16321f9` |
 | E46 | census | not estimable | void: benchmark stages failed, no slope | 0 | - | - | E46-r2 | `f565fd60c3244463` |
-| E47 | contrast | result | shift 0.102 [0.067, 0.144]; raw p 0.00014 | 24 songs (288 pairs) | 0.062 | 31 | E47-r2 | `d0b212c547337dee` |
-| E48 | check | result | 200 of 200 wrong statements caught, 0 of 200 correct ones flagged; second stage 709 statements over 24 items; stored part not run | 600 statements | - | 42 | E48-r2 | `cad3f5d3d5b46705` |
+| E47 | contrast | result | shift 0.102 [0.067, 0.144]; raw p 0.00014; planted place named in 213 of 283 pairs, and in 163 before the fault | 24 songs (288 pairs) | 0.062 | 31 | E47-r2 | `d0b212c547337dee` |
+| E48 | check | result | 200 of 200 wrong statements caught, 0 of 200 correct ones flagged; template sentences only; 377 of 709 statements by the rule-based critic (24 items) called contradicted, cause not known; stored part not run | 600 statements | - | 42 | E48-r2 | `cad3f5d3d5b46705` |
 | E49 | check | result | 0 crashes or timeouts; 4 grammar sentences rejected by the parser | 40,010 cases of 80,000 | - | 26 | E49-r2 | `2c84a74a8265192d` |
-| E50 | contrast | result | difference 0.036 [0.0, 0.107]; raw p 0.0416 | 83 codes (10 unreachable), 1,308 items per arm | d 0.51 | 26 | E50-r2 | `80fcf3c559eaf3dc` |
+| E50 | contrast | result; criterion and falsifier both met | difference 0.036 [0.0, 0.107]; raw p 0.0416; 3 of 83 codes changed, each from 0 to 1.0; fix over hint 0.013 [0.0, 0.063], p 0.15 | 83 codes (10 unreachable), 1,308 items per arm | d 0.51 | 26 | E50-r2 | `80fcf3c559eaf3dc` |
 | E51 | check | not estimable | the weak control passed on all 9 rules | 4,335 observed | - | 26 | E51-r2 | `11c76f3a2759d7da` |
 | E52 | contrast | not run | `method_not_validated`: 10 clusters, minimum 12; enters Holm with p = 1 | 0 | - | 67 | E52-r2 | `94e056d3e4c43527` |
 | E56 | reanalysis | not estimable | 14 recorded source files missing | 0 | - | 22, 23, 25, 26, 42 | E56-r2 | `33b6fbf4a13e2ca7` |
@@ -1529,7 +1529,7 @@ hash column gives the first 16 digits.
 | E60 | by construction | result | 40 of 40 stale edits refused; 40 of 40 controls accepted | 120 cases | - | - | E60-r2 | `b06b736adadfe913` |
 | E63 | contrast | not run | `holdout_sealed`; enters Holm with p = 1 | 0 | - | - | - | - |
 | E64 | check | result | 39 metrics moved under the null control; 29 listed apart as format loss | 24 songs, 240 cells | - | - | E64-r2 | `3d1f30a512d06352` |
-| E65 | check | result | 0 silent fallbacks | 1,344 cells | - | - | E65-r2 | `f189a448b9bf3513` |
+| E65 | check | result | 0 silent fallbacks, as reported by the program; adherence passed in 87 of 1,368 cells, in five of 57 presets | 1,344 cells | - | - | E65-r2 | `f189a448b9bf3513` |
 
 *E41, relations that failed.* Under velocity scaling: `rhythm.accent_alignment`, `rhythm.metric_accent_alignment`,
 `expression.dynamic_arc_fit`, `groove.accent_agreement`, `expressive.velocity_contour_correlation` and
@@ -1562,7 +1562,7 @@ E07, E11, E34, E36, E41, E48, E49, E60, E64, E65) carry the runner outcome "self
 an interval on plain counts; research ruled that their results stand (rulings §173).
 
 Full hashes, manifests, dates and paid-line detail are in `paper/experiments.md` Sections 5.3, 6.3 and 6.5. Rulings
-are in `research-review-audit/rulings-2026-12-10.md` at 1dffba101 (branch `research/paper`).
+are in `research-review-audit/rulings-2026-12-10.md` at e83e73771 (branch `research/paper`).
 
 ### 7.2 Historical grades under v2/decision-rules.md
 
@@ -1629,7 +1629,7 @@ reason state change; historical grade (G-1, G-2).
 
 **Status of this fill: recomputed by research; waiting for the frozen claim table (XC-12).** The Holm values, claim-table
 statuses and grades below were worked out by research from the 15 result files and the frozen rules, without the R6-242
-family table, which does not exist yet. Inputs, file hashes, the sorted list and the sensitivity check are in
+family table, which does not exist yet. Inputs, file hashes, and the sorted list are in
 `docs/lab/research-review-audit/xc15-holm-recompute.md`. Every raw p below is a raw p (exploratory, unadjusted). Every
 family value is a Holm-adjusted p (family as named, m as named, exploratory). Every m = 17 value is a Holm-adjusted p
 (m = 17, exploratory) and is used only in the count of rule RL-1. Alpha is 0.05.
@@ -1640,10 +1640,10 @@ family value is a Holm-adjusted p (family as named, m as named, exploratory). Ev
 |---|---|---|---|---|---|---|---|
 | E02 | `support` | 6.10351563e-05 | C02-R1, 1 | 6.10351563e-05 | holds | 7.93457031e-04 | newly backed |
 | E03 | `null` | 5.73277473e-04 (largest of five) | C16-R1, 1 | 5.73277473e-04 | p and rho parts hold; outcome is `null` because 60 swing dead zones remain (note 1) | 6.30605221e-03 | measured: null |
-| E04 | `support` (note 2) | 0.0 (limit p, zero variance) | C15-R2, 1 | 0.0 | holds, by construction | 0.0 | newly backed as registered; carries no evidence (note 2) |
+| E04 | `support` (note 2) | 0.0 (limit p, zero variance) | C15-R2, 1 | 0.0 | holds | 0.0 | newly backed (note 2) |
 | E05 | `support` | 4.30688399e-14 | C05-R2, 1 | 4.30688399e-14 | holds | 6.46032598e-13 | newly backed |
 | E06 | `support` | 1.87392770e-14 | C07-R3, 1 | 1.87392770e-14 | holds | 2.99828433e-13 | newly backed |
-| E08 | `support`, with 0 losses in 1,000 stops (note 3) | 4.31712474e-05 | C09-R1, 1 | 4.31712474e-05 | holds | 6.04397464e-04 | newly backed |
+| E08 | `support`, with 0 losses in 1,000 histories, 595 of them killed (note 3) | 4.31712474e-05 | C09-R1, 1 | 4.31712474e-05 | holds | 6.04397464e-04 | newly backed |
 | E10 | `null` | 0.125 | C13-R3, 1 | 0.125 | does not hold | 1 | measured: null |
 | E17 | `null` | 1.0 | C17-R3, 1 | 1 | does not hold | 1 | measured: null |
 | E29 | `not_estimable` | p = 1 by rule O-5 | C06-R1, 1 | 1 | not evaluated | 1 | reported with its reason |
@@ -1651,7 +1651,7 @@ family value is a Holm-adjusted p (family as named, m as named, exploratory). Ev
 | E32 | `not_run` | no p; p = 1 by rule O-6 | C18-R4, 1 | 1 | not evaluated | 1 | reported with its reason |
 | E43 | `not_run` | no p; p = 1 by rule O-6 | C13-R1, 2 | 1 | not evaluated | 1 | reported with its reason |
 | E47 | `support` | 1.39057636e-04 | C04-R3, 1 | 1.39057636e-04 | holds | 1.66869164e-03 | newly backed |
-| E50 | `support` | 0.0416206521 | C05-R3, 1 | 0.0416206521 | holds | 0.416206521 (above alpha) | newly backed |
+| E50 | `support` | 0.0416206521 | C05-R3, 1 | 0.0416206521 | holds; the frozen falsifier is met too (note 4) | 0.416206521 (above alpha) | newly backed as registered, narrow reading only (note 4) |
 | E52 | `not_run` | no p; p = 1 by rule O-6 | C01-R4, 1 | 1 | not evaluated | 1 | reported with its reason |
 | E59 | `contrary` | 1.0 (largest of three) | C13-R1, 2 | 1 | does not hold | 1 | measured: contrary |
 | E63 | `not_run` | no p; p = 1 by rule O-6 | C01-R3, 1 | 1 | not evaluated | 1 | reported with its reason |
@@ -1672,10 +1672,23 @@ Notes:
    frozen falsifier also fails the entry when any dead zone remains, and the result file records `null` for that reason.
    The recorded outcome decides here (rule O-3). If the XC-12 table evaluates the predicate text alone, it will show
    C16-R1 as newly backed, which would be a difference to settle.
-2. **E04.** Support under the registered rule; the recall is 1.0 by construction of the screen (RP-372, MG-3442), so it
-   carries no evidence. Its p stays in the family as recorded, and its paper consequence is withheld (rulings §176).
-3. **E08.** Loss count: 0 of 1,000 histories (observed). Loss rate against 0.01, one-sided exact binomial (exploratory
+2. **E04.** The registered primary is the motif finder, and its recall is a real measurement: a miss was possible.
+   It is always stated with the false-positive rates: recall 670 of 670 (0.997 [0.990, 1.0] with the 2 refused
+   plantings as misses), false positives 102 of 166 unrelated songs (0.61 [0.54, 0.69]) and 146 of 168 engine-made
+   songs (0.87 [0.81, 0.91]). The p of 0.0 is the limit value for 24 equal song means, not an exact probability. C15
+   may not say that the finder tells planted recurrence from chance. Only the originality screen, a secondary
+   detector, has a recall fixed by construction (RP-372, MG-3442; rulings §184).
+3. **E08.** Loss count: 0 of 1,000 histories, of which 595 had a process killed (observed); on those 595 alone the p is
+   0.0025, not registered, and the decision holds. Loss rate against 0.01, one-sided exact binomial (exploratory
    association): the raw p and family value are in the table.
+4. **E50.** The support predicate and the frozen falsifier are both met: the 95% interval [0.0, 0.107] includes 0,
+   and fix over hint is not distinguished (0.013 [0.0, 0.063], raw p 0.15). The registration does not say which
+   governs, so the recorded outcome `support` stands (claim-table rule R5; rulings §181). Hints changed 3 of 83
+   codes, each from 0 to 1.0: `mgl.arr.unknown_instrument`, `mgl.sem.unknown_engine` and
+   `mgl.sem.unknown_reference`. The measure is "no error remains", narrower than the registered success. C05-R3 may
+   say only that, for a mechanical repairer, a hint naming the nearest valid name repaired these three kinds of
+   unknown-name error that the location alone did not. It is not general evidence that hints or fixes help, for C05
+   or for C06.
 
 **Table 7.2b. Grade inputs, rule and historical grade.** No entry used its fallback method (M-1 does not apply). For every
 row the M-3 input is "not available (E26 not run)", so rule O-1 gives "holds" and adds no link. The E39 column is the
@@ -1699,24 +1712,17 @@ merged regrade worksheet below.
 | E47 | C04-R3 | robust (share 1.0) | not available (E26 not run) | O-1, then M-3: holds | none | B → B | C04: B → B |
 | E50 | C05-R3 | mixed (share 0.667) | not available (E26 not run) | O-1, then M-3: holds; W-2 from check E49 (`contrary`): weakens | conceded flag set by E49, not by E50 | A → B | C05: B → B |
 | E52 | C01-R4 | no label (not run) | not available (E26 not run) | O-6: holds | none | A → A | C01: B → B |
-| E59 | C13-R1 | no label (not representable) | not available (E26 not run) | O-4, C-2: falls; W-2 from checks E41 and E64 (`contrary`) | fallen flag set; one direct contrary link | B → C if the frozen narrowing is applied, D until it is | C13: B → C or D, same condition |
+| E59 | C13-R1 | no label (not representable) | not available (E26 not run) | O-4, C-2: falls; W-2 from checks E41 and E64 (`contrary`) | fallen flag set; one direct contrary link | B → C (the frozen narrowing is applied) | C13: B → C |
 | E63 | C01-R3 | no label (holdout sealed) | not available (E26 not run) | O-6: holds | none | B → B | C01: B → B |
 
 The narrowing that decides E59's row is frozen: the composite is removed from quality wording in the paper, and for the
-E41 check C13-R1 is narrowed to the components that hold. The final pass of the manuscript (XC-20) must confirm both
-before the grade C is used. No grade rises in this record.
+E41 check C13-R1 is narrowed to the components that hold. The manuscript carries both (Section 6.2, Slot E, and Sections
+7.2 and 9), so the grade is C under rule O-4, not D, and claim C13 follows it (rulings §183). No grade rises in this record.
 
 **Count under rule RL-1 (m = 17).** Seven of the 17 members have a Holm-adjusted p (m = 17, exploratory) below 0.05: E02,
 E03, E04, E05, E06, E08 and E47. E03's outcome is `null`, so six reasons count as newly backed: C02-R1, C04-R3, C05-R2,
-C07-R3, C09-R1 and C15-R2. Six is exactly the frozen threshold, so as registered the threshold was met in this
-exploratory run. One of the six is C15-R2, which rests on E04 and carries no evidence (note 2). The threshold statement
-must therefore never be printed without that sentence.
-
-**Sensitivity check (not the registered result).** With E04 entered at p = 1 instead of 0.0, no other member's decision
-at alpha changes, in its own family or across the 17. The m = 17 values of E02, E03, E05, E06, E08, E47 and E50 do change
-(each rises by one multiplier step), and the count of newly backed reasons falls from six to five, below the threshold.
-Rulings §176 says the other members do not depend on E04. That holds for the family values, because C15-R2 has one
-member, and for every decision. It is wrong for the m = 17 values and for the threshold.
+C07-R3, C09-R1 and C15-R2. That meets the frozen threshold of six exactly. The results are exploratory, the count has no
+margin, and most of the six are narrow (rulings §184). The threshold statement is never printed without that sentence.
 
 Later exploratory studies and the production and cost lanes (P1, P2, P3, P5) are described in manuscript Section 6.4;
 none is an RC1 entry, none is pooled with RC1, and none enters a grade here. P2 (protocol O's arms on new briefs) is
@@ -2061,7 +2067,7 @@ paper:
 - **Spend and resend bounds** (agents, systems). By construction the layer bounds the request count and declared
   output; the money bound is an estimate, and resend below the application layer is untested (manuscript Section 3.4).
 - **Editability and export losses** (HCI). "Editable" became "standard-format"; no export was opened in a DAW or
-  notation editor, and MusicXML export losses are listed (manuscript Section 3.8).
+  notation editor for this study, and MusicXML export losses are listed (manuscript Section 3.8).
 - **Disclosure through tools** (ethics). Tool-using role tasks sent note content (manuscript Section 3.4; Section 3.3
   of this report).
 - **Memorised melodies, cultural scope, AI involvement, effects on musicians** (ethics). Model-written motifs reach
@@ -2678,7 +2684,7 @@ Status words as defined above. File:line points at the entry function or the gua
 | C01 | MGL validate and deterministic compile with seed | `src/mgl/semantic.cpp:403` `validateSemantics`; `src/mgl/compiler.cpp:154` `compile` | **observed**, tested | `mgl validate` on `ep-pilot/01_ignition.mgl`: ok, 0 warnings; two compiles at seed 1 gave byte-identical MIDI (sha256 `670d1f01…`). Tests `cli.mgl_compile_deterministic_midi`, `cli.mgl_compile_deterministic_project`, `test_mgl_compiler` |
 | C01 | Direct LLM note output (comparison arm) | `src/orchestration/full_song_workflow.cpp:287` (8-bar windows, `mg.role.result/1` notes) | observed in logs (MG-375) | The only existing "direct notes" path; LLM writes notes per window, not MGL |
 | C01/C03 | Real-model benchmark arms (direct MGL, MGL + tools) | `src/evolution/comparative_benchmark.cpp:501` `generateRealArm` | observed in logs (MG-286), tested with mocks (`test_comparative_real_arms`) | Exploratory subset only |
-| C02 | Hierarchical plan (sections, arrangement, themes, patches) | `src/mgl/arrangement.cpp`, `src/mgl/timeline.cpp`, `src/mgl/patch.cpp:95` | implemented, tested (78 `mgl`-named CTests) | 16 constructs are "recorded" only (e.g. ENERGY..TO, VARIATION, DEVELOPMENT, VOICING, CADENCE goals) and do not change notes |
+| C02 | Hierarchical plan (sections, arrangement, themes, patches) | `src/mgl/arrangement.cpp`, `src/mgl/timeline.cpp`, `src/mgl/patch.cpp:95` | implemented, tested (78 registered `mgl`-named CTests) | 16 constructs are "recorded" only (e.g. ENERGY..TO, VARIATION, DEVELOPMENT, VOICING, CADENCE goals) and do not change notes |
 | C03 | Procedural engines | `src/generators/` (42 files) | **observed** (292 strategies) | Lab sweep: 5 of 7 lead engines ignore the chord under each note (docs/lab/params) |
 | C04 | 20 role profiles; coordinator | `src/orchestration/role.cpp:92..` ; `src/orchestration/coordinator.cpp:29-36` | implemented, tested | The coordinator's runnable list has 9 roles; melody, bass, rhythm, percussion, orchestrator, counterpoint, expression, form and genre specialists never run in the AI song flow |
 | C05 | Curated per-role tools (<=20, read/analyze/propose) and tool loop | `src/orchestration/role_tools.cpp`; `src/ai/toolloop.cpp:27` `runToolLoop`; `src/mcp/tool_registry.cpp:263` | **observed** in logs, tested (`core.role_tools`, `core.role_tool_loop_resume`, `test_mcp_role_tools`) | Tool use depends on settings: Claude effort low made 0 tool calls; effort medium made 520 |

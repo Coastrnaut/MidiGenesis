@@ -13,7 +13,7 @@ Research lead on each report: verify, merge into research/paper (not clb2/clb3),
 Waiting on the lead: closeout/records into main, then XC-12 and the XC-13 offline steps; gate for clean/research-b1 and
 clean/research-c1. Then push 19623c931 as clean/research-b2, batch 3 after that (at most 2 open).
 Validity review of the other supports: research/xc-valid, worktree xc-valid (id in ROSTER.md).
-Ruling §178 corrects §176. Draft owner packet: xc28-owner-disposition-packet.md.
+Ruling §184 withdraws §176 and the E04 part of §178: E04 does carry evidence (count six, no margin). Draft owner packet: xc28-owner-disposition-packet.md.
 Added ~14:20 EST (ids in ROSTER.md): research/xc-counts (RP-686, 688, 764), research/xc-wording (patch list only, applied
 after xc-ms merges) and research/xc-litlint (register lint). The RP-031 report is rp031-report-v2.md (rulings §180).
 Batch 3 is finished on local branch research/clean-b3 (clb3), stacked on b2; push it as clean/research-b3 after b2 merges.

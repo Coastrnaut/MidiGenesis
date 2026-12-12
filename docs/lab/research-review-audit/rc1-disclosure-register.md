@@ -1471,6 +1471,10 @@ None of these lines is an RC1 entry or evidence of record. Each is labelled expl
       (commentary, critique or proposal) was silently discarded and the role fell back to its offline behaviour; the
       notes, compiled from the plan, were not replaced." Note-level metrics are unaffected; role and critique
       measures stay limited.
+    - **Update 2026-12-12 (rulings §186, xc13-role-truncation.md):** counted for RP-031 arms C and C2, R-3, R-4 and R-6.
+      Disclosure line: "In 128 of the 146 songs at least one role answer was cut at the token limit and discarded without
+      notice. These answers are comments and change no notes. All note edits after the plan come from offline rules, not
+      from the model." This replaces the earlier lines for these lanes.
 
 57. **E44 not_run of record; owner-approved analysis-only rerun.**
     - **What happened:** E44 (an RC1 offline census entry, filed here in sequence) ended with runner exit 7, not_run,
