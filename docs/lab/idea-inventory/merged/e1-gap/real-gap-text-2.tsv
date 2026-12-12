@@ -1,0 +1,70 @@
+path	git_blob	bytes	physical_lines	treatment	claude_status	covered_lines
+docs/lab/research-review-audit/rev08-toulmin.json	4483254928747c48dfc9badad937d5cd25716a86	469184	6910	source	partial	6909/6910
+docs/lab/engineering/rounds/round3/ux/inventory.json	afd256556b4541845f47771c0256353977c76e9a	186733	6391	source	none	0/6391
+docs/lab/macos.md	39ce2ee57727f8a2d07f09726b4841dacb290b0c	458191	3838	source	none	0/3838
+docs/lab/paper/evidence/literature/C10.json	7f2147e2d625554122e126807b3a2bf6127acaa2	278419	2390	source	none	0/2390
+docs/lab/engineering/rounds/round8/planning/census/targets.csv	a7ad7470a76543b9485a3c516a35bf0eaee777bc	199585	2178	source	no-credit:no	0/2178
+docs/lab/paper/evidence/literature/C07.json	97b7f8d181103b8aeb83cc0a96311996c73930d3	233222	2006	source	none	0/2006
+docs/lab/paper/evidence/literature/C11.json	a55711db836cafa818312c9637e8e59df10fcb67	231333	1774	source	none	0/1774
+docs/lab/paper/archive/review-wave2/fact-audit-D.json	66b314780c0d5485793163aa2c353a62e1cf0a49	55160	1473	source	no-credit:schema	1472/1473
+docs/lab/paper/archive/review-wave2/fact-audit-A.json	af35820df8faa60f2cea7353d1e8acc41c2300b7	45612	1348	source	no-credit:schema	1347/1348
+docs/lab/paper/archive/review-wave2/fact-audit-B.json	30bc213e2a298783d70f6e0c6f9274830731e41a	41215	1142	source	no-credit:schema	1141/1142
+docs/lab/mg621-sentence/reference_recurrence.json	0f28818e312fc4be4ac0205c665b1b042b3ee7b8	31072	978	source	no-credit:deferred:	977/978
+docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	d3722271aef40f82afd2fff12dce2f192cd3f5b4	276911	879	dialogue or inventory comparison	none	0/879
+docs/lab/paper/evidence/literature/review-C07-C08-C09-C20.json	46c540d14f54a39cfc9bd8fbcf0bd23a9f8fe2be	36446	661	source	partial	660/661
+docs/lab/paper/evidence/literature/review-C01-C02-C03-C17.json	e0faa604fa447956d4060f1df9f8fae81783ec62	33333	609	source	partial	608/609
+docs/lab/paper/evidence/literature/review-round3-C06.json	c5c4a3a32e4d208c282d21c8ef1ec84429357376	46252	572	source	partial	571/572
+docs/lab/paper/evidence/literature/review-round5-C02.json	d3efd2eddc5c85a3e688622ae73e961702cdec3d	34480	531	source	partial	530/531
+docs/lab/research-review-audit/agents-1210b/b56/verify_index_hashes.py	566f47877de7ce7e93602b53e8e0fc232e21d038	23288	509	source	none	0/509
+docs/lab/paper/evidence/literature/review-round3-C12.json	175e64148a4163949586a188872b613e8e0a50d2	41871	485	source	partial	484/485
+docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv	2d0ee6ddec5bc2fe379554c7b0e44d5d163fbfbb	202000	479	dialogue or inventory comparison	none	0/479
+docs/lab/paper/evidence/literature/review-round4-C20.json	e4a2edbbb774ca970541f0a72c77adeb299faf91	26896	470	source	partial	469/470
+docs/lab/paper/evidence/literature/review-rereview-C04-C05-C06-C10-C11-C12-C13-C14.json	09ed8c979ad98180c2e0c13a52ad668356318186	28471	468	source	partial	467/468
+docs/lab/paper/evidence/literature/review-round4-C06.json	67d6d976ce233e69cde666f6f6ab9ad16ed0ef7a	38639	460	source	partial	459/460
+docs/lab/paper/evidence/literature/review-rereview-C01-C02-C03-C17.json	a73dbd9ea9c9d83a3d2f368df5125fcaca1f8438	27133	424	source	partial	423/424
+docs/lab/paper/archive/review-wave1/agents.json	33638916cbc876945ee656647bb5a43a7eb35136	37022	409	source	no-credit:schema	408/409
+docs/lab/paper/evidence/literature/review-round5-C13.json	8d3355ac2bd8961185743094ecd2bcc2bba5cb0a	31317	393	source	partial	392/393
+docs/lab/paper/evidence/literature/review-round4-C13.json	b3cf15a88a6088d56a023a1806d05d47bc39be27	34514	382	source	partial	381/382
+docs/lab/paper/archive/review-wave1/hci.json	bd24a82e17dc49a36497accd143c47beada2f4b0	32425	379	source	no-credit:schema	378/379
+docs/lab/paper/evidence/literature/review-round5-C09.json	15747269ed8f04de1872eedfc91b5758e324fea3	28604	373	source	partial	372/373
+docs/lab/literature-llm-composition.md	c9f297015b152505bd16451170e2893c24bb3247	28424	367	source	none	0/367
+docs/lab/paper/evidence/literature/review-round3-C04.json	76b8b2c1ada445226748eaaf96142db32ef842a4	32407	360	source	partial	359/360
+docs/lab/paper/evidence/literature/review-round2-C07-C08-C09-C20.json	eae5bb636705338a81cee4e0c33093fce1435ae1	39621	344	source	partial	343/344
+docs/lab/paper/evidence/literature/review-round4-C03.json	432e52bf755037e23096ff231615eb96373c7c37	31045	341	source	partial	340/341
+docs/lab/paper/evidence/literature/review-round5-C12.json	c0bfb9a46aacc1eeb5468f12917d41790302b8d8	28657	313	source	partial	312/313
+docs/lab/paper/evidence/literature/review-round3-C11.json	55ccfc08206eed62874d3e7e362f55634e63826a	28361	308	source	partial	307/308
+docs/lab/paper/evidence/literature/review-round6-C04.json	31c14f1324663d7ff1e6c1eb31229ee94d2118cf	21228	305	source	partial	304/305
+docs/lab/paper/archive/review-wave1/stats.json	75f335d9ef5238424d4a1390b3070b8aa8571527	27804	303	source	no-credit:schema	302/303
+docs/lab/paper/evidence/literature/review-round5-C10.json	c3bd54243834d6d4cf4a09a8cd1338a9352beb90	26807	301	source	partial	300/301
+docs/lab/songwriter-guide.md	93358cad6dbd58fa662f450e3cc7481b2bd8c764	23471	284	source	none	0/284
+docs/lab/engineering/idea-inventory/parts/round6/missing.md	298c9aa51e2f0e83e5b9a6f9339728c8b94bca24	49038	275	dialogue or inventory comparison	none	0/275
+docs/lab/paper/evidence/literature/review-round4-C18.json	b7be7d5f4ef40265584e4aa6dfeaa3621c9e647c	26214	272	source	partial	271/272
+docs/lab/engineering/rounds/round8/planning/F35-python-inventory.tsv	b2994b9f2370420af1db99975a00a2aa96719865	98774	267	source	no-credit:no	0/267
+docs/lab/paper/evidence/literature/review-round3-C17.json	1845b7e89546c5756688c8f6e47462bcae5d69d8	29463	263	source	partial	262/263
+docs/lab/paper/evidence/literature/review-round5-C11.json	6ed272e642ea367d1330ad61566be94d772a5104	30935	259	source	none	0/259
+docs/lab/paper/evidence/literature/review-round3-C02.json	0c63cda118c6542d3eecba579fe8acb581c947ad	29620	255	source	partial	254/255
+docs/lab/research-review-audit/rev05-manuscript-edits.json	cea8460324efd185ff06adfb890f5c88babf8ede	15099	242	source	partial	241/242
+docs/lab/paper/evidence/literature/review-round3-C05.json	f77b0d4475600615563b8cc778193b5b11d2f3a0	24252	240	source	partial	239/240
+docs/lab/paper/evidence/literature/review-round6-C14.json	17612a31e5f06361ee2756c8915fa0f23878f350	22303	235	source	partial	234/235
+docs/lab/paper/evidence/literature/review-round5-C19.json	37f534400ecfa3c4d96dd639cefe413f4ee2e7a5	26649	230	source	none	0/230
+docs/lab/paper/evidence/literature/review-round4-C11.json	28eb283c1dc9c8b5a5697f38b9cb7215ade26304	21999	218	source	none	0/218
+docs/lab/paper/evidence/literature/review-round3-C16.json	fe3a8f41e114bb43a913649974d93a2ff0bc6e41	23987	194	source	partial	193/194
+docs/lab/paper/evidence/literature/review-round4-C19.json	3c23c231f0f570e36a310c775dc6e97a437b49c1	22728	179	source	none	0/179
+docs/lab/paper/evidence/literature/review-round3-C09.json	c649a90b52a50d1e1240dca112dc1e5584f9334a	19911	174	source	partial	173/174
+docs/lab/paper/evidence/literature/review-round3-C08.json	6191e76b9cc448c27b764f74c5c7d365d775f557	21440	132	source	none	0/132
+docs/lab/engineering/benchmarks/round2-comparative-tuning.md	e866ca7e8e7d4496651476743fb95549c1581a4e	8550	123	source	none	0/123
+docs/lab/mcp-trial.md	0d3d731efc3e937b0247732f9ca4a094f9895421	11096	115	source	none	0/115
+docs/lab/paper/evidence/literature/review-round3-C01.json	b60c2b7a33f77db36156a77b54588f8210f3afaa	19137	114	source	none	0/114
+docs/lab/reference/cli/parity-report.md	bc6f5a53a0c83e8f8a94ad3799412caec10fb81d	20547	97	source	none	0/97
+docs/lab/pipeline-map.md	cc2995228c52de772f37ce8d307e81aaadfabb73	4458	79	source	none	0/79
+docs/lab/promoted.json	d22d2138df165617a553ca10467775be4fa8f592	2667	79	source	none	0/79
+docs/lab/history-words/engineering-ratchet.tsv	6ddefce5651383a610374eca0c7ffa7a4f1429e6	1520	67	source	none	0/67
+docs/lab/research-review-audit/rev07-manuscript-edits.json	39da8cac15586034775e8841658dc16a16f005b3	2159	62	source	partial	61/62
+docs/lab/engineering-plan.md	b7510e16fbbe192e7c9393bf447cd241965c20eb	11644	56	source	none	0/56
+docs/lab/engineering/idea-inventory/parts/round7/coverage.tsv	5c8e49bd80f941c162cb0bc892a39c3b6918a2b6	7177	55	dialogue or inventory comparison	none	0/55
+docs/lab/paper/evidence/literature/review-round6-C13.json	6f71c6c1ac67794bc03ec53a8d4eb9d8f542c055	4316	55	source	partial	54/55
+docs/lab/engineering/release/quality-gate.md	e47e087af31fd744dd5f1b8d859ae931c8f6a081	6142	52	source	none	0/52
+docs/lab/engineering/idea-inventory/parts/round2-5/coverage.tsv	93643c4cdef4f025ea8cac3d175e401f695dcaec	5903	44	dialogue or inventory comparison	none	0/44
+docs/lab/engineering/idea-inventory/parts/round8a/coverage.tsv	833011f1f384170077ae861168bfa94277cb36b0	3753	26	dialogue or inventory comparison	none	0/26
+docs/lab/engineering/protocol/tuning/README.md	3d6ff477653b79594d088e176f91c19a4fe25c93	225	4	source	none	0/4
+docs/lab/clean.md	630b0d26a03d12b8502f8171b3007c0a9f7cd593	145	1	source	none	0/1
