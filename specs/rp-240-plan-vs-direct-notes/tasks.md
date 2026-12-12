@@ -48,3 +48,7 @@ MVP is US1 (OUT complete). Then design check, rules, status. One commit per 25 r
 ## Analyze remediation (2026-12-12)
 
 - I1: row 25 belongs to RP-334 (outcome owner Q-A). D1: T003/T004 split by child, one commit for rows 1-25.
+
+## Phase 8: Convergence
+
+- [ ] T010 Write the last commit sha into specs/rp-240-plan-vs-direct-notes/status.md per US4 (partial)
