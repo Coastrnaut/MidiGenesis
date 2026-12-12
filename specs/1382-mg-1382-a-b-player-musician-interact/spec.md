@@ -82,6 +82,9 @@ The musician looks up the four actions in the list of shortcuts and in the panel
 - The song has another version when the musician answers Yes: the acceptance is refused and the reason is shown.
 - The musician has edits that could not be saved: the acceptance is refused before the question and says so, because a new
   version on top of them could cost those edits.
+- The window or the panel is closed while the question is open: nothing changes and nothing more is shown.
+- Another song or branch is opened while the question is open: the acceptance is refused and the reason is shown.
+- The question is closed with Escape: that is the answer No.
 - The song is open for reading only: the accept action is unavailable and says why.
 - The question closes: the focus returns to where it was in the A/B panel, so the next shortcut works at once.
 - The focus is outside the A/B panel: the four shortcuts do nothing there, and the studio's own keys keep their meaning.

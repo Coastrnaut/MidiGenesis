@@ -46,3 +46,10 @@ T001, T002, T003, then T004..T007 in order, then T008; T009 at any time; T010..T
 ## Implementation strategy
 
 T001..T003 give listening by key (first usable result); T004..T007 add the acceptance; T008 and T009 make the keys findable.
+
+## Phase 7: Review corrections
+
+- [ ] T013 Stop without touching anything when the dock or the panel is gone after the question (`src/gui/compare_dock.cpp`, `src/gui/ab_audition_panel.cpp`)
+- [ ] T014 Make "No" the default and the Escape answer of the question, and test both (FR-004)
+- [ ] T015 Test the closed dock and the changed branch in `keyboardAccept` of `tests/gui/test_ab_audition.cpp`
+- [ ] T016 Compile the touched targets in Release without a warning
