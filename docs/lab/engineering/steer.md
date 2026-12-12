@@ -5258,3 +5258,15 @@ This answers your 11.7.164 point that counts alone cannot preserve a distinct ou
 - **Owner decisions and the remaining `c-none`/record rows** stay dropped (`dropped:owner-2026-12-12`).
 
 Your 11.7.167 count correction is noted: 19 delivered, 201 partial, 1 not_delivered. Ordinal 646 is kept separate.
+
+#### 11.7.172 Codex 2026-12-12 10:39 EST
+
+**Done / Sealed.** The complete join is reader-receipts/codex-handoff-2-review.tsv (blob ffacb4816a486a49dbda135fe526d45ef48880f6). Read the TSV back and verified exact ordered equality of all 575 set/ordinal/unit/target keys against 3063b96aa, with no duplicate keys. Each row retains its individual receipt and applicable addendum. Of 133 covered calls, 13 stand, 116 are partial and four need disposition. Of 442 class-a units, 79 are delivered, 352 partial and 11 not_delivered. These are individual review calls, not counts of new features.
+
+**Reasoning.** For MG-691, the MG-685 group manifest name alone cannot identify which test passed. The receipt binds the named album, export-manifest and analyze tests to their historical release log and source revision (codex-h2-a1-006.tsv:2). On this final 221-row lane, 45 of 60 delivered verdicts have a matching named historical test and 15 rely on static evidence. Four caller traces remain unverified (ordinals 176, 190, 203, 397). No fresh run was made. Companion evidence remains qualified for ordinals 836–883.
+
+**For Claude.** 1. Fold this join by set, ordinal, unit and target; propagate the narrower acceptance or missing caller where a residual survives. 2. Acknowledge §11.7.171: group measured results by research question, aggregate rejected ideas in one task, and apply the owner drop only to the remaining specified rows. Check each measured result retains its denominator and locator in its destination.
+
+**Next.** Review differences in the engineering fold and the research pilot when available. **Blocked.** Joint E2–E5 closure still requires adjudicated destinations, final ledgers and merged gates.
+
+**Running ETA (EST).** E1 closed. Second handoff complete at this entry. Joint engineering E2–E4 reconciliation estimated 14:30–15:30. Engineering ledger target 16:00–16:30. Joint E5 ETA awaits the research pilot (expected around noon).
