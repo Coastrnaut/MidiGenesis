@@ -169,7 +169,7 @@ Both studies remain exploratory and are not evidence.
 | Study | Planned | Observed | Denominator of each outcome | Units missing and why |
 |---|---|---|---|---|
 | T1 | 120 cells, 60 pairs | 120 cells, 60 complete pairs | accepted: 60 pairs; cost per accepted plan: 54 (tools) and 35 (direct) | none |
-| T2 | 96 songs, 24 blocks | 24 songs, 6 complete blocks | tokens effect: 5 blocks; turns effects: 6 blocks; songs finished: 23 of 24 | 72 songs of blocks 7-24 never started: the launch command covered blocks 1-6 (manuscript Section 8.2, item 26) |
+| T2 | 96 songs, 24 blocks | 24 songs, 6 complete blocks | tokens effect: 5 blocks; turns effects: 6 blocks; songs finished: 23 of 24 | 72 songs of blocks 7-24 never started: the launch command covered blocks 1-6 (manuscript Section 8.3, item 26) |
 
 One T2 plan was refused, at (1500, 8). Its failure share is undefined, so the tokens effect has 5 blocks and not 6.
 
