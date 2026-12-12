@@ -1366,7 +1366,8 @@
      "directness": "indirect",
      "directness_note": "REV-02 rule: not symbolic music specifically and no scoped-edit arm; damage measured by round-trip reconstruction, not the exact non-target property.",
      "music_domain": false,
-     "review_status": "reviewed round 18 (2026-12-12): partial, indirect; not counted",
+     "review_status": "reviewed",
+     "review_note": "Round 18 review (2026-12-12): partial, indirect; not counted",
      "verified": {
       "identity": "arXiv API (2604.15597v1); OpenAlex W7154980156 (preprint)",
       "hash_match": true,

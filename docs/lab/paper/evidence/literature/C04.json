@@ -1919,7 +1919,8 @@
       "date": "2026-12-03",
       "change": "added to C04-R3 links; removed from C04-R4 by RP-053"
      },
-     "review_status": "reviewed round 18 (2026-12-12): partial, indirect; not counted"
+     "review_status": "reviewed",
+     "review_note": "Round 18 review (2026-12-12): partial, indirect; not counted"
     }
    ],
    "contrary": [
