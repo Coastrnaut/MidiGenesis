@@ -12,7 +12,7 @@ Two pure helpers (category list, category report) are exported so planted reques
 ## Technical Context
 
 **Language/Version**: C++20 | **Primary Dependencies**: mg_studio_cli (Qt-free), mg_core ai types
-**Testing**: `core.r6_studio_mock_categories` (new mode `categories` of r6_studio_provider_check), existing
+**Testing**: `core.studio_mock_categories` (new mode `categories` of r6_studio_provider_check), existing
 `core.r6_studio_*`, `cli.r6_studio_provider`, `research.r6_e14`, `research.r6_e15`
 **Constraints**: no network code (studio CLI), offline default, manifests additive only (no existing key changes)
 **Scale/Scope**: ~80 lines in studio_provider.cpp, 1 line in studio_song.cpp, one test mode

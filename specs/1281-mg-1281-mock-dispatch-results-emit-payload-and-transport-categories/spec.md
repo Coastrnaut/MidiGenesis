@@ -32,7 +32,7 @@ A researcher runs a studio command with a mock provider. The result states which
 received (with the text of each), which categories the command declared it would send, how many network transport
 attempts were made and how many network objects were opened.
 
-**Independent Test**: `core.r6_studio_mock_categories` (key presence on the real output of an in-process studio
+**Independent Test**: `core.studio_mock_categories` (key presence on the real output of an in-process studio
 `provider send` with a mock script) and `research.r6_e15` (E15-030: a mock unit without payload categories is
 unobservable).
 
@@ -50,7 +50,7 @@ unobservable).
 
 ### User Story 2 - Categories come from the payload, not from the declaration (Priority: P1)
 
-**Independent Test**: `core.r6_studio_mock_categories` dispatching planted requests.
+**Independent Test**: `core.studio_mock_categories` dispatching planted requests.
 
 **Acceptance Scenarios**:
 
@@ -65,7 +65,7 @@ unobservable).
 
 ### User Story 3 - Offline stays isolated from mock state (Priority: P2)
 
-**Independent Test**: `core.r6_studio_mock_categories`.
+**Independent Test**: `core.studio_mock_categories`.
 
 **Acceptance Scenarios**:
 

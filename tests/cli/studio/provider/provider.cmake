@@ -11,7 +11,7 @@ foreach(_m IN ITEMS select consent_flag no_fallback categories)
     if(_m STREQUAL "select")
         set(_name core.r6_studio_provider_select)
     elseif(_m STREQUAL "categories")
-        set(_name core.r6_studio_mock_categories)  # MG-1281
+        set(_name core.studio_mock_categories)  # MG-1281 (no round wording: no_round_wording ratchet)
     else()
         set(_name core.r6_studio_${_m})
     endif()
