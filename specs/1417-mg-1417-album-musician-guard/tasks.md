@@ -72,3 +72,8 @@ compiled, not run; test tasks end at "compiles", and T013 is the run in the owne
 ## Implementation strategy
 
 MVP is US1 (T001-T009); US2 adds one comparison to the same test. Requests (T011) go out with the first report.
+
+## Phase 6: Convergence
+
+- [ ] T018 Update quickstart scenario 4 in `specs/1417-mg-1417-album-musician-guard/quickstart.md` to the amended rule (six repeated notes in two songs are one link, as in MG-1234) and add the tempo, partial-overlap and more-than-8 scenarios the test covers, per Edge Cases (amendment 2026-12-12) (contradicts)
+- [ ] T019 Re-evaluate CHK010 in `specs/1417-mg-1417-album-musician-guard/checklists/album-links.md` against the amended assumption (figure definition from MG-1234, not the MG-743 interval representation) and reword or untick it, per Assumptions (partial)
