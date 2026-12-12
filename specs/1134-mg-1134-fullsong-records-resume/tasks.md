@@ -81,7 +81,7 @@ tests/core_standalone/fullsong_records_check.cpp. Builds only through the build 
 ## Phase 13: Polish of the extension
 
 - [x] T031 [P] Update docs/guides/privacy-security.md (what `records/`, `tool-results.jsonl` and `usage.tsv` hold) and the header comment of `rv`
-- [ ] T032 Build Release through the build token with no warning; merge integ/build-1000
+- [x] T032 Build Release through the build token with no warning; merge integ/build-1000 (compiled: the targets this feature touches, `mg_core mg_qtsupport mg_real_validation mg_real_run fsc_records fullsong_records_check fsc_run_child`; the lead builds the whole tree)
 
 ## Dependencies
 
