@@ -50,13 +50,13 @@
    "none": 61
   },
   "venue_type": {
-   "conference": 286,
+   "conference": 287,
    "other": 61,
-   "preprint": 233,
+   "preprint": 232,
    "journal": 108,
    "book/chapter": 6
   },
-  "preprint_share": 0.336,
+  "preprint_share": 0.334,
   "round": {
    "1": 205,
    "2": 489
@@ -1224,8 +1224,8 @@
    "authors": "Hao Tan; Dorien Herremans",
    "title": "Music FaderNets: Controllable Music Generation Based On High-Level Features via Low-Level Feature Modelling",
    "year": 2020,
-   "venue": "arXiv",
-   "venue_type": "preprint",
+   "venue": "ISMIR 2020 (per page 1 of the read copy); read as arXiv 2007.15474",
+   "venue_type": "conference",
    "version": "read as arXiv 2007.15474v1",
    "doi": "",
    "arxiv": "2007.15474",
