@@ -4,6 +4,7 @@
 #include <cctype>
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <numeric>
 #include <optional>
 #include <set>
@@ -62,7 +63,11 @@ public:
         if (s.size() > 56) s.resize(56);
         if (isKeyword(s)) s += "_";
         std::string candidate = s;
-        for (int k = 2; used_.count(candidate); ++k) candidate = s + "_" + std::to_string(k);
+        if (used_.count(candidate)) {
+            int& k = nextNumber_.try_emplace(s, 2).first->second;  // smaller numbers of this name are in use already
+            do candidate = s + "_" + std::to_string(k++);
+            while (used_.count(candidate));
+        }
         used_.insert(candidate);
         renamed = candidate != original;
         return candidate;
@@ -71,6 +76,7 @@ public:
 
 private:
     std::set<std::string> used_;
+    std::map<std::string, int> nextNumber_;
 };
 
 }  // namespace mg::mgl

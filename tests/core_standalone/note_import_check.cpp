@@ -101,6 +101,61 @@ int checkPlanIsTheSong() {
     return 0;
 }
 
+std::string repeated(const std::string& text, int times) {
+    std::string out;
+    for (int i = 0; i < times; ++i) out += text;
+    return out;
+}
+
+// A note list of `count` voices that all have the same name and MIDI channel.
+std::string manyVoices(int count) {
+    std::string voices;
+    for (int i = 0; i < count; ++i) voices += std::string(i ? "," : "") + R"({"name":"same","channel":1,"notes":[{"tick":0,"dur":480,"pitch":60}]})";
+    return R"({"schema":"mg.theory.notes/1","ppq":480,"meter":[4,4],"voices":[)" + voices + "]}";
+}
+
+std::string manyAbcVoices(int count) {
+    std::string out = "X:1\nM:4/4\nL:1/4\nK:C\n";
+    for (int i = 0; i < count; ++i) out += "V:" + std::to_string(i + 1) + "\nC4 |]\n";
+    return out;
+}
+
+// One input above each limit of contracts/import.md, each refused with the limit in the text.
+int checkLimits() {
+    struct Limit { std::string text; ImportFormat format; std::string code, says; };
+    const std::string head = "X:1\nM:4/4\nL:1/4\nK:C\n";
+    const std::string bar = "[CEGc]4 |\n";  // 4 notes and a bar line
+    const std::vector<Limit> limits = {
+        {manyAbcVoices(65), ImportFormat::Abc, "mgl.import.abc", "more than 64 voices"},
+        {manyVoices(65), ImportFormat::NoteList, "mgl.import.notes", "65 voices; an import reads at most 64"},
+        {head + repeated("z", 100001), ImportFormat::Abc, "mgl.import.abc", "more than 100000 notes, rests and bar lines"},
+        {head + repeated("[CEGc]", 25001), ImportFormat::Abc, "mgl.import.abc", "more than 100000 notes, rests and bar lines"},
+        {head + "|: " + repeated(bar, 13000) + ":|\n", ImportFormat::Abc, "mgl.import.abc", "more than 100000 notes and rests when the repeats are written out"},
+        {head + "[" + repeated("C", 129) + "]4 |]\n", ImportFormat::Abc, "mgl.import.abc", "a chord of more than 128 notes"},
+        // The three factors together are above 64 bits; each step alone is refused before it is computed.
+        {"X:1\nM:4/4\nL:10000/1\nK:C\n(3:10000:1[C10000]10000 |]\n", ImportFormat::Abc, "mgl.import.abc", "the music is too long"},
+        {head + "(3:10000:1C10000 |]\n", ImportFormat::Abc, "mgl.import.abc", "the music is too long"},
+        {"X:1\nM:4/4\nL:10000/1\nK:C\n" + repeated("C100 ", 2) + "|]\n", ImportFormat::Abc, "mgl.import.abc", "the music is too long"},
+        {noteList(R"({"tick":9223372036854775807,"dur":2,"pitch":69})"), ImportFormat::NoteList, "mgl.import.notes",
+         "/voices/0/notes/1/tick: needs a whole number from -2147483648 to 2147483647"},
+    };
+    for (const Limit& x : limits) {
+        const auto r = mgl::importSong(x.text, x.format);
+        if (r.ok() || r.plan || r.song || !reports(r, x.code, x.says)) {
+            std::fprintf(stderr, "input %.60s...\nexpected '%s' saying '%s', got:\n", x.text.c_str(), x.code.c_str(), x.says.c_str());
+            print(r);
+            return 1;
+        }
+    }
+    // 64 voices are read. A list can let them share a channel; ABC states no channels, so there the plan's own rule on the
+    // number of melodic tracks decides. Equal names become different track names.
+    CHECK(!reports(mgl::importSong(manyAbcVoices(64), ImportFormat::Abc), "mgl.import.abc", ""));
+    const auto same = mgl::importSong(manyVoices(64), ImportFormat::NoteList);
+    if (!same.ok()) print(same);
+    CHECK(same.ok() && same.song->tracks.size() == 64 && same.plan->tracks[0].name == "same" && same.plan->tracks[1].name == "same_2" && same.plan->tracks[2].name == "same_3");
+    return 0;
+}
+
 int checkRefusals() {
     struct Refusal { std::string text; ImportFormat format; std::string code, place; };
     const std::string head = "X:1\nM:4/4\nL:1/4\nK:C\n";
@@ -140,7 +195,7 @@ int checkRefusals() {
 }  // namespace
 
 MG_TEST_MAIN(note_import_check) {
-    if (checkSongs() || checkPlanIsTheSong() || checkRefusals()) return 1;
+    if (checkSongs() || checkPlanIsTheSong() || checkRefusals() || checkLimits()) return 1;
     std::printf("note_import_check: OK\n");
     return 0;
 }

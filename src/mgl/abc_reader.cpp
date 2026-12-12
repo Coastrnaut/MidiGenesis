@@ -8,6 +8,7 @@
 #include <array>
 #include <cctype>
 #include <cstdlib>
+#include <limits>
 #include <map>
 #include <numeric>
 #include <string>
@@ -21,7 +22,9 @@ namespace {
 constexpr std::int64_t kFinePerQuarter = 480 * 63;  // 63 = 7 x 9: septuplets and nonuplets stay whole
 constexpr std::int64_t kFinePerWhole = 4 * kFinePerQuarter;
 constexpr std::int64_t kMaxNumber = 10000;          // largest number accepted in the text
-constexpr std::size_t kMaxGroups = 100000;          // notes, chords and rests after repeats are written out
+constexpr std::int64_t kMaxLength = 1000000 * kFinePerWhole;  // of a note, a rest and a whole voice
+constexpr std::size_t kMaxNotes = 100000;           // all voices together, every note of a chord counted; as written and as played
+constexpr std::size_t kMaxChordNotes = 128;
 
 struct SymbolNote {
     int pitch = 0;
@@ -115,21 +118,27 @@ bool fraction(std::string_view s, std::int64_t& n, std::int64_t& d) {
     return number(s, i, d) && i == s.size() && n > 0 && d > 0;
 }
 
-// length x n / d; false when that is not a whole number of fine ticks.
-bool scale(std::int64_t& length, std::int64_t n, std::int64_t d) {
-    if (length * n % d != 0) return false;
-    length = length * n / d;
-    return true;
+enum class Scaled { Ok, Inexact, TooLong };
+
+// length x n / d (n and d above 0); Inexact when that is not a whole number of fine ticks. The length is unchanged unless Ok.
+Scaled scale(std::int64_t& length, std::int64_t n, std::int64_t d) {
+    if (length > std::numeric_limits<std::int64_t>::max() / n) return Scaled::TooLong;  // the product would overflow
+    const std::int64_t product = length * n;
+    if (product / d > kMaxLength) return Scaled::TooLong;
+    if (product % d != 0) return Scaled::Inexact;
+    length = product / d;
+    return Scaled::Ok;
 }
 
-bool scaleSymbol(Symbol& symbol, std::int64_t n, std::int64_t d) {
-    bool exact = scale(symbol.length, n, d);
-    for (SymbolNote& note : symbol.notes) exact = scale(note.length, n, d) && exact;
-    return exact;
+Scaled scaleSymbol(Symbol& symbol, std::int64_t n, std::int64_t d) {
+    Scaled result = scale(symbol.length, n, d);
+    for (SymbolNote& note : symbol.notes)
+        if (result == Scaled::Ok) result = scale(note.length, n, d);
+    return result;
 }
 
 // Broken rhythm: steps > 0 gives the short note (1/2, 1/4, 1/8), steps < 0 the long one (3/2, 7/4, 15/8).
-bool breakRhythm(Symbol& symbol, int steps) {
+Scaled breakRhythm(Symbol& symbol, int steps) {
     const std::int64_t parts = std::int64_t{1} << std::abs(steps);
     return scaleSymbol(symbol, steps > 0 ? 1 : 2 * parts - 1, parts);
 }
@@ -202,6 +211,7 @@ private:
     std::array<int, 7> signature_{};
     std::vector<Voice> voices_;
     std::size_t current_ = 0;
+    std::size_t written_ = 0, played_ = 0;  // notes so far, all voices: in the text, and with repeats written out
     std::map<std::string, std::pair<std::size_t, int>> leftOut_;  // what -> count, first line
 
     SourcePlace here() const {
@@ -216,7 +226,18 @@ private:
         return false;
     }
     bool refuse(const std::string& why) { return refuseAt(here(), why); }
-    bool refuseLength(const SourcePlace& place) { return refuseAt(place, "the note length has no exact note value"); }
+    // True when the length was scaled; otherwise refused with the reason.
+    bool scaledAt(const SourcePlace& place, Scaled result) {
+        if (result == Scaled::TooLong) return refuseTooLong(place);
+        return result == Scaled::Ok || refuseAt(place, "the note length has no exact note value");
+    }
+    bool refuseTooLong(const SourcePlace& place) {
+        return refuseAt(place, "the music is too long; a note, a rest and a voice may last at most " + std::to_string(kMaxLength / kFinePerWhole) + " whole notes");
+    }
+    // Counts one note, rest or bar line of the text before it is stored.
+    bool countWritten() {
+        return ++written_ <= kMaxNotes || refuse("more than " + std::to_string(kMaxNotes) + " notes, rests and bar lines; import a shorter tune");
+    }
     void countLeftOut(const std::string& what) {
         auto& entry = leftOut_[what];
         if (entry.first++ == 0) entry.second = line_;
@@ -251,7 +272,7 @@ private:
         if (value == "C|") n = d = 2;
         else if (value != "C" && !fraction(value, n, d)) return refuse("cannot read the metre '" + value + "'; write for example M:3/4");
         std::int64_t length = kFinePerWhole;
-        if (!scale(length, n, d)) return refuse("the metre " + value + " has no exact note value");
+        if (scale(length, n, d) != Scaled::Ok) return refuse("the metre " + value + " has no exact note value");
         barLength_ = length;
         compound_ = n % 3 == 0 && n > 3 && d >= 8;
         table_.meterNumerator = n;
@@ -261,7 +282,7 @@ private:
 
     bool unitLength(const std::string& value, bool inTune) {
         std::int64_t n = 0, d = 0, unit = kFinePerWhole;
-        if (!fraction(value, n, d) || !scale(unit, n, d)) return refuse("cannot read the unit length '" + value + "'; write for example L:1/8");
+        if (!fraction(value, n, d) || scale(unit, n, d) != Scaled::Ok) return refuse("cannot read the unit length '" + value + "'; write for example L:1/8");
         if (inTune) active().unit = unit;
         else unit_ = unit;
         return true;
@@ -284,7 +305,7 @@ private:
         if (const std::size_t equals = rest.find('='); equals != std::string::npos) {
             std::int64_t n = 0, d = 0;
             tempoBeat_ = kFinePerWhole;
-            if (!fraction(trimmed(std::string_view(rest).substr(0, equals)), n, d) || !scale(tempoBeat_, n, d)) return refuse(advice);
+            if (!fraction(trimmed(std::string_view(rest).substr(0, equals)), n, d) || scale(tempoBeat_, n, d) != Scaled::Ok) return refuse(advice);
             rest = trimmed(std::string_view(rest).substr(equals + 1));
         }
         std::size_t i = 0;
@@ -345,6 +366,7 @@ private:
         if (parts.empty()) return refuse("V: needs a voice name");
         std::size_t index = 0;
         while (index < voices_.size() && voices_[index].id != parts[0]) ++index;
+        if (index == kMaxImportVoices) return refuse("more than " + std::to_string(kMaxImportVoices) + " voices; an import reads at most that many");
         if (index == voices_.size()) voices_.push_back(newVoice(parts[0]));
         for (std::size_t i = 1; i < parts.size(); ++i) {
             const std::size_t equals = parts[i].find('=');
@@ -434,7 +456,7 @@ private:
                 while (i < s.size() && s[i] == '/' && d <= kMaxNumber) { d *= 2; ++i; }
             }
         }
-        return scale(length, n, d) || refuseLength(here());
+        return scaledAt(here(), scale(length, n, d));
     }
 
     // One note letter with accidental, octave marks and length.
@@ -475,6 +497,8 @@ private:
         if (chord) ++i;
         do {
             column_ = static_cast<int>(i) + 1;
+            if (!countWritten()) return false;
+            if (symbol.notes.size() == kMaxChordNotes) return refuse("a chord of more than " + std::to_string(kMaxChordNotes) + " notes");
             SymbolNote n;
             n.place = here();
             if (!note(s, i, v, n)) return false;
@@ -497,6 +521,7 @@ private:
     }
 
     bool rest(std::string_view s, std::size_t& i) {
+        if (!countWritten()) return false;
         Voice& v = active();
         Symbol symbol;
         symbol.place = here();
@@ -511,14 +536,14 @@ private:
     }
 
     bool add(Voice& v, Symbol symbol) {
-        bool exact = true;
+        Scaled result = Scaled::Ok;
         if (v.tupletLeft > 0) {
             --v.tupletLeft;
-            exact = scaleSymbol(symbol, v.tupletQ, v.tupletP);
+            result = scaleSymbol(symbol, v.tupletQ, v.tupletP);
         }
-        if (v.brokenNext != 0) exact = breakRhythm(symbol, v.brokenNext) && exact;
+        if (v.brokenNext != 0 && result == Scaled::Ok) result = breakRhythm(symbol, v.brokenNext);
         v.brokenNext = 0;
-        if (!exact) return refuseLength(symbol.place);
+        if (!scaledAt(symbol.place, result)) return false;
         v.symbols.push_back(std::move(symbol));
         v.canBreak = true;
         return true;
@@ -530,7 +555,7 @@ private:
         for (; i < s.size() && s[i] == c; ++i) ++steps;
         Voice& v = active();
         if (!v.canBreak || steps > 3) return refuse("broken rhythm needs a note on both sides and at most three marks");
-        if (!breakRhythm(v.symbols.back(), c == '>' ? -steps : steps)) return refuseLength(here());
+        if (!scaledAt(here(), breakRhythm(v.symbols.back(), c == '>' ? -steps : steps))) return false;
         v.brokenNext = c == '>' ? steps : -steps;
         v.canBreak = false;
         return true;
@@ -566,6 +591,7 @@ private:
 
     // Bar lines, repeats and endings: "|", "||", "|]", "[|", "|:", ":|", "::", ":|2", "[1".
     bool bar(std::string_view s, std::size_t& i) {
+        if (!countWritten()) return false;
         Symbol symbol;
         symbol.isBar = true;
         symbol.place = here();
@@ -611,7 +637,7 @@ private:
             std::int64_t time = 0;
             for (std::size_t i = 0; i < v.symbols.size(); ++i) {
                 const Symbol& symbol = v.symbols[i];
-                if (!symbol.isBar) time += symbol.length;
+                if (!symbol.isBar) time = std::min(time + symbol.length, barLength_);  // only "shorter than a bar" matters
                 if (!symbol.isBar || !symbol.line || time == 0) continue;
                 const bool more = std::any_of(v.symbols.begin() + static_cast<std::ptrdiff_t>(i), v.symbols.end(), [](const Symbol& x) { return !x.isBar; });
                 return time < barLength_ && more ? time : 0;
@@ -628,18 +654,22 @@ private:
             if (!symbols[i].isBar) last = i;
         std::map<int, std::size_t> held;  // pitch -> index in out of a note tied to the next one
         std::int64_t time = 0;
-        std::size_t i = 0, repeatStart = 0, groups = 0;
+        std::size_t i = 0, repeatStart = 0;
         bool secondTime = false;
         while (i < symbols.size()) {
             const Symbol& symbol = symbols[i];
             if (!symbol.isBar) {
-                if (++groups > kMaxGroups) return refuseAt(symbol.place, "the tune is too long");
+                played_ += std::max<std::size_t>(1, symbol.notes.size());  // a rest counts as one
+                if (played_ > kMaxNotes)
+                    return refuseAt(symbol.place, "more than " + std::to_string(kMaxNotes) + " notes and rests when the repeats are written out");
+                if (symbol.length > kMaxLength - time) return refuseTooLong(symbol.place);
                 std::map<int, std::size_t> heldNext;
                 for (const SymbolNote& n : symbol.notes) {
                     const auto from = held.find(n.pitch);
                     std::size_t index = out.size();
                     if (from != held.end() && out[from->second].start + out[from->second].length == time) {
                         index = from->second;
+                        if (n.length > kMaxLength - out[index].length) return refuseTooLong(n.place);
                         out[index].length += n.length;
                     } else {
                         out.push_back({time, n.length, &n});

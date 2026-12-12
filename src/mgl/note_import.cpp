@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <limits>
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/mgl/compiler.h"
@@ -203,6 +204,9 @@ public:
     bool integer(const Json& object, const char* field, const std::string& path, std::int64_t& value) {
         if (!object[field].isInt()) return fail(path + "/" + field, "needs a whole number");
         value = object[field].asInt();
+        using Limits = std::numeric_limits<std::int32_t>;  // keeps every later sum of two numbers exact
+        if (value < Limits::min() || value > Limits::max())
+            return fail(path + "/" + field, "needs a whole number from " + std::to_string(Limits::min()) + " to " + std::to_string(Limits::max()));
         return true;
     }
     bool optionalInteger(const Json& object, const char* field, const std::string& path, std::optional<std::int64_t>& value) {
@@ -255,6 +259,8 @@ bool readNoteList(std::string_view text, NoteTable& table, DiagnosticSink& sink)
         table.key = std::make_pair(theory::spellPitchClass(pc, theory::keyPrefersFlats(pc, mode)), mode);
     }
     if (!list["voices"].isArray()) return in.fail("/voices", "needs a list of voices");
+    if (list["voices"].size() > kMaxImportVoices)
+        return in.fail("/voices", std::to_string(list["voices"].size()) + " voices; an import reads at most " + std::to_string(kMaxImportVoices));
     std::size_t notes = 0;
     for (std::size_t i = 0; i < list["voices"].size(); ++i) {
         const Json& v = list["voices"].asArray()[i];

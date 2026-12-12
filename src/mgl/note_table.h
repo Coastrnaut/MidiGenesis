@@ -1,6 +1,7 @@
 #pragma once
 // The neutral note table both import readers fill (MG-1600). It holds values as they were read; whether they are valid
 // is decided later by the MGL plan loader and compiler. Private to src/mgl.
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -11,6 +12,9 @@
 #include "midigenesis/mgl/diagnostic.h"
 
 namespace mg::mgl {
+
+// Most voices of one import; both readers refuse more.
+inline constexpr std::size_t kMaxImportVoices = 64;
 
 struct SourcePlace {
     std::string label;      // "line 5, column 3" or "/voices/0/notes/2"
