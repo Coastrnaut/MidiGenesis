@@ -50,11 +50,18 @@ repeatable on one machine and build, and inspectable. The main negative result s
 realised. 79 of 183 replayed plans held constructs the compiler validates but does not generate, and only 2 of 24
 generated projects roundtripped exactly, because the engines emit same-pitch overlapping notes (Sections 5.5 and 5.8).
 
-The RC1 exploratory runs (the 42 registered entries (E43 and E63 declared not run before the runs, holdout sealed; E26 and
-E44 not run of record by later ruling; Slot H), the paid supplement and RP-031 (the registered paid research run),
-planned on the frozen release-candidate build) had not ended when this text was written. By the owner's decision of 2026-12-09 they are registered exploratory: a dry run of the machinery and the MIDI production system, to develop a strategy for later research. Later studies on the same machine (T1, T1b, T2, RR, protocol O with its O-min pilot, and plan16k) and the production and cost lanes P1, P2, P3 and P5 are separate exploratory studies, reported apart and never pooled with RC1. Their place is held by empty slots (Section 6); no outcome is
-predicted. **[RC1 SLOT A, empty: one sentence giving RC1 attempted, completed, valid, failed and not-run counts from
-the run inventory. To be filled only from verified counts.]**
+The RC1 exploratory runs (the 42 registered entries, the paid supplement and RP-031, the registered paid research
+run, all on the frozen release-candidate build) have ended. The owner ended all experiments on 2026-12-12 at about
+13:20 EST, before the planned window closed; no run was in flight. By the owner's decision of 2026-12-09 the runs
+are registered exploratory: a dry run of the machinery and the MIDI production system, to develop a strategy for
+later research. Later studies on the same machine (T1, T1b, T2, RR, protocol O with its O-min pilot, and plan16k)
+and the production and cost lanes P1, P2, P3 and P5 are separate exploratory studies, reported apart and never
+pooled with RC1. **RC1 counts (Slot A).** Of the 42 registered entries, 39 were attempted and 3 never started; 35
+attempts completed with a valid outcome and 4 failed, so 7 entries are not run (E15, E26, E32, E43, E44, E52 and
+E63; E43 and E63 are not run, holdout sealed). Of the 35, 25 gave a result and 10 were not estimable. Of the 25, 18
+met their registered criterion, 3 gave a null result (E03, E10, E17) and 4 went against their criterion (E41, E49,
+E59, E64). One of the 18, E04, meets its criterion by construction and carries no evidence. None of these results
+confirms a claim (Section 6).
 
 ---
 
@@ -87,9 +94,9 @@ design; they are not evidence that it works.
   either. Its written design asks about scoped regeneration under locks and declared context; its primary is not
   yet decided (Section 10.3).
 - **Registered contrast held for RC1 (exploratory).** The one contrast of roles against one-shot plans registered as a
-  matched-budget contrast (paid supplement arm C against arm D) is part of RC1 and is held in Section 6. It does not
-  turn the open question into an answered one. **[post-run: arm C against arm D exploratory estimate, interval, n and
-  cost per arm, from Section 6, SLOT G.]**
+  matched-budget contrast (paid supplement arm C against arm D) is part of RC1; its place is held in Section 6, Slot G. It does not
+  turn the open question into an answered one. **[post-run, waiting for XC-13: arm C against arm D exploratory estimate,
+  interval, n and cost per arm, from Section 6, SLOT G.]**
 
 Literature motivates each design choice, often by analogy from other fields; it is not evidence about this system.
 Half of the 392 counted literature links (196) are indirect: 118 by analogy, 78 as background (REV-09, an internal review audit, `research-review-audit/rev09-evidence-separation.md` at 026197f34; paths in this report are relative to docs/lab unless they start with docs/, src/, scripts/ or tools/;
@@ -141,7 +148,11 @@ over other designs, lie outside what we test.
 "realised": 79 of 183 replayed plans held constructs that the compiler validates but does not generate (Section 5.8).
 The engines emit same-pitch overlapping notes, so only 2 of 24 generated projects roundtripped exactly (Section 5.5).
 The rule parser fell back to its default genre for 18 of 23 non-default names without notice (Section 5.2).
-**[post-run: any RC1 negative result of comparable weight, from Section 6, or a statement that none was found.]**
+RC1 added four exploratory results against their registered criterion (Section 6.2). On files re-read from MIDI, the
+weight-profile composite ranked trivial chord and arpeggio patterns above all 24 test songs (E59). 39 metrics
+changed under a control that should leave them unchanged (E64). 8 of 898 declared metric relations were violated and
+73 were not checked (E41). The parser rejected 4 generated sentences that the grammar allows (E49). The paid tool
+arm, with its registered bound of 2 tool turns, gave no accepted plan in 120 cells (Slot C).
 
 The scope is narrow by choice: no listening study with participants and no user study (the owner's own blind session is limited evidence, Section 6.4), no claim about musical quality, and no test of whether
 plans beat direct note writing, whether roles or tools help, or how models compare (Sections 9 and 10).
@@ -454,7 +465,28 @@ candidate is commit `3190b5597e03c27e7654af6060f7b9c455e4675c`. Its freeze envir
 (`docs/lab/engineering/rounds/round6/freeze-env.json`, committed at 3b30d4a9b) gives MSVC 19.51.36260.0 with MSBuild,
 the dynamic C runtime, ucrtbase 10.0.26100.10248 and isolated Python 3.12.10; the bin-root manifest
 (`docs/lab/engineering/rounds/round6/bin-root-release-manifest.txt`, commit cddd8b152) lists the sha256 and size of
-all 46 frozen release files. **[RC1 SLOT B, partly filled: run window and operator environment as recorded per run.]**
+all 46 frozen release files.
+
+**Run window and operator environment (Slot B).** RP-031 and the paid supplement sent their first request on
+2026-12-09 at 17:34:37 EST and their last on 2026-12-10 at 06:22:56 EST. The offline entries ran from 2026-12-09 at
+21:09:26 EST to 2026-12-12 at 04:56:12 EST. The first eight offline starts that evening (E03, E04, E08, E15, E17,
+E31, E32, E52) refused themselves as `wrong_build`, and a second E15 start refused a `dirty_tree`; nothing was
+executed in them. The offline runs of record date from 2026-12-10 01:00:27 EST. E15, E06, E29, E41, E46 and E49 ran
+in one window without paid lines, 2026-12-12 from 00:36:50 to 04:55:49 EST. Engineering builds and tests overlapped
+its E15 part, from 00:46 to 02:40 EST (item 65); before each later entry the operator log shows no compiler, build
+or test process. The other offline entries ran beside paid lines and engineering work. The last request of any lane,
+RC1 or not, was sent on 2026-12-11 at 13:13:12 EST.
+
+Every offline entry ran from a detached worktree at 3b30d4a9b, which adds three record files to the candidate and no
+build input, with the frozen binaries reached through a relative path. The operator log records for each entry a
+clean tree and an environment that matched the freeze record. The per-line binary log has 51 lines, each with the
+frozen driver's sha256 (`07c1b190...`); the paid lines used the frozen `mg_qt_tests.exe` (`379ee276...`). The 46
+frozen files matched their manifest again after the last line (2026-12-12, 13:35:38 to 13:35:48 EST). A per-run
+check that every recorded call names its registered configuration and program passed for 184 paid and 40 offline
+rows, with no mismatch. Two log fields are unreliable: the count of active agents repeats one start-time value, and
+the log first gave a wrong reason for E15 (item 69). Sources: `rc1/offline/operator.log` and `operator-binary.log`
+in the private results repository; `closing-records-2026-12-12.md` at 2932ea03a;
+`research-review-audit/xc07-provenance.tsv` and `xc08-10-checks.md`.
 
 The pass record of the freeze feature was reopened and re-recorded the same evening, as a correction of the ledger
 only. No frozen input, binary or registration changed.
@@ -943,8 +975,9 @@ design documents needed 23 corrections (20 distinct issues) once the code was re
 
 RC1 is registered exploratory: its entries were fixed before the runs, and by the owner's decision of 2026-12-09 the
 whole of RC1 was a dry run of the machinery and the MIDI production system. A registered primary therefore yields an
-exploratory estimate, never a confirmation. **No RC1 result is reported or predicted in this version.** The runs had not ended when this text was written. Each
-slot below is filled only from verified result files, with its full denominator. Every RC1 result is exploratory. A
+exploratory estimate, never a confirmation. The runs ended on 2026-12-12 (Section 4.2). Slots A-F, H and J below are filled
+from verified result files and closeout records, each with its denominator. Slot G (paid arms), Slot I (what RC1 adds to the discussion)
+and Slots K and L are not filled in this version. The Holm column of Slot E waits for the frozen claim table. Every RC1 result is exploratory. A
 result is labelled as observed, product test, exploratory association or not run / not estimable, never as confirmation of a claim. Run
 attempts, compositions, seeds, variants, tracks and files are counted apart. Registered grades and registered outcome
 categories are kept as a record outside the main text (technical report Section 7.2). Each row in Slots D-H carries the measurement caveats fixed for its entry before the runs, whatever the result.
@@ -952,7 +985,7 @@ An offline result is used only after a per-run check that every recorded call na
 and program. This check stands in for a missing mutation test; it is not one. A p value or interval end that falls at a decision threshold is reported as such, with a higher-precision value
 beside it.
 
-Every results row of a paid line carries a suffix fixed before any count was read (rulings §70.3; here and below, "rulings §N" is section N of the research rulings file `docs/lab/research-review-audit/rulings-2026-12-10.md`, at 5c8c3bcf6, which holds §1-§99; re-pinned at each fill. "T6" is the T6 closeout, research's final review step at which these slots are filled, not the technical report's Table T6. MDE is the minimum detectable effect. OD-R8-1 is a recorded owner decision): "includes offline fallback parts where roles were truncated (U = __, L = __)". U is the number of truncated role answers on the line, an upper bound (not every one ended in a fallback); L, given only where the route names the roles, is a lower bound on roles affected. Both are process counts, filled only after the runs end; until then they stay blank. No row gives a count of affected songs (Section 8.2, item 19).
+Every results row of a paid line carries a suffix fixed before any count was read (rulings §70.3; here and below, "rulings §N" is section N of the research rulings file `docs/lab/research-review-audit/rulings-2026-12-10.md`, at 1dffba101 on branch `research/paper`, which holds §1-§179; §1-§99 are unchanged from 5c8c3bcf6. "T6" is the T6 closeout, research's final review step at which these slots are filled, not the technical report's Table T6. MDE is the minimum detectable effect. OD-R8-1 is a recorded owner decision): "includes offline fallback parts where roles were truncated (U = __, L = __)". U is the number of truncated role answers on the line, an upper bound (not every one ended in a fallback); L, given only where the route names the roles, is a lower bound on roles affected. Both are process counts, filled only after the runs end. The runs have ended, but U and L are not computed yet; they stay blank until Slot G is filled. No row gives a count of affected songs (Section 8.2, item 19).
 
 ### 6.2 Slots C-H
 
