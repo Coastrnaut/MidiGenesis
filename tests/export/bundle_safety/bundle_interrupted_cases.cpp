@@ -104,7 +104,8 @@ std::string allNotes(const Result<exporter::BundleResult>& r) {
 class PlantsFolder final : public exporter::SynthBackend {
 public:
     explicit PlantsFolder(fs::path folder) : folder_(std::move(folder)) {}
-    BACKEND
+    std::string name() const override { return exporter::OscillatorBackend().name(); }
+    bool available(std::string* = nullptr) const override { return true; }
     Result<audio::Buffer> render(const Composition& c, const audio::RenderOptions& opt) const override {
         fs::create_directories(folder_);
         writeAll(folder_ / "mine.txt", "my recordings");
