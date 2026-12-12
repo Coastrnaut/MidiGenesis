@@ -1,113 +1,75 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Truncated role answers, no silent offline fallback
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-1128-1141-safety` (spec folder `specs/1141-mg-1141-truncated-role-no-silent-fallback`) | **Date**: 2026-12-12 |
+**Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Make every role fallback visible. In the Qt-free core the role provenance gains three in-memory facts (truncated
+answers, raw stop reason of the last answer, one fallback reason code), set where a role consults its provider
+(`askProvider`, single request and tool loop). The coordinator turns every provenance of every step into a role
+outcome, writes one `fallback` session-log event per fallback (no longer only the first provenance of a step) and
+exposes the outcomes. The AI song runner (`real_validation aisong`) writes the outcomes, per-role counts, the flags,
+the warnings and truncation totals of the wire log. An independent oracle program computes Q11 from a cell's record
+and wire log. Nothing is resent; exit codes stay as they are.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC primary; GCC/Clang dev platforms)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core orchestration (Provenance, askProvider, LoopBudgetGuard, Coordinator); the runner
+`tests/tools/real_validation.cpp` (aisong, WireGuard, wireLogTotals, MockAdapter); the oracle family's own JSON
+reader (`tests/oracles/metric_family/json.cpp`)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: session log entries (in memory and in the run record); result.json and wire.jsonl in the run folder
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `core.role_fallback_outcomes` (Qt-free check, scripted providers); `test_real_validation_role_outcomes`
+(Qt test, mock adapter scripts); `oracle.q11_planted` (planted record/wire pairs)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS dev builds
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: desktop app library + developer test tool + independent oracle
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: none (bookkeeping only)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: mg_core Qt-free; no resend; no new network use; provenance JSON unchanged when there is no fallback
+(new keys only on fallback/truncation); the oracle links no product code
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 250-350 changed lines plus tests
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Result |
+|---|---|
+| II Local-first, offline, deterministic core: no new network, core Qt-free | pass |
+| V Test-first, evidence-backed: planted tests per acceptance item, named in the spec | pass |
+| VI Honest quality: mocks never counted as model-written; Q11 fails closed | pass |
+| VII Provenance and privacy: reason texts are the existing redacted texts; no prompt or answer text recorded | pass |
+| Studio 2.0 rules: no silent fallback, no automatic resend | pass |
 
-[Gates determined based on constitution file]
+Post-design re-check: pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/orchestration/role.h        Provenance: truncatedResponses, stopReasonRaw, fallbackCode; fallback codes
+src/orchestration/roles/role.cpp                askProvider sets them (single request and tool loop guard)
+include/midigenesis/orchestration/coordinator.h RoleOutcome, roleOutcomes(), roleOutcomeOf()
+src/orchestration/coordinator.cpp               account(): one outcome per provenance, one `fallback` event per fallback
+tests/core_standalone/role_fallback_check.cpp   core.role_fallback_outcomes
+tests/tools/real_validation.cpp                 aisong generation fields, warnings, final flag, wire totals, mock scripts
+tests/qt/test_real_validation_role_outcomes.cpp test_real_validation_role_outcomes
+tests/oracles/q11/                              mg_oracle_q11 (main.cpp, PROTOCOL.md, planted cases), oracle.q11_planted
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+**Structure Decision**: classification happens once in the core (where the stop reason is known); the runner only
+copies and counts; Q11 is outside the product.
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Deferred (later ids; Q11 does not depend on them)
 
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+GUI per-role notice (b81 2.2 item 2c, T15); `fallback_effect` (2.2 item 4, T6); `replayed` and resume cases (T8/T9);
+`studio song` / MCP session views; `results_truncated_by_role` requires the wire `role` label (MG-1128, same branch).
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
