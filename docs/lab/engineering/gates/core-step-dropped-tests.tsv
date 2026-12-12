@@ -506,3 +506,4 @@ ux.trust_language_negative	same test, same sources, runs in test-release	yes
 ux.usability_baseline_negative	same test, same sources, runs in test-release	yes
 ux.wireframes	same test, same sources, runs in test-release	yes
 ux.wireframes_negative	same test, same sources, runs in test-release	yes
+ws.import.daw_reimport_provenance	same test, same sources, runs in test-release	yes
