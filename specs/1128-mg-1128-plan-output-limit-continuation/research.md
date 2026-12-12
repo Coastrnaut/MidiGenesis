@@ -4,7 +4,8 @@
   fixed user turn "Continue the plan exactly where it stopped; do not repeat any text." Rationale: works for Claude
   and OpenAI-compatible local servers alike; no provider-specific prefill needed. Alternative: assistant prefill
   (rejected: not portable to the local server).
-- R2 Default plan limit. Decision: 16000 Claude, 8192 local, capped at the model's known limit. Rationale: b6 stops
+- R2 Default plan limit. Decision: 16000 Claude; local keeps its role limit (implementation default: 8192 would lower
+  the local plan from 32768); capped at the model's known limit. Rationale: b6 stops
   were at exactly 8192; 16000 roughly doubles the room at bounded worst-case cost.
 - R3 Single code. Decision: the planner maps both the empty-text (`response.truncated` after normalizeResponse) and
   the text case to `provider.max_tokens`; the runner logs the outcome code once. Role calls unchanged (MG-1141).

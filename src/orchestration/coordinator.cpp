@@ -516,6 +516,37 @@ void Coordinator::attachTools(const std::string& role, SessionStage stage, const
              "tool loop offered: up to " + std::to_string(calls) + " provider call(s); turns recorded " + policy->loopLabel);
 }
 
+RoleOutcome roleOutcomeOf(const Provenance& p, const std::string& stage) {
+    RoleOutcome o;
+    o.role = p.role;
+    o.stage = stage;
+    o.source = provenanceSourceName(p.source);
+    o.calls = p.calls;
+    o.toolLoop = p.toolLoop;
+    o.truncatedResponses = p.truncatedResponses;
+    o.stopReasonRaw = p.stopReasonRaw;
+    o.fallback = p.source == ProvenanceSource::Offline && (p.calls > 0 || !p.fallbackReason.empty());
+    if (o.fallback) o.fallbackReasonCode = p.fallbackCode.empty() ? std::string(kFallbackInvalidAnswer) : p.fallbackCode;
+    o.fallbackReason = p.fallbackReason;
+    return o;
+}
+
+Json roleOutcomeToJson(const RoleOutcome& o) {
+    Json j = Json::object();
+    j["role"] = o.role;
+    j["stage"] = o.stage;
+    j["source"] = o.source;
+    j["calls"] = o.calls;
+    j["tool_loop"] = o.toolLoop;
+    j["truncated"] = o.truncatedResponses > 0;
+    j["truncated_responses"] = o.truncatedResponses;
+    j["stop_reason_raw"] = o.stopReasonRaw;
+    j["fallback"] = o.fallback;
+    j["fallback_reason_code"] = o.fallbackReasonCode;
+    j["fallback_reason"] = RunLog::sanitize(o.fallbackReason);
+    return j;
+}
+
 void Coordinator::account(const std::string& role, SessionStage stage, const std::vector<Provenance>& provs) {
     int calls = 0;
     std::int64_t out = 0;
@@ -529,6 +560,13 @@ void Coordinator::account(const std::string& role, SessionStage stage, const std
             out += p.usage.outputTokens;
         }
         if (p.calls > 0 && label.empty()) label = p.label();
+        // MG-1141: every provenance of the step is an outcome; each fallback is announced (not only the first one).
+        RoleOutcome o = roleOutcomeOf(p, sessionStageName(stage));
+        if (o.role.empty()) o.role = role;
+        if (o.fallback)
+            log_.add(o.role, o.stage, "fallback",
+                     o.fallbackReasonCode + ": " + o.fallbackReason + "; stop_reason " + (o.stopReasonRaw.empty() ? "none" : o.stopReasonRaw));
+        outcomes_.push_back(std::move(o));
     }
     usage_.providerCalls += calls;
     if (calls > 0)

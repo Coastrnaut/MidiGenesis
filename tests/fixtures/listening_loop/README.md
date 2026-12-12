@@ -1,5 +1,9 @@
 # MG-632 listening-loop fixtures (synthetic)
 
+What this is: synthetic listening-loop fixtures: placeholder clips and a hand-written answer key.
+How to run it: nothing to run here; the test `core.preference_loop` reads them (run with `ctest --preset
+windows-msvc-release`).
+
 Everything here is a labelled synthetic test fixture. No one listened to anything:
 
 - `clips/*.clip` are placeholder bytes written for the test (not audio, not music).

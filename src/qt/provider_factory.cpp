@@ -14,7 +14,7 @@ using namespace mg::ai;
 // Outermost layer: a request that is invalid for the chain's capabilities never reaches audit, budget, consent or
 // the adapter; a response whose tool calls are malformed is reported as a malformed response; MG-489: every response
 // is isolated as untrusted data (injection, malformed JSON, oversized content, unexpected tools and hidden
-// characters are denied; the content is dropped, usage, model and request id are kept).
+// characters are denied; the content is dropped, usage, model, request id and stop reason are kept).
 class ValidatingProvider : public ModelProvider {
 public:
     ValidatingProvider(ModelProvider& inner, IsolationLimits limits) : inner_(inner), limits_(limits) {}
@@ -35,6 +35,10 @@ public:
                 bad.model = r.model;
                 bad.usage = r.usage;
                 bad.requestId = r.requestId;
+                // MG-1141: a denied reply keeps its stop reason, so a structured answer cut at the output limit is
+                // still known as truncated (it fails as malformed JSON here) and counted per role.
+                bad.stopReason = r.stopReason;
+                bad.stopReasonRaw = r.stopReasonRaw;
                 return bad;
             }
         }

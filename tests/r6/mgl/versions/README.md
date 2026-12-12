@@ -1,5 +1,9 @@
 # MGL version corpus (MG-727, R6-171)
 
+What this is: the frozen corpus of MGL plans behind the MGL versioning contract.
+How to run it: nothing to run here; the MGL version corpus tests read it (run with `ctest --preset
+windows-msvc-release`).
+
 This is the frozen corpus behind the [MGL versioning contract](../../../../docs/mgl/grammar/versioning.md).
 
 - `docs/` holds byte-exact copies of MGL plans (text and JSON). Each one comes from the repository history at the

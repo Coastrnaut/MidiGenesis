@@ -228,12 +228,46 @@ def real_keys(c):
     c.expect(log["error"]["code"] == "orch.auto.run_unknown", "condition 9: `auto log` refused (old and new alike)")
 
 
+# MG-1136 (research rulings section 46): the new analysis writes null and a secondary.no_source entry for a summary
+# mean over an arm with no values, where the old one wrote 0.0. The S comparison applies the same rule to the old text
+# (an old line edit like the ALBUMS bound), so every other byte is still compared old against new.
+MG1136_EDITS = (
+    ('stats.mean([v for v in album_means(cells, a, lambda t: t.get("relations_pass"),',
+     '_m1136([v for v in album_means(cells, a, lambda t: t.get("relations_pass"),'),
+    ('lambda c: True).values()] or [0.0]),', 'lambda c: True).values()]),'),
+    ('"duplicate_flags_per_album": stats.mean(list(album_means(', '"duplicate_flags_per_album": _m1136(list(album_means('),
+    ('lambda c: True).values()) or [0.0])}', 'lambda c: True).values()))}'),
+    ('pct = {a: stats.mean([o["percentile"] for o in orders if o["arm"] == a and o["percentile"] is not None] or [0.0])',
+     'pct = {a: _m1136([o["percentile"] for o in orders if o["arm"] == a and o["percentile"] is not None])'),
+    ('"evaluations_used": {"A": stats.mean([float(', '"evaluations_used": {"A": _m1136([float('),
+    ('if c["arms"]["A"]["status"] == "ok"] or [0.0])},', 'if c["arms"]["A"]["status"] == "ok"])},'),
+    ('def finish(ctx, briefs, cells):\n',
+     'def _m1136(values):\n    return stats.mean(values) if values else None\n\n\ndef finish(ctx, briefs, cells):\n'),
+    ('    # diversity A vs C (per-track',
+     '    _ns = [(f"conformance.{a}.{k}", conformance[a][k]) for a in ARMS\n'
+     '           for k in ("relations_pass", "duplicate_flags_per_album")]\n'
+     '    _ns += [("order_percentile.B_classic_v1", pct["B"]), ("order_percentile.C_classic_v1", pct["C"]),\n'
+     '            ("order_percentile.A_chosen", pct["A"]), ("evaluations_used.A", secondary["evaluations_used"]["A"])]\n'
+     '    if any(v is None for _, v in _ns):\n'
+     '        secondary["no_source"] = [{"field": f, "n": 0, "reason": "no values for this arm"} for f, v in _ns if v is None]\n'
+     '    # diversity A vs C (per-track'),
+)
+
+
+def mg1136_edit(c, text):
+    for old, new in MG1136_EDITS:
+        c.expect(text.count(old) == 1, f"S: MG-1136 old line edit applies once: {old[:60]}")
+        text = text.replace(old, new)
+    return text
+
+
 def s_equivalence(c, dev_bin, oracle_text, work):
     old, new = "ALBUMS, TRACKS, SEEDS_USED = 24, 6, 3", "ALBUMS, TRACKS, SEEDS_USED = 1, 6, 1"
     c.expect(oracle_text.count(old) == 1, f"S: the oracle has the line to bound: {old}")
     oracle_stats = (Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "stats.py").read_text(encoding="utf-8")
     runs = {}
-    for side, extra in (("old", {E31: oracle_text.replace(old, new), "scripts/experiments/stats.py": oracle_stats}),
+    for side, extra in (("old", {E31: mg1136_edit(c, oracle_text.replace(old, new)),
+                                 "scripts/experiments/stats.py": oracle_stats}),
                         ("new", {"scripts/experiments/e31/test-overrides.json": json.dumps({"ALBUMS": 1, "SEEDS_USED": 1})})):
         files = dict(song_files(), **extra)
         files["scripts/experiments/validated_methods.json"] = None

@@ -1,5 +1,9 @@
 # Cross-version archive fixture (MG-676, R6-023)
 
+What this is: a portable archive written once by an older build, used by the cross-version archive test.
+How to run it: nothing to run here; the cross-version archive test reads it (run with `ctest --preset
+windows-msvc-release`).
+
 `v1-main-01.mgarchive` is a portable archive written once by the MG-676 build (commit in `expected.json`) from the
 R6-004 fixture song `../main/songs/main-01.mgl`, through the product CLI:
 

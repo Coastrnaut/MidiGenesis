@@ -26,7 +26,9 @@
 //     the Live Object Model and are listed as unreadable, never as agreement. A run without reports is pending.
 // RUN_DIR (REAPER: holds inputs/manifest.json; Ableton: holds inputs.json naming the inputs folder) is checked alone;
 // --write stores comparison.json, otherwise an existing comparison.json must match the recomputed one. RUN_ROOT checks
-// every reaper-* / ableton-* run directory below it. Exit 0 when no check is DIFFER, else 1; 2 without arguments.
+// every reaper-* / ableton-* run directory below it. Exit 0 when at least one run was compared and no check is DIFFER,
+// else 1; 2 without arguments; 77 "NOT RUN" (MG-1142) when the run root is missing or, for Ableton, no checked run has
+// Live reports (a CTest skip, never a pass).
 #include <deque>
 #include <fstream>
 #include <iostream>
@@ -707,6 +709,10 @@ int reaperRun(const fs::path& runDir, bool write) {
     return bad == 0 ? 0 : 1;
 }
 
+// MG-1142: "not run" (no local evidence, or no Live run with reports); mg_add_repo_check registers SKIP_RETURN_CODE 77
+// and cmake/RepoCheckDriver.cmake passes it through, so CTest shows Not Run, never Passed.
+constexpr int kExitNotRun = 77;
+
 int reaperMain(const Context& ctx) {
     if (ctx.args.empty()) {
         std::cout << "usage: mg_repo_check daw-reaper-reports RUN_ROOT|RUN_DIR [--write]\n";
@@ -717,10 +723,10 @@ int reaperMain(const Context& ctx) {
     if (isFile(root / "inputs" / "manifest.json")) return reaperRun(root, write);
     std::error_code ec;
     if (!fs::exists(root, ec)) {
-        // Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); absent runs are not a failure.
-        std::cout << "local evidence not available: " << ctx.args[0] << " (not in git; checked where present)\n"
-                  << "daw_reaper_reports: OK\n";
-        return 0;
+        // Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); absent runs are not a failure. MG-1142: nor a
+        // pass: NOT RUN and exit 77, a CTest skip through SKIP_RETURN_CODE 77.
+        std::cout << "daw_reaper_reports: NOT RUN (local evidence not available: " << ctx.args[0] << "; not in git)\n";
+        return kExitNotRun;
     }
     const auto runs = runDirs(root, "reaper-", "inputs/manifest.json");
     if (runs.empty()) {
@@ -875,7 +881,7 @@ int liveRun(const fs::path& runDir, bool write) {
         if (pySuffix(utf8(it->path())) == ".json") anyReport = true;
     if (!anyReport) {
         std::cout << nameOf(runDir) << ": no Live reports (run pending)\n";
-        return 0;
+        return kExitNotRun;  // MG-1142: nothing compared; the caller decides (never OK on its own)
     }
     V result = dict(), files = dict();
     int bad = 0, seen = 0;
@@ -954,23 +960,34 @@ int liveMain(const Context& ctx) {
     }
     const fs::path root = resolveArg(ctx, ctx.args[0]);
     const bool write = std::find(ctx.args.begin() + 1, ctx.args.end(), "--write") != ctx.args.end();
-    if (isFile(root / "inputs.json")) return liveRun(root, write);
+    if (isFile(root / "inputs.json")) {
+        const int one = liveRun(root, write);
+        if (one == kExitNotRun) std::cout << "daw_ableton_reports: NOT RUN (no Live run has reports: " << ctx.args[0] << ")\n";
+        return one;
+    }
     std::error_code ec;
     if (!fs::exists(root, ec)) {
-        // Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); absent runs are not a failure.
-        std::cout << "local evidence not available: " << ctx.args[0] << " (not in git; checked where present)\n"
-                  << "daw_ableton_reports: OK\n";
-        return 0;
+        // Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); absent runs are not a failure. MG-1142: nor a
+        // pass: NOT RUN and exit 77.
+        std::cout << "daw_ableton_reports: NOT RUN (local evidence not available: " << ctx.args[0] << "; not in git)\n";
+        return kExitNotRun;
     }
     const auto runs = runDirs(root, "ableton-", "inputs.json");
     if (runs.empty()) {
         std::cout << "no Ableton run directories under " << ctx.args[0] << "\n";
         return 1;
     }
-    int rc = 0;
+    int rc = 0, compared = 0;
     for (const auto& r : runs) {
         std::cout << "== " << nameOf(r) << "\n";
-        rc |= liveRun(r, false);
+        const int one = liveRun(r, false);
+        if (one == kExitNotRun) continue;  // pending: neither agreement nor failure
+        ++compared;
+        rc |= one;
+    }
+    if (rc == 0 && compared == 0) {  // MG-1142: every run pending is a skip, never OK
+        std::cout << "daw_ableton_reports: NOT RUN (no Live run has reports: " << ctx.args[0] << ")\n";
+        return kExitNotRun;
     }
     std::cout << (rc == 0 ? "daw_ableton_reports: OK" : "daw_ableton_reports: FAILED") << "\n";
     return rc;
@@ -1145,6 +1162,14 @@ void reaperSelfTest(Cases& c, const Context&) {
         c.expect("newest-v1", n.exit == 1 && n.contains("newest run reaper-1 imports SMF export version 1; version 2 required"),
                  "newest run must be version 2");
     }
+    {  // MG-1142 (b81 D1): no evidence folder is a skip, never OK
+        TempTree t("daw_reaper_missing");
+        const auto o = runRoot(t);
+        c.expect("missing-root", o.exit == 77 && o.contains("daw_reaper_reports: NOT RUN (local evidence not available: runs; not in git)") &&
+                                     !o.contains("daw_reaper_reports: OK"),
+                 "missing root: NOT RUN, exit 77, no OK line");
+        c.expect("missing-root-write", runRoot(t, {"--write"}).exit == 77, "missing root with --write is a skip too");
+    }
     {
         TempTree t("daw_reaper_none");
         t.write("runs/readme.txt", "x");
@@ -1177,8 +1202,31 @@ void liveSelfTest(Cases& c, const Context&) {
         TempTree t("daw_live_pending");
         setup(t, "");
         const auto o = runRoot(t);
-        c.expect("pending", o.exit == 0 && o.contains("ableton-1: no Live reports (run pending)") && o.contains("daw_ableton_reports: OK"),
-                 "pending run is not agreement and does not fail");
+        // MG-1142: every run pending is a skip (NOT RUN, 77), never OK
+        c.expect("pending", o.exit == 77 && o.contains("ableton-1: no Live reports (run pending)") &&
+                                o.contains("daw_ableton_reports: NOT RUN (no Live run has reports: runs)") &&
+                                !o.contains("daw_ableton_reports: OK"),
+                 "pending run is not agreement and does not fail: NOT RUN, exit 77");
+        const auto one = writeRec(t);
+        c.expect("pending-single", one.exit == 77 && one.contains("daw_ableton_reports: NOT RUN (no Live run has reports: runs/ableton-1)"),
+                 "a single pending run checked alone is NOT RUN");
+    }
+    {  // MG-1142: a pending run beside a compared, agreeing run is not a skip
+        TempTree t("daw_live_mixed");
+        setup(t, plantedLiveReport());
+        writeRec(t);
+        t.write("runs/ableton-2/inputs.json", R"({"inputs_dir": "../../inputs-run/inputs"})");
+        const auto o = runRoot(t);
+        c.expect("pending-beside-compared", o.exit == 0 && o.contains("ableton-2: no Live reports (run pending)") &&
+                                                o.contains("daw_ableton_reports: OK"),
+                 "one compared run is enough for OK");
+    }
+    {  // MG-1142: no evidence folder is a skip, never OK
+        TempTree t("daw_live_missing");
+        const auto o = runRoot(t);
+        c.expect("missing-root", o.exit == 77 && o.contains("daw_ableton_reports: NOT RUN (local evidence not available: runs; not in git)") &&
+                                     !o.contains("daw_ableton_reports: OK"),
+                 "missing root: NOT RUN, exit 77, no OK line");
     }
     {
         TempTree t("daw_live_ok");

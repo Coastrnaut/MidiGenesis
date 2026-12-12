@@ -8,6 +8,7 @@
 
 #include "../loop/auto_loop_common.h"
 #include "midigenesis/composer/autonomous_album.h"
+#include "midigenesis/workspace/album_store.h"
 #include "midigenesis/orchestration/autonomy_log.h"
 
 namespace albumtest {
