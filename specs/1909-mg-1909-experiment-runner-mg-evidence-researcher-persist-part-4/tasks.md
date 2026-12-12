@@ -1,0 +1,22 @@
+# Tasks: Say what "accepted" means in the benchmark report
+
+**Input**: Design documents from `specs/1909-mg-1909-experiment-runner-mg-evidence-researcher-persist-part-4/`
+**Tests**: planted cases first (constitution Principle V). Tests are written, not run; a task that runs a test stays open with
+"run deferred to the final test run".
+
+## Phase 1: User Story 1 - A reader knows what "accepted" means (P1)
+
+**Goal**: one place explains both values. **Independent Test**: `docs.bench_field_name`.
+
+- [ ] T001 [US1] Write `tests/docs/bench_field_name/bench_field_name.cmake`: it reads the benchmark document, joins wrapped lines and looks for each required statement; on planted copies without the cell statement, without the `turns` statement and with no document at all it must fail and name the document and the missing statement (FR-004).
+- [ ] T002 [US1] Add the statements of FR-001 and FR-002 to `docs/lab/engineering/benchmarks/round2-comparative-tuning.md`.
+- [ ] T003 [US1] Add the same explanation as comments at `TurnRecord::accepted` and `Cell::accepted` in `include/midigenesis/evolution/comparative_benchmark.h` (FR-003); change no name (FR-005).
+
+## Phase 2: Registration and evidence
+
+- [ ] T004 Register `docs.bench_field_name` in `tests/repo_check/CMakeLists.txt` and add its rows in `tests/governance/dispositions.json` and `tests/test-audit.tsv`.
+- [ ] T005 Run the test `docs.bench_field_name` (quickstart.md).
+
+## Dependencies
+
+T001 -> T002 -> T004 -> T005; T003 can go beside T002. MVP: all.

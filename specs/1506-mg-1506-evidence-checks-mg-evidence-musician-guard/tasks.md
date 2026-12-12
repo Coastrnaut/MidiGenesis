@@ -1,0 +1,39 @@
+# Tasks: Check kept songs and split bundles without joining them
+
+**Input**: Design documents from `specs/1506-mg-1506-evidence-checks-mg-evidence-musician-guard/`
+**Tests**: planted cases first (constitution Principle V). Tests are written, not run; a task that runs a test stays open with
+"run deferred to the final test run".
+
+## Phase 1: Foundation
+
+- [ ] T001 Add `hasSealedName` to `tools/evidence/refusals.h` and `refusals.cpp`, and `bundleVerifyBytes` (faults as data, sealed entries counted) to `tools/evidence/bundle.h` and `bundle.cpp`.
+
+## Phase 2: User Story 1 - Check a split bundle where it lies (P1)
+
+**Goal**: parts and the files inside are checked, nothing is written. **Independent Test**: `evidence.r8_kit_rec_bundle_parts`.
+
+- [ ] T002 [US1] Write `tests/evidence/kit/records/plant_bundle.cpp` (one folder per planted fault) and the mode `bundle_parts` in `tests/evidence/kit/records.cmake`: clean folder, changed part, missing part, part not listed, no list, unreadable list line, wrong inner file, wrong root, bytes that are no bundle, wrong records beside the bundle, only the hash file, missing folder, and the same files before and after.
+- [ ] T003 [US1] Write `tools/evidence/kit/records/bundle_parts.h` and `bundle_parts.cpp` and the option `--bundle` in `tools/evidence/kit/records/integrity.cpp` (FR-001, FR-004..FR-006, FR-008).
+
+## Phase 3: User Story 3 - Sealed folders stay sealed (P1)
+
+**Goal**: sealed names are counted, never named or opened. **Independent Test**: `evidence.r8_kit_rec_sealed_names`.
+
+- [ ] T004 [US3] Write the mode `sealed_names` in `tests/evidence/kit/records.cmake`: a folder, a list row, a bundle entry and two arguments with a sealed name.
+- [ ] T005 [US3] Skip and count sealed names and refuse sealed arguments in `tools/evidence/kit/records/integrity.cpp` (FR-007).
+
+## Phase 4: User Story 2 - Check songs against SHA256SUMS (P2)
+
+**Goal**: three list forms, one comparison. **Independent Test**: `evidence.r8_kit_rec_sha256sums`.
+
+- [ ] T006 [US2] Write the mode `sha256sums` in `tests/evidence/kit/records.cmake`: clean, altered with the same size, missing, not listed, a song index without sizes, a missing list and an unreadable line.
+- [ ] T007 [US2] Read `SHA256SUMS` and CSV lists with `path` and `sha256` in `tools/evidence/kit/records/integrity.cpp` (FR-002, FR-003, FR-009).
+
+## Phase 5: Registration and evidence
+
+- [ ] T008 Register the three tests and the planting program in `tests/evidence/CMakeLists.txt`, add the new source to `tools/evidence/CMakeLists.txt` and three rows to `tests/test-audit.tsv`.
+- [ ] T009 Run the tests `evidence.r8_kit_rec_*` (quickstart.md).
+
+## Dependencies
+
+T001 first; then the stories in order, because they share integrity.cpp; T008 -> T009. MVP: T001..T005.
