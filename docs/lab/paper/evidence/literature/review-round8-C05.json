@@ -141,7 +141,7 @@
   },
   {
    "reason": "C05-R2",
-   "work_key": "doi:10.48550/arxiv.2609.34994",
+   "work_key": "arxiv:2609.34994",
    "reviewer": "independent-review-round8-C05",
    "identity": "ok (arXiv API: 2609.34994v1 only version, 2026-09-28, 4 authors, title exact; openalex verified 2026-12-04: W7214754139 (title, year 2026, DOI 10.48550/arxiv.2609.34994, 4 authors agree))",
    "hash": "320272f3... recomputed = cache_sha256 (docs/pdf/arxiv-2609.34994.pdf)",

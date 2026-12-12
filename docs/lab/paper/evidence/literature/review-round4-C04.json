@@ -137,7 +137,7 @@
   },
   {
    "reason": "C04-R2",
-   "work_key": "arxiv:2503.13657",
+   "work_key": "doi:10.52202/085713-4082",
    "reviewer": "independent-review-round4-C04",
    "identity": "ok (DataCite; v3 PDF footer names NeurIPS 2025 Datasets and Benchmarks)",
    "locator_checked": "yes (Fig. 1 and the Sec 5 figure read)",
@@ -196,7 +196,7 @@
   },
   {
    "reason": "C04-R3",
-   "work_key": "arxiv:2503.13657",
+   "work_key": "doi:10.52202/085713-4082",
    "reviewer": "independent-review-round4-C04",
    "identity": "ok (DataCite)",
    "locator_checked": "yes (Fig. 1 v3 read)",

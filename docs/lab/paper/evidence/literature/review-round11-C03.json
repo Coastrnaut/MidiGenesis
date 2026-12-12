@@ -23,7 +23,7 @@
    "read": "yes, in full"
   },
   {
-   "work_key": "doi:10.1023/A:1009897225381",
+   "work_key": "doi:10.1023/a:1009897225381",
    "source_url": "https://www.francoispachet.fr/wp-content/uploads/2021/01/pachet-01-Musical_Harmonization_with_Constraints.pdf",
    "cache_file": "C:/GIT/MidiGenesis/docs/lab/pdf/doi_10.1023_A_1009897225381.pdf",
    "sha256": "2eedc6cebaca66733133e1e41b2ae52f773f10c56a92eec32909052480a6200e",
@@ -68,7 +68,7 @@
   },
   {
    "reason": "C03-R1",
-   "work_key": "doi:10.1023/A:1009897225381",
+   "work_key": "doi:10.1023/a:1009897225381",
    "reviewer": "independent-review-round11-C03",
    "identity": "ok (Crossref 10.1023/A:1009897225381: 'Musical Harmonization with Constraints: A Survey', Francois Pachet, Pierre Roy, Constraints 6(1) 7-19, 2001-01, Springer; the preprint header gives the same citation)",
    "locator_checked": "yes (read in full: Sec 1.1-1.4, 2.1-2.5, 3; unpaginated preprint, so locators are sections)",

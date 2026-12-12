@@ -3,7 +3,7 @@
  "status": "integrated",
  "works": [
   {
-   "work_key": "aaai:AAAI88-009",
+   "work_key": "aaai:aaai88-009",
    "title": "An Analysis of Time-Dependent Planning",
    "authors": "Thomas Dean; Mark Boddy",
    "year": 1988,
@@ -15,20 +15,6 @@
    "version": "published",
    "bibkey": null,
    "cited_by_counted_link": false
-  },
-  {
-   "work_key": "acl:2024.findings-acl.373",
-   "title": "ChatMusician: Understanding and Generating Music Intrinsically with LLM",
-   "authors": "Ruibin Yuan; Hanfeng Lin; Yi Wang; Zeyue Tian; Shangda Wu; Tianhao Shen; Ge Zhang; Yuhang Wu; Cong Liu; Ziya Zhou; Liumeng Xue; Ziyang Ma; Qin Liu; Tianyu Zheng; Yizhi Li; Yinghao Ma; Yiming Liang; Xiaowei Chi; Ruibo Liu; Zili Wang; Chenghua Lin; Qifeng Liu; Tao Jiang; Wenhao Huang; Wenhu Chen; Jie Fu; Emmanouil Benetos; Gus Xia; Roger Dannenberg; Wei Xue; Shiyin Kang; Yike Guo",
-   "year": 2024,
-   "venue": "Findings of the Association for Computational Linguistics: ACL 2024, pages 6252-6271 (Bangkok, Thailand)",
-   "doi": "10.18653/v1/2024.findings-acl.373",
-   "arxiv": "2402.16153",
-   "openalex": "W4402670276",
-   "url": "https://aclanthology.org/2024.findings-acl.373",
-   "version": "published",
-   "bibkey": "Yuan2024chatmusician",
-   "cited_by_counted_link": true
   },
   {
    "work_key": "arxiv:1306.1461",
@@ -175,7 +161,7 @@
    "title": "Learning to Traverse Latent Spaces for Musical Score Inpainting",
    "authors": "Ashis Pati; Alexander Lerch; Gaëtan Hadjeres",
    "year": 2019,
-   "venue": "Proceedings of the 20th International Society for Music Information Retrieval Conference (ISMIR 2019) (per arXiv comment)",
+   "venue": "Proceedings of the 20th International Society for Music Information Retrieval Conference (ISMIR 2019)",
    "doi": "",
    "arxiv": "1907.01164",
    "openalex": "W2954957095",
@@ -238,20 +224,6 @@
    "url": "https://arxiv.org/abs/2008.01046",
    "version": "arXiv v2 preprint of the journal article",
    "bibkey": "Timperley2021understanding",
-   "cited_by_counted_link": true
-  },
-  {
-   "work_key": "arxiv:2008.01307",
-   "title": "The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures",
-   "authors": "Shih-Lun Wu; Yi-Hsuan Yang",
-   "year": 2020,
-   "venue": "Proc. 21st ISMIR Conference 2020",
-   "doi": "10.5281/zenodo.4245389",
-   "arxiv": "2008.01307",
-   "openalex": "W3047325651",
-   "url": "https://arxiv.org/abs/2008.01307",
-   "version": "published",
-   "bibkey": "Wu2020the",
    "cited_by_counted_link": true
   },
   {
@@ -343,7 +315,7 @@
    "title": "Fine-Grained Music Plagiarism Detection: Revealing Plagiarists through Bipartite Graph Matching and a Comprehensive Large-Scale Dataset",
    "authors": "Wenxuan Liu; Tianyao He; Chen Gong; Ning Zhang; Hua Yang; Junchi Yan",
    "year": 2021,
-   "venue": "arXiv preprint (v2, 2023)",
+   "venue": "ACM International Conference on Multimedia (ACM MM 2023), doi:10.1145/3581783.3611831; read as arXiv v2 (2023)",
    "doi": "10.48550/arXiv.2107.09889",
    "arxiv": "2107.09889",
    "openalex": "W4387968647",
@@ -469,7 +441,7 @@
    "title": "What is missing in deep music generation? A study of repetition and structure in popular music",
    "authors": "Shuqi Dai; Huiran Yu; Roger B. Dannenberg",
    "year": 2022,
-   "venue": "Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), per arXiv comment",
+   "venue": "Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022)",
    "doi": "",
    "arxiv": "2209.00182",
    "openalex": "W4294534055",
@@ -525,7 +497,7 @@
    "title": "JukeDrummer: Conditional Beat-aware Audio-domain Drum Accompaniment Generation via Transformer VQ-VAE",
    "authors": "Yueh-Kao Wu; Ching-Yu Chiu; Yi-Hsuan Yang",
    "year": 2022,
-   "venue": "Proc. 23rd ISMIR Conference 2022 (per arXiv comment)",
+   "venue": "Proc. 23rd ISMIR Conference 2022",
    "doi": "",
    "arxiv": "2210.06007",
    "openalex": "",
@@ -637,7 +609,7 @@
    "title": "CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing",
    "authors": "Zhibin Gou; Zhihong Shao; Yeyun Gong; Yelong Shen; Yujiu Yang; Nan Duan; Weizhu Chen",
    "year": 2024,
-   "venue": "ICLR 2024 (per arXiv comment)",
+   "venue": "ICLR 2024",
    "doi": "",
    "arxiv": "2305.11738",
    "openalex": "",
@@ -679,7 +651,7 @@
    "title": "Is Self-Repair a Silver Bullet for Code Generation?",
    "authors": "Theo X. Olausson; Jeevana Priya Inala; Chenglong Wang; Jianfeng Gao; Armando Solar-Lezama",
    "year": 2024,
-   "venue": "ICLR 2024 (per arXiv comment)",
+   "venue": "ICLR 2024",
    "doi": "",
    "arxiv": "2306.09896",
    "openalex": "",
@@ -812,20 +784,6 @@
    "url": "https://arxiv.org/abs/2310.13032",
    "version": "published",
    "bibkey": "Bradley2024qualitydiversity",
-   "cited_by_counted_link": true
-  },
-  {
-   "work_key": "arxiv:2311.01616",
-   "title": "Adapting Frechet Audio Distance for Generative Music Evaluation",
-   "authors": "Azalea Gui; Hannes Gamper; Sebastian Braun; Dimitra Emmanouilidou",
-   "year": 2024,
-   "venue": "IEEE International Conference on Acoustics Speech and Signal Processing",
-   "doi": "10.1109/icassp48485.2024.10446663",
-   "arxiv": "2311.01616",
-   "openalex": "W4392902957",
-   "url": "https://arxiv.org/abs/2311.01616",
-   "version": "published (read as arXiv version)",
-   "bibkey": "Gui2024adapting",
    "cited_by_counted_link": true
   },
   {
@@ -1141,12 +1099,12 @@
    "title": "The Limits of Inference Scaling Through Resampling",
    "authors": "Benedikt Stroebl, Sayash Kapoor, Arvind Narayanan",
    "year": 2024,
-   "venue": "arXiv preprint (cached v3 of 26 Mar 2026; DataCite 2024; no venue verified)",
+   "venue": "ICLR 2026; read as arXiv v3 (26 Mar 2026)",
    "doi": "10.48550/arXiv.2411.17501",
    "arxiv": "2411.17501",
    "openalex": "W4405031983",
    "url": "https://arxiv.org/abs/2411.17501",
-   "version": null,
+   "version": "preprint (arXiv v3 of 26 Mar 2026 read)",
    "bibkey": "Stroebl2024the",
    "cited_by_counted_link": true
   },
@@ -1218,20 +1176,6 @@
    "url": "https://arxiv.org/abs/2503.04697",
    "version": "published",
    "bibkey": "Aggarwal2025l",
-   "cited_by_counted_link": true
-  },
-  {
-   "work_key": "arxiv:2503.13657",
-   "title": "Why Do Multi-Agent LLM Systems Fail?",
-   "authors": "Mert Cemri; Melissa Z. Pan; Shuyi Yang; Lakshya A. Agrawal; Bhavya Chopra; Rishabh Tiwari; Kurt Keutzer; Aditya Parameswaran; Dan Klein; Kannan Ramchandran; Matei Zaharia; Joseph E. Gonzalez; Ion Stoica",
-   "year": 2025,
-   "venue": "NeurIPS 2025 Datasets and Benchmarks Track (per arXiv v3 PDF footer)",
-   "doi": "",
-   "arxiv": "2503.13657",
-   "openalex": "",
-   "url": "https://arxiv.org/abs/2503.13657",
-   "version": "published",
-   "bibkey": "Cemri2025why",
    "cited_by_counted_link": true
   },
   {
@@ -1421,12 +1365,12 @@
    "title": "ImpossibleBench: Measuring LLMs' Propensity of Exploiting Test Cases",
    "authors": "Ziqian Zhong, Aditi Raghunathan, Nicholas Carlini",
    "year": 2025,
-   "venue": "arXiv preprint (cached v1: 'Preprint. Under review.'; DataCite 2025)",
+   "venue": "ICLR 2026; read as arXiv v1",
    "doi": "10.48550/arXiv.2510.20270",
    "arxiv": "2510.20270",
    "openalex": "W4416245187",
    "url": "https://arxiv.org/abs/2510.20270",
-   "version": null,
+   "version": "preprint (arXiv v1 read)",
    "bibkey": "Zhong2025impossiblebench",
    "cited_by_counted_link": true
   },
@@ -1538,7 +1482,7 @@
    "arxiv": "2601.13295",
    "openalex": "W7125231248",
    "url": "https://arxiv.org/abs/2601.13295",
-   "version": null,
+   "version": "preprint (arXiv v2 read)",
    "bibkey": "Khatua2026cooperbench",
    "cited_by_counted_link": true
   },
@@ -1687,14 +1631,14 @@
    "title": "Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation",
    "authors": "Congren Dai; Danni Zhao; Enyang Liu; Michael Ching Yam; Zhancheng Guo; Siyi Gu; Wentao Yang; Bo Dai; Xiaobing Li; Maosong Sun",
    "year": 2026,
-   "venue": "arXiv preprint (v2, 14 Jul 2026); not peer reviewed",
-   "doi": "",
+   "venue": "arXiv",
+   "doi": "10.48550/arxiv.2607.11334",
    "arxiv": "2607.11334",
    "openalex": "W7168327706",
    "url": "https://arxiv.org/abs/2607.11334",
    "version": "preprint",
-   "bibkey": null,
-   "cited_by_counted_link": false
+   "bibkey": "Dai2026verifierguided",
+   "cited_by_counted_link": true
   },
   {
    "work_key": "arxiv:2607.13903",
@@ -1781,6 +1725,20 @@
    "cited_by_counted_link": true
   },
   {
+   "work_key": "arxiv:2609.23665",
+   "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
+   "authors": "Haoyue Liu; Xiaoying Tang",
+   "year": 2026,
+   "venue": "arXiv",
+   "doi": "10.48550/arxiv.2609.23665",
+   "arxiv": "2609.23665",
+   "openalex": "W7214058364",
+   "url": "https://arxiv.org/abs/2609.23665",
+   "version": "preprint",
+   "bibkey": "Liu2026do",
+   "cited_by_counted_link": true
+  },
+  {
    "work_key": "arxiv:2609.23742",
    "title": "Constrained Decoding Eliminates Structural Failures in Small LLMs but Reveals a Scale-Dependent Semantic Gap",
    "authors": "Akash Chavan",
@@ -1837,6 +1795,20 @@
    "cited_by_counted_link": true
   },
   {
+   "work_key": "arxiv:2609.34994",
+   "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
+   "authors": "André Ricardo Ducca Fernandes; Jean-Pierre Briot; Simone Diniz Junqueira Barbosa; Hélio Côrtes Vieira Lopes",
+   "year": 2026,
+   "venue": "arXiv",
+   "doi": "10.48550/arxiv.2609.34994",
+   "arxiv": "2609.34994",
+   "openalex": "W7214754139",
+   "url": "https://arxiv.org/abs/2609.34994",
+   "version": "preprint",
+   "bibkey": "Fernandes2026from",
+   "cited_by_counted_link": true
+  },
+  {
    "work_key": "arxiv:2609.38257",
    "title": "How Should Diffusion Language Models Edit Code?",
    "authors": "Xijia Tao; Ziru Liu; Shansan Gong; Jiacheng Ye; Kecheng Chen; Zirui Wu; Lin Zheng; Xinyu Fu; et al.",
@@ -1846,7 +1818,7 @@
    "arxiv": "2609.38257",
    "openalex": "W7215035846",
    "url": "https://arxiv.org/abs/2609.38257",
-   "version": null,
+   "version": "preprint (arXiv v1 read)",
    "bibkey": "Tao2026how",
    "cited_by_counted_link": true
   },
@@ -1888,7 +1860,7 @@
    "arxiv": "2610.06481",
    "openalex": "W7220709587",
    "url": "https://arxiv.org/abs/2610.06481",
-   "version": null,
+   "version": "preprint (arXiv v2 read)",
    "bibkey": "Xue2026aecp",
    "cited_by_counted_link": true
   },
@@ -2014,7 +1986,7 @@
    "arxiv": "2611.10063",
    "openalex": "W7225711960",
    "url": "https://arxiv.org/abs/2611.10063",
-   "version": null,
+   "version": "preprint (arXiv v1 read)",
    "bibkey": "Rodrigues2026done",
    "cited_by_counted_link": true
   },
@@ -2453,7 +2425,7 @@
    "cited_by_counted_link": true
   },
   {
-   "work_key": "doi:10.1017/S1355771806001543",
+   "work_key": "doi:10.1017/s1355771806001543",
    "title": "Time to re-wire? Problems and strategies for the maintenance of live electronics",
    "authors": "Richard Polfreman; David Sheppard; Ian Dearden",
    "year": 2006,
@@ -2467,7 +2439,7 @@
    "cited_by_counted_link": false
   },
   {
-   "work_key": "doi:10.1023/A:1009897225381",
+   "work_key": "doi:10.1023/a:1009897225381",
    "title": "Musical Harmonization with Constraints: A Survey",
    "authors": "Francois Pachet; Pierre Roy",
    "year": 2001,
@@ -2560,7 +2532,7 @@
    "arxiv": "",
    "openalex": "W4417465107",
    "url": "https://doi.org/10.1038/s41598-025-27846-5",
-   "version": null,
+   "version": "published",
    "bibkey": "Adnan2025measuring",
    "cited_by_counted_link": true
   },
@@ -2683,7 +2655,7 @@
    "year": 2024,
    "venue": "GigaScience 13, giad113",
    "doi": "10.1093/gigascience/giad113",
-   "arxiv": "2209.04308",
+   "arxiv": "2308.07333",
    "openalex": "",
    "url": "https://europepmc.org/article/PMC/PMC10783158",
    "version": "published",
@@ -2771,7 +2743,7 @@
    "openalex": "W4392902957",
    "url": "https://arxiv.org/abs/2311.01616",
    "version": "preprint",
-   "bibkey": "Gui2024adaptingx",
+   "bibkey": "Gui2024adapting",
    "cited_by_counted_link": true
   },
   {
@@ -2873,7 +2845,7 @@
    "cited_by_counted_link": false
   },
   {
-   "work_key": "doi:10.1109/MS.2021.3073045",
+   "work_key": "doi:10.1109/ms.2021.3073045",
    "title": "Reproducible Builds: Increasing the Integrity of Software Supply Chains",
    "authors": "Chris Lamb; Stefano Zacchiroli",
    "year": 2022,
@@ -2887,7 +2859,7 @@
    "cited_by_counted_link": false
   },
   {
-   "work_key": "doi:10.1109/MSR66628.2025.00115",
+   "work_key": "doi:10.1109/msr66628.2025.00115",
    "title": "Does Functional Package Management Enable Reproducible Builds at Scale? Yes.",
    "authors": "Julien Malka; Stefano Zacchiroli; Théo Zimmermann",
    "year": 2025,
@@ -2901,7 +2873,7 @@
    "cited_by_counted_link": true
   },
   {
-   "work_key": "doi:10.1109/PROC.1975.9939",
+   "work_key": "doi:10.1109/proc.1975.9939",
    "title": "The protection of information in computer systems",
    "authors": "J.H. Saltzer; M.D. Schroeder",
    "year": 1975,
@@ -2957,7 +2929,7 @@
    "cited_by_counted_link": true
   },
   {
-   "work_key": "doi:10.1109/TSE.2008.88",
+   "work_key": "doi:10.1109/tse.2008.88",
    "title": "Engineering Privacy",
    "authors": "Sarah Spiekermann; Lorrie Faith Cranor",
    "year": 2009,
@@ -4077,6 +4049,20 @@
    "cited_by_counted_link": false
   },
   {
+   "work_key": "doi:10.18653/v1/2024.findings-acl.373",
+   "title": "ChatMusician: Understanding and Generating Music Intrinsically with LLM",
+   "authors": "Ruibin Yuan; Hanfeng Lin; Yi Wang; Zeyue Tian; Shangda Wu; Tianhao Shen; Ge Zhang; Yuhang Wu; Cong Liu; Ziya Zhou; Liumeng Xue; Ziyang Ma; Qin Liu; Tianyu Zheng; Yizhi Li; Yinghao Ma; Yiming Liang; Xiaowei Chi; Ruibo Liu; Zili Wang; Chenghua Lin; Qifeng Liu; Tao Jiang; Wenhao Huang; Wenhu Chen; Jie Fu; Emmanouil Benetos; Gus Xia; Roger Dannenberg; Wei Xue; Shiyin Kang; Yike Guo",
+   "year": 2024,
+   "venue": "Findings of the Association for Computational Linguistics: ACL 2024, pages 6252-6271 (Bangkok, Thailand)",
+   "doi": "10.18653/v1/2024.findings-acl.373",
+   "arxiv": "2402.16153",
+   "openalex": "W4402670276",
+   "url": "https://aclanthology.org/2024.findings-acl.373",
+   "version": "published",
+   "bibkey": "Yuan2024chatmusician",
+   "cited_by_counted_link": true
+  },
+  {
    "work_key": "doi:10.18653/v1/2024.findings-acl.664",
    "title": "StableToolBench: Towards Stable Large-Scale Benchmarking on Tool Learning of Large Language Models",
    "authors": "Zhicheng Guo; Sijie Cheng; Hao Wang; Shihao Liang; Yujia Qin; Peng Li; Zhiyuan Liu; Maosong Sun; Yang Liu",
@@ -4217,7 +4203,7 @@
    "cited_by_counted_link": true
   },
   {
-   "work_key": "doi:10.23919/EUSIPCO63237.2025.11226365",
+   "work_key": "doi:10.23919/eusipco63237.2025.11226365",
    "title": "On the Joint Minimization of Regularization Loss Functions in Deep Variational Bayesian Methods for Attribute-Controlled Symbolic Music Generation",
    "authors": "Matteo Petteno; Alessandro Ilic Mezza; Alberto Bernardini",
    "year": 2025,
@@ -4357,7 +4343,7 @@
    "cited_by_counted_link": true
   },
   {
-   "work_key": "doi:10.3233/DS-210053",
+   "work_key": "doi:10.3233/ds-210053",
    "title": "Packaging research artefacts with RO-Crate",
    "authors": "Stian Soiland-Reyes; Peter Sefton; Merce Crosas; Leyla Jael Castro; Frederik Coppens; Jose M. Fernandez; Daniel Garijo; Bjorn Gruning; Marco La Rosa; Simone Leo; Eoghan O Carragain; Marc Portier; Ana Trisovic; RO-Crate Community; Paul Groth; Carole Goble",
    "year": 2022,
@@ -4553,20 +4539,6 @@
    "cited_by_counted_link": true
   },
   {
-   "work_key": "doi:10.48550/arxiv.2404.18081",
-   "title": "ComposerX: Multi-Agent Symbolic Music Composition with LLMs",
-   "authors": "Qixin Deng; Qikai Yang; Ruibin Yuan; Yipeng Huang; et al.",
-   "year": 2024,
-   "venue": "ISMIR 2024 (Proceedings of the 25th ISMIR Conference); read as arXiv 2404.18081 author copy (DataCite DOI)",
-   "doi": "10.48550/arxiv.2404.18081",
-   "arxiv": "2404.18081",
-   "openalex": "W4396819664",
-   "url": "https://arxiv.org/abs/2404.18081",
-   "version": "published (ISMIR 2024; read as arXiv author copy)",
-   "bibkey": "Deng2024composerx",
-   "cited_by_counted_link": true
-  },
-  {
    "work_key": "doi:10.48550/arxiv.2407.04331",
    "title": "MuseBarControl: Enhancing Fine-Grained Control in Symbolic Music Generation through Pre-Training and Counterfactual Loss",
    "authors": "Yangyang Shu; Haiming Xu; Ziqin Zhou; Anton van den Hengel; Lingqiao Liu",
@@ -4592,62 +4564,6 @@
    "url": "https://arxiv.org/pdf/2410.00210",
    "version": "preprint (arXiv 2410.00210v1 read; published at ISMIR 2024)",
    "bibkey": "Beyer2024endtoend",
-   "cited_by_counted_link": true
-  },
-  {
-   "work_key": "doi:10.48550/arxiv.2506.09501",
-   "title": "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference (v1 title: Give Me FP32 or Give Me Death?)",
-   "authors": "Jiayi Yuan; Hao Li; Xinheng Ding; Wenya Xie; Yu-Jhe Li; Wentian Zhao; Kun Wan; Jing Shi; Xia Hu; Zirui Liu",
-   "year": 2025,
-   "venue": "Advances in Neural Information Processing Systems 38 (NeurIPS 2025; DOI 10.52202/085713-5653)",
-   "doi": "10.48550/arxiv.2506.09501",
-   "arxiv": "2506.09501",
-   "openalex": "W7196924653",
-   "url": "https://arxiv.org/pdf/2506.09501",
-   "version": "conference paper (NeurIPS 2025), read as the arXiv copy",
-   "bibkey": "Yuan2025understanding",
-   "cited_by_counted_link": true
-  },
-  {
-   "work_key": "doi:10.48550/arxiv.2607.11334",
-   "title": "Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation",
-   "authors": "Congren Dai; Danni Zhao; Enyang Liu; Michael Ching Yam; Zhancheng Guo; Siyi Gu; Wentao Yang; Bo Dai; Xiaobing Li; Maosong Sun",
-   "year": 2026,
-   "venue": "arXiv",
-   "doi": "10.48550/arxiv.2607.11334",
-   "arxiv": "2607.11334",
-   "openalex": "W7168327706",
-   "url": "https://arxiv.org/abs/2607.11334",
-   "version": "preprint",
-   "bibkey": "Dai2026verifierguided",
-   "cited_by_counted_link": true
-  },
-  {
-   "work_key": "doi:10.48550/arxiv.2609.23665",
-   "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
-   "authors": "Haoyue Liu; Xiaoying Tang",
-   "year": 2026,
-   "venue": "arXiv",
-   "doi": "10.48550/arxiv.2609.23665",
-   "arxiv": "2609.23665",
-   "openalex": "W7214058364",
-   "url": "https://arxiv.org/abs/2609.23665",
-   "version": "preprint",
-   "bibkey": "Liu2026do",
-   "cited_by_counted_link": true
-  },
-  {
-   "work_key": "doi:10.48550/arxiv.2609.34994",
-   "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
-   "authors": "André Ricardo Ducca Fernandes; Jean-Pierre Briot; Simone Diniz Junqueira Barbosa; Hélio Côrtes Vieira Lopes",
-   "year": 2026,
-   "venue": "arXiv",
-   "doi": "10.48550/arxiv.2609.34994",
-   "arxiv": "2609.34994",
-   "openalex": "W7214754139",
-   "url": "https://arxiv.org/abs/2609.34994",
-   "version": "preprint",
-   "bibkey": "Fernandes2026from",
    "cited_by_counted_link": true
   },
   {
@@ -4723,15 +4639,15 @@
   {
    "work_key": "doi:10.52202/085713-4082",
    "title": "Why Do Multi-Agent LLM Systems Fail?",
-   "authors": "Mert Cemri; Melissa Z. Pan; Shuyi Yang; Lakshya A Agrawal; Bhavya Chopra; Rishabh Tiwari; Kurt Keutzer; Aditya Parameswaran; Dan Klein; Kannan Ramchandran; Matei Zaharia; Joseph E. Gonzalez; Ion Stoica",
+   "authors": "Mert Cemri; Melissa Z. Pan; Shuyi Yang; Lakshya A. Agrawal; Bhavya Chopra; Rishabh Tiwari; Kurt Keutzer; Aditya Parameswaran; Dan Klein; Kannan Ramchandran; Matei Zaharia; Joseph E. Gonzalez; Ion Stoica",
    "year": 2025,
-   "venue": "NeurIPS 2025 Datasets and Benchmarks Track (per arXiv v3 header and OpenAlex)",
-   "doi": "10.52202/085713-4082",
+   "venue": "NeurIPS 2025 Datasets and Benchmarks Track (per arXiv v3 PDF footer)",
+   "doi": "",
    "arxiv": "2503.13657",
-   "openalex": "W7196981818",
+   "openalex": "",
    "url": "https://arxiv.org/abs/2503.13657",
-   "version": "preprint",
-   "bibkey": "Cemri2025whyx",
+   "version": "published",
+   "bibkey": "Cemri2025why",
    "cited_by_counted_link": true
   },
   {
@@ -4747,6 +4663,20 @@
    "version": "published",
    "bibkey": null,
    "cited_by_counted_link": false
+  },
+  {
+   "work_key": "doi:10.52202/085713-5653",
+   "title": "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference (v1 title: Give Me FP32 or Give Me Death?)",
+   "authors": "Jiayi Yuan; Hao Li; Xinheng Ding; Wenya Xie; Yu-Jhe Li; Wentian Zhao; Kun Wan; Jing Shi; Xia Hu; Zirui Liu",
+   "year": 2025,
+   "venue": "Advances in Neural Information Processing Systems 38 (NeurIPS 2025; DOI 10.52202/085713-5653)",
+   "doi": "10.48550/arxiv.2506.09501",
+   "arxiv": "2506.09501",
+   "openalex": "W7196924653",
+   "url": "https://arxiv.org/pdf/2506.09501",
+   "version": "conference paper (NeurIPS 2025), read as the arXiv copy",
+   "bibkey": "Yuan2025understanding",
+   "cited_by_counted_link": true
   },
   {
    "work_key": "doi:10.5281/zenodo.10265291",
@@ -4835,15 +4765,15 @@
   {
    "work_key": "doi:10.5281/zenodo.14877425",
    "title": "ComposerX: Multi-Agent Symbolic Music Composition with LLMs",
-   "authors": "Qixin Deng; Qikai Yang; Ruibin Yuan; Yipeng Huang; Yi Wang; Xubo Liu; Zeyue Tian; Jiahao Pan; Ge Zhang; Hanfeng Lin; Yizhi Li; Yinghao Ma; Jie Fu; Chenghua Lin; Emmanouil Benetos; Wenwu Wang; Guangyu Xia; Wei Xue; Yike Guo",
+   "authors": "Qixin Deng; Qikai Yang; Ruibin Yuan; Yipeng Huang; et al.",
    "year": 2024,
-   "venue": "Proceedings of the 25th International Society for Music Information Retrieval Conference (ISMIR 2024), San Francisco, p. 670 (Zenodo record 14877425)",
-   "doi": "10.5281/zenodo.14877425",
+   "venue": "ISMIR 2024 (Proceedings of the 25th ISMIR Conference); read as arXiv 2404.18081 author copy (DataCite DOI)",
+   "doi": "10.48550/arxiv.2404.18081",
    "arxiv": "2404.18081",
    "openalex": "W4396819664",
-   "url": "https://zenodo.org/records/14877425",
-   "version": "published",
-   "bibkey": "Deng2024composerxx",
+   "url": "https://arxiv.org/abs/2404.18081",
+   "version": "published (ISMIR 2024; read as arXiv author copy)",
+   "bibkey": "Deng2024composerx",
    "cited_by_counted_link": true
   },
   {
@@ -4907,13 +4837,13 @@
    "title": "The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures",
    "authors": "Shih-Lun Wu; Yi-Hsuan Yang",
    "year": 2020,
-   "venue": "Proceedings of ISMIR 2020 (Zenodo DOI per OpenAlex W3173531154)",
+   "venue": "Proc. 21st ISMIR Conference 2020",
    "doi": "10.5281/zenodo.4245389",
    "arxiv": "2008.01307",
-   "openalex": "W3173531154",
+   "openalex": "W3047325651",
    "url": "https://arxiv.org/abs/2008.01307",
    "version": "published",
-   "bibkey": "Wu2020thex",
+   "bibkey": "Wu2020the",
    "cited_by_counted_link": true
   },
   {
@@ -5295,7 +5225,7 @@
    "cited_by_counted_link": true
   },
   {
-   "work_key": "openalex:W2111087562",
+   "work_key": "openalex:w2111087562",
    "title": "Lottery scheduling: flexible proportional-share resource management",
    "authors": "Carl A. Waldspurger; William E. Weihl",
    "year": 1994,
@@ -5309,7 +5239,7 @@
    "cited_by_counted_link": true
   },
   {
-   "work_key": "openalex:W7202357543",
+   "work_key": "openalex:w7202357543",
    "title": "Silent Updates: Measuring and Closing the Post-Deployment Disclosure Gap",
    "authors": "Sophia Abraham; Ben Bucknall",
    "year": 2026,
@@ -5323,7 +5253,7 @@
    "cited_by_counted_link": true
   },
   {
-   "work_key": "openalex:W7223158108",
+   "work_key": "openalex:w7223158108",
    "title": "Adaptive Replay Refinement: Allocating Test-Time Compute Between Revision and Resampling",
    "authors": "Ahsan Bilal; Muhammad Ahmed Mohsin; Muhammad Umer; Ayesha Mohsin; Sarmad Bilal; Dean F. Hougen",
    "year": 2026,
@@ -5337,7 +5267,7 @@
    "cited_by_counted_link": true
   },
   {
-   "work_key": "openalex:W7242542998",
+   "work_key": "openalex:w7242542998",
    "title": "Does Multi-Agent Debate Beat Sampling? Correction, Dependence and Measurement Error",
    "authors": "Yongsheng Lian",
    "year": 2026,
@@ -5393,7 +5323,7 @@
    "cited_by_counted_link": true
   },
   {
-   "work_key": "url:cs.purdue.edu/homes/bb/cs542-20Spr/readings/cc/granularity-locks.pdf",
+   "work_key": "url:cs.purdue.edu/homes/bb/cs542-20spr/readings/cc/granularity-locks.pdf",
    "title": "Granularity of Locks and Degrees of Consistency in a Shared Data Base",
    "authors": "J. N. Gray; R. A. Lorie; G. R. Putzolu; I. L. Traiger",
    "year": 1976,
@@ -5435,7 +5365,7 @@
    "cited_by_counted_link": true
   },
   {
-   "work_key": "url:ismir2018.ismir.net/doc/pdfs/148_Paper.pdf",
+   "work_key": "url:ismir2018.ismir.net/doc/pdfs/148_paper.pdf",
    "title": "Evaluating Automatic Polyphonic Music Transcription",
    "authors": "Andrew McLeod; Mark Steedman",
    "year": 2018,
@@ -5477,7 +5407,7 @@
    "cited_by_counted_link": true
   },
   {
-   "work_key": "url:music-encoding.org/conference/abstracts/abstracts_mec2019/The%20effects%20of%20translation%20between%20the%20Humdrum%20%20Lilypond%20%20MEI%20%20and%20MusicXML.pdf",
+   "work_key": "url:music-encoding.org/conference/abstracts/abstracts_mec2019/the%20effects%20of%20translation%20between%20the%20humdrum%20%20lilypond%20%20mei%20%20and%20musicxml.pdf",
    "title": "The effects of translation between symbolic music formats: A case study with Humdrum, Lilypond, MEI, and MusicXML",
    "authors": "Néstor Nápoles López; Gabriel Vigliensoni; Ichiro Fujinaga",
    "year": 2019,
@@ -5491,7 +5421,7 @@
    "cited_by_counted_link": false
   },
   {
-   "work_key": "url:usenix.org/legacy/event/atc11/tech/final_files/GuoEngler.pdf",
+   "work_key": "url:usenix.org/legacy/event/atc11/tech/final_files/guoengler.pdf",
    "title": "CDE: Using System Call Interposition to Automatically Create Portable Software Packages",
    "authors": "Philip J. Guo; Dawson Engler",
    "year": 2011,
@@ -5590,7 +5520,7 @@
   {
    "claim": "C01",
    "reason": "C01-R1",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "locator": "Abstract and Fig. 1 (PDF p.1); Sec 5.2 (PDF p.6) (arXiv v3)",
    "finding": "Untrained general-purpose LLMs writing ABC directly miss explicit musical constraints increasingly as they stack: Llama-3.1-70B is all-satisfied on 0.630 of single-constraint and 0.044 of four-constraint items (Fig. 1), and writes a parseable score for 0.970 of Mixed items yet satisfies all constraints on only about 0.38 (Sec 5.2).",
    "entailment": "supports (narrowly): General-purpose LLMs without music training miss stacked explicit musical constraints when writing ABC directly, which is the comparator premise; it does not show that explicit plans fix the shortfall (the same paper's verifier training reaches 0.797 without one).",
@@ -5617,7 +5547,7 @@
   {
    "claim": "C01",
    "reason": "C01-R1",
-   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "work_key": "arxiv:2607.11334",
    "locator": "Sec 3.4; Sec 5.1 (PDF pp.5-6); Fig. 3 (PDF p.7); Table 17; App. G-I (arXiv v2)",
    "finding": "On the same 40 twelve-tone briefs with four paired models, a pipeline that compiles the brief to a structured specification, plans a blueprint, assigns pitch content symbolically and verifies raised schedule-relaxed constraint-checked delivery from 13.3% (64/480, raw one-shot LLM writing) to 48.1% (231/480) (Sec 5.1, Fig. 3, Table 17); requiring agreement with the stored blueprint reduces harness delivery to 35.4% (170/480) (Sec 5.1), against 7.9% raw on that stricter check (Table 6); five experts preferred its scores for adherence on 8 tasks (40 judgements; task-clustered 95% CI .75-.95) with near-zero rater agreement (Fleiss' kappa -.13 to .03; App. I, PDF p.15).",
    "entailment": "supports (narrowly): A generate-verify-repair harness that plans and realises symbolically delivered more constraint-checked scores than raw one-shot LLM writing on the same briefs; the gain belongs to the whole harness (planning, verification, repair and about 157x the tokens), not to a plan alone.",
@@ -5644,7 +5574,7 @@
   {
    "claim": "C01",
    "reason": "C01-R2",
-   "work_key": "acl:2024.findings-acl.373",
+   "work_key": "doi:10.18653/v1/2024.findings-acl.373",
    "locator": "Sec 5.2.2 'Format Correctness Evaluation' (p.6259) and Table 5 (p.6260); Sec 5.2.2 'Task-wise Metrics' (p.6259), Fig. 7 caption and text (p.6260)",
    "finding": "On 500 sampled generation prompts, ABC output parsed successfully for 99.6% of ChatMusician, 94.6% of GPT-4 and 65.4% of GPT-3.5 responses; GPT-4's low score on the form-and-motif-conditioned task is attributed to mostly malformed ABC.",
    "entailment": "Direct ABC writing by general LLMs yields a measurable fraction of unparseable output (5.4% for GPT-4, concentrated in one task; 34.6% for GPT-3.5) that a parser detects; a validated layer makes such failures visible.",
@@ -5725,7 +5655,7 @@
   {
    "claim": "C01",
    "reason": "C01-R2",
-   "work_key": "doi:10.48550/arxiv.2609.34994",
+   "work_key": "arxiv:2609.34994",
    "locator": "Abstract (PDF p.1); Sec 4.1 and Table 1 (PDF pp.8-9)",
    "finding": "A general-purpose instruction LLM (Llama 3.1 8B Instruct, base) editing persistent ABC was admissible to the operation checker in 29.37% of 1,750 attempts: 516 had no extractable ABC (format failure) and 720 more were extracted but not admitted; 72.05% of admitted outputs complied. After LoRA fine-tuning: 99.37% admitted, 97.98% compliant (Sec 4.1, Table 1).",
    "entailment": "supports: A general-purpose LLM writing symbolic music text directly often produces output a checker cannot even admit, so a parse/admissibility check has a large class of errors to detect for untrained models.",
@@ -5788,7 +5718,7 @@
    "directness_worker": "indirect",
    "counterevidence": "Grammar prompting (Wang et al. 2023) and Mundler et al. 2025 qualify the benefit of grammar-only constraints (contrary entries on this reason).",
    "access": "full_text",
-   "cache_sha256": null,
+   "cache_sha256": "4d1918187483bc336efc436eaf324f8b1d02a66b75c1dd96d3708940911eac07",
    "source_url": null,
    "revision": null,
    "provenance_ok": true,
@@ -5860,7 +5790,7 @@
   {
    "claim": "C01",
    "reason": "C01-R3",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "locator": "Table 3 and Sec 5.3 (PDF p.6) (arXiv v3)",
    "finding": "Without training or a plan layer, selecting the best of eight samples by the deterministic verifiers raises Qwen3-4B zero-shot all-satisfied from 0.160 to 0.393 on Mixed and from 0.225 to 0.685 on Single constraints (Table 3, PDF p.6); the authors conclude inference-time selection does not substitute for training (Sec 5.3).",
    "entailment": "partial: its deterministic verifiers show that explicit musical targets can be checked automatically, but the constraints are already explicit in the prompt, so it does not measure the prose-to-targets translation, and checking is C06's concern.",
@@ -5968,7 +5898,7 @@
   {
    "claim": "C01",
    "reason": "C01-R3",
-   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "work_key": "arxiv:2607.11334",
    "locator": "Abstract (PDF p.1); Sec 1 (PDF pp.1-2); results (PDF p.7)",
    "finding": "Adding a deterministic verifier and repair loop to an LLM proposer for two-voice twelve-tone composition raised constraint-checked delivery from 13.3% (64/480) to 48.1% (231/480) and a narrower consistency check from 33.5% to 58.3%; the harness abstained on 51.9% of runs rather than deliver unchecked output.",
    "entailment": "partial: Checking with repair is one component of a harness whose gain over raw writing is not attributed to checking.",
@@ -6103,7 +6033,7 @@
   {
    "claim": "C01",
    "reason": "C01-R4",
-   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "work_key": "arxiv:2607.11334",
    "locator": "Table 6 (App. B); Sec 1 (arXiv v2)",
    "finding": "Against raw LLM writing on the same 480 paired runs, properties the harness enforces by symbolic code (row projection in its repair step) approach ceiling: row-form/order 27.1% -> 99.4%, no premature repetition 85.2% -> 99.8%, segmentation 85.4% -> 99.8%; properties not controlled by code alone stay partial: vertical non-collision 33.5% -> 58.3% (pitch classes are code-assigned but collisions also depend on LLM-proposed timing and voicing), texture (both checks) 69.0% -> 74.6% (Table 6, App. B; unparseable raw output counted as failure).",
    "entailment": "supports (indirect): on serial-row properties, which the harness's own repair enforces and its own checkers measure, delivery approached ceiling while properties not controlled by code stayed partial on the same briefs; the comparator is raw LLM writing, and the properties are not the key, metre, tempo or chord fields of R4's compiler.",
@@ -6130,7 +6060,7 @@
   {
    "claim": "C01",
    "reason": "C01-R4",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "locator": "App. D.1 Table 23 (PDF p.25); Sec 5.6 (PDF p.8); key-verifier calibration (PDF p.19)",
    "finding": "Per-family satisfaction over all 2,180 items: zero-shot general LLMs reach key 0.719 (Llama-3.1-70B) and 0.767 (Qwen3-32B) but 0.125-0.468 for the others, metre at most 0.248, length at most 0.281 and structure at most 0.150; the music-trained ChatMusician-7B reaches metre 0.378, which sets the paper's Sec 5.6 bound over all zero-shot models. The verifier-trained 4B model (Direct MusicRLVR) reaches key 0.735, metre 0.820, length 0.657, structure 0.658 and all-satisfied 0.580 (Table 23). The hybrid key verifier agrees with corpus key annotations at 0.890 (content analysis alone 0.750, p.19).",
    "entailment": "supports (narrowed R4): for C01's comparator, general LLMs writing ABC directly, satisfaction is far lower for metre, length and structure than for a lenient key check that accepts the relative major or minor; that a deterministic compiler sets these fields by construction is an inference beyond this source.",
@@ -7237,7 +7167,7 @@
   {
    "claim": "C03",
    "reason": "C03-R3",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "locator": "Abstract and Fig. 1 (PDF p.1); Sec 3.2 and Table 1 (PDF pp.3-4, verifier validation); App. C.1; Sec 5.2 (PDF p.6); App. D.20 and Table 52 (PDF p.35; D.20 text begins PDF p.32); Sec 3.2 'Calibrating the key criterion' (PDF p.4) and App. C.3, Table 19 (PDF p.21)",
    "finding": "Eight families of musical constraints were decided programmatically by deterministic music21 verifiers, validated at code level without annotators (all 32 constructed scores correct; each single-property mutation flips exactly the targeted family; meter check agrees on 400 IrishMAN tunes). Zero-shot, the four zero-shot models in Table 52 met at most 0.089 of four-constraint items (Qwen3-4B 0.016, Qwen3-32B 0.083, MiniMax-M3 0.089; Llama-3.1-70B 0.630 at k = 1 -> 0.044 at k = 4).",
    "entailment": "Surface families of explicit musical constraints (length, metre, range, leaps, literal repetition) can be checked mechanically on symbolic output, key only through a calibrated hybrid rule, and zero-shot LLMs writing notes directly miss most four-constraint requests, so a realiser that holds written constraints addresses a measured failure.",
@@ -7291,7 +7221,7 @@
   {
    "claim": "C03",
    "reason": "C03-R3",
-   "work_key": "doi:10.48550/arxiv.2404.18081",
+   "work_key": "doi:10.5281/zenodo.14877425",
    "locator": "Sec 4 Discussion (PDF p.8): Instrumental Note Range Compliance and Controllability",
    "finding": "The training-free GPT-4-Turbo multi-agent pipeline occasionally generated notes beyond conventional instrument ranges despite directives (a contrabass example) and translated instructions into notation imperfectly.",
    "entailment": "A training-free LLM-only pipeline occasionally violated an explicit instrument-range directive (a contrabass example), a single-constraint violation that a check against written constraints would catch; it does not show failure growing as constraints accumulate.",
@@ -8668,7 +8598,7 @@
   {
    "claim": "C05",
    "reason": "C05-R4",
-   "work_key": "arxiv:2503.13657",
+   "work_key": "doi:10.52202/085713-4082",
    "locator": "Sec 3.2 (IAA rounds, kappa 0.88), Sec 3.3 Table 2 (LLM annotator kappa 0.77), Sec 3.4 (out-of-domain kappa 0.79)",
    "finding": "Three expert annotators reached an average Cohen's kappa of 0.88 in the final rounds of three agreement rounds (five traces each) while the taxonomy was refined (about 10 hours resolving disagreements; Sec 3.2); one additional human round on out-of-domain traces (OpenManus, Magentic-One; MMLU, GAIA) with the finalized taxonomy gave kappa 0.79 (Sec 3.4; annotators and trace count not stated); an o1 few-shot LLM annotator reached kappa 0.77 against humans (zero-shot 0.58; Table 2).",
    "entailment": "Three experts agreed on trace-level failure-mode labels (kappa 0.88) while refining the taxonomy, and 0.79 in one out-of-domain round; neither is an independent reliability or attribution estimate.",
@@ -10153,7 +10083,7 @@
   {
    "claim": "C07",
    "reason": "C07-R4",
-   "work_key": "doi:10.48550/arxiv.2609.34994",
+   "work_key": "arxiv:2609.34994",
    "locator": "Abstract (PDF p.1); Sec 4.1 and Table 1 (PDF pp.8-9)",
    "finding": "An instruction LLM edited persistent ABC scores under per-operation preserve requirements; after LoRA adaptation, inpainting kept 8,886 of 9,043 compared non-target bars (157 changed) and modified 1,168 of 1,230 target bars.",
    "entailment": "A fine-tuned 8B model asked to edit only a region of Irish ABC scores changed about 1.7% of compared non-target bars (157 of 9,043); that locality must be enforced by the operation or a check is an inference, not tested here.",
@@ -10270,7 +10200,7 @@
    "directness_worker": "indirect",
    "counterevidence": null,
    "access": "full_text",
-   "cache_sha256": null,
+   "cache_sha256": "e19de696479dd9f671110640bde0abd8f3741b8ec2202ab1a5ed5d731de3151f",
    "source_url": null,
    "revision": 4,
    "provenance_ok": false,
@@ -12313,7 +12243,7 @@
   {
    "claim": "C11",
    "reason": "C11-R1",
-   "work_key": "doi:10.48550/arxiv.2506.09501",
+   "work_key": "doi:10.52202/085713-5653",
    "locator": "Abstract; Sec 3 (12 runtime configurations); Table 3 (Std@Acc); Table 4 and text (output length)",
    "finding": "With the same weights and greedy decoding, changing GPU count, GPU type and batch size (12 runtime configurations) changed results: under BF16, DeepSeek-R1-Distill-Qwen-7B showed a 9.15% standard deviation of AIME'24 accuracy (Table 3) and response lengths differing by up to 9,000 tokens, versus near-zero variance under FP32.",
    "entailment": "Differences below a common client contract (precision, runtime configuration) change results even with identical weights, so results compare model-plus-stack configurations, not models.",
@@ -14149,7 +14079,7 @@
   {
    "claim": "C13",
    "reason": "C13-R2",
-   "work_key": "arxiv:2311.01616",
+   "work_key": "doi:10.1109/icassp48485.2024.10446663",
    "locator": "Abstract; Sec. 3.1-3.3 (reference sets, embeddings, sample-size bias, Fig. 1); Sec. 4 listening test and Fig. 5; Sec. 4.3 (genre-imbalance observation)",
    "finding": "FAD's agreement with listener ratings varied with the reference set and embedding (Fig. 5), and inspection of the five lowest per-song FAD excerpts suggested that a genre-imbalanced reference may bias scores (Sec. 4.3, qualitative).",
    "entailment": "Audio evidence that the reference set FAD uses can change its agreement with listeners, modestly, while the embedding choice changes it clearly; it concerns agreement with listeners rather than value ranges.",
@@ -14527,7 +14457,7 @@
   {
    "claim": "C13",
    "reason": "C13-R4",
-   "work_key": "arxiv:2311.01616",
+   "work_key": "doi:10.1109/icassp48485.2024.10446663",
    "locator": "Abstract; Sec. 3.1-3.3 (reference sets, embeddings, sample-size bias, Fig. 1); Sec. 4 listening test and Fig. 5",
    "finding": "FAD on generated music decreased with sample size at different rates for different models and embeddings (Fig. 1), so values computed at different sample sizes are biased differently; the authors extrapolate to an infinite sample size to correct it.",
    "entailment": "Music evidence that a reported distribution-metric value depends on its sample size, so comparisons need the sample budget stated or corrected.",
@@ -15553,7 +15483,7 @@
   {
    "claim": "C15",
    "reason": "C15-R3",
-   "work_key": "arxiv:2008.01307",
+   "work_key": "doi:10.5281/zenodo.4245389",
    "locator": "Sec 5.4 (structureness indicator), Sec 6, Table 2, Fig. 4",
    "finding": "A fitness-scape-plot structureness indicator showed generated jazz lacked medium- and long-term repetition (SI15 0.10-0.14 vs 0.35 for real pieces). Adding structure-related events (Model B) did not raise long-term repetition (SI15 0.10-0.12 vs 0.11-0.14 without); gains were at short timescales.",
    "entailment": "Realised long-range repetition is measurable and a Transformer-XL fell short of human solos; structure events did not raise long-range repetition (as the link itself says).",

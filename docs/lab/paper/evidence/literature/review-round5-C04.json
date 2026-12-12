@@ -130,7 +130,7 @@
   },
   {
    "reason": "C04-R2",
-   "work_key": "arxiv:2503.13657",
+   "work_key": "doi:10.52202/085713-4082",
    "reviewer": "independent-review-round5-C04",
    "identity": "ok (DataCite; v3)",
    "locator_checked": "yes (Fig. 1 v3: 44.2 / 32.3 / 23.5; Sec 5 figure 41.8 / 36.9 / 21.3; sha256 1b9e317a... matches)",
@@ -160,7 +160,7 @@
   },
   {
    "reason": "C04-R3",
-   "work_key": "arxiv:2503.13657",
+   "work_key": "doi:10.52202/085713-4082",
    "reviewer": "independent-review-round5-C04",
    "identity": "ok (DataCite; v3)",
    "locator_checked": "yes (Fig. 1 v3; Sec 4 text with the +15.6% sentence; Appendix H cited)",

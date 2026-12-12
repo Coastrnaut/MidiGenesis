@@ -41,7 +41,7 @@
      "title": "CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing",
      "authors": "Zhibin Gou; Zhihong Shao; Yeyun Gong; Yelong Shen; Yujiu Yang; Nan Duan; Weizhu Chen",
      "year": 2024,
-     "venue": "ICLR 2024 (per arXiv comment)",
+     "venue": "ICLR 2024",
      "doi": "",
      "arxiv": "2305.11738",
      "openalex": "",
@@ -1002,7 +1002,9 @@
       "by": "research agent, R08 register integration (no PDF downloaded or cached)"
      },
      "source_note": "research-review-audit/r08-full-reads.md (full read 2026-12-09); identity rechecked 2026-12-09 against the arXiv API, DataCite, Crossref, OpenAlex and the Zenodo ISMIR community records (no key); no PDF downloaded",
-     "revision": 4
+     "revision": 4,
+     "cache_file": "ijcai2023-0640-mmmc.pdf",
+     "cache_sha256": "b0458ad11cbc57454a2de7ff2f4200c8a94f97a0604d4ccdba3ae606a2447cde"
     }
    ],
    "note": "Narrowed per red team RP-143 and the round-4 review: preservation of checked properties comes from re-checking accepted constraints (a design property of the gate; no counted study tests it), with locality helping only when a sound check supplies the location. Counted: Huang, PDB, minimal-edits, RARR, Tyen, Liu (oracle locations). Partial, not counted: Snell, MusiChat, Ding, Cococo, BeatEdit (not LLM revision). Contrary: Fernandes et al. 2026 (direct, music; 29.37% is checker admission, about 21% passed), Patchwork and ControlScope (indirect for R2).",
@@ -1148,7 +1150,7 @@
      "title": "CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing",
      "authors": "Zhibin Gou; Zhihong Shao; Yeyun Gong; Yelong Shen; Yujiu Yang; Nan Duan; Weizhu Chen",
      "year": 2024,
-     "venue": "ICLR 2024 (per arXiv comment)",
+     "venue": "ICLR 2024",
      "doi": "",
      "arxiv": "2305.11738",
      "openalex": "",
@@ -1360,14 +1362,15 @@
      "supports_clause": "early saturation (and fresh-start caveat)",
      "source_url": "https://www.nature.com/articles/s41598-025-27846-5.pdf",
      "lead_fix": "source_url added (provenance rule); 'most of 18 models'; single-dataset limitation corrected (Table 3 cross-dataset, three models) per review-round4-C06.json",
-     "counterevidence": "Several models keep debugging longer (80% threshold at 4-14 attempts for codestral, deepseek-coder 6.7b, qwen2.5-coder, mistral, codellama, llama2; Table 1)."
+     "counterevidence": "Several models keep debugging longer (80% threshold at 4-14 attempts for codestral, deepseek-coder 6.7b, qwen2.5-coder, mistral, codellama, llama2; Table 1).",
+     "version": "published"
     },
     {
      "work_key": "arxiv:2411.17501",
      "title": "The Limits of Inference Scaling Through Resampling",
      "authors": "Benedikt Stroebl, Sayash Kapoor, Arvind Narayanan",
      "year": 2024,
-     "venue": "arXiv preprint (cached v3 of 26 Mar 2026; DataCite 2024; no venue verified)",
+     "venue": "ICLR 2026; read as arXiv v3 (26 Mar 2026)",
      "doi": "10.48550/arXiv.2411.17501",
      "arxiv": "2411.17501",
      "openalex": "W4405031983",
@@ -1399,10 +1402,11 @@
      "source_url": "https://arxiv.org/pdf/2411.17501",
      "directness_note": "Indirect for R3: the mechanism is resampling against unit tests, not revision rounds. It supports a small bound on attempts when false positives carry a cost (optimal K often under 10). Its HumanEval+/MBPP+ ground truth is EvalPlus, so under R4 it is not independent of the EvalPlus contrary entry (round-4 review).",
      "lead_fix": "source_url added; directness direct -> indirect for R3; year 2024 and venue per DataCite instead of 'ICLR 2026' (unverified) per review-round4-C06.json",
-     "counterevidence": "At zero false-positive cost the standard curves keep rising (Sec 4, Fig. 4)."
+     "counterevidence": "At zero false-positive cost the standard curves keep rising (Sec 4, Fig. 4).",
+     "version": "preprint (arXiv v3 of 26 Mar 2026 read)"
     },
     {
-     "work_key": "openalex:W7223158108",
+     "work_key": "openalex:w7223158108",
      "title": "Adaptive Replay Refinement: Allocating Test-Time Compute Between Revision and Resampling",
      "authors": "Ahsan Bilal; Muhammad Ahmed Mohsin; Muhammad Umer; Ayesha Mohsin; Sarmad Bilal; Dean F. Hougen",
      "year": 2026,
@@ -1443,7 +1447,9 @@
      "title": "Improving Factuality and Reasoning in Language Models through Multiagent Debate",
      "locator": "Sec 3.3, Fig. 10",
      "finding": "Debate accuracy rose monotonically with rounds up to four.",
-     "bearing": "Optimal limit is task-dependent."
+     "bearing": "Optimal limit is task-dependent.",
+     "cache_file": "arxiv-2305.14325.pdf",
+     "cache_sha256": "b302ff15202dc3cda03f40ea1ac92b29e1519978540b345af92991f6d3e619b4"
     },
     {
      "work_key": "arxiv:2306.09896",
@@ -1455,11 +1461,15 @@
     },
     {
      "work_key": "arxiv:2303.11366",
-     "title": "Reflexion: Language Agents with Verbal Reinforcement Learning (Shinn et al., NeurIPS 2023)",
+     "title": "Reflexion: Language Agents with Verbal Reinforcement Learning",
      "locator": "Sec 4.1, Fig. 3 (pp. 6-7)",
      "finding": "With environment success feedback, ReAct + Reflexion kept solving more ALFWorld tasks over 12 consecutive trials (130/134), whereas ReAct alone stopped improving between trials 6 and 7.",
      "bearing": "In agentic tasks with environment feedback, gains can continue well beyond 1-3 rounds, so the optimal bound is task-dependent.",
-     "revision": 2
+     "revision": 2,
+     "authors": "Noah Shinn; Federico Cassano; Edward Berman; Ashwin Gopinath; Karthik Narasimhan; Shunyu Yao",
+     "year": 2023,
+     "cache_file": "arxiv-2303.11366.pdf",
+     "cache_sha256": "6059b6f89fea9959bd3dab553fbb97756a3dfb1b15e3cbab2fbf3ab6664333bd"
     },
     {
      "work_key": "arxiv:2408.03314",
@@ -1976,7 +1986,7 @@
      "title": "ImpossibleBench: Measuring LLMs' Propensity of Exploiting Test Cases",
      "authors": "Ziqian Zhong, Aditi Raghunathan, Nicholas Carlini",
      "year": 2025,
-     "venue": "arXiv preprint (cached v1: 'Preprint. Under review.'; DataCite 2025)",
+     "venue": "ICLR 2026; read as arXiv v1",
      "doi": "10.48550/arXiv.2510.20270",
      "arxiv": "2510.20270",
      "openalex": "W4416245187",
@@ -2005,7 +2015,8 @@
      },
      "source_url": "https://arxiv.org/pdf/2510.20270",
      "lead_fix": "added as an R4 link per review-round4-C06.json contrary_reviews C06-R4 ImpossibleBench and argument_notes C06-R4",
-     "counterevidence": "Same paper: with access, GPT-5 cheated on 76% of Oneoff-SWEbench tasks (filed as C06-R4 contrary). Sec 5.3: a feedback loop with multiple submissions raised average cheating on Conflicting-SWEbench from 33% to 38%, so retries against visible tests increase exploitation."
+     "counterevidence": "Same paper: with access, GPT-5 cheated on 76% of Oneoff-SWEbench tasks (filed as C06-R4 contrary). Sec 5.3: a feedback loop with multiple submissions raised average cheating on Conflicting-SWEbench from 33% to 38%, so retries against visible tests increase exploitation.",
+     "version": "preprint (arXiv v1 read)"
     }
    ],
    "contrary": [
@@ -2092,7 +2103,7 @@
      "title": "The Limits of Inference Scaling Through Resampling",
      "authors": "Benedikt Stroebl, Sayash Kapoor, Arvind Narayanan",
      "year": 2024,
-     "venue": "arXiv preprint (cached v3 of 26 Mar 2026; DataCite 2024; no venue verified)",
+     "venue": "ICLR 2026; read as arXiv v3 (26 Mar 2026)",
      "doi": "10.48550/arXiv.2411.17501",
      "arxiv": "2411.17501",
      "openalex": "W4405031983",
@@ -2163,7 +2174,7 @@
      "title": "ImpossibleBench: Measuring LLMs' Propensity of Exploiting Test Cases",
      "authors": "Ziqian Zhong, Aditi Raghunathan, Nicholas Carlini",
      "year": 2025,
-     "venue": "arXiv preprint (cached v1: 'Preprint. Under review.'; DataCite 2025)",
+     "venue": "ICLR 2026; read as arXiv v1",
      "doi": "10.48550/arXiv.2510.20270",
      "arxiv": "2510.20270",
      "openalex": "W4416245187",
@@ -2230,7 +2241,7 @@
      "lead_fix": "bearing reworded (same-model judge; no stronger-judge arm) per review-round4-C06.json"
     },
     {
-     "work_key": "openalex:W7242542668",
+     "work_key": "openalex:w7242542668",
      "title": "Garbage In, Verified Out When the Verifier Is Wrong",
      "authors": "Kervin Joshua Lucas; Inhi Kim",
      "year": 2026,
@@ -2562,7 +2573,8 @@
   "2026-12-09 REV-17 source check (research-review-audit/rev17-remaining-checks.md; SCoRe numbers and locator checked against the arXiv v2 HTML text: Table 2, Sec 3, Sec 6.1, abstract; all correct): reasons[id=C06-R2].contrary[work_key=doi:10.48550/arxiv.2409.12917].limitations was: 'No copy in the private archive (MG-doc), so these figures are unchecked there.'; now: 'No copy in the private archive (MG-doc); figures and locator checked against the arXiv v2 text on 2026-12-09 (Table 2, Sec 3, Sec 6.1, abstract; REV-17 remaining checks).'",
   "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C06-R4] arxiv:2407.00215 directness was: 'direct'; now: 'indirect'",
   "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C06-R4].contrary added doi:10.1109/access.2026.3751322 (Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI Control; stance mixed, directness indirect; contrary entry, never counted)",
-  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C06-R2].contrary added doi:10.24963/ijcai.2023/640 (Evaluating Human-AI Interaction via Usability, User Experience and Acceptance Measures for MMM-C: A Creative AI System for Music Composition; stance mixed, directness indirect; contrary entry, never counted)"
+  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C06-R2].contrary added doi:10.24963/ijcai.2023/640 (Evaluating Human-AI Interaction via Usability, User Experience and Acceptance Measures for MMM-C: A Creative AI System for Music Composition; stance mixed, directness indirect; contrary entry, never counted)",
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C06-R3].contrary[2] arxiv:2303.11366 authors: was '(missing)'; reasons[C06-R3].contrary[2] arxiv:2303.11366 year: was '(missing)'; reasons[C06-R3].contrary[2] arxiv:2303.11366 title: was 'Reflexion: Language Agents with Verbal Reinforcement Learning (Shinn et al., NeurIPS 2023)'; reasons[C06-R3].links[7] arxiv:2411.17501 venue: was 'arXiv preprint (cached v3 of 26 Mar 2026; DataCite 2024; no venue verified)'; reasons[C06-R4].contrary[4] arxiv:2411.17501 venue: was 'arXiv preprint (cached v3 of 26 Mar 2026; DataCite 2024; no venue verified)'; reasons[C06-R4].links[8] arxiv:2510.20270 venue: was \"arXiv preprint (cached v1: 'Preprint. Under review.'; DataCite 2025)\"; reasons[C06-R4].contrary[6] arxiv:2510.20270 venue: was \"arXiv preprint (cached v1: 'Preprint. Under review.'; DataCite 2025)\"; reasons[C06-R1].links[1] arxiv:2305.11738 venue: was 'ICLR 2024 (per arXiv comment)'; reasons[C06-R3].links[0] arxiv:2305.11738 venue: was 'ICLR 2024 (per arXiv comment)'; C06-R4 arxiv:2510.20270 version: was None; C06-R3 arxiv:2411.17501 version: was None; C06-R3 doi:10.1038/s41598-025-27846-5 version: was None"
  ],
  "aesthetic_clause_evidence": [
   {

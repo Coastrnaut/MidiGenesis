@@ -114,7 +114,7 @@
   },
   {
    "reason": "C07-R4",
-   "work_key": "doi:10.48550/arxiv.2609.34994",
+   "work_key": "arxiv:2609.34994",
    "identity": "ok (DataCite: title, Fernandes; Briot; Barbosa; Lopes, 2026, arXiv; OpenAlex W7214754139 bearer lookup: 4 authors, 2026, DOI matches)",
    "locator_checked": "yes",
    "finding_accurate": "yes (29.37% to 99.37% of 1,750 attempts and 8,886 of 9,043 compared non-target bars, Abstract and Sec 4.1, read)",
@@ -251,7 +251,7 @@
   },
   {
    "reason": "C07-R4",
-   "work_key": "doi:10.48550/arxiv.2210.02829",
+   "work_key": "arxiv:2210.02829",
    "identity": "ok (DataCite: Tan; Su; Yang 2022; OpenAlex W4303647705)",
    "locator_checked": "yes (2210.02829.pdf sha256 4442f25c... equal; Table 3 read)",
    "accurate": "yes",

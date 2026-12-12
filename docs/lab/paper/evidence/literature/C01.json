@@ -97,7 +97,7 @@
      "source_url_note": "2026-12-03 RP-118 round 5: source_url recorded for provenance; docs/pdf/arxiv-2109.00663.pdf sha256 recomputed and equal to cache_sha256 (version as cached)"
     },
     {
-     "work_key": "doi:10.48550/arxiv.2609.23665",
+     "work_key": "arxiv:2609.23665",
      "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
      "authors": "Haoyue Liu; Xiaoying Tang",
      "year": 2026,
@@ -135,7 +135,7 @@
      "music_domain": true
     },
     {
-     "work_key": "doi:10.48550/arxiv.2607.11334",
+     "work_key": "arxiv:2607.11334",
      "title": "Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation",
      "authors": "Congren Dai; Danni Zhao; Enyang Liu; Michael Ching Yam; Zhancheng Guo; Siyi Gu; Wentao Yang; Bo Dai; Xiaobing Li; Maosong Sun",
      "year": 2026,
@@ -235,7 +235,7 @@
      "lead_fix": "directness per music-claim rule (lead, round 3); bearing per review-round3-C01"
     },
     {
-     "work_key": "doi:10.48550/arxiv.2609.23665",
+     "work_key": "arxiv:2609.23665",
      "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
      "authors": "Haoyue Liu; Xiaoying Tang",
      "year": 2026,
@@ -321,7 +321,9 @@
      "bearing": "Context (verifier: partial, indirect): delegating execution to a deterministic program is an established pattern outside music, so the pattern is prior work; it does not test R1's music premise (checkable musical attributes, stacked constraints), and the GSM8K headline crosses models.",
      "revision": 4,
      "redteam_note": "RP-179 agents-01",
-     "music_domain": false
+     "music_domain": false,
+     "cache_file": "arxiv-2211.10435.pdf",
+     "cache_sha256": "388628b05575ce71a9e8c0dd3a371addcb293f3b4fe31f61d58f7ec99560597b"
     },
     {
      "work_key": "doi:10.1145/3839592.3839710",
@@ -471,7 +473,7 @@
    "status": "narrowed",
    "links": [
     {
-     "work_key": "acl:2024.findings-acl.373",
+     "work_key": "doi:10.18653/v1/2024.findings-acl.373",
      "title": "ChatMusician: Understanding and Generating Music Intrinsically with LLM",
      "authors": "Ruibin Yuan; Hanfeng Lin; Yi Wang; Zeyue Tian; Shangda Wu; Tianhao Shen; Ge Zhang; Yuhang Wu; Cong Liu; Ziya Zhou; Liumeng Xue; Ziyang Ma; Qin Liu; Tianyu Zheng; Yizhi Li; Yinghao Ma; Yiming Liang; Xiaowei Chi; Ruibo Liu; Zili Wang; Chenghua Lin; Qifeng Liu; Tao Jiang; Wenhao Huang; Wenhu Chen; Jie Fu; Emmanouil Benetos; Gus Xia; Roger Dannenberg; Wei Xue; Shiyin Kang; Yike Guo",
      "year": 2024,
@@ -558,7 +560,7 @@
      "source_url_note": "2026-12-03 RP-118 round 5: source_url recorded for provenance; docs/pdf/arxiv-2109.05093.pdf sha256 recomputed and equal to cache_sha256 (version as cached)"
     },
     {
-     "work_key": "doi:10.48550/arxiv.2609.34994",
+     "work_key": "arxiv:2609.34994",
      "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
      "authors": "André Ricardo Ducca Fernandes; Jean-Pierre Briot; Simone Diniz Junqueira Barbosa; Hélio Côrtes Vieira Lopes",
      "year": 2026,
@@ -641,12 +643,14 @@
      "counterevidence": "Grammar prompting (Wang et al. 2023) and Mundler et al. 2025 qualify the benefit of grammar-only constraints (contrary entries on this reason).",
      "music_domain": false,
      "review": "review-round16-pl (supports, indirect)",
-     "redteam_note": "RP-180 pl-02"
+     "redteam_note": "RP-180 pl-02",
+     "cache_file": "out/rp180/verify/pl/arxiv-2609.23742.pdf",
+     "cache_sha256": "4d1918187483bc336efc436eaf324f8b1d02a66b75c1dd96d3708940911eac07"
     }
    ],
    "contrary": [
     {
-     "work_key": "acl:2024.findings-acl.373",
+     "work_key": "doi:10.18653/v1/2024.findings-acl.373",
      "title": "ChatMusician: Understanding and Generating Music Intrinsically with LLM",
      "locator": "Sec 5.2.2 Format Correctness Evaluation (PDF p.8), Table 5 (PDF p.9)",
      "finding": "A fine-tuned end-to-end LLM produced parseable ABC 99.6% of the time.",
@@ -659,7 +663,9 @@
      "locator": "Sec 3.2 (PDF p.4)",
      "finding": "Authors report that models trained on plain multi-track ABC struggle with bar alignment across tracks and introduce a synchronized notation to fix it.",
      "bearing": "Supports the reason's premise (structural misalignment in raw text output) but shows a representation change, not a validator, as the remedy; preprint.",
-     "music_domain": true
+     "music_domain": true,
+     "cache_file": "arxiv-2404.06393.pdf",
+     "cache_sha256": "e34a031bc5ce507336736f4f98de89b92939f5b532390f7a7828b9bfb6258952"
     },
     {
      "work_key": "doi:10.18653/v1/2024.emnlp-industry.91",
@@ -714,7 +720,7 @@
      "music_domain": false
     },
     {
-     "work_key": "doi:10.48550/arxiv.2607.11334",
+     "work_key": "arxiv:2607.11334",
      "title": "Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation",
      "authors": "Congren Dai; Danni Zhao; Enyang Liu; Michael Ching Yam; Zhancheng Guo; Siyi Gu; Wentao Yang; Bo Dai; Xiaobing Li; Maosong Sun",
      "year": 2026,
@@ -836,7 +842,11 @@
      "bearing": "Context (verifier: partial): grammar-only constraining prevents only a small share of compile errors in that language, so it qualifies the grammar-constrained-decoding comparator; MGL has no type discipline of this kind (pl-01).",
      "revision": 5,
      "redteam_note": "RP-180 pl-02",
-     "music_domain": false
+     "music_domain": false,
+     "authors": "Niels Mundler; Jingxuan He; Hao Wang; Koushik Sen; Dawn Song; Martin Vechev",
+     "year": 2025,
+     "cache_file": "out/rp180/verify/pl/arxiv-2504.09246.pdf",
+     "cache_sha256": "95199969e4bee37868d5ed8258b546ff1087f798591d0ab7290f264c6fa27cdc"
     },
     {
      "work_key": "arxiv:2305.19234",
@@ -846,7 +856,11 @@
      "bearing": "Partial (verifier): weakens an accuracy benefit of grammar-constrained decoding, not R2's statement that such constraints prevent malformed output; one model, semantic-parsing DSLs.",
      "revision": 5,
      "redteam_note": "RP-180 pl-02",
-     "music_domain": false
+     "music_domain": false,
+     "authors": "Bailin Wang; Zi Wang; Xuezhi Wang; Yuan Cao; Rif A. Saurous; Yoon Kim",
+     "year": 2023,
+     "cache_file": "out/rp180/verify/pl/arxiv-2305.19234.pdf",
+     "cache_sha256": "1252369aa37f9314dc417172874444d55c119d8afb31df4f7d98fceca9217738"
     },
     {
      "work_key": "arxiv:2501.10868",
@@ -1005,7 +1019,7 @@
      "change": "2026-12-03 RP-040 round 5: added per review-round5 missed_support C01-R3; 2026-12-03 RP-040 round 6: Table 12 located on p.16; in-distribution template set, n=17, unstated label source and mode-only key added (review-round6, redteam-C01-R3R4 directness_disputes)"
     },
     {
-     "work_key": "doi:10.48550/arxiv.2609.23665",
+     "work_key": "arxiv:2609.23665",
      "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
      "authors": "Haoyue Liu; Xiaoying Tang",
      "year": 2026,
@@ -1156,7 +1170,7 @@
      "source_url_note": "2026-12-03 RP-118 round 5: source_url recorded for provenance; docs/pdf/arxiv-2109.05093.pdf sha256 recomputed and equal to cache_sha256 (version as cached)"
     },
     {
-     "work_key": "doi:10.48550/arxiv.2607.11334",
+     "work_key": "arxiv:2607.11334",
      "title": "Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation",
      "authors": "Congren Dai; Danni Zhao; Enyang Liu; Michael Ching Yam; Zhancheng Guo; Siyi Gu; Wentao Yang; Bo Dai; Xiaobing Li; Maosong Sun",
      "year": 2026,
@@ -1264,7 +1278,7 @@
    ],
    "contrary": [
     {
-     "work_key": "doi:10.48550/arxiv.2609.23665",
+     "work_key": "arxiv:2609.23665",
      "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
      "locator": "Abstract, Fig. 1 (PDF p.1)",
      "finding": "Verifier-trained direct generation reaches 0.797 with no plan layer (training effect; partial for R3 as support, kept here as contrary).",
@@ -1288,7 +1302,7 @@
      "round5_fix": "2026-12-03 RP-040 round 5: source_url and cache_sha256 copied from the verified link (review-round5 contrary_reviews C01-R3)"
     },
     {
-     "work_key": "doi:10.48550/arxiv.2607.11334",
+     "work_key": "arxiv:2607.11334",
      "title": "Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation",
      "locator": "Abstract (PDF p.1); results (PDF p.7)",
      "finding": "51.9% abstention; raw models produce superficially legal but degenerate scores.",
@@ -1495,7 +1509,7 @@
      "change": "2026-12-03 RP-040 round 6: merged from redteam-C01-R3R4 after independent verification (sha256 recomputed, located numbers read)"
     },
     {
-     "work_key": "doi:10.48550/arxiv.2402.08115",
+     "work_key": "arxiv:2402.08115",
      "title": "On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks",
      "authors": "Stechly, Kaya; Valmeekam, Karthik; Kambhampati, Subbarao",
      "year": 2025,
@@ -1615,7 +1629,9 @@
      "bearing": "A position against one-way translator-plus-solver pipelines (the class C01's plan-then-compile belongs to) in favour of external critics; cited as a position, not as the same pattern as PAL or Logic-LM. Verified in review-round15-agents under C04-R3 (partial, indirect).",
      "revision": 4,
      "redteam_note": "RP-179 agents-01",
-     "music_domain": false
+     "music_domain": false,
+     "cache_file": "out/rp179/verify/agents/2402.01817.pdf",
+     "cache_sha256": "8f79507f1fb1f1d6b4e086be2c2401df6775f091ae158efdc291116cfe6b720c"
     }
    ],
    "note": "Round 5 (review-round5-C01): rescoped to the prose-to-targets step (option (b)); owner rule keeps four reasons. Proposed links: Text2Score (direct; LLM plan quality governs delivered key/instrument adherence), MuseCoco text-to-attribute (indirect: trained BERT; 99.96% template vs 75.88-78.11% musician text), nl2spec and NL2TL (indirect, non-music: LLM prose-to-formal-spec 44.4-77.7% untrained), MusicConstraintBench Table 3 (scoped to 'checkable'; the only reviewer-counted R3 link so far). PICARD and the twelve-tone harness partial. Edge: C01 enables C06 (verification gains belong to C06). Counted now: 1/1 (review-round5); four links await re-review. Open: no blind red team of its own. Round 6 (review-round6-C01; redteam-C01-R3R4 verdict concede): reframed to 'the plan exposes the translation for inspection and correction'; 'governs/bounds' replaced by 'tracks'; MusicConstraintBench partial for R3; nl2spec read in the published CC BY version (GPT-3.5-turbo 33.3-58.3%, Codex 44.4%, 86.1% interactive); red-team works merged (6 contrary, 1 partial link). Reviewer counts before this round: 4 counted, 1 direct.",
@@ -1946,7 +1962,7 @@
      "context_round1": "Text-to-symbolic-music (multi-track MIDI); attributes such as instruments, tempo, meter, key, bars; GPT-4 via web UI on 21 prompts x 5 clips."
     },
     {
-     "work_key": "doi:10.48550/arxiv.2607.11334",
+     "work_key": "arxiv:2607.11334",
      "title": "Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation",
      "authors": "Congren Dai; Danni Zhao; Enyang Liu; Michael Ching Yam; Zhancheng Guo; Siyi Gu; Wentao Yang; Bo Dai; Xiaobing Li; Maosong Sun",
      "year": 2026,
@@ -1992,7 +2008,7 @@
      "merged_from": "redteam-RP-138",
      "review_status": "reviewed (review-round7-C01, review-round8-C01)",
      "music_domain": true,
-     "work_key": "doi:10.48550/arxiv.2609.23665",
+     "work_key": "arxiv:2609.23665",
      "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
      "authors": "Haoyue Liu; Xiaoying Tang",
      "year": 2026,
@@ -2133,7 +2149,7 @@
      "lead_fix": "directness per music-claim rule (lead, round 3); bearing per review-round3-C01"
     },
     {
-     "work_key": "doi:10.48550/arxiv.2609.23665",
+     "work_key": "arxiv:2609.23665",
      "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
      "locator": "Abstract, Fig. 1 (PDF p.1); Sec 5.2 (PDF p.6)",
      "finding": "A verifier-trained 4B LLM (Direct MusicRLVR) reaches 0.797 all-satisfied on the Mixed suite with no compiler; over all 2,180 items it falls from 0.992 at one constraint to 0.419 at four (Fig. 1; Sec 5.2). Its key verifier agrees with corpus key annotations at only 0.890 (0.750 content-only, PDF p.19), so every key gap it reports includes judge error.",
@@ -2158,7 +2174,7 @@
      "change": "; 2026-12-03 RP-041 round 6: key-verifier agreement added (redteam-C01-R3R4 R4)"
     },
     {
-     "work_key": "arxiv:2412.16526",
+     "work_key": "doi:10.1609/aaai.v39i22.34516",
      "title": "Text2midi: Generating Symbolic Music from Captions",
      "authors": "Keshav Bhandari; Abhinaba Roy; Kyra Wang; Geeta Puri; Simon Colton; Dorien Herremans",
      "year": 2025,
@@ -2763,7 +2779,8 @@
   "2026-12-09 register identity fix (research-review-audit/register-identity-fixes.md): reasons[id=C01-R1].links[work_key=arxiv:2201.10936].version was: 'published'; now: edition note (identity checked against arXiv, OpenReview, DataCite and OpenAlex; title and DOI unchanged)",
   "2026-12-09 register identity fix (research-review-audit/register-identity-fixes.md): displaced_reasons[former_id=C01-R4].links[work_key=doi:10.5281/zenodo.10265291].version was: 'published'; now: edition note (identity checked against arXiv, OpenReview, DataCite and OpenAlex; title and DOI unchanged)",
   "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C01-R4].links added doi:10.5281/zenodo.14877367 (Composer's Assistant 2: Interactive Multi-Track MIDI Infilling with Fine-Grained User Control; directness indirect; not counted: no independent review and no cached PDF hash)",
-  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C01-R4].links added doi:10.1609/aaai.v39i2.32138 (MIDI-GPT: A Controllable Generative Model for Computer-Assisted Multitrack Music Composition; directness indirect; not counted: no independent review and no cached PDF hash)"
+  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C01-R4].links added doi:10.1609/aaai.v39i2.32138 (MIDI-GPT: A Controllable Generative Model for Computer-Assisted Multitrack Music Composition; directness indirect; not counted: no independent review and no cached PDF hash)",
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C01-R2].contrary[8] arxiv:2305.19234 authors: was '(missing)'; reasons[C01-R2].contrary[8] arxiv:2305.19234 year: was '(missing)'; reasons[C01-R2].contrary[7] doi:10.1145/3729274 authors: was '(missing)'; reasons[C01-R2].contrary[7] doi:10.1145/3729274 year: was '(missing)'"
  ],
  "displaced_reasons": [
   {
@@ -2931,7 +2948,7 @@
      "music_domain": false
     },
     {
-     "work_key": "doi:10.48550/arxiv.2103.03098",
+     "work_key": "arxiv:2103.03098",
      "title": "Accounting for Variance in Machine Learning Benchmarks",
      "authors": "Xavier Bouthillier; Pierre Delaunay; Mirko Bronzi; Assya Trofimov; Brennan Nichyporuk; Justin Szeto; Naz Sepah; Edward Raff; Kanika Madan; Vikram Voleti; Samira Ebrahimi Kahou; Vincent Michalski; Dmitriy Serdyuk; Tal Arbel; Christopher Pal; Gael P. Varoquaux; Pascal Vincent",
      "year": 2021,
@@ -3200,7 +3217,7 @@
    ],
    "contrary": [
     {
-     "work_key": "doi:10.48550/arxiv.2609.34994",
+     "work_key": "arxiv:2609.34994",
      "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
      "authors": "André Ricardo Ducca Fernandes; Jean-Pierre Briot; Simone Diniz Junqueira Barbosa; Hélio Côrtes Vieira Lopes",
      "year": 2026,
@@ -3238,7 +3255,7 @@
      "music_domain": true
     },
     {
-     "work_key": "doi:10.48550/arxiv.2210.02829",
+     "work_key": "arxiv:2210.02829",
      "title": "Melody Infilling with User-Provided Structural Context",
      "authors": "Chih-Pin Tan; Alvin W. Y. Su; Yi-Hsuan Yang",
      "year": 2022,

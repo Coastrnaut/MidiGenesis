@@ -180,7 +180,9 @@
      "title": "Negative Results for Structure-Aware Extensions of Museformer for Symbolic Music Generation",
      "locator": "Sec V and Table I (paper pp.49-56)",
      "finding": "Explicit hierarchy tokens and four other structure-aware extensions of a Museformer-style baseline all failed to improve held-out loss or perplexity.",
-     "bearing": "Adding explicit hierarchy is not automatically beneficial; note the metric is next-token likelihood, not structural control."
+     "bearing": "Adding explicit hierarchy is not automatically beneficial; note the metric is next-token likelihood, not structural control.",
+     "cache_file": "doi_10.60588_d7ck-vb39.pdf",
+     "cache_sha256": "1ee42b606751e6d51911db348396e98cb335cbec49f78ff845ae3cdeb23f2b72"
     },
     {
      "work_key": "doi:10.1007/s10994-023-06309-w",
@@ -264,13 +266,17 @@
     },
     {
      "work_key": "arxiv:2611.21809",
-     "title": "Evaluating the Evaluation of Music Generation Models with Generative Psychometrics (Silveira, Morais, Pedrosa, Ferreira; 2nd LAMIR workshop 2026, arXiv copy)",
+     "title": "Evaluating the Evaluation of Music Generation Models with Generative Psychometrics",
      "locator": "Abstract; Sec 1 (pp.1-2); Sec 3.1 Item Collection (pp.2-3)",
      "finding": "Of 648 ISMIR papers 2020-2025, 150 concerned music generation (selected by an LLM classifier on abstracts); only 5 of the 150 linked working copies of their listening-test questionnaires, and participant numbers, rating scales and dimensions varied widely.",
      "bearing": "Field-level weakness of subjective protocols; it does not examine the two listening studies R1 relies on, so it lowers confidence in rated evidence generally (review-round15-stats: partial).",
      "revision": 4,
      "redteam_note": "RP-179 stats-11",
-     "music_domain": true
+     "music_domain": true,
+     "authors": "Joao Carlos Santana Silveira; Caio Von Rondow Morais; Frederico Pedrosa; Lucas N. Ferreira",
+     "year": 2026,
+     "cache_file": "out/rp179/verify/stats/arxiv-2611.21809.pdf",
+     "cache_sha256": "c82eb10fe4b12a462966190b8572c9bee37e9895ee02add8425a0673e35c6681"
     }
    ],
    "note": "Revision 2: narrowed from 'section hierarchy exposes global form' to association of an explicit whole-song structure layer with better structure. Jazz Transformer moved to contrary (SI15 not improved); Dai et al. 2021 dropped (no hierarchy ablation); MELONS added. Yin et al. (2023) parity holds only over 30 s spans (Sec 6, PDF p.24), which limits it as contrary evidence for full songs. RP-179 (2026-12-04): SFS added as a counted direct link (review-round15-mir: supports); Silveira et al. 2026 (LAMIR workshop) added as a contrary entry (review-round15-stats: partial).",
@@ -541,7 +547,7 @@
    ],
    "contrary": [
     {
-     "work_key": "acl:2024.findings-acl.373",
+     "work_key": "doi:10.18653/v1/2024.findings-acl.373",
      "title": "ChatMusician: Understanding and Generating Music Intrinsically with LLM",
      "locator": "Sec 5.2.1 and Table 4 (ACL p.6259)",
      "finding": "76.0% of ChatMusician's ABC outputs contained repeat signs vs 70.2% for GPT-4 and 32.2% for GPT-3.5, i.e. end-to-end models also produce repetition.",
@@ -627,7 +633,7 @@
      "title": "Can LLMs \"Reason\" in Music? An Evaluation of LLMs' Capability of Music Understanding and Generation",
      "authors": "Ziya Zhou; Yuhang Wu; Zhiyue Wu; Xinyue Zhang; Ruibin Yuan; Yinghao Ma; Lu Wang; Emmanouil Benetos; Wei Xue; Yike Guo",
      "year": 2024,
-     "venue": "ISMIR 2024 (per arXiv comment \"Accepted by ISMIR2024\")",
+     "venue": "ISMIR 2024",
      "doi": "",
      "arxiv": "2407.21531",
      "url": "https://arxiv.org/abs/2407.21531",
@@ -832,7 +838,7 @@
      "title": "What is missing in deep music generation? A study of repetition and structure in popular music",
      "authors": "Shuqi Dai; Huiran Yu; Roger B. Dannenberg",
      "year": 2022,
-     "venue": "Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), per arXiv comment",
+     "venue": "Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022)",
      "doi": "",
      "arxiv": "2209.00182",
      "openalex": "W4294534055",
@@ -1625,7 +1631,8 @@
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; Schoen & Tompits measure next-token likelihood only (contrary #1, Table I PDF p.7); 'did not help' implies a structural-control result the source does not test.): reasons[C02-R1] revised_text was: 'explicit hierarchy added to a strong baseline did not help'; now: 'explicit hierarchy added to a strong baseline did not lower held-out loss or perplexity'",
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; Link 30 counterevidence: Theme Transformer could not learn when to reuse themes (Sec VII-B) and a plain encoder-conditioned variant did not secure reuse, so 'controllable' is carried only by the constraint-based case.): reasons[C02-R2] revised_text was: 'make their recurrence controllable and countable, by construction in a constraint-based system (MorpheuS) and as a learned tendency in a theme-conditioned transformer (Theme Transformer);'; now: 'make their recurrence countable, and controllable by construction in a constraint-based system (MorpheuS), while a theme-conditioned transformer (Theme Transformer) reuses its theme as a learned tendency without control over when;'",
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; Link 48 (StruSpec) concerns Strudel programs, not plans; the warrant from programs to song plans is an extra step.): reasons[C02-R4] revised_text was: '(planning studies; one music preprint)'; now: '(planning studies; one music preprint on LLM-written music programs rather than plans)'",
-  "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C02-R3] doi:10.1080/09298215.2017.1367010 directness was: 'direct'; now: 'indirect'"
+  "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C02-R3] doi:10.1080/09298215.2017.1367010 directness was: 'direct'; now: 'indirect'",
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C02-R1].contrary[7] arxiv:2611.21809 authors: was '(missing)'; reasons[C02-R1].contrary[7] arxiv:2611.21809 year: was '(missing)'; reasons[C02-R1].contrary[7] arxiv:2611.21809 title: was 'Evaluating the Evaluation of Music Generation Models with Generative Psychometrics (Silveira, Morais, Pedrosa, Ferreira; 2nd LAMIR workshop 2026, arXiv copy)'; reasons[C02-R2].contrary[4] arxiv:2407.21531 venue: was 'ISMIR 2024 (per arXiv comment \"Accepted by ISMIR2024\")'; reasons[C02-R3].links[2] arxiv:2209.00182 venue: was 'Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), per arXiv comment'"
  ],
  "redteam_response": {
   "rp": "RP-139",

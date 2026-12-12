@@ -188,7 +188,7 @@
      "lead_fix": "directness per C11 rule (round-3 review)"
     },
     {
-     "work_key": "doi:10.48550/arxiv.2506.09501",
+     "work_key": "doi:10.52202/085713-5653",
      "title": "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference (v1 title: Give Me FP32 or Give Me Death?)",
      "authors": "Jiayi Yuan; Hao Li; Xinheng Ding; Wenya Xie; Yu-Jhe Li; Wentian Zhao; Kun Wan; Jing Shi; Xia Hu; Zirui Liu",
      "year": 2025,
@@ -246,7 +246,9 @@
      "title": "Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design or: How I learned to start worrying about prompt formatting",
      "locator": "Sec 4.2, Fig. 4",
      "finding": "Model rankings reversed under different plausible prompt formats, and format performance correlated weakly across models.",
-     "bearing": "A single fixed common prompt can itself confound provider comparison; report spreads."
+     "bearing": "A single fixed common prompt can itself confound provider comparison; report spreads.",
+     "cache_file": "arxiv-2310.11324.pdf",
+     "cache_sha256": "997d46a1fdb83e3d09d0146f70e891bb1d8e8c49153404054bab61735db52aae"
     },
     {
      "work_key": "doi:10.18653/v1/2024.emnlp-industry.91",
@@ -261,7 +263,9 @@
      "locator": "Abstract; Sec 1 and Fig. 1; Sec 4 (Kendall W ranking agreement); arXiv v3 read",
      "finding": "Across 6.5M instances, 20 LLMs and 39 tasks, semantically equivalent instruction paraphrases changed both absolute scores and model rankings; the authors argue that little can be concluded from single-instruction evaluation.",
      "bearing": "One common task contract is itself a confound; local-versus-remote comparisons should vary the prompt wording rather than rely on a single template.",
-     "revision": 2
+     "revision": 2,
+     "cache_file": "arxiv-2401.00595.pdf",
+     "cache_sha256": "11784ad6f746c195833353d9cb4793000745aad8c298d6a06556df0a9965001e"
     },
     {
      "work_key": "doi:10.18653/v1/2025.findings-naacl.282",
@@ -309,7 +313,7 @@
      "change": "round 5: Abstract vs Sec 4.2 inconsistency stated; correctness baseline, not-a-quality-finding and surface-form qualifiers added (review-round5-C11.json); round 6: arithmetic exception added; round 7: Sec 4.1 counts reported as the author's and the Sec 4.4 conflict named (review-round7-C11.json issue 1)"
     },
     {
-     "work_key": "openalex:W7242029918",
+     "work_key": "openalex:w7242029918",
      "title": "Can Coding-Agent Leaderboards Tell Whether a Harness Advantage Is Model-Specific? An Audit of Terminal-Bench and SWE-bench",
      "authors": "Yuanyuan Tan; Yingxin Jia; Youwen Zhu; Weijia Han; Shijin Wang; Jinming He",
      "year": 2026,
@@ -322,7 +326,7 @@
      "finding": "A model-specific harness advantage is a difference of differences over two models by two harnesses; no top-20 entry on Terminal-Bench 2.0 or SWE-bench Verified had such a square within 30 days with matching harness versions; a clean evaluation of the whole single-model top 20 under one protocol needs at least 28 fresh runs on Terminal-Bench and 20 on SWE-bench Verified (Table 3; reusing submitted scores, 5 and 3 added runs give every entry a square, but not a clean one); cited crossed studies report 10-30 point harness swings.",
      "bearing": "Context, not counted: what a provider-neutral layer adds beyond recording configurations can be tested only with a crossed design, which MidiGenesis has not run. The 28 and 20 runs cover all top-20 entries of a board, not one contrast (one clean square is four cells).",
      "limitations": "Coding agents and public leaderboards; the 10-30 point swings come from cited studies; review-round15-agents gave supports but with locator and finding only partly accurate, so it does not meet the counting rule. No copy in the private archive (MG-doc); finding and locator checked against the arXiv v1 text on 2026-12-09 (REV-17 remaining checks).",
-     "cache_file": "verify/agents/2612.00693.pdf",
+     "cache_file": "out/rp179/verify/agents/2612.00693.pdf",
      "cache_sha256": "492ad1950705a1ef7f08ca17c00c7761aac3a6edd8487d84f6835daffb531b47",
      "revision": 4,
      "redteam_note": "RP-179 agents-05",
@@ -528,7 +532,7 @@
      "lead_fix": "directness per C11 rule (round-3 review)"
     },
     {
-     "work_key": "openalex:W7202357543",
+     "work_key": "openalex:w7202357543",
      "title": "Silent Updates: Measuring and Closing the Post-Deployment Disclosure Gap",
      "authors": "Sophia Abraham; Ben Bucknall",
      "year": 2026,
@@ -736,7 +740,9 @@
      "music_domain": false,
      "revision": 5,
      "review": "review-round16-rse (partial, indirect)",
-     "redteam_note": "RP-180 rse-07"
+     "redteam_note": "RP-180 rse-07",
+     "cache_file": "out/rp180/verify/arxiv-2510.25506.pdf",
+     "cache_sha256": "a3dcd99af97693ae749c20ed8fd65f3e0551f98584a5b383643d16837f748745"
     }
    ],
    "note": "No study directly evaluates request-time capability gating; reason narrowed to the variability that motivates it. Evidence round 2: Gao et al. (ICLR 2025) added; provider endpoints under one model name serve different models.",
@@ -971,7 +977,9 @@
      "locator": "Abstract; Sec 4; Sec 5.1 Cost; arXiv 2305.15425 read",
      "finding": "The same text translated into different languages can differ up to 15-fold in token length for a tokenizer, the size of these premiums differs between tokenizers, and per-token pricing turns them into cost differences.",
      "bearing": "Token counts and per-token cost records are not comparable across providers or local models with different tokenizers; normalise usage per task, not per token.",
-     "revision": 2
+     "revision": 2,
+     "cache_file": "arxiv-2305.15425.pdf",
+     "cache_sha256": "2a867076a1020580c1072f649f569b1308c6fe0b94f311da105329f49dfd2128"
     },
     {
      "work_key": "doi:10.18653/2026.findings-emnlp.363",
@@ -1263,7 +1271,7 @@
      "change": "round 3: added to C11-R4 per review-round3-C11.json r4_candidate; also counted under C11-R1 for findings 4-7 and hurdles 8-9; round 4: limitations 'encountered' and experience report (review-round4-C11.json)"
     },
     {
-     "work_key": "openalex:W7242542998",
+     "work_key": "openalex:w7242542998",
      "title": "Does Multi-Agent Debate Beat Sampling? Correction, Dependence and Measurement Error",
      "authors": "Yongsheng Lian",
      "year": 2026,
@@ -1319,7 +1327,7 @@
      "change": "round 7: record hygiene per review-round7-C11.json issue 7 (also bears on C11-R1; cache fields, source_url, locator)"
     },
     {
-     "work_key": "arxiv:2503.13657",
+     "work_key": "doi:10.52202/085713-4082",
      "title": "Why Do Multi-Agent LLM Systems Fail?",
      "locator": "Sec 4 FC2",
      "finding": "Similar surface failures can stem from different root causes.",

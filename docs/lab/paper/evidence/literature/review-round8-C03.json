@@ -6,7 +6,7 @@
  "links": [
   {
    "reason": "C03-R3",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "reviewer": "independent-review-round8-C03",
    "identity": "ok (DataCite arXiv 2609.23665, Liu and Tang 2026, preprint; unchanged)",
    "locator_checked": "yes (Abstract/Fig. 1 p.1; Sec 3.2 'Calibrating the key criterion' p.4; Table 19 p.21; Sec 5.2 p.6; Table 52 p.35)",
@@ -32,7 +32,7 @@
  "contrary_reviews": [
   {
    "reason": "C03-R3",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "identity": "ok (unchanged)",
    "sha256": "match (85a7f5a5...)",
    "locator_checked": "yes (Table 57 and text p.35; D.21 text pp.34-35; Table 54 p.36; Fig. 5 text p.7)",

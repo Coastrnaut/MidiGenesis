@@ -6,7 +6,7 @@
  "links": [
   {
    "reason": "C13-R2",
-   "work_key": "arxiv:2311.01616",
+   "work_key": "doi:10.1109/icassp48485.2024.10446663",
    "reviewer": "independent-review-round5-C13",
    "identity": "ok (OpenAlex W4392902957 with bearer header: 4 authors, Gui first, Emmanouilidou last, 2024; Crossref ICASSP 2024 in prior rounds)",
    "locator_checked": "yes",
@@ -58,7 +58,7 @@
   },
   {
    "reason": "C13-R4",
-   "work_key": "arxiv:2311.01616",
+   "work_key": "doi:10.1109/icassp48485.2024.10446663",
    "reviewer": "independent-review-round5-C13",
    "identity": "ok (OpenAlex W4392902957 with bearer header)",
    "locator_checked": "yes",
@@ -106,7 +106,7 @@
   },
   {
    "reason": "C13-R1",
-   "work_key": "arxiv:2311.01616",
+   "work_key": "doi:10.1109/icassp48485.2024.10446663",
    "reviewer": "independent-review-round5-C13",
    "identity": "ok (OpenAlex W4392902957)",
    "locator_checked": "yes (Sec. 4.4: 300 excerpts from five sources, 100 plus four sets of 50; 10 participants; PCC computed per test set)",

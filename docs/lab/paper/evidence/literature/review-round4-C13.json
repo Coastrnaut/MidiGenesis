@@ -45,7 +45,7 @@
   },
   {
    "reason": "C13-R2",
-   "work_key": "arxiv:2311.01616",
+   "work_key": "doi:10.1109/icassp48485.2024.10446663",
    "reviewer": "independent-review-round4-C13",
    "identity": "ok (Crossref 10.1109/icassp48485.2024.10446663: ICASSP 2024 pp. 1331-1335, 4 authors, Gui first; DataCite arXiv 2311.01616)",
    "locator_checked": "yes",
@@ -84,7 +84,7 @@
   },
   {
    "reason": "C13-R4",
-   "work_key": "arxiv:2311.01616",
+   "work_key": "doi:10.1109/icassp48485.2024.10446663",
    "reviewer": "independent-review-round4-C13",
    "identity": "ok (Crossref ICASSP 2024; DataCite arXiv)",
    "locator_checked": "yes",
@@ -158,7 +158,7 @@
   },
   {
    "reason": "C13-R1",
-   "work_key": "arxiv:2311.01616",
+   "work_key": "doi:10.1109/icassp48485.2024.10446663",
    "reviewer": "independent-review-round4-C13",
    "identity": "ok (Crossref ICASSP 2024; DataCite arXiv)",
    "locator_checked": "yes (2311.01616.pdf sha256 e1e1f6dc... matches; Sec. 4.4 and Fig. 5 read on the rendered page)",

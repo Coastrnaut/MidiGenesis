@@ -29,7 +29,7 @@
   },
   {
    "reason": "C09-R1",
-   "work_key": "url:usenix.org/conference/atc20/presentation/rebello",
+   "work_key": "doi:10.1145/3450338",
    "reviewer": "independent-review-round3-C09",
    "identity": "ok (OpenAlex W3042805522, USENIX ATC 2020; proceedings cover page in the cached PDF: title, 5 authors, ISBN 978-1-939133-14-4)",
    "locator_checked": "yes (usenix-atc20-rebello.pdf sha256 81793e13... matches; Abstract, Sec 1, Sec 3.3 and Table 1, Sec 4.1-4.3 and Table 2 read)",
@@ -38,7 +38,7 @@
   },
   {
    "reason": "C09-R4",
-   "work_key": "doi:10.1017/S1355771806001543",
+   "work_key": "doi:10.1017/s1355771806001543",
    "reviewer": "independent-review-round3-C09",
    "identity": "ok (Crossref: Organised Sound 11(3):229-242, 2006, Polfreman, Sheppard, Dearden; OpenAlex W2168280064)",
    "locator_checked": "yes (repro-timetorewire-os2006.pdf sha256 e6eb5a01... matches; Sec 1 pp. 229-230, Sec 2 p. 231, end of Sec 4 p. 239, Sec 5 pp. 240-241, Sec 6 pp. 241-242 read)",

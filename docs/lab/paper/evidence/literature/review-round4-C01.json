@@ -6,7 +6,7 @@
  "links": [
   {
    "reason": "C01-R2",
-   "work_key": "doi:10.48550/arxiv.2609.34994",
+   "work_key": "arxiv:2609.34994",
    "reviewer": "independent-review-round4-C01",
    "identity": "ok (DataCite 10.48550/arxiv.2609.34994: title, 4 authors (Fernandes, Briot, Barbosa, Lopes), 2026 match; OpenAlex not re-queried (daily budget exhausted), recorded W7214754139 not re-checked)",
    "locator_checked": "yes (Abstract p.1; Sec 4.1 on PDF p.8; Table 1 on PDF p.9)",
@@ -19,7 +19,7 @@
   },
   {
    "reason": "C01-R3",
-   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "work_key": "arxiv:2607.11334",
    "reviewer": "independent-review-round4-C01",
    "identity": "ok (DataCite 10.48550/arxiv.2607.11334: title, 10 authors (Dai ... Sun), 2026 match; v2 read)",
    "locator_checked": "yes (Abstract p.1; Sec 1-3.4; Sec 5.1 results and Fig. 3 on PDF p.7; Table 1 ablations; Table 6 and App. B; App. D decoding settings; App. G Tables 14-16; Table 17)",
@@ -32,7 +32,7 @@
   },
   {
    "reason": "C01-R3",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "reviewer": "independent-review-round4-C01",
    "identity": "ok (DataCite 10.48550/arxiv.2609.23665: title, Liu and Tang, 2026; v3 read)",
    "locator_checked": "yes (Abstract and Fig. 1 p.1; Sec 1-2; Table 2 and Table 3, Sec 5.2-5.3 on PDF p.6)",
@@ -99,7 +99,7 @@
  "contrary_reviews": [
   {
    "reason": "C01-R1",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "reviewer": "independent-review-round4-C01",
    "identity": "ok (DataCite)",
    "locator_checked": "yes (Abstract, Fig. 1, Table 2, Sec 5.2-5.3, Table 3)",
@@ -121,7 +121,7 @@
   },
   {
    "reason": "C01-R2",
-   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "work_key": "arxiv:2607.11334",
    "reviewer": "independent-review-round4-C01",
    "identity": "ok (DataCite)",
    "locator_checked": "yes",
@@ -154,7 +154,7 @@
   },
   {
    "reason": "C01-R3",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "reviewer": "independent-review-round4-C01",
    "identity": "ok",
    "locator_checked": "yes",
@@ -165,7 +165,7 @@
   },
   {
    "reason": "C01-R3",
-   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "work_key": "arxiv:2607.11334",
    "reviewer": "independent-review-round4-C01",
    "identity": "ok",
    "locator_checked": "yes",
@@ -176,7 +176,7 @@
   },
   {
    "reason": "C01-R4",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "reviewer": "independent-review-round4-C01",
    "identity": "ok",
    "locator_checked": "yes",
@@ -198,7 +198,7 @@
   },
   {
    "reason": "C01-R3 (displaced, C20 proposal)",
-   "work_key": "doi:10.48550/arxiv.2103.03098",
+   "work_key": "arxiv:2103.03098",
    "reviewer": "independent-review-round4-C01",
    "identity": "ok (DataCite: 17 authors, 2021); published version MLSys 2021 has no Crossref DOI",
    "locator_checked": "yes (Abstract: 51x cheaper estimator)",
@@ -209,7 +209,7 @@
   },
   {
    "reason": "C01-R4 (displaced, C07 proposal)",
-   "work_key": "doi:10.48550/arxiv.2210.02829",
+   "work_key": "arxiv:2210.02829",
    "reviewer": "independent-review-round4-C01",
    "identity": "ok (DataCite arXiv record; a published ISMIR 2022 version exists as Zenodo 10.5281/zenodo.7316792, concept 7316791, found via DataCite)",
    "locator_checked": "yes (Table 3: structureness VLI 3.12, Hsu 2.75, ours 3.40, real 3.62; overall 2.97 / 2.64 / 3.42 / 3.66; 91 listeners, 12 professionals; 156 test cases)",
@@ -220,7 +220,7 @@
   },
   {
    "reason": "C01-R4 (displaced, C07 proposal)",
-   "work_key": "doi:10.48550/arxiv.2609.34994",
+   "work_key": "arxiv:2609.34994",
    "reviewer": "independent-review-round4-C01",
    "identity": "ok",
    "locator_checked": "yes (Sec 4.1, p.9: 8,886 of 9,043 non-target bars preserved)",
@@ -397,7 +397,7 @@
   {
    "claim": "C01",
    "reason": "C01-R4",
-   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "work_key": "arxiv:2607.11334",
    "locator": "Table 6 (App. B, raw vs harness over 480 paired runs); Sec 1 ('symbolic components control pitch-class assignment')",
    "finding": "Properties the harness assigns symbolically approach ceiling while LLM-dependent ones stay partial: row-form/order 27.1% raw -> 99.4%, no premature repetition 85.2 -> 99.8%, segmentation 85.4 -> 99.8%, versus vertical non-collision 33.5 -> 58.3% and texture 69.0 -> 74.6%.",
    "why": "The only direct music measurement in the file of what symbolic (by-construction) realisation achieves against raw LLM writing on the same briefs; it bridges R4 to C01's actual baseline (direct LLM writing), which MuseBarControl and MuseCoco Table 13 do not.",
@@ -406,7 +406,7 @@
   {
    "claim": "C01",
    "reason": "C01-R1 (comparative clause) or a reworded R3",
-   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "work_key": "arxiv:2607.11334",
    "locator": "Sec 3.4; Sec 5.1 and Fig. 3; Table 17; App. I expert study",
    "finding": "A pipeline that compiles the brief to a structured specification, plans a blueprint, assigns pitch content symbolically and verifies raised constraint-checked delivery from 13.3% to 48.1% over raw one-shot generation, for all four models; experts preferred its scores for adherence (CI .75-.95).",
    "why": "Second head-to-head of a structured pipeline against direct LLM note writing, larger than MuseCoco's 21 prompts.",
@@ -415,7 +415,7 @@
   {
    "claim": "C01",
    "reason": "C01-R1",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "locator": "Abstract; Fig. 1; Sec 5.2",
    "finding": "Llama-3.1-70B all-satisfied 0.630 at one constraint, 0.044 at four; parseable on 0.970 of Mixed items yet all-satisfied on about 0.38.",
    "why": "R1's premise number currently sits only in a contrary entry; as a link (direct) it would count.",

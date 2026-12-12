@@ -128,7 +128,9 @@
      "title": "Syncopation and the Score",
      "locator": "Conclusions and Discussion",
      "finding": "Perceived syncopation depended on time signature and component position and was not predicted by summing note-wise syncopation values.",
-     "bearing": "Meter-relative timing measures are approximations; they should be reported as control metrics, not perceptual ones."
+     "bearing": "Meter-relative timing measures are approximations; they should be reported as control metrics, not perceptual ones.",
+     "cache_file": "doi_10.1371_journal.pone.0074692.pdf",
+     "cache_sha256": "102abba6f35d45e72741c82a405806313c41e10b2a93319836fb3fa6291984fa"
     },
     {
      "work_key": "doi:10.1109/tmm.2022.3161851",
@@ -139,22 +141,14 @@
     },
     {
      "work_key": "doi:10.1145/3394171.3413671",
-     "title": "Pop Music Transformer",
-     "locator": "Sec 5.3, Table 3",
-     "finding": "REMI variants without Tempo events had much lower beat/downbeat STD than the training data.",
-     "bearing": "Grid/meter constraints over-regularise timing unless expressive variation is added back.",
-     "revision": 2
-    },
-    {
-     "work_key": "doi:10.1145/3394171.3413671",
      "title": "Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Compositions",
      "authors": "Yu-Siang Huang; Yi-Hsuan Yang",
      "year": 2020,
      "doi": "10.1145/3394171.3413671",
      "arxiv": "2002.00212",
-     "locator": "Sec 5.3 and Table 3 (Baselines 1-3 and REMI rows), arXiv v3 p. 6",
-     "finding": "On beat/downbeat STD the same-grid Baseline 3 (16th-note time-shift, no Bar/Position) scored 0.0396/0.1383, equal to the first REMI row (0.0386/0.1376); the authors call Baseline 3 a strong baseline and credit Note Duration for the STD drop.",
-     "bearing": "In this table the 16th grid contributes nothing to beat/downbeat STD (Baseline 2, 10 ms time-shift, 0.0394/0.1372 = Baseline 3, 16th grid, 0.0396/0.1383); only duration tokens lower it, and Bar/Position adds downbeat salience only. The most ablated REMI row over-regularises (0.0199/0.0595 vs training 0.0607/0.2163). R1 is narrowed accordingly.",
+     "locator": "(1) Sec 5.3, Table 3 | (2) Sec 5.3 and Table 3 (Baselines 1-3 and REMI rows), arXiv v3 p. 6",
+     "finding": "(1) REMI variants without Tempo events had much lower beat/downbeat STD than the training data. | (2) On beat/downbeat STD the same-grid Baseline 3 (16th-note time-shift, no Bar/Position) scored 0.0396/0.1383, equal to the first REMI row (0.0386/0.1376); the authors call Baseline 3 a strong baseline and credit Note Duration for the STD drop.",
+     "bearing": "(1) Grid/meter constraints over-regularise timing unless expressive variation is added back. | (2) In this table the 16th grid contributes nothing to beat/downbeat STD (Baseline 2, 10 ms time-shift, 0.0394/0.1372 = Baseline 3, 16th grid, 0.0396/0.1383); only duration tokens lower it, and Bar/Position adds downbeat salience only. The most ablated REMI row over-regularises (0.0199/0.0595 vs training 0.0607/0.2163). R1 is narrowed accordingly.",
      "directness": "direct",
      "access": "full_text",
      "cache_file": "2002.00212.pdf",
@@ -205,7 +199,7 @@
      "review_fix": "review round 4: 'cannot produce' (by construction), POP909, classification gaps; source_url"
     },
     {
-     "work_key": "arxiv:2008.01307",
+     "work_key": "doi:10.5281/zenodo.4245389",
      "title": "The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures",
      "authors": "Shih-Lun Wu; Yi-Hsuan Yang",
      "year": 2020,
@@ -238,7 +232,7 @@
      "work_key": "doi:10.1007/s00521-018-3758-9",
      "title": "This Time with Feeling: Learning Expressive Musical Performance",
      "authors": "Sageev Oore; Ian Simon; Sander Dieleman; Douglas Eck; Karen Simonyan",
-     "year": 2018,
+     "year": 2020,
      "doi": "10.1007/s00521-018-3758-9",
      "arxiv": "1808.03715",
      "locator": "Sec 1.1.1 and Sec 3.1 (Assumptions: Metric Abstraction), arXiv v1",
@@ -384,7 +378,7 @@
      "title": "JukeDrummer: Conditional Beat-aware Audio-domain Drum Accompaniment Generation via Transformer VQ-VAE",
      "authors": "Yueh-Kao Wu; Ching-Yu Chiu; Yi-Hsuan Yang",
      "year": 2022,
-     "venue": "Proc. 23rd ISMIR Conference 2022 (per arXiv comment)",
+     "venue": "Proc. 23rd ISMIR Conference 2022",
      "doi": "",
      "arxiv": "2210.06007",
      "openalex": "",
@@ -534,14 +528,6 @@
    ],
    "contrary": [
     {
-     "work_key": "doi:10.1609/aaai.v32i1.11312",
-     "title": "MuseGAN",
-     "locator": "Tables 1-2",
-     "finding": "Shared-latent models gave inter-track tonal distance below the training data and worse drum-pattern ratios (75.3%, 71.3%) than independent generators (93.2%; real 88.6%).",
-     "bearing": "Stronger cross-track coupling can overshoot human values and degrade per-role rhythm.",
-     "revision": 2
-    },
-    {
      "work_key": "doi:10.1007/s00521-018-3708-6",
      "title": "Conditional neural sequence learners for generating drums' rhythms",
      "locator": "Sec 4, Fig. 4-5 discussion",
@@ -569,9 +555,9 @@
      "year": 2018,
      "doi": "10.1609/aaai.v32i1.11312",
      "arxiv": "1709.06298",
-     "locator": "'Objective Metrics for Evaluation' (TD definition and shuffled-training check) and Table 2",
-     "finding": "The authors validate inter-track tonal distance (TD) by randomly re-pairing training bars between tracks: real vs shuffled TD were 1.57 vs 1.59 (B-G), 1.58 vs 1.59 (B-S), 1.51 vs 1.56 (B-P), 1.10 vs 1.14, 1.02 vs 1.12 and 1.04 vs 1.13.",
-     "bearing": "The symbolic cross-part harmonic metric separates real from random pairings by only 0.01-0.10; the composer and hybrid models differ from the training value by more than that (composer 1.37 vs train 1.57 for B-G), while the jamming model sits at it (1.56), so TD does not separate every system from data, and 'measurable cross-part relations' needs a per-metric baseline. The authors read smaller TD as better; the overshoot reading (generated below human) is the reviewers' and red team's.",
+     "locator": "(1) Tables 1-2 | (2) 'Objective Metrics for Evaluation' (TD definition and shuffled-training check) and Table 2",
+     "finding": "(1) Shared-latent models gave inter-track tonal distance below the training data and worse drum-pattern ratios (75.3%, 71.3%) than independent generators (93.2%; real 88.6%). | (2) The authors validate inter-track tonal distance (TD) by randomly re-pairing training bars between tracks: real vs shuffled TD were 1.57 vs 1.59 (B-G), 1.58 vs 1.59 (B-S), 1.51 vs 1.56 (B-P), 1.10 vs 1.14, 1.02 vs 1.12 and 1.04 vs 1.13.",
+     "bearing": "(1) Stronger cross-track coupling can overshoot human values and degrade per-role rhythm. | (2) The symbolic cross-part harmonic metric separates real from random pairings by only 0.01-0.10; the composer and hybrid models differ from the training value by more than that (composer 1.37 vs train 1.57 for B-G), while the jamming model sits at it (1.56), so TD does not separate every system from data, and 'measurable cross-part relations' needs a per-metric baseline. The authors read smaller TD as better; the overshoot reading (generated below human) is the reviewers' and red team's.",
      "limitations": "Harmonic (tonal) relation, not rhythmic; GAN-era model; complements the existing MuseGAN contrary entry (overshoot and drum ratios).",
      "directness": "direct",
      "access": "full_text",
@@ -724,7 +710,7 @@
      "title": "Accompaniment Prompt Adherence: A Measure for Evaluating Music Accompaniment Systems",
      "authors": "Maarten Grachten; Javier Nistal",
      "year": 2025,
-     "venue": "arXiv 2503.06346v2",
+     "venue": "IEEE ICASSP 2025, doi:10.1109/icassp49660.2025.10888854; read as arXiv 2503.06346v2",
      "doi": "10.48550/arXiv.2503.06346",
      "arxiv": "2503.06346",
      "openalex": "W6947885727",
@@ -1148,13 +1134,6 @@
    ],
    "contrary": [
     {
-     "work_key": "doi:10.3389/fdigh.2018.00025",
-     "title": "Computational Models of Expressive Music Performance: A Comprehensive and Critical Review",
-     "locator": "Sec 3.1.1 end",
-     "finding": "Insights from small performance datasets may not generalise and models capture only local context.",
-     "bearing": "Velocity/timing parameters encode variation but generic defaults may not transfer across styles."
-    },
-    {
      "work_key": "doi:10.1038/s41598-019-55981-3",
      "title": "Microtiming Deviations and Swing Feel in Jazz",
      "authors": "George Datseris; Annika Ziereis; Thorsten Albrecht; York Hagmayer; Viola Priesemann; Theo Geisel",
@@ -1227,33 +1206,6 @@
      "lead_fix": "round-3 review: humanization remark labelled curator's inference; scaling range stated"
     },
     {
-     "work_key": "doi:10.3389/fdigh.2018.00025",
-     "title": "Computational Models of Expressive Music Performance: A Comprehensive and Critical Review",
-     "authors": "Carlos E. Cancino-Chacón; Maarten Grachten; Werner Goebl; Gerhard Widmer",
-     "year": 2018,
-     "doi": "10.3389/fdigh.2018.00025",
-     "locator": "Sec 4.1.3 Expressive Dynamics; Sec 4.3.1 quantitative evaluation",
-     "finding": "Most piano models use MIDI velocity as a loudness proxy, although the mapping of velocity to performed dynamics and to perceived or measured loudness is not standardized, may be non-linear and changes from instrument to instrument; loudness differs from perceived dynamics; comparison with a single target performance is arbitrary.",
-     "bearing": "A velocity target fixes a number, not a dynamic level: velocity encodes dynamics only relative to a given instrument or renderer.",
-     "limitations": "Review statement, not a new measurement; piano-centred. Same review as the C16-R3 link (cited there for Sec 3.1.2.1).",
-     "directness": "indirect",
-     "access": "full_text",
-     "cache_file": "cancino2018.pdf",
-     "cache_sha256": "9eae0baf5361078d2ad06ad992fa8dc64a22890578ff6102a75f1547ad58d761",
-     "verified": {
-      "identity": "Crossref 10.3389/fdigh.2018.00025: title, Cancino-Chacón/Grachten/Goebl/Widmer, 2018, Frontiers in Digital Humanities",
-      "hash_match": true,
-      "cache_sha256": "9eae0baf5361078d2ad06ad992fa8dc64a22890578ff6102a75f1547ad58d761",
-      "locator_read": "Sec 4.1.3 second paragraph; Sec 4.3.1 first bullet",
-      "date": "2026-12-03",
-      "by": "RP-100"
-     },
-     "merged_from": "redteam-RP-153",
-     "revision": 3,
-     "review_status": "reviewed (review rounds 4-5)",
-     "source_url": "https://www.frontiersin.org/articles/10.3389/fdigh.2018.00025/pdf"
-    },
-    {
      "work_key": "doi:10.1145/3394171.3413671",
      "title": "Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Compositions",
      "authors": "Yu-Siang Huang; Yi-Hsuan Yang",
@@ -1289,16 +1241,29 @@
      "venue": "Frontiers in Digital Humanities 5:25",
      "doi": "10.3389/fdigh.2018.00025",
      "arxiv": "",
-     "locator": "Sec 2 (p. 4, definition and most common descriptors); Sec 3.1.2.1 (p. 6, MIDI velocity); Sec 4.1.2 (articulation and pedalling)",
-     "finding": "The most common expressive descriptors relate to loudness, expressive tempo and timing, and articulation (p. 4); most models encode dynamics as note-wise MIDI velocity (Sec 3.1.2.1); not all generative models model articulation, and no data-driven generative system had modelled pedalling (Sec 4.1.2).",
-     "bearing": "Contradicts the wording 'the standard measurable parameters' (verifier: contradicts, direct): velocity and timing are standard, but articulation is listed with them, so C16-R3 is narrowed to 'among the most common', not reversed. Same review as the C16-R3 link (Sec 3.1.2.1) and the earlier contrary entries (Secs 3.1.1, 4.1.3).",
-     "limitations": "Review of piano-dominated performance-rendering literature to 2018; descriptive statement.",
+     "locator": "(1) Sec 3.1.1 end | (2) Sec 4.1.3 Expressive Dynamics; Sec 4.3.1 quantitative evaluation | (3) Sec 2 (p. 4, definition and most common descriptors); Sec 3.1.2.1 (p. 6, MIDI velocity); Sec 4.1.2 (articulation and pedalling)",
+     "finding": "(1) Insights from small performance datasets may not generalise and models capture only local context. | (2) Most piano models use MIDI velocity as a loudness proxy, although the mapping of velocity to performed dynamics and to perceived or measured loudness is not standardized, may be non-linear and changes from instrument to instrument; loudness differs from perceived dynamics; comparison with a single target performance is arbitrary. | (3) The most common expressive descriptors relate to loudness, expressive tempo and timing, and articulation (p. 4); most models encode dynamics as note-wise MIDI velocity (Sec 3.1.2.1); not all generative models model articulation, and no data-driven generative system had modelled pedalling (Sec 4.1.2).",
+     "bearing": "(1) Velocity/timing parameters encode variation but generic defaults may not transfer across styles. | (2) A velocity target fixes a number, not a dynamic level: velocity encodes dynamics only relative to a given instrument or renderer. | (3) Contradicts the wording 'the standard measurable parameters' (verifier: contradicts, direct): velocity and timing are standard, but articulation is listed with them, so C16-R3 is narrowed to 'among the most common', not reversed. Same review as the C16-R3 link (Sec 3.1.2.1) and the earlier contrary entries (Secs 3.1.1, 4.1.3).",
+     "limitations": "Review of piano-dominated performance-rendering literature to 2018; descriptive statement. | Review statement, not a new measurement; piano-centred. Same review as the C16-R3 link (cited there for Sec 3.1.2.1).",
      "directness": "direct",
      "access": "full_text",
      "verifier_verdict": "contradicts",
      "revision": 5,
      "redteam_note": "RP-180 daw-02",
-     "music_domain": true
+     "music_domain": true,
+     "cache_file": "cancino2018.pdf",
+     "cache_sha256": "9eae0baf5361078d2ad06ad992fa8dc64a22890578ff6102a75f1547ad58d761",
+     "verified": {
+      "identity": "Crossref 10.3389/fdigh.2018.00025: title, Cancino-Chacón/Grachten/Goebl/Widmer, 2018, Frontiers in Digital Humanities",
+      "hash_match": true,
+      "cache_sha256": "9eae0baf5361078d2ad06ad992fa8dc64a22890578ff6102a75f1547ad58d761",
+      "locator_read": "Sec 4.1.3 second paragraph; Sec 4.3.1 first bullet",
+      "date": "2026-12-03",
+      "by": "RP-100"
+     },
+     "merged_from": "redteam-RP-153",
+     "review_status": "reviewed (review rounds 4-5)",
+     "source_url": "https://www.frontiersin.org/articles/10.3389/fdigh.2018.00025/pdf"
     },
     {
      "work_key": "arxiv:2608.21678",
@@ -1317,7 +1282,9 @@
      "verifier_verdict": "partial",
      "revision": 5,
      "redteam_note": "RP-180 daw-02",
-     "music_domain": true
+     "music_domain": true,
+     "cache_file": "arxiv-2608.21678.pdf",
+     "cache_sha256": "d93f107e2190216d08964667bd70479fe5096b2e1841ce4e8eb8e1ddc5dd62ad"
     }
    ],
    "note": "",
@@ -1598,7 +1565,9 @@
      "title": "Syncopation creates the sensation of groove in synthesized music examples",
      "locator": "Abstract; results",
      "finding": "Moderate syncopation gave higher groove ratings than none or maximum, with no simple monotonic relation.",
-     "bearing": "Supports non-universal targets, but also means even within a style optimal values are not monotone; based on listener ratings."
+     "bearing": "Supports non-universal targets, but also means even within a style optimal values are not monotone; based on listener ratings.",
+     "cache_file": "doi_10.3389_fpsyg.2014.01036.pdf",
+     "cache_sha256": "21cc2a9b72de41f2ed709de68ef0c5acd427c5e4101b94b2f398cbea3f4d1fe7"
     },
     {
      "work_key": "ismir:2004-151",
@@ -1881,7 +1850,8 @@
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; most-common-descriptors statement is on printed and PDF p.4 (cancino2018.pdf)): reasons[id=C16-R3].contrary[work_key=doi:10.3389/fdigh.2018.00025][2].locator was: 'Sec 2 (p. 3, definition'; now: 'Sec 2 (p. 4, definition'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; same page correction in the finding): reasons[id=C16-R3].contrary[work_key=doi:10.3389/fdigh.2018.00025][2].finding was: 'and articulation (p. 3);'; now: 'and articulation (p. 4);'",
   "2026-12-09 register identity fix (research-review-audit/register-identity-fixes.md): reasons[id=C16-R1].links[work_key=arxiv:2201.10936].version was: 'published (arXiv v4 read; PDF header 'Published as a conference paper at ICLR 2023'; arXiv metadata carries an earlier title)'; now: edition note (identity checked against arXiv, OpenReview, DataCite and OpenAlex; title and DOI unchanged)",
-  "2026-12-09 register identity fix (research-review-audit/register-identity-fixes.md): reasons[id=C16-R1].links[work_key=arxiv:2201.10936].openalex was: ''; now: 'W4221148975'"
+  "2026-12-09 register identity fix (research-review-audit/register-identity-fixes.md): reasons[id=C16-R1].links[work_key=arxiv:2201.10936].openalex was: ''; now: 'W4221148975'",
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C16-R1].contrary[3] doi:10.1145/3394171.3413671 locator: was 'Sec 5.3 and Table 3 (Baselines 1-3 and REMI rows), arXiv v3 p. 6'; reasons[C16-R1].contrary[3] doi:10.1145/3394171.3413671 finding: was 'On beat/downbeat STD the same-grid Baseline 3 (16th-note time-shift, no Bar/Position) scored 0.0396/0.1383, equal to the first REMI row (0.0386/0.1376); the authors call Baseline 3 a strong baseline and credit Note Duration for the STD drop.'; reasons[C16-R1].contrary[3] doi:10.1145/3394171.3413671 bearing: was 'In this table the 16th grid contributes nothing to beat/downbeat STD (Baseline 2, 10 ms time-shift, 0.0394/0.1372 = Baseline 3, 16th grid, 0.0396/0.1383); only duration tokens lower it, and Bar/Position adds downbeat salience only. The most ablated REMI row over-regularises (0.0199/0.0595 vs training 0.0607/0.2163). R1 is narrowed accordingly.'; reasons[C16-R2].contrary[3] doi:10.1609/aaai.v32i1.11312 locator: was \"'Objective Metrics for Evaluation' (TD definition and shuffled-training check) and Table 2\"; reasons[C16-R2].contrary[3] doi:10.1609/aaai.v32i1.11312 finding: was 'The authors validate inter-track tonal distance (TD) by randomly re-pairing training bars between tracks: real vs shuffled TD were 1.57 vs 1.59 (B-G), 1.58 vs 1.59 (B-S), 1.51 vs 1.56 (B-P), 1.10 vs 1.14, 1.02 vs 1.12 and 1.04 vs 1.13.'; reasons[C16-R2].contrary[3] doi:10.1609/aaai.v32i1.11312 bearing: was \"The symbolic cross-part harmonic metric separates real from random pairings by only 0.01-0.10; the composer and hybrid models differ from the training value by more than that (composer 1.37 vs train 1.57 for B-G), while the jamming model sits at it (1.56), so TD does not separate every system from data, and 'measurable cross-part relations' needs a per-metric baseline. The authors read smaller TD as better; the overshoot reading (generated below human) is the reviewers' and red team's.\"; reasons[C16-R3].contrary[5] doi:10.3389/fdigh.2018.00025 locator: was 'Sec 2 (p. 4, definition and most common descriptors); Sec 3.1.2.1 (p. 6, MIDI velocity); Sec 4.1.2 (articulation and pedalling)'; reasons[C16-R3].contrary[5] doi:10.3389/fdigh.2018.00025 finding: was 'The most common expressive descriptors relate to loudness, expressive tempo and timing, and articulation (p. 4); most models encode dynamics as note-wise MIDI velocity (Sec 3.1.2.1); not all generative models model articulation, and no data-driven generative system had modelled pedalling (Sec 4.1.2).'; reasons[C16-R3].contrary[5] doi:10.3389/fdigh.2018.00025 bearing: was \"Contradicts the wording 'the standard measurable parameters' (verifier: contradicts, direct): velocity and timing are standard, but articulation is listed with them, so C16-R3 is narrowed to 'among the most common', not reversed. Same review as the C16-R3 link (Sec 3.1.2.1) and the earlier contrary entries (Secs 3.1.1, 4.1.3).\"; reasons[C16-R2].contrary[8] arxiv:2503.06346 venue: was 'arXiv 2503.06346v2'; reasons[C16-R2].links[1] arxiv:2210.06007 venue: was 'Proc. 23rd ISMIR Conference 2022 (per arXiv comment)'; reasons[C16-R3].contrary[3] doi:10.3389/fdigh.2018.00025: entry removed, its locator, finding and bearing are kept in the other entry of the same scope; reasons[C16-R3].contrary[0] doi:10.3389/fdigh.2018.00025: entry removed, its locator, finding and bearing are kept in the other entry of the same scope; reasons[C16-R2].contrary[0] doi:10.1609/aaai.v32i1.11312: entry removed, its locator, finding and bearing are kept in the other entry of the same scope; reasons[C16-R1].contrary[2] doi:10.1145/3394171.3413671: entry removed, its locator, finding and bearing are kept in the other entry of the same scope; C16-R1 doi:10.1007/s00521-018-3758-9 year: was 2018"
  ],
  "redteam_response": [
   {

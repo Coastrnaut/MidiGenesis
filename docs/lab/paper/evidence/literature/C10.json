@@ -34,7 +34,7 @@
      "music_domain": false
     },
     {
-     "work_key": "doi:10.1109/TSE.2008.88",
+     "work_key": "doi:10.1109/tse.2008.88",
      "title": "Engineering Privacy",
      "authors": "Sarah Spiekermann; Lorrie Faith Cranor",
      "year": 2009,
@@ -955,16 +955,18 @@
     },
     {
      "work_key": "doi:10.1007/s00146-025-02601-6",
-     "title": "Musicians' ethical concerns about AI: an interview study (Herington, Borasi, Guerrero, Miller, Koerner, Han, Borys, Roberts; AI & Society 41:1075-1088, online 2025)",
+     "title": "Musicians' ethical concerns about AI: an interview study",
      "locator": "Abstract; Methods (43 interviews, January-August 2023); Findings themes 1-3",
      "finding": "In 43 interviews (January-August 2023), musicians voiced tensions between fewer job opportunities and more independence, between fear of uncompensated use of their work for training and open exchange, and between inequity and wider access; the ethical weight differs between AI as assistant and as replacement.",
      "bearing": "For creators the sensitive payload is the work itself and its possible training use, which minimization of personal data in prompt text does not address; R2's evidence concerns personal data in chatbot prompts.",
      "limitations": "Qualitative, non-representative US-based sample; about generative AI in music generally, not MidiGenesis; review-round15-ethics: partial.",
-     "cache_file": "verify/ethics/herington2025.pdf",
+     "cache_file": "out/rp179/verify/ethics/herington2025.pdf",
      "cache_sha256": "2d5d2a1dd4fe69314831ef83dfc81895bf47cb195ac878343a7d53959e530e9b",
      "revision": 4,
      "redteam_note": "RP-179 ethics-05",
-     "music_domain": true
+     "music_domain": true,
+     "authors": "Jonathan Herington; Raffaella Borasi; Benjamin J. Guerrero; David E. Miller; Blaire Koerner; Yu Jung Han; Zenon Borys; Rachel Roberts",
+     "year": 2026
     }
    ],
    "note": "Narrowed to what the works show: minimization principle plus evidence that LLM payloads leak more than needed. Revision 2 caveat (reviewer): the 'more than the task needs' half rests on one anecdote in Zhang et al. (two phone numbers in code); Staab et al. support only 'free text leaks'. Evidence round 2: Ngong et al. add a prevalence figure (25.2% of screened ShareGPT prompts) for task-unnecessary sensitive detail, so the 'more than the task needs' half no longer rests on one anecdote; still LLM-judged. Revision 4 (RP-075): IMC GPT Actions study and Rescriber merged as direct links, Wang et al. (synthetic conversations) as indirect, LLM-Redactor as contrary; all awaiting re-review. Round 3 (RP-075): per review-round3-C10.json, IMC entailment no longer reads 46.5% as excess; Rescriber partial, context only (not counted); Zhang et al. relabelled direct under the C10 rule; LLM-Redactor contrary corrected to 95.0% and 94.1% (43.6% includes local routing). Red team RP-147 (RP-075): verdict concede accepted; revised_text concedes minimization does not bound inference; Ganesh et al. and Xin et al. merged as contrary (awaiting re-review); redteam_response recorded; argument_note rev 6. Round 4 (RP-075): per review-round4-C10.json, Ganesh et al. corrected (per-record removal reconstructed from dataset statistics; 'may'; Sec 5.1/Fig. 4), Xin et al. indirect for the stated reason with 45-74% cited, RT2-02 reworked (b); Zhang et al. settled indirect to match the counting reviewer (6 countable, 2 direct); argument_note rev 7. Round 5 (RP-075, review-round5-C10.json): argument_note (rev 8) names the tool-result path (song.summary/song.notes return track names unredacted; a paper statement, reported to engineering); Xin page corrected to PDF p. 11 and \"non-DP\" added; Ganesh finding adds that risk fell but not in proportion and Fig. 3(c) pp. 6-7; RT2-03 stale status removed; counts unchanged 6/2.",
@@ -1123,7 +1125,7 @@
    "status": "narrowed",
    "links": [
     {
-     "work_key": "doi:10.1109/PROC.1975.9939",
+     "work_key": "doi:10.1109/proc.1975.9939",
      "title": "The protection of information in computer systems",
      "authors": "J.H. Saltzer; M.D. Schroeder",
      "year": 1975,
@@ -2308,7 +2310,8 @@
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; The source (p. 5) reports 2,849 definitive cases (25.2%) of the 11,305 retained prompts, selected to manage inference costs; the current wording puts the quarter inside the judge-filtered subset and reads as a prevalence, which REV-02's link verdict rules out.): reasons[C10-R2] revised_text was: '(Ngong et al.: about a quarter of a judge-filtered subset of shared ShareGPT prompts, LLM-judged)'; now: '(Ngong et al.: 2,849 of 11,305 length-filtered shared ShareGPT prompts, about a quarter, kept by an LLM judge as definitive cases in a cost-limited selection, so not a prevalence)'",
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; Counted results reduce rather than eliminate attack success (Progent 1.0%, AgentDojo tool filter 6.84%; IsolateGPT depends on users refusing warned prompts); only the one destination test blocked every attempt.): reasons[C10-R3] revised_text was: 'and data-flow policies block exfiltration paths'; now: 'and data-flow policies cut, though in tests not always to zero, exfiltration through paths'",
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; Grassl et al. study cookie-consent requests, not transcript retention; 'such choices' implies a measured retention default effect that no source reports.): reasons[C10-R4] revised_text was: 'and defaults steered such choices (Grassl et al.:'; now: 'and defaults steered comparable choices in cookie-consent experiments (Grassl et al.:'",
-  "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; The contrary entry 2609.18526 (checked accurate) found LM Studio's default configuration logged prompt plaintext; the local Qwen arm is outside MidiGenesis's retention control. No new number or source enters the reason text.): reasons[C10-R4] revised_text was: 'it does not limit provider-side retention,'; now: 'it does not limit provider-side retention or a local model server's own prompt logs,'"
+  "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; The contrary entry 2609.18526 (checked accurate) found LM Studio's default configuration logged prompt plaintext; the local Qwen arm is outside MidiGenesis's retention control. No new number or source enters the reason text.): reasons[C10-R4] revised_text was: 'it does not limit provider-side retention,'; now: 'it does not limit provider-side retention or a local model server's own prompt logs,'",
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C10-R2].contrary[7] doi:10.1007/s00146-025-02601-6 authors: was '(missing)'; reasons[C10-R2].contrary[7] doi:10.1007/s00146-025-02601-6 year: was '(missing)'; reasons[C10-R2].contrary[7] doi:10.1007/s00146-025-02601-6 title: was \"Musicians' ethical concerns about AI: an interview study (Herington, Borasi, Guerrero, Miller, Koerner, Han, Borys, Roberts; AI & Society 41:1075-1088, online 2025)\""
  ],
  "redteam_response": {
   "source": "lit/redteam-C10.json (RP-147), claim level",

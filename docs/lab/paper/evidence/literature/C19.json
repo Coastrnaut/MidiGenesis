@@ -264,7 +264,9 @@
      "bearing": "Supports R1's concession that training-data material can sit in the planner model and surface in output untraced by the provenance record; says nothing about post hoc attribution; legal-technical essay, text and image examples, no music (review-round15-ethics: partial).",
      "revision": 4,
      "redteam_note": "RP-179 ethics-01 (candidate on C19-R1; objection row assigned to G3)",
-     "music_domain": false
+     "music_domain": false,
+     "cache_file": "out/rp180/verify/arxiv_2404.12590.pdf",
+     "cache_sha256": "ef7dc7c45905e9d0615b5c564c71a4f5a6ddbee3692ef99a373138fee543dd50"
     },
     {
      "work_key": "arxiv:2604.24890",
@@ -282,7 +284,8 @@
      "cache_sha256": "177d9eec94c7e6a30e37ed4204be4715117885f30593b67c3fcfa8e69ce77ae1",
      "revision": 5,
      "redteam_note": "RP-180 law-05",
-     "music_domain": false
+     "music_domain": false,
+     "cache_file": "out/rp180/verify/arxiv_2604.24890.pdf"
     },
     {
      "work_key": "arxiv:2609.40126",
@@ -300,7 +303,8 @@
      "cache_sha256": "f7e66e9ac64e4a15f6a2959f68cc9e861df4ee7a4bf0ff24cdcee22bc31210d3",
      "revision": 5,
      "redteam_note": "RP-180 daw-05",
-     "music_domain": false
+     "music_domain": false,
+     "cache_file": "out/rp180/verify/arxiv_2609.40126.pdf"
     }
    ],
    "note": "Evidence is from scientific workflow provenance; music-specific provenance studies with full text were not found. Revision 3: Foscarin et al. 2019 (music score diff) added as the first music-domain link. Revision 4 (RP-110, 2026-12-03): Souza et al. and Morreale et al. merged from scout-eval (reviewed in review-round3-C19); no_direct_search added.",
@@ -599,7 +603,7 @@
      "title": "Fine-Grained Music Plagiarism Detection: Revealing Plagiarists through Bipartite Graph Matching and a Comprehensive Large-Scale Dataset",
      "authors": "Wenxuan Liu; Tianyao He; Chen Gong; Ning Zhang; Hua Yang; Junchi Yan",
      "year": 2021,
-     "venue": "arXiv preprint (v2, 2023)",
+     "venue": "ACM International Conference on Multimedia (ACM MM 2023), doi:10.1145/3581783.3611831; read as arXiv v2 (2023)",
      "doi": "10.48550/arXiv.2107.09889",
      "arxiv": "2107.09889",
      "openalex": "W4387968647",
@@ -678,7 +682,7 @@
      "cache_file": "velardo2016.pdf"
     },
     {
-     "work_key": "doi:10.5281/zenodo.1416969",
+     "work_key": "doi:10.5281/zenodo.1416970",
      "title": "On Inter-rater Agreement in Audio Music Similarity",
      "authors": "Arthur Flexer",
      "year": 2014,
@@ -832,7 +836,7 @@
      "source_url_note": "2026-12-03 review-round3 fix: source_url downloaded and its sha256 recomputed equal to cache_sha256."
     },
     {
-     "work_key": "doi:10.48550/arxiv.2407.14364",
+     "work_key": "arxiv:2407.14364",
      "title": "Towards Assessing Data Replication in Music Generation with Music Similarity Metrics on Raw Audio",
      "authors": "Roser Batlle-Roca; Wei-Hsiang Liao; Xavier Serra; Yuki Mitsufuji; Emilia Gomez",
      "year": 2024,
@@ -985,7 +989,8 @@
      "cache_sha256": "25e7380b2fbf0a8351a7983a6146b88a9b364bc7bfc049e3c2bd79832c7b9328",
      "revision": 5,
      "redteam_note": "RP-180 law-01",
-     "music_domain": true
+     "music_domain": true,
+     "cache_file": "out/rp180/verify/arxiv_2610.09075.pdf"
     },
     {
      "work_key": "arxiv:2601.21260",
@@ -1003,7 +1008,8 @@
      "cache_sha256": "b9a4bf3781acbd9ef20a1a2b6ed42706ae299fdb9c663b4e07b575906703c003",
      "revision": 5,
      "redteam_note": "RP-180 law-01",
-     "music_domain": true
+     "music_domain": true,
+     "cache_file": "out/rp180/verify/arxiv_2601.21260.pdf"
     }
    ],
    "note": "Müllensiefen & Pendzich (2009) not read in full (only conference slides openly available); not counted. Revision 4 (RP-111, 2026-12-03): Deng et al. merged from scout-eval (off-scope file, assigned to C19-R2); Flexer 2014 and Daikoku et al. 2020 merged into contrary from scout-contra; all reviewed in review-round3-C19. Thin-reason search 2026-12-03 (review-round6-C19.json): Liu et al. (BMM-Det, arXiv 2107.09889) counted (supports, direct), narrowed to near-literal vs heavily altered copies (not the re-rhythmed clause; no false-positive rate; model-generated alterations); Park et al. (ISMIR 2024) partial qualifier, not counted. Counted 3, direct 3.",
@@ -1516,7 +1522,8 @@
      "cache_sha256": "cd3746ed3686821837f845da0b4d8592fa5c11964f9f57a9f74a8b4f9511290c",
      "revision": 5,
      "redteam_note": "RP-180 law-03",
-     "music_domain": false
+     "music_domain": false,
+     "cache_file": "out/rp180/verify/arxiv_2603.26983.pdf"
     },
     {
      "work_key": "doi:10.1002/poi3.70041",
@@ -1533,7 +1540,9 @@
      "source_url": "https://arxiv.org/pdf/2503.18156",
      "revision": 5,
      "redteam_note": "RP-180 law-03",
-     "music_domain": false
+     "music_domain": false,
+     "cache_file": "out/rp180/verify/arxiv_2503.18156.pdf",
+     "cache_sha256": "fc8f8c1c3dd0295d00cb56c31c5c8ea69e7591aa6adec3521e58e9fa9cbdc88d"
     }
    ],
    "note": "No music-specific study of licensing metadata found in full text. Revision 2: Barnett 2023 removed (it measures how often ethics/negative impacts are discussed, not whether licensing metadata documents origins). Revision 3: Agnew et al. 2025 (audio/music dataset audit including Lakh MIDI) added. Revision 4 (RP-112, 2026-12-03): Stober and Dornis (TISMIR, legal analysis, indirect) and Bandy and Vincent (BookCorpus datasheet, indirect) merged from scout-eval; reviewed in review-round3-C19.",
@@ -2251,7 +2260,8 @@
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; Table 1 is on proceedings p.29 (PDF p.4), Sec 4.3 on p.31; the matching link locator was already corrected by RP-176 (agnew2025-soundcheck-aies.pdf)): reasons[id=C19-R3].contrary[work_key=doi:10.1609/aies.v8i1.36528].locator was: 'Table 1 (p. 28); Sec 4.3'; now: 'Table 1 (p. 29); Sec 4.3 (p. 31)'",
   "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md; C19-R1: no direct work: two analogous and one background work): reasons[C19-R1] revised_text was: 'Because recorded provenance lets the person using MidiGenesis or a developer query and difference the recorded steps (plan text, seed, validated edits, and the application version stored per workspace, not per revision), for a reader who trusts the recording, since it is not tamper-evident (the counted support is three indirect scientific-workflow sources, a requirements analysis and two system studies showing that lineage can be queried or differenced under conditions such as similar traces; none addresses completeness, tamper-evidence or authorship); it does not trace material that enters through a language model's training data, which post hoc attribution does not reliably recover. Each revision records an actor (user, agent, system) and a change kind, but a model label only for agent patches and approvals, so a song compiled from a model-written plan is not marked as model-written; and because records are per revision and edits replace the whole score, attributing notes or tracks to the person or a model needs an after-the-fact score diff and is not recorded.'; now: 'Because recorded provenance lets the person using MidiGenesis or a developer query and difference the recorded steps (plan text, seed, validated edits, and the application version stored per workspace, not per revision), for a reader who trusts the recording, since it is not tamper-evident (the counted support is three indirect scientific-workflow sources, a requirements analysis and two system studies showing that lineage can be queried or differenced under conditions such as similar traces; none addresses completeness, tamper-evidence or authorship); it does not trace material that enters through a language model's training data, which post hoc attribution does not reliably recover. Each revision records an actor (user, agent, system) and a change kind, but a model label only for agent patches and approvals, so a song compiled from a model-written plan is not marked as model-written; and because records are per revision and edits replace the whole score, attributing notes or tracks to the person or a model needs an after-the-fact score diff and is not recorded. This is design rationale: REV-02 rates none of the three counted links direct, and all come from scientific-workflow provenance outside music.'",
   "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md): argument-nodes/C19.md was: 'R1 has no direct support.'; now: 'R1 has no direct support (design rationale; scientific-workflow sources from outside music).'",
-  "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C19-R2] doi:10.1162/comj_a_00359 directness was: 'direct'; now: 'indirect'"
+  "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C19-R2] doi:10.1162/comj_a_00359 directness was: 'direct'; now: 'indirect'",
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C19-R2].links[3] arxiv:2107.09889 venue: was 'arXiv preprint (v2, 2023)'"
  ],
  "redteam_response": [
   {

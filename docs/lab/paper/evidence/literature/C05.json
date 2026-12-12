@@ -38,7 +38,7 @@
      "title": "CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing",
      "authors": "Zhibin Gou; Zhihong Shao; Yeyun Gong; Yelong Shen; Yujiu Yang; Nan Duan; Weizhu Chen",
      "year": 2024,
-     "venue": "ICLR 2024 (per arXiv comment)",
+     "venue": "ICLR 2024",
      "doi": "",
      "arxiv": "2305.11738",
      "openalex": "",
@@ -463,7 +463,9 @@
       "date": "2026-12-09",
       "by": "research agent, lit sweep 2026-12 integration (no PDF downloaded or cached)"
      },
-     "revision": 4
+     "revision": 4,
+     "cache_file": "c05-laban2026-delegate52-arxiv-2604.15597.pdf",
+     "cache_sha256": "e19de696479dd9f671110640bde0abd8f3741b8ec2202ab1a5ed5d731de3151f"
     },
     {
      "work_key": "arxiv:2610.29060",
@@ -496,7 +498,9 @@
       "date": "2026-12-09",
       "by": "research agent, lit sweep 2026-12 integration (no PDF downloaded or cached)"
      },
-     "revision": 4
+     "revision": 4,
+     "cache_file": "c05-rajesh2026-derivationdepth-arxiv-2610.29060.pdf",
+     "cache_sha256": "71328c76663a12e0b39845615f87a11d31794ae2227ccb37e2d9700cb366b0ce"
     }
    ],
    "note": "Narrowed: counted evidence concerns generic tools; note-level inspection tools were tested once, on multiple-choice questions about given scores (CSyMR, context only), not on diagnoses of songs being revised. Revision 3 (red team RP-142, verdict concede): reason limited to fact grounding; fewer unsupported diagnoses is not claimed, and the sign for small local models is not established.",
@@ -773,7 +777,8 @@
      "stance": "mixed, mostly supporting",
      "counterevidence": "Multi-span success stays low (11.3%) and widening regions lowers success (same paper). Another bounded interface, token-level editing, scored lowest (5.2%, SyntaxError 50.0%), below rewrite (11.4%), and locate-then-infill equalled rewrite on single-span (27.9%), so boundedness alone does not beat rewriting (Table 1).",
      "verdict_proposed": "supports",
-     "moved": "2026-12-03 RP-055: moved from C05-R2.contrary to links per review-round4-C05 (bounded > whole-file in every column of Table 1, re-read by the worker); not counted until a link review exists."
+     "moved": "2026-12-03 RP-055: moved from C05-R2.contrary to links per review-round4-C05 (bounded > whole-file in every column of Table 1, re-read by the worker); not counted until a link review exists.",
+     "version": "preprint (arXiv v1 read)"
     },
     {
      "work_key": "arxiv:2611.29225",
@@ -818,7 +823,9 @@
      "title": "Executable Code Actions Elicit Better LLM Agents",
      "locator": "Sec 2.2 (p.4), Table 2 (p.5)",
      "finding": "JSON action format was consistently weaker than code and text formats.",
-     "bearing": "Rigid JSON patch formats may cost task accuracy."
+     "bearing": "Rigid JSON patch formats may cost task accuracy.",
+     "cache_file": "arxiv-2402.01030.pdf",
+     "cache_sha256": "749a45e36cf89fc7e1b701a2a72f6609ce8d3697577ceb0fff5ce9339ce8539e"
     },
     {
      "work_key": "doi:10.18653/v1/2024.emnlp-industry.91",
@@ -869,7 +876,9 @@
      "locator": "Abstract; Sec 1",
      "finding": "For two code models trained in both regimes (a 100M-parameter transformer trained from scratch and a fine-tuned Qwen2.5-Coder-0.5B), direct whole-file generation beat iterative search/replace edits on every metric; the diff-based model was competitive only on short, spatially localized edits.",
      "bearing": "Edit-format advantages are not universal: they depend on edit locality and on the model being trained or prompted for the format. Single-author preprint (2026) with small trained models.",
-     "revision": 2
+     "revision": 2,
+     "cache_file": "arxiv-2609.05779.pdf",
+     "cache_sha256": "5f97e1724cbf508af65d5dbc92395a681a85d56bcf783d1563ced76be47294b9"
     },
     {
      "work_key": "doi:10.18653/v1/2026.findings-acl.1483",
@@ -993,7 +1002,7 @@
      ]
     },
     {
-     "work_key": "doi:10.48550/arxiv.2609.34994",
+     "work_key": "arxiv:2609.34994",
      "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
      "authors": "André Ricardo Ducca Fernandes; Jean-Pierre Briot; Simone Diniz Junqueira Barbosa; Hélio Côrtes Vieira Lopes",
      "year": 2026,
@@ -1027,7 +1036,7 @@
      }
     },
     {
-     "work_key": "openalex:W7165984335",
+     "work_key": "openalex:w7165984335",
      "title": "ScoreSpeak: An Agentic System for Natural Language Control of Musical Scores",
      "authors": "Nathan S. Lim",
      "year": 2026,
@@ -1374,7 +1383,8 @@
      "verdict_round3": "superseded (review-round4-C05 partly; review-round5-C05 supports, direct, counted)",
      "round4_fixes": [
       "2026-12-03 review-round4-C05: entailment and counterevidence corrected: feedback alone 22 -> 14; contract silent-failure effect marginal (p=0.056, qwen reversed, time/gateway confounds); claim precision effect strong; mechanism = tool measurements plus a claim rule."
-     ]
+     ],
+     "version": "preprint (arXiv v1 read)"
     },
     {
      "work_key": "arxiv:2505.08203",
@@ -1451,7 +1461,7 @@
      "title": "tau-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains",
      "authors": "Shunyu Yao; Noah Shinn; Pedram Razavi; Karthik Narasimhan",
      "year": 2024,
-     "venue": "arXiv preprint",
+     "venue": "ICLR 2025; read as the arXiv preprint",
      "doi": "10.48550/arXiv.2406.12045",
      "arxiv": "2406.12045",
      "openalex": "W4399836817",
@@ -1787,7 +1797,7 @@
    "status": "conceded (coarse classification and moderate human step agreement; automated step attribution unreliable)",
    "links": [
     {
-     "work_key": "arxiv:2503.13657",
+     "work_key": "doi:10.52202/085713-4082",
      "title": "Why Do Multi-Agent LLM Systems Fail?",
      "authors": "Mert Cemri; Melissa Z. Pan; Shuyi Yang; Lakshya A. Agrawal; Bhavya Chopra; Rishabh Tiwari; Kurt Keutzer; Aditya Parameswaran; Dan Klein; Kannan Ramchandran; Matei Zaharia; Joseph E. Gonzalez; Ion Stoica",
      "year": 2025,
@@ -2505,7 +2515,8 @@
   "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C05-R1].contrary added arxiv:2610.29060 (Derivation Depth Exposes Reasoning Failures in Tool-Augmented Music Analysis; stance mixed, directness direct; contrary entry, never counted)",
   "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): revised_claim was: 'In text and code agents, tools that return observable facts and validators that enforce explicit rules are associated with fewer hallucinated facts and fewer rule-breaking edits, and their recorded traces let people classify failures coarsely (hallucination fell in ReAct's 200 labelled HotpotQA trajectories, at lower exact match than chain-of-thought; in one CAD preprint, measuring before claiming completion cut silent failures from 14.1% to 3.2%, although the claim rule's own share was marginal; in one music-programming preprint, a constraint verifier rejected most programs that compiled, 81% compiled vs 16% satisfying every explicit constraint). Whether musical tools reduce unsupported diagnoses is untested; an 8B open model that called tools itself gave more wrong answers, derived musical facts such as key are estimates, validators can pass wrong and reject correct work, the code-repair advantage of bounded edits rests mainly on SWE-bench, which has leakage and weak tests, and one diffusion-model comparison with unmatched recipes, and step-level attribution from traces is unreliable for models and only moderately consistent between people.'; now: 'In text and code agents, tools that return observable facts and validators that enforce explicit rules are associated with fewer hallucinated facts and fewer rule-breaking edits, and their recorded traces let people classify failures coarsely (hallucination fell in ReAct's 200 labelled HotpotQA trajectories, at lower exact match than chain-of-thought; in one CAD preprint, measuring before claiming completion cut silent failures from 14.1% to 3.2%, although the claim rule's own share was marginal; in one music-programming preprint, a constraint verifier rejected most programs that compiled, 81% compiled vs 16% satisfying every explicit constraint). Tool access by itself is not enough: in one preprint on long delegated document edits (52 domains, music notation among them), four models given generic file and Python tools damaged documents more than without tools, and in one music-analysis preprint models followed a tool's stated conclusion even when it was wrong and failed more often as the reasoning left to them grew. Whether musical tools reduce unsupported diagnoses is untested; an 8B open model that called tools itself gave more wrong answers, derived musical facts such as key are estimates, validators can pass wrong and reject correct work, the code-repair advantage of bounded edits rests mainly on SWE-bench, which has leakage and weak tests, and one diffusion-model comparison with unmatched recipes, and step-level attribution from traces is unreliable for models and only moderately consistent between people.'",
   "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C05-R3].links added arxiv:2505.08203 (Not that Groove: Zero-Shot Symbolic Music Editing; directness indirect; not counted: no independent review and no cached PDF hash)",
-  "2026-12-10 agents-1210b b17: CSyMR (read in full from the cached v2, hash match) and ScoreSpeak (abstract only) applied to the 'untested'/'no study' sentences: revised_claim, C05-R1 note and argument_note, C05-R2 argument_note, C05-R4 argument_note, counterargument and gaps reworded (old and new text in docs/lab/research-review-audit/agents-1210b/b17-scorespeak-csymr-c05.md); C05-R2 contrary entry openalex:W7165984335 added; CSyMR link limitations extended."
+  "2026-12-10 agents-1210b b17: CSyMR (read in full from the cached v2, hash match) and ScoreSpeak (abstract only) applied to the 'untested'/'no study' sentences: revised_claim, C05-R1 note and argument_note, C05-R2 argument_note, C05-R4 argument_note, counterargument and gaps reworded (old and new text in docs/lab/research-review-audit/agents-1210b/b17-scorespeak-csymr-c05.md); C05-R2 contrary entry openalex:W7165984335 added; CSyMR link limitations extended.",
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C05-R3].contrary[2] arxiv:2406.12045 venue: was 'arXiv preprint'; reasons[C05-R1].links[1] arxiv:2305.11738 venue: was 'ICLR 2024 (per arXiv comment)'; C05-R2 arxiv:2609.38257 version: was None; C05-R3 arxiv:2611.10063 version: was None"
  ],
  "redteam_response": {
   "source": "lit/redteam-C05.json (RP-142)",

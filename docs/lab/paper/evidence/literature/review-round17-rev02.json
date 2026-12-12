@@ -39,7 +39,7 @@
   },
   {
    "reason": "C01-R1",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "reviewer": "independent-review-round17-rev02",
    "identity": "ok (REV-01: exact (recorded hash = archive bytes), MG-doc archive, 2609.23665.pdf;arxiv-2609.23665.pdf)",
    "locator_checked": "yes: 1, 6, 8, 19, 24-25",
@@ -50,7 +50,7 @@
   },
   {
    "reason": "C01-R1",
-   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "work_key": "arxiv:2607.11334",
    "reviewer": "independent-review-round17-rev02",
    "identity": "ok (REV-01: exact (recorded hash = archive bytes), MG-doc archive, 2607.11334.pdf;arxiv-2607.11334.pdf)",
    "locator_checked": "yes: 1-7, 10, 12, 15; locator corrected in REV-02",
@@ -61,7 +61,7 @@
   },
   {
    "reason": "C01-R2",
-   "work_key": "acl:2024.findings-acl.373",
+   "work_key": "doi:10.18653/v1/2024.findings-acl.373",
    "reviewer": "independent-review-round17-rev02",
    "identity": "ok (REV-01: exact (recorded hash = archive bytes), MG-doc archive, acl-2024.findings-acl.373.pdf)",
    "locator_checked": "yes: 8-9 (printed 6259-6260), 10",
@@ -94,7 +94,7 @@
   },
   {
    "reason": "C01-R2",
-   "work_key": "doi:10.48550/arxiv.2609.34994",
+   "work_key": "arxiv:2609.34994",
    "reviewer": "independent-review-round17-rev02",
    "identity": "ok (REV-01: exact (recorded hash = archive bytes), MG-doc archive, 2609.34994.pdf;arxiv-2609.34994.pdf)",
    "locator_checked": "yes: 1, 6, 8-11",
@@ -193,7 +193,7 @@
   },
   {
    "reason": "C01-R4",
-   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "work_key": "arxiv:2607.11334",
    "reviewer": "independent-review-round17-rev02",
    "identity": "ok (REV-01: exact (recorded hash = archive bytes), MG-doc archive, 2607.11334.pdf;arxiv-2607.11334.pdf)",
    "locator_checked": "yes: 1-5, 10",
@@ -204,7 +204,7 @@
   },
   {
    "reason": "C01-R4",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "reviewer": "independent-review-round17-rev02",
    "identity": "ok (REV-01: exact (recorded hash = archive bytes), MG-doc archive, 2609.23665.pdf;arxiv-2609.23665.pdf)",
    "locator_checked": "yes: 8, 19, 24-25",
@@ -556,7 +556,7 @@
   },
   {
    "reason": "C03-R3",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "reviewer": "independent-review-round17-rev02",
    "identity": "ok (REV-01: exact (recorded hash = archive bytes), MG-doc archive, 2609.23665.pdf;arxiv-2609.23665.pdf)",
    "locator_checked": "yes: PDF pp.1, 3-4, 6, 21, 32-35",
@@ -578,7 +578,7 @@
   },
   {
    "reason": "C03-R3",
-   "work_key": "doi:10.48550/arxiv.2404.18081",
+   "work_key": "doi:10.5281/zenodo.14877425",
    "reviewer": "independent-review-round17-rev02",
    "identity": "ok (REV-01: exact (recorded hash = archive bytes), MG-doc archive, 2404.18081.pdf;arxiv-2404.18081.pdf)",
    "locator_checked": "yes: PDF p.8 (Sec 4); Text2Score arxiv-2605.13431.pdf p.5 for the limitation figures",
@@ -1040,7 +1040,7 @@
   },
   {
    "reason": "C05-R4",
-   "work_key": "arxiv:2503.13657",
+   "work_key": "doi:10.52202/085713-4082",
    "reviewer": "independent-review-round17-rev02",
    "identity": "ok (REV-01: exact (recorded hash = archive bytes), MG-doc archive, 2503.13657.pdf;arxiv-2503.13657.pdf)",
    "locator_checked": "yes: pp.4-6 (Sec 3.1-3.4, Table 2)",
@@ -1469,7 +1469,7 @@
   },
   {
    "reason": "C07-R4",
-   "work_key": "doi:10.48550/arxiv.2609.34994",
+   "work_key": "arxiv:2609.34994",
    "reviewer": "independent-review-round17-rev02",
    "identity": "ok (REV-01: exact (recorded hash = archive bytes), MG-doc archive, 2609.34994.pdf;arxiv-2609.34994.pdf)",
    "locator_checked": "yes: PDF pp.1, 8-11",
@@ -2140,7 +2140,7 @@
   },
   {
    "reason": "C11-R1",
-   "work_key": "doi:10.48550/arxiv.2506.09501",
+   "work_key": "doi:10.52202/085713-5653",
    "reviewer": "independent-review-round17-rev02",
    "identity": "ok (REV-01: exact (recorded hash = archive bytes), MG-doc archive, 2506.09501.pdf;arxiv-2506.09501.pdf)",
    "locator_checked": "yes: p. 1 (Abstract), pp. 5-6 (Sec 3.1 setup, Sec 3.2, Tables 3-4; Table 3 checked with -raw), appendix lines on 32B models",
@@ -2767,7 +2767,7 @@
   },
   {
    "reason": "C13-R2",
-   "work_key": "arxiv:2311.01616",
+   "work_key": "doi:10.1109/icassp48485.2024.10446663",
    "reviewer": "independent-review-round17-rev02",
    "identity": "ok (REV-01: exact (recorded hash = archive bytes), MG-doc archive, 2311.01616.pdf;arxiv-2311.01616.pdf)",
    "locator_checked": "yes: PDF pp. 1-4 (Sec 3.1-3.3, 4.3, 4.4, Figs. 1, 5)",
@@ -2921,7 +2921,7 @@
   },
   {
    "reason": "C13-R4",
-   "work_key": "arxiv:2311.01616",
+   "work_key": "doi:10.1109/icassp48485.2024.10446663",
    "reviewer": "independent-review-round17-rev02",
    "identity": "ok (REV-01: exact (recorded hash = archive bytes), MG-doc archive, 2311.01616.pdf;arxiv-2311.01616.pdf)",
    "locator_checked": "yes: PDF pp. 1-2 (Abstract, Sec 3.3, Fig. 1)",
@@ -3218,7 +3218,7 @@
   },
   {
    "reason": "C15-R3",
-   "work_key": "arxiv:2008.01307",
+   "work_key": "doi:10.5281/zenodo.4245389",
    "reviewer": "independent-review-round17-rev02",
    "identity": "ok (REV-01: exact (recorded hash = archive bytes), MG-doc archive, arxiv-2008.01307.pdf;ax-2008.01307.pdf)",
    "locator_checked": "yes: 1-7 (Sec 3, 5.4, 6, Table 2, Fig. 4)",

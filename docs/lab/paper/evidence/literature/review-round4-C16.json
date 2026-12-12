@@ -98,7 +98,7 @@
   },
   {
    "reason": "C16-R1",
-   "work_key": "arxiv:2008.01307",
+   "work_key": "doi:10.5281/zenodo.4245389",
    "reviewer": "independent-review-round4-C16",
    "identity": "ok (OpenAlex W3047325651 -> 10.48550/arxiv.2008.01307; Wu and Yang, ISMIR 2020)",
    "locator_checked": "yes (Sec 3.2 event list, Sec 5.2 GS definition, Table 2)",

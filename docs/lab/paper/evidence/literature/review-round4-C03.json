@@ -126,7 +126,7 @@
   },
   {
    "reason": "C03-R2",
-   "work_key": "doi:10.48550/arxiv.2010.06230",
+   "work_key": "arxiv:2010.06230",
    "identity": "ok (DataCite; CSMC 2020)",
    "sha256": "match",
    "locator_checked": "yes (Sec 4, Fig. 2 p.6)",
@@ -180,7 +180,7 @@
   },
   {
    "reason": "claim",
-   "work_key": "doi:10.48550/arxiv.2404.18081",
+   "work_key": "doi:10.5281/zenodo.14877425",
    "identity": "ok (DataCite; ISMIR 2024 per venue)",
    "sha256": "match",
    "locator_checked": "yes (Abstract; Sec 3.3, Figs 4-5, Table 7 pp.7-8; Sec 4 p.8)",

@@ -140,7 +140,7 @@
      "music_domain": true
     },
     {
-     "work_key": "doi:10.1023/A:1009897225381",
+     "work_key": "doi:10.1023/a:1009897225381",
      "title": "Musical Harmonization with Constraints: A Survey",
      "authors": "Francois Pachet; Pierre Roy",
      "year": 2001,
@@ -332,7 +332,7 @@
      "music_domain": true
     },
     {
-     "work_key": "arxiv:2412.04100",
+     "work_key": "doi:10.1609/aies.v9i3.43269",
      "title": "Missing Melodies: AI Music Generation and its \"Nearly\" Complete Omission of the Global South",
      "authors": "Atharva Mehta; Shivam Chauhan; Monojit Choudhury",
      "year": 2025,
@@ -342,7 +342,9 @@
      "bearing": "Scope, not contradiction (verifier: partial): 12-TET symbolic engines cannot represent such practices, so the cultural scope must be stated; it does not dispute that hard-coded rules hold by construction.",
      "revision": 4,
      "redteam_note": "RP-179 ethics-02",
-     "music_domain": true
+     "music_domain": true,
+     "cache_file": "out/rp179/verify/ethics/mehta-missing.pdf",
+     "cache_sha256": "1be52d4846d0c19b7299ec616a8fd19b1285cbb824a9450339f5d5f2ad59f9ba"
     },
     {
      "work_key": "doi:10.5334/tismir.13",
@@ -355,7 +357,9 @@
      "bearing": "Disclosure norm (verifier: partial, position paper): a constrained tool should state its conditions; bears on stating scope, not on whether encoded constraints hold.",
      "revision": 4,
      "redteam_note": "RP-179 ethics-02",
-     "music_domain": true
+     "music_domain": true,
+     "cache_file": "out/rp179/verify/ethics/holzapfel2018.pdf",
+     "cache_sha256": "29deda3468c22880a965982b7787dd8d0a0667095de02c6be0148020c7ca4366"
     },
     {
      "work_key": "doi:10.5334/tismir.256",
@@ -368,7 +372,9 @@
      "bearing": "Narrows R1 (verifier: partial, argument without measurement): encoded rules exclude by construction what they do not describe; it does not contradict that hard constraints hold.",
      "revision": 4,
      "redteam_note": "RP-179 ethics-02",
-     "music_domain": true
+     "music_domain": true,
+     "cache_file": "out/rp179/verify/ethics/morreale2025.pdf",
+     "cache_sha256": "2bc0a8687eb76fefcedd9afd32022d249d57f7897dcedeb7698aa6f944f9b623"
     }
    ],
    "note": "Revision 3 (RP-046): the two surveys relabelled indirect (a narrative survey tests no mechanism; strict definition, round-2 review), MorpheuS stays the one direct link; Yeh et al. 2021 merged as contrary from scout-contra (unreviewed). Red-team reconciliation (RP-140, verdict narrow): reason narrowed to constraints holding by construction at a knowledge-engineering cost; Anticipation-RNN, rule-guided diffusion and MUS-ROVER merged as contrary (revision 3, merged_from redteam-RP-140). Round 4 (review-round4-C03.json): MorpheuS indirect for R1 (now 3 countable, 0 direct); its Sec 7.1 counter added; rule-guided diffusion finding fixed; MUS-ROVER locator fixed. Round 11 (review-round11-C03.json): three pre-LLM works added, all supports and indirect: Anders 2007 (Strasheela thesis; CSP solutions satisfy every written rule, at a full-formalisation cost), Pachet and Roy 2001 (rules hold in every solution, compliance is syntactic, entering rules is hard) and Keller and Morrison 2007 (hand-weighted grammar realiser; written structure holds, quality judged informally). R1 now 6 countable, 0 direct.",
@@ -1137,7 +1143,7 @@
      "round5_fix": "2026-12-03 per review-round5-C03.json contrary_reviews: finding cites the reviewer re-count (round 4), not the red team."
     },
     {
-     "work_key": "doi:10.48550/arxiv.2010.06230",
+     "work_key": "arxiv:2010.06230",
      "title": "A variational autoencoder for music generation controlled by tonal tension",
      "authors": "Rui Guo; Ivor Simpson; Thor Magnusson; Chris Kiefer; Dorien Herremans",
      "year": 2020,
@@ -1312,7 +1318,7 @@
    "replaces": "Because algorithm families have differing inductive biases. (now in displaced_reasons)",
    "links": [
     {
-     "work_key": "doi:10.48550/arxiv.2609.23665",
+     "work_key": "arxiv:2609.23665",
      "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
      "authors": "Haoyue Liu; Xiaoying Tang",
      "year": 2026,
@@ -1372,7 +1378,7 @@
      "round6_fix": "2026-12-03 per redteam-C03-R3.json overstated_links: entailment scoped to a design demonstration; revised_text no longer says 'proofs of rule adherence'."
     },
     {
-     "work_key": "doi:10.48550/arxiv.2404.18081",
+     "work_key": "doi:10.5281/zenodo.14877425",
      "title": "ComposerX: Multi-Agent Symbolic Music Composition with LLMs",
      "authors": "Qixin Deng; Qikai Yang; Ruibin Yuan; Yipeng Huang; et al.",
      "year": 2024,
@@ -1430,7 +1436,7 @@
    ],
    "contrary": [
     {
-     "work_key": "doi:10.48550/arxiv.2609.23665",
+     "work_key": "arxiv:2609.23665",
      "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
      "authors": "Haoyue Liu; Xiaoying Tang",
      "year": 2026,
@@ -1522,7 +1528,7 @@
      "title": "Roman Numeral Analysis with Graph Neural Networks: Onset-wise Predictions from Note-wise Features",
      "authors": "Emmanouil Karystinaios; Gerhard Widmer",
      "year": 2023,
-     "venue": "ISMIR 2023 (per arXiv comment); read as arXiv 2307.03544v2",
+     "venue": "ISMIR 2023; read as arXiv 2307.03544v2",
      "doi": "10.48550/arxiv.2307.03544",
      "arxiv": "2307.03544",
      "openalex": "",
@@ -1607,7 +1613,7 @@
      "title": "SymPAC: Scalable Symbolic Music Generation With Prompts And Constraints",
      "authors": "Haonan Chen; Jordan B. L. Smith; Janne Spijkervet; Ju-Chiang Wang; Pei Zou; Bochen Li; et al.",
      "year": 2024,
-     "venue": "ISMIR 2024 (per arXiv comment); read as arXiv 2409.03055v2",
+     "venue": "ISMIR 2024; read as arXiv 2409.03055v2",
      "doi": "10.48550/arxiv.2409.03055",
      "arxiv": "2409.03055",
      "openalex": "",
@@ -2660,11 +2666,12 @@
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; Sec 4.2 starts on journal p.560 but the on-a-par statement is on journal p.561 (arxiv-1402.0585.pdf PDF p.49)): reasons[id=C03-R1].contrary[work_key=doi:10.1613/jair.3908].locator was: 'Sec 4.2 (journal p.560)'; now: 'Sec 4.2 (journal p.561)'",
   "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md; C03-R4: no direct work; REV-08 labels it background): reasons[C03-R4] revised_text was: 'Because a procedural engine with a recorded plan, seed and fixed build reproduces its output by design (shown by the project's determinism tests, not by the counted literature), while the LLM planning stage does not reliably do so (hosted LLMs varied between runs at temperature 0 with fixed seeds, and outputs change with GPU type, count and batch size; this variance is evidenced by counted links under C11-R1, not here), reproducibility holds only from a recorded plan onward; sampling several seeds rather than one keeps a single seed from deciding a comparison, on evidence from trained models only (no link measures a procedural engine; all six counted links concern trained-model seed variance or sample-count bias and are indirect; in them, runs with every seed fixed still varied, and for a fixed model the sampling-seed share of variance was small).'; now: 'Because a procedural engine with a recorded plan, seed and fixed build reproduces its output by design (shown by the project's determinism tests, not by the counted literature), while the LLM planning stage does not reliably do so (hosted LLMs varied between runs at temperature 0 with fixed seeds, and outputs change with GPU type, count and batch size; this variance is evidenced by counted links under C11-R1, not here), reproducibility holds only from a recorded plan onward; sampling several seeds rather than one keeps a single seed from deciding a comparison, on evidence from trained models only (no link measures a procedural engine; all six counted links concern trained-model seed variance or sample-count bias and are indirect; in them, runs with every seed fixed still varied, and for a fixed model the sampling-seed share of variance was small). This reason is design rationale with background support: REV-02 rates none of its six counted links direct, and four of them come from machine learning outside music.'",
   "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md): argument-nodes/C03.md was: 'seed evidence: trained models only;'; now: 'R4 is design rationale with no direct link; its seed evidence comes from trained models only;'",
-  "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C03-R2] doi:10.24963/ijcai.2025/1116 directness was: 'indirect'; now: 'direct'"
+  "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C03-R2] doi:10.24963/ijcai.2025/1116 directness was: 'indirect'; now: 'direct'",
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C03-R3].contrary[3] arxiv:2307.03544 venue: was 'ISMIR 2023 (per arXiv comment); read as arXiv 2307.03544v2'; reasons[C03-R3].contrary[6] arxiv:2409.03055 venue: was 'ISMIR 2024 (per arXiv comment); read as arXiv 2409.03055v2'"
  ],
  "claim_contrary": [
   {
-   "work_key": "acl:2024.findings-acl.373",
+   "work_key": "doi:10.18653/v1/2024.findings-acl.373",
    "title": "ChatMusician: Understanding and Generating Music Intrinsically with LLM",
    "authors": "Ruibin Yuan; Hanfeng Lin; Yi Wang; Zeyue Tian; et al.",
    "year": 2024,
@@ -2722,7 +2729,7 @@
    "music_domain": true
   },
   {
-   "work_key": "doi:10.48550/arxiv.2404.18081",
+   "work_key": "doi:10.5281/zenodo.14877425",
    "title": "ComposerX: Multi-Agent Symbolic Music Composition with LLMs",
    "authors": "Qixin Deng; Qikai Yang; Ruibin Yuan; Yipeng Huang; et al.",
    "year": 2024,

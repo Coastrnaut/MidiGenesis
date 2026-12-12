@@ -19,7 +19,7 @@
   },
   {
    "reason": "C08-R1",
-   "work_key": "doi:10.48550/arxiv.2608.21678",
+   "work_key": "arxiv:2608.21678",
    "reviewer": "independent-review-round7-C08",
    "identity": "ok (DataCite 10.48550/arxiv.2608.21678, Long, Dong, McAuley, Novack 2026; cached v1)",
    "locator_checked": "yes (arxiv-2608.21678.pdf sha256 d93f107e... matches; Abstract, Sec 1, Sec 3, Sec 4 re-read)",
@@ -123,7 +123,7 @@
   },
   {
    "reason": "C08-R3",
-   "work_key": "doi:10.48550/arxiv.2608.21678",
+   "work_key": "arxiv:2608.21678",
    "reviewer": "independent-review-round7-C08",
    "identity": "ok (DataCite 10.48550/arxiv.2608.21678, Long, Dong, McAuley, Novack 2026; cached v1)",
    "locator_checked": "yes (Sec 3, Sec 4)",

@@ -188,7 +188,7 @@
      "directness_music_rule_note": "round 4 (review-round4-C14.json): direct under the music rule only if music_domain and directness == \"direct\" under the C14 rule"
     },
     {
-     "work_key": "doi:10.23919/EUSIPCO63237.2025.11226365",
+     "work_key": "doi:10.23919/eusipco63237.2025.11226365",
      "title": "On the Joint Minimization of Regularization Loss Functions in Deep Variational Bayesian Methods for Attribute-Controlled Symbolic Music Generation",
      "authors": "Matteo Petteno; Alessandro Ilic Mezza; Alberto Bernardini",
      "year": 2025,
@@ -655,7 +655,9 @@
      "revision": 2,
      "music_domain": false,
      "doi": "10.1016/j.cor.2022.105857",
-     "arxiv": "2106.03275"
+     "arxiv": "2106.03275",
+     "cache_file": "arxiv-2106.03275.pdf",
+     "cache_sha256": "cc8ed134bd15ffb482e74f1aa987c0439072c5d8559c24f044784987bcb6b311"
     },
     {
      "work_key": "doi:10.52202/068431-0988",
@@ -1143,7 +1145,9 @@
      "revision": 3,
      "lead_fix": "bearing caveated (1/6 iterations; authors call the result unexpected), per review-round2-C10-C11-C12-C14.json contrary_reviews",
      "music_domain": false,
-     "music_domain_note": "sound synthesis (generated audio timbres), not music composition"
+     "music_domain_note": "sound synthesis (generated audio timbres), not music composition",
+     "cache_file": "arxiv-2606.09780.pdf",
+     "cache_sha256": "146c5e0eaf760531b74debdb151170a62a913c6a5b6aa2e4b839d98b7a4f1f8f"
     },
     {
      "work_key": "arxiv:2406.10429",

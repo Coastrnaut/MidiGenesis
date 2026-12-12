@@ -153,7 +153,7 @@
     },
     {
      "work_key": "url:usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai",
-     "title": "Torturing Databases for Fun and Profit (Zheng, Tucek, Huang, Qin, Lillibridge, Yang, Zhao, Singh; OSDI 2014)",
+     "title": "Torturing Databases for Fun and Profit",
      "locator": "Abstract; Sec 5.1.3 'SQLite' p. 459; Sec 5.2 and Table 1 p. 459",
      "finding": "Under injected clean power faults all 8 tested databases misbehaved, and 12 of 15 database/file-system combinations violated an ACID property. SQLite in its default rollback-journal mode lost a committed transaction under every workload, and the authors also hit an atomicity error in WAL mode.",
      "bearing": "This is the storage engine family a SQLite-backed workspace uses. Crash recovery returns to the last committed state only if the engine and file system honour their assumptions, which must be verified by fault injection. SQLite was tested on Linux ext3/XFS, but a commercial database (SQL-C) tested on Windows 7 NTFS also showed durability violations. The WAL-mode atomicity error occurred without a power fault and was excluded from Table 1, so it is a bug report, not a crash-recovery result.",
@@ -162,7 +162,9 @@
      "source_url": "https://www.usenix.org/system/files/conference/osdi14/osdi14-paper-zheng_mai.pdf",
      "revision": 3,
      "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review",
-     "lead_fix": "bearing corrected: NTFS was tested (SQL-C on Windows 7) and the WAL error is not a power-fault result, per review-round2-C07-C08-C09-C20.json"
+     "lead_fix": "bearing corrected: NTFS was tested (SQL-C on Windows 7) and the WAL error is not a power-fault result, per review-round2-C07-C08-C09-C20.json",
+     "authors": "Zheng; Tucek; Huang; Qin; Lillibridge; Yang; Zhao; Singh",
+     "year": 2014
     },
     {
      "work_key": "arxiv:1810.02904",
@@ -202,7 +204,7 @@
      }
     },
     {
-     "work_key": "url:usenix.org/conference/atc20/presentation/rebello",
+     "work_key": "doi:10.1145/3450338",
      "title": "Can Applications Recover from fsync Failures?",
      "authors": "Anthony Rebello; Yuvraj Patel; Ramnatthan Alagappan; Andrea C. Arpaci-Dusseau; Remzi H. Arpaci-Dusseau",
      "year": 2020,
@@ -1115,7 +1117,7 @@
    "status": "narrowed",
    "links": [
     {
-     "work_key": "doi:10.3233/DS-210053",
+     "work_key": "doi:10.3233/ds-210053",
      "title": "Packaging research artefacts with RO-Crate",
      "authors": "Stian Soiland-Reyes; Peter Sefton; Merce Crosas; Leyla Jael Castro; Frederik Coppens; Jose M. Fernandez; Daniel Garijo; Bjorn Gruning; Marco La Rosa; Simone Leo; Eoghan O Carragain; Marc Portier; Ana Trisovic; RO-Crate Community; Paul Groth; Carole Goble",
      "year": 2022,
@@ -1162,7 +1164,7 @@
      "music_domain": false
     },
     {
-     "work_key": "url:usenix.org/legacy/event/atc11/tech/final_files/GuoEngler.pdf",
+     "work_key": "url:usenix.org/legacy/event/atc11/tech/final_files/guoengler.pdf",
      "title": "CDE: Using System Call Interposition to Automatically Create Portable Software Packages",
      "authors": "Philip J. Guo; Dawson Engler",
      "year": 2011,
@@ -1289,7 +1291,7 @@
    ],
    "contrary": [
     {
-     "work_key": "doi:10.3233/DS-210053",
+     "work_key": "doi:10.3233/ds-210053",
      "title": "Packaging research artefacts with RO-Crate",
      "locator": "Sec 5.3 'Packaging Workflows' (PDF p.26)",
      "finding": "Containers capture little metadata and public images can be deleted after six months.",
@@ -1297,7 +1299,7 @@
     },
     {
      "work_key": "url:hal.science/hal-01161037",
-     "title": "Authenticity Issue in Performing Arts using Live Electronics (Guercio, Barthélemy, Bonardi; SMC 2007)",
+     "title": "Authenticity Issue in Performing Arts using Live Electronics",
      "locator": "Sec I (sustainability problem; maintain vs reimplement); Sec III.C (Jupiter reimplemented with different technologies)",
      "finding": "For music with live electronics, the archived technical implementation (patches, devices) becomes obsolete, and works have had to be reimplemented with different technology. The implementation alone does not record the composer's intentions, so provenance and descriptive documentation must be archived too.",
      "bearing": "A music-domain caution: an archive of files and environment is not enough for long-term reuse, which supports the narrowed reason's caveat that a bare archive does not make its contents interpretable. Position paper with case examples, not a measured study.",
@@ -1305,10 +1307,12 @@
      "cache_path": "out/paper-cache/hal-01161037-guercio2007-authenticity.pdf",
      "source_url": "https://hal.science/hal-01161037/file/index.pdf",
      "revision": 3,
-     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review",
+     "authors": "Guercio; Barthélemy; Bonardi",
+     "year": 2007
     },
     {
-     "work_key": "doi:10.1017/S1355771806001543",
+     "work_key": "doi:10.1017/s1355771806001543",
      "title": "Time to re-wire? Problems and strategies for the maintenance of live electronics",
      "authors": "Richard Polfreman; David Sheppard; Ian Dearden",
      "year": 2006,
@@ -1632,7 +1636,7 @@
    "how_it_compares": "Decibel offers git-like branching for relational datasets with benchmarks; MidiGenesis applies the same model to a song workspace."
   },
   {
-   "work_key": "doi:10.3233/DS-210053",
+   "work_key": "doi:10.3233/ds-210053",
    "how_it_compares": "RO-Crate packages research artefacts with metadata; comparable to MidiGenesis portable archives."
   }
  ],
@@ -1773,6 +1777,7 @@
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; Sec 5.2 is FAIR Digital Objects (p.24); the six-month expiry and small-metadata statements are in Sec 5.3, PDF p.26 (rocrate.pdf, MG-doc work_key doi:10.3233/ds-210053)): reasons[id=C09-R4].contrary[work_key=doi:10.3233/DS-210053].locator was: 'Sec 5.2'; now: 'Sec 5.3 'Packaging Workflows' (PDF p.26)'",
   "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md; C09-R1: no direct work and padded: one analogous and two background works): reasons[C09-R1] revised_text was: 'Because a write-ahead log with crash recovery is designed to return storage to the last committed transaction; this holds only when the device, the file system, fsync error handling and the application's own transaction scope behave as assumed, which measured fault-injection and trace-analysis studies often found violated (60 crash vulnerabilities in 11 applications; 13 of 15 SSDs losing data under power cuts; 17 of 22 isolation bugs from incorrect transaction use), so recovery of the MidiGenesis workspace is a design property, checked only for the faults its tests inject (process kill, simulated write failure, disk-full via the page limit, lock, read-only and permission errors), not for power loss or failed fsyncs. The storage studies cited (mostly contrary entries) justify which fault classes to test, not the robustness of this implementation (in one study's simulated crash-point tests of SQLite, ext4 with flushes and an optimistic file system recovered consistently at all 100 crash points, while ext4 without flushes left 73 of 100 inconsistent).'; now: 'Because a write-ahead log with crash recovery is designed to return storage to the last committed transaction; this holds only when the device, the file system, fsync error handling and the application's own transaction scope behave as assumed, which measured fault-injection and trace-analysis studies often found violated (60 crash vulnerabilities in 11 applications; 13 of 15 SSDs losing data under power cuts; 17 of 22 isolation bugs from incorrect transaction use), so recovery of the MidiGenesis workspace is a design property, checked only for the faults its tests inject (process kill, simulated write failure, disk-full via the page limit, lock, read-only and permission errors), not for power loss or failed fsyncs. The storage studies cited (mostly contrary entries) justify which fault classes to test, not the robustness of this implementation (in one study's simulated crash-point tests of SQLite, ext4 with flushes and an optimistic file system recovered consistently at all 100 crash points, while ext4 without flushes left 73 of 100 inconsistent). REV-02 rates none of the three counted links direct (one analogous, two background), and all come from database and storage research outside music.'",
   "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md; C09-R4: no direct work: two analogous and one background work): reasons[C09-R4] revised_text was: 'Because a self-contained archive of a captured state in open, documented formats (score data plus machine-readable metadata) is designed to be copied to and read on another machine; archives that must re-execute code or environments often fail elsewhere or later (74% of archived R files failed to run; 55% of Docker builds failed), so the reason covers data-only snapshots; interpreting a MidiGenesis archive's tables needs its documented schema, and transfer to a second machine or another app version remains untested; a continuous-integration export with a local import and a hash comparison of the restored score is the planned first test. Transfer here means between MidiGenesis installations: revision history, branches, locks and provenance do not survive export to a DAW through MIDI or MusicXML. The caution about re-executing code comes from the contrary studies, not the counted sources (the counted, author-run CDE evaluation re-executed packages in 107 of 108 configurations), and RO-Crate supports the caution about external references; the statement about MIDI and MusicXML export is the project's own and is not tested by them.'; now: 'Because a self-contained archive of a captured state in open, documented formats (score data plus machine-readable metadata) is designed to be copied to and read on another machine; archives that must re-execute code or environments often fail elsewhere or later (74% of archived R files failed to run; 55% of Docker builds failed), so the reason covers data-only snapshots; interpreting a MidiGenesis archive's tables needs its documented schema, and transfer to a second machine or another app version remains untested; a continuous-integration export with a local import and a hash comparison of the restored score is the planned first test. Transfer here means between MidiGenesis installations: revision history, branches, locks and provenance do not survive export to a DAW through MIDI or MusicXML. The caution about re-executing code comes from the contrary studies, not the counted sources (the counted, author-run CDE evaluation re-executed packages in 107 of 108 configurations), and RO-Crate supports the caution about external references; the statement about MIDI and MusicXML export is the project's own and is not tested by them. This is design rationale: REV-02 rates none of the three counted links direct (two analogous, one background), and all come from research-data archiving outside music.'",
-  "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md): argument-nodes/C09.md was: 're-executing code or environments; interpreting'; now: 're-executing code or environments; R1 and R4 have no direct link, and all their counted links come from outside music; interpreting'"
+  "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md): argument-nodes/C09.md was: 're-executing code or environments; interpreting'; now: 're-executing code or environments; R1 and R4 have no direct link, and all their counted links come from outside music; interpreting'",
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C09-R4].contrary[1] url:hal.science/hal-01161037 authors: was '(missing)'; reasons[C09-R4].contrary[1] url:hal.science/hal-01161037 year: was '(missing)'; reasons[C09-R4].contrary[1] url:hal.science/hal-01161037 title: was 'Authenticity Issue in Performing Arts using Live Electronics (Guercio, Barthélemy, Bonardi; SMC 2007)'; reasons[C09-R1].contrary[1] url:usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai authors: was '(missing)'; reasons[C09-R1].contrary[1] url:usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai year: was '(missing)'; reasons[C09-R1].contrary[1] url:usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai title: was 'Torturing Databases for Fun and Profit (Zheng, Tucek, Huang, Qin, Lillibridge, Yang, Zhao, Singh; OSDI 2014)'"
  ]
 }

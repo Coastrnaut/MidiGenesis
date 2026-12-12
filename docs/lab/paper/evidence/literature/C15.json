@@ -348,13 +348,17 @@
     },
     {
      "work_key": "doi:10.1609/aies.v9i3.43269",
-     "title": "Missing Melodies: AI Music Generation and its \"Nearly\" Complete Omission of the Global South (Mehta, Chauhan, Choudhury; AIES 2026)",
+     "title": "Missing Melodies: AI Music Generation and its \"Nearly\" Complete Omission of the Global South",
      "locator": "AIES abstract (p.1); Introduction (pp.1-2); region-wise section",
      "finding": "Over more than one million hours of audio datasets and 200+ papers, about 86% of dataset hours and over 88% of researchers (AIES abstract; 93% of papers in the Introduction) focus on Global North music; Global South genres are 14.6% of data hours; about 51% of surveyed papers are symbolic generation, which the authors argue cannot capture improvisation, ornamentation and microtonality.",
      "bearing": "Scope, not measure validity (verifier: partial): the field's data and research base is skewed toward Global North music, which motivates stating the repertoire scope of chord-relative pitch measures; the paper does not test chord-tone, consonance or tonal-distance measures. Cited for the skew only.",
      "revision": 4,
      "redteam_note": "RP-179 mir-04",
-     "music_domain": true
+     "music_domain": true,
+     "authors": "Atharva Mehta; Shivam Chauhan; Monojit Choudhury",
+     "year": 2026,
+     "cache_file": "out/rp179/verify/ethics/mehta-missing.pdf",
+     "cache_sha256": "1be52d4846d0c19b7299ec616a8fd19b1285cbb824a9450339f5d5f2ad59f9ba"
     },
     {
      "work_key": "arxiv:1612.04742",
@@ -795,7 +799,7 @@
      "music_domain": true
     },
     {
-     "work_key": "arxiv:2008.01307",
+     "work_key": "doi:10.5281/zenodo.4245389",
      "title": "The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures",
      "authors": "Shih-Lun Wu; Yi-Hsuan Yang",
      "year": 2020,
@@ -1018,7 +1022,7 @@
    ],
    "contrary": [
     {
-     "work_key": "arxiv:2008.01307",
+     "work_key": "doi:10.5281/zenodo.4245389",
      "title": "The Jazz Transformer on the Front Line",
      "locator": "Table 2",
      "finding": "With structure-related events, long-term SI15 was 0.10-0.12 vs 0.11-0.14 without; explicit structure tokens did not raise long-range repetition.",
@@ -1424,7 +1428,9 @@
      "music_domain": true,
      "review": "review-round16-daw (partial, indirect; scope C17-R1)",
      "revision": 5,
-     "redteam_note": "RP-180 daw-07"
+     "redteam_note": "RP-180 daw-07",
+     "cache_file": "out/rp180/verify/deruty2022.pdf",
+     "cache_sha256": "391e8a36b7d553e0f09b0f1015c9122423b23dafead22042fec195a866c7ff75"
     }
    ],
    "note": "Revision 2: Gray & Bunescu (single qualitative sentence, unrefereed) and MeloForm AVGPITCH/SPAN accuracy (not per-part range or collision) removed. Reason narrowed to enforceability plus score-measurable separation/crossing with perceptual rationale; no study shows range bounds reduce collisions in generated music. Huron 2001 remains unread (paywalled). Round 3 (review-round3-C15): Bogaard et al. 2025 partial (exploratory register-position effect; separation and crossing not manipulated); no_direct_search added for the collision gap. Counts 3 counted / 1 direct, unchanged. Red team RP-152 (2026-12-03): verdict narrow; Disbergen et al. 2018 and Jhang et al. 2025 merged as contrary; Fischer finding leads with timbre; DeepBach relabelled direct (awaiting re-review). Round 4 (review-round4-C15): \"and attention\" dropped (no read source); Disbergen restated (timbre main effect driven by the smallest distance, none within attention conditions; Exp. 1 null uninformative by design); Jhang extreme-contrast limitation; DeepBach direct accepted (enforcement by construction, not measured); Huron 1989 sought, no OA. Counts 3 counted / 2 direct. Round 5 (review-round5-C15): every redteam_response item coded; DeepBach directness_note stale phrase removed; counts 3 / 2.",
@@ -1619,7 +1625,8 @@
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; The 202 participants and 100 melodies are on PDF p.15 (Sec 5.1 user study); the (p. 18) locator covers only the quoted sentence.): reasons[id=C15-R1].links[work_key=doi:10.1080/09298215.2021.1873392].finding was: '202-participant listening test on 100 melodies'; now: '202-participant listening test on 100 melodies (Sec 5.1, p. 15)'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; REV-08 overstated: the authors hedge (\"may be too conservative\") (ax-2001.02360.pdf PDF p.18)): reasons[id=C15-R1].contrary[work_key=doi:10.1080/09298215.2021.1873392].finding was: 'were judged too conservative'; now: 'scored high in PCS and low in MCTD, which the authors read as harmonization that may be too conservative'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; REV-08 overstated: Table 2 caption says smaller TD is better; larger TD means weaker relations (ax-1709.06298.pdf PDF pp.5-6)): reasons[id=C15-R1].contrary[work_key=doi:10.1609/aaai.v32i1.11312].finding was: 'so tighter harmonic coupling overshot the human reference.'; now: 'which the authors read as stronger harmonic relations (Table 2: smaller values are better); reading it as overshooting the human reference is this record's inference.'",
-  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; inter-track TD is Table 2 only (Table 1 is intra-track), PDF p.6): reasons[id=C15-R1].contrary[work_key=doi:10.1609/aaai.v32i1.11312].locator was: 'Tables 1-2'; now: 'Table 2 and its discussion (p. 6)'"
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; inter-track TD is Table 2 only (Table 1 is intra-track), PDF p.6): reasons[id=C15-R1].contrary[work_key=doi:10.1609/aaai.v32i1.11312].locator was: 'Tables 1-2'; now: 'Table 2 and its discussion (p. 6)'",
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C15-R1].contrary[7] doi:10.1609/aies.v9i3.43269 authors: was '(missing)'; reasons[C15-R1].contrary[7] doi:10.1609/aies.v9i3.43269 year: was '(missing)'; reasons[C15-R1].contrary[7] doi:10.1609/aies.v9i3.43269 title: was 'Missing Melodies: AI Music Generation and its \"Nearly\" Complete Omission of the Global South (Mehta, Chauhan, Choudhury; AIES 2026)'"
  ],
  "redteam_response": {
   "rp": "RP-152",

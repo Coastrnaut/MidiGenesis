@@ -539,7 +539,7 @@
      "lead_fix": "LLM-judge limitation per review-round4-C04"
     },
     {
-     "work_key": "openalex:W7225258514",
+     "work_key": "openalex:w7225258514",
      "title": "Beyond Division of Labor: How Roles Shape Feedback and Recovery in Multi-Agent Systems",
      "authors": "Chih-Hsuan Yang; Xinyang Li; Rajeev Thakur; Feng Yan",
      "year": 2026,
@@ -566,7 +566,7 @@
      "redteam_note": "RP-179 agents-03"
     },
     {
-     "work_key": "openalex:W7233915691",
+     "work_key": "openalex:w7233915691",
      "title": "PACE: More Agents, More Samples, or More Thinking? Untangling Coordination, Ensembling, and Test-Time Compute in Multi-Agent LLMs",
      "authors": "Seyed Mahmoud Sajjadi Mohammadabadi",
      "year": 2026,
@@ -657,7 +657,9 @@
       "by": "research agent, R08 register integration (no PDF downloaded or cached)"
      },
      "source_note": "research-review-audit/r08-full-reads.md (full read 2026-12-09); identity rechecked 2026-12-09 against the arXiv API, DataCite, Crossref, OpenAlex and the Zenodo ISMIR community records (no key); no PDF downloaded",
-     "revision": 4
+     "revision": 4,
+     "cache_file": "arxiv-2609.04217.pdf",
+     "cache_sha256": "ed4f51c12989d1f985ff51c940d4a21d30dba726f34dc44f625826700e60dc09"
     }
    ],
    "note": "Original reason assumes partitioning helps; literature supports that roles change and often improve outputs but almost never under matched budgets, so narrowed.",
@@ -1261,12 +1263,13 @@
      "moved_from": "C04-R2.contrary",
      "lead_fix": "moved from contrary to links with mixed bearing and cost stated (lead decision 2, review-round4-C04 links C04-R2 AECP)",
      "round5_fix": "2026-12-03 per review-round5-C04.json issue 1: source_url added; https://arxiv.org/pdf/2610.06481 fetched 2026-12-03 serves a PDF whose sha256 equals cache_sha256 (5c9c3a5d...). Issue 8: Team-Integrator (test-gated central merges, implied 0.480 vs Single 0.471) named in R2 text; 46% is output tokens (Sec 5.1).",
-     "round6_fix": "2026-12-03 per review-round6-C04.json issue R6-4 (review's explicit instruction): source_url pinned to the v2 URL; https://arxiv.org/pdf/2610.06481v2 fetched 2026-12-03 (HTTP 200, application/pdf) serves bytes whose sha256 equals cache_sha256 (5c9c3a5d...). Issue R6-1: bearing now says the same plan was used in every arm and names Team-Integrator about level (AECP Sec 4.3 and 5.1 re-read)."
+     "round6_fix": "2026-12-03 per review-round6-C04.json issue R6-4 (review's explicit instruction): source_url pinned to the v2 URL; https://arxiv.org/pdf/2610.06481v2 fetched 2026-12-03 (HTTP 200, application/pdf) serves bytes whose sha256 equals cache_sha256 (5c9c3a5d...). Issue R6-1: bearing now says the same plan was used in every arm and names Team-Integrator about level (AECP Sec 4.3 and 5.1 re-read).",
+     "version": "preprint (arXiv v2 read)"
     }
    ],
    "contrary": [
     {
-     "work_key": "arxiv:2503.13657",
+     "work_key": "doi:10.52202/085713-4082",
      "title": "Why Do Multi-Agent LLM Systems Fail?",
      "locator": "Fig. 1 (v3); Sec 4 FC2",
      "finding": "Inter-agent misalignment (resets, withheld information, ignored input, reasoning-action mismatch) accounted for 32.3% of annotated failures (Fig. 1 of v3: specification issues 44.2%, misalignment 32.3%, task verification 23.5%); authors argue communication protocols alone are often insufficient.",
@@ -1648,7 +1651,7 @@
      "title": "Is Self-Repair a Silver Bullet for Code Generation?",
      "authors": "Theo X. Olausson; Jeevana Priya Inala; Chenglong Wang; Jianfeng Gao; Armando Solar-Lezama",
      "year": 2024,
-     "venue": "ICLR 2024 (per arXiv comment)",
+     "venue": "ICLR 2024",
      "doi": "",
      "arxiv": "2306.09896",
      "openalex": "",
@@ -1917,14 +1920,18 @@
      "title": "Should we be going MAD? A Look at Multi-Agent Debate Strategies for LLMs",
      "locator": "Abstract, Sec 3, Fig. 1-2",
      "finding": "Multi-agent debate protocols did not reliably beat self-consistency or ensembling across seven QA datasets and were sensitive to hyperparameters such as agreement level.",
-     "bearing": "Critic/debate gains are fragile."
+     "bearing": "Critic/debate gains are fragile.",
+     "cache_file": "arxiv-2311.17371.pdf",
+     "cache_sha256": "cf31ec80f408df56d7e6010fb28fc04094638830d6d94ed9dd8f0965577c57f2"
     },
     {
      "work_key": "doi:10.18653/v1/2024.acl-long.331",
      "title": "Rethinking the Bounds of LLM Reasoning: Are Multi-Agent Discussions the Key?",
      "locator": "Sec 5-6, Tables 1-3",
      "finding": "A single agent with strong prompts (demonstrations) reached about the same performance as the best multi-agent discussion; discussion helped mainly without demonstrations.",
-     "bearing": "Critique by other agents is substitutable by better single-agent prompting."
+     "bearing": "Critique by other agents is substitutable by better single-agent prompting.",
+     "cache_file": "doi_10.18653_v1_2024.acl-long.331.pdf",
+     "cache_sha256": "f4d1dfc2028491bc1745705a01ff887a18e16ff5995f053365c7de08a1037589"
     },
     {
      "work_key": "arxiv:2502.08788",
@@ -2089,7 +2096,7 @@
      "bearing": "Self-critique loops amplify self-bias unless an accurate external signal is supplied, which supports narrowing R3 to sound external checks."
     },
     {
-     "work_key": "arxiv:2503.13657",
+     "work_key": "doi:10.52202/085713-4082",
      "title": "Why Do Multi-Agent LLM Systems Fail?",
      "authors": "Cemri, Mert; Pan, Melissa Z.; Yang, Shuyi; Agrawal, Lakshya A.; Chopra, Bhavya; Tiwari, Rishabh; Keutzer, Kurt; Parameswaran, Aditya; Klein, Dan; Ramchandran, Kannan; Zaharia, Matei; Gonzalez, Joseph E.; Stoica, Ion",
      "year": 2025,
@@ -2526,7 +2533,8 @@
      "counted_for": "spatial half only (channel contrast controlled, scope declarations observational)",
      "lead_fix": "controlled Fig. 5b result added per review-round4-C04 links C04-R4",
      "round5_fix": "2026-12-03 per review-round5-C04.json issue 2: source_url added; https://arxiv.org/pdf/2601.13295 fetched 2026-12-03 serves a PDF whose sha256 equals cache_sha256 (70e02f3c...); counted_for states the controlled channel contrast vs observational scope declarations (Sec 5, Fig. 5b: significant for four of five models).",
-     "round6_fix": "2026-12-03 per review-round6-C04.json issue R6-4 (review's explicit instruction): source_url pinned to the v2 URL; https://arxiv.org/pdf/2601.13295v2 fetched 2026-12-03 (HTTP 200, application/pdf) serves bytes whose sha256 equals cache_sha256 (70e02f3c...)."
+     "round6_fix": "2026-12-03 per review-round6-C04.json issue R6-4 (review's explicit instruction): source_url pinned to the v2 URL; https://arxiv.org/pdf/2601.13295v2 fetched 2026-12-03 (HTTP 200, application/pdf) serves bytes whose sha256 equals cache_sha256 (70e02f3c...).",
+     "version": "preprint (arXiv v2 read)"
     }
    ],
    "contrary": [
@@ -2543,7 +2551,9 @@
      "locator": "Abstract; Sec I",
      "finding": "Workspace awareness tools detect conflicts early, but conflicts still occur and need resolution effort; detection alone is reactive.",
      "bearing": "Revealing a conflict does not by itself prevent it; the benefit depends on acting on the schedule.",
-     "revision": 3
+     "revision": 3,
+     "cache_file": "kasi2013-cassandra-icse.pdf",
+     "cache_sha256": "0f2f6a5074ee22ed2733c64683685966d6488d5f9842ba6743bcc85be8d80ea2"
     },
     {
      "work_key": "arxiv:2610.07261",
@@ -2660,7 +2670,7 @@
    "note": "Revision 3: replaced rather than blocked. Original reason: \"Because explicit scheduling reveals conflicts.\" The revision-1 replacement (staged workflows make failures observable and attributable) had 0 countable links and stays retired; Who&When remains contrary. New searches (search-log-C04.jsonl, revision 3) in software-engineering coordination (workspace awareness, speculative merging, conflict-minimising task scheduling) and parallel LLM coding agents found one direct three-arm test (NP-Bench, preprint) and three software-engineering studies. No music or multi-agent composition study tests scheduling against conflicts.",
    "removed_links": [
     {
-     "work_key": "arxiv:2503.13657",
+     "work_key": "doi:10.52202/085713-4082",
      "title": "Why Do Multi-Agent LLM Systems Fail?",
      "locator": "Sec 3.2-3.3, Sec 4, Fig. 1; Sec 5.2",
      "revision": 2,
@@ -3228,7 +3238,8 @@
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; 47%/11% are in Sec 4.2.1 Overall takeaways (PDF p.5); Sec 5 is the Discussion (arxiv-2502.05227.pdf)): reasons[id=C04-R2].contrary[work_key=arxiv:2502.05227].locator was: 'Abstract; Sec 5'; now: 'Abstract; Sec 4.2.1'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; same locator correction inside the finding): reasons[id=C04-R2].contrary[work_key=arxiv:2502.05227].finding was: '(Abstract; Sec 5)'; now: '(Abstract; Sec 4.2.1)'",
   "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C04-R1].contrary added arxiv:2604.25737 (SAFEdit: Does Multi-Agent Decomposition Resolve the Reliability Challenges of Instructed Code Editing?; stance mixed, directness indirect; contrary entry, never counted)",
-  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C04-R1].contrary added arxiv:2609.04217 (At Equal Inference Cost, Multi-Agent Structure Does Not Beat a Single Frozen Agent; stance contrary, directness indirect; contrary entry, never counted; supplementary only, date caveat)"
+  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C04-R1].contrary added arxiv:2609.04217 (At Equal Inference Cost, Multi-Agent Structure Does Not Beat a Single Frozen Agent; stance contrary, directness indirect; contrary entry, never counted; supplementary only, date caveat)",
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C04-R3].links[0] arxiv:2306.09896 venue: was 'ICLR 2024 (per arXiv comment)'; C04-R2 arxiv:2610.06481 version: was None; C04-R4 arxiv:2601.13295 version: was None"
  ],
  "round5_review_response": [
   {
