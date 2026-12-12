@@ -1773,7 +1773,8 @@ Beyond the threats above (full list of the earlier limitations in technical repo
 18. **Literature audit scope.** The audit read every counted link and every contrary entry at its cited source.
    It did not read all 547 files of the paper folder or all 807 distinct cached PDFs (868 files) in full (REV-11 register item
    L01, `research-review-audit/rev11-limitations-register.md:546` at 550fa93f6). On 2026-12-12 the owner
-   decided not to have the archive's 807 PDFs audited, so this narrower scope stays. The first literature searches logged only the works that were considered, not every hit, so hit rates exist only for the later red-team searches. Eleven leads for the budget claim (C12) were never read (`research-review-audit/litlint-check.md`, RP-542).
+   decided not to have the archive's 807 PDFs audited, so this narrower scope stays. The first literature searches logged only the works that were considered, not every hit, so hit rates exist only for the later red-team searches. Of eleven further leads for the budget claim (C12), five were read on 2026-12-12, four only as abstracts, and two could not be opened; none is counted (`research-review-audit/rp542-c12-leads.md`).
+   The search rules call for a retraction check when a work is a candidate (`search-design.md`). No later check of every counted work for retraction or a newer published version was made (RP-285).
 19. **Cut role answers, and who wrote the notes.** This concerns the paid lines whose route asks several roles:
     RP-031 arms C and C2, and supplement lines R-3, R-4 and R-6. Together they gave 146 songs (rulings §186;
     `research-review-audit/xc13-role-truncation.md`).
