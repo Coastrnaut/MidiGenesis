@@ -71,7 +71,8 @@ that says which item and which field is wrong.
 - **FR-001**: The check MUST only read the ledger; it MUST change no file.
 - **FR-002**: The ledger path MUST be written in one place and MUST be replaceable by an option.
 - **FR-003**: The check MUST fail when the top level lacks `schema`, `scope`, `baseline`, `current`, `next_action`,
-  `features` or `history`, or when `schema` is not `midigenesis.paper.ledger.v1`.
+  `features` or `history`, when `schema` is not `midigenesis.paper.ledger.v1`, or when the item list is empty.
+  `current` may be null.
 - **FR-004**: Every item MUST have `id`, `title`, `acceptance`, `status` as non-empty text and `evidence` as a list of
   texts; anything else fails and names the item and the field.
 - **FR-005**: Every id MUST be `RP-` followed by at least three digits and MUST occur once.

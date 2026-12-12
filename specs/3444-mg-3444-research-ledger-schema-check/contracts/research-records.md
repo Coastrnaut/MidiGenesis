@@ -15,7 +15,7 @@ Failure, exit 1, one line each:
 
 | Reason text | Rule |
 |---|---|
-| `top level: missing field <name>` / `top level: unknown schema "<text>"` | FR-003 |
+| `top level: missing field <name>` / `top level: unknown schema "<text>"` / `top level: no items` | FR-003 |
 | `<id>: missing field <name>` / `<id>: field <name> has the wrong type or is empty` | FR-004 |
 | `item <n>: malformed id "<text>"` / `duplicate id <id>` | FR-005 |
 | `<id>: unknown status "<text>"` | FR-006 |
