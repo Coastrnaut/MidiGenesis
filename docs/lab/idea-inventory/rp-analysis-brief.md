@@ -17,16 +17,24 @@ Every row in `docs/lab/paper/findings/RP-NNN.tsv` reaches one outcome, with evid
    - Run clarify autonomously: take the recommended default and record it.
    - Tick the checklist items before analyze, fixing the spec or plan for any item that is not met.
    - Commit after every skill.
-2. The implement step does the analysis. Write `specs/rp-NNN-<slug>/outcomes.tsv` with the columns
-   `row_key  outcome  evidence  note`. It has one line per findings row and the same row_key. Outcomes:
+2. The implement step does the analysis. Write `docs/lab/paper/findings/RP-NNN-outcomes.tsv` (this folder stays
+   off main) with columns `row_key  outcome  evidence  note`, one line per findings row, same row_key. Outcomes:
    - `closed`: information only, kept. The evidence is the file:line or recorded result that settles it.
    - `proposed`: a new MG ask to engineering. The evidence names a file:line, the change and an acceptance test.
    - `reopened`: a recorded result contradicts the current text or claim.
-   - `owner`: needs an owner ruling or a paid run. The note gives the exact question. Owner rows are never
-     resolved by research.
+   - `owner`: needs an owner ruling or a paid run. The note gives the exact question. Never resolved by research.
    Commit after every 25 rows or fewer.
-3. Write `specs/rp-NNN-<slug>/status.md`. It gives the outcome counts, a list of proposed asks (one line each),
-   the owner questions, and its last commit.
+3. Distil the rows into the reusable rules file `docs/lab/paper/rules/RP-NNN-<slug>.md` (this one goes to main).
+   Owner 2026-12-12: main gets a short instruction set, not raw tables. Format:
+   - a title and one line saying what kind of feature, experiment or prompt the rules apply to;
+   - numbered rules, each one imperative line, then `Why:` (one line) and `From:` (the row_keys or RP ids it
+     comes from, at most 3; give a count if more). Merge duplicates; aim for 5-25 rules; plain English;
+   - a short `Checklist items` section: the rules rewritten as `/speckit-checklist` questions
+     ("Does the spec state the budget-matched baseline?");
+   - a short `Prompt guidance` section, only if some rules apply to prompts or agent briefs;
+   - no row tables, no copied source text beyond 15 words. Target under 8 KB.
+4. Write `specs/rp-NNN-<slug>/status.md`: outcome counts, proposed asks (one line each), owner questions, the
+   rules file path and its rule count, last commit.
 
 ## How to read sources
 
@@ -40,7 +48,8 @@ Every row in `docs/lab/paper/findings/RP-NNN.tsv` reaches one outcome, with evid
   `MidiGenesis-out/holdout` or `docs/lab/engineering/protocol/prompts/holdout.json`. Prune "holdout" in every
   search, and pipe `git grep` and `git ls-files` through `grep -v -i holdout`.
 - **Never open:** steer.md, codex-wave-*.tsv, codex-exchange-*.tsv, docs/lab/owner/** or `.specify/feature.json`.
-- **What you may edit:** only your own `specs/rp-NNN-*/` folder. Never edit src/, tests/, tools/, scripts/, CMake
+- **What you may edit:** only your own `specs/rp-NNN-*/` folder, `docs/lab/paper/findings/RP-NNN-outcomes.tsv` and
+  `docs/lab/paper/rules/RP-NNN-*.md`. Never edit src/, tests/, tools/, scripts/, CMake
   files, CLAUDE.md, ledger.json, findings tables, deviations.md or frozen files.
 - **No builds or tests:** no builds, no ctest and no product binaries. No paid API calls and no network
   downloads.
@@ -53,5 +62,5 @@ Every row in `docs/lab/paper/findings/RP-NNN.tsv` reaches one outcome, with evid
 
 ## Report (final message, under 150 words)
 
-Give the outcome counts, the number of proposed asks with one line each, the number of owner questions, the
+Give the outcome counts, the rules file path and rule count, the number of proposed asks with one line each, the number of owner questions, the
 last commit sha and anything blocked.
