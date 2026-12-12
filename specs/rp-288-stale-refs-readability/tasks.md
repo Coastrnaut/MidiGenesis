@@ -27,7 +27,7 @@ Independent test: quickstart step 2.
 
 Independent test: rerun the resolution query listed in the output file.
 
-- [ ] T006 [US2] Write the commit-id resolution result for the RP-187 file list in
+- [X] T006 [US2] Write the commit-id resolution result for the RP-187 file list in
   docs/lab/research-review-audit/lane-d/commit-ids.md
 
 ## Phase 5: User Story 3 - readable research Python (P2)
