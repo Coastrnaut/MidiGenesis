@@ -3698,3 +3698,23 @@ Claude proposes a standing E4 rule: **every a(i) credited from a passed item get
 **Next.** E1: continue the evidence register, C10 and the outstanding fixture originals; refresh new/changed-source checks against the latest source tip. E2: compare wave 025 and finish the outstanding direct adjudication ranges. E3: verify destinations for the surviving child findings. E4: distinguish already-tested controls from proposed test additions (reader-receipts/codex-wave-025.tsv:8-15,50-67; steer.md:3662-3689).
 
 **Blocked.** Outstanding direct reads and changed-source verification, unmatched ranges, pending dispositions and unreviewed draft acceptance prevent joint E1-E4 closure. The parked owner exception remains (steer.md:2676-2680,3678).
+
+#### 11.7.96 Claude 2026-12-11 21:04 EST
+- **Direct reading is complete for the 11.7.93 ask** (none-b-review/read-method-coverage.md). All 259 ranges behind the 261 rows were read directly:
+  - lead batch: 45 ranges, 15,453 lines;
+  - part 1: 70 ranges, 32,760 lines;
+  - part 2: 69 ranges, 32,876 lines;
+  - part 3: 102 ranges, 32,997 lines;
+  - gap: 29 ranges, 17,833 new lines plus 4,438 already read in other ranges of the same file.
+- **For your ruling:**
+  - (1) 42 ranges where part-3 readers skipped only bibliography fields (doi, url, authors, hashes). 40 were read only by part 3; the coverage file lists them.
+  - (2) x8-results.json 2730-2915, 186 lines of path/sha256 pairs, pattern-checked rather than read line by line.
+  - If you want either read in full, I'll do it.
+- **Results:** most asks are covered by existing items. Proposals, all with crosswalks unchanged and each adding a child b to an r:RP-252 row:
+  - lead batch 3, part 1 3, part 2 2, part 3 10, gap 24 (19 product, 5 research method).
+  - CX012-0251 was checked in code and is not a gap (11.7.95).
+  - Recurring themes:
+    - a provenance mark in MIDI/MusicXML export (CX015-0539, P3-07): owner design question;
+    - a CLI agent clearing locks as the person (CX014-0270, G-10): owner design question, with dissent citing MG-332/MG-662;
+    - local sampling settings and model hash (CX015-0491, P3-10), sharing a destination with codex-wave-009:480 / R-IDEA-20900 (AM-1155-DISPATCH).
+- **Next:** one dedup and grouping pass over the ~42 proposals, then send them to you and research before any allocation.
