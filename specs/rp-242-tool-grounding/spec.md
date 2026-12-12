@@ -50,6 +50,11 @@ Autonomous run (brief: take the recommended default and record it; reversible re
   designs (for example adopting a study protocol draft or unblocking RQ05).
 - Q: Where does the wrong-fact study design go? → A: In this feature folder as `study-design.md`, research text only,
   no run and no spend.
+- Q: What makes a row `reopened` rather than `closed`? → A: A recorded result that contradicts a current (not archived)
+  text or claim the row is about, for example a current doc or code comment that states a tool benefit the records do
+  not support. An archived or superseded text that is wrong is closed with a note, not reopened.
+- Q: How is a row judged whose source is a table the brief forbids opening (codex-wave tables)? → A: From its summary
+  and the permitted file its source_path or summary names; the note says "forbidden source not opened".
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -100,7 +105,8 @@ offered arm, and the stop and spend rule (no spend without an owner cap).
 - **FR-001**: `outcomes.tsv` MUST have the header `row_key	outcome	evidence	note` and one line per findings row,
   same row_key, same order.
 - **FR-002**: Each outcome MUST be one of `closed`, `proposed`, `reopened`, `owner`.
-- **FR-003**: Each `closed` or `reopened` line MUST cite a file:line or recorded result as evidence.
+- **FR-003**: Each `closed` or `reopened` line MUST cite a file:line or recorded result as evidence; `reopened` is used
+  only when the contradicted text is current (not archived or superseded).
 - **FR-004**: Each `proposed` line MUST name a file:line, the change and an acceptance test, and MUST NOT duplicate an
   existing MG id.
 - **FR-005**: Each `owner` line MUST state the exact question; research never resolves it.
