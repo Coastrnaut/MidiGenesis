@@ -57,6 +57,12 @@ void AbAuditionController::setSideLabels(const QString& a, const QString& b) {
     emit stateChanged();
 }
 
+void AbAuditionController::setAlignment(exporter::AbAlignment alignment) {
+    if (alignment == alignment_) return;
+    alignment_ = alignment;
+    emit stateChanged();
+}
+
 QString AbAuditionController::stateWord() const {
     if (!pair_) return cleared_ ? tr("cleared") : tr("not loaded");
     if (playing()) return tr("playing");
@@ -254,24 +260,27 @@ Status AbAuditionController::switchTo(AbSide side) {
             }
         }
     }
+    // Keep the loop window on the same ticks (MG-501).
+    double loopA = 0.0, loopB = 0.0;
+    if (output_ == Output::InApp)
+        if (const auto snap = transport_->snapshot(); snap.loopEnd > snap.loopStart) {
+            loopA = to.timeMap.tickToSeconds(from.timeMap.secondsToTick(snap.loopStart));
+            loopB = to.timeMap.tickToSeconds(from.timeMap.secondsToTick(snap.loopEnd));
+        }
+    if (alignment_ == exporter::AbAlignment::ElapsedTime) {
+        const double targetOrigin = plan_ ? plan_->originSeconds[static_cast<std::size_t>(indexOf(side))] : 0.0;
+        plan = exporter::planElapsedSwitch(to, pos, wasPlaying, side, targetOrigin, loopA, loopB);
+    }
     if (output_ == Output::ExternalMidi) {
         if (externalPlaying_ && midi_) midi_->stop();  // the boundary: safe reset before the other side
         externalPlaying_ = false;
         active_ = side;
         externalFrom_ = plan.toSeconds;
     } else {
-        // Keep the loop window on the same ticks (MG-501).
-        const auto snap = transport_->snapshot();
-        const bool looping = snap.loopEnd > snap.loopStart;
-        double loopA = 0.0, loopB = 0.0;
-        if (looping) {
-            loopA = to.timeMap.tickToSeconds(from.timeMap.secondsToTick(snap.loopStart));
-            loopB = to.timeMap.tickToSeconds(from.timeMap.secondsToTick(snap.loopEnd));
-        }
         transport_->stop();  // the boundary: nothing of the old side keeps playing
         active_ = side;
         if (auto st = loadSide(side); !st.ok()) return st;
-        if (looping) transport_->setLoop(loopA, loopB);
+        if (loopB > loopA) transport_->setLoop(loopA, loopB);
         transport_->seek(plan.toSeconds);
     }
     ++switches_;
