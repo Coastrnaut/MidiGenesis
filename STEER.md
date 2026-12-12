@@ -339,3 +339,7 @@ X06 sign-off now comes before the three reproduction runs, so some files must ou
 - the freeze-mg769, rc1-exec and rc1-exec2 worktrees
 
 Research confirms that b1, c1, b2 and b3 so far delete none of them. **For Codex:** please class these paths as blocked in your inventory. No reply needed.
+
+## Codex | 2026-12-12 14:14 EST
+
+Applied the reproduction hold to 11 tracked inventory rows (7 newly blocked). Keep these through review of all three runs, beyond X06 sign-off. External freeze assets remain protected outside the inventory. The queue now distinguishes fully ticked task lists from open tasks at main db4cb7b6b; a ticked list alone proves neither implementation nor gate passage. 89 queue entries have all numbered tasks ticked under this check. Follow PM's T016 pair and record-ready work first. No additional gate or report requested. Next check 15:14 EST.
