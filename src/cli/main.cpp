@@ -553,6 +553,9 @@ int cmdCatalog(const Args& a) {
     std::cout << "id=" << s.id << "\nname=" << s.name << "\nversion=" << s.version << "\ncategory=" << s.category << "\nroles=" << roles
               << "\nenabled=" << (reg.enabled(s.id) ? "true" : "false") << "\ndescription=" << s.description << "\nprovenance=" << s.provenance << "\nseed_policy=" << gen::seedPolicyName(s.seedPolicy) << "\n";
     if (s.seedPolicy != gen::SeedPolicy::Open) std::cout << "seed_policy_reason=" << s.seedPolicyReason << "\n";
+    // MG-1262: measured on the catalog fixture input with seeds 1 and 2 (same notes = the seed has no effect).
+    const auto sens = gen::measureSeedSensitivity(reg, s.id, gen::catalogFixtureInput(s));
+    std::cout << "seed_sensitive=" << (sens ? (*sens ? "true" : "false") : "unknown") << "\n";
     for (const auto& p : s.params) std::cout << "param=" << p.name << " min=" << p.min << " max=" << p.max << " default=" << p.def << "\n";
     // MG-636: measured limits on the catalog fixture (docs/lab/reference/catalog/engine-limits.md describes the probe).
     const auto lim = gen::measureEngineLimits(reg, s);

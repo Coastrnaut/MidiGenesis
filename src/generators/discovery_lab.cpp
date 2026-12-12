@@ -5,6 +5,7 @@
 #include <cctype>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <set>
 
 #include "midigenesis/analysis/calibration.h"
@@ -228,8 +229,27 @@ StrategyInput labCandidateInput(const StrategyInfo& info, TrackRole role, int ba
     return in;
 }
 
+LabBandScope labBandScope(const std::string& origin, std::optional<TrackRole> material) {
+    LabBandScope out;
+    out.scope = origin.rfind("calibrated:", 0) == 0 ? "whole_piece" : "as_stated";
+    out.warn = out.scope == "whole_piece" && material.has_value();
+    return out;
+}
+
 namespace {
 struct Pick { std::string strategy; StrategyInfo info; TrackRole role; };
+
+// MG-1265: raw units and scale of a target's metric from the registry ("semitones"; formula "min(1, raw / N)").
+void annotateRaw(LabTarget& t) {
+    const analysis::MetricSpec* spec = analysis::findMetricSpec(t.metric);
+    if (!spec || spec->units.rfind("semitones", 0) != 0) return;
+    t.units = spec->units;
+    const std::string key = "min(1, raw / ";
+    const auto at = spec->formula.find(key);
+    if (at == std::string::npos) return;
+    const double n = std::atof(spec->formula.c_str() + at + key.size());
+    if (n > 0.0 && std::isfinite(n)) t.rawScale = n;
+}
 
 Result<std::vector<Pick>> resolveSpace(const LabBrief& b, const GeneratorRegistry& reg) {
     using R = Result<std::vector<Pick>>;
@@ -322,6 +342,16 @@ Result<LabReport> runLabCycle(const LabBrief& b, const GeneratorRegistry& reg) {
     rep.brief = b.id; rep.question = b.question; rep.hypothesis = b.hypothesis; rep.author = b.author;
     rep.seed = b.seed; rep.bars = b.bars; rep.budget = b.budget; rep.targets = b.targets;
     rep.strategies = picks.value().size();
+    // MG-1272: the material is always one track of one role; the roles are the space role or the picks' roles.
+    std::set<TrackRole> roles;
+    for (const auto& pick : picks.value()) roles.insert(pick.role);
+    for (auto& t : rep.targets) {
+        annotateRaw(t);
+        const LabBandScope sc = labBandScope(t.origin, roles.empty() ? std::nullopt : std::optional<TrackRole>(*roles.begin()));
+        t.scope = sc.scope;
+        if (sc.warn)
+            for (TrackRole role : roles) rep.scopeWarnings.push_back({t.metric, t.origin, t.scope, role});
+    }
     std::vector<analysis::Objective> objectives;
     for (const auto& t : b.targets) objectives.push_back({t.metric, analysis::ObjectiveSense::Target, t.weight, t.low, t.high});
     const Context ctx = catalogFixtureContext();
@@ -332,6 +362,8 @@ Result<LabReport> runLabCycle(const LabBrief& b, const GeneratorRegistry& reg) {
     for (const auto& pick : picks.value()) {
         const bool sampled = std::any_of(pick.info.params.begin(), pick.info.params.end(), [](const ParamSpec& s) { return !s.optIn; });
         const int samples = sampled ? b.space.samples : 1;  // no (non-opt-in) parameters: defaults only
+        // MG-1262: does the seed change the notes with default parameters (seeds 1 and 2)?
+        rep.seedSensitivity[pick.strategy] = measureSeedSensitivity(reg, pick.strategy, labCandidateInput(pick.info, pick.role, b.bars, sampleParams(b, pick.info, 0)));
         for (int k = 0; k < samples; ++k) {
             const auto params = sampleParams(b, pick.info, k);
             for (std::uint64_t seed : b.space.seeds) {
@@ -346,6 +378,7 @@ Result<LabReport> runLabCycle(const LabBrief& b, const GeneratorRegistry& reg) {
                 c.role = pick.role;
                 c.params = params;
                 c.seed = seed;
+                c.sample = k;
                 ++rep.evaluated;
                 const StrategyInput in = labCandidateInput(pick.info, pick.role, b.bars, params);
                 auto first = reg.run(pick.strategy, in, RandomStream(seed));
@@ -384,6 +417,7 @@ Result<LabReport> runLabCycle(const LabBrief& b, const GeneratorRegistry& reg) {
                         for (const auto& m : metrics) if (m.id == b.targets[t].metric) { mv = &m; break; }
                         c.metricValues.push_back(mv && !mv->unknown ? std::optional<double>(mv->value) : std::nullopt);
                         c.objectiveValues.push_back(analysis::objectiveValue(objectives[t], mv));
+                        c.rawValues.push_back(mv && !mv->unknown ? std::optional<double>(mv->raw) : std::nullopt);
                         if (mv) rc.metrics.push_back(*mv);
                     }
                     c.insideAll = std::all_of(c.objectiveValues.begin(), c.objectiveValues.end(), [](const std::optional<double>& v) { return v && *v == 1.0; });
@@ -397,6 +431,16 @@ Result<LabReport> runLabCycle(const LabBrief& b, const GeneratorRegistry& reg) {
         }
     }
     rep.notEvaluated = rep.combinations - rep.evaluated;
+    // MG-1261: a sampled candidate with the same notes as the default candidate (same strategy, role and seed) shows
+    // that the sampled values had no effect. A flag only: status, values, rank, shortlist and promotion are unchanged.
+    for (auto& c : rep.candidates) {
+        if (c.status != CandidateStatus::Valid || c.sample == 0) continue;
+        for (const auto& d : rep.candidates)
+            if (d.status == CandidateStatus::Valid && d.sample == 0 && d.strategy == c.strategy && d.role == c.role && d.seed == c.seed) {
+                if (d.fingerprint == c.fingerprint) { c.noEffectOf = d.id; ++rep.noEffect; }
+                break;
+            }
+    }
     if (!rankIn.empty()) {
         analysis::RankingOptions opt;
         opt.objectives = objectives;
@@ -427,6 +471,15 @@ std::string f4(const std::optional<double>& v) {
     std::snprintf(b, sizeof b, "%.4f", *v);
     return b;
 }
+std::string gText(double v) {
+    char b[32];
+    std::snprintf(b, sizeof b, "%g", v);
+    return b;
+}
+double rawBound(double v, double scale) { return std::round(v * scale * 1e9) / 1e9; }
+bool hasSemitoneTarget(const LabReport& r) {
+    return std::any_of(r.targets.begin(), r.targets.end(), [](const LabTarget& t) { return !t.units.empty(); });
+}
 std::string paramText(const std::map<std::string, double>& p) {
     if (p.empty()) return "-";
     std::string s;
@@ -455,6 +508,9 @@ Json labReportJson(const LabReport& r) {
     for (const auto& t : r.targets) {
         Json o = Json::object();
         o["metric"] = t.metric; o["low"] = t.low; o["high"] = t.high; o["weight"] = t.weight; o["origin"] = t.origin;
+        if (!t.units.empty()) o["units"] = t.units;
+        if (t.rawScale > 0.0) { o["rawLow"] = rawBound(t.low, t.rawScale); o["rawHigh"] = rawBound(t.high, t.rawScale); }
+        o["scope"] = t.scope;
         targets.push(o);
     }
     j["targets"] = targets;
@@ -467,7 +523,18 @@ Json labReportJson(const LabReport& r) {
     counts["refused"] = static_cast<std::uint64_t>(r.refused);
     counts["invalid"] = static_cast<std::uint64_t>(r.invalid);
     counts["unstable"] = static_cast<std::uint64_t>(r.unstable);
+    counts["noEffect"] = static_cast<std::uint64_t>(r.noEffect);
     j["counts"] = counts;
+    Json sens = Json::object();
+    for (const auto& [id, v] : r.seedSensitivity) sens[id] = v ? Json(*v) : Json(std::string("unknown"));
+    j["seedSensitivity"] = sens;
+    Json warns = Json::array();
+    for (const auto& w : r.scopeWarnings) {
+        Json o = Json::object();
+        o["metric"] = w.metric; o["origin"] = w.origin; o["scope"] = w.scope; o["role"] = roleName(w.role);
+        warns.push(o);
+    }
+    j["scopeWarnings"] = warns;
     j["successful"] = r.successful;
     Json sl = Json::array();
     for (const auto& id : r.shortlist) sl.push(Json(id));
@@ -490,9 +557,16 @@ Json labReportJson(const LabReport& r) {
             for (const auto& v : c.objectiveValues) ov.push(optNum(v));
             o["values"] = mv;
             o["objectives"] = ov;
+            if (hasSemitoneTarget(r)) {
+                Json rv = Json::array();
+                for (std::size_t t = 0; t < r.targets.size(); ++t)
+                    rv.push(!r.targets[t].units.empty() && t < c.rawValues.size() ? optNum(c.rawValues[t]) : Json(nullptr));
+                o["raw"] = rv;
+            }
             o["front"] = c.front;
             o["rank"] = static_cast<std::uint64_t>(c.rank);
             o["insideAll"] = c.insideAll;
+            if (!c.noEffectOf.empty()) { o["flag"] = "no_effect"; o["sameAs"] = c.noEffectOf; }
         }
         cands.push(o);
     }
@@ -516,10 +590,20 @@ std::string labReportMarkdown(const LabReport& r) {
     line("");
     line("## Targets");
     line("");
-    line("| Metric | Band (normalized) | Weight | Origin |");
-    line("|---|---|---|---|");
-    for (const auto& t : r.targets) line("| `" + t.metric + "` | " + f4(t.low) + " .. " + f4(t.high) + " | " + f4(t.weight) + " | " + t.origin + " |");
+    line("| Metric | Band (normalized) | Weight | Origin | Scope |");
+    line("|---|---|---|---|---|");
+    for (const auto& t : r.targets) {
+        std::string band = f4(t.low) + " .. " + f4(t.high);
+        if (t.rawScale > 0.0) band += " (" + gText(rawBound(t.low, t.rawScale)) + " .. " + gText(rawBound(t.high, t.rawScale)) + " " + t.units + ")";
+        line("| `" + t.metric + "` | " + band + " | " + f4(t.weight) + " | " + t.origin + " | scope=" + t.scope + " |");
+    }
     line("");
+    for (const auto& w : r.scopeWarnings) {
+        const std::string role = roleName(w.role);
+        line("Warning: `" + w.metric + "` uses a whole-piece band (" + w.origin + ", scope=" + w.scope + ") on single-role material (" + role +
+             "); the band was measured on whole pieces, not on one " + role + " track.");
+        line("");
+    }
     line("## Batch");
     line("");
     line("| Strategies | Combinations | Evaluated | Not evaluated (budget) | Valid | Refused | Invalid | Unstable |");
@@ -527,6 +611,13 @@ std::string labReportMarkdown(const LabReport& r) {
     line("| " + std::to_string(r.strategies) + " | " + std::to_string(r.combinations) + " | " + std::to_string(r.evaluated) + " | " + std::to_string(r.notEvaluated) + " | " +
          std::to_string(r.valid) + " | " + std::to_string(r.refused) + " | " + std::to_string(r.invalid) + " | " + std::to_string(r.unstable) + " |");
     line("");
+    {
+        std::string blind;
+        for (const auto& [id, v] : r.seedSensitivity)
+            if (v && !*v) blind += (blind.empty() ? "" : ", ") + std::string("`") + id + "`";
+        line("Seed-insensitive strategies (seeds 1 and 2 give the same notes with default parameters): " + (blind.empty() ? std::string("none") : blind));
+        line("");
+    }
     auto table = [&](const std::vector<const LabCandidate*>& rows) {
         std::string head = "| Candidate | Strategy (version) | Params | Seed | Rank | Front | In all bands |";
         std::string sep = "|---|---|---|---|---|---|---|";
@@ -536,7 +627,12 @@ std::string labReportMarkdown(const LabReport& r) {
         for (const auto* c : rows) {
             std::string row = "| " + c->id + " | `" + c->strategy + "` (v" + std::to_string(c->version) + ") | " + paramText(c->params) + " | " + std::to_string(c->seed) + " | " +
                               std::to_string(c->rank) + " | " + std::to_string(c->front) + " | " + (c->insideAll ? "yes" : "no") + " |";
-            for (const auto& v : c->metricValues) row += " " + f4(v) + " |";
+            for (std::size_t t = 0; t < c->metricValues.size(); ++t) {
+                row += " " + f4(c->metricValues[t]);
+                if (t < r.targets.size() && !r.targets[t].units.empty() && t < c->rawValues.size() && c->rawValues[t])
+                    row += " (" + gText(*c->rawValues[t]) + " " + r.targets[t].units + ")";
+                row += " |";
+            }
             line(row);
         }
     };
@@ -563,6 +659,15 @@ std::string labReportMarkdown(const LabReport& r) {
     if (failed.empty()) line("None.");
     else
         for (const auto* c : failed) line("- " + c->id + " `" + c->strategy + "` seed " + std::to_string(c->seed) + ": " + candidateStatusName(c->status) + " (" + c->reason + ")");
+    line("");
+    line("## Sampled values with no effect");
+    line("");
+    if (r.noEffect == 0) line("None.");
+    else
+        for (const auto& c : r.candidates)
+            if (!c.noEffectOf.empty())
+                line("- " + c.id + " `" + c.strategy + "` " + paramText(c.params) + " seed " + std::to_string(c.seed) + ": no_effect (same fingerprint " +
+                     c.fingerprint.substr(0, 8) + " as the defaults, " + c.noEffectOf + ")");
     line("");
     line("All candidates with their parameters, fingerprints and values are listed in `report.json`.");
     line("");
