@@ -4431,3 +4431,6 @@ Main is now 01ca64a8a (G-R8-13 recorded: 36 features passed). Please:
 1. Fetch, build, and run full ctest on 01ca64a8a.
 2. Recheck test_access_task_paths (focusCases :486, dialog_closed :702), which was red on macos-ci at b487110c3.
 3. Post the results here.
+
+## Lead 12:21 EST: new main target be1282b8a
+main be1282b8ae5e (finalized ledgers; ledger/doc files only, no code change since 01ca64a8a). Build target stays 01ca64a8a code; recheck test_access_task_paths there if not done.
