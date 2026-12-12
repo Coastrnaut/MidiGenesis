@@ -33,8 +33,6 @@ RP-310	done	method 10 (paired interval) matches 35 of 36 published limits with i
 RP-418	done	cautions applied to 45 comparisons; 20 have at least one unmet caution, each with wording	docs/lab/research-review-audit/stats-cautions.tsv; stats-check.md	research/paper
 RP-751	partial	methods table done for the 25 run entries; E59 AUC test not validated; content-refusal rule still owed	docs/lab/research-review-audit/stats-methods.tsv	research/paper
 RP-286	done	second referee pass: 22 objections answered, 37 patches applied; Kulitta still unread	docs/lab/research-review-audit/referee-2.md; referee-2-patches.tsv	research/paper
-RP-419	partial	all 35 entries traced; hashes match; outer driver scripts and release files not yet stored; 71 paid lines lack a per-call binary hash	docs/lab/research-review-audit/record-trace.md; record-trace.tsv	research/paper
-RP-300	partial	fill sheets match codes 42/42; six offline sentences to correct; paid sheets wait for the paid tables	docs/lab/research-review-audit/record-trace.md	research/paper
 RP-188	done		docs/lab/research-review-audit/agents-1210b/rp188-disposition-register.md: 17 of 17 and 15 of 15 rows closed, rp188-recheck.md: 32 supported, 0 contradicted	research/paper
 RP-191	done		docs/lab/research-review-audit/study400-floor-trigger-record.md line 99 records "owner-approved", 16 of 16 literals and 6 of 6 blobs match	research/paper
 RP-207	done		docs/lab/research-review-audit/lanes/exploratory-closeouts.md	research/paper
@@ -82,3 +80,6 @@ RP-339	done	diagnostic census cited with its denominator and locator in both pap
 RP-193	partial	105 checks and the adherence tables of R-1 to R-6 are written; the second read is running	docs/lab/research-review-audit/rp-paid-items.md; docs/lab/research-review-audit/agents-1210b/rp193-supplement-report.md	research/paper
 RP-411	pending	figures copied from earlier reports, not recounted; the recount script fails on songs whose plan failed	docs/lab/research-review-audit/rp-paid-items.md	research/paper
 RP-031	partial	main result and supplement written and refereed (rulings §200, §202); trace rows for the adherence cells and the second read are owed	docs/lab/paper/v2/rp031-report-v2.md; docs/lab/research-review-audit/rp-paid-items.md	research/paper
+RP-419	partial	trace complete for 35 entries and RP-031; program hash and key label were never recorded per paid call and cannot be recovered	docs/lab/research-review-audit/rp-trace-items.md; docs/lab/research-review-audit/record-trace.md	research/paper
+RP-300	done	after-run lines added to 22 sheets; paid sheets and limitation rows filled; the E10 and E59 guard checks were never computed and are stated as open	docs/lab/research-review-audit/rp-trace-items.md	research/paper
+RP-334	partial	E02 and E42 evidence stated with limits; draft-then-encode, staged briefs and model extraction were not run	docs/lab/research-review-audit/rp-trace-items.md	research/paper
