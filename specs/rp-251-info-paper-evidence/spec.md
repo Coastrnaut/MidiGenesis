@@ -91,6 +91,10 @@ keeping paper evidence statements checkable, each with `Why:` and `From:`, plus 
 - A cited file exists only on an unmerged branch: note it; judge the row on what main holds.
 - A paper statement describes the pinned build while main has since changed: closed when the change is recorded in
   the paper-code mismatch table; reopened only when the paper presents it as current and nothing records the change.
+- A child's own summary text misstates or mislabels a recorded number while the paper records are right: the child
+  still closes on the paper records; the note names the summary error so the coordinator can correct the ledger text.
+- A paper wording gap (a number cited without its denominator or limit) is fixed in the paper by research, not sent to
+  engineering as an MG ask; it is recorded in the note and the child stays open until the wording is fixed.
 - Docs on research/paper are newer than on main: read paper text at research/paper, code at main.
 - A row whose reopen condition names a future request (for example "if a spec item asks..."): closed unless such a
   request exists.
@@ -110,8 +114,9 @@ keeping paper evidence statements checkable, each with `Why:` and `From:`, plus 
   `From:`, a Checklist items section and a Prompt guidance section, under 8 KB, with no row tables.
 - **FR-008** (all children): `specs/rp-251-info-paper-evidence/status.md` MUST give outcome counts, proposed asks (one line each),
   owner questions, the rules file path and rule count, and the last commit.
-- **FR-009**: The work MUST NOT touch the holdout, run builds, tests or product binaries, make paid calls, push, or
-  edit files outside this spec folder, the outcomes table and the rules file.
+- **FR-009**: The work MUST NOT touch the holdout, run builds, tests, tokens or product binaries, make paid calls,
+  edit `docs/lab/paper/ledger.json` (the coordinator records statuses), push anywhere but `research/rp-251`, or edit
+  files outside this spec folder, the outcomes table and the rules file.
 - **FR-010**: Work in progress MUST be committed after every skill and every 25 rows or fewer.
 
 ### Key Entities
