@@ -1,113 +1,74 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Keep the plan value per conflicting field in the AI song flow
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-1258-1280-plan` | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1280-mg-1280-keep-the-plan-value-per-conflicting-field-in-the-ai-song-flo/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+When the AI song flow shows a plan for review (`AiSongFlow::showOutcome` with a proposal that has brief/plan
+divergences), the step panel shows one checkbox per conflicting field ("Use the plan's tempo (plan 92, brief 120)"),
+off by default, under the status line. `approvePlan` collects the checked fields, calls the MG-674 core
+(`planValueDecisions` + `applyPlanValueDecisions`) on the draft so each checked field takes the plan value and every
+other conflicting field keeps the brief value, and adopts with the overload `adoptAndStart(attempt, draft, accept, ...)`
+so the decisions are written into the adoption record. The checkboxes are cleared and hidden on any new proposal, on
+reset and after adoption. Keyboard reachable (checkboxes in tab order) and named for accessibility.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20, Qt 6 Widgets
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_gui (AiSongFlow, AiSongFlowPanel), mg_core orchestration (MG-674 decision API)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: the song workspace adoption event (`orch.llmplan.adopted`, key `decisions`)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: new QTest `test_plan_value_choice` (tests/gui, offscreen, scripted mock provider), regression
+`test_ai_song_flow`, `core.ai_song_flow`
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (of record), Linux/macOS development
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: desktop application (Qt Widgets)
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: none beyond existing UI responsiveness
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: offline (mock provider only in tests), no change to the plan prompt (FC-039), core Qt-free
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: ai_song_flow.h/.cpp (panel widgets, collection, adoption), 1 QTest, ai_song_flow.cmake (resource lock)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Human control and explicit approval: PASS (plan value only for a field the person ticks; default keeps the brief).
+- Offline default, no silent fallback: PASS (no provider path changes).
+- Accessibility (keyboard equivalent, non-colour cues): PASS (checkboxes with text and accessible names).
+- Qt-free core: PASS (GUI-only change plus existing core API).
+- Test-first: PASS (ticked field adopted, unticked kept, no tick -> all kept, decisions recorded).
 
-[Gates determined based on constitution file]
+Post-design re-check: PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1280-mg-1280-keep-the-plan-value-per-conflicting-field-in-the-ai-song-flo/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/plan-value-choice-ui.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+src/gui/ai_song_flow.h      # panel: choice box + accessors; flow: acceptedPlanValues()
+src/gui/ai_song_flow.cpp    # build choices at review, apply decisions at approve, adopt with accept list
+tests/gui/test_plan_value_choice.cpp   # QTest test_plan_value_choice (globbed by tests/qt/CMakeLists.txt)
+tests/ai_song_flow.cmake    # RESOURCE_LOCK qt-offscreen for test_plan_value_choice
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: keep the UI in the existing step panel; decisions come from the core API shared with the CLI
+(MG-1279), so both surfaces record the same decision shape.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
