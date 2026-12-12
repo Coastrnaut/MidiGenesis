@@ -97,5 +97,5 @@ exploratory result on killed processes, which does not raise its grade.
 - Costs come from the RP-031 report, not from the wire logs.
 - Not every README or guide sentence was compared with code, and not every fix in Table T2.
 - Cited papers were not reopened.
-- Patches were tested only for matching exactly one place in the text at `research/paper` c3c8e59d1, and for not
+- Patches were tested only for matching exactly one place in the text at `research/paper` e906e7cd5, and for not
   overlapping each other. They were not compared one by one with later edits.
