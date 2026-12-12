@@ -13,6 +13,24 @@ distinct) [pass: planted set shared with PG-07 / fail: report with one total onl
 are dropped and the inversion pair is kept, or the report states the failure [pass: same set / fail: threshold that
 drops everything]. Nearest passed: MG-253 (semantic descriptor), MG-255 (discovery lab).
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Where does the per-class report run: a studio command for users, or the generators test tool? → A: The generators
+  test tool (`lab_tool shortlist-classes`, run by CTest); the planted set is a test fixture, not product data. The
+  shared filter routine it calls is the product code.
+- Q: What is the anchor melody? → A: Sixteen eighth-note pitches in D minor over two bars of the catalog fixture
+  context (D4 F4 A4 G4 F4 E4 D4 C4 D4 E4 F4 G4 A4 Bb4 A4 G4, velocity 90, one onset per eighth), so every member has
+  enough events for 3-shingles.
+- Q: How are the inversion and the retrograde formed? → A: Inversion = chromatic mirror about the first pitch (p' =
+  2*p0 - p), same rhythm and velocities; retrograde = the pitch order reversed on the same onsets.
+- Q: What order does the filter see? → A: Anchor first, then near-copies (+12, -12, +5), then distinct members
+  (inversion, retrograde), the order a rank list would give; a member is dropped when its distance to any already kept
+  item is strictly below the threshold.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are research (who read the lab shortlist and need to know what its near-duplicate filter really removes) and
