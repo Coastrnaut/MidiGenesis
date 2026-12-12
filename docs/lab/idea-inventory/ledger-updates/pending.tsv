@@ -1,2 +1,29 @@
 item	status	claim_fix	evidence	source_branch
 # next ledger batch also applies text fixes L1-L8 from specs/rp-723-ledger-hygiene/status.md (titles RP-094..097, RP-105, RP-132, RP-135; RP-164 evidence note)
+RP-267	done	owner: close as recommended	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-416	done	owner: close as recommended	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-380	done	owner: close as recommended	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-381	done	owner: close as recommended	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-382	done	owner: close as recommended	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-488	done	owner: close as recommended	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-603	done	owner: close as recommended	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-712	done	owner: close as recommended	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-645	done	owner: close as recommended	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-389	done	owner: close as recommended	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-442	done	owner: close as recommended	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-651	done	owner: close as recommended	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-776	done	owner: close as recommended	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-350	done	owner: merged into RP-754	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-701	done	owner B: adopt all ten asks, including the chord-only kind, in the future study protocol	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-393	in_progress	owner C: narrowed scope rejected; full audit of all distinct archive PDFs (830 by sha256) before X06, docs/lab/research-review-audit/full-pdf-audit/	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-487	done	owner C: no publication planning until after the 400 USD study	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-376	done	owner B: the listening session is a private sanity check only, never cited; O4 dropped	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-723	done	owner A: separate ledger, full Spec Kit, moves to .autonomy later, with check and lint (MG-3444, MG-3445)	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-743	done	owner A	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-754	pending	owner A: the owner runs the 2 quick checks; open until they are recorded	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-758	done	owner: keep both shells	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-711	done	owner A	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-323	pending	owner: prove first; the five pinned protocols stay until research shows exact-byte recovery per path	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-757	pending	owner: mark neto2026 unavailable; omit unsupported Neto/ScoreSpeak citations (edit to do)	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-236	pending	owner: redline goes to the owner via the lead	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
+RP-329	pending	owner: redline goes to the owner via the lead	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
