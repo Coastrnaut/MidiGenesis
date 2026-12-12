@@ -16,15 +16,15 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/theory/register_window.h"
 
 namespace mg::arrange {
 
-struct RegisterBand {
-    int low = 0, high = -1;  // inclusive MIDI pitches
-    bool valid() const { return low <= high; }
-    bool operator==(const RegisterBand&) const = default;
-};
-std::string bandText(const RegisterBand& b);  // "C3..G4" (sharps); "" when invalid
+// MG-2009: defined in theory/register_window.h, which the analysis findings use too; the same entities under these names.
+using theory::RegisterBand;
+using theory::bandText;
+using theory::isPitchedTrack;
+using theory::roleWindow;
 
 // Whole-mix lanes from the lab layouts (docs/lab/songwriter-guide.md, songs2/NOTES.md): low E1..A2, mid G2..G4,
 // melody C4..C6, high G5..A6.
@@ -35,13 +35,6 @@ struct RegisterLane {
 const std::vector<RegisterLane>& registerLanes();
 const RegisterLane& lane(const std::string& id);  // unknown id -> mid
 const RegisterLane& laneForRole(TrackRole role);  // Bass low; Lead/Winds/Brass melody; Arpeggio high; others mid
-
-// Where a role's median pitch may sit after an octave move (musical guard so a move that only dodges collisions does
-// not put keys under the bass or a lead in the whistle register): Bass E1..E3, Lead/Winds/Brass G3..A5,
-// Piano/Chords/Guitar/Other A2..G5, Pad/Strings A2..G6, Arpeggio E3..G6.
-RegisterBand roleWindow(TrackRole role);
-
-bool isPitchedTrack(const Track& t);  // same rule as the analysis metric: not Drums/Percussion role
 
 struct PairCollision {
     std::size_t a = 0, b = 0;      // track indices into Composition::tracks, a < b
