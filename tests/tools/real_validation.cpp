@@ -4800,11 +4800,14 @@ int cmdFullSong(const Args& a) {
 struct MockAdapterState {
     std::string script = "ok";  // ok | plan_fail | plan_always (bench: every request without tools gets the plan) | local_fail
                                 // | MG-1128 plan_cut, plan_cut_twice, plan_cut_uncertain
+                                // | MG-1141 role_cut, role_cut_empty, role_context (the first role request is cut)
                                 // | MG-1127 fullsong window scripts (window_ok, window_repair, window_tools, window_loop,
                                 // window_uncertain)
     std::atomic<int> calls{0};
     std::mutex m;
     bool planSent = false;
+    bool roleCut = false;  // MG-1141
+    std::string cutRole;
     std::shared_ptr<const Composition> reference;  // MG-1127: the offline reference (window answers), built once
 };
 
@@ -4877,6 +4880,23 @@ public:
             if (s_->script == "plan_cut_twice") {
                 out.stopReason = ai::StopReason::MaxTokens;
                 out.stopReasonRaw = "max_tokens";
+            }
+            return out;
+        }
+        if (s_->script.rfind("role_", 0) == 0 && !s_->roleCut && !r.role.empty() && r.role != "plan") {
+            // MG-1141: the first role request stops at the output limit (role_cut: half an answer; role_cut_empty: no
+            // text) or at the context window (role_context); the role falls back to its offline part, announced.
+            s_->roleCut = true;
+            s_->cutRole = r.role;
+            const std::string half = R"({"commentary":"Checked the song)";
+            if (s_->script == "role_context") {
+                out.stopReason = ai::StopReason::ContextWindowExceeded;
+                out.stopReasonRaw = "model_context_window_exceeded";
+            } else {
+                out.text = s_->script == "role_cut" ? half : std::string();
+                out.stopReason = ai::StopReason::MaxTokens;
+                out.stopReasonRaw = "max_tokens";
+                out.usage.outputTokens = r.maxTokens;
             }
             return out;
         }
