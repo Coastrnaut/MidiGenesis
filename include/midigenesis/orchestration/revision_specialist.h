@@ -13,7 +13,8 @@
 // re-runs the track's planned engine over the window with another seed and is kept only if the re-measured finding
 // shrank; it never edits individual notes or targets the cause of a finding (located repair is not implemented). The
 // finding's deviation is relative to the piece's own median for that slice kind (MG-272 localization), not to a brief
-// or intent constraint. The contract above has the details.
+// or intent constraint. See docs/lab/design/orchestration/revision-specialist.md
+// (research/paper, 4dfaf356b).
 #include <cstddef>
 #include <cstdint>
 #include <map>
