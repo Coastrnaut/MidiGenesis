@@ -24,7 +24,7 @@ Reviewed autonomously by the group G-D agent (lead decision under the owner's st
 ## Requirement Consistency
 
 - [x] CHK009 - Do FR-004 (no switch) and the Clarifications (continue unconstrained after announcing) agree? [Consistency]
-- [x] CHK010 - Is FR-007 (no shipped route advertises support) consistent with the ledger's "mock backend only"? [Consistency, Spec §Clarifications]
+- [x] CHK010 - Is FR-007 (support only when the person states it, local server only) consistent with the evidence being mock only? [Consistency, Spec §Clarifications]
 - [x] CHK011 - Does the digest rule (FR-006) keep every historical digest unchanged when no grammar is attached? [Consistency, Spec §FR-006]
 
 ## Acceptance Criteria Quality
@@ -41,8 +41,8 @@ Reviewed autonomously by the group G-D agent (lead decision under the owner's st
 ## Dependencies & Assumptions
 
 - [x] CHK017 - Is the dependency on the MG-724 grammar export named? [Dependency, Spec §Input]
-- [x] CHK018 - Is the real-server grammar-format gap (GBNF vs ISO EBNF) recorded as out of scope? [Assumption, Spec §Assumptions]
-- [x] CHK019 - Is the missing person-facing control recorded as a follow-up rather than left implicit? [Scope, Spec §Assumptions]
+- [x] CHK018 - Is the real-server grammar format (GBNF) defined, and is it stated that no real server was contacted? [Assumption, Spec §Assumptions]
+- [x] CHK019 - Is the person-facing control defined, with its default and its refusal? [Scope, Spec §FR-009, §FR-010]
 
 ## Notes
 

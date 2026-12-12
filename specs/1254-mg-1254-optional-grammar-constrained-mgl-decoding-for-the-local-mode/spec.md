@@ -26,15 +26,29 @@ nothing is added and the run says so. The option is off by default, and with it 
 
 Resolved autonomously with reversible documented defaults (owner standing rule: work autonomously; no questions held).
 
-- Q: Which backends support it today? → A: None of the shipped routes advertise grammar support; only a mock backend
-  does (the ledger names "mock backend only"). The live local route's request body is therefore not changed by this
-  feature; a later feature can let a real server advertise support after its format is verified.
-- Q: Which grammar is sent? → A: The MG-724 grammar, id `midigenesis.mgl.grammar.v1`, as its ISO 14977 EBNF text,
-  together with its SHA-256 so the run record can name exactly which grammar was used.
+- Q: Which backends support it? → A: A local server on this computer that the person says takes a GBNF grammar in the
+  request field `grammar`. The llama.cpp server documents that field. LM Studio's documentation (checked 2026-12-12)
+  describes only JSON-schema output for its OpenAI-compatible route and no grammar field, so LM Studio is not marked as
+  supporting it. Nothing is probed. Claude and remote servers never support it. (Connect work, 2026-12-12; sources: the
+  llama.cpp `grammars/README.md` and lmstudio.ai/docs/developer/openai-compat/structured-output.)
+- Q: Where does a person switch it on? → A: In the AI settings page, group "Local model": "This server accepts a GBNF
+  grammar" and "Constrain plans to the MGL grammar". Both are saved and both are off by default. A new server address
+  clears the first, because it was said about the old server.
+- Q: Which requests are constrained? → A: The plan request of the AI song flow and its one repair request: the only
+  studio requests that ask a local model for a whole MGL plan. A constrained reply that was cut off is not continued,
+  because the grammar describes a whole plan and not the rest of one.
+- Q: What happens when the option is on and the connected model takes no grammar? → A: The studio refuses the plan
+  request before anything is recorded or sent, says why and what to do, and offers the usual choices. It does not send
+  the request without the grammar, and it does not change the provider or the model.
+- Q: Which grammar is sent? → A: The MG-724 grammar, id `midigenesis.mgl.grammar.v1`, in the format the backend takes:
+  GBNF for the local server, ISO 14977 EBNF otherwise (mock backends). Both are generated from the one production table.
+  Its SHA-256 goes with it, so the run record can name exactly which text was used.
+- Q: Is there a command-line option? → A: No. No `studio` command asks a local model for an MGL plan.
 - Q: What does the run record hold? → A: `constrained` = `on` (grammar sent), `off` (option off) or `unsupported` (option
   on, backend without support: no grammar sent), plus the grammar id and SHA-256 when on, and the announcement text when
   unsupported.
-- Q: How is "no silent switch" met? → A: With the option on and no backend support the run continues unconstrained
+- Q: How is "no silent switch" met? → A: In the studio by the refusal above. In the library function, for other callers,
+  with the option on and no backend support the run continues unconstrained
   only after announcing it (the announcement is part of the run record and the run's messages); it never switches to
   another provider to find one that supports grammars.
 - Q: Does the grammar change the request fingerprint? → A: Only when sent: the audit request digest includes the
@@ -103,13 +117,23 @@ constrained.", and the request went to the same backend (AC-3).
 - **FR-005**: The run record (`mg.grammar_decoding/1`) MUST state `constrained` = `on` | `off` | `unsupported`, with
   grammar id and SHA-256 when on and the announcement when unsupported; it MUST NOT hold the grammar text.
 - **FR-006**: The audit request digest MUST include the grammar's SHA-256 only when a grammar is attached.
-- **FR-007**: No shipped route advertises grammar support in this feature; the live request body builders stay unchanged.
+- **FR-007**: Only the OpenAI-compatible route to a server on this computer may advertise grammar support, and only when
+  the person has stated it. Without an attached grammar the request body MUST stay byte for byte as before.
+- **FR-009**: Both settings MUST be saved with the local model's settings, MUST default to off, and MUST add nothing to the
+  stored settings while off. A changed server address MUST clear the statement about the server.
+- **FR-010**: With the option on and a model that takes no grammar, the studio's plan route MUST refuse before anything is
+  recorded or sent, and MUST NOT run without the grammar or on another provider or model.
+- **FR-011**: A provider MUST refuse a request that carries a grammar of a format it does not take.
+- **FR-012**: The GBNF text MUST be generated from the MG-724 production table and MUST accept every sentence of that
+  table. It may accept more than the parser does, so a constrained reply is still parsed and validated.
+- **FR-013**: The workspace record of a constrained plan request MUST hold the record of FR-005; an unconstrained one
+  stays as before.
 - **FR-008**: The core part stays free of Qt and network code; tests use mock backends only.
 
 ### Key Entities
 
 - **Grammar option**: on/off per run, default off.
-- **Attached grammar**: id, format (`iso-14977-ebnf`), text, SHA-256.
+- **Attached grammar**: id, format (`iso-14977-ebnf` or `gbnf`), text, SHA-256.
 - **Constrained-decoding record**: constrained state, grammar id and SHA-256 (on), announcement (unsupported).
 - **Backend grammar support**: a capability the backend advertises (default not supported).
 
@@ -124,9 +148,14 @@ constrained.", and the request went to the same backend (AC-3).
 - **SC-003**: With the option on and no support, 0 requests carry a grammar, 1 announcement is recorded, 0 provider
   switches occur (AC-3).
 
+- **SC-004** (AC-4): The GBNF text accepts 100% of the plan sentences of the production table, read by a checker that is
+  independent of the generator, and refuses text around a plan.
+- **SC-005** (AC-5): With the option on and no support, the studio sends 0 requests and records 0; with support, the request
+  carries the GBNF text and the workspace record names it.
+
 ## Assumptions
 
-- The person-facing control (a checkbox in the local model settings and a CLI option) is a follow-up; the option and the
-  record are the seam they will use.
-- Real local servers' grammar formats (for example GBNF) differ from ISO EBNF; translating to one is out of scope until a
-  real backend is verified.
+- Not verified: no real server was contacted for this feature. The request field follows llama.cpp's documentation. The
+  first run against a real server is the person's, and a server that ignores the field would answer unconstrained; the
+  reply is parsed and validated either way.
+- Grammar support is the person's statement. MidiGenesis cannot tell whether a server obeys the field.
