@@ -1,131 +1,91 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: real_validation CLI dry run (MG-1216)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1215-1219-rv-cli` (spec folder `specs/1216-mg-1216-rv-cli-dry-run`)
 
-**Created**: [DATE]
+**Created**: 2026-12-11
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-1216 real_validation CLI dry run. A no-send CLI dry run that builds the full claude -p
+command, bridge config and cell record without starting the CLI. Acceptance: dry run output lists command, tools and
+limits and starts no process. Gap analysis C2: per-cell bounds (turns, output cap, timeout, estimated USD from API
+prices) and no child started; prints `run worst_estimate_usd`." Depends on MG-1215 (backend option) and MG-1212 (runner).
+
+Owner rulings (PM relay 2026-12-11 17:40 EST, "yea approved as recommended"): Q2 CLI only with an explicit
+`--backend cli`; Q3 no dollar cap on the CLI, per-cell turn and time caps (dollar figures are estimates only); Q6 no
+credential is read; Q8 isolation flags recorded.
+
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run: recommended defaults, recorded as reversible lead decisions.
+
+- Q: How is the system prompt shown in the planned command line, given it differs per request? → A: as the placeholder
+  `<system prompt: per request, sha256 recorded at run time>`; no prompt text is in the dry plan.
+- Q: Which tools are listed? → A: per loop cell the allowed CLI tool names (`mcp__mgcell__<tool>`): fullsong tool_use
+  the window tool set of the first window (the MG-374 tools, plus the rich or gen-t set when chosen); aisong each role's
+  tool set (the MG-611 role tool table). Single-turn cells list none.
+- Q: Does the dry run refuse when the share is missing? → A: no; the CLI books nothing, so the share checks do not apply
+  (`caps.note` says so). It still refuses on the MG-1215 option, preflight and flag checks (exit 2/3 before the plan).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - See the planned CLI cells without starting anything (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+Before a CLI lane starts, the operator runs the cell with `--dry-run yes --backend cli` and reads what would run: the
+command line, the bridge configuration, the tools, the limits and the estimated cost, with nothing started.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: the lane must be checked before any subscription use; no process may start.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: a fullsong and an aisong dry run with the fakes named; read dry-run.json and stdout.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** `fullsong --backend cli --dry-run yes --variant tool_use`, **When** it runs, **Then** dry-run.json has a
+   `cli_plan` with the single-turn command line, the loop command template, the bridge program and arguments and the
+   isolation block, and each cell lists `max_turns`, `output_cap_tokens`, `timeout_seconds`, `worst_usd` (estimate) and
+   the allowed tools.
+2. **Given** the same dry run, **When** it ends, **Then** no process was started (the fake's record file is absent, the
+   transport spy is all zero, and no wire log, cli-cells.jsonl or checkpoint exists), and stdout has
+   `run worst_estimate_usd`.
+3. **Given** an aisong CLI dry run, **When** it runs, **Then** each role loop's tools are listed with its turn budget.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A real (non-mock) CLI dry run needs no `--authorization` and no share (as an API dry run needs no authorization).
+- An API-key variable in the environment refuses the dry run (exit 3, MG-1215 preflight).
+- A recorded help text lacking a required flag refuses the dry run (exit 3, `real.cli_flags`).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: `--dry-run yes --backend cli` on fullsong and aisong runs the MG-1215 option checks, the auth preflight and
+  the flag check, then writes the plan and stops before any chain, process, wire log, cell record or checkpoint.
+- **FR-002**: dry-run.json carries `backend: cli` and a `cli_plan` block: `single_turn` {`argv`, `max_turns_control`,
+  `effort_control`}, `loop` {`argv_template`, `bridge` {`program` file name, `args`}, `mcp_server: mgcell`} (when the
+  run has tool loops), `isolation`, `preflight`, `flag_support`, `cli_version`, `binary_sha256`; no prompt text.
+- **FR-003**: every cell carries `max_turns`, `output_cap_tokens`, `timeout_seconds`, `processes` (CLI processes at
+  most), `worst_usd` (an estimate at API prices, labelled) and, for loop cells, `tools` (allowed CLI tool names).
+- **FR-004**: `caps` for a CLI dry run holds only the note that nothing is booked to a spend file or the key ring; no
+  share or cap refusal applies; the verdict is `accepted` unless another check refused.
+- **FR-005**: stdout prints `backend: cli`, the per-cell lines and `run worst_estimate_usd <x>`.
+- **FR-006**: the dry run starts zero processes and makes zero chain builds and sends (transport spy all zero; a dry
+  run that sent fails as `real.dry_run_send`, as on the API backend).
+- **FR-007**: API dry plans are unchanged apart from the MG-1215 `backend` field.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **CLI plan**: the `cli_plan` block of dry-run.json.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 100% of CLI dry runs start zero processes.
+- **SC-002**: every CLI dry-run cell lists turn cap, output cap, time cap and estimate; loop cells list their tools.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The single-turn command line is built by group A's builder (MG-1206); the loop template follows group B's runner
+  (MG-1212) plus the MG-1215 isolation extras.
+- Time cap per cell = `--timeout` (MG-1217 adds the per-cell time cap option and replaces it there).
