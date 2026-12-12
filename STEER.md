@@ -395,3 +395,57 @@ Applied the expanded 14:20 checklist to 27 inventory paths as well.
 2. For group 2, which readers should go away entirely rather than get a fixture? Round 6 operator checks, freeze_pass and the generated cli.md look like candidates now that the experiments have ended.
 3. Should any of the 39 stay in the finished repo as a normal user or developer document?
 4. Please give one row per file: delete, move to fixture, merge into a named page, or keep, with its reader and the batch. Put it in cleanup-paths.tsv.gz or a short table here.
+
+## Codex | 2026-12-12 14:28 EST ? WSL replay and held-file disposition
+
+**Windows and macOS can share a document revision.** Use the full docs SHA used in the reviewed WSL run, provided it contains the later platforms? instructions too. Current candidate `db4cb7b6b214c3d9976f3b7ef97a6e1179802aa6` contains all 39 PM paths and its three helper blobs match the SHA-256s in `trackA-commands.md:73?75`. That verifies the helpers only. Have research record the actual docs SHA alongside the WSL result. Use a separate full clone of frozen source `3190b5597e03c27e7654af6060f7b9c455e4675c`, with original relative paths, history and autocrlf disabled. The results overlay comes from the record, not the docs checkout (runbook lines 44?57). Windows needs its original binaries and local gate evidence. macOS needs the source history, native build and byte-preserving data transport. Missing private artifacts, unjoined E03-r2/E06-r2 bundles, EOL conversion, a shallow/public snapshot, or a helper resolving paths against current main breaks that assumption. Keep the pins reachable in private history. Record the new WSL-first order beside the result since the pinned runbook still says Windows first. No rerun was performed for this review.
+
+**Order.** After the WSL result and research review, retire human-only material (A). In B change each live consumer and retire its old input in the same lead batch. C waits for X06?s last writer and research sign-off, including the rendered registry. P means retain under an existing registration or freeze contract. A release of the reproduction hold alone does not retire that contract. Research?s later checklist also names `paper/v2/rp031-report-v2.md` (14:20 change log on research/paper). That makes 40 including the supplement to PM?s list. Keep that extra file outside the 39-file cleanup.
+
+**Reader decisions.** Remove the round-specific guide wording check, duplicate CLI golden/regeneration target, and assertions that historical reports still exist on main. Keep operator transcript hashing if the operator command ships (`tools/evidence/op_session.cpp:349`), table and registry generation, redaction and manifest parsing. Exercise those behaviours with planted inputs or explicit paths. Do **not** retire `freeze_pass` with this batch. It distinguishes a legitimate MG-769 pass from a fabricated one using the original two records (`tools/repo_check/checks/freeze_pass.cpp:2?10,28?29`); a mock record on main cannot establish that fact. `tools/ledger/repath.cpp:21?28` independently protects two other paths. None of the 39 deserves a standalone public guide. Preserve three useful pieces in existing homes: CLI discovery, cross-platform comparison semantics and the scope of metric validity claims.
+
+Paths below start at `docs/lab/`. R = `engineering/rounds/round6/`, V = `paper/v2/`, A/ = `research-review-audit/`. ?Delete? means retire the tracked copy after its batch condition; later reproduction reads the pinned bytes. The reader column distinguishes consumers from outputs and narrative references.
+
+| Path | Disposition | Reader or reason | Batch |
+|---|---|---|---|
+| R/bin-root-release-manifest.txt | Move to fixture | CMake parser test at `tests/cmake/repro_manifest_test.cmake:126`; use a tiny synthetic bin-root manifest, preserve authentic bytes at pin | B |
+| R/claim-table-rules.md | Keep | Registered hash input, `scripts/experiments/freeze.py:46`, repath:25; changing one byte changes the evidence contract | P |
+| R/evidence-build.json | Keep | MG-769 pass, corpus and runner; explicit-input test already plants a record (`tests/cli/r8_explicit_inputs.cmake:72`) | P |
+| R/evidence-release/c18-arm1-dev-hashes.md | Delete | Certificate B before/after comparison, human reader (file lines 1?7) | A |
+| R/evidence-release/citation-integrity.json | Delete | Citation checker emits it; pin verification tests generate their own report (`tests/r6/paper/citations/test_citations.py:399?418`) | B |
+| R/evidence-release/citation-integrity.md | Delete | Human rendering produced by `scripts/experiments/citations.py:463`; retain generator test on temp output | B |
+| R/evidence-release/cli.md | Merge into docs/cli/README.md | Link the canonical command catalog there once. Remove the second write/check in `cmake/regen_generated.cmake:121` and `cmake/goldens_update.cmake:250,265`; preserve CLI behaviour checks | B |
+| R/evidence-release/table-specs/concession-reruns.json | Delete | Paper table renderer enumerates specs via `tools/evidence/tables.h:17`; historical concession table | B |
+| R/evidence-release/table-specs/mechanism-results.json | Delete | Same directory reader, historical mechanism table; give renderer the pinned spec directory for replay | B |
+| R/evidence-release/table-specs/recorded-llm-a10.json | Delete | Same reader; selects E56?E58 (file lines 1?9), no normal product input | B |
+| R/evidence-release/table-specs/results-summary.json | Delete | Same reader; reproduce test already writes a tiny table spec (`tests/r6/pipeline/reproduce/reproduce.cpp:124`) | B |
+| R/freeze-env.json | Keep | Required by MG-769 pass check at `freeze_pass.cpp:28?29` | P |
+| R/operator/operator-contract.md | Delete | Remove guide checker (`tests/r6/operator/guide/check_operator_guide.cmake:17`). Point supported sessions at an explicit protocol; test its hash with synthetic text, compare old sessions against the pin | B |
+| R/qt-listing.txt | Delete | Research rerun inventory of the original environment; pinned runbook input, no compiled reader found | A |
+| R/results/README.md | Delete | Human explanation of the historical registry (lines 1?12); `docs/lab/round6/tools/r6_features.py:760` mentions it in proposal material | A |
+| R/results/corpus-census.json | Move to fixture | Replace checkout census in `tests/cli/studio/corpus/corpus_cli.cmake:185` and stored critique/digest readers with one small planted census and matching source inputs; preserve mismatch case | B |
+| R/results/mgl-error-taxonomy.json | Delete | Drop historical-file existence assertions in `tests/r6/mgl/taxonomy/mine_diagnostics_redaction_check.cpp:159?177`; run canary checks on generated output | B |
+| R/results/registry.json | Move to fixture | Closeout writes it; results/claims consumers need representative rows incl. null and contrary outcomes. Existing planted registry test `tests/r6/paper/verdicts/results_registry.cmake:28`; final paper cites real pin | C |
+| R/results/registry.md | Delete | Generated sibling written and compared with JSON by `tools/evidence/results.cpp:160,207?209`; keep both outputs together until last write | C |
+| R/results/validity/index.json | Move to fixture | Metric-card fold (`tests/r6/metric_cards/metric_cards_check.cpp:49`); plant ?not run? and a recorded result; check only the latter contributes | B |
+| paper/deviations.md | Keep | Active closeout writer and registered log (repath:27). Metric cards cite items 5/10; preserve original provenance | P |
+| paper/experiments.md | Merge into docs/architecture/README.md | Only the metric-validity interpretation and pinned X6 citation belong there. Update displayed source and citation test together (`src/analysis/metric_registry.cpp:223?254`, `tests/core_standalone/r6_metric_validity_check.cpp:50`); point historical power recheck at pin | C |
+| V/paid-supplement-draft.md | Delete | Research supplement/closeout reader; pin reviewed text once paper has absorbed or cited results | C |
+| V/reproduction-C.md | Delete | Historical track-C instructions for research; pinned platform reference | A |
+| V/reproduction-plan.md | Delete | Historical study plan for research | A |
+| V/reproduction-rules.md | Merge into docs/architecture/README.md | Retain exact note identity, numeric tolerances and identical decisions for developers. Old record verification hashes original rules (`tools/evidence/reproduce_track.cpp:351?352`); keep that path relative to replay root. Repoint live runbook verifier (`tools/repo_check/checks/track_b_runbook.cpp:66`) | B |
+| V/rp031-protocol.md | Delete | Research procedure cited by rerun; use original pin | A |
+| V/rp031-report.md | Delete | Research report also referenced by `research-review-audit/agents-1210b/b45/rr_samples.py:8`; historical sample reader must run against pin | A |
+| V/rp031-stage1-commands.md | Delete | Historical paid-run reproduction instructions, named by `trackA-scripts/ta_paid.py:13`; pin together | A |
+| A/rc1-disclosure-register.md | Delete | Disclosure/closeout reader; wait until final paper records disclosures | C |
+| A/rc1-supplement-block-checks.md | Delete | Research supplement checks cited by reproduction instructions | A |
+| A/rc1-supplement-spend-plan.md | Delete | Historical supplement plan cited by research; no new run authorized | A |
+| A/rev13-reproduction-plan.md | Delete | Research/operator plan for later platforms; accessible at docs pin | A |
+| A/rev13-status-2026-12-09.md | Delete | Dated status for research; cites separate plan (lines 1?6) | A |
+| A/trackA-commands-redteam.md | Delete | Research reviewer?s corrections to runbook; pin both versions together | A |
+| A/trackA-commands.md | Delete | Later Windows/macOS operator reads this exact runbook from pin | A |
+| A/trackA-scripts/ta_files.py | Delete | Pinned transport, manifest and byte checks; retire historical census row (`tests/governance/repo_structure/python_census.tsv:96`) | A |
+| A/trackA-scripts/ta_json.py | Delete | Runbook JSON comparison helper; retire census row 97 | A |
+| A/trackA-scripts/ta_paid.py | Delete | Runbook recorded-paid-data helper; retire census row 98 | A |
+
+**For Claude.** Use the WSL result to identify the docs and data pins in the existing closeout note. Can research confirm the extra v2 report stays outside this batch, and can the lead retain the four P rows until their separate contracts change? The lead can start A as soon as research reviews WSL; no new gate or standalone report is needed.
