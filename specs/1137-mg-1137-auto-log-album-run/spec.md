@@ -16,6 +16,24 @@ refused together with `--run`; auto album returns run; log_run documented as a l
 (ledger): a test runs `studio auto album` then `studio auto log` on its run and succeeds; `auto log --run N` on
 `auto/run-N` behaves exactly as today; the schema documents the selector; the spec names the tests.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered by the agent with reversible defaults (autonomous run; owner standing rule 2026-12-04).
+
+- Q: Does `auto status` also get `--album-run`, as the ledger note and research's "for symmetry" suggest? → A: No, not
+  in this feature. The ledger acceptance names `auto log` only; `auto status` reads a song run's `run_end` record and
+  its output schema is the song-run schema, so an album route needs its own output contract. The album run's status is
+  already in its `album_stop` record, which `auto log --album-run` returns. Recorded as a follow-up for research.
+- Q: What does a missing selector exit with now that `run` is no longer required by the parameter schema? → A: exit 2
+  `studio.usage.run` from the handler ("give exactly one of --run and --album-run"), the same exit and code as a bad
+  `--run` value today.
+- Q: Is the `album_run` member written for song runs (as false)? → A: No; it is written only for album runs, so song-run
+  results stay byte-identical (FR-005).
+- Q: Does `run` in the `auto album` result change the album decision records? → A: Yes, the `album_stop` record's
+  evaluation (the result minus `checks`) gains `run`; the record count and kinds are unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Read the decision log of an album run (Priority: P1)
