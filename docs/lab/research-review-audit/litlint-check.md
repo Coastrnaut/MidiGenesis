@@ -189,3 +189,64 @@ Proposed note for the three scout files: "Empty. The scout log names no claim, s
 searched. See search-log-redteam-C02 (or C08, C15) for the search that names it." A future scout log needs a `claim` field.
 
 Remains: add the note. The 44 old queries cannot be assigned to claims without inventing a record.
+
+## RP-542: screening logs and unread leads
+
+**First searches (one log per claim): not every hit is logged.** The screening files hold 1,208 rows, but the logs
+report 5,313 results examined, and that is a minimum because 384 of 1,398 log lines give no count. The share of hits that
+support or oppose a claim therefore cannot be worked out from them. No record of the missing hits exists.
+
+| Claim | Log lines | Lines with a count | Results examined | Rows screened |
+|---|---|---|---|---|
+| C01 | 136 | 136 | 592 | 79 |
+| C02 | 76 | 76 | 429 | 62 |
+| C03 | 109 | 109 | 725 | 83 |
+| C04 | 66 | 66 | 518 | 86 |
+| C05 | 54 | 54 | 401 | 69 |
+| C06 | 77 | 67 | 294 | 74 |
+| C07 | 70 | 2 | 3 | 62 |
+| C08 | 38 | 4 | 24 | 47 |
+| C09 | 98 | 53 | 478 | 61 |
+| C10 | 46 | 46 | 145 | 47 |
+| C11 | 76 | 76 | 317 | 50 |
+| C12 | 63 | 63 | 206 | 53 |
+| C13 | 62 | 62 | 269 | 55 |
+| C14 | 72 | 72 | 259 | 53 |
+| C15 | 46 | 1 | 12 | 48 |
+| C16 | 52 | 0 | 0 | 52 |
+| C17 | 50 | 50 | 365 | 56 |
+| C18 | 60 | 0 | 0 | 41 |
+| C19 | 60 | 8 | 77 | 60 |
+| C20 | 87 | 69 | 199 | 70 |
+
+**Red-team searches: logged per hit.** Those files hold 372 to 1,736 rows each, with a reason and a stance. Example, C12:
+
+| Reason | Screened | Opposes | Supports | Mixed |
+|---|---|---|---|---|
+| C12-R1 | 194 | 0 | 34 | 17 |
+| C12-R2 | 157 | 7 | 26 | 13 |
+| C12-R3 | 163 | 17 | 9 | 11 |
+| C12-R4 | 168 | 20 | 19 | 7 |
+
+**Unread leads for the budget claim (C12): 11, none in the archive, so none judged.** They are Demers et al. 1989 (fair
+queueing), Sun 2026, IdempotencyBench, and eight alert-fatigue or automation-bias works that were screened on the
+title and excluded. `C12.json` already says all of these are unread. Five other C12 leads (progress bar, overclaiming, work
+reports, progress drift, false execution status) were read in full on 2026-12-04 and are recorded.
+
+Proposed sentence for the method section: "For the first searches only the works considered were logged, not every hit, so
+hit rates are reported for the red-team searches only."
+
+Remains: obtain and read the 11 leads, and add the sentence.
+
+## Proposed status
+
+| Item | Status |
+|---|---|
+| RP-383 | Partial: pointers exist for the three claims; the old queries cannot be assigned |
+| RP-384 | Partial: fixes listed; 56 editions and the citation-tool flags remain |
+| RP-385 | Pass once the entry is moved |
+| RP-387 | Partial: candidates need their PDFs |
+| RP-391 | Pass once the sentence, note and tallies are applied |
+| RP-542 | Partial: 11 leads unread; first-search hits were never logged |
+| RP-627 | Partial: the integrator rule is not built |
+| RP-692 | Pass once engineering applies the edits |
