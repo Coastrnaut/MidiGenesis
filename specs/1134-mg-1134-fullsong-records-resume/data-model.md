@@ -31,7 +31,7 @@ without the GEN route.
 `generation`: `status` (`completed`|`partial`|`failed`), `provider_calls` (int), `tool_calls` (int), `usage`
 {`reported` (bool), `input_tokens`, `output_tokens`, `cache_creation_tokens`, `cache_read_tokens`, `reasoning_tokens`
 (ints)}, `effort` (string), `latency_ms` {`total`, `max`} (ints), `truncated` (int), `replayed` (int), `uncertain` (int),
-`error` (string, absent on completed).
+`error` (string, absent on completed unless the kept song could not be written).
 `final`: `revision` (string or null), `score_hash` (string or null), `metrics` (object), `song_kept` (bool),
 `songs_folder` (string, relative to the songs root), and when kept `song_file` (relative to the songs root) and
 `song_sha256`.
@@ -57,7 +57,8 @@ Window class, first rule that fits:
 
 ## Kept song
 
-`<songs root>/<experiment>/<run utc>/songs/<variant>/<unit>_s0.mid` (+ `.mgproj`, `.mgl`), one row in
+`<songs root>/<experiment>/<run utc>/songs/<variant>/<unit>_s0.mid` (+ `.mgproj`, `.mgl` with the accepted
+answers, and `.records.json`, a copy of the records manifest); `<variant>-cli` on the CLI backend. One row per file in
 `songs/index.csv` (file, kind, experiment, arm, unit, seed, model, sha256, command).
 
 ## State: checkpoint file
@@ -92,7 +93,7 @@ One JSON object per line, in call order; `kind` is `tool_result` (below) or `gen
 | `run.json` | `run_label` (`real`, `mock` or `offline`), `binary_identity` (sha256 of the running program, read at the start), `actual_run_label`, `actual_binary_identity` (read again at the end), `events` [] |
 | `answers.jsonl` | one line per attempt that got an answer: `window`, `window_key`, `request_id`, `attempt` (1-based), `bytes_file`, `response_sha256`, `accepted`, `answer_source` (`provider` or `checkpoint`), `issues` [codes] |
 | `answers/<window>-<attempt>.txt` | the answer text as received |
-| `wire.jsonl` | one line per request: `request_id`, `window`, `window_key`, `success`, `response_sha256`, `stop_reason`, `usage` {`input_tokens`, `output_tokens`}, `wall_ms`, `source`, `failure_code` |
+| `wire.jsonl` | one line per request (one per tool loop on the CLI backend): `request_id`, `window`, `window_key`, `success`, `response_sha256`, `stop_reason`, `usage` {`input_tokens`, `output_tokens`}, `wall_ms`, `source`, `failure_code` |
 | `receipts.jsonl` | one line per delivered tool result: `result_id`, `tool`, `args_sha256`, `handler_digest`, `result_sha256`, `delivered_before_answer`, `song_id`, `arm`, `window`, `attempt`, `revision`, `draft_state` (`current`, or `stale` when its attempt was not the accepted one), `notes` |
 | `native.jsonl` | one line per engine window: `kind` `offline_window`, `announced` true, `window`, `notes` |
 | `snapshot.jsonl` | the skeleton's notes (`note`); empty for this route |

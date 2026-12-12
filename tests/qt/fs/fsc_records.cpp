@@ -67,7 +67,7 @@ int countEvents(const QString& path, const char* event) {
     return n;
 }
 QString sha(const QByteArray& b) { return QCryptographicHash::hash(b, QCryptographicHash::Sha256).toHex(); }
-QString text(const Json& j) { return QString::fromStdString(j.asString()); }
+QString strOf(const Json& j) { return QString::fromStdString(j.asString()); }
 bool noTransport() {
     const auto c = mgrv::transportSpy();
     return c.transportAttempts == 0 && c.hostLookups == 0 && c.networkObjects == 0;
@@ -161,7 +161,7 @@ class TestFscRecords : public QObject {
                 "--work", out + "-work"};
     }
     static QString songsRoot(const QString& out) { return out + "/experiments"; }  // the default of a mock run
-    static QString midOf(const QString& out, const Json& result) { return songsRoot(out) + "/" + text(result["final"]["song_file"]); }
+    static QString midOf(const QString& out, const Json& result) { return songsRoot(out) + "/" + strOf(result["final"]["song_file"]); }
     void checkKeptSong(const QString& mid, const QString& songsFolder, const Json& result);
     void checkRecords(const QString& out, const Json& result);
 
@@ -187,7 +187,7 @@ void TestFscRecords::checkKeptSong(const QString& mid, const QString& songsFolde
     QVERIFY(result["final"]["song_kept"].asBool());
     const QByteArray bytes = readBytes(mid);
     QVERIFY2(bytes.startsWith("MThd") && bytes.at(9) == 1, qPrintable(mid));
-    QCOMPARE(sha(bytes), text(result["final"]["song_sha256"]));
+    QCOMPARE(sha(bytes), strOf(result["final"]["song_sha256"]));
     int rows = 0;
     for (const QByteArray& line : readBytes(songsFolder + "/index.csv").split('\n'))
         if (line.contains(",midi,") && line.contains(sha(bytes).toUtf8())) ++rows;
@@ -204,21 +204,21 @@ void TestFscRecords::checkKeptSong(const QString& mid, const QString& songsFolde
 
 // The records folder is complete: every file has its recorded hash, and the song's notes have one current record each.
 void TestFscRecords::checkRecords(const QString& out, const Json& result) {
-    const QString folder = out + "/" + text(result["records"]["folder"]);
+    const QString folder = out + "/" + strOf(result["records"]["folder"]);
     const QByteArray manifestBytes = readBytes(folder + "/manifest.json");
-    QCOMPARE(sha(manifestBytes), text(result["records"]["manifest_sha256"]));
+    QCOMPARE(sha(manifestBytes), strOf(result["records"]["manifest_sha256"]));
     QVERIFY(!result["records"].contains("error"));
     const Json manifest = readJson(folder + "/manifest.json");
-    QCOMPARE(text(manifest["cell_id"]), text(result["cell_id"]));
+    QCOMPARE(strOf(manifest["cell_id"]), strOf(result["cell_id"]));
     QVERIFY(!manifest["files"].asArray().empty());
-    for (const auto& f : manifest["files"].asArray()) QCOMPARE(sha(readBytes(folder + "/" + text(f["path"]))), text(f["sha256"]));
+    for (const auto& f : manifest["files"].asArray()) QCOMPARE(sha(readBytes(folder + "/" + strOf(f["path"]))), strOf(f["sha256"]));
     const auto notes = readLines(folder + "/sidecar.jsonl");
     QCOMPARE(static_cast<std::int64_t>(notes.size()), result["report"]["notes"].asInt());
     std::set<std::string> ids;
     std::int64_t unattributed = 0;
     for (const auto& n : notes) {
         ids.insert(n["note_id"].asString());
-        QCOMPARE(text(n["state"]), QString("current"));
+        QCOMPARE(strOf(n["state"]), QString("current"));
         const bool none = n["origin"].asString() == "unattributed";
         unattributed += none ? 1 : 0;
         QCOMPARE(n["cause_ref"].asString().empty(), none);
@@ -234,7 +234,7 @@ void TestFscRecords::resume() {
         QCOMPARE(run(localMock(whole, variant, "window_ok", twoKeys()) + QStringList{"--checkpoint", fresh("whole.jsonl")}), 0);
         const std::int64_t wholeSends = sends();
         QCOMPARE(wholeSends, std::int64_t(2));
-        const QString wholeHash = text(readJson(whole + "/result.json")["final"]["score_hash"]);
+        const QString wholeHash = strOf(readJson(whole + "/result.json")["final"]["score_hash"]);
         QVERIFY(!wholeHash.isEmpty());
 
         // Killed right after the first saved answer: the rerun replays it and sends the rest.
@@ -244,9 +244,9 @@ void TestFscRecords::resume() {
         QCOMPARE(runChild(same + QStringList{"--kill-send", "1", "--kill-ms", "0"}), 99);
         const auto lines = readLines(cp);
         QVERIFY(lines.size() >= 3);
-        QCOMPARE(text(lines[0]["event"]), QString("settings"));
-        QCOMPARE(text(lines[0]["schema"]), QString("mg.fullsong_checkpoint/1"));
-        QCOMPARE(text(lines[0]["variant"]), variant);
+        QCOMPARE(strOf(lines[0]["event"]), QString("settings"));
+        QCOMPARE(strOf(lines[0]["schema"]), QString("mg.fullsong_checkpoint/1"));
+        QCOMPARE(strOf(lines[0]["variant"]), variant);
         QVERIFY(lines[0]["song_cap_usd"].type() == Json::Type::Null);
         QVERIFY2(!readBytes(cp).split('\n').first().contains(dir_.path().toUtf8()), "the settings line holds no path");
         QCOMPARE(countEvents(cp, "dispatch"), 1);
@@ -255,7 +255,7 @@ void TestFscRecords::resume() {
         QCOMPARE(sends(), wholeSends - 1);
         const Json r = readJson(again + "/result.json");
         QCOMPARE(r["generation"]["replayed"].asInt(), std::int64_t(1));
-        QCOMPARE(text(r["final"]["score_hash"]), wholeHash);
+        QCOMPARE(strOf(r["final"]["score_hash"]), wholeHash);
         QCOMPARE(countEvents(cp, "settings"), 1);
 
         // Killed with the request outstanding: the rerun never resends it.
@@ -268,8 +268,8 @@ void TestFscRecords::resume() {
         QCOMPARE(sends(), wholeSends - 1);
         const Json r2 = readJson(after + "/result.json");
         QCOMPARE(r2["generation"]["uncertain"].asInt(), std::int64_t(1));
-        QCOMPARE(text(r2["generation"]["status"]), QString("partial"));
-        QCOMPARE(text(r2["generation"]["error"]), QString("real.uncertain"));
+        QCOMPARE(strOf(r2["generation"]["status"]), QString("partial"));
+        QCOMPARE(strOf(r2["generation"]["error"]), QString("real.uncertain"));
 
         // A timeout after the dispatch (MG-1127's script).
         const QString cp3 = fresh("unc.jsonl");
@@ -307,7 +307,7 @@ void TestFscRecords::resume() {
     // A changed song cap on a Claude mock run.
     const QString cap = fresh("cap.jsonl");
     QCOMPARE(run(ringMock(ring(), fresh("cap"), "window_ok", oneKey(), "5") + QStringList{"--checkpoint", cap}), 0);
-    QCOMPARE(text(readLines(cap).at(0)["song_cap_usd"]), QString("5.000000"));
+    QCOMPARE(strOf(readLines(cap).at(0)["song_cap_usd"]), QString("5.000000"));
     const QByteArray capBefore = readBytes(cap);
     const QString ledger = ring();
     const QByteArray ledgerBefore = readBytes(ledger);
@@ -355,18 +355,18 @@ void TestFscRecords::resultFields() {
         QCOMPARE(missingField(g, fields["fullsong_generation"]), QString());
         QCOMPARE(missingField(g["usage"], fields["fullsong_usage"]), QString());
         QCOMPARE(missingField(r, fields["fullsong_before"]), QString());
-        QCOMPARE(text(g["status"]), QString("completed"));
+        QCOMPARE(strOf(g["status"]), QString("completed"));
         QVERIFY(!g.contains("error"));
         QCOMPARE(g["provider_calls"].asInt(), std::int64_t(2));
         QCOMPARE(g["usage"]["input_tokens"].asInt(), std::int64_t(200));
         QCOMPARE(g["usage"]["output_tokens"].asInt(), std::int64_t(40));
-        QCOMPARE(text(g["effort"]), QString("provider_default"));
-        QCOMPARE(text(r["cell_id"]), QString("fullsong/fullsong/s0/%1").arg(variant == "plan_only" ? QString("P+") : variant));
+        QCOMPARE(strOf(g["effort"]), QString("provider_default"));
+        QCOMPARE(strOf(r["cell_id"]), QString("fullsong/fullsong/s0/%1").arg(variant == "plan_only" ? QString("P+") : variant));
         int accepted = 0;
         for (const auto& w : r["window_outcomes"].asArray())
             if (w["route"].asString() == "provider") {
-                QCOMPARE(text(w["status"]), QString("complete"));
-                QCOMPARE(text(w["class"]), QString("accepted"));
+                QCOMPARE(strOf(w["status"]), QString("complete"));
+                QCOMPARE(strOf(w["class"]), QString("accepted"));
                 ++accepted;
             }
         QCOMPARE(accepted, 2);
@@ -376,8 +376,8 @@ void TestFscRecords::resultFields() {
     QCOMPARE(run(ringMock(ring(), capped, "window_ok", oneKey(), "0.000001")), 3);
     QCOMPARE(sends(), std::int64_t(0));
     const Json r = readJson(capped + "/result.json");
-    QCOMPARE(text(r["generation"]["status"]), QString("failed"));
-    QCOMPARE(text(r["generation"]["error"]), QString("real.song_cap"));
+    QCOMPARE(strOf(r["generation"]["status"]), QString("failed"));
+    QCOMPARE(strOf(r["generation"]["error"]), QString("real.song_cap"));
     QVERIFY(r["final"]["revision"].type() == Json::Type::Null);
 }
 
@@ -390,10 +390,10 @@ void TestFscRecords::keptSong() {
             const QString out = fresh("kept");
             QCOMPARE(run(localMock(out, variant, "window_ok", twoKeys()) + QStringList{"--songs-root", root}), 0);
             const Json r = readJson(out + "/result.json");
-            const QString folder = text(r["final"]["songs_folder"]);
+            const QString folder = strOf(r["final"]["songs_folder"]);
             QVERIFY(!QDir::isAbsolutePath(folder));
             folders << folder;
-            checkKeptSong(root + "/" + text(r["final"]["song_file"]), root + "/" + folder, r);
+            checkKeptSong(root + "/" + strOf(r["final"]["song_file"]), root + "/" + folder, r);
             const QString stem = root + "/" + folder + "/" + variant + "/fullsong_s0";
             for (const char* ext : {".mid", ".mgproj", ".mgl", ".records.json"}) QVERIFY2(QFileInfo::exists(stem + ext), ext);
             QCOMPARE(readBytes(stem + ".records.json"), readBytes(out + "/records/manifest.json"));
@@ -405,7 +405,7 @@ void TestFscRecords::keptSong() {
     const QString noneRoot = fresh("none-songs");
     run(localMock(none, "plan_only", "window_repair", oneKey()) + QStringList{"--repairs", "0", "--songs-root", noneRoot});
     const Json r = readJson(none + "/result.json");
-    QCOMPARE(text(r["generation"]["status"]), QString("failed"));
+    QCOMPARE(strOf(r["generation"]["status"]), QString("failed"));
     QVERIFY(!r["final"]["song_kept"].asBool());
     QVERIFY(!QFileInfo::exists(noneRoot));
     QVERIFY(!QFileInfo::exists(none + "/records/song.mid"));
@@ -418,7 +418,7 @@ void TestFscRecords::keptSong() {
     QCOMPARE(run(localMock(out, "plan_only", "window_ok", oneKey()) + QStringList{"--songs-root", blocked}), 3);
     const Json b = readJson(out + "/result.json");
     QVERIFY(!b["final"]["song_kept"].asBool());
-    QCOMPARE(text(b["generation"]["error"]), QString("real.song_not_kept"));
+    QCOMPARE(strOf(b["generation"]["error"]), QString("real.song_not_kept"));
     QCOMPARE(readBytes(blocked), QByteArray("not a folder"));
 }
 
@@ -433,9 +433,9 @@ void TestFscRecords::qualifyMock() {
         QCOMPARE(sends(), std::int64_t(3));  // two requests per window, the first one replayed
         QVERIFY(noTransport());
         const Json r = readJson(out + "/result.json");
-        QCOMPARE(text(r["generation"]["status"]), QString("completed"));
+        QCOMPARE(strOf(r["generation"]["status"]), QString("completed"));
         QCOMPARE(r["generation"]["replayed"].asInt(), std::int64_t(1));
-        checkKeptSong(midOf(out, r), songsRoot(out) + "/" + text(r["final"]["songs_folder"]), r);
+        checkKeptSong(midOf(out, r), songsRoot(out) + "/" + strOf(r["final"]["songs_folder"]), r);
         checkRecords(out, r);
     }
 }
@@ -470,9 +470,9 @@ void TestFscRecords::qualifyLocal() {
             if (l["event"].asString() == "dispatch") ++perKey[l["key"].asString()];
         for (const auto& [k, n] : perKey) QVERIFY2(n == 1, k.c_str());
         QVERIFY(static_cast<int>(perKey.size()) >= dispatched);
-        QCOMPARE(text(r["provider"]), QString("local"));
-        if (r["final"]["song_kept"].asBool()) checkKeptSong(midOf(out, r), songsRoot(out) + "/" + text(r["final"]["songs_folder"]), r);
-        else QCOMPARE(text(r["generation"]["status"]), QString("failed"));
+        QCOMPARE(strOf(r["provider"]), QString("local"));
+        if (r["final"]["song_kept"].asBool()) checkKeptSong(midOf(out, r), songsRoot(out) + "/" + strOf(r["final"]["songs_folder"]), r);
+        else QCOMPARE(strOf(r["generation"]["status"]), QString("failed"));
     }
 }
 
@@ -488,15 +488,15 @@ void TestFscRecords::toolLog() {
     std::map<std::string, std::int64_t> perWindow;
     for (std::size_t i = 0; i < rows.size(); ++i) {
         const Json& row = rows[i];
-        QCOMPARE(text(row["kind"]), QString("tool_result"));
+        QCOMPARE(strOf(row["kind"]), QString("tool_result"));
         QCOMPARE(row["order"].asInt(), static_cast<std::int64_t>(i) + 1);
-        QCOMPARE(text(row["cell"]), text(r["cell_id"]));
+        QCOMPARE(strOf(row["cell"]), strOf(r["cell_id"]));
         QCOMPARE(row["attempt"].asInt(), std::int64_t(0));
-        QCOMPARE(sha(QByteArray::fromStdString(row["args"].dump())), text(row["args_sha256"]));
+        QCOMPARE(sha(QByteArray::fromStdString(row["args"].asString())), strOf(row["args_sha256"]));
         if (row["outcome"].asString() == "delivered") {
             const std::string kept = row["output_kept"].asString();
             QVERIFY(kept.size() <= 4096);
-            if (row["output_bytes"].asInt() <= 4096) QCOMPARE(sha(QByteArray::fromStdString(kept)), text(row["output_sha256"]));
+            if (row["output_bytes"].asInt() <= 4096) QCOMPARE(sha(QByteArray::fromStdString(kept)), strOf(row["output_sha256"]));
         } else {
             QVERIFY(!row["refusal_code"].asString().empty());
         }
@@ -541,7 +541,7 @@ void TestFscRecords::lineage() {
             } else {
                 QCOMPARE(origin, std::string("native_autonomous"));
             }
-            QCOMPARE(text(n["run_label"]), QString("mock"));
+            QCOMPARE(strOf(n["run_label"]), QString("mock"));
         }
         std::int64_t added = 0;
         for (const auto& w : r["window_outcomes"].asArray())
@@ -602,7 +602,7 @@ void TestFscRecords::usageRows() {
 void TestFscRecords::pause() {
     const QString whole = fresh("pause-whole");
     QCOMPARE(run(localMock(whole, "plan_only", "window_ok", twoKeys())), 0);
-    const QString wholeHash = text(readJson(whole + "/result.json")["final"]["score_hash"]);
+    const QString wholeHash = strOf(readJson(whole + "/result.json")["final"]["score_hash"]);
     const QString cp = fresh("pause.jsonl"), marker = fresh("pause-marker");
     auto args = [&](const QString& out) { return localMock(out, "plan_only", "window_ok", twoKeys()) + QStringList{"--checkpoint", cp, "--pause-file", marker}; };
 
@@ -612,9 +612,9 @@ void TestFscRecords::pause() {
     QCOMPARE(run(args(out1)), 3);
     QCOMPARE(sends(), std::int64_t(0));
     Json r = readJson(out1 + "/result.json");
-    QCOMPARE(text(r["generation"]["error"]), QString("real.paused"));
+    QCOMPARE(strOf(r["generation"]["error"]), QString("real.paused"));
     QVERIFY(r["pause"]["paused"].asBool());
-    QCOMPARE(text(r["pause"]["restart_window"]), key(0));
+    QCOMPARE(strOf(r["pause"]["restart_window"]), key(0));
     QCOMPARE(r["pause"]["windows_done"].asInt(), std::int64_t(0));
     QCOMPARE(countEvents(cp, "dispatch"), 0);
     QVERIFY(QFile::remove(marker));
@@ -628,8 +628,8 @@ void TestFscRecords::pause() {
         QCOMPARE(run(args(out2)), 3);
         QCOMPARE(sends(), std::int64_t(1));
         r = readJson(out2 + "/result.json");
-        QCOMPARE(text(r["generation"]["status"]), QString("partial"));
-        QCOMPARE(text(r["pause"]["restart_window"]), key(1));
+        QCOMPARE(strOf(r["generation"]["status"]), QString("partial"));
+        QCOMPARE(strOf(r["pause"]["restart_window"]), key(1));
         QCOMPARE(r["pause"]["windows_done"].asInt(), std::int64_t(1));
         QCOMPARE(countEvents(cp, "paused"), 2);  // one per paused run
         QCOMPARE(countEvents(cp, "answer"), 1);
@@ -643,7 +643,7 @@ void TestFscRecords::pause() {
     QCOMPARE(sends(), std::int64_t(1));
     r = readJson(out3 + "/result.json");
     QVERIFY(!r["pause"]["paused"].asBool());
-    QCOMPARE(text(r["final"]["score_hash"]), wholeHash);
+    QCOMPARE(strOf(r["final"]["score_hash"]), wholeHash);
 
     // An uncertain request stays uncertain through a pause.
     const QString cp2 = fresh("pause-unc.jsonl");
@@ -687,21 +687,21 @@ void TestFscRecords::summary() {
     Json s = readJson(file);
     QCOMPARE(s["cells"].asArray().size(), std::size_t(3));
     QCOMPARE(s["unrun"].asInt(), std::int64_t(1));
-    QCOMPARE(text(s["cells"].asArray()[2]["status"]), QString("unrun"));
+    QCOMPARE(strOf(s["cells"].asArray()[2]["status"]), QString("unrun"));
     QCOMPARE(s["routes"]["local"]["planned"].asInt(), std::int64_t(3));
     QCOMPARE(s["routes"]["local"]["qualified"].asInt(), std::int64_t(2));
     QCOMPARE(s["routes"]["local"]["completion_rate"].asDouble(), 2.0 / 3.0);
 
     // One changed byte in the kept song of cell b.
     const Json before = readJson(b + "/result.json");
-    const QString mid = root + "/" + text(before["final"]["song_file"]);
+    const QString mid = root + "/" + strOf(before["final"]["song_file"]);
     QByteArray bytes = readBytes(mid);
     QVERIFY(!bytes.isEmpty());
     bytes.back() = static_cast<char>(bytes.back() ^ 1);
     QVERIFY(writeBytes(mid, bytes));
     QCOMPARE(run(args, "fullsong-summary"), 5);
     s = readJson(file);
-    QCOMPARE(text(s["cells"].asArray()[1]["check"]), QString("sha256_mismatch"));
+    QCOMPARE(strOf(s["cells"].asArray()[1]["check"]), QString("sha256_mismatch"));
     QCOMPARE(s["routes"]["local"]["qualified"].asInt(), std::int64_t(1));
 
     // The songs folder is lost: the saved answers rebuild the same song with nothing sent.
@@ -709,8 +709,8 @@ void TestFscRecords::summary() {
     QCOMPARE(run(runB), 0);
     QCOMPARE(sends(), std::int64_t(0));
     const Json again = readJson(b + "/result.json");
-    QCOMPARE(text(again["final"]["song_sha256"]), text(before["final"]["song_sha256"]));
-    QCOMPARE(sha(readBytes(root + "/" + text(again["final"]["song_file"]))), text(before["final"]["song_sha256"]));
+    QCOMPARE(strOf(again["final"]["song_sha256"]), strOf(before["final"]["song_sha256"]));
+    QCOMPARE(sha(readBytes(root + "/" + strOf(again["final"]["song_file"]))), strOf(before["final"]["song_sha256"]));
 
     // A bad list writes nothing.
     const QString bad = fresh("bad.tsv"), unwritten = fresh("unwritten.json");

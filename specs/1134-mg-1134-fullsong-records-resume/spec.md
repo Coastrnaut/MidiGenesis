@@ -225,8 +225,9 @@ runs): every exported note has exactly one current record; the planted unattribu
    `model_direct` with the request id of the accepted answer, and every note of the other windows is `native_autonomous`.
 2. **Given** a window answer that repeats a note a tool returned earlier in the same attempt, **When** the records are
    written, **Then** that note is `model_selected_tool` and names the tool result's id.
-3. **Given** two identical notes in one song, **When** the records are written, **Then** they have multiplicity index 0
-   and 1.
+3. **Given** two identical notes in one song, **When** the records are written, **Then** each has its own record: the
+   exporter moves them apart (transforms `smf_overlap_trim` and `smf_overlap_shift`), and any records that still describe
+   the same exported note are numbered 0, 1, ... by `multiplicity_index`.
 4. **Given** a note whose end the exporter moved to make room for the next one, **When** the records are written, **Then**
    its record carries the exported end and the transform `smf_overlap_trim`.
 5. **Given** a final note that no merged answer or engine window explains, **When** the records are written, **Then** its
