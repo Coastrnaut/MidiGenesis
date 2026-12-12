@@ -57,7 +57,7 @@ bibliography, registers, ledger: 7.89 MB), and the registered experiment folder 
 ## Batches for main
 
 1. **Batch 1, research-review-audit top level** (prepared, local branch `research/clean-research-b1` from
-   `6ffe60140`): 94 files, 1.21 MB, deleted. 122 mentions were re-pointed to `research/paper:<path>` in 17 research
+   `6ffe60140`): 94 files, 1.21 MB, deleted. 137 mentions were re-pointed to `research/paper:<path>` in 24 research
    docs. The other 58 eligible top-level files stayed on main: 32 have readers research may not edit (engineering
    backlog and plans, gated specs, live ledger fields), 16 are named by literature evidence files or the manuscript,
    and 10 are named by record files (rules, protocols, readiness, disclosure). The 49 top-level files kept by rule

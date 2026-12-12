@@ -16,4 +16,8 @@ local branch `research/clean-research-b1`. The ledger is not edited here; the le
 
 ## Batch 1 check (T010)
 
-See the residual scan result below.
+Branch `research/clean-research-b1`, commit `d06275ad1` on `6ffe60140` (local, not pushed): 94 deletions under
+`docs/lab/research-review-audit/` (top level), 1.21 MB; 137 mentions re-pointed in 24 research docs. Residual scan
+on the branch: 0 Markdown links and 0 plain mentions of a deleted path left, outside the ledger's `split.src`
+locators and the MG-1099, RP-189 and RP-237 path inventories. The 5 commits main gained since (`a09800579`) touch
+none of these files and add no mention of them.

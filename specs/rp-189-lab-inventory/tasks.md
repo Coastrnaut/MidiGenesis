@@ -32,12 +32,12 @@
 - [X] T007 [US3] Create worktree .claude/worktrees/clb1 on new local branch research/clean-research-b1 from origin/main
 - [X] T008 [US3] Select eligible top-level files of docs/lab/research-review-audit/ (main_action delete-from-main, no code reader, no reader outside the editable set, not a record), at most 200
 - [X] T009 [US3] Delete them with `git rm` and re-point every mention in the editable readers to `research/paper:<path>`; commit locally with the area name, file count and MB
-- [ ] T010 [US3] Scan the batch branch for any remaining plain mention or Markdown link to a deleted path; record the result in specs/rp-189-lab-inventory/status.md
+- [X] T010 [US3] Scan the batch branch for any remaining plain mention or Markdown link to a deleted path; record the result in specs/rp-189-lab-inventory/status.md
 
 ## Phase 6: Polish
 
 - [X] T011 Write specs/rp-189-lab-inventory/status.md with a proposed status and reason for each of the eight items
-- [ ] T012 Commit research/clean-b; do not push either branch
+- [X] T012 Commit research/clean-b; do not push either branch
 
 ## Dependencies
 
