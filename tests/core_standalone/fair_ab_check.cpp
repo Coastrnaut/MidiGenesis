@@ -1,7 +1,7 @@
 // Qt-free MG-1384 fair A/B pair check (memory store, offline only): the two stored job records hold the same seed as
 // the request, the same track, bars and starting version; the same request in a fresh song gives the same notes for
 // both sides; a pair with another seed, another track or a candidate without a job record is called not fair with the
-// reason; refused requests store nothing; the branch head never changes.
+// reason, and so is every pair of methods that does not differ in exactly one setting; refused requests store nothing; the branch head never changes.
 #include "mg_test_main.h"
 #include <cstdio>
 #include <optional>
@@ -112,7 +112,7 @@ std::string seedLocked() {
     FA_CHECK(a.text("A") == "A: seed 7, track Lead, bars 5-8, plain generation");
     FA_CHECK(b.text("B") == "B: seed 7, track Lead, bars 5-8, fits the other tracks");
     const auto v = judgeFairness(a, b);
-    FA_CHECK(v.fair && v.text() == "Fair pair: same seed, track, bars and starting version.");
+    FA_CHECK(v.fair && v.text() == "Fair pair: same seed, track, bars and starting version, and one setting differs.");
     FA_CHECK(w.head() == before);
     // Only the chosen track in the chosen bars may differ from the song.
     const Composition song = w.song->snapshot("main").value().envelope.score;
@@ -154,7 +154,7 @@ std::string unfair() {
     FA_CHECK(one.ok() && two.ok() && bass.ok());
     const auto v = judgeFairness(w.origin(one.value().a), w.origin(two.value().b));
     FA_CHECK(!v.fair && v.text() == "Not a fair pair: the seeds differ.");
-    const auto t = judgeFairness(w.origin(one.value().a), w.origin(bass.value().a));
+    const auto t = judgeFairness(w.origin(one.value().a), w.origin(bass.value().b));
     FA_CHECK(!t.fair && t.text() == "Not a fair pair: the tracks differ.");
     // A candidate that no job made has no recorded seed.
     auto sid = mgtest::createModeSession(*w.sessions, SessionMode::Guided, "main");
@@ -165,6 +165,60 @@ std::string unfair() {
     FA_CHECK(!none.recorded && none.text("B") == "B: no seed recorded");
     const auto n = judgeFairness(w.origin(one.value().a), none);
     FA_CHECK(!n.fair && n.text() == "Not a fair pair: no seed is recorded for B.");
+    return {};
+}
+
+// Every combination of two methods, and one case for each recorded fact that differs.
+std::string combinations() {
+    using M = SideMethod;
+    auto side = [](M made, const char* words) {
+        CandidateOrigin o;
+        o.recorded = o.wholeSong = true;
+        o.seed = 7;
+        o.tracks = {"Lead"};
+        o.baseRevision = "rev";
+        o.made = made;
+        o.method = words;
+        return o;
+    };
+    const auto plain = side(M::Plain, "plain generation"), fits = side(M::FitsTracks, "fits the other tracks"),
+               motif = side(M::FitsTracksMotif, "fits the other tracks and repeats the song's motif"), other = side(M::Other, "model x");
+    FA_CHECK(judgeFairness(plain, fits).fair && judgeFairness(fits, plain).fair);
+    FA_CHECK(judgeFairness(fits, motif).fair && judgeFairness(motif, fits).fair);
+    const std::string same = "Not a fair pair: both sides were made the same way.";
+    FA_CHECK(judgeFairness(plain, plain).text() == same && judgeFairness(fits, fits).text() == same && judgeFairness(motif, motif).text() == same);
+    const std::string two = "Not a fair pair: two settings differ (fitting the other tracks and repeating the motif).";
+    FA_CHECK(judgeFairness(plain, motif).text() == two && judgeFairness(motif, plain).text() == two);
+    for (const auto& known : {plain, fits, motif}) {
+        FA_CHECK(judgeFairness(other, known).text() == "Not a fair pair: A was made in another way (model x).");
+        FA_CHECK(judgeFairness(known, other).text() == "Not a fair pair: B was made in another way (model x).");
+    }
+    FA_CHECK(judgeFairness(other, other).text() == "Not a fair pair: A was made in another way (model x), B was made in another way (model x).");
+    auto wrong = [&](auto change) {
+        auto b = fits;
+        change(b);
+        return judgeFairness(plain, b).text();
+    };
+    FA_CHECK(wrong([](CandidateOrigin& o) { o.seed = 8; }) == "Not a fair pair: the seeds differ.");
+    FA_CHECK(wrong([](CandidateOrigin& o) { o.tracks = {"Bass"}; }) == "Not a fair pair: the tracks differ.");
+    FA_CHECK(wrong([](CandidateOrigin& o) { o.wholeSong = false, o.fromBar = 1, o.toBar = 4; }) == "Not a fair pair: the bars differ.");
+    FA_CHECK(wrong([](CandidateOrigin& o) { o.baseRevision = "new"; }) == "Not a fair pair: the starting versions differ.");
+    FA_CHECK(wrong([](CandidateOrigin& o) { o.recorded = false; }) == "Not a fair pair: no seed is recorded for B.");
+    return {};
+}
+
+// The motif setting is compared with "fits the other tracks"; the plain version is kept and is not a side.
+std::string motifOnly() {
+    World w;
+    const std::string head = w.head();
+    auto p = w.make(FairPairRequest{w.track("Lead"), 5, 8, 7, FairSetting::FitsTracksMotif});
+    if (!p.ok()) return p.error().code + ": " + p.error().message;
+    const auto a = w.origin(p.value().a), b = w.origin(p.value().b), plain = w.origin(p.value().plain);
+    FA_CHECK(a.made == SideMethod::FitsTracks && b.made == SideMethod::FitsTracksMotif && plain.made == SideMethod::Plain);
+    FA_CHECK(a.seed == 7 && b.seed == 7 && judgeFairness(a, b).fair && !judgeFairness(plain, b).fair);
+    FA_CHECK(w.head() == head);
+    auto q = w.make(FairPairRequest{w.track("Lead"), 5, 8, 7, FairSetting::FitsTracks});
+    FA_CHECK(q.ok() && q.value().plain.empty() && w.notes(q.value().b) == w.notes(p.value().a));
     return {};
 }
 
@@ -181,6 +235,16 @@ std::string refusals() {
     auto seed = w.make(FairPairRequest{w.track("Lead"), 5, 8, 1ull << 60, FairSetting::FitsTracks});
     FA_CHECK(!seed.ok() && seed.error().code == "ctx.seed");
     FA_CHECK(w.events() == events && w.head() == head);
+    // Two tracks with one name: the records could not tell them apart.
+    auto person = DocumentBridge::attach(*w.song).take();
+    Composition twice = w.song->snapshot("main").value().envelope.score;
+    for (auto& t : twice.tracks)
+        if (t.name == "Keys") t.name = "Lead";
+    FA_CHECK(person.edit(twice, "same name").ok());
+    const std::size_t after = w.events();
+    auto name = w.make(FairPairRequest{w.track("Lead"), 5, 8, 1, FairSetting::FitsTracks});
+    FA_CHECK(!name.ok() && name.error().code == "fair_ab.track_name" && name.error().message.find("'Lead'") != std::string::npos);
+    FA_CHECK(w.events() == after);
     return {};
 }
 
@@ -191,7 +255,8 @@ MG_TEST_MAIN(fair_ab_check) {
         const char* name;
         std::string (*run)();
     };
-    static const Case cases[] = {{"seed locked", seedLocked}, {"whole song", wholeSong}, {"not fair", unfair}, {"refusals", refusals}};
+    static const Case cases[] = {{"seed locked", seedLocked}, {"whole song", wholeSong}, {"not fair", unfair},
+                                 {"combinations", combinations}, {"motif only", motifOnly}, {"refusals", refusals}};
     int failed = 0;
     for (const auto& c : cases) {
         std::string err;

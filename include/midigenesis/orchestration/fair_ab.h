@@ -1,8 +1,8 @@
 #pragma once
 // Fair A/B pair (MG-1384). Contract: specs/1384-mg-1384-a-b-player-musician-interact-part-3/contracts/fair-ab.md.
-// The person asks for two candidates that differ in one setting only. Side A is the plain offline regeneration of one
-// track (MG-594 action), side B the same track, bars, starting version and seed with the chosen setting (a second
-// MG-457 variant job on the same task). Both seeds are read back from the stored job records, never from the request,
+// The person asks for two candidates that differ in one setting only, made on one track, the same bars, starting version
+// and seed. "Fits the other tracks" is compared with the plain offline regeneration (MG-594 action); "repeats the motif"
+// needs the fitting as well, so it is compared with "fits the other tracks" (MG-457 variant jobs on the same task). Both seeds are read back from the stored job records, never from the request,
 // so "fair" is a statement about what was recorded. Offline only; the branch is never written. Part of mg_core: no Qt,
 // no network.
 #include <cstdint>
@@ -35,9 +35,13 @@ struct FairPairRequest {
 struct FairPair {
     ws::TaskId task;
     std::string a, b;        // MG-363 candidate record hashes
+    std::string plain;       // FitsTracksMotif: the plain candidate made on the way, kept as an ordinary one; else empty
     std::uint64_t seed = 0;  // recorded, equal for both
     bool sameNotes = false;  // the setting changed nothing
 };
+
+// The way a side was made; Other = a model or a label that isn't one of ours.
+enum class SideMethod { Other, Plain, FitsTracks, FitsTracksMotif };
 
 // How one stored candidate was made, as far as its records say.
 struct CandidateOrigin {
@@ -47,7 +51,8 @@ struct CandidateOrigin {
     bool wholeSong = false;
     int fromBar = 0, toBar = 0;
     std::string baseRevision;
-    std::string method;  // "plain generation", a setting in words, or the recorded model label
+    SideMethod made = SideMethod::Other;
+    std::string method;  // in words: "plain generation", a setting in words, or the recorded model label
     // "A: seed 7, track Lead, whole song, plain generation" | "B: no seed recorded"
     std::string text(std::string_view side) const;
 };
@@ -58,8 +63,8 @@ struct FairVerdict {
     std::string text() const;  // "Fair pair: ..." | "Not a fair pair: the seeds differ."
 };
 
-// Makes the pair on the head of `branch` as the person. Errors: fair_ab.track (no such track), fair_ab.bars (outside
-// the song), fair_ab.side_a, fair_ab.side_b (that side could not be made; the reason follows; a stored side A stays an
+// Makes the pair on the head of `branch` as the person. Errors: fair_ab.track (no such track), fair_ab.track_name (two
+// tracks have that name; the records name tracks by name), fair_ab.bars (outside the song), fair_ab.side_a, fair_ab.side_b (that side could not be made; the reason follows; a stored side A stays an
 // ordinary candidate), ctx.*, orch.variant.*, ws.*.
 Result<FairPair> makeFairPair(ws::WorkspaceService& song, SessionService& sessions, std::string_view branch, const FairPairRequest& request,
                               const TaskActor& actor, ws::IdGenerator& ids = ws::processIdGenerator(), VariantJobService::Clock clock = {});
@@ -67,7 +72,8 @@ Result<FairPair> makeFairPair(ws::WorkspaceService& song, SessionService& sessio
 // Reads the records of a stored candidate. A candidate that no variant job made gives recorded = false, not an error.
 Result<CandidateOrigin> candidateOrigin(ws::WorkspaceService& song, SessionService& sessions, std::string_view recordHash);
 
-// Fair only when seed, tracks, bars and starting version of both are recorded and equal.
+// Fair only when seed, tracks, bars and starting version of both are recorded and equal and the methods differ in
+// exactly one setting: plain and FitsTracks, or FitsTracks and FitsTracksMotif, in either order.
 FairVerdict judgeFairness(const CandidateOrigin& a, const CandidateOrigin& b);
 
 }  // namespace mg::orch

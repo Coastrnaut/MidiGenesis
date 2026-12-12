@@ -702,7 +702,7 @@ private slots:
         QCOMPARE(lines.size(), 3);
         QCOMPARE(lines[0], QString("A: seed 7, track Lead, bars 3-6, plain generation"));
         QCOMPARE(lines[1], QString("B: seed 7, track Lead, bars 3-6, fits the other tracks"));
-        QCOMPARE(lines[2], QString("Fair pair: same seed, track, bars and starting version."));
+        QCOMPARE(lines[2], QString("Fair pair: same seed, track, bars and starting version, and one setting differs."));
         QVERIFY(dock.abController()->loaded() && !dock.sideA().isEmpty() && dock.sideA() != dock.currentCandidate());
         QCOMPARE(s.snapshot("main").value().revision.id.str(), head);
         // Against the base version the claim is withdrawn.
@@ -759,6 +759,13 @@ private slots:
         QCOMPARE(dock.sideLabelText(), "A = candidate " + h3.left(16) + ", B = candidate " + h2.left(16));
         QVERIFY(dock.abController()->loaded());
         QVERIFY(!dock.setSideA(h2));  // side B itself
+        // Unsaved edits that can't be stored: no pair is made and the loaded one stays.
+        const QString loadedB = dock.currentCandidate();
+        dock.setBeforeWrite([] { return QString("Your latest edits could not be saved yet."); });
+        make->click();
+        QCOMPARE(panel->statusText(), QString("Your latest edits could not be saved yet. No pair was made."));
+        QCOMPARE(dock.currentCandidate(), loadedB);
+        dock.setBeforeWrite({});
         QVERIFY(dock.setSideA(QString()));
         QCOMPARE(dock.sideLabelText(), "A = base version, B = candidate " + h2.left(16));
         QVERIFY(dock.openCandidate(h3));

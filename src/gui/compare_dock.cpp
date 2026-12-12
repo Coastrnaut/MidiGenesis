@@ -329,6 +329,7 @@ bool CompareDock::makeFairPair() {
     return loaded;
 }
 
+    if (!pair->plain.empty()) text += tr(" A plain version was needed on the way; it is kept as an ordinary candidate.");
 void CompareDock::updateAcceptState() {
     ws::WorkspaceService* song = workspace_ ? workspace_() : nullptr;
     QString why;

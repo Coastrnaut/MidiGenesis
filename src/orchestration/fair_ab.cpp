@@ -15,12 +15,19 @@ constexpr const char* kPlainWords = "plain generation";
 // The model label of side B's job names the setting, so the stored record says how the candidate was made.
 std::string settingLabel(FairSetting s) { return "native, " + std::string(fairSettingWords(s)); }
 
-std::string methodWords(const VariantJobSpec& spec) {
-    if (spec.providerBacked()) return "model " + spec.model;
-    if (spec.model == kNativeVariantEngine) return kPlainWords;
+void readMethod(const VariantJobSpec& spec, CandidateOrigin& out) {
+    out.made = SideMethod::Other;
+    out.method = spec.providerBacked() ? "model " + spec.model : spec.model;
+    if (spec.providerBacked()) return;
+    if (spec.model == kNativeVariantEngine) {
+        out.made = SideMethod::Plain;
+        out.method = kPlainWords;
+    }
     for (FairSetting s : {FairSetting::FitsTracks, FairSetting::FitsTracksMotif})
-        if (spec.model == settingLabel(s)) return std::string(fairSettingWords(s));
-    return spec.model;
+        if (spec.model == settingLabel(s)) {
+            out.made = s == FairSetting::FitsTracks ? SideMethod::FitsTracks : SideMethod::FitsTracksMotif;
+            out.method = std::string(fairSettingWords(s));
+        }
 }
 
 std::string barsWords(const CandidateOrigin& o) {
@@ -63,7 +70,7 @@ std::string CandidateOrigin::text(std::string_view side) const {
 }
 
 std::string FairVerdict::text() const {
-    if (fair) return "Fair pair: same seed, track, bars and starting version.";
+    if (fair) return "Fair pair: same seed, track, bars and starting version, and one setting differs.";
     std::string t = "Not a fair pair: ";
     for (std::size_t i = 0; i < differences.size(); ++i) t += (i ? ", " : "") + differences[i];
     return t + ".";
@@ -78,6 +85,13 @@ FairVerdict judgeFairness(const CandidateOrigin& a, const CandidateOrigin& b) {
         if (a.tracks != b.tracks) v.differences.push_back("the tracks differ");
         if (a.wholeSong != b.wholeSong || (!a.wholeSong && (a.fromBar != b.fromBar || a.toBar != b.toBar))) v.differences.push_back("the bars differ");
         if (a.baseRevision != b.baseRevision) v.differences.push_back("the starting versions differ");
+        if (a.made == SideMethod::Other) v.differences.push_back("A was made in another way (" + a.method + ")");
+        if (b.made == SideMethod::Other) v.differences.push_back("B was made in another way (" + b.method + ")");
+        if (a.made != SideMethod::Other && b.made != SideMethod::Other) {
+            if (a.made == b.made) v.differences.push_back("both sides were made the same way");
+            else if (a.made != SideMethod::FitsTracks && b.made != SideMethod::FitsTracks)
+                v.differences.push_back("two settings differ (fitting the other tracks and repeating the motif)");
+        }
     }
     v.fair = v.differences.empty();
     return v;
@@ -102,7 +116,7 @@ Result<CandidateOrigin> candidateOrigin(ws::WorkspaceService& song, SessionServi
             out.recorded = true;
             out.seed = row.result->seed;
             out.tracks = job.spec.tracks;
-            out.method = methodWords(job.spec);
+            readMethod(job.spec, out);
             const auto* t = session.value().task(task);
             out.wholeSong = !t || t->region.song;
             if (!out.wholeSong) {
@@ -121,12 +135,14 @@ Result<FairPair> makeFairPair(ws::WorkspaceService& song, SessionService& sessio
     const Composition& score = head.value().envelope.score;
     const auto track = std::find_if(score.tracks.begin(), score.tracks.end(), [&](const Track& t) { return t.id == request.track; });
     if (track == score.tracks.end()) return Error{"fair_ab.track", "choose a track of the song"};
+    if (std::count_if(score.tracks.begin(), score.tracks.end(), [&](const Track& t) { return t.name == track->name; }) > 1)
+        return Error{"fair_ab.track_name", "more than one track is called '" + track->name + "'; give this track a name of its own first"};
     const bool whole = request.fromBar == 0 && request.toBar == 0;
     const int lastBar = std::max(1, score.totalBars());
     if (!whole && (request.fromBar < 1 || request.toBar < request.fromBar || request.toBar > lastBar))
         return Error{"fair_ab.bars", "choose bars from 1 to " + std::to_string(lastBar) + ", the first not after the last"};
 
-    // Side A: the plain offline regeneration.
+    // The plain offline regeneration. It also sets up the task, so every side starts from the same version, track and bars.
     ContextActionRequest plain;
     plain.action = ContextActionKind::Regenerate;
     plain.target = whole ? ContextTargetKind::Track : ContextTargetKind::Section;
@@ -148,35 +164,47 @@ Result<FairPair> makeFairPair(ws::WorkspaceService& song, SessionService& sessio
         return Error{"fair_ab.side_a", "the plain version could not be made (" + made.value().code + ")"};
     FairPair pair;
     pair.task = made.value().task;
-    pair.a = made.value().candidates.front();
+    const std::string plainHash = made.value().candidates.front();
 
-    // Side B: the same task, so the same starting version, bars and track, with the same seed and the one setting.
+    // The sides with a setting: jobs on the same task with the same seed.
     VariantJobService jobs(song, sessions, ids, clock);
-    VariantJobSpec spec;
-    spec.task = pair.task;
-    spec.count = 1;
-    spec.baseSeed = request.seed;
-    spec.tracks = {track->name};
-    spec.model = settingLabel(request.setting);
-    const std::string keptA = "; side A is kept as an ordinary candidate";
-    auto job = jobs.request(spec, actor);
-    if (!job.ok()) return Error{"fair_ab.side_b", "the version with the setting could not be made: " + job.error().message + keptA};
-    NativeVariantOptions options;
-    options.contextAware = true;
-    options.motif = request.setting == FairSetting::FitsTracksMotif;
-    auto ran = jobs.run(job.value().id, nativeVariantGenerator(options), actor);
-    if (!ran.ok()) return Error{"fair_ab.side_b", "the version with the setting could not be made: " + ran.error().message + keptA};
-    const auto& row = ran.value().rows.front();
-    if (!row.result || row.result->outcome != VariantOutcome::Stored)
-        return Error{"fair_ab.side_b", "the version with the setting could not be made (" + (row.result ? row.result->code : std::string("not run")) +
-                                           ")" + keptA};
-    pair.b = row.result->candidate;
+    auto withSetting = [&](FairSetting setting) -> Result<std::string> {
+        VariantJobSpec spec;
+        spec.task = pair.task;
+        spec.count = 1;
+        spec.baseSeed = request.seed;
+        spec.tracks = {track->name};
+        spec.model = settingLabel(setting);
+        auto job = jobs.request(spec, actor);
+        if (!job.ok()) return job.error();
+        NativeVariantOptions options;
+        options.contextAware = true;
+        options.motif = setting == FairSetting::FitsTracksMotif;
+        auto ran = jobs.run(job.value().id, nativeVariantGenerator(options), actor);
+        if (!ran.ok()) return ran.error();
+        const auto& row = ran.value().rows.front();
+        if (!row.result || row.result->outcome != VariantOutcome::Stored)
+            return Error{row.result ? row.result->code : std::string("not run"), "it was not stored (" + (row.result ? row.result->code : std::string("not run")) + ")"};
+        return row.result->candidate;
+    };
+    std::string kept = "; side A is kept as an ordinary candidate";
+    pair.a = plainHash;
+    if (request.setting == FairSetting::FitsTracksMotif) {
+        pair.plain = plainHash;
+        kept = "; the candidates made so far are kept as ordinary ones";
+        auto a = withSetting(FairSetting::FitsTracks);
+        if (!a.ok()) return Error{"fair_ab.side_a", "the version without the motif could not be made: " + a.error().message + kept};
+        pair.a = a.value();
+    }
+    auto sideB = withSetting(request.setting);
+    if (!sideB.ok()) return Error{"fair_ab.side_b", "the version with the setting could not be made: " + sideB.error().message + kept};
+    pair.b = sideB.value();
 
     // The claim is read back from the records.
     auto a = candidateOrigin(song, sessions, pair.a), b = candidateOrigin(song, sessions, pair.b);
     if (!a.ok()) return a.error();
     if (!b.ok()) return b.error();
-    if (const auto verdict = judgeFairness(a.value(), b.value()); !verdict.fair) return Error{"fair_ab.side_b", verdict.text() + keptA};
+    if (const auto verdict = judgeFairness(a.value(), b.value()); !verdict.fair) return Error{"fair_ab.side_b", verdict.text() + kept};
     pair.seed = a.value().seed;
     auto ca = loadCandidate(song, pair.a), cb = loadCandidate(song, pair.b);
     if (!ca.ok()) return ca.error();

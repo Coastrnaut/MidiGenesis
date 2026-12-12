@@ -59,7 +59,7 @@ FairPairPanel::FairPairPanel(QWidget* parent) : QWidget(parent) {
     setting_ = new QComboBox(this);
     setting_->setObjectName("fairPairSetting");
     setting_->addItem(tr("Fits the other tracks"), int(orch::FairSetting::FitsTracks));
-    setting_->addItem(tr("Fits the other tracks and repeats the song's motif"), int(orch::FairSetting::FitsTracksMotif));
+    setting_->addItem(tr("Repeats the song's motif (both sides fit the other tracks)"), int(orch::FairSetting::FitsTracksMotif));
     setting_->setAccessibleName(tr("What side B does differently"));
     setting_->setAccessibleDescription(tr("Side A is made without it; everything else is the same"));
     form->addRow(tr("What side B does differently"), setting_);
