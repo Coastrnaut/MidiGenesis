@@ -8,7 +8,7 @@
 | AC-2 | final verdict and checksum preservation | MG-867 | retired-checks.md table (verdict, exit, output sha256, script blob); parity record r6-291.json |
 | AC-2 | tooling guard | MG-868/869 | parity records r6-292.json, r6-293.json |
 | AC-2 | test-folder parity | MG-866 | `governance.r6_repo_check_batch_parity` over mg-866-{claims,runs,seal}.json |
-| AC-3 | every retired negative harness keeps its failure reason | MG-2738 | batch-parity negative-coverage rule for MG-866 records (tools/repo_check/checks/batch_parity.cpp); self-test cases negative-coverage-clean, -missing, -no-reason, -other-feature; studio-cli named exception with evidence |
+| AC-3 | every retired negative harness keeps its failure reason | MG-2738 | batch-parity negative-coverage rule for MG-866 records (tools/repo_check/checks/batch_parity.cpp); self-test cases negative-coverage-clean, -input-error-clean, -missing, -selftest-only, -no-reason, -other-feature-clean; studio-cli named exception with evidence |
 
 The three concerns stay apart: retired checks are recorded once and never rerun (MG-867); the guards scan the live
 tree (MG-868/869); the parity records compare old and new verdicts of ported checks (MG-866).

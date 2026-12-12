@@ -7,7 +7,7 @@
 - [X] T001 [US1] Add `negativeCoverage()` (MG-866), `noNegativeHarness()` (studio-cli with evidence) and the two rules
   ("replaces a harness but records no negative case"; "negative case records no failure reason") in
   tools/repo_check/checks/batch_parity.cpp; empty digest `e3b0c44298fc1c14`
-- [X] T002 [US1] Add planted self-test records negative-coverage-clean, -missing, -no-reason, -other-feature in
+- [X] T002 [US1] Add planted self-test records negative-coverage-clean, -input-error-clean, -missing, -selftest-only, -no-reason, -other-feature-clean in
   tools/repo_check/checks/batch_parity.cpp
 
 ## Phase 2: User Story 2 - trace (P2)

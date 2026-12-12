@@ -28,7 +28,7 @@ every existing check today.
 
 **Acceptance Scenarios**:
 
-1. **Given** the committed MG-866 records, **When** the check runs, **Then** it passes: 5 checks record negatives
+1. **Given** the committed MG-866 records, **When** the check runs, **Then** it passes: 6 checks record negatives
    with reasons (claims-docs 23, style-band-sources 7, journey-record-hygiene 4 plus known-answers 2,
    holdout-sealed 41, fixture-manifest 23) and studio-cli is the named check whose retired harness planted none.
 2. **Given** a planted MG-866 record whose check replaces a harness and has only a current-tree case, **When** the
@@ -49,6 +49,11 @@ MG-869 `governance.r6_no_python_tooling`) and the test-folder parity (MG-866, ba
 
 **Independent Test**: every test named in trace.md is registered.
 
+**Acceptance Scenarios**:
+
+1. **Given** the three concerns of the source, **When** a reviewer reads trace.md, **Then** each clause names one
+   owning feature and one registered test or committed record, and none is listed as new work here.
+
 ### Edge Cases
 
 - `known-answers` is recorded under `selftest_only` with its own negatives; it is covered like the other checks.
@@ -68,12 +73,14 @@ MG-869 `governance.r6_no_python_tooling`) and the test-folder parity (MG-866, ba
 
 ### Functional Requirements
 
-- **FR-001**: For parity records of MG-866, every check with a non-empty `replaces` list MUST have at least one case
+- **FR-001**: For parity records of MG-866, every check (of `checks` and of `selftest_only`) with a non-empty `replaces` list MUST have at least one case
   whose old exit is not 0, unless it is a named exception with its evidence.
 - **FR-002**: For those records, every case whose old exit is not 0 MUST have exit 2, or at least 1 defect and a digest
   other than the empty-lines digest `e3b0c44298fc1c14`.
 - **FR-003**: The batch-parity self-test MUST plant: a clean MG-866 record with a negative; a record without negatives;
-  a negative without reason; the record under another feature id (not subject).
+  a negative
+  without reason; an input-error (exit 2) negative, which passes; a `selftest_only` check without negatives; the record
+  under another feature id (not subject).
 - **FR-004**: `trace.md` MUST map AC-1 and AC-2 to the owning features and tests, keeping the three concerns apart.
 - **FR-005**: No parity record, registration, CTest name or pass pattern changes.
 
@@ -81,8 +88,8 @@ MG-869 `governance.r6_no_python_tooling`) and the test-folder parity (MG-866, ba
 
 ### Measurable Outcomes
 
-- **SC-001**: the real tree passes: 6 of 6 MG-866 checks covered (5 by recorded negatives, 1 named exception).
-- **SC-002**: 3 of 3 planted failures refused with their message; the other-feature record passes.
+- **SC-001**: the real tree passes: 7 of 7 MG-866 checks covered (6 by recorded negatives, 1 named exception).
+- **SC-002**: 3 of 3 planted failures refused with their message; the clean, input-error and other-feature records pass.
 - **SC-003**: AC-1..AC-3 traced in trace.md.
 
 ## Assumptions

@@ -7,7 +7,7 @@
 In `mg_repo_check batch-parity` (tools/repo_check/checks/batch_parity.cpp), records whose `mg` is in
 `negativeCoverage()` (MG-866) get two rules: a check that replaces files must record at least one negative case
 (unless named in `noNegativeHarness()` with evidence: studio-cli), and every negative case must record a failure
-reason (exit 2, or defects >= 1 and digest not `e3b0c44298fc1c14`). Four planted self-test records. `trace.md` maps
+reason (exit 2, or defects >= 1 and digest not `e3b0c44298fc1c14`). Six planted self-test records. Both `checks` and `selftest_only` entries are read. `trace.md` maps
 AC-1/AC-2.
 
 ## Technical Context

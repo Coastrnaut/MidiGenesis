@@ -1,6 +1,6 @@
 # MG-2765 (backlog.r8_492.ac01) and MG-2766 (backlog.r8_493.ac02): the wording note on MG-965 amendment 003.
 #   cmake -DNOTE=<note file> -DLEDGER=<ledger json> -DID=MG-965 -DWORK=<scratch dir> -P mg965_wording_note.cmake
-# Amendment 003 said studio.py "stays byte-unchanged before MG-769"; commit fa57165b3 changed its generated api block
+# Amendment 003 said the Python studio client "stays byte-unchanged before MG-769"; commit fa57165b3 changed its generated api block
 # before MG-769 passed. The note must state four facts, each a fixed phrase (plain text search, no patterns):
 #   F1 "stays byte-unchanged before MG-769"   F2 "fa57165b3"   F3 "api block only"   F4 "lines 60-503 unchanged"
 # Steps:
