@@ -9,7 +9,8 @@ actually called?" Further analysis named by the ledger: count tool calls per cel
 plan-only windows against run evidence, and design a wrong-fact tool study. Findings table:
 `docs/lab/paper/findings/RP-242.tsv` (40 rows). Acceptance (verbatim): "Every row of the findings table has a rationale
 and a reopen_if; the named analysis is done or an owner ruling is recorded; every row ends closed (information only,
-kept), proposed (new MG ask to engineering, with evidence) or reopened". Brief: `docs/lab/idea-inventory/rp-analysis-brief.md`.
+kept), proposed (new MG ask to engineering, with evidence) or reopened". Brief: `docs/lab/idea-inventory/rp-analysis-brief.md` v2 (1ea28e78b, owner 2026-12-12: outcomes in
+`docs/lab/paper/findings/RP-242-outcomes.tsv`, distilled rules in `docs/lab/paper/rules/RP-242-tool-grounding.md`).
 
 ## Context
 
@@ -62,12 +63,12 @@ Autonomous run (brief: take the recommended default and record it; reversible re
 
 **Why this priority**: the ledger acceptance requires every row to end in one outcome with evidence.
 
-**Independent Test**: `outcomes.tsv` has 40 data lines, the same row_keys as the findings table in the same order, and
+**Independent Test**: `docs/lab/paper/findings/RP-242-outcomes.tsv` has 40 data lines, the same row_keys as the findings table in the same order, and
 a non-empty outcome and evidence on each line.
 
 **Acceptance Scenarios**:
 
-1. **Given** the findings table, **When** outcomes.tsv is read, **Then** every row_key appears exactly once and no other
+1. **Given** the findings table, **When** the outcomes file is read, **Then** every row_key appears exactly once and no other
    row_key appears.
 2. **Given** a `proposed` line, **Then** its evidence names a file:line, the change and an acceptance test.
 3. **Given** an `owner` line, **Then** its note states one exact question.
@@ -89,6 +90,12 @@ one tool call, and the source path of each count.
 **Independent Test**: `study-design.md` names arms, the planted wrong facts, the primary outcome, the analysis by
 offered arm, and the stop and spend rule (no spend without an owner cap).
 
+### User Story 4 - Reusable rules on main (Priority: P2)
+
+**Why this priority**: owner 2026-12-12: main gets a short instruction set, not raw tables.
+
+**Independent Test**: the rules file meets FR-011 (rule count 5-25, Why and From on each, size under 8 KB).
+
 ### Edge Cases
 
 - A source that the brief forbids opening (codex-wave tables, steer.md): the row is judged on its summary and on the
@@ -102,7 +109,7 @@ offered arm, and the stop and spend rule (no spend without an owner cap).
 
 ### Functional Requirements
 
-- **FR-001**: `outcomes.tsv` MUST have the header `row_key	outcome	evidence	note` and one line per findings row,
+- **FR-001**: `docs/lab/paper/findings/RP-242-outcomes.tsv` (off main, like the findings table) MUST have the header `row_key	outcome	evidence	note` and one line per findings row,
   same row_key, same order.
 - **FR-002**: Each outcome MUST be one of `closed`, `proposed`, `reopened`, `owner`.
 - **FR-003**: Each `closed` or `reopened` line MUST cite a file:line or recorded result as evidence; `reopened` is used
@@ -114,10 +121,14 @@ offered arm, and the stop and spend rule (no spend without an owner cap).
   per run, never pooled, labelled unregistered descriptive.
 - **FR-007**: `study-design.md` MUST describe a wrong-fact tool study (arms, planted facts, outcome, analysis by
   offered arm, spend rule).
-- **FR-008**: `status.md` MUST give the outcome counts, one line per proposed ask, the owner questions and the last
-  commit.
-- **FR-009**: No build, test, product binary, paid call, network download, sub-agent or push; only this folder is
-  edited.
+- **FR-008**: `status.md` MUST give the outcome counts, one line per proposed ask, the owner questions, the rules file
+  path and its rule count, and the last commit.
+- **FR-011**: The rules file `docs/lab/paper/rules/RP-242-tool-grounding.md` (goes to main) MUST have a title, one line
+  on what it applies to, 5-25 numbered imperative rules each with `Why:` (one line) and `From:` (at most 3 row_keys or
+  RP ids, else a count), a `Checklist items` section of speckit-checklist questions, a `Prompt guidance` section only if
+  rules apply to prompts or briefs, no row tables, no copied source text over 15 words, and stay under 8 KB.
+- **FR-009**: No build, test, product binary, paid call, network download, sub-agent or push; only this folder, the
+  outcomes file and the rules file are edited.
 - **FR-010**: The holdout paths and the forbidden files of the brief MUST NOT be opened, listed, hashed or searched.
 
 ### Key Entities
@@ -131,6 +142,7 @@ offered arm, and the stop and spend rule (no spend without an owner cap).
 - **SC-002**: 100% of proposed lines carry file:line, change and acceptance test; 100% of owner lines carry a question.
 - **SC-003**: Every recorded tools-arm run found has a count line or a "count not recorded" line.
 - **SC-004**: 0 reads of holdout or forbidden paths; 0 builds, tests or paid calls.
+- **SC-005**: The rules file has 5-25 rules, each with Why and From, and is under 8 KB.
 
 ## Assumptions
 
