@@ -9,6 +9,8 @@
 #include <algorithm>
 #include <ctime>
 #include <fstream>
+#include <iterator>
+#include <optional>
 #include <sstream>
 #include <system_error>
 
@@ -83,6 +85,22 @@ void makeReadOnly(const fs::path& dir) {
                             fs::perm_options::remove, ec);
 }
 
+// The route's transport spy (MG-1078, kept by MG-1127's mock route): real_validation stamps `transport_spy` with its six
+// counts into the `result.json` of its output folder, here the cell's workspace. The count read is
+// `transport_attempts`, the calls of the one guarded HTTP transport; a scripted mock adapter never adds to it. Nothing
+// is returned when the record or one of its counts is missing, so a cell without a spy is never logged as 0 sends.
+std::optional<int> transportSpySends(const fs::path& resultFile) {
+    std::ifstream in(resultFile, std::ios::binary);
+    if (!in) return std::nullopt;
+    const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    const auto doc = mg::Json::parseStrict(text);
+    if (!doc.ok() || !doc.value().isObject() || !doc.value()["transport_spy"].isObject()) return std::nullopt;
+    const mg::Json& spy = doc.value()["transport_spy"];
+    for (const char* count : {"chain_builds", "adapter_sends", "wire_sends", "transport_attempts", "host_lookups", "network_objects"})
+        if (!spy[count].isInt() || spy[count].asInt() < 0) return std::nullopt;
+    return static_cast<int>(spy["transport_attempts"].asInt());
+}
+
 }  // namespace
 
 CellResult runCell(const CellSpec& spec) {
@@ -112,6 +130,8 @@ CellResult runCell(const CellSpec& spec) {
         if (ec) refuse("ne6.workspace_create_failed", "cannot stage " + in.generic_string());
         r.reads.push_back(Read{in.filename().generic_string(), fileSha256(dst)});
     }
+    const fs::path routeResult = ws / "result.json";  // written by the cell child only, never staged
+    if (fs::exists(routeResult, ec)) refuse("ne6.workspace_create_failed", "an input may not be named result.json");
     const fs::path cache = ws / ".cache";
     fs::create_directories(cache, ec);
     r.status = "running";
@@ -143,8 +163,9 @@ CellResult runCell(const CellSpec& spec) {
         std::string tag, a, b;
         ls >> tag >> a >> b;
         if (tag == "read" && !a.empty() && b.size() == 64) r.reads.push_back(Read{a, b});
-        if (tag == "spy_sends") r.spySends = std::atoi(a.c_str());
     }
+    const std::optional<int> spy = transportSpySends(routeResult);
+    r.spySends = spy.value_or(-1);
     // Close: move under <record>/closed/<cell_id>/ and make it read-only before the next cell starts.
     const fs::path closed = spec.record / "closed" / spec.cellId;
     fs::create_directories(closed.parent_path(), ec);
@@ -157,6 +178,7 @@ CellResult runCell(const CellSpec& spec) {
         r.code = std::string("ne6.cell_child_") + mg::platform::runKindName(res.kind);
         if (res.kind == mg::platform::RunKind::Exited) r.code = "ne6.cell_child_failed";
     }
+    if (!spy && r.code.empty()) r.code = "ne6.cell_spy_missing";
     r.endedUtc = utcNow();
     appendCellLine(spec, r);
     return r;

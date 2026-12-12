@@ -30,8 +30,10 @@ Order of checks, each before any later step (nothing is reserved or created when
    any kind starts).
 7. Per cell: workspace exists or non-empty -> `ne6.workspace_not_empty`; cannot create -> `ne6.workspace_create_failed`;
    both before any request, with no journal movement.
-8. Cell child via `runBounded` (cwd = workspace, cache folder in the workspace); then close (read-only, moved under
-   `<record>/closed/`).
+8. Cell child via `runBounded` (cwd = workspace, cache folder in the workspace); the child leaves the route's
+   `result.json` in the workspace and the driver logs its `transport_spy.transport_attempts` (MG-1078/MG-1127) as
+   `spy_sends` (no spy record: -1 and cell code `ne6.cell_spy_missing`; an input named `result.json` is
+   `ne6.workspace_create_failed`); then close (read-only, moved under `<record>/closed/`).
 9. Block end: journal releases the unspent remainder.
 
 `--dry-run`: steps 1-5 and prints the pair and block plan in file order; no journal call, no workspace.
