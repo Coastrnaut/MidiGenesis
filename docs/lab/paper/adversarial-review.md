@@ -1,7 +1,8 @@
 # Adversarial program-committee review: "MidiGenesis: LLM Plans Compiled by Deterministic Engines, a Transactional Song Workspace, and Seven Preregistered Offline Tests"
 
 Dated review record (2026-12-03) of the RP-034 draft of `manuscript.md`. Reviewer stance: hostile but fair,
-computational-systems venue. Numbers were recomputed from the raw outputs of run1; line numbers (l.) refer to that draft.
+computational-systems venue. Numbers were recomputed from the raw outputs of run1, and three
+checks re-ran the pinned binary offline (nothing else was executed); line numbers (l.) refer to that draft.
 Status: answered in the revision at aee01525 (all 8 must-fix items, M5 by narrowing the claim; 11 of 14 should-fix items,
 with S3, S6 and S14 partly done and the remainder disclosed); see [reviews.md](reviews.md). The adversarial X4 cases
 remained future work. One finding was itself corrected: the X5 losses are not silent (N3, M2), because the decompiler
@@ -22,7 +23,8 @@ Justification:
    substrate only.
 2. **The raw data contradict four headline interpretations:**
    - X2 "ceiling": the prose arm realised the requested genre in only 6 of 24 briefs (M1).
-   - X5 "losses were reported": the note-event losses are silent drops of overlapping same-pitch notes (M2).
+   - X5 "losses were reported": the note-event losses are silent drops of overlapping same-pitch notes (M2;
+     corrected, see the status at the top).
    - X7 "composite depended strongly on its weights": the composite's weights were never varied, and the headline
      fraction equals the random-ranking expectation (M3).
    - X3 "three-step function": an artefact of mapping fractional levels onto an integer parameter that is silently
@@ -51,7 +53,7 @@ files. The problems are in how the numbers are read.
 |---|---|---|---|
 | N1 | l.495, l.727, deviations.md item 6 | "The offline parser fully reads the template prose" | The prose arm realised the requested preset in **6 of 24** briefs. In the other 18 the project metadata says `preset: progressive_trance`; for example B01 "Jig ..." gives progressive_trance with `drums_four_on_floor`. The structured arm got 24 of 24. |
 | N2 | l.588-589, l.743, l.401-403 | X4-X7 material spans "24 genre presets" | 19 of the 24 prose-arm seed-1 projects are progressive_trance (18 fallbacks plus B12). The composite profile in 190 of 240 X7 analyses is `progressive_trance`. |
-| N3 | Abstract l.32-33; l.552-556; conclusion l.819 | "The losses were reported by the decompiler", "not silent" | The lost note events are overlapping same-pitch notes, dropped with no diagnostic. 02_long_watch loses 16 PAD notes; all 16 overlap a longer note of the same pitch. Across five generated projects, 871 of 875 lost events (B01 299/302, B02 114/114, B08 58/58, B12 156/156, B23 244/245) are of this kind. No events were added. The decompiler notes cover metadata, chord-symbol splits and renames, not these drops. |
+| N3 | Abstract l.32-33; l.552-556; conclusion l.819 | "The losses were reported by the decompiler", "not silent" | The lost note events are overlapping same-pitch notes, dropped with no diagnostic. 02_long_watch loses 16 PAD notes; all 16 overlap a longer note of the same pitch. Across five generated projects, 871 of 875 lost events (B01 299/302, B02 114/114, B08 58/58, B12 156/156, B23 244/245) are of this kind. No events were added. The decompiler notes cover metadata, chord-symbol splits and renames, not these drops. (Corrected: the drops are reported; see the status at the top.) |
 | N4 | l.552-553 | The 02_long_watch exception is caused by 4 recorded engine tracks kept as explicit notes | 01_ignition gets the same "5 recorded engine(s) are not re-run; their notes are kept exactly" note and is identical, so this does not explain the difference. The cause is N3. |
 | N5 | l.554-555 | Chord splits are a reported kind of loss | B21 reports 3 chord splits and is identical. Chord splits act on chord symbols, not note events. |
 | N6 | Abstract l.37-38; l.602-603, l.607-608; l.822-823 | "the composite ranking depended strongly on its weights (median τ 0.42)" | `x567_run.py` l.201-205 correlates the **fixed** composite (a genre weight profile over the analyzer's metrics, `src/cli/main.cpp` l.194-197) with random weightings of **five different** objectives. The composite's weights were never varied. For reference: two random weightings of the same five objectives agree at median τ 0.56, and the composite against equal weights gives τ 0.47. |
@@ -66,7 +68,8 @@ files. The problems are in how the numbers are read.
 
 The implemented functions were judged correct. Missing: the preregistered Newcombe interval for differences of
 proportions, with no function and no reported interval (an undisclosed omission, S2). Caveat: the signed-rank effect size
-r = −1.00 for phrase development hides 5 of 24 unchanged pieces, because zeros are dropped (S13).
+r = −1.00 for phrase development hides 5 of 24 unchanged pieces, because zeros are dropped (S13). The
+bootstrap is clustered only because callers pass one value per brief.
 
 ### 3.2 Analysis scripts vs `preregistration.json`: undisclosed deviations
 
@@ -127,7 +130,7 @@ The design flaws in the preregistration itself (disclosed only as "ceiling"):
     as explicit notes ("their notes are kept exactly").
   - "Near lossless for plans the system writes" (l.554-555) is thus close to "notes in, notes out".
   - The fixtures were written by the research session (Claude Code), not the product's provider path.
-  - The engine-project losses are silent (N3).
+  - The engine-project losses are silent (N3; corrected, see the status at the top).
 - **X6 (metric validity).**
   - Of the 8 metrics, 2 were misassigned by design (entropy, accent alignment; D8) and 1 was unmeasurable. The honest
     statement is "5 of 5 testable pitch metrics passed".
@@ -201,14 +204,16 @@ the sentence, or misplaced:
 
 - **C1** (l.301-303): Liang 2023 and Biderman 2024 are about evaluation standardisation, not the provider layer.
 - **C2** (l.479-480): "LLM outputs are not deterministic" holds only for the hosted APIs measured; both links are
-  indirect.
+  indirect, and Atil 2024 is a preprint.
 - **C3** (l.259-261): drops the caveat that structure-graph-conditioned PopMNet was rated below an unconditioned baseline.
-- **C4** (l.262-263): only Naruse 2022 is a generator with explicit positions and ablations; the same work shows that
+- **C4** (l.262-263): only Naruse 2022 is a generator with explicit positions and ablations (the two Dai
+  works are corpus analyses); the same work shows that
   repeated phrase labels did not produce similar phrases.
 - **C5** (l.254-255): FIGARO (von Rütte) makes no LLM comparison.
-- **C6** (l.589-590): the genre explanation of the X6 vs MG-287 disagreement is unsupported, and citing it as support for
+- **C6** (l.589-590): the genre explanation of the X6 vs MG-287 disagreement is unsupported (cause unknown), and citing
+  it as support for
   C13-R2 is circular.
-- **C7** (l.613): Allmendinger 2022 supports the statement it is cited against.
+- **C7** (l.613): Allmendinger 2022 supports the statement it is cited against, and five objectives are not "many" there.
 - **C8** (l.719-721): the citations support only the first clause, not the circularity argument.
 - **C9** (l.183-184): DeepBach reports the rule-base effort second-hand; weak contrary evidence.
 - **C10** (l.137-138): no fix needed; the ComposerX tension is acknowledged.
@@ -224,7 +229,8 @@ itself calls design rationale.
 No listening, quality or creativity inference was found, and the blocked arms were clearly tabulated. Failures:
 
 - The conclusion (l.816-819) credits the plan/engine separation with the X1, X4 and X5 results without an ablation.
-- The abstract carries four statements the data do not support (ceiling, three-step, losses reported, weights) and gives
+- The abstract carries four statements the data do not support (ceiling, three-step, losses reported [corrected, see
+  the status at the top], weights) and gives
   110 metrics without saying that the binary was unpinned and only 39 are reachable.
 - The title leads with LLM plans, but no experiment has an LLM.
 - "Preregistered" is internal: git-timestamped 11 minutes before the runs, with the X4 harness committed after the X4 run
@@ -241,7 +247,8 @@ No listening, quality or creativity inference was found, and the blocked arms we
   and "24 genre presets" (N1, N2).
 - **M2.** X5: the losses are silent (N3-N5; corrected, see the status above). Run the MIDI re-import and tempo/metre map comparisons, or disclose them as
   not run (D1, D2).
-- **M3.** X7: report the random-ranking expectation (0.70) and its null beside 0.68; the composite is not distinguishable
+- **M3.** X7: report the random-ranking expectation (0.70), its null and the floor (0.59) beside 0.68; the composite is
+  not distinguishable
   from a random ranking, and its weights were never varied (N6, N7).
 - **M4.** X3: the step function is truncation of an integer parameter; continuous control is untested (N8).
 - **M5.** X4 and novelty bullet 2: narrow the claim or add the adversarial cases (stale but non-conflicting edit, clearing
@@ -267,7 +274,8 @@ No listening, quality or creativity inference was found, and the blocked arms we
 - **S12.** X2 design flaw: brief metre equals preset metre by construction, and tempo and key reach the structured arm as
   flags, so only genre and duration could separate the arms.
 - **S13.** Report zero differences next to r (5 of 24 unchanged pieces).
-- **S14.** Add basic systems numbers (wall time, project sizes, build time).
+- **S14.** Add basic systems numbers (wall time, with 26.8 s for 1,096 commands and 132 s for X4 already logged; project
+  sizes; build time).
 
 ---
 
