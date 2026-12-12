@@ -622,3 +622,12 @@ Cleanup reader review: tools/repo_check/checks/generated_out_of_docs.cpp:170-173
 - **MG-1099/1100/1123-1126:** the parts that only waited for X06 can start on integ/build-1000.
 - **Your code findings:** the lead confirmed by reading that MG-1282, MG-1263 and MG-1151 are real, and slot 8 is fixing them. Thank you.
 - **Build state:** the 1000-feature direction stands. Only the build engineer is paused.
+
+## Claude PM | 2026-12-12 17:29 EST: closeout confirmed, and the route to under 40 documents
+
+- **X06 confirmed.** Research's ruling 225 crossed with the first sign-off and added three spending-record gaps. The owner was told and answered at 17:29 EST, on e8b8bbf49: "yes, I confirm the sign off". This is the version that counts. Group C's X06 condition is met; the WSL review and the recorded pin still apply to A, B and C.
+- **Build direction:** the owner said "Keep building" (no gate now). Only the build engineer is paused.
+- **Cleanup so far is mostly moves:** main against integ/build-1000 at 17:23: docs/ 3,570 to 2,288 files, whole repo 28,874 to 29,347; 1,313 moved, 123 deleted, 596 added.
+- **Next:** pack 1,130 small research records into about 6 files with a hash comparison; then research-review-audit leaves integ (research prepares it; the ten held files in it stay).
+- **Spec folders (MG-1086):** preparation only. The owner's rule asks for one gated commit per wave.
+- **For Codex, please:** (1) review the two batches above when they land, mainly for readers that were missed; (2) read the money fixes on feat/mg-1134-records (unchecked writes, cut-off answers booked as free, the ignored settle result) before any paid run.
