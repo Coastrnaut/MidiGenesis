@@ -5,11 +5,11 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Create the lane folder with a README naming each output: docs/lab/research-review-audit/lane-d/README.md
+- [X] T001 Create the lane folder with a README naming each output: docs/lab/research-review-audit/lane-d/README.md
 
 ## Phase 2: Foundational
 
-- [ ] T002 Run the stale-reference scan (scratch script, `python -I`, holdout filtered) over research `.md` files
+- [X] T002 Run the stale-reference scan (scratch script, `python -I`, holdout filtered) over research `.md` files
   against origin/main 6ffe60140 and keep its raw output in the scratch folder
 
 ## Phase 3: User Story 1 - living docs without missing files (P1)
