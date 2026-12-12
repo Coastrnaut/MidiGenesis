@@ -1470,7 +1470,7 @@ without a result; not billed spend); the P1a Claude arm added 1.21 USD.
 
 The RC1 runs ended on 2026-12-12 at about 13:20 EST, by the owner's declaration, with nothing in flight (deviation
 item 66). This section holds the detail behind manuscript Section 6.2. All results are exploratory. Every number in
-Section 7.1 comes from the entry's `result.json` in the private results repository, under `rc1/offline/<folder>/`.
+Section 7.1 comes from the entry's `result.json` in the private results repository, at commit 2dcf0545b, under `rc1/offline/<folder>/`.
 The Holm-adjusted values wait for the frozen claim table (XC-12). No reproduction step has run: not step W on
 Windows, not the Linux leg and not the macOS leg.
 
@@ -1519,7 +1519,7 @@ hash column gives the first 16 digits.
 | E47 | contrast | result | shift 0.102 [0.067, 0.144]; raw p 0.00014 | 24 songs (288 pairs) | 0.062 | 31 | E47-r2 | `d0b212c547337dee` |
 | E48 | check | result | 200 of 200 wrong statements caught, 0 of 200 correct ones flagged; second stage 709 statements over 24 items; stored part not run | 600 statements | - | 42 | E48-r2 | `cad3f5d3d5b46705` |
 | E49 | check | result | 0 crashes or timeouts; 4 grammar sentences rejected by the parser | 40,010 cases of 80,000 | - | 26 | E49-r2 | `2c84a74a8265192d` |
-| E50 | contrast | result | difference 0.036 [0.0, 0.107]; raw p 0.0416 | 83 codes (10 unreachable), 1,308 items per arm | d 0.51 | 26 | E50-r2 | `80fcf3c559eaf3dc` |
+| E50 | contrast | result; criterion and falsifier both met | difference 0.036 [0.0, 0.107]; raw p 0.0416; 3 of 83 codes changed, each from 0 to 1.0; fix over hint 0.013 [0.0, 0.063], p 0.15 | 83 codes (10 unreachable), 1,308 items per arm | d 0.51 | 26 | E50-r2 | `80fcf3c559eaf3dc` |
 | E51 | check | not estimable | the weak control passed on all 9 rules | 4,335 observed | - | 26 | E51-r2 | `11c76f3a2759d7da` |
 | E52 | contrast | not run | `method_not_validated`: 10 clusters, minimum 12; enters Holm with p = 1 | 0 | - | 67 | E52-r2 | `94e056d3e4c43527` |
 | E56 | reanalysis | not estimable | 14 recorded source files missing | 0 | - | 22, 23, 25, 26, 42 | E56-r2 | `33b6fbf4a13e2ca7` |
@@ -1651,7 +1651,7 @@ family value is a Holm-adjusted p (family as named, m as named, exploratory). Ev
 | E32 | `not_run` | no p; p = 1 by rule O-6 | C18-R4, 1 | 1 | not evaluated | 1 | reported with its reason |
 | E43 | `not_run` | no p; p = 1 by rule O-6 | C13-R1, 2 | 1 | not evaluated | 1 | reported with its reason |
 | E47 | `support` | 1.39057636e-04 | C04-R3, 1 | 1.39057636e-04 | holds | 1.66869164e-03 | newly backed |
-| E50 | `support` | 0.0416206521 | C05-R3, 1 | 0.0416206521 | holds | 0.416206521 (above alpha) | newly backed |
+| E50 | `support` | 0.0416206521 | C05-R3, 1 | 0.0416206521 | holds; the frozen falsifier is met too (note 4) | 0.416206521 (above alpha) | newly backed as registered, narrow reading only (note 4) |
 | E52 | `not_run` | no p; p = 1 by rule O-6 | C01-R4, 1 | 1 | not evaluated | 1 | reported with its reason |
 | E59 | `contrary` | 1.0 (largest of three) | C13-R1, 2 | 1 | does not hold | 1 | measured: contrary |
 | E63 | `not_run` | no p; p = 1 by rule O-6 | C01-R3, 1 | 1 | not evaluated | 1 | reported with its reason |
@@ -1676,6 +1676,14 @@ Notes:
    carries no evidence. Its p stays in the family as recorded, and its paper consequence is withheld (rulings §176).
 3. **E08.** Loss count: 0 of 1,000 histories (observed). Loss rate against 0.01, one-sided exact binomial (exploratory
    association): the raw p and family value are in the table.
+4. **E50.** The support predicate and the frozen falsifier are both met: the 95% interval [0.0, 0.107] includes 0,
+   and fix over hint is not distinguished (0.013 [0.0, 0.063], raw p 0.15). The registration does not say which
+   governs, so the recorded outcome `support` stands (claim-table rule R5; rulings §181). Hints changed 3 of 83
+   codes, each from 0 to 1.0: `mgl.arr.unknown_instrument`, `mgl.sem.unknown_engine` and
+   `mgl.sem.unknown_reference`. The measure is "no error remains", narrower than the registered success. C05-R3 may
+   say only that, for a mechanical repairer, a hint naming the nearest valid name repaired these three kinds of
+   unknown-name error that the location alone did not. It is not general evidence that hints or fixes help, for C05
+   or for C06.
 
 **Table 7.2b. Grade inputs, rule and historical grade.** No entry used its fallback method (M-1 does not apply). For every
 row the M-3 input is "not available (E26 not run)", so rule O-1 gives "holds" and adds no link. The E39 column is the
@@ -1699,12 +1707,12 @@ merged regrade worksheet below.
 | E47 | C04-R3 | robust (share 1.0) | not available (E26 not run) | O-1, then M-3: holds | none | B → B | C04: B → B |
 | E50 | C05-R3 | mixed (share 0.667) | not available (E26 not run) | O-1, then M-3: holds; W-2 from check E49 (`contrary`): weakens | conceded flag set by E49, not by E50 | A → B | C05: B → B |
 | E52 | C01-R4 | no label (not run) | not available (E26 not run) | O-6: holds | none | A → A | C01: B → B |
-| E59 | C13-R1 | no label (not representable) | not available (E26 not run) | O-4, C-2: falls; W-2 from checks E41 and E64 (`contrary`) | fallen flag set; one direct contrary link | B → C if the frozen narrowing is applied, D until it is | C13: B → C or D, same condition |
+| E59 | C13-R1 | no label (not representable) | not available (E26 not run) | O-4, C-2: falls; W-2 from checks E41 and E64 (`contrary`) | fallen flag set; one direct contrary link | B → C (the frozen narrowing is applied) | C13: B → C |
 | E63 | C01-R3 | no label (holdout sealed) | not available (E26 not run) | O-6: holds | none | B → B | C01: B → B |
 
 The narrowing that decides E59's row is frozen: the composite is removed from quality wording in the paper, and for the
-E41 check C13-R1 is narrowed to the components that hold. The final pass of the manuscript (XC-20) must confirm both
-before the grade C is used. No grade rises in this record.
+E41 check C13-R1 is narrowed to the components that hold. The manuscript carries both (Section 6.2, Slot E, and Sections
+7.2 and 9), so the grade is C under rule O-4, not D, and claim C13 follows it (rulings §183). No grade rises in this record.
 
 **Count under rule RL-1 (m = 17).** Seven of the 17 members have a Holm-adjusted p (m = 17, exploratory) below 0.05: E02,
 E03, E04, E05, E06, E08 and E47. E03's outcome is `null`, so six reasons count as newly backed: C02-R1, C04-R3, C05-R2,
