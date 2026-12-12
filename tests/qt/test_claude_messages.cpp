@@ -65,6 +65,7 @@ class TestClaudeMessages : public QObject {
 private slots:
     void requestContract();
     void successParsing();
+    void usageNeedsBothCounts();
     void stopReasons();
     void refusalIsAFailure();
     void errorTable();
@@ -151,6 +152,20 @@ void TestClaudeMessages::requestContract() {
     for (const char* banned : {"temperature", "top_p", "top_k", "stream"}) QVERIFY2(!body.contains(banned), banned);
     // The selected model is always the configured one; there is no built-in default.
     QVERIFY(ClaudeConfig().model.isEmpty());
+}
+
+// MG-1134 FR-027: usage counts as reported only with both counts as integers of 0 or more.
+void TestClaudeMessages::usageNeedsBothCounts() {
+    const auto reported = [](const QJsonObject& usage) {
+        return parseMessagesResponse(message(QJsonArray{textBlock("x")}, "end_turn", QJsonObject{{"usage", usage}})).usage.reported;
+    };
+    QVERIFY(reported({{"input_tokens", 25}, {"output_tokens", 0}}));
+    QVERIFY(!reported({}));
+    QVERIFY(!reported({{"input_tokens", 25}}));
+    QVERIFY(!reported({{"output_tokens", 9}}));
+    QVERIFY(!reported({{"input_tokens", "25"}, {"output_tokens", 9}}));
+    QVERIFY(!reported({{"input_tokens", 25}, {"output_tokens", 9.5}}));
+    QVERIFY(!reported({{"input_tokens", -1}, {"output_tokens", 9}}));
 }
 
 void TestClaudeMessages::successParsing() {

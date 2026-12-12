@@ -70,12 +70,14 @@ private:
         Json input;
     };
     bool fail(FailureKind k, const std::string& code, const std::string& msg);
+    void readTokenCounts(const Json& usage);
     StreamLimits lim_;
     State state_ = State::Waiting;
     std::vector<Block> blocks_;
     std::string text_, model_, id_, stopRaw_, stopCategory_;
     std::size_t thinkingBytes_ = 0;  // MG-1214: thinking counts against maxTextBytes but is never in text_
     TokenUsage usage_;
+    bool inputKnown_ = false, outputKnown_ = false;  // a usable count arrived
     std::size_t total_ = 0;
     int pings_ = 0, events_ = 0;
     ProviderFailure failure_;

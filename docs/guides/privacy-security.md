@@ -150,6 +150,12 @@ In `records/`, `snapshot.jsonl` and `supersede.jsonl` are always empty on this r
 These files contain musical text from the model, so treat the folder like the song itself. Only hashes and paths are
 meant to be shared.
 
+The tool keeps what it spent in two more files, the spend file and its budget journal (the same name with `.journal`).
+They hold request names, times, amounts, token counts and short failure messages, but no prompt, no answer and no key.
+When the two differ, for example after a power cut, the next paid run stops with `budget.records_disagree` and names the
+requests. `real_validation spend-total --spend-file FILE --reconcile-spend REQUEST` then books the higher amount of that
+one request in both files. It only adds lines, sends nothing, and is never run for you.
+
 ## Limitations
 
 - MidiGenesis cannot see what a local server forwards or what a provider keeps.

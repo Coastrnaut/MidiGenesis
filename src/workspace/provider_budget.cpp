@@ -556,7 +556,7 @@ mg::ai::StructuredResponse PersistentBudgetProvider::forward(const mg::ai::Struc
     Settlement st;
     if (resp.ok) {
         st.outcome = SettleOutcome::Completed;
-    } else if (failedBeforeSending(resp.failure)) {  // includes a cancel before the request: released
+    } else if (!resp.usage.reported && failedBeforeSending(resp.failure)) {  // includes a cancel before the request: released
         st.outcome = SettleOutcome::FailedUnsent;
     } else {
         st.outcome = SettleOutcome::FailedSent;

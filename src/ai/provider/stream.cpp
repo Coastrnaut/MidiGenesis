@@ -88,6 +88,18 @@ bool MessageStreamAccumulator::fail(FailureKind k, const std::string& code, cons
     return false;
 }
 
+// The usage is reported only when both counts arrived as integers of 0 or more; an unusable later value ends that.
+void MessageStreamAccumulator::readTokenCounts(const Json& usage) {
+    auto read = [&usage](const char* name, std::int64_t& count, bool& known) {
+        if (!usage.contains(name)) return;
+        known = usage[name].isInt() && usage[name].asInt() >= 0;
+        count = known ? usage[name].asInt() : 0;
+    };
+    read("input_tokens", usage_.inputTokens, inputKnown_);
+    read("output_tokens", usage_.outputTokens, outputKnown_);
+    usage_.reported = inputKnown_ && outputKnown_;
+}
+
 bool MessageStreamAccumulator::onEvent(const SseEvent& e) {
     if (state_ == State::Failed) return false;
     ++events_;
@@ -105,8 +117,14 @@ bool MessageStreamAccumulator::onEvent(const SseEvent& e) {
     if (type == "error") {
         const Json& err = d["error"];
         const std::string et = err["type"].asString();
-        return fail(kindForErrorType(et), "claude." + (et.empty() ? std::string("stream_error") : clip(et, 64)),
-                    "error event in stream: " + clip(et, 64) + ": " + clip(err["message"].asString(), 300));
+        fail(kindForErrorType(et), "claude." + (et.empty() ? std::string("stream_error") : clip(et, 64)),
+             "error event in stream: " + clip(et, 64) + ": " + clip(err["message"].asString(), 300));
+        // The answer had started (HTTP 200). Without a status an invalid request counts as refused before the send. The
+        // other kinds keep none: the retry rule reads the status of a server error.
+        if (failure_.kind == FailureKind::InvalidRequest) failure_.httpStatus = 200;
+        // A rate limit is the one failure that is sent again without asking: not when its answer had started.
+        if (failure_.kind == FailureKind::RateLimited) failure_.retryable = false;
+        return false;
     }
     if (state_ == State::Complete) return true;  // trailing events after message_stop are ignored
     if (type == "message_start") {
@@ -116,13 +134,11 @@ bool MessageStreamAccumulator::onEvent(const SseEvent& e) {
         id_ = m["id"].asString();
         const Json& u = m["usage"];
         if (u.isObject()) {
-            usage_.inputTokens = u["input_tokens"].asInt();
-            usage_.outputTokens = u["output_tokens"].asInt();
+            readTokenCounts(u);
             usage_.cacheCreationInputTokens = u["cache_creation_input_tokens"].asInt();
             usage_.cacheReadInputTokens = u["cache_read_input_tokens"].asInt();
             usage_.cacheCreation1hInputTokens = u["cache_creation"]["ephemeral_1h_input_tokens"].asInt();
             usage_.serviceTier = knownServiceTier(u["service_tier"].asString());
-            usage_.reported = true;
         }
         state_ = State::InMessage;
         return true;
@@ -201,11 +217,9 @@ bool MessageStreamAccumulator::onEvent(const SseEvent& e) {
         if (delta["stop_details"].isObject()) stopCategory_ = delta["stop_details"]["category"].asString();
         const Json& u = d["usage"];  // documented as cumulative: replace, never add
         if (u.isObject()) {
-            if (u.contains("output_tokens")) usage_.outputTokens = u["output_tokens"].asInt();
-            if (u.contains("input_tokens")) usage_.inputTokens = u["input_tokens"].asInt();
+            readTokenCounts(u);
             if (u.contains("cache_creation_input_tokens")) usage_.cacheCreationInputTokens = u["cache_creation_input_tokens"].asInt();
             if (u.contains("cache_read_input_tokens")) usage_.cacheReadInputTokens = u["cache_read_input_tokens"].asInt();
-            usage_.reported = true;
         }
         return true;
     }

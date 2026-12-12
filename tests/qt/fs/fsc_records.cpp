@@ -12,6 +12,7 @@
 //   fullsong.fsc_summary         summary        US9 the batch summary, file checks and rebuild
 //   fullsong.fsc_write_failures  writeFailures  a planted write failure per file, before a send and after an answer
 //   fullsong.fsc_start_check     startCheck     cut-off checkpoint lines, the spend file against its budget journal
+//   fullsong.fsc_reconcile       reconcile      each planted difference of the two, and the command that settles it
 #include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -34,6 +35,7 @@
 #include <vector>
 
 #include "../../tools/real_validation.h"
+#include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/midi/smf.h"
@@ -193,6 +195,7 @@ private slots:
     void summary();
     void writeFailures();
     void startCheck();
+    void reconcile();
 };
 
 // The kept .mid exists with the recorded hash, one index row names it, and it imports with the song's note count.
@@ -900,6 +903,93 @@ void TestFscRecords::startCheck() {
     QVERIFY(writeBytes(spendOf(behind), full.left(full.lastIndexOf('\n') + 1)));
     QCOMPARE(run(ringMock(behind, fresh("behind"), "window_ok", oneKey(), "5")), 3);
     QVERIFY(spyZero());
+}
+
+void TestFscRecords::reconcile() {
+    const auto openJournal = [](const QString& spend) { return ai::BudgetJournal::open(std::filesystem::path((spend + ".journal").toStdWString())); };
+    const auto journalMicros = [&](const QString& spend) -> std::int64_t {
+        auto journal = openJournal(spend);
+        const auto totals = journal.ok() ? journal.value().readOut() : Result<ai::JournalReadOut>(journal.error());
+        return totals.ok() ? totals.value().global.settled + totals.value().global.held + totals.value().global.reserved : -1;
+    };
+    const auto book = [](const QString& spend, const QString& request) {
+        return run({"--mock", "yes", "--spend-file", spend, "--reconcile-spend", request}, "spend-total");
+    };
+    const auto paid = [&](const QString& ledger) { return run(ringMock(ledger, fresh("reconcile"), "window_ok", oneKey(), "5")); };
+    // The names on the journal's reservation lines, in order.
+    const auto names = [](const QString& spend) {
+        QStringList out;
+        for (const auto& l : readLines(spend + ".journal"))
+            if (l["event"].asString() == "reserve") out << strOf(l["request"]);
+        return out;
+    };
+    // One planted difference: the start is refused and changes nothing; a wrong name changes nothing; the named command
+    // adds lines only, both files then hold `expected`, the command finds nothing more and the next start is accepted.
+    const auto check = [&](const QString& ledger, const QStringList& requests, std::int64_t expected) {
+        const QString spend = spendOf(ledger);
+        const QByteArray spendBefore = readBytes(spend), journalBefore = readBytes(spend + ".journal");
+        const bool existed = QFileInfo::exists(spend);
+        QCOMPARE(paid(ledger), 3);
+        QVERIFY(spyZero());
+        QCOMPARE(book(spend, "no-such-request"), 3);
+        QCOMPARE(QFileInfo::exists(spend), existed);
+        QCOMPARE(readBytes(spend), spendBefore);
+        QCOMPARE(readBytes(spend + ".journal"), journalBefore);
+        for (const QString& request : requests) QCOMPARE(book(spend, request), 0);
+        QVERIFY(readBytes(spend).startsWith(spendBefore));
+        QVERIFY(readBytes(spend + ".journal").startsWith(journalBefore));
+        QCOMPARE(mgrv::testing::spendTotalMicrosOf(spend), expected);
+        QCOMPARE(journalMicros(spend), expected);
+        QCOMPARE(book(spend, requests.first()), 3);
+        QCOMPARE(paid(ledger), 0);
+    };
+    const auto withoutLastLines = [](const QByteArray& bytes, int lines) {
+        QByteArray rest = bytes.trimmed();
+        for (int i = 0; i < lines; ++i) rest = rest.left(rest.lastIndexOf('\n')).trimmed();
+        return rest + "\n";
+    };
+
+    // 1. The result line was lost: the spend file holds the worst case, the journal the charge.
+    const QString lost = ring(), lostSpend = spendOf(lost);
+    QCOMPARE(paid(lost), 0);
+    QVERIFY(!names(lostSpend).isEmpty() && !names(lostSpend).last().isEmpty());
+    QVERIFY(writeBytes(lostSpend, withoutLastLines(readBytes(lostSpend), 1)));
+    const std::int64_t worst = mgrv::testing::spendTotalMicrosOf(lostSpend);
+    QVERIFY(worst > journalMicros(lostSpend));
+    check(lost, {names(lostSpend).last()}, worst);
+
+    // 2. Stopped between the two reservations: the journal holds a request the spend file never heard of.
+    const QString early = ring(), earlySpend = spendOf(early);
+    QCOMPARE(paid(early), 0);
+    const std::int64_t before = mgrv::testing::spendTotalMicrosOf(earlySpend);
+    auto journal = openJournal(earlySpend);
+    QVERIFY(journal.ok());
+    QVERIFY(journal.value().reserveAndDispatch("share", 1234, ai::PriceStamp{}, std::nullopt, "planted#1").ok());
+    check(early, {"planted#1"}, before + 1234);
+
+    // 3. The spend file is gone: never a start from 0. Each request is booked by its name.
+    const QString gone = ring(), goneSpend = spendOf(gone);
+    QCOMPARE(paid(gone), 0);
+    const std::int64_t spent = journalMicros(goneSpend);
+    QVERIFY(spent > 0 && QFile::remove(goneSpend));
+    check(gone, names(goneSpend), spent);
+
+    // 4. Lines without a name, in either file.
+    const QString older = ring(), olderSpend = spendOf(older);
+    QCOMPARE(paid(older), 0);
+    const std::int64_t sum = mgrv::testing::spendTotalMicrosOf(olderSpend);
+    QVERIFY(writeBytes(olderSpend, readBytes(olderSpend) + "{\"event\":\"dispatch\",\"id\":\"planted\",\"worst_usd\":0.5}\n"));
+    check(older, {"unlinked"}, sum + 500000);
+    const QString more = ring(), moreSpend = spendOf(more);
+    QCOMPARE(paid(more), 0);
+    const std::int64_t base = mgrv::testing::spendTotalMicrosOf(moreSpend);
+    auto moreJournal = openJournal(moreSpend);
+    QVERIFY(moreJournal.ok() && moreJournal.value().bookMore("share", 700).ok());
+    check(more, {"unlinked"}, base + 700);
+
+    // 5. Both values are needed, and the option belongs to this command only.
+    QCOMPARE(run({"--mock", "yes", "--reconcile-spend", "planted#1"}, "spend-total"), 2);
+    QCOMPARE(run(ringMock(more, fresh("other"), "window_ok", oneKey(), "5") + QStringList{"--reconcile-spend", "unlinked"}), 2);
 }
 
 // As MG_QTEST_GUILESS_MAIN, with the skip code of the operator's local slot (never counted as passed).

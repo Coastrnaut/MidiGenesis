@@ -43,7 +43,9 @@ void setCampaignEnd(std::optional<std::int64_t> utcMillis);
 // --key-ring-ledger, --cap, --allowance-usd, --timeout, --out), then sends `sends` fixed fake requests through a fresh
 // Claude wire guard per thread over a scripted mock adapter. Each result holds the refusal code ("ok" when answered,
 // "crashed" when the adapter stopped after the dispatch line), the request's worst case and the run's adapter sends.
-enum class WireProbeMode { Answer, TimeoutAfterDispatch, CrashAfterDispatch };
+// ErrorInsideAnswer: an error event inside a started answer, without a count of its tokens. CutOffWithUsage: an answer cut
+// off at the output limit, with its usage. LongPrompt: an answer to a prompt whose upper estimate is above 100,000 tokens.
+enum class WireProbeMode { Answer, TimeoutAfterDispatch, CrashAfterDispatch, ErrorInsideAnswer, CutOffWithUsage, LongPrompt };
 struct WireProbeResult {
     std::string code;
     double worstUsd = 0;

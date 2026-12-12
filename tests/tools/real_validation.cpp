@@ -328,12 +328,13 @@ using mgrv::kOpeningSeedSource;
 
 struct Price {
     double in = 0, out = 0, cacheWrite = 0, cacheRead = 0;  // USD per million tokens
+    std::int64_t maxPromptTokens = 0;                       // the price holds up to this prompt size; 0 = any size
 };
 // Official Anthropic model prices (kPriceSource). Only models whose price was confirmed there.
 std::optional<Price> claudePrice(const std::string& model) {
     if (model == "claude-opus-5-5") return Price{4.0, 20.0, 5.0, 0.20};
     if (model == "claude-sonnet-5-5") return Price{2.0, 10.0, 2.50, 0.10};
-    if (model == "claude-haiku-5-5") return Price{0.10, 0.50, 0.125, 0.01};  // prompts up to 100,000 tokens
+    if (model == "claude-haiku-5-5") return Price{0.10, 0.50, 0.125, 0.01, 100000};
     return std::nullopt;
 }
 
@@ -738,7 +739,8 @@ ai::BudgetJournal* cachedJournal(const std::filesystem::path& path) {
     auto it = g_journals.find(path.wstring());
     return it == g_journals.end() ? nullptr : &it->second;
 }
-JournalTicket journalReserve(const QString& spendFile, std::int64_t worstMicros, std::int64_t capMicros, const std::string& model) {
+// `request` is the id of the spend file's dispatch line.
+JournalTicket journalReserve(const QString& spendFile, std::int64_t worstMicros, std::int64_t capMicros, const std::string& model, const std::string& request) {
     JournalTicket t;
     if (spendFile.isEmpty()) return t;  // no spend file, nothing to journal (behaviour unchanged)
     std::filesystem::path path(spendFile.toStdWString());
@@ -763,7 +765,7 @@ JournalTicket journalReserve(const QString& spendFile, std::int64_t worstMicros,
     ai::PriceStamp stamp;
     stamp.tableDate = "2026-12-01";
     stamp.tableSha256 = sha256Hex(std::string(kPriceSource) + " " + model);
-    auto r = journal->reserveAndDispatch("share", worstMicros, stamp, capMicros);
+    auto r = journal->reserveAndDispatch("share", worstMicros, stamp, capMicros, request);
     if (!r) {
         t.code = r.error().code == "journal.over_pot" ? "budget.over_share" : r.error().code == "journal.over_global" ? "budget.over_combined" : r.error().code;
         t.why = r.error().message + "; nothing was sent";
@@ -789,10 +791,11 @@ void journalSettle(const QString& spendFile, const std::string& id, const ai::St
         journal = &*opened;
     }
     ai::SettleOutcome o;
-    if (!r.ok && ai::failedBeforeSending(r.failure)) o = ai::SettleOutcome::NotSent;
-    else if (r.usage.reported) o = ai::SettleOutcome::Charged;  // a reported use is charged, whatever the failure
-    else if (!r.ok && r.failure.kind == ai::FailureKind::RateLimited) o = ai::SettleOutcome::RateLimited;  // never a spend refusal
-    else if (!r.ok && r.failure.kind == ai::FailureKind::SpendLimit) o = ai::SettleOutcome::SpendRefused;
+    const bool httpError = !r.ok && r.failure.httpStatus >= 400;  // refused before any answer (FR-026)
+    if (r.usage.reported) o = ai::SettleOutcome::Charged;         // a reported use is charged, whatever the failure
+    else if (!r.ok && ai::failedBeforeSending(r.failure)) o = ai::SettleOutcome::NotSent;
+    else if (httpError && r.failure.kind == ai::FailureKind::RateLimited) o = ai::SettleOutcome::RateLimited;  // never a spend refusal
+    else if (httpError && r.failure.kind == ai::FailureKind::SpendLimit) o = ai::SettleOutcome::SpendRefused;
     else o = ai::SettleOutcome::Uncertain;  // sent without a known cost: held at its worst case
     if (const auto s = journal->settle(id, o, o == ai::SettleOutcome::Charged ? chargedMicros : 0); !s.ok())  // MG-1134 FR-020
         noteRecordFailure(QString::fromStdWString(path.wstring()), "the settlement could not be written (" + s.error().code + ")");
@@ -810,61 +813,159 @@ bool appendUsageRows(const std::filesystem::path& file, const std::string& rows)
     return false;
 }
 
-// MG-1134 FR-021: the spend file and its budget journal hold the same requests; at the start of a paid run their sums
-// are compared (micro-USD). The spend file books a request refused for its rate or its credit at its worst case, the
-// journal at 0, so those amounts are summed apart. The journal is read from a copy: reading one with a cut-off line
-// writes a note beside it, and this check changes nothing.
-struct SpendComparison {
-    std::int64_t spendFile = 0, refusedPart = 0, journal = 0, answered = 0;
-    std::string journalError;
-    bool agree() const {  // one micro-USD of rounding per answered request
-        return journalError.empty() && journal <= spendFile + answered && journal >= spendFile - refusedPart - answered;
-    }
+// MG-1134 FR-021: the spend file and its budget journal hold the same requests; at the start of a paid run they are
+// compared request by request (micro-USD). The journal names a request as the spend file does; lines from before that are
+// compared as one sum, "unlinked". A missing spend file counts as 0, so the caps never start again from 0. The journal is
+// read from a copy: reading one with a cut-off line writes a note beside it, and this check changes nothing.
+constexpr const char* kUnlinked = "unlinked";
+struct SpendDifference {
+    std::string request;
+    std::int64_t spendFile = 0, journal = 0;
+    bool dispatched = false;  // the spend file has a dispatch line for it
 };
+struct SpendComparison {
+    std::int64_t spendFile = 0, journal = 0;
+    std::string error;
+    std::vector<SpendDifference> differences;
+    bool agree() const { return error.empty() && differences.empty(); }
+};
+// The caller holds the spend lock.
 SpendComparison compareSpendRecords(const QString& spendFile) {
+    struct Booked {
+        std::int64_t micros = 0;  // the worst case until a result line
+        bool answered = false, refused = false;
+    };
     SpendComparison c;
-    const SpendLock lock;
-    c.spendFile = spendTotalMicros(spendFile);
+    std::map<std::string, Booked> booked;
     QFile f(spendFile);
-    if (f.open(QIODevice::ReadOnly))
+    if (f.open(QIODevice::ReadOnly)) {
         while (!f.atEnd()) {
             const auto j = Json::parse(f.readLine().trimmed().toStdString());
-            if (!j.ok() || j.value()["event"].asString() != "result") continue;
-            ++c.answered;
-            const std::string kind = j.value()["failure_kind"].asString();
-            if (kind == ai::failureKindName(ai::FailureKind::RateLimited) || kind == ai::failureKindName(ai::FailureKind::SpendLimit))
-                c.refusedPart += usdMicros(j.value()["charged_usd"].asDouble());
+            if (!j.ok() || !j.value().isObject()) continue;
+            const Json& line = j.value();
+            const std::string id = line["id"].asString();
+            if (line["event"].asString() == "dispatch") {
+                booked[id] = Booked{worstMicrosOf(line["worst_usd"].asDouble()), false, false};
+            } else if (const auto it = booked.find(id); line["event"].asString() == "result" && it != booked.end()) {
+                const std::string kind = line["failure_kind"].asString();
+                it->second = Booked{usdMicros(line["charged_usd"].asDouble()), true,
+                                    kind == ai::failureKindName(ai::FailureKind::RateLimited) || kind == ai::failureKindName(ai::FailureKind::SpendLimit)};
+            }
         }
+    } else if (f.exists()) {
+        c.error = "the spend file could not be read";
+        return c;
+    }
     QTemporaryDir copy;
     const QString file = copy.filePath("copy.journal");
     if (!copy.isValid() || !QFile::copy(spendFile + ".journal", file)) {
-        c.journalError = "the journal could not be read";
+        c.error = "the budget journal could not be read";
         return c;
     }
     auto journal = ai::BudgetJournal::open(std::filesystem::path(file.toStdWString()));
-    if (!journal.ok()) {
-        c.journalError = journal.error().code;
+    const auto totals = journal.ok() ? journal.value().readOut() : Result<ai::JournalReadOut>(journal.error());
+    if (!totals.ok()) {
+        c.error = "the budget journal could not be read (" + totals.error().code + ")";
         return c;
     }
-    const auto totals = journal.value().readOut();
-    if (!totals.ok()) c.journalError = totals.error().code;
-    else c.journal = totals.value().global.settled + totals.value().global.held + totals.value().global.reserved;
+    c.journal = totals.value().global.settled + totals.value().global.held + totals.value().global.reserved;
+    SpendDifference rest{kUnlinked, 0, c.journal, true};
+    for (const auto& [request, entry] : totals.value().requests) {
+        rest.journal -= entry.micros;
+        SpendDifference d{request, 0, entry.micros, false};
+        if (const auto it = booked.find(request); it != booked.end()) {
+            d.spendFile = it->second.micros;
+            d.dispatched = true;
+            booked.erase(it);
+        }
+        c.spendFile += d.spendFile;
+        // The spend file books a request refused for its rate or its credit at its worst case, the journal at 0.
+        const bool refusal = entry.refused && d.journal == 0;
+        if (!refusal && std::abs(d.spendFile - d.journal) > 1) c.differences.push_back(d);
+    }
+    std::int64_t answered = 0, refused = 0;
+    for (const auto& [id, b] : booked) {
+        rest.spendFile += b.micros;
+        answered += b.answered ? 1 : 0;  // one micro-USD of rounding each
+        refused += b.refused ? b.micros : 0;
+    }
+    c.spendFile += rest.spendFile;
+    if (rest.journal > rest.spendFile + answered || rest.journal < rest.spendFile - refused - answered) c.differences.push_back(rest);
     return c;
 }
-// 0 = they agree, or one of the two files does not exist yet; 3 = refused.
+std::string microsText(std::int64_t micros) { return usd6(static_cast<double>(micros) / 1e6) + " USD"; }
+// 0 = they agree, or there is no journal yet (a new one starts from the spend file's sum); 3 = refused.
 int spendRecordsGate() {
     const QString& spend = g_share.spendFile;
-    if (spend.isEmpty() || !QFileInfo::exists(spend) || !QFileInfo::exists(spend + ".journal")) return 0;
-    SpendComparison c = compareSpendRecords(spend);
+    if (spend.isEmpty() || !QFileInfo::exists(spend + ".journal")) return 0;
+    const auto look = [&spend] {
+        const SpendLock lock;
+        return compareSpendRecords(spend);
+    };
+    SpendComparison c = look();
     if (!c.agree()) {  // another process may be between its two lines of one answer: look once more
         std::this_thread::sleep_for(std::chrono::seconds(1));
-        c = compareSpendRecords(spend);
+        c = look();
     }
     if (c.agree()) return 0;
-    const std::string journal = c.journalError.empty() ? usd6(static_cast<double>(c.journal) / 1e6) + " USD" : "not readable (" + c.journalError + ")";
-    std::fprintf(stderr, "budget.records_disagree: the spend file says %s USD, its budget journal %s; nothing was changed or sent\n",
-                 usd6(static_cast<double>(c.spendFile) / 1e6).c_str(), journal.c_str());
+    if (!c.error.empty()) {
+        std::fprintf(stderr, "budget.records_disagree: %s; nothing was changed or sent\n", c.error.c_str());
+        return 3;
+    }
+    std::fprintf(stderr, "budget.records_disagree: the spend file %s %s, its budget journal %s; nothing was changed or sent\n",
+                 QFileInfo::exists(spend) ? "says" : "is missing and counts as", microsText(c.spendFile).c_str(), microsText(c.journal).c_str());
+    constexpr std::size_t kNamed = 5;
+    for (std::size_t i = 0; i < std::min(kNamed, c.differences.size()); ++i)
+        std::fprintf(stderr, "  request \"%s\": spend file %s, journal %s\n", c.differences[i].request.c_str(),
+                     microsText(c.differences[i].spendFile).c_str(), microsText(c.differences[i].journal).c_str());
+    if (c.differences.size() > kNamed) std::fprintf(stderr, "  and %zu more\n", c.differences.size() - kNamed);
+    std::fprintf(stderr, "To book the higher amount of one request in both files, by added lines only:\n"
+                         "  real_validation spend-total --spend-file \"%s\" --reconcile-spend \"%s\"\n",
+                 spend.toUtf8().constData(), c.differences.front().request.c_str());
     return 3;
+}
+// MG-1134 FR-024: books the higher amount of one named difference in both files. Lines are only added; the journal comes
+// first, so that after a failed write the same command finds the same difference again.
+int reconcileSpend(const QString& spendFile, const std::string& request) {
+    const SpendLock lock;
+    const SpendComparison c = compareSpendRecords(spendFile);
+    const auto d = std::find_if(c.differences.begin(), c.differences.end(), [&](const SpendDifference& x) { return x.request == request; });
+    if (d == c.differences.end()) {
+        std::fprintf(stderr, "budget.reconcile_no_match: %s; nothing was changed\n",
+                     c.error.empty() ? ("the two files do not differ for \"" + request + "\"").c_str() : c.error.c_str());
+        return 3;
+    }
+    const bool unlinked = request == kUnlinked;
+    const std::int64_t higher = std::max(d->spendFile, d->journal);
+    if (d->journal < higher) {
+        const QString path = spendFile + ".journal";
+        auto journal = ai::BudgetJournal::open(std::filesystem::path(path.toStdWString()));
+        const Status s = journal.ok() ? journal.value().bookMore("share", higher - d->journal, unlinked ? std::string() : request) : Status(journal.error());
+        if (!s.ok()) {
+            noteRecordFailure(path, "the correction could not be written (" + s.error().code + ")");
+            return 3;
+        }
+    }
+    if (d->spendFile < higher) {  // an unnamed difference gets a line of its own with the missing part
+        const std::string now = nowUtc(), id = unlinked ? "correction@" + now : request;
+        const double usd = static_cast<double>(unlinked ? higher - d->spendFile : higher) / 1e6;
+        Json line = Json::object();
+        line["id"] = id;
+        line["reconciled"] = true;
+        line["utc"] = now;
+        if (unlinked || !d->dispatched) {
+            Json dispatch = line;
+            dispatch["event"] = "dispatch";
+            dispatch["worst_usd"] = usd;
+            if (!recordLine(spendFile, dispatch)) return 3;
+        }
+        line["event"] = "result";
+        line["charged_usd"] = usd;
+        if (!recordLine(spendFile, line)) return 3;
+    }
+    std::printf("request \"%s\": %s in both files (before: spend file %s, journal %s); nothing was sent\n", request.c_str(), microsText(higher).c_str(),
+                microsText(d->spendFile).c_str(), microsText(d->journal).c_str());
+    return 0;
 }
 
 class WireGuard : public ai::ModelProvider {
@@ -902,10 +1003,19 @@ public:
                 return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::InvalidRequest, "auth.provider_swap",
                                                                  "the request names another provider or model than the run; nothing was sent"));
             }
+            index = s_->sends + 1;
+            id = s_->target + "#" + std::to_string(index) + "@" + nowUtc();
             if (s_->provider == "claude") {
                 if (!s_->price)
                     return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.price_unknown",
                                                                      "no confirmed official price for this model; nothing was sent"));
+                if (const std::int64_t limit = s_->price->maxPromptTokens, prompt = ai::estimateInputTokensUpperBound(req); limit > 0 && prompt > limit) {
+                    s_->halted = true;  // MG-1134 FR-028: the price above this size is not known
+                    s_->haltReason = "real.prompt_over_price_limit";
+                    return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.prompt_over_price_limit",
+                                                                     "the prompt may hold up to " + std::to_string(prompt) + " tokens (upper estimate); the price of " +
+                                                                         s_->model + " holds up to " + std::to_string(limit) + "; nothing was sent"));
+                }
                 worst = wireWorstUsd(*s_->price, req);
                 worstMicros = worstMicrosOf(worst);
                 // MG-1079 deadlines: the request's own deadline must end before the campaign end (fail closed when
@@ -1041,7 +1151,7 @@ public:
                 s_->inflight += worst;
                 // MG-1079 amendment 003: the durable journal reservation, flushed before the send; a refusal or a
                 // journal failure halts the run and nothing is sent.
-                const JournalTicket jt = journalReserve(s_->spendFile, worstMicros, usdMicros(s_->cap), s_->model);
+                const JournalTicket jt = journalReserve(s_->spendFile, worstMicros, usdMicros(s_->cap), s_->model, id);
                 if (!jt.code.empty()) {
                     {
                         std::lock_guard<std::mutex> rl(g_runSpend.m);
@@ -1055,8 +1165,7 @@ public:
                 }
                 journalId = jt.id;
             }
-            index = ++s_->sends;
-            id = s_->target + "#" + std::to_string(index) + "@" + nowUtc();
+            s_->sends = index;
             Json d = Json::object();
             d["event"] = "dispatch";
             d["id"] = id;
@@ -8836,7 +8945,21 @@ private:
 
 // Read-only totals: the opening balance (own line), each share, the reserve, the key ring and the combined cap. Labels
 // and amounts only; never key material, never a path. --key-ring-ledger FILE reads another ledger (tests).
+// With --spend-file FILE --reconcile-spend REQUEST it only settles one difference between that file and its journal.
 int cmdSpendTotal(const Args& a) {
+    if (a.v.count("reconcile-spend")) {
+        const QString file = a.get("spend-file"), request = a.get("reconcile-spend");
+        if (file.isEmpty() || request.isEmpty()) {
+            std::fprintf(stderr, "usage: spend-total --spend-file FILE --reconcile-spend REQUEST (both from the budget.records_disagree message)\n");
+            return 2;
+        }
+        RingRunLock run;
+        if (a.get("mock") != "yes" && !run.acquire()) {
+            std::fprintf(stderr, "blocked: a key-ring run of real_validation is active; nothing was changed\n");
+            return 3;
+        }
+        return reconcileSpend(file, request.toStdString());
+    }
     QString ledger = a.get("key-ring-ledger");
     if (ledger.isEmpty()) ledger = studioLedgerPath();
     if (ledger.isEmpty()) {
@@ -9054,7 +9177,7 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
         {"production", {"acknowledge-duplicate-charge", "album", "brief", "budget", "choice", "claude-model", "duration", "effort", "key-file", "label",
                         "local-timeout", "local-url", "mock-claude-limit-usd", "mock-script", "qwen-model", "resolve", "seeds", "stop-at", "target",
                         "timeout", "work"}},
-        {"spend-total", {}},
+        {"spend-total", {"reconcile-spend"}},
         // MG-1145: the census's whole row (it takes none of the common names: no key, share, provider, mock or dry run).
         {"gen-census", {"guard-families", "guard-families-sha256", "model", "out", "request-bytes", "tool-result-bytes", "tool-subset", "tool-turns"}},
         {"gen-replay", {"out", "run"}},  // MG-1147: strict row like gen-census
@@ -9203,6 +9326,17 @@ public:
             r.failure = ai::makeFailure(ai::FailureKind::Timeout, "transport.timeout", "probe: no answer before the request deadline");
             return r;
         }
+        if (mode_ == WireProbeMode::ErrorInsideAnswer) {
+            r.failure = ai::makeFailure(ai::FailureKind::InvalidRequest, "claude.invalid_request_error", "probe: an error event after the answer had started", 200);
+            return r;
+        }
+        if (mode_ == WireProbeMode::CutOffWithUsage) {
+            r.usage.inputTokens = 100;
+            r.usage.outputTokens = req.maxTokens;
+            r.usage.reported = true;
+            r.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, "response.truncated", "probe: the output limit was reached");
+            return r;
+        }
         r.ok = true;
         r.text = "fake probe answer";
         r.usage.inputTokens = 100;
@@ -9234,7 +9368,7 @@ std::vector<WireProbeResult> wireProbe(const QStringList& options, int sends, Wi
     ai::StructuredRequest req;
     req.model = model;
     req.system = "fake probe system text";
-    req.turns = {{"user", "fake probe request", {}, {}}};
+    req.turns = {{"user", mode == WireProbeMode::LongPrompt ? std::string(220000, 'x') : std::string("fake probe request"), {}, {}}};
     req.maxTokens = a.num("max-tokens", 1024);
     const auto price = claudePrice(model);
     const double worst = price ? wireWorstUsd(*price, req) : 0.0;

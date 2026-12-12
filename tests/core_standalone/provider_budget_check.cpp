@@ -238,6 +238,34 @@ ai::StructuredRequest smallRequest() {
     return r;
 }
 
+// MG-1134 FR-026: an answer with reported usage was sent, also when its failure looks like one from before the send.
+int checkUsageBeforeNotSent() {
+    class CutOff : public CountingProvider {
+    public:
+        ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+            auto r = CountingProvider::send(req);
+            r.ok = false;
+            r.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, "test.after_answer", "planted");
+            return r;
+        }
+    };
+    auto mem = newStore();
+    CHECK(mem);
+    ProviderBudgetLedger l(*mem);
+    CHECK(l.openSession("u", limits(0)).ok());
+    DirectBudgetPort port(*mem);
+    CutOff inner;
+    PersistentBudgetProvider p(inner, port, BudgetBinding{"u", "melody", "prof_test", ""});
+    CHECK(!p.send(smallRequest()).ok);
+    inner.report = false;
+    CHECK(!p.send(smallRequest()).ok && inner.calls == 2);
+    const auto rec = l.attempts("u");
+    CHECK(rec.ok() && rec->size() == 2);
+    CHECK(rec->front().state == AttemptState::FailedSent && rec->front().usageKnown && *rec->front().outputTokens == 10);
+    CHECK(rec->back().state == AttemptState::FailedUnsent && !rec->back().usageKnown);
+    return 0;
+}
+
 // SC-004 + FR-010: the decorator reserves before forwarding and sends nothing when refused or unstorable.
 int checkDecorator() {
     auto mem = newStore();
@@ -296,6 +324,7 @@ int runAll() {
     if (checkConcurrentSessionLimit()) return 1;
     if (checkRoleAndDimensions()) return 1;
     if (checkSettlement()) return 1;
+    if (checkUsageBeforeNotSent()) return 1;
     if (checkRecovery()) return 1;
     if (checkDecorator()) return 1;
     return 0;

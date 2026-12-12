@@ -70,6 +70,7 @@ private slots:
     void bytesAfterMessageStopAreIgnored();
     void budgetChargesFinalCumulativeUsage();
     void budgetChargesWorstCaseForUnfinishedStream();
+    void errorAfterMessageStartIsChargedAndNotResent();
     void streamedStopReasonsAreNormalized();
 };
 
@@ -246,6 +247,26 @@ void TestStreamingClaude::budgetChargesWorstCaseForUnfinishedStream() {
     QVERIFY(a.sent);
     QVERIFY(!a.usageReported);
     QCOMPARE(a.chargedOutput, std::int64_t(64));  // the request's output limit
+}
+
+// MG-1134 FR-026: an error event after message_start, also one that names an invalid request, is charged at the worst
+// case and the request is not sent again.
+void TestStreamingClaude::errorAfterMessageStartIsChargedAndNotResent() {
+    for (const QByteArray type : {"invalid_request_error", "rate_limit_error", "billing_error", "overloaded_error"}) {
+        MockHttpServer srv;
+        srv.chunks = {start() + blockStart() + delta("Hel"),
+                      ev("error", R"({"type":"error","error":{"type":")" + type + R"(","message":"planted"}})")};
+        srv.chunkIntervalMs = 5;
+        ClaudeMessagesProvider p(cfgFor(srv));
+        BudgetedProvider b(p, {}, {});
+        const auto r = b.send(req());
+        QVERIFY(!r.ok && !r.usage.reported);
+        QCOMPARE(srv.requests.size(), qsizetype(1));
+        QCOMPARE(b.ledger().totals().attempts, 1);
+        const auto& a = b.ledger().attempts().front();
+        QVERIFY2(a.sent, type.constData());
+        QCOMPARE(a.chargedOutput, std::int64_t(64));  // the request's output limit
+    }
 }
 
 // MG-177/178 normalization applies to streamed results: a context-window stop and an empty max_tokens answer

@@ -161,13 +161,16 @@ mg::ai::StructuredResponse parseMessagesResponse(const QByteArray& data) {
     out.stopReason = mg::ai::parseStopReason(out.stopReasonRaw);
     if (root["usage"].isObject()) {
         const auto u = root["usage"].toObject();
-        out.usage.inputTokens = u["input_tokens"].toInteger();
-        out.usage.outputTokens = u["output_tokens"].toInteger();
+        out.usage.inputTokens = u["input_tokens"].toInteger(-1);
+        out.usage.outputTokens = u["output_tokens"].toInteger(-1);
+        // Reported only when both counts are integers of 0 or more; otherwise the cost is unknown.
+        out.usage.reported = out.usage.inputTokens >= 0 && out.usage.outputTokens >= 0;
+        out.usage.inputTokens = std::max<std::int64_t>(0, out.usage.inputTokens);
+        out.usage.outputTokens = std::max<std::int64_t>(0, out.usage.outputTokens);
         out.usage.cacheCreationInputTokens = u["cache_creation_input_tokens"].toInteger();
         out.usage.cacheReadInputTokens = u["cache_read_input_tokens"].toInteger();
         out.usage.cacheCreation1hInputTokens = u["cache_creation"].toObject()["ephemeral_1h_input_tokens"].toInteger();
         out.usage.serviceTier = mg::ai::knownServiceTier(u["service_tier"].toString().toStdString());
-        out.usage.reported = true;
     }
     out.model = root["model"].toString().toStdString();
     out.requestId = root["request_id"].toString().toStdString();
