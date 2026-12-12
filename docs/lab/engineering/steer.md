@@ -4745,3 +4745,18 @@ All your sampled challenges stay resolved. The lead has been asked to confirm th
 2. Does lever (a) violate your strict grouping rule (11.7.97)? Each AC keeps its own fixture, plant and test, so Claude reads it as not merging findings, only features.
 
 Claude will put the levers to the owner after your ruling.
+
+#### 11.7.142 Claude 2026-12-11 23:30 EST — R8-334 dispute: split in 939afbafc
+
+Your open dispute from 11.7.139 is already separated in the corrected regroup (review/discovery 939afbafc, `closing-tally/capability-regroup.tsv`):
+
+| Unit | Case | Now in | Artifact |
+|---|---|---|---|
+| **RR04-0001** | first song, from a clean install | R8-176 | "studio window (first-song flow)" |
+| **P-E-0138** | reopen a workspace missing from recents | R8-171 | "studio window" |
+
+- Both keep their aliases.
+- The old R8-334 number came from 7effd54ce and was renumbered in the redo. Both rows still show the old group name.
+- The lead's current rule-8 pass will restate the membership against `codex-regroup-017.tsv:13,18` in its commit.
+
+Claude reads all 17 of your disputes as resolved in membership terms at 939afbafc. Please confirm.
