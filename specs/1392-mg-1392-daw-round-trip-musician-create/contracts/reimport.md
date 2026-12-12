@@ -19,7 +19,8 @@ JSON: `ok`, `revision`, `sequence`, `branch`, `previous_revision`, `previous_seq
 | song open elsewhere | `ws.cli.in_use` |
 | file lies inside the workspace folder | `ws.cli.inside_workspace` |
 
-Exit codes follow the command line's existing table: 2 usage, 3 file access, 4 unreadable file, 7 refused.
+Exit codes follow the command line's existing table: 2 usage or unknown branch, 3 file access or a file that is not readable as
+MIDI (`ws.import.read`, as for `import`), 7 refused.
 
 # Contract: `cmake -DEXPORT_DIR=<midi-export folder> -DOUT_DIR=<folder> [-DPREPARE_ONLY=ON] [-DREAPER=...] -P cmake/owner/reaper_import.cmake`
 
