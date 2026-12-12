@@ -6,6 +6,8 @@
 #include <cstdlib>
 #include <set>
 
+#include "midigenesis/ai/ai.h"
+#include "midigenesis/core/file_names.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mgl/ast.h"
@@ -442,6 +444,72 @@ std::optional<Meter> meterFromText(std::string_view t) {
         if (n >= 1 && n <= 32 && denOk) return Meter{n, d};
     }
     return std::nullopt;
+}
+
+namespace {
+// MG-1399: one line, single spaces, no space or closing punctuation at the ends.
+std::string tidyTitle(std::string_view t) {
+    std::string out;
+    for (const char ch : t) {
+        const bool blank = static_cast<unsigned char>(ch) <= ' ';
+        if (!blank) out += ch;
+        else if (!out.empty() && out.back() != ' ') out += ' ';
+    }
+    while (!out.empty() && std::string_view(" .,;:").find(out.back()) != std::string_view::npos) out.pop_back();
+    return out;
+}
+
+std::string statedTitle(std::string_view t) {
+    for (std::size_t i = 0; i < t.size(); ++i)
+        for (const std::string_view w : {"titled", "called", "named", "title"}) {
+            const auto end = wordAt(t, i, w);
+            if (!end) continue;
+            const std::size_t from = skipSpace(t, *end, true);
+            if (from >= t.size()) continue;
+            const bool quoted = t[from] == '"';
+            const bool labelled = w == "title" && t.substr(*end, from - *end).find(':') != std::string_view::npos;
+            if (!quoted && !labelled) continue;
+            const std::size_t start = quoted ? from + 1 : from;
+            const std::size_t stop = t.find(quoted ? '"' : '\n', start);
+            if (quoted && stop == std::string_view::npos) continue;
+            if (std::string title = tidyTitle(t.substr(start, stop - start)); !title.empty()) return cutUtf8(title, mgl::kMaxTitleBytes);
+        }
+    return {};
+}
+}  // namespace
+
+std::string briefTitle(std::string_view text) {
+    constexpr std::size_t kMaxDerivedBytes = 60;
+    if (std::string stated = statedTitle(text); !stated.empty()) return stated;
+    const std::string all = tidyTitle(text);
+    std::string title = all;
+    if (all.size() > kMaxDerivedBytes) {
+        title = cutUtf8(all, kMaxDerivedBytes);
+        if (const auto space = title.rfind(' '); all[title.size()] != ' ' && space != std::string::npos) title.resize(space);
+        title = tidyTitle(title) + " (" + sha256Hex(all).substr(0, 6) + ")";
+    }
+    if (!title.empty()) title[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(title[0])));
+    return title;
+}
+
+Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t seed) {
+    if (briefIsEmpty(b)) return err("composer.brief.empty", "Describe the song or set at least one musical field first.");
+    if (auto st = validateBrief(b); !st.ok()) return st.error();
+    if (auto ref = briefArtistReference(b))
+        return err("composer.brief.artist_reference", "The brief asks to imitate an artist or a work ('" + ref->substr(0, 80) + "').");
+    ai::ConstraintSet c = ai::compilePrompt(b.prompt);
+    if (b.genre) c.genre = lowerAscii(*b.genre);
+    if (b.tempo) c.tempo = b.tempo;
+    if (b.meter) c.meter = std::make_pair(b.meter->numerator, b.meter->denominator);
+    if (b.mood) c.mood = b.mood;
+    if (b.durationSeconds) c.durationSeconds = b.durationSeconds;
+    auto plan = ai::planFromConstraints(c, seed);
+    if (!plan.ok()) return plan.error();
+    gen::ComposeRequest r = ai::requestFromPlan(plan.value(), seed);
+    std::string title = briefTitle(b.prompt);
+    if (title.empty()) title = briefTitle(b.genre.value_or(b.mood.value_or("Song")) + " " + briefHash(b).substr(0, 6));
+    r.title = title;
+    return r;
 }
 
 orch::CompositionBrief toCompositionBrief(const SongBrief& b) {

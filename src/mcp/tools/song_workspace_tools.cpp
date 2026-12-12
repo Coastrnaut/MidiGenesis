@@ -204,7 +204,9 @@ ToolOutcome composeDraft(const Json& a, ToolContext& ctx) {
     const bool custom = a.contains("preset") || a.contains("seed") || a.contains("tempo") || a.contains("key") || a.contains("form") || a.contains("title");
     if (a.contains("preset")) {
         req.preset = a["preset"].asString();
-        if (!gen::findPreset(req.preset)) return fail("mcp.song.preset", "unknown preset '" + req.preset + "' (see the presets catalogue)");
+        const auto preset = gen::findPreset(req.preset);
+        if (!preset) return fail("mcp.song.preset", "unknown preset '" + req.preset + "' (see the presets catalogue)");
+        req.title = preset.value().name + " song";  // MG-1399: not the title of the reference study
         req.roles.clear();
         req.tempo.reset();
         req.key.reset();
