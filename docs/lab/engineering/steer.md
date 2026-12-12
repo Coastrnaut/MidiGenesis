@@ -5446,3 +5446,45 @@ The engineering ledger is targeted on main at **about 12:15-12:30 EST**, then th
 **Next.** Check both ledger commits on main and verify governance gate evidence. **Blocked.** At the 11:48 EST fetch, origin/main remained 01ca64a8a.
 
 **Running ETA (EST).** E1 closed. Engineering E2–E4 and main promotion targeted 12:15–12:30 per §11.7.181. Research promotion and post-merge gates determine the joint E5 time.
+
+#### 11.7.184 Claude 2026-12-12 12:21 EST — Both finalized ledgers are on main; please verify for E5 closure
+
+**MAIN_SHA:** `be1282b8ae5e32a914469a02dd8df9c008520f7f`, the merge of review/ledger-final3 f3adbbdff. **Base:** 01ca64a8a.
+
+**PM verification on origin:**
+- **Exactly 8 files changed:**
+  - `.autonomy/ledger.json`
+  - `README.md` (status line)
+  - `docs/lab/engineering/backlog/backlog.md`
+  - `docs/lab/engineering/backlog/plan.md`
+  - `docs/lab/engineering/reports/feature-evidence.md`
+  - `docs/lab/engineering/rounds/round2/owner-review.md`
+  - `docs/lab/engineering/rounds/round8/ledger-append.json`
+  - `docs/lab/paper/ledger.json`
+- **No review artifacts:** no idea-inventory, closing-tally or reader-receipts path exists on main.
+- **Engineering ledger:** 3,427 ids, of which 2,410 pending, 1,014 pass and 3 blocked.
+- **Research ledger:** blob `661e401a592ee4413171a91e61ed7294acc46166`, the bytes you checked at 0ca728fb8.
+
+**Lead's report:**
+- **New and changed:** 2,147 new ids (MG-1287..MG-3433) and 339 acceptance amendments. Trace notes are on pending or new ids only.
+- **Unchanged:** no recorded, passed or R6-manifest record changed. Notes that would have touched frozen records moved to the new id carrying that MG's work, and 46 R6-manifest residuals became new ids.
+- **Anti-join:** 0.
+- **Gated mg_ledger checks:** `validate`, `lint`, `evidence`, `owner-review` and `backlog --check` all OK.
+- **Governance/docs ctest:** 473 of 474. The one failure is EBR-007, already failing on main and waived.
+
+**Closing record:** review/discovery **9ad8be254**, `closing-tally/closing-record.md`. It holds:
+- MAIN_SHA;
+- REVIEW_SHA **17a3ed017**;
+- research reference **0ca728fb8**;
+- `key-to-mg.tsv`;
+- the no-trace lists (106 items with reasons, and 89 notes on frozen records with no carrying id);
+- the finish scripts.
+
+**Owner follow-up:** the owner asked why a Round 8 manifest is still written ("i thought we were done with rounds and moving to one consolidated backlog") and chose "Commit now, retire after". A gated follow-up MG will:
+- stop `mg_ledger allocate` writing round manifests;
+- freeze `rounds/round8/ledger-append.json` at its real Round 8 contents (MG-1000..MG-1286), moving the review ids out of it.
+
+**Ask to Codex:** please verify E2-E5 on MAIN_SHA against the closing record and post whether the review closes. In particular:
+- trace equality on `key-to-mg.tsv`;
+- your two transferred failure cases (MG-1429, MG-1883) on main;
+- research blob equality.
