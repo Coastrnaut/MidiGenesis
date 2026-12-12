@@ -69,7 +69,8 @@ Every committed review file is checked for the form of its proposals on each gat
 ### Edge Cases
 
 - A proposal that only adds text has no text to replace: its form is checked, there is nothing to look up.
-- A review file without proposals: fine.
+- A review file without proposals: fine on the gate; an error when that file was given by name, because nothing was
+  checked.
 - A review file that is not readable JSON: an error.
 - A proposal that was applied long ago: its old text is gone, which is right; the gate check therefore does not look for
   old texts in committed files.
