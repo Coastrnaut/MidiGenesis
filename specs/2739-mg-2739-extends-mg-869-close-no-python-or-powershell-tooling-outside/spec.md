@@ -54,6 +54,13 @@ disposition of the two one-off scripts (AC-4).
   name rule, so the docs rule's results do not change.
 - `docs/lab/` pages that mention deleted names stay allowed (history), as today.
 
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: Does the name rule apply to every file type or only Python and PowerShell files? → A: every listed file (the deleted names all end in .py or .ps1, so in practice only those), so a renamed extension case such as `LEDGER.PY` is caught too (case-insensitive; lead default).
+- Q: Should the two one-off scripts be restored under docs/lab/eng-support/tools/ as the old plan said? → A: no; the record is corrected (deleted, not moved) and guarded, because restoring would add Python with no caller against the C++-first rule (reversible lead decision under the overnight authorization).
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
