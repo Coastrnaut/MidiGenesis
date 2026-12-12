@@ -206,6 +206,7 @@ public:
     // MG-486: explicit consent policy for model servers on this computer (persisted; default off = MG-171 exemption).
     void setLoopbackConsentRequired(bool on);
     bool loopbackConsentRequired() const { return prov_.loopbackConsent == mg::ai::LoopbackConsent::Require; }
+    void setStatisticsOnly(bool on);  // MG-1227: share no notes with a model (persisted; default off)
     void setStreamIdleTimeoutMs(int ms) { streamIdleMs_ = ms > 0 ? ms : 30000; }
 
     // MG-169/MG-172 amendment (owner decision 2026-11-30): optional git-ignored key file with one account per block.
@@ -262,6 +263,7 @@ private:
     QListWidget* localProfiles_ = nullptr;
     QCheckBox* streaming_ = nullptr;
     QCheckBox* loopbackConsent_ = nullptr;  // MG-486
+    QCheckBox* statisticsOnly_ = nullptr;   // MG-1227
     int streamIdleMs_ = 30000;
     void persistProvider();
     void refreshProvider();

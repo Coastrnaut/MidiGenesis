@@ -90,7 +90,23 @@ private slots:
     void noOpusOfferNeedsSecondConfirm();
     void stopDuringCheckStoresNothing();
     void successShowsModelIdInDetails();
+    void statisticsOnlySentenceShownBeforeConnect();
 };
+
+// MG-1227: pressing Connect is the consent, so the sentence must stand there before it.
+void TestConnectClaudeDialog::statisticsOnlySentenceShownBeforeConnect() {
+    auto models = std::make_shared<MockModels>();
+    auto commit = std::make_shared<RecordingCommit>();
+    ConnectClaudeDialog d(models, commit);
+    auto* consent = d.findChild<QLabel*>("connectClaudeConsent");
+    QVERIFY(consent && !consent->text().contains("statistics only", Qt::CaseInsensitive));
+    d.setStatisticsOnly(true);
+    QVERIFY(consent->text().startsWith(ConnectClaudeDialog::consentStatement()));
+    QVERIFY(consent->text().contains("Role tools share statistics only"));
+    QVERIFY(commit->calls.isEmpty());  // nothing was allowed or stored yet
+    d.setStatisticsOnly(false);
+    QCOMPARE(consent->text(), ConnectClaudeDialog::consentStatement());
+}
 
 void TestConnectClaudeDialog::stopDuringCheckStoresNothing() {
     auto models = std::make_shared<BlockingModels>();

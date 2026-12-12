@@ -328,6 +328,7 @@ std::shared_ptr<const orch::RoleToolPolicy> ComposerSessionService::buildToolPol
     auto resolve = mcp::registryToolResolver(*registry);
     policy->registryTool = [registry, resolve](const orch::RoleToolEntry& e) { return resolve(e); };
     if (toolsDisabled_) policy->disabledRoles = toolsDisabled_();
+    policy->contentScope = contentScope_;  // MG-1227
     const StudioDocument::WorkerStoreFactory openStore = doc_->workerStoreFactory();
     if (durableSession_ && openStore) {
         // MG-611 follow-up: stable loop ids per (run, role, attempt), so the person can resume an interrupted run.
@@ -344,6 +345,21 @@ std::shared_ptr<const orch::RoleToolPolicy> ComposerSessionService::buildToolPol
         policy->runner = orch::durableRoleLoopRunner(std::move(c));
     }
     return policy;
+}
+
+QString ComposerSessionService::contentScopeNotice() const {
+    if (contentScope_ != orch::ContentScope::StatisticsOnly || !coordinator_ || !provider_) return {};
+    QStringList without;
+    if (toolPolicy_)
+        for (const auto& role : coordinator_->roleOrder()) {
+            if (toolPolicy_->disabledRoles.count(role)) continue;
+            QStringList tools;
+            for (const auto& t : orch::withheldToolNames(role, orch::ToolBinding::Session)) tools << q(t);
+            if (!tools.isEmpty()) without << tr("%1 (%2)").arg(q(role), tools.join(QStringLiteral(", ")));
+        }
+    QString s = tr("Statistics only: the song's notes are not shared with the model.");
+    if (!without.isEmpty()) s += QLatin1Char(' ') + tr("These roles work without some of their tools: %1.").arg(without.join(QStringLiteral("; ")));
+    return s;
 }
 
 bool ComposerSessionService::mayReplaceRestored() {
@@ -379,6 +395,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     cfg.budget.providerCallsPerSession = params_.providerCalls;
     cfg.roles = params_.roles;  // MG-614: empty = the default session
     setStatus(tr("Starting offline."));
+    contentScope_ = contentScopeSource_ ? contentScopeSource_() : orch::ContentScope::LiteralNotes;  // MG-1227
     chooseProvider(cfg);
     toolPolicy_.reset();
     if (!resuming_) runId_ = newRunId(runId_);  // MG-611 follow-up: a resumed run keeps its id (and so its loop records)
@@ -409,6 +426,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         r.state = "running";
         r.baseToken = docBase_.toStdString();
         r.params = params_;
+        r.statisticsOnly = contentScope_ == orch::ContentScope::StatisticsOnly;  // MG-1227
         resume_ = r;
         saveResumeRecord();
     } else if (resume_ && resume_->state != "done") {
@@ -422,7 +440,8 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
 
 void ComposerSessionService::runAsync() {
     if (!coordinator_ || isRunning()) return;
-    setStatus(tr("Running (%1)...").arg(providerMode_));
+    const QString notice = contentScopeNotice();
+    setStatus(tr("Running (%1)...").arg(providerMode_) + (notice.isEmpty() ? QString() : QLatin1Char(' ') + notice));
     orch::Coordinator* c = coordinator_.get();
     watcher_->setFuture(QtConcurrent::run([c] { c->run(); }));
     emit updated();
@@ -761,6 +780,7 @@ void ComposerSessionService::saveResumeRecord() {
         pj["roles"] = rs;
     }
     j["params"] = pj;
+    if (resume_->statisticsOnly) j["content_scope"] = std::string(orch::contentScopeName(orch::ContentScope::StatisticsOnly));  // MG-1227
     auto st = doc_->saveDraft(QString::fromUtf8(kResumeDraftKey), q(j.dump()), true);
     if (!st.ok()) setStatus(status_ + tr(" (resume record not saved: %1)").arg(q(st.error().code)));
 }
@@ -779,6 +799,7 @@ void ComposerSessionService::loadResumeRecord() {
     r.origin = v["origin"].asString();
     r.state = v["state"].asString();
     r.baseToken = v["base_token"].asString();
+    r.statisticsOnly = v["content_scope"].isString();  // MG-1227: written only in statistics-only mode
     const Json& p = v["params"];
     r.params.genre = q(p["genre"].asString());
     r.params.durationSeconds = static_cast<int>(p["duration_seconds"].asInt(60));
@@ -864,6 +885,13 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
         return false;
     };
     if (!info.available) return refuse(tr("Nothing to resume: %1.").arg(info.reason));
+    // MG-1227: a resumed run sends its saved turns again, and those of a run that shared notes contain them.
+    const bool statisticsOnly = contentScopeSource_ && contentScopeSource_() == orch::ContentScope::StatisticsOnly;
+    if (statisticsOnly != resume_->statisticsOnly)
+        return refuse(statisticsOnly ? tr("Not resumed: this run shared the song's notes, and \"Share statistics only\" is now on. Nothing was "
+                                          "sent. Start a new session, or turn the setting off to resume this one.")
+                                     : tr("Not resumed: this run started with \"Share statistics only\" on, and the setting is now off. Nothing "
+                                          "was sent. Start a new session, or turn the setting on to resume this one."));
     if (!info.decisions.empty() && !loopPrompter_)
         return refuse(tr("Not resumed: %n turn(s) were sent but their answers were lost; decide each one first.", "", int(info.decisions.size())));
     auto* svc = doc_->workspaceService();
@@ -1121,6 +1149,7 @@ void ComposerSessionPanel::refreshViews() {
         for (int k = 0; k < cells.size(); ++k) findings_->setItem(i, k, new QTableWidgetItem(cells[k]));
     }
     QStringList lines;
+    if (const QString notice = svc_->contentScopeNotice(); !notice.isEmpty()) lines << notice;  // MG-1227
     for (const auto& e : c->log().entries()) lines << QStringLiteral("%1 [%2/%3] %4: %5").arg(e.seq).arg(q(e.role), q(e.stage), q(e.event), q(e.message));
     log_->setPlainText(lines.join('\n'));
     const auto& u = c->usage();

@@ -14,6 +14,7 @@
 //      derived parameters -> the plan request goes to that loopback server only.
 //   4. Nothing is contacted before acceptance (no probe, no model list, no chain).
 #include "mg_test_main.h"
+#include <QCheckBox>
 #include <QDockWidget>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -438,6 +439,19 @@ void TestAiConnectionE2e::claudeJourney() {
     auto rep = conn->contextReply(call);
     QCOMPARE(adapter->calls(), before + 1);  // one request through the chain (the MOCK refuses it)
     QVERIFY(!rep.ok());
+    {  // MG-1227: with "Share statistics only" on, the action is refused before anything is sent
+        QCheckBox* box = w->models()->findChild<QCheckBox*>("providerStatisticsOnly");
+        QVERIFY(box && !box->isChecked());
+        box->click();
+        QVERIFY(storedSettings(d).statisticsOnly);
+        const auto refused = conn->contextReply(call);
+        QVERIFY(!refused.ok());
+        QCOMPARE(QString::fromStdString(refused.error().code), QString("ctx.provider_unavailable"));
+        QVERIFY(QString::fromStdString(refused.error().message).contains("Nothing was sent"));
+        QCOMPARE(adapter->calls(), before + 1);
+        box->click();
+        QVERIFY(!storedSettings(d).statisticsOnly);
+    }
 
     // MG-590 Retry and MG-591 Test key run the MG-587 key check (MOCK models list), never a resend.
     auto checked = conn->claudeChecker()();

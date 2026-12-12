@@ -35,6 +35,7 @@
 #include <QVBoxLayout>
 
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/ai/privacy_summary.h"
 #include "midigenesis/qt/keyfile.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/studioprefs.h"  // RP-179 C12-R1
@@ -578,6 +579,11 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     loopbackConsent_->setToolTip(tr("A local server may forward requests to other computers. When on, local servers are treated like remote "
                                     "ones: nothing is sent until you allow it for that address and model."));
     connect(loopbackConsent_, &QCheckBox::toggled, this, [this](bool on) { setLoopbackConsentRequired(on); });
+    statisticsOnly_ = new QCheckBox(tr("Share statistics only (no notes, plan text or motifs)"), this);
+    statisticsOnly_->setObjectName("providerStatisticsOnly");
+    statisticsOnly_->setAccessibleName(tr("Share statistics only"));
+    statisticsOnly_->setToolTip(QString::fromLatin1(ai::kStatisticsOnlyStatement));
+    connect(statisticsOnly_, &QCheckBox::toggled, this, [this](bool on) { setStatisticsOnly(on); });
     apiKey_ = new QLineEdit(this);
     apiKey_->setObjectName("apiKeyField");
     apiKey_->setAccessibleName(tr("Claude API key"));
@@ -712,6 +718,7 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     lay->addWidget(workspace_);
     lay->addWidget(streaming_);
     lay->addWidget(loopbackConsent_);
+    lay->addWidget(statisticsOnly_);
     lay->addLayout(keyRow);
     lay->addWidget(apiKeyStatus_);
     lay->addWidget(keyFileNote);
@@ -910,6 +917,10 @@ void ModelManager::refreshProvider() {
         QSignalBlocker b(loopbackConsent_);
         loopbackConsent_->setChecked(loopbackConsentRequired());
     }
+    {
+        QSignalBlocker b(statisticsOnly_);
+        statisticsOnly_->setChecked(prov_.statisticsOnly);
+    }
     capabilities_->setText(qt::describeCapabilities(qt::capabilitiesFor(prov_)));
     apiKeyStatus_->setText(hasApiKey() ? tr("API key stored in %1").arg(store_->backendName()) : tr("No API key stored"));
     refreshAccounts();
@@ -983,6 +994,11 @@ void ModelManager::setLoopbackConsentRequired(bool on) {
     persistProvider();
     refreshProvider();
     emit llmAvailabilityChanged();
+}
+void ModelManager::setStatisticsOnly(bool on) {
+    prov_.statisticsOnly = on;
+    persistProvider();
+    refreshProvider();
 }
 void ModelManager::setStreaming(bool on) {
     prov_.streaming = on;

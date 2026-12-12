@@ -462,6 +462,9 @@ void MainWindow::build() {
         }
         return off;
     });
+    session_->service()->setContentScopeSource([this] {  // MG-1227: read at the start of every session
+        return models_->providerSettings().statisticsOnly ? orch::ContentScope::StatisticsOnly : orch::ContentScope::LiteralNotes;
+    });
     // MG-482: the session's provider (also used by the orchestration coordinator) comes from the shared factory. The
     // chain carries a consent gate on this (GUI) thread's store; the panel still asks for consent before it starts.
     session_->setProviderSupplier([this]() -> ComposerSessionPanel::ProviderAccess {

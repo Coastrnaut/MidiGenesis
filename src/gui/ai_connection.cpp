@@ -217,6 +217,7 @@ ConnectClaudeDialog* StudioAiConnection::createConnectDialog(QWidget* parent) {
     auto commit = std::make_shared<qt::StudioConnectCommitPort>(store_, consent, settingsFile_);
     auto* d = new ConnectClaudeDialog(models, commit, parent);
     d->setAttribute(Qt::WA_DeleteOnClose);
+    d->setStatisticsOnly(providerSettings().statisticsOnly);  // MG-1227
     d->setParameterStore(std::make_shared<qt::ProviderParameterStore>(settingsFile_));
     connect(d, &ConnectClaudeDialog::connected, this, [this] { configurationChanged(); });
     return d;
@@ -357,6 +358,11 @@ AiSongFlow::Connection StudioAiConnection::songConnection() {
 }
 
 Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::ContextProviderCall& call) {
+    // MG-1227: this action sends the region's notes, which the statistics-only mode never shares.
+    if (providerSettings().statisticsOnly)
+        return Error{"ctx.provider_unavailable",
+                     "\"Share statistics only\" is on, and this action would send the notes of the region. Nothing was sent. Use the offline "
+                     "engine, or turn the setting off in the AI settings."};
     const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude);
     if (!r.provider) return Error{"ctx.provider_unavailable", r.unavailable.toStdString()};
     const qt::ProviderSettings ps = providerSettings();

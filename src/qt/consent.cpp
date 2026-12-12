@@ -6,6 +6,7 @@
 #include <QCryptographicHash>
 #include <QSettings>
 
+#include "midigenesis/ai/privacy_summary.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/utc_time.h"
 
@@ -20,12 +21,30 @@ QStringList defaultDataCategories() {
             QStringLiteral("Names and schemas of the MidiGenesis tools the model may call")};
 }
 
-QString consentKey(const ConsentRequest& r) { return r.providerName + "|" + r.destination + "|" + r.model; }
+QStringList statisticsOnlyDataCategories() {
+    auto c = defaultDataCategories();
+    c[1] = QStringLiteral("Statistics about the composition (sections, chords, counts and ranges; no notes, no audio)");
+    return c;
+}
+
+namespace {
+// The provider name a grant is stored under (MG-1227: statistics-only grants have their own).
+QString grantProvider(const ConsentRequest& r) {
+    return r.statisticsOnly ? r.providerName + QLatin1String(mg::ws::kStatisticsOnlyGrantSuffix) : r.providerName;
+}
+ConsentRequest inMode(ConsentRequest r, bool statisticsOnly) {
+    r.statisticsOnly = statisticsOnly;
+    return r;
+}
+}  // namespace
+
+QString consentKey(const ConsentRequest& r) { return grantProvider(r) + "|" + r.destination + "|" + r.model; }
 
 QString describeConsentRequest(const ConsentRequest& r) {
     QString s = QStringLiteral("Destination: %1\nProvider: %2\nModel: %3\nData sent: %4\n").arg(r.destination, r.providerName, r.model, r.dataCategories.join("; "));
     s += QStringLiteral("Limits: up to %1 output tokens per request").arg(r.maxOutputTokensPerRequest);
     s += r.maxRequestsPerSession > 0 ? QStringLiteral(", %1 requests per session").arg(r.maxRequestsPerSession) : QStringLiteral(", no per-session request limit");
+    if (r.statisticsOnly) s += "\nStatistics only: " + QString::fromLatin1(mg::ai::kStatisticsOnlyStatement);
     if (!r.costNote.isEmpty()) s += "\nCost: " + r.costNote;
     if (!r.localServerLogNote.isEmpty()) s += "\nLocal server log: " + r.localServerLogNote;
     return s;
@@ -51,7 +70,7 @@ namespace {
 struct KeyParts {
     std::string provider, destination, model;
 };
-KeyParts partsOf(const ConsentRequest& r) { return {r.providerName.toStdString(), r.destination.toStdString(), r.model.toStdString()}; }
+KeyParts partsOf(const ConsentRequest& r) { return {grantProvider(r).toStdString(), r.destination.toStdString(), r.model.toStdString()}; }
 }  // namespace
 
 // MG-896: legacy persistent grants (settings consent/<hash> = provider|destination|model) are imported once.
@@ -78,7 +97,8 @@ ConsentScope ConsentStore::grantFor(const ConsentRequest& r) const {
     if (auto it = session_.find(key); it != session_.end()) return it->second;
     const auto p = partsOf(r);
     auto g = shared_->findProvider(p.provider, p.destination, p.model);
-    return g.ok() && g.value() ? ConsentScope::Persistent : ConsentScope::None;  // a damaged store is not consent
+    if (g.ok() && g.value()) return ConsentScope::Persistent;  // a damaged store is not consent
+    return r.statisticsOnly ? grantFor(inMode(r, false)) : ConsentScope::None;  // MG-1227: consent to more covers less
 }
 
 void ConsentStore::grant(const ConsentRequest& r, ConsentScope scope) {
@@ -93,15 +113,19 @@ void ConsentStore::grant(const ConsentRequest& r, ConsentScope scope) {
 }
 
 void ConsentStore::revoke(const ConsentRequest& r) {
-    const QString key = consentKey(r);
-    session_.erase(key);
-    const auto p = partsOf(r);
-    auto st = shared_->revokeProvider(p.provider, p.destination, p.model);
-    lastError_ = st.ok() ? QString() : QString::fromStdString(st.error().code);
-    auto s = open(settingsFile_);
-    s->remove(settingsKeyFor(key));  // an older build must not honour a revoked grant either
-    s->sync();
-    notify(key);
+    lastError_.clear();
+    for (const bool statisticsOnly : {false, true}) {  // MG-1227: revoking ends sending in both modes
+        const ConsentRequest one = inMode(r, statisticsOnly);
+        const QString key = consentKey(one);
+        session_.erase(key);
+        const auto p = partsOf(one);
+        auto st = shared_->revokeProvider(p.provider, p.destination, p.model);
+        if (!st.ok()) lastError_ = QString::fromStdString(st.error().code);
+        auto s = open(settingsFile_);
+        s->remove(settingsKeyFor(key));  // an older build must not honour a revoked grant either
+        s->sync();
+        notify(key);
+    }
 }
 
 void ConsentStore::revokeAll() {

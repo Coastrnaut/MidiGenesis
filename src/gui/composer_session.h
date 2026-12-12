@@ -103,6 +103,11 @@ public:
     void setReplacePrompter(ReplacePrompter f) { replacePrompter_ = std::move(f); }
     // MG-611: roles whose tools the person switched off (the Roles panel's per-role tools setting).
     void setRoleToolsDisabled(std::function<std::set<std::string>()> f) { toolsDisabled_ = std::move(f); }
+    // MG-1227: the content scope of the next session (the saved "Share statistics only" setting; unset = notes allowed).
+    void setContentScopeSource(std::function<orch::ContentScope()> f) { contentScopeSource_ = std::move(f); }
+    orch::ContentScope contentScope() const { return contentScope_; }
+    // Which roles of the session work without which tools in statistics-only mode; empty otherwise.
+    QString contentScopeNotice() const;
     // MG-611: the AI song flow's adopted durable session; a role's tool loop is recorded durably on that session's task
     // of the same role (own store connection on the run's thread). Unset: loops run in memory, labelled not durable.
     void setDurableLoopSession(std::optional<ws::SessionId> s) { durableSession_ = std::move(s); }
@@ -221,6 +226,8 @@ private:
     std::map<std::string, ws::SessionProposalRecord> saved_;  // MG-330: stored candidates by proposal id
     // MG-611 tool use
     std::function<std::set<std::string>()> toolsDisabled_;
+    std::function<orch::ContentScope()> contentScopeSource_;              // MG-1227
+    orch::ContentScope contentScope_ = orch::ContentScope::LiteralNotes;  // MG-1227: of the current session
     std::optional<ws::SessionId> durableSession_;
     std::shared_ptr<const orch::RoleToolPolicy> toolPolicy_;
     std::shared_ptr<mcp::ToolRegistry> toolRegistry_;  // the in-app registry the resolver calls (outlives the policy's runs)
@@ -229,6 +236,7 @@ private:
     struct ResumeRecord {
         std::string run, session, plan, origin, state, baseToken;
         StartParams params;
+        bool statisticsOnly = false;  // MG-1227
     };
     std::string runId_;
     bool resuming_ = false;

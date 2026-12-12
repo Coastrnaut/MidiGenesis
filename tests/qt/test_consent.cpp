@@ -58,6 +58,7 @@ private slots:
     void revokeCancelsInFlightAndQueuedWork();
     void localProvidersNeedNoConsent();
     void descriptionShowsEverything();
+    void statisticsOnlyConsentIsSeparate();
 };
 
 void TestConsent::noRequestBeforeOptIn() {
@@ -250,6 +251,42 @@ void TestConsent::descriptionShowsEverything() {
                                 QString("Billed per token"), defaultDataCategories().front()})
         QVERIFY2(s.contains(part), qPrintable(part));
     QVERIFY(defaultDataCategories().join(" ").contains("no audio"));
+}
+
+// MG-1227: consent to share statistics never allows sending notes; consent to share notes also covers statistics; revoking
+// ends both.
+void TestConsent::statisticsOnlyConsentIsSeparate() {
+    QTemporaryDir d;
+    ConsentStore store(d.filePath("s.ini"));
+    ConsentRequest notes;
+    notes.providerName = "claude@api.anthropic.com";
+    notes.destination = "https://api.anthropic.com:443";
+    notes.model = "user-selected-model";
+    ConsentRequest statistics = notes;
+    statistics.statisticsOnly = true;
+    QCOMPARE(consentKey(notes), QString("claude@api.anthropic.com|https://api.anthropic.com:443|user-selected-model"));
+    QVERIFY(consentKey(statistics) != consentKey(notes));
+    QVERIFY(!describeConsentRequest(notes).contains("Statistics only"));
+    QVERIFY(describeConsentRequest(statistics).contains("Role tools share statistics only"));
+    for (const auto scope : {ConsentScope::Session, ConsentScope::Persistent}) {
+        store.grant(statistics, scope);
+        QCOMPARE(store.grantFor(statistics), scope);
+        QCOMPARE(store.grantFor(notes), ConsentScope::None);
+        store.revoke(notes);
+        QCOMPARE(store.grantFor(statistics), ConsentScope::None);
+        store.grant(notes, scope);
+        QCOMPARE(store.grantFor(notes), scope);
+        QCOMPARE(store.grantFor(statistics), scope);
+        store.revoke(statistics);
+        QCOMPARE(store.grantFor(notes), ConsentScope::None);
+        QCOMPARE(store.grantFor(statistics), ConsentScope::None);
+    }
+    // A gate that runs on the wider consent stops as well when that consent is revoked.
+    ScriptedModelProvider inner("mock", claudeCapabilities(), {});
+    store.grant(notes, ConsentScope::Session);
+    ConsentGatedProvider gate(inner, store, statistics);
+    store.revoke(notes);
+    QVERIFY(gate.revoked());
 }
 
 MG_QTEST_GUILESS_MAIN(test_consent, TestConsent)

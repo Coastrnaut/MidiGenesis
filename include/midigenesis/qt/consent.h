@@ -27,12 +27,15 @@ struct ConsentRequest {
     int maxOutputTokensPerRequest = 0;
     int maxRequestsPerSession = 0;  // 0 = no limit
     QString costNote;           // e.g. "Billed by the provider per token to your account; estimate unknown"
+    bool statisticsOnly = false; // MG-1227: the statistics-only mode is on; part of the consent key
     QString localServerLogNote; // local server only: LM Studio may keep its own prompt log (not part of the consent key)
 };
 
 // The categories MidiGenesis sends to a model provider (never audio, files, keys or personal data).
 QStringList defaultDataCategories();
-// Stable key: provider|destination|model (consent is per destination and model).
+QStringList statisticsOnlyDataCategories();  // MG-1227: the same without notes
+// Stable key: provider|destination|model (consent is per destination and model). MG-1227: a statistics-only request has
+// its own key, so turning the mode off later asks again; consent to share notes also covers statistics only.
 QString consentKey(const ConsentRequest& r);
 // Human-readable summary used by the consent dialog and logs (no secrets).
 QString describeConsentRequest(const ConsentRequest& r);
@@ -47,7 +50,7 @@ public:
     explicit ConsentStore(QString settingsFile = {});  // empty: per-user default settings
     ConsentScope grantFor(const ConsentRequest& r) const;
     void grant(const ConsentRequest& r, ConsentScope scope);  // Session: memory only; Persistent: the shared store
-    void revoke(const ConsentRequest& r);                      // removes session and persistent grants, notifies listeners
+    void revoke(const ConsentRequest& r);                      // removes session and persistent grants of both modes, notifies listeners
     void revokeAll();
     // The song grant (scope mock|replay) that the studio CLI recorded for this song: the same entry point the CLI reads.
     bool songGrant(mg::ws::WorkspaceService& song, const QString& scope);

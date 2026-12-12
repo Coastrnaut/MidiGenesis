@@ -211,6 +211,11 @@ R cmdRoleRun(Invocation& inv) {
     out["max_turns"] = Json(static_cast<std::int64_t>(maxTurns));
     out["tools_offered"] = Json(static_cast<std::uint64_t>(tools.value().size()));
     out["content_scope"] = std::string(orch::contentScopeName(scope));  // MG-1227
+    if (scope == orch::ContentScope::StatisticsOnly) {
+        Json withheld = Json::array();
+        for (const auto& t : orch::withheldToolNames(profile.id, orch::ToolBinding::Workspace)) withheld.push(t);
+        out["tools_withheld"] = withheld;
+    }
     if (inv.dryRun) {
         out["outcome"] = "would_run";
         out["provider_calls"] = Json(0);
@@ -388,7 +393,8 @@ void addRoleCommands(Registry& r) {
             "proposals": {"type": "array", "items": {"type": "object"}}, "main_head": {"type": "string"}, "main_unchanged": {"type": "boolean"},
             "outcome": {"type": "string", "enum": ["staged", "no_proposal", "would_run", "failed"]}, "failure": {"type": "string"},
             "session": {"type": "string"}, "provider_attempts": {"type": "array", "items": {"type": "string"}},
-            "content_scope": {"type": "string", "enum": ["literal_notes", "statistics_only"]}}})J",
+            "content_scope": {"type": "string", "enum": ["literal_notes", "statistics_only"]},
+            "tools_withheld": {"type": "array", "items": {"type": "string"}, "description": "statistics-only: the role's tools that were not offered"}}})J",
         "propose", {"staged", "no_proposal", "would_run"},
         {{{"studio", "role", "run", "bass_specialist", "--task", "tighten the bass", "--input", "{song}", "--json"}, 7,
           "without --provider the run is refused (offline default, studio.role.provider_required); nothing is sent or staged"}});

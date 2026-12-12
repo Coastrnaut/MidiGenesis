@@ -273,6 +273,30 @@ int modeS5a(const fs::path& dir, const fs::path& scratch) {
         EXPECT(r.code == 7 && r.errCode() == "studio.output.exists" && sd->calls.size() == 1, "exists refused, no call " + describe(r));
     }
 
+    // MG-1227: --content-scope statistics-only sends the facts without the plan; a grant for statistics is enough for it
+    // and never allows sending the plan.
+    {
+        sd->calls.clear();
+        const std::string url = "http://127.0.0.1:4321";
+        const std::string statisticsGrant = std::string("openai-compatible@127.0.0.1:4321") + ws::kStatisticsOnlyGrantSuffix;
+        EXPECT(cs.recordProvider(statisticsGrant, url, model, "studio", ws::utcNow()).ok(), "statistics grant");
+        auto r = runStudio({"studio", "critique", "s5a", "--song", song, "--out", outDir(), "--endpoint", url}, host);
+        EXPECT(r.code == 8 && sd->calls.empty(), "a statistics grant does not allow the plan " + describe(r));
+        sd->replies.push_back(reply(good));
+        const std::string o = outDir();
+        r = runStudio({"studio", "critique", "s5a", "--song", song, "--out", o, "--endpoint", url, "--content-scope", "statistics-only"}, host);
+        EXPECT(r.code == 0 && r.result()["content_scope"].asString() == "statistics_only" && sd->calls.size() == 1, "statistics-only " + describe(r));
+        if (sd->calls.size() == 1) {
+            const std::string user = sd->calls[0].request.turns[0].text;
+            const auto facts = mg::orch::s5aFactsOfPlan(readFile(songPath), 1);
+            EXPECT(user == mg::orch::s5aUserText(mg::orch::kS5aPlanWithheld, facts), "the facts and the withheld note");
+            EXPECT(user.find("COMPOSITION") == std::string::npos && user.find("TRACK ") == std::string::npos, "no plan text");
+        }
+        r = runStudio({"studio", "critique", "s5a", "--song", song, "--out", outDir(), "--content-scope", "some"}, host);
+        EXPECT(r.code == 2 && sd->calls.size() == 1, "an unknown content scope exits 2 " + describe(r));
+        EXPECT(!ok.result().contains("content_scope"), "the default output is unchanged");
+    }
+
     // Server down: prompt and hashes written, no reply, exit 10, never retried.
     sd->calls.clear();
     sd->replies.push_back(mg::Result<st::LocalModelReply>::fail("studio.provider.unreachable", "stand-in: connection refused"));

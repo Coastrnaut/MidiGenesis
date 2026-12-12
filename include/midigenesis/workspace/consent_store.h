@@ -29,6 +29,9 @@ class WorkspaceService;
 inline constexpr const char* kConsentStoreSchema = "mg.consent.store/1";
 inline constexpr const char* kConsentStoreEnv = "MIDIGENESIS_CONSENT_STORE";
 inline constexpr const char* kConsentStoreFileName = "consent-store.json";
+// MG-1227: a provider grant given while only statistics are shared is stored under the provider name plus this text, so
+// it never allows sending notes. A grant for sharing notes also covers statistics only (less is sent).
+inline constexpr const char* kStatisticsOnlyGrantSuffix = " (statistics only)";
 // The song's view preference scope that holds the consent anchor (and, written by older builds, version 1 rows).
 inline constexpr const char* kSongConsentScope = "studio.consent";
 inline constexpr const char* kSongConsentAnchorKey = "anchor";

@@ -244,6 +244,13 @@ void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn() {
         QVERIFY(view.resumeButton()->isEnabled());
     }
 
+    // MG-1227: this run shared notes, so it is not resumed while "Share statistics only" is on; nothing is sent.
+    svc2.setContentScopeSource([] { return orch::ContentScope::StatisticsOnly; });
+    QVERIFY(!svc2.resumeRun(second));
+    QVERIFY2(svc2.statusText().contains("Nothing was sent"), qPrintable(svc2.statusText()));
+    QCOMPARE(second->calls(), 0);
+    svc2.setContentScopeSource([] { return orch::ContentScope::LiteralNotes; });
+
     // The person resumes the run.
     QVERIFY2(svc2.resumeRun(second), qPrintable(svc2.statusText()));
     QCOMPARE(svc2.runId(), run);

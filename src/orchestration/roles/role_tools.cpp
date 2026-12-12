@@ -155,6 +155,13 @@ std::vector<std::string> unclassifiedTools(const std::vector<RoleToolSet>& sets)
     return {out.begin(), out.end()};
 }
 
+std::vector<std::string> withheldToolNames(std::string_view role, ToolBinding binding) {
+    std::vector<std::string> out;
+    for (const auto& e : roleToolEntries(role, binding))
+        if (isWithheldTool(e.tool)) out.push_back(e.tool);
+    return out;
+}
+
 std::optional<RoleToolEntry> entryUnderScope(const RoleToolEntry& e, ContentScope scope) {
     if (scope == ContentScope::LiteralNotes) return e;
     if (isWithheldTool(e.tool)) return std::nullopt;

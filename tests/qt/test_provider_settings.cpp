@@ -65,6 +65,7 @@ private slots:
     void invalidWorkspaceRefusedBeforeConnection();
     void noHardcodedModelIdInProductSources();
     void localModelSettingsForLargeModels();
+    void statisticsOnlyIsSavedAndFailsClosed();
 };
 
 void TestProviderSettings::defaultsAreOffline() {
@@ -501,6 +502,35 @@ void TestProviderSettings::localModelSettingsForLargeModels() {
     QCOMPARE(r.failure.kind, FailureKind::ContextExhausted);
     QTest::qWait(50);
     QCOMPARE(srv.connections, 0);
+}
+
+// MG-1227: off by default and then not written; saved while on; an unknown stored value counts as on.
+void TestProviderSettings::statisticsOnlyIsSavedAndFailsClosed() {
+    QTemporaryDir d;
+    QSettings s(d.filePath("scope.ini"), QSettings::IniFormat);
+    const QString key = "providers/privacy/contentScope";
+    ProviderSettings p;
+    p.provider = ProviderChoice::Claude;
+    p.claudeModel = "claude-test-model";
+    saveProviderSettings(s, p);
+    QVERIFY(!s.contains(key));
+    QVERIFY(!loadProviderSettings(s).statisticsOnly);
+    QVERIFY(!consentRequestFor(p).statisticsOnly);
+    QVERIFY(consentRequestFor(p).dataCategories == defaultDataCategories());
+    p.statisticsOnly = true;
+    saveProviderSettings(s, p);
+    QCOMPARE(s.value(key).toString(), QString("statistics_only"));
+    QVERIFY(loadProviderSettings(s).statisticsOnly);
+    const auto r = consentRequestFor(p);
+    QVERIFY(r.statisticsOnly);
+    QVERIFY(r.dataCategories.join(" ").contains("no notes"));
+    QCOMPARE(r.providerName, QString("claude@api.anthropic.com"));  // the name a person reads is unchanged
+    s.setValue(key, "something else");
+    QVERIFY(loadProviderSettings(s).statisticsOnly);
+    s.setValue(key, "literal_notes");
+    QVERIFY(!loadProviderSettings(s).statisticsOnly);
+    migrateProviderSettings(s, nullptr, "unused");
+    QVERIFY(s.contains(key));  // a known setting, never taken for a secret
 }
 
 MG_QTEST_GUILESS_MAIN(test_provider_settings, TestProviderSettings)

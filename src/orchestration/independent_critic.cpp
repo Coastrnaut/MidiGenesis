@@ -177,7 +177,9 @@ CriticReport critique(const CriticInput& input, const CriticOptions& options, co
     rp.summary = std::to_string(rp.findings.size()) + " localized findings from " + std::to_string(rp.metrics.size() - rp.unknowns.size()) + " of " +
                  std::to_string(rp.metrics.size()) + " metrics" + (rp.unknowns.empty() ? "" : " (" + std::to_string(rp.unknowns.size()) + " unknown)") + "." +
                  (rp.findings.empty() ? " No slice deviates beyond the threshold; this does not show that the piece has no problems." : "");
-    if (ctx.provider && !options.planMgl.empty()) {
+    // MG-1227: the diff request quotes the plan, so statistics only asks for the commentary instead.
+    const bool quotePlan = !options.planMgl.empty() && !(ctx.tools && ctx.tools->policy().contentScope == ContentScope::StatisticsOnly);
+    if (ctx.provider && quotePlan) {
         // MG-625: ask for an MGL statement diff citing the findings as facts (lab K6); checked, never applied.
         rp.diffRequested = true;
         std::vector<CriticFact> facts;

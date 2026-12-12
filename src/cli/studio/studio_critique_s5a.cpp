@@ -24,6 +24,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/orchestration/prompt_kit.h"
+#include "midigenesis/orchestration/role_tools.h"
 #include "midigenesis/workspace/consent_store.h"
 
 namespace mg::studio {
@@ -143,6 +144,12 @@ R cmdCritiqueS5a(Invocation& inv) {
     const int timeout = inv.params["timeout_s"].isInt() ? static_cast<int>(inv.params["timeout_s"].asInt()) : kS5aDefaultTimeoutSeconds;
     if (timeout < 1 || timeout > kS5aMaxTimeoutSeconds) return failJ("studio.usage.timeout", "--timeout-s must be 1 to 900 seconds");
     const std::string model = inv.params["model"].isString() ? inv.params["model"].asString() : std::string(kS5aDefaultModel);
+    bool statisticsOnly = false;  // MG-1227
+    if (inv.params.contains("content_scope")) {
+        const auto scope = inv.params["content_scope"].isString() ? orch::contentScopeFromName(inv.params["content_scope"].asString()) : std::nullopt;
+        if (!scope) return failJ("studio.usage.content_scope", "--content-scope must be literal-notes or statistics-only; nothing was sent");
+        statisticsOnly = *scope == orch::ContentScope::StatisticsOnly;
+    }
     const std::string outDir = inv.params["out"].asString();
     if (holdoutPath(outDir)) return failJ("studio.refused.holdout_path", "the output folder names holdout material, which is never written; nothing was sent");
 
@@ -158,7 +165,9 @@ R cmdCritiqueS5a(Invocation& inv) {
     if (!ep.ok()) return ep.error();
     {
         ws::ConsentStoreFile store(ws::resolveConsentStorePath());
-        auto g = store.findProvider("openai-compatible@" + ep->authority, ep->origin, model);
+        const std::string providerName = "openai-compatible@" + ep->authority;
+        auto g = store.findProvider(providerName, ep->origin, model);
+        if (statisticsOnly && g.ok() && !g.value()) g = store.findProvider(providerName + ws::kStatisticsOnlyGrantSuffix, ep->origin, model);
         if (!g.ok() || !g.value())
             return failJ("studio.consent.required",
                          "no consent is recorded for " + ep->origin + " and model " + model +
@@ -172,7 +181,7 @@ R cmdCritiqueS5a(Invocation& inv) {
                                                        " has no network code, so it cannot reach a local model; nothing was sent or written");
 
     // ---- prompt.json before the request (FR-006) ----
-    const std::string plan = orch::boundedText(song->text, orch::kS5aPlanBound);
+    const std::string plan = statisticsOnly ? std::string(orch::kS5aPlanWithheld) : orch::boundedText(song->text, orch::kS5aPlanBound);
     LocalModelCall call;
     call.endpoint = ep->origin;
     call.timeoutSeconds = timeout;
@@ -204,6 +213,7 @@ R cmdCritiqueS5a(Invocation& inv) {
         out["prompt_sha256"] = sha256Hex(promptBytes);
         out["facts"] = Json(static_cast<std::uint64_t>(song->facts.size()));
         out["segment"] = kSegmentNote;
+        if (statisticsOnly) out["content_scope"] = std::string(orch::contentScopeName(orch::ContentScope::StatisticsOnly));
         return out;
     }
     auto wp = inv.writeOutput(file("prompt.json"), promptBytes, "json");
@@ -235,6 +245,7 @@ R cmdCritiqueS5a(Invocation& inv) {
     out["prompt_sha256"] = sha256Hex(promptBytes);
     out["cost_usd"] = Json(0);
     out["segment"] = kSegmentNote;
+    if (statisticsOnly) out["content_scope"] = std::string(orch::contentScopeName(orch::ContentScope::StatisticsOnly));
     if (!reply.ok()) {
         if (auto w = writeHashes(std::nullopt, false, false); !w.ok()) inv.warnings.push_back("hashes.json was not written: " + w.error().code);
         out["sent"] = reply.error().code != "studio.provider.not_loopback";
@@ -315,13 +326,15 @@ void addCritiqueS5aCommands(Registry& r) {
             "max_output_tokens": {"type": "integer", "minimum": 1, "maximum": 4096, "description": "default 4096, the S5a stage's"},
             "timeout_s": {"type": "integer", "minimum": 1, "maximum": 900, "description": "default 300"},
             "target_seconds": {"type": "number", "minimum": 1, "maximum": 3600},
+            "content_scope": {"type": "string", "enum": ["literal-notes", "statistics-only"], "description": "what is sent: literal-notes (default: the plan and its facts) or statistics-only (the facts, without the plan)"},
             "overwrite": {"type": "boolean"}}})J");
     s5a.catalog.output = schemaOf(
         R"J({"type": "object", "description": "reply_sha256 (string, null when nothing was received) is present after a send besides the typed fields", "required": ["sent", "prompt_sha256", "facts", "segment"], "properties": {
             "sent": {"type": "boolean"}, "provider": {"type": "string"}, "model": {"type": "string"}, "endpoint": {"type": "string"},
             "facts": {"type": "integer"}, "prompt_sha256": {"type": "string"},
             "truncated": {"type": "boolean"}, "parsed": {"type": "boolean"}, "findings": {"type": "integer"},
-            "cost_usd": {"type": "number"}, "segment": {"type": "string"}}})J");
+            "cost_usd": {"type": "number"}, "segment": {"type": "string"},
+            "content_scope": {"type": "string", "enum": ["statistics_only"], "description": "present only with --content-scope statistics-only"}}})J");
     s5a.catalog.sideEffect = "write";  // lead decision: the provider census contract (project, mock, replay, budget) does not apply; local:qwen loopback only, consent still required
     s5a.catalog.needsConsent = true;
     s5a.catalog.baseRevision = "none";

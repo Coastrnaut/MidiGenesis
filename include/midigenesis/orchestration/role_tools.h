@@ -89,6 +89,8 @@ inline constexpr const char* kStatisticsOnlyTools[] = {
     "rhythm.groove", "rhythm.polyrhythm"};
 // True when statistics_only leaves the tool out: every name that is not on kStatisticsOnlyTools, known or not.
 bool isWithheldTool(std::string_view tool);
+// The role's tools that statistics_only leaves out in one binding (table order), so a screen can name them.
+std::vector<std::string> withheldToolNames(std::string_view role, ToolBinding binding);
 // The entry as offered under `scope`: nullopt when the tool is withheld; otherwise the entry with withheld optional
 // parameters removed (LiteralNotes: the entry unchanged).
 std::optional<RoleToolEntry> entryUnderScope(const RoleToolEntry& e, ContentScope scope);
