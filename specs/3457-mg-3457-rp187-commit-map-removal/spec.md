@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-3457: the RP-187 commit map is absent from main after a search shows nothing reads it; any reference is a plain name marked (git history) (research cleanup lane D, LD-07)."
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered by the agent with documented, reversible defaults.
+
+- Q: What counts as the map? → A: A file that pairs old and new commit ids of the 2026-12-05 history change.
+- Q: What if a copy exists outside the repository? → A: It is outside main and outside this feature; the report names the question for the lead.
+- Q: Is the RP-187 findings table the map? → A: No. It is a review table, already off main by owner decision of 2026-12-12.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - No leftover map, no reader that needs it (Priority: P1)
