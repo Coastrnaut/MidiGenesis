@@ -29,6 +29,7 @@
 
 ## Phase 6: Polish
 
+- [ ] T012 Connect the option to a product route. Not met: no studio or command-line setting offers it and no shipped server route advertises grammar support (FR-007), so today it is library code only
 - [ ] T011 Build Release through the build token and run `ai.grammar_decoding` plus the unchanged request body/digest tests (`request_body`, `prompt_kit_plan`, `api_thinking_roundtrip`) and `^(governance|docs)\.` (run deferred to the final test run)
 
 ## Dependencies
