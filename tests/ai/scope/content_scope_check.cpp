@@ -8,6 +8,8 @@
 //   AC-5 a song with patched notes: every song tool offered under statistics_only is called, and the whole of every recorded
 //        request (system, turns, tool results, tool definitions) is searched for the planted note data. The literal scope
 //        finds it (control).
+//        Questions with many different guesses: the draft check and the propose tool answer the same for every guess and for
+//        two songs that differ only in their notes; version reasons and content hashes are not given out.
 //   AC-4 the default scope offers exactly the role's listed entries (song.notes included).
 // Mock providers only: no key read, 0 real sends, 0 USD. Prints "content_scope_check: OK".
 #include "mg_test_main.h"
@@ -117,7 +119,7 @@ std::vector<std::string> names(const std::vector<ai::ClientTool>& tools) {
     return n;
 }
 // Provider names withheld under statistics_only.
-bool withheld(const std::string& n) { return n == "song_notes" || n == "song_plan" || n == "song_motifs"; }
+bool withheld(const std::string& n) { return n == "song_notes" || n == "song_plan" || n == "song_motifs" || n == "song_propose"; }
 bool has(const std::vector<std::string>& v, const std::string& s) { return std::find(v.begin(), v.end(), s) != v.end(); }
 // The provider name of an MCP-style tool name (dots become underscores).
 std::string providerName(std::string s) {
@@ -155,7 +157,7 @@ void scopeNames() {
             const auto l = entryUnderScope(e, ContentScope::LiteralNotes);
             check(l && l->tool == e.tool && l->optional == e.optional && l->cls == e.cls, set.role + " " + e.tool + " unchanged");
             const auto s = entryUnderScope(e, ContentScope::StatisticsOnly);
-            check(s.has_value() == !isNoteEventTool(e.tool), set.role + " " + e.tool + " withheld only when note-event");
+            check(s.has_value() == !isWithheldTool(e.tool), set.role + " " + e.tool + " withheld only when it needs or gives note material");
         }
 }
 
@@ -364,7 +366,7 @@ void noNoteDataSent(const mcp::ToolRegistry& registry) {
                 script.push_back(endTurn());
                 RecordingProvider p(script);
                 auto req = request();
-                req.system += roleToolGuidance(set.role, names(tools));
+                req.system += roleToolGuidance(set.role, names(tools), scope);
                 req.tools = defs(tools);
                 ai::ToolLoopOptions opts;
                 opts.maxIterations = static_cast<int>(calls.size()) + 2;
@@ -380,6 +382,148 @@ void noNoteDataSent(const mcp::ToolRegistry& registry) {
                     check(has(found, "VELOCITY 113"), where + ": control, the literal scope sends the patched note");
                 }
             }
+}
+
+// ---- AC-5: no note can be worked out by asking again and again ----
+
+Json draftInput(const char* kind, const std::string& draft, const char* family = "") {
+    Json in = Json::object();
+    in["kind"] = kind;
+    in["draft"] = draft;
+    in["family"] = family;
+    return in;
+}
+Json changeInput(const char* kind, const std::string& change) {
+    Json in = Json::object();
+    in["kind"] = kind;
+    in["change"] = change;
+    in["reason"] = "try";
+    return in;
+}
+
+// One song with the given theme, patched note and one locked melody note; everything else is the same for every song.
+std::optional<mgl::Project> songWithNotes(const std::string& motif, const std::string& rhythm, const std::string& patchNote, bool lockFirst) {
+    auto parsed = mgl::parseText("MGL 1\nCOMPOSITION \"Probe\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\n"
+                                 "SECTION A 2 BARS\nSECTION B 2 BARS\nHARMONY main { C | G }\n"
+                                 "THEME T { MOTIF " + motif + "; RHYTHM " + rhythm + " }\n"
+                                 "TRACK MEL { ROLE lead; THEME T }\nTRACK BASS { ENGINE bass_octave; ROLE bass }\n"
+                                 "PATCH TRACK MEL BARS 2..2 { NOTE " + patchNote + " AT BAR 2 BEAT 4 LENGTH 1/8 VELOCITY 100 }\n");
+    if (!parsed.ok()) return std::nullopt;
+    mgl::Project p;
+    p.plan = *parsed.document;
+    auto c = mgl::compile(p.plan);
+    if (!c.composition) return std::nullopt;
+    p.score = *c.composition;
+    if (lockFirst)
+        for (auto& t : p.score.tracks)
+            if (t.name == "MEL" && !t.notes.empty()) t.notes.front().locked = true;
+    return p;
+}
+
+// The answers of the draft check and the propose tool to a fixed list of guesses, for one song and scope.
+std::vector<std::string> answersTo(const mgl::Project& song, ContentScope scope, const std::vector<std::pair<std::string, std::string>>& guesses) {
+    std::vector<std::string> out;
+    auto created = CompositionState::create(song);
+    check(created.ok(), "probe state");
+    if (!created.ok()) return out;
+    auto policy = std::make_shared<RoleToolPolicy>();
+    policy->contentScope = scope;
+    for (const auto& [kind, text] : guesses) {
+        RoleToolSession session("melody_specialist", created.state->current(), policy);  // new per guess: the limit is per step
+        for (const auto& t : session.clientTools(std::nullopt)) {
+            if (t.definition.name == "song_check_draft") out.push_back(t.handler(draftInput(kind.c_str(), text, "pitch")).content);
+            if (t.definition.name == "song_propose_change") out.push_back(t.handler(changeInput(kind.c_str(), text)).content);
+        }
+    }
+    return out;
+}
+
+void guessesRevealNothing() {
+    const auto one = songWithNotes("C5 E5 G5 R", "1/4 1/4 1/4 1/4", "F#6", true);
+    const auto two = songWithNotes("D5 A5 R B4", "1/8 1/8 1/4 1/2", "D3", false);
+    check(one && two, "both probe songs compile");
+    if (!one || !two) return;
+
+    // Probe 1: guess the theme note by note (the first guess has note 1 right) and then the rhythm.
+    std::vector<std::pair<std::string, std::string>> themes;
+    for (const char* m : {R"(["C5","C5","C5","C5"])", R"(["E5","E5","E5","E5"])", R"(["C5","E5","G5","r"])", R"(["D5","A5","r","B4"])"})
+        for (const char* r : {R"(["1/4","1/4","1/4","1/4"])", R"(["1/8","1/8","1/4","1/2"])"})
+            themes.push_back({"transaction", std::string(R"({"ops":[{"op":"replace_motif","theme":"T","motif":)") + m + R"(,"rhythm":)" + r + "}]}"});
+    // Probe 2: transpose by every step; the step where it stops being allowed would give the exact pitches.
+    std::vector<std::pair<std::string, std::string>> steps;
+    for (int k = -127; k <= 127; ++k)
+        if (k != 0) steps.push_back({"transaction", R"({"ops":[{"op":"adjust_track","track":"MEL","transpose":)" + std::to_string(k) + "}]}"});
+    // Other changes whose real result depends on the notes, refused changes, and complete plans (locked notes).
+    std::vector<std::pair<std::string, std::string>> others = {
+        {"transaction", R"({"ops":[{"op":"adjust_track","track":"MEL","velocity_offset":20}]})"},
+        {"transaction", R"({"ops":[{"op":"regenerate_phrase","track":"BASS","section":"A","seed":3}]})"},
+        {"transaction", R"({"ops":[{"op":"revise_chord","harmony":"main","bar":1,"chords":["Am"]}]})"},
+        {"transaction", R"({"ops":[{"op":"replace_motif","theme":"NONE","motif":["C5"],"rhythm":["1/4"]}]})"},
+        {"transaction", R"({"ops":[{"op":"regenerate_phrase","track":"MEL","section":"A","seed":3}]})"},
+        {"transaction", "not a patch"},
+    };
+    for (const char* m : {"C5 E5 G5 R", "D5 A5 R B4"})
+        others.push_back({"plan", std::string("MGL 1\nCOMPOSITION \"Probe\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 2 BARS\nSECTION B 2 BARS\n"
+                                              "HARMONY main { C | G }\nTHEME T { MOTIF ") + m + "; RHYTHM 1/4 1/4 1/4 1/4 }\nTRACK MEL { ROLE lead; THEME T }\n"
+                                              "TRACK BASS { ENGINE bass_octave; ROLE bass }\n"});
+
+    for (const auto* list : {&themes, &steps, &others}) {
+        const auto a = answersTo(*one, ContentScope::StatisticsOnly, *list), b = answersTo(*two, ContentScope::StatisticsOnly, *list);
+        check(a.size() == list->size() * 2, "both tools answered every guess");
+        check(a == b, "two songs that differ only in their notes get the same answers");
+        for (const auto& text : a)
+            for (const char* hint : {"footprint", "plan@", "/themes", "motif/", "rhythm/", "note ", "with_change", "metrics\":", "MIDI 0..127"})
+                check(text.find(hint) == std::string::npos, std::string("an answer holds '") + hint + "': " + text);
+    }
+    for (const auto* list : {&themes, &steps}) {  // every guess of one kind gets the same answer, right or wrong
+        const auto a = answersTo(*one, ContentScope::StatisticsOnly, *list);
+        for (std::size_t i = 2; i < a.size(); ++i) check(a[i] == a[i % 2], "guess " + std::to_string(i / 2) + " is answered like the first: " + a[i]);
+        check(!a.empty() && a.front().find("\"accepted\":true") != std::string::npos, "a well-formed guess is accepted");
+    }
+    // Controls: with literal notes the same questions do tell the notes, so these probes can find the leak.
+    const auto literalThemes = answersTo(*one, ContentScope::LiteralNotes, themes);
+    const auto literalSteps = answersTo(*one, ContentScope::LiteralNotes, steps);
+    check(std::set<std::string>(literalThemes.begin(), literalThemes.end()).size() > 2, "control: literal notes answer theme guesses differently");
+    check(std::set<std::string>(literalSteps.begin(), literalSteps.end()).size() > 2, "control: literal notes answer transpose guesses differently");
+}
+
+// Version reasons are typed by a person and can name a note; a revision token holds the score's content hash.
+void versionTextsWithheld(const mgl::Project& proj, const mcp::ToolRegistry& registry) {
+    ws::MemoryWorkspaceStore store;
+    auto svc = ws::WorkspaceService::create(store, "Reasons").value();
+    auto head = svc.snapshot("main").value();
+    ws::ChangeRequest seed{"main", head.token.str(), ws::envelopeFromScore(proj.score).value(), ws::ChangeKind::ManualEdit,
+                           "raised the last note to PLANTED-F#6", "song", {}};
+    check(svc.commit(seed, ws::Actor::user()).ok(), "commit with a typed reason");
+    const std::string token = svc.snapshot("main").value().token.str();
+    const std::string hash = token.substr(token.rfind('-') + 1);
+    for (const auto scope : {ContentScope::LiteralNotes, ContentScope::StatisticsOnly}) {
+        std::string texts;
+        for (const char* role : {"independent_critic", "melody_specialist"}) {
+            mcp::RoleToolRun run;
+            auto tools = mcp::buildRoleClientTools(registry, role, svc, run, scope);
+            check(tools.ok(), "version tools build");
+            if (!tools.ok()) continue;
+            for (const auto& t : tools.value())
+                if (t.definition.name == "song_history" || t.definition.name == "song_read") {
+                    const auto r = t.handler(Json::object());
+                    check(r.ok, t.definition.name + " answers: " + r.content);
+                    texts += r.content;
+                }
+        }
+        const bool reason = texts.find("PLANTED-F#6") != std::string::npos, hashed = texts.find(hash) != std::string::npos;
+        if (scope == ContentScope::StatisticsOnly) check(!reason && !hashed && texts.find("sequence") != std::string::npos, "no reason and no content hash: " + texts);
+        else check(reason && hashed, "control: literal notes give the reason and the token");
+    }
+}
+
+// A role that cannot store a change in this scope is told so.
+void guidanceSaysWhatIsMissing() {
+    const std::string without = roleToolGuidance("bass_specialist", {"song_summary", "song_check_draft"}, ContentScope::StatisticsOnly);
+    check(without.find("statistics only") != std::string::npos && without.find("No change can be stored here") != std::string::npos, "workspace guidance");
+    const std::string with = roleToolGuidance("bass_specialist", {"song_summary", "song_check_draft", "song_propose_change"}, ContentScope::StatisticsOnly);
+    check(with.find("statistics only") != std::string::npos && with.find("No change can be stored here") == std::string::npos, "session guidance");
+    check(roleToolGuidance("bass_specialist", {"song_summary"}).find("statistics only") == std::string::npos, "default guidance unchanged");
 }
 
 void privacySummary() {
@@ -430,6 +574,9 @@ MG_TEST_MAIN(content_scope_check) {
     sessionBinding(snap, registry);
     workspaceBinding(proj, registry);
     noNoteDataSent(registry);
+    guessesRevealNothing();
+    versionTextsWithheld(proj, registry);
+    guidanceSaysWhatIsMissing();
     privacySummary();
     if (failures) {
         std::printf("content_scope_check: %d failure(s)\n", failures);
