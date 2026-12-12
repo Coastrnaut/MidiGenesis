@@ -10,32 +10,32 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is the rule that assigns each length class of an onset to a voice number fully specified (order and numbering)? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Is the placement of further voices within a measure (after voice 1, move back to the measure start, forward over gaps) specified? [Completeness, Spec §FR-002]
-- [ ] CHK003 - Is the articulation a further-voice note carries specified? [Gap]
-- [ ] CHK004 - Are requirements for a further-voice note crossing a bar line (ties) defined? [Completeness, Spec §US1 AS3]
+- [x] CHK001 - Is the rule that assigns each length class of an onset to a voice number fully specified (order and numbering)? [Completeness, Spec §FR-001]
+- [x] CHK002 - Is the placement of further voices within a measure (after voice 1, move back to the measure start, forward over gaps) specified? [Completeness, Spec §FR-002]
+- [x] CHK003 - Is the articulation a further-voice note carries specified? [Gap]
+- [x] CHK004 - Are requirements for a further-voice note crossing a bar line (ties) defined? [Completeness, Spec §US1 AS3]
 
 ## Requirement Clarity
 
-- [ ] CHK005 - Is "own length" defined in terms of the existing quantization, so two notes compare unambiguously? [Clarity, Spec §Edge Cases]
-- [ ] CHK006 - Is the clipping rule for further-voice notes stated without reference to unstated behaviour? [Clarity, Spec §FR-003]
+- [x] CHK005 - Is "own length" defined in terms of the existing quantization, so two notes compare unambiguously? [Clarity, Spec §Edge Cases]
+- [x] CHK006 - Is the clipping rule for further-voice notes stated without reference to unstated behaviour? [Clarity, Spec §FR-003]
 
 ## Requirement Consistency
 
-- [ ] CHK007 - Are the "unchanged output" statements consistent with MG-1266's dynamics marks added in the same group? [Consistency, Spec §Clarifications, §FR-005]
-- [ ] CHK008 - Is the removal of the `chord_duration` report item consistent with the MG-648 report schema (version unchanged) and with the updated tests named in the plan? [Consistency, Spec §FR-004]
+- [x] CHK007 - Are the "unchanged output" statements consistent with MG-1266's dynamics marks added in the same group? [Consistency, Spec §Clarifications, §FR-005]
+- [x] CHK008 - Is the removal of the `chord_duration` report item consistent with the MG-648 report schema (version unchanged) and with the updated tests named in the plan? [Consistency, Spec §FR-004]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 - Are success criteria countable (notes read back with their lengths, number of report items)? [Measurability, Spec §SC-001..SC-003]
-- [ ] CHK010 - Is each acceptance scenario in Given/When/Then form with a concrete planted input? [Acceptance Criteria, Spec §US1]
+- [x] CHK009 - Are success criteria countable (notes read back with their lengths, number of report items)? [Measurability, Spec §SC-001..SC-003]
+- [x] CHK010 - Is each acceptance scenario in Given/When/Then form with a concrete planted input? [Acceptance Criteria, Spec §US1]
 
 ## Edge Case and Non-Functional Coverage
 
-- [ ] CHK011 - Are measures where only voice 1 sounds, three or more lengths, and equal quantized lengths addressed? [Coverage, Spec §Edge Cases, §US1 AS4]
-- [ ] CHK012 - Are offline, determinism and Qt-free constraints stated? [Non-Functional, Spec §FR-007, §Clarifications]
-- [ ] CHK013 - Is schema validity (MusicXML 4.0) and the structure check named as a requirement with the test that proves it? [Coverage, Spec §FR-006, Plan §Testing]
-- [ ] CHK014 - Are the evidence logs (test names whose CTest logs prove each SC) named? [Traceability, Plan §Testing]
+- [x] CHK011 - Are measures where only voice 1 sounds, three or more lengths, and equal quantized lengths addressed? [Coverage, Spec §Edge Cases, §US1 AS4]
+- [x] CHK012 - Are offline, determinism and Qt-free constraints stated? [Non-Functional, Spec §FR-007, §Clarifications]
+- [x] CHK013 - Is schema validity (MusicXML 4.0) and the structure check named as a requirement with the test that proves it? [Coverage, Spec §FR-006, Plan §Testing]
+- [x] CHK014 - Are the evidence logs (test names whose CTest logs prove each SC) named? [Traceability, Plan §Testing]
 
 ## Notes
 

@@ -68,14 +68,17 @@ back; `core.musicxml_voices`.
   numbered 2, 3, ... from longer to shorter.
 - **FR-002**: Every further voice of a measure MUST be written after voice 1 of that measure, preceded by a move back to
   the start of the measure, with forward moves over its silent spans and ties for notes crossing a bar line.
-- **FR-003**: A further-voice note MUST be clipped at the track's next onset exactly when voice 1 is clipped there; no
-  new report kind is added for it.
+- **FR-003**: A further-voice note MUST be notated with its own quantized length, cut to the voice-1 length of its
+  onset after voice 1's existing clip at the next onset (so it is cut only when voice 1 is cut); no new report kind is
+  added for it.
 - **FR-004**: The export report MUST no longer list a `chord_duration` item for any note (the length is kept). The
   report's schema and version stay unchanged; the kind name stays documented as no longer produced.
 - **FR-005**: A song with no onset of mixed lengths MUST export the same notes in voice 1 only, with no `<backup>` or
   `<forward>`, as before this feature (the dynamics marks of MG-1266 are the only other change).
 - **FR-006**: The exported score MUST pass the MusicXML structure check with no issues and validate against the MusicXML
   4.0 schema where the schema test runs.
+- **FR-008**: The notes of each voice at an onset MUST carry the articulation of the first note (in track order) of
+  that voice's layer; a tied continuation in the next measure carries none (as voice 1 today).
 - **FR-007**: The export MUST stay offline, deterministic (same song, same bytes) and free of Qt in the core.
 
 ### Key Entities
@@ -102,3 +105,5 @@ back; `core.musicxml_voices`.
   not edited; its tests are updated with this feature.
 - MG-1268 (doubled pitches) uses the same voice layers; MG-1266 and MG-1269 build on the same writer.
 - No provider contact, no spend, no new file format.
+- Evidence: the CTest logs of `core.musicxml_voices`, `core.r6_export_drop_report`, `cli.r6_export_report` and
+  `export.musicxml_xsd` from the batch gate prove SC-001..SC-003.
