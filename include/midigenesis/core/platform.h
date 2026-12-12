@@ -200,9 +200,10 @@ struct BoundedOptions {
     std::optional<std::filesystem::path> stdinFile;
     std::vector<std::pair<std::string, std::string>> env;
     // MG-1151: called once with the child's PID and start time (processStartTime) after it is created. Windows: while
-    // it is still suspended, after job assignment, before it runs any of its own code. POSIX: right after
-    // posix_spawnp returns (posix_spawn offers no suspended start; the child may already be running). Empty (the
-    // default): behaviour byte-identical to MG-1027.
+    // it is still suspended, after job assignment, before it runs any of its own code. POSIX: the same ordering, by a
+    // suspended start on macOS and a start gate before the exec on Linux (there the program is looked up after the
+    // callback, so a program that cannot be started is still reported through it). Empty (the default): behaviour
+    // byte-identical to MG-1027.
     std::function<void(long long pid, const std::string& startTime)> onStarted;
 };
 

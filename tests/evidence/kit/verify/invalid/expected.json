@@ -1,0 +1,27 @@
+{
+  "schema": "mg.kit.verify_expected/1",
+  "note": "MG-1045 FR-002/SC-006, derived by hand: three invalid outputs of the G base against g/G01/locks.json (lead locked whole, so |L| = 8 lead notes; N_base 40, N_scope 10; every scope check passes). An invalid output scores O empty: P = 0/8, D_lock = 8 lead notes missing from O plus 0 notes only in O = 8, R_scope = N_scope = 10, E = E_max = 40 + 10 = 50 (not D_lock + R_scope = 18), not acceptable, round_trip_ok false.",
+  "cases": [
+    {
+      "id": "after_eot",
+      "fault": "import_failed",
+      "field": "import_code",
+      "value": "midi.data_after_eot",
+      "note": "one byte after End Of Track inside the last chunk"
+    },
+    {
+      "id": "ppq",
+      "fault": "ppq_not_integral",
+      "field": "tick",
+      "value": "1",
+      "note": "division 384: tick 1 gives 1 * 480 / 384 = 1.25; every other tick is a multiple of 240 and 240 * 480 / 384 = 300 is whole, so this is the only flag"
+    },
+    {
+      "id": "no_name",
+      "fault": "track_id_ambiguous",
+      "field": "track_index",
+      "value": "1",
+      "note": "the lead track (0-based index 1) holds notes and has no name"
+    }
+  ]
+}
