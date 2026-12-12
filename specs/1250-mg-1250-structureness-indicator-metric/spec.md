@@ -50,8 +50,8 @@ and the same 16 bars in a fixed shuffled order, measured through `evaluate.metri
 
 1. **Given** the planted AABA song, **When** it is measured, **Then** `form.structureness_short` is known with value
    2/3 (the 4-bar A segment repeats twice with similarity 1 and covers 8 of 16 bars beyond itself) (AC-2 pass).
-2. **Given** the shuffled-bar version, **When** it is measured, **Then** `form.structureness_short` is 2/9 (one 2-bar
-   repetition, coverage 1/8), lower than for AABA (AC-2 pass).
+2. **Given** the shuffled-bar version, **When** it is measured, **Then** `form.structureness_short` is 3/8 (bars 1-4 recur at bars
+   10-13 with 3 of 4 bars equal, similarity 0.75 at the threshold, coverage 1/4), lower than for AABA (AC-2 pass).
 3. **Given** the AABA song, **When** the existing `form.repeated_block_coverage` value is read, **Then** the SI value
    is not that value, and the SI explanation names the best segment and its repetitions (AC-2 planted failure: an
    implementation that reused repeated block coverage would fail scenario 1).
@@ -124,7 +124,7 @@ and the same 16 bars in a fixed shuffled order, measured through `evaluate.metri
 
 ### Measurable Outcomes
 
-- **SC-001**: On the planted AABA song SI-short is exactly 2/3; on the shuffled-bar song it is 2/9.
+- **SC-001**: On the planted AABA song SI-short is exactly 2/3; on the shuffled-bar song it is 3/8.
 - **SC-002**: SI-short of the AABA song differs from its `form.repeated_block_coverage` value.
 - **SC-003**: The catalog golden lists the three metrics with definition and publication; removal fails the check.
 - **SC-004**: Existing metric values are unchanged on the reference fixtures.

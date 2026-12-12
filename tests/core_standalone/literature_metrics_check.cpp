@@ -159,7 +159,7 @@ int structureness() {
     // Shuffled bars: A0 A2 B1 A1 A3 B3 A0 A1 B0 A3 A2 B2 A1 A3 A0 A2.
     const std::vector<int> shuffled = {A[0], A[2], B[1], A[1], A[3], B[3], A[0], A[1], B[0], A[3], A[2], B[2], A[1], A[3], A[0], A[2]};
     auto sh = get(barsSong(shuffled), "form.structureness_short");
-    CHECK(known(sh) && near(sh->raw, 2.0 / 9.0) && sh->raw < s->raw);
+    CHECK(known(sh) && near(sh->raw, 3.0 / 8.0) && sh->raw < s->raw);
     std::printf("SI-short AABA %.4f, shuffled %.4f, repeated_block_coverage %s\n", s->raw, sh->raw,
                 cover->unknown ? "unknown" : std::to_string(cover->raw).c_str());
     const Composition tiny = barsSong({60, 64, 67});

@@ -16,9 +16,9 @@ Group note: MG-1248..MG-1252 share `src/analysis/metric_literature.cpp`, `tests/
 
 ## Phase 3: User Story 1 - planted value (Priority: P1)
 
-**Goal**: `form.structureness_short, form.structureness_mid, form.structureness_long` measured as defined. **Independent Test**: `core.literature_structureness` with AABA (SI-short 2/3), shuffled bars (2/9), the contrast with form.repeated_block_coverage, and the too-short song (all unknown).
+**Goal**: `form.structureness_short, form.structureness_mid, form.structureness_long` measured as defined. **Independent Test**: `core.literature_structureness` with AABA (SI-short 2/3), shuffled bars (3/8), the contrast with form.repeated_block_coverage, and the too-short song (all unknown).
 
-- [ ] T003 [US1] Add mode `structureness` to tests/core_standalone/literature_metrics_check.cpp: AABA (SI-short 2/3), shuffled bars (2/9), the contrast with form.repeated_block_coverage, and the too-short song (all unknown); values read through `analysis::computeSymbolicMetrics` (the evaluate.metrics engine)
+- [ ] T003 [US1] Add mode `structureness` to tests/core_standalone/literature_metrics_check.cpp: AABA (SI-short 2/3), shuffled bars (3/8), the contrast with form.repeated_block_coverage, and the too-short song (all unknown); values read through `analysis::computeSymbolicMetrics` (the evaluate.metrics engine)
 - [ ] T004 [US1] Register CTest `core.literature_structureness` in tests/core/CMakeLists.txt (`mg_core_tests literature_metrics_check structureness`, pass pattern `literature_metrics_check: OK [(]structureness[)]`)
 - [ ] T005 [US1] Add the spec entry or entries for `form.structureness_short, form.structureness_mid, form.structureness_long` to `literatureSpecs()` in src/analysis/metric_literature.cpp (formula, units, direction, advisory range, scope, confidence, unknown conditions, overlap and source exactly as spec FRs)
 - [ ] T006 [US1] Implement the computation of `form.structureness_short, form.structureness_mid, form.structureness_long` in `computeLiteratureMetrics` in src/analysis/metric_literature.cpp per plan.md Algorithm
