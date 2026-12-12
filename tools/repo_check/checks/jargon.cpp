@@ -11,9 +11,8 @@
 //     or more capital letters must resolve; one with a single capital letter and digits (X06, T6, E32, F1) is a
 //     numbered label like an id and only counts when the glossary has an entry for it.
 //   - Not checked: fenced code blocks, inline code, link targets, HTML comments, web addresses, file paths and dotted
-//     names (PROTOCOL.md, Microsoft.VC145.CRT), words
-//     with an underscore (code names), ids such as MG-1169 or RP-224, headings with no lower-case letter, and the words
-//     of the allowed-words file.
+//     names (PROTOCOL.md, Microsoft.VC145.CRT), words with an underscore (code names), ids such as MG-1169 or RP-224,
+//     headings with no lower-case letter, and the words of the allowed-words file.
 //   - An abbreviation resolves when the glossary has a "## <Term>" heading with exactly the same text, when it is in
 //     the allowed-words file, or when its first use in the doc is written "TERM (plain expansion)" or
 //     "plain expansion (TERM)". A later definition does not count.
