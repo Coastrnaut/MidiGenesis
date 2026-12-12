@@ -236,9 +236,53 @@ std::string fmt2(double v) {
     return b;
 }
 std::string keyName(const KeySignature& k) { return theory::spellPitchClass(k.tonic, false) + " " + k.scale; }
+
+// MG-1269: drum staff place, note head and General MIDI name of a MIDI drum key (spec FR-003; E4 for any other key).
+struct DrumPlace { const char* step; int octave; const char* head; };
+DrumPlace drumPlace(int k) {
+    switch (k) {
+        case 35: case 36: return {"F", 4, "normal"};
+        case 37: case 39: return {"C", 5, "x"};
+        case 38: case 40: return {"C", 5, "normal"};
+        case 41: case 43: return {"A", 4, "normal"};
+        case 45: case 47: return {"D", 5, "normal"};
+        case 48: case 50: return {"E", 5, "normal"};
+        case 42: return {"G", 5, "x"};
+        case 44: return {"D", 4, "x"};
+        case 46: return {"G", 5, "circle-x"};
+        case 49: case 52: case 55: case 57: return {"A", 5, "x"};
+        case 51: case 59: return {"F", 5, "x"};
+        case 53: return {"F", 5, "diamond"};
+        default: return {"E", 4, "normal"};
+    }
+}
+std::string drumName(int k) {
+    static const char* const kGm[] = {
+        "Acoustic Bass Drum", "Bass Drum 1", "Side Stick", "Acoustic Snare", "Hand Clap", "Electric Snare", "Low Floor Tom",
+        "Closed Hi-Hat", "High Floor Tom", "Pedal Hi-Hat", "Low Tom", "Open Hi-Hat", "Low-Mid Tom", "Hi-Mid Tom",
+        "Crash Cymbal 1", "High Tom", "Ride Cymbal 1", "Chinese Cymbal", "Ride Bell", "Tambourine", "Splash Cymbal", "Cowbell",
+        "Crash Cymbal 2", "Vibraslap", "Ride Cymbal 2", "Hi Bongo", "Low Bongo", "Mute Hi Conga", "Open Hi Conga", "Low Conga",
+        "High Timbale", "Low Timbale", "High Agogo", "Low Agogo", "Cabasa", "Maracas", "Short Whistle", "Long Whistle",
+        "Short Guiro", "Long Guiro", "Claves", "Hi Wood Block", "Low Wood Block", "Mute Cuica", "Open Cuica", "Mute Triangle", "Open Triangle"};
+    if (k >= 35 && k < 35 + static_cast<int>(sizeof kGm / sizeof kGm[0])) return kGm[k - 35];
+    return "Drum " + std::to_string(k);
+}
+bool isDrumRole(TrackRole r) { return r == TrackRole::Drums || r == TrackRole::Percussion; }
+
+// MG-1266: dynamics level of a velocity (spec FR-001).
+const char* dynamicsLevel(int v) {
+    if (v <= 23) return "ppp";
+    if (v <= 39) return "pp";
+    if (v <= 55) return "p";
+    if (v <= 71) return "mp";
+    if (v <= 87) return "mf";
+    if (v <= 103) return "f";
+    if (v <= 119) return "ff";
+    return "fff";
+}
 }  // namespace
 
-Result<MusicXmlReport> toMusicXml(const Composition& c) {
+Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* aiProvenance) {
     MusicXmlReport rep;
     // MG-648: every category insert below also records its items (rep.drops) for the export report.
     auto drop = [&rep](std::string kind, std::string disposition, int track, std::string trackName, Tick tick, int pitch, std::string detail) {
@@ -276,21 +320,30 @@ Result<MusicXmlReport> toMusicXml(const Composition& c) {
     x << "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n"
       << "<!DOCTYPE score-partwise PUBLIC \"-//Recordare//DTD MusicXML 4.0 Partwise//EN\" \"http://www.musicxml.org/dtds/partwise.dtd\">\n"
       << "<score-partwise version=\"4.0\">\n<work><work-title>" << xmlEscape(c.title) << "</work-title></work>\n"
-      << "<identification><encoding><software>MidiGenesis " << MIDIGENESIS_VERSION << "</software></encoding></identification>\n<part-list>\n";
+      << "<identification><encoding><software>MidiGenesis " << MIDIGENESIS_VERSION << "</software></encoding>";
+    if (aiProvenance)  // MG-1225: opt-in mark, one miscellaneous field after the encoding
+        x << "<miscellaneous><miscellaneous-field name=\"midigenesis-ai-provenance\">" << xmlEscape(aiProvenance->text()) << "</miscellaneous-field></miscellaneous>";
+    x << "</identification>\n<part-list>\n";
     std::vector<const Track*> parts;
     for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
         const Track& t = c.tracks[ti];
         if (t.notes.empty()) continue;
-        if (t.role == TrackRole::Drums || t.role == TrackRole::Percussion) {
-            unsupported.insert("percussion tracks are not exported to MusicXML");
-            drop("percussion_track", "dropped", static_cast<int>(ti), trackLabel(t), -1, -1, std::to_string(t.notes.size()) + " notes of a percussion track not written");
-            continue;
-        }
-        parts.push_back(&t);
+        parts.push_back(&t);  // MG-1269: drum and percussion tracks are percussion parts, in track order
     }
     for (std::size_t i = 0; i < parts.size(); ++i) {
         std::string id = "P" + std::to_string(i + 1);
         std::string nm = parts[i]->name.empty() ? roleName(parts[i]->role) : parts[i]->name;
+        if (isDrumRole(parts[i]->role)) {
+            std::set<int> keys;
+            for (const auto& n : parts[i]->notes) keys.insert(n.pitch);
+            x << "<score-part id=\"" << id << "\"><part-name>" << xmlEscape(nm) << "</part-name>";
+            for (int k : keys) x << "<score-instrument id=\"" << id << "-I" << k << "\"><instrument-name>" << xmlEscape(drumName(k)) << "</instrument-name></score-instrument>";
+            for (int k : keys)
+                x << "<midi-instrument id=\"" << id << "-I" << k << "\"><midi-channel>" << parts[i]->channel + 1 << "</midi-channel><midi-program>" << parts[i]->program + 1
+                  << "</midi-program><midi-unpitched>" << k + 1 << "</midi-unpitched></midi-instrument>";
+            x << "</score-part>\n";
+            continue;
+        }
         x << "<score-part id=\"" << id << "\"><part-name>" << xmlEscape(nm) << "</part-name><score-instrument id=\"" << id << "-I1\"><instrument-name>" << xmlEscape(nm)
           << "</instrument-name></score-instrument><midi-instrument id=\"" << id << "-I1\"><midi-channel>" << parts[i]->channel + 1 << "</midi-channel><midi-program>"
           << parts[i]->program + 1 << "</midi-program></midi-instrument></score-part>\n";
@@ -300,6 +353,8 @@ Result<MusicXmlReport> toMusicXml(const Composition& c) {
         const Track& t = *parts[pi];
         const int tIdx = static_cast<int>(parts[pi] - c.tracks.data());
         const std::string tName = trackLabel(t);
+        const bool perc = isDrumRole(t.role);
+        const std::string partId = "P" + std::to_string(pi + 1);
         std::vector<int> pitches;
         for (auto& n : t.notes) pitches.push_back(n.pitch);
         std::nth_element(pitches.begin(), pitches.begin() + static_cast<std::ptrdiff_t>(pitches.size() / 2), pitches.end());
@@ -316,25 +371,32 @@ Result<MusicXmlReport> toMusicXml(const Composition& c) {
             unsupported.insert("controllers (CC, pitch bend, aftertouch) not represented");
             drop("controllers", "dropped", tIdx, tName, -1, -1, std::to_string(t.controls.size()) + " controller events not written");
         }
-        unsupported.insert("note velocities not represented (no dynamics markings exported)");
-        drop("velocities", "dropped", tIdx, tName, -1, -1, "velocities of " + std::to_string(t.notes.size()) + " notes not written (no dynamics markings)");
-        // Build note groups by onset (quantized to 1/32), clipped to the next onset for notation.
+        unsupported.insert("note velocities written as eight dynamics levels (ppp to fff)");
+        // Build note groups by onset (quantized to 1/32), clipped to the next onset for notation. MG-1267/MG-1268: each
+        // quantized length at an onset is its own layer (longest first), and the n-th copy of a pitch within one length
+        // goes to that length's n-th layer; layer k is written as voice k + 1, so no note is lengthened or merged.
         Tick q = std::max(1, div / 8);
         std::map<Tick, std::vector<const Note*>> groups;
         for (const auto& n : t.notes) groups[(n.start + q / 2) / q * q].push_back(&n);
-        struct Ev { Tick start, dur; std::vector<int> pitches; Articulation art; };
+        struct Layer { Tick dur; std::vector<int> pitches; Articulation art; };
+        struct Ev { Tick start, dur; std::vector<int> pitches; Articulation art; std::vector<Layer> extra; int velocity; };
         std::vector<Ev> evs;
+        std::size_t maxVoice = 1;
         for (auto it = groups.begin(); it != groups.end(); ++it) {
-            Tick dur = 0;
-            for (auto* n : it->second) dur = std::max(dur, std::max<Tick>(q, (n->duration + q / 2) / q * q));
-            for (auto* n : it->second) {
-                const Tick own = std::max<Tick>(q, (n->duration + q / 2) / q * q);
-                if (own != dur) {
-                    unsupported.insert("notes starting together with different lengths notated with the longest length");
-                    drop("chord_duration", "changed", tIdx, tName, it->first, n->pitch,
-                         "note " + std::to_string(n->id) + " length " + std::to_string(own) + " notated as " + std::to_string(dur) + " ticks");
+            std::map<Tick, std::vector<const Note*>, std::greater<Tick>> lengths;
+            for (auto* n : it->second) lengths[std::max<Tick>(q, (n->duration + q / 2) / q * q)].push_back(n);
+            std::vector<Layer> layers;
+            for (auto& [len, ns] : lengths) {
+                std::vector<Layer> copies;
+                std::map<int, std::size_t> seen;
+                for (auto* n : ns) {
+                    const std::size_t k = seen[n->pitch]++;
+                    if (k >= copies.size()) copies.push_back({len, {}, n->articulation});
+                    copies[k].pitches.push_back(n->pitch);
                 }
+                for (auto& l : copies) { std::sort(l.pitches.begin(), l.pitches.end()); layers.push_back(std::move(l)); }
             }
+            Tick dur = layers.front().dur;
             auto nx = std::next(it);
             if (nx != groups.end() && it->first + dur > nx->first) {
                 drop("overlap_truncated", "changed", tIdx, tName, it->first, -1,
@@ -342,15 +404,15 @@ Result<MusicXmlReport> toMusicXml(const Composition& c) {
                 dur = nx->first - it->first;
                 unsupported.insert("overlapping notes in one part truncated for notation");
             }
-            std::vector<int> ps;
-            for (auto* n : it->second) ps.push_back(n->pitch);
-            std::sort(ps.begin(), ps.end());
-            for (std::size_t k = 1; k < ps.size(); ++k)
-                if (ps[k] == ps[k - 1]) drop("duplicate_pitch", "dropped", tIdx, tName, it->first, ps[k], "a second note of pitch " + std::to_string(ps[k]) + " at this onset merged into one note");
-            const std::size_t before = ps.size();
-            ps.erase(std::unique(ps.begin(), ps.end()), ps.end());
-            if (ps.size() != before) unsupported.insert("duplicate pitches at one onset merged into one note");
-            evs.push_back({it->first, dur, ps, it->second.front()->articulation});
+            int loudest = 1;
+            for (auto* n : it->second) loudest = std::max(loudest, static_cast<int>(n->velocity));
+            Ev e{it->first, dur, layers.front().pitches, layers.front().art, {}, loudest};
+            for (std::size_t k = 1; k < layers.size(); ++k) {
+                layers[k].dur = std::min(layers[k].dur, dur);
+                e.extra.push_back(std::move(layers[k]));
+            }
+            maxVoice = std::max(maxVoice, e.extra.size() + 1);
+            evs.push_back(std::move(e));
         }
         x << "<part id=\"P" << pi + 1 << "\">\n";
         std::size_t ei = 0;
@@ -358,6 +420,10 @@ Result<MusicXmlReport> toMusicXml(const Composition& c) {
         std::vector<int> carryP;
         Articulation carryArt = Articulation::Normal;
         bool carryFlats = false;
+        struct Carry { Tick dur; std::vector<int> pitches; bool flats; };
+        std::string lastLevel;  // MG-1266: last dynamics level written in this part
+        int marks = 0;
+        std::map<std::size_t, Carry> voiceCarry;  // further voices tied across a bar line
         std::size_t ti = 0;  // next tempo change to write (first part only)
         for (int b = 0; b < bars; ++b) {
             Tick m0 = c.timeMap.barToTick(b), m1 = c.timeMap.barToTick(b + 1);
@@ -366,13 +432,14 @@ Result<MusicXmlReport> toMusicXml(const Composition& c) {
             const bool flats = theory::keyPrefersFlats(key.tonic, key.scale);
             x << "<measure number=\"" << b + 1 << "\">\n";
             bool meterChange = b == 0 || c.timeMap.meterAtBar(b - 1).numerator != meter.numerator || c.timeMap.meterAtBar(b - 1).denominator != meter.denominator;
-            bool keyChange = b > 0 && keyXml(key) != keyXml(keyAtBarOf(c, b - 1));
+            bool keyChange = !perc && b > 0 && keyXml(key) != keyXml(keyAtBarOf(c, b - 1));
             if (meterChange || keyChange) {
                 x << "<attributes>";
                 if (b == 0) x << "<divisions>" << div << "</divisions>";
-                if (b == 0 || keyChange) x << keyXml(key);
+                if (!perc && (b == 0 || keyChange)) x << keyXml(key);
                 if (meterChange) x << "<time><beats>" << meter.numerator << "</beats><beat-type>" << meter.denominator << "</beat-type></time>";
-                if (b == 0) x << "<clef><sign>" << (bass ? "F" : "G") << "</sign><line>" << (bass ? 4 : 2) << "</line></clef>";
+                if (b == 0 && perc) x << "<clef><sign>percussion</sign></clef>";
+                else if (b == 0) x << "<clef><sign>" << (bass ? "F" : "G") << "</sign><line>" << (bass ? 4 : 2) << "</line></clef>";
                 x << "</attributes>\n";
             }
             if (b == 0 && pi == 0) x << "<direction placement=\"above\"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>" << static_cast<int>(std::lround(c.timeMap.bpmAt(0)))
@@ -392,18 +459,34 @@ Result<MusicXmlReport> toMusicXml(const Composition& c) {
                 std::string ty = typeFor(dur, div, dot);
                 x << "<note><rest/><duration>" << dur << "</duration><voice>1</voice><type>" << ty << "</type>" << (dot ? "<dot/>" : "") << "</note>\n";
             };
-            auto emitNotes = [&](Tick pos, Tick dur, const std::vector<int>& ps, bool tieStop, bool tieStart, Articulation art, bool spellFlats) {
-                flushTempi(pos, pos + dur);
+            auto emitNotes = [&](Tick pos, Tick dur, const std::vector<int>& ps, bool tieStop, bool tieStart, Articulation art, bool spellFlats, std::size_t voice = 1,
+                                 int velocity = 0) {
+                if (voice == 1) flushTempi(pos, pos + dur);
+                if (velocity > 0 && dynamicsLevel(velocity) != lastLevel) {  // MG-1266: first onset and every level change
+                    lastLevel = dynamicsLevel(velocity);
+                    ++marks;
+                    x << "<direction placement=\"below\"><direction-type><dynamics><" << lastLevel << "/></dynamics></direction-type><sound dynamics=\""
+                      << std::lround(100.0 * velocity / 90.0) << "\"/></direction>\n";
+                }
                 bool dot;
                 std::string ty = typeFor(dur, div, dot);
                 for (std::size_t k = 0; k < ps.size(); ++k) {
-                    auto sp = spell(ps[k], spellFlats);
-                    x << "<note>" << (k ? "<chord/>" : "") << "<pitch><step>" << sp.step << "</step>";
-                    if (sp.alter) x << "<alter>" << sp.alter << "</alter>";
-                    x << "<octave>" << sp.octave << "</octave></pitch><duration>" << dur << "</duration>";
+                    x << "<note>" << (k ? "<chord/>" : "");
+                    if (perc) {  // MG-1269: unpitched hit on its drum staff place, linked to its instrument
+                        const DrumPlace dp = drumPlace(ps[k]);
+                        x << "<unpitched><display-step>" << dp.step << "</display-step><display-octave>" << dp.octave << "</display-octave></unpitched>";
+                    } else {
+                        auto sp = spell(ps[k], spellFlats);
+                        x << "<pitch><step>" << sp.step << "</step>";
+                        if (sp.alter) x << "<alter>" << sp.alter << "</alter>";
+                        x << "<octave>" << sp.octave << "</octave></pitch>";
+                    }
+                    x << "<duration>" << dur << "</duration>";
                     if (tieStop) x << "<tie type=\"stop\"/>";
                     if (tieStart) x << "<tie type=\"start\"/>";
-                    x << "<voice>1</voice><type>" << ty << "</type>" << (dot ? "<dot/>" : "");
+                    if (perc) x << "<instrument id=\"" << partId << "-I" << ps[k] << "\"/>";
+                    x << "<voice>" << voice << "</voice><type>" << ty << "</type>" << (dot ? "<dot/>" : "");
+                    if (perc && std::string(drumPlace(ps[k]).head) != "normal") x << "<notehead>" << drumPlace(ps[k]).head << "</notehead>";
                     std::string notations;
                     if (tieStop) notations += "<tied type=\"stop\"/>";
                     if (tieStart) notations += "<tied type=\"start\"/>";
@@ -428,13 +511,15 @@ Result<MusicXmlReport> toMusicXml(const Composition& c) {
                 carryDur -= d;
                 if (carryDur <= 0) carryStart = -1;
             }
+            std::vector<const Ev*> inMeasure;
             while (ei < evs.size() && evs[ei].start < m1) {
                 Ev& e = evs[ei];
                 if (e.start < cursor) { ++ei; continue; }
+                inMeasure.push_back(&e);
                 if (e.start > cursor) emitRest(e.start - cursor);
                 Tick inBar = std::min(e.dur, m1 - e.start);
                 bool crosses = e.dur > inBar;
-                emitNotes(e.start, inBar, e.pitches, false, crosses, e.art, flats);
+                emitNotes(e.start, inBar, e.pitches, false, crosses, e.art, flats, 1, e.velocity);
                 if (crosses) { carryStart = m1; carryDur = e.dur - inBar; carryP = e.pitches; carryArt = Articulation::Normal; carryFlats = flats; }
                 cursor = e.start + inBar;
                 ++ei;
@@ -442,9 +527,41 @@ Result<MusicXmlReport> toMusicXml(const Composition& c) {
             if (cursor < m1 && carryStart < 0) emitRest(m1 - cursor);
             else if (cursor < m1 && carryStart >= 0) emitRest(m1 - cursor);
             flushTempi(std::max(cursor, m1), m1);  // safety: anything left in this measure, placed by a backward offset
+            // MG-1267/MG-1268: further voices follow voice 1, from the measure start; gaps are forward moves.
+            for (std::size_t v = 2; v <= maxVoice; ++v) {
+                const std::size_t li = v - 2;
+                auto cit = voiceCarry.find(v);
+                bool sounding = cit != voiceCarry.end();
+                for (const Ev* e : inMeasure) sounding = sounding || e->extra.size() > li;
+                if (!sounding) continue;
+                x << "<backup><duration>" << (m1 - m0) << "</duration></backup>\n";
+                auto forward = [&](Tick d) { x << "<forward><duration>" << d << "</duration><voice>" << v << "</voice></forward>\n"; };
+                Tick pos = m0;
+                if (cit != voiceCarry.end()) {
+                    Carry& cr = cit->second;
+                    const Tick d = std::min(cr.dur, m1 - m0);
+                    emitNotes(m0, d, cr.pitches, true, cr.dur > d, Articulation::Normal, cr.flats, v);
+                    pos = m0 + d;
+                    cr.dur -= d;
+                    if (cr.dur <= 0) voiceCarry.erase(cit);
+                }
+                for (const Ev* e : inMeasure) {
+                    if (e->extra.size() <= li) continue;
+                    const Layer& l = e->extra[li];
+                    if (e->start > pos) forward(e->start - pos);
+                    const Tick inBar = std::min(l.dur, m1 - e->start);
+                    const bool crosses = l.dur > inBar;
+                    emitNotes(e->start, inBar, l.pitches, false, crosses, l.art, flats, v);
+                    if (crosses) voiceCarry[v] = {l.dur - inBar, l.pitches, flats};
+                    pos = e->start + inBar;
+                }
+                if (pos < m1) forward(m1 - pos);
+            }
             x << "</measure>\n";
         }
         x << "</part>\n";
+        drop("velocities", "changed", tIdx, tName, -1, -1,
+             "velocities of " + std::to_string(t.notes.size()) + " notes written as " + std::to_string(marks) + " dynamics marks");
     }
     x << "</score-partwise>\n";
     rep.xml = x.str();
@@ -705,11 +822,12 @@ ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::ve
 
 // ---------------- MG-103 ----------------
 namespace {
-std::vector<std::uint8_t> trackFile(const Composition& c, std::size_t ti) {
+std::vector<std::uint8_t> trackFile(const Composition& c, std::size_t ti, const AiProvenanceMark* mark) {
     Composition one = c;
     one.tracks = {c.tracks[ti]};
     auto f = midi::compositionToSmf(one);
     midi::namePartFile(f);  // SMF export version 2: the part name is the first track name a DAW sees
+    if (mark) addToSmf(*mark, f);  // MG-1225
     return midi::writeSmf(f);
 }
 
@@ -776,7 +894,12 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
 // MG-1041 (FR-008): a failed file write is bundle.io (the cause stays in the message); this call's staging is removed.
 #define MG_TRY(expr) do { auto _st = (expr); if (!_st) { cleanup(); return R::fail("bundle.io", "[" + _st.error().code + "] " + _st.error().message); } } while (0)
     midi::SmfExportReport midiReport;
-    MG_TRY(writeBytes("full_composition.mid", midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport))));
+    const AiProvenanceMark* mark = opt.aiProvenance ? &*opt.aiProvenance : nullptr;  // MG-1225 (opt-in)
+    auto marked = [mark](midi::SmfFile f) {
+        if (mark) addToSmf(*mark, f);
+        return midi::writeSmf(f);
+    };
+    MG_TRY(writeBytes("full_composition.mid", marked(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport))));
     Json chords = Json::array();
     for (const auto& ch : c.chords) { Json e = Json::object(); e["start"] = static_cast<std::int64_t>(ch.start); e["duration"] = static_cast<std::int64_t>(ch.duration); e["symbol"] = ch.symbol; e["roman"] = ch.roman; chords.push(e); }
     Json chordDoc = Json::object(); chordDoc["key"] = theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale; chordDoc["ppq"] = c.timeMap.ppq(); chordDoc["chords"] = chords;
@@ -784,7 +907,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     MG_TRY(writeText("composition.json", toJson(c).dump(1) + "\n"));
     for (std::size_t i = 0; i < c.tracks.size(); ++i) {
         char idx[8]; std::snprintf(idx, sizeof idx, "%02zu", i + 1);
-        MG_TRY(writeBytes("tracks/" + std::string(idx) + "_" + safeFileName(c.tracks[i].name.empty() ? roleName(c.tracks[i].role) : c.tracks[i].name) + ".mid", trackFile(c, i)));
+        MG_TRY(writeBytes("tracks/" + std::string(idx) + "_" + safeFileName(c.tracks[i].name.empty() ? roleName(c.tracks[i].role) : c.tracks[i].name) + ".mid", trackFile(c, i, mark)));
     }
     std::vector<std::pair<std::string, midi::SmfExportReport>> midiReports{{"full_composition.mid", midiReport}};  // MG-648
     if (opt.includeVariations)
@@ -793,7 +916,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
             if (!var) continue;  // role absent or locked: skipped (recorded below)
         {
             midi::SmfExportReport vr;
-            MG_TRY(writeBytes("variations/" + v.name + ".mid", midi::writeSmf(midi::compositionToSmf(var.value(), midi::SmfExportVersion::V3, &vr))));
+            MG_TRY(writeBytes("variations/" + v.name + ".mid", marked(midi::compositionToSmf(var.value(), midi::SmfExportVersion::V3, &vr))));
             midiReports.emplace_back("variations/" + v.name + ".mid", std::move(vr));
         }
         }
@@ -824,7 +947,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     // structure check are written here and returned to the caller, never dropped silently.
     std::optional<MusicXmlReport> musicXml;
     if (opt.includeMusicXml) {
-        auto mx = toMusicXml(c);
+        auto mx = toMusicXml(c, mark);
         if (!mx) { cleanup(); return mx.error(); }
         musicXml = std::move(mx).take();
         Json uns = Json::array(); for (auto& u : musicXml->unsupported) uns.push(u);
@@ -845,7 +968,11 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     if (musicXml) MG_TRY(writeText("score.musicxml", musicXml->xml));
     // MG-648 (R6-027): one export report sidecar listing every dropped, changed or fixed detail (never silent).
     ExportDropReport dropReport = makeExportDropReport(musicXml ? &*musicXml : nullptr, midiReports);
-    MG_TRY(writeText("export_report.json", dropReport.toJson().dump(1) + "\n"));
+    {
+        Json rj = dropReport.toJson();
+        if (mark) rj["aiProvenance"] = mark->text();  // MG-1225: listed only when a mark was written
+        MG_TRY(writeText("export_report.json", rj.dump(1) + "\n"));
+    }
     // MG-669 (R6-008): opt-in near-literal screen report (the GUI export sets it).
     if (opt.originalityScreen) {
         auto screen = analysis::originalityScreenJson(c, opt.screenSources);

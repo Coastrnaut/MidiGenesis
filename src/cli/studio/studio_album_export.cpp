@@ -30,6 +30,7 @@
 #include "midigenesis/export/package.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/workspace/ai_provenance.h"
 #include "midigenesis/workspace/album_store.h"
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/commands.h"
@@ -149,11 +150,17 @@ Result<Json> cmdExport(Invocation& inv) {
     const bool originalityScreen = inv.params["originality_screen"].isBool() && inv.params["originality_screen"].asBool();
     if (originalityScreen && format != "package")
         return Result<Json>::fail("studio.usage.originality_screen", "--originality-screen is valid only with --format package");
+    // MG-1225 (owner decision PG-01: opt-in, off by default): the AI provenance mark for MIDI, MusicXML and the package.
+    const bool aiRequested = inv.params["ai_provenance"].isBool() && inv.params["ai_provenance"].asBool();
+    if (aiRequested && format != "mid" && format != "musicxml" && format != "package")
+        return Result<Json>::fail("studio.usage.ai_provenance", "--ai-provenance is valid only with --format mid, musicxml or package");
     auto dir = outFolder(inv);
     if (!dir.ok()) return Result<Json>(dir.error());
     auto snap = addressed(inv);
     if (!snap.ok()) return Result<Json>(snap.error());
     const Composition& score = snap->envelope.score;
+    // PG-01: a song with no model-written version is never marked (the result says why).
+    const std::optional<exporter::AiProvenanceMark> aiMark = aiRequested ? ws::aiProvenanceMark(inv.service, snap.value()) : std::nullopt;
     const std::string manifestName = std::string(kSongStem) + "." + format + ".manifest.json";
     std::vector<Json> files;
     bool written = !inv.dryRun;
@@ -162,11 +169,13 @@ Result<Json> cmdExport(Invocation& inv) {
         std::string bytes;
         std::string ext;
         if (format == "mid") {
-            const auto smf = midi::writeSmf(midi::compositionToSmf(score));  // the studio's song MIDI (production song file)
+            auto file = midi::compositionToSmf(score);  // the studio's song MIDI (production song file)
+            if (aiMark) exporter::addToSmf(*aiMark, file);
+            const auto smf = midi::writeSmf(file);
             bytes.assign(smf.begin(), smf.end());
             ext = ".mid";
         } else if (format == "musicxml") {
-            auto mx = exporter::toMusicXml(score);  // score.musicxml of the studio bundle
+            auto mx = exporter::toMusicXml(score, aiMark ? &*aiMark : nullptr);  // score.musicxml of the studio bundle
             if (!mx.ok()) return Result<Json>::fail("studio.export.musicxml", "[" + mx.error().code + "] " + mx.error().message);
             bytes = mx->xml;
             ext = ".musicxml";
@@ -191,6 +200,7 @@ Result<Json> cmdExport(Invocation& inv) {
             // reference sources: outcome not_screened, as in the window).
             exporter::BundleOptions opt;
             opt.originalityScreen = originalityScreen;
+            opt.aiProvenance = aiMark;
             // MG-1041: --overwrite is the person's explicit replace choice (checkTargets already refused without it).
             opt.replace = inv.params["overwrite"].asBool();
             auto b = exporter::exportBundle(score, nullptr, pathToUtf8(dir.value()), folder, opt);
@@ -229,6 +239,14 @@ Result<Json> cmdExport(Invocation& inv) {
     manifest["revision"] = revisionJson(snap.value());
     manifest["files"] = sortedFiles(files);
     manifest["reproducible"] = format != "archive";
+    if (aiRequested) {  // MG-1225: listed only when the setting was given, so default outputs are unchanged
+        Json a = Json::object();
+        a["requested"] = true;
+        a["marked"] = aiMark.has_value();
+        a["text"] = aiMark ? Json(aiMark->text()) : Json();
+        a["reason"] = aiMark ? Json() : Json(std::string("no_model_written_version"));
+        manifest["ai_provenance"] = a;
+    }
     auto m = writeManifest(inv, dir.value(), manifestName, manifest);
     if (!m.ok()) return m;
 
@@ -240,6 +258,7 @@ Result<Json> cmdExport(Invocation& inv) {
     j["manifest"] = m.value();
     j["engine_version"] = std::string(ws::kEngineVersion);
     j["written"] = written;
+    if (aiRequested) j["ai_provenance"] = manifest["ai_provenance"];
     return j;
 }
 
@@ -768,7 +787,8 @@ CatalogInfo exportCatalog() {
         "format": {"type": "string", "enum": ["mid", "musicxml", "mgproj", "archive", "package"], "description": "what to export"},
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "existing output folder outside the project"},
         "overwrite": {"type": "boolean", "description": "replace existing outputs"},
-        "originality_screen": {"type": "boolean", "description": "package only: add originality_screen.json as the studio window's bundle does (no reference sources: not_screened)"}}})js",
+        "originality_screen": {"type": "boolean", "description": "package only: add originality_screen.json as the studio window's bundle does (no reference sources: not_screened)"},
+        "ai_provenance": {"type": "boolean", "description": "mid, musicxml and package: add the opt-in AI provenance mark when a version of the song was model-written (off by default)"}}})js",
                              {{"@ADDR@", kAddressProps}})
                             .c_str());
     c.output = schemaOf(fill(R"js({"type": "object", "required": ["outcome", "format", "revision", "files", "manifest", "engine_version", "written"],
@@ -776,7 +796,10 @@ CatalogInfo exportCatalog() {
         "format": {"type": "string"}, "revision": @REV@, "files": @FILES@,
         "manifest": {"type": "object", "required": ["name", "bytes", "sha256"], "properties": {"name": {"type": "string"},
             "bytes": {"type": "integer", "minimum": 0}, "sha256": {"type": "string"}}},
-        "engine_version": {"type": "string"}, "written": {"type": "boolean"}}})js",
+        "engine_version": {"type": "string"}, "written": {"type": "boolean"},
+        "ai_provenance": {"type": "object", "required": ["requested", "marked", "text", "reason"], "properties": {
+            "requested": {"type": "boolean"}, "marked": {"type": "boolean"}, "text": {"description": "the mark text, or null when none was written"},
+            "reason": {"description": "no_model_written_version when no mark was written, else null"}}}}})js",
                              {{"@REV@", kRevisionSchema}, {"@FILES@", kFilesSchema}})
                             .c_str());
     c.outcomes = {"exported"};
@@ -788,7 +811,9 @@ CatalogInfo exportCatalog() {
                   {{"studio", "export", "--input", "{song}", "--format", "wav", "--out", "{outdir}", "--json"}, 2,
                    "an unknown format is refused before anything runs"},
                   {{"studio", "export", "--input", "{song}", "--format", "mid", "--originality-screen", "--out", "{outdir}", "--json"}, 2,
-                   "--originality-screen is for the package bundle only (studio.usage.originality_screen)"}};
+                   "--originality-screen is for the package bundle only (studio.usage.originality_screen)"},
+                  {{"studio", "export", "--input", "{song}", "--format", "mgproj", "--ai-provenance", "--out", "{outdir}", "--json"}, 2,
+                   "--ai-provenance is for mid, musicxml and package only (studio.usage.ai_provenance)"}};
     return c;
 }
 

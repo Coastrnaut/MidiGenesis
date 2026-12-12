@@ -1,5 +1,5 @@
 // MG-648 (R6-027) Qt-free check: every package export lists each export difference as an item of export_report.json
-// (planted tempo, key, within-chord duration, duplicate pitch and same-pitch overlap cases), the MIDI file fixes the
+// (planted tempo, key and same-pitch overlap cases; chord lengths and doubled pitches are kept since MG-1267/MG-1268), the MIDI file fixes the
 // same-pitch overlap, the report is deterministic, hashed in the manifest and carries the score structure check, and a
 // missing planted item is detected. Written before the implementation.
 #include "mg_test_main.h"
@@ -123,14 +123,13 @@ const std::vector<Want> kPlanted = {
     {kXml, "tempo_change", "dropped", -1, 9600, -1},  // after the last measure
     {kXml, "key_change", "dropped", -1, 10 * 1920, -1},
     {kMid, "key_change", "changed", -1, 1920, -1},    // D dorian written as a minor/major signature
-    {kXml, "chord_duration", "changed", 0, 0, 64},
-    {kXml, "chord_duration", "changed", 0, 0, 67},
-    {kXml, "duplicate_pitch", "dropped", 0, 960, 62},
     {kMid, "same_pitch_overlap", "fixed", 0, 960, 62},
     {kMid, "same_pitch_overlap", "fixed", 0, 1920, 65},
     {kXml, "overlap_truncated", "changed", 0, 1920, -1},
 };
-const std::vector<std::string> kPlantedKinds = {"tempo_change", "key_change", "chord_duration", "duplicate_pitch", "same_pitch_overlap"};
+const std::vector<std::string> kPlantedKinds = {"tempo_change", "key_change", "same_pitch_overlap"};
+// MG-1267/MG-1268: the planted chord of mixed lengths and the doubled pitch are now written as further voices.
+const std::vector<std::string> kNoLongerProduced = {"chord_duration", "duplicate_pitch"};
 }  // namespace
 
 MG_TEST_MAIN(r6_export_drop_report_check) {
@@ -152,6 +151,8 @@ MG_TEST_MAIN(r6_export_drop_report_check) {
     }
     const ExportDropReport& r = b.value().dropReport;
     for (const auto& m : missingPlanted(r, kPlanted)) check(false, "planted item missing: " + m);
+    for (const auto& d : r.items)
+        check(std::find(kNoLongerProduced.begin(), kNoLongerProduced.end(), d.kind) == kNoLongerProduced.end(), "no " + d.kind + " item (kept as a further voice)");
     for (const auto& d : r.items) {
         check(d.disposition == "dropped" || d.disposition == "changed" || d.disposition == "fixed", "disposition is one of three: " + d.disposition);
         check(d.disposition != "fixed" || d.kind == "same_pitch_overlap", "only same_pitch_overlap is fixed");
@@ -269,10 +270,10 @@ MG_TEST_MAIN(r6_export_drop_report_check) {
     // ---- US1 AS7: a removed planted item is detected ----
     {
         ExportDropReport cut = r;
-        auto it = std::find_if(cut.items.begin(), cut.items.end(), [](const ExportDrop& d) { return d.kind == "duplicate_pitch"; });
+        auto it = std::find_if(cut.items.begin(), cut.items.end(), [](const ExportDrop& d) { return d.kind == "same_pitch_overlap"; });
         if (it != cut.items.end()) cut.items.erase(it);
         auto miss = missingPlanted(cut, kPlanted);
-        check(miss.size() == 1 && miss[0].find("duplicate_pitch") != std::string::npos, "missing planted item is named");
+        check(miss.size() == 1 && miss[0].find("same_pitch_overlap") != std::string::npos, "missing planted item is named");
     }
 
     std::error_code ec;
