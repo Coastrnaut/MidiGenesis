@@ -29,6 +29,21 @@ revision."
   from the pinned `GATE_COMMIT`. A separate backlog id will make the gate re-run itself from the pinned commit; it is out
   of scope here.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (CLAUDE.md "work autonomously"): each answer is the recommended default, recorded as a reversible lead
+decision.
+
+- Q: Does a test that is "Not Run" or disabled in both runs count as a match? → A: Yes for the per-test parity (FR-006,
+  identical results match); no for property-check and golden tests, which must be passed in both (FR-008).
+- Q: Is the parity comparison a gate step or a separate command run after both gates? → A: A separate command run by
+  the lead after both gates (one gate run cannot see the other's folder); it is not added to the default steps.
+- Q: Where does the comparison read the pins manifest and the committed pinned files from? → A: From git at the shared
+  source revision in the invoking repository (all worktrees share one object store), never from either run's working
+  tree.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Lead runs a batch gate on Ninja + sccache (Priority: P1)
@@ -114,11 +129,12 @@ differing pins-digest line, or a missing property-check test fails with that dif
   manifests have the same `source_revision`, `worktree_dirty` false, every step exit code 0, the VS side's family
   `windows-msvc` (recorded or default) and the Ninja side's recorded family `windows-msvc-ninja`.
 - **FR-006**: The comparison MUST require the same set of test steps in both runs and, for each, identical sets of test
-  names with identical final results; any difference fails and is named (test, step, both results).
+  names with identical final results (a result such as "Not Run" that is the same in both runs matches); any difference fails and
+  is named (test, step, both results). The comparison is a separate command run after both gates, not a gate step.
 - **FR-007**: The comparison MUST require both pins digests to be identical to each other and to the committed content
   of the pinned files at the source revision; a run folder without `pins-digest.txt` uses the committed digest for that
   side, labelled in the report.
-- **FR-008**: The comparison MUST require every `property_check.test` named in the pins manifest at the source revision
+- **FR-008**: The comparison MUST require every `property_check.test` named in the pins manifest (read from git) at the source revision
   and every test whose name contains `golden` to be present and passed in both runs' test steps.
 - **FR-009**: The comparison MUST write a plain-text report (`family-parity.txt` in the Ninja run folder by default, or
   a given path) listing the inputs, each check's result and every difference, and exit 0 only when all checks pass.
