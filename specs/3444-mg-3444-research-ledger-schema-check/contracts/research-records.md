@@ -7,7 +7,7 @@ Parts: `ledger` (MG-3444); `rules` (MG-3445), `registers` (MG-3446), `proposals`
 Pass, exit 0:
 
 ```text
-note: 22 items have the field "outcome", which the schema does not name
+note: 2 items have the field "colour", which the schema does not name
 research ledger: OK, 771 items (pending 563, in_progress 1, done 187, superseded 20)
 ```
 

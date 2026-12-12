@@ -22,6 +22,10 @@
 - [X] T004 Register `governance.research_proposals` in `tests/repo_check/batches/research-records.cmake` and add its rows in `tests/repo_check/parity/research-records.json`, `tests/governance/dispositions.json` and `tests/test-audit.tsv`.
 - [ ] T005 Run quickstart.md steps 1-3 and `^(governance|docs)\.` in the slot; check with `git status` that no research file changed. (run deferred to the final test run.)
 
+## Phase 4: Fixes of the second reading (2026-12-12)
+
+- [X] T006 [US2] In `tools/repo_check/checks/research_proposals.cpp`, refuse unknown fields of a proposal, an unlisted folder and review files without any proposal (FR-001, FR-002, FR-004); plant `repalce`, `wiht`, an addition without a place and two review files without a proposal. (Written and compiled, not run.)
+
 ## Dependencies
 
-T001 -> T002 -> T003 -> T004 -> T005. MVP: T001 and T002.
+T001 -> T002 -> T003 -> T004 -> T006 -> T005. MVP: T001 and T002.

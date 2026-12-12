@@ -53,7 +53,9 @@ named check with the file and line.
    fails with the file, the line and `RP-99999 is not in the research ledger`.
 4. **Given** a planted rules file with `From: RP-12`, **When** the check runs, **Then** it fails with `malformed
    research id "RP-12"`.
-5. **Given** a planted file `RP-99999-topic.md`, **When** the check runs, **Then** it fails because the file name names
+5. **Given** planted rules files with `source: RP331`, `source rp-331`, `source: 331` and `From: RP331`, **When** the
+   check runs, **Then** each fails as a malformed note or id.
+6. **Given** a planted file `RP-99999-topic.md`, **When** the check runs, **Then** it fails because the file name names
    no existing item.
 
 ### Edge Cases
@@ -65,6 +67,7 @@ named check with the file and line.
 - Text between backquotes or in a code block, such as the placeholder `source: RP-NNN`: ignored.
 - A `From:` line that names only rows or other kinds of ids (`From: rows 26, 32`): allowed; nothing to look up.
 - A `From:` line with nothing after the colon: fails.
+- A bare number in a `From:` line may be a row number (`From: rows 26, 32`), so it is never reported.
 
 ## Requirements *(mandatory)*
 
@@ -73,10 +76,13 @@ named check with the file and line.
 - **FR-001**: The check MUST read every `.md` file directly in the rules folder and MUST change none.
 - **FR-002**: Each file name MUST start with a research id that exists in the research ledger, followed by `-`.
 - **FR-003**: A line that starts with the word `source` and a research id, with or without a colon, MUST have exactly
-  the form `source: RP-NNN`; letter case of the word, list marks and spaces before it do not matter.
+  the form `source: RP-NNN`; letter case of the word, list marks and spaces before it do not matter. A misspelled id
+  (`RP331`, `rp-331`) counts as an id here, and so does a number (`331`) after the colon or as the only other text of
+  the line. Every other line with the word `source` is prose.
 - **FR-004**: A line that starts with `From:` MUST have text after the colon.
 - **FR-005**: Every research id in a source note (`source:` or `From:` line) MUST be `RP-` followed by at least three
-  digits, with no letter directly after them, and MUST exist in the research ledger.
+  digits, with no letter directly after them, and MUST exist in the research ledger. An id written without the hyphen
+  or with small letters MUST be reported as malformed.
 - **FR-006**: Text in backquotes and in code blocks MUST be ignored.
 - **FR-007**: Every failure MUST name the file, the line and the reason; all failures of one run are listed.
 - **FR-008**: The result line MUST give the number of files and source notes read, also when it is 0.

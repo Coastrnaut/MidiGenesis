@@ -16,6 +16,11 @@
 - [X] T003 Register `governance.research_rules_sources` in `tests/repo_check/batches/research-records.cmake` and add its rows in `tests/repo_check/parity/research-records.json`, `tests/governance/dispositions.json` and `tests/test-audit.tsv`.
 - [ ] T004 Run quickstart.md steps 1 and 2 and `^(governance|docs)\.` in the slot. (run deferred to the final test run.)
 
+## Phase 3: Fixes of the second reading (2026-12-12)
+
+- [X] T005 [US1] Report misspelled ids in source notes (`RP331`, `rp-331`, `331`) and in `From:` lines (`RP331`, `rp-331`) as malformed in `tools/repo_check/checks/research_rules.cpp`, with one planted file per form and two planted prose lines that stay allowed (FR-003, FR-005). (Written and compiled, not run.)
+- [ ] T006 When the rules files arrive, the test must require at least one file. (Open: main has no rules files yet, so a missing rules folder still passes today.)
+
 ## Dependencies
 
-T001 -> T002 -> T003 -> T004. MVP: all four.
+T001 -> T002 -> T003 -> T005 -> T004. T006 waits for the rules files. MVP: T001 to T005.

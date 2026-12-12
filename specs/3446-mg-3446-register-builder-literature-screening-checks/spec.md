@@ -23,8 +23,13 @@ dated clean-up. The check must therefore catch new breaks without failing on the
 
 Autonomous defaults (reversible lead decisions; nobody was asked).
 
-- Q: RP-388 says old rows only give warnings; how is an old row recognised? → A: By a recorded number of breaks per rule
-  and claim. A list of every old row would be about 550 lines, a date in each row does not exist.
+- Q: RP-388 says old rows only give warnings; how is an old row recognised? → A: By its name in a table of known broken
+  rows, about 560 lines that the check itself can print. A number per rule and claim was tried first; it let one repair
+  hide a new break. A date in each row does not exist.
+- Q: How does `supersedes` name the earlier row? RP-388 section 5 says by work key, stage and earlier decision, but no row
+  uses the field yet. → A: As these three words in that order with one space between them, such as
+  `doi:10.1/b title exclude`. The screening files have no `supersedes` column today; the rule works from the first row
+  that has one.
 - Q: Are the built registers or their sources checked? → A: The sources, because built files are never edited by hand and
   the script does not pass on a `supersedes` column today. The matrix is read only to compare `directness`.
 - Q: Does this feature change the research script? → A: No. It is research-owned, and no new Python is added.
@@ -54,8 +59,8 @@ names the row.
 
 ### User Story 2 - Old breaks are known and can only shrink (Priority: P1) [AC-2]
 
-The current registers pass, because the number of old breaks per rule and claim is recorded. One more break in the same
-claim fails; a clean-up never fails.
+The current registers pass, because every old broken row is recorded by name. A broken row that is not recorded fails,
+and so does a record whose row was repaired, so the table gets shorter in the same commit as the repair.
 
 **Why this priority**: without it the check would fail on the day it lands.
 
@@ -66,16 +71,21 @@ claim fails; a clean-up never fails.
 1. **Given** the registers on main, **When** the check runs, **Then** it passes and prints, per rule, the number of
    known old breaks.
 2. **Given** a planted claim with two known breaks of one rule and a third one added, **When** the check runs, **Then** it
-   fails, says `3 found, 2 known` and lists all three rows.
-3. **Given** a planted claim with two known breaks of which one was repaired, **When** the check runs, **Then** it passes
-   with a note that the known number can be lowered to 1.
+   fails and names the third row and what is wrong with it.
+3. **Given** a planted claim with two known breaks of which one was repaired, **When** the check runs, **Then** it fails
+   and names the line to remove from the table.
+4. **Given** the same claim with one repaired and one new break, **When** the check runs, **Then** it fails and names
+   both.
 
 ### Edge Cases
 
 - A register file is missing or cannot be read: an error, not a pass.
 - A claim record without contrary entries or red-team answers: fine.
 - Letter case of work keys differs between a claim record and a built register: treated as the same key.
-- A known break is recorded for a claim that no longer exists: a note.
+- A known break is recorded for a claim that no longer exists: fails like a repaired row.
+- A claim record without any reason that has links (such as `{}`), a CSV file with only its header, a CSV file without
+  one of the needed columns, or a folder that cannot be listed: an error, not a pass.
+- The same work listed twice with the same break: two lines with the same name in the table.
 
 ## Requirements *(mandatory)*
 
@@ -99,23 +109,28 @@ claim fails; a clean-up never fails.
   one of the codes `a`, `b`, `c`, `d`, in `answer_type` or, when the answer has no such field, in the older field
   `answer`.
 - **FR-008** (`screening-reversal`): When a screening row gives the same work and claim reason another decision
-  than the row before it in the same file, it MUST have a `supersedes` text that names the work's key. This is counted
-  once per work and reason.
+  than the row before it in the same file, it MUST have a `supersedes` text. Such a text, in any row, MUST name an
+  earlier row of the same file with the same work, the same claim reason and another decision, as
+  `<work key> <stage> <decision>` (letter case does not matter). Every row that breaks this counts.
 - **FR-009** (`directness`): `directness` MUST be `direct` or `indirect`, and the matrix MUST show the same value as the
   claim record for every link found in both. A link that the matrix does not have yet is not a break.
 - **FR-010** (`internal-evidence`): A work key MUST NOT start with `midigenesis:` or `paper x`; the project's own
   experiments belong in `internal_evidence`.
-- **FR-011**: Known old breaks MUST be recorded as one number per rule and claim in one tracked file; the check MUST fail
-  when more are found than recorded and MUST only give a note when fewer are found.
-- **FR-012**: A rule and claim without a recorded number MUST allow no break. `missing-field` MUST never have a recorded
-  number.
-- **FR-013**: Breaks of `two-keys` MUST be counted once per title for all claims together, all others per claim. A failure MUST name the rule, the numbers found and known, and every row that breaks the rule in that claim.
+- **FR-011**: Known old breaks MUST be recorded in one tracked file, one line per broken row with rule, claim and the
+  row's name; the check MUST fail for a broken row that is not recorded and for a recorded row that is not broken any
+  more.
+- **FR-012**: A row that is not recorded MUST NOT break a rule. `missing-field` MUST never have a recorded row.
+- **FR-013**: Breaks of `two-keys` MUST be named once per title for all claims together, all others per claim. A link or
+  contrary entry MUST be named by its place and work key, without its position in the list, so that a new entry does not
+  rename the others. A failure MUST name the rule, the claim, the row and the reason.
+- **FR-014**: An input with nothing to check MUST be an error: every claim record needs a reason with links, every CSV
+  file all needed columns in its header and at least one row.
 
 ### Key Entities
 
 - **Claim record**: a claim with reasons; each reason has links, contrary entries and red-team answers.
 - **Screening row**: work, stage, decision, reason and the file it came from.
-- **Known breaks**: rule, claim, number.
+- **Known break**: rule, claim, name of the row.
 
 ## Success Criteria *(mandatory)*
 
@@ -123,7 +138,10 @@ claim fails; a clean-up never fails.
 
 - **SC-001**: The registers on main pass without a change to any research file.
 - **SC-002**: 100% of the planted bad rows, at least one per rule, fail with the right rule and row.
-- **SC-003**: One more break of any rule in any claim fails, also where old breaks are known.
+- **SC-003**: One more broken row of any rule in any claim fails, also where old breaks are known and also when another
+  one was repaired in the same change. A second fault of the same rule in a row that is already recorded is not new.
+- **SC-004**: 100% of the planted empty or cut files (an empty record, a record without links, a header alone, a missing
+  column) stop the check with an error.
 
 ## Assumptions
 
