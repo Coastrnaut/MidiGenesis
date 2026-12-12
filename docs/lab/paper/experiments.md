@@ -567,6 +567,10 @@ file with a differing hash makes that source not estimable. Configuration is `re
 | E64 | 24 songs x (1 null + 3 perturbations x 3 strengths) | song x condition (census) | count of metrics moving under the null control | single pass | T |
 | E65 | 23 presets x 24 briefs | realisation (census) | count of silent preset substitutions | single pass | T |
 
+**E08, kills reached (note of 2026-12-12).** The row above is the registered plan. In the run, 595 of the 1,000
+histories had a process killed; in the other 405 the operation finished first (`secondary.missed_kills`, E08-r2;
+rulings §184).
+
 ### 5.3 Outcome fields (filled 2026-12-12 from the run folders; XC-09)
 
 Fill only after the three checks of REV-11 section 1.3 pass (hash index, custody, provenance). Status is one of:
