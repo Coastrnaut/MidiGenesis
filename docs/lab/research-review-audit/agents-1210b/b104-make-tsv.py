@@ -44,15 +44,33 @@ def sha(path):
 
 
 def words(text, n):
-    text = re.sub(r"\s+", " ", text.replace("\t", " ").replace("**", "").replace("`", "")).strip()
+    """The first n words of text, with tabs, bold marks and backticks removed and runs of spaces made single."""
+    text = " ".join(text.replace("\t", " ").replace("**", "").replace("`", "").split())
     parts = text.split(" ")[:n]
     while len(parts) > 1 and parts[-1].lower().strip(",;:") in ("and", "or", "the", "of", "with", "a", "to", "in"):
         parts.pop()
     return " ".join(parts).rstrip(",;:")
 
 
+def is_word_char(ch):
+    """True for a letter, a digit or an underscore (the characters that can be inside a word)."""
+    return ch.isalnum() or ch == "_"
+
+
 def owner_cited(text):
-    return "y" if re.search(r"\b[Oo]wner", text) else "n"
+    """'y' when a word in text starts with "owner" or "Owner", otherwise 'n'."""
+    for word in ("owner", "Owner"):
+        start = text.find(word)
+        while start != -1:
+            if start == 0 or not is_word_char(text[start - 1]):
+                return "y"
+            start = text.find(word, start + 1)
+    return "n"
+
+
+def two_digits(s):
+    """True when s is exactly two digit characters."""
+    return len(s) == 2 and s.isdecimal()
 
 
 # ---------------------------------------------------------------- R19 (40)
@@ -134,9 +152,10 @@ def r19_preds(deps):
 def readme_blockers():
     out = {}
     for line in (B76 / "README.md").read_text(encoding="utf-8").splitlines():
-        m = re.match(r"\| (\d\d) \| (.+) \|$", line)
-        if m:
-            out[m.group(1)] = m.group(2)
+        # a table row "| NN | text |": two digits in the first cell, any text in the second
+        if line.startswith("| ") and two_digits(line[2:4]) and line[4:7] == " | " and line.endswith(" |") \
+                and len(line) > 9:
+            out[line[2:4]] = line[7:-2]
     return out
 
 
@@ -243,7 +262,9 @@ def build_register():
     s_reg, s103 = sha(REGISTER), sha(B103)
     rows = []
     for line in REGISTER.read_text(encoding="utf-8").splitlines():
-        if not re.match(r"\| [OLER]-\d\d \|", line):
+        # keep only register rows, which start "| X-NN |" with X one of O, L, E or R
+        if not (line.startswith("| ") and line[2:3] in ("O", "L", "E", "R") and line[3:4] == "-"
+                and two_digits(line[4:6]) and line[6:8] == " |"):
             continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         rid, prereq, side, evid, stop, state = cells[:6]

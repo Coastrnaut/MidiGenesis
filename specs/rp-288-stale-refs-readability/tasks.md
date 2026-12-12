@@ -34,11 +34,11 @@ Independent test: rerun the resolution query listed in the output file.
 
 Independent test: quickstart step 3.
 
-- [ ] T007 [US3] Capture the before output of docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py (TSV and
+- [X] T007 [US3] Capture the before output of docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py (TSV and
   printed lines) in the scratch folder, then restore the committed TSV
-- [ ] T008 [US3] Replace the four regex calls that have a plain equivalent in
+- [X] T008 [US3] Replace the four regex calls that have a plain equivalent in
   docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py (whitespace collapse, owner word test, two table-row tests)
-- [ ] T009 [US3] Capture the after output, compare byte for byte, restore the committed TSV
+- [X] T009 [US3] Capture the after output, compare byte for byte, restore the committed TSV
 - [ ] T010 [US3] Write the script findings, regex dispositions (all 16 research sites and the one research doc
   pattern) and the equivalence result in docs/lab/research-review-audit/lane-d/python-readability.md
 
