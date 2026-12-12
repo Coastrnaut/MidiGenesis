@@ -95,3 +95,13 @@ Counts: owner 21, reopened 3, proposed 6, closed 8 = 38.
 
 Decision: as above. Rationale: §1 evidence. Alternatives considered: closing direct-notes rows as "conceded in the
 paper" (rejected: the concession does not answer the question; the ledger asks for an owner ruling on arms).
+
+## 6. Child items (ledger split on main, 2026-12-12)
+
+- **RP-333** (rows 1, 2, 6-10, 13, 14, 16, 19, 21, 23, 26-30, 33-35, 37): needs ask A, then owner Q-A. Closed parts:
+  27 (designs), 30/33 (E02 planning ablation), 37 (E57 controls, E07). Proposed status: blocked (ask A; owner Q-A).
+- **RP-334** (rows 3, 4, 5, 11, 12, 17, 18, 20, 25, 36): flat vs plan measured once (E02-r2 S3, exploratory);
+  extraction measured for the parser only (E42-r2); draft-then-encode and staged arms need owner Q-B; LLM extraction
+  needs Q-A. Proposed status: blocked (owner Q-A, Q-B), with the E02 reopen recorded.
+- **RP-335** (rows 15, 22, 24): needs ask C, then owner Q-C. Proposed status: blocked (ask C; owner Q-C).
+- **Outside the children:** rows 31 (closed), 32 (reopened; its evidence goes to RP-334), 38 (ask B).

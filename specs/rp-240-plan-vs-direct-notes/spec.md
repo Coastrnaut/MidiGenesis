@@ -12,6 +12,21 @@ offline, a re-read against run evidence, and an owner ruling on any provider arm
 Acceptance (ledger): every row has a rationale and a reopen_if; the named analysis is done or an owner ruling is
 recorded; every row ends closed, proposed or reopened (owner rows wait for the owner).
 
+## Scope: the three child items (ledger on main, 2026-12-12)
+
+RP-240 is `superseded` on main; its findings are split into three children (field `parent` "RP-240"). This folder
+serves them:
+
+| Child | Question (short) | Acceptance (ledger) | Findings rows (RP-240.tsv line) |
+|---|---|---|---|
+| RP-333 | Does plan-then-compile add anything over direct notes with the same checks? | Matched study (same briefs, models, budget, checks incl. rerank/repair, k = 8 and 32) reports per-field validity, metre, length, chords and key per arm | 1, 2, 6, 7, 8, 9, 10, 13, 14, 16, 19, 21, 23, 26-30, 33-35, 37 |
+| RP-334 | Which plan format and staging give better plans; how accurate is brief extraction? | Draft-then-encode, flat vs hierarchical and staged-brief arms on matched briefs; extraction accuracy on briefs with known answers | 3, 4, 5, 11, 12, 17, 18, 20, 25, 36 |
+| RP-335 | Do unit-bounded edits beat note-index edits and whole rewrites? | Matched-budget scoped edits vs whole rewrites with a preservation diff, counting visible mistargets and non-target bars changed | 15, 22, 24 |
+
+Rows 31, 32 and 38 were not carried into a child (dropped as information-only, owner 2026-12-12). They still get an
+outcome line; row 32's E02 evidence is reported under RP-334 and row 38's ask is reported as outside the children.
+This record proposes a status for each child to the coordinator; it never edits ledger.json.
+
 ## Context
 
 The paper's claim C01 says a typed plan realised by engines should meet explicit musical targets better than direct
@@ -113,20 +128,23 @@ file path and rule count, and the last commit.
 
 ### Functional Requirements
 
-- **FR-001**: The outcomes file MUST hold one line per findings row (38), columns `row_key outcome evidence note`,
+- **FR-001** (RP-333, RP-334, RP-335): The outcomes file MUST hold one line per findings row (38), columns `row_key outcome evidence note`,
   with outcome one of `closed`, `proposed`, `reopened`, `owner`.
-- **FR-002**: Every `proposed` line MUST name a file:line, the change and an acceptance test; the same ask is listed
+- **FR-002** (RP-333 ask A, RP-335 ask C): Every `proposed` line MUST name a file:line, the change and an acceptance test; the same ask is listed
   once in status.md.
-- **FR-003**: Every `owner` line MUST give one exact question; provider arms (paid or local model) are always owner
+- **FR-003** (RP-333 Q-A, RP-334 Q-B, RP-335 Q-C): Every `owner` line MUST give one exact question; provider arms (paid or local model) are always owner
   questions. Rows needing a human listener or corrector are closed under the no-participant-study rule.
-- **FR-004**: Every `reopened` line MUST cite the recorded result (path and figures) and the contradicted text
+- **FR-004** (RP-334): Every `reopened` line MUST cite the recorded result (path and figures) and the contradicted text
   (file:line).
-- **FR-005**: The matched comparison design MUST be written in `research.md`, matched on briefs, seeds, call budget,
+- **FR-005** (RP-333, RP-334, RP-335): The matched comparison design MUST be written in `research.md`, matched on briefs, seeds, call budget,
   checks and repair allowance, on development prompts only.
-- **FR-006**: The rules file MUST follow the v2 brief format and stay under 8 KB.
-- **FR-007**: The analysis MUST NOT open the holdout paths, steer.md, codex wave or exchange tables, docs/lab/owner or
+- **FR-006** (all three children): The rules file MUST follow the v2 brief format and stay under 8 KB.
+- **FR-007** (all): The analysis MUST NOT open the holdout paths, steer.md, codex wave or exchange tables, docs/lab/owner or
   `.specify/feature.json`; MUST NOT build, test, run product binaries, call a provider or download.
-- **FR-008**: Edits MUST stay inside this spec folder, the outcomes file and the rules file.
+- **FR-008** (all): Edits MUST stay inside this spec folder, the outcomes file and the rules file; ledger.json is never
+  edited.
+- **FR-009** (RP-333, RP-334, RP-335): status.md and the converge report MUST state each child's outcome against its
+  acceptance line and the status proposed for it.
 
 ### Key Entities
 
@@ -142,6 +160,7 @@ file path and rule count, and the last commit.
 - **SC-002**: 100% of proposed asks have a file:line, a change and an acceptance test.
 - **SC-003**: Every owner question can be answered yes or no (or by choosing one listed option).
 - **SC-004**: The rules file has 5-25 rules and is under 8 KB.
+- **SC-006**: Each of the three children has a stated outcome against its acceptance line and a proposed status.
 - **SC-005**: Zero files outside the allowed paths change in this record's commits.
 
 ## Assumptions
