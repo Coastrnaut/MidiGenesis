@@ -67,3 +67,4 @@ MVP: T003 plus the first W1 sub-wave through its gate; then the remaining W1 sub
 - Second reader fix (2026-12-12): in `waves/W1.tsv` the 474 feature-map files and excluded.json are `resource` rows again
   (their bytes never changed); `living` stays for the sources, header.json and source-register.md. The rows of S883.json
   and source-register.md have new hashes: base from 7895997f7 (the merge base with integ/build-1000), new from this branch.
+- 2026-12-12: the register became two files: spec, plan and tasks in [amendments/001.md](amendments/001.md).
