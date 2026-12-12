@@ -24,7 +24,7 @@ endforeach()
 file(TO_CMAKE_PATH "${SOURCE}" SOURCE)
 file(TO_CMAKE_PATH "${WORK}" WORK)
 # MAKE_PROGRAM selects Ninja only when it is a ninja program: under a Visual Studio build CMAKE_MAKE_PROGRAM is
-# MSBuild.exe, and `-G Ninja` with MSBuild failed the probe, so every Visual Studio gate skipped this test (G-R8-10).
+# MSBuild.exe, and `-G Ninja` with MSBuild failed the probe, so every Visual Studio gate skipped this test.
 # Any other host uses CMake's default generator; planted ctest runs pass `-C Debug` (tests are configure-only, and a
 # multi-config generator lists them only for a named configuration; a single-config one ignores it).
 set(gen_args "")
