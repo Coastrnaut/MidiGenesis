@@ -12,13 +12,37 @@ The checkpoint file is byte-unchanged on every refusal.
 
 ## Kill hook
 
-`--kill-send N --kill-ms M` is a fullsong option only with `--mock yes` (exit 2 otherwise, `real.option_conflict`).
+`--kill-send N --kill-ms M` is a fullsong option only with `--mock yes` and `--checkpoint` (exit 2 otherwise,
+`real.option_conflict`). M = 0: stop after answer N is saved. M > 0: stop M ms after dispatch N is recorded.
+
+## Pause file
+
+`--pause-file PATH` needs `--checkpoint` and the API backend (exit 2 otherwise, `real.option_conflict`). A pause ends the
+run with exit 3, `generation.error` = `real.paused`.
 
 ## Record
 
 `result.json` gains `generation` and `final` (data-model.md); stop codes in `generation.error`: `real.song_cap`,
-`budget.credit_gate`, `real.uncertain`, the wire guard's halt reason, `real.song_not_kept`. Exit 3 when a song could not
-be kept. All earlier fields unchanged.
+`budget.credit_gate`, `real.uncertain`, `real.paused`, the wire guard's halt reason, `real.song_not_kept`, or the first
+failed window's code. Exit 3 when a song or its records could not be written. All earlier fields unchanged.
+
+## Files other features read
+
+| file | reader | what it relies on |
+|---|---|---|
+| `<run>/tool-results.jsonl` | MG-1147 | one shared writer, row kinds, the 4096-byte retention rule, `cell` |
+| `<run>/records/` | MG-1149 | file and field names of its `contracts/q10-input-records.md` |
+| `<run>/usage.tsv` | MG-1153 | the 14 columns, `e_micro_usd`, `-` for a value not reported |
+
+No field was renamed, so MG-1149's "MG-1134 field map" needs three entries only: the windows are in `song.json`, the
+answers file is `answers/<window>-<attempt>.txt`, and the answer text is a role-result document rather than the checker's
+own answer language.
+
+## `fullsong-summary --cells FILE --out FILE [--songs-root DIR]`
+
+Reads only the listed run folders, writes only `--out`. Exit 0, 2 (bad option or list, `real.cell_list_invalid`), 4 (the
+output cannot be written), 5 (a file check failed; the report is written). With `--songs-root` the kept song is checked as
+well as the folder's own copy.
 
 ## Tests
 
@@ -27,5 +51,11 @@ be kept. All earlier fields unchanged.
 | `fullsong.fsc_resume` | resume | US1, FR-001..FR-003, FR-008a (kill hook) |
 | `fullsong.fsc_result_fields` | result_fields | US2, FR-004, FR-005 |
 | `fullsong.fsc_kept_song` | kept_song | US3, FR-006, FR-007 |
+| `core.fullsong_records` | (core program) | FR-010, FR-012..FR-014, FR-017 on planted inputs |
+| `fullsong.fsc_tool_log` | tool_log | US5, FR-010 |
+| `fullsong.fsc_lineage` | lineage | US6, FR-011..FR-013 |
+| `fullsong.fsc_usage_rows` | usage_rows | US7, FR-014 |
+| `fullsong.fsc_pause` | pause | US8, FR-015 |
+| `fullsong.fsc_summary` | summary | US9, FR-016..FR-018 |
 | `fullsong.fsc_qualify_mock` | qualify_mock | US4 mock, FR-008 |
 | `fullsong.fsc_qualify_local` | qualify_local | US4 local, FR-008 (skip 77 unless `MG1134_LOCAL_QUALIFY=1` and a loopback server answers) |
