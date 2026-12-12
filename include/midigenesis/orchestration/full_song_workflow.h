@@ -94,6 +94,12 @@ struct FullSongOptions {
     // ToolUse only (MG-1146): when set, the whole tool set of one window job (it replaces the MG-374 evaluation tools and
     // extraWindowTools). Empty = unchanged behaviour. The GEN route of real_validation sets it to its guarded read-only set.
     std::function<std::vector<ai::ClientTool>(const ws::Snapshot& base, const StudyWindow& w, const IngestScope& scope)> windowToolSet;
+    // ToolUse only (MG-1215): runs each window's tool loop instead of ai::runToolLoop (same provider, request, tools and
+    // toolLoop options). Empty = ai::runToolLoop (unchanged behaviour). real_validation's CLI backend runs the loop as one
+    // Claude Code process through it.
+    std::function<ai::ToolLoopResult(ai::ModelProvider& provider, const ai::StructuredRequest& req, const std::vector<ai::ClientTool>& tools,
+                                     const ai::ToolLoopOptions& opts)>
+        toolLoopRunner;
 };
 
 struct StageReport {

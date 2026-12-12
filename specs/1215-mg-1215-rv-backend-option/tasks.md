@@ -15,6 +15,7 @@ Tests are requested by the spec (acceptance runs on fakes).
 
 ## Phase 3: User Story 1 - backend per cell (P1)
 
+- [ ] T015 Add mode `subscription` (provider `claude-cli`, share `none`, cap 0) to mg.auth/1 in src/ai/authorization.cpp and its header comment; the gate asks for it on real CLI runs (FR-013) in tests/tools/real_validation.cpp
 - [ ] T005 [US1] Record `backend` in every fullsong/aisong result record and dry plan, print `backend: <b>` and write the `backend` wire event before the first send in tests/tools/real_validation.cpp
 - [ ] T006 [US1] Tests: dry plans with no backend / api / cli name the backend; bad value and unsupported commands exit 2 in tests/qt/test_real_validation_cli.cpp
 

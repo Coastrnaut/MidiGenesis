@@ -1,3 +1,14 @@
+// MG-1215 (Claude Code CLI backend, group C): --backend api|cli (default api; real.backend_invalid). cli runs fullsong
+// and aisong only (other commands real.backend_unsupported) through Claude Code headless: single-turn requests via the
+// provider factory's experiment_cli entry (MG-1208), tool loops as one CLI process each (MG-1212) with the bridge
+// `mg_real_run tool-bridge --pipe NAME` (MG-1210). It needs --provider claude, --cli-program and --cli-version (the
+// lane's recorded `claude --version` text; the CLI is never run to ask), optional --cli-help FILE (the recorded
+// `claude --help` text, MG-1205 flag report); no --share, --key-file, --key-ring-ledger or --budget-profile
+// (real.backend_options); the MG-1209 auth preflight refuses API-key variables (cli.api_key_env, exit 3); a real CLI run
+// needs an mg.auth/1 record of mode subscription. --loop-turn-budget N sets the loop limit on both backends (1..32;
+// aisong 2..8). Records: backend on every result record, the `backend` wire event, <out>/cli-cells.jsonl
+// (mg.rv.cli_cell/1) and the result's `cli` block; the CLI books nothing to spend files or the key ring. Mock seams
+// (--mock yes only): --cli-program-args, --cli-loop-program[-args], --cli-bridge-program/--cli-bridge-args.
 // MG-1078 (Round 8): a real (non-mock, non-dry-run) run of resume, resolve --retry yes, fullsong, bench, connect, aisong
 // or production needs --authorization <mg.auth/1 file> matching provider, model, share and command (mock runs only with
 // --require-authorization yes); --consent denied stops a Claude run (consent.denied); fullsong --dry-run yes prices every
@@ -176,6 +187,10 @@
 #include "midigenesis/workspace/provider_pause.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
+#include "bridge_server.h"
+#include "cli_tool_loop.h"
+#include "midigenesis/ai/claude_cli.h"
+#include "midigenesis/qt/claude_cli.h"
 #include "provider_smoke_lib.h"
 #include "real_validation.h"
 
@@ -555,7 +570,7 @@ bool ensureRing(std::string& error) {
 
 // MG-1078 provider pin: true when a request must be refused as auth.provider_swap.
 bool pinRefuses(const std::string& runProvider, const std::string& runModel, ai::ProviderKind kind, const std::string& reqModel) {
-    const bool kindOk = runProvider == "claude" ? (kind == ai::ProviderKind::Claude || kind == ai::ProviderKind::Mock) : kind != ai::ProviderKind::Claude;
+    const bool kindOk = (runProvider == "claude" || runProvider == "claude-cli") ? (kind == ai::ProviderKind::Claude || kind == ai::ProviderKind::Mock) : kind != ai::ProviderKind::Claude;
     return !kindOk || (!reqModel.empty() && !runModel.empty() && reqModel != runModel);
 }
 
@@ -1527,6 +1542,486 @@ int finishDryRun(const QString& outDir, Json j, const Json& cells, double runWor
     return reasons.asArray().empty() ? 0 : 3;
 }
 
+// ---------------- MG-1215..1219: the Claude Code CLI backend (`--backend cli`) ----------------
+// Owner rulings 2026-12-11 (PM relay 17:40 EST, "yea approved as recommended"): Q2 only lanes started with an explicit
+// --backend cli use the CLI, host and auth mode recorded, the in-app path never does; Q3 no dollar cap, per-cell turn and
+// time caps, the lane stops at weekly usage +5 points or 85%; Q5 a separate arm, never pooled, the CLI version per cell;
+// Q6 Claude Code's credentials are never read, copied or logged; Q7 transcripts only in out/ run folders, hashes
+// recorded; Q8 the isolation flags and variables recorded on every cell. One run = one backend (a switch is a new
+// invocation, announced by the lane: group D). Single-turn requests go through the provider factory's experiment_cli
+// entry (MG-1208); tool loops run as one CLI process each through the MG-1212 runner and the MG-1210 bridge
+// (`mg_real_run tool-bridge --pipe NAME`). Records: <out>/cli-cells.jsonl (mg.rv.cli_cell/1), the wire log (provider
+// claude-cli, charged 0) and the result record's `cli` block. Spend files and the key ring are never touched.
+struct CliBackend {
+    bool mock = false;
+    QString program, loopProgram, bridgeProgram;
+    QStringList programArgs, loopProgramArgs, bridgeArgs;  // test seams (mock only)
+    std::string cliVersion, binarySha256, authMode, preflightLine, supportSource = "default";
+    ai::CliOptionalSupport support;
+    QString outDir;
+    int attempt = 1;
+    std::atomic<int> cells{0}, loops{0};
+    // Mock runs only (set by installCliMocks): the scripted answer of one single-turn request, and the fake tool-loop
+    // script of one loop, both from the same scripted mock as the API backend's --mock yes runs (MG-1219 parity).
+    std::function<std::string(const ai::StructuredRequest&)> mockSingle;
+    std::function<Json(const ai::StructuredRequest&, const std::vector<ai::ClientTool>&, int budget)> mockLoop;
+};
+std::unique_ptr<CliBackend> g_cli;  // set for --backend cli runs only (reset by every run)
+std::string g_backend = "api";
+std::optional<int> g_loopBudget;  // --loop-turn-budget
+void installCliMocks(CliBackend& c, const std::string& script);  // defined after the scripted mock adapter
+
+// The fixed isolation flags of every CLI cell (research amendment v2 section 3, owner Q8), as group A's command line
+// has them; the tool-loop runner (group B) gets the ones its own argv lacks as extra arguments.
+const std::vector<std::string>& cliIsolationFlagText() {
+    static const std::vector<std::string> k = {"--tools \"\"", "--setting-sources project,local", "--settings {\"disableAllHooks\":true}",
+                                               "--disable-slash-commands", "--disallowedTools Skill,Agent", "--permission-mode dontAsk",
+                                               "--no-session-persistence", "--strict-mcp-config", "--verbose", "--include-hook-events"};
+    return k;
+}
+const std::vector<std::string>& cliLoopExtraArgs() {
+    static const std::vector<std::string> k = {"--include-hook-events", "--tools", "", "--setting-sources", "project,local", "--settings",
+                                               "{\"disableAllHooks\":true}", "--disable-slash-commands", "--disallowedTools", "Skill,Agent",
+                                               "--permission-mode", "dontAsk", "--no-session-persistence"};
+    return k;
+}
+Json cliIsolationJson() {
+    Json flags = Json::array();
+    for (const auto& f : cliIsolationFlagText()) flags.push(Json(f));
+    Json vars = Json::array();
+    for (const auto& [k, v] : ai::cliIsolationVariables()) vars.push(Json(k));
+    Json j = Json::object();
+    j["flags"] = flags;
+    j["variables"] = vars;
+    return j;
+}
+Json cliDivergences(bool loop) {
+    Json d = Json::object();
+    d["sampling"] = "not_controlled";
+    d["system_prompt"] = "replaced_best_effort (Claude Code may add its own instructions)";
+    d["caching"] = "cli_own";
+    d["thinking"] = "cli_own";
+    d["cost"] = "estimate_subscription (not billed per token; never booked to the key ring)";
+    d["transcript"] = "hashes only in the records";
+    d["turns"] = loop ? "one CLI process per tool loop" : "single";
+    if (loop) {
+        d["invoker"] = "interim (group B process invoker)";
+        d["resume"] = "per loop, not turn-replayable";
+    }
+    return d;
+}
+// Mock runs only: the variables the fake programs read (never a real run, never a credential-named variable).
+ai::EnvMap cliMockEnv() {
+    ai::EnvMap m;
+    if (!g_cli || !g_cli->mock) return m;
+    for (const auto& [k, v] : qt::processEnvironmentMap())
+        if ((k.rfind("FAKE_CLAUDE_", 0) == 0 || k.rfind("MG_FAKE_CLAUDE_", 0) == 0) && !ai::isCredentialVariable(k)) m[k] = v;
+    return m;
+}
+QString cliFakeDir() { return QDir(g_cli->outDir).filePath("cli-fake"); }
+void appendCliCell(Json rec) {
+    rec["schema"] = "mg.rv.cli_cell/1";
+    rec["backend"] = "cli";
+    rec["arm"] = "cli";
+    rec["mock"] = g_cli->mock;
+    rec["cli_version"] = g_cli->cliVersion;
+    rec["binary_sha256"] = g_cli->binarySha256;
+    rec["auth_mode"] = g_cli->authMode;
+    rec["isolation"] = cliIsolationJson();
+    rec["attempt"] = g_cli->attempt;
+    rec["utc"] = nowUtc();
+    ++g_cli->cells;
+    appendLine(QDir(g_cli->outDir).filePath("cli-cells.jsonl"), rec);
+}
+// The result record's `cli` block (FR-010): file name only, never a folder.
+Json cliRunJson() {
+    Json j = Json::object();
+    j["program"] = QFileInfo(g_cli->program).fileName().toStdString();
+    j["binary_sha256"] = g_cli->binarySha256;
+    j["cli_version"] = g_cli->cliVersion;
+    j["auth_mode"] = g_cli->authMode;
+    j["isolation"] = cliIsolationJson();
+    j["cells"] = g_cli->cells.load();
+    j["loops"] = g_cli->loops.load();
+    j["arm"] = "cli";
+    j["pooled_with_api"] = false;
+    j["mock"] = g_cli->mock;
+    j["attempt"] = g_cli->attempt;
+    Json fs = Json::object();
+    fs["max_turns"] = g_cli->support.maxTurns;
+    fs["effort"] = g_cli->support.effort;
+    fs["source"] = g_cli->supportSource;
+    j["flag_support"] = fs;
+    return j;
+}
+
+std::optional<std::int64_t> strictInt(const Args& a, const std::string& key, std::int64_t lo, std::int64_t hi) {
+    const QString v = a.get(key);
+    bool ok = !v.isEmpty() && v.size() <= 9;
+    for (const QChar c : v) ok = ok && c >= '0' && c <= '9';
+    const qlonglong n = ok ? v.toLongLong(&ok) : 0;
+    if (!ok || n < lo || n > hi) return std::nullopt;
+    return n;
+}
+
+// Parses --backend and the CLI options (contract specs/1215-mg-1215-rv-backend-option/contracts/options.md) and runs
+// the MG-1209 auth preflight. 0 = go on; 2 usage; 3 refused. Prints nothing secret: variable names only.
+int parseBackend(const Args& a, const std::string& cmd) {
+    g_cli.reset();
+    g_backend = "api";
+    g_loopBudget.reset();
+    static const char* kCliOnly[] = {"cli-program", "cli-version", "cli-help", "cli-program-args", "cli-loop-program", "cli-loop-program-args",
+                                     "cli-bridge-program", "cli-bridge-args"};
+    const QString b = a.get("backend", "api");
+    if (b != "api" && b != "cli") {
+        std::fprintf(stderr, "real.backend_invalid: --backend api|cli (got '%s'); nothing was done\n", b.toStdString().c_str());
+        return 2;
+    }
+    if (a.v.count("loop-turn-budget")) {
+        const bool aisong = cmd == "aisong";
+        const auto n = strictInt(a, "loop-turn-budget", aisong ? orch::kMinRoleToolTurns : 1, aisong ? orch::kMaxRoleToolTurns : 32);
+        if (!n) {
+            std::fprintf(stderr, "usage: --loop-turn-budget N (%s)\n", aisong ? "2..8 role tool turns for aisong" : "1..32");
+            return 2;
+        }
+        g_loopBudget = static_cast<int>(*n);
+    }
+    if (b == "api") {
+        for (const char* k : kCliOnly)
+            if (a.v.count(k)) {
+                std::fprintf(stderr, "real.backend_options: --%s belongs to --backend cli; nothing was done\n", k);
+                return 2;
+            }
+        return 0;
+    }
+    if (cmd != "fullsong" && cmd != "aisong") {
+        std::fprintf(stderr, "real.backend_unsupported: real_validation %s runs on the API backend only; nothing was done\n", cmd.c_str());
+        return 2;
+    }
+    for (const char* k : {"share", "key-file", "key-ring-ledger", "budget-profile"})
+        if (a.v.count(k)) {
+            std::fprintf(stderr, "real.backend_options: --%s is an API-backend option (no API key, share or key ring is used with --backend cli); "
+                                 "nothing was done\n", k);
+            return 2;
+        }
+    if (a.get("provider") != "claude") {
+        std::fprintf(stderr, "real.backend_options: --backend cli needs --provider claude; nothing was done\n");
+        return 2;
+    }
+    auto c = std::make_unique<CliBackend>();
+    c->mock = a.get("mock") == "yes";
+    for (const char* k : {"cli-program-args", "cli-loop-program", "cli-loop-program-args", "cli-bridge-program", "cli-bridge-args"})
+        if (!c->mock && a.v.count(k)) {
+            std::fprintf(stderr, "usage: --%s is a test seam of --mock yes runs\n", k);
+            return 2;
+        }
+    c->program = a.get("cli-program");
+    if (c->program.isEmpty() || !QFileInfo(c->program).isFile()) {
+        std::fprintf(stderr, "real.cli_program: --cli-program must name the claude executable file; nothing was started\n");
+        return 2;
+    }
+    const std::string version = a.get("cli-version").trimmed().toStdString();
+    bool versionOk = !version.empty() && version.size() <= 200;
+    for (const char ch : version) versionOk = versionOk && ch >= 0x20 && ch < 0x7f;
+    if (!versionOk) {
+        std::fprintf(stderr, "real.cli_version: --cli-version TEXT (the `claude --version` text the lane recorded; at most 200 printable "
+                             "characters); the CLI is never run to ask\n");
+        return 2;
+    }
+    auto split = [](const QString& v) { return v.split(',', Qt::SkipEmptyParts); };
+    c->programArgs = split(a.get("cli-program-args"));
+    c->loopProgram = a.get("cli-loop-program");
+    c->loopProgramArgs = split(a.get("cli-loop-program-args"));
+    c->bridgeProgram = a.get("cli-bridge-program");
+    c->bridgeArgs = split(a.get("cli-bridge-args"));
+    c->cliVersion = version;
+    c->support.maxTurns = true;  // without a recorded help text: --max-turns is passed, effort is recorded not controlled
+    if (a.v.count("cli-help")) {
+        QFile hf(a.get("cli-help"));
+        if (!hf.open(QIODevice::ReadOnly) || hf.size() > (1 << 20)) {
+            std::fprintf(stderr, "usage: --cli-help FILE (the recorded `claude --help` text, at most 1 MiB)\n");
+            return 2;
+        }
+        const QByteArray help = hf.readAll();
+        const auto report = ai::checkCliHelp(std::string_view(help.constData(), static_cast<std::size_t>(help.size())), c->mock, version);
+        if (!report.ok) {
+            std::string missing;
+            for (const auto& m : report.missingRequired) missing += (missing.empty() ? "" : ", ") + m;
+            std::fprintf(stderr, "blocked: real.cli_flags: the recorded help text lacks required flags (%s); nothing was started\n", missing.c_str());
+            return 3;
+        }
+        c->support = ai::cliOptionalSupport(report);
+        c->supportSource = "help_file";
+    }
+    c->binarySha256 = qt::cliBinarySha256(c->program);
+    const ai::CliPreflight pf = ai::cliAuthPreflight(qt::processEnvironmentMap(), ai::EnvMap{}, version, c->binarySha256);
+    if (!pf.ok) {
+        std::string names;
+        for (const auto& n : pf.offending) names += (names.empty() ? "" : ", ") + n;
+        std::fprintf(stderr, "blocked: cli.api_key_env: API-key variables are set (%s); a CLI run uses the subscription only; nothing was started\n",
+                     names.c_str());
+        if (!a.get("out").isEmpty()) {
+            QDir().mkpath(a.get("out"));
+            Json j = Json::object();
+            j["schema"] = "mg.rv.cli_preflight_refused/1";
+            j["code"] = "cli.api_key_env";
+            Json vs = Json::array();
+            for (const auto& n : pf.offending) vs.push(Json(n));
+            j["variables"] = vs;  // names only, never values (owner Q6)
+            j["utc"] = nowUtc();
+            writeFile(QDir(a.get("out")).filePath("cli-preflight-refused.json"), j.dump());
+        }
+        return 3;
+    }
+    c->authMode = pf.authMode;
+    c->preflightLine = pf.logLine;
+    c->outDir = a.get("out");
+    c->attempt = 1;
+    if (c->mock) installCliMocks(*c, a.get("mock-script", "ok").toStdString());
+    g_cli = std::move(c);
+    g_backend = "cli";
+    std::printf("%s\n", g_cli->preflightLine.c_str());
+    return 0;
+}
+
+// FR-008: the backend line on stdout and as a wire event, once per run before the first send.
+void announceBackend(const QString& wireLog) {
+    std::printf("backend: %s\n", g_backend.c_str());
+    std::fflush(stdout);
+    if (wireLog.isEmpty()) return;
+    Json e = Json::object();
+    e["event"] = "backend";
+    e["backend"] = g_backend;
+    if (g_cli) e["preflight"] = g_cli->preflightLine;
+    e["utc"] = nowUtc();
+    appendLine(wireLog, e);
+}
+
+// The single-turn CLI cell guard (directly around the MG-1208 adapter): the run's wire guard (provider claude-cli, so no
+// spend file and no worst-case booking), the mock fixture of the fake, and one cli-cells.jsonl record per request.
+class CliCellGuard : public ai::ModelProvider {
+public:
+    CliCellGuard(ai::ModelProvider& adapter, std::shared_ptr<WireState> wire) : adapter_(adapter), guard_(adapter, std::move(wire)) {}
+    std::string name() const override { return guard_.name(); }
+    bool isMock() const override { return guard_.isMock(); }
+    ai::ProviderCapabilities capabilities() const override { return guard_.capabilities(); }
+    void cancel() override { guard_.cancel(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        if (g_cli->mock && g_cli->mockSingle) writeMockFixture(req);
+        ai::StructuredResponse r = guard_.send(req);
+        Json rec = Json::object();
+        rec["kind"] = "request";
+        rec["key"] = cellKeyOf(req);
+        rec["ok"] = r.ok;
+        rec["failure_code"] = r.ok ? std::string() : r.failure.code;
+        rec["started"] = r.ok || !ai::failedBeforeSending(r.failure);
+        if (auto* cli = dynamic_cast<qt::ClaudeCodeCliProvider*>(&adapter_); cli && rec["started"].asBool()) rec["cell"] = cli->lastCellRecord();
+        rec["cli_divergences"] = cliDivergences(false);
+        appendCliCell(rec);
+        return r;
+    }
+
+private:
+    static std::string cellKeyOf(const ai::StructuredRequest& req) {
+        if (req.turns.empty()) return "request";
+        auto j = Json::parse(req.turns.front().text);
+        if (j.ok() && j.value().isObject() && j.value()["task"].isString()) return j.value()["task"].asString();
+        return "request";
+    }
+    void writeMockFixture(const ai::StructuredRequest& req) {
+        const std::string text = g_cli->mockSingle(req);
+        const std::string model = req.model.empty() ? std::string("claude-opus-5-5") : req.model;
+        const std::string session = "mock-cli-" + std::to_string(g_cli->cells.load() + 1);
+        Json init = Json::object();
+        init["type"] = "system";
+        init["subtype"] = "init";
+        init["session_id"] = session;
+        init["model"] = model;
+        init["tools"] = Json::array();
+        init["mcp_servers"] = Json::array();
+        init["plugins"] = Json::array();
+        init["apiKeySource"] = "none";
+        init["claude_code_version"] = "0.0.0-fake";
+        init["permissionMode"] = "dontAsk";
+        Json usage = Json::object();
+        usage["input_tokens"] = 100;
+        usage["output_tokens"] = 20;
+        usage["cache_creation_input_tokens"] = 0;
+        usage["cache_read_input_tokens"] = 0;
+        Json block = Json::object();
+        block["type"] = "text";
+        block["text"] = text;
+        Json content = Json::array();
+        content.push(block);
+        Json msg = Json::object();
+        msg["id"] = "msg_" + session;
+        msg["type"] = "message";
+        msg["role"] = "assistant";
+        msg["model"] = model;
+        msg["content"] = content;
+        msg["stop_reason"] = "end_turn";
+        msg["usage"] = usage;
+        Json asst = Json::object();
+        asst["type"] = "assistant";
+        asst["session_id"] = session;
+        asst["message"] = msg;
+        Json res = Json::object();
+        res["type"] = "result";
+        res["subtype"] = "success";
+        res["is_error"] = false;
+        res["num_turns"] = 1;
+        res["result"] = text;
+        res["session_id"] = session;
+        res["total_cost_usd"] = 0.0012;
+        res["usage"] = usage;
+        res["stop_reason"] = "end_turn";
+        QDir().mkpath(cliFakeDir());
+        writeFile(QDir(cliFakeDir()).filePath("fixture.jsonl"), init.dump() + "\n" + asst.dump() + "\n" + res.dump() + "\n");
+    }
+    ai::ModelProvider& adapter_;
+    WireGuard guard_;
+};
+std::unique_ptr<ai::ModelProvider> makeCliGuard(ai::ModelProvider& adapter, std::shared_ptr<WireState> wire) {
+    return std::make_unique<CliCellGuard>(adapter, std::move(wire));
+}
+
+// The MG-1208 adapter configuration of a CLI run (ChainBuilder uses it instead of the Claude API configuration).
+qt::ClaudeCodeCliConfig cliAdapterConfig(const std::string& model, int maxTokens, const QString& effort, int timeoutSeconds, bool consentDenied) {
+    const CliBackend& c = *g_cli;
+    qt::ClaudeCodeCliConfig cfg;
+    cfg.run.program = c.program;
+    cfg.run.programPrefixArgs = c.programArgs;
+    cfg.run.cliVersion = c.cliVersion;
+    cfg.run.timeoutMs = std::max(1, timeoutSeconds) * 1000;
+    cfg.run.idleTimeoutMs = std::min(cfg.run.timeoutMs, 120000);
+    cfg.run.extraEnv = cliMockEnv();
+    if (c.mock) cfg.run.extraEnv["FAKE_CLAUDE_FIXTURE"] = QDir(QDir(c.outDir).filePath("cli-fake")).filePath("fixture.jsonl").toStdString();
+    cfg.model = QString::fromStdString(model);
+    cfg.maxTokens = maxTokens;
+    cfg.maxTurns = 1;  // single-turn requests: no tools, one turn
+    cfg.effort = effort;
+    cfg.support = c.support;
+    cfg.consent = [consentDenied] { return !consentDenied; };  // the lane's explicit --backend cli is the consent (Q2)
+    cfg.fake = c.mock;
+    cfg.authMode = c.authMode;
+    cfg.cliVersion = c.cliVersion;
+    cfg.binarySha256 = c.binarySha256;
+    return cfg;
+}
+
+// One tool loop as one CLI process (MG-1212 runner, MG-1210 bridge). Wire dispatch/result lines like a request (charged
+// 0), one cli-cells.jsonl record (the runner's record with the census, the loop budget pair, the divergences). A CLI
+// failure stops the run like any provider failure (no automatic resend).
+ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRequest& req, const std::vector<ai::ClientTool>& tools,
+                                  const ai::ToolLoopOptions& opts, const std::shared_ptr<WireState>& wire, const std::string& model, int timeoutSeconds) {
+    CliBackend& c = *g_cli;
+    ai::ToolLoopResult halted;
+    std::string id;
+    {
+        std::lock_guard<std::mutex> lk(wire->m);
+        if (wire->halted) {
+            halted.ok = false;
+            halted.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, "real.halted", "an earlier failure stopped this run; nothing was started");
+            return halted;
+        }
+        const int index = ++wire->sends;
+        id = wire->target + "#" + std::to_string(index) + "@" + nowUtc();
+        Json d = Json::object();
+        d["event"] = "dispatch";
+        d["id"] = id;
+        d["target"] = wire->target;
+        d["provider"] = wire->provider;
+        d["model"] = model;
+        d["max_tokens"] = req.maxTokens;
+        d["input_upper_estimate"] = ai::estimateInputTokensUpperBound(req);
+        d["tools_offered"] = static_cast<std::int64_t>(tools.size());
+        d["turns"] = static_cast<std::int64_t>(req.turns.size());
+        d["system_chars"] = static_cast<std::int64_t>(req.system.size());
+        d["worst_usd"] = 0.0;
+        d["utc"] = nowUtc();
+        appendLine(wire->wireLog, d);
+    }
+    const int n = ++c.loops;
+    clibridge::CliRunnerOptions ro;
+    const bool ownLoopProgram = !c.loopProgram.isEmpty();
+    ro.program = (ownLoopProgram ? c.loopProgram : c.program).toStdString();
+    for (const auto& s : ownLoopProgram ? c.loopProgramArgs : c.programArgs) ro.programArgs.push_back(s.toStdString());
+    ro.bridgeProgram = (c.bridgeProgram.isEmpty() ? QCoreApplication::applicationFilePath() : c.bridgeProgram).toStdString();
+    if (c.bridgeProgram.isEmpty()) ro.bridgeArgs = {"tool-bridge"};
+    else
+        for (const auto& s : c.bridgeArgs) ro.bridgeArgs.push_back(s.toStdString());
+    ro.model = model;
+    ro.mock = c.mock;
+    ro.wallClockMs = std::max(1, timeoutSeconds) * 1000;
+    ro.extraArgs = cliLoopExtraArgs();
+    for (const auto& [k, v] : ai::cliIsolationVariables()) ro.extraEnv[k] = v;
+    for (const auto& [k, v] : cliMockEnv()) ro.extraEnv[k] = v;
+    if (c.mock && c.mockLoop) {
+        QDir().mkpath(cliFakeDir());
+        const QString script = QDir(cliFakeDir()).filePath(QStringLiteral("loop-%1.json").arg(n));
+        writeFile(script, c.mockLoop(req, tools, clibridge::loopTurnBudget(opts)).dump());
+        ro.extraEnv["MG_FAKE_CLAUDE_SCRIPT"] = script.toStdString();
+    }
+    clibridge::ProcessCliInvoker invoker;
+    const auto t0 = std::chrono::steady_clock::now();
+    clibridge::CliLoopOutcome out = clibridge::runCliToolLoop(req, tools, opts, ro, invoker);
+    const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+    const ai::ToolLoopResult& r = out.result;
+    {
+        std::lock_guard<std::mutex> lk(wire->m);
+        wire->input += r.usage.inputTokens;
+        wire->output += r.usage.outputTokens;
+        wire->cacheWrite += r.usage.cacheCreationInputTokens;
+        wire->cacheRead += r.usage.cacheReadInputTokens;
+        wire->wallMs += ms;
+        Json o = Json::object();
+        o["event"] = "result";
+        o["id"] = id;
+        o["target"] = wire->target;
+        o["ok"] = r.ok;
+        o["request_id"] = ai::boundedRedacted(out.record["session_id"].asString(), ai::kRecordIdBytes);
+        o["response_model"] = model;
+        o["stop_reason"] = ai::boundedRedacted(r.stopReasonRaw, ai::kRecordIdBytes);
+        o["usage_reported"] = r.usage.reported;
+        o["input_tokens"] = r.usage.inputTokens;
+        o["output_tokens"] = r.usage.outputTokens;
+        o["cache_creation_tokens"] = r.usage.cacheCreationInputTokens;
+        o["cache_read_tokens"] = r.usage.cacheReadInputTokens;
+        o["reasoning_tokens"] = r.usage.reasoningTokens;
+        o["tool_calls"] = static_cast<std::int64_t>(r.toolCallsExecuted);
+        o["wall_ms"] = static_cast<std::int64_t>(ms);
+        o["charged_usd"] = 0.0;
+        if (!r.ok) {
+            o["failure_code"] = r.failure.code;
+            o["failure_kind"] = ai::failureKindName(r.failure.kind);
+            o["failure_message"] = ai::boundedRedacted(r.failure.message, ai::kRecordMessageBytes);
+            o["http_status"] = 0;
+            o["failed_before_sending"] = !out.record.contains("argv");
+        }
+        o["utc"] = nowUtc();
+        appendLine(wire->wireLog, o);
+        wire->results.push_back(o);
+        // a CLI-level failure (start, timeout, model swap, uncertain, error result, a host stop) stops the run; the
+        // loop limit is a loop outcome, as on the API backend
+        if (!r.ok && r.failure.code != "tool.loop_limit") {
+            wire->halted = true;
+            wire->haltReason = r.failure.code;
+        }
+    }
+    Json rec = Json::object();
+    rec["kind"] = "loop";
+    rec["key"] = key;
+    rec["ok"] = r.ok;
+    rec["failure_code"] = r.ok ? std::string() : r.failure.code;
+    rec["loop"] = out.record;
+    ai::ToolLoopOptions declared = opts;
+    if (g_loopBudget) declared.maxIterations = *g_loopBudget;
+    rec["loop_budget_pair"] = clibridge::loopBudgetPair(clibridge::apiLoopRecord(declared), out.record);
+    rec["cli_divergences"] = cliDivergences(true);
+    appendCliCell(rec);
+    return out.result;
+}
+
 // ---------------- provider chains ----------------
 struct ChainBuilder {
     std::string provider;  // claude | local
@@ -1545,9 +2040,15 @@ struct ChainBuilder {
     qt::ConsentRequest consentRequest;
     std::optional<qt::ClaudeConfig> claudeCfg;
     std::optional<qt::LlmEndpointConfig> localCfg;
+    std::optional<qt::ClaudeCodeCliConfig> cliCfg;  // MG-1215: --backend cli (provider claude)
+    bool consentDenied = false;
     std::string error;
 
     bool init(const QString& keyFile) {
+        if (g_cli && provider == "claude") {  // MG-1215: no price, key, share or key ring on the CLI backend
+            cliCfg = cliAdapterConfig(model, maxTokens, effort, timeoutSeconds, consentDenied);
+            return true;
+        }
         if (provider == "local") {
             qt::ProviderSettings ps;
             ps.provider = qt::ProviderChoice::LocalCompatible;
@@ -1652,6 +2153,17 @@ struct ChainBuilder {
         if (wire) wire->requestTimeoutMs = static_cast<std::int64_t>(timeoutSeconds) * 1000;  // MG-1079 request deadline
         qt::ProviderChainOptions o;
         o.entry = qt::ProviderEntryPoint::SmokeTool;
+        if (cliCfg) {  // MG-1215: experiment_cli entry (owner Q2), no price (cost 0), no key ring; the CLI cell guard inside
+            o.entry = qt::ProviderEntryPoint::ExperimentCli;
+            o.claudeCli = cliCfg;
+            ai::BudgetLimits cl;
+            cl.maxRateLimitRetries = 0;
+            o.budget = cl;
+            o.privacy = qt::defaultPrivacyPolicy();
+            auto cw = wire;
+            o.innerGuard = [cw](ai::ModelProvider& adapter) { return makeCliGuard(adapter, cw); };
+            return factory.build(std::move(o));
+        }
         if (provider == "claude") {
             o.claude = claudeCfg;
             if (useConsentStore) {
@@ -2937,6 +3449,8 @@ int cmdFullSong(const Args& a) {
         j["repairs"] = repairs;
         j["critique"] = critique;
         j["price_source"] = provider == "claude" ? std::string(kPriceSource) : std::string("local model, no price");
+        j["backend"] = g_backend;  // MG-1215
+        announceBackend({});
         if (g_spy.plantDryRunSend) plantedDryRunSend();
         return finishDryRun(outDir, j, cells, runWorst, reasons, provider, mock);
     }
@@ -3005,8 +3519,10 @@ int cmdFullSong(const Args& a) {
     cb.maxTokens = a.num("max-tokens", provider == "local" ? 8192 : 3000);
     cb.effort = a.get("effort", provider == "claude" ? "low" : "");
     cb.timeoutSeconds = a.num("timeout", provider == "local" ? 900 : 300);
-    cb.wire = makeWire(a, provider, model, outDir);
-    if (mock) installMockAdapters(cb.factory, mockScript);
+    cb.wire = makeWire(a, g_cli ? std::string("claude-cli") : provider, model, outDir);  // MG-1215: claude-cli books no spend
+    cb.consentDenied = a.get("consent") == "denied";
+    announceBackend(cb.wire->wireLog);
+    if (mock && !g_cli) installMockAdapters(cb.factory, mockScript);  // MG-1215: a CLI mock runs the fake claude instead
     if (variant != orch::WorkflowVariant::Offline && !cb.init(a.get("key-file"))) {
         std::fprintf(stderr, "blocked: %s\n", cb.error.c_str());
         return 3;
@@ -3120,6 +3636,22 @@ int cmdFullSong(const Args& a) {
         };
         o.workers = 1;
     }
+    // MG-1215: one loop turn budget on both backends (the GEN route keeps its turn bound; a differing --loop-turn-budget is
+    // recorded as a not-comparable pair on every CLI loop).
+    if (g_loopBudget && !gen) o.toolLoop.maxIterations = *g_loopBudget;
+    if (g_cli && variant == orch::WorkflowVariant::ToolUse) {
+        auto cliWire = cb.wire;
+        const int cliTimeout = cb.timeoutSeconds;
+        o.toolLoopRunner = [cliWire, model, cliTimeout, &reference, &windows, systemSuffix](ai::ModelProvider&, const ai::StructuredRequest& in,
+                                                                                        const std::vector<ai::ClientTool>& tools, const ai::ToolLoopOptions& opts) {
+            ai::StructuredRequest req = in;
+            req.model = model;
+            const std::string key = windowKeyOf(req);
+            for (const auto& w : windows)
+                if (w.key == key) req.system = windowSystemText(reference, w) + systemSuffix;
+            return runCliLoopCell(key, req, tools, opts, cliWire, model, cliTimeout);
+        };
+    }
     const std::string genEffort = cb.effort.toStdString();
     auto gated = [&](std::unique_ptr<ai::ModelProvider> owned, ai::ModelProvider* shared) -> std::unique_ptr<ai::ModelProvider> {
         if (!gen) return owned;
@@ -3186,6 +3718,12 @@ int cmdFullSong(const Args& a) {
     out["critique_rounds"] = o.critiqueRounds;
     out["wall_ms"] = static_cast<std::int64_t>(wall);
     out["chain_build_failures"] = buildFailures.load();
+    out["backend"] = g_backend;  // MG-1215
+    if (variant == orch::WorkflowVariant::ToolUse) {
+        out["loop_turn_budget"] = std::clamp(o.toolLoop.maxIterations, 1, 32);
+        out["turns_counted_by"] = g_cli ? "cli" : "api";
+    }
+    if (g_cli) out["cli"] = cliRunJson();
     out["price_source"] = provider == "claude" ? std::string(kPriceSource) : std::string("local model, no price");
     if (!r.ok()) {
         out["error"] = r.error().code;
@@ -3322,6 +3860,53 @@ void installMockAdapters(qt::ProviderFactory& factory, const std::string& script
     auto state = std::make_shared<MockAdapterState>();
     state->script = script;
     factory.setAdapterBuilder([state](const qt::AdapterSpec& s) -> std::unique_ptr<ai::ModelProvider> { return std::make_unique<MockAdapter>(s.kind, state); });
+}
+
+// MG-1215/1219: the CLI backend's mock answers come from the same scripted mock as the API backend's (one state per run),
+// so a mock CLI run and a mock API run get the same answers in the same order (parity proof, MG-1219).
+void installCliMocks(CliBackend& c, const std::string& script) {
+    auto state = std::make_shared<MockAdapterState>();
+    state->script = script;
+    auto shadow = std::make_shared<MockAdapter>(ai::ProviderKind::Claude, state);
+    c.mockSingle = [shadow](const ai::StructuredRequest& r) { return shadow->send(r).text; };
+    c.mockLoop = [shadow](const ai::StructuredRequest& req, const std::vector<ai::ClientTool>& tools, int budget) {
+        ai::StructuredRequest cur = req;
+        cur.tools.clear();
+        for (const auto& t : tools) cur.tools.push_back(t.definition);
+        Json turns = Json::array();
+        std::string final;
+        for (int i = 0; i < budget; ++i) {
+            const ai::StructuredResponse r = shadow->send(cur);
+            if (r.toolCalls.empty()) {
+                final = r.text;
+                break;
+            }
+            Json calls = Json::array();
+            ai::ChatTurn at;
+            at.role = "assistant";
+            at.text = r.text;
+            at.toolCalls = r.toolCalls;
+            ai::ChatTurn ut;
+            ut.role = "user";
+            for (const auto& call : r.toolCalls) {
+                Json cj = Json::object();
+                cj["name"] = call.name;
+                cj["input"] = call.input;
+                calls.push(cj);
+                ut.toolResults.push_back(ai::ToolResult{call.id, "ok", false});
+            }
+            Json turn = Json::object();
+            turn["calls"] = calls;
+            turns.push(turn);
+            cur.turns.push_back(at);
+            cur.turns.push_back(ut);
+        }
+        Json s = Json::object();
+        s["session"] = "mock-cli-loop";
+        s["turns"] = turns;
+        s["final"] = final;
+        return s;
+    };
 }
 
 void plantedDryRunSend() {
@@ -4002,6 +4587,8 @@ int cmdAiSong(const Args& a) {
         j["hints"] = opt.hints;
         j["brief_hash"] = composer::briefHash(brief);
         j["price_source"] = provider == "claude" ? std::string(kPriceSource) : std::string("local model, no price");
+        j["backend"] = g_backend;  // MG-1215
+        announceBackend({});
         return finishDryRun(outDir, j, cells, planWorst + roleWorst, reasons, provider, mock);
     }
     QDir().mkpath(outDir);
@@ -4029,10 +4616,12 @@ int cmdAiSong(const Args& a) {
     cb.effort = a.get("effort", provider == "claude" ? "medium" : "");
     cb.timeoutSeconds = a.num("timeout", provider == "local" ? 900 : 300);
     cb.localEndpoint = QStringLiteral("http://127.0.0.1:%1/v1").arg(localPortOf(a.get("local-url", "http://127.0.0.1:1234")));
-    cb.wire = makeWire(wa, provider, model, outDir);
+    cb.wire = makeWire(wa, g_cli ? std::string("claude-cli") : provider, model, outDir);  // MG-1215: claude-cli books no spend
+    cb.consentDenied = a.get("consent") == "denied";
+    announceBackend(cb.wire->wireLog);
     auto mockState = std::make_shared<MockAdapterState>();
     mockState->script = a.get("mock-script", "ok").toStdString();
-    if (mock)
+    if (mock && !g_cli)  // MG-1215: a CLI mock runs the fake claude instead
         cb.factory.setAdapterBuilder([mockState](const qt::AdapterSpec& s) -> std::unique_ptr<ai::ModelProvider> {
             return std::make_unique<MockAdapter>(s.kind, mockState);
         });
@@ -4047,7 +4636,9 @@ int cmdAiSong(const Args& a) {
     out["effort"] = cb.effort.toStdString();
     out["cap_usd"] = cb.wire->cap;
     out["price_source"] = provider == "claude" ? std::string(kPriceSource) : std::string("local model, no price");
+    out["backend"] = g_backend;  // MG-1215
     auto finish = [&](int code) {
+        if (g_cli) out["cli"] = cliRunJson();
         out["wire"] = wireSummary(*cb.wire);
         out["wire_log_totals"] = wireLogTotals(cb.wire->wireLog);
         if (mock) out["mock_adapter_calls"] = mockState->calls.load();
@@ -4235,6 +4826,34 @@ int cmdAiSong(const Args& a) {
         ++*durableLoops;
         return note(r.value().result);
     };
+    if (g_loopBudget) policy->maxTurnsPerRole = *g_loopBudget;  // MG-1215: one loop turn budget (aisong 2..8)
+    out["loop_turn_budget"] = policy->turns();
+    out["turns_counted_by"] = g_cli ? "cli" : "api";
+    if (g_cli) {
+        // MG-1215: every role loop runs as one Claude Code process with the tool bridge (MG-1212); not turn-replayable,
+        // so the durable MG-494 journal is not used on this backend (recorded divergence).
+        auto cliWire = cb.wire;
+        const int cliTimeout = cb.timeoutSeconds;
+        policy->loopLabel = "one Claude Code process per role loop (CLI backend; not turn-replayable)";
+        policy->runner = [cliWire, model, cliTimeout, toolNames, loops, loopFailures](std::string_view role, ai::ModelProvider&, const ai::StructuredRequest& req,
+                                                                                    const std::vector<ai::ClientTool>& offered, const ai::ToolLoopOptions& opts) {
+            ++*loops;
+            std::vector<ai::ClientTool> tools = offered;
+            for (auto& t : tools) {
+                auto inner = t.handler;
+                const std::string name = t.definition.name;
+                t.handler = [inner, name, toolNames](const Json& in) {
+                    ++(*toolNames)[name];
+                    return inner(in);
+                };
+            }
+            ai::StructuredRequest r = req;
+            r.model = model;
+            auto res = runCliLoopCell(std::string(role), r, tools, opts, cliWire, model, cliTimeout);
+            if (!res.ok) loopFailures->push_back(std::string(role) + ": " + res.failure.code);
+            return res;
+        };
+    }
     orch::SessionConfig cfg;
     cfg.seed = opt.seed;  // chore C33: --seed (default 1)
     cfg.budget.maxSteps = 16;
@@ -5962,6 +6581,11 @@ int authorizationGate(Args& a, const QString& cmd) {
     q.mode = provider == "claude" ? "paid" : "local_model";
     q.model = a.get("model", provider == "claude" ? "claude-opus-5-5" : kQwenModel).toStdString();
     q.share = provider == "claude" ? a.get("share").toStdString() : "none";
+    if (g_cli) {  // MG-1215 FR-013: a CLI run is authorized by a subscription record only (never a paid one)
+        q.provider = "claude-cli";
+        q.mode = "subscription";
+        q.share = "none";
+    }
     q.command = cmd.toStdString();
     std::optional<std::int64_t> now = QDateTime::currentMSecsSinceEpoch();
     if (g_testClock) now = *g_testClock;
@@ -6329,7 +6953,7 @@ namespace mgrv {
 // reads. The rows were derived from the commands' call graphs; test_real_validation_authz checks that the union of the
 // rows covers every name the source reads.
 const std::set<std::string>& commonOptionNames() {
-    static const std::set<std::string> k = {"allowance-usd", "authorization", "budget-profile", "cap", "consent", "dry-run", "experiment", "key-ring-ledger", "mock", "model", "now-utc",
+    static const std::set<std::string> k = {"allowance-usd", "authorization", "backend", "budget-profile", "cap", "consent", "dry-run", "experiment", "key-ring-ledger", "mock", "model", "now-utc",
                                             "out", "preflight", "provider", "require-authorization", "retry", "share", "songs-root", "spend-file",
                                             "variant", "vault-prefix"};
     return k;
@@ -6338,13 +6962,13 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
     static const std::map<std::string, std::set<std::string>> rows = {
         {"resume", {"db", "effort", "key-file", "kill-ms", "kill-send", "kill-tool", "max-iterations", "max-tokens", "target", "timeout"}},
         {"resolve", {"ack", "actor", "billable", "choice", "db"}},
-        {"fullsong", {"check-draft", "checkpoint", "critique", "effort", "guard-families", "guard-families-sha256", "key-file", "max-tokens", "mock-fail-window",
+        {"fullsong", {"check-draft", "checkpoint", "cli-bridge-args", "cli-bridge-program", "cli-help", "cli-loop-program", "cli-loop-program-args", "cli-program", "cli-program-args", "cli-version", "loop-turn-budget",  "critique", "effort", "guard-families", "guard-families-sha256", "key-file", "max-tokens", "mock-fail-window",
                       "mock-script", "no-think", "repairs", "request-bytes", "rich-tools", "target", "timeout", "tool-result-bytes", "tool-subset", "tool-turns", "windows",
                       "work", "workers"}},
         {"bench", {"a4", "arms", "checkpoint", "critique-budget", "effort", "keep-copy", "key-file", "max-tokens", "prompts", "repairs", "repo", "seeds",
                    "target", "timeout", "tool-iterations"}},
         {"connect", {"claude", "key-file", "local", "local-url", "pin-model"}},
-        {"aisong", {"brief", "brief-id", "checkpoint", "duration", "effort", "hints", "keep-copy", "key-file", "local-url", "max-calls", "max-tokens",
+        {"aisong", {"brief", "brief-id", "checkpoint", "cli-bridge-args", "cli-bridge-program", "cli-help", "cli-loop-program", "cli-loop-program-args", "cli-program", "cli-program-args", "cli-version", "loop-turn-budget",  "duration", "effort", "hints", "keep-copy", "key-file", "local-url", "max-calls", "max-tokens",
                     "mock-script", "plan-max-tokens", "repo", "seed", "target", "timeout", "work"}},
         {"production", {"acknowledge-duplicate-charge", "album", "brief", "budget", "choice", "claude-model", "duration", "effort", "key-file", "label",
                         "local-timeout", "local-url", "mock-claude-limit-usd", "mock-script", "qwen-model", "resolve", "seeds", "stop-at", "target",
@@ -6384,6 +7008,18 @@ int run(const QStringList& args) {
     // name of another command or a repeated name is refused before anything else (exit 2), so a misspelled or misplaced
     // safety flag can never be ignored silently.
     const std::string command = args[1].toStdString();
+    // MG-1215: the tool bridge of a CLI tool loop (MG-1210), started by Claude Code from the loop's MCP configuration:
+    // `mg_real_run tool-bridge --pipe NAME`. No authorization, share, key or chain; it serves only the named local pipe.
+    if (command == "tool-bridge") {
+        if (args.size() != 4 || args[2] != "--pipe" || args[3].isEmpty()) {
+            std::fprintf(stderr, "usage: real_validation tool-bridge --pipe NAME\n");
+            return 2;
+        }
+        std::vector<std::string> store = {args[0].toStdString(), "--pipe", args[3].toStdString()};
+        std::vector<char*> argv;
+        for (auto& x : store) argv.push_back(x.data());
+        return clibridge::toolBridgeMain(static_cast<int>(argv.size()), argv.data());
+    }
     const std::set<std::string> kOptions = optionNamesFor(command);
     Args a;
     if (args.size() % 2 != 0) {
@@ -6412,6 +7048,7 @@ int run(const QStringList& args) {
     if (cmd == "spend-total") return cmdSpendTotal(a);
     if (cmd == "gen-census") return cmdGenCensus(a);
     if (cmd == "gen-replay") return cmdGenReplay(a);  // MG-1147: no authorization, share, key or chain  // MG-1145: no authorization, share, key or chain; writes one file
+    if (const int code = parseBackend(a, command); code != 0) return code;  // MG-1215: --backend and the CLI options
     if (const int code = authorizationGate(a, cmd); code != 0) return code;
     if (const int code = resolveShare(a); code != 0) return code;
     RingRunLock ringLock;

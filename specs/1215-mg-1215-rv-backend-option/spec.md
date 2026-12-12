@@ -146,6 +146,10 @@ CLI. The result record holds `loop_turn_budget` and `turns_counted_by`; a loop w
   CLI version, auth mode, isolation, the count of CLI cells, and `arm: cli` (never pooled, Q5).
 - **FR-011**: with `--mock yes` the run starts only the fake programs given by `--cli-program`; every record is
   `mock: true` and never evidence.
+- **FR-013**: a real (non-mock, non-dry) CLI run needs `--provider claude` and an `mg.auth/1` record (MG-1078) of the
+  new mode `subscription` (provider `claude-cli`, share `none`, cap 0, the command named); a `paid` record does not
+  authorize a CLI run and a `subscription` record does not authorize an API run (`auth.mismatch`). `--consent denied`
+  stops a CLI run as it stops an API run.
 - **FR-012**: the API backend's behaviour, records and wire lines are unchanged apart from the added `backend` field,
   `backend` wire event and the loop budget fields.
 

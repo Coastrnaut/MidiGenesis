@@ -203,7 +203,8 @@ if(MIDIGENESIS_BUILD_QT)
     include("${CMAKE_CURRENT_LIST_DIR}/cli_bridge.cmake")
     # MG-607: the commands live in a library so the mock-only test drives the same code in process (connect, aisong).
     add_library(mg_real_validation STATIC tools/real_validation.cpp tools/real_validation.h)
-    target_link_libraries(mg_real_validation PUBLIC mg_provider_smoke mg_workspace_qt mg_mcp Qt6::Core Qt6::Network)
+    # MG-1215: the Claude Code CLI backend (`--backend cli`, `mg_real_run tool-bridge`) uses the group B bridge library.
+    target_link_libraries(mg_real_validation PUBLIC mg_provider_smoke mg_workspace_qt mg_mcp mg_cli_bridge Qt6::Core Qt6::Network)
     mg_apply_flags(mg_real_validation)
     # MG-1081: the paid-run client is its own executable (mg_real_run <command> ...), never a program of a test runner, so
     # no test can start it (the tier check and the runner guard refuse it); no install rule.
@@ -235,6 +236,12 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-1080: payload minimisation and leak checks of the same tool (planted fake values, mocks only, serial).
     target_link_libraries(test_real_validation_leaks PRIVATE mg_real_validation)
     set_tests_properties(test_real_validation_leaks PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    # MG-1215..1219: the CLI backend of the same tool over the fake claude programs (group A single-turn fake, group B
+    # tool-loop fake and bridge); mocks only, never the real Claude Code (serial: shares the tool code).
+    target_link_libraries(test_real_validation_cli PRIVATE mg_real_validation)
+    target_compile_definitions(test_real_validation_cli PRIVATE MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli"
+        MG_QT_TESTS_EXE="$<TARGET_FILE:mg_qt_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    set_tests_properties(test_real_validation_cli PROPERTIES RUN_SERIAL TRUE TIMEOUT 900)
     # RP-173 integrity (MG-642 FR-015): resuming a real song production run commits the selected song exactly once.
     # Same tool code with mock adapters only (serial, like test_real_song_production).
     mg_test_program(mg_qt_tests real_song_resume_commits_once integrity/real_song_resume_commits_once.cpp)
