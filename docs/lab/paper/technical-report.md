@@ -1537,7 +1537,96 @@ category.
 that value; Holm-adjusted p across the 17 primaries (m = 17, round-level count only); claim-table status; fallback used; E39 label; E26 identity; rule applied (O-1 to O-6, with M-1 to M-4);
 reason state change; historical grade (G-1, G-2).
 
-**[TR SLOT 7.2, empty: historical grades under `v2/decision-rules.md` (plan section 8 item 1; not in the main text).]**
+**Status of this fill: recomputed by research; waiting for the frozen claim table (XC-12).** The Holm values, claim-table
+statuses and grades below were worked out by research from the 15 result files and the frozen rules, without the R6-242
+family table, which does not exist yet. Inputs, file hashes, the sorted list and the sensitivity check are in
+`docs/lab/research-review-audit/xc15-holm-recompute.md`. Every raw p below is a raw p (exploratory, unadjusted). Every
+family value is a Holm-adjusted p (family as named, m as named, exploratory). Every m = 17 value is a Holm-adjusted p
+(m = 17, exploratory) and is used only in the count of rule RL-1. Alpha is 0.05.
+
+**Table 7.2a. Outcomes and Holm values.**
+
+| Entry | `outcome` | raw p | Family, m | Family Holm | Predicate on the family value | Holm, m = 17 (RL-1 only) | Claim-table status by rule R2 |
+|---|---|---|---|---|---|---|---|
+| E02 | `support` | 6.10351563e-05 | C02-R1, 1 | 6.10351563e-05 | holds | 7.93457031e-04 | newly backed |
+| E03 | `null` | 5.73277473e-04 (largest of five) | C16-R1, 1 | 5.73277473e-04 | p and rho parts hold; outcome is `null` because 60 swing dead zones remain (note 1) | 6.30605221e-03 | measured: null |
+| E04 | `support` (note 2) | 0.0 (limit p, zero variance) | C15-R2, 1 | 0.0 | holds, by construction | 0.0 | newly backed as registered; carries no evidence (note 2) |
+| E05 | `support` | 4.30688399e-14 | C05-R2, 1 | 4.30688399e-14 | holds | 6.46032598e-13 | newly backed |
+| E06 | `support` | 1.87392770e-14 | C07-R3, 1 | 1.87392770e-14 | holds | 2.99828433e-13 | newly backed |
+| E08 | `support`, with 0 losses in 1,000 stops (note 3) | 4.31712474e-05 | C09-R1, 1 | 4.31712474e-05 | holds | 6.04397464e-04 | newly backed |
+| E10 | `null` | 0.125 | C13-R3, 1 | 0.125 | does not hold | 1 | measured: null |
+| E17 | `null` | 1.0 | C17-R3, 1 | 1 | does not hold | 1 | measured: null |
+| E29 | `not_estimable` | p = 1 by rule O-5 | C06-R1, 1 | 1 | not evaluated | 1 | reported with its reason |
+| E31 | `not_estimable` | no p; p = 1 by rule O-5 | C18-R2, 1 | 1 | not evaluated | 1 | reported with its reason |
+| E32 | `not_run` | no p; p = 1 by rule O-6 | C18-R4, 1 | 1 | not evaluated | 1 | reported with its reason |
+| E43 | `not_run` | no p; p = 1 by rule O-6 | C13-R1, 2 | 1 | not evaluated | 1 | reported with its reason |
+| E47 | `support` | 1.39057636e-04 | C04-R3, 1 | 1.39057636e-04 | holds | 1.66869164e-03 | newly backed |
+| E50 | `support` | 0.0416206521 | C05-R3, 1 | 0.0416206521 | holds | 0.416206521 (above alpha) | newly backed |
+| E52 | `not_run` | no p; p = 1 by rule O-6 | C01-R4, 1 | 1 | not evaluated | 1 | reported with its reason |
+| E59 | `contrary` | 1.0 (largest of three) | C13-R1, 2 | 1 | does not hold | 1 | measured: contrary |
+| E63 | `not_run` | no p; p = 1 by rule O-6 | C01-R3, 1 | 1 | not evaluated | 1 | reported with its reason |
+
+Wording for the rows without a test:
+
+- E29 was not estimable (seed-sensitivity census k = 0, fewer than 5) and keeps p = 1 in Holm.
+- E31 was not estimable (the build has no cross-track link command) and keeps p = 1 in Holm.
+- E32 was not run (analysis_error: RuntimeError, record E32-r2) and keeps p = 1 in Holm. The analysis line of deviation
+  item 46 gives no value to this table.
+- E43: not run (holdout sealed); keeps p = 1 in Holm.
+- E52 was not run (method_not_validated: cluster bootstrap below 12 clusters) and keeps p = 1 in Holm.
+- E63: not run (holdout sealed); keeps p = 1 in Holm.
+
+Notes:
+
+1. **E03.** Its frozen support predicate names only the p value and the five median rho values, and both parts hold. Its
+   frozen falsifier also fails the entry when any dead zone remains, and the result file records `null` for that reason.
+   The recorded outcome decides here (rule O-3). If the XC-12 table evaluates the predicate text alone, it will show
+   C16-R1 as newly backed, which would be a difference to settle.
+2. **E04.** Support under the registered rule; the recall is 1.0 by construction of the screen (RP-372, MG-3442), so it
+   carries no evidence. Its p stays in the family as recorded, and its paper consequence is withheld (rulings §176).
+3. **E08.** Loss count: 0 of 1,000 histories (observed). Loss rate against 0.01, one-sided exact binomial (exploratory
+   association): the raw p and family value are in the table.
+
+**Table 7.2b. Grade inputs, rule and historical grade.** No entry used its fallback method (M-1 does not apply). For every
+row the M-3 input is "not available (E26 not run)", so rule O-1 gives "holds" and adds no link. The E39 column is the
+M-2 input from the single-entry run E39-r3. Grades are "before → after"; "before" is the second-review grade in the
+merged regrade worksheet below.
+
+| Entry | Reason | M-2 input (E39 label) | M-3 input | Rule applied | Reason state change | Reason grade | Claim grade |
+|---|---|---|---|---|---|---|---|
+| E02 | C02-R1 | robust (share 1.0) | not available (E26 not run) | O-1, then M-3: holds | none | A → A | C02: B → B |
+| E03 | C16-R1 | no label (not representable) | not available (E26 not run) | O-3: weakens | conceded flag set | A → B | C16: B → B |
+| E04 | C15-R2 | no label (not representable) | not available (E26 not run) | O-1, then M-3: holds | none | A → A | C15: B → B |
+| E05 | C05-R2 | no label (not representable) | not available (E26 not run) | O-1, then M-3: holds | none | A → A | C05: B → B |
+| E06 | C07-R3 | no label (not representable) | not available (E26 not run) | O-1, then M-3: holds | none | C → C | C07: C → C |
+| E08 | C09-R1 | no label (not representable) | not available (E26 not run) | O-1, then M-3: holds | none | C → C | C09: C → C |
+| E10 | C13-R3 | no label (estimate zero, no sign) | not available (E26 not run) | O-3: weakens | conceded flag set | A → B | C13: see E59 |
+| E17 | C17-R3 | no label (estimate zero, no sign) | not available (E26 not run) | O-3: weakens | conceded flag set | A → B | C17: B → B |
+| E29 | C06-R1 | no label (not estimable) | not available (E26 not run) | O-5: holds | none | A → A | C06: B → B |
+| E31 | C18-R2 | no label (not estimable) | not available (E26 not run) | O-5: holds | none | A → A | C18: C → C |
+| E32 | C18-R4 | no label (not representable) | not available (E26 not run) | O-6: holds | none | A → A | C18: C → C |
+| E43 | C13-R1 | no label (holdout sealed) | not available (E26 not run) | O-6; the family falls through E59 (C-2) | see E59 | see E59 | C13: see E59 |
+| E47 | C04-R3 | robust (share 1.0) | not available (E26 not run) | O-1, then M-3: holds | none | B → B | C04: B → B |
+| E50 | C05-R3 | mixed (share 0.667) | not available (E26 not run) | O-1, then M-3: holds; W-2 from check E49 (`contrary`): weakens | conceded flag set by E49, not by E50 | A → B | C05: B → B |
+| E52 | C01-R4 | no label (not run) | not available (E26 not run) | O-6: holds | none | A → A | C01: B → B |
+| E59 | C13-R1 | no label (not representable) | not available (E26 not run) | O-4, C-2: falls; W-2 from checks E41 and E64 (`contrary`) | fallen flag set; one direct contrary link | B → C if the frozen narrowing is applied, D until it is | C13: B → C or D, same condition |
+| E63 | C01-R3 | no label (holdout sealed) | not available (E26 not run) | O-6: holds | none | B → B | C01: B → B |
+
+The narrowing that decides E59's row is frozen: the composite is removed from quality wording in the paper, and for the
+E41 check C13-R1 is narrowed to the components that hold. The final pass of the manuscript (XC-20) must confirm both
+before the grade C is used. No grade rises in this record.
+
+**Count under rule RL-1 (m = 17).** Seven of the 17 members have a Holm-adjusted p (m = 17, exploratory) below 0.05: E02,
+E03, E04, E05, E06, E08 and E47. E03's outcome is `null`, so six reasons count as newly backed: C02-R1, C04-R3, C05-R2,
+C07-R3, C09-R1 and C15-R2. Six is exactly the frozen threshold, so as registered the threshold was met in this
+exploratory run. One of the six is C15-R2, which rests on E04 and carries no evidence (note 2). The threshold statement
+must therefore never be printed without that sentence.
+
+**Sensitivity check (not the registered result).** With E04 entered at p = 1 instead of 0.0, no other member's decision
+at alpha changes, in its own family or across the 17. The m = 17 values of E02, E03, E05, E06, E08, E47 and E50 do change
+(each rises by one multiplier step), and the count of newly backed reasons falls from six to five, below the threshold.
+Rulings §176 says the other members do not depend on E04. That holds for the family values, because C15-R2 has one
+member, and for every decision. It is wrong for the m = 17 values and for the threshold.
 
 Later exploratory studies and the production and cost lanes (P1, P2, P3, P5) are described in manuscript Section 6.4;
 none is an RC1 entry, none is pooled with RC1, and none enters a grade here. P2 (protocol O's arms on new briefs) is
