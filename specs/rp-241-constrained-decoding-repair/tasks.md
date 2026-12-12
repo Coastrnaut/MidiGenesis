@@ -26,8 +26,8 @@ Row-to-child map (from the child `findings` lists in the ledger on main):
 Goal: 43 lines in O, same keys and order. Independent test: quickstart.md steps 1-4.
 
 - [X] T003 [US1] RP-338 and RP-337: write rows 1-25 of O in table order (note starts with the child id; "outcome" one of `closed` | `proposed` | `reopened` | `owner`), then commit in docs/lab/paper/findings/RP-241-outcomes.tsv
-- [ ] T004 [US1] RP-336, RP-337, RP-338, RP-339 and dropped rows: write rows 26-43 of O, then commit in docs/lab/paper/findings/RP-241-outcomes.tsv
-- [ ] T005 [US1] Run quickstart.md steps 1-4 on docs/lab/paper/findings/RP-241-outcomes.tsv and fix any line that fails
+- [X] T004 [US1] RP-336, RP-337, RP-338, RP-339 and dropped rows: write rows 26-43 of O, then commit in docs/lab/paper/findings/RP-241-outcomes.tsv
+- [X] T005 [US1] Run quickstart.md steps 1-4 on docs/lab/paper/findings/RP-241-outcomes.tsv and fix any line that fails
 
 ## Phase 4: User Story 2 - status for the lead (P2)
 
