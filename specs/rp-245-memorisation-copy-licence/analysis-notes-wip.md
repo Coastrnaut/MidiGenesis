@@ -34,3 +34,27 @@ docs/lab/paper/rules/RP-245-memorisation-copy-licence.md).
    or unlocked (rows 38-39). Row 21/28 defect confirmed by reading q9-rule-v3.md:82-86 (p = L-1 needs one comparison
    of P only, so a varied one-bar phrase ending on its start pitch is filtered as periodic). Carry to the next Q9 rule.
 10. Rows 31-39 are Codex wave rows; read the named source paths only, never the codex-wave tsv.
+
+## Child row keys and source mapping (T002, T003; ledger on main, sources at rev f91f77541)
+
+| Row key | Source (parent table RP-245.tsv) |
+|---|---|
+| RP-372:i41027\|i41355\|i30426\|i7397\|i7416\|i7480\|i7785\|i7854 | review-wave1/ethics.json:13; review-wave2/law.json:36; review-wave2/objections.md:44; technical-report.md:1781; assertionoutline.md:118, :987; review-wave2/law.md:84-106; review-wave1/ethics.md:29-33,103 |
+| RP-372:i31699 | blob:2c8dde004d3a@f91f77541:982 |
+| RP-372:i41684 | evidence-register.json:17525-17659 |
+| RP-372:i41354.r3 | review-wave2/law.json:35 |
+| RP-372:i7252 | paper/v2/rc1-methods-draft.md:236-248 |
+| RP-373:c293\|CX013-0261 | agents-1210b/q9-q11/q9-v3-changes.md:1-98 |
+| RP-373:c294\|CX013-0273 | agents-1210b/q9-q11/q9-cases-v2.md:1-137 |
+| RP-373:c295\|CX013-0274 | agents-1210b/q9-q11/q9-rule-v3.md:1-207 |
+| RP-373:c296\|CX013-0275 | agents-1210b/q9-q11/q9-cases-v3.md:1-140 |
+| RP-374:i7575 | paper/SOURCES.md:10 |
+| RP-374:i7604 | paper/reviews.md:309-310 |
+| RP-374:c119\|eng:R-IDEA-8102 | research-review-audit/rev15-artifact-manifest.md:148-172 |
+| RP-374:c80\|eng:R-IDEA-8046#e5 | research-review-audit/r14-corpus-licences.md:1-95 |
+| RP-374:i40407 | reference/catalog/strategies.md:401-412 |
+| RP-375:i23606 | evidence/literature/screening-redteam-C16.csv:987 |
+| RP-375:i23704 | evidence/literature/screening-redteam-C18.csv:843 |
+
+Paths are under docs/lab/ (paper/ = docs/lab/paper/). Notes 1-10 above were written before the pause; the outcome
+file supersedes them where they differ (for example note 9: RP-373 rows are `reopened`, not closed).

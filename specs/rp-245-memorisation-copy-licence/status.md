@@ -58,6 +58,11 @@ the private MidiGenesis-out repo; analyze finding A1.)
 1. 16 outcome lines. 2. Values only closed/proposed/reopened/owner. 3. 0 empty evidence cells. 4. 17 rules, 5,886
 bytes. 5. E04 counts above re-counted under research.md D2. 6. All four children have a proposed status.
 
+## Converge
+
+Pass 1 appended T017-T018 (two partial record gaps), both done; pass 2 found no remaining gap.
+
 ## Last commit
 
-See `git log -1` on research/rp-245 (set at the converge step).
+The commit that adds this line is the last; its sha is given in the final report (the sha of a commit cannot be
+written into that same commit). Previous commit: 80f185937.

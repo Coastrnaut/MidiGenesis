@@ -65,5 +65,5 @@ MVP is US1 (RP-372, the recorded E04 finding). Then US2, US3, US4, then polish.
 
 ## Phase 8: Convergence
 
-- [ ] T017 Add the 16 child row keys and their source path mapping (T002, T003) to specs/rp-245-memorisation-copy-licence/analysis-notes-wip.md per FR-001 and tasks T002/T003 (partial)
-- [ ] T018 Replace the "Last commit" placeholder in specs/rp-245-memorisation-copy-licence/status.md with the commit sha and add a converge note per FR-011 (partial)
+- [X] T017 Add the 16 child row keys and their source path mapping (T002, T003) to specs/rp-245-memorisation-copy-licence/analysis-notes-wip.md per FR-001 and tasks T002/T003 (partial)
+- [X] T018 Replace the "Last commit" placeholder in specs/rp-245-memorisation-copy-licence/status.md with the commit sha and add a converge note per FR-011 (partial)
