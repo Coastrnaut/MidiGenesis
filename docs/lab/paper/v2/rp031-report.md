@@ -361,12 +361,41 @@ with Claude.
 
 ## 7. Cost per cell for Round 7
 
+Measured costs (XC-24, 2026-12-12): provider-billed USD from the `wire.jsonl` files of stages 1 and 2, summed in exact
+decimals and matched to cells through the checkpoints. Every cell's sum equals its recorded cost. Median and range are
+over all attempted cells. This table is the cost table; T7 above is the per-brief adherence table.
+
 | Arm | cost per cell USD, median | range | cells |
 |---|---|---|---|
-| A | | | |
-| B | | | |
-| C | | | |
-| D (per brief) | | | |
+| A | 0.120858 | 0.036108-0.191884 | 30 |
+| B | 0.098036 | 0.050468-0.217532 | 30 |
+| C | 0.579464 | 0.145104-0.769500 | 30 |
+| D (per brief) | 0.681920 | 0.399020-1.086220 | 30 briefs (300 plans) |
+| D (per plan) | 0.067302 | 0.034484-0.177664 | 300 |
+| C2 | 0.578394 | 0.131364-0.724672 | 30 |
+| var-A | 0.119384 | 0.036408-0.291212 | 90 |
+| R | no paid call (0) | - | offline; context only (rulings §177) |
+
+A cost per attempted cell and a cost per valid cell are different numbers. Both divide the same total.
+
+| Arm (unit) | attempted | valid | failed | refused | total USD | total / attempted | total / valid |
+|---|---|---|---|---|---|---|---|
+| A (cell) | 30 | 13 | 17 | 0 | 3.567320 | 0.118911 | 0.274409 |
+| B (cell) | 30 | 0 | 30 | 0 | 3.035612 | 0.101187 | none: 0 valid cells |
+| C (song) | 30 | 28 | 2 | 0 | 16.954140 | 0.565138 | 0.605505 |
+| D (plan) | 300 | 59 | 241 | 0 | 20.593260 | 0.068644 | 0.349038 |
+| D (brief, 10 plans) | 30 | 23 | 7 | 0 | 20.593260 | 0.686442 | 0.895359 |
+| C2 (song) | 30 | 26 | 4 | 0 | 16.138848 | 0.537962 | 0.620725 |
+| var-A (cell) | 90 | 44 | 46 | 0 | 10.786708 | 0.119852 | 0.245152 |
+
+- Valid: the cell status is ok (A, B, D, var-A), or the route kept a song (C, C2). A D brief is valid when at least one of
+  its 10 plans is. Failed: the calls were paid for and gave no valid result. Refused: the provider refused the request.
+  Two attempts that stopped before any send in stage 1 cost nothing and are not cells.
+- Arm B: every cell ended in `tool.loop_limit` at the registered limit of 2 tool iterations. Its cost is that of an
+  attempt under that limit, not of a finished plan made with tools.
+- The totals of A, B, C, D, C2 and var-A add up to 71.075888 USD, which is stage 1 (9.235848) plus stage 2 (61.840040).
+- These are costs only. They are descriptive, and no outcome is pooled or read as confirmatory. Method and files:
+  `docs/lab/research-review-audit/xc23-24-checks.md` section 2.
 
 ## 8. Deviations and rulings
 
