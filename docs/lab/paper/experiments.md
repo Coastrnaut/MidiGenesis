@@ -48,8 +48,8 @@ descriptive. "Preregistered" means only "fixed in the internal plan before the r
 | **RC1 registered entries (offline)** | 42 entries of REG; 40 to run, E43 and E63 registered not_run (section 5) | Outcome fields empty until filled from verified result files |
 | **RC1 paid lines (exploratory)** | RP-031 stage 1, paid supplement stage 2, RC1 exploratory supplement (section 6) | Exploratory; never joins the 17-primary family or moves a claim |
 | **Not evidence** | MIDI-lane batches, including the leftover research share and the 100 USD reserve on an unfrozen build (deviation item 37; section 6.6) | Not reported as evidence; spend shown apart |
-| **Prior-protocol computational** | MG-286 offline benchmark; MG-287 validity study | Pointer only: [technical-report.md](technical-report.md) section 6.9 and [baseline.md](baseline.md) section 4.2 |
-| **Exploratory provider logs** | MG-286 real arms, MG-375, MG-607, P1a | Pointer only: technical-report.md section 6.11 and baseline.md section 4.3; never a test of a claim |
+| **Prior-protocol computational** | MG-286 offline benchmark; MG-287 validity study | Pointer only: [technical-report.md](technical-report.md) section 6.9 and [technical-report.md, merged baseline text](technical-report.md#merged-from-docslabpaperbaselinemd-rp-223-wave-2-2026-12-10) section 4.2 |
+| **Exploratory provider logs** | MG-286 real arms, MG-375, MG-607, P1a | Pointer only: technical-report.md section 6.11 and [technical-report.md, merged baseline text](technical-report.md#merged-from-docslabpaperbaselinemd-rp-223-wave-2-2026-12-10) section 4.3; never a test of a claim |
 | **Exploratory lab** | P0 EP pilot, parameter sweep, song trials, MCP trial | Exploratory; the planner in P0 was this research session (Claude Code), not an in-app provider |
 | **Excluded** | Owner listening and ratings, human-study tooling | Out of scope (no human-participant evidence) |
 | **Not run (arms of `preregistration.json`)** | Direct-notation LLM vs MGL+engines (RQ01), roles vs generalist (RQ04), LLM tool-grounded diagnosis (RQ05), matched Claude vs Qwen (RQ11), and the deferred RQ09, RQ10, RQ19 tests. RQ18 (album plan): the album layer now exists (MG-629/630); RC1 E32 part 1 tests its duplicate guard; RC1 E31 runs its arms but its primary and B vs C comparison have no source on the frozen build (deviation item 17; rulings §42) | Listed in preregistration.json; full list in technical-report.md section 8 |
@@ -202,7 +202,8 @@ committed blob or a fresh checkout.
 - Generated projects with overlaps: 22 of 24; 2,505 of 57,529 canonical note events (4.4%), 24 to 302 per affected
   piece. 57,529 is the total of all 24 generated projects (the 22 affected hold 56,403). Source: the fact audit's
   recomputation from `x567_results.json` X5 rows (hashed in the manifest), recorded in
-  `paper/archive/review-wave2/fact-audit-C.json` line 489 and `fact-audit-D.json` lines 461-464. Check: 2,521 total
+  `fact-audit-C.json` line 489 and `fact-audit-D.json` lines 461-464, both under `docs/lab/paper/archive/review-wave2/` in
+  git history at 9b6750ccc. Check: 2,521 total
   lost minus 16 in the fixture `02_long_watch` (section 4.7, X5) = 2,505. H.
 
 **X6 Metric behaviour**
@@ -1061,10 +1062,10 @@ Rules for this file:
 
 These are not X or RC1 runs. None is a matched comparison, and none is a test of a claim.
 - P1a (four "Lantern Hours" briefs; Qwen 3.8-27b before EP-25, Claude Opus 5.5 after it), MG-286 real arms, MG-375
-  and MG-607: [technical-report.md](technical-report.md) section 6.11 (Table T10), [baseline.md](baseline.md) section
+  and MG-607: [technical-report.md](technical-report.md) section 6.11 (Table T10), [technical-report.md, merged baseline text](technical-report.md#merged-from-docslabpaperbaselinemd-rp-223-wave-2-2026-12-10) section
   4.3 and [../p1/RESULTS.md](../p1/RESULTS.md) on main.
 - MG-286 offline benchmark and MG-287 validity study (prior negative results): technical-report.md section 6.9 and
-  baseline.md section 4.2.
+  [technical-report.md, merged baseline text](technical-report.md#merged-from-docslabpaperbaselinemd-rp-223-wave-2-2026-12-10) section 4.2.
 
 ---
 
@@ -1109,7 +1110,7 @@ This section holds the full text of `docs/lab/p1/PLAN.md` as it stood before RP-
 Owner approval 2026-12-03: "Approve $1.50". The Claude total cap is 63.741685 USD (62.241685 already counted by the harness, which charges a dispatch without a result at its worst case, + 1.50),
 enforced by the existing harness's wire guard (`real_validation aisong --cap`): the worst case is computed before
 each send, there is no resend, and the run stops at the cap. Research only: no product code, the key is passed as a
-file path, and spend lines go to the shared `.autonomy/evidence/real-runs-20261201/spend.jsonl` under target
+file path, and spend lines go to the shared `.autonomy/evidence/real-runs-20261201/spend.jsonl` (local file, not found on 2026-12-12) under target
 `RESEARCH-P1/...`.
 
 #### Why P1a first
@@ -1142,7 +1143,7 @@ Expected Claude cost is about 0.53 USD per run (MG-607). If C1 costs more than 0
 - Chorus hook recurrence.
 - Requests, tool calls, proposals applied, cost and wall time.
 
-Results go in `RESULTS.md`. MIDI and renders go to `out/p1-2026-12-03/`.
+Results go in `RESULTS.md`. MIDI and renders go to `out/p1-2026-12-03/` (local output, not kept; the results are in `docs/lab/p1/RESULTS.md`).
 
 ## Merged from docs/lab/paper/v2/reproduction-C.md (RP-223 wave 1, 2026-12-10)
 

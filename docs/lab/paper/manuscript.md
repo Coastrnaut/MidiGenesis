@@ -86,7 +86,7 @@ design; they are not evidence that it works.
 - **Answered here (descriptive).** What the deterministic substrate does with plans it is given, on one machine and
   build, and which of its mechanisms worked, failed or could not be measured as built (Sections 5 and 7). Its most
   useful results are failures, listed with counts.
-- **Open (deferred).** The registered primary question (`researchquestions.md`) is comparative: "Under matched tasks
+- **Open (deferred).** The registered primary question (`candidate-studies.md`, merged research questions; original `docs/lab/paper/researchquestions.md` at 9b6750ccc) is comparative: "Under matched tasks
   and resource constraints, what measurable controllability, structural adherence, validity and reproducibility
   advantages or disadvantages arise from combining general-purpose LLM agents, MGL and deterministic symbolic
   engines?" This report does not answer it. No arm compares plans with direct note writing, or models with each other,
@@ -1526,7 +1526,7 @@ protocol asked for pilot variance to inform sample sizes; no sample-size or sens
 values and X7 intervals treat the 24 pieces as independent although 19 of them (and 190 of 240 composites) share one
 preset, so they overstate precision.
 
-**Simulated reviews.** Every review of this report was a simulated, AI-assisted pass, not peer review; the record of the two simulated review waves and the fact audit is in technical report Section 10. The final audit (`paper/final-audit.md`) keeps its counts as written on its date; they were not regenerated for
+**Simulated reviews.** Every review of this report was a simulated, AI-assisted pass, not peer review; the record of the two simulated review waves and the fact audit is in technical report Section 10. The final audit (`reviews.md`, merged final audit; original at b3a560b02) keeps its counts as written on its date; they were not regenerated for
 this version.
 
 ### 8.2 Listed limitations

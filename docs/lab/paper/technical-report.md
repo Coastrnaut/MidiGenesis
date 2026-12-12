@@ -1149,7 +1149,7 @@ record before its loss (deviation 23); they cannot be re-verified.
 | -- unknown name (engine, parameter, instrument) | 3 | 0 / 0 / 3 Qwen | taxonomy:49-66, 177-215 |
 | -- other checks (`mgl.compile.engine_failed`, `mgl.patch.overlap`) | 2 | 2 / 0 / 0 / 0 | taxonomy:68-87, 135-152 |
 | Accepted by the earlier harness, after up to two repair turns | 183 | 54 / 55 / 46 / 28 | x8:7, 13, 19, 25 (`recorded_ok`); census:7-15 |
-| - with no repair turn | 48 | 0 / 14 / 6 / 28 | lost; `archive/review-wave2/fact-audit-D.json:877` |
+| - with no repair turn | 48 | 0 / 14 / 6 / 28 | lost; `archive/review-wave2/fact-audit-D.json:877` (git history, 9b6750ccc) |
 | - after one repair turn | 77 | 12 / 41 / 24 / 0 | lost; as above |
 | - after two repair turns (beyond the product's limit) | 58 | 42 / 0 / 16 / 0 | lost; as above |
 | Scored in measure 5 (seeds 2026 and 7) | 176 | 54 / 55 / 42 / 25 | x8 measure 5 `realised`: 28+26, 30+25, 23+19, 13+12 (x8:1776, 1798, 1820, 1842, 1864, 1886, 1908, 1930) |
@@ -1190,7 +1190,7 @@ not estimate how often the product would accept these plans. Table T15 sets the 
 |---|---|---|
 | Repair turns allowed | 2 (`maxRepairs = 2` at d1a4b24a; run meta `"repairs": 2`, lost) | 1 (`kMaxLlmPlanRepairTurns = 1`, `llm_song_plan.h:49` at f30c9b8d) |
 | Repair content | full diagnostics with hints | diagnostic codes and locations only, without the rejected plan (`llm_song_plan.cpp:161-165` at f30c9b8d) |
-| Accepted with 0 / 1 / 2 turns | 48 / 77 / 58 (lost; `archive/review-wave2/fact-audit-D.json:877`) | not measured |
+| Accepted with 0 / 1 / 2 turns | 48 / 77 / 58 (lost; `archive/review-wave2/fact-audit-D.json:877`, git history, 9b6750ccc) | not measured |
 
 Three consequences follow (rev04 section 3b). The 58 accepted after two turns would have been refused by the
 product's turn limit. The 77 accepted after one turn were within the product's turn limit but not under its repair
@@ -2038,7 +2038,7 @@ them major. Separate agent verifiers re-read every cited work. A work entered th
 verifier's "supports" verdict. The verifiers caught 14 false or overstated referee statements. We answered 5
 objections with verified counter-evidence, 2 with evidence plus narrower wording, 34 by narrowing a claim and 20 by
 concession. We recorded 2 as already answered. None was dropped. Thirteen supporting links and 30 contrary or context
-entries were added. The record is in `docs/lab/paper/archive/review-wave1/`: reports, verifications, decisions, and a
+entries were added. The record is in git history at 9b6750ccc, folder `docs/lab/paper/archive/review-wave1/`: reports, verifications, decisions, and a
 claim-strength register graded before and after. The first wave's major objections, and where they changed the
 paper:
 
@@ -2125,7 +2125,7 @@ register, not of the works cited in this report.
 cited work and every statement about the code. They checked them against the committed result files, the code at the
 pin and the verified findings. Of these, 551 were verified, 30 were wrong and 5 could not be verified. The wrong and
 unverifiable statements were fixed or softened, and one was kept with a stated reason
-(`archive/review-wave2/fact-fixes.md`). None changed a measured X1-X8 result. They were stale post-pin counts, author
+(`archive/review-wave2/fact-fixes.md`, git history, 9b6750ccc). None changed a measured X1-X8 result. They were stale post-pin counts, author
 lists, section cross-references and descriptive statements. Examples are the description of X4's edits and the number
 of fixed audit items.
 
@@ -2134,7 +2134,7 @@ composition, programming languages, research software engineering, music copyrig
 practice. Each read 8 claims, so that every claim had two readers. They raised 49 objections, 20 of them major.
 Verifiers checked 58 candidate works and caught 14 false or overstated referee statements. We answered 3 with
 verified evidence, 32 by narrowing and 14 by concession. Seven counted links and 31 contrary or context entries were
-added. The record is in `docs/lab/paper/archive/review-wave2/`. The major objections, and where they changed the
+added. The record is in git history at 9b6750ccc, folder `docs/lab/paper/archive/review-wave2/`. The major objections, and where they changed the
 paper:
 
 - **"Typed" and "roundtrip"** (programming languages). MGL is now called schema- and range-validated, with what is
@@ -2157,7 +2157,7 @@ paper:
 
 After the second wave the rubric now counts a claim-level concession like a conceded reason. It gives 0 claims at A,
 15 at B, 5 at C and none at D. C06, C15 and C16 fell to B, because each now states an unmeasured weakness of its own
-mechanism (`archive/review-wave1/claim-strength.md`, section 'Round 2', the second review wave). Simulated waves do not replace review by people with
+mechanism (`archive/review-wave1/claim-strength.md`, git history, 9b6750ccc, section 'Round 2', the second review wave). Simulated waves do not replace review by people with
 standing in these fields. They can miss what such people would see, and they can agree with themselves more than
 independent referees would.
 
@@ -2330,7 +2330,7 @@ repetition recur by design.
 #### Method
 
 - Binary: a copy of `.claude/worktrees/slot-6/build/windows-msvc/Release/midigenesis.exe` (the D8 build that produced
-  `.autonomy/evidence/MG-621/measure_snap.txt`; its `catalog phrase_sentence` lists `chord_snap`).
+  `.autonomy/evidence/MG-621/measure_snap.txt` (local evidence file, not found on 2026-12-12); its `catalog phrase_sentence` lists `chord_snap`).
   sha256 `3a4e603479016775b91b5f22b5536419ac40560873719133524b352f85c7d9c2`. The copy ran from a scratch folder.
 - Songs, plan surgery, seeds and metrics are the same as `measure_snap.py`. There are four lab songs
   (`docs/lab/songs/*_E.mgl`: folk 3/4, lofi, pop, synthwave) and seeds 1-3. Strong-beat chord tones use the `fit.py`
@@ -2621,7 +2621,7 @@ statement below is labelled **observed** (I ran it or read its output evidence),
 | Program baseline in `docs/research.md` | `c1506e00` (14 commits behind the pin) |
 | Baseline in `docs/lab/paper/ledger.json` | `5367ddd1` (inconsistent with docs/research.md; the pin above supersedes both for RP-001) |
 | Last full gate at a known SHA | MG-610 run `20261203T033829Z` on `8e738030` (clean tree): Release suite 1059/1059 passed, core-only 468/468 |
-| Binary used for the commands below | `C:/GIT/MidiGenesis/build/windows-msvc/Release/midigenesis.exe` 0.1.0, sha256 `560c493b8a3c140cfa90a1db8167ee2d46755dcb4a27896e60f23c64281ad010`, built 2026-12-02 23:22 -0500 |
+| Binary used for the commands below | `build/windows-msvc/Release/midigenesis.exe` 0.1.0, sha256 `560c493b8a3c140cfa90a1db8167ee2d46755dcb4a27896e60f23c64281ad010`, built 2026-12-02 23:22 -0500 |
 
 **Caveat on the binary (important for every "reproduced" value).** The main checkout's HEAD is `f30c9b8d` (+ a
 `.gitignore` commit `d3ad89ad`), but its working tree carries uncommitted engineering edits
@@ -2754,7 +2754,7 @@ chord map). Holdout evaluation never run (sealed, owner-run).
 
 ##### 4.3 Real provider runs (owner-approved, engineering session; read from logs, keys not opened)
 
-Spend source: `.autonomy/evidence/real-runs-20261201/spend.jsonl` (2,843 lines) and `spend.md`. Price: Opus 5.5
+Spend source: `.autonomy/evidence/real-runs-20261201/spend.jsonl` (2,843 lines) and `spend.md` (local file, not found on 2026-12-12; the totals here can no longer be re-checked from it). Price: Opus 5.5
 input 4 / output 20 USD per MTok (official page, read 2026-12-01). Models: `claude-opus-5-5` (API), `qwen/qwen3.8-27b`
 (LM Studio, loopback, 0 USD).
 
@@ -2866,7 +2866,7 @@ column: `regrade-worksheet.csv`. No result is filled in: Round 6 has produced no
 
 Reasons: 80; family reasons (an entry can strengthen them): 16; listing-only (can only be weakened): 49; unmapped (unmoved by Round 6): 15.
 
-Columns: now = round 2 grade (G-1 for reasons; claim-strength.md for claims); links = direct/counted; flags: c = conceded, d = design property. Branch grades assume every other entry on the reason passes and a family
+Columns: now = round 2 grade (G-1 for reasons; claim-strength.md for claims, git history, 9b6750ccc, `docs/lab/paper/archive/review-wave1/`); links = direct/counted; flags: c = conceded, d = design property. Branch grades assume every other entry on the reason passes and a family
 support that passes M-1, M-3 and M-4; `robust`/`mixed` is the E39 label (M-2). `list fail` = a listing entry
 ends contrary or fails its invariant (W-2/L-2). Empty columns (`outcome`, `adj p`, `status`, `after`) are filled
 after R6-090; `after` is computed by C-1 over all mapped entries, not read from one branch.

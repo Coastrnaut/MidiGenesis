@@ -28,7 +28,7 @@ their pins (research/paper):
   in design-gap-routes.md; it is still not merged here; see design-gap-routes.md section 6);
 - [continuity-oracle-proposal.md](../research-review-audit/continuity-oracle-proposal.md) 0815eefd1 (summary and
   pointer only; its goldens go to the study kit);
-- [r08-novelty-prep.md](../research-review-audit/r08-novelty-prep.md) 584b7a542 and
+- `r08-novelty-prep.md` (git history, 584b7a542) and
   [r08-full-reads.md](../research-review-audit/r08-full-reads.md) 5afa9a1eb (bounded novelty, with the full-reads
   section 5 wording changes applied);
 - [study400-readiness.md](../research-review-audit/study400-readiness.md) 33805182e (prerequisites summary);
@@ -36,7 +36,7 @@ their pins (research/paper):
 
 Pending: `discordance-yield.md` and `option3-400-redteam.md` were not committed when this update was written. Their
 content is not in this file (section 11). (superseded 2026-12-09: both are now committed, discordance-yield.md at
-4af3bc467 and option3-400-redteam.md at 315f27e97; the decisions taken from them are in the entries at the end of this
+4af3bc467 and option3-400-redteam.md at 315f27e97 (git history); the decisions taken from them are in the entries at the end of this
 file; see section 11.)
 
 The source files stay in place until the cut.
@@ -300,7 +300,7 @@ reading of which layers each design reuses. They need confirmation when a candid
 
 **Status: PRIMARY in the REV-14 draft** (superseded 2026-12-09: Family F2 (paid). Primary H2 on E, with H3 (CS-2) in the
 same Holm family; H1 a tested secondary; protocol drafted, not registered; runs only if triggers T1, T2 and T5 hold
-after the paid pilot; see manuscript-study400-consistency.md finding 9) (superseded again 2026-12-09, owner decision
+after the paid pilot; see manuscript-study400-consistency.md (git history, 1cfdb23bf) finding 9) (superseded again 2026-12-09, owner decision
 "Exploratory, dev briefs": Family F2 (paid), exploratory. Paired differences with 95% intervals, led by the
 acceptable-export share; no Holm family and no alpha; planned, subject to the owner's funding decision: runs only if the
 owner funds a block at the decision moment; see study400-exploratory-design.md rev b (6f54dedb2) section 12.1) (recorded
@@ -351,7 +351,7 @@ no figure is decided.)
   says nothing about the direction or size of S - W.
 - **Risks.** Ceiling: P under S is near 1 by construction, so H1 mostly measures W's loss; H2 carries the substantive
   question. (superseded 2026-12-09: H1 is a tested secondary; H2 and H3 are the primary family; under central
-  assumptions both paid primaries are underpowered at n 100-150; see h2-h3-power-check.md) E is zero-inflated and ties cut power. E is a crude repair price, not editor effort. Scope checks may be
+  assumptions both paid primaries are underpowered at n 100-150; see h2-h3-power-check.md (git history, f82e74039)) E is zero-inflated and ties cut power. E is a crude repair price, not editor effort. Scope checks may be
   too easy or too hard; inclusion rule 4 guards only one side.
 
 ### CS-2. Lock enforcement vs scope instruction only
@@ -939,7 +939,7 @@ The protocol is rev14-new-study-protocol-draft.md rev 2026-12-09c.
 
 Owner answer relayed verbatim by the PM: "Keep as is (Recommended)". The 8 pilot repeat runs (T3 retest) stay as
 sealed, with no guard; no amendment. The residual risk is a retest cell above about 0.91 USD at m = 0.49
-(t1-grid-redteam.md finding 7). Amendments 003 (d85fcbb1f) and 004 (1bda1bbfc) are the only additions to the sealed
+(t1-grid-redteam.md (git history, 1bda1bbfc) finding 7). Amendments 003 (d85fcbb1f) and 004 (1bda1bbfc) are the only additions to the sealed
 rule since amendment 002.
 
 ## Consistency notes 2026-12-09

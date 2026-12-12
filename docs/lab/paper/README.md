@@ -130,7 +130,7 @@ This section holds the full text of `docs/lab/paper/v2/README.md` as it stood be
 
 Built before the Round 6 evidence pack (R6-090) exists, so that the Paper v2 update after results land is
 substitution and branch selection, and so that the grading rules were fixed before any result was seen. Nothing here
-contains a Round 6 result. The manuscript (`../manuscript.md`, pinned to build f30c9b8d) is not changed by this
+contains a Round 6 result. The manuscript (`manuscript.md`, pinned to build f30c9b8d) is not changed by this
 pre-build.
 
 #### Contents
@@ -172,7 +172,7 @@ to C and none to D.
 6. Run `factcheck-brief.md` (two agents), correct to the pack, re-apply rules where a correction changes a branch.
 7. Strip branch labels and rule references into `redteam/input.md`; run `redteam-brief.md` (four agents); answer each
    objection (a, b or c); an unanswered major objection sets its reason to D (C-4).
-8. Move the filled sections into the manuscript, update claim-strength.md with a round 3 table, the paper's Table A1
+8. Move the filled sections into the manuscript, update claim-strength.md (git history, 9b6750ccc, `docs/lab/paper/archive/review-wave1/`) with a round 3 table, the paper's Table A1
    and `docs/lab/round6/paper-code-mismatches.md` as needed (outside this pre-build).
 
 #### Expected tail effort
@@ -210,7 +210,7 @@ strengthen a claim:
 - **R-10 Schema field names.** The prompts describe result files, the family table, the claim table and the manifest
   in prose; the placeholder paths are named from that prose and must be confirmed against the implemented JSON
   (step 2) before substitution.
-- **R-11 Reason grades.** claim-strength.md grades claims only; reason grades are derived with the same rubric and
+- **R-11 Reason grades.** claim-strength.md (git history, 9b6750ccc, `docs/lab/paper/archive/review-wave1/`) grades claims only; reason grades are derived with the same rubric and
   the derivation is calibrated to reproduce all 20 claim grades (G-4).
 
 #### Commit ids after the 2026-12-05 history rewrite (RP-187)

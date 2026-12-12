@@ -32,7 +32,7 @@ engineering. Nothing here allocates an MG id, edits a plan or ledger, or changes
 - E41 and E57: `git grep accent_alignment` and `git grep E57` in docs/lab; the E57 row of
   [v2/deviation-log.md](v2/deviation-log.md) (line 36); `specs/889-mg-889-lab-arm-declared-key-check-declared-key-and/trace.md`;
   `docs/lab/engineering/rounds/round6/amendment-queue.md` ("queue").
-- [handoff.md](#merged-from-docslabpaperhandoffmd-rp-223-wave-2-2026-12-10) section 5, proposals 1-9 of 2026-12-03 (the plan merges them here).
+- [handoff.md](#merged-from-docslabpaperhandoffmd-rp-223-wave-2-2026-12-10) section 5, proposals 1-9 of 2026-12-03 (the plan merges them here). Line numbers of `handoff.md` refer to b3a560b02.
 - `git log research/paper --since=2026-12-07 --grep=finding`. Most hits are engineering commits merged into the
   branch. Research findings among them: 5a561c6e2 (corpus loss, FB-066) and c3edfe1a2 (a check that
   `cli.r6_studio_lab_plant_detect_rank` uses development songs and a seed outside the registered rule; no action).
@@ -614,7 +614,7 @@ Handed but with no current row (re-hand at the next amendment window): FB-019, F
 ## 11. Findings of 2026-12-09 night (research lead)
 
 Sources, all committed on research/paper under `docs/lab/research-review-audit/`: t4-refusal-code-check.md (f7dbb4411),
-design-gap-routes.md (d00a009aa, aligned in f7dbb4411), option3-400-redteam.md (315f27e97) and its dispositions in
+design-gap-routes.md (d00a009aa, aligned in f7dbb4411), option3-400-redteam.md (git history, 315f27e97) and its dispositions in
 option3-400-proposal.md (a75175bcc), rc1-supplement-spend-plan.md (943095e2f), rc1-disclosure-register.md
 (12cb97f8d), r14-brief-authoring.md and r14-example-validation.md (ff1444ba3), rc1-fill-fixes.md (80cbdef5a),
 discordance-yield.md (4af3bc467), study400-funding-triggers.md (aa9786350) and its amendment 001 (35c4038c3).
