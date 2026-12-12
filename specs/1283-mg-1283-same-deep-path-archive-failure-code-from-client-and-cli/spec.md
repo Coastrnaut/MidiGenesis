@@ -86,4 +86,5 @@ export once through the client and once directly, at the same path depth; compar
 
 - "Client" is the studio client of MG-752 (scripts/experiments/studio.py driving `midigenesis_ws studio`), which passes
   the program's envelope through; equal codes from the program therefore give equal codes from the client.
-- The parity check runs on Windows, where the limit exists; on other platforms the test reports a skip with a reason.
+- The refusal parity runs on Windows, where the limit exists; on other platforms the test asserts that both sides export
+  successfully at the same depth (Clarifications).
