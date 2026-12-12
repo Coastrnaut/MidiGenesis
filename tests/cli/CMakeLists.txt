@@ -192,7 +192,7 @@ add_test(NAME cli.catalog_describe_unknown COMMAND midigenesis catalog no_such_s
 set_tests_properties(cli.catalog_describe_unknown PROPERTIES WILL_FAIL TRUE)
 add_test(NAME cli.catalog_seed_sensitive COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>  # MG-1262
     -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/catalog_seed_sensitive.cmake")
-set_tests_properties(cli.catalog_seed_sensitive PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "catalog seed_sensitive: ok")
+set_tests_properties(cli.catalog_seed_sensitive PROPERTIES TIMEOUT 300)  # the script fails with FATAL_ERROR on any mismatch
 foreach(_mg_pair IN ITEMS "lead=contour_arch" "bass=bass_octave" "drums=drums_four_on_floor" "pad=pad_voice_led" "arpeggio=arp_up" "chords=hp_circle_of_fifths" "strings=ii_string_divisi" "piano=ii_piano_hands" "guitar=ii_guitar_voicing" "piano=cpx_florid")
     string(REPLACE "=" ";" _mg_parts "${_mg_pair}")
     list(GET _mg_parts 0 _mg_role)
