@@ -1,9 +1,11 @@
 # governance.r8_ledger_backlog (CR-19, living backlog, steer.md section 4): `mg_ledger backlog` lists only open
 # features with predecessors, open predecessors, group and start labels and no "round" wording of its own; `mg_ledger
 # allocate` gives the next free id as a dry run by default (nothing written), prints the plan entry it would write,
-# refuses bad arguments with nothing written, and with --apply appends the plan entry, the pending record (note kept)
-# and the append manifest so that the copy still validates. Every case runs on COPIES under SCRATCH (ledger, plan,
-# manifest); the repository ledger, plan and manifest are never written (SHA-256 before and after).
+# refuses bad arguments with nothing written, and with --apply appends the plan entry and the pending record (note
+# kept) and raises the backlog block's count so that the copy still validates. MG-3434 (one consolidated backlog):
+# allocate writes no round manifest (the Round 4, 5, 6 and 8 manifests keep their SHA-256), changes no round block,
+# refuses --manifest (exit 2) and refuses a malformed backlog block with nothing written. Every case runs on COPIES
+# under SCRATCH (ledger, plan); the repository ledger, plan and manifests are never written (SHA-256 before and after).
 #   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir>
 # Lead correction (batch-gate records of 2026-12-11): MG-1000/1001 are now recorded pass in the live ledger, so the copy
 # reopens them (reopen_on_copy, state pending on the copy only) before the planted writes; every assertion is unchanged.
@@ -15,6 +17,18 @@ set(_live_plan "${LEDGER_PLAN_FILE}")
 set(_live_man "${LEDGER_PLAN_DIR}/ledger-append.json")
 file(SHA256 "${_live_plan}" _plan_before)
 file(SHA256 "${_live_man}" _man_before)
+# MG-3434: every round manifest, hashed before and after the allocations
+set(_round_mans "${REPO}/docs/lab/engineering/rounds/round4/ledger-append.json"
+    "${REPO}/docs/lab/engineering/rounds/round5/ledger-append.json"
+    "${REPO}/docs/lab/engineering/rounds/round6/ledger-append.json" "${_live_man}")
+set(_mans_before "")
+foreach(_rm IN LISTS _round_mans)
+    _lg_check("round manifest present: ${_rm}" "EXISTS \"${_rm}\"")
+    if(EXISTS "${_rm}")
+        file(SHA256 "${_rm}" _h)
+        string(APPEND _mans_before "${_h};")
+    endif()
+endforeach()
 
 # ---------------------------------------------------------------- backlog
 set(L "${SCRATCH}/ledger.json")
@@ -143,13 +157,24 @@ _lg_has("default target is the backlog plan" "would be appended to docs/lab/engi
 _lg_lacks("dry run output has no round wording" "round")
 _lg_run("${L}" ${PE} -- allocate --apply --name X --slug x --deps none --scope s --acceptance a)
 _lg_check("--apply without --note exit 2" "rc EQUAL 2")
-_lg_run("${L}" ${PE} -- allocate --apply --name X --slug x --deps MG-9999 --scope s --acceptance a --note n
-    --manifest "${M}")
+_lg_run("${L}" ${PE} -- allocate --apply --name X --slug x --deps MG-9999 --scope s --acceptance a --note n)
 _lg_check("unknown predecessor exit 1" "rc EQUAL 1")
 _lg_has("unknown predecessor refused" "REFUSED --deps: MG-9999 is not in the ledger")
-_lg_run("${L}" ${PE} -- allocate --apply --name X --slug Bad_Slug --deps none --scope s --acceptance a --note n
-    --manifest "${M}")
+_lg_run("${L}" ${PE} -- allocate --apply --name X --slug Bad_Slug --deps none --scope s --acceptance a --note n)
 _lg_has("bad slug refused" "REFUSED --slug must be lower-case")
+_lg_run("${L}" ${PE} -- allocate --apply --name X --slug x --deps none --scope s --acceptance a --note n
+    --manifest "${M}")
+_lg_check("--manifest is a usage error (MG-3434)" "rc EQUAL 2")
+# a malformed backlog block refuses the allocation with nothing written
+set(LB "${SCRATCH}/ledger-badblock.json")
+string(JSON JB SET "${J}" backlog count "\"many\"")
+file(WRITE "${LB}" "${JB}")
+file(SHA256 "${LB}" _lb0)
+_lg_run("${LB}" ${PE} -- allocate --apply --name X --slug x --deps none --scope s --acceptance a --note n)
+_lg_check("malformed backlog block exit 1" "rc EQUAL 1")
+_lg_has("malformed backlog block refused" "REFUSED the ledger's backlog block is malformed")
+file(SHA256 "${LB}" _lb1)
+_lg_check("malformed backlog block: ledger unchanged" "\"${_lb1}\" STREQUAL \"${_lb0}\"")
 file(SHA256 "${L}" _l1)
 file(SHA256 "${P}" _p1)
 file(SHA256 "${M}" _m1)
@@ -157,7 +182,7 @@ _lg_check("dry runs and refusals write nothing"
     "\"${_l1}${_p1}${_m1}\" STREQUAL \"${_l0}${_p0}${_m0}\"")
 
 _lg_run("${L}" ${PE} -- allocate --apply --name "Planted backlog entry" --slug planted-entry --deps "MG-1000"
-    --scope "Planted scope" --acceptance "planted acceptance" --note "planted allocation note" --manifest "${M}")
+    --scope "Planted scope" --acceptance "planted acceptance" --note "planted allocation note")
 _lg_check("apply exit 0" "rc EQUAL 0")
 _lg_has("apply reports the id" "allocated ${NEXT} (${nextLower}-planted-entry)")
 _lg_lacks("apply output has no round wording" "round")
@@ -176,13 +201,16 @@ if(NOT IN EQUAL -1)
     string(REGEX MATCH "/${nextNum}-${nextLower}-planted-entry$" _spm "${sp}")
     _lg_check("record spec path names the id and slug" "NOT \"${_spm}\" STREQUAL \"\"")
 endif()
-string(JSON c0 GET "${J}" round8 new_count)
-string(JSON c1 GET "${J2}" round8 new_count)
+string(JSON c0 GET "${J}" backlog count)
+string(JSON c1 GET "${J2}" backlog count)
 math(EXPR c0p "${c0} + 1")
-_lg_check("declared count + 1" "c1 EQUAL c0p")
-file(READ "${M}" MJ)
-string(JSON mc GET "${MJ}" new_count)
-_lg_check("manifest count matches" "mc EQUAL c1")
+_lg_check("backlog count + 1" "c1 EQUAL c0p")
+_lg_has("apply reports the backlog count" "backlog count ${c1}")
+string(JSON r0 GET "${J}" round8)
+string(JSON r1 GET "${J2}" round8)
+_lg_check("round block unchanged" "\"${r0}\" STREQUAL \"${r1}\"")
+file(SHA256 "${M}" _m2)
+_lg_check("manifest copy unchanged by allocate" "\"${_m2}\" STREQUAL \"${_m0}\"")
 file(READ "${P}" PT)
 string(FIND "${PT}" "#### ${NEXT} — Planted backlog entry" _pp)
 _lg_check("plan entry appended" "NOT _pp EQUAL -1")
@@ -196,4 +224,12 @@ file(SHA256 "${_live_plan}" _plan_after)
 file(SHA256 "${_live_man}" _man_after)
 _lg_check("repository plan and manifest untouched"
     "\"${_plan_after}${_man_after}\" STREQUAL \"${_plan_before}${_man_before}\"")
+set(_mans_after "")
+foreach(_rm IN LISTS _round_mans)
+    if(EXISTS "${_rm}")
+        file(SHA256 "${_rm}" _h)
+        string(APPEND _mans_after "${_h};")
+    endif()
+endforeach()
+_lg_check("round manifests 4, 5, 6 and 8 unchanged by allocate (MG-3434)" "\"${_mans_after}\" STREQUAL \"${_mans_before}\"")
 _lg_finish()
