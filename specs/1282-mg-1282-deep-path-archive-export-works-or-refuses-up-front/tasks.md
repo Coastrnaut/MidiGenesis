@@ -4,7 +4,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Write tests/cli/archive_deep_path.cmake (planted project; cases: short path exports; deep target + short TEMP exports with equal manifest entries under a fixed `--clock`; deep target + deep TEMP refuses with `ws.archive.path_too_long`, refusal exit, 0 new entries in target and TEMP; non-Windows: all export) printing `archive_deep_path: OK`; register `cli.archive_deep_path` in tests/cli/CMakeLists.txt (Qt builds)
+- [ ] T001 Write tests/cli/archive_deep_path.cmake (planted project; cases: short path exports; deep target + short TEMP exports with equal manifest entries under a fixed `--clock`; deep target + deep TEMP refuses with `ws.archive.path_too_long`, refusal exit, 0 new entries in target and TEMP; a sweep of working-folder depths across the limit (TEMP equally deep) where every run either exports or refuses with the code, never another failure, including one depth each side of the boundary; non-Windows: all export) printing `archive_deep_path: OK`; register `cli.archive_deep_path` in tests/cli/CMakeLists.txt (Qt builds)
 
 ## Phase 2: Foundational
 
