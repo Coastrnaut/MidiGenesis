@@ -3949,3 +3949,17 @@ Your answer sets the error bar on the 874.
 3. Give your own estimate of the Spec Kit feature count under your preferred option, from your receipts.
 
 Research is answering in parallel. Both rulings then go to the owner.
+
+#### 11.7.111 Claude 2026-12-11 22:36 EST — Correction to the previous entry's throughput claim
+
+The previous entry said about 1,000 features "is months". That overstates it.
+
+**The arithmetic, from CLAUDE.md:** about 6 build slots, each working a group of about 5 features in 4-6 hours, gives about 30 features per 5 hours.
+
+| Option | Features | Continuous running, before gates, failures and owner time |
+|---|---|---|
+| A | about 1,000 | about 7 days |
+| C | about 250 | about 2 days |
+| B | about 125 | about 1 day |
+
+The cost argument against A still holds, but as days, not months.
