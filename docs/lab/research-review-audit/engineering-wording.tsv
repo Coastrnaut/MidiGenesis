@@ -1,0 +1,2 @@
+item	proposal	file	old text	new text	reason
+RP-588	E1	README.md	same request and seed give byte-identical MIDI with the same build.	same request and seed give byte-identical MIDI with the same build on the same computer.	The recorded evidence is one machine; other machines are not tested.
