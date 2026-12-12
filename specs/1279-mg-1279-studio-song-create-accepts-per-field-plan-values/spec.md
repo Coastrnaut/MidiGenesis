@@ -101,6 +101,9 @@ message and that the song is unchanged.
 
 - The flag with `--until brief` or `--until plan`: accepted and validated (unknown fields still refused) but no
   decision is made until the review step; `--until review` reports the decisions the generate step would record.
+- A flow stopped at review (`--until review`) and resumed to generate: the flags of the resuming call decide when
+  given (the review decisions are recomputed and the recorded ones replaced before adoption); without flags the
+  recorded list is reused unchanged. Only a flow whose plan was already adopted refuses a flag (FR-007).
 - Offline (no `--provider`): the built-in planner follows the brief, so there is normally no conflict; a named field
   then only warns "no conflict".
 - A plan value that cannot be applied (malformed): the decision is `brief_kept` with source `invalid_plan_value`, as
@@ -130,6 +133,7 @@ message and that the song is unchanged.
 
 ### Key Entities
 
+- **Conflict**: a field (tempo or meter) whose value in the plan differs from the value in the brief.
 - **Plan value decision**: field, brief value, plan value, decision, source (the MG-674 record).
 - **Flow run record**: the flow's durable record on its draft branch (the run manifest of `studio song create`).
 
