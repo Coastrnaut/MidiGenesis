@@ -54,3 +54,8 @@ MVP: T003 plus the first W1 sub-wave through its gate; then the remaining W1 sub
   moved under MG-1112.
 - T012-T015 are the lead's batch gate and the hand-back: research must write new register entries under
   tools/repo_check/data/research/register (the old path is gone).
+- W2 review (2026-12-12): MG-1099's list names 138 machine-read engineering rounds files; 121 are still in the tree. 84 are
+  Markdown pages, which docs-count counts as documents wherever they live, so relocating them does not lower the count:
+  they need retirement or a merge into the manual (MG-1100, MG-1125), not a move. The other 37 (SVG, PNG and JSON, mainly
+  round3/ux) are not documents. They are interlinked with the round3 pages and the generated UX inventory, so W2 should be
+  its own feature. round6/results, round6/evidence-release and the other recorded files are not moved.
