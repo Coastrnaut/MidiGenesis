@@ -149,11 +149,44 @@ Output files are those of `xc13_adherence.py`, in its output folder.
 | technical-report.md | it has no Slot G and no blank for this study. Section 9.2a items 14 and 15 stay as they are | add to item 15: "The results are in manuscript Section 6, Slot G, and in `v2/rp031-report-v2.md`." |
 | xc28-owner-disposition-packet.md lines 3-5, list "Where the experiments ended", table "Still owed" | the paid study's result; the XC-13 row | section 4.2; the row is removed when the report is filled |
 
-## 6. Minor descriptive rows
-
-Written last; see the dated note at the top of this section when it is filled.
-
 ## 7. Needs a ruling
 
-1. **The "C lower" case.** No registered text says when the report may call arm C lower. Section 1 uses the 95% interval of the shift.
-   If the lead prefers not to name this case, its results take the "no difference shown" sentence.
+1. **The "C lower" case** (section 1): accepted by the lead, rulings §195.
+2. **SD in T6.** No text says whether the per-brief SD divides by n - 1 (3) or by n (4). The script prints both.
+3. **T3b, what is counted.** A cell holds five songs. "Cells with no notes or flat pitch classes" can mean at one seed or more, or at
+   every seed. The script prints both numbers.
+4. **T3b, which verdicts change.** The ruling says "the key verdict", but the E63 rule scores tonic and mode apart. The script sets both
+   to not met, because both are read from the same key. Only briefs that name C as their tonic can change.
+5. **T2, "compiles".** Step 8 compiles and realises with one command, so there is no separate count. The script counts a plan as
+   compiling when at least one seed gives a song.
+6. **T6, failed samples.** Not stated for this table. The script counts them 0, as T7 does for the same samples.
+7. **Step 10's bootstrap interval of the medians.** The request for this step asks for its parameter files. Fill rule R-5 says the interval
+   is not reported. The script writes the files, does not run them and prints nothing from them.
+
+Not a ruling, but needed from the lead: if a plan gave no song at some seed, the script stops and names it. The lead checks the
+compile log and lists the song in the `--not-realised` file.
+
+## 8. Self-test, worked by hand
+
+`python -I xc13_adherence.py --selftest` uses the real cell map and made-up scores: arms A, C, C2 and the variance block 1 at every seed; arm D
+1 at seeds 1-3 and 0 at seeds 4-5, so 3/5. Arm C's plan for P002 gives a song at 3 of 5 seeds, so that cell fails. Arm B fails in all
+30 cells.
+
+| Comparison | Differences | Rank sum | One-sided p |
+|---|---|---|---|
+| C - A | 17 of +1, 3 of -1, 10 zeros | 20 tied values, rank 10.5 each: W+ = 178.5 | 17 or more of 20 positive: (1 + 20 + 190 + 1140) / 2^20 = 0.001288 |
+| C - B | 27 of +1, 3 zeros | W+ = 378 of 378 | 1 / 2^27 = 7.45e-09 |
+| C - D | 21 of +0.4 (rank 11), 2 of -0.6 (rank 22.5), 6 of +1 (rank 26.5), 1 zero | W+ = 435 - 45 = 390 | patterns with a negative sum of 45 or less: 7547 + 464 + 1 + 132 = 8144; 8144 / 2^29 = 1.517e-05 |
+| C - D per protocol | 21 of +0.4 | W+ = 231 of 231 | 1 / 2^21 = 4.77e-07 |
+| C - A per protocol | 10 zeros | none | not estimable |
+
+- **Patterns for C - D**, with a, b, c the number of negatives of rank 11, 22.5 and 26.5. b = c = 0: a up to 4 gives 1 + 21 + 210 + 1330 + 5985 =
+  7547. b = 1, c = 0: 2 x (1 + 21 + 210) = 464. b = 2: 1. c = 1, b = 0: 6 x (1 + 21) = 132.
+- **Holm (m = 3):** 3 x 7.45e-09 = 2.24e-08; 2 x 1.517e-05 = 3.03e-05; 1 x 0.001288.
+- **Shift C - A:** of the 465 pair means, 153 are 1 and the next 170 are 0.5, so the middle one (233rd) is 0.5.
+- **Small sample:** 0, 1/3, 1/3, -1/3, 2/3, 1. The zero is dropped, ranks are 2, 2, 2, 4, 5 and W+ = 13. Four of 32 patterns reach 13: p = 0.125.
+- **Refusals:** two songs missing without confirmation, a changed file, a missing file, and a missing file also taken off the hash
+  list. Each time the script stopped, printed no score and wrote nothing.
+
+Result on 2026-12-12 at 15:13 EST, with the frozen `midigenesis_ws.exe` (sha256 5d935f57...): pass. The program, the hand values and the script's own
+values agree.
