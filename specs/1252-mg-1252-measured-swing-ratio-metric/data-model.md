@@ -16,4 +16,4 @@ Composition: tracks and notes (start, duration, pitch), chord map (start, durati
 
 ## Planted fixture
 
-Lead track: 4 bars of straight eighths (240-tick IOI), swung with generators::swingNotes(notes, timeMap, 0.66) -> off-beats at 317; compositionToSmf -> writeSmf -> readSmf -> smfToComposition; measured 317/163 = 1.9448, |x - 2| < 0.1. Straight song with metadata analysis.swing = 0.66 -> exactly 1.0. Swung song with analysis.swing = 0.5 -> still ~1.945. Three eighth pairs only -> unknown.
+Lead track: 4 bars of straight eighths (240-tick IOI), swung with gen::swingNotes (MG-1063 eighth-pair swing)(notes, timeMap, 0.66) -> off-beats at 317; compositionToSmf -> writeSmf -> readSmf -> smfToComposition; measured 317/163 = 1.9448, |x - 2| < 0.1. Straight song with metadata analysis.swing = 0.66 -> exactly 1.0. Swung song with analysis.swing = 0.5 -> still ~1.945. Three eighth pairs only -> unknown.
