@@ -27,7 +27,8 @@ midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [
 midigenesis mgl inspect PLAN [--base FILE.mgproj]
 midigenesis mgl revision PLAN PROJECT.mgproj
 midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)
-midigenesis mgl decompile FILE.mid|FILE.mgproj [--out FILE] [--json]
+midigenesis mgl decompile FILE.mid|FILE.mgproj [--notes] [--out FILE] [--json]
+midigenesis mgl import FILE.abc|FILE.json [--format abc|json] [--out PLAN] [--project FILE.mgproj]
 midigenesis mgl schema|examples|coverage [--out FILE]
 midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
 midigenesis mgl registers PLAN [--seeds N[,N[,N]]] [--json] [--out FILE]
@@ -48,6 +49,11 @@ section, bar sums and bar-line crossings, theme strong beats against the plan's 
 channel budget. Each finding prints its rule id, severity, line and a fix hint; `--json` prints the structured report.
 Lint errors exit 5, warnings alone exit 0, and lint never changes the plan. Rules and severities:
 `specs/619-mg-619-mgl-plan-lint/contracts/lint.md`.
+
+`import` (MG-1600) turns an ABC tune or a JSON note list (`mg.theory.notes/1`) into a plan of exact notes, checks and
+compiles it like any other plan and writes the plan (`--out`, else standard output) and the song (`--project`). A value
+MGL refuses is refused with the MGL code and the place in the input, and nothing is written. The ABC notation it reads,
+leaves out (counted in a note) and refuses: `specs/1600-mg-1600-song-import-musician-create-cap-0220/contracts/import.md`.
 
 `registers` (MG-638) plans registers for the whole mix: it suggests a REGISTER band per pitched engine track (bass
 low, harmony in the middle, melody above, a high layer above the melody; one sustained harmony part per band among

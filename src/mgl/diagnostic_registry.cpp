@@ -29,6 +29,7 @@ constexpr const char* kBase = "needs a base composition (locks or another time m
 constexpr const char* kTx = "needs a workspace project to apply the transaction against; the census only loads transaction JSON";
 constexpr const char* kMidi = "needs a crafted MIDI file with that content; the census decompiles only malformed bytes";
 constexpr const char* kValue = "internal value-parse result; every caller wraps it in a stage code (bad_beat, bad_duration, bad_pitch, schema.*)";
+constexpr const char* kImport = "raised while reading ABC text or a JSON note list (MG-1600), which the census does not seed; note_import_check covers it";
 constexpr const char* kSchemaAuthor = "raised only for a malformed schema; the published MGL JSON Schema has none";
 
 // clang-format off
@@ -109,6 +110,9 @@ const Row kRows[] = {
     {"mgl.harm.too_long", 'e', 'a', "", ""},
     {"mgl.harm.transpose_range", 'e', 'n', "transposition {n} is outside -24..24 semitones", "raised by the harmony transpose API, not by plan input"},
     {"mgl.harm.unknown_roman", 'e', 'a', "", ""},
+    {"mgl.import.abc", 'e', 'a', "line {n}, column {n}: {why}", kImport},
+    {"mgl.import.left_out", 'n', 'n', "{n} {what} left out, first in line {n}", kImport},
+    {"mgl.import.notes", 'e', 'a', "{path}: {why}", kImport},
     {"mgl.jsonschema.additional", 'e', 'n', "", ""},
     {"mgl.jsonschema.const", 'e', 'n', "", ""},
     {"mgl.jsonschema.enum", 'e', 'n', "", ""},
@@ -279,7 +283,7 @@ std::string stageOf(const std::string& code) {
         {"lint.", "lint"}, {"mgl.lex.", "lex"}, {"mgl.parse.", "parse"}, {"mgl.schema.", "schema"},
         {"mgl.jsonschema.", "jsonschema"}, {"mgl.sem.", "semantic"}, {"mgl.time.", "time"}, {"mgl.motif.", "motif"},
         {"mgl.harm.", "harmony"}, {"mgl.arr.", "arrangement"}, {"mgl.compile.", "compile"}, {"mgl.patch.", "patch"},
-        {"mgl.fmt.", "format"}, {"mgl.migrate.", "migrate"}, {"mgl.decompile.", "decompile"}, {"mgl.tx.", "transaction"},
+        {"mgl.fmt.", "format"}, {"mgl.migrate.", "migrate"}, {"mgl.decompile.", "decompile"}, {"mgl.import.", "import"}, {"mgl.tx.", "transaction"},
     };
     for (const auto& [p, s] : prefixes)
         if (startsWith(code, p)) return s;
@@ -302,7 +306,7 @@ std::string hintWord(char c) { return c == 'a' ? "always" : c == 'n' ? "never" :
 
 const std::vector<std::string>& diagnosticStages() {
     static const std::vector<std::string> s = {"lex", "parse", "schema", "jsonschema", "semantic", "time", "motif", "harmony", "arrangement",
-                                               "lint", "compile", "patch", "format", "migrate", "decompile", "transaction", "value", "limit"};
+                                               "lint", "compile", "patch", "format", "migrate", "decompile", "import", "transaction", "value", "limit"};
     return s;
 }
 

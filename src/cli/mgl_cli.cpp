@@ -35,6 +35,7 @@
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/lint.h"
+#include "midigenesis/mgl/note_import.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/preview.h"
 #include "midigenesis/mgl/register_plan.h"
@@ -60,7 +61,8 @@ int usage(const std::string& why = {}) {
                  "  midigenesis mgl inspect PLAN [--base FILE.mgproj]\n"
                  "  midigenesis mgl revision PLAN PROJECT.mgproj\n"
                  "  midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)\n"
-                 "  midigenesis mgl decompile FILE.mid|FILE.mgproj [--out FILE] [--json]\n"
+                 "  midigenesis mgl decompile FILE.mid|FILE.mgproj [--notes] [--out FILE] [--json]\n"
+                 "  midigenesis mgl import FILE.abc|FILE.json [--format abc|json] [--out PLAN] [--project FILE.mgproj]\n"
                  "  midigenesis mgl schema [--out FILE]\n"
                  "  midigenesis mgl examples [--out FILE]\n"
                  "  midigenesis mgl coverage [--out FILE]\n"
@@ -540,6 +542,32 @@ int cmdDecompile(const Args& a) {
     if (!text) return ec;
     if (a.has("out")) return writeText(a.get("out"), *text);
     std::cout << *text;
+    return 0;
+}
+
+// MG-1600: an ABC tune or a JSON note list as a checked MGL plan and, with --project, the compiled song. A refused import
+// writes nothing: both outputs are produced before the first file is written.
+int cmdImport(const Args& a) {
+    if (a.positional.size() != 1) return usage("import takes exactly one FILE.abc or FILE.json");
+    const std::string& in = a.positional[0];
+    const std::string format = a.has("format") ? a.get("format") : endsWith(in, ".abc") ? "abc" : endsWith(in, ".json") ? "json" : "";
+    if (format != "abc" && format != "json") return usage("import needs a .abc or .json file, or --format abc|json");
+    int ec = 0;
+    auto text = readInput(in, ec);
+    if (!text) return ec;
+    const auto r = mgl::importSong(*text, format == "abc" ? mgl::ImportFormat::Abc : mgl::ImportFormat::NoteList);
+    printDiagnostics(in, r.diagnostics);
+    if (!r.ok()) return code(mgl::cliExitCode(r.diagnostics));
+    auto plan = planText(*r.plan, endsWith(a.get("out"), ".json"), in, ec);
+    if (!plan) return ec;
+    if (a.has("project")) {
+        if (auto st = saveProject(a.get("project"), *r.song, mgl::formatText(*r.plan).text.value_or(std::string())); !st) {
+            std::cerr << "error: cannot write '" << a.get("project") << "': " << st.error().message << "\n";
+            return code(CliExit::Io);
+        }
+    }
+    if (a.has("out")) return writeText(a.get("out"), *plan);
+    std::cout << *plan;
     return 0;
 }
 

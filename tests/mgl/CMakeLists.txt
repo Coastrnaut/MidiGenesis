@@ -108,6 +108,14 @@ mg_mgl_cli(fuzz_bad_iterations 2 "mgl|fuzz|--iterations|lots|${MG_MGL_FX}/corpus
 mg_mgl_cli(fuzz_missing_input 3 "mgl|fuzz|${MG_MGL_OUT}/no-such-plan.mgl")
 add_test(NAME cli.mgl_patch_flow COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DPLAN=${MG_MGL_FX}/compile/reference.mgl"
          "-DDIR=${MG_MGL_OUT}/patch_flow" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_patch_flow.cmake")
+# MG-1600: ABC tunes and JSON note lists import through the MGL loader and compiler; refused values keep the MGL code.
+add_test(NAME cli.mgl_import COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${MG_MGL_OUT}/import"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_import.cmake")
+mg_test_program(mg_core_tests note_import_check core_standalone/note_import_check.cpp)
+target_link_libraries(note_import_check PRIVATE mg_core)
+mg_apply_flags(note_import_check)
+add_test(NAME backlog.cap_0220.ac01_abc_json_import_via_mgl COMMAND mg_core_tests note_import_check)
+set_tests_properties(backlog.cap_0220.ac01_abc_json_import_via_mgl PROPERTIES PASS_REGULAR_EXPRESSION "note_import_check: OK")
 # C++ bundle oracle since MG-861 (R6-286).
 add_test(NAME oracle.cli_bundle COMMAND mg_oracle_bundle "${MG_CLI_OUT}/Composition_cli")
 set_tests_properties(oracle.cli_bundle PROPERTIES FIXTURES_REQUIRED cli_bundle)
