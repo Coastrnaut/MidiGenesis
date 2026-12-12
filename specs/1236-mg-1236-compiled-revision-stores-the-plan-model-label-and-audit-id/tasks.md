@@ -39,4 +39,4 @@ MVP: T002..T005 plus T008/T009 (core). CLI surface T007 next.
 
 ## Phase 6: Convergence
 
-- [ ] T012 Show `plan_model` and `plan_audit_id` on the rows of `studio history list` when the version has a plan origin (omitted otherwise), and cover it in a studio test, per FR-006 (partial)
+- [X] T012 Show `plan_model` and `plan_audit_id` on the rows of `studio history list` when the version has a plan origin (omitted otherwise), and cover it in a studio test, per FR-006 (partial)

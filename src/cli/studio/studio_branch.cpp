@@ -319,7 +319,15 @@ Result<Json> cmdHistoryList(Invocation& inv) {
     auto h = inv.service.history(inv.branch(), static_cast<std::size_t>(*limit));
     if (!h.ok()) return Result<Json>(h.error());
     Json arr = Json::array();
-    for (const auto& r : h.value()) arr.push(revisionToJson(r.record, r.token));
+    for (const auto& r : h.value()) {
+        Json row = revisionToJson(r.record, r.token);
+        // MG-1236 (FR-006): a compiled version whose plan a provider wrote names that model and audit row.
+        if (auto meta = inv.service.revisionMetadata(r.record.id.str()); meta.ok() && meta->planOrigin) {
+            row["plan_model"] = meta->planOrigin->model;
+            row["plan_audit_id"] = Json(meta->planOrigin->auditId);
+        }
+        arr.push(row);
+    }
     Json out = Json::object();
     out["branch"] = inv.branch();
     out["revisions"] = arr;
