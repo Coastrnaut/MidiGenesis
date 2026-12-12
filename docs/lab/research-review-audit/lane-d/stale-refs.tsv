@@ -1,0 +1,470 @@
+# RP-288 stale references in research .md files (docs/lab outside engineering; holdout paths skipped), base 130dbf97c against origin/main 6ffe60140, 2026-12-12 EST. Rows: one per reference for living fixed and living noted; one per file and reason for false positives; one per file and kind for records kept (line column holds the count). Method in README.md
+file	line	kind	token	class	action_or_reason
+docs/lab/pipeline-map.md	7	path	src/orchestration/role_tools.cpp	living noted	dated note 2026-12-12 names the current path
+docs/lab/pipeline-map.md	7	path	docs/round4/role-toolsets.md	living noted	dated note 2026-12-12 names the current path
+docs/lab/reference/architecture/boundaries.md	58	path	src/cli/studio_	living fixed	line now names the current path
+docs/lab/reference/architecture/portability.md	26	path	src/cli/studio_core_host_main.cpp	living fixed	line now names the current path
+docs/lab/reference/guides/developer-architecture.md	139	path	src/cli/studio_core_host_main.cpp	living fixed	line now names the current path
+docs/lab/reference/guides/engines.md	13	path	docs/catalog/strategies.md	living fixed	line now names the current path
+docs/lab/reference/mcp/end-to-end.md	9	path	tests/scripts/mcp_end_to_end.py	living fixed	line now names the current path
+docs/lab/reference/mcp/protocol.md	41	path	docs/lab/engineering/research/sources.json	living fixed	line now names the current path
+docs/lab/reference/mcp/protocol.md	182	path	docs/catalog/strategies.md	living fixed	line now names the current path
+docs/lab/reference/mcp/protocol.md	450	path	tests/scripts/mcp_adversarial_fixture.py	living fixed	line now names the current path
+docs/lab/README.md	3 lines	path	-	false positive	gitignored by design
+docs/lab/agents/README.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/agents/project-manager.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/ai-songwriting-agenda.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/claude-code-arm/cli-backend-amendment-v3.md	1 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/claude-code-arm/offline-O1-O2.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/claude-code-arm/offline-O3-O4.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/eng-support/bug-audit/BRIEF.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/eng-support/bug-audit/area-1-first-run.md	5 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/eng-support/bug-audit/area-4-mgl.md	3 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/eng-support/bug-audit/area-6-cli-mcp.md	6 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/eng-support/bug-audit/area-8-docs.md	3 lines	path	-	false positive	gitignored by design
+docs/lab/eng-support/bug-audit/area-8-docs.md	1 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/eng-support/bug-audit/verification.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/eng-support/bug-audit/verification.md	2 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/eng-support/gate-time-profile.md	113 lines	path	-	false positive	gitignored by design
+docs/lab/eng-support/golden-churn.md	3 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/eng-support/golden-churn.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/eng-support/opportunities-c.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/eng-support/opportunities.md	2 lines	path	-	false positive	gitignored by design
+docs/lab/eng-support/r5-traceability.md	2 lines	path	-	false positive	relative path that resolves
+docs/lab/eng-support/redteam-verification.md	3 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/eng-support/source-register-validator-spec.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/engineering-plan.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/idea-inventory/manifests/brief-rr.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/idea-inventory/manifests/brief-w3.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/idea-inventory/manifests/brief-w4.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	38 lines	path	-	false positive	gitignored by design
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	2 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/idea-inventory/merged/audit-calib/packet.md	5 lines	path	-	false positive	gitignored by design
+docs/lab/idea-inventory/merged/audit-calib/packet.md	4 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/idea-inventory/merged/audit-calib/packet.md	10 lines	path	-	false positive	placeholder or pattern
+docs/lab/idea-inventory/merged/audit-calib/packet.md	4 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/idea-inventory/merged/audit-matched/packet.md	13 lines	path	-	false positive	gitignored by design
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/idea-inventory/merged/missing.md	3 lines	path	-	false positive	gitignored by design
+docs/lab/idea-inventory/merged/missing.md	2 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/idea-inventory/merged/missing.md	2 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/idea-inventory/merged/none-b-review/task3-22507.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/idea-inventory/merged/rp-join-check.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/idea-inventory/owner-packet/decide.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/idea-inventory/owner-packet/decide.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/idea-inventory/parts/rr-s15/missing.md	1 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/idea-inventory/parts/rr-s17/missing.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/idea-inventory/parts/w1-small-folders/missing.md	2 lines	path	-	false positive	gitignored by design
+docs/lab/idea-inventory/parts/w1-small-folders/missing.md	1 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/idea-inventory/parts/w3-s05/missing.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/idea-inventory/parts/w3-s13/missing.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/idea-inventory/rp-analysis-brief.md	9 lines	path	-	false positive	placeholder or pattern
+docs/lab/idea-inventory/rp-findings-design.md	3 lines	path	-	false positive	placeholder or pattern
+docs/lab/idea-inventory/rp-findings-design.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/idea-inventory/rp-split-brief.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/macos.md	1 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/macos.md	2 lines	path	-	false positive	placeholder or pattern
+docs/lab/macos.md	6 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/owner/owner-validation.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/paper/README.md	5 lines	path	-	false positive	gitignored by design
+docs/lab/paper/README.md	2 lines	path	-	false positive	relative path that resolves
+docs/lab/paper/SOURCES.md	812 lines	path	-	false positive	gitignored by design
+docs/lab/paper/SOURCES.md	3 lines	path	-	false positive	relative path that resolves
+docs/lab/paper/adversarial-review.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/paper/archive/reread-audit/fixes-C11.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/paper/archive/review-wave1/BRIEF-reviewer.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/paper/archive/review-wave2/BRIEF-fact-audit.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/paper/archive/review-wave2/BRIEF-referee.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/paper/archive/review-wave2/rse.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/paper/assertionoutline.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/paper/assertionoutline.md	1 lines	path	-	false positive	relative path that resolves
+docs/lab/paper/candidate-studies.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/paper/counterarguments.md	1 lines	path	-	false positive	relative path that resolves
+docs/lab/paper/deviations.md	2 lines	path	-	false positive	gitignored by design
+docs/lab/paper/evidence/literature/WORKER-BRIEF.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/paper/evidence/literature/WORKER-BRIEF.md	2 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/paper/exp/x8-plan.md	3 lines	path	-	false positive	gitignored by design
+docs/lab/paper/experiments.md	2 lines	path	-	false positive	gitignored by design
+docs/lab/paper/redteam-register.md	1 lines	path	-	false positive	relative path that resolves
+docs/lab/paper/reviews.md	3 lines	path	-	false positive	gitignored by design
+docs/lab/paper/reviews.md	1 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/paper/reviews.md	5 lines	path	-	false positive	placeholder or pattern
+docs/lab/paper/reviews.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/paper/reviews.md	4 lines	path	-	false positive	relative path that resolves
+docs/lab/paper/technical-report.md	3 lines	path	-	false positive	gitignored by design
+docs/lab/paper/technical-report.md	3 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/paper/technical-report.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/paper/v2/deviation-log.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/paper/v2/equivalence-checklist.md	2 lines	path	-	false positive	placeholder or pattern
+docs/lab/paper/v2/rc1-related-work-draft.md	2 lines	path	-	false positive	placeholder or pattern
+docs/lab/paper/v2/reproduction-rules.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/pipeline-map.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/process/cleanup-2026-12/docs-inventory.md	13 lines	path	-	false positive	gitignored by design
+docs/lab/process/cleanup-2026-12/docs-inventory.md	1 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/process/cleanup-2026-12/docs-inventory.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/process/cleanup-2026-12/docs-inventory.md	32 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/process/cleanup-2026-12/path-map.md	3 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/process/cleanup-2026-12/scripts-inventory.md	4 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/process/speckit.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/process/speckit.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/reference/cli/parity-report.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/reference/guides/ai-composer.md	3 lines	path	-	false positive	gitignored by design
+docs/lab/reference/guides/api-mcp-setup.md	1 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/reference/guides/campaigns.md	2 lines	path	-	false positive	gitignored by design
+docs/lab/reference/guides/daw-compatibility.md	4 lines	path	-	false positive	gitignored by design
+docs/lab/reference/guides/generator-browser.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/reference/guides/provider-operations.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/reference/guides/regression-library.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/reference/guides/song-and-album.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/reference/guides/visual-bridge.md	3 lines	path	-	false positive	gitignored by design
+docs/lab/reference/mcp/end-to-end.md	3 lines	path	-	false positive	gitignored by design
+docs/lab/reference/mcp/end-to-end.md	1 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/reference/mcp/host-configuration.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/reference/mcp/host-configuration.md	1 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/reference/mcp/protocol.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/reference/mcp/protocol.md	13 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/reference/production/daw-import-checklist.md	3 lines	path	-	false positive	gitignored by design
+docs/lab/reference/root/CONTRIBUTING.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/after-t6/rp194-document-cut.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/agents-1210/a9-paper-merge-map.md	2 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/agents-1210b/b1-merge-map-outside-paper.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/agents-1210b/b1-merge-map-outside-paper.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/agents-1210b/b11-newcombe-method10-check.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/agents-1210b/b115-tr-line-review.md	2 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/agents-1210b/b120-v6-methods-citations.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/agents-1210b/b124-ms-references-audit.md	2 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/agents-1210b/b127-references-fixes-log.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/agents-1210b/b128-fulltext-checks.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/agents-1210b/b139-tr-review.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/research-review-audit/agents-1210b/b147-specify-inputs.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/research-review-audit/agents-1210b/b147-specify-inputs.md	3 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/agents-1210b/b152-bind-log.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/research-review-audit/agents-1210b/b152-bind-log.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/agents-1210b/b16-research-ledger-speckit-design.md	3 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/agents-1210b/b16-research-ledger-speckit-design.md	2 lines	path	-	false positive	placeholder or pattern
+docs/lab/research-review-audit/agents-1210b/b16-research-ledger-speckit-design.md	8 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/agents-1210b/b17-scorespeak-csymr-c05.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/agents-1210b/b18-method10-callers.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/research-review-audit/agents-1210b/b24-13r3-review-crib.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/agents-1210b/b24-13r3-review-crib.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/agents-1210b/b42-owner-decision-packet.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/agents-1210b/b42-owner-decision-packet.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/agents-1210b/b43-bs1770-primary-check.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/agents-1210b/b55-xc04-dry-merge.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/agents-1210b/b64/runbook.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/agents-1210b/b70-r4-research-input.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/agents-1210b/b70-r4-research-input.md	2 lines	path	-	false positive	placeholder or pattern
+docs/lab/research-review-audit/agents-1210b/b70/part-5-7-8-9-11.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/agents-1210b/b70/part-5-7-8-9-11.md	2 lines	path	-	false positive	placeholder or pattern
+docs/lab/research-review-audit/agents-1210b/b76/r19-06-tool-route-inventory.md	4 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/research-review-audit/agents-1210b/b80-t6-checklist.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md	2 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/agents-1210b/b85-r6-research-input.md	1 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/research-review-audit/agents-1210b/b85r6/part-5-6-9.md	1 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/research-review-audit/agents-1210b/b9-fullsong-route-handoff.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/agents-1210b/h1-staging/rt-command-pack.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/continuity-oracle-proposal.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/doc-count-40.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/goldens-second-pass.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/h3-lock-literature.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/lab-consolidation-map.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/lanes/p5-check.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/midi-tooluse-evidence.md	2 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/oracle-independence-criteria.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/paper-package-manifest.md	5 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/paper-readme-draft.md	2 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/r08-full-reads.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/r08-register-integration.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/r8-key-profile-sources.md	2 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/r8-oracle-protocol-review.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/rc1-corpus-entries-ruling-draft.md	8 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/rc1-disclosure-register.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/rev-status-2026-12-09.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/rev-tonight-redteam.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/rev01-archive-reconciliation.md	4 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/rev09-narrowings.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/rev10-fidelity-and-oracles.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/rev10-round8-handoff.md	2 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/rev12-metric-validity.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/rev13-reproduction-plan.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/research-review-audit/rev13-status-2026-12-09.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/rev15-artifact-manifest.md	5 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/rev15-fixture-scan.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/rev15-fixture-scan.md	2 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/rev17-doi-check.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/rev17-leftovers.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/rev17-remaining-checks.md	2 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/rp-189/merge-map.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/research-review-audit/rp-225/README.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/rp-233/README.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/research-review-audit/rp-236/proposed-research-section.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/rp-237/README.md	2 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/rp-237/history-readme-draft.md	2 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/rp208-method10-table3-check.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/rp211-metric-falsification-residue.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/research-review-audit/rp212-qwen-critique-calibration.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/s6-golden-cases.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/sources-md-draft.md	2 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/steer12-new-ideas.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/steer12-reaper-automation.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/steer13/s4-round8-progress.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/steer14/chatgpt-prompt-research-plan.md	2 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/study400-floor-trigger-record.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/research-review-audit/track-c1-record-check.md	6 lines	path	-	false positive	gitignored by design
+docs/lab/research-review-audit/uncounted-direct-ratings.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/research-review.md	2 lines	path	-	false positive	gitignored by design
+docs/lab/research-review.md	1 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/round6/experiments-path-map.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/round6/experiments-r6.md	6 lines	path	-	false positive	gitignored by design
+docs/lab/round6/inventory.md	2 lines	path	-	false positive	gitignored by design
+docs/lab/round6/paper-code-mismatches.md	1 lines	path	-	false positive	gitignored by design
+docs/lab/round6/paper-code-mismatches.md	4 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/round6/prompts.md	108 lines	path	-	false positive	gitignored by design
+docs/lab/round6/prompts.md	1 lines	path	-	false positive	not a path (protocol method or words)
+docs/lab/round6/prompts.md	6 lines	path	-	false positive	placeholder or pattern
+docs/lab/round6/prompts.md	1 lines	path	-	false positive	prefix of an existing path (glob or family)
+docs/lab/round6/round6-plan.md	3 lines	path	-	false positive	relative path that resolves
+docs/lab/round7/plan-v3-review.md	1 lines	path	-	false positive	placeholder or pattern
+docs/lab/agents/readiness/mg-769-readiness.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/agents/steering/2026-12-06.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/claude-code-arm/paired/line-table.md	42 lines	sha	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/claude-code-arm/tcrit/dminor-fsharp.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/claude-code-arm/tcrit/e36-doublecount.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/claude-code-arm/tcrit/e36-doublecount.md	1 lines	sha	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/claude-code-arm/tcrit/truncation.md	1 lines	sha	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/bug-audit/area-1-first-run.md	3 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/bug-audit/area-2-workspace.md	4 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/bug-audit/area-3-midi-render.md	5 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/bug-audit/area-4-mgl.md	5 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/bug-audit/area-5-orchestration.md	9 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/bug-audit/area-6-cli-mcp.md	5 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/bug-audit/area-7-coverage.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/bug-audit/area-8-docs.md	17 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/bug-audit/summary.md	5 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/bug-audit/verification.md	3 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/claims-code-delta.md	12 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/cli-scriptability.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/gate-time-profile.md	6 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/opportunities-a.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/opportunities-b.md	7 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/opportunities-c.md	4 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/opportunities-d.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/opportunities.md	19 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/process-friction.md	7 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/python-check-profile.md	4 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/r5-traceability.md	4 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/redteam-verification.md	10 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/source-register-validator-spec.md	24 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/eng-support/theory-definitions/README.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/history-words/wave-1-record.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/history-words/wave-2-record.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/history-words/wave-3-record.md	3 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/RESUME.md	12 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/manifests/brief-base.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/manifests/brief-resume.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/manifests/brief-rr.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/manifests/brief-w3.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/manifests/brief-w4.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/merged/a-recheck/pending-a/README.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	20 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	7 lines	sha	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/merged/audit-calib-v2/result.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/merged/audit-calib/packet.md	42 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/merged/audit-matched/packet.md	73 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/merged/missing.md	7 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/merged/reconcile-wave017.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/owner-packet/decide.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/owner-packet/rejected.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/packet.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/parts/rr-s01/missing.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/parts/rr-s17/missing.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/parts/rr-s21/missing.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/parts/w1-small-folders/missing.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/parts/w2-paper-prose/missing.md	3 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/research-a-review-brief.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/research-check-brief.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/rp-analysis-brief.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/rp-findings-design.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/idea-inventory/rp-split/pilot/pilot-report.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/macos.md	48 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/macos.md	82 lines	sha	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/owner/owner-validation.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/reread-audit/FIXER-BRIEF.md	5 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/reread-audit/READER-BRIEF.md	4 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave1/BRIEF-answer.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave1/BRIEF-reviewer.md	4 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave1/BRIEF-verifier.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave1/agents.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave1/answers-G1.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave1/answers-G2.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave1/answers-G3.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave1/answers-G4.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave1/answers-G5.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave1/claim-strength.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave1/ethics.md	4 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave1/hci.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave1/mir.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave1/stats.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave1/systems.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave2/BRIEF-answer.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave2/BRIEF-fact-audit.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave2/BRIEF-referee.md	4 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave2/BRIEF-verifier.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave2/answers-H2.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave2/answers-H4.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave2/answers-H5.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave2/cc.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave2/citation-health.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave2/law.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/archive/review-wave2/pl.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/argument-nodes/C02.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/argument-nodes/C10.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/argument-nodes/C16.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/assertionoutline.md	6 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/counterarguments.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/deviations.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/exp/x8-plan.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/findings-backlog.md	4 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/manuscript.md	4 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/protocol.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/technical-report.md	33 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/v2/decision-rules.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/v2/deviation-log.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/v2/equivalence-checklist.md	6 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/v2/rp031-report-v2.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/paper/v2/rp031-report.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/process/cleanup-2026-12/docs-inventory.md	875 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/process/cleanup-2026-12/path-map.md	7 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/process/cleanup-2026-12/scripts-inventory.md	219 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/process/cpp-tooling-renames.md	157 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/process/documentation-modernization.md	8 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/process/rp186-engineering-followup.md	160 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/process/scripts-consolidation-plan.md	10 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/process/stale-script-refs-rp181.md	3 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/reference/architecture/adr/0008-workspace-single-authority.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/reference/catalog/strategies.md	292 lines	sha	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/after-t6/check-deviations-002.md	4 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/after-t6/check-rp213-217-deviations.md	4 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/after-t6/review-rp208-222.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/after-t6/review-rp213-217.md	3 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/after-t6/rp213-deviation-002.md	3 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/after-t6/rp217-deviation-002.md	3 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210/a2-xc04-05-reconciliation.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md	4 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md	18 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210/a9-paper-merge-map.md	11 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b1-merge-map-outside-paper.md	13 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md	3 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b11-newcombe-method10-check.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b118-ms-line-review.md	3 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b119-listening-packet-protocol.md	6 lines	sha	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b123-ms-fixes-log.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b125-listening-protocol-review.md	6 lines	sha	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b139-tr-review.md	3 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b146-alloc-coverage.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b152-bind-log.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b16-research-ledger-speckit-design.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b18-method10-callers.md	5 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b20-offline-entries-integrity.md	3 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b22-post-run-backlog.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b26-method10-text-fixes.md	3 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b27/README.md	4 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b3-literature-tool-use-music.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b32-disclosure-items-35plus.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b37-disclosure-addendum-final.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b63-e31-round8-proposals.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b70-r4-research-input.md	16 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b70/part-3-crosswalk.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md	15 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b76/r19-06-tool-route-inventory.md	12 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b8-disclosure-addendum-merged.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md	5 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b85-r6-research-input.md	6 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b85r6/part-5-6-9.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b85r6/part-7-8.md	5 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/b99-fix-log.md	3 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/h1-staging/dry-run-checklist-v3.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/h1-staging/grammar-v2.md	5 lines	sha	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/h1-staging/grammar-v3.md	5 lines	sha	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/h1-staging/grammar.md	5 lines	sha	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/h1-staging/h1-runbook-v2.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/h1-staging/h1-runbook-v3-note-003.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/h1-staging/h1-runbook-v3.md	8 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/h1-staging/h1-runbook.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/h1-staging/rt-command-pack.md	4 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/h1-staging/rt-rehearsal-grammar.md	5 lines	sha	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/h1-staging/rt-step-4f-wall_ms.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/h1-staging/wall_ms-trace.md	3 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/rp188-recheck.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/agents-1210b/t2-result/t2-analysis.md	4 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/design-gap-routes.md	3 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/doc-cut-decision-packet.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/lab-consolidation-map.md	7 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/lanes/fill-runbook-check.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/lanes/waiting-steps-2-5.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/lit-sweep-integration.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/midi-tooluse-evidence.md	14 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/money-wording-pass.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/oracle-independence-criteria.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/paper-readme-draft.md	4 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/r08-register-integration.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/r14-corpus-procedure.md	2 lines	sha	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/r8-key-profile-sources.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rc1-corpus-entries-ruling-draft.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rc1-disclosure-register.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/register-identity-fixes.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rev-redteam-fix-log-b.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rev-status-2026-12-09.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rev02-source-audit.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rev06-16-internal-paper-plan.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rev09-evidence-separation.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rev09-narrowings.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rev10-fidelity-and-oracles.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rev10-round8-handoff.md	4 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rev12-construct-checks.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rev12-metric-validity.md	3 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rev13-status-2026-12-09.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rev15-artifact-manifest.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rev15-fixture-scan.md	3 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rev16-pipeline-diagram.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rev16-placement-extra.md	4 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rev17-remaining-checks.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/round8-amendments-study400.md	15 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rp-031/fill-record.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rp-223/wave-3-record.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rp-223/waves-1-2-review.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rp-226-scripts-readability.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rp-235/wave-1-record.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rp-237/README.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rp-237/history-readme-draft.md	3 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/rulings-2026-12-10.md	7 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/songwriter-guide-edits.md	3 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/songwriter-guide-review.md	9 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/sources-md-draft.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/steer12-new-idea-proposals.md	13 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/steer12-reaper-automation.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/steer13/s4-round8-progress.md	4 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/steer13/s7-process-governance.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/steer14/chatgpt-prompt-research-plan.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/study400-readiness.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/t4-refusal-code-check.md	4 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/trackA-commands-redteam.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/trackA-commands.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/research-review-audit/uncounted-direct-ratings.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/round6/experiments-path-map.md	114 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/round6/experiments-r6.md	9 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/round6/inventory.md	53 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/round6/paper-code-mismatches.md	25 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/round6/prompts.md	545 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/round6/round6-plan.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/round7/inventory-review.md	2 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/round7/plan-v3-review.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/round7/x38-verification-2026-12-08.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
+docs/lab/round8/inventory-review.md	1 lines	path	-	record kept	dated, frozen, generated or pinned-build record; kept as written
