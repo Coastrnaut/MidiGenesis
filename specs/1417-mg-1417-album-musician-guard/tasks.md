@@ -13,10 +13,10 @@ compiled, not run; test tasks end at "compiles", and T013 is the run in the owne
 
 ## Amendment tasks (2026-12-12, lead decision 17:58)
 
-- [ ] T014 [US1] Replace the figure collection, declared rule and counts in `src/composer/album_metrics.cpp` with a call to `mg::analysis::albumLinks` (bible motifs as `AlbumMotifInput` at the first produced song's ppq, `draws` 1); `undeclared` = its `linkCount`; figures = its first 8 links (steps, songs from places); pairs from the places of every listed link; `pairsComplete` = links listed == link count; `not_applicable` with its reason when it measures nothing
-- [ ] T015 [US1] Change `LinkFigure` to MG-1234 steps and add `pairsComplete` and `source` in `include/midigenesis/composer/album_metrics.h` and `albumLinksToJson()`
-- [ ] T016 [US1] Rework `tests/album/checks/album_links_check.cpp` for MG-1234 figures: shared figure (also at another transposition and tempo), declared motif held out, partial overlap undeclared, no shared figure, repeated notes now a figure, one produced song, planted declared-only failure, more than 8 figures, refusals, deterministic bytes, MG-695 results unchanged; compiles
-- [ ] T017 Build both macOS trees with warnings as errors; read the whole diff of the feature
+- [X] T014 [US1] Replace the figure collection, declared rule and counts in `src/composer/album_metrics.cpp` with a call to `mg::analysis::albumLinks` (bible motifs as `AlbumMotifInput` at the first produced song's ppq, `draws` 1); `undeclared` = its `linkCount`; figures = its first 8 links (steps, songs from places); pairs from the places of every listed link; `pairsComplete` = links listed == link count; `not_applicable` with its reason when it measures nothing
+- [X] T015 [US1] Change `LinkFigure` to MG-1234 steps and add `pairsComplete` and `source` in `include/midigenesis/composer/album_metrics.h` and `albumLinksToJson()`
+- [X] T016 [US1] Rework `tests/album/checks/album_undeclared_links_check.cpp` for MG-1234 figures: shared figure (also at another transposition and tempo), declared motif held out, partial overlap undeclared, no shared figure, repeated notes now a figure, one produced song, planted declared-only failure, more than 8 figures, refusals, deterministic bytes, MG-695 results unchanged; compiles
+- [X] T017 Build both macOS trees with warnings as errors; read the whole diff of the feature
 
 ## Phase 1: Setup
 
@@ -37,8 +37,8 @@ compiled, not run; test tasks end at "compiles", and T013 is the run in the owne
 - [X] T005 [US1] Implement counts in `src/composer/album_metrics.cpp`: `declared` = searchable declared motifs with hits (`findMotif`) in 2 or more songs; `undeclared` = undeclared keys in 2 or more songs; `pairs` from those keys (each unordered pair once, earlier song first, album order); `figures` first 8 by songs descending then intervals ascending (FR-004, FR-005)
 - [X] T006 [US1] Implement status, refusals and `notMeasured` in `src/composer/album_metrics.cpp`: `ws.album.metrics` when `scores.size() != a.tracks.size()`, `ws.album.bible` when a motif does not resolve, `not_applicable` with a reason when fewer than 2 songs have a version (FR-006, FR-010)
 - [X] T007 [US1] Implement `albumLinksToJson()` in `src/composer/album_metrics.cpp` with the contract keys (`status`, `reason`, `figure_notes`, `declared`, `undeclared`, `pairs`, `figures`, `not_measured`, `note`; serialized sorted by the project `Json`)
-- [X] T008 [P] [US1] Write `tests/album/checks/album_links_check.cpp`: constructed albums for quickstart scenarios 1-6 (shared figure at two transpositions, the same figure declared, no shared figure, six repeated notes, one produced song, the planted declared-only measurement that must read 0 and be rejected); an album with more than 8 shared undeclared figures whose `undeclared` count exceeds the 8 listed (SC-005); two calls on the same album give identical JSON bytes (FR-009); prints `album_links_check: OK`
-- [X] T009 [US1] Register `album_links_check` (mg_core_tests, linked to mg_core, `mg_apply_flags`) and CTest `core.album_links_undeclared` (PASS_REGULAR_EXPRESSION `album_links_check: OK`, TIMEOUT 300) in `tests/composer.cmake`; build the core and full trees: compiles (written, not run)
+- [X] T008 [P] [US1] Write `tests/album/checks/album_undeclared_links_check.cpp`: constructed albums for quickstart scenarios 1-6 (shared figure at two transpositions, the same figure declared, no shared figure, six repeated notes, one produced song, the planted declared-only measurement that must read 0 and be rejected); an album with more than 8 shared undeclared figures whose `undeclared` count exceeds the 8 listed (SC-005); two calls on the same album give identical JSON bytes (FR-009); prints `album_undeclared_links_check: OK`
+- [X] T009 [US1] Register `album_undeclared_links_check` (mg_core_tests, linked to mg_core, `mg_apply_flags`) and CTest `core.album_links_undeclared` (PASS_REGULAR_EXPRESSION `album_undeclared_links_check: OK`, TIMEOUT 300) in `tests/composer.cmake`; build the core and full trees: compiles (written, not run)
 
 ## Phase 4: User Story 2 - Count beside the verdict, verdict unchanged (P2)
 
@@ -46,7 +46,7 @@ compiled, not run; test tasks end at "compiles", and T013 is the run in the owne
 
 **Independent Test**: scenario 7 of quickstart.md (written, not run).
 
-- [X] T010 [US2] Add to `tests/album/checks/album_links_check.cpp` the comparison of `albumChecksToJson(checkAlbumConstraints(...))` bytes before and after `albumLinks()` on every constructed album (SC-004), and confirm by reading the diff that `checkAlbumConstraints`, `measureAlbum`, `albumCheckReport` and `checkItems` are not changed (FR-007): compiles
+- [X] T010 [US2] Add to `tests/album/checks/album_undeclared_links_check.cpp` the comparison of `albumChecksToJson(checkAlbumConstraints(...))` bytes before and after `albumLinks()` on every constructed album (SC-004), and confirm by reading the diff that `checkAlbumConstraints`, `measureAlbum`, `albumCheckReport` and `checkItems` are not changed (FR-007): compiles
 
 ## Phase 5: Requests and polish
 
@@ -56,7 +56,7 @@ compiled, not run; test tasks end at "compiles", and T013 is the run in the owne
 
 ## Status (2026-12-12)
 
-- T001-T012 done: code commit def96c9cb; both macOS trees build with warnings as errors.
+- T001-T012 done in def96c9cb; T014-T017 (amendment, MG-1234 as the one measure) replace that code; both macOS trees build with warnings as errors.
 - T011 posted in docs/lab/macos.md ("Needs from other lanes").
 - T013 open on purpose: the run waits for the owner's final test run; status "written, not run".
 

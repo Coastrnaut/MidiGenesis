@@ -21,7 +21,7 @@ catalog schema and the CLI test are requested from the CLI lane. One core test i
 
 **Storage**: N/A (reads the album and its song versions given by the caller)
 
-**Testing**: one `mg_core_tests` program `album_links_check` (tests/album/checks), CTest `core.album_links_undeclared`
+**Testing**: one `mg_core_tests` program `album_undeclared_links_check` (tests/album/checks), CTest `core.album_links_undeclared`
 in `tests/composer.cmake`; written and compiled, not run (owner 2026-12-12)
 
 **Target Platform**: every preset, including the Qt-free core presets
@@ -70,7 +70,7 @@ specs/1417-mg-1417-album-musician-guard/
 ```text
 include/midigenesis/composer/album_metrics.h   AlbumLinks, LinkFigure, albumLinks(), albumLinksToJson()
 src/composer/album_metrics.cpp                 the measurement
-tests/album/checks/album_links_check.cpp       core test (constructed albums, planted failure)
+tests/album/checks/album_undeclared_links_check.cpp       core test (constructed albums, planted failure)
 tests/composer.cmake                           registers core.album_links_undeclared
 ```
 

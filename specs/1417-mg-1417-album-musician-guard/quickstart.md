@@ -7,7 +7,7 @@ cmake --build --preset <your-release-build> --target mg_core_tests
 ctest --preset <your-release-test> -R "^core\.album_links_undeclared$"
 ```
 
-Expected: `album_links_check: OK`. The program checks, on constructed albums:
+Expected: `album_undeclared_links_check: OK`. The program checks, on constructed albums:
 
 1. two songs sharing an undeclared six-note figure at different transpositions: `undeclared >= 1`, the pair listed;
 2. the same figure declared in the bible: counted as declared, not undeclared;

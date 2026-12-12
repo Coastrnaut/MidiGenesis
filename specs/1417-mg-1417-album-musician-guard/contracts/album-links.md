@@ -22,7 +22,7 @@ Json albumLinksToJson(const AlbumLinks& l);
   "undeclared": 2,
   "pairs": [["t1", "t2"]],
   "pairs_complete": true,
-  "figures": [{"steps": [{"interval": -4, "rhythm": 0}, {"interval": 5, "rhythm": 0}, {"interval": -1, "rhythm": 0}, {"interval": 2, "rhythm": 1}], "tracks": ["t1", "t2"]}],
+  "figures": [{"steps": [{"interval": 2, "rhythm": 0}, {"interval": -4, "rhythm": 0}, {"interval": 5, "rhythm": 0}, {"interval": -1, "rhythm": 0}], "tracks": ["t1", "t2"]}],
   "not_measured": [],
   "note": "shared figures are measured, not judged; a link may be intended"
 }
