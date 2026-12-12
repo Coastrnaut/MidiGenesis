@@ -204,12 +204,14 @@ bool NamedProcessLock::acquire(bool wait) {
     // flock on a per-user temp file: released by the kernel when the holder ends, so a dead holder never blocks (the
     // same effect as an abandoned Windows mutex). The file itself stays; it holds no data.
     if (impl_->fd >= 0) return true;
+    createFailed_ = true;  // until the lock file is open
     std::error_code ec;
     const std::filesystem::path dir = std::filesystem::temp_directory_path(ec);
     if (ec) return false;
     const std::string file = (dir / ("midigenesis-" + name_ + ".lock")).string();
     const int fd = ::open(file.c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0600);
     if (fd < 0) return false;
+    createFailed_ = false;
     int rc;
     do {
         rc = ::flock(fd, LOCK_EX | (wait ? 0 : LOCK_NB));

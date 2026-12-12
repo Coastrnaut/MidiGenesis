@@ -289,3 +289,122 @@ Json semanticFindingJson(const SemanticFinding& f) {
 }
 
 }  // namespace mg::ws
+
+// ---- MG-1240 harmonic interference ----
+
+namespace mg::ws {
+
+namespace {
+
+// Chord symbols whose [start, start + duration) intersects [barStart, barEnd), in start order.
+std::vector<std::string> chordsInBar(const Composition& c, Tick barStart, Tick barEnd) {
+    std::vector<const ChordEvent*> hits;
+    for (const auto& ch : c.chords)
+        if (ch.start < barEnd && ch.start + std::max<Tick>(ch.duration, 1) > barStart) hits.push_back(&ch);
+    std::stable_sort(hits.begin(), hits.end(), [](const ChordEvent* a, const ChordEvent* b) { return a->start < b->start; });
+    std::vector<std::string> out;
+    for (const auto* h : hits) out.push_back(h->symbol);
+    return out;
+}
+
+Tick lastTick(const Composition& c) {
+    Tick t = c.endTick();
+    for (const auto& ch : c.chords) t = std::max(t, ch.start + ch.duration);
+    return t;
+}
+
+}  // namespace
+
+std::vector<HarmonicInterference> harmonicInterference(const Composition& base, const Composition& current, const Composition& incoming) {
+    std::vector<HarmonicInterference> out;
+    // Bars measured on the target's meter map (the song the promotion lands on).
+    const TimeMap& tm = current.timeMap;
+    const Tick end = std::max({lastTick(base), lastTick(current), lastTick(incoming)});
+    std::map<int, std::pair<std::vector<std::string>, std::vector<std::string>>> changed;  // 0-based bar -> (draft, main)
+    for (int bar = 0;; ++bar) {
+        const Tick s = tm.barToTick(bar);
+        if (s >= end || bar > 100000) break;
+        const Tick e = tm.barToTick(bar + 1);
+        auto b = chordsInBar(base, s, e);
+        auto m = chordsInBar(current, s, e);
+        auto d = chordsInBar(incoming, s, e);
+        if (b != m && d == b) changed.emplace(bar, std::make_pair(d, m));
+    }
+    if (changed.empty()) return out;
+    std::map<StableId, const Note*> baseNotes;
+    for (const auto& t : base.tracks)
+        for (const auto& n : t.notes) baseNotes.emplace(n.id, &n);
+    for (const auto& t : incoming.tracks) {
+        if (t.channel == kPercussionChannel) continue;
+        std::set<int> bars;
+        for (const auto& n : t.notes) {
+            auto it = baseNotes.find(n.id);
+            const bool written = it == baseNotes.end() || it->second->pitch != n.pitch || it->second->start != n.start ||
+                                 it->second->duration != n.duration;
+            if (!written) continue;
+            const int first = tm.tickToBar(n.start).bar;
+            const int last = tm.tickToBar(n.start + std::max<Tick>(n.duration, 1) - 1).bar;
+            for (int b = first; b <= last; ++b)
+                if (changed.count(b)) bars.insert(b);
+        }
+        if (bars.empty()) continue;
+        HarmonicInterference f;
+        f.track = t.id;
+        f.trackName = t.name;
+        for (int b : bars) {
+            f.bars.push_back(b + 1);
+            f.draftChords.push_back(changed[b].first);
+            f.mainChords.push_back(changed[b].second);
+        }
+        f.key = "harmonic_interference:" + std::to_string(t.id);
+        out.push_back(std::move(f));
+    }
+    std::sort(out.begin(), out.end(), [](const HarmonicInterference& a, const HarmonicInterference& b) { return a.track < b.track; });
+    return out;
+}
+
+Json harmonicInterferenceJson(const HarmonicInterference& f) {
+    auto lists = [](const std::vector<std::vector<std::string>>& v) {
+        JsonArray outer;
+        for (const auto& bar : v) {
+            JsonArray inner;
+            for (const auto& s : bar) inner.push_back(Json(s));
+            outer.push_back(Json(std::move(inner)));
+        }
+        return Json(std::move(outer));
+    };
+    JsonArray bars;
+    for (int b : f.bars) bars.push_back(Json(b));
+    return Json(JsonObject{{"kind", Json(f.kind)},
+                           {"key", Json(f.key)},
+                           {"track", Json(static_cast<std::uint64_t>(f.track))},
+                           {"track_name", Json(f.trackName)},
+                           {"bars", Json(std::move(bars))},
+                           {"draft_chords", lists(f.draftChords)},
+                           {"main_chords", lists(f.mainChords)}});
+}
+
+std::vector<std::string> barRanges(const std::vector<int>& bars) {
+    std::vector<std::string> out;
+    for (std::size_t i = 0; i < bars.size();) {
+        std::size_t last = i;
+        while (last + 1 < bars.size() && bars[last + 1] == bars[last] + 1) ++last;
+        out.push_back(std::to_string(bars[i]) + (last > i ? "-" + std::to_string(bars[last]) : std::string()));
+        i = last + 1;
+    }
+    return out;
+}
+
+std::string harmonicInterferencePlaces(const std::vector<HarmonicInterference>& findings) {
+    std::string out;
+    for (const auto& f : findings) {
+        if (!out.empty()) out += "; ";
+        out += f.trackName + (f.bars.size() == 1 ? " (bar " : " (bars ");
+        const auto ranges = barRanges(f.bars);
+        for (std::size_t i = 0; i < ranges.size(); ++i) out += (i > 0 ? ", " : "") + ranges[i];
+        out += ")";
+    }
+    return out;
+}
+
+}  // namespace mg::ws

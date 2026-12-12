@@ -9,7 +9,9 @@
 #include <cmath>
 #include <cstdio>
 #include <exception>
+#include <map>
 #include <memory>
+#include <mutex>
 #include <string>
 
 #include "full_song_mocks.h"
@@ -72,6 +74,19 @@ int checkOffline(FullSongReport& out) {
     }
     CHECK(rep.calls == 0 && rep.tokens == 0 && rep.toolCalls == 0 && rep.repairTurns == 0);
     CHECK(!rep.metrics.empty());
+    // MG-1237: every part reaches the composed draft complete, the lead included (it shares its bars with the harmony).
+    {
+        const Composition reference = offlineReference().take();
+        std::map<std::string, std::size_t> expected;
+        for (const auto& x : studyWindows(reference)) expected[x.track] += windowPatch(reference, x).add.size();
+        const auto draft = w.svc->snapshot(rep.stages[3].draftBranch).take();
+        bool leadSeen = false;
+        for (const auto& t : draft.envelope.score.tracks) {
+            CHECK(t.notes.size() == expected[t.name]);
+            if (t.role == TrackRole::Lead) leadSeen = !t.notes.empty();
+        }
+        CHECK(leadSeen);
+    }
     // Main untouched until the person approves.
     const auto mainNow = w.svc->snapshot("main").take();
     CHECK(mainNow.token.str() == mainBefore.token.str());
@@ -227,6 +242,37 @@ int checkExtraWindowTools(const FullSongReport& offline, const Composition& refe
     return 0;
 }
 
+int checkLeadReadsMergedHarmony(const FullSongReport& offline, const Composition& reference, const std::vector<StudyWindow>& windows) {
+    // MG-1237: a lead window is written on a draft that already holds the harmony of the same bars.
+    World w;
+    w.svc.emplace(ws::WorkspaceService::create(w.store, "study").take());
+    FullSongOptions o;
+    o.variant = WorkflowVariant::ToolUse;
+    o.critiqueRounds = 0;
+    o.providerWindows = [](const StudyWindow& x) { return x.kind == TaskKind::Motif; };
+    std::mutex m;
+    std::size_t withHarmony = 0, missing = 0;  // lead windows whose bars have harmony notes: read / not read
+    o.extraWindowTools = [&](const ws::Snapshot& base, const StudyWindow& x, const IngestScope&) {
+        for (const auto& h : windows) {
+            if (h.kind != TaskKind::Harmony || h.fromBar != x.fromBar) continue;
+            const std::size_t want = windowPatch(reference, h).add.size();
+            if (want == 0) continue;
+            const std::size_t have = windowPatch(base.envelope.score, h).add.size();
+            std::lock_guard lock(m);
+            ++(have == want ? withHarmony : missing);
+        }
+        return std::vector<ai::ClientTool>{};
+    };
+    o.providers = [&reference, &windows]() -> std::unique_ptr<ai::ModelProvider> {
+        return std::make_unique<full_song_mocks::WindowMock>(reference, windows, true);
+    };
+    auto r = runFullSongWorkflow(*w.svc, o);
+    CHECK(r.ok());
+    CHECK(withHarmony > 0 && missing == 0);
+    CHECK(r.value().stages[1].conflicts == 0 && r.value().finalHash == offline.finalHash);
+    return 0;
+}
+
 int checkBudgetAndGate(const Composition& reference, const std::vector<StudyWindow>& windows) {
     FullSongReport small;
     if (runMock(WorkflowVariant::PlanOnly, reference, windows, small, SharedBudgetLimits{30, 0, 0})) return 1;
@@ -260,7 +306,7 @@ MG_TEST_MAIN(full_song_core_check) {
         FullSongReport offline;
         if (checkPlanShape(reference, windows) || checkOffline(offline) || checkMockVariants(offline, reference, windows) ||
             checkStubbornWindow(offline, reference, windows) || checkProviderWindows(offline, reference, windows) || checkExtraWindowTools(offline, reference, windows) ||
-            checkBudgetAndGate(reference, windows))
+            checkLeadReadsMergedHarmony(offline, reference, windows) || checkBudgetAndGate(reference, windows))
             return 1;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "exception: %s\n", e.what());
