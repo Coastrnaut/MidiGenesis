@@ -27,7 +27,7 @@
 ## Phase 5: Polish
 
 - [X] T010 Document `--plan-audit-id`, `plan_model` and `plan_audit_id` in docs/cli/README.md (the plan apply paragraph)
-- [ ] T011 Build and run `core.workspace_plan_origin`, `core.workspace_service_standalone`, the studio plan tests and `^(governance|docs)\.`
+- [X] T011 Build and run `core.workspace_plan_origin`, `core.workspace_service_standalone`, the studio plan tests and `^(governance|docs)\.`
 
 ## Dependencies
 

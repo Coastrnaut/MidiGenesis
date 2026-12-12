@@ -28,7 +28,7 @@
 ## Phase 6: Polish
 
 - [X] T009 Register `core.workspace_stale_accept` in tests/workspace/CMakeLists.txt (pattern "workspace_stale_accept_check: OK")
-- [ ] T010 Build and run the check with core.workspace_proposal_context, `^core\.regen_scope` and `^(governance|docs)\.` through the build/test token (after the quiet window ends)
+- [X] T010 Build and run the check with core.workspace_proposal_context, `^core\.regen_scope` and `^(governance|docs)\.` through the build/test token (after the quiet window ends)
 
 ## Dependencies
 

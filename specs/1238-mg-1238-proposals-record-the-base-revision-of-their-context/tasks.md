@@ -24,7 +24,7 @@
 ## Phase 5: Polish
 
 - [X] T008 Register `core.workspace_proposal_context` in tests/workspace/CMakeLists.txt (pattern "workspace_proposal_context_check: OK")
-- [ ] T009 Build and run the check, the `^core\.regen_scope` tests and `^(governance|docs)\.` through the build/test token (after the quiet window ends)
+- [X] T009 Build and run the check, the `^core\.regen_scope` tests and `^(governance|docs)\.` through the build/test token (after the quiet window ends)
 
 ## Dependencies
 

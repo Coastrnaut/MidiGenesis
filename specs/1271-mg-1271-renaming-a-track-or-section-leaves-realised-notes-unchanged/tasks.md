@@ -22,7 +22,7 @@
 ## Phase 5: Polish
 
 - [X] T006 Register `core.mgl_rename_stable` in tests/generators/CMakeLists.txt (pattern "mgl_rename_stable_check: OK")
-- [ ] T007 Build and run the check, `^core\.mgl_` and `^(governance|docs)\.` through the build/test token (after the quiet window ends); the existing MGL golden/fixture tests show the default unchanged (SC-003)
+- [X] T007 Build and run the check, `^core\.mgl_` and `^(governance|docs)\.` through the build/test token (after the quiet window ends); the existing MGL golden/fixture tests show the default unchanged (SC-003)
 
 ## Dependencies
 

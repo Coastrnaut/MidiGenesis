@@ -31,7 +31,7 @@
 ## Phase 6: Polish
 
 - [X] T011 Update comments that state every override is `user:lock-override` (src/cli_ws/ws_cli.cpp, include/midigenesis/workspace/service.h)
-- [ ] T012 Build (agent-ninja-release) and run `core.workspace_lock_override_actor`, `core.workspace_service_standalone`, `cli.studio_edit`, `workspace_qt` and `^(governance|docs)\.`
+- [X] T012 Build (agent-ninja-release) and run `core.workspace_lock_override_actor`, `core.workspace_service_standalone`, `cli.studio_edit`, `workspace_qt` and `^(governance|docs)\.`
 
 ## Dependencies
 
