@@ -128,8 +128,11 @@ A musician who does not choose a scope gets literal notes, exactly as today.
   `content_scope` (`literal_notes` | `statistics_only`) in its result, also on `--dry-run`.
 - **FR-007**: The scope MUST be enforced where the tool list is built (not only in a user interface), so every route
   that builds the role's tools through the policy or the workspace binding obeys it.
-- **FR-009**: The run result MUST report the scope and the offered tool count, so the scope can be checked after the run.
 - **FR-008**: The core part stays free of Qt and network code; all tests use mock providers only (no real sends).
+
+- **FR-009**: The run result MUST report the scope and the offered tool count, so the scope can be checked after the run.
+- **FR-010**: The scope MUST apply to every provider kind that runs role tools (Claude, an approved compatible server,
+  a local server and mocks); "remote" in the title names the main use, not a restriction.
 
 ### Key Entities
 
