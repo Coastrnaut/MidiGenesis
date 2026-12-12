@@ -139,28 +139,6 @@ std::string_view actorKindName(ActorKind k) {
     return "user";
 }
 
-std::string_view cliDriverName(CliDriver d) {
-    switch (d) {
-        case CliDriver::Person: return "person";
-        case CliDriver::Script: return "script";
-        case CliDriver::AgentSession: return "agent_session";
-    }
-    return "script";
-}
-
-const char* lockOverrideAuthor(CliDriver d) {
-    switch (d) {
-        case CliDriver::Person: return kLockOverrideAuthor;
-        case CliDriver::Script: return kLockOverrideScriptAuthor;
-        case CliDriver::AgentSession: return kLockOverrideAgentSessionAuthor;
-    }
-    return kLockOverrideScriptAuthor;
-}
-
-bool isLockOverrideAuthor(std::string_view author) {
-    return author == kLockOverrideAuthor || author == kLockOverrideScriptAuthor || author == kLockOverrideAgentSessionAuthor;
-}
-
 // ---------------- MG-379 durable undo/redo stacks ----------------
 // Each version's commit record carries "history": the undo and redo stack tops after it (references to the versions
 // that pushed those nodes) and the node it pushed itself ({"value","next","depth"}). Nodes are immutable and shared, so
@@ -310,6 +288,29 @@ bool startsWithKeyPrefix(std::string_view s) {
 }
 
 }  // namespace
+
+// MG-1226: public helpers (declared in service.h).
+std::string_view cliDriverName(CliDriver d) {
+    switch (d) {
+        case CliDriver::Person: return "person";
+        case CliDriver::Script: return "script";
+        case CliDriver::AgentSession: return "agent_session";
+    }
+    return "script";
+}
+
+const char* lockOverrideAuthor(CliDriver d) {
+    switch (d) {
+        case CliDriver::Person: return kLockOverrideAuthor;
+        case CliDriver::Script: return kLockOverrideScriptAuthor;
+        case CliDriver::AgentSession: return kLockOverrideAgentSessionAuthor;
+    }
+    return kLockOverrideScriptAuthor;
+}
+
+bool isLockOverrideAuthor(std::string_view author) {
+    return author == kLockOverrideAuthor || author == kLockOverrideScriptAuthor || author == kLockOverrideAgentSessionAuthor;
+}
 
 std::string Actor::label() const {
     switch (kind) {
