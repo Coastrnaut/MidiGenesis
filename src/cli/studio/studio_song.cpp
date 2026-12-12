@@ -431,7 +431,8 @@ R cmdSongCreate(Invocation& inv) {
             std::string failureOutcome;  // provider_failure | consent_required | budget_refused
             for (int turn = 0; turn <= orch::kMaxLlmPlanRepairTurns && !outcome; ++turn) {
                 Json manifestOnError;
-                auto d = dispatchProvider(inv, prov, a.request, session, &manifestOnError);
+                auto d = dispatchProvider(inv, prov, a.request, session, &manifestOnError,
+                                          {"system", "user_text", "assistant_text"});  // MG-1281: repair turns resend the reply
                 if (!d.ok()) {
                     calls += manifestOnError["provider_calls"].isInt() ? static_cast<int>(manifestOnError["provider_calls"].asInt()) : 0;
                     failure = d.error();

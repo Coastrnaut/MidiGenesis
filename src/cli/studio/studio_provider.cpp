@@ -324,12 +324,86 @@ Result<ResolvedProvider> resolveProvider(const std::string& spec) {
     return RP::fail("studio.usage.provider", "--provider must be offline, mock:<mock script file> or replay:<session audit file>");
 }
 
+namespace {
+
+// MG-1281: records the request the wrapped provider receives at send, so payload categories come from what was sent.
+class ReceiveRecorder final : public ai::ModelProvider {
+public:
+    explicit ReceiveRecorder(ai::ModelProvider& inner) : inner_(inner) {}
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return inner_.isMock(); }
+    ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        received = req;
+        return inner_.send(req);
+    }
+    void cancel() override { inner_.cancel(); }
+    void resetCancel() override { inner_.resetCancel(); }
+    std::optional<ai::StructuredRequest> received;
+
+private:
+    ai::ModelProvider& inner_;
+};
+
+Json categoryEntry(const char* category, const std::string& text) {
+    Json e = Json::object();
+    e["category"] = category;
+    e["text"] = text;
+    return e;
+}
+
+}  // namespace
+
+Json payloadCategories(const ai::StructuredRequest& req) {
+    Json out = Json::array();
+    auto add = [&](const char* c, const std::string& text) {
+        if (!text.empty()) out.push(categoryEntry(c, text));
+    };
+    add("system", req.system);
+    for (const auto& t : req.turns) {
+        if (t.role == "assistant") {
+            add("assistant_text", t.text);
+            for (const auto& c : t.toolCalls) add("tool_calls", c.name + " " + c.input.dump());
+        } else {
+            add("user_text", t.text);
+            for (const auto& r : t.toolResults) add("tool_results", r.content);
+        }
+    }
+    for (const auto& d : req.tools) add("tool_definitions", d.name + ": " + d.description);
+    if (req.outputSchema) add("output_schema", req.outputSchema->dump());
+    return out;
+}
+
+void categoryReport(Json& m) {
+    std::set<std::string> payload, declared;
+    for (const auto& e : m["payload_categories"].asArray()) payload.insert(e["category"].asString());
+    for (const auto& d : m["declared_categories"].asArray()) declared.insert(d.asString());
+    Json undeclared = Json::array(), absent = Json::array();
+    for (const auto& c : payload)
+        if (!declared.count(c)) undeclared.push(Json(c));
+    if (!payload.empty())
+        for (const auto& c : declared)
+            if (!payload.count(c)) absent.push(Json(c));
+    m["undeclared_categories"] = undeclared;
+    m["absent_categories"] = absent;
+}
+
 Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, const ai::StructuredRequest& req, const std::string& session,
-                                        Json* manifestOnError) {
+                                        Json* manifestOnError, const std::vector<std::string>& declaredCategories) {
     using RD = Result<DispatchResult>;
     DispatchResult out;
     Json& m = out.manifest;
     m = baseManifest(p, session, ai::requestHash(req));
+    m["transport_attempts"] = 0;
+    m["network_objects"] = 0;
+    m["transport_source"] = kTransportSource;
+    if (p.provider) {
+        Json declared = Json::array();
+        for (const auto& d : declaredCategories) declared.push(Json(d));
+        m["declared_categories"] = declared;
+        m["payload_categories"] = Json::array();
+        categoryReport(m);
+    }
     auto fail = [&](const char* outcome, const std::string& code, const std::string& message) {
         markError(m, outcome, code);
         if (manifestOnError) *manifestOnError = m;
@@ -378,8 +452,13 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
         return fail("budget_refused", d.error().code, d.error().message + "; nothing was sent");
     }
     // 3. exactly one call: never retried, resent or sent to another provider
-    const ai::StructuredResponse r = p.provider->send(req);
+    ReceiveRecorder recorder(*p.provider);
+    const ai::StructuredResponse r = recorder.send(req);
     m["provider_calls"] = 1;
+    if (recorder.received) {
+        m["payload_categories"] = payloadCategories(*recorder.received);
+        categoryReport(m);
+    }
     const bool replayRefused = !r.ok && startsWith(r.failure.code, "replay.");
     const bool uncertain = !r.ok && r.failure.code == "mock.uncertain_delivery";
     m["delivery"] = r.ok ? "delivered" : uncertain ? "uncertain" : replayRefused ? "not_sent" : "failed";

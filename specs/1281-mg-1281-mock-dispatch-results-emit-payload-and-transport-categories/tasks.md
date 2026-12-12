@@ -7,7 +7,7 @@
 
 - [ ] T001 [US1] [US2] [US3] Add mode `categories` to `tests/cli/studio/provider/studio_provider_check.cpp`: (a) mock `provider send` with a prompt carrying a marker: the four keys present, payload_categories = [system (the system text), user_text (the prompt)], declared [system, user_text], counters 0 with transport_source; (b) consent refusal and `--dry-run`: the keys present with payload_categories []; (c) planted request with an undeclared assistant turn and a declared-but-absent tool_results: payloadCategories / categoryReport report both; (d) offline send after the mock send in the same project: no consent scope, no attempt, provider_calls 0, counters 0, budget attempt count unchanged
 - [ ] T002 Register `core.r6_studio_mock_categories` in `tests/cli/studio/provider/provider.cmake`
-- [ ] T003 Build and run the new test before the manifest change (T005); it needs the T004 helpers to compile, so T004 is done first and the red run shows the manifest keys absent; record it in `evidence/red.txt`
+- [ ] T003 Planted failures inside the test instead of a separate red build: each of the four keys is removed from the real result and the presence check must reject it; the planted undeclared and absent categories must be reported (lead decision: the product change and the helpers it needs compile together)
 
 ## Phase 2: Product change
 
@@ -21,4 +21,4 @@
 
 ## Dependencies
 
-T001, T002, T004, T003 (red), then T005-T006; T007 last. MVP: US1.
+T001-T003 with T004-T006 in one build; T007 last. MVP: US1.
