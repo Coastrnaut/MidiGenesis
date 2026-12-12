@@ -6,6 +6,8 @@
 // (2) stagePromotion stages it as a patch against a target branch with the MG-384 three-way merge (writes nothing) and
 // commitPromotion is the person's compare-and-commit with the candidate as second parent and a `promote` decision.
 // Both verify the candidate's content against the hash the person chose. Part of mg_core: no Qt, no network.
+// MG-1240: stagePromotion also lists harmonic-interference findings (merge_conflicts.h) computed from the merge base,
+// the target and the candidate notes this merge takes, for the person to review; advisory, commitPromotion is unchanged.
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -14,6 +16,7 @@
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/merge_conflicts.h"
 #include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/service.h"
 
@@ -41,10 +44,15 @@ struct StagedPromotion {
     std::string author;  // agent:<role>
     std::optional<ProviderRef> provider;
     StagedMerge merge;   // target <- candidate
+    std::vector<HarmonicInterference> interference;  // MG-1240, sorted by track id; advisory
+};
+struct PromotionStageOptions {
+    bool checkHarmony = true;  // MG-1240 harmonic-interference check (false only for the planted-failure test)
 };
 // Reads only. Errors: verifyCandidate errors, ws.merge.* (no_ancestor, nothing, scope), ws.service.branch.
 Result<StagedPromotion> stagePromotion(WorkspaceService& service, std::string_view target, std::string_view candidate,
-                                       std::string_view candidateHash, const MergeScope& scope = {});
+                                       std::string_view candidateHash, const MergeScope& scope = {},
+                                       const PromotionStageOptions& options = {});
 // The person's acceptance on the bridge's branch (must be the staged target). Errors: ws.merge.conflicts, ws.bridge.*,
 // ws.service.{stale,locked,read_only}.
 Result<CommitResult> commitPromotion(DocumentBridge& person, const StagedPromotion& staged, std::string label);

@@ -135,7 +135,8 @@ struct Host {
     // MG-1282: test switches of `studio export` (no product host sets them). Trailing.
     struct ExportFaults {
         platform::SaveStep archiveReplace = platform::SaveStep::None;  // fail the archive's replace step here
-        bool manifestSave = false;                                     // fail the save of the export manifest
+        platform::SaveStep outputSave = platform::SaveStep::None;      // fail the save of an exported file
+        platform::SaveStep manifestSave = platform::SaveStep::None;    // fail the save of the export manifest
     };
     ExportFaults exportFaults;
 };
@@ -144,6 +145,11 @@ struct Host {
 std::string executableSha256();
 
 // ---------------- commands ----------------
+// MG-1282: for the export commands, which report a failed save in their own words.
+struct OutputSave {
+    platform::SaveStep failAt = platform::SaveStep::None;  // test switch: FolderFlush after the write, else instead of it
+    std::optional<Error> cause;                            // out: the save's own error, when the save itself failed
+};
 class Invocation;
 using Handler = std::function<Result<Json>(Invocation&)>;
 
@@ -241,6 +247,7 @@ void addSongCommands(Registry& r);      // MG-696: song create, song status (stu
 void addValidityCommands(Registry& r);  // MG-722: validity metamorphic|levels|matrix (studio_validity.cpp)
 void addAlbumArcCommand(Registry& r);   // MG-702: album arc (studio_album_arc.cpp)
 void addAlbumMotifMapCommand(Registry& r);  // MG-703: album motif-map (studio_album_motifs.cpp)
+void addAlbumLinksCommand(Registry& r);  // MG-1234: album links (studio_album_links.cpp)
 void addAlbumDuplicatesCommand(Registry& r);  // MG-746: album duplicates (studio_album_duplicates.cpp)
 void addAlbumSequenceCommand(Registry& r);  // MG-765: album sequence (studio_album_sequence.cpp)
 void addKeysCommands(Registry& r);  // MG-872: keys list|add|remove|caps (studio_keys.cpp)
@@ -316,7 +323,8 @@ public:
     // Writes an output file: refused inside the project directory (studio.output.inside_project, 7), when it exists
     // without params.overwrite (studio.output.exists, 7) or the parent folder is missing (studio.io.output, 3). In a
     // dry run every check runs and nothing is written. Returns {format, bytes, sha256, written} (never the path).
-    Result<Json> writeOutput(const std::string& path, const std::string& bytes, const std::string& format);
+    // When the file is in place but its folder was not flushed (Linux and macOS): studio.io.folder_flush, 3 (MG-1282).
+    Result<Json> writeOutput(const std::string& path, const std::string& bytes, const std::string& format, OutputSave* save = nullptr);
 };
 
 // MG-1022 (Round 8 F07-4): a research input the caller must name (no docs default). `key` is the params key

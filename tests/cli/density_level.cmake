@@ -1,7 +1,8 @@
 # MG-1263 cli.density_level_direction: the opt-in contour parameter density_level moves the note count in the set
 # direction. For each of the six contour strategies, `midigenesis preview <strategy> --param density_level=L --seed 1
 # --bars 8` gives note counts with 0.2 <= 0.4 < 0.6 <= 0.8; an MGL plan with contour_arch at 0.6 compiles to more lead
-# notes than at 0.4. cmake -DCLI=<midigenesis> -DWORK=<dir> -P density_level.cmake (offline).
+# notes than at 0.4. Level 0 is the lowest level (no more notes than at 0.01 or 0.2); left out and -1 (the default) give
+# the same output. cmake -DCLI=<midigenesis> -DWORK=<dir> -P density_level.cmake (offline).
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
@@ -48,12 +49,32 @@ foreach(_s IN LISTS _strategies)
     endif()
 endforeach()
 
-foreach(_l 0.4 0.6)
+# An explicit 0 is the lowest level; only a level that is left out (or below 0) is off.
+foreach(_s IN LISTS _strategies)
+    foreach(_l 0 0.01 0.2)
+        notes_of(_n${_l} preview ${_s} --param density_level=${_l},rest=0 --seed 1 --bars 8)
+        if(NOT _n${_l} MATCHES "^[0-9]+$")
+            fail("${_s} at ${_l}: ${_n${_l}}")
+        endif()
+    endforeach()
+    if(NOT _n0 EQUAL _n0.01 OR _n0 GREATER _n0.2)
+        fail("${_s}: ${_n0} notes at level 0, ${_n0.01} at 0.01, ${_n0.2} at 0.2")
+    endif()
+    notes_of(_default preview ${_s} --seed 1 --bars 8)
+    notes_of(_off preview ${_s} --param density_level=-1 --seed 1 --bars 8)
+    if(NOT _default STREQUAL _off OR NOT _default MATCHES "^[0-9]+$")
+        fail("${_s}: ${_default} notes by default, ${_off} at -1")
+    endif()
+endforeach()
+
+foreach(_l 0 0.4 0.6)
     file(WRITE "${WORK}/plan-${_l}.mgl" "MGL 1\nCOMPOSITION \"Density\"\nKEY C_MAJOR\nTEMPO 100\nMETER 4/4\nSECTION A 8 BARS { TYPE VERSE; ENERGY 0.5; HARMONY main }\nHARMONY main { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE LEAD; REGISTER C4..C6; PARAM density_level = ${_l} }\n")
     notes_of(_m${_l} mgl compile "${WORK}/plan-${_l}.mgl" --out "${WORK}/plan-${_l}.mid" --seed 1)
 endforeach()
 if(NOT _m0.4 MATCHES "^[0-9]+$" OR NOT _m0.6 MATCHES "^[0-9]+$")
     fail("MGL compile: ${_m0.4} / ${_m0.6}")
+elseif(NOT _m0 MATCHES "^[0-9]+$" OR _m0 GREATER _m0.4)
+    fail("MGL contour_arch: ${_m0} lead notes at 0, more than ${_m0.4} at 0.4")
 elseif(NOT _m0.6 GREATER _m0.4)
     fail("MGL contour_arch: ${_m0.6} lead notes at 0.6, not more than ${_m0.4} at 0.4")
 endif()

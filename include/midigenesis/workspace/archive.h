@@ -87,7 +87,7 @@ struct ArchiveRequest {
     // MG-1282: true replaces an existing archive file, but only in the last step, after the new archive was written
     // beside it and read back; on every failure before that, and on a crash, the old file is left as it was.
     bool replace = false;
-    platform::SaveOptions replaceOptions;  // test switches of the replace step (platform::replaceFile); no product caller
+    platform::SaveOptions replaceOptions;  // test switches of the last step (replaceFile, placeNewFile); no product caller
     ArchiveTranscripts transcripts = ArchiveTranscripts::Excluded;
     ArchiveLocalDrafts localDrafts = ArchiveLocalDrafts::Excluded;  // MG-624
     bool renders = true;  // MG-676: data-only renders of every branch head (false: the MG-353 layout exactly)
