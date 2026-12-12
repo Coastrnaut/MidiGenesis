@@ -12,6 +12,16 @@ Ledger acceptance (verbatim):
 - AC-1: Two roles assigned the chorus melody bars are refused before any provider call. [pass: mock provider counting calls (0 expected) / fail: refusal after the paid call]
 - AC-2: Disjoint assignments run and the plan card lists scope and merge position. [pass: two disjoint roles / fail: no merge order shown]
 
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: When does the overlap refusal happen: when the schedule is built, or when the batch starts? → A: Both: validation is a pure function the plan card can call, and starting a scheduled batch always validates first, before any job's work (so 0 provider calls on refusal). FR-002, FR-003.
+- Q: Does an empty track list mean "no tracks" or "all tracks"? → A: All tracks; it intersects every other entry's tracks. FR-001, US1 scenario 3.
+- Q: What decides merge order when results are combined? → A: The declared merge position (1 = first merged); jobs are passed to the parallel batch in that order, and the batch's single writer merges in that order. FR-004.
+- Q: Is a result outside its declared scope merged? → A: No; the declared tracks and bars become the result scope, so ingestion quarantines anything outside it (MG-362). US2 scenario 3.
+- Q: Which refusal is reported first when a schedule has several problems? → A: In order: duplicate keys, bar ranges, merge positions, overlaps (first pair in merge order), then unscheduled jobs; one error per refusal.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Overlapping assignments are refused before anything is spent (Priority: P1)
