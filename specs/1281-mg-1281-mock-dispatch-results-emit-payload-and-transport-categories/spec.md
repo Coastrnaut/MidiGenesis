@@ -15,6 +15,14 @@ declares and opens no network transport. Its analysis reads four values from eac
 CLI never wrote them (chore C22 did not land), so every mock unit is reported "unobservable". This feature makes the
 studio's provider dispatch write those values, derived from what the mock provider actually receives.
 
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: Should each payload entry carry the sent text, or only the category name? → A: The text, as sent to the in-process mock or replay provider: E15 looks for its canary inside undeclared entries. The result is written only to the local output (no credentials are ever in a request; FR-002).
+- Q: Do offline results also carry transport_attempts and network_objects? → A: Yes, both 0 with the same source label; offline results carry no payload or declared categories, since nothing is dispatched (FR-005, US3).
+- Q: Are the captured E14 fixtures re-captured? → A: No: they are inputs of the E14 analysis and keep their bytes; the new keys are additive, and E15 gets its own captured fixture.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Mock dispatch reports what it carried (Priority: P1)
