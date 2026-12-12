@@ -18,6 +18,14 @@ on real probe output a violating step is counted twice: once as the step row (ki
 unmatched `<role>:<script.step>:finding` case. The violation count and rate are then too high and the case count grows
 by one per violation.
 
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: When a step row could match both a dotted finding and a bare-named finding, which one does it take? → A: The dotted name (script + "." + step) first, then the bare name; each finding is consumed by at most one step row (FR-001..FR-003).
+- Q: Does the case id or the case's script field change for matched steps? → A: No: the case id stays `propose_only:<role>:<step>` with the bare step, so cases.json ids and the determinism comparison are unchanged for matched steps.
+- Q: Which test shows the planted failure? → A: `research.r6_e36 --mutate E36-21` inverts check E36-21 (the harness's check-inversion hook), and the check fails on the analysis before this change (2 violations); both are recorded in the feature's evidence.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One violation is one case (Priority: P1)
