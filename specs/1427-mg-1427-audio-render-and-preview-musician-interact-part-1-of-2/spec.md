@@ -62,7 +62,8 @@ The musician hears the passage three semitones higher to judge whether it suits 
 - The shift is larger than 24 semitones either way: refused.
 - Zero passes, or more than 64: refused.
 - The audition would be longer than 30 minutes: refused before rendering.
-- A note starts before the region and sounds into it: it keeps its pitch in the first pass and is not started again on later passes.
+- A note starts in the lead-in and sounds into the region: it keeps its pitch in the first pass and is not heard on later passes.
+- A note starts before the lead-in and sounds into it: it is not heard, because a pass plays only notes that start inside it.
 
 ## Requirements *(mandatory)*
 
