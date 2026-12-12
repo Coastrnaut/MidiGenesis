@@ -9203,3 +9203,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3441 — agent_slot refuses to reset an existing branch with unmerged commits
 
 **Dependency:** none. **Spec slug:** mg-3441-agent-slot-no-branch-reset. **Scope:** cmake/agent_slot.cmake; tests for it. **Acceptance:** AC-1: cmake/agent_slot.cmake with BRANCH naming an existing branch that has commits not on main refuses (non-zero exit, message naming the branch and the count) and leaves the branch and slot unchanged, unless an explicit flag (for example -DRESET_BRANCH=ON) is passed. | AC-2: an existing branch is checked out as-is when it is already contained in main or when the flag is given; a new branch is still created from main. | AC-3: a test plants a branch with one unmerged commit and fails if agent_slot moves it.
+
+#### MG-3442 — E04 memorisation screen against the motif excerpt, with a miss rate
+
+**Dependency:** none. **Spec slug:** mg-3442-e04-screen-motif-excerpt. **Scope:** scripts/experiments/e04/analysis.py and the studio screen command it calls. **Acceptance:** AC-1: the E04 analysis screens each planted song against the motif source excerpt, not the whole source song. | AC-2: on dev or planted data the screen scores vary with transform and level (not all 1.0), and the report states the miss rate with its denominator. | AC-3: recorded E04 results are not rewritten; the change is a new analysis version, and the report says which recorded entries it does not cover.

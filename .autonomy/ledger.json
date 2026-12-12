@@ -169629,9 +169629,35 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3442",
+      "name": "E04 memorisation screen against the motif excerpt, with a miss rate",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3442-e04-screen-motif-excerpt",
+      "spec_path": "specs/3442-mg-3442-e04-screen-motif-excerpt",
+      "scope": "scripts/experiments/e04/analysis.py and the studio screen command it calls",
+      "acceptance": "AC-1: the E04 analysis screens each planted song against the motif source excerpt, not the whole source song. | AC-2: on dev or planted data the screen scores vary with transform and level (not all 1.0), and the report states the miss rate with its denominator. | AC-3: recorded E04 results are not rewritten; the change is a new analysis version, and the report says which recorded entries it does not cover",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:32:27+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Research ask RP-372 (specs/rp-245-memorisation-copy-licence on research/paper): measurement defect; in the recorded E04 run all 670 planted copies score 1.0 (analysis.py:83). Priority above RP-333..338."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-12T17:31:04+00:00",
+  "updated_utc": "2026-12-12T17:32:34+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -169817,13 +169843,13 @@
   "round8": {
     "baseline_revision": "ceb5804e46eb5aff1e2a21d32af81c0daaaf23b0",
     "baseline_count": 993,
-    "new_count": 2442,
+    "new_count": 2443,
     "baseline_records_sha256": "2326fe64d55ce8f862c2b0c7209749c4a9219c7f43cad62dc9bdeaffdc4041a9",
     "plan": "docs/lab/engineering/rounds/round8/round8-plan.md",
     "historical_plan": "docs/lab/engineering/autocreator.md",
     "append_manifest": "docs/lab/engineering/rounds/round8/ledger-append.json",
     "owner_plan": "docs/lab/engineering/rounds/round8/round8-master-plan.md",
-    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 2442 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
+    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 2443 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
     "first_id": "MG-1000",
     "reserved_ids": "MG-994..MG-999"
   }
