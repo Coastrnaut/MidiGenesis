@@ -13,3 +13,10 @@ MG-2908	done	-	tools/repo_check/checks/capability_catalog.cpp	none
 MG-3154	ready	small	tests/qt/test_real_validation_connect.cpp; scripts/experiments/run_experiment.py (test only)	after MG-1083 if it removes the runner
 MG-3212	needs a decision (recommend close)	-	docs/lab/process/stale-script-refs-rp181.md	owner
 MG-3050	done	-	include/midigenesis/workspace/stale_proposal.h	surface work is MG-2169
+MG-2825	ready	small	tests/cli/studio/auto_album/auto_album_saves_album.cmake	MG-2938 edits the same script
+MG-2848	ready (default stated)	small	tests/r6/autonomy/album_duplicates/r6_album_duplicates.cmake and a fixture	after MG-3008
+MG-3008	ready	small	src/cli/studio/studio_album_duplicates.cpp; CLI reference; r6_album_duplicates.cmake	none
+MG-3062	ready	medium	tests/r6/autonomy/album/auto_album_loop_check.cpp; a new album fixture	none
+MG-2701	needs a decision (split)	large	src/analysis/similarity_representations.cpp; src/analysis/metric_form.cpp	owner; MG-2401; MG-2548; MG-2142
+MG-2704	needs a decision (split)	large	src/analysis/album/album_duplicates.cpp	owner; MG-2667; MG-792
+MG-3076	ready	medium	tests/unit/test_orch_revision.cpp; src/orchestration/specialists/revision_specialist.cpp	none

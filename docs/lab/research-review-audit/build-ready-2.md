@@ -114,3 +114,67 @@ Verdicts: **ready** (build it from the note), **on a branch** (written, not on m
   `ws.proposal.semantic`.
 - The item repeats one acceptance text three times. Open point, belonging to MG-2169: no command or window calls these
   functions yet.
+
+## Albums and near-duplicates
+
+Shared files: `src/analysis/album/album_duplicates.cpp`, `src/cli/studio/studio_album_duplicates.cpp`,
+`tests/r6/autonomy/album_duplicates/`, `tests/r6/autonomy/album/`. Keep for all of them: schema `mg.album.duplicates/1`,
+version `mg-746/1`, the provisional thresholds, the outcome names, and the recorded E31 and E32 captures under
+`tests/evidence/entries/`, which read these reports. Build order: 3008, 2825, 2848, 3062.
+
+### MG-2825: after `studio auto album`, the duplicates report covers every pair. Ready, small (test only)
+- Extend `tests/cli/studio/auto_album/auto_album_saves_album.cmake` after line 108: `result report pairs` has 6 entries
+  and each pair of t1 to t4 appears once; then `studio album export` writes one file per track.
+- Edge cases: pair order either way round; a pair of a track with itself; an export folder that already holds files.
+- MG-2832 is already covered by line 107 (second command reads the first one's revision). MG-2938 edits the same script.
+
+### MG-2848: same seed twice is flagged, a planned reprise is not. Ready with the default below, small (test only)
+- The first half is tested in `r6_album_duplicates.cmake` (the same song twice). The code has one exemption: notes of a
+  motif declared in the album bible are masked. There is no "this track is a reprise" mark, contrary to the item.
+- Default: express the planned reprise as a declared motif. Add a fixture album whose two tracks share only declared
+  motif notes plus different material: clear. The same album without the declaration: flagged.
+- Edge cases: a reprise in another key; a motif declared but not used in one track; extra copied bars outside the motif
+  must still be flagged. A whole-track reprise mark would be a new feature with its own id.
+
+### MG-3008: the duplicates report names revisions, threshold and exemptions. Ready, small
+- Already there: `threshold_status` per flag, the masked spans, the album revision. Missing: each track's song revision.
+- Change: in `cmdAlbumDuplicates` add a sibling of `report`, for example `tracks: [{track, branch, revision}]`, from the
+  snapshots the command has loaded; `revision` is null when a track has no branch. Add it to `duplicatesCatalog()`.
+- Do not put it inside `report`. The generated CLI reference and the command and MCP parity tests read the catalogue, so
+  regenerate the reference in the same commit.
+- Edge cases: a branch moved between two runs changes only that track's revision; two tracks on one branch.
+
+### MG-3062: the album check lists palette, signature, motif and order. Ready, medium (test only); text partly wrong
+- `checkItems` in `src/composer/autonomous_album.cpp` makes these items, but every album in
+  `tests/r6/autonomy/album/albums` declares no palette or motif, so `auto_album_loop_check.cpp` (about line 75) sees six.
+- Change: add a fixture album with a bible palette and one motif; assert the `palette:`, `signature:` and `motif:` items,
+  and a false motif item when coverage is within chance.
+- The item asks for an "order percentile" item. The code records `sequence_percentile` (line 529) as a measurement and
+  on purpose not as an item. Assert it equals the report's value; do not make it an item.
+- Edge cases: a motif declared for one track only; a palette with no recurring instrument; the same result on a rerun.
+
+### MG-2701: more near-duplicate representations. Needs a decision, large
+- One item holds at least five asks: group candidates with equal fingerprints, keep the top one and drop near copies,
+  flag rates on altered songs, find similar sections, report a verse copied bar for bar. Some texts are cut off.
+- Files: `similarity_representations.h` and `.cpp`, `src/analysis/metric_form.cpp` (only a total for repeated blocks).
+  Keep version `mg-743/1`, `simrepr-songs.json` and `diversity-mg270.json`. Overlaps MG-2401, MG-2548 and MG-2142.
+- Decision: which parts to build. Recommended: only the copied-verse report (section pair and bars, medium) as its own
+  item; the rest after it, one item each.
+
+### MG-2704: more checks in the album duplicate guard. Needs a decision, large
+- Again several asks: palette comparison (same as MG-2667), screening against approved references (exists for songs in
+  `src/analysis/originality_screen.cpp`), changed tempo or mode, miss rate, a second independent detector.
+- Changing a threshold needs the E32 calibration result (MG-792); the present ones are marked provisional.
+- Decision: which parts to build. Recommended: only tests with a stretched and a mode-changed copy that record what the
+  guard finds today, with thresholds untouched; drop the palette part as a duplicate and hold the rest.
+
+### MG-3076: planted rejections for the revision specialist. Ready, small to medium (test only)
+- `proposeRevisions` in `src/orchestration/specialists/revision_specialist.cpp` rejects with four reasons that
+  `tests/unit/test_orch_revision.cpp` checks only on kept candidates: "notes outside the window changed", "the window is
+  (almost) unchanged", "too close to an accepted variant" and "does not reduce the deviation of".
+- Change: look for each reason in `rejected`. An engine that ignores the seed gives the two near-copy reasons (distance
+  under `kMinRevisionDistance`, 0.1). For the deviation reason, hand in a critique whose finding has a tiny deviation.
+- "Notes outside the window changed" cannot be reached through the normal engine, because `regenerate_phrase` stays in
+  its window. Move `outsideUnchanged` and `jaccardDistance` to a small internal header and test them directly.
+- Edge cases: distance exactly 0.1 is kept; two empty windows have distance 0; a note that starts before the window and
+  rings into it counts as outside. Keep reason texts and seeds: the tests and the role census read them.
