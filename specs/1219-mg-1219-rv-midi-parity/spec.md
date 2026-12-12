@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-1219 real_validation CLI MIDI parity (group C, C5 in docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md). The CLI backend (MG-1215) produces the same musical files and records as the API backend: given the same model answers, aisong keeps the same .mid, .mgl and .mgproj bytes and fullsong gives the same window outcomes. CLI songs are kept in a separate arm (owner Q5, never pooled); the index.csv columns stay unchanged; the aisong final block gains song_sha256 and plan_sha256; --keep-copy works unchanged for CLI songs. Acceptance: offline parity test through the API mock and the CLI fakes."
 
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: Which fullsong fields count as the "window outcome" compared across backends? → A: the report's final score hash (`report.final.hash`), each stage's `draft_hash` and its merged, failed and quarantined window lists, and the report's note and track counts; times, revision ids and wire/cost fields are excluded (they differ by design).
+- Q: Which provider names may take the `-cli` arm? → A: only `claude` reaches the CLI backend (MG-1215 refuses other providers with `--backend cli`), so the CLI arm is `claude-cli`; the rule "provider plus `-cli`" is stated generally.
+- Q: Does the parity test also cover the plan_only fullsong variant? → A: no; plan_only keeps no song and its single-turn path is already compared by MG-1215's single-turn fake test; parity covers aisong (kept files) and fullsong tool_use (window outcomes).
+- Q: Must the CLI and API songs land in the same songs folder for the comparison? → A: no; each run has its own out folder and songs root; the comparison is by sha256, never by path.
+- Q: Does the API index or result change in any other way? → A: only the additive `final.song_sha256` and `final.plan_sha256` fields in the aisong result record; existing fields and the index rows of API runs are unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The same answers give the same song on both backends (Priority: P1)
@@ -21,7 +31,7 @@ A research lane compares a CLI run with an API run. When both backends receive t
 **Acceptance Scenarios**:
 
 1. **Given** the same scripted answers, **When** aisong runs on the API mock and on the CLI fakes, **Then** the kept `.mid`, `.mgl` and `.mgproj` sha256 values are identical and both result records give the same `final.song_sha256` and `final.plan_sha256`.
-2. **Given** the same scripted answers, **When** fullsong tool_use runs on the API mock and on the CLI loop fake, **Then** every window has the same outcome (accepted or not, the same accepted text hash) on both backends.
+2. **Given** the same scripted answers, **When** fullsong tool_use runs on the API mock and on the CLI loop fake, **Then** the window outcome (final score hash, each stage's draft hash and merged/failed/quarantined windows, note and track counts) is identical on both backends.
 
 ---
 
@@ -66,7 +76,7 @@ An operator copies the kept songs with `--keep-copy DIR`; the verify pass must c
 - **FR-003**: Both backends MUST write songs through the same song writer, so the same final score and plan give byte-identical `.mid`, `.mgl` and `.mgproj` files.
 - **FR-004**: The aisong result record's `final` block MUST carry `song_sha256` (the kept `.mid`) and `plan_sha256` (the kept `.mgl`) on both backends whenever the song was kept.
 - **FR-005**: `--keep-copy` and its verify pass MUST accept CLI songs without change to the keep-copy columns.
-- **FR-006**: An offline parity test MUST run the same scripted answers through the API mock adapter and the CLI fakes and compare: `.mid`/`.mgl`/`.mgproj` sha256 (aisong), `final.song_sha256`/`final.plan_sha256` (aisong) and each window's outcome (fullsong tool_use).
+- **FR-006**: An offline parity test MUST run the same scripted answers through the API mock adapter and the CLI fakes and compare: `.mid`/`.mgl`/`.mgproj` sha256 (aisong), `final.song_sha256`/`final.plan_sha256` (aisong) and the window outcome (fullsong tool_use: `report.final.hash`, each stage's `draft_hash` and merged/failed/quarantined lists, note and track counts; times, revision ids and wire/cost fields excluded).
 - **FR-007**: The parity test MUST never start the real `claude` program; fakes are recorded `mock: true`.
 
 ### Key Entities
