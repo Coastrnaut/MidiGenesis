@@ -1,0 +1,37 @@
+[
+{"id":"P-REJ","parent":"RP-252|RP-257","t":"Rejected and superseded ideas: research writes a rejected-ideas section","q":"Which ideas were rejected or superseded, and why, so they are not re-proposed?","act":"rule","acc":"Research writes one rejected-ideas section listing each idea below with its reason and authority, linked from the paper ledger.","f":[
+["i30703|i7487|i20110|i22307|i22544","Plan-first vs direct-notes study (CS-3) with a fair direct arm; superseded as history, reason not stated in the row."],
+["i30767|i7488","Tool-grounding study (CS-6): no tools vs facts vs tools; superseded, reason not stated in the row."],
+["i20315|i21704|i42015","Compare plan+engine with fine-tuned symbolic LLMs or a learned realiser; out of scope (no specialised neural music models)."],
+["i22434","Build preference data from rule checks and align the LLM (DPO/KTO); out of scope (no training)."],
+["i22406","Embedding Frechet distance metric (FMD) beside hand-crafted metrics; superseded, reason not stated."],
+["i21102|i22407|i22520|i22253|i23602","Validate metrics per piece against listeners; needs listener ratings, excluded by the no-participant rule."],
+["i42253|i7524|i20822|i21012|i22516|i22224|c254","People studies (usability, retention opt-in, draft branches, stop-reason notice, rated revision quality); rejected by owner rule: no participant study."],
+["i41907","Make resend safe by status query or idempotency key; providers expose neither, so uncertain requests stay held."],
+["i41908","Merge concurrent edits (OT/CRDT) instead of refusing stale revisions; workspace keeps stale-revision refusal."],
+["i22547","Role agents agree harness-checked interface commitments; superseded, reason not stated."],
+["i22027","Size studies from pilot variance; superseded, reason not stated."],
+["i31308|i6018","Consolidate scripts into four Python entry points; replaced by the C++/CMake tooling rule."],
+["i31315|i6034|i6038|i6036","DOCMOD-05 C++ mg_docs tool, CMake doc targets, GitHub Pages and PDF volumes; replaced by the narrow docs-Python rule (docs never a CMake target), now parked."],
+["i6485","Documentation modernization plan; parked to the backlog until after the next release candidate."],
+["i6508","Research works in one session with no subagents; superseded when the owner resumed 6-8 agents."],
+["i6515|i6517|i6518|i6524","Certificates A/B and steering 2B for MG-769; superseded when the freeze runs became exploratory (certificate B replaced)."],
+["i6531|i6493","Steering 9B no merge into main, and CI proposals via PM; superseded by the consolidation amendment."],
+["i6487","Never re-propose rejected speed-ups: per-feature recording despite failures, paid CI runners, batched owner cleanups, one combined binary."],
+["i6484","Leave the D08 steering codes unmapped; option text never recovered."]]},
+{"id":"P-M01","parent":"RP-252|RP-257","t":"Recheck recorded tallies from the X-series experiments","q":"Do the recorded X-series tallies still match their raw results?","act":"study","acc":"Each tally recomputed from committed raw files, or marked unverifiable with the reason.","f":[
+["i21412","X4: 56 of 80 invalid edits are exit-4 parameter refusals; only 24 are exit 5 or 7."],
+["i21116","X6 and X7 results came from 360 unlogged analyze runs; the step is missing from the artifact appendix."],
+["i7351","X1/X8 census: same-binary census and an outside build are said to agree; recheck on a second machine."]]},
+{"id":"P-M02","parent":"RP-252|RP-257","t":"Recheck fixture-integrity and tool-safety results","q":"Do the recorded fixture-hash and fuzz results reproduce on a release build and default checkout?","act":"study","acc":"Hashes verified on a default Windows checkout; fuzz overflow run on Release and recorded present or absent.","f":[
+["i22062","Fixture hashes on a CRLF checkout: 0 of 20 working files matched until LF was pinned."],
+["i30811","Tool-safety fuzz found a stack overflow; recheck on the release build."]]},
+{"id":"P-M03","parent":"RP-252","t":"Review literature effect sizes behind the design rules","q":"Do the cited effect sizes support the rules built on them?","act":"study","acc":"Each figure re-read in its source PDF; rule wording kept, narrowed or dropped.","f":[
+["i22222","Localized feedback beat matched generic feedback by 10.8 and 14.8 points at equal budget in music programs."],
+["i22546","An LLM-only multi-agent pipeline wrote 15% of notes outside instrument ranges despite directives."],
+["i20617","Validation with visible runtime values (audition, metrics) had no failures in the cited study."]]},
+{"id":"P-M04","parent":"RP-257","t":"Recheck the inventory counts","q":"Are the inventory's copy, commit and match counts right?","act":"study","acc":"Counts recomputed from the inventory and the ledger at the pin.","f":[
+["i40302","52 feature-map files are byte-identical copies (e.g. MG-151/155 list only S085)."],
+["i40304","last_commit is empty for 459 rows moved in one uncommitted change."],
+["x25:41","Ledger proposal matching: 226 features match MG-644..869 (168 pass, 58 pending); 45 scope texts differ trivially."]]}
+]

@@ -1,0 +1,26 @@
+[
+{"id":"P-040","t":"Process residuals left for closeout","q":"Which process steps remain before the closeout, and who decides them?","act":"decide","acc":"Each residual is done with a commit, or has an owner ruling recorded.","f":[
+["i43950.r1","Merge duplicate project memory notes so each decision has one index entry."],
+["i6498.r1","After the runs, cut a new Mac branch from main; delete the old one only after owner confirmation."],
+["i11945.r1","Decide one research-and-engineering ledger or two, as an owner decision."],
+["i13023.r1","Remove the two offline execution-root worktrees after the closeout and report it."]]},
+{"id":"P-041","t":"Check the docs/lab inventory against the repository","q":"Does lab-inventory.csv still match the repository paths, blobs and owners?","act":"study","acc":"Script-free spot check of 50 seeded rows: path, bytes, blob and owner match the pin, or each mismatch is listed.","f":[
+["w24:39|w25:16-31","lab-inventory.csv 1-2662 (17 segments): path, bytes, blob, date, class, owner, code/doc reader counts, identical copies; retirement decisions are cleanup work, no product ask."]]},
+{"id":"P-042","t":"Idea-inventory coverage, missing lists and open discrepancies","q":"Is every source of the idea inventory covered, and are its missing-idea lists and discrepancies resolved?","act":"rule","acc":"Each coverage row reads in full or names the unread range; each missing-list entry has a destination; the two discrepancies are closed.","f":[
+["w25:32-37","Coverage tables for parts a, b1, b2, c and cycle 6 docs and tools: bytes, sha256, read range and ideas found."],
+["w25:38-42","Missing and partly-done idea lists for cycles 6-8, prompts parts 1-2 and the ledger proposal."],
+["w25:45-49","Idea tables with status and evidence (R-IDEA rows per part) and the ledger crosswalk."],
+["w25:44","Rejected-with-authority register (45 ideas with deciding authority); input to P-REJ."],
+["w25:43|w25:50","R-IDEA-5313: studio GUI cannot pass plan-value acceptance (DRAFT-APV-GUI); CLI also lacks the flag. FOLLOW HARMONY is documented and realised, not a gap (MG-620)."],
+["w25:46","Code read shows the plan budget precheck exists (budget.h:204-230, test lines 35-52); R-IDEA-4158 wrong except no product flow calls it."]]},
+{"id":"P-043","t":"Re-read the evidence-register literature entries","q":"Do the evidence-register entries for C02-C20 still say what the paper reads them as?","act":"study","acc":"Seeded re-read of 2 entries per claim reason; each link verdict recorded.","f":[
+["w26:2-27","evidence-register.json 6351-19049: literature entries C02-R1 to C20-R4 with review verdicts, 0 ask lines."]]},
+{"id":"P-044","t":"Synthetic fixtures stay labelled and never count as real runs","q":"Could a synthetic fixture row be read as a real model result?","act":"rule","acc":"Every fixture line carries status synthetic, model synthetic-fixture, usd 0, tokens 0; evidence checks refuse them as real.","f":[
+["w26:28-44","b95 fixtures t1b, o and rr (17 files, 30-301 lines each): all status synthetic, usd 0.0, tokens 0; data only."]]},
+{"id":"P-045","t":"Historical research records keep their stated limits","q":"Do later reports cite these historical records within their limits?","act":"rule","acc":"Citing reports state the pin, the n and the not-a-commitment status of each record.","f":[
+["w27:3","Historical audit of paper claims vs code at a fixed pin; gaps and ideas are explicitly not commitments."],
+["w27:9","Cited outcome is a historical trial with n=4; its feature and run specs are already ledgered (MG-719, 802, 701, 723, 741, 747, 672, 748, 749, 803, 804)."],
+["w27:14","Research power-analysis script and its record of applied RP-175 fixes."],
+["w27:17|w27:18","Historical proposal validator and proposal header, themes and planned id order; research tooling only."]]},
+{"id":"P-046","act":"archive","t":"Second readings of screening tables already held under P-029/P-030","f":[["e1:4-49|w26:45-48|w26:50-51|w27:60-64|w27:66-102|w28:30|w28:41-57"]]}
+]
