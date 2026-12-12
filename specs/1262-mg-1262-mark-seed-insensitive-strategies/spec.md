@@ -11,6 +11,22 @@
 catalan_contour shows seed_sensitive=false; a seeded strategy shows true [pass: two strategies, seeds 1 and 2 / fail:
 field always true]. Nearest passed: MG-253 (declared seed policy).
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Is the lab's sensitivity measured once per strategy or per candidate? → A: Once per strategy per cycle, with the
+  strategy's default parameters on the cycle's candidate input (role, bars), seeds 1 and 2; parameter samples are not
+  re-measured (bounded cost: two extra runs per strategy).
+- Q: Where does the describe line go and in what format? → A: `seed_sensitive=<value>` on its own line right after the
+  `seed_policy` (and `seed_policy_reason`) lines of `midigenesis catalog <id>`, so existing line-oriented readers keep
+  working.
+- Q: Which planted strategy proves the always-true defect is caught? → A: A test-only strategy `planted_seed_blind`
+  registered in a copy of the builtin registry by the check; it returns the same two notes for every seed. The check runs
+  the real routine (must answer false) and a deliberately broken always-true stand-in (must be reported as a defect).
+
 ## User Scenarios & Testing *(mandatory)*
 
 Users are composers and researchers who pick strategies and seeds: re-rolling the seed of a strategy that ignores it
