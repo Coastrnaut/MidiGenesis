@@ -564,7 +564,9 @@ private:
     bool tie() {
         Voice& v = active();
         if (!v.canBreak || v.symbols.back().notes.empty()) return refuse("a tie needs a note in front");
-        for (SymbolNote& n : v.symbols.back().notes) n.tied = true;
+        std::vector<SymbolNote>& notes = v.symbols.back().notes;
+        if (std::all_of(notes.begin(), notes.end(), [](const SymbolNote& n) { return n.tied; })) return true;  // a repeated "-" adds nothing
+        for (SymbolNote& n : notes) n.tied = true;
         for (const auto& [degree, pitch] : v.lastNotes) v.tiedPitch[degree] = pitch;
         return true;
     }
