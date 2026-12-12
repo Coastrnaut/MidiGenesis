@@ -30,7 +30,7 @@
 
 ## Phase 6: Polish
 
-- [X] T011 Build; run `ai.call_identity` and `^(governance|docs)\.`
+- [ ] T011 Build; run `ai.call_identity` and `^(governance|docs)\.` (run deferred to the final test run)
 
 ## Dependencies
 

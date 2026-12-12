@@ -29,7 +29,7 @@
 
 ## Phase 6: Polish
 
-- [X] T011 Build Release through the build token and run `ai.grammar_decoding` plus the unchanged request body/digest tests (`request_body`, `prompt_kit_plan`, `api_thinking_roundtrip`) and `^(governance|docs)\.`
+- [ ] T011 Build Release through the build token and run `ai.grammar_decoding` plus the unchanged request body/digest tests (`request_body`, `prompt_kit_plan`, `api_thinking_roundtrip`) and `^(governance|docs)\.` (run deferred to the final test run)
 
 ## Dependencies
 

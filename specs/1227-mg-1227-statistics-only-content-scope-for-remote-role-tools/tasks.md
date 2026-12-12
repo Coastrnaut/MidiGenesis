@@ -31,7 +31,7 @@
 
 ## Phase 6: Polish
 
-- [X] T010 Build agent-ninja-release; run `ai.content_scope` plus `core.role_tools`, `core.privacy_summary`, `core.role_tool_use`, `core.r6_studio_role_run`, `^(governance|docs)\.`
+- [ ] T010 Build agent-ninja-release; run `ai.content_scope` plus `core.role_tools`, `core.privacy_summary`, `core.role_tool_use`, `core.r6_studio_role_run`, `^(governance|docs)\.` (run deferred to the final test run)
 
 ## Dependencies
 

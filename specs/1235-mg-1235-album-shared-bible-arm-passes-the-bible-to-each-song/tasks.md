@@ -24,7 +24,7 @@
 
 ## Phase 5: Polish
 
-- [X] T009 Build Release through the build token and run `ai.album_bible_arm` plus `^(governance|docs)\.`
+- [ ] T009 Build Release through the build token and run `ai.album_bible_arm` plus `^(governance|docs)\.` (run deferred to the final test run)
 
 ## Dependencies
 
