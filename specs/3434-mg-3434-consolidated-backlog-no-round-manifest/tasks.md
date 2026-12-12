@@ -5,38 +5,38 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `kRound8Last = 1286` (Round 8 closed, owner decision 2026-12-12) in tools/ledger/mgid.h
+- [X] T001 Add `kRound8Last = 1286` (Round 8 closed, owner decision 2026-12-12) in tools/ledger/mgid.h
 
 ## Phase 2: Foundational
 
-- [ ] T002 Make the declared total = max over round blocks of (baseline_count + new_count) plus `backlog.count` (integer) in tools/ledger/ledger.cpp `declaredTotal`
-- [ ] T003 Report a malformed `backlog` block (first_id not a canonical id, count not an integer >= 0, plan not a string) in tools/ledger/validate.cpp
-- [ ] T004 Cap the Round 8 range at `kRound8Last` in `roundCfg(8)` in tools/ledger/commands.cpp so `extend --round 8` stops at MG-1286
+- [X] T002 Make the declared total = max over round blocks of (baseline_count + new_count) plus `backlog.count` (integer) in tools/ledger/ledger.cpp `declaredTotal`
+- [X] T003 Report a malformed `backlog` block (first_id not a canonical id, count not an integer >= 0, plan not a string) in tools/ledger/validate.cpp
+- [X] T004 Cap the Round 8 range at `kRound8Last` in `roundCfg(8)` in tools/ledger/commands.cpp so `extend --round 8` stops at MG-1286
 
 ## Phase 3: User Story 1 - allocate leaves the round records alone (P1)
 
 **Independent test**: allocate on copies; the Round 4, 5, 6 and 8 manifests keep their SHA-256.
 
-- [ ] T005 [US1] Single allocate: build the record with the plan record builder, raise or create `backlog` {first_id, count, plan, note}, write no manifest and no round block, refuse a malformed block, reject `--manifest` (exit 2) in tools/ledger/backlog.cpp
-- [ ] T006 [US1] Batch allocate (`--from-tsv`): same rules, `count` raised by the row count, `--manifest` rejected in tools/ledger/backlog.cpp
-- [ ] T007 [US1] Update the help text in tools/ledger/backlog.h and tools/ledger/main.cpp
-- [ ] T008 [US1] Single-allocate cases: round manifests 4/5/6/8 unchanged, backlog count +1, block created when absent, `--manifest` exit 2, malformed block refused in tests/ledger_cpp/planning/backlog.cmake
-- [ ] T009 [US1] Batch cases: manifests unchanged, backlog count +5, byte-identical to singles in tests/ledger_cpp/planning/batch.cmake
-- [ ] T010 [US1] Update tests/ledger_cpp/four_digit.cmake and any other ledger_cpp driver that expected allocate to write the manifest or round8 block
+- [X] T005 [US1] Single allocate: build the record with the plan record builder, raise or create `backlog` {first_id, count, plan, note}, write no manifest and no round block, refuse a malformed block, reject `--manifest` (exit 2) in tools/ledger/backlog.cpp
+- [X] T006 [US1] Batch allocate (`--from-tsv`): same rules, `count` raised by the row count, `--manifest` rejected in tools/ledger/backlog.cpp
+- [X] T007 [US1] Update the help text in tools/ledger/backlog.h and tools/ledger/main.cpp
+- [X] T008 [US1] Single-allocate cases: round manifests 4/5/6/8 unchanged, backlog count +1, block created when absent, `--manifest` exit 2, malformed block refused in tests/ledger_cpp/planning/backlog.cmake
+- [X] T009 [US1] Batch cases: manifests unchanged, backlog count +5, byte-identical to singles in tests/ledger_cpp/planning/batch.cmake
+- [X] T010 [US1] Update tests/ledger_cpp/four_digit.cmake and any other ledger_cpp driver that expected allocate to write the manifest or round8 block (checked: only backlog.cmake and batch.cmake call allocate; four_digit.cmake fixtures stay below MG-1286 and need no change)
 
 ## Phase 4: User Story 2 - the Round 8 manifest names only Round 8 ids (P1)
 
 **Independent test**: the manifest holds MG-1000..MG-1286; `extend --round 8 --check-manifest` and `validate` pass.
 
-- [ ] T011 [US2] Cut docs/lab/engineering/rounds/round8/ledger-append.json to its first 287 records (new_count 287, cumulative_count 1280), byte-equal records
-- [ ] T012 [US2] In .autonomy/ledger.json set `round8.new_count` 287 with the restated scope_note and add the `backlog` block {first_id MG-1287, count 2148, plan, note}
-- [ ] T013 [US2] Run `mg_ledger validate` and `mg_ledger extend --round 8 --check-manifest` on the repository; both pass
+- [X] T011 [US2] Cut docs/lab/engineering/rounds/round8/ledger-append.json to its first 287 records (new_count 287, cumulative_count 1280), byte-equal records
+- [X] T012 [US2] In .autonomy/ledger.json set `round8.new_count` 287 with the restated scope_note and add the `backlog` block {first_id MG-1287, count 2148, plan, note}
+- [X] T013 [US2] Run `mg_ledger validate` and `mg_ledger extend --round 8 --check-manifest` on the repository; both pass
 
 ## Phase 5: User Story 3 - status pages count Round 8 and the backlog apart (P2)
 
-- [ ] T014 [US3] readme-status: exclude `backlog.count` from the last round and require "<count> backlog" in tools/repo_check/checks/claims_docs.cpp (planted RS5 case for a missing backlog phrase)
-- [ ] T015 [US3] README.md status: "287 Round 8" and "2148 backlog"
-- [ ] T016 [US3] Regenerate docs/lab/engineering/reports/feature-evidence.md, docs/lab/engineering/rounds/round2/owner-review.md and docs/lab/engineering/backlog/backlog.md with mg_ledger
+- [X] T014 [US3] readme-status: exclude `backlog.count` from the last round and require "<count> backlog" in tools/repo_check/checks/claims_docs.cpp (planted RS5 case for a missing backlog phrase)
+- [X] T015 [US3] README.md status: "287 Round 8" and "2148 backlog"
+- [X] T016 [US3] Regenerate docs/lab/engineering/reports/feature-evidence.md, docs/lab/engineering/rounds/round2/owner-review.md and docs/lab/engineering/backlog/backlog.md with mg_ledger
 
 ## Phase 6: Polish
 
