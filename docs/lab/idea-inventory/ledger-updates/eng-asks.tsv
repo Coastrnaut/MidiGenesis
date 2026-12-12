@@ -1,0 +1,16 @@
+item	ask	mg_id	main_commit
+RP-333	direct-notes arm	MG-3435	dee506633
+item	ask	mg_id	main_commit
+RP-334	plan-cell isolation	MG-3436	dee506633
+item	ask	mg_id	main_commit
+RP-335	smf diff --target	MG-3437	dee506633
+item	ask	mg_id	main_commit
+RP-336	schema vs checkProviderSchema	MG-3438	dee506633
+item	ask	mg_id	main_commit
+RP-338	critic vs random offline	MG-3439	dee506633
+item	ask	mg_id	main_commit
+RP-331	uncoordinated-roles arm (B)	MG-3440	dee506633
+item	ask	mg_id	main_commit
+RP-331	same-partition single agent (A)	MG-1275 (note added)	dee506633
+item	ask	mg_id	main_commit
+RP-372	E04 screen vs motif excerpt (ask 8)	not yet allocated	-
