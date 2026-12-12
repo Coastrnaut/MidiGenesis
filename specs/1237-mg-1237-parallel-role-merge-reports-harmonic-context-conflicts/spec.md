@@ -20,7 +20,7 @@ Ledger acceptance (verbatim):
 - Q: Should a stale result be dropped, merged with a warning, or kept as its own candidate? → A: Kept as its own candidate and not merged (the MG-373 conflict rule; nothing is lost). FR-004.
 - Q: Which roles change harmonic context by default? → A: `harmony_specialist` and `form_specialist`; any job may override with an explicit declaration (yes or no). FR-001.
 - Q: Does unpitched percussion depend on harmony? → A: No: a dependent side touching only percussion-channel tracks is never stale. FR-003, US2 scenario 2.
-- Q: Is the check on by default for every caller, including the full-song workflow? → A: Yes, on by default; a per-batch switch exists for the planted failure; the full-song workflow's single-role stages on disjoint bars are unaffected. FR-007, Assumptions.
+- Q: Is the check on by default for every caller, including the full-song workflow? → A: Yes, on by default; a per-batch switch exists for the planted failure; the full-song workflow's foundation stage has harmony and lead windows on the same bars, so it runs them in two batches (harmony first). FR-007, Assumptions. (Corrected in review 2026-12-12: the first answer wrongly said its stages run one role on disjoint bars.)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -119,4 +119,7 @@ MG-373 check `core.parallel_roles_standalone`.
   harmony-bearing part made by a harmony or form role; key and form changes made outside role results (plan edits)
   are not part of a parallel batch and already conflict through plan paths or whole-song footprints.
 - Percussion means a track on the GM percussion channel (channel 10).
-- The full-song workflow (MG-375) keeps its behaviour: its stages run windows of one role on disjoint bars.
+- The full-song workflow (MG-375) composes the same song as before. Its foundation stage has harmony and lead windows
+  on the same bars; in one batch every such lead window would be held back as stale. The stage therefore merges the
+  harmony windows first and then runs the lead windows on that draft, with the check on. Its other stages hold no
+  harmony or form role. `core.full_song_standalone` checks that every part, the lead included, is complete.
