@@ -1922,7 +1922,7 @@ First-revision text (X1-X7); manuscript Sections 8-9 summarise it and add X8.
     *What cannot be measured.* Of the cut answers, 116 belonged to two roles that can also propose edits. Their
     content was not stored, so it is not known whether any was the start of an edit.
     *Scope.* The counts cover these lines only. The same code runs in the MIDI lanes and the later studies, where
-    nothing was counted. The pinned build refuses cut answers in the same way (`src/orchestration/role.cpp:400` and
+    these answers were not traced to their causes. The pinned build refuses cut answers in the same way (`src/orchestration/role.cpp:400` and
     `:260` at f30c9b8d). What the exploratory provider runs of Section 6.11 and Table T10 lost was not counted
     either. X1-X8 called no model and are unaffected. The comparisons of arm C use its plan, so they are unaffected
     too. The plan validator is a separate path: it refuses an invalid plan and has no silent fallback (Section 2.1,

@@ -1014,9 +1014,9 @@ runs. Meeting it is an exploratory result, not a confirmation.
 E63). Of the 39 attempted, 38 have a result file of record (E15 has none), 35 completed with a valid outcome and 4
 failed (E15, E32, E44, E52). Outcomes: 25 gave a result, 10 were not estimable, 7 are not run. The operator log has
 50 run lines for the 39 entries: E15 four, eight entries two each (E03, E04, E08, E17, E31, E32, E39, E52) and 30
-entries one each. Eleven entries declare 14,433 generated song files in their manifests. Seven of their song indexes
-are missing and one is partial, so unique files and duplicates are not counted offline; no analysis read those
-indexes. No offline entry called a language model.
+entries one each. Eleven entries declare 14,433 generated song files in their manifests. Every one
+of their song indexes is kept and matches its manifest (rulings §203). Unique files and duplicates were not counted
+offline. No offline entry called a language model.
 
 *Paid evidence lines.* All used model id `claude-opus-5-5` on the 30 tuning briefs (R-6 on the first 15). A cell is one answer for one
 brief, arm and sample. The two RP-031 stages are counted together, because the stage-2 tables carry the six stage-1
@@ -1755,7 +1755,7 @@ Beyond the threats above (full list of the earlier limitations in technical repo
     *What cannot be measured.* Of the cut answers, 116 belonged to two roles that can also propose edits. Their
     content was not stored, so it is not known whether any was the start of an edit.
     *Scope.* The counts cover these lines only. The same code runs in the MIDI lanes and the later studies, where
-    nothing was counted. The pinned build refuses cut answers in the same way (`src/orchestration/role.cpp:400` and
+    these answers were not traced to their causes. The pinned build refuses cut answers in the same way (`src/orchestration/role.cpp:400` and
     `src/orchestration/melody_specialist.cpp:218-222` at f30c9b8d). What the exploratory provider runs of Section 5.11 lost was not counted either. X1-X8
     called no model and are unaffected. The comparisons of arm C use its plan, so they are unaffected too. The plan
     validator is a separate path: it refuses an invalid plan and has no silent fallback (Section 3.1).
@@ -1779,8 +1779,8 @@ Beyond the threats above (full list of the earlier limitations in technical repo
     attempt from 00:46 to 02:40 EST on 2026-12-12 (item 65).
     (h) The runner marked eleven check entries as failing its self-check, because it asked for an interval on plain
     counts. Research ruled that the results stand (rulings §173); the tool's fault remains.
-    (i) The song indexes of seven offline entries (E01, E07, E10, E29, E59, E64, E65) are missing and E02's holds
-    345 of 600 rows. No analysis used them, but the files cannot be checked by index until they are written.
+    (i) Withdrawn 2026-12-12: an earlier version said the song indexes of seven offline entries were missing and E02's
+    was partial. The originals were kept in another folder, and each matches its entry's manifest (rulings §203).
     (j) For keys 2 to 5 the spend ledger is below the wire total by 11.906370, 2.232813, 1.962229 and 4.608128 USD.
     Of these, 0.439325 USD (key 3) and 0.118805 USD (key 4) were booked but not billed; the rest is unexplained. Key
     1 differs by 0.000454 USD. The wire total is the record. This is a different measure from the gap in Section

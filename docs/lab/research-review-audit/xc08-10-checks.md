@@ -251,4 +251,6 @@ holds the split parts. These outputs are therefore not yet pushed (R8 X02, lead)
 Per the checklist, any mismatch stops the analysis and goes to the PM at once: the E02 song index, the 7 missing song
 indexes, the missing end compare and the uncommitted outputs are reported to the PM with this file.
 
+> Annotation 2026-12-12 (§203): the song indexes reported above as missing (seven) or differing (E02) exist in `rc1/exec2-folders`, and each equals its manifest's `songs.index_sha256`. That item is closed.
+
 > Annotation 2026-12-12 (§177): the wire glob missed x38 MG-642 regen 20261208T185454Z (wire-claude.jsonl). Corrected: billed 934.212748, wire 939.321898, research share 368.330323 (equals the ledger), so discrepancy 1 is closed.
