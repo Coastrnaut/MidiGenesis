@@ -1,0 +1,244 @@
+eng_queue_line_at_9a849834	item	scope	eng_ac_count	codex_queue_lines_at_D591A36B	status_at_eng_snapshot
+2	DRAFT-01	draft	6	2,3,4,5,6,7	commented by Codex (11.7.69, by line range); acceptance not signed; Claude entries 11.7.70
+3	DRAFT-02a	draft	5	8,9,10,11,12	commented by Codex (11.7.69, by line range); acceptance not signed
+4	DRAFT-02b	draft	3	13,14,15	commented by Codex (11.7.69, by line range); acceptance not signed
+5	DRAFT-02c	draft	3	16,17,18	commented by Codex (11.7.69, by line range); acceptance not signed
+6	DRAFT-02d	draft	2	19,20	commented by Codex (11.7.69, by line range); acceptance not signed
+7	DRAFT-02e	draft	4	21,22,23,24	commented by Codex (11.7.69, by line range); acceptance not signed
+8	DRAFT-03a	draft	3	25,26,27	not reviewed by Codex
+9	DRAFT-03b	draft	3	28,29,30	not reviewed by Codex
+10	DRAFT-03c	draft	2	31,32	not reviewed by Codex
+11	DRAFT-03d	draft	2	33,34	not reviewed by Codex
+12	DRAFT-03e	draft	2	35,36	not reviewed by Codex
+13	DRAFT-03f	draft	3	37,38,39	commented by Codex (11.7.69, by line range); acceptance not signed
+14	DRAFT-04a	draft	5	40,41,42,43,44	commented by Codex (11.7.69, by line range); acceptance not signed
+15	DRAFT-04b	draft	4	45,46,47,48	commented by Codex (11.7.69, by line range); acceptance not signed
+16	DRAFT-04c	draft	2	49,50	commented by Codex (11.7.69, by line range); acceptance not signed
+17	DRAFT-04d	draft	3	51,52,53	commented by Codex (11.7.69, by line range); acceptance not signed
+18	DRAFT-05a	draft	5	54,55,56,57,58	commented by Codex (11.7.69, by line range); acceptance not signed
+19	DRAFT-05b	draft	3	59,60,61	commented by Codex (11.7.69, by line range); acceptance not signed
+20	DRAFT-05c	draft	4	62,63,64,65	commented by Codex (11.7.69, by line range); acceptance not signed
+21	DRAFT-06a	draft	4	66,67,68,69	commented by Codex (11.7.69, by line range); acceptance not signed
+22	DRAFT-06b	draft	5	70,71,72,73,74	commented by Codex (11.7.69, by line range); acceptance not signed
+23	DRAFT-06c	draft	1	75	commented by Codex (11.7.69, by line range); acceptance not signed
+24	DRAFT-07a	draft	3	76,77,78	commented by Codex (11.7.69, by line range); acceptance not signed
+25	DRAFT-07b	draft	2	79,80	commented by Codex (11.7.69, by line range); acceptance not signed
+26	DRAFT-07c	draft	3	81,82,83	commented by Codex (11.7.69, by line range); acceptance not signed
+27	DRAFT-07d	draft	2	84,85	commented by Codex (11.7.69, by line range); acceptance not signed
+28	DRAFT-08a	draft	2	86,87	commented by Codex (11.7.69, by line range); acceptance not signed
+29	DRAFT-08b	draft	3	88,89,90	commented by Codex (11.7.69, by line range); acceptance not signed
+30	DRAFT-08c	draft	1	91	commented by Codex (11.7.69, by line range); acceptance not signed
+31	DRAFT-08d	draft	2	92,93	commented by Codex (11.7.69, by line range); acceptance not signed
+32	DRAFT-09a	draft	4	94,95,96,97	commented by Codex (11.7.69, by line range); acceptance not signed
+33	DRAFT-09b	draft	2	98,99	commented by Codex (11.7.69, by line range); acceptance not signed
+34	DRAFT-10a	draft	2	100,101	commented by Codex (11.7.69, by line range); acceptance not signed
+35	DRAFT-10b	draft	3	102,103,104	commented by Codex (11.7.69, by line range); acceptance not signed
+36	DRAFT-W1	draft	4	105,106,107,108	commented by Codex (11.7.77); acceptance not signed; Claude entries 11.7.70
+37	DRAFT-W2	draft	4	109,110,111,112	not reviewed by Codex
+38	DRAFT-W3	draft	5	113,114,115,116,117	not reviewed by Codex
+39	DRAFT-W4	draft	5	118,119,120,121,122	not reviewed by Codex
+40	DRAFT-W5	draft	4	123,124,125,126	not reviewed by Codex
+41	DRAFT-W6	draft	4	127,128,129,130	commented by Codex (11.7.77); acceptance not signed; Claude entries 11.7.70
+42	DRAFT-T1	draft	9	131,132,133,134,135,136,137,138,139	commented by Codex (11.7.77, by line range); acceptance not signed; Claude entries 11.7.71, 11.7.75, 11.7.89, 11.7.91
+43	DRAFT-T2	draft	8	140,141,142,143,144,145,146,147	not reviewed by Codex; Claude entries 11.7.71, 11.7.75
+44	DRAFT-669F	draft	3	148,149,150	not reviewed by Codex
+45	DRAFT-671F	draft	3	151,152,153	not reviewed by Codex
+46	AM-1155-DISPATCH	draft	4	154,155,156,157	not reviewed by Codex; Claude entries 11.7.96
+47	DRAFT-APV-CLI	draft	3	158,159,160	not reviewed by Codex; Claude entries 11.7.98
+48	DRAFT-APV-GUI	draft	3	161,162,163	not reviewed by Codex; Claude entries 11.7.98
+49	DRAFT-E15-EMIT	draft	3	164,165,166	not reviewed by Codex
+50	DRAFT-CRIT-LOCAL-REPAIR	draft	3	167,168,169	not reviewed by Codex
+51	DRAFT-GUI-SCREEN-SOURCES	draft	3	170,171,172	not reviewed by Codex
+52	AM-01	pending-a amendment	1	173	commented by Codex (11.7.77); acceptance not signed; Claude entries 11.7.79
+53	AM-02	pending-a amendment	1	174	commented by Codex (11.7.77); acceptance not signed; Claude entries 11.7.79
+54	AM-01b	pending-a amendment	1	175	not reviewed by Codex; Claude entries 11.7.80
+55	AM-02b	pending-a amendment	1	176	not reviewed by Codex; Claude entries 11.7.80
+56	AM-03	pending-a amendment	1	177	not reviewed by Codex
+57	AM-04	pending-a amendment	1	178	not reviewed by Codex
+58	AM-05	pending-a amendment	1	179	not reviewed by Codex
+59	AM-06	pending-a amendment	1	180	not reviewed by Codex
+60	AM-07	pending-a amendment	1	181	not reviewed by Codex
+61	AM-08	pending-a amendment	1	182	not reviewed by Codex
+62	AM-09	pending-a amendment	1	183	not reviewed by Codex
+63	AM-10	pending-a amendment	1	184	not reviewed by Codex
+64	AM-11	pending-a amendment	1	185	not reviewed by Codex
+65	AM-12	pending-a amendment	1	186	not reviewed by Codex
+66	AM-13	pending-a amendment	1	187	not reviewed by Codex
+67	AM-14	pending-a amendment	1	188	not reviewed by Codex
+68	AM-15	pending-a amendment	1	189	not reviewed by Codex
+69	AM-16	pending-a amendment	1	190	not reviewed by Codex
+70	AM-17	pending-a amendment	1	191	not reviewed by Codex
+71	AM-18	pending-a amendment	1	192	not reviewed by Codex
+72	AM-19	pending-a amendment	1	193	not reviewed by Codex
+73	AM-20	pending-a amendment	1	194	not reviewed by Codex
+74	AM-21	pending-a amendment	1	195	not reviewed by Codex
+75	AM-22	pending-a amendment	1	196	not reviewed by Codex
+76	AM-23	pending-a amendment	1	197	not reviewed by Codex
+77	AM-24	pending-a amendment	1	198	not reviewed by Codex
+78	AM-25	pending-a amendment	1	199	not reviewed by Codex
+79	AM-26	pending-a amendment	1	200	not reviewed by Codex
+80	AM-27	pending-a amendment	1	201	not reviewed by Codex
+81	AM-28	pending-a amendment	1	202	not reviewed by Codex
+82	AM-29	pending-a amendment	1	203	not reviewed by Codex
+83	AM-30	pending-a amendment	1	204	not reviewed by Codex
+84	AM-31	pending-a amendment	1	205	not reviewed by Codex
+85	AM-32	pending-a amendment	1	206	not reviewed by Codex
+86	AM-33	pending-a amendment	1	207	not reviewed by Codex
+87	AM-34	pending-a amendment	1	208	not reviewed by Codex
+88	AM-35	pending-a amendment	1	209	not reviewed by Codex
+89	AM-36	pending-a amendment	1	210	not reviewed by Codex
+90	AM-37	pending-a amendment	1	211	not reviewed by Codex
+91	AM-38	pending-a amendment	1	212	not reviewed by Codex
+92	AM-39	pending-a amendment	1	213	not reviewed by Codex
+93	AM-40	pending-a amendment	1	214	not reviewed by Codex
+94	AM-41	pending-a amendment	1	215	not reviewed by Codex
+95	AM-42	pending-a amendment	1	216	not reviewed by Codex
+96	AM-43	pending-a amendment	1	217	not reviewed by Codex
+97	AM-44	pending-a amendment	1	218	not reviewed by Codex
+98	AM-45	pending-a amendment	1	219	not reviewed by Codex
+99	AM-46	pending-a amendment	1	220	not reviewed by Codex
+100	AM-47	pending-a amendment	1	221	not reviewed by Codex
+101	AM-48	pending-a amendment	1	222	not reviewed by Codex
+102	AM-49	pending-a amendment	1	223	not reviewed by Codex
+103	AM-50	pending-a amendment	1	224	not reviewed by Codex
+104	AM-51	pending-a amendment	1	225	not reviewed by Codex
+105	AM-52	pending-a amendment	1	226	not reviewed by Codex
+106	MG-293	pending-a amendment draft	8	288,289,290,291,292,293,294,295	commented by Codex (11.7.32, 11.7.52, 11.7.57, 11.7.69); acceptance not signed; Claude entries 11.7.20, 11.7.53, 11.7.54, 11.7.56, 11.7.59, 11.7.70, 11.7.71
+107	AM-1061-RC	pending-a amendment draft	8	296,297,298,299	commented by Codex (11.7.90, 11.7.92); acceptance not signed; Claude entries 11.7.89, 11.7.91
+108	RAM-3-02	pending-a fixture draft	1	300,301,302,303,304	commented by Codex (11.7.77); acceptance not signed; Claude entries 11.7.71, 11.7.79, 11.7.80
+109	RAM-3-11	pending-a fixture draft	1	305,306,307,308,309,310	commented by Codex (11.7.77); acceptance not signed; Claude entries 11.7.71, 11.7.79
+110	PG-01	proposal group	5	311,312,313,314,315	not reviewed by Codex; Claude entries 11.7.98, 11.7.104
+111	PG-02	proposal group	0	316	not reviewed by Codex; Claude entries 11.7.98, 11.7.104
+112	PG-03	proposal group	4	317,318,319,320	not reviewed by Codex
+113	PG-04	proposal group	0	321	not reviewed by Codex
+114	PG-05	proposal group	3	322,323,324	not reviewed by Codex
+115	PG-06	proposal group	3	325,326,327	not reviewed by Codex
+116	PG-07	proposal group	2	328,329	not reviewed by Codex
+117	PG-08	proposal group	2	330,331	not reviewed by Codex
+118	PG-09	proposal group	2	332,333	not reviewed by Codex
+119	PG-10	proposal group	2	334,335	not reviewed by Codex
+120	PG-11	proposal group	2	336,337	not reviewed by Codex
+121	PG-12	proposal group	2	338,339	not reviewed by Codex
+122	PG-13	proposal group	2	340,341	not reviewed by Codex; Claude entries 11.7.98
+123	PG-14	proposal group	2	342,343	commented by Codex (11.7.99); acceptance not signed; Claude entries 11.7.98
+124	PG-15	proposal group	3	344,345,346	commented by Codex (11.7.99); acceptance not signed; Claude entries 11.7.98
+125	PG-16	proposal group	2	347,348	not reviewed by Codex
+126	PG-17	proposal group	3	349,350,351	not reviewed by Codex
+127	PG-18	proposal group	3	352,353,354	not reviewed by Codex
+128	PG-19	proposal group	2	355,356	not reviewed by Codex
+129	PG-20	proposal group	2	357,358	not reviewed by Codex
+130	PG-21	proposal group	2	359,360	not reviewed by Codex
+131	PG-22	proposal group	2	361,362	not reviewed by Codex; Claude entries 11.7.98
+132	PG-23	proposal group	3	363,364,365	not reviewed by Codex
+133	PG-24	proposal group	2	366,367	not reviewed by Codex
+134	PG-25	proposal group	2	368,369	not reviewed by Codex
+135	PG-26	proposal group	2	370,371	not reviewed by Codex
+136	PG-27	proposal group	2	372,373	not reviewed by Codex
+137	PG-28	proposal group	2	374,375	not reviewed by Codex
+138	PG-29	proposal group	2	376,377	not reviewed by Codex
+139	PG-30	proposal group	3	378,379,380	not reviewed by Codex
+140	PG-31	proposal group	1	381	not reviewed by Codex
+141	PG-32	proposal group	1	382	not reviewed by Codex
+142	PG-33	proposal group	1	383	not reviewed by Codex
+143	PG-34	proposal group	2	384,385	not reviewed by Codex
+144	PG-35	proposal group	2	386,387	not reviewed by Codex
+145	PG-36	proposal group	1	388	not reviewed by Codex
+146	PG-37	proposal group	1	389	not reviewed by Codex
+147	PG-38	proposal group	1	390	not reviewed by Codex
+148	PG-39	proposal group	1	391	not reviewed by Codex
+149	PG-40	proposal group	2	392,393	not reviewed by Codex
+150	PG-41	proposal group	1	394	not reviewed by Codex
+151	PG-42	proposal group	2	395,396	not reviewed by Codex
+152	PG-43	proposal group	1	397	not reviewed by Codex
+153	PG-44	proposal group	1	398	not reviewed by Codex
+154	PG-45	proposal group	1	399	not reviewed by Codex
+155	PG-46	proposal group	1	400	not reviewed by Codex
+156	PG-47	proposal group	2	401,402	not reviewed by Codex
+157	PG-48	proposal group	4	403,404,405,406	not reviewed by Codex
+158	PG-49	proposal group	0	407	not reviewed by Codex; Claude entries 11.7.98, 11.7.104
+159	PG-50	proposal group	0	408	not reviewed by Codex
+160	PG-51	proposal group	0	409	not reviewed by Codex
+161	PG-52	proposal group	0	410	not reviewed by Codex
+162	PG-53	proposal group	0	411	not reviewed by Codex
+163	PG-54	proposal group	2	412,413	not reviewed by Codex; Claude entries 11.7.98
+164	PG-55	proposal group	2	414,415	not reviewed by Codex; Claude entries 11.7.98
+165	PG-56	proposal group	3	416,417,418	not reviewed by Codex
+166	PG-57	proposal group	3	419,420,421	not reviewed by Codex
+167	PG-58	proposal group	3	422,423,424	not reviewed by Codex
+168	PG-59	proposal group	2	425,426	not reviewed by Codex
+169	PG-60	proposal group	2	427,428	not reviewed by Codex
+170	controls-001:2 MG-669	control	1	429	commented by Codex (11.7.93); acceptance not signed; Claude entries 11.7.92, 11.7.96
+171	controls-001:5 MG-699	control	1	432	not reviewed by Codex
+172	controls-001:6 E36 (MG-797, pending; measures MG-699)	control	1	433	commented by Codex (11.7.97); acceptance not signed; Claude entries 11.7.98
+173	controls-001:7 E36 (MG-797, pending)	control	1	434	commented by Codex (11.7.97); acceptance not signed; Claude entries 11.7.98
+174	controls-001:8 E35 (MG-794, pending; measures MG-698)	control	1	435	commented by Codex (11.7.97); acceptance not signed
+175	controls-001:11 CX012-0251 / RP-179	control	1	438	commented by Codex (11.7.97); acceptance not signed; Claude entries 11.7.94, 11.7.95, 11.7.96, 11.7.98
+	AM-1061-RC	engineering-amendment		227	outside engineering queue or amendment summary alias
+	AM-1155-DISPATCH	engineering-amendment		228	outside engineering queue or amendment summary alias
+	RAM-0-01	research-amendment		229	outside engineering queue or amendment summary alias
+	RAM-0-02	research-amendment		230	outside engineering queue or amendment summary alias
+	RAM-0-03	research-amendment		231	outside engineering queue or amendment summary alias
+	RAM-0-04	research-amendment		232	outside engineering queue or amendment summary alias
+	RAM-0-05	research-amendment		233	outside engineering queue or amendment summary alias
+	RAM-0-06	research-amendment		234	outside engineering queue or amendment summary alias
+	RAM-0-07	research-amendment		235	outside engineering queue or amendment summary alias
+	RAM-0-08	research-amendment		236	outside engineering queue or amendment summary alias
+	RAM-0-09	research-amendment		237	outside engineering queue or amendment summary alias
+	RAM-1-01	research-amendment		238	outside engineering queue or amendment summary alias
+	RAM-1-02	research-amendment		239	outside engineering queue or amendment summary alias
+	RAM-1-03	research-amendment		240	outside engineering queue or amendment summary alias
+	RAM-1-04	research-amendment		241	outside engineering queue or amendment summary alias
+	RAM-1-05	research-amendment		242	outside engineering queue or amendment summary alias
+	RAM-1-06	research-amendment		243	outside engineering queue or amendment summary alias
+	RAM-1-07	research-amendment		244	outside engineering queue or amendment summary alias
+	RAM-1-08	research-amendment		245	outside engineering queue or amendment summary alias
+	RAM-1-09	research-amendment		246	outside engineering queue or amendment summary alias
+	RAM-1-10	research-amendment		247	outside engineering queue or amendment summary alias
+	RAM-1-11	research-amendment		248	outside engineering queue or amendment summary alias
+	RAM-1-12	research-amendment		249	outside engineering queue or amendment summary alias
+	RAM-1-13	research-amendment		250	outside engineering queue or amendment summary alias
+	RAM-1-14	research-amendment		251	outside engineering queue or amendment summary alias
+	RAM-2-01	research-amendment		252	outside engineering queue or amendment summary alias
+	RAM-2-02	research-amendment		253	outside engineering queue or amendment summary alias
+	RAM-2-03	research-amendment		254	outside engineering queue or amendment summary alias
+	RAM-2-04	research-amendment		255	outside engineering queue or amendment summary alias
+	RAM-2-05	research-amendment		256	outside engineering queue or amendment summary alias
+	RAM-2-06	research-amendment		257	outside engineering queue or amendment summary alias
+	RAM-2-07	research-amendment		258	outside engineering queue or amendment summary alias
+	RAM-2-08	research-amendment		259	outside engineering queue or amendment summary alias
+	RAM-2-09	research-amendment		260	outside engineering queue or amendment summary alias
+	RAM-2-10	research-amendment		261	outside engineering queue or amendment summary alias
+	RAM-2-11	research-amendment		262	outside engineering queue or amendment summary alias
+	RAM-2-12	research-amendment		263	outside engineering queue or amendment summary alias
+	RAM-2-13	research-amendment		264	outside engineering queue or amendment summary alias
+	RAM-2-14	research-amendment		265	outside engineering queue or amendment summary alias
+	RAM-2-15	research-amendment		266	outside engineering queue or amendment summary alias
+	RAM-2-16	research-amendment		267	outside engineering queue or amendment summary alias
+	RAM-2-17	research-amendment		268	outside engineering queue or amendment summary alias
+	RAM-2-18	research-amendment		269	outside engineering queue or amendment summary alias
+	RAM-2-19	research-amendment		270	outside engineering queue or amendment summary alias
+	RAM-2-20	research-amendment		271	outside engineering queue or amendment summary alias
+	RAM-3-01	research-amendment		272	outside engineering queue or amendment summary alias
+	RAM-3-02	research-amendment		273	outside engineering queue or amendment summary alias
+	RAM-3-03	research-amendment		274	outside engineering queue or amendment summary alias
+	RAM-3-04	research-amendment		275	outside engineering queue or amendment summary alias
+	RAM-3-05	research-amendment		276	outside engineering queue or amendment summary alias
+	RAM-3-06	research-amendment		277	outside engineering queue or amendment summary alias
+	RAM-3-07	research-amendment		278	outside engineering queue or amendment summary alias
+	RAM-3-08	research-amendment		279	outside engineering queue or amendment summary alias
+	RAM-3-09	research-amendment		280	outside engineering queue or amendment summary alias
+	RAM-3-10	research-amendment		281	outside engineering queue or amendment summary alias
+	RAM-3-11	research-amendment		282	outside engineering queue or amendment summary alias
+	RAM-3-12	research-amendment		283	outside engineering queue or amendment summary alias
+	RAM-3-13	research-amendment		284	outside engineering queue or amendment summary alias
+	RAM-3-14	research-amendment		285	outside engineering queue or amendment summary alias
+	RAM-3-15	research-amendment		286	outside engineering queue or amendment summary alias
+	RAM-3-16	research-amendment		287	outside engineering queue or amendment summary alias
+	MG-669	control-existing-verified-by-reading		430	outside engineering queue or amendment summary alias
+	MG-699	control-existing-verified-by-reading		431	outside engineering queue or amendment summary alias
+	MG-698	control-existing-verified-by-reading		436	outside engineering queue or amendment summary alias
+	CX012-0251 / RP-179	control-existing-verified-by-reading		437	outside engineering queue or amendment summary alias
+	MG-1143	control-existing-verified-by-reading		439	outside engineering queue or amendment summary alias
+	MG-1184	control-existing-verified-by-reading		440	outside engineering queue or amendment summary alias
+	MG-1001	control-existing-verified-by-reading		441	outside engineering queue or amendment summary alias
+	MG-341	control-existing-verified-by-reading		442	outside engineering queue or amendment summary alias
