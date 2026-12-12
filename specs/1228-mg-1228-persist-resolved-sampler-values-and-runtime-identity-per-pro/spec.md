@@ -118,8 +118,9 @@ text, system text or credential; the spy counts 0 real sends (it is a mock); a f
 - **FR-007**: The log MUST be append-only (one JSON line per record) and readable back in order; a torn last line is
   reported, never silently dropped.
 - **FR-008**: A weights hash from a file MUST equal the SHA-256 of the file's bytes.
-- **FR-010**: The record MUST NOT contain the weights file path or any other file path.
 - **FR-009**: The core part stays free of Qt and network code; tests use mock providers only.
+
+- **FR-010**: The record MUST NOT contain the weights file path or any other file path.
 
 ### Key Entities
 
