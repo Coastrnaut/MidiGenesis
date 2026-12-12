@@ -2,7 +2,8 @@
 // branched while the draft wrote notes there against the old chords (spec
 // specs/1240-mg-1240-draft-promotion-flags-harmonic-interference). Cases: ac1 (main changes C, F in bars 3-4 to Am, Dm;
 // the draft's bass in bars 3-4 is flagged with both chord lists; the merge stays clean and staging writes nothing),
-// planted (the check switched off lists nothing: the old behaviour), ac2 (no flag for: draft with the same new chords,
+// planted (the check switched off lists nothing: the old behaviour), ac2 (a held note and a removed chord are flagged;
+// no flag for: draft with the same new chords,
 // chords changed only in bars without draft notes, drums, removed-only notes, an untouched main).
 #include "mg_test_main.h"
 #include <cstdio>
@@ -152,6 +153,21 @@ int caseAc2() {
     CHECK(none([](Composition& c) { c.tracks[0].notes.clear(); addNotes(c, "Drums", {2}, 38); }, reharmonise));
     // Main untouched since the draft.
     CHECK(none([](Composition& c) { addNotes(c, "Bass", {3, 4}, 48); }, {}));
+    // The pure check: a note held from bar 2 into bar 3 sounds in the changed bar; a chord removed from bar 4 is a change.
+    const Composition base = song();
+    Composition main = base, draft = base;
+    main.chords[2].symbol = "Am";
+    addNotes(draft, "Bass", {2}, 48);
+    draft.tracks[0].notes.back().duration = draft.timeMap.barToTick(3) - draft.timeMap.barToTick(1);
+    auto held = harmonicInterference(base, main, draft);
+    CHECK(held.size() == 1 && held[0].bars == std::vector<int>{3});
+    Composition removed = base;
+    removed.chords.erase(removed.chords.begin() + 3);
+    Composition inBar4 = base;
+    addNotes(inBar4, "Bass", {4}, 48);
+    auto gone = harmonicInterference(base, removed, inBar4);
+    CHECK(gone.size() == 1 && gone[0].bars == std::vector<int>{4});
+    CHECK(gone[0].draftChords == std::vector<std::vector<std::string>>{{"F"}} && gone[0].mainChords.size() == 1 && gone[0].mainChords[0].empty());
     std::printf("ac2: same chords, other bars, drums, removed notes and an untouched main list nothing\n");
     return 0;
 }

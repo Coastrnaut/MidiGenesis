@@ -80,8 +80,8 @@ RoleJob realiseJob(const std::string& key, const std::string& role, IngestScope 
         ai::StructuredRequest req;
         req.maxTokens = 4096;
         req.turns = {{"user", text, {}, {}}};
-        calls->fetch_add(1);
         auto r = guarded.send(req);
+        calls->fetch_add(guarded.sent());  // a send the budget refused is not a call
         if (!r.ok) return Error{r.failure.code.empty() ? std::string("orch.realise.send") : r.failure.code, "the provider request failed"};
         auto doc = Json::parse(r.text);
         if (!doc.ok()) return Error{"ingest.json", "the reply is not JSON"};
@@ -196,11 +196,13 @@ Result<RealisationReport> runConcurrentRealisation(std::string_view mglPlan, ai:
         if (auto s = seed(a, base); !s.ok()) return s.error();
         TaskGraph plan;
         std::vector<RoleJob> jobs;
+        std::map<std::string, std::string> trackOf;  // plan key -> track name (track names may not be valid keys)
         auto calls = std::make_shared<std::atomic<int>>(0);
         for (const auto& t : base.tracks) {
             const auto tr = roleFor(t);
             PlannedTask pt;
-            pt.key = "realise-" + t.name;
+            pt.key = "realise-" + std::to_string(trackOf.size() + 1);
+            trackOf[pt.key] = t.name;
             pt.kind = tr.kind;
             pt.region = TaskRegion::wholeSong();
             pt.role = tr.role;
@@ -218,7 +220,7 @@ Result<RealisationReport> runConcurrentRealisation(std::string_view mglPlan, ai:
         auto song = armSong(a, br.value());
         if (!song.ok()) return song.error();
         std::map<std::string, std::string> outcomes;
-        for (const auto& j : br->jobs) outcomes[j.key.substr(std::string("realise-").size())] = std::string(jobOutcomeName(j.outcome));
+        for (const auto& j : br->jobs) outcomes[trackOf.at(j.key)] = std::string(jobOutcomeName(j.outcome));
         report.concurrent.calls = calls->load();
         score(report.concurrent, base, a.base, song.value(), outcomes);
     }

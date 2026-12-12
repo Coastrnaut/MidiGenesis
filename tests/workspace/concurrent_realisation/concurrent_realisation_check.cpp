@@ -59,9 +59,9 @@ public:
                     const int lead[] = {72, 74, 72, 74, 72, 74, 72, 74};
                     p.add.push_back(NoteAdd{"Lead", lead[b], at, kBar, 90});
                 } else if (t == "Pads") {
-                    // clash: a fifth below the lead, moving with it; otherwise a held third below (contrary-safe).
+                    // clash: a fifth below the lead, moving with it; otherwise one held note (no parallel motion).
                     const int lead[] = {72, 74, 72, 74, 72, 74, 72, 74};
-                    const int pad = clash_ ? lead[b] - 7 : (b % 2 == 0 ? 64 : 64);
+                    const int pad = clash_ ? lead[b] - 7 : 64;
                     p.add.push_back(NoteAdd{"Pads", pad, at, kBar, 70});
                 }
             }
@@ -96,12 +96,11 @@ int caseAc1() {
         CHECK(a->tracks[0].track == "Bass" && a->tracks[1].track == "Pads" && a->tracks[2].track == "Lead");
         for (const auto& t : a->tracks) {
             if (t.notes != 8 || t.outcome != "merged") std::fprintf(stderr, "%s %s: %zu notes, %s\n", a->arm.c_str(), t.track.c_str(), t.notes, t.outcome.c_str());
-            CHECK(t.chordToneTime.has_value());
+            CHECK(t.notes == 8 && t.outcome == "merged" && t.chordToneTime.has_value());
         }
     }
     CHECK(r->concurrent.plannedCalls == 3 && r->concurrent.calls == 3);
     CHECK(r->single.plannedCalls == 1 && r->single.calls == 1);
-    CHECK(r->concurrent.tracks[2].notes == 8 && r->concurrent.tracks[2].outcome == "merged");
     CHECK(hasKind(r->concurrent, "parallel_fifths"));
     // Planted contrast: without the clash the merge check finds no parallel fifths.
     RealiseMock calm(false);
