@@ -8,6 +8,18 @@
 
 **Input**: User description: "MG-3455: scan docs/lab/engineering and comments in src, tools, tests and cmake for paths not on main and commit ids that are not commits; mark every hit fixed, noted, record or false positive; 0 unfixed run instructions (research cleanup lane D, LD-04)."
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered by the agent with documented, reversible defaults.
+
+- Q: What is a dated record? → A: Everything under `docs/lab/engineering/rounds/` except the pages listed as living in the evidence, the archived plans, `autocreator.md`, `steer.md`, the backlog folder and file, the research register and its notes, generated reports, and any sentence that says a file was ported, moved, renamed, retired or "formerly" somewhere.
+- Q: Is a page whose own status note already translates its old commands stale? → A: It counts as noted; the commands stay as recorded.
+- Q: Are local-only evidence, log and worktree paths hits? → A: They are false positives (kept outside git by design).
+- Q: What is done with a hit in a file the documentation-move branch changes? → A: Noted and reported, not edited (FR-004).
+- Q: Are output paths that a program creates stale? → A: No, false positives; so are planned files in a proposal and template names such as eNN or main-NN.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Instructions that work (Priority: P1)
