@@ -109,7 +109,7 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "locator": "Sec 3.5 (PDF p.6); Sec 6.2 RQ2 (PDF p.11)",
      "finding": "On 600 paired failed music programs, repair with localized counterexamples (violated obligation, exact witness, expected delta) succeeded 16.00% vs 5.17% with matched generic feedback for GLM-5.2 (+10.83 pp, CI 8.17-13.67) and 19.17% vs 4.33% for DeepSeek V4 Pro (+14.83 pp).",
      "entailment": "In LLM music programs, feedback naming the violated obligation lets the reviser repair more often than generic feedback at equal budget (+10.83 and +14.83 points); absolute repair success stayed at 16.00% and 19.17%, so most repairs failed. Counted for \"specific beats generic\", not for \"a revision step can repair\" in most cases (RP-143).",
@@ -178,7 +178,7 @@
       "date": "2026-12-03",
       "note": "Table 1: 40% no backprompting, 55% LLM verifier, 88% VAL; Table 3: binary 37/50, first-error and all-errors 43/50."
      },
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "lead_fix": "finding corrected per round-3 review: 55% is the LLM+LLM loop; verifier accepted 38 of 45 invalid plans; +12 points is 6 of 50; round-4 review: counted once with Stechly; 38/45 qualified by Stechly Table 2 (64/345)",
      "music_domain": false
     },
@@ -216,7 +216,7 @@
       "date": "2026-12-03",
       "note": "finding narrowed: the scout wording 'especially when' overstated; the paper says conditional refinement wins only with best-of-N-selected critiques. Directness indirect: summarization, not symbolic music."
      },
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "bearing": "Compute-matched best-of-N direct refinement appeared stronger than critique-conditioned refinement (Sec 4.3.1 finding 3, Fig 7b), and the critique advantage over direct refinement needed best-of-N selection of critiques by the model's own helpfulness score, so selection and resampling may carry much of the gain.",
      "music_domain": false,
      "lead_fix": "directness per C04-C06 rule (round-3 review); moved from links to contrary: round-3 review verdict partial (best-of-N condition; compute-matched direct refinement appeared stronger)"
@@ -243,7 +243,7 @@
      "cache_file": "docs/pdf/arxiv-2609.28150.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-143",
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "verified": {
       "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
       "hash_match": true,
@@ -280,7 +280,7 @@
      "cache_file": "docs/pdf/arxiv-2608.30694.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-143",
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "verified": {
       "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
       "hash_match": true,
@@ -317,7 +317,7 @@
      "cache_file": "docs/pdf/arxiv-2406.01297.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-143",
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "verified": {
       "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
       "hash_match": true,
@@ -563,7 +563,7 @@
       "date": "2026-12-03",
       "note": "Fig 6B (p.10): editor melody preservation 2-3x the regenerate baseline on 5/4/4 turns per edit type; Table 1: 64 single-turn (95.31%) and 36 multi-turn (100%) edits = 97/100. Locator corrected: Fig 6 is on PDF p.10, text Sec 3.3 on p.6."
      },
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "music_domain": true,
      "lead_fix": "limitations corrected (Wilcoxon reported; feature edits, not repair); partial, not counted, round-3 review (review-round3-C06.json)"
     },
@@ -601,7 +601,7 @@
       "date": "2026-12-03",
       "note": "author copy; p7 'Building Up, Bit-by-Bit' and the contrast with the conventional infill interface read; qualitative only"
      },
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "music_domain": true,
      "lead_fix": "finding corrected (no claim of changing one part without disturbing the rest); partial, not counted, round-3 review (review-round3-C06.json)"
     },
@@ -640,7 +640,7 @@
       "date": "2026-12-03",
       "note": "Sec 3 and Fig 3 text: excess Levenshtein 0.195 to 0.131, complexity -26.6%, Pass@1 +2.3 [1.49, 3.05]. Directness indirect: code, not music."
      },
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "music_domain": false,
      "lead_fix": "directness per C04-C06 rule (round-3 review)"
     },
@@ -679,7 +679,7 @@
       "date": "2026-12-03",
       "note": "Abstract, Sec 5.2 (iterative: up to three revisions; precision unchanged or lower while unit scores rise), Fig 7 freeform vs minimal read. Directness indirect: code, not music."
      },
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "music_domain": false,
      "lead_fix": "directness per C04-C06 rule (round-3 review); finding scope corrected to the two named models, round-3 review (review-round3-C06.json)"
     },
@@ -717,7 +717,7 @@
       "date": "2026-12-03",
       "note": "Sec 2.2 and Sec 5.3 read; scout clause 'changing only 10-20% of the text' not confirmed in the read text and removed from the finding"
      },
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "music_domain": false,
      "lead_fix": "directness per C04-C06 rule (round-3 review); Sec 5.3 clause restored (present in the text), round-3 review (review-round3-C06.json)"
     },
@@ -758,7 +758,7 @@
       "date": "2026-12-03",
       "note": "Sec 6.1 p.11: 'around 38% of correct answers' turned incorrect on the next revision step"
      },
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "music_domain": false,
      "lead_fix": "directness per C04-C06 rule (round-3 review); naive approach and distribution shift stated, round-3 review (review-round3-C06.json); verdict partial (not counted) per review-round4-C06.json, matching the RP-143 concession",
      "verdict": "partial"
@@ -789,7 +789,7 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "locator": "Sec 3.5 (PDF p.6); Sec 6.2 E9 paragraph after Fig 3 (PDF p.12)",
      "finding": "The repair loop re-checks every previously satisfied obligation and accepts only if all hard obligations hold; in the prospective expert population, localized feedback produced fewer candidate preservation regressions than generic feedback (GLM 43 vs 69; DeepSeek 22 vs 38).",
      "entailment": "In LLM music-program repair, feedback that confines the change to the violated obligation damaged already-satisfied content less often, and a preservation check stops any regression from being accepted.",
@@ -858,7 +858,7 @@
      "cache_file": "docs/pdf/arxiv-2607.08981.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-143",
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "verified": {
       "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
       "hash_match": true,
@@ -896,7 +896,7 @@
      "cache_file": "docs/pdf/arxiv-2609.34994.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-143",
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "verified": {
       "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
       "hash_match": true,
@@ -936,7 +936,7 @@
      "source_url": "https://arxiv.org/pdf/2609.34313",
      "revision": 3,
      "merged_from": "redteam-RP-143",
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "verified": {
       "identity": "DataCite 10.48550/arxiv.2609.34313 (found by Crossref title query; OpenAlex budget exhausted); title and authors match the PDF",
       "hash_match": true,
@@ -1257,7 +1257,7 @@
       "date": "2026-12-03",
       "note": "Abstract and Fig 7 caption read: coding >95% of eventual successes first reached by T3, math continues to rise; 40.7% to 2.5% and best@12 vs final@12 +42.5 confirmed. Directness indirect: no music."
      },
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "music_domain": false,
      "lead_fix": "directness per C04-C06 rule (round-3 review); limitations deduplicated, round-3 review (review-round3-C06.json)"
     },
@@ -1294,7 +1294,7 @@
       "date": "2026-12-03",
       "note": "Sec 3 Fig 2 caption: compute optimality lost after 3 turns under pass 10@100; Sec 5.2: 2 to 3 turns diminishing without CoT-retry"
      },
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "music_domain": false,
      "lead_fix": "directness per C04-C06 rule (round-3 review); counts for the cost clause only (pass@10 still rising), round-3 review (review-round3-C06.json)"
     },
@@ -1331,7 +1331,7 @@
       "date": "2026-12-03",
       "note": "Sec 5, Fig 4 and Table 5 (average iterations 2.46/2.59) read; GSM8K 2.5% vs 9.1% correct-to-incorrect confirmed"
      },
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "music_domain": false,
      "lead_fix": "directness per C04-C06 rule (round-3 review); partial, not counted: self-terminating average and Fig 4(a) still rising, round-3 review (review-round3-C06.json)"
     },
@@ -1357,7 +1357,7 @@
      "cache_file": "docs/pdf/scirep-s41598-025-27846-5.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-143",
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "verified": {
       "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
       "hash_match": true,
@@ -1396,7 +1396,7 @@
      "cache_file": "docs/pdf/arxiv-2411.17501.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-143",
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "verified": {
       "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
       "hash_match": true,
@@ -1517,7 +1517,7 @@
       "date": "2026-12-03",
       "note": "Fig 6 caption: pass@1 gradually improves after each step, beyond the 4 trained steps, over chains of length 64"
      },
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "music_domain": false,
      "lead_fix": "directness per C04-C06 rule (round-3 review); few-points gain and R2 dual role stated, round-3 review (review-round3-C06.json)"
     },
@@ -1555,7 +1555,7 @@
       "date": "2026-12-03",
       "note": "Sec 3.2 Table 2 rows read: claude-2 35.5, 36.0, 39.8, 39.9; gpt-3.5-turbo-0613 16.9, 24.1, 31.7, 36.2; abstract 1-8% per turn"
      },
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "music_domain": false,
      "lead_fix": "'after turn 4' (claude-2 +3.8 at turn 4), round-3 review (review-round3-C06.json)"
     },
@@ -1581,7 +1581,7 @@
      "cache_file": "docs/pdf/arxiv-2609.28150.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-143",
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "verified": {
       "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
       "hash_match": true,
@@ -1616,7 +1616,7 @@
      "cache_file": "docs/pdf/arxiv-2407.21787.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-143",
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "verified": {
       "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
       "hash_match": true,
@@ -1849,7 +1849,7 @@
       "date": "2026-12-03",
       "note": "Abstract, Fig 1 discussion (p2) and contribution bullets read: models catch more inserted bugs, critiques preferred over human ones; teams write more comprehensive critiques and hallucinate less than models alone"
      },
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "music_domain": false,
      "lead_fix": "directness per C04-C06 rule (round-3 review); finding corrected; partial, qualifier only, round-3 review (review-round3-C06.json)"
     },
@@ -1886,7 +1886,7 @@
       "date": "2026-12-03",
       "note": "Sec 5.1 RQ1 read; finding corrected to state the counts and non-significance"
      },
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "music_domain": false,
      "lead_fix": "partial, qualifier only (human validators, N = 17, p = .206), round-3 review (review-round3-C06.json)"
     },
@@ -1916,7 +1916,7 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "locator": "Sec 3.5 (PDF p.6); Sec 6.1 RQ1 (PDF p.10-11); Sec 6.2 E9 (PDF p.12)",
      "finding": "Of 4,000 LLM-written music programs, 3,241 (81.03%) compiled but only 639 (15.98%) satisfied every hard constraint under the executable contract checker; the repair loop accepts a patch only after re-execution confirms all obligations, including those already satisfied, and all 30 claimed expert-population repairs independently reverified.",
      "entailment": "A contract checker independent of the generator exposed failures the compile signal hid (3,241 of 4,000 compiled, 639 met every hard obligation), and the gate re-checks previously satisfied obligations; it compares compilation with a contract checker, not with intrinsic self-review.",
@@ -1954,7 +1954,7 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "music_domain": true,
      "lead_fix": "limitations corrected; partial, qualifier only, round-3 review (review-round3-C06.json)"
     },
@@ -2077,7 +2077,7 @@
       "date": "2026-12-03",
       "note": "Abstract and Sec 1 ('cannot be trusted' graders), Sec 5.2.2 results, Sec 7 user-study findings located and read"
      },
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "lead_fix": "premise vs measured result separated, round-3 review (review-round3-C06.json)"
     },
     {
@@ -2102,7 +2102,7 @@
      "cache_file": "docs/pdf/arxiv-2305.01210.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-143",
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "verified": {
       "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
       "hash_match": true,
@@ -2137,7 +2137,7 @@
      "cache_file": "docs/pdf/arxiv-2411.17501.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-143",
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "verified": {
       "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
       "hash_match": true,
@@ -2174,7 +2174,7 @@
      "cache_file": "docs/pdf/arxiv-2607.08981.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-143",
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "verified": {
       "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
       "hash_match": true,
@@ -2210,7 +2210,7 @@
      "cache_file": "docs/pdf/arxiv-2510.20270.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-143",
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "verified": {
       "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
       "hash_match": true,
@@ -2247,7 +2247,7 @@
      "cache_file": "docs/pdf/arxiv-2407.04549.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-143",
-     "review_status": "awaiting re-review",
+     "review_status": "awaiting-re-review",
      "verified": {
       "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
       "hash_match": true,

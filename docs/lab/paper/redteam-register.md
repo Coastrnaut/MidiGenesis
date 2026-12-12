@@ -233,32 +233,32 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C06-R1 | Large Language Models Cannot Self-Correct Reasoning Yet (arxiv:2310.01798) | - | - | none |
 | reason | C06-R1 | LLMs cannot find reasoning errors, but can correct them given the error location (doi:10.18653/v1/2024.findings-acl.826) | - | - | none |
 | reason | C06-R1 | On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Ta (arxiv:2402.08115) | - | - | review-round5-C06.json, review-round6-C06.json |
-| reason | C06-R1 | Can Large Language Models Really Improve by Self-critiquing Their Own Plans? (arxiv:2310.08118) | - | awaiting re-review | review-round3-C06.json, review-round5-C06.json |
-| reason | C06-R1 | Self-critiquing models for assisting human evaluators (arxiv:2206.05802) | - | awaiting re-review | none |
-| reason | C06-R1 | Exact Feedback Is Not Control: Evaluating Text-based Closed-Loop Revision in LLMs (arxiv:2609.28150) | - | awaiting re-review | review-round4-C06.json, review-round5-C06.json, review-round6-C06.json |
-| reason | C06-R1 | Inferring Value Criteria from Ordinal Preferences: An Iterative In-Context Learning Framew (arxiv:2608.30694) | - | awaiting re-review | review-round4-C06.json, review-round5-C06.json |
-| reason | C06-R1 | When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of (doi:10.1162/tacl_a_00713) | - | awaiting re-review | review-round4-C06.json, review-round5-C06.json |
+| reason | C06-R1 | Can Large Language Models Really Improve by Self-critiquing Their Own Plans? (arxiv:2310.08118) | - | awaiting-re-review | review-round3-C06.json, review-round5-C06.json |
+| reason | C06-R1 | Self-critiquing models for assisting human evaluators (arxiv:2206.05802) | - | awaiting-re-review | none |
+| reason | C06-R1 | Exact Feedback Is Not Control: Evaluating Text-based Closed-Loop Revision in LLMs (arxiv:2609.28150) | - | awaiting-re-review | review-round4-C06.json, review-round5-C06.json, review-round6-C06.json |
+| reason | C06-R1 | Inferring Value Criteria from Ordinal Preferences: An Iterative In-Context Learning Framew (arxiv:2608.30694) | - | awaiting-re-review | review-round4-C06.json, review-round5-C06.json |
+| reason | C06-R1 | When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of (doi:10.1162/tacl_a_00713) | - | awaiting-re-review | review-round4-C06.json, review-round5-C06.json |
 | reason | C06-R2 | Self-Refine: Iterative Refinement with Self-Feedback (arxiv:2303.17651) | - | - | none |
-| reason | C06-R2 | The Patchwork Problem in LLM-Generated Code (arxiv:2607.08981) | - | awaiting re-review | review-round4-C06.json, review-round5-C06.json |
-| reason | C06-R2 | From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Inst (arxiv:2609.34994) | - | awaiting re-review | review-round4-C06.json, review-round5-C06.json |
-| reason | C06-R2 | ControlScope: Workflow Revision and Reliability in LLM Agents (arxiv:2609.34313) | - | awaiting re-review | review-round4-C06.json, review-round5-C06.json |
+| reason | C06-R2 | The Patchwork Problem in LLM-Generated Code (arxiv:2607.08981) | - | awaiting-re-review | review-round4-C06.json, review-round5-C06.json |
+| reason | C06-R2 | From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Inst (arxiv:2609.34994) | - | awaiting-re-review | review-round4-C06.json, review-round5-C06.json |
+| reason | C06-R2 | ControlScope: Workflow Revision and Reliability in LLM Agents (arxiv:2609.34313) | - | awaiting-re-review | review-round4-C06.json, review-round5-C06.json |
 | reason | C06-R2 | Training Language Models to Self-Correct via Reinforcement Learning (doi:10.48550/arxiv.2409.12917) | - | reviewed (review-round15-agents: identity ok, locator partly, finding accurate w | none |
 | reason | C06-R2 | Evaluating Human-AI Interaction via Usability, User Experience and Acceptance Measures for (doi:10.24963/ijcai.2023/640) | mixed | unreviewed (R08 full reads integration; contrary entry, never counted) | none |
 | reason | C06-R3 | Improving Factuality and Reasoning in Language Models through Multiagent Debate (arxiv:2305.14325) | - | - | none |
 | reason | C06-R3 | Is Self-Repair a Silver Bullet for Code Generation? (arxiv:2306.09896) | - | - | none |
 | reason | C06-R3 | Reflexion: Language Agents with Verbal Reinforcement Learning (arxiv:2303.11366) | - | - | none |
-| reason | C06-R3 | Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameter (arxiv:2408.03314) | - | awaiting re-review | review-round3-C06.json |
-| reason | C06-R3 | MINT: Evaluating LLMs in Multi-turn Interaction with Tools and Language Feedback (arxiv:2309.10691) | - | awaiting re-review | review-round3-C06.json |
-| reason | C06-R3 | Exact Feedback Is Not Control: Evaluating Text-based Closed-Loop Revision in LLMs (arxiv:2609.28150) | - | awaiting re-review | review-round4-C06.json |
-| reason | C06-R3 | Large Language Monkeys: Scaling Inference Compute with Repeated Sampling (arxiv:2407.21787) | - | awaiting re-review | review-round4-C06.json |
+| reason | C06-R3 | Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameter (arxiv:2408.03314) | - | awaiting-re-review | review-round3-C06.json |
+| reason | C06-R3 | MINT: Evaluating LLMs in Multi-turn Interaction with Tools and Language Feedback (arxiv:2309.10691) | - | awaiting-re-review | review-round3-C06.json |
+| reason | C06-R3 | Exact Feedback Is Not Control: Evaluating Text-based Closed-Loop Revision in LLMs (arxiv:2609.28150) | - | awaiting-re-review | review-round4-C06.json |
+| reason | C06-R3 | Large Language Monkeys: Scaling Inference Compute with Repeated Sampling (arxiv:2407.21787) | - | awaiting-re-review | review-round4-C06.json |
 | reason | C06-R4 | When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of (doi:10.1162/tacl_a_00713) | - | - | none |
 | reason | C06-R4 | Teaching Large Language Models to Self-Debug (arxiv:2304.05128) | - | - | none |
-| reason | C06-R4 | Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human P (doi:10.1145/3654777.3676450) | - | awaiting re-review | review-round3-C06.json |
-| reason | C06-R4 | Is Your Code Generated by ChatGPT Really Correct? Rigorous Evaluation of Large Language Mo (doi:10.52202/075280-0943) | - | awaiting re-review | review-round4-C06.json |
-| reason | C06-R4 | The Limits of Inference Scaling Through Resampling (arxiv:2411.17501) | - | awaiting re-review | review-round4-C06.json, review-round5-C06.json |
-| reason | C06-R4 | The Patchwork Problem in LLM-Generated Code (arxiv:2607.08981) | - | awaiting re-review | review-round4-C06.json, review-round5-C06.json |
-| reason | C06-R4 | ImpossibleBench: Measuring LLMs' Propensity of Exploiting Test Cases (arxiv:2510.20270) | - | awaiting re-review | review-round4-C06.json, review-round5-C06.json |
-| reason | C06-R4 | Spontaneous Reward Hacking in Iterative Self-Refinement (arxiv:2407.04549) | - | awaiting re-review | review-round4-C06.json, review-round5-C06.json |
+| reason | C06-R4 | Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human P (doi:10.1145/3654777.3676450) | - | awaiting-re-review | review-round3-C06.json |
+| reason | C06-R4 | Is Your Code Generated by ChatGPT Really Correct? Rigorous Evaluation of Large Language Mo (doi:10.52202/075280-0943) | - | awaiting-re-review | review-round4-C06.json |
+| reason | C06-R4 | The Limits of Inference Scaling Through Resampling (arxiv:2411.17501) | - | awaiting-re-review | review-round4-C06.json, review-round5-C06.json |
+| reason | C06-R4 | The Patchwork Problem in LLM-Generated Code (arxiv:2607.08981) | - | awaiting-re-review | review-round4-C06.json, review-round5-C06.json |
+| reason | C06-R4 | ImpossibleBench: Measuring LLMs' Propensity of Exploiting Test Cases (arxiv:2510.20270) | - | awaiting-re-review | review-round4-C06.json, review-round5-C06.json |
+| reason | C06-R4 | Spontaneous Reward Hacking in Iterative Self-Refinement (arxiv:2407.04549) | - | awaiting-re-review | review-round4-C06.json, review-round5-C06.json |
 | reason | C06-R4 | Garbage In, Verified Out When the Verifier Is Wrong (openalex:w7242542668) | - | reviewed (review-round15-agents: identity ok, locator yes, finding accurate, par | none |
 | reason | C06-R4 | Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI  (doi:10.1109/access.2026.3751322) | mixed | unreviewed (lit sweep 2026-12 integration; contrary entry, never counted) | none |
 
@@ -354,26 +354,26 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C09-R1 | Torturing Databases for Fun and Profit (url:usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai) | - | - | review-round2-C07-C08-C09-C20.json |
 | reason | C09-R1 | Finding Crash-Consistency Bugs with Bounded Black-Box Crash Testing (arxiv:1810.02904) | - | reviewed: accepted as contrary/qualifier (independent-review-round3-C09, 2026-12 | review-round3-C09.json |
 | reason | C09-R1 | Can Applications Recover from fsync Failures? (doi:10.1145/3450338) | - | reviewed: accepted as contrary (independent-review-round3-C09, 2026-12-03; fsync | review-round3-C09.json |
-| reason | C09-R1 | Understanding the Robustness of SSDs under Power Fault (url:usenix.org/conference/fast13/technical-sessions/presentation/zheng) | - | awaiting re-review | review-round4-C09.json, review-round5-C09.json |
-| reason | C09-R1 | ACIDRain: Concurrency-Related Attacks on Database-Backed Web Applications (doi:10.1145/3035918.3064037) | - | awaiting re-review | review-round4-C09.json |
+| reason | C09-R1 | Understanding the Robustness of SSDs under Power Fault (url:usenix.org/conference/fast13/technical-sessions/presentation/zheng) | - | awaiting-re-review | review-round4-C09.json, review-round5-C09.json |
+| reason | C09-R1 | ACIDRain: Concurrency-Related Attacks on Database-Backed Web Applications (doi:10.1145/3035918.3064037) | - | awaiting-re-review | review-round4-C09.json |
 | reason | C09-R2 | The Transaction Concept: Virtues and Limitations (url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf) | - | - | none |
 | reason | C09-R2 | All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent App (url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai) | - | - | review-round5-C09.json |
-| reason | C09-R2 | Revisiting the building of past snapshots - a replication and reproduction study (doi:10.1007/s10664-022-10117-6) | - | awaiting re-review | review-round4-C09.json, review-round5-C09.json |
-| reason | C09-R2 | Testing the past: can we still run tests in past snapshots for Java projects? (doi:10.1007/s10664-024-10530-z) | - | awaiting re-review | review-round4-C09.json, review-round5-C09.json |
-| reason | C09-R2 | Computational reproducibility of Jupyter notebooks from biomedical publications (doi:10.1093/gigascience/giad113) | - | awaiting re-review | review-round4-C09.json |
-| reason | C09-R2 | What Git Does Not Record: Provenance Legibility in Two AI-Assisted Research Repositories (doi:10.48550/arxiv.2610.28655) | - | awaiting re-review | review-round4-C09.json, review-round5-C09.json |
+| reason | C09-R2 | Revisiting the building of past snapshots - a replication and reproduction study (doi:10.1007/s10664-022-10117-6) | - | awaiting-re-review | review-round4-C09.json, review-round5-C09.json |
+| reason | C09-R2 | Testing the past: can we still run tests in past snapshots for Java projects? (doi:10.1007/s10664-024-10530-z) | - | awaiting-re-review | review-round4-C09.json, review-round5-C09.json |
+| reason | C09-R2 | Computational reproducibility of Jupyter notebooks from biomedical publications (doi:10.1093/gigascience/giad113) | - | awaiting-re-review | review-round4-C09.json |
+| reason | C09-R2 | What Git Does Not Record: Provenance Legibility in Two AI-Assisted Research Repositories (doi:10.48550/arxiv.2610.28655) | - | awaiting-re-review | review-round4-C09.json, review-round5-C09.json |
 | reason | C09-R3 | Local-first software: you own your data, in spite of the cloud (doi:10.1145/3359591.3359737) | - | - | none |
-| reason | C09-R3 | A Characterization Study of Merge Conflicts in Java Projects (doi:10.1145/3546944) | - | awaiting re-review | review-round4-C09.json |
-| reason | C09-R3 | AI Agent Pull Requests on GitHub: Frequency, Structure, and Merge Conflict Rates (doi:10.48550/arxiv.2607.04697) | - | awaiting re-review | review-round4-C09.json, review-round5-C09.json |
-| reason | C09-R3 | Towards Creative Version Control (doi:10.1145/3555756) | - | awaiting re-review | none |
+| reason | C09-R3 | A Characterization Study of Merge Conflicts in Java Projects (doi:10.1145/3546944) | - | awaiting-re-review | review-round4-C09.json |
+| reason | C09-R3 | AI Agent Pull Requests on GitHub: Frequency, Structure, and Merge Conflict Rates (doi:10.48550/arxiv.2607.04697) | - | awaiting-re-review | review-round4-C09.json, review-round5-C09.json |
+| reason | C09-R3 | Towards Creative Version Control (doi:10.1145/3555756) | - | awaiting-re-review | none |
 | reason | C09-R4 | Packaging research artefacts with RO-Crate (doi:10.3233/ds-210053) | - | - | none |
 | reason | C09-R4 | Authenticity Issue in Performing Arts using Live Electronics (url:hal.science/hal-01161037) | - | - | review-round2-C07-C08-C09-C20.json |
 | reason | C09-R4 | Time to re-wire? Problems and strategies for the maintenance of live electronics (doi:10.1017/s1355771806001543) | - | reviewed: accepted as contrary (independent-review-round3-C09, 2026-12-03; 'repo | review-round3-C09.json |
 | reason | C09-R4 | Following Gesture Following: Grounding the Documentation of a Multi-Agent Music Creation P (doi:10.1162/comj_a_00147) | - | reviewed: accepted as contrary/weak qualifier (independent-review-round3-C09, 20 | review-round3-C09.json |
-| reason | C09-R4 | A large-scale study on research code quality and execution (doi:10.1038/s41597-022-01143-6) | - | awaiting re-review | review-round4-C09.json |
-| reason | C09-R4 | Dockerfile Flakiness: Characterization and Repair (doi:10.1109/icse55347.2025.00238) | - | awaiting re-review | review-round4-C09.json, review-round5-C09.json |
-| reason | C09-R4 | It worked yesterday: on (re-)performing electroacoustic music (url:eprints.hud.ac.uk/id/eprint/17540) | - | awaiting re-review | review-round4-C09.json, review-round5-C09.json |
-| reason | C09-R4 | Computational reproducibility of Jupyter notebooks from biomedical publications (doi:10.1093/gigascience/giad113) | - | awaiting re-review | review-round4-C09.json |
+| reason | C09-R4 | A large-scale study on research code quality and execution (doi:10.1038/s41597-022-01143-6) | - | awaiting-re-review | review-round4-C09.json |
+| reason | C09-R4 | Dockerfile Flakiness: Characterization and Repair (doi:10.1109/icse55347.2025.00238) | - | awaiting-re-review | review-round4-C09.json, review-round5-C09.json |
+| reason | C09-R4 | It worked yesterday: on (re-)performing electroacoustic music (url:eprints.hud.ac.uk/id/eprint/17540) | - | awaiting-re-review | review-round4-C09.json, review-round5-C09.json |
+| reason | C09-R4 | Computational reproducibility of Jupyter notebooks from biomedical publications (doi:10.1093/gigascience/giad113) | - | awaiting-re-review | review-round4-C09.json |
 
 ## C10
 
@@ -426,25 +426,25 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C11-R1 | Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model  (doi:10.18653/v1/2024.emnlp-industry.91) | - | - | none |
 | reason | C11-R1 | State of What Art? A Call for Multi-Prompt LLM Evaluation (doi:10.1162/tacl_a_00681) | - | - | none |
 | reason | C11-R1 | OLMES (doi:10.18653/v1/2025.findings-naacl.282) | - | - | review-round2-C10-C11-C12-C14.json, review-round3-C11.json |
-| reason | C11-R1 | Same Weights, Different Words: Measuring Inter-Provider Divergence and Temperature-Zero No (doi:10.21203/rs.3.rs-9776212/v1) | - | awaiting re-review | review-round5-C11.json, review-round6-C11.json, review-round7-C11.json |
+| reason | C11-R1 | Same Weights, Different Words: Measuring Inter-Provider Divergence and Temperature-Zero No (doi:10.21203/rs.3.rs-9776212/v1) | - | awaiting-re-review | review-round5-C11.json, review-round6-C11.json, review-round7-C11.json |
 | reason | C11-R1 | Can Coding-Agent Leaderboards Tell Whether a Harness Advantage Is Model-Specific? An Audit (openalex:w7242029918) | - | - | none |
 | reason | C11-R2 | Model Equality Testing (arxiv:2410.20247) | - | - | review-round2-C10-C11-C12-C14.json, review-round3-C11.json |
 | reason | C11-R2 | ToolBeHonest: A Multi-level Hallucination Diagnostic Benchmark for Tool-Augmented Large La (doi:10.18653/v1/2024.emnlp-main.637) | - | - | review-round3-C11.json, review-round4-C11.json |
 | reason | C11-R2 | Are You Getting What You Pay For? Auditing Model Substitution in LLM APIs (arxiv:2504.04715) | - | - | review-round5-C11.json, review-round6-C11.json |
-| reason | C11-R2 | Same Weights, Different Words: Measuring Inter-Provider Divergence and Temperature-Zero No (doi:10.21203/rs.3.rs-9776212/v1) | - | awaiting re-review | review-round5-C11.json, review-round6-C11.json |
-| reason | C11-R2 | Real Money, Fake Models: Deceptive Model Claims in Shadow APIs (doi:10.1145/3830454.3846660) | - | awaiting re-review | review-round5-C11.json, review-round6-C11.json |
+| reason | C11-R2 | Same Weights, Different Words: Measuring Inter-Provider Divergence and Temperature-Zero No (doi:10.21203/rs.3.rs-9776212/v1) | - | awaiting-re-review | review-round5-C11.json, review-round6-C11.json |
+| reason | C11-R2 | Real Money, Fake Models: Deceptive Model Claims in Shadow APIs (doi:10.1145/3830454.3846660) | - | awaiting-re-review | review-round5-C11.json, review-round6-C11.json |
 | reason | C11-R2 | Reflections on the Reproducibility of Commercial LLM Performance in Empirical Software Eng (arxiv:2510.25506) | - | - | none |
 | reason | C11-R3 | Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinki (arxiv:2604.02460) | - | - | none |
 | reason | C11-R3 | Holistic Evaluation of Language Models (arxiv:2211.09110) | - | - | none |
 | reason | C11-R3 | Language Model Tokenizers Introduce Unfairness Between Languages (doi:10.52202/075280-1608) | - | - | none |
 | reason | C11-R3 | CoIn: Counting the Invisible Reasoning Tokens in Commercial Opaque LLM APIs (doi:10.18653/2026.findings-emnlp.363) | - | - | review-round3-C11.json, review-round4-C11.json |
-| reason | C11-R3 | Production-Grade Local LLM Inference on Apple Silicon: A Comparative Study of MLX, MLC-LLM (arxiv:2511.05502) | - | awaiting re-review | review-round5-C11.json, review-round6-C11.json, review-round7-C11.json |
-| reason | C11-R3 | Evaluating Quantized Large Language Models (arxiv:2402.18158) | - | awaiting re-review | review-round5-C11.json, review-round6-C11.json |
+| reason | C11-R3 | Production-Grade Local LLM Inference on Apple Silicon: A Comparative Study of MLX, MLC-LLM (arxiv:2511.05502) | - | awaiting-re-review | review-round5-C11.json, review-round6-C11.json, review-round7-C11.json |
+| reason | C11-R3 | Evaluating Quantized Large Language Models (arxiv:2402.18158) | - | awaiting-re-review | review-round5-C11.json, review-round6-C11.json |
 | reason | C11-R4 | Non-Determinism of "Deterministic" LLM System Settings in Hosted Environments (arxiv:2408.04667) | - | - | review-round7-C11.json |
 | reason | C11-R4 | Why Do Multi-Agent LLM Systems Fail? (doi:10.52202/085713-4082) | - | - | none |
-| reason | C11-R4 | Same Weights, Different Words: Measuring Inter-Provider Divergence and Temperature-Zero No (doi:10.21203/rs.3.rs-9776212/v1) | - | awaiting re-review | review-round5-C11.json, review-round6-C11.json |
-| reason | C11-R4 | Where Do Apparent LLM Clinical Triage Failures Arise? Localizing the Multiple-Choice Forma (doi:10.18653/2026.findings-emnlp.1963) | - | awaiting re-review | review-round5-C11.json, review-round6-C11.json |
-| reason | C11-R4 | Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-A (arxiv:2505.00212) | - | awaiting re-review | review-round5-C11.json, review-round6-C11.json |
+| reason | C11-R4 | Same Weights, Different Words: Measuring Inter-Provider Divergence and Temperature-Zero No (doi:10.21203/rs.3.rs-9776212/v1) | - | awaiting-re-review | review-round5-C11.json, review-round6-C11.json |
+| reason | C11-R4 | Where Do Apparent LLM Clinical Triage Failures Arise? Localizing the Multiple-Choice Forma (doi:10.18653/2026.findings-emnlp.1963) | - | awaiting-re-review | review-round5-C11.json, review-round6-C11.json |
+| reason | C11-R4 | Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-A (arxiv:2505.00212) | - | awaiting-re-review | review-round5-C11.json, review-round6-C11.json |
 
 ## C12
 
@@ -549,7 +549,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C14-R3 | Quality Diversity (doi:10.3389/frobt.2016.00040) | - | - | none |
 | reason | C14-R3 | Quality-Diversity Search in Sound Generation (arxiv:2606.09780) | - | - | review-round2-C10-C11-C12-C14.json, review-round3-C14.json |
 | reason | C14-R3 | Consistency-diversity-realism Pareto fronts of conditional image generative models (arxiv:2406.10429) | - | reviewed round 4 (review-round4-C14.json): finding accurate; bearing partly, rew | review-round4-C14.json, review-round5-C14.json, review-round6-C14.json |
-| reason | C14-R4 | The impact of imputation quality on machine learning classifiers for datasets with missing (doi:10.1038/s43856-023-00356-z) | - | awaiting re-review | none |
+| reason | C14-R4 | The impact of imputation quality on machine learning classifiers for datasets with missing (doi:10.1038/s43856-023-00356-z) | - | awaiting-re-review | none |
 | reason | C14-R4 | How handling missing data may impact conclusions: A comparison of six different imputation (doi:10.1177/2050312118822912) | - | reviewed round 5 (review-round5-C14.json): finding and bearing follow the body,  | review-round4-C14.json, review-round5-C14.json, review-round6-C14.json |
 
 ## C15
@@ -740,10 +740,10 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C20-R1 | Non-Determinism of "Deterministic" LLM System Settings in Hosted Environments (Atil et al. (arxiv:2408.04667) | - | - | none |
 | reason | C20-R1 | mirdata: Software for Reproducible Usage of Datasets (doi:10.5281/zenodo.3527749) | - | - | review-round3-C20.json, review-round4-C20.json |
 | reason | C20-R1 | Towards Training Reproducible Deep Learning Models (doi:10.1145/3510003.3510163) | - | - | review-round3-C20.json, review-round4-C20.json |
-| reason | C20-R1 | Sources of Irreproducibility in Machine Learning: A Review (doi:10.48550/arxiv.2204.07610) | - | awaiting re-review | review-round3-C20.json, review-round4-C20.json |
-| reason | C20-R1 | Identical runs disagree more than different models: reproducibility limits in deep learnin (doi:10.21203/rs.3.rs-11098237/v1) | - | awaiting re-review | review-round3-C20.json, review-round4-C20.json, review-round5-C20.json |
-| reason | C20-R1 | An Empirical Study of the Non-Determinism of ChatGPT in Code Generation (doi:10.1145/3697010) | - | awaiting re-review | review-round3-C20.json, review-round4-C20.json |
-| reason | C20-R1 | How Is ChatGPT's Behavior Changing Over Time? (doi:10.1162/99608f92.5317da47) | - | awaiting re-review | review-round3-C20.json, review-round4-C20.json |
+| reason | C20-R1 | Sources of Irreproducibility in Machine Learning: A Review (doi:10.48550/arxiv.2204.07610) | - | awaiting-re-review | review-round3-C20.json, review-round4-C20.json |
+| reason | C20-R1 | Identical runs disagree more than different models: reproducibility limits in deep learnin (doi:10.21203/rs.3.rs-11098237/v1) | - | awaiting-re-review | review-round3-C20.json, review-round4-C20.json, review-round5-C20.json |
+| reason | C20-R1 | An Empirical Study of the Non-Determinism of ChatGPT in Code Generation (doi:10.1145/3697010) | - | awaiting-re-review | review-round3-C20.json, review-round4-C20.json |
+| reason | C20-R1 | How Is ChatGPT's Behavior Changing Over Time? (doi:10.1162/99608f92.5317da47) | - | awaiting-re-review | review-round3-C20.json, review-round4-C20.json |
 | reason | C20-R1 | Reproducibility of neuroimaging analyses across operating systems (doi:10.3389/fninf.2015.00012) | - | - | none |
 | reason | C20-R1 | The pitfalls of verifying floating-point computations (doi:10.1145/1353445.1353446) | - | - | none |
 | reason | C20-R1 | The Devil Is in the Command Line: Associating the Compiler Flags With the Binary and Build (arxiv:2312.13463) | - | - | none |
@@ -751,20 +751,20 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C20-R1 | LLM Output Drift: Cross-Provider Validation & Mitigation for Financial Workflows (arxiv:2511.07585) | mixed | unreviewed (lit sweep 2026-12 integration; contrary entry, never counted) | none |
 | reason | C20-R1 | LLM-42: Enabling Determinism in LLM Inference with Verified Speculation (doi:10.1145/3830418.3843901) | mixed | unreviewed (lit sweep 2026-12 integration; contrary entry, never counted) | none |
 | reason | C20-R2 | mir_eval: A Transparent Implementation of Common MIR Metrics (url:colinraffel.com/publications/ismir2014mir_eval.pdf) | - | - | none |
-| reason | C20-R2 | Lessons from the Trenches on Reproducible Evaluation of Language Models (arxiv:2405.14782) | - | awaiting re-review | review-round3-C20.json |
-| reason | C20-R2 | Implementation Matters in Deep Policy Gradients: A Case Study on PPO and TRPO (doi:10.48550/arxiv.2005.12729) | - | awaiting re-review | review-round3-C20.json |
-| reason | C20-R2 | The Benchmark Lottery (doi:10.48550/arxiv.2107.07002) | - | awaiting re-review | review-round3-C20.json, review-round4-C20.json |
-| reason | C20-R2 | Deep Reinforcement Learning that Matters (doi:10.1609/aaai.v32i1.11694) | - | awaiting re-review | review-round3-C20.json |
-| reason | C20-R2 | Accounting for Variance in Machine Learning Benchmarks (arxiv:2103.03098) | - | awaiting re-review | review-round3-C20.json |
+| reason | C20-R2 | Lessons from the Trenches on Reproducible Evaluation of Language Models (arxiv:2405.14782) | - | awaiting-re-review | review-round3-C20.json |
+| reason | C20-R2 | Implementation Matters in Deep Policy Gradients: A Case Study on PPO and TRPO (doi:10.48550/arxiv.2005.12729) | - | awaiting-re-review | review-round3-C20.json |
+| reason | C20-R2 | The Benchmark Lottery (doi:10.48550/arxiv.2107.07002) | - | awaiting-re-review | review-round3-C20.json, review-round4-C20.json |
+| reason | C20-R2 | Deep Reinforcement Learning that Matters (doi:10.1609/aaai.v32i1.11694) | - | awaiting-re-review | review-round3-C20.json |
+| reason | C20-R2 | Accounting for Variance in Machine Learning Benchmarks (arxiv:2103.03098) | - | awaiting-re-review | review-round3-C20.json |
 | reason | C20-R3 | Nonreplicable publications are cited more than replicable ones (doi:10.1126/sciadv.abd1705) | - | - | review-round3-C20.json |
 | reason | C20-R3 | Is Psychological Science Self-Correcting? Citations Before and After Successful and Failed (doi:10.1177/17456916211072525) | - | - | review-round3-C20.json |
-| reason | C20-R3 | Replication of "null results" - Absence of evidence or evidence of absence? (doi:10.48550/arxiv.2305.04587) | - | awaiting re-review | review-round3-C20.json |
-| reason | C20-R3 | Deep Reinforcement Learning that Matters (doi:10.1609/aaai.v32i1.11694) | - | awaiting re-review | review-round3-C20.json |
-| reason | C20-R3 | Accounting for Variance in Machine Learning Benchmarks (arxiv:2103.03098) | - | awaiting re-review | review-round3-C20.json, review-round4-C20.json |
+| reason | C20-R3 | Replication of "null results" - Absence of evidence or evidence of absence? (doi:10.48550/arxiv.2305.04587) | - | awaiting-re-review | review-round3-C20.json |
+| reason | C20-R3 | Deep Reinforcement Learning that Matters (doi:10.1609/aaai.v32i1.11694) | - | awaiting-re-review | review-round3-C20.json |
+| reason | C20-R3 | Accounting for Variance in Machine Learning Benchmarks (arxiv:2103.03098) | - | awaiting-re-review | review-round3-C20.json, review-round4-C20.json |
 | reason | C20-R4 | Improving Reproducibility in Machine Learning Research (A Report from the NeurIPS 2019 Rep (url:jmlr.org/papers/v22/20-303.html) | - | - | none |
 | reason | C20-R4 | A Step Toward Quantifying Independently Reproducible Machine Learning Research (Raff; Neur (arxiv:1909.06674) | - | - | review-round2-C07-C08-C09-C20.json, review-round3-C20.json, review-round4-C20.json, review-round5-C20.json |
-| reason | C20-R4 | Systematic analysis of 32,111 AI model cards characterizes documentation practice in AI (doi:10.1038/s42256-024-00857-z) | - | awaiting re-review | review-round3-C20.json, review-round4-C20.json |
-| reason | C20-R4 | Leakage and the reproducibility crisis in machine-learning-based science (doi:10.1016/j.patter.2023.100804) | - | awaiting re-review | review-round3-C20.json, review-round4-C20.json, review-round5-C20.json |
-| reason | C20-R4 | State of the Art: Reproducibility in Artificial Intelligence (doi:10.1609/aaai.v32i1.11503) | - | awaiting re-review | review-round4-C20.json, review-round5-C20.json |
+| reason | C20-R4 | Systematic analysis of 32,111 AI model cards characterizes documentation practice in AI (doi:10.1038/s42256-024-00857-z) | - | awaiting-re-review | review-round3-C20.json, review-round4-C20.json |
+| reason | C20-R4 | Leakage and the reproducibility crisis in machine-learning-based science (doi:10.1016/j.patter.2023.100804) | - | awaiting-re-review | review-round3-C20.json, review-round4-C20.json, review-round5-C20.json |
+| reason | C20-R4 | State of the Art: Reproducibility in Artificial Intelligence (doi:10.1609/aaai.v32i1.11503) | - | awaiting-re-review | review-round4-C20.json, review-round5-C20.json |
 | reason | C20-R4 | Introducing the FAIR Principles for research software (doi:10.1038/s41597-022-01710-x) | - | - | none |
 | reason | C20-R4 | Packaging research artefacts with RO-Crate (doi:10.3233/ds-210053) | - | - | none |
