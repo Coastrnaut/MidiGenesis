@@ -10,29 +10,29 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is the voice a repeated pitch goes to defined relative to MG-1267's length layers? [Completeness, Spec §FR-002]
-- [ ] CHK002 - Are both the two-track and the one-track doubling covered by requirements? [Completeness, Spec §FR-001, §FR-003, §Clarifications]
-- [ ] CHK003 - Is the case of three or more copies of one pitch specified? [Completeness, Spec §US1 AS3]
+- [x] CHK001 - Is the voice a repeated pitch goes to defined relative to MG-1267's length layers? [Completeness, Spec §FR-002]
+- [x] CHK002 - Are both the two-track and the one-track doubling covered by requirements? [Completeness, Spec §FR-001, §FR-003, §Clarifications]
+- [x] CHK003 - Is the case of three or more copies of one pitch specified? [Completeness, Spec §US1 AS3]
 
 ## Requirement Clarity
 
-- [ ] CHK004 - Is "doubling" defined precisely (same track, same pitch, same quantized onset)? [Clarity, Spec §Key Entities]
-- [ ] CHK005 - Is the order in which copies of a pitch are assigned (which copy stays in the first voice) defined? [Clarity, Spec §FR-002]
+- [x] CHK004 - Is "doubling" defined precisely (same track, same pitch, same quantized onset)? [Clarity, Spec §Key Entities]
+- [x] CHK005 - Is the order in which copies of a pitch are assigned (which copy stays in the first voice) defined? [Clarity, Spec §FR-002]
 
 ## Requirement Consistency
 
-- [ ] CHK006 - Are the "unchanged output" statements consistent with MG-1266's dynamics marks? [Consistency, Spec §FR-005, §Clarifications]
-- [ ] CHK007 - Is the removal of `duplicate_pitch` consistent with the MG-648 schema and with the MIDI file's own overlap fix, which stays? [Consistency, Spec §FR-004, §Edge Cases]
+- [x] CHK006 - Are the "unchanged output" statements consistent with MG-1266's dynamics marks? [Consistency, Spec §FR-005, §Clarifications]
+- [x] CHK007 - Is the removal of `duplicate_pitch` consistent with the MG-648 schema and with the MIDI file's own overlap fix, which stays? [Consistency, Spec §FR-004, §Edge Cases]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK008 - Are success criteria countable (C4 notes read back, report items)? [Measurability, Spec §SC-001..SC-003]
-- [ ] CHK009 - Is every acceptance scenario in Given/When/Then form with planted input? [Acceptance Criteria, Spec §US1]
+- [x] CHK008 - Are success criteria countable (C4 notes read back, report items)? [Measurability, Spec §SC-001..SC-003]
+- [x] CHK009 - Is every acceptance scenario in Given/When/Then form with planted input? [Acceptance Criteria, Spec §US1]
 
 ## Non-Functional and Traceability
 
-- [ ] CHK010 - Are offline and determinism constraints stated? [Non-Functional, Spec §FR-006, §Clarifications]
-- [ ] CHK011 - Are the evidence logs (test names) proving each SC named? [Traceability, Plan §Testing]
+- [x] CHK010 - Are offline and determinism constraints stated? [Non-Functional, Spec §FR-006, §Clarifications]
+- [x] CHK011 - Are the evidence logs (test names) proving each SC named? [Traceability, Plan §Testing]
 
 ## Notes
 

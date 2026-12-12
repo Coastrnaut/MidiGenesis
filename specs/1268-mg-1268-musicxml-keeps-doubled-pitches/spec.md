@@ -60,9 +60,9 @@ C4 notes read back from the score; `core.musicxml_voices`.
 
 - **FR-001**: Every note of a pitched track MUST appear in the exported score; the export MUST NOT merge two notes of
   the same pitch at one onset.
-- **FR-002**: Within one onset and one length, the first note of each pitch MUST stay in that length's voice; each
-  repeat of a pitch MUST go to the next voice of the part, after all voices of longer lengths (the voice layering of
-  MG-1267).
+- **FR-002**: Within one onset and one length, the first note of each pitch (in track order) MUST stay in that length's
+  first voice; the n-th copy of a pitch MUST go to that length's n-th voice, numbered after the voices of longer lengths
+  (the voice layering of MG-1267).
 - **FR-003**: Doubled pitches on two different tracks MUST stay as one note in each track's part.
 - **FR-004**: The export report MUST no longer list a `duplicate_pitch` item; schema and version unchanged.
 - **FR-005**: A song without doubled pitches (and without mixed lengths at one onset) MUST export its notes in voice 1
@@ -90,3 +90,5 @@ C4 notes read back from the score; `core.musicxml_voices`.
   the scope ("two parts or voices"), which is where the drop happened.
 - Shares the voice layering of MG-1267; the MG-648 spec is not edited, its tests are updated.
 - No provider contact, no spend.
+- Evidence: the CTest logs of `core.musicxml_voices`, `core.r6_export_drop_report` and `cli.r6_export_report` from the
+  batch gate prove SC-001..SC-003.
