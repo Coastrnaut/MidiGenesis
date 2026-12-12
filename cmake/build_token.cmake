@@ -186,8 +186,8 @@ function(_quiet_reason out)
     set(file "${TOKEN_DIR}/QUIET")
     file(TIMESTAMP "${file}" since "%Y-%m-%d %H:%M")
     file(TIMESTAMP "${file}" since_seconds "%s" UTC)
-    if(since STREQUAL "")
-        return()  # no such file
+    if(since STREQUAL "" OR since_seconds STREQUAL "")
+        return()  # no such file, or it was deleted between the two reads: the quiet stretch is over
     endif()
     set(reason "quiet stretch since ${since}: no new builds or tests start while ${file} exists")
     # A separate command reads the note, because the file may be deleted at any moment and file(READ) would then fail.
