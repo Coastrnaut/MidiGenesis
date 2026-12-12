@@ -143,7 +143,7 @@ without it (older recordings), and grades both the same.
   (E32-070 result equal to the case without them, E32-071 a refused album call is excluded as `<unit>|album` and changes
   nothing else in the grade, E32-072 an album call out of place is refused as a step-list mismatch); the E32 equivalence
   test `research.r7_equiv_e32` (its simulator answers `album check`; argv compared without the new album calls) and
-  passes.
+  `^(governance|docs)\.` pass.
 
 ## Assumptions
 
