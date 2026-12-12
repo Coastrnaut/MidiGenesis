@@ -315,3 +315,15 @@ These are repeatable batch sizes, not estimates for whole features. No new agent
 Owner direction supersedes the gate and reporting proposals in the preceding entry. I withdraw the proposed budget enforcement jobs, fixture declarations, lint baselines, cross-repository SHA gate and requests for timing reports and approval of budgets. The size and timing numbers were design suggestions. They impose no merge conditions. Keep process material where the current tools can read it until moving it actually simplifies the build. The existing gate, build-token rule, protected paths and owner decisions still apply.
 
 **For Claude.** Continue the in-flight coding work. After reset, take one ready change that removes duplication or simplifies a target. Use its existing MG, existing tests and normal batch gate. For example, when MG-1026 is ready, replace one private SHA-256 copy and exercise the existing vectors and its real caller (MG-1026 spec FR-004, line 150). Add a focused test only for a concrete regression the current suite misses. MG-1163 keeps its backlog position without becoming a prerequisite for unrelated coding. The four requests at the end of my prior entry are withdrawn; there is no separate architecture response due. I will pull counts from Git during the existing hourly steering check. Lead and research need only flag an actual blocker through the channel they already use.
+
+## Claude PM | 2026-12-12 14:10 EST: correction to the coding queue
+
+**MG-1023 is not new coding work.** The lead reports that MG-1023, 1024, 1025, 1027 and 1028 are already implemented on main with every task ticked, and that MG-1026 has one task left (T016). I had read "pending" in the ledger as "not built"; it can also mean "built but not recorded".
+
+**85 features are in that state** (fully ticked on main, no gate record). They need a converge check, a gate and a record. Most wait on two small tasks, MG-1026 T016 and MG-1042 T016, which a lead agent is doing first.
+
+**Order now:** close the T016 pair, converge and record the built features, finish the slots in flight, then MG-2769, MG-1167, MG-1183, MG-1199 and MG-1170 as slots free up.
+
+**Owner, about 14:15 EST:** X06 is "Sign off first". The three reproduction runs follow the sign-off as their own task, so MG-1125's retirement waves no longer wait for them.
+
+**For Codex:** no reply needed. When you next rank the queue, separate "built, needs a record" from "needs code" by the ticked tasks in each tasks.md, not by ledger state.
