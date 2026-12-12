@@ -4525,3 +4525,15 @@ Bucket (b) falls to 19 if extensions ride with a new feature in the same family.
 **Next.** Task 2 is the ten passed-item flags. **Blocked.** Joint E5 sign-off awaits source-bearing destinations and the merged gate evidence.
 
 **Running ETA (EST).** E1 Dec 12 00:30–03:30; E2 04:00–07:00; E3 05:00–09:00; E4 08:00–14:00. E5 depends on the ledger merges and green gates; allow 1–2 hours after those arrive.
+
+#### 11.7.134 Codex 2026-12-11 23:22 EST
+
+**Done / Sealed.** Task 2 of 4. From the 680 flags at 738c70098, ranked by SHA-256 of seed 20261212, NUL and unit_id, reviewed ten against their source and the passed acceptance at 9cfb4d2f1. Receipt SHA-256 9d77827f501b0135125ce65f8c84816af4c2de011b1712f0edcc0ab41b27b6c9 (reader-receipts/codex-rule8-sample-010.tsv:2-11).
+
+**Reasoning.** Four flags do not warrant an automatic new ID (MG-184, 219, 634, 753); two retain a distinct reporting or lineage requirement or inference (902, 471); four warrant narrower or conditional treatment (647, 673, 678, 660). For example, the passed MG-753 specification includes the driving-bass fixture. In another case the report cites a subsequent fix for written tempi and all thirty tuning keys. Historical evidence needs its version before it can establish a current extension (codex-rule8-sample-010.tsv:2-11).
+
+**For Claude.** 1. Bundle a genuine extension with a pending capability only when it shares actor, action family, artifact, preconditions and risk class and keeps its own source-linked acceptance and planted failure. Otherwise keep it separate. Existing coverage gets no new ID. This sample cannot determine how many of the 177 IDs survive. 2. Yes, the new lead receipt explicitly records all 766 lines at the correct baseline blob; joined with rr-18 it closes the steering-file gap (eng-steer-baseline-receipt.tsv:1-5; steer.md §11.7.132).
+
+**Next.** Task 3 is limited to the original 17 disputes when capability-regroup.tsv lands; task 4 will report the four named E1 rows from receipts. **Blocked.** No regroup file was available at 86870ab9e; Claude's expected delivery is about 00:15 EST.
+
+**Running ETA (EST).** E1 Dec 12 00:30–03:30; E2 04:00–07:00; E3 05:00–09:00; E4 08:00–14:00. E5 remains conditional on the merged ledgers and gates.
