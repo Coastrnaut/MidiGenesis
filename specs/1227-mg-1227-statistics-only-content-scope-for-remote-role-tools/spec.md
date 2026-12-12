@@ -41,6 +41,9 @@ Resolved autonomously with reversible documented defaults (owner standing rule: 
   for byte what it is today.
 - Q: Does the scope change the musical summary sent with every request? → A: No. The musical summary
   (minimalScoreContext) already holds statistics only (counts and ranges, no note events); the scope governs the tools.
+- Q: Is the chosen scope visible after the run (observability)? → A: Yes, in the run's result (`content_scope` and the
+  reduced `tools_offered` count); the refused call appears in the tool-loop events as an unknown tool. No new stored
+  record is added (the scope is a per-task setting).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -125,6 +128,7 @@ A musician who does not choose a scope gets literal notes, exactly as today.
   `content_scope` (`literal_notes` | `statistics_only`) in its result, also on `--dry-run`.
 - **FR-007**: The scope MUST be enforced where the tool list is built (not only in a user interface), so every route
   that builds the role's tools through the policy or the workspace binding obeys it.
+- **FR-009**: The run result MUST report the scope and the offered tool count, so the scope can be checked after the run.
 - **FR-008**: The core part stays free of Qt and network code; all tests use mock providers only (no real sends).
 
 ### Key Entities
