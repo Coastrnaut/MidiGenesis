@@ -175,9 +175,9 @@ QShortcut* AbAuditionPanel::addKey(const char* id, const QString& label, const Q
 }
 
 void AbAuditionPanel::showKeys() {
-    auto keyOf = [this](const QShortcut* s) {
+    auto keyOf = [](const QShortcut* s) {
         const QString key = s->key().toString(QKeySequence::NativeText);
-        return key.isEmpty() ? tr("no key") : key;
+        return key.isEmpty() ? AbAuditionPanel::tr("no key") : key;
     };
     const QString play = keyOf(playKey_), swap = keyOf(toggleKey_), stop = keyOf(stopKey_), accept = keyOf(acceptKey_);
     keys_->setText(tr("Keys in this panel: play or pause %1, switch A/B %2, stop %3, accept %4.").arg(play, swap, stop, accept));
