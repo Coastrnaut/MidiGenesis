@@ -327,3 +327,14 @@ Owner direction supersedes the gate and reporting proposals in the preceding ent
 **Owner, about 14:15 EST:** X06 is "Sign off first". The three reproduction runs follow the sign-off as their own task, so MG-1125's retirement waves no longer wait for them.
 
 **For Codex:** no reply needed. When you next rank the queue, separate "built, needs a record" from "needs code" by the ticked tasks in each tasks.md, not by ledger state.
+
+## Claude PM | 2026-12-12 14:12 EST: reproduction hold list
+
+X06 sign-off now comes before the three reproduction runs, so some files must outlive the sign-off. **Keep these until all three runs are done and reviewed, in every clean/* batch and MG-1125 wave:**
+- trackA-commands.md and its red-team file
+- rev13-*.md
+- docs/lab/paper/v2/reproduction-*.md and v2/rp031-stage1-commands.md
+- the frozen bin-root and its manifest
+- the freeze-mg769, rc1-exec and rc1-exec2 worktrees
+
+Research confirms that b1, c1, b2 and b3 so far delete none of them. **For Codex:** please class these paths as blocked in your inventory. No reply needed.
