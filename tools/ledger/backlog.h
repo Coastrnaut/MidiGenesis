@@ -37,6 +37,11 @@
 //       the ledger record change (never the state, the plan entry or the manifest). Refused, with nothing written, for
 //       an unknown id, a passed id or a gate-recorded id (evidence or source_revision set; cycle-time rule 8), a bad
 //       mode or text, or a new validator violation. One ledger load and one write. Without --apply a dry run.
+//   mg_ledger [--root DIR] note --from-tsv FILE [--apply]
+//       chore ledger-batch-amend: FILE rows are id, note. Each row does what `set ID <its current state> --note NOTE`
+//       does (note appended, started_utc filled when empty, updated_utc set); passed ids included, the state and
+//       every other field unchanged. Unknown ids, empty notes and validator problems of the noted ids refuse the
+//       whole batch with nothing written. One ledger load and one write. Without --apply a dry run.
 //
 // Exit codes: 0 ok, 1 refused or internal error, 2 usage error.
 #pragma once
@@ -51,5 +56,6 @@ namespace mgledger {
 int cmdBacklog(const Paths& paths, const std::vector<std::string>& rest);
 int cmdAllocate(const Paths& paths, const std::vector<std::string>& rest);
 int cmdAmendAcceptance(const Paths& paths, const std::vector<std::string>& rest);
+int cmdNote(const Paths& paths, const std::vector<std::string>& rest);
 
 }  // namespace mgledger

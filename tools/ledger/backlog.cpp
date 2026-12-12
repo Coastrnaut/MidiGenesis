@@ -800,6 +800,27 @@ int cmdAmendAcceptance(const Paths& P, const std::vector<std::string>& rest) {
     return 0;
 }
 
+// `note --from-tsv FILE [--apply]` (chore ledger-batch-amend); see backlog.h.
+int cmdNote(const Paths& P, const std::vector<std::string>& rest) {
+    std::string why;
+    auto a = parseArgs(rest, {"--from-tsv"}, {"--apply"}, why);
+    if (!a) return usageError("note", why);
+    if (!a->opts.count("--from-tsv")) return usageError("note", "the following arguments are required: --from-tsv");
+    const auto rows = readTsv(pathFromUtf8(a->opts.at("--from-tsv")));
+    if (!rows) return usageError("note", "cannot read " + a->opts.at("--from-tsv"));
+    if (rows->empty()) return usageError("note", a->opts.at("--from-tsv") + " has no rows");
+    std::vector<std::pair<std::string, std::string>> pairs;
+    std::vector<std::string> errs;
+    for (const auto& [lineNo, f] : *rows) {
+        if (f.size() != 2)
+            errs.push_back("line " + std::to_string(lineNo) + ": " + std::to_string(f.size()) + " fields; expected id, note");
+        else
+            pairs.emplace_back(trimmed(f[0]), f[1]);
+    }
+    if (!errs.empty()) return refuseRows("note", errs);
+    return cmdNoteBatch(P, pairs, a->flags.count("--apply") > 0);
+}
+
 int cmdAllocate(const Paths& P, const std::vector<std::string>& rest) {
     std::string why;
     auto a = parseArgs(rest,

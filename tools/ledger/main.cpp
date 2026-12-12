@@ -26,6 +26,7 @@
 //   mg_ledger [--root DIR] allocate [--count N] | --apply --name T --slug S --deps L --scope T --acceptance T --note T
 //                                 the next free MG id; dry run by default (CR-19, backlog.h)
 //   mg_ledger [--root DIR] allocate --from-tsv FILE [--apply] | amend-acceptance --from-tsv FILE [--apply]
+//                                 | note --from-tsv FILE [--apply]
 //                                 many entries or acceptance amendments, one load and one write (backlog.h)
 //   mg_ledger [--root DIR] spec-history map|show|verify|audit ...   reachable spec history (MG-1003, spec_history.h)
 //   mg_ledger [--root DIR] spec-lifecycle status|plan|dry-run|apply ...   feature lifecycle, staged spec deletion
@@ -80,7 +81,8 @@ int usage(const std::string& why) {
                          "       mg_ledger [--root DIR] allocate [--count N] [--apply --name T --slug S --deps LIST"
                          " --scope T --acceptance T --note T [--phase T] [--manifest P]]\n"
                          "       mg_ledger [--root DIR] allocate --from-tsv FILE [--apply] [--manifest P]\n"
-                         "       mg_ledger [--root DIR] amend-acceptance --from-tsv FILE [--apply]\n", why.c_str());
+                         "       mg_ledger [--root DIR] amend-acceptance --from-tsv FILE [--apply]\n"
+                         "       mg_ledger [--root DIR] note --from-tsv FILE [--apply]\n", why.c_str());
     return 2;
 }
 
@@ -303,6 +305,7 @@ int runCommand(const std::string& cmd, const std::vector<std::string>& rest, con
     if (cmd == "backlog") return cmdBacklog(paths, rest);    // CR-19
     if (cmd == "allocate") return cmdAllocate(paths, rest);  // CR-19
     if (cmd == "amend-acceptance") return cmdAmendAcceptance(paths, rest);  // chore ledger-batch-amend
+    if (cmd == "note") return cmdNote(paths, rest);                          // chore ledger-batch-amend
     if (cmd == "summary") {  // MG-870
         auto p = parseSub(rest, {}, {}, 0, why);
         if (!p) return usage("summary: " + why);
@@ -340,7 +343,7 @@ int main(int argc, char** argv) {
         if (rest.size() != 2) return usage("roundtrip needs IN and OUT");
         return cmdRoundtrip(rest[0], rest[1]);
     }
-    static const std::set<std::string> kCommands = {"record", "set", "wording", "repath", "registration-unchanged", "registration-paths", "lint", "extend", "current", "real", "summary", "spec-history", "spec-lifecycle", "backlog", "allocate", "amend-acceptance"};
+    static const std::set<std::string> kCommands = {"record", "set", "wording", "repath", "registration-unchanged", "registration-paths", "lint", "extend", "current", "real", "summary", "spec-history", "spec-lifecycle", "backlog", "allocate", "amend-acceptance", "note"};
     if (!kCommands.count(cmd)) return usage("unknown command " + cmd);
     auto paths = mgledger::resolvePaths(root);
     if (!paths) return internalError("no repository root (no .git above the working directory); use --root");

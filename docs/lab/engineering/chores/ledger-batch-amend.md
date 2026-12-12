@@ -1,4 +1,4 @@
-# Chore: batch ledger edits (`allocate --from-tsv`, `amend-acceptance`)
+# Chore: batch ledger edits (`allocate --from-tsv`, `amend-acceptance`, `note`)
 
 Lead tooling chore of 2026-12-12, branch `chore/mg-ledger-batch-amend`. It has no MG id: it changes only the ledger
 tool and its tests, so this note stands in for a `specs/` folder.
@@ -16,7 +16,10 @@ whole ledger (about 6 MB), checks it twice and writes it again. Run one by one, 
 - `mg_ledger amend-acceptance --from-tsv FILE [--apply]` reads rows of mg_id, mode (`add` or `replace`), ac_text and
   note. `add` appends ` | ac_text` to the record's acceptance and `replace` sets it. The note is added to the
   record's notes.
-- Without `--apply`, both commands are dry runs and write nothing.
+- `mg_ledger note --from-tsv FILE [--apply]` reads rows of id and note. Each row does what `mg_ledger set ID <its
+  current state> --note NOTE` does today: it appends the note, fills `started_utc` from the bind when it is empty and
+  sets `updated_utc`. Passed ids are allowed. The state and every other field stay as they are.
+- Without `--apply`, all three commands are dry runs and write nothing.
 
 ## Rules
 
@@ -24,8 +27,8 @@ whole ledger (about 6 MB), checks it twice and writes it again. Run one by one, 
   --apply` would write: the same ids in order, the same `ledger.json`, `docs/lab/engineering/backlog/plan.md` and
   `rounds/round8/ledger-append.json`, and no other file. A row may name an id given to an earlier row as a
   dependency. The single command shares the same check and plan-text code and behaves as before.
-- **All or nothing.** Any bad row (wrong field count, bad slug, unknown dependency, unknown id, bad mode, or a new
-  validator problem) refuses the whole batch, and nothing is written.
+- **All or nothing.** Any bad row (wrong field count, bad slug, unknown dependency, unknown id, bad mode, empty note,
+  or a new validator problem) refuses the whole batch, and nothing is written.
 - **Passed features stay closed.** `amend-acceptance` refuses a passed id and any id recorded on a gate (evidence or
   source_revision set), because a change to a passed feature is a new id (cycle-time rule 8). It never changes the
   state. It changes only the record's `acceptance` and `notes`. Allocated plan entries are never edited and the
@@ -39,6 +42,8 @@ ledger, plan and manifest:
 - Five rows given to one batch give the same three files, byte for byte, as five single allocates. The rows include
   a phase change and a dependency on an earlier row.
 - The dry run, a batch with one bad row and a usage error write nothing.
+- Three rows given to `note` (a passed id twice and an open id) give a ledger byte for byte equal to three single
+  `set ID <state> --note` calls. The passed id keeps its state. An unknown id refuses the batch with nothing written.
 - `amend-acceptance` refuses a passed id, a gate-recorded id and an unknown id. One bad row leaves the good rows
   unwritten. A good batch changes only `acceptance` and `notes`.
 - A 500-row allocate and a 500-row amend are timed and the times are written to `timing.log` in the test's scratch

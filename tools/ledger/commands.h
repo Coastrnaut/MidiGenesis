@@ -26,6 +26,8 @@ struct SetArgs {
     std::optional<std::string> blocker, next, divergence, note, reopenOwner;
 };
 int cmdSet(const Paths& paths, const SetArgs& a);
+// chore ledger-batch-amend: `note --from-tsv` (rows: id, note); see backlog.h
+int cmdNoteBatch(const Paths& paths, const std::vector<std::pair<std::string, std::string>>& rows, bool apply);
 
 struct WordingArgs {
     std::string id, note;

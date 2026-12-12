@@ -2,7 +2,8 @@
 # `mg_ledger allocate --from-tsv` gives a ledger, plan and append manifest byte-identical to the same rows given one by
 # one to `allocate --apply`; a dry run and a batch with one bad row write nothing. `mg_ledger amend-acceptance
 # --from-tsv` refuses a passed, a gate-recorded and an unknown id, writes nothing when one row is bad, and changes only
-# the acceptance and notes of the amended records. A 500-row allocate and a 500-row amend are timed and logged (no
+# the acceptance and notes of the amended records. `mg_ledger note --from-tsv` gives the ledger that repeated `set ID
+# <same state> --note` calls give (a passed id included, its state kept) and refuses an unknown id. A 500-row allocate and a 500-row amend are timed and logged (no
 # assertion). Every case runs on COPIES under SCRATCH of this checkout's ledger, plan and manifest; the repository
 # files are never written (SHA-256 before and after).
 #   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir>
@@ -169,6 +170,47 @@ file(SHA256 "${M_batch}" _mb)
 file(SHA256 "${P_single}" _ps)
 file(SHA256 "${M_single}" _ms)
 _r8_check("amend leaves the plan and manifest alone" "\"${_pb}${_mb}\" STREQUAL \"${_ps}${_ms}\"")
+
+# ---------------------------------------------------------------- note --from-tsv (passed ids included)
+_copy_set(note_single)
+_copy_set(note_batch)
+file(READ "${L_note_single}" JN)
+string(JSON nn LENGTH "${JN}" features)
+math(EXPR iLast "${nn} - 1")
+string(JSON lastId GET "${JN}" features ${iLast} id)
+string(JSON lastState GET "${JN}" features ${iLast} state)
+string(JSON firstState GET "${JN}" features 0 state)
+_r8_check("MG-001 is passed (premise)" "\"${firstState}\" STREQUAL \"pass\"")
+set(NT "${SCRATCH}/notes.tsv")
+file(WRITE "${NT}" "MG-001${T}batch note one\n${lastId}${T}batch note two\nMG-001${T}batch note three\n")
+foreach(r "MG-001;pass;batch note one" "${lastId};${lastState};batch note two" "MG-001;pass;batch note three")
+    list(GET r 0 id)
+    list(GET r 1 st)
+    list(GET r 2 nt)
+    _r8_run("${L_note_single}" ${NOW} -- set "${id}" "${st}" --note "${nt}")
+    _r8_check("single set ${id} ${st} --note exit 0" "rc EQUAL 0")
+endforeach()
+file(SHA256 "${L_note_batch}" _n0)
+_r8_run("${L_note_batch}" ${NOW} -- note --from-tsv "${NT}")
+_r8_check("note dry run exit 0" "rc EQUAL 0")
+file(WRITE "${SCRATCH}/notes-bad.tsv" "MG-001${T}good row\nMG-9999${T}unknown\n")
+_r8_run("${L_note_batch}" ${NOW} -- note --from-tsv "${SCRATCH}/notes-bad.tsv" --apply)
+_r8_check("note with an unknown id exit 1" "rc EQUAL 1")
+_r8_has("unknown id named" "MG-9999 is not in the ledger")
+file(SHA256 "${L_note_batch}" _n1)
+_r8_check("note dry run and refusal write nothing" "\"${_n1}\" STREQUAL \"${_n0}\"")
+_r8_run("${L_note_batch}" ${NOW} -- note --from-tsv "${NT}" --apply)
+_r8_check("note apply exit 0" "rc EQUAL 0")
+file(SHA256 "${L_note_single}" hs)
+file(SHA256 "${L_note_batch}" hb)
+_r8_check("note batch byte-identical to three single set --note calls (${hb})" "\"${hs}\" STREQUAL \"${hb}\"")
+file(READ "${L_note_batch}" JN2)
+string(JSON s0 GET "${JN2}" features 0 state)
+string(JSON nlen LENGTH "${JN2}" features 0 notes)
+math(EXPR nl "${nlen} - 1")
+string(JSON lastNote GET "${JN2}" features 0 notes ${nl})
+_r8_check("passed id keeps its state" "\"${s0}\" STREQUAL \"pass\"")
+_r8_check("passed id gets the note" "\"${lastNote}\" STREQUAL \"batch note three\"")
 
 # ---------------------------------------------------------------- timing log: 500 rows (no assertion)
 _copy_set(timing)
