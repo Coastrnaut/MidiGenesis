@@ -130,6 +130,7 @@ struct Expectation {
     int latest = 1;
     long long records = 0;
     std::map<int, long long> breakdown;
+    long long backlog = -1;  // MG-3434: the consolidated backlog's record count, -1 without a backlog block
     std::vector<std::string> errs;
 };
 
@@ -148,8 +149,19 @@ Expectation ledgerExpectation(const py::Value& ledger) {
     if (!rounds.empty()) e.latest = *std::max_element(rounds.begin(), rounds.end());
     const py::Value features = ledger.get("features", py::Value::array());
     e.records = static_cast<long long>(features.size());
+    // MG-3434 (one consolidated backlog): the backlog's records are counted apart from the last round
+    long long roundRecords = e.records;
+    if (const py::Value* bl = ledger.find("backlog")) {
+        const py::Value* c = bl->isObj() ? bl->find("count") : nullptr;
+        if (!c || !c->isInt()) {
+            e.errs.push_back("ERROR RS5: ledger backlog has no integer count; the per-round breakdown cannot be derived");
+            return e;
+        }
+        e.backlog = c->integer();
+        roundRecords -= e.backlog;
+    }
     if (e.latest == 1) {
-        e.breakdown[1] = e.records;
+        e.breakdown[1] = roundRecords;
         return e;
     }
     // Round 8 allocation 2026-12-09: a round with no ledger block (Round 7 ran as the Round 6 amendment round7pre1206)
@@ -177,7 +189,7 @@ Expectation ledgerExpectation(const py::Value& ledger) {
     e.breakdown[1] = base.begin()->second;
     for (auto it = base.begin(); it != base.end(); ++it) {
         auto next = std::next(it);
-        e.breakdown[it->first] = (next == base.end() ? e.records : next->second) - it->second;
+        e.breakdown[it->first] = (next == base.end() ? roundRecords : next->second) - it->second;
     }
     return e;
 }
@@ -238,6 +250,17 @@ Result checkReadmeStatus(const fs::path& readme, const fs::path& ledgerPath) {
         if (!ok)
             r.errs.push_back("ERROR RS5: Status section does not state '" + std::to_string(n) + " Round " +
                              std::to_string(k) + "' (ledger breakdown)");
+    }
+    if (e.backlog >= 0) {  // MG-3434: "<count> backlog"
+        const std::string needle = std::to_string(e.backlog) + " backlog";
+        bool ok = false;
+        for (std::size_t pos = flat.find(needle); pos != std::string::npos; pos = flat.find(needle, pos + 1))
+            if (!(pos > 0 && std::isdigit(static_cast<unsigned char>(flat[pos - 1]))) && !wordAt(flat, pos + needle.size())) {
+                ok = true;
+                break;
+            }
+        if (!ok)
+            r.errs.push_back("ERROR RS5: Status section does not state '" + needle + "' (ledger backlog count)");
     }
     static const std::regex rxStale(R"(Still being implemented\s*\|[^\n]*Round 4)");
     if (std::regex_search(text, rxStale))
@@ -558,6 +581,10 @@ std::vector<Planted> plantedReadmeStatus(const fs::path& root, const fs::path& t
                           std::to_string(n->second - 1) + " Round " + std::to_string(e.latest))
             : readme;
     cases.push_back({"RS5 breakdown count wrong", "RS5", {{"readme", put("rs5.md", r)}, {"ledger", realLedger}}});
+    if (e.backlog > 0) {  // MG-3434: the backlog count is stated apart from the last round
+        r = replaceOnce(readme, std::to_string(e.backlog) + " backlog", std::to_string(e.backlog - 1) + " backlog");
+        cases.push_back({"RS5 backlog count wrong", "RS5", {{"readme", put("rs5b.md", r)}, {"ledger", realLedger}}});
+    }
     r = readme + "\n| Still being implemented | The Round 4 features (MG-582..MG-610) |\n";
     cases.push_back({"RS6 stale not-done row", "RS6", {{"readme", put("rs6.md", r)}, {"ledger", realLedger}}});
     {

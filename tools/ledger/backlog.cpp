@@ -684,7 +684,7 @@ int allocateBatch(const Paths& P, const fs::path& tsv, bool apply) {
     LoadedLedger L = loadLedger(P.ledger);
     const Value& feats = featuresOf(L.doc);
     std::vector<std::string> errs;
-    if (std::string why = backlogBlockProblem(L.doc); !why.empty()) errs.push_back(why);
+    if (std::string bad = backlogBlockProblem(L.doc); !bad.empty()) errs.push_back(bad);
     const fs::path planFile = allocatePlanFile(P);
     std::error_code fec;
     const bool planExisted = fs::is_regular_file(planFile, fec);
@@ -914,7 +914,7 @@ int cmdAllocate(const Paths& P, const std::vector<std::string>& rest) {
                opt("--phase").value_or("Backlog"), apply ? opt("--note") : std::nullopt};
     const EntryOut ent = checkEntry(id, in, have, errs);
     const std::string& slug = ent.slug;
-    if (std::string why = backlogBlockProblem(L.doc); !why.empty()) errs.push_back(why);
+    if (std::string bad = backlogBlockProblem(L.doc); !bad.empty()) errs.push_back(bad);
     if (!errs.empty()) {
         for (const auto& e : errs) out("REFUSED " + e);
         out("allocate refused (" + std::to_string(errs.size()) + " problem(s)); nothing written");
