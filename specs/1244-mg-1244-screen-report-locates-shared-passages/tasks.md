@@ -15,7 +15,7 @@
 **Independent test**: `core.screen_passage`.
 
 - [X] T003 [US1] Write `passage` {located true, song, reference} on every match with a run of at least two notes, else {located false, reason "no exact shared run"}, in src/analysis/originality_screen.cpp
-- [X] T004 [US1] Add case `passage` to tests/core_standalone/screen_modes_check.cpp (reference bars 9-10 at song bars 17-18: song bars [17, 18], reference bars [9, 10]; rerun byte-identical, SC-003) and register it in tests/screen_modes.cmake
+- [X] T004 [US1] Add case `passage` to tests/core_standalone/screen_modes_check.cpp (reference bars 9-10 at song bars 17-18: song bars [17, 18], reference bars [9, 10]; rerun byte-identical, SC-003) and register it in tests/screen_modes_core.cmake
 
 ## Phase 4: User Story 2 - each source gets its own span (P1)
 

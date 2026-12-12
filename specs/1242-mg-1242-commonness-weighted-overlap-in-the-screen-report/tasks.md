@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [X] T001 Add case `weighted` to tests/screen_modes.cmake and tests/cli/CMakeLists.txt (core.screen_weighted, cli.screen_weighted)
+- [X] T001 Add case `weighted` to tests/screen_modes_core.cmake and tests/cli/CMakeLists.txt (core.screen_weighted, cli.screen_weighted)
 
 ## Phase 2: Foundational
 

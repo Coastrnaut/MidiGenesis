@@ -68,7 +68,7 @@ include/midigenesis/analysis/originality_screen.h   # ScreenMode, ScreenOptions,
 src/analysis/originality_screen.cpp                 # mode, representation entries, outcome rule
 src/cli/studio/studio_screen.cpp                    # --mode, keep reference songs
 tests/core_standalone/screen_modes_check.cpp        # core.screen_all_voice (MG-675 plantings)
-tests/screen_modes.cmake                            # registration (included from tests/CMakeLists.txt)
+tests/screen_modes_core.cmake                            # registration (included from tests/CMakeLists.txt)
 tests/cli/studio/screen/screen_modes.cmake          # cli.screen_all_voice
 tests/fixtures/r6_screen/golden_screen.json         # regenerated: adds "mode": "top"
 ```

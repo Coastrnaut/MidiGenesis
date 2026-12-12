@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [X] T001 Create the shared check program tests/core_standalone/screen_modes_check.cpp (case argument, synthetic dev song builder, CHECK macro) and its registration file tests/screen_modes.cmake included from tests/CMakeLists.txt before mg_finalize_test_runners()
+- [X] T001 Create the shared check program tests/core_standalone/screen_modes_check.cpp (case argument, synthetic dev song builder, CHECK macro) and its registration file tests/screen_modes_core.cmake included from tests/CMakeLists.txt before mg_finalize_test_runners()
 
 ## Phase 2: Foundational
 

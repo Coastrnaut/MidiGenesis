@@ -17,7 +17,7 @@ namespace mg::analysis {
 
 namespace {
 
-double round6(double x) { return std::round(x * 1e6) / 1e6; }
+double sixPlaces(double x) { return std::floor(x * 1e6 + 0.5) / 1e6; }
 
 bool pitchedTrack(const Track& t) { return t.role != TrackRole::Drums && t.role != TrackRole::Percussion; }
 
@@ -78,7 +78,7 @@ constexpr int kGridPpq = 480;
 
 Tick toGrid(Tick t, int ppq) {
     if (ppq <= 0 || ppq == kGridPpq) return t;
-    return static_cast<Tick>(std::llround(static_cast<double>(t) * kGridPpq / ppq));
+    return static_cast<Tick>(std::floor(static_cast<double>(t) * kGridPpq / ppq + 0.5));
 }
 
 using Step = std::tuple<int, Tick, Tick, Tick>;  // pitch interval, onset distance, previous length, length
@@ -119,7 +119,7 @@ ExactRun longestExactRun(const std::vector<Note>& song, int songPpq, const std::
     const Note& first = ref[best.refFirst];
     const Note& last = ref[best.refFirst + bestLen];
     const Tick span = toGrid(last.start, refPpq) + toGrid(last.duration, refPpq) - toGrid(first.start, refPpq);
-    best.beats = round6(static_cast<double>(span) / kGridPpq);
+    best.beats = sixPlaces(static_cast<double>(span) / kGridPpq);
     return best;
 }
 
@@ -276,7 +276,7 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
             total += w;
             if (std::binary_search(cand.begin(), cand.end(), g)) shared += w;
         }
-        return total > 0.0 ? round6(shared / total) : 0.0;
+        return total > 0.0 ? sixPlaces(shared / total) : 0.0;
     };
     // MG-1243: the longest exact run of every (source line, song track) pair, over the song lines of that track.
     const auto candLines = screenLinesOf(candidate);
@@ -298,7 +298,7 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
         auto it = keyOf.find(m.source);
         if (it == keyOf.end()) continue;
         const auto& s = sources[it->second.first];
-        const double ov = round6(m.overlap);
+        const double ov = sixPlaces(m.overlap);
         Row row{ov, s.label, s.lines[it->second.second].track, m.track, s.provenance};
         if (weighted) row.weighted = weightedOverlap(s, it->second.second, m.track);
         const auto key = std::make_tuple(it->second.first, it->second.second, m.track);
@@ -390,7 +390,7 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
     runRule["rule"] = "run_hit when a shared run has at least min_notes notes and lasts at least min_beats quarter notes";
     runRule["version"] = kScreenRunVersion;
     r["run_rule"] = std::move(runRule);
-    bool hit = maxOverlap >= threshold || runHit;  // overlap rounded, as each match.hit; or an absolute run hit
+    bool hit = maxOverlap >= threshold || runHit;  // overlap at six places, as each match.hit; or an absolute run hit
 
     if (options.mode == ScreenMode::AllVoice) {
         // MG-1241: one entry per source and representation from the shared MG-743 library over every voice line.
@@ -427,7 +427,7 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
                 e["known"] = c.known;
                 e["reference_size"] = static_cast<std::int64_t>(c.sizeB);
                 e["shared"] = static_cast<std::int64_t>(c.shared);
-                const double containment = round6(c.containmentBinA);  // shared / reference set size
+                const double containment = sixPlaces(c.containmentBinA);  // shared / reference set size
                 if (c.known) e["containment"] = containment;
                 const bool entryHit = c.known && containment >= threshold;
                 e["hit"] = entryHit;

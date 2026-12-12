@@ -15,7 +15,7 @@
 **Independent test**: `core.screen_shared_run`.
 
 - [X] T003 [US1] Add `shared_run` {notes, beats} and `run_hit` to every match, add rows for run hits with overlap 0, and make `run_hit` decide the outcome too, in src/analysis/originality_screen.cpp
-- [X] T004 [US1] Add case `shared_run` to tests/core_standalone/screen_modes_check.cpp (synthetic 64-bar reference; bars 9-10 quoted transposed inside unrelated material: overlap < 0.35, run >= 8 notes and 8 beats, outcome hit; rerun byte-identical, SC-003) and register it in tests/screen_modes.cmake
+- [X] T004 [US1] Add case `shared_run` to tests/core_standalone/screen_modes_check.cpp (synthetic 64-bar reference; bars 9-10 quoted transposed inside unrelated material: overlap < 0.35, run >= 8 notes and 8 beats, outcome hit; rerun byte-identical, SC-003) and register it in tests/screen_modes_core.cmake
 
 ## Phase 4: User Story 2 - shorter runs are not flagged (P1)
 

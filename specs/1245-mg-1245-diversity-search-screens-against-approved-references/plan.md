@@ -49,7 +49,7 @@ include/midigenesis/evolution/lab_commands.h       # qd(...) gains references an
 src/evolution/lab_commands.cpp
 src/cli/studio/studio_core.h, studio_screen.cpp    # loadScreenReferences(path) exposed
 src/cli/studio/studio_lab.cpp                      # --references, --reference-policy, catalog row
-tests/core_standalone/screen_modes_check.cpp, tests/screen_modes.cmake
+tests/core_standalone/screen_modes_check.cpp, tests/screen_modes_core.cmake
 tests/cli/studio/screen/screen_modes.cmake, tests/cli/CMakeLists.txt
 tests/fixtures/r6_screen/refs_qd_unrelated.json
 ```

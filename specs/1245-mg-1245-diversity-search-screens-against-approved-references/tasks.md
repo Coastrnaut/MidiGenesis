@@ -15,7 +15,7 @@
 **Independent test**: `core.screen_qd_reference`.
 
 - [X] T003 [US1] Screen every final-set member after the search; build items (id, outcome, max_overlap, run_hit, matched labels), flagged ids, policy, threshold, run-rule version, labels; on exclude remove flagged members and recompute final-set size, descriptor mean nearest, distinct descriptors and fingerprint figures, in src/evolution/diversity_search.cpp (toJson in the same file)
-- [X] T004 [US1] Add case `qd_reference` to tests/core_standalone/screen_modes_check.cpp (song as its own approved reference: at least one flagged, final set unchanged under flag; unrelated reference: none flagged; exclude: no flagged id kept and `excluded` counted; refused provenance stops before the search; reruns identical) and register it in tests/screen_modes.cmake
+- [X] T004 [US1] Add case `qd_reference` to tests/core_standalone/screen_modes_check.cpp (song as its own approved reference: at least one flagged, final set unchanged under flag; unrelated reference: none flagged; exclude: no flagged id kept and `excluded` counted; refused provenance stops before the search; reruns identical) and register it in tests/screen_modes_core.cmake
 
 ## Phase 4: User Story 2 - no references, same results (P1)
 

@@ -187,6 +187,7 @@
         "robustness_cli.cmake",
         "round_diff.cmake",
         "sccache_optin_test.cmake",
+        "screen_modes.cmake",
         "screenshot_driver.cmake",
         "seam_cli.cmake",
         "seam_contract_frozen.cmake",
