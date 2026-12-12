@@ -17,6 +17,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/ai/provider.h"
 #include "midigenesis/core/exit_codes.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
@@ -101,6 +102,17 @@ struct ListenRenderer {
     std::string name, version, librarySha256, soundFontSha256;
 };
 
+// MG-1196: the call `studio critique s5a` hands to the host (Host::localModel) and its reply.
+struct LocalModelCall {
+    std::string endpoint;            // base URL, e.g. http://127.0.0.1:1234 (loopback host already checked)
+    ai::StructuredRequest request;   // system text, one user turn, model, max output tokens, reasoning
+    int timeoutSeconds = 300;
+};
+struct LocalModelReply {
+    std::string text;        // the reply exactly as received
+    bool truncated = false;  // the reply stopped at the output limit
+};
+
 struct Host {
     std::string program;  // shown in usage text
     // Opens a persistent project directory. Empty: this host has no persistent store (studio.host.no_persistent_store).
@@ -113,6 +125,11 @@ struct Host {
     std::function<Result<KeyRingAccess>()> keyRing;
     // MG-1140: FluidSynth for `studio listen packet` (empty: this host has none). Trailing, so initialisers stay valid.
     std::function<Result<ListenRenderer>(const ListenRendererRequest&)> fluidSynth;
+    // MG-1196: one request to a local OpenAI-compatible server for `studio critique s5a` (empty: this host has no network
+    // code, studio.host.no_local_model). The command has already checked consent and that the endpoint names a loopback
+    // host; the host must still refuse, before connecting, a name that resolves to any non-loopback address and any
+    // redirect (studio.provider.not_loopback), send at most once and never retry or switch provider. Trailing.
+    std::function<Result<LocalModelReply>(const LocalModelCall&)> localModel;
 };
 
 // MG-1140: sha256 of the running executable's own bytes ("" when unreadable; src/cli/studio_script.cpp).
@@ -160,6 +177,8 @@ struct CommandRow {
     std::vector<std::string> flags;
     // MG-917: --input FILE is the command's own file (params.input), not a song to open; the command runs songless.
     bool inputIsFile = false;
+    // MG-1196: without --json a successful run prints only result.text (critique facts prints its fact lines). Trailing.
+    bool printsText = false;
 };
 
 class Registry {
@@ -220,6 +239,7 @@ void addCritiqueCommands(Registry& r);  // MG-731: critique run|list|show (studi
 void addCritiqueCheckCommand(Registry& r);  // MG-747: critique check (studio_critique_check.cpp)
 void addCritiqueCounterfactualCommand(Registry& r);  // MG-748: critique counterfactual (studio_critique_counterfactual.cpp)
 void addCritiqueConsistencyCommand(Registry& r);  // MG-749: critique consistency (studio_critique_consistency.cpp)
+void addCritiqueS5aCommands(Registry& r);  // MG-1196: critique facts, critique s5a (studio_critique_s5a.cpp)
 void addMglCommands(Registry& r);       // MG-751: mgl grammar|diagnostics|fuzz|roundtrip|validate|repair (studio_mgl.cpp)
 void addAutoCommands(Registry& r);      // MG-767: auto run|status|log|curve|faults|stop (studio_auto.cpp)
 void addAnalyzeFormScoreCommand(Registry& r);  // MG-920: analyze form-score (studio_analyze_form_score.cpp)
