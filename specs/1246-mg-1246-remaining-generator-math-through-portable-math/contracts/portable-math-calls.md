@@ -10,8 +10,8 @@ planted cases (clean file passes; one `std::sin(` fails naming file and line; `p
 
 # Contract: `regression.x8_contour_wave_census`
 
-`cmake -DMG=<midigenesis> -DROOT=<src> -DTABLE=<tsv> -DWORK=<dir> -P tests/cmake/x8_contour_wave_census.cmake`; write
+`cmake -DMG=<midigenesis> -DTABLE=<tsv> -DWORK=<dir> -P tests/cmake/x8_contour_wave_census.cmake`; write
 mode `-DWRITE=<tsv> -DREASON=<text>`. Pass line `x8_contour_wave_census: OK 9 outputs`; any differing, missing or extra
-row fails with `x8_contour_wave_census: FAIL <preset> <seed> ...`.
+row prints `MISMATCH|MISSING|EXTRA <preset> <seed>...` and fails with `x8_contour_wave_census: <n> defect(s) over 9 outputs`.
 
 `exp` and `pow` are not checked (out of scope for MG-1246; spec Edge Cases and Assumptions).
