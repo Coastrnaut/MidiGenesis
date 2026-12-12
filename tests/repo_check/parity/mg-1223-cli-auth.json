@@ -1,0 +1,16 @@
+{
+  "batch": "MG-1223",
+  "mg": "MG-1223",
+  "note": "new check cli-auth (Claude Code CLI backend auth rules, owner amendment 2026-12-11 Q6), no old tool replaced",
+  "checks": [
+    {
+      "check": "cli-auth",
+      "tests": [
+        "governance.cli_auth",
+        "governance.cli_auth_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    }
+  ]
+}

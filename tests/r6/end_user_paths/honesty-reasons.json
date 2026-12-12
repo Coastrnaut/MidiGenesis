@@ -3,6 +3,15 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "cli-backend-drivers",
+      "programs": [
+        "fields.cmake",
+        "switch.cmake",
+        "runbook.cmake"
+      ],
+      "reason": "MG-1220/MG-1221/MG-1224 CLI backend drivers (backend-fields cases, lane-switch announce and guard cases, runbook check and self-test). Each collects its failed cases and ends with message(FATAL_ERROR) (non-zero exit, no OK line) when any failed; the OK line is printed only after every case passed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "test-runners",
       "programs": [
         "mg_core_tests.exe",

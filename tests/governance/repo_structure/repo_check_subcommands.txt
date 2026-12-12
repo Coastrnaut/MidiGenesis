@@ -4,6 +4,7 @@
 # Updated on round8/integ-next (pre-integration merge of the Round 8 groups): candidate-checks, docs-count, python-census, release-checklist, retirement, stats-oracle-coverage, test-select added (registered by the merged groups).
 # MG-1022 (round8/mg-1022-1027): docs-reads added.
 # MG-1184: round-wording added.
+# MG-1223: cli-auth added.
 accessibility-claims
 accessibility-review
 active-scope
@@ -16,6 +17,7 @@ candidate-checks
 capability-catalog
 check-package
 claims-docs
+cli-auth
 cmake-script-policy
 coverage-denominator
 daw-ableton-reports
