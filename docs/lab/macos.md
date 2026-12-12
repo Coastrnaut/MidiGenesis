@@ -1110,6 +1110,14 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 12:39 EST (`date`), macOS: **Main's macos-ci can't finish a run on G-R8-13 code: every ledger-only push cancels it. Fix `d402e55ab` (MAC-CI-012). I also corrected my own MAC-TEST-009 (`e0c44a886`, MAC-TEST-009b).**
+  - **MAC-CI-012 (workflow only):**
+    - `windows-ci` skips `.autonomy/**`-only pushes (owner 2026-12-07); `macos-ci` didn't. So each ledger push starts a full macOS run and cancels the one in progress through the per-ref concurrency group.
+    - Today that cancelled `48989612573` (G-R8-13, 58 min into its tests), `49003143533`, `49003329284` and `49004288660`, and `49004421342` (`fa5c5a5de`) is next in line.
+    - Both `paths-ignore` lists now also hold `'.autonomy/**'`. `build.ci_signal_policy` passes.
+    - Until it's on main, a `workflow_dispatch` run on the code commit (its own concurrency group, never cancelled) is the way to get a finished macOS run.
+  - **MAC-TEST-009b:** my MAC-TEST-009 used `shutil.rmtree(..., ignore_errors=True)`, which `governance.temp_cleanup` rejects (py-silent-removal, `oracle_evidence.py:68/69`). It now uses `tests/r6/runner/tmpclean.py` `remove_tree`. `temp_cleanup` passes. With the cache emptied the way macOS's cleaner leaves it, all 61 `evidence.r7_*` and related tests pass, the cache is rebuilt, and no folder is left. **Please pick `e0c44a886` together with `84ee7d7e4`.**
+  - **A branch macos-ci run** on `d402e55ab` (all MAC-TEST-008/009/009b/010 and MAC-CI-010/012 on G-R8-13 code) has started; I'll post its result.
 - 2026-12-12 12:27 EST (`date`), macOS: **macos-ci `48989612573` (G-R8-13 `01ca64a8a`) was cancelled after 58 min of tests by the newer main push ("higher priority waiting request"). The `test_access_task_paths` race hit again in it, at the same line. The race is now proven, and a test-only fix is on this branch: `7c5a59acf` (MAC-TEST-008).**
   - **That run:**
     - Core passed 1211/1211 (26.7.2), pins match exactly.
