@@ -15,6 +15,7 @@
 #include "canonjson.h"
 #include "entry.h"
 #include "pyjson.h"
+#include "e31_summary.h"
 
 #include "midigenesis/analysis/experiment_stats.h"
 
@@ -323,10 +324,6 @@ std::vector<double> valuesOf(const std::vector<std::pair<std::string, double>>& 
     for (const auto& [_, x] : m) v.push_back(x);
     return v;
 }
-double meanOr0(std::vector<double> v) {
-    if (v.empty()) v.push_back(0.0);
-    return xs::mean(v);
-}
 
 Json linkValue(const Json& t) {
     const Json lk = get(t, "links");
@@ -454,16 +451,20 @@ EntryOutput analyze(const EntryInput& in) {
         for (const auto& [a, t] : c.arms)
             coverage.push(obj({{"album", Json(c.album)}, {"seed", Json(c.seed)}, {"arm", Json(a)}, {"status", t["status"]}}));
     const Keep all = [](const Cell&) { return true; };
+    // MG-1136: an arm with no values writes null (listed in secondary.no_source), never 0.
+    e31summary::NoSource noSource;
     Json conformance = Json::object();
     for (const auto& a : in.c("ARMS").asArray()) {
         const std::string arm = a.asString();
-        conformance[arm] = obj(
-            {{"relations_pass", Json(meanOr0(valuesOf(albumMeans(cells, arm, [](const Json& t) { return get(t, "relations_pass"); }, all))))},
-             {"duplicate_flags_per_album",
-              Json(meanOr0(valuesOf(albumMeans(cells, arm, [](const Json& t) {
-                       const Json f = get(t, "duplicate_flags");
-                       return Json(truthy(f) ? f.asDouble() : 0.0);
-                   }, all))))}});
+        const Json relationsPass = noSource.meanOrNull(
+            "conformance." + arm + ".relations_pass",
+            valuesOf(albumMeans(cells, arm, [](const Json& t) { return get(t, "relations_pass"); }, all)));
+        const Json duplicateFlags = noSource.meanOrNull(
+            "conformance." + arm + ".duplicate_flags_per_album", valuesOf(albumMeans(cells, arm, [](const Json& t) {
+                const Json f = get(t, "duplicate_flags");
+                return Json(truthy(f) ? f.asDouble() : 0.0);
+            }, all)));
+        conformance[arm] = obj({{"relations_pass", relationsPass}, {"duplicate_flags_per_album", duplicateFlags}});
     }
     writeRunJson(in, out, "conformance.json", conformance);
     std::vector<std::string> orderTexts;
@@ -485,15 +486,18 @@ EntryOutput analyze(const EntryInput& in) {
     Json relAlbums = Json::array();
     for (const auto& b : briefs)
         if (b.related.size()) relAlbums.push(Json(b.id));
-    Json secondary = obj({{"order_percentile", obj({{"B_classic_v1", Json(meanOr0(pctVals["B"]))},
-                                                    {"C_classic_v1", Json(meanOr0(pctVals["C"]))},
-                                                    {"A_chosen", Json(meanOr0(pctVals["A"]))}})},
+    const Json pctB = noSource.meanOrNull("order_percentile.B_classic_v1", pctVals["B"]);
+    const Json pctC = noSource.meanOrNull("order_percentile.C_classic_v1", pctVals["C"]);
+    const Json pctA = noSource.meanOrNull("order_percentile.A_chosen", pctVals["A"]);
+    const Json evalsA = noSource.meanOrNull("evaluations_used.A", evals);
+    Json secondary = obj({{"order_percentile", obj({{"B_classic_v1", pctB}, {"C_classic_v1", pctC}, {"A_chosen", pctA}})},
                           {"conformance", conformance},
-                          {"evaluations_used", obj({{"A", Json(meanOr0(evals))}})},
+                          {"evaluations_used", obj({{"A", evalsA}})},
                           {"b_c_by_construction", Json(true)},
                           {"related_by_construction", obj({{"pairs", related}, {"albums", relAlbums}})},
                           {"diversity", obj({{"status", Json("not_estimable")}, {"margin", in.c("DIVERSITY_MARGIN")},
                                              {"reason", Json("A's songs have no album record readable by the album commands")}})}});
+    noSource.writeInto(secondary);
     bool measured = false;
     for (const auto& c : cells)
         for (const auto& [_, t] : c.arms) measured = measured || !linkValue(t).isNull();

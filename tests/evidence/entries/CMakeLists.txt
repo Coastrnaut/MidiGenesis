@@ -232,6 +232,14 @@ if(TARGET mg_evidence_lib)
     mg_apply_flags(mg_evidence_e32_nonfinite_tests)
     add_test(NAME evidence.r8_e32_nonfinite COMMAND mg_evidence_e32_nonfinite_tests)
     set_tests_properties(evidence.r8_e32_nonfinite PROPERTIES LABELS evidence TIMEOUT 120 FAIL_REGULAR_EXPRESSION "FAIL:")
+    # MG-1136 (research rulings section 46, b63 P3): planted checks of the E31 summary helper; an arm with no values
+    # writes null and a no_source entry, never 0; non-empty means keep their bytes. Qt-free.
+    add_executable(mg_evidence_e31_empty_arm_tests "${CMAKE_CURRENT_LIST_DIR}/test_e31_empty_arm.cpp")
+    target_link_libraries(mg_evidence_e31_empty_arm_tests PRIVATE mg_evidence_lib)
+    mg_apply_flags(mg_evidence_e31_empty_arm_tests)
+    add_test(NAME evidence.r8_e31_empty_arm COMMAND mg_evidence_e31_empty_arm_tests)
+    set_tests_properties(evidence.r8_e31_empty_arm PROPERTIES LABELS evidence TIMEOUT 120 PASS_REGULAR_EXPRESSION
+                         "r8_e31_empty_arm: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
 endif()
 
 include("${CMAKE_CURRENT_LIST_DIR}/m8/CMakeLists.txt")  # Round 7 M8 (MG-949)
