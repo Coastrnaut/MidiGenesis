@@ -58,7 +58,7 @@ dispatch in `song create` is in that block (:434), so O-c is predicted to pass o
   transaction as B's `plan.llm.request` event. A separate `plan.llm.abandoned` event with `{attempt: A, replacedBy: B}`
   written in that same transaction would also do. Either way, `history()` would show A as `abandoned` rather than
   `uncertain`, and the link would live in the journal itself rather than only in the flow blob. With that field, O-b adds
-  "B's request event has `abandons` == A, and A's status is abandoned". O-a and O-c add "no request event has `abandons`".
+  "B's request event has `abandons` == A, and A's status is abandoned". O-a adds "no request event has `abandons`". O-c (Codex 11.7.127) keeps the historical B->A edge and adds no new one: "exactly one request event has `abandons`, it is B's and names A, unchanged after the resume". A test asserting no edge at all after B would be wrong.
   Until then, O-b checks the flow record (`abandoned` [A] and `attempt` B in the same saved blob), which is what exists
   today.
 
