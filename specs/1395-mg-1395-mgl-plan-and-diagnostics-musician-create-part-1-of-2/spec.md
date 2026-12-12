@@ -9,6 +9,17 @@
 **Input**: User description: "MG-1395. `midigenesis generate` accepts a length in bars and a metre; the written song has
 exactly that length in that metre, and a value outside the supported range is refused before anything is written."
 
+## Clarifications
+
+### Session 2026-12-12
+
+Resolved with reversible defaults under the standing autonomy rule, no owner question.
+
+- Q: How does a form of another length become 48 bars? → A: Each section keeps its share, rounded to groups of 4 bars
+  where the total allows it, else 2, else 1; no section disappears.
+- Q: What is the shortest length? → A: One bar per section of the form. A shorter one is refused, not cut.
+- Q: Which wins, the preset's metre or `--meter`? → A: `--meter`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Ask for an exact length and metre (Priority: P1)
