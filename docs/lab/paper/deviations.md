@@ -352,3 +352,9 @@ Every post hoc analysis is labelled exploratory, reads the saved run outputs, an
 
 70. **2026-12-12, reproduction order changed by the owner (about 14:25 EST): the Linux step runs first (follows items 38 to 40).** The owner's words, relayed verbatim by the PM: "i authorize cleanup of all these after doing a rereun in wsl. do the wsl rerun them clean them up". The Linux step (item 38) runs first. Windows (item 40) and macOS (item 39) stay owed. No patch, no paid call, and the tolerances and labels are unchanged. This row was written before any Linux leg was started.
    - *Approval.* Owner direction via the PM (about 14:25 EST); wording from research rulings §185 (research/paper); lead record, append-only.
+
+71. **2026-12-12, E44: correction to item 49.** Item 49 says 491 recorded calls. The run recorded 481 (attempts.jsonl, the recorded index and the manifest agree). 491 is the sequence number of the last call, which also counts ten check and analysis lines. The outcome is unchanged (research §187).
+   - *Approval.* Research rulings §187 (research/paper); lead record, append-only.
+
+72. **2026-12-12, adjustment of secondary results.** experiments-r6.md says Holm within the entry, while the frozen multiplicity registry says Benjamini-Hochberg. The analyses and the paper follow the registry. Found on 2026-12-12 by research's statistics check (stats-check.md, rulings §190). No primary result is affected.
+   - *Approval.* Research rulings §190 (research/paper); lead record, append-only.

@@ -30,6 +30,7 @@
 #include <map>
 #include <optional>
 #include <regex>
+#include <set>
 #include <string>
 #include <system_error>
 #include <vector>
@@ -830,11 +831,31 @@ void blankCitations(JsonValue& v) {
         for (auto& x : v.items) blankCitations(x);
     }
 }
+// MG-1247 declared C++-only differences: the manifest's and the check report's `licences` map, the licence defects
+// and the README "## Licence classes" section (evidence.py, the pinned old side, writes none of them).
 std::string cnorm(const std::string& data) {
     auto doc = parse(data);
     if (!doc) return data;
     blankCitations(*doc);
+    if (doc->kind == JsonValue::Kind::Object) {
+        doc->members.erase("licences");
+        auto d = doc->members.find("defects");
+        if (d != doc->members.end() && d->second.kind == JsonValue::Kind::Array) {
+            auto& it = d->second.items;
+            it.erase(std::remove_if(it.begin(), it.end(),
+                                    [](const JsonValue& x) { return txt(x.find("code")).rfind("licence_", 0) == 0; }),
+                     it.end());
+            if (it.empty() && txt(doc->find("outcome")) == "defects") doc->members["outcome"] = hb::jstring("verified");
+        }
+    }
     return pyCanon(*doc);
+}
+std::string withoutLicenceSection(const std::string& readme) {
+    const std::string head = "## Licence classes\n", next = "## Findings for the research lead";
+    const std::size_t a = readme.find(head);
+    if (a == std::string::npos) return readme;
+    const std::size_t b = readme.find(next, a);
+    return readme.substr(0, a) + (b == std::string::npos ? std::string() : readme.substr(b));
 }
 std::string outNorm(const std::string& out) {
     return cnorm(std::regex_replace(lf(out), kOut, "\"out\": \"OUT\""));
@@ -921,6 +942,7 @@ public:
                 bo = cnorm(bo);
                 bn = cnorm(bn);
             }
+            if (n == "README.md") bn = withoutLicenceSection(lf(bn)), bo = lf(bo);
             ck_.expect(bo == bn, "RL-014", "assemble --run: " + n + " differs");
         }
         ck_.expect(lo == ln, "RL-015", "assemble --run: output lists differ");
@@ -985,8 +1007,9 @@ public:
         both("out under the paper", 34,
              {"assemble", "--run", run.string(), "--out", (p_.root() / "docs/lab/paper/x").string()}, 2);
         both("missing run folder", 38, {"assemble", "--run", (p_.tmp() / "absent").string()}, 3);
-        // planted check cases on copies of the assembled release
-        const fs::path base = outs.at("python");
+        // planted check cases on copies of the assembled release (MG-1247: the mg_evidence one, which carries the
+        // licence map; evidence.py's check ignores the map, so the intact copy verifies on both)
+        const fs::path base = outs.at("evidence");
         const auto editM = [](const fs::path& f, const std::function<void(JsonValue&)>& c) { editJson(f, c, true); };
         const std::vector<std::pair<std::string, std::function<void(const fs::path&)>>> cases = {
             {"intact", [](const fs::path&) {}},
@@ -1046,6 +1069,83 @@ public:
         std::string mutated = data;
         if (const auto at1 = mutated.find("\"schema\""); at1 != std::string::npos) mutated.replace(at1, 8, "\"schemA\"");
         ck_.expect(data != mutated, "RL-082", "planted manifest byte not reported");
+        licences(run, base);
+    }
+
+    // MG-1247: licence classes, on mg_evidence only (C++-only behaviour). RL-083.. .
+    void licences(const fs::path& run, const fs::path& base) {
+        std::error_code ec;
+        // three kinds: a render and a model output planted in the out folder before assembly
+        const fs::path three = p_.tmp() / "three-evidence";
+        mgh::writeBytes(three / "renders" / "take.wav", "RIFF planted render\n");
+        mgh::writeBytes(three / "model-outputs" / "reply.json", "{\"planted\": true}\n");
+        const auto as = t_.tool(true, "release", {"assemble", "--run", run.string(), "--out", three.string()});
+        ck_.expect(as.code() == 0, "RL-083", "three kinds: assemble exit " + std::to_string(as.code()) + " " + tailOf(as.r.err, 300));
+        const JsonValue m3 = readManifest(three / "release-manifest.json");
+        const auto cls = [&](const std::string& f) { return txt(path2(m3, "licences", f)); };
+        ck_.expect(cls("renders/take.wav") == "soundfont_render" && cls("model-outputs/reply.json") == "model_output" &&
+                       cls("claim-table.md") == "code_mit",
+                   "RL-084", "three kinds: classes " + cls("renders/take.wav") + " " + cls("model-outputs/reply.json") +
+                                 " " + cls("claim-table.md"));
+        const auto c3 = t_.tool(true, "release", {"check", "--release", three.string(), "--bundle", (run / "bundle.zip").string()});
+        std::set<std::string> listed;
+        if (c3.hasDoc)
+            if (const auto* l = c3.doc.find("licences"))
+                for (const auto& [k, v] : l->members) listed.insert(txt(&v));
+        ck_.expect(c3.str("outcome") == "verified" && listed.size() == 3, "RL-085",
+                   "three kinds: check " + c3.str("outcome") + ", " + std::to_string(listed.size()) + " classes listed");
+        const std::string readme = lf(readOr(three / "README.md", ""));
+        ck_.expect(readme.find("## Licence classes\n") != std::string::npos &&
+                       readme.find("- `soundfont_render`: ") != std::string::npos,
+                   "RL-086", "README has no licence classes section");
+        // planted licence defects: each gives exactly its code and outcome defects (exit 0)
+        const auto editM = [](const fs::path& f, const std::function<void(JsonValue&)>& c) { editJson(f, c, true); };
+        const auto first = [](JsonValue& m) -> std::string {
+            const auto* o = m.find("outputs");
+            return o && !o->members.empty() ? o->members.begin()->first : std::string();
+        };
+        struct Case {
+            std::string name, code;
+            std::function<void(const fs::path&)> plant;
+        };
+        const std::vector<Case> cases = {
+            {"missing class", "licence_missing",
+             [&](const fs::path& d) { editM(d / "release-manifest.json", [&](JsonValue& m) { m.members["licences"].members.erase(first(m)); }); }},
+            {"unknown class", "licence_unknown",
+             [&](const fs::path& d) {
+                 editM(d / "release-manifest.json", [&](JsonValue& m) { m.members["licences"].members[first(m)] = hb::jstring("cc_by"); });
+             }},
+            {"extra entry", "licence_extra",
+             [&](const fs::path& d) {
+                 editM(d / "release-manifest.json", [](JsonValue& m) { m.members["licences"].members["gone.md"] = hb::jstring("code_mit"); });
+             }},
+            {"readme class", "licence_readme",
+             [](const fs::path& d) {
+                 std::string r = lf(hb::readText(d / "README.md"));
+                 const std::size_t a = r.find("- `model_output`: ");
+                 if (a != std::string::npos) r.erase(a, r.find('\n', a) - a + 1);
+                 mgh::writeBytes(d / "README.md", r);
+             }},
+            {"no map", "licence_missing",
+             [&](const fs::path& d) { editM(d / "release-manifest.json", [](JsonValue& m) { m.members.erase("licences"); }); }},
+        };
+        int id = 87;
+        for (const auto& c : cases) {
+            std::string dir = "lic-" + c.name;
+            std::replace(dir.begin(), dir.end(), ' ', '-');
+            const fs::path d = p_.tmp() / dir;
+            fs::copy(base, d, fs::copy_options::recursive, ec);
+            c.plant(d);
+            const auto r = t_.tool(true, "release", {"check", "--release", d.string(), "--bundle", (run / "bundle.zip").string()});
+            std::set<std::string> codes;
+            if (r.hasDoc)
+                if (const auto* ds = r.doc.find("defects"))
+                    for (const auto& x : ds->items) codes.insert(txt(x.find("code")));
+            ck_.expect(r.code() == 0 && r.str("outcome") == "defects" && codes == std::set<std::string>{c.code}, rid(id),
+                       "check " + c.name + ": exit " + std::to_string(r.code()) + " outcome " + r.str("outcome") +
+                           ", codes " + std::to_string(codes.size()) + (codes.empty() ? "" : " first " + *codes.begin()));
+            ++id;
+        }
     }
 
 private:

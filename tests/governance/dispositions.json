@@ -3851,6 +3851,17 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.r8_no_python_selftest",
+      "invariant": "MG-1084: no-Python policy (planted self-test cases of python-policy: Python files, Python test commands, exception list, census agreement, retirement rows)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_no_python_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.r8_python_census",
       "invariant": "MG-1082: per-script Python census, MG-965 reconciliation record and thin-wrapper retention tags match the tree",
       "consumers": [

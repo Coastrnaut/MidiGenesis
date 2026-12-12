@@ -51,3 +51,7 @@ T002-T003 before all stories. US1 before US2-US4 (same code path). US5 after US1
 MVP: US1 + US2 (one bounded final turn). Then US3/US4 (journal paths, mostly tests), then US5.
 
 Implement pass (2026-12-10, speckit-implement): T001-T015 verified against the code (toolloop option, one-call helper, final-turn classification, journal refusal and resume, toolsafety scripts and mapping, studio roles event) and ticked; results in quickstart.md.
+
+## Follow-up from the converge audit (2026-12-12)
+
+- [X] T016 Show that unfinished work can be inspected after a refusal: `unfinishedWorkAfterRefusal` in `tests/cli/studio/roles/roles_check.cpp` (`core.r6_studio_role_run`: the staged proposal is listed, opens and holds its note) and `expectFinishedWork` in `tests/core_standalone/final_turn_check.cpp` (`core.final_turn`: finished tool turns stay readable) (acceptance CX002-0031) - written, not run: run deferred to the final test run

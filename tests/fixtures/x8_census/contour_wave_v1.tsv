@@ -1,0 +1,12 @@
+# X8 contour_wave census (MG-1246): checked by CTest regression.x8_contour_wave_census (tests/cmake/x8_contour_wave_census.cmake).
+# Columns: preset, seed, SMF sha256 of `midigenesis generate --preset <preset> --seed <seed> --strategy lead=contour_wave`.
+# Written 2026-12-12T18:14:40Z with midigenesis 0.1.0; reason: baseline before MG-1246 moved generator math to mg::pmath (branch commit 95aef0a02 sources, generators unchanged from main ceb59b13e)
+progressive_trance	1	2c163fb67bb3c4db0d1fcd1b3879396c8ead181832faa18d80faac3036120844
+progressive_trance	2	115dd5b182c6b341089cb363ce2442b147fbb18d2b34a50f0a8a9d3fd1b6ad13
+progressive_trance	3	e23dbca3191ec906049987f6fa8d7e8167fe84523763f57a84bb123114e1d485
+synthwave	1	e4359c2ef3f5d8da62424b65981c8939dadc65291eef2cd651f633c6eaf00869
+synthwave	2	fa403071f691afb0f4539b34f730d7ab193b07d8b60a9baf4586b609a7b9c565
+synthwave	3	1c3e6e4ef7c6fca4941f5b7477f3df8536e7f296722b89bc88f1f81de45cc0a1
+ambient	1	723403bdb477c78b16a4c852aacd7ea3a75df8394c5b68d75a85e1105d31ad50
+ambient	2	8b9e6bd39bc1b3e14adb939be4e09b79807551119530b8e81d00df239e359140
+ambient	3	22ca62bafba85af1ad83118441b11bbdcff4a76651cb178ca1907ea6ecece36c
