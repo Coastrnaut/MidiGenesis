@@ -19,10 +19,10 @@ inline constexpr std::size_t kAuthMaxBytes = 64 * 1024;
 
 struct AuthorizationRecord {
     std::string authorizationId;
-    std::string mode;      // paid | local_model
-    std::string provider;  // claude (paid) | local (local_model)
+    std::string mode;      // paid | local_model | subscription (MG-1215: Claude Code CLI runs)
+    std::string provider;  // claude (paid) | local (local_model) | claude-cli (subscription)
     std::string model;
-    std::string share;     // research | engineering (paid); none (local_model)
+    std::string share;     // research | engineering (paid); none (local_model, subscription)
     std::int64_t capMicros = 0;  // micro-USD, exact
     std::vector<std::string> commands;
     std::int64_t notBeforeMs = 0, notAfterMs = 0, approvedMs = 0;  // UTC milliseconds since the epoch

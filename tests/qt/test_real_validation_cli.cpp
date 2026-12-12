@@ -1,0 +1,566 @@
+// MG-1215..1219: the Claude Code CLI backend of the real_validation developer tool (`--backend cli`), driven in process
+// with MOCKS ONLY. Every CLI run here starts the fake claude test programs (group A's fake_claude_cli for single-turn
+// requests, group B's cli_bridge_fake_claude with the cli_bridge_server bridge for tool loops), never the real Claude
+// Code; every record of such a run is mock: true and never evidence. No key file, share or key ring is used.
+#include "mg_test_main.h"
+#include <QDir>
+#include <QDirIterator>
+#include <QFile>
+#include <QFileInfo>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include "../tools/real_validation.h"
+#include "midigenesis/core/json.h"
+
+using namespace mg;
+
+namespace {
+Json readJson(const QString& path) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) return Json();
+    auto j = Json::parse(f.readAll().toStdString());
+    return j.ok() ? j.value() : Json();
+}
+std::vector<Json> readLines(const QString& path) {
+    std::vector<Json> out;
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return out;
+    while (!f.atEnd()) {
+        const QByteArray l = f.readLine().trimmed();
+        if (l.isEmpty()) continue;
+        auto j = Json::parse(l.toStdString());
+        if (j.ok()) out.push_back(j.value());
+    }
+    return out;
+}
+void writeReading(const QString& path, double pct) {
+    QFile f(path);
+    QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    f.write(QByteArray("{\"schema\":\"mg.cli_usage_reading/1\",\"weekly_used_percent\":") + QByteArray::number(pct) +
+            ",\"read_utc\":\"2026-12-11T23:00:00Z\"}");
+}
+QByteArray readAll(const QString& path) {
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+}
+// The single-turn fake (group A) as --cli-program.
+QStringList fakeSingle() {
+    return {"--cli-program", QStringLiteral(MG_FAKE_CLAUDE), "--cli-program-args", QStringLiteral(MG_FAKE_CLAUDE_PROGRAM), "--cli-version",
+            "0.0.0-fake (test)"};
+}
+// The tool-loop fake (group B) and its bridge.
+QStringList fakeLoop() {
+    return {"--cli-loop-program", QStringLiteral(MG_QT_TESTS_EXE), "--cli-loop-program-args", "cli_bridge_fake_claude",
+            "--cli-bridge-program", QStringLiteral(MG_QT_TESTS_EXE), "--cli-bridge-args", "cli_bridge_server"};
+}
+}  // namespace
+
+class TestRealValidationCli : public QObject {
+    Q_OBJECT
+private slots:
+    void initTestCase();
+    void dryPlansNameTheBackend();
+    void optionRefusals();
+    void apiKeyVariableRefuses();
+    void toolBridgeArguments();
+    void planOnlyRunsOnTheSingleTurnFake();
+    void toolUseRunsOnTheLoopFake();
+    void aisongRunsOnBothFakes();
+    void dryRunListsTheCliPlan();
+    void usageStopAndLedger();
+    void resumeWithoutResending();
+    void midiParityAcrossBackends();
+
+private:
+    QTemporaryDir dir_;
+    QString path(const QString& n) const { return dir_.filePath(n); }
+    int run(const QString& cmd, const QStringList& args) { return mgrv::run(QStringList{"real_validation", cmd} + args); }
+};
+
+void TestRealValidationCli::initTestCase() {
+    QVERIFY(dir_.isValid());
+    // The auth preflight refuses API-key variables; a developer machine may have one set. This test process never sends.
+    for (const char* k : {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX"})
+        qunsetenv(k);
+}
+
+// MG-1215 acceptance: dry plans with each value name the backend in the record; no value means api.
+void TestRealValidationCli::dryPlansNameTheBackend() {
+    const QStringList base = {"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--windows", "first-window-per-track"};
+    QCOMPARE(run("fullsong", base + QStringList{"--out", path("dry-none")}), 0);
+    QCOMPARE(readJson(QDir(path("dry-none")).filePath("dry-run.json"))["backend"].asString(), std::string("api"));
+    QCOMPARE(run("fullsong", base + QStringList{"--backend", "api", "--out", path("dry-api")}), 0);
+    QCOMPARE(readJson(QDir(path("dry-api")).filePath("dry-run.json"))["backend"].asString(), std::string("api"));
+    QCOMPARE(run("fullsong", base + fakeSingle() + QStringList{"--backend", "cli", "--out", path("dry-cli")}), 0);
+    const Json d = readJson(QDir(path("dry-cli")).filePath("dry-run.json"));
+    QCOMPARE(d["backend"].asString(), std::string("cli"));
+    QCOMPARE(d["sent"].asInt(), std::int64_t(0));
+    const auto spy = mgrv::transportSpy();
+    QCOMPARE(spy.chainBuilds, std::int64_t(0));
+    QCOMPARE(spy.adapterSends, std::int64_t(0));
+    QVERIFY(!QFileInfo::exists(QDir(path("dry-cli")).filePath("cli-cells.jsonl")));
+    // aisong too
+    QCOMPARE(run("aisong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--out", path("dry-ai")} + fakeSingle()), 0);
+    QCOMPARE(readJson(QDir(path("dry-ai")).filePath("dry-run.json"))["backend"].asString(), std::string("cli"));
+}
+
+void TestRealValidationCli::optionRefusals() {
+    const QStringList base = {"--provider", "claude", "--mock", "yes", "--dry-run", "yes"};
+    QCOMPARE(run("fullsong", base + QStringList{"--backend", "cloud", "--out", path("refuse-1")}), 2);  // real.backend_invalid
+    for (const char* cmd : {"bench", "production", "resume", "resolve", "connect"})
+        QCOMPARE(run(cmd, QStringList{"--backend", "cli", "--out", path("refuse-2")}), 2);  // real.backend_unsupported
+    QCOMPARE(run("fullsong", base + fakeSingle() + QStringList{"--backend", "cli", "--share", "research", "--out", path("refuse-3")}), 2);
+    QCOMPARE(run("fullsong", base + fakeSingle() + QStringList{"--backend", "cli", "--key-file", path("nokey"), "--out", path("refuse-3b")}), 2);
+    QCOMPARE(run("fullsong", base + QStringList{"--cli-version", "x", "--out", path("refuse-4")}), 2);  // a CLI option with the API backend
+    QCOMPARE(run("fullsong", base + QStringList{"--backend", "cli", "--cli-program", QStringLiteral(MG_FAKE_CLAUDE), "--out", path("refuse-5")}), 2);
+    QCOMPARE(run("fullsong", base + QStringList{"--backend", "cli", "--cli-version", "x", "--out", path("refuse-6")}), 2);
+    QCOMPARE(run("fullsong", base + QStringList{"--backend", "cli", "--cli-version", "x", "--cli-program", path("missing.exe"), "--out", path("refuse-7")}), 2);
+    // test seams only with --mock yes
+    QCOMPARE(run("fullsong", QStringList{"--provider", "claude", "--dry-run", "yes", "--backend", "cli", "--out", path("refuse-8")} + fakeSingle()), 2);
+    // CLI needs --provider claude
+    QCOMPARE(run("fullsong", QStringList{"--provider", "local", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--out", path("r9")} + fakeSingle()), 2);
+    // loop turn budget range
+    for (const char* v : {"0", "33", "x"}) QCOMPARE(run("fullsong", base + QStringList{"--loop-turn-budget", v, "--out", path("r10")}), 2);
+    QCOMPARE(run("aisong", base + QStringList{"--loop-turn-budget", "9", "--out", path("r11")}), 2);
+    const auto spy = mgrv::transportSpy();
+    QCOMPARE(spy.chainBuilds, std::int64_t(0));
+}
+
+void TestRealValidationCli::apiKeyVariableRefuses() {
+    qputenv("ANTHROPIC_API_KEY", "planted-fake-not-a-key");
+    const int code = run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--out", path("key")} + fakeSingle());
+    qunsetenv("ANTHROPIC_API_KEY");
+    QCOMPARE(code, 3);
+    const QByteArray rec = readAll(QDir(path("key")).filePath("cli-preflight-refused.json"));
+    QVERIFY(rec.contains("ANTHROPIC_API_KEY"));
+    QVERIFY(!rec.contains("planted-fake-not-a-key"));  // names only (owner Q6)
+    QVERIFY(!QFileInfo::exists(QDir(path("key")).filePath("dry-run.json")));
+}
+
+void TestRealValidationCli::toolBridgeArguments() {
+    QCOMPARE(mgrv::run({"real_validation", "tool-bridge"}), 2);
+    QCOMPARE(mgrv::run({"real_validation", "tool-bridge", "--pipe"}), 2);
+    QCOMPARE(mgrv::run({"real_validation", "tool-bridge", "--name", "x"}), 2);
+}
+
+void TestRealValidationCli::planOnlyRunsOnTheSingleTurnFake() {
+    const QString out = path("po");
+    const int code = run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--variant", "plan_only", "--windows",
+                                                 "first-window-per-track", "--repairs", "0", "--critique", "0", "--out", out, "--work", path("po-work")} +
+                                         fakeSingle());
+    QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
+    const Json r = readJson(QDir(out).filePath("result.json"));
+    QCOMPARE(r["backend"].asString(), std::string("cli"));
+    QCOMPARE(r["cli"]["arm"].asString(), std::string("cli"));
+    QVERIFY(r["cli"]["mock"].asBool());
+    QCOMPARE(r["cli"]["program"].asString(), QFileInfo(QStringLiteral(MG_FAKE_CLAUDE)).fileName().toStdString());
+    QCOMPARE(r["cli"]["binary_sha256"].asString().size(), std::size_t(64));
+    const auto cells = readLines(QDir(out).filePath("cli-cells.jsonl"));
+    QVERIFY(!cells.empty());
+    QCOMPARE(static_cast<std::int64_t>(cells.size()), r["cli"]["cells"].asInt());
+    for (const auto& c : cells) {
+        QCOMPARE(c["schema"].asString(), std::string("mg.rv.cli_cell/1"));
+        QCOMPARE(c["backend"].asString(), std::string("cli"));
+        QVERIFY(c["mock"].asBool());
+        QCOMPARE(c["kind"].asString(), std::string("request"));
+        QCOMPARE(c["cli_version"].asString(), std::string("0.0.0-fake (test)"));
+        QVERIFY(!c["auth_mode"].asString().empty());
+        QVERIFY(c["isolation"]["flags"].asArray().size() >= 8);
+        QVERIFY(c["cli_divergences"].isObject());
+        QVERIFY(c["cell"].isObject());
+        QVERIFY(c["cell"]["mock"].asBool());
+    }
+    const QByteArray cellsText = readAll(QDir(out).filePath("cli-cells.jsonl"));
+    QVERIFY(!cellsText.contains("Checked the song"));  // the scripted answer text never reaches the records (Q7)
+    // the wire log names the backend and books nothing
+    const auto wire = readLines(QDir(out).filePath("wire.jsonl"));
+    QVERIFY(!wire.empty());
+    QCOMPARE(wire.front()["event"].asString(), std::string("backend"));
+    QCOMPARE(wire.front()["backend"].asString(), std::string("cli"));
+    for (const auto& w : wire)
+        if (w["event"].asString() == "dispatch") QCOMPARE(w["provider"].asString(), std::string("claude-cli"));
+        else if (w["event"].asString() == "result") QCOMPARE(w["charged_usd"].asDouble(), 0.0);
+}
+
+void TestRealValidationCli::toolUseRunsOnTheLoopFake() {
+    const QString out = path("tu");
+    const int code = run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--variant", "tool_use", "--windows",
+                                                 "first-window-per-track", "--repairs", "0", "--critique", "0", "--loop-turn-budget", "5", "--out", out,
+                                                 "--work", path("tu-work")} +
+                                         fakeSingle() + fakeLoop());
+    QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
+    const Json r = readJson(QDir(out).filePath("result.json"));
+    QCOMPARE(r["backend"].asString(), std::string("cli"));
+    QCOMPARE(r["loop_turn_budget"].asInt(), std::int64_t(5));
+    QCOMPARE(r["turns_counted_by"].asString(), std::string("cli"));
+    int loops = 0;
+    for (const auto& c : readLines(QDir(out).filePath("cli-cells.jsonl"))) {
+        if (c["kind"].asString() != "loop") continue;
+        ++loops;
+        QCOMPARE(c["loop"]["loop_turn_budget"].asInt(), std::int64_t(5));
+        QCOMPARE(c["loop"]["turns_counted_by"].asString(), std::string("cli"));
+        QVERIFY(c["loop"]["census"].isObject());
+        QVERIFY(c["loop_budget_pair"]["comparable"].asBool());
+        bool maxTurns = false;
+        const auto& argv = c["loop"]["argv"].asArray();
+        for (std::size_t i = 0; i + 1 < argv.size(); ++i) maxTurns = maxTurns || (argv[i].asString() == "--max-turns" && argv[i + 1].asString() == "5");
+        QVERIFY(maxTurns);
+        bool noSessionPersistence = false;
+        for (const auto& x : argv) noSessionPersistence = noSessionPersistence || x.asString() == "--no-session-persistence";
+        QVERIFY(noSessionPersistence);  // the isolation flags reach the loop's command line (Q8)
+        QCOMPARE(c["loop"]["mock"].asBool(), true);
+    }
+    QVERIFY(loops > 0);
+    QCOMPARE(static_cast<std::int64_t>(loops), r["cli"]["loops"].asInt());
+}
+
+void TestRealValidationCli::aisongRunsOnBothFakes() {
+    const QString out = path("ai");
+    const int code = run("aisong", QStringList{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--loop-turn-budget", "3", "--out", out, "--work",
+                                               path("ai-work")} +
+                                       fakeSingle() + fakeLoop());
+    QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
+    const Json r = readJson(QDir(out).filePath("result.json"));
+    QCOMPARE(r["backend"].asString(), std::string("cli"));
+    QCOMPARE(r["plan"]["real_path"].asString(), std::string("ok"));  // the plan came from the single-turn fake
+    QCOMPARE(r["loop_turn_budget"].asInt(), std::int64_t(3));
+    QCOMPARE(r["turns_counted_by"].asString(), std::string("cli"));
+    QVERIFY(r["cli"]["cells"].asInt() >= 1);
+}
+
+// MG-1216 acceptance: the dry plan lists the command lines, the bridge, the tools and the bounds; nothing is started.
+void TestRealValidationCli::dryRunListsTheCliPlan() {
+    const QString record = path("fake-record.jsonl");
+    qputenv("FAKE_CLAUDE_RECORD", record.toUtf8());
+    const QString out = path("dry-plan");
+    const int code = run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--variant", "tool_use",
+                                                 "--windows", "first-window-per-track", "--loop-turn-budget", "4", "--max-tokens", "2000", "--timeout", "120",
+                                                 "--out", out} +
+                                         fakeSingle() + fakeLoop());
+    QCOMPARE(code, 0);
+    const Json d = readJson(QDir(out).filePath("dry-run.json"));
+    const Json& p = d["cli_plan"];
+    QVERIFY(p.isObject());
+    QVERIFY(p["single_turn"]["argv"].asArray().size() > 4);
+    QCOMPARE(p["single_turn"]["argv"].asArray()[0].asString(), QFileInfo(QStringLiteral(MG_FAKE_CLAUDE)).fileName().toStdString());
+    QVERIFY(p["loop"]["argv_template"].asArray().size() > 10);
+    QCOMPARE(p["loop"]["mcp_server"].asString(), std::string("mgcell"));
+    QCOMPARE(p["loop"]["bridge"]["args"].asArray()[0].asString(), std::string("cli_bridge_server"));
+    QCOMPARE(p["estimate_basis"].asString(), std::string("api_prices_worst_case"));
+    QCOMPARE(p["cli_version"].asString(), std::string("0.0.0-fake (test)"));
+    QVERIFY(p["isolation"]["flags"].asArray().size() >= 8);
+    const QByteArray text = readAll(QDir(out).filePath("dry-run.json"));
+    QVERIFY(text.contains("<system prompt: per request"));  // a placeholder, never prompt text
+    QVERIFY(!d["cells"].asArray().empty());
+    for (const auto& c : d["cells"].asArray()) {
+        QCOMPARE(c["max_turns"].asInt(), std::int64_t(4));
+        QCOMPARE(c["output_cap_tokens"].asInt(), std::int64_t(2000));
+        QCOMPARE(c["timeout_seconds"].asInt(), std::int64_t(120));
+        QVERIFY(c["processes"].asInt() >= 1);
+        QVERIFY(c["worst_usd"].asDouble() > 0);
+        QVERIFY(!c["tools"].asArray().empty());
+        QVERIFY(c["tools"].asArray()[0].asString().rfind("mcp__mgcell__", 0) == 0);
+    }
+    QVERIFY(d["caps"]["note"].asString().find("nothing is booked") != std::string::npos);
+    QCOMPARE(d["verdict"].asString(), std::string("accepted"));
+    // nothing was started or written
+    QVERIFY(!QFileInfo::exists(record));
+    for (const char* f : {"wire.jsonl", "cli-cells.jsonl", "checkpoint.jsonl", "result.json"}) QVERIFY2(!QFileInfo::exists(QDir(out).filePath(f)), f);
+    QVERIFY(!QFileInfo::exists(QDir(out).filePath("cli-fake")));
+    const auto spy = mgrv::transportSpy();
+    QCOMPARE(spy.chainBuilds, std::int64_t(0));
+    QCOMPARE(spy.adapterSends, std::int64_t(0));
+    // aisong lists each role's tools
+    const QString ai = path("dry-plan-ai");
+    QCOMPARE(run("aisong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--loop-turn-budget", "3", "--out", ai} +
+                               fakeSingle() + fakeLoop()),
+             0);
+    const Json da = readJson(QDir(ai).filePath("dry-run.json"));
+    QVERIFY(da["cli_plan"]["loop"].isObject());
+    QCOMPARE(da["cells"].asArray()[1]["max_turns"].asInt(), std::int64_t(3));
+    QVERIFY(!da["cells"].asArray()[1]["role_tools"].asArray().empty());
+    QVERIFY(!QFileInfo::exists(record));
+    qunsetenv("FAKE_CLAUDE_RECORD");
+    // the API dry plan has no CLI plan
+    QCOMPARE(run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--windows", "first-window-per-track", "--out", path("dry-plan-api")}), 0);
+    QVERIFY(!readJson(QDir(path("dry-plan-api")).filePath("dry-run.json")).contains("cli_plan"));
+    // a refused CLI dry run writes no plan
+    QCOMPARE(run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--share", "research", "--out", path("dry-plan-bad")} +
+                                 fakeSingle()),
+             2);
+    QVERIFY(!QFileInfo::exists(QDir(path("dry-plan-bad")).filePath("dry-run.json")));
+}
+
+// MG-1217 acceptance: the weekly usage stop (start + 5 points or 85%, fail closed), the CLI usage ledger apart from the
+// API spend files, and the per-cell caps.
+void TestRealValidationCli::usageStopAndLedger() {
+    const QString reading = path("usage-reading.json"), spend = path("cli-spend.jsonl");
+    {
+        QFile f(spend);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("{\"usd\":1.25,\"note\":\"planted\"}\n");
+    }
+    const QByteArray spendBefore = readAll(spend);
+    const QStringList common = QStringList{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--variant", "plan_only", "--windows",
+                                           "first-window-per-track", "--repairs", "0", "--critique", "0", "--usage-file", reading, "--usage-start", "10",
+                                           "--spend-file", spend} +
+                               fakeSingle();
+    // 1. a reading under the stop: cells run, one usage row per started cell, caps recorded, spend file unchanged
+    writeReading(reading, 12);
+    const QString ok = path("usage-ok");
+    int code = run("fullsong", common + QStringList{"--cell-time-cap", "45", "--out", ok, "--work", path("usage-ok-work")});
+    QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
+    const auto cells = readLines(QDir(ok).filePath("cli-cells.jsonl"));
+    const auto rows = readLines(QDir(ok).filePath("cli-usage.jsonl"));
+    QVERIFY(!cells.empty());
+    QCOMPARE(rows.size(), cells.size());
+    for (const auto& c : cells) {
+        QCOMPARE(c["caps"]["time_cap_seconds"].asInt(), std::int64_t(45));
+        QCOMPARE(c["caps"]["turn_cap"].asInt(), std::int64_t(1));
+        QVERIFY(c["caps"]["output_cap_tokens"].asInt() > 0);
+    }
+    for (const auto& r : rows) {
+        QCOMPARE(r["schema"].asString(), std::string("mg.rv.cli_usage/1"));
+        QCOMPARE(r["label"].asString(), std::string("estimate: subscription"));
+        QCOMPARE(r["cost_basis"].asString(), std::string("estimate_subscription"));
+        QCOMPARE(r["charged_usd"].asDouble(), 0.0);
+        QCOMPARE(r["weekly_used_percent"].asDouble(), 12.0);
+        QCOMPARE(r["usage_start"].asDouble(), 10.0);
+        QVERIFY(r["mock"].asBool());
+        QVERIFY(r["usage_source"].asString() == "cli_reported" || r["usage_source"].asString() == "not_reported");
+    }
+    QCOMPARE(readAll(spend), spendBefore);  // SC-002: the spend file is untouched
+    const Json res = readJson(QDir(ok).filePath("result.json"));
+    QCOMPARE(res["cli"]["cost_basis"].asString(), std::string("estimate_subscription"));
+    QCOMPARE(res["cli"]["time_cap_seconds"].asInt(), std::int64_t(45));
+    // 2. start + 5 reached: no cell starts, the run halts with cli.usage_stop
+    writeReading(reading, 15);
+    const QString record = path("usage-record.jsonl");
+    qputenv("FAKE_CLAUDE_RECORD", record.toUtf8());
+    const QString stop = path("usage-stop");
+    code = run("fullsong", common + QStringList{"--out", stop, "--work", path("usage-stop-work")});
+    QVERIFY(code != 0);
+    QVERIFY(!QFileInfo::exists(record));  // nothing started
+    QVERIFY(!QFileInfo::exists(QDir(stop).filePath("cli-usage.jsonl")));
+    bool stopEvent = false;
+    for (const auto& w : readLines(QDir(stop).filePath("wire.jsonl")))
+        if (w["event"].asString() == "usage_stop") {
+            stopEvent = true;
+            QCOMPARE(w["code"].asString(), std::string("cli.usage_stop"));
+            QCOMPARE(w["reason"].asString(), std::string("delta"));
+        }
+    QVERIFY(stopEvent);
+    // 3. a malformed reading fails closed
+    {
+        QFile f(reading);
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        f.write("{\"weekly_used_percent\":\"lots\"}");
+    }
+    const QString unknown = path("usage-unknown");
+    code = run("fullsong", common + QStringList{"--out", unknown, "--work", path("usage-unknown-work")});
+    QVERIFY(code != 0);
+    QVERIFY(!QFileInfo::exists(record));
+    bool unknownEvent = false;
+    for (const auto& w : readLines(QDir(unknown).filePath("wire.jsonl"))) unknownEvent = unknownEvent || w["code"].asString() == "cli.usage_unknown";
+    QVERIFY(unknownEvent);
+    // 4. the ceiling refuses before anything starts
+    writeReading(reading, 90);
+    QCOMPARE(run("fullsong", common + QStringList{"--out", path("usage-ceiling"), "--work", path("usage-ceiling-work")}), 3);
+    writeReading(reading, 12);
+    QCOMPARE(run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--usage-file", reading, "--usage-start", "85", "--out",
+                              path("usage-ceiling2")} + fakeSingle()),
+             3);
+    QVERIFY(!QFileInfo::exists(record));
+    qunsetenv("FAKE_CLAUDE_RECORD");
+    // 5. option rules: both or neither; ranges; CLI only
+    QCOMPARE(run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--usage-start", "10", "--out",
+                              path("usage-r1")} + fakeSingle()),
+             2);
+    QCOMPARE(run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--usage-file", reading, "--usage-start",
+                              "101", "--out", path("usage-r2")} + fakeSingle()),
+             2);
+    for (const char* t : {"10", "4000"})
+        QCOMPARE(run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--cell-time-cap", t, "--out",
+                                  path("usage-r3")} + fakeSingle()),
+                 2);
+    QCOMPARE(run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--cell-time-cap", "60", "--out", path("usage-r4")}), 2);
+    // a real (non-mock) CLI run without the usage options is a usage error before anything starts
+    QCOMPARE(run("fullsong", QStringList{"--provider", "claude", "--dry-run", "yes", "--backend", "cli", "--cli-program", QStringLiteral(MG_FAKE_CLAUDE),
+                              "--cli-version", "0.0.0-fake (test)", "--out", path("usage-refuse-5")}),
+             2);
+    // 6. the dry plan shows the stop and the time cap
+    const QString dry = path("usage-dry");
+    QCOMPARE(run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--usage-file", reading, "--usage-start",
+                              "10", "--cell-time-cap", "90", "--windows", "first-window-per-track", "--out", dry} + fakeSingle()),
+             0);
+    const Json d = readJson(QDir(dry).filePath("dry-run.json"));
+    QCOMPARE(d["cli_plan"]["usage_stop"]["stop_at"].asDouble(), 15.0);
+    QCOMPARE(d["cli_plan"]["usage_stop"]["reading"].asDouble(), 12.0);
+    QCOMPARE(d["cells"].asArray()[0]["time_cap_seconds"].asInt(), std::int64_t(90));
+}
+
+// MG-1218 acceptance: a CLI run resumed from its checkpoint serves answered loops and never restarts an uncertain one.
+void TestRealValidationCli::resumeWithoutResending() {
+    const QString cp = path("resume-cp.jsonl");
+    auto args = [&](const QString& out) {
+        return QStringList{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--variant", "tool_use", "--windows", "first-window-per-track",
+                           "--repairs", "0", "--critique", "0", "--loop-turn-budget", "3", "--checkpoint", cp, "--out", out, "--work", out + "-work"} +
+               fakeSingle() + fakeLoop();
+    };
+    // 1. the first run checkpoints every loop
+    const QString r1 = path("resume-1");
+    int code = run("fullsong", args(r1) + QStringList{"--attempt", "2"});
+    QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
+    const Json res1 = readJson(QDir(r1).filePath("result.json"));
+    const std::int64_t loops = res1["cli"]["loops"].asInt();
+    QVERIFY(loops > 0);
+    QCOMPARE(res1["attempt"].asInt(), std::int64_t(2));
+    for (const auto& c : readLines(QDir(r1).filePath("cli-cells.jsonl"))) QCOMPARE(c["attempt"].asInt(), std::int64_t(2));
+    for (const auto& u : readLines(QDir(r1).filePath("cli-usage.jsonl"))) QCOMPARE(u["attempt"].asInt(), std::int64_t(2));
+    int answers = 0;
+    bool backendLine = false;
+    for (const auto& l : readLines(cp)) {
+        answers += l["event"].asString() == "loop_answer";
+        backendLine = backendLine || (l["event"].asString() == "checkpoint_backend" && l["backend"].asString() == "cli");
+    }
+    QCOMPARE(static_cast<std::int64_t>(answers), loops);
+    QVERIFY(backendLine);
+    // 2. a rerun serves every loop from the checkpoint: no CLI process
+    const QString r2 = path("resume-2");
+    code = run("fullsong", args(r2));
+    QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
+    const Json res2 = readJson(QDir(r2).filePath("result.json"));
+    QCOMPARE(res2["cli"]["loops"].asInt(), std::int64_t(0));
+    QCOMPARE(res2["cli"]["loops_replayed"].asInt(), loops);
+    QCOMPARE(res2["cli"]["loops_uncertain"].asInt(), std::int64_t(0));
+    QVERIFY(!QFileInfo::exists(QDir(r2).filePath("cli-fake/loop-1.json")));
+    // 3. the first loop's answer lost (as after a crash): that loop is uncertain and not restarted
+    {
+        QFile f(cp);
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QList<QByteArray> lines = f.readAll().split('\n');
+        f.close();
+        QByteArray kept;
+        bool dropped = false;
+        for (const auto& l : lines) {
+            if (l.trimmed().isEmpty()) continue;
+            if (!dropped && l.contains("\"loop_answer\"")) {
+                dropped = true;
+                continue;
+            }
+            kept += l.trimmed() + "\n";
+        }
+        QVERIFY(dropped);
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        f.write(kept);
+    }
+    const QString r3 = path("resume-3");
+    run("fullsong", args(r3));
+    const Json res3 = readJson(QDir(r3).filePath("result.json"));
+    QCOMPARE(res3["cli"]["loops"].asInt(), std::int64_t(0));
+    QCOMPARE(res3["cli"]["loops_uncertain"].asInt(), std::int64_t(1));
+    QCOMPARE(res3["cli"]["loops_replayed"].asInt(), loops - 1);
+    bool uncertainEvent = false;
+    for (const auto& w : readLines(QDir(r3).filePath("wire.jsonl"))) uncertainEvent = uncertainEvent || w["event"].asString() == "uncertain_not_resent";
+    QVERIFY(uncertainEvent);
+    // 4. the other backend never resumes this checkpoint (owner Q4: a switch is a new attempt)
+    QCOMPARE(run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--variant", "tool_use", "--windows", "first-window-per-track", "--checkpoint",
+                                         cp, "--out", path("resume-api"), "--work", path("resume-api-work")}),
+             2);
+    // 5. attempt range
+    for (const char* n : {"0", "100", "x"})
+        QCOMPARE(run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--attempt", n, "--out", path("resume-r")}), 2);
+}
+
+// MG-1219: the songs index of one run (<out>/experiments/<experiment>/<utc>/songs/index.csv under a mock run).
+static QString findSongsIndex(const QString& out) {
+    QDirIterator it(QDir(out).filePath("experiments"), QStringList{"index.csv"}, QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QString f = it.next();
+        if (QFileInfo(f).dir().dirName() == "songs") return f;
+    }
+    return {};
+}
+
+// MG-1219 acceptance: the same scripted answers give the same song files and window outcomes on both backends; CLI songs
+// are kept in their own arm; keep-copy verifies CLI songs.
+void TestRealValidationCli::midiParityAcrossBackends() {
+    // The API mock needs a key file (fixture values only, in the temporary folder) and its own spend file.
+    const QString keys = path("par-keys.txt");
+    {
+        QFile f(keys);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write((QStringLiteral("acct-mg1219") + QChar('@') + QStringLiteral("fixture.invalid\n") + QStringLiteral("sk-ant-fake-mg1219-") + QString(32, QChar('0')) +
+                 "\n")
+                    .toUtf8());
+    }
+    const QStringList apiKey = {"--key-file", keys, "--spend-file", path("par-spend.jsonl")};
+    // 1. aisong: API mock against the CLI fakes
+    const QString apiOut = path("par-api"), cliOut = path("par-cli");
+    int code = run("aisong", QStringList{"--provider", "claude", "--mock", "yes", "--loop-turn-budget", "3", "--out", apiOut, "--work", path("par-api-work")} + apiKey);
+    QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
+    code = run("aisong", QStringList{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--loop-turn-budget", "3", "--keep-copy", path("par-copy"),
+                                     "--out", cliOut, "--work", path("par-cli-work")} +
+                             fakeSingle() + fakeLoop());
+    QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
+    const Json ra = readJson(QDir(apiOut).filePath("result.json")), rc = readJson(QDir(cliOut).filePath("result.json"));
+    QVERIFY(ra["final"]["song_kept"].asBool());
+    QVERIFY(rc["final"]["song_kept"].asBool());
+    QCOMPARE(ra["final"]["song_sha256"].asString().size(), std::size_t(64));
+    QCOMPARE(rc["final"]["song_sha256"].asString(), ra["final"]["song_sha256"].asString());
+    QCOMPARE(rc["final"]["plan_sha256"].asString(), ra["final"]["plan_sha256"].asString());
+    // the index rows: same file bytes (sha256 per extension), arm and command per backend, nine columns each
+    auto rows = [](const QString& index) {
+        std::map<QString, QStringList> byExt;
+        QFile f(index);
+        if (!f.open(QIODevice::ReadOnly)) return byExt;
+        const QList<QByteArray> lines = f.readAll().split('\n');
+        for (int i = 1; i < lines.size(); ++i) {
+            const QString l = QString::fromUtf8(lines[i]).trimmed();
+            if (l.isEmpty()) continue;
+            const QStringList c = l.split(',');
+            byExt[QFileInfo(c[0]).suffix()] = c;
+        }
+        return byExt;
+    };
+    const QString ia = findSongsIndex(apiOut), ic = findSongsIndex(cliOut);
+    QVERIFY(!ia.isEmpty() && !ic.isEmpty());
+    const auto a = rows(ia), c = rows(ic);
+    for (const char* ext : {"mid", "mgl", "mgproj"}) {
+        QVERIFY2(a.count(ext) && c.count(ext), ext);
+        QCOMPARE(a.at(ext).size(), 9);
+        QCOMPARE(c.at(ext).size(), 9);
+        QCOMPARE(c.at(ext)[7], a.at(ext)[7]);  // sha256
+        QCOMPARE(a.at(ext)[3], QString("claude"));
+        QCOMPARE(c.at(ext)[3], QString("claude-cli"));
+        QVERIFY(c.at(ext)[0].startsWith("claude-cli/"));
+        QVERIFY(c.at(ext)[8].endsWith(" --backend cli"));
+        QVERIFY(!a.at(ext)[8].contains("--backend"));
+    }
+    // keep-copy of the CLI song verifies
+    const Json kc = readJson(QDir(cliOut).filePath("keep-copy.json"));
+    QVERIFY(kc["verify"]["verified"].asBool());
+    QCOMPARE(kc["verify"]["checked"].asInt(), std::int64_t(1));
+    // 2. fullsong tool_use: the same window outcome on both backends
+    const QStringList fs = {"--provider", "claude", "--mock", "yes", "--variant", "tool_use", "--windows", "first-window-per-track", "--repairs", "0", "--critique", "0",
+                            "--loop-turn-budget", "3"};
+    code = run("fullsong", fs + apiKey + QStringList{"--out", path("pfs-api"), "--work", path("pfs-api-work")});
+    QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
+    code = run("fullsong", fs + fakeSingle() + fakeLoop() + QStringList{"--backend", "cli", "--out", path("pfs-cli"), "--work", path("pfs-cli-work")});
+    QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
+    const Json fa = readJson(QDir(path("pfs-api")).filePath("result.json"))["report"], fc = readJson(QDir(path("pfs-cli")).filePath("result.json"))["report"];
+    QVERIFY(fa.isObject() && fc.isObject());
+    QVERIFY(!fa["final"]["hash"].asString().empty());
+    QCOMPARE(fc["final"]["hash"].asString(), fa["final"]["hash"].asString());
+    QCOMPARE(fc["notes"].dump(), fa["notes"].dump());
+    QCOMPARE(fc["tracks"].dump(), fa["tracks"].dump());
+    const auto& sa = fa["stages"].asArray();
+    const auto& sc = fc["stages"].asArray();
+    QCOMPARE(sc.size(), sa.size());
+    for (std::size_t i = 0; i < sa.size(); ++i)
+        for (const char* k : {"name", "draft_hash", "merged", "failed", "quarantined"}) QCOMPARE(sc[i][k].dump(), sa[i][k].dump());
+}
+
+MG_QTEST_GUILESS_MAIN(test_real_validation_cli, TestRealValidationCli)
+#include "test_real_validation_cli.moc"

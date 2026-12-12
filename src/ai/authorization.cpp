@@ -130,19 +130,23 @@ Result<AuthorizationRecord> parseAuthorization(std::string_view bytes) {
     // Forms of the fields that are present (auth.malformed comes before unknown and missing fields).
     if (o.contains("schema") && schema != kAuthSchema) return bad("auth.malformed", "schema", "not mg.auth/1");
     if (o.contains("authorization_id") && !idForm(r.authorizationId)) return bad("auth.malformed", "authorization_id", "1..64 of [A-Za-z0-9_-]");
-    if (o.contains("mode") && r.mode != "paid" && r.mode != "local_model") return bad("auth.malformed", "mode", "paid or local_model");
+    // MG-1215: mode subscription = a Claude Code CLI experiment run (provider claude-cli, share none, cap 0; owner Q2/Q3).
+    if (o.contains("mode") && r.mode != "paid" && r.mode != "local_model" && r.mode != "subscription")
+        return bad("auth.malformed", "mode", "paid, local_model or subscription");
     const bool paid = r.mode == "paid";
-    if (o.contains("provider") && o.contains("mode") && r.provider != (paid ? "claude" : "local"))
-        return bad("auth.malformed", "provider", paid ? "claude for mode paid" : "local for mode local_model");
+    const bool subscription = r.mode == "subscription";
+    if (o.contains("provider") && o.contains("mode") && r.provider != (paid ? "claude" : subscription ? "claude-cli" : "local"))
+        return bad("auth.malformed", "provider",
+                   paid ? "claude for mode paid" : subscription ? "claude-cli for mode subscription" : "local for mode local_model");
     if (o.contains("model") && !printableAscii(r.model, 128)) return bad("auth.malformed", "model", "1..128 printable ASCII");
     if (o.contains("share") && o.contains("mode") &&
         !(paid ? (r.share == "research" || r.share == "engineering") : r.share == "none"))
-        return bad("auth.malformed", "share", paid ? "research or engineering for mode paid" : "none for mode local_model");
+        return bad("auth.malformed", "share", paid ? "research or engineering for mode paid" : "none for mode local_model or subscription");
     if (o.contains("cap_usd")) {
         const auto micros = parseUsdMicros(cap);
         if (!micros) return bad("auth.malformed", "cap_usd", "decimal with at most 6 fraction digits");
         if (o.contains("mode") && (paid ? *micros <= 0 : *micros != 0))
-            return bad("auth.malformed", "cap_usd", paid ? "above 0 for mode paid" : "0 for mode local_model");
+            return bad("auth.malformed", "cap_usd", paid ? "above 0 for mode paid" : "0 for mode local_model or subscription");
         r.capMicros = *micros;
     }
     if (auto it = o.find("commands"); it != o.end()) {
