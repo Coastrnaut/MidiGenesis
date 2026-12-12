@@ -1,0 +1,29 @@
+id	verdict	size	files	depends on
+MG-3434	on a branch	large	tools/ledger/backlog.cpp; tools/ledger/commands.cpp; tools/ledger/validate.cpp; .autonomy/ledger.json; docs/lab/engineering/rounds/round8/ledger-append.json	none; merge before new ids are allocated
+MG-3455	on a branch	small	comments and docs (15 lines)	none
+MG-3457	on a branch	small	no tracked file; evidence only	none
+MG-2739	on a branch	small	tools/repo_check/checks/no_python_tooling.cpp	MG-1083; MG-2738
+MG-2765	on a branch	small	tests/governance/r8/mg965_wording_note.cmake; tests/test-audit.tsv	ledger wording note for MG-965
+MG-2766	on a branch	small	tests/governance/r8/input_builders.cmake	MG-2765
+MG-2769	on a branch (tasks open)	large	CMakeLists.txt; src/CMakeLists.txt; cmake/MidiGenesisCompilerFlags.cmake; CMakePresets.json; 6 src files; tests/core_standalone; CI workflows	CI on three platforms for the last two tasks
+MG-2764	needs a decision (recommend close)	-	tests/governance/portability/equivalence_report_test.cmake	owner
+MG-2758	needs a decision (recommend close)	-	none; experiment run	owner
+MG-2869	done	-	tools/repo_check/checks/retired_checks.cpp	MG-2738 holds its second line
+MG-2908	done	-	tools/repo_check/checks/capability_catalog.cpp	none
+MG-3154	ready	small	tests/qt/test_real_validation_connect.cpp; scripts/experiments/run_experiment.py (test only)	after MG-1083 if it removes the runner
+MG-3212	needs a decision (recommend close)	-	docs/lab/process/stale-script-refs-rp181.md	owner
+MG-3050	done	-	include/midigenesis/workspace/stale_proposal.h	surface work is MG-2169
+MG-2825	ready	small	tests/cli/studio/auto_album/auto_album_saves_album.cmake	MG-2938 edits the same script
+MG-2848	ready (default stated)	small	tests/r6/autonomy/album_duplicates/r6_album_duplicates.cmake and a fixture	after MG-3008
+MG-3008	ready	small	src/cli/studio/studio_album_duplicates.cpp; CLI reference; r6_album_duplicates.cmake	none
+MG-3062	ready	medium	tests/r6/autonomy/album/auto_album_loop_check.cpp; a new album fixture	none
+MG-2701	needs a decision (split)	large	src/analysis/similarity_representations.cpp; src/analysis/metric_form.cpp	owner; MG-2401; MG-2548; MG-2142
+MG-2704	needs a decision (split)	large	src/analysis/album/album_duplicates.cpp	owner; MG-2667; MG-792
+MG-3076	ready	medium	tests/unit/test_orch_revision.cpp; src/orchestration/specialists/revision_specialist.cpp	none
+MG-2495	ready	medium	src/gui/pianoroll_raster.cpp; src/gui/studio_shell.cpp; tests/gui/test_layered_roll_move.cpp	none
+MG-2890	ready	small	tests/gui/test_layered_roll_accessibility.cpp	none
+MG-2936	ready	small	tests/gui/test_section_edit_panel.cpp; tests/gui/test_responsive_layout.cpp	after MG-2495 (layout)
+MG-2566	needs a decision	medium	tests/tools/task_harness/journeys_round4.cpp; tests/usability.cmake	owner
+MG-2169	ready (default stated)	medium	src/cli/studio/studio_proposals.cpp; CLI reference	MG-2168; shares the CLI reference with MG-3008
+MG-2206	needs a decision (recommend close, duplicate of MG-3109)	large	src/orchestration/roles/role_context.cpp	owner
+MG-2853	ready in part; second line needs a decision	small	tests/ai/boundary/	MG-1154 merged
