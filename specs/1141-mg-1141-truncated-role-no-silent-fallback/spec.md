@@ -123,7 +123,7 @@ skip, a flag/wire disagreement or a missing `role` field fail.
   `results_context_exhausted`, `results_truncated_by_role`. The final song block MUST carry
   `all_roles_model_written` too. Every field is additive.
 - **FR-004**: Every fallback (an offline outcome that consulted a provider or carries a fallback reason) MUST be
-  announced once in the session log, for every caller of the coordinator, (event `fallback`, with role, stage, reason
+  announced once in the session log, for every caller of the coordinator (event `fallback`, with role, stage, reason
   code, reason text and raw stop reason) and once as a warning `offline fallback (announced): role <role>: <reason>`;
   every outcome of a step with several outcomes is considered, not only the first.
 - **FR-005**: A truncated role answer MUST NOT be retried or resent automatically; exit codes MUST stay unchanged.
