@@ -6,23 +6,33 @@
 
 **Status**: Draft
 
-**Input**: User description: "RP-239: analyse the 42 rows of docs/lab/paper/findings/RP-239.tsv on the question: do separate role agents (and fixed per-role budgets, gatekeeping roles, personas) beat one budget-matched agent following the same role split? Each row ends closed, proposed, reopened or owner in outcomes.tsv with evidence; status.md gives counts, asks and owner questions. Read-only analysis: no builds, no paid calls, holdout never touched."
+**Input**: User description: "RP-239: analyse the 42 rows of docs/lab/paper/findings/RP-239.tsv on the question: do separate role agents (and fixed per-role budgets, gatekeeping roles, personas) beat one budget-matched agent following the same role split? Each row ends closed, proposed, reopened or owner in docs/lab/paper/findings/RP-239-outcomes.tsv with evidence; the rows are distilled into docs/lab/paper/rules/RP-239-roles-vs-single-agent.md; status.md gives counts, asks, owner questions and the rules file. Read-only analysis: no builds, no paid calls, holdout never touched."
+
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: Where do the outcomes and rules go? → A: Brief v2 (owner 2026-12-12): docs/lab/paper/findings/RP-239-outcomes.tsv (off main) and docs/lab/paper/rules/RP-239-roles-vs-single-agent.md (to main); specs/ keeps spec, plan, tasks and status.
+- Q: Do duplicate rows each get their own outcome line, or one shared line? → A: Own line each (recommended), same outcome and question as their duplicate.
+- Q: Is a local Qwen arm (0 USD) research-runnable or an owner question? → A: Owner question (recommended): it needs product binaries and LM Studio time, which this brief forbids.
+- Q: How are rows answered that ask for a product arm the matched run cannot run without? → A: Proposed (recommended), with an offline acceptance test; the paid run itself stays an owner question.
+- Q: How are Codex rows answered that only ask whether the finding is a product ask? → A: Research answers "no" with file:line evidence and closes them, unless the row also carries a run design, which goes to the owner question.
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every findings row has one outcome (Priority: P1)
 
-The research lead opens `outcomes.tsv` and finds each of the 42 findings rows once, under the same row_key, with one
+The research lead opens `docs/lab/paper/findings/RP-239-outcomes.tsv` (the outcomes file) and finds each of the 42 findings rows once, under the same row_key, with one
 outcome (closed, proposed, reopened or owner), the evidence that settles it and a short note.
 
 **Why this priority**: This is the record's acceptance text in the research ledger.
 
-**Independent Test**: Compare the row_key column of outcomes.tsv with the findings table: same 42 keys, no extra
+**Independent Test**: Compare the row_key column of the outcomes file with the findings table: same 42 keys, no extra
 keys, every outcome one of the four words, every evidence cell non-empty.
 
 **Acceptance Scenarios**:
 
-1. **Given** the findings table with 42 rows, **When** outcomes.tsv is written, **Then** it has 42 data lines whose
+1. **Given** the findings table with 42 rows, **When** the outcomes file is written, **Then** it has 42 data lines whose
    row_keys match the table one to one.
 2. **Given** a row marked closed, **When** a reader follows its evidence, **Then** the file:line or recorded result
    named there settles the row as information only.
@@ -76,7 +86,7 @@ the arms and limits named.
 
 ### Functional Requirements
 
-- **FR-001**: outcomes.tsv MUST have the header `row_key outcome evidence note` (tab-separated) and one line per
+- **FR-001**: The outcomes file docs/lab/paper/findings/RP-239-outcomes.tsv MUST have the header `row_key outcome evidence note` (tab-separated) and one line per
   findings row, with the same row_key.
 - **FR-002**: Each outcome MUST be one of closed, proposed, reopened or owner.
 - **FR-003**: A closed row MUST name the file:line or recorded result that settles it.
@@ -85,18 +95,23 @@ the arms and limits named.
 - **FR-006**: An owner row MUST give the exact owner question in its note; research never resolves it.
 - **FR-007**: The analysis MUST include the three parts the ledger entry names: a matched-budget comparison design on
   recorded or offline material, a check of the contrary literature, and the owner question for any paid arm.
-- **FR-008**: status.md MUST give the outcome counts, one line per proposed ask, the owner questions and the last
-  commit.
+- **FR-008**: status.md MUST give the outcome counts, one line per proposed ask, the owner questions, the rules file
+  path with its rule count, and the last commit.
+- **FR-011**: The rows MUST be distilled into docs/lab/paper/rules/RP-239-roles-vs-single-agent.md: a title, one line
+  on what it applies to, 5-25 numbered imperative rules each with `Why:` and `From:` (at most 3 row_keys or RP ids, or
+  a count), a `Checklist items` section, a `Prompt guidance` section if any rule applies to prompts or briefs, no row
+  tables, no copied source text over 15 words, under 8 KB.
 - **FR-009**: The work MUST NOT open or search the holdout paths, run builds, tests or product binaries, make paid or
-  network calls, or edit anything outside specs/rp-239-roles-vs-single-agent/.
+  network calls, or edit anything outside specs/rp-239-roles-vs-single-agent/, the outcomes file and the rules file.
 - **FR-010**: Work MUST be committed after every Spec Kit step and after every 25 outcome rows or fewer.
 
 ### Key Entities
 
 - **Findings row**: one line of docs/lab/paper/findings/RP-239.tsv (row_key, reader, source, lines, summary, subtype,
   rationale, reopen_if).
-- **Outcome line**: one line of outcomes.tsv (row_key, outcome, evidence, note).
+- **Outcome line**: one line of the outcomes file (row_key, outcome, evidence, note).
 - **Owner question**: a yes/no question for the owner, with the arms, budget and rows it settles.
+- **Rule**: one imperative line in the rules file with Why: and From:.
 - **Proposed ask**: a new MG ask to engineering with file:line, change and acceptance test.
 
 ## Success Criteria *(mandatory)*
@@ -106,7 +121,9 @@ the arms and limits named.
 - **SC-001**: 42 of 42 findings rows have exactly one outcome line (0 missing, 0 extra).
 - **SC-002**: 100% of outcome lines have a non-empty evidence cell; 100% of owner lines point to a named question.
 - **SC-003**: status.md counts add up to 42.
-- **SC-004**: 0 files changed outside specs/rp-239-roles-vs-single-agent/ in the record's commits.
+- **SC-004**: 0 files changed outside specs/rp-239-roles-vs-single-agent/, the outcomes file and the rules file in the
+  record's commits.
+- **SC-005**: The rules file has 5-25 rules, each with Why: and From:, and is under 8 KB.
 
 ## Assumptions
 
