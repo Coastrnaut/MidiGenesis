@@ -13,18 +13,18 @@ description: "Tasks for RP-723 ledger hygiene (RP-723, RP-591, RP-388, RP-485, R
 
 ## Phase 2: Foundational
 
-- [ ] T002 Count every top-level key and every item key in docs/lab/paper/ledger.json, read only, and note the record shapes and status words for the schema (RP-723, RP-591)
+- [X] T002 Count every top-level key and every item key in docs/lab/paper/ledger.json, read only, and note the record shapes and status words for the schema (RP-723, RP-591)
 
 ## Phase 3: User Story 1, written ledger schema (P1)
 
 **Goal**: a reader can check any ledger record against one document. **Independent test**: quickstart step 1.
 
-- [ ] T003 [US1] Write current shape (top-level keys, item keys by shape, status words, finding triple and locator legend) in docs/lab/paper/ledger-schema.md (RP-723 i10516, RP-591)
-- [ ] T004 [US1] Write the proposed next version (fixed status words, spec_commit, closed_by with file sha256, MG links, v1 kept) in docs/lab/paper/ledger-schema.md (RP-723 i10516, RP-485 i42854)
-- [ ] T005 [US1] Write the read-only checks, each with a planted bad copy, and the `source: RP-NNN` note form in docs/lab/paper/ledger-schema.md (RP-723 i10517, i10518)
-- [ ] T006 [US1] Write the open owner decision (count, home, profile) with options and recommendation, and the pointer to the spec-folder retirement rule, in docs/lab/paper/ledger-schema.md (RP-723 i43955, NA-0158, i13020)
-- [ ] T007 [US1] Write the nine fixed research checklist items in docs/lab/paper/ledger-schema.md (RP-723 i10519)
-- [ ] T008 [US1] Write the ledger-writing rules (done reads as done, full titles, acceptance that tests something) in docs/lab/paper/ledger-schema.md (RP-591 i22263, i22274, i22279; RP-485 i41760)
+- [X] T003 [US1] Write current shape (top-level keys, item keys by shape, status words, finding triple and locator legend) in docs/lab/paper/ledger-schema.md (RP-723 i10516, RP-591)
+- [X] T004 [US1] Write the proposed next version (fixed status words, spec_commit, closed_by with file sha256, MG links, v1 kept) in docs/lab/paper/ledger-schema.md (RP-723 i10516, RP-485 i42854)
+- [X] T005 [US1] Write the read-only checks, each with a planted bad copy, and the `source: RP-NNN` note form in docs/lab/paper/ledger-schema.md (RP-723 i10517, i10518)
+- [X] T006 [US1] Write the open owner decision (count, home, profile) with options and recommendation, and the pointer to the spec-folder retirement rule, in docs/lab/paper/ledger-schema.md (RP-723 i43955, NA-0158, i13020)
+- [X] T007 [US1] Write the nine fixed research checklist items in docs/lab/paper/ledger-schema.md (RP-723 i10519)
+- [X] T008 [US1] Write the ledger-writing rules (done reads as done, full titles, acceptance that tests something) in docs/lab/paper/ledger-schema.md (RP-591 i22263, i22274, i22279; RP-485 i41760)
 
 ## Phase 4: User Story 2, register and screening conventions (P2)
 
