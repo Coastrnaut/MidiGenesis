@@ -2,7 +2,7 @@
 
 > **Status: internal RC1 exploratory research. Not for submission.**
 > This folder records exploratory work on one release-candidate build (RC1) of MidiGenesis. The owner set this label
-> on 2026-12-09: RC1 is exploratory. The RC1 results were filled in on 2026-12-12; no reproduction has been run yet. This work is not peer reviewed and will
+> on 2026-12-09: RC1 is exploratory. The RC1 results were filled in on 2026-12-12; no reproduction result has been reviewed yet. This work is not peer reviewed and will
 > not be submitted. A later study, designed in [candidate-studies.md](candidate-studies.md), is the only route to a
 > peer-reviewed paper. That paper may cite this work as design rationale, never as evidence.
 > All reviews recorded here are simulated, AI-assisted review passes. None is an independent human review.
@@ -125,7 +125,7 @@ from the feature backlog renders it.
 | Custody | Run folders and their hash lists are in the private results repository (2dcf0545b for the runs, 211edc707 for the scores). | xc08-10-checks.md; rulings §194 |
 | Deviations | 72 items on the main branch. | `deviations.md` |
 | Dispositions | Owner's answers to the three questions: **waiting**. | the packet |
-| Reproduction | Owed after sign-off: Linux, then Windows, then macOS. None has run. | rulings §179, §185 |
+| Reproduction | Owed after sign-off: Linux, then Windows, then macOS. The Linux step began on 2026-12-12; no step has been reviewed yet. | rulings §179, §185 |
 | Sign-off | Research verdict, PM verdict and the owner's words with their time: **waiting**. | - |
 
 Two working files will merge into this section later:

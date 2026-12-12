@@ -759,7 +759,7 @@ sections (research rulings of 2026-12-09 evening), and the hand-over record in
   cross-platform, same project team" (deviation item 39, `cb74b0013`). It is the first independent-host leg, not an
   independent group. It uses an unpatched `macos-appleclang-release` build and cross-architecture tolerances. If a
   platform patch is needed, its legs are reported as "not reproduced (platform patch needed)". Track B is retired, and
-  the earlier Windows A2 and A3 legs are dropped. No step has run yet, so this file states no reproduction outcome.
+  the earlier Windows A2 and A3 legs are dropped. The Linux step began on 2026-12-12; no step has been reviewed yet, so this file states no reproduction outcome.
   Plan: `docs/lab/research-review-audit/rev13-reproduction-plan.md` (REV-13). Commands:
   `docs/lab/research-review-audit/trackA-commands.md` (in preparation).
 

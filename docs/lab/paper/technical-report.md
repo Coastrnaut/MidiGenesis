@@ -4,10 +4,9 @@
 
 **Status.** This is the companion to `manuscript.md` (the internal RC1 report) after the REV-16 split. It is internal
 RC1 exploratory research. It was not submitted and not peer reviewed; every review was a simulated, AI-assisted pass.
-One team worked on one Windows host, with no human participants. No listening result is reported; the only
-listening planned is the owner's own blind session, counted as limited evidence and reported apart (manuscript Section
-6.4). Everything from runs is exploratory
-and descriptive. The split moved the detail out of the manuscript into this report. The report now holds the full
+One team worked on one Windows host, with no human participants. No listening session was held, so no listening
+result is reported. None is planned before the 400 USD study; a later one would be a private check and is not cited
+(manuscript Section 6.4, Slot L). Everything from runs is exploratory and descriptive. The split moved the detail out of the manuscript into this report. The report now holds the full
 related work, system details, design rationale, post-pin changes, method and results detail, blocked arms, threats,
 limitations and claims in full, the simulated review record, reproducibility detail and verification notes. It is the
 only copy of that moved text. The REV-16 split map (`docs/lab/research-review-audit/rev16-split-map.md`) assembled it
@@ -24,9 +23,9 @@ against the reference list of `manuscript.md`. This report has no reference list
 manuscript Section 6.1, at the commit given there.
 
 **Reading guide.** This report holds two bodies of evidence. (1) The first-revision offline audit, X1-X8, run on the
-pinned build `f30c9b8d` on 2026-12-03 and 2026-12-04 (UTC): Sections 2-6 and 8-10. No language model was called;
-X8 replays recorded plans. (2) The RC1 exploratory runs on the frozen build `3190b5597`: Section 7 (filled after the
-runs) and Section 11. Section 1 (related work) and Section 12 (verification notes) serve both. Read the manuscript
+pinned build `f30c9b8d` on 2026-12-03 and 2026-12-04 (UTC): Sections 2-6 and 8-10, except Section 9.2a. No language model was called;
+X8 replays recorded plans. (2) The RC1 exploratory runs on the frozen build `3190b5597`: Section 7, Section 9.2a
+and Section 11. Section 1 (related work) and Section 12 (verification notes) serve both. Read the manuscript
 first; this report holds the detail.
 
 **Terminology.** Rounds were the project's former planning batches; work is now tracked in one living backlog.
@@ -47,6 +46,9 @@ first; this report holds the detail.
 - P1a: the earlier pilot P1 (`docs/lab/p1`), not the P1 production lane of manuscript Section 6.4.
 - bin-root: the folder of frozen RC1 binaries listed in manifest `cddd8b152` (Section 11).
 - Track A, A-L1..A-L3, A-ind: legs of the planned RC1 reproduction (Section 11).
+- XC-NN: a step of the RC1 closeout checklist.
+- MDE: minimum detectable effect. ITT: intention to treat (a failed cell counts as not adherent). PP: per protocol
+  (realised cells only). AUC: area under the ROC curve. ICC: intraclass correlation.
 
 ---
 
@@ -109,8 +111,8 @@ it. A genetic algorithm, Markov chains and rules then expand the template into a
 They write its melody, bass, motif, chord and drum tracks. Its engines are randomised, and no seed or replay test is
 reported. This is the same architecture class as an MGL plan compiled by engines. Its listening test used hand-picked
 pieces and 23 listeners, with no significance test. Among the works read, it is the only comparison we found of an LLM
-plan plus a training-free realiser against LLM-only output. So whether such realisers complement an LLM planner is
-unmeasured. ByteComposer (Liang et al. 2024), MuseCoco (Lu et al. 2023) and Text2Score (Bhandari et al. 2026) hand a
+plan plus a training-free realiser against LLM-only output. So whether such realisers complement an LLM planner
+stays open. ByteComposer (Liang et al. 2024), MuseCoco (Lu et al. 2023) and Text2Score (Bhandari et al. 2026) hand a
 plan or attributes to a later stage, a trained generator in each, though for ByteComposer not only one: an expert LLM
 chooses musical attributes, and the generator is GPT-4 writing ABC or a trained TunesFormer-Plus sampler. MuseCoco maps text to attributes with a fine-tuned BERT
 classifier, not a generative LLM, and a trained transformer samples the notes. Text2Score has an LLM write a structured
@@ -642,7 +644,7 @@ behaviour and documentation that changed on the main branch afterwards. The firs
 next eight from 2026-12-04 and the last four from 2026-12-05 (UTC). They come from the claims-versus-code audit
 (manuscript Section 5.12). Item numbers refer to the audit's item list, which Section 6.10 describes. None of the rows
 changes an X1-X8 number. The 22 rows cover 23 audit item numbers (items 1-25 except 16 and 17, which need no code change) and five changes
-listed without one; three of those five are later items of the same list (26: resend by the HTTP library; 27: fixture
+listed without one; four of those five rows are later items of the same list (26: resend by the HTTP library; 27: fixture
 line endings and the X1 census; 28: library transcendental functions). Of the 22 rows, 21
 are fixes. The RC1 build `3190b5597` already contained the 16 fix commits checked by ancestry.
 After the later rows, only items 8 and 13 remain partly open. Item 1 is listed for completeness, because the album
@@ -657,7 +659,7 @@ layer was merged after the pin rather than fixed.
 | 7, 20: section locks | Section locks guarded only section metadata at commit; a whole-score edit to a locked section's notes passed (manuscript Section 3.6) | 027ec269: a commit that changes notes, controller events or chords inside a locked section's bars on any track is refused (`ws.service.locked`, exit 7) | None: X4 did not test section locks |
 | 23 (in part): written grammar | The MG-149 grammar contract named 32 of 53 lexer keywords (manuscript Section 3.2) | a68a277c: `docs/mgl/grammar.md` documents all 53 keywords, checked by `docs.mgl_grammar_complete`; the generated model reference still omits four | None: documentation only |
 | 6: ranking order | Score-first order inside a front, crowding only for ties (manuscript Section 3.7) | 6bb94756 (merged 872a6615): the order and the product caps are documented and exposed as `kRankingOrder`; no behaviour change | None |
-| 12: revision loop | Seeded regeneration against the piece's own median; the multi-round loop runs only in tests (Section 6.9) | 184cb886 (merged 872a6615): documentation states this; no behaviour change; a product entry point is pending | None |
+| 12: revision loop | Seeded regeneration against the piece's own median; the multi-round loop runs only in tests (Section 6.9) | 184cb886 (merged 872a6615): documentation states this; no behaviour change. The product entry point came later (c6c4fc05, last part of this table) | None |
 | 5: genre tempo ranges | Soft in generation; the genre specialist checked tempo with a 0.01 BPM tolerance; the AI layer warned beyond ±10% (manuscript Section 3.3) | 4f7b94c6 (merged 872a6615): soft everywhere through a shared penalty; the tempo clamp stays an approval-gated proposal | None |
 | 11 (in part), 22: key estimate | `estimateKey` weighted the chord map's final root by 1.25, and section estimates used the song's final chord (Section 9.1.1) | b95cdac8: a notes-only option (`KeyEvidence::NotesOnly`), used for section estimates and shown by `promptAdherence`, which still scores the declared key; the default keeps the weight; accuracy unmeasured | None: X2 scored the declared key |
 | (P1a) plan-prompt tempo | The plan prompt added a default `Tempo: 120 BPM` line when no structured tempo was given (manuscript Section 5.11) | 08892d1e: when the structured fields are unset, the brief now reads a tempo or metre stated in the prose, so the plan prompt no longer defaults to 120 BPM in that case | None on X1-X7; the P1a Claude arm ran after this fix, the Qwen arm before it |
@@ -707,7 +709,7 @@ paired tests. X3 uses the strategy as its unit, a deviation from the brief unit 
 This section copies the first 22 entries of the deviations file (`docs/lab/paper/deviations.md`). As of 2026-12-12 the
 file on the main branch has 72 entries. Entries 23-72 were added from 2026-12-07 to 2026-12-12. They concern the regenerated X38 corpus,
 the RC1 runs, their reproduction and the later exploratory studies, not X1-X7. They are not copied here; Section 6.8
-cites deviation 23, Section 7.2 item 46 and Section 11 items 38-40. Entries 1-7 were written during the runs. Entries 8-16 were added after the
+cites deviation 23, Table T16 lists the items that concern each RC1 entry, and Section 11 cites items 38-40 and 70, among others. Entries 1-7 were written during the runs. Entries 8-16 were added after the
 adversarial review; they disclose departures the first draft had missed. Entries 17-21 were added later the same day
 (19 and 20 updated on 2026-12-04, UTC). Entry 22, for X8, was added after its run. Entries 19-21 record the literature
 process and a wording correction; the other 19 concern experiments. None changes a preregistered result. In
@@ -1476,15 +1478,15 @@ without a result; not billed spend); the P1a Claude arm added 1.21 USD.
 The RC1 runs ended on 2026-12-12 at about 13:20 EST, by the owner's declaration, with nothing in flight (deviation
 item 66). This section holds the detail behind manuscript Section 6.2. All results are exploratory. The numbers in
 Section 7.1 come from the entry's `result.json` in the private results repository, at commit 2dcf0545b, under `rc1/offline/<folder>/`. Some intervals and exact tests were recomputed by research from the same stored outputs, for example those of E04's false positives and E50 (`research-review-audit/stats-check.md`; rulings §189, §190).
-The Holm-adjusted values come from the frozen claim table (Section 7.2). No reproduction step has run: not step W on
-Windows, not the Linux leg and not the macOS leg.
+The Holm-adjusted values come from the frozen claim table (Section 7.2). No reproduction step has been completed and
+reviewed. The Linux leg began on 2026-12-12; step W on Windows and the macOS leg have not started.
 
 ### 7.1 Per-entry detail
 
 Planned 42 entries: 39 attempted, 3 never started (E26, E43, E63). Of the 39, 35 completed with a valid outcome and
 4 failed (E15, E32, E44, E52). So 25 entries have a result, 10 are not estimable and 7 are not run. Of the 25, 18
 are recorded as support; 15 of them met a registered criterion and three had none (E11, E39, E60). Of the others, 3
-gave a null result (E03, E10, E17); and 4 went against their criterion (E41, E49, E59, E64). Most of the 15 are
+gave a null result (E03, E10, E17) and 4 went against their criterion (E41, E49, E59, E64). Most of the 15 are
 narrow; the result column gives the limit (validity review, `research-review-audit/support-validity-review.md`;
 rulings §184). "Weight" is the registered kind of entry. A raw p is one-sided, exploratory and unadjusted. A dash
 under "MDE" means that the entry has no test. A dash under "Items" means that no deviation item names the entry. The
@@ -1520,10 +1522,10 @@ hash column gives the first 16 digits.
 | E41 | check | result | 817 of 898 declared relation pairs hold (0.910 of all, 0.990 of the 825 checked); 8 violated; 73 unchecked | 1,000 cases per relation for metrics; 2 cases for each failing engine component | - | - | E41-r2 | `bc006166b2b1f757` |
 | E42 | check | result | agreement 0.971 [0.929, 1.0]; metre 0.971, four other fields 1.0; agreement, not correct reading: 67 of 240 pairs match all stated targets | 240 paraphrases, 24 clusters | - | - | E42-r2 | `045361f122ddbdc5` |
 | E43 | contrast | not run | `holdout_sealed`; enters Holm with p = 1 | 0 | - | 52, 54, 66 | - | - |
-| E44 | census | not run | `analysis_error` at the 900 s limit after 481 recorded calls; rerun timed out | 0 | - | 23, 26, 42, 49 | E44-r2 | `765a83c4e16321f9` |
+| E44 | census | not run | `analysis_error` at the 900 s limit after 481 recorded calls; rerun timed out | 0 | - | 23, 26, 42, 49, 71 | E44-r2 | `765a83c4e16321f9` |
 | E46 | census | not estimable | void: benchmark stages failed, no slope | 0 | - | - | E46-r2 | `f565fd60c3244463` |
 | E47 | contrast | result | shift 0.102 [0.067, 0.144]; raw p 0.00014; planted place named in 213 of 283 pairs, and in 163 before the fault. Five of the 288 planned pairs were skipped because the song had no place where that fault could be planted | 24 songs (288 pairs planned, 283 scored) | 0.062 | 31 | E47-r2 | `d0b212c547337dee` |
-| E48 | check | result | 200 of 200 wrong statements caught, 0 of 200 correct ones flagged; template sentences only; 377 of 709 statements by the rule-based critic (24 items) called contradicted, cause not known; stored part not run | 600 statements | - | 42 | E48-r2 | `cad3f5d3d5b46705` |
+| E48 | check | result | 200 of 200 wrong statements caught, 0 of 200 correct ones flagged; template sentences only; 377 of 709 statements by the rule-based critic (24 items) called contradicted, cause not known; stored part not run | 600 statements | - | 23, 42 | E48-r2 | `cad3f5d3d5b46705` |
 | E49 | check | result | 0 crashes or timeouts; 4 grammar sentences rejected by the parser | 40,010 cases of 80,000 | - | 26 | E49-r2 | `2c84a74a8265192d` |
 | E50 | contrast | result; criterion and falsifier both met | difference 0.036 [0.0, 0.084], mean over 83 codes (the run's own interval, [0.0, 0.107], is for the mean over items, 0.047); raw p 0.0416, exact sign test 0.125; 3 of 83 codes changed, each from 0 to 1.0; fix over hint 0.013 [0.0, 0.038] (the run's own interval: [0.0, 0.063]), raw p 0.15, exact sign test 0.25 | 83 codes (10 unreachable), 1,308 items per arm | d 0.51 | 26 | E50-r2 | `80fcf3c559eaf3dc` |
 | E51 | check | not estimable | the weak control passed on all 9 rules | 4,335 observed | - | 26 | E51-r2 | `11c76f3a2759d7da` |
@@ -1790,7 +1792,7 @@ count. We therefore report them only as exploratory observations (manuscript Sec
 
 ## 9. Threats, limitations and claims in full
 
-First-revision text (X1-X7); manuscript Sections 8-9 summarise it and add X8.
+First-revision text (X1-X7), except Section 9.2a, which was added after the RC1 runs. Manuscript Sections 8-9 summarise it and add X8.
 
 ### 9.1 Threats to validity
 
@@ -1843,7 +1845,7 @@ First-revision text (X1-X7); manuscript Sections 8-9 summarise it and add X8.
 - **Unlogged runs.** X6 and X7 values come from 360 unlogged `analyze` runs with unchecked return codes (deviation 9).
 - **X6 re-serialisation confound.** Perturbed pieces were re-serialised and the base was not, and no identity
   re-serialisation was run, so perturbation and serialisation effects are not separated (manuscript Section 5.6).
-- **Analyzer limits.** The analyzer reads only the first lead track, and theme recurrence reads 0 for MGL songs.
+- **Analyzer limits.** The analyzer reads only the first lead track, and theme recurrence is unknown (not measured) for MGL songs.
   Metrics on multi-lead pieces may miss material.
 
 #### 9.1.3 External validity
@@ -2246,11 +2248,13 @@ governance checks (20261209T225056Z, fixed by the reopen; 20261209T233207Z, fixe
 reached origin's tip. It changed no frozen input, binary or registration. The full sequence is in the RC1 disclosure
 register's addendum and in MG-769 amendment 002.
 
-Every RC1 result was traced to its source commit, program, command and settings (`research-review-audit/record-trace.md`; tables
-`record-trace.tsv` and `record-trace-rp031.tsv`). All 35 offline entries with a result and all 15,982 scoring files of RP-031 match
-their hash lists. Not recorded per call for RP-031's 71 paid lines: program hash, key label and the 600 s limit.
+Every offline RC1 entry that completed was traced to its source commit, program, command and settings, and RP-031 was traced
+with the gaps named below and in that file (`research-review-audit/record-trace.md`; tables `record-trace.tsv` and `record-trace-rp031.tsv`). For
+the supplement lines R-1 to R-6 only result files and request logs were matched to their hashes. All 35 offline entries that completed (25 with a result, 10 not estimable) and all 15,982 scoring
+files of RP-031 match their hash lists. Not recorded per call for RP-031's 71 paid lines: program hash, key label and the 600 s limit.
 
-Planned RC1 reproduction (order set by the owner on 2026-12-09: Windows, then Linux, then macOS; changed by the owner on 2026-12-12 at about 14:25 EST, so that the Linux step comes first; deviation item 70, rulings §185). Each step is
+Planned RC1 reproduction. On 2026-12-09 the owner set the order Windows, Linux, macOS. On 2026-12-12 at about 14:25 EST
+the owner moved the Linux step to the front (deviation item 70, rulings §185). Each step is
 reviewed by research before the next one starts. Step W, "same-host recomputation (Windows, same frozen binaries)",
 recomputes every reported RC1 number from the stored outputs with the frozen bin-root binaries (manifest `cddd8b152`).
 It makes no paid calls and requires exact equality (deviation item 40). It is a repeatability check, not an
@@ -2264,7 +2268,7 @@ macOS step is "A-ind (macOS arm64): independent host, cross-platform, same proje
 `cb74b0013`). It is the first independent-host leg, not an independent group. It uses an unpatched
 `macos-appleclang-release` build and cross-architecture tolerances. If a platform patch is needed, its legs are
 reported as "not reproduced (platform patch needed)". Track B is retired, and the earlier Windows A2 and A3 legs are
-dropped. No step has run yet, so this report states no reproduction outcome. No leg recomputes or re-executes E26, which was not
+dropped. The Linux step began on 2026-12-12; no step has been reviewed yet, so this report states no reproduction outcome. No leg recomputes or re-executes E26, which was not
 run (rulings §98; manuscript Section 10.2, item 6). A call that hits an analysis timeout the record did not hit counts
 as a mismatch and is not rerun. The frozen build stores no field for the 600 s request timeout. Plan:
 `docs/lab/research-review-audit/rev13-reproduction-plan.md` (REV-13). Commands:

@@ -6,7 +6,7 @@ Earlier title: "MidiGenesis: A Deterministic Symbolic-Composition System and an 
 Recorded LLM-Written Plans". Repository: MidiGenesis (internal). Licence: MIT.
 
 **Status.** Internal report. It will not be submitted. It is not peer reviewed: every review of it was a simulated,
-AI-assisted pass. One team, one Windows host and no human participants. No listening result is reported here; the only listening planned is the owner's own blind session, counted as limited evidence and reported apart (Section 6.4; gated on the packet tool, Section 8.3 item 9). Everything from runs is
+AI-assisted pass. One team, one Windows host and no human participants. No listening result is reported here; no listening session was held, and none is planned before the 400 USD study (Section 6.4, Slot L). Everything from runs is
 exploratory and descriptive. By the owner's decision of 2026-12-09, RC1 is registered exploratory: its entries were registered and frozen before the runs, but the freeze and the runs were a dry run of the machinery and the MIDI production system, to develop a strategy for later research worth peer review. Registration fixes what ran and how it is analysed; it makes no result confirmatory. Studies started after the freeze are separate exploratory studies (Section 6.4). The registered primary question is not answered here. The later study planned under a 400
 USD hard cap (the "400 USD study") does not take it up either. It asks narrower questions about scoped regeneration
 under locks and about declared context (Section 10.3). It is the next study; its primary is not yet decided (Section 10.3). The 400 USD study is a draft (not registered, not sealed), planned as a pre-specified exploratory study on development briefs
@@ -111,7 +111,7 @@ limitation 15).
 **Status of results.** This is an internal exploratory report, not for submission. Results from runs are
 exploratory and descriptive. Registered entries keep their registered names ("primary", "family") as facts about
 the registration; their results are reported as exploratory associations only. The offline RC1
-results are in Section 6.2; the paid comparisons are still an empty slot there. "Registered exploratory" means that the RC1 entries were fixed before the runs and are
+results are in Section 6.2 and the paid comparisons in Slot G there. "Registered exploratory" means that the RC1 entries were fixed before the runs and are
 analysed as registered, while RC1 as a whole is exploratory by the owner's decision of 2026-12-09: a dry run of the
 machinery and the MIDI production system, run to develop a strategy for later research worth peer review. Studies
 started after the freeze (T1, T1b, T2, RR, protocol O with its O-min pilot, and plan16k) and the production and cost
@@ -133,7 +133,7 @@ from this report.
 | **Untested hypothesis** | A claim that no run has tested | we expect, is untested, would be tested by | any result verb | That edits to other track-section cells leave a cell's random stream unchanged is untested (Section 3.2) |
 | **Not run / not estimable** | A registered entry, arm or part did not run (reason code from the run list or result file), or ran but the data its primary needs do not exist (reason from the result file); in a Holm family it keeps p = 1 (`paper/v2/decision-rules.md` rules O-5 and O-6) | was not run (reason code), was not estimable (reason), keeps p = 1 in Holm | "null", "no effect", "not distinguished" | Eight arms of the analysis plan could not run (Section 10.1) |
 
-This report covers a system, an offline audit and the RC1 exploratory runs (offline results filled, paid comparisons still held). It describes the system at one pinned build and tests, without people
+This report covers a system, an offline audit and the RC1 exploratory runs (offline results and paid comparisons). It describes the system at one pinned build and tests, without people
 or provider spending, the engines, plan compiler and decompiler, workspace and metrics (X1-X7), and the recorded output
 of real models passed through them (X8). No X1-X8 experiment calls a language model (the RC1 paid lines and the later exploratory studies do; Section 6): X8 replays plans that Claude and a local
 Qwen model wrote earlier, so it tests what the substrate does with model output, not the models.
@@ -600,7 +600,7 @@ that the margin rule can only lower, arm C admitted on measured cost, and the mo
 (the RC1 exploratory supplement, reported apart and never pooled) and 37 (the MIDI-lane reallocation, not evidence) were
 appended on main on 2026-12-09. Items 38-40 fix the planned reproduction route and its first order (item 70 later put the Linux step first): step W, a same-host
 recomputation on Windows, then Linux Track A on the same host, then the macOS A-ind leg on a second host of the same
-team (reproducibility statement). None has run, and none of these items reports an RC1 result. Item 41 lets the next engineering round merge into the main branch once RP-031 stage 2, the paid supplement blocks R-1 to R-6
+team (reproducibility statement). The Linux step began on 2026-12-12, none has been reviewed, and none of these items reports an RC1 result. Item 41 lets the next engineering round merge into the main branch once RP-031 stage 2, the paid supplement blocks R-1 to R-6
 and all 40 RC1 offline entries are recorded and research rules in writing that the last evidence line has ended, while the MIDI lane still runs. On 2026-12-10 the owner moved this start forward (PM session, about 13:20
 EST; the amendment in the repository's `CLAUDE.md`): consolidation into the main branch and its gates run beside the
 paid runs, pause in the quiet windows and never touch the frozen binary folder. Build and gate load beside offline
@@ -996,9 +996,9 @@ design documents needed 23 corrections (20 distinct issues) once the code was re
 
 RC1 is registered exploratory: its entries were fixed before the runs, and by the owner's decision of 2026-12-09 the
 whole of RC1 was a dry run of the machinery and the MIDI production system. A registered primary therefore yields an
-exploratory estimate, never a confirmation. The runs ended on 2026-12-12 (Section 4.2). Slots A-F, H and J below are filled
-from verified result files and closeout records, each with its denominator. Slot G (paid arms), Slot I (what RC1 adds to the discussion)
-and Slots K and L are not filled in this version. The Holm values of Slot E come from the frozen claim table. Every RC1 result is exploratory. A
+exploratory estimate, never a confirmation. The runs ended on 2026-12-12 (Section 4.2). Slots A-K below are filled
+from verified result files and closeout records, each with its denominator. Slot I (what RC1 adds to the discussion) is in Section 7.
+Slot L has no counts, because no listening session was held. The Holm values of Slot E come from the frozen claim table. Every RC1 result is exploratory. A
 result is labelled as observed, product test, exploratory association or not run / not estimable, never as confirmation of a claim. Run
 attempts, compositions, seeds, variants, tracks and files are counted apart. Registered grades and registered outcome
 categories are kept as a record outside the main text (technical report Section 7.2). Each row in Slots D-H carries the measurement caveats fixed for its entry before the runs, whatever the result.
@@ -1633,7 +1633,7 @@ item 10); the LLM step is recorded, not shown to be repeatable.
 - *Revision.* RP-031 gives no test of model revision: every note edit after the plan came from offline rules.
 - *Metrics.* Adherence uses the product's own key estimate from the notes, so an error there enters every arm.
   The offline engine with no model (arm R, context only) also had a median of 1.000, so a median of 1.000 on this score says little.
-- *Re-execution.* Planned reproduction steps that have run: none. E26 was not run (Slot H), and nothing is concluded from it.
+- *Re-execution.* Planned reproduction steps completed and reviewed: none. The Linux step began on 2026-12-12. E26 was not run (Slot H), and nothing is concluded from it.
 
 ### 7.3 Alternative explanations and falsifying conditions
 
@@ -1678,7 +1678,7 @@ system by an equal-budget search that raises our metrics without lowering endpoi
 says nothing about robustness of the design (Section 5.8). The claim would be falsified if the X1 and X8 censuses, run from the pinned
 build on a second machine with the same binary and runtime library, gave a hash mismatch, or if an outside party
 following the pinned build instructions could not build or run it. None of the planned steps in the reproducibility
-statement has run, and none is this same-binary test: step W and Linux Track A use the same host, and the macOS
+statement has been completed and reviewed, and none is this same-binary test: step W and Linux Track A use the same host, and the macOS
 A-ind leg uses its own unpatched build with cross-architecture tolerances.
 
 ---
@@ -1837,8 +1837,8 @@ Beyond the threats above (full list of the earlier limitations in technical repo
 21. **RC1 was a dry run.** By the owner's decision of 2026-12-09, the freeze and the RC1 runs tested the machinery and
    the MIDI production system to develop a strategy for later research. Its registered entries give exploratory
    estimates only, and what RC1 changed in later designs is feasibility and mechanics, not expected answers.
-22. **Owner listening is one listener.** The only listening planned is the owner's own blind session of at most 60
-   minutes, counts only (Section 6.4). The owner built the system and knows that two builds are compared, and 45 s
+22. **Owner listening is one listener.** No session was held, and none is planned before the 400 USD study (Section 6.4, Slot L).
+   The design was one blind session of at most 60 minutes by the owner, counts only. The owner built the system and knows that two builds are compared, and 45 s
    excerpts do not test form, endings or whole-song structure. It cannot show quality, generalise to other listeners or validate any metric.
 23. **Lane O ran beside the frozen lines.** By the owner's choice, the exploratory O line ran in parallel with the
    frozen paid lines, on its own run lock, key 5 only, under a joint credit gate, and never inside the quiet window
@@ -2015,11 +2015,11 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
 28. **One host; same-host recomputation is not reproduction.** Every RC1 run used one Windows PC. Step W recomputes
     the reported numbers on that PC with the same frozen binaries; it checks repeatability, not independence. The
     build is not byte-reproducible, so the frozen binary bytes are the only exact identity of what ran.
-    **No reproduction step has run: not step W on Windows, not
-    the Linux leg and not the macOS leg.**
+    **No reproduction step has been completed and reviewed. The
+    Linux leg began on 2026-12-12; step W on Windows and the macOS leg have not started.**
 29. **Narrow material.** Thirty tuning prompts, twenty MIDI-lane briefs and the P-lane brief pools, written by agent sessions, in Western popular,
     jazz and art idioms. Nothing is known about other briefs, styles or traditions.
-30. **No people and no production use.** Apart from the one planned owner session (Section 8.2, item 22), no
+30. **No people and no production use.** No
     listener, musician or producer took part, and no use inside a DAW was tested. The render is inspection audio, not
     a production sound.
 31. **Later lines are outcome-informed.** T1, T1b, T2, RR, O, O-min, plan16k and the production and cost lanes P1, P2,
