@@ -126,7 +126,7 @@ slowest import took 1.1 s.
 - Actual: as above.
 - Location: src/cli/main.cpp:326-334; src/cli_ws/ws_cli.cpp:366-372
 - Fix: add the ws-style `exists` check and `--overwrite` to render. Refuse `--out` without a `.wav` extension (`render writes WAV; use a .wav name`). In ws export, warn when `--format` contradicts the extension.
-- Acceptance test: `cli.render_refuses_existing`: a second render without `--overwrite` exits 7 (or the round's refused code) and leaves the file unchanged. `cli.render_wrong_extension` exits 2. Both fail now.
+- Acceptance test: `cli.render_refuses_existing`: a second render without `--overwrite` exits 7 (or the current exit table's refused code) and leaves the file unchanged. `cli.render_wrong_extension` exits 2. Both fail now.
 - Dedup: new
 
 ### F3-11 [minor] SoundFont approval can survive a file change (fingerprint cache keyed on size + mtime); its test is flaky
@@ -172,7 +172,7 @@ slowest import took 1.1 s.
 ### F3-15 [polish] Export folder and conflict behaviour differ between the export commands
 - Impact: `midigenesis export --dir` creates a missing folder, while `midi-export --dir` refuses with `production.no_parent` (exit 3). An existing destination is exit 3 in `midi-export` and exit 7 in `midigenesis_ws`. The bundle export floods stdout with one `midi_rewritten:` line per note (254 lines for one song).
 - Reproduction (run): `midigenesis midi-export edge/huge_delta_rest.mid --dir leg/hx` → `error: [production.no_parent] destination directory does not exist` (exit 3); a second `midi-export ... --dir leg/mx` → `production.exists` exit 3; `midigenesis export leg/dorian.mgproj --dir leg/bundle1 --no-audio` → 254 `midi_rewritten:` lines.
-- Expected: one rule (create the folder, or refuse in both) and one exit code for "exists" (7 per the round's table). The bundle prints a count with the items in export_report.json.
+- Expected: one rule (create the folder, or refuse in both) and one exit code for "exists" (7 per the current exit table). The bundle prints a count with the items in export_report.json.
 - Actual: as above.
 - Location: src/cli/main.cpp:337-348; src/export/production_midi.cpp (destination checks)
 - Fix: align on create-if-missing and exit 7 for "exists". Print `midi_rewritten: N (see export_report.json)` unless `--verbose`.
