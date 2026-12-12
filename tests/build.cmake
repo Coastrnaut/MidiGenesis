@@ -47,12 +47,6 @@ add_test(NAME build.repro_manifest
          COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_repro_manifest"
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/repro_manifest_test.cmake")
 set_tests_properties(build.repro_manifest PROPERTIES PASS_REGULAR_EXPRESSION "repro_manifest_test: OK" TIMEOUT 300)
-# MG-3456: song index tool (cmake/song_index.cmake) on planted folders
-# (specs/3456-mg-3456-offline-song-indexes/contracts/song-index.md). Never reads the results repository.
-add_test(NAME build.song_index
-         COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_song_index"
-                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/song_index_test.cmake")
-set_tests_properties(build.song_index PROPERTIES PASS_REGULAR_EXPRESSION "song_index_test: OK" TIMEOUT 120)
 # MG-1013 (Round 8 F27-C): tools/research-tools option split, core-only build (R8F27-AC01), oracle warnings (AC02),
 # incremental graph (AC03) and FP flags on the new blocks (AC06)
 # (specs/1013-mg-1013-tools-tests-research-tools-build/contracts/build-options.md). Each prints `SKIPPED:` (never a
@@ -92,3 +86,9 @@ add_test(NAME build.tier_gate
                  "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/tier_gate_test.cmake")
 set_tests_properties(build.tiers PROPERTIES PASS_REGULAR_EXPRESSION "tiers_test: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)
 set_tests_properties(build.tier_gate PROPERTIES PASS_REGULAR_EXPRESSION "tier_gate: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)
+# MG-3456: song index tool (cmake/song_index.cmake) on planted folders
+# (specs/3456-mg-3456-offline-song-indexes/contracts/song-index.md). Never reads the results repository.
+add_test(NAME build.song_index
+         COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_song_index"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/song_index_test.cmake")
+set_tests_properties(build.song_index PROPERTIES PASS_REGULAR_EXPRESSION "song_index_test: OK" TIMEOUT 120)
