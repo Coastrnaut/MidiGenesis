@@ -1,6 +1,6 @@
 # Tasks: Holdout-pruned repository search helper
 
-**Input**: Design documents from `specs/3448-mg-3448-holdout-pruned-search-helper/`
+**Input**: Design documents from `specs/3448-mg-3448-safe-search/`
 **Prerequisites**: plan.md, spec.md, research.md, contracts/search.md, quickstart.md
 **Tests**: planted cases first (constitution Principle V).
 
@@ -24,8 +24,13 @@
 ## Phase 4: Registration and evidence
 
 - [X] T005 Register `governance.repo_search_selftest` in `tests/repo_check/batches/repo-search.cmake`, add `tests/repo_check/parity/repo-search.json`, and the rows in `tests/governance/dispositions.json` and `tests/test-audit.tsv` (same form as the neighbouring mg_repo_check rows). (written, not run)
-- [ ] T006 Run quickstart.md steps 1-5 and `^(governance|docs)\.` in the slot; note the time of step 5 in `specs/3448-mg-3448-holdout-pruned-search-helper/quickstart.md`. (run deferred to the final test run)
+- [ ] T006 Run quickstart.md steps 1-5 and `^(governance|docs)\.` in the slot; note the time of step 5 in `specs/3448-mg-3448-safe-search/quickstart.md`. (run deferred to the final test run)
+
+## Phase 5: Code review fixes (replace the behaviour of T002-T004 where they differ)
+
+- [ ] T007 [US1] [US2] Rewrite the planted cases in `tools/repo_check/checks/repo_search.cpp` for spec FR-001..FR-011: untracked file, ignored and force-added key file with made-up content, the `.gitignore` comparison, holdout spellings and copies, the three exceptions, `no match` with exit 1, the `not searched:` line, `--name` with a folder, unresolvable and foreign roots, and one real temporary git repository.
+- [ ] T008 [US1] [US2] Search only git's list of tracked files with the two name rules and the root checks of plan.md design 1-6 in the same file.
 
 ## Dependencies
 
-T001 -> T002 -> T003 -> T004 -> T005 -> T006. One source file, so nothing runs in parallel. MVP: T001-T003.
+T001 -> T002 -> T003 -> T004 -> T005 -> T006. One source file, so nothing runs in parallel. MVP: T001-T003. T007 -> T008 -> T006.

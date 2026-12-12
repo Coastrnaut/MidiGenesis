@@ -7,8 +7,9 @@ Check `.claude/worktrees/build-tokens/QUIET` first; use the slot's build and tes
    all pass.
 3. `mg_repo_check search --text "mg_add_repo_check(" --under tests`: lists files under `tests/repo_check/batches`, and the
    summary names more than 0 files.
-4. `mg_repo_check search --text "no such text 3448" --under docs`: `0 matches in <n> files`, exit 0.
+4. `mg_repo_check search --text "no such text 3448" --under docs`: `no match in <n> files`, exit 1.
 
 5. Time step 4 without `--under`: under 60 s (SC-003).
 
-Never try the refusal on a real holdout path; the self-test covers it with planted trees.
+Never try the refusal on a real holdout path; the self-test covers it with planted trees. Never open or print a real key
+file either; the planted ones have made-up content.

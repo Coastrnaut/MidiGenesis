@@ -1,17 +1,17 @@
 # Implementation Plan: Holdout-pruned repository search helper
 
 **Branch**: `specs/checkers-3444-2769` (ledger MG-3448) | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
-**Input**: Feature specification from `specs/3448-mg-3448-holdout-pruned-search-helper/spec.md`
+**Input**: Feature specification from `specs/3448-mg-3448-safe-search/spec.md`
 
 ## Summary
 
-A new `mg_repo_check search` subcommand walks the folders itself and decides by each folder's name before listing it.
-It uses no git pathspec, so the empty-result trap cannot occur. Its self-test runs on planted temporary trees with a
-recorder of every listed folder and opened file.
+A new `mg_repo_check search` subcommand asks git for its list of tracked files, drops every path the two name rules
+refuse, and searches the rest. It gives git no path pattern, so the empty-result trap cannot occur. Its self-test runs on
+planted temporary trees with a recorder of every opened file.
 
 ## Technical Context
 
-**Language/Version**: C++20, standard library only (no process start, as every mg_repo_check subcommand)
+**Language/Version**: C++20, standard library; git is started through `mgledger::runGit`, as round-wording does
 **Primary Dependencies**: `tools/repo_check/repo_check.h` (registry, TempTree, Cases)
 **Storage**: none (read-only)
 **Testing**: CTest `governance.repo_search_selftest`
@@ -19,7 +19,7 @@ recorder of every listed folder and opened file.
 **Project Type**: repository tool, not installed
 **Performance Goals**: whole-repository text search under 60 s
 **Constraints**: read-only; no holdout path listed, opened or printed; plain text only
-**Scale/Scope**: one source file of about 200 lines, one test
+**Scale/Scope**: one source file of about 400 lines, half of it planted cases, one test
 
 ## Constitution Check
 
@@ -36,21 +36,21 @@ Post-design re-check: unchanged (pass).
 
 ## Design
 
-1. One pure function says whether a folder or file name is left out, given whether the walk is below top-level `out`.
-2. The walk goes from the repository root down to the start folder one name at a time: it lists the parent, finds the
-   entry with that name (ignoring letter case) and applies the rule before entering. Short Windows names and `..`
-   therefore never reach a folder: they are not entries, and the start is refused.
-3. Below the start folder it lists folder by folder, applies the rule, does not follow links, and leaves out the
-   top-level folders `build`, `out`, `.claude` and `.git` unless the start folder is inside them. `.git`, `node_modules`
-   and `__pycache__` are left out at every level, as in the tool's existing file list.
-4. Files: the first 8 KiB decide whether it is binary (a zero byte); text files are searched line by line.
-5. Listing and opening go through two small functions that the self-test can replace, to record every call and to
-   play a file that cannot be opened.
+1. Two pure functions decide by path: the holdout rule (each folder or file name without its signs, in small letters,
+   contains the word; three exact paths are the exceptions) and the key-file rule (the names of `.gitignore`).
+2. Before git is asked: the root is resolved, and the root and the start folder are checked with the holdout rule.
+3. Git then answers three questions: is the root the top folder of a checkout, is the repository's first commit in its
+   history, and which files are tracked. If any answer fails, nothing is searched.
+4. The start folder only selects paths of that list. It is never looked up on disk, so a link or a short Windows name
+   cannot lead elsewhere. A tracked path that is a link on disk, or lies behind one, is skipped.
+5. Files: the first 8 KiB decide whether it is binary (a zero byte); text files are searched line by line.
+6. The checkout test, the list and the opening of files are small functions that the self-test can replace, to record
+   every call. One planted case uses a real temporary git repository with the real functions.
 
 ## Project Structure
 
 ```text
-specs/3448-mg-3448-holdout-pruned-search-helper/  (spec, plan, research, quickstart, contracts/search.md, tasks)
+specs/3448-mg-3448-safe-search/  (spec, plan, research, quickstart, contracts/search.md, tasks)
 tools/repo_check/checks/repo_search.cpp                      # new
 tools/repo_check/checks/holdout_seal.h, holdout_sealed.cpp   # the shared holdout folder name has one definition
 tools/repo_check/utf8_arguments.manifest, CMakeLists.txt     # Windows: search text outside ASCII arrives unchanged
