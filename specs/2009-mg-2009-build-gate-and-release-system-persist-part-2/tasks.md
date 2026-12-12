@@ -32,7 +32,7 @@ None: sources are collected by pattern.
 
 ## Phase 5: Polish
 
-- [ ] T006 Compile `mg_core_tests` and the studio library with the changed files, warnings as errors (SC-003)
+- [X] T006 Compile `mg_core_tests` and the studio library with the changed files, warnings as errors (SC-003)
 - [X] T007 Scan by `git grep` that no arrange include is left in src/analysis and include/midigenesis/analysis (SC-001)
 - [ ] T008 Run `core.register_planner` and `governance.r8_module_edges` (run deferred to the final test run)
 

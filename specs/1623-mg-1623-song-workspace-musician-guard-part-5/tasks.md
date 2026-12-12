@@ -37,7 +37,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T009 Compile the touched targets, warnings as errors
+- [X] T009 Compile the touched targets, warnings as errors
 - [ ] T010 Run the checks of quickstart.md (run deferred to the final test run)
 
 ## Dependencies

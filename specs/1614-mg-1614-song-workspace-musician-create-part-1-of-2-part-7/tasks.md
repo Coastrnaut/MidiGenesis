@@ -26,7 +26,7 @@
 
 ## Phase 4: Polish
 
-- [ ] T006 Compile the touched targets, warnings as errors
+- [X] T006 Compile the touched targets, warnings as errors
 - [ ] T007 Run the new test (run deferred to the final test run)
 
 ## Dependencies

@@ -34,7 +34,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T008 Compile the touched targets, warnings as errors
+- [X] T008 Compile the touched targets, warnings as errors
 - [ ] T009 Run the new and extended tests (run deferred to the final test run)
 
 ## Dependencies
