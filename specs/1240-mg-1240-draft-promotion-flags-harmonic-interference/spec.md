@@ -12,6 +12,16 @@ Ledger acceptance (verbatim):
 - AC-1: Draft writes bass against chords C-F; main changes those bars to Am-Dm; promote reports harmonic interference on those bars. [pass: planted draft and main / fail: promotion that merges because items are disjoint]
 - AC-2: Draft bass on bars whose chords did not change on main promotes with no finding. [pass: planted / fail: flag every promotion]
 
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: Should a promotion with harmonic interference be refused until the person approves it, or only reported? → A: Reported only (advisory, FR-006): existing promote flows keep working; the finding is listed on the staged promotion for review.
+- Q: Is interference flagged only for bass, or for every pitched part? → A: Every pitched, non-percussion part the draft wrote against changed chords (bass is the AC example). FR-003, FR-004.
+- Q: How are chords compared per bar? → A: By the ordered list of chord symbols whose span intersects the bar's ticks on the song's meter map; any difference is a change. FR-002, Assumptions.
+- Q: Which version gives "the chords the draft was written against"? → A: The common ancestor (merge base) of draft and main; the draft's own chords must equal it in that bar. FR-002.
+- Q: How is the planted failure expressed? → A: A staging option that skips the interference check (default off = check runs); the test stages AC-1 with the check skipped and asserts 0 findings. US1 scenario 2.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The person sees that a draft part was written against old chords (Priority: P1)
