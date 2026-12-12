@@ -52,3 +52,13 @@ if(MIDIGENESIS_BUILD_QT)
         endif()
     endforeach()
 endif()
+
+# MG-1417: undeclared cross-track links in the album check (shared six-note figures not declared in the bible, declared
+# figures counted apart, repeated notes skipped, not-applicable album, planted declared-only failure, exact counts past
+# the 8 listed figures, refusals, deterministic bytes, MG-695 results unchanged). Written and compiled; run in the
+# owner's final test run (2026-12-12 direction).
+mg_test_program(mg_core_tests album_links_check "${PROJECT_SOURCE_DIR}/tests/album/checks/album_links_check.cpp")
+target_link_libraries(album_links_check PRIVATE mg_core)
+mg_apply_flags(album_links_check)
+add_test(NAME core.album_links_undeclared COMMAND mg_core_tests album_links_check)
+set_tests_properties(core.album_links_undeclared PROPERTIES PASS_REGULAR_EXPRESSION "album_links_check: OK" TIMEOUT 300)

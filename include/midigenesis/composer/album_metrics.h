@@ -212,4 +212,30 @@ Result<DuplicationScreen> duplicationScreen(const Album& a, const std::vector<co
                                            std::optional<double> threshold = std::nullopt);
 Json duplicationScreenToJson(const DuplicationScreen& d);
 
+// MG-1417 album links (contract: specs/1417-mg-1417-album-musician-guard/contracts/album-links.md). A figure is six
+// consecutive notes of one searchLines() line, compared by its five intervals; runs of six repeated pitches are skipped.
+// Declared: a form of a searchable bible motif contains the figure's intervals contiguously, or the figure contains
+// the whole form. A link is a figure found in two or more produced songs. A descriptor: nothing here changes the album
+// check outcome, the MG-695 results or the autonomous album items.
+inline constexpr std::size_t kLinkFigureNotes = 6;
+inline constexpr std::size_t kMaxLinkFigures = 8;  // undeclared figures listed; the counts cover all of them
+struct LinkFigure {
+    std::vector<int> intervals;       // kLinkFigureNotes - 1 semitone intervals
+    std::vector<std::string> tracks;  // album track ids, album order, each once
+};
+struct AlbumLinks {
+    std::string status;  // measured | not_applicable (fewer than 2 songs with a song version)
+    std::string reason;  // empty when measured
+    std::size_t figureNotes = kLinkFigureNotes;
+    std::size_t declared = 0;    // searchable declared motifs found in 2 or more songs
+    std::size_t undeclared = 0;  // distinct undeclared figures found in 2 or more songs
+    std::vector<std::pair<std::string, std::string>> pairs;  // songs sharing an undeclared figure: earlier first, album order
+    std::vector<LinkFigure> figures;                         // first kMaxLinkFigures: most songs first, then intervals
+    std::vector<std::string> notMeasured;                    // tracks without a song version
+};
+// `scores` parallel to a.tracks (nullptr = no song version). Errors: ws.album.metrics (sizes), ws.album.bible (a motif
+// that does not resolve).
+Result<AlbumLinks> albumLinks(const Album& a, const std::vector<const Composition*>& scores);
+Json albumLinksToJson(const AlbumLinks& l);
+
 }  // namespace mg::album
