@@ -15,6 +15,22 @@ lead brief with calibrated:pop_rock pitch.range_semitones prints the same warnin
 named roles]. AC-4: a whole-song target prints scope=whole_piece and no warning [whole-song brief; fail: warning on every
 run]. Nearest passed: MG-273 (calibrated bands), MG-661, MG-627.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Should the lab or the MCP evaluation tools carry the whole-song case (AC-4)? → A: The lab's shared scope rule,
+  exposed in the lab header with a "material" argument (whole song or one role); the lab passes the candidate role, and
+  the AC-4 test passes whole song. MCP tools are untouched in this feature (pinned tool catalog, another slot in
+  flight); reversible agent decision, reported in the hand-back.
+- Q: Where in the Markdown do the scope and warnings appear? → A: In the Targets table as a new `Scope` column
+  (`scope=whole_piece` / `scope=as_stated`) and, below the table, one `Warning:` line per warned target; JSON gets
+  `scope` per target and a `scopeWarnings` list (empty list when none).
+- Q: Does a calibrated target in any role warn, including roles not named in the ACs (arpeggio, pad)? → A: Yes; every
+  single-role material warns (FR-004); the planted "bass only" defect must fail on drums and lead.
+
 ## User Scenarios & Testing *(mandatory)*
 
 MG-273's calibrated style bands are measured on whole pieces (all tracks together). The lab measures one track of one
