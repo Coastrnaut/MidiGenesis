@@ -21,3 +21,9 @@ No CRITICAL, HIGH or MEDIUM findings. No constitution conflict (doc-only; no Qt-
 
 Metrics: 10 requirements, 11 tasks, coverage 100% (one partial), ambiguities 0, duplications 0, critical 0.
 Next action: proceed to implement.
+
+## Converge pass (2026-12-12)
+
+Converged: FR-001..FR-010 and SC-001..SC-005 checked against the two branches. Forbidden-path diff (CLAUDE.md,
+history-words, src, tests, tools, scripts, cmake, owner folder, ledger.json, .specify) is empty on research/clean-c;
+research/clean-research-c1 differs from origin/main only in the 15 wave 4 docs (96/96 lines). No task appended.

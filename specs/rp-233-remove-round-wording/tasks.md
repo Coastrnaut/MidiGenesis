@@ -32,7 +32,7 @@
 ## Phase 6: Polish
 
 - [X] T010 Write specs/rp-233-remove-round-wording/status.md (proposed status per item: RP-195, RP-233, RP-234, RP-235, RP-236, RP-237, RP-303)
-- [ ] T011 Create worktree .claude/worktrees/clc1 on new local branch research/clean-research-c1 from origin/main, apply the same doc edits, commit, and record before/after totals for both branches in specs/rp-233-remove-round-wording/wave-4.md
+- [X] T011 Create worktree .claude/worktrees/clc1 on new local branch research/clean-research-c1 from origin/main, apply the same doc edits, commit, and record before/after totals for both branches in specs/rp-233-remove-round-wording/wave-4.md
 
 ## Dependencies
 
