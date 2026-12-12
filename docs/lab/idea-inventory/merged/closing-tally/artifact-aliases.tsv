@@ -1,0 +1,1450 @@
+raw_artifact	old_family	product_artifact	asks	reason
+.gitattributes	release package	build, gate and release	3	family "release package"
+0001-workspace.md	revision history	song workspace	1	family "revision history"
+a/b-player	a/b compare screen	A/B player	17	family "a/b compare screen"
+a2-attempt-folder	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+accept-check	accept check	studio window	2	no keyword; small family defaults to the studio window
+accessibility-report	accessibility tree	studio window	1	family "accessibility tree"
+accessibility-test-record	accessibility tree	studio window	1	family "accessibility tree"
+accessibility-tree	accessibility tree	studio window	7	family "accessibility tree"
+action-search	action search	studio window	1	no keyword; small family defaults to the studio window
+adaptation-report	adaptation report	studio window	1	no keyword; small family defaults to the studio window
+adjust-track-transaction	revision history	song workspace	1	family "revision history"
+adr-files-0001-0007-0008	user documentation	user documentation	1	family "user documentation"
+adr-index	user documentation	user documentation	1	family "user documentation"
+adr-r3-0001.status	role task schedule	role orchestration	1	family "role task schedule"
+agent-output-and-trace	role task schedule	role orchestration	1	family "role task schedule"
+agreement-metric-output	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+ai-activity-screen	note provenance	studio window	1	raw artifact names a different product artifact than family "note provenance": GUI
+ai-composer.md	user documentation	user documentation	1	family "user documentation"
+ai-song-budget-settings	spend ledger	spend ledger	1	family "spend ledger"
+ai-song-role-roster	role task schedule	role orchestration	1	family "role task schedule"
+aisong.tempo	adherence report	brief adherence report	1	family "adherence report"
+album-bible-guards	album screen	album	1	family "album screen"
+album-check-report	album screen	album	1	family "album screen"
+album-comparison-report	album screen	album	1	family "album screen"
+album-duplicate-report	originality_screen.json	originality screen	1	family "originality_screen.json"
+album-motif-screen	album screen	album	1	family "album screen"
+album-order-log	album screen	album	1	family "album screen"
+album-order-plan	album screen	album	2	family "album screen"
+album-order-report	album screen	album	6	family "album screen"
+album-plan-docs	album screen	album	1	family "album screen"
+album-record	album screen	album	1	family "album screen"
+album-report	album screen	album	1	family "album screen"
+album-screen	album screen	album	6	family "album screen"
+album-view-screen	album screen	album	1	family "album screen"
+alt_bass_1.mid	export screen	generation engines	1	raw artifact names a different product artifact than family "export screen": generation
+alternatives-screen	candidate chooser	studio window	1	raw artifact names a different product artifact than family "candidate chooser": GUI
+analysis-diagnostics	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+analysis-error-output	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+analysis-metrics	metric details	evaluation: metric catalog and calibration	2	family "metric details"
+analysis-profile	metric details	performance bench	1	raw artifact names a different product artifact than family "metric details": timing measurement
+analysis-record	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+analysis-report	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+analysis-screen	metric details	studio window	3	raw artifact names a different product artifact than family "metric details": GUI
+analysis-step-timeout	metric details	evaluation: metric catalog and calibration	2	family "metric details"
+analyzer-report	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+anti-gaming-report	originality_screen.json	originality screen	1	family "originality_screen.json"
+apply-preview	scope preview	proposal review	1	family "scope preview"
+approval-record	proposal screen	proposal review	2	family "proposal screen"
+approval-time-lint	proposal screen	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "proposal screen": MGL
+approvals-inbox	proposal screen	candidate chooser	4	raw artifact names a different product artifact than family "proposal screen": candidates
+approvals-screen	proposal screen	studio window	1	raw artifact names a different product artifact than family "proposal screen": GUI
+architecture-rule-checker	release package	build, gate and release	1	family "release package"
+archive-open-report	portable archive	song workspace	3	family "portable archive"
+archive-selection-log	portable archive	candidate chooser	1	raw artifact names a different product artifact than family "portable archive": candidates
+archive-transfer-test	portable archive	song workspace	1	family "portable archive"
+arm-diffs-file	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+arm-registration-check	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+arrangement-template	metric details	evaluation: form and tension	1	raw artifact names a different product artifact than family "metric details": form
+articulation-map-preview	render output	audio render and preview	1	family "render output"
+articulation-metric	metric details	evaluation: metric catalog and calibration	3	family "metric details"
+artifact-manifest	experiment record	experiment runner (mg_evidence)	3	family "experiment record"
+artifact-manifest.json	experiment record	build, gate and release	1	raw artifact names a different product artifact than family "experiment record": build and release
+attempt-answer	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+attempt-error-log	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+attempt-folders	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+attempt-record	experiment record	experiment runner (mg_evidence)	5	family "experiment record"
+attempt.failure-class	experiment record	experiment runner (mg_evidence)	4	family "experiment record"
+audio-cache	render output	audio render and preview	1	family "render output"
+audio-capture	render output	audio render and preview	1	family "render output"
+audio-check-record	render output	audio render and preview	1	family "render output"
+audio-check-screen	render output	audio render and preview	1	family "render output"
+audio-descriptor-output	render output	audio render and preview	1	family "render output"
+audio-feature-report	render output	audio render and preview	2	family "render output"
+audio-level-report	render output	audio render and preview	6	family "render output"
+audio-output-settings	render output	audio render and preview	2	family "render output"
+audio-playback	render output	audio render and preview	1	family "render output"
+audio-preview-screen	proposal screen	audio render and preview	1	raw artifact names a different product artifact than family "proposal screen": audio path
+audio-settings-screen	render output	audio render and preview	1	family "render output"
+audit-gap-report	experiment report	experiment runner (mg_evidence)	1	family "experiment report"
+audit.jsonl	provider call record	provider request (send preview, payload, egress)	4	family "provider call record"
+audition-pool	experiment report	A/B player	1	raw artifact names a different product artifact than family "experiment report": listening compare
+authorship-ledger	note provenance	song workspace	1	family "note provenance"
+authorship-ledger-origin-record	note provenance	ledger tool (mg_ledger)	1	raw artifact names a different product artifact than family "note provenance": ledger
+authorship-screen	note provenance	studio window	1	raw artifact names a different product artifact than family "note provenance": GUI
+auto-log	role task schedule	role orchestration	1	family "role task schedule"
+auto-run-screen	role task schedule	role orchestration	1	family "role task schedule"
+autonomous-loop-decision-log	role task schedule	role orchestration	1	family "role task schedule"
+autonomous-loop-screen	role task schedule	role orchestration	1	family "role task schedule"
+autonomous-run-plan	role task schedule	role orchestration	1	family "role task schedule"
+autonomy-decision-log	role task schedule	role orchestration	1	family "role task schedule"
+backup-list	portable archive	song workspace	2	family "portable archive"
+backup-set	portable archive	song workspace	1	family "portable archive"
+band-file	generator output	evaluation: metric catalog and calibration	1	raw artifact names a different product artifact than family "generator output": metric machinery
+bar-loop-guard	generator output	generation engines	1	family "generator output"
+bar-relation-graph	form analysis	evaluation: form and tension	2	family "form analysis"
+bass-track	generator output	generation engines	3	family "generator output"
+batch-report	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+batch-report#2	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+batch-screen-reference-list	studio screen	studio window	1	family "studio screen"
+batch-summary	experiment record	experiment runner (mg_evidence)	2	family "experiment record"
+bench-arm-order	performance report	performance bench	2	family "performance report"
+bench-done-list	performance report	performance bench	1	family "performance report"
+bench-report	performance report	performance bench	3	family "performance report"
+bench-resume-options	session checkpoint	experiment runner (mg_evidence)	1	bench cell rerun belongs with experiment recovery (Codex sample)
+bench-run-record	performance report	performance bench	1	family "performance report"
+bench-seed-registry	control response report	performance bench	1	raw artifact names a different product artifact than family "control response report": timing measurement
+benchmark-harness-config	performance report	performance bench	1	family "performance report"
+benchmark-harness-settings	performance report	performance bench	1	family "performance report"
+benchmark-report	performance report	performance bench	2	family "performance report"
+best-of-n-plan-selection	candidate chooser	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "candidate chooser": MGL
+blind-compare-screen	a/b compare screen	A/B player	1	family "a/b compare screen"
+blob-store	portable archive	song workspace	1	family "portable archive"
+block-end-check-report	track locks	song workspace	1	family "track locks"
+boundary-report	seam table output	album	1	family "seam table output"
+branch-backup	portable archive	song workspace	1	family "portable archive"
+branch-head	revision history	song workspace	4	family "revision history"
+brief-dialog	adherence report	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "adherence report": MGL
+brief-fidelity-report	adherence report	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "adherence report": MGL
+brief-form-check-report	form analysis	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "form analysis": MGL
+brief-generator	adherence report	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "adherence report": MGL
+brief-inclusion-log	adherence report	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "adherence report": MGL
+brief-interpretation-screen	adherence report	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "adherence report": MGL
+brief-parse-result	adherence report	MGL plan and diagnostics	2	raw artifact names a different product artifact than family "adherence report": MGL
+brief-readings-screen	adherence report	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "adherence report": MGL
+brief-review	adherence report	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "adherence report": MGL
+brief-tempo-reading	adherence report	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "adherence report": MGL
+brief-to-plan-fidelity-report	adherence report	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "adherence report": MGL
+budget-ledger-screen	spend ledger	spend ledger	1	family "spend ledger"
+budget-report	spend ledger	spend ledger	1	family "spend ledger"
+budget-reservation	spend ledger	spend ledger	1	family "spend ledger"
+budget-screen	spend ledger	spend ledger	1	family "spend ledger"
+build-guard	release package	build, gate and release	1	family "release package"
+cadence-and-key-checkers	harmony analysis report	evaluation: harmony	1	family "harmony analysis report"
+cadence-check-result	harmony analysis report	evaluation: harmony	1	family "harmony analysis report"
+cadence-report	harmony analysis report	evaluation: harmony	7	family "harmony analysis report"
+cadence-strength-and-final-resolution	harmony analysis report	evaluation: harmony	1	family "harmony analysis report"
+calibrated-metric-bands	metric catalog	evaluation: metric catalog and calibration	4	family "metric catalog"
+calibration-bands	metric catalog	evaluation: metric catalog and calibration	2	family "metric catalog"
+campaign-report	experiment record	experiment runner (mg_evidence)	2	family "experiment record"
+campaign-report#2	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+campaign-report#3	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+candidate	candidate chooser	candidate chooser	5	family "candidate chooser"
+candidate-archive	portable archive	candidate chooser	1	raw artifact names a different product artifact than family "portable archive": candidates
+candidate-chooser	candidate chooser	candidate chooser	19	family "candidate chooser"
+candidate-chooser#2	candidate chooser	candidate chooser	1	family "candidate chooser"
+candidate-inbox	candidate chooser	candidate chooser	7	family "candidate chooser"
+candidate-list	candidate chooser	candidate chooser	2	family "candidate chooser"
+candidate-preview	candidate chooser	candidate chooser	1	family "candidate chooser"
+candidate-ranking	candidate chooser	lab tool (studio lab)	3	raw artifact names a different product artifact than family "candidate chooser": lab ranking and checks
+candidate-ranking-screen	candidate chooser	lab tool (studio lab)	1	raw artifact names a different product artifact than family "candidate chooser": lab ranking and checks
+candidate-record-store	candidate chooser	candidate chooser	1	family "candidate chooser"
+candidate-status	candidate chooser	candidate chooser	1	family "candidate chooser"
+canonical-json-output	lab check report	lab tool (studio lab)	1	family "lab check report"
+canonical-json-writer	lab check report	lab tool (studio lab)	1	family "lab check report"
+capability-audit-table	user documentation	user documentation	1	family "user documentation"
+capture-report	experiment record	experiment runner (mg_evidence)	2	family "experiment record"
+catalog-check	experiment record	evaluation: metric catalog and calibration	1	raw artifact names a different product artifact than family "experiment record": metric machinery
+catalog-fixture	lab check report	lab tool (studio lab)	1	family "lab check report"
+cell-workspace	revision history	experiment runner (mg_evidence)	1	raw artifact names a different product artifact than family "revision history": experiment runs and records
+cell.attempt	experiment record	experiment runner (mg_evidence)	2	family "experiment record"
+cells.jsonl	experiment record	experiment runner (mg_evidence)	5	family "experiment record"
+cells.jsonl-reader-result	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+cells.jsonl.accepted	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+cells.jsonl.context-hash	experiment record	evidence checks (mg_evidence)	1	raw artifact names a different product artifact than family "experiment record": file integrity and coverage checks are not the runner records (Codex sample)
+cells.jsonl.outcome-class	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+cells.jsonl.process-status	role task schedule	role orchestration	1	family "role task schedule"
+cells.jsonl.provenance	note provenance	experiment runner (mg_evidence)	1	raw artifact names a different product artifact than family "note provenance": experiment runs and records
+cells.jsonl.synthetic	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+census-hashes	lab check report	lab tool (studio lab)	1	family "lab check report"
+certificate-b-no-peek-check	lab check report	lab tool (studio lab)	1	family "lab check report"
+change.commit-operation	revision history	song workspace	1	family "revision history"
+changelog.md;-security.md;-codeowners	user documentation	user documentation	1	family "user documentation"
+check-screen	studio screen	studio window	1	family "studio screen"
+checker-validation-report	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+chord-fit-check	harmony analysis report	evaluation: harmony	1	family "harmony analysis report"
+chord-fit-details	harmony analysis report	evaluation: harmony	6	family "harmony analysis report"
+chord-fit-metric	harmony analysis report	evaluation: harmony	1	family "harmony analysis report"
+chord-part-notes	harmony analysis report	evaluation: harmony	1	family "harmony analysis report"
+chord-relative-metrics	harmony analysis report	evaluation: harmony	1	family "harmony analysis report"
+chord-tone-ratio-metric	harmony analysis report	evaluation: harmony	2	family "harmony analysis report"
+chord-track	harmony analysis report	evaluation: harmony	1	family "harmony analysis report"
+ci-census-job	lab check report	lab tool (studio lab)	1	family "lab check report"
+ci-hash-check	release package	build, gate and release	1	family "release package"
+ci-output	release package	build, gate and release	1	family "release package"
+ci-verdict	release package	build, gate and release	1	family "release package"
+citation-check	research record	research records	1	family "research record"
+citation-matcher-verdicts	research record	research records	1	family "research record"
+citation-recheck	research record	research records	1	family "research record"
+citation-record	research record	research records	1	family "research record"
+clash-report	harmony analysis report	evaluation: harmony	1	family "harmony analysis report"
+classic-v1-album-arc-template	album screen	album	1	family "album screen"
+claude.md	user documentation	user documentation	1	family "user documentation"
+clean-install-record	release package	build, gate and release	1	family "release package"
+clean-tree-check	release package	build, gate and release	1	family "release package"
+cleanup-report	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+cli-adherence-output	adherence report	brief adherence report	34	family "adherence report"
+cli-aisong-dry-run-output	adherence report	brief adherence report	2	family "adherence report"
+cli-aisong-output	adherence report	brief adherence report	2	family "adherence report"
+cli-album-bible-output	album screen	album	1	family "album screen"
+cli-album-check-output	album screen	album	1	family "album screen"
+cli-album-links-output	album screen	album	2	family "album screen"
+cli-album-links-output#2	album screen	album	1	family "album screen"
+cli-album-output	album screen	album	10	family "album screen"
+cli-analyze-output	cli command output	studio song CLI	5	family "cli command output"
+cli-analyze-seeds-output	control response report	generation engines	1	family "control response report"
+cli-and-mcp-command-registry	mcp tool reply	MCP and role tools	1	family "mcp tool reply"
+cli-auto-log-output	role task schedule	role orchestration	1	family "role task schedule"
+cli-auto-output	cli command output	auto refine loop	1	raw artifact names a different product artifact than family "cli command output": autonomous loop
+cli-backup-output	portable archive	studio song CLI	1	raw artifact names a different product artifact than family "portable archive": CLI
+cli-bench-output	performance report	experiment runner (mg_evidence)	1	bench cell rerun belongs with experiment recovery (Codex sample)
+cli-branch-output	revision history	song workspace	1	family "revision history"
+cli-budget-show-output	spend ledger	spend ledger	1	family "spend ledger"
+cli-campaign-output	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+cli-candidate-accept-output	candidate chooser	candidate chooser	1	family "candidate chooser"
+cli-candidate-output	candidate chooser	candidate chooser	1	family "candidate chooser"
+cli-compare-output	experiment report	studio song CLI	1	raw artifact names a different product artifact than family "experiment report": CLI
+cli-compile-output	mgl diagnostics	studio song CLI	1	raw artifact names a different product artifact than family "mgl diagnostics": CLI
+cli-connect-output	connect claude screen	provider keys and connection	2	family "connect claude screen"
+cli-critique-output	critique findings	critique report	1	family "critique findings"
+cli-diagnose-output	cli command output	critique report	11	raw artifact names a different product artifact than family "cli command output": critique
+cli-dry-run-output	experiment record	studio song CLI	1	raw artifact names a different product artifact than family "experiment record": CLI
+cli-edit-output	cli command output	studio song CLI	1	family "cli command output"
+cli-engines-search-output	generator output	generation engines	2	family "generator output"
+cli-equiv-compare-output	replay report	studio song CLI	2	raw artifact names a different product artifact than family "replay report": CLI
+cli-evaluate-output	metric details	studio song CLI	51	raw artifact names a different product artifact than family "metric details": CLI
+cli-evaluate.diagnose-output	metric details	critique report	1	raw artifact names a different product artifact than family "metric details": critique
+cli-evidence-output	experiment record	studio song CLI	1	raw artifact names a different product artifact than family "experiment record": CLI
+cli-evidence-selfcheck-output	experiment record	studio song CLI	1	raw artifact names a different product artifact than family "experiment record": CLI
+cli-export-bundle-output	export screen	exported MIDI or package	1	family "export screen"
+cli-export-output	export screen	exported MIDI or package	5	family "export screen"
+cli-form-score-output	form analysis	evaluation: form and tension	1	family "form analysis"
+cli-form-score-output#2	form analysis	evaluation: form and tension	1	family "form analysis"
+cli-generate-output	generator output	studio song CLI	2	raw artifact names a different product artifact than family "generator output": CLI
+cli-generator-output	generator output	generation engines	11	family "generator output"
+cli-help-output	user documentation	user documentation	2	family "user documentation"
+cli-import-output	import preview	song import	3	family "import preview"
+cli-lab-attributes-output	lab rank output	lab tool (studio lab)	2	family "lab rank output"
+cli-lab-check-set-output	lab rank output	lab tool (studio lab)	1	family "lab rank output"
+cli-lab-output	lab rank output	lab tool (studio lab)	1	family "lab rank output"
+cli-lab-rank-output	lab rank output	lab tool (studio lab)	22	family "lab rank output"
+cli-lab-seam-table-output	seam table output	album	5	family "seam table output"
+cli-mcp-output	mcp tool reply	MCP and role tools	2	family "mcp tool reply"
+cli-mcp-version-output	mcp tool reply	MCP and role tools	1	family "mcp tool reply"
+cli-mg-evidence-analyze-output	experiment record	evidence checks (mg_evidence)	1	raw artifact names a different product artifact than family "experiment record": file integrity and coverage checks are not the runner records (Codex sample)
+cli-mg-evidence-entry-analyze-output	experiment record	evidence checks (mg_evidence)	1	raw artifact names a different product artifact than family "experiment record": file integrity and coverage checks are not the runner records (Codex sample)
+cli-mg-evidence-keep-songs-output	experiment record	evidence checks (mg_evidence)	1	raw artifact names a different product artifact than family "experiment record": file integrity and coverage checks are not the runner records (Codex sample)
+cli-mg-evidence-keep-songs-output#2	experiment record	evidence checks (mg_evidence)	1	raw artifact names a different product artifact than family "experiment record": file integrity and coverage checks are not the runner records (Codex sample)
+cli-mg-evidence-paired-binary-output	experiment record	evidence checks (mg_evidence)	1	raw artifact names a different product artifact than family "experiment record": file integrity and coverage checks are not the runner records (Codex sample)
+cli-mg-evidence-run-all-output	experiment record	evidence checks (mg_evidence)	1	raw artifact names a different product artifact than family "experiment record": file integrity and coverage checks are not the runner records (Codex sample)
+cli-mg-evidence-version-output	experiment record	evidence checks (mg_evidence)	1	raw artifact names a different product artifact than family "experiment record": file integrity and coverage checks are not the runner records (Codex sample)
+cli-mg-ledger-after-update-output	mg_ledger output	ledger tool (mg_ledger)	1	family "mg_ledger output"
+cli-mg-ledger-lint-output	mgl diagnostics	ledger tool (mg_ledger)	1	raw artifact names a different product artifact than family "mgl diagnostics": ledger
+cli-mg-ledger-premerge-output	merge report	ledger tool (mg_ledger)	1	raw artifact names a different product artifact than family "merge report": ledger
+cli-mgl-decompile-output	mgl diagnostics	MGL plan and diagnostics	3	family "mgl diagnostics"
+cli-mgl-diff-output	mgl diagnostics	MGL diff	1	raw artifact names a different product artifact than family "mgl diagnostics": diff is its own artifact (Codex sample)
+cli-mgl-format-output	form analysis	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "form analysis": MGL
+cli-mgl-lint-output	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+cli-mgl-output	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+cli-mgl-validate-output	mgl diagnostics	MGL plan and diagnostics	21	family "mgl diagnostics"
+cli-midi-export-output	export screen	exported MIDI or package	3	family "export screen"
+cli-midigenesis-output	cli command output	studio song CLI	3	family "cli command output"
+cli-midigenesis-ws-output	cli command output	studio song CLI	1	family "cli command output"
+cli-op-output	cli command output	studio song CLI	1	family "cli command output"
+cli-option-parsing	cli command output	studio song CLI	1	family "cli command output"
+cli-output	cli command output	studio song CLI	1	family "cli command output"
+cli-plan-set-output	cli command output	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "cli command output": MGL
+cli-promote-output	cli command output	studio song CLI	1	family "cli command output"
+cli-provenance-output	note provenance	song workspace	1	family "note provenance"
+cli-render-output	render output	audio render and preview	3	family "render output"
+cli-replay-output	replay report	experiment runner (mg_evidence)	1	family "replay report"
+cli-run-status-output	role task schedule	role orchestration	1	family "role task schedule"
+cli-score-search-output	cli command output	studio song CLI	1	family "cli command output"
+cli-screen-output	studio screen	studio song CLI	3	raw artifact names a different product artifact than family "studio screen": CLI
+cli-secret-sweep-output	egress check	provider keys and connection	1	raw artifact names a different product artifact than family "egress check": credential handling
+cli-smf-diff-output	export screen	exported MIDI or package	2	family "export screen"
+cli-smf-diff-output#2	export screen	exported MIDI or package	1	family "export screen"
+cli-song-create-output	cli command output	studio song CLI	9	family "cli command output"
+cli-studio-album-links-output	album screen	album	1	family "album screen"
+cli-studio-analyze-output	studio screen	studio song CLI	2	raw artifact names a different product artifact than family "studio screen": CLI
+cli-studio-error-output	studio screen	studio song CLI	1	raw artifact names a different product artifact than family "studio screen": CLI
+cli-studio-export-output	export screen	exported MIDI or package	1	family "export screen"
+cli-studio-keys-output	harmony analysis report	provider keys and connection	1	raw artifact names a different product artifact than family "harmony analysis report": credential handling
+cli-studio-output	studio screen	studio song CLI	1	raw artifact names a different product artifact than family "studio screen": CLI
+cli-studio-output#2	studio screen	studio song CLI	1	raw artifact names a different product artifact than family "studio screen": CLI
+cli-studio-script-output	studio screen	studio song CLI	1	raw artifact names a different product artifact than family "studio screen": CLI
+cli-studio-stats-paired-output	lab check report	lab tool (studio lab)	1	family "lab check report"
+cli-studio-stats-tost-paired-output	lab check report	lab tool (studio lab)	1	family "lab check report"
+cli-studio-validity-metamorphic-output	lab check report	lab tool (studio lab)	1	family "lab check report"
+cli-theory-check-output	harmony analysis report	studio song CLI	1	raw artifact names a different product artifact than family "harmony analysis report": CLI
+cli-undo-output	cli command output	song workspace	1	raw artifact names a different product artifact than family "cli command output": revisions and persistence
+cli-validate-output	mgl diagnostics	MGL plan and diagnostics	3	family "mgl diagnostics"
+cli-verify-output	cli command output	studio song CLI	1	family "cli command output"
+cli-ws-backup-output	portable archive	studio song CLI	1	raw artifact names a different product artifact than family "portable archive": CLI
+cli-ws-command-output	cli command output	studio song CLI	1	family "cli command output"
+cli-ws-compose-output	cli command output	studio song CLI	3	family "cli command output"
+cli-ws-export-output	export screen	exported MIDI or package	1	family "export screen"
+cli-ws-import-output	import preview	song import	8	family "import preview"
+cli-ws-info-output	cli command output	studio song CLI	2	family "cli command output"
+cli-ws-output	cli command output	studio song CLI	5	family "cli command output"
+cli-ws-validate-output	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+cmakepresets.json	control response report	build, gate and release	1	raw artifact names a different product artifact than family "control response report": build and release
+code-names-and-diagnostics	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+command-palette	accessibility tree	studio song CLI	4	raw artifact names a different product artifact than family "accessibility tree": CLI
+command-palette-screen	accessibility tree	studio song CLI	2	raw artifact names a different product artifact than family "accessibility tree": CLI
+commit-report	revision history	song workspace	1	family "revision history"
+commit-result	revision history	song workspace	3	family "revision history"
+comp-screen	studio screen	studio window	1	family "studio screen"
+compare-screen	a/b compare screen	A/B player	3	family "a/b compare screen"
+compare-screen#2	a/b compare screen	A/B player	1	family "a/b compare screen"
+comparison-report	experiment report	experiment runner (mg_evidence)	15	family "experiment report"
+comparison-screen	a/b compare screen	A/B player	1	family "a/b compare screen"
+comparison-table	experiment report	experiment runner (mg_evidence)	1	family "experiment report"
+comparison.verdict	experiment report	experiment runner (mg_evidence)	2	family "experiment report"
+compiled-score	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+compiled-song-notes	mgl diagnostics	piano roll	4	raw artifact names a different product artifact than family "mgl diagnostics": note editing
+completeness-check	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+composer-screen	start screen	studio window	2	family "start screen"
+composition-wizard-screen	start screen	studio window	2	family "start screen"
+conflict-report	merge report	song workspace	1	family "merge report"
+conflict-screen	merge report	studio window	2	raw artifact names a different product artifact than family "merge report": GUI
+connect-claude-screen	connect claude screen	provider keys and connection	5	family "connect claude screen"
+connection-diagnostics	connect claude screen	provider keys and connection	1	family "connect claude screen"
+connection-setup-screen	connect claude screen	provider keys and connection	1	family "connect claude screen"
+connection-status	connect claude screen	provider keys and connection	1	family "connect claude screen"
+consent-dialog	consent dialog	consent store and dialog	5	family "consent dialog"
+consent-notice	consent dialog	consent store and dialog	1	family "consent dialog"
+consent-preview	send preview	consent store and dialog	1	raw artifact names a different product artifact than family "send preview": consent record or prompt
+consent-prompt-screen	consent dialog	consent store and dialog	1	family "consent dialog"
+consent-record	consent dialog	consent store and dialog	2	family "consent dialog"
+consent-screen	consent dialog	consent store and dialog	1	family "consent dialog"
+consent.rights	note provenance	consent store and dialog	1	raw artifact names a different product artifact than family "note provenance": consent record or prompt
+constraint-report	generator output	generation engines	2	family "generator output"
+continuation-candidates	candidate chooser	candidate chooser	1	family "candidate chooser"
+continuity-oracle-report	lab check report	lab tool (studio lab)	2	family "lab check report"
+contour-metric	metric details	evaluation: melody and motif	2	raw artifact names a different product artifact than family "metric details": melody
+contract-test-result	lab check report	lab tool (studio lab)	1	family "lab check report"
+contributing.md	user documentation	user documentation	2	family "user documentation"
+contributing.md;-readme.md	user documentation	user documentation	1	family "user documentation"
+control-descriptions	control response report	generation engines	1	family "control response report"
+control-response-report	control response report	generation engines	6	family "control response report"
+control-slider	control response report	generation engines	1	family "control response report"
+controller-map	piano roll screen	piano roll	1	family "piano roll screen"
+coordinator-role-dispatch-list	role task schedule	role orchestration	1	family "role task schedule"
+corpus-entry-results	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+corpus-loader	experiment record	experiment runner (mg_evidence)	2	family "experiment record"
+corpus-manifest	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+corpus-source-list	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+cost-record	spend ledger	spend ledger	3	family "spend ledger"
+cost-report	spend ledger	spend ledger	3	family "spend ledger"
+cost-report#2	spend ledger	spend ledger	1	family "spend ledger"
+counterpoint-analysis	harmony analysis report	evaluation: harmony	1	family "harmony analysis report"
+counterpoint-review	harmony analysis report	evaluation: harmony	1	family "harmony analysis report"
+crash-recovery-tests	session checkpoint	song workspace	1	family "session checkpoint"
+create-screen	start screen	studio window	2	family "start screen"
+credential-status	connect claude screen	provider keys and connection	2	family "connect claude screen"
+critic-configuration	critique findings	critique report	1	family "critique findings"
+critic-findings	critique findings	critique report	4	family "critique findings"
+critic-schema	critique findings	critique report	1	family "critique findings"
+critique-findings	critique findings	critique report	10	family "critique findings"
+critique-fitness-function	critique findings	critique report	1	family "critique findings"
+critique-loop-settings	critique findings	critique report	1	family "critique findings"
+critique-report	critique findings	critique report	1	family "critique findings"
+critique-revision-acceptance	revision history	critique report	1	raw artifact names a different product artifact than family "revision history": critique
+critique-revision-decision	revision history	critique report	1	raw artifact names a different product artifact than family "revision history": critique
+critique-round-record	critique findings	critique report	16	family "critique findings"
+critique-screen	critique findings	critique report	6	family "critique findings"
+cross-build-reproduction-report	replay report	build, gate and release	4	raw artifact names a different product artifact than family "replay report": build and release
+cross-part-metric-report	metric details	evaluation: metric catalog and calibration	7	family "metric details"
+cross-part-metric-report#2	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+ctest-output	release package	build, gate and release	1	family "release package"
+daw-bridge-and-workspace-history	revision history	DAW round trip	1	raw artifact names a different product artifact than family "revision history": DAW exchange
+daw-export-warnings	daw roundtrip report	DAW round trip	1	family "daw roundtrip report"
+daw-import-checklist.md	daw roundtrip report	DAW checklist	1	raw artifact names a different product artifact than family "daw roundtrip report": host checklist is not the round-trip report (Codex sample)
+daw-import-report	daw roundtrip report	DAW round trip	1	family "daw roundtrip report"
+daw-project-file	daw roundtrip report	DAW round trip	1	family "daw roundtrip report"
+daw-project-or-plug-in	daw roundtrip report	DAW round trip	1	family "daw roundtrip report"
+decision-record	research record	research records	1	family "research record"
+decompiled-mgl-plan	plan fields	MGL plan and diagnostics	1	family "plan fields"
+degeneracy-diagnostic	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+delete-dialog	studio screen	studio window	1	family "studio screen"
+density-metric	metric details	evaluation: metric catalog and calibration	2	family "metric details"
+deviation-log	user documentation	user documentation	1	family "user documentation"
+diagnose-and-revise-output	generator output	critique report	1	raw artifact names a different product artifact than family "generator output": critique
+diagnostic	mgl diagnostics	MGL plan and diagnostics	3	family "mgl diagnostics"
+disclosure-sidecar	note provenance	song workspace	1	family "note provenance"
+discovery-lab-report	experiment record	lab tool (studio lab)	2	raw artifact names a different product artifact than family "experiment record": lab ranking and checks
+dispatch-result	role task schedule	role orchestration	1	family "role task schedule"
+diversity-report	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+draft-palette-screen	studio screen	studio window	1	family "studio screen"
+draft-promotion	session checkpoint	song workspace	1	family "session checkpoint"
+draft-resume-screen	session checkpoint	studio window	2	raw artifact names a different product artifact than family "session checkpoint": GUI
+draft-revision	revision history	song workspace	1	family "revision history"
+drift-notice	drift notice	studio window	1	no keyword; small family defaults to the studio window
+driver-helper-counts	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+driver-liveness-check	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+driver-outage-decision	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+driver-run-log	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+driver-status	role task schedule	role orchestration	1	family "role task schedule"
+drum-key-map	harmony analysis report	evaluation: rhythm	1	raw artifact names a different product artifact than family "harmony analysis report": rhythm
+drum-map	rhythm report	evaluation: rhythm	1	family "rhythm report"
+drum-map-settings	rhythm report	evaluation: rhythm	2	family "rhythm report"
+drum-strategy-output	lab rank output	lab tool (studio lab)	1	family "lab rank output"
+drum-track	generator output	evaluation: rhythm	6	raw artifact names a different product artifact than family "generator output": rhythm
+drum-track-notes	generator output	evaluation: rhythm	1	raw artifact names a different product artifact than family "generator output": rhythm
+durability-event	session checkpoint	song workspace	1	family "session checkpoint"
+dynamics-metric	metric details	evaluation: metric catalog and calibration	5	family "metric details"
+e01-census-report	lab check report	lab tool (studio lab)	2	family "lab check report"
+e07-export-report	export screen	exported MIDI or package	1	family "export screen"
+e08-kill-recover-report	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+e15-readiness-record	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+e36-analysis	metric details	experiment runner (mg_evidence)	1	raw artifact names a different product artifact than family "metric details": experiment runs and records
+edit-change-summary-screen	revision diff screen	studio window	1	raw artifact names a different product artifact than family "revision diff screen": GUI
+edit-continuity-metrics	revision diff screen	evaluation: metric catalog and calibration	2	raw artifact names a different product artifact than family "revision diff screen": metric machinery
+edit-endpoint-report	revision history	song workspace	1	family "revision history"
+edit-facet-report	revision diff screen	song workspace	1	family "revision diff screen"
+edit-operation	revision history	song workspace	1	family "revision history"
+edit-preservation-check	spend ledger	spend ledger	1	family "spend ledger"
+edit-preview	scope preview	proposal review	2	family "scope preview"
+edit-report	revision diff screen	song workspace	2	family "revision diff screen"
+edit-scope-control	scope preview	proposal review	1	family "scope preview"
+edit-screen	revision history	studio window	3	raw artifact names a different product artifact than family "revision history": GUI
+edit-transaction	revision history	song workspace	1	family "revision history"
+edit_turn.status	revision history	song workspace	1	family "revision history"
+effective-number-oracle	lab check report	lab tool (studio lab)	1	family "lab check report"
+egress-check	egress check	provider request (send preview, payload, egress)	1	family "egress check"
+egress-check-report	egress check	provider request (send preview, payload, egress)	1	family "egress check"
+end-user-flow-tests	user documentation	user documentation	1	family "user documentation"
+energy-curve-screen	tension curve screen	auto refine loop	3	raw artifact names a different product artifact than family "tension curve screen": autonomous loop
+engine-comparison	generator output	generation engines	1	family "generator output"
+engine-limits-report	generator output	generation engines	1	family "generator output"
+engine-note-output	generator output	piano roll	1	raw artifact names a different product artifact than family "generator output": note editing
+engine-output-per-seed	control response report	generation engines	1	family "control response report"
+engine-report	generator output	generation engines	2	family "generator output"
+engine-rule-report	generator output	generation engines	2	family "generator output"
+engine-seed-behaviour	control response report	generation engines	1	family "control response report"
+engineering-allow-list.tsv	generator output	generation engines	1	family "generator output"
+entry-analysis-step	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+entry-re-analysis	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+entry-registration	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+equivalence-review	replay report	experiment runner (mg_evidence)	1	family "replay report"
+erasure-preview	scope preview	proposal review	1	family "scope preview"
+error-code	mgl diagnostics	MGL plan and diagnostics	4	family "mgl diagnostics"
+evaluation-dock-screen	metric details	studio window	1	raw artifact names a different product artifact than family "metric details": GUI
+evaluation-panel-screen	metric details	studio window	1	raw artifact names a different product artifact than family "metric details": GUI
+evidence-backup-copy	portable archive	originality screen	1	raw artifact names a different product artifact than family "portable archive": copy screening
+evidence-build-record	experiment record	build, gate and release	2	raw artifact names a different product artifact than family "experiment record": build and release
+evidence-bundle	experiment record	experiment runner (mg_evidence)	2	family "experiment record"
+evidence-bundle-signature	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+evidence-bundle-signature#2	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+evidence-output-folder	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+evidence-register.json	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+evidence-status	role task schedule	role orchestration	1	family "role task schedule"
+evolve-report	generator output	generation engines	1	family "generator output"
+evolve.search-limits	generator output	generation engines	1	family "generator output"
+experiment-analysis-error	metric details	experiment runner (mg_evidence)	1	raw artifact names a different product artifact than family "metric details": experiment runs and records
+experiment-arm-config	experiment report	experiment runner (mg_evidence)	1	family "experiment report"
+experiment-chart	experiment report	experiment runner (mg_evidence)	1	family "experiment report"
+experiment-preflight	experiment report	experiment runner (mg_evidence)	1	family "experiment report"
+experiment-report	experiment report	experiment runner (mg_evidence)	16	family "experiment report"
+experiment-runner-corpus-route	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+experiment-tooling	mcp tool reply	MCP and role tools	1	family "mcp tool reply"
+export-confirmation	export_report.json	exported MIDI or package	1	family "export_report.json"
+export-daw-checklist	daw roundtrip report	DAW checklist	1	raw artifact names a different product artifact than family "daw roundtrip report": host checklist is not the round-trip report (Codex sample)
+export-dialog	export screen	exported MIDI or package	3	family "export screen"
+export-manifest	export_report.json	exported MIDI or package	1	family "export_report.json"
+export-notice	export_report.json	exported MIDI or package	1	family "export_report.json"
+export-preflight	export_report.json	exported MIDI or package	1	family "export_report.json"
+export-repair-result	repair report	exported MIDI or package	1	raw artifact names a different product artifact than family "repair report": export artifact
+export-result-screen	export screen	exported MIDI or package	2	family "export screen"
+export-structure-check	export_report.json	exported MIDI or package	1	family "export_report.json"
+export-write-status	export_report.json	exported MIDI or package	1	family "export_report.json"
+export_report.json	export_report.json	exported MIDI or package	17	family "export_report.json"
+exported-midi-and-musicxml	export screen	exported MIDI or package	2	family "export screen"
+exported-midi-and-musicxml-files	export screen	exported MIDI or package	1	family "export screen"
+exported-pitch-bends-or-mpe	export screen	exported MIDI or package	1	family "export screen"
+exported-smf-and-musicxml	export screen	exported MIDI or package	1	family "export screen"
+exported-song-midi	export screen	exported MIDI or package	1	family "export screen"
+expression-proposals	proposal screen	proposal review	1	family "proposal screen"
+expression-specialist-output	generator output	generation engines	1	family "generator output"
+extension-isolation-backend	tension curve screen	evaluation: form and tension	1	family "tension curve screen"
+failed-draft-record	failed draft record	studio window	1	no keyword; small family defaults to the studio window
+failed-plan-cell-record	failed plan cell record	experiment runner (mg_evidence)	1	raw artifact keyword: experiment runs and records
+failure-attribution-report	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+fallback-count-line	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+feasibility-compile-report	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+file-dialog	studio screen	studio window	1	family "studio screen"
+finding-record	critique findings	critique report	1	family "critique findings"
+finding-repair-screen	critique findings	critique report	2	family "critique findings"
+finding-screen	critique findings	critique report	3	family "critique findings"
+finding.tool-result-id	critique findings	critique report	1	family "critique findings"
+findings-screen	critique findings	critique report	2	family "critique findings"
+fingerprint-index-manifest	originality_screen.json	originality screen	1	family "originality_screen.json"
+fix-preview	scope preview	proposal review	2	family "scope preview"
+fixed-plan-for-review	plan fields	MGL plan and diagnostics	1	family "plan fields"
+form-analysis	form analysis	evaluation: form and tension	2	family "form analysis"
+form-audit-report	form analysis	evaluation: form and tension	1	family "form analysis"
+form-audit-result	form analysis	evaluation: form and tension	1	family "form analysis"
+form-report	form analysis	evaluation: form and tension	2	family "form analysis"
+form-return	form analysis	evaluation: form and tension	1	family "form analysis"
+form-strip-screen	form analysis	evaluation: form and tension	1	family "form analysis"
+form-strip-screen#2	form analysis	evaluation: form and tension	1	family "form analysis"
+format-0-.mid-file	export screen	exported MIDI or package	1	family "export screen"
+fractal-animation-frames	render output	audio render and preview	1	family "render output"
+freeze-env.json	freeze-env.json	build, gate and release	1	raw artifact keyword: build and release
+frozen-lane-process-check	lab check report	lab tool (studio lab)	1	family "lab check report"
+frozen-offline-runner	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+fuzz-harness-report	lab check report	lab tool (studio lab)	1	family "lab check report"
+fuzz-test-suite	lab check report	lab tool (studio lab)	2	family "lab check report"
+gate-waiver	mg_ledger output	ledger tool (mg_ledger)	1	family "mg_ledger output"
+generate-command-flags	generator output	studio song CLI	2	raw artifact names a different product artifact than family "generator output": CLI
+generate-preset-selection	candidate chooser	build, gate and release	1	raw artifact names a different product artifact than family "candidate chooser": build and release
+generate.duration	plan fields	MGL plan and diagnostics	1	family "plan fields"
+generated-mgl-header	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+generated-notes	generator output	piano roll	1	raw artifact names a different product artifact than family "generator output": note editing
+generated-section-notes	form analysis	evaluation: form and tension	3	family "form analysis"
+generated-track-notes	generator output	piano roll	1	raw artifact names a different product artifact than family "generator output": note editing
+generation-failure-screen	metric details	studio window	2	raw artifact names a different product artifact than family "metric details": GUI
+generation-screen	metric details	studio window	1	raw artifact names a different product artifact than family "metric details": GUI
+generator-math-calls	generator output	generation engines	1	family "generator output"
+generator-output	generator output	generation engines	1	family "generator output"
+genre-metric-bands	adherence report	evaluation: metric catalog and calibration	1	raw artifact names a different product artifact than family "adherence report": metric machinery
+genre-picker	adherence report	brief adherence report	1	family "adherence report"
+genre-recipes	adherence report	brief adherence report	1	family "adherence report"
+genre-scope-warning	scope preview	proposal review	1	family "scope preview"
+genre-tempo-ranges	adherence report	brief adherence report	1	family "adherence report"
+goal-snapshot	goal snapshot	studio window	1	no keyword; small family defaults to the studio window
+governed-report-hash	governed report hash	evidence checks (mg_evidence)	1	raw artifact keyword: file integrity and coverage checks are not the runner records (Codex sample)
+groove-controls	rhythm report	evaluation: rhythm	1	family "rhythm report"
+guided-export-screen	export screen	exported MIDI or package	2	family "export screen"
+guitar-track	generator output	generation engines	1	family "generator output"
+handoff-screen	proposal screen	studio window	1	raw artifact names a different product artifact than family "proposal screen": GUI
+hard-field-check-report	hard field check report	studio window	1	no keyword; small family defaults to the studio window
+hard-range-gate	metric details	build, gate and release	1	raw artifact names a different product artifact than family "metric details": build and release
+harmonic-rhythm-metric	harmony analysis report	evaluation: rhythm	2	raw artifact names a different product artifact than family "harmony analysis report": rhythm
+harmony-constraint-report	generator output	evaluation: harmony	1	raw artifact names a different product artifact than family "generator output": harmony
+harmony-overlay	harmony analysis report	evaluation: harmony	2	family "harmony analysis report"
+harmony-progression	harmony analysis report	evaluation: harmony	1	family "harmony analysis report"
+harmony-report	harmony analysis report	evaluation: harmony	3	family "harmony analysis report"
+harmony-screen	harmony analysis report	evaluation: harmony	1	family "harmony analysis report"
+harmony-track	harmony analysis report	evaluation: harmony	1	family "harmony analysis report"
+harmony-transition-report	seam table output	album	1	family "seam table output"
+hash-manifest	experiment record	evidence checks (mg_evidence)	1	raw artifact names a different product artifact than family "experiment record": file integrity and coverage checks are not the runner records (Codex sample)
+health-report	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+help-terms-screen	user documentation	user documentation	1	family "user documentation"
+history-screen	revision history	song workspace	2	family "revision history"
+history-storage-screen	revision history	song workspace	1	family "revision history"
+hook-chooser	candidate chooser	evaluation: melody and motif	1	raw artifact names a different product artifact than family "candidate chooser": melody
+hook-metrics	motif report	evaluation: melody and motif (unlabeled hook)	1	different precondition from the rest of its group (Codex sample)
+hook-ranking	lab rank output	lab tool (studio lab)	2	family "lab rank output"
+host-compatibility-record	release package	build, gate and release	1	family "release package"
+humanise-preview	piano roll screen	piano roll	1	family "piano roll screen"
+humanization-parameters	rhythm report	evaluation: rhythm	1	family "rhythm report"
+impact-preview	scope preview	proposal review	1	family "scope preview"
+import-diagnostic	import preview	song import	1	family "import preview"
+import-map	import preview	song import	1	family "import preview"
+import-preview	import preview	song import	4	family "import preview"
+import-proposal-screen	proposal screen	song import	1	raw artifact names a different product artifact than family "proposal screen": import artifact
+import-report	import preview	song import	6	family "import preview"
+import-track-map	import preview	song import	1	family "import preview"
+imported-composition	import preview	song import	1	family "import preview"
+imported-composition-tracks	import preview	song import	1	family "import preview"
+imported-score	import preview	song import	3	family "import preview"
+imported-take	import preview	song import	1	family "import preview"
+in-app-plan-step	experiment record	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "experiment record": MGL
+in-app-prompt-kit	plan fields	MGL plan and diagnostics	1	family "plan fields"
+in-app-repair-turn	repair report	critique report	1	family "repair report"
+include-graph-allow-list	release package	build, gate and release	1	family "release package"
+index.csv	experiment record	experiment runner (mg_evidence)	7	family "experiment record"
+infill-control-parameters	rhythm report	evaluation: rhythm	1	family "rhythm report"
+initial-state-hash	lab check report	lab tool (studio lab)	1	family "lab check report"
+inspector-screen	studio screen	studio window	2	family "studio screen"
+instrument-browser-screen	render output	audio render and preview	1	family "render output"
+instrument-preview	render output	audio render and preview	2	family "render output"
+instrument-preview-screen	proposal screen	audio render and preview	3	raw artifact names a different product artifact than family "proposal screen": audio path
+integrity-check-report	integrity check report	evidence checks (mg_evidence)	1	raw artifact keyword: file integrity and coverage checks are not the runner records (Codex sample)
+interval-metric	harmony analysis report	evaluation: melody and motif	1	raw artifact names a different product artifact than family "harmony analysis report": melody
+invocation-binary-check	release package	build, gate and release	1	family "release package"
+ios-app	release package	build, gate and release	1	family "release package"
+issue-report	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+job-status	role task schedule	role orchestration	1	family "role task schedule"
+jobs-screen	role task schedule	role orchestration	3	family "role task schedule"
+join-screen	seam table output	album	4	family "seam table output"
+journey-report	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+json-compare-report	experiment report	experiment runner (mg_evidence)	1	family "experiment report"
+judge-log	experiment report	experiment runner (mg_evidence)	1	family "experiment report"
+judge-record	experiment report	experiment runner (mg_evidence)	1	family "experiment report"
+judge-verdict	experiment report	experiment runner (mg_evidence)	2	family "experiment report"
+judge-verdict-record	experiment report	experiment runner (mg_evidence)	1	family "experiment report"
+kept-documentation	user documentation	user documentation	1	family "user documentation"
+key-check	harmony analysis report	evaluation: harmony	2	family "harmony analysis report"
+key-estimate	harmony analysis report	evaluation: harmony	2	family "harmony analysis report"
+key-estimate-details	harmony analysis report	evaluation: harmony	3	family "harmony analysis report"
+key-estimate-report	harmony analysis report	evaluation: harmony	2	family "harmony analysis report"
+key-fit-details	harmony analysis report	evaluation: harmony	2	family "harmony analysis report"
+key-in-use	harmony analysis report	evaluation: harmony	1	family "harmony analysis report"
+key-ring-screen	connect claude screen	provider keys and connection	1	family "connect claude screen"
+key-ring-spend-ledger	spend ledger	spend ledger	1	family "spend ledger"
+keyboard-map	harmony analysis report	piano roll	1	raw artifact names a different product artifact than family "harmony analysis report": note editing
+keyswitch-profile	harmony analysis report	performance bench	1	raw artifact names a different product artifact than family "harmony analysis report": timing measurement
+lab-candidate-list	candidate chooser	lab tool (studio lab)	1	raw artifact names a different product artifact than family "candidate chooser": lab ranking and checks
+lab-cycle-shortlist	candidate chooser	lab tool (studio lab)	2	raw artifact names a different product artifact than family "candidate chooser": lab ranking and checks
+lab-harness-arm-report	lab rank output	lab tool (studio lab)	1	family "lab rank output"
+lab-promotion-record	lab rank output	lab tool (studio lab)	1	family "lab rank output"
+lab-results-record	lab rank output	lab tool (studio lab)	1	family "lab rank output"
+lab-review-decision	lab rank output	lab tool (studio lab)	1	family "lab rank output"
+latency-report	performance report	performance bench	12	family "performance report"
+lead-engine-output	generator output	generation engines	2	family "generator output"
+lead-engine-output#2	generator output	generation engines	1	family "generator output"
+lead-melody-engines	generator output	evaluation: melody and motif	1	raw artifact names a different product artifact than family "generator output": melody
+lead-track	generator output	generation engines	1	family "generator output"
+ledger.json	mg_ledger output	ledger tool (mg_ledger)	4	family "mg_ledger output"
+library-conflict-dialog	merge report	song workspace	1	family "merge report"
+library-report	portable archive	song workspace	1	family "portable archive"
+library-screen	portable archive	song workspace	4	family "portable archive"
+licence-register	metric details	build, gate and release	1	raw artifact names a different product artifact than family "metric details": build and release
+lilypond-and-abc-files	export screen	exported MIDI or package	1	family "export screen"
+link-counting-tool	mcp tool reply	MCP and role tools	1	family "mcp tool reply"
+list-input-reader	lab check report	lab tool (studio lab)	1	family "lab check report"
+listening-note	experiment report	piano roll	2	raw artifact names a different product artifact than family "experiment report": note editing
+literature-register-output	metric details	evaluation: metric catalog and calibration	2	family "metric details"
+live-accompaniment-output	generator output	generation engines	1	family "generator output"
+living-document-headers	user documentation	user documentation	1	family "user documentation"
+llm-prompt	plan fields	MGL plan and diagnostics	2	family "plan fields"
+local-model-grammar	plan fields	MGL plan and diagnostics	1	family "plan fields"
+local-plan-call-settings	connect claude screen	provider keys and connection	1	family "connect claude screen"
+local-plan-output	plan fields	MGL plan and diagnostics	2	family "plan fields"
+local-plan-prompt	plan fields	MGL plan and diagnostics	1	family "plan fields"
+local-prompt-command	plan fields	studio song CLI	1	raw artifact names a different product artifact than family "plan fields": CLI
+local-request-settings	connect claude screen	provider keys and connection	1	family "connect claude screen"
+local-run-log	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+local-run-record	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+localized-revision	revision history	song workspace	1	family "revision history"
+lock-change-record	track locks	song workspace	1	family "track locks"
+lock-check-report	track locks	song workspace	4	family "track locks"
+lock-checks	track locks	song workspace	1	family "track locks"
+lock-record	track locks	song workspace	1	family "track locks"
+lock.owner	track locks	song workspace	1	family "track locks"
+loudness-report	render output	audio render and preview	2	family "render output"
+machine-generated-run-summary	generator output	generation engines	1	family "generator output"
+manifest.json	experiment record	build, gate and release	2	raw artifact names a different product artifact than family "experiment record": build and release
+manifest.sha256	experiment record	evidence checks (mg_evidence)	1	raw artifact names a different product artifact than family "experiment record": file integrity and coverage checks are not the runner records (Codex sample)
+manuscript-drift-check	research record	research records	1	family "research record"
+mcp-log	mcp tool reply	MCP and role tools	1	family "mcp tool reply"
+mcp-mgl-output	mgl diagnostics	MCP and role tools	1	raw artifact names a different product artifact than family "mgl diagnostics": tool interface
+mcp-mgl.lint-output	mgl diagnostics	MCP and role tools	1	raw artifact names a different product artifact than family "mgl diagnostics": tool interface
+mcp-session	session checkpoint	MCP and role tools	1	raw artifact names a different product artifact than family "session checkpoint": tool interface
+mcp-song.merge-output	merge report	MCP and role tools	1	raw artifact names a different product artifact than family "merge report": tool interface
+mcp-song.propose-output	mcp tool reply	MCP and role tools	1	family "mcp tool reply"
+mcp-song.read-output	mcp tool reply	MCP and role tools	1	family "mcp tool reply"
+mcp-theory.check-output	harmony analysis report	MCP and role tools	1	raw artifact names a different product artifact than family "harmony analysis report": tool interface
+mcp-tool-reply	mcp tool reply	MCP and role tools	3	family "mcp tool reply"
+mcp-tool-safety-fuzz-test	lab check report	lab tool (studio lab)	1	family "lab check report"
+mcp-tools/list-output	mcp tool reply	MCP and role tools	1	family "mcp tool reply"
+measurement-record	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+melody-chord-fit-report	harmony analysis report	evaluation: melody and motif	1	raw artifact names a different product artifact than family "harmony analysis report": melody
+melody-engine-defaults	generator output	evaluation: melody and motif	1	raw artifact names a different product artifact than family "generator output": melody
+melody-extraction-report	generator output	evaluation: melody and motif	1	raw artifact names a different product artifact than family "generator output": melody
+melody-fit-guards-and-harmony-snap	harmony analysis report	evaluation: melody and motif	1	raw artifact names a different product artifact than family "harmony analysis report": melody
+melody-generation-parameter	rhythm report	evaluation: melody and motif	1	raw artifact names a different product artifact than family "rhythm report": melody
+melody-syllable-mapping	generator output	evaluation: melody and motif	1	raw artifact names a different product artifact than family "generator output": melody
+melody-track	generator output	evaluation: melody and motif	7	raw artifact names a different product artifact than family "generator output": melody
+memorisation-screen-report	originality_screen.json	originality screen	1	family "originality_screen.json"
+merge-conflict-measurements	merge report	song workspace	1	family "merge report"
+merge-record	merge report	song workspace	1	family "merge report"
+merge-report	merge report	song workspace	6	family "merge report"
+merge-result	merge report	song workspace	1	family "merge report"
+merge-screen	merge report	song workspace	2	family "merge report"
+merged-song-check	merge report	song workspace	1	family "merge report"
+merged-song-validation	merge report	song workspace	1	family "merge report"
+metadata-sidecar	note provenance	song workspace	1	family "note provenance"
+metamorphic-report	lab check report	lab tool (studio lab)	1	family "lab check report"
+meter-coherence-metric	rhythm report	evaluation: rhythm	1	family "rhythm report"
+metre-metric	rhythm report	evaluation: rhythm	2	family "rhythm report"
+metric-catalog	metric catalog	evaluation: metric catalog and calibration	3	family "metric catalog"
+metric-catalog.renderer	metric catalog	audio render and preview	1	raw artifact names a different product artifact than family "metric catalog": audio path
+metric-catalog.round-trip	daw roundtrip report	DAW round trip	1	family "daw roundtrip report"
+metric-catalog.scope	scope preview	evaluation: metric catalog and calibration	2	raw artifact names a different product artifact than family "scope preview": metric machinery
+metric-check-cards	metric catalog	evaluation: metric catalog and calibration	1	family "metric catalog"
+metric-comparison-output	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metric-confidence-value	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metric-delta-report	metric details	evaluation: metric catalog and calibration	4	family "metric details"
+metric-details	metric details	evaluation: metric catalog and calibration	18	family "metric details"
+metric-diagnostics	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+metric-implementations	metric catalog	evaluation: metric catalog and calibration	1	family "metric catalog"
+metric-lineage-register	metric catalog	evaluation: metric catalog and calibration	1	family "metric catalog"
+metric-perturbation-report	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metric-registry	metric catalog	evaluation: metric catalog and calibration	3	family "metric catalog"
+metric-relations-report	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metric-report	metric details	evaluation: metric catalog and calibration	4	family "metric details"
+metric-report#2	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metric-round-trip-table	daw roundtrip report	DAW round trip	1	family "daw roundtrip report"
+metric-sensitivity-report	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metric-validity-report	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metric.confidence	metric details	evaluation: metric catalog and calibration	2	family "metric details"
+metric.method	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metric.status	metric details	evaluation: metric catalog and calibration	6	family "metric details"
+metrics.accent-alignment	rhythm report	evaluation: metric catalog and calibration	1	raw artifact names a different product artifact than family "rhythm report": metric machinery
+metrics.accent-alignment#2	rhythm report	evaluation: metric catalog and calibration	1	raw artifact names a different product artifact than family "rhythm report": metric machinery
+metrics.boundary-novelty	seam table output	album	1	family "seam table output"
+metrics.cadence-at-boundary	seam table output	album	1	family "seam table output"
+metrics.cadence-coverage	harmony analysis report	evaluation: harmony	2	family "harmony analysis report"
+metrics.chord-tone-ratio	harmony analysis report	evaluation: harmony	1	family "harmony analysis report"
+metrics.clipping-ratio	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metrics.closing-tonic	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metrics.crossing-rate	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metrics.curve-correlation	metric details	auto refine loop	1	raw artifact names a different product artifact than family "metric details": autonomous loop
+metrics.density-consistency	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metrics.density-step	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metrics.dissonance-rate	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metrics.duration-entropy	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metrics.empty-beat-rate	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metrics.energy-arc-fit	tension curve screen	evaluation: metric catalog and calibration	2	raw artifact names a different product artifact than family "tension curve screen": metric machinery
+metrics.energy-curve-fit	tension curve screen	auto refine loop	2	raw artifact names a different product artifact than family "tension curve screen": autonomous loop
+metrics.final-resolution	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metrics.groove-consistency	rhythm report	evaluation: rhythm	2	family "rhythm report"
+metrics.hook-recurrence	motif report	evaluation: melody and motif	1	family "motif report"
+metrics.interval-entropy	harmony analysis report	evaluation: melody and motif	1	raw artifact names a different product artifact than family "harmony analysis report": melody
+metrics.ioi-median	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metrics.kick-bass-alignment	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metrics.leap-recovery	session checkpoint	evaluation: metric catalog and calibration	1	raw artifact names a different product artifact than family "session checkpoint": metric machinery
+metrics.lhl-syncopation	rhythm report	evaluation: rhythm	1	family "rhythm report"
+metrics.melody-chord-tone-time	harmony analysis report	evaluation: melody and motif	1	raw artifact names a different product artifact than family "harmony analysis report": melody
+metrics.melody-fit-section-min	form analysis	evaluation: melody and motif	1	raw artifact names a different product artifact than family "form analysis": melody
+metrics.melody-in-scale-time	harmony analysis report	evaluation: melody and motif	1	raw artifact names a different product artifact than family "harmony analysis report": melody
+metrics.melody-strong-beat-chord-tones	harmony analysis report	evaluation: melody and motif	1	raw artifact names a different product artifact than family "harmony analysis report": melody
+metrics.meter-coherence	rhythm report	evaluation: rhythm	1	family "rhythm report"
+metrics.metric-accent-alignment	rhythm report	evaluation: metric catalog and calibration	1	raw artifact names a different product artifact than family "rhythm report": metric machinery
+metrics.microtiming	rhythm report	evaluation: metric catalog and calibration	1	raw artifact names a different product artifact than family "rhythm report": metric machinery
+metrics.motif-edit-distance	motif report	evaluation: melody and motif	1	family "motif report"
+metrics.parallel-perfect-rate	metric details	performance bench	1	raw artifact names a different product artifact than family "metric details": timing measurement
+metrics.pattern-similarity	originality_screen.json	originality screen	1	family "originality_screen.json"
+metrics.pitch-jump	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metrics.register-collisions	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metrics.register-shift-jsd	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metrics.repetition-balance	form analysis	evaluation: metric catalog and calibration	1	raw artifact names a different product artifact than family "form analysis": metric machinery
+metrics.resolution-lag	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metrics.role-separation	metric details	role orchestration	1	raw artifact names a different product artifact than family "metric details": role tasks
+metrics.scale-alignment	harmony analysis report	evaluation: metric catalog and calibration	1	raw artifact names a different product artifact than family "harmony analysis report": metric machinery
+metrics.section-contrast	form analysis	evaluation: form and tension	1	family "form analysis"
+metrics.self-similarity-mean	originality_screen.json	originality screen	1	family "originality_screen.json"
+metrics.silence-fraction	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metrics.syncopation	rhythm report	evaluation: rhythm	1	family "rhythm report"
+metrics.timing-deviation	metric details	evaluation: rhythm	1	raw artifact names a different product artifact than family "metric details": rhythm
+metrics.transformation-diversity	form analysis	evaluation: metric catalog and calibration	2	raw artifact names a different product artifact than family "form analysis": metric machinery
+metrics.unresolved-tendency	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metrics.velocity-arc	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+metrics.voice-leading-smoothness	harmony analysis report	evaluation: voice leading	1	raw artifact names a different product artifact than family "harmony analysis report": voice motion kept apart from key details (Codex sample)
+mg-evidence-cells-check	experiment record	evidence checks (mg_evidence)	1	raw artifact names a different product artifact than family "experiment record": file integrity and coverage checks are not the runner records (Codex sample)
+mg-evidence-coverage-check	experiment record	evidence checks (mg_evidence)	1	raw artifact names a different product artifact than family "experiment record": file integrity and coverage checks are not the runner records (Codex sample)
+mg-evidence-paired-analysis	metric details	evidence checks (mg_evidence)	1	raw artifact names a different product artifact than family "metric details": file integrity and coverage checks are not the runner records (Codex sample)
+mg-evidence-runner	experiment record	evidence checks (mg_evidence)	2	raw artifact names a different product artifact than family "experiment record": file integrity and coverage checks are not the runner records (Codex sample)
+mg_evidence.exit_code	experiment record	evidence checks (mg_evidence)	1	raw artifact names a different product artifact than family "experiment record": file integrity and coverage checks are not the runner records (Codex sample)
+mgl-and-export-documentation	export screen	exported MIDI or package	1	family "export screen"
+mgl-compile-diagnostics	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+mgl-compile-output	mgl diagnostics	MGL plan and diagnostics	2	family "mgl diagnostics"
+mgl-compiler-tests	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+mgl-diagnostic-census	lab check report	lab tool (studio lab)	5	family "lab check report"
+mgl-docs	mgl diagnostics	user documentation	1	raw artifact names a different product artifact than family "mgl diagnostics": documentation
+mgl-editor	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+mgl-editor-screen	mgl diagnostics	MGL plan and diagnostics	3	family "mgl diagnostics"
+mgl-editor-screen#2	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+mgl-editor-screen#3	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+mgl-editor-screen#4	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+mgl-engine-parameter-types	rhythm report	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "rhythm report": MGL
+mgl-error-code-table	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+mgl-error-taxonomy	mgl diagnostics	MGL plan and diagnostics	2	family "mgl diagnostics"
+mgl-expression-controls	mgl diagnostics	MGL expression controls	1	raw artifact names a different product artifact than family "mgl diagnostics": expression is its own artifact (Codex sample)
+mgl-guide-examples	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+mgl-lint	mgl diagnostics	MGL plan and diagnostics	3	family "mgl diagnostics"
+mgl-model-reference	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+mgl-motif-transforms	form analysis	MGL plan and diagnostics	5	raw artifact names a different product artifact than family "form analysis": MGL
+mgl-plan	plan fields	MGL plan and diagnostics	1	family "plan fields"
+mgl-plan-form	form analysis	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "form analysis": MGL
+mgl-plan.genre	adherence report	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "adherence report": MGL
+mgl-plan.genre#2	adherence report	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "adherence report": MGL
+mgl-reference-docs	mgl diagnostics	user documentation	1	raw artifact names a different product artifact than family "mgl diagnostics": documentation
+mgl-style-field	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+mgl-validation-diagnostics	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+midi,-project-and-archive-exports	portable archive	exported MIDI or package	1	raw artifact names a different product artifact than family "portable archive": export artifact
+midi-check-report	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+midi-check-report#2	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+midi-check-report#3	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+midi-export	export screen	exported MIDI or package	1	family "export screen"
+midi-export-loss-report	export_report.json	exported MIDI or package	1	family "export_report.json"
+midi-input-settings	render output	audio render and preview	1	family "render output"
+midi-output	render output	audio render and preview	1	family "render output"
+midigenesis-mcp-exit-test	mcp tool reply	MCP and role tools	1	family "mcp tool reply"
+migration-record	metric details	MGL migration	1	migration is its own artifact (Codex sample)
+mixer-export-report	export screen	exported MIDI or package	1	family "export screen"
+mixer-screen	export screen	studio window	2	raw artifact names a different product artifact than family "export screen": GUI
+mood-parameters	rhythm report	evaluation: rhythm	1	family "rhythm report"
+motif	motif report	evaluation: melody and motif	1	family "motif report"
+motif-details	motif report	evaluation: melody and motif	8	family "motif report"
+motif-development-report	motif report	evaluation: melody and motif	2	family "motif report"
+motif-feasibility-report	motif report	evaluation: melody and motif	1	family "motif report"
+motif-map	motif report	evaluation: melody and motif	1	family "motif report"
+motif-match-report	motif report	evaluation: melody and motif	1	family "motif report"
+motif-metric-report	motif report	evaluation: melody and motif	1	family "motif report"
+motif-realisation-report	motif report	evaluation: melody and motif	1	family "motif report"
+motif-recurrence-report	motif report	evaluation: melody and motif	6	family "motif report"
+motif-report	motif report	evaluation: melody and motif	4	family "motif report"
+motif-restatement-preview	scope preview	evaluation: melody and motif	1	raw artifact names a different product artifact than family "scope preview": melody
+motif-return-report	motif report	evaluation: melody and motif	2	family "motif report"
+motif-screen	motif report	evaluation: melody and motif	1	family "motif report"
+motif-screen#2	motif report	evaluation: melody and motif	1	family "motif report"
+multiverse-report	experiment report	experiment runner (mg_evidence)	1	family "experiment report"
+multiverse-tool-output	mcp tool reply	MCP and role tools	1	family "mcp tool reply"
+musicxml-export	export screen	exported MIDI or package	2	family "export screen"
+musicxml-export-warnings	export_report.json	exported MIDI or package	1	family "export_report.json"
+musicxml-loss-report	export_report.json	exported MIDI or package	1	family "export_report.json"
+mutation-operator-output	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+name-check	name check	studio window	1	no keyword; small family defaults to the studio window
+native-repair-report	repair report	critique report	1	family "repair report"
+native-repair-step	repair report	critique report	1	family "repair report"
+network-allowlist	egress check	provider request (send preview, payload, egress)	1	family "egress check"
+new-song-screen	start screen	studio window	1	family "start screen"
+new-song-workspace	revision history	song workspace	1	family "revision history"
+new-step-folder	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+no-peek-check	lab check report	lab tool (studio lab)	1	family "lab check report"
+note-classification	note provenance	piano roll	3	raw artifact names a different product artifact than family "note provenance": note editing
+note-lineage-sidecar	note provenance	piano roll	1	raw artifact names a different product artifact than family "note provenance": note editing
+note-provenance	note provenance	piano roll	1	raw artifact names a different product artifact than family "note provenance": note editing
+note-search	piano roll screen	piano roll	1	family "piano roll screen"
+note.author	note provenance	piano roll	1	raw artifact names a different product artifact than family "note provenance": note editing
+notes-only-key-estimate	harmony analysis report	evaluation: harmony	2	family "harmony analysis report"
+notification-center	studio screen	studio window	1	family "studio screen"
+oa.py	oa.py	research tooling	1	raw artifact keyword: research script
+offline-entry-run-log	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+offline-plan	plan fields	MGL plan and diagnostics	1	family "plan fields"
+offline-prose-parser	plan fields	MGL plan and diagnostics	1	family "plan fields"
+offline-reproduction-harness	replay report	experiment runner (mg_evidence)	1	family "replay report"
+open-project-dialog	portable archive	song workspace	1	family "portable archive"
+open-result	open result	studio window	3	family "open result"
+operator-log	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+operator-script-log	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+operator-transcript	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+oracle-fixture	lab check report	lab tool (studio lab)	1	family "lab check report"
+orchestration-diagnostic	mgl diagnostics	role orchestration	2	raw artifact names a different product artifact than family "mgl diagnostics": role tasks
+orchestration-metric	metric details	role orchestration	1	raw artifact names a different product artifact than family "metric details": role tasks
+order-file	a/b compare screen	A/B player	1	family "a/b compare screen"
+originality_screen.json	originality_screen.json	originality screen	27	family "originality_screen.json"
+originality_screen.json#2	originality_screen.json	originality screen	1	family "originality_screen.json"
+outage-rule	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+outbound-connection-check	connect claude screen	provider keys and connection	1	family "connect claude screen"
+outbound-request-log	egress check	provider request (send preview, payload, egress)	1	family "egress check"
+owner-validation-guide	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+package-check	release package	build, gate and release	1	family "release package"
+package-comparison-report	experiment report	experiment runner (mg_evidence)	1	family "experiment report"
+package-launch-record	release package	build, gate and release	3	family "release package"
+packet-capture-report	egress check	provider request (send preview, payload, egress)	1	family "egress check"
+paid-driver	spend ledger	spend ledger	1	family "spend ledger"
+paid-run-preflight	spend ledger	spend ledger	1	family "spend ledger"
+paired-records-report	experiment report	experiment runner (mg_evidence)	1	family "experiment report"
+panel-help	user documentation	user documentation	1	family "user documentation"
+panel-help-screen	user documentation	user documentation	1	family "user documentation"
+panel-reference.md	user documentation	user documentation	1	family "user documentation"
+pareto-ranking	lab rank output	lab tool (studio lab)	2	family "lab rank output"
+parity-map	replay report	experiment runner (mg_evidence)	1	family "replay report"
+parity-map.json	replay report	experiment runner (mg_evidence)	1	family "replay report"
+parity-report	replay report	experiment runner (mg_evidence)	1	family "replay report"
+parity-report.md	replay report	experiment runner (mg_evidence)	1	family "replay report"
+part-collision-report	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+part-separation-check	metric details	evaluation: metric catalog and calibration	2	family "metric details"
+paste-preview	piano roll screen	piano roll	1	family "piano roll screen"
+pattern-preview	scope preview	generation engines	1	raw artifact names a different product artifact than family "scope preview": generation
+payload-audit	send preview	provider request (send preview, payload, egress)	1	family "send preview"
+payload-privacy-report	send preview	privacy verification report (operator)	1	raw artifact names a different product artifact than family "send preview": operator verification artifact, not the send-preview screen (Codex sample)
+per-engine-overlap-report	generator output	originality screen	1	raw artifact names a different product artifact than family "generator output": copy screening
+per-engine-rule-report	generator output	generation engines	1	family "generator output"
+per-role-calibration-bands	metric catalog	role orchestration	1	raw artifact names a different product artifact than family "metric catalog": role tasks
+per-role-output-budget	spend ledger	spend ledger	2	family "spend ledger"
+performance-report	form analysis	performance bench	8	raw artifact names a different product artifact than family "form analysis": timing measurement
+performed-note-timing	form analysis	performance bench	1	raw artifact names a different product artifact than family "form analysis": timing measurement
+phrase-boundary-screen	seam table output	album	2	family "seam table output"
+phrase-comparison-screen	a/b compare screen	A/B player	1	family "a/b compare screen"
+phrase-end-diagnostic	form analysis	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "form analysis": MGL
+piano-roll-screen	piano roll screen	piano roll	108	family "piano roll screen"
+piano-roll-screen#2	piano roll screen	piano roll	9	family "piano roll screen"
+piano-roll-screen#3	piano roll screen	piano roll	2	family "piano roll screen"
+piano-roll-screen#4	piano roll screen	piano roll	1	family "piano roll screen"
+pipeline-report	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+pitch-class-metric	harmony analysis report	evaluation: metric catalog and calibration	3	raw artifact names a different product artifact than family "harmony analysis report": metric machinery
+plan	plan fields	MGL plan and diagnostics	1	family "plan fields"
+plan-accept-screen	proposal screen	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "proposal screen": MGL
+plan-adherence-check	adherence report	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "adherence report": MGL
+plan-attribute-fields	plan fields	MGL plan and diagnostics	1	family "plan fields"
+plan-bar-count	plan fields	MGL plan and diagnostics	1	family "plan fields"
+plan-check-report	adherence report	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "adherence report": MGL
+plan-completeness	plan fields	MGL plan and diagnostics	1	family "plan fields"
+plan-confirmation-screen	plan fields	MGL plan and diagnostics	1	family "plan fields"
+plan-conformance-report	form analysis	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "form analysis": MGL
+plan-constraint-field	generator output	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "generator output": MGL
+plan-failure-report	plan fields	MGL plan and diagnostics	1	family "plan fields"
+plan-fidelity-diagnostics	adherence report	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "adherence report": MGL
+plan-generator-script	plan fields	MGL plan and diagnostics	1	family "plan fields"
+plan-length-preview	plan fields	MGL plan and diagnostics	1	family "plan fields"
+plan-lint-diagnostics	plan fields	MGL plan and diagnostics	1	family "plan fields"
+plan-lint-report	plan fields	MGL plan and diagnostics	1	family "plan fields"
+plan-motif-occurrences	motif report	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "motif report": MGL
+plan-parameter-diagnostics	rhythm report	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "rhythm report": MGL
+plan-preview	plan fields	MGL plan and diagnostics	1	family "plan fields"
+plan-prompt	plan fields	MGL plan and diagnostics	1	family "plan fields"
+plan-repair-limit-setting	repair report	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "repair report": MGL
+plan-repair-turn	repair report	MGL plan and diagnostics	2	raw artifact names a different product artifact than family "repair report": MGL
+plan-request	provider call record	MGL plan and diagnostics	2	raw artifact names a different product artifact than family "provider call record": MGL
+plan-request-body	provider call record	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "provider call record": MGL
+plan-review-screen	proposal screen	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "proposal screen": MGL
+plan-screen	plan fields	MGL plan and diagnostics	4	family "plan fields"
+plan-screening-report	plan fields	MGL plan and diagnostics	1	family "plan fields"
+plan-tool-loop	plan fields	MCP and role tools	1	raw artifact names a different product artifact than family "plan fields": tool interface
+plan-validation-diagnostics	plan fields	MGL plan and diagnostics	3	family "plan fields"
+plan.cadences	harmony analysis report	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "harmony analysis report": MGL
+plan.chords	harmony analysis report	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "harmony analysis report": MGL
+plan.constraints	generator output	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "generator output": MGL
+plan.genre-resolution	adherence report	MGL plan and diagnostics	3	raw artifact names a different product artifact than family "adherence report": MGL
+plan.instrument	plan fields	MGL plan and diagnostics	2	family "plan fields"
+plan.key-provenance	note provenance	MGL plan and diagnostics	3	raw artifact names a different product artifact than family "note provenance": MGL
+plan.lyrics	plan fields	MGL plan and diagnostics	1	family "plan fields"
+plan.metre-source	rhythm report	MGL plan and diagnostics	2	raw artifact names a different product artifact than family "rhythm report": MGL
+plan.motif-returns	motif report	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "motif report": MGL
+plan.roles	plan fields	role orchestration	2	raw artifact names a different product artifact than family "plan fields": role tasks
+plan.sections	form analysis	MGL plan and diagnostics	3	raw artifact names a different product artifact than family "form analysis": MGL
+plan.tempo	plan fields	MGL plan and diagnostics	6	family "plan fields"
+plan.texture	plan fields	MGL plan and diagnostics	1	family "plan fields"
+plan.themes	motif report	MGL plan and diagnostics	2	raw artifact names a different product artifact than family "motif report": MGL
+plan.tracks	plan fields	MGL plan and diagnostics	2	family "plan fields"
+plan.transitions	seam table output	album	1	family "seam table output"
+planner-request	provider call record	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "provider call record": MGL
+planner-route	connect claude screen	provider keys and connection	1	family "connect claude screen"
+planting-report	plan fields	MGL plan and diagnostics	1	family "plan fields"
+platform-presets-and-packaging	form analysis	build, gate and release	1	raw artifact names a different product artifact than family "form analysis": build and release
+platform-status	form analysis	evaluation: form and tension	1	family "form analysis"
+playability-report	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+playback-status	render output	audio render and preview	3	family "render output"
+portability-report	release package	build, gate and release	1	family "release package"
+portable-archive	portable archive	song workspace	8	family "portable archive"
+portable-math.h	portable archive	song workspace	1	family "portable archive"
+portable-workspace-archive	revision history	song workspace	1	family "revision history"
+pre-export-preview	export screen	exported MIDI or package	2	family "export screen"
+preference-ranking	candidate chooser	lab tool (studio lab)	1	raw artifact names a different product artifact than family "candidate chooser": lab ranking and checks
+preference-record	candidate chooser	candidate chooser	1	family "candidate chooser"
+preferences-screen	candidate chooser	candidate chooser	1	family "candidate chooser"
+preflight-budget-estimate	spend ledger	spend ledger	1	family "spend ledger"
+preset-response-report	control response report	build, gate and release	1	raw artifact names a different product artifact than family "control response report": build and release
+preview-chooser	candidate chooser	candidate chooser	2	family "candidate chooser"
+preview-manifest	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+privacy-notice	consent dialog	consent store and dialog	2	family "consent dialog"
+product-default-settings	studio screen	studio window	2	family "studio screen"
+product-message-doc-references	user documentation	user documentation	1	family "user documentation"
+product-test-fixtures	lab check report	lab tool (studio lab)	1	family "lab check report"
+production-summary	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+professional.md	user documentation	user documentation	1	family "user documentation"
+progress-output	role task schedule	role orchestration	1	family "role task schedule"
+progress-screen	role task schedule	role orchestration	3	family "role task schedule"
+project-archive	portable archive	song workspace	3	family "portable archive"
+project-folder	portable archive	song workspace	1	family "portable archive"
+project.reprise-marks	form analysis	song workspace	1	raw artifact names a different product artifact than family "form analysis": revisions and persistence
+promoted.json	proposal screen	proposal review	1	family "proposal screen"
+promotion-preview	scope preview	proposal review	1	family "scope preview"
+proposal-check	proposal screen	proposal review	2	family "proposal screen"
+proposal-conflict-check	merge report	proposal review	1	raw artifact names a different product artifact than family "merge report": proposal review
+proposal-history	proposal screen	proposal review	1	family "proposal screen"
+proposal-lineage	proposal screen	proposal review	1	family "proposal screen"
+proposal-screen	proposal screen	proposal review	24	family "proposal screen"
+proposal-staleness-check	proposal screen	proposal review	1	family "proposal screen"
+proposal-status	proposal screen	proposal review	1	family "proposal screen"
+proposal-trace	proposal screen	proposal review	1	family "proposal screen"
+propose-only-probe	propose only probe	studio window	1	no keyword; small family defaults to the studio window
+prose-fact-checks	user documentation	user documentation	1	family "user documentation"
+protocol.md	experiment report	experiment runner (mg_evidence)	1	family "experiment report"
+provenance-check-result	note provenance	song workspace	1	family "note provenance"
+provenance-records	note provenance	song workspace	1	family "note provenance"
+provenance.prov.json	note provenance	song workspace	1	family "note provenance"
+provider-call	provider call record	provider request (send preview, payload, egress)	1	family "provider call record"
+provider-call-log	provider call record	provider request (send preview, payload, egress)	1	family "provider call record"
+provider-call-record	provider call record	provider request (send preview, payload, egress)	6	family "provider call record"
+provider-call-result	provider call record	provider request (send preview, payload, egress)	5	family "provider call record"
+provider-call-tool-list	provider call record	provider request (send preview, payload, egress)	1	family "provider call record"
+provider-call.config	provider call record	provider request (send preview, payload, egress)	1	family "provider call record"
+provider-call.max-tokens	provider call record	provider request (send preview, payload, egress)	1	family "provider call record"
+provider-call.resend	provider call record	provider request (send preview, payload, egress)	1	family "provider call record"
+provider-call.timing	provider call record	provider request (send preview, payload, egress)	1	family "provider call record"
+provider-capability-record	connect claude screen	provider keys and connection	2	family "connect claude screen"
+provider-data-flow-policy	egress check	provider request (send preview, payload, egress)	1	family "egress check"
+provider-error-notice	connect claude screen	provider keys and connection	2	family "connect claude screen"
+provider-handoff-dialog	consent dialog	consent store and dialog	1	family "consent dialog"
+provider-request	provider call record	provider request (send preview, payload, egress)	1	family "provider call record"
+provider-request-log	provider call record	provider request (send preview, payload, egress)	1	family "provider call record"
+provider-request-payload	send preview	provider request (send preview, payload, egress)	1	family "send preview"
+provider-request-policy	egress check	provider request (send preview, payload, egress)	1	family "egress check"
+provider-request-settings	connect claude screen	provider keys and connection	2	family "connect claude screen"
+provider-routing-decision	connect claude screen	provider keys and connection	1	family "connect claude screen"
+provider-routing-screen	connect claude screen	provider keys and connection	1	family "connect claude screen"
+provider-settings-screen	connect claude screen	provider keys and connection	4	family "connect claude screen"
+provider-status	connect claude screen	provider keys and connection	1	family "connect claude screen"
+qualified-file-check-report	lab check report	lab tool (studio lab)	1	family "lab check report"
+quality-dashboard-screen	metric details	studio window	1	raw artifact names a different product artifact than family "metric details": GUI
+quantised-score	piano roll screen	piano roll	1	family "piano roll screen"
+range-metric	metric details	evaluation: metric catalog and calibration	2	family "metric details"
+rank-output-folder	lab rank output	lab tool (studio lab)	1	family "lab rank output"
+ranking-report	lab rank output	lab tool (studio lab)	5	family "lab rank output"
+ranking-screen	lab rank output	lab tool (studio lab)	2	family "lab rank output"
+rating-record	experiment report	experiment runner (mg_evidence)	1	family "experiment report"
+rc1-reports	research record	research records	1	family "research record"
+re-exported-midi	export screen	exported MIDI or package	1	family "export screen"
+read-only-screen	studio screen	studio window	2	family "studio screen"
+reader-comparison-report	experiment report	experiment runner (mg_evidence)	1	family "experiment report"
+readiness-matrix	research record	research records	1	family "research record"
+readme.md	user documentation	user documentation	7	family "user documentation"
+real-validation-production-output	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+realisation-map	adherence report	brief adherence report	2	family "adherence report"
+realisation-report	adherence report	brief adherence report	1	family "adherence report"
+realisations-screen	adherence report	studio window	1	raw artifact names a different product artifact than family "adherence report": GUI
+realised-key-check	harmony analysis report	evaluation: harmony	1	family "harmony analysis report"
+realised-key-report	harmony analysis report	evaluation: harmony	1	family "harmony analysis report"
+realised-section-notes	form analysis	evaluation: form and tension	1	family "form analysis"
+realised-section-texture	form analysis	evaluation: form and tension	3	family "form analysis"
+reanalysis-log	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+reaper-project	daw roundtrip report	DAW round trip	1	family "daw roundtrip report"
+recipe-defaults	adherence report	brief adherence report	1	family "adherence report"
+recipe-descriptions	adherence report	brief adherence report	1	family "adherence report"
+recorded-take	take history	song workspace	1	family "take history"
+recording-setup-screen	studio screen	studio window	1	family "studio screen"
+recovery-screen	session checkpoint	song workspace	8	family "session checkpoint"
+recurrence-guard-bounds	motif report	evaluation: melody and motif	1	family "motif report"
+recurrence-report	motif report	evaluation: melody and motif	2	family "motif report"
+recurrence-target-setting	form analysis	evaluation: form and tension	1	family "form analysis"
+redacted-payload	send preview	provider request (send preview, payload, egress)	1	family "send preview"
+reference-and-licence-labels	reference and licence labels	build, gate and release	1	raw artifact keyword: build and release
+reference-leak-report	originality_screen.json	originality screen	1	family "originality_screen.json"
+reference-list-check-report	reference list check report	studio window	1	no keyword; small family defaults to the studio window
+reference-lists-r-inj-and-r	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+reference-overlap-screen-report	originality_screen.json	originality screen	1	family "originality_screen.json"
+refine-change-report	revision diff screen	auto refine loop	1	raw artifact names a different product artifact than family "revision diff screen": autonomous loop
+refine-change-report#2	revision diff screen	auto refine loop	1	raw artifact names a different product artifact than family "revision diff screen": autonomous loop
+refinement-record	repair report	auto refine loop	1	raw artifact names a different product artifact than family "repair report": autonomous loop
+refinement-trace	repair report	auto refine loop	1	raw artifact names a different product artifact than family "repair report": autonomous loop
+refusal-message	refusal message	studio window	1	no keyword; small family defaults to the studio window
+refusal-notice	refusal notice	studio window	3	no keyword; small family defaults to the studio window
+refusal-record	refusal record	studio window	1	no keyword; small family defaults to the studio window
+region-instructions-screen	scope preview	studio window	1	raw artifact names a different product artifact than family "scope preview": GUI
+region-regeneration-output	scope preview	proposal review	1	family "scope preview"
+register-clash-diagnostic	harmony analysis report	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "harmony analysis report": MGL
+registry-score-readers	metric catalog	evaluation: metric catalog and calibration	1	family "metric catalog"
+relaxation-report	relaxation report	studio window	1	no keyword; small family defaults to the studio window
+release-licence-statement	release package	build, gate and release	1	family "release package"
+release-package	release package	build, gate and release	3	family "release package"
+removal-preview	scope preview	proposal review	1	family "scope preview"
+render-cache	render output	audio render and preview	3	family "render output"
+render-mode-report	render output	audio render and preview	2	family "render output"
+render-mode-report#2	render output	audio render and preview	1	family "render output"
+render-mode-report#3	render output	audio render and preview	1	family "render output"
+render-output	render output	audio render and preview	1	family "render output"
+render-report	render output	audio render and preview	2	family "render output"
+render.wav	render output	audio render and preview	1	family "render output"
+renderer-selection-report	candidate chooser	audio render and preview	1	raw artifact names a different product artifact than family "candidate chooser": audio path
+repair-audit-report	repair report	critique report	1	family "repair report"
+repair-comparison	repair report	critique report	1	family "repair report"
+repair-loop-configuration	repair report	critique report	1	family "repair report"
+repair-loop-trigger-policy	repair report	critique report	1	family "repair report"
+repair-preview	scope preview	critique report	1	raw artifact names a different product artifact than family "scope preview": critique
+repair-prompt	repair report	critique report	1	family "repair report"
+repair-report	repair report	critique report	9	family "repair report"
+repair-request	repair report	critique report	3	family "repair report"
+repair-turn-feedback	repair report	critique report	1	family "repair report"
+repair-turn-log	repair report	critique report	1	family "repair report"
+repair-turn-request	repair report	critique report	1	family "repair report"
+repair-turn.diagnostics	repair report	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "repair report": MGL
+repaired-song-notes	repair report	critique report	1	family "repair report"
+repeatability-contract	replay report	evaluation: form and tension	1	raw artifact names a different product artifact than family "replay report": form
+repetition-control-parameter	form analysis	evaluation: form and tension	1	family "form analysis"
+repetition-report	form analysis	evaluation: form and tension	2	family "form analysis"
+replay-comparison-report	replay report	experiment runner (mg_evidence)	1	family "replay report"
+replay-record	replay report	experiment runner (mg_evidence)	3	family "replay report"
+replay-report	replay report	experiment runner (mg_evidence)	3	family "replay report"
+reply-provenance-record	note provenance	song workspace	1	family "note provenance"
+repo-search-helper	user documentation	user documentation	1	family "user documentation"
+report-value-formatter	form analysis	evaluation: form and tension	2	family "form analysis"
+repository-community-files	user documentation	user documentation	1	family "user documentation"
+request-latency-record	provider call record	performance bench	2	raw artifact names a different product artifact than family "provider call record": timing measurement
+request-preview	send preview	provider request (send preview, payload, egress)	1	family "send preview"
+request-scan-report	send preview	provider request (send preview, payload, egress)	1	family "send preview"
+request-scheduler	provider call record	role orchestration	1	raw artifact names a different product artifact than family "provider call record": role tasks
+reroll-preview	scope preview	proposal review	1	family "scope preview"
+rescore-report	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+research-ledger	mg_ledger output	ledger tool (mg_ledger)	1	family "mg_ledger output"
+resend-decision	provider call record	provider request (send preview, payload, egress)	1	family "provider call record"
+reservation-overrun-report	spend ledger	spend ledger	1	family "spend ledger"
+rest-lock	scope preview	song workspace	1	raw artifact names a different product artifact than family "scope preview": revisions and persistence
+restore-report	session checkpoint	song workspace	1	family "session checkpoint"
+restore-version-screen	session checkpoint	studio window	1	raw artifact names a different product artifact than family "session checkpoint": GUI
+restyled-song-candidate	candidate chooser	candidate chooser	1	family "candidate chooser"
+result-report	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+result.json	experiment record	experiment runner (mg_evidence)	7	family "experiment record"
+result.warnings	result.warnings	studio window	1	no keyword; small family defaults to the studio window
+results-index	experiment record	experiment runner (mg_evidence)	2	family "experiment record"
+results-repository-route	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+retirement-check	release package	build, gate and release	1	family "release package"
+retry-screen	studio screen	studio window	1	family "studio screen"
+review-screen	proposal screen	proposal review	6	family "proposal screen"
+revised-notes	generator output	piano roll	1	raw artifact names a different product artifact than family "generator output": note editing
+reviser-accept-decision	repair report	critique report	1	family "repair report"
+revision	revision history	song workspace	4	family "revision history"
+revision-diff	revision diff screen	song workspace	5	family "revision diff screen"
+revision-diff-screen	revision diff screen	song workspace	5	family "revision diff screen"
+revision-hash	revision history	evidence checks (mg_evidence)	1	raw artifact names a different product artifact than family "revision history": file integrity and coverage checks are not the runner records (Codex sample)
+revision-history	revision history	song workspace	25	family "revision history"
+revision-history-hash-chain	revision history	evidence checks (mg_evidence)	1	raw artifact names a different product artifact than family "revision history": file integrity and coverage checks are not the runner records (Codex sample)
+revision-loop-objective	revision history	song workspace	2	family "revision history"
+revision-loop-targets	revision history	song workspace	1	family "revision history"
+revision-provenance-record	note provenance	song workspace	6	family "note provenance"
+revision-record	revision history	song workspace	12	family "revision history"
+revision-status	revision history	song workspace	1	family "revision history"
+revision.actor	note provenance	song workspace	2	family "note provenance"
+revision.app-version	note provenance	song workspace	1	family "note provenance"
+revision.author	note provenance	song workspace	1	family "note provenance"
+revision.lineage	note provenance	song workspace	1	family "note provenance"
+revision.parent	revision history	song workspace	1	family "revision history"
+revision.parent-hash	revision history	evidence checks (mg_evidence)	1	raw artifact names a different product artifact than family "revision history": file integrity and coverage checks are not the runner records (Codex sample)
+rhythm-comparison	rhythm report	evaluation: rhythm	1	family "rhythm report"
+rhythm-metric	rhythm report	evaluation: rhythm	9	family "rhythm report"
+rhythm-preview	scope preview	evaluation: rhythm	2	raw artifact names a different product artifact than family "scope preview": rhythm
+role-answer-limit	spend ledger	spend ledger	1	family "spend ledger"
+role-budget	spend ledger	spend ledger	1	family "spend ledger"
+role-chain-run	role task schedule	role orchestration	1	family "role task schedule"
+role-change-report	revision diff screen	role orchestration	1	raw artifact names a different product artifact than family "revision diff screen": role tasks
+role-commitment-record	revision history	role orchestration	1	raw artifact names a different product artifact than family "revision history": role tasks
+role-coverage-metric	metric details	role orchestration	2	raw artifact names a different product artifact than family "metric details": role tasks
+role-loop-budget	spend ledger	spend ledger	1	family "spend ledger"
+role-pitch-ranges	metric details	role orchestration	1	raw artifact names a different product artifact than family "metric details": role tasks
+role-presence-check	role task schedule	role orchestration	1	family "role task schedule"
+role-range-table	metric details	role orchestration	1	raw artifact names a different product artifact than family "metric details": role tasks
+role-result-screen	role task schedule	role orchestration	1	family "role task schedule"
+role-result-trace	role task schedule	role orchestration	1	family "role task schedule"
+role-run-result	role task schedule	role orchestration	3	family "role task schedule"
+role-screen	role task schedule	role orchestration	2	family "role task schedule"
+role-task-schedule	role task schedule	role orchestration	3	family "role task schedule"
+role-tool-loop-error-codes	mgl diagnostics	MCP and role tools	1	raw artifact names a different product artifact than family "mgl diagnostics": tool interface
+role-tool-report	role task schedule	role orchestration	1	family "role task schedule"
+role-tool-set-code-comment	role task schedule	role orchestration	1	family "role task schedule"
+role-tool-subsets	role task schedule	role orchestration	2	family "role task schedule"
+role-tool-turns-option	role task schedule	role orchestration	1	family "role task schedule"
+role-tools-option	role task schedule	role orchestration	1	family "role task schedule"
+role-turn-log	role task schedule	role orchestration	1	family "role task schedule"
+role-turn-prompt	role task schedule	role orchestration	1	family "role task schedule"
+role_tools.cpp	role task schedule	role orchestration	1	family "role task schedule"
+round-5-song-craft-register	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+round-plan-and-prompts	plan fields	MGL plan and diagnostics	1	family "plan fields"
+roundtrip-loss-report	daw roundtrip report	DAW round trip	1	family "daw roundtrip report"
+roundtrip-report	daw roundtrip report	DAW round trip	6	family "daw roundtrip report"
+route-documentation	user documentation	user documentation	1	family "user documentation"
+route-tests	lab check report	lab tool (studio lab)	1	family "lab check report"
+rule-engine-report	generator output	generation engines	1	family "generator output"
+rule-solver-result	generator output	generation engines	1	family "generator output"
+run-checkpoint	session checkpoint	song workspace	2	family "session checkpoint"
+run-configuration	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+run-controls-screen	control response report	studio window	1	raw artifact names a different product artifact than family "control response report": GUI
+run-driver-log	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+run-driver-pause-gate	experiment record	build, gate and release	1	raw artifact names a different product artifact than family "experiment record": build and release
+run-driver-resume	session checkpoint	experiment runner (mg_evidence)	1	raw artifact names a different product artifact than family "session checkpoint": experiment runs and records
+run-driver-summary	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+run-error-message	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+run-failure-report	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+run-file-checker	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+run-folder	experiment record	experiment runner (mg_evidence)	3	family "experiment record"
+run-folder-manifest	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+run-inventory-table	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+run-manifest	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+run-manifest.network	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+run-outcome-report	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+run-pre-check	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+run-preview	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+run-provenance-check-report	note provenance	song workspace	1	family "note provenance"
+run-record	experiment record	experiment runner (mg_evidence)	23	family "experiment record"
+run-result	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+run-schedule-and-logs	experiment record	role orchestration	1	raw artifact names a different product artifact than family "experiment record": role tasks
+run-timeline	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+run-trace	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+run-wrapper	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+run-wrapper-timestamps	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+run.provenance-status	note provenance	experiment runner (mg_evidence)	1	raw artifact names a different product artifact than family "note provenance": experiment runs and records
+run.stage-status	role task schedule	role orchestration	8	family "role task schedule"
+run.state	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+run_summary.json	experiment record	experiment runner (mg_evidence)	2	family "experiment record"
+runbook-checks	user documentation	user documentation	1	family "user documentation"
+runner.log	experiment record	experiment runner (mg_evidence)	5	family "experiment record"
+runner.log;-summary.json	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+sample-extension-manifest	tension curve screen	evaluation: form and tension	1	family "tension curve screen"
+samples.json	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+save-status	session checkpoint	song workspace	6	family "session checkpoint"
+saved-project	portable archive	song workspace	1	family "portable archive"
+scale-alignment-metric	harmony analysis report	evaluation: metric catalog and calibration	1	raw artifact names a different product artifact than family "harmony analysis report": metric machinery
+scan-report	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+sccache-base-directory-setting	release package	build, gate and release	1	family "release package"
+sccache-configuration	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+scope-preview	scope preview	proposal review	16	family "scope preview"
+scoped-edit-report	scope preview	proposal review	1	family "scope preview"
+score-inspection-screen	studio screen	studio window	1	family "studio screen"
+score-summary	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+score.musicxml	export screen	exported MIDI or package	4	family "export screen"
+score.musicxml#2	export screen	exported MIDI or package	1	family "export screen"
+screening-notice	consent dialog	consent store and dialog	1	family "consent dialog"
+sealing-check	lab check report	lab tool (studio lab)	1	family "lab check report"
+seam-cadence-check	seam table output	album	1	family "seam table output"
+seam-cadence-metric	seam table output	album	1	family "seam table output"
+seam-cadence-rate-metric	seam table output	album	1	family "seam table output"
+seam-edit-preview	scope preview	album	2	raw artifact names a different product artifact than family "scope preview": album
+seam-report	seam table output	album	4	family "seam table output"
+seam-window-metric	seam table output	album	1	family "seam table output"
+search-cadence-target-output	harmony analysis report	evaluation: harmony	1	family "harmony analysis report"
+search-report	generator output	generation engines	1	family "generator output"
+secret-sweep-record	egress check	provider keys and connection	1	raw artifact names a different product artifact than family "egress check": credential handling
+section-automation-lanes	form analysis	evaluation: form and tension	1	family "form analysis"
+section-boundary-labels	seam table output	album	1	family "seam table output"
+section-contrast-report	form analysis	evaluation: form and tension	3	family "form analysis"
+section-energy-preview	scope preview	evaluation: form and tension	1	raw artifact names a different product artifact than family "scope preview": form
+section-engine-assignment	form analysis	evaluation: form and tension	1	family "form analysis"
+section-engine-report	form analysis	evaluation: form and tension	1	family "form analysis"
+section-fit-report	form analysis	evaluation: form and tension	2	family "form analysis"
+section-map	form analysis	evaluation: form and tension	1	family "form analysis"
+section-provenance-screen	note provenance	evaluation: form and tension	1	raw artifact names a different product artifact than family "note provenance": form
+section-report	form analysis	evaluation: form and tension	1	family "form analysis"
+section-similarity-report	originality_screen.json	originality screen	1	family "originality_screen.json"
+section-theme-stream	form analysis	evaluation: melody and motif	1	raw artifact names a different product artifact than family "form analysis": melody
+section-transition-notes	seam table output	album	1	family "seam table output"
+section-transition-report	seam table output	album	1	family "seam table output"
+seed-derivation-docs	control response report	user documentation	1	raw artifact names a different product artifact than family "control response report": documentation
+seed-sweep-report	control response report	generation engines	2	family "control response report"
+selection-journal	candidate chooser	experiment runner (mg_evidence)	1	raw artifact names a different product artifact than family "candidate chooser": experiment runs and records
+selection-report	candidate chooser	candidate chooser	1	family "candidate chooser"
+send-log-screen	send preview	studio window	1	raw artifact names a different product artifact than family "send preview": GUI
+send-preview	send preview	provider request (send preview, payload, egress)	8	family "send preview"
+serialized-requests	provider call record	provider request (send preview, payload, egress)	1	family "provider call record"
+session-checkpoint	session checkpoint	song workspace	10	family "session checkpoint"
+session-record	session checkpoint	song workspace	1	family "session checkpoint"
+session-screen	session checkpoint	song workspace	2	family "session checkpoint"
+session-status	session checkpoint	song workspace	2	family "session checkpoint"
+session.output-tokens	provider call record	song workspace	1	raw artifact names a different product artifact than family "provider call record": revisions and persistence
+set-comparison-report	experiment report	experiment runner (mg_evidence)	1	family "experiment report"
+settings-screen	studio screen	studio window	1	family "studio screen"
+shell-parity-report	replay report	experiment runner (mg_evidence)	1	family "replay report"
+shortcut-map	accessibility tree	studio window	2	family "accessibility tree"
+shrink-preview	piano roll screen	piano roll	1	family "piano roll screen"
+shrunk-fixture	lab check report	lab tool (studio lab)	1	family "lab check report"
+similar-section-query-result	form analysis	evaluation: form and tension	1	family "form analysis"
+similarity-map	originality_screen.json	originality screen	1	family "originality_screen.json"
+smf-and-musicxml-export-check	export_report.json	exported MIDI or package	1	family "export_report.json"
+smf-export	export screen	exported MIDI or package	1	family "export screen"
+smf-meta-text	export screen	exported MIDI or package	1	family "export screen"
+snap-report	piano roll screen	piano roll	1	family "piano roll screen"
+sonata-form-engine-output	form analysis	evaluation: form and tension	1	family "form analysis"
+song-annotations	form analysis	evaluation: form and tension	1	family "form analysis"
+song-archive	portable archive	song workspace	1	family "portable archive"
+song-backup	portable archive	song workspace	1	family "portable archive"
+song-card-screen	studio screen	studio window	6	family "studio screen"
+song-card-screen#2	studio screen	studio window	1	family "studio screen"
+song-index	portable archive	song workspace	2	family "portable archive"
+song-plan	plan fields	MGL plan and diagnostics	2	family "plan fields"
+song-provenance-label	note provenance	song workspace	1	family "note provenance"
+song-revision	revision history	song workspace	3	family "revision history"
+song-revision-history	revision history	song workspace	1	family "revision history"
+song-run-status	role task schedule	role orchestration	1	family "role task schedule"
+song-spec-guards	generator output	generation engines	1	family "generator output"
+song-theme-stream	motif report	evaluation: melody and motif	1	family "motif report"
+song-variant-ranking	candidate chooser	lab tool (studio lab)	1	raw artifact names a different product artifact than family "candidate chooser": lab ranking and checks
+song-workspace	revision history	song workspace	2	family "revision history"
+song.mgl	mgl diagnostics	MGL migration	2	migration is its own artifact (Codex sample)
+song.mid	export screen	exported MIDI or package	33	family "export screen"
+song.mid#2	export screen	exported MIDI or package	1	family "export screen"
+song.mid-and-song.musicxml	export screen	exported MIDI or package	1	family "export screen"
+song.musicxml	export screen	exported MIDI or package	3	family "export screen"
+song.parameters	rhythm report	evaluation: rhythm	1	family "rhythm report"
+song.tempo	plan fields	MGL plan and diagnostics	1	family "plan fields"
+song.title	plan fields	MGL plan and diagnostics	1	family "plan fields"
+songwriter-guide	user documentation	user documentation	4	family "user documentation"
+soundfont-approval	proposal screen	audio render and preview	1	raw artifact names a different product artifact than family "proposal screen": audio path
+source-comment	user documentation	user documentation	1	family "user documentation"
+spec-conformance-diff	form analysis	evaluation: form and tension	1	family "form analysis"
+spec-kit-checklists	mg_ledger output	ledger tool (mg_ledger)	1	family "mg_ledger output"
+spelling-report	harmony analysis report	evaluation: harmony	1	family "harmony analysis report"
+spend-booking	spend ledger	spend ledger	1	family "spend ledger"
+spend-ledger	spend ledger	spend ledger	3	family "spend ledger"
+spend-ledger-and-refusal-audit	spend ledger	spend ledger	1	family "spend ledger"
+spend-ledgers-and-cap-files	spend ledger	spend ledger	1	family "spend ledger"
+spend-records	spend ledger	spend ledger	1	family "spend ledger"
+spend-snapshot	spend ledger	spend ledger	1	family "spend ledger"
+sphinx-documentation-library	portable archive	user documentation	1	raw artifact names a different product artifact than family "portable archive": documentation
+split-audit-report	experiment report	experiment runner (mg_evidence)	1	family "experiment report"
+sqlite-fault-oracle	lab check report	lab tool (studio lab)	1	family "lab check report"
+stage-attempt-ledger	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+stage-diff-report	revision diff screen	experiment runner (mg_evidence)	1	raw artifact names a different product artifact than family "revision diff screen": experiment runs and records
+start-screen	start screen	studio window	10	family "start screen"
+startup-bench-report	performance report	performance bench	1	family "performance report"
+statistics-interval-parameters	lab check report	lab tool (studio lab)	1	family "lab check report"
+statistics-oracle	lab check report	lab tool (studio lab)	1	family "lab check report"
+stats-contract	lab check report	lab tool (studio lab)	1	family "lab check report"
+stats-oracle-coverage-list	lab check report	lab tool (studio lab)	1	family "lab check report"
+status-bar	role task schedule	role orchestration	1	family "role task schedule"
+status-messages	role task schedule	role orchestration	1	family "role task schedule"
+status-reader-output	role task schedule	role orchestration	1	family "role task schedule"
+stem-export-roundtrip-report	daw roundtrip report	DAW round trip	1	family "daw roundtrip report"
+step-attempt-folder	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+strategy-catalog	lab rank output	lab tool (studio lab)	2	family "lab rank output"
+strategy-idiom-tag	lab rank output	lab tool (studio lab)	1	family "lab rank output"
+strategy-preview	scope preview	generation engines	2	raw artifact names a different product artifact than family "scope preview": generation
+strategy-report	lab rank output	lab tool (studio lab)	1	family "lab rank output"
+strategy-screen	lab rank output	lab tool (studio lab)	2	family "lab rank output"
+structure-metric-report	form analysis	evaluation: form and tension	1	family "form analysis"
+structure-report	form analysis	evaluation: form and tension	1	family "form analysis"
+structured-generate-request	provider call record	evaluation: form and tension	1	raw artifact names a different product artifact than family "provider call record": form
+structured.truncated	provider call record	evaluation: form and tension	1	raw artifact names a different product artifact than family "provider call record": form
+studio-action-audit.json	studio screen	studio window	1	family "studio screen"
+studio-action-audit.md	user documentation	user documentation	1	family "user documentation"
+studio-baseline-report	studio screen	studio window	1	family "studio screen"
+studio-catalog	experiment record	evaluation: metric catalog and calibration	1	raw artifact names a different product artifact than family "experiment record": metric machinery
+studio-cli-provider-option	connect claude screen	provider keys and connection	1	family "connect claude screen"
+studio-envelope	studio screen	studio window	1	family "studio screen"
+studio-menu	studio screen	studio window	1	family "studio screen"
+studio-screen	studio screen	studio window	93	family "studio screen"
+studio-screen#2	studio screen	studio window	2	family "studio screen"
+study-decision-log	experiment report	research records	1	raw artifact names a different product artifact than family "experiment report": research artifact
+study-file-hashes	experiment report	evidence checks (mg_evidence)	1	raw artifact names a different product artifact than family "experiment report": file integrity and coverage checks are not the runner records (Codex sample)
+study-readiness-report	experiment report	research records	1	raw artifact names a different product artifact than family "experiment report": research artifact
+study-script	experiment report	research records	1	raw artifact names a different product artifact than family "experiment report": research artifact
+style-band-calibration	metric catalog	evaluation: metric catalog and calibration	1	family "metric catalog"
+style-profile	generator output	performance bench	1	raw artifact names a different product artifact than family "generator output": timing measurement
+substream-isolation-test	release package	build, gate and release	2	family "release package"
+summary.source	experiment record	experiment runner (mg_evidence)	2	family "experiment record"
+sweep-report	control response report	generation engines	3	family "control response report"
+take-comparison-report	take history	song workspace	1	family "take history"
+take-history	take history	song workspace	20	family "take history"
+take-index	take history	song workspace	2	family "take history"
+take-manifest	take history	song workspace	3	family "take history"
+take-provenance	note provenance	song workspace	1	family "note provenance"
+take-review-screen	proposal screen	proposal review	1	family "proposal screen"
+take-shortlist	take history	song workspace	1	family "take history"
+task-card-screen	role task schedule	role orchestration	1	family "role task schedule"
+task-cards	role task schedule	role orchestration	1	family "role task schedule"
+task-completion-record	role task schedule	role orchestration	1	family "role task schedule"
+task-footprint-record	role task schedule	role orchestration	1	family "role task schedule"
+task-graph	role task schedule	role orchestration	1	family "role task schedule"
+task-graph-screen	role task schedule	role orchestration	1	family "role task schedule"
+task-list	role task schedule	role orchestration	1	family "role task schedule"
+task-screen	role task schedule	role orchestration	3	family "role task schedule"
+techno-genre-profile-drum-strategy	lab rank output	lab tool (studio lab)	1	family "lab rank output"
+template-preview	scope preview	proposal review	2	family "scope preview"
+tension-curve-screen	tension curve screen	auto refine loop	6	raw artifact names a different product artifact than family "tension curve screen": autonomous loop
+tension-preview	scope preview	evaluation: form and tension	1	raw artifact names a different product artifact than family "scope preview": form
+tension-report	tension curve screen	evaluation: form and tension	1	family "tension curve screen"
+test-report	lab check report	lab tool (studio lab)	1	family "lab check report"
+tests/fixtures	lab check report	lab tool (studio lab)	1	family "lab check report"
+texture-metric	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+thematic-thread-record	motif report	evaluation: melody and motif	1	family "motif report"
+theme-matches	motif report	evaluation: melody and motif	1	family "motif report"
+theme-notes	motif report	evaluation: melody and motif	1	family "motif report"
+theme-recurrence-metric	motif report	evaluation: melody and motif	1	family "motif report"
+theme-search-result	motif report	evaluation: melody and motif	1	family "motif report"
+theory-check-report	harmony analysis report	evaluation: harmony	4	family "harmony analysis report"
+threat-model-register	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+threat_model.md	user documentation	user documentation	1	family "user documentation"
+threat_model.md#2	user documentation	user documentation	1	family "user documentation"
+time-map	form analysis	evaluation: form and tension	1	family "form analysis"
+timeline-screen	studio screen	studio window	4	family "studio screen"
+timing-metric	rhythm report	evaluation: rhythm	3	family "rhythm report"
+tolerance-file	lab check report	lab tool (studio lab)	1	family "lab check report"
+tolerance-table	lab check report	lab tool (studio lab)	1	family "lab check report"
+tool-call-record	provider call record	provider request (send preview, payload, egress)	1	family "provider call record"
+tool-catalogue-screen	mcp tool reply	MCP and role tools	1	family "mcp tool reply"
+tool-collision-report	mcp tool reply	MCP and role tools	1	family "mcp tool reply"
+tool-input-fuzz-tests	lab check report	lab tool (studio lab)	1	family "lab check report"
+tool-loop	mcp tool reply	MCP and role tools	1	family "mcp tool reply"
+tool-route-inventory	mcp tool reply	MCP and role tools	1	family "mcp tool reply"
+tool-use-log	provider call record	provider request (send preview, payload, egress)	1	family "provider call record"
+tool-use-metric	metric details	evaluation: metric catalog and calibration	1	family "metric details"
+tools/list-response	mcp tool reply	MCP and role tools	1	family "mcp tool reply"
+track-a-helper-commands	generator output	studio song CLI	1	raw artifact names a different product artifact than family "generator output": CLI
+track-header	generator output	MGL plan and diagnostics	1	raw artifact names a different product artifact than family "generator output": MGL
+track-identity	generator output	generation engines	1	family "generator output"
+track-list-screen	generator output	studio window	1	raw artifact names a different product artifact than family "generator output": GUI
+track-list-screen#2	generator output	studio window	1	raw artifact names a different product artifact than family "generator output": GUI
+trajectory-comparison-screen	a/b compare screen	A/B player	1	family "a/b compare screen"
+transcript.json	experiment record	experiment runner (mg_evidence)	1	family "experiment record"
+transform-preview	piano roll screen	piano roll	1	family "piano roll screen"
+transform-report	form analysis	evaluation: form and tension	2	family "form analysis"
+transition-detector-output	seam table output	album	1	family "seam table output"
+transition-off-switch	seam table output	album	1	family "seam table output"
+transition-strategy-parameters	lab rank output	lab tool (studio lab)	1	family "lab rank output"
+transport	render output	audio render and preview	5	family "render output"
+transport-allowlist	egress check	piano roll	1	raw artifact names a different product artifact than family "egress check": note editing
+transport-bar	render output	audio render and preview	1	family "render output"
+transport-screen	render output	audio render and preview	4	family "render output"
+transport-status	render output	audio render and preview	4	family "render output"
+tuning-table-setting	render output	audio render and preview	1	family "render output"
+tutorial.md	user documentation	user documentation	1	family "user documentation"
+undo-stack	piano roll screen	piano roll	5	family "piano roll screen"
+usage-record	provider call record	provider request (send preview, payload, egress)	2	family "provider call record"
+usage-report	spend ledger	spend ledger	1	family "spend ledger"
+user-documentation	user documentation	user documentation	3	family "user documentation"
+user-manual	user documentation	user documentation	1	family "user documentation"
+ux-capability-map	user documentation	user documentation	2	family "user documentation"
+validation-diagnostics	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+validation-report	mgl diagnostics	MGL plan and diagnostics	2	family "mgl diagnostics"
+validation-report.md	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+validator-issue-list	mgl diagnostics	MGL plan and diagnostics	1	family "mgl diagnostics"
+validity-index	experiment report	experiment runner (mg_evidence)	1	family "experiment report"
+validity-report	experiment report	experiment runner (mg_evidence)	3	family "experiment report"
+variant-browser	candidate chooser	candidate chooser	1	family "candidate chooser"
+variant-report	candidate chooser	candidate chooser	1	family "candidate chooser"
+variant-shelf	candidate chooser	candidate chooser	1	family "candidate chooser"
+variation-browser-screen	candidate chooser	studio window	1	raw artifact names a different product artifact than family "candidate chooser": GUI
+variation-palette	candidate chooser	candidate chooser	2	family "candidate chooser"
+variation-report	candidate chooser	candidate chooser	2	family "candidate chooser"
+velocity-edit	piano roll screen	piano roll	1	family "piano roll screen"
+version-history-screen	revision history	song workspace	1	family "revision history"
+visual-bridge	render output	audio render and preview	1	family "render output"
+visualcore-adapter	render output	audio render and preview	1	family "render output"
+visualcore-adapter-output	render output	audio render and preview	1	family "render output"
+visualiser	render output	audio render and preview	1	family "render output"
+visualiser-setup	render output	audio render and preview	1	family "render output"
+voice-crossing-report	harmony analysis report	evaluation: harmony	2	family "harmony analysis report"
+voice-leading-metric	harmony analysis report	evaluation: voice leading	5	raw artifact names a different product artifact than family "harmony analysis report": voice motion kept apart from key details (Codex sample)
+voice-metrics	harmony analysis report	evaluation: metric catalog and calibration	1	raw artifact names a different product artifact than family "harmony analysis report": metric machinery
+voicing-metric	harmony analysis report	evaluation: harmony	2	family "harmony analysis report"
+voicing-report	harmony analysis report	evaluation: harmony	1	family "harmony analysis report"
+window-status	role task schedule	role orchestration	1	family "role task schedule"
+windows-release-package	release package	build, gate and release	1	family "release package"
+wire-log	provider call record	provider request (send preview, payload, egress)	2	family "provider call record"
+workbench-screen	performance report	studio window	3	raw artifact names a different product artifact than family "performance report": GUI
+workflow-report	experiment record	experiment runner (mg_evidence)	2	family "experiment record"
+workspace	revision history	song workspace	1	family "revision history"
+workspace-candidate	revision history	candidate chooser	1	raw artifact names a different product artifact than family "revision history": candidates
+workspace-cli-and-tool-server-targets	revision history	song workspace	1	family "revision history"
+workspace-cli.md	revision history	song workspace	1	family "revision history"
+workspace-commit	revision history	song workspace	1	family "revision history"
+workspace-concurrency-test	revision history	song workspace	1	family "revision history"
+workspace-crash-test	revision history	song workspace	1	family "revision history"
+workspace-edit-request	revision history	song workspace	1	family "revision history"
+workspace-edit-tests	revision history	song workspace	1	family "revision history"
+workspace-folder	revision history	song workspace	1	family "revision history"
+workspace-proposal	revision history	proposal review	1	raw artifact names a different product artifact than family "revision history": proposal review
+workspace-provenance-record	revision history	song workspace	1	family "revision history"
+workspace-recovery-report	revision history	song workspace	1	family "revision history"
+workspace-restore-screen	revision history	MGL migration	1	migration is its own artifact (Codex sample)
+workspace-save-test	revision history	song workspace	1	family "revision history"
+workspace-test	revision history	song workspace	1	family "revision history"
+workspace-tests	revision history	song workspace	1	family "revision history"
+workspace-track-locks	revision history	song workspace	2	family "revision history"
+workspace-writer-lock	revision history	song workspace	1	family "revision history"
+workspace.sqlite	revision history	song workspace	3	family "revision history"
