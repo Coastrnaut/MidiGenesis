@@ -54,3 +54,63 @@ Verdicts: **ready** (build it from the note), **on a branch** (written, not on m
 - Keep: Windows output bytes and every golden note file. A sort change that alters notes is a defect, not a fix.
 - Limit: T012 and T013 read CI builds on three platforms, so it cannot be finished inside a stretch without CI. Build
   T001 to T011 and leave those two open.
+
+## Records and process
+
+### MG-2764: can the equivalence report prove every old case? Needs a decision; recommend closing
+- `tests/governance/portability/equivalence_report_test.cmake` checks the report's layout, log files, field counts, the
+  path-map commit and the completeness rules. It cannot re-prove each comparison, and the item's two lines say exactly
+  that; neither states anything to build.
+- The old scripts exist only in git (`mg_evidence equiv export --old-rev`); a fresh proof would rerun 42 comparisons.
+- Decision: rerun the old comparisons, or accept the recorded logs as the proof. Recommended: accept them and close.
+
+### MG-2758: E13 and E60 checks on the regenerated corpus. Needs a decision; recommend closing
+- AC-1 is an experiment run, not code: the regenerated corpus is outside the repository and the experiments have ended.
+  The same rerun is already listed in `docs/lab/engineering/backlog.md` (line 102).
+- AC-2 is tested: `tests/unit/test_mgl_transaction.cpp` lines 352-377 and `tests/cli/mgl_patch_flow.cmake` line 40
+  refuse with `mgl.tx.stale_revision`.
+- AC-3 is tested: `tests/cli/studio/song/song_flow_check.cpp` lines 488-500 (exit 10, resume refused with
+  `studio.song.uncertain`, a new request only after `--abandon-uncertain`).
+- Decision: rerun E13, E56 and E58 on the regenerated corpus or not. Recommended: no; close with the backlog line kept.
+
+### MG-2869: record of the retired checks. Done
+- `tools/repo_check/checks/retired_checks.cpp` (tests in `tests/repo_check/batches/r6-291.cmake`) checks 17 names by a
+  pinned hash, 7 scripts, field formats, that no retired script exists and that no live file names one.
+- AC-1 (listing compared with an old commit) was a one-time check and needs an old build; stored outputs are local only
+  by an earlier owner decision and are hashed when present. AC-2 is MG-2738, written on `integ/build-1000`. AC-3 is empty.
+- Optional, small: verdict values are not pinned, so a row changed from fail to pass goes unnoticed. Pin one sha256 of
+  the table rows beside `kExpectedNamesSha256` and add a self-test case with one flipped verdict.
+
+### MG-2908: removing a critical test without a successor is blocked. Done
+- `tools/repo_check/checks/capability_catalog.cpp`, self-test cases `removal-critical-without-successor-blocked`,
+  `removal-unmapped-blocked`, `successor-same-config-only` and `critical-dropped-defect`; registered as
+  `governance.r8_capability_catalog_selftest` in `tests/repo_check/batches/r8-g2.cmake`.
+- "Only planted lists are compared" is by design: FR-010 of MG-1007 says the command runs no test.
+
+### MG-3154: songs index never overwrites earlier runs and names arm, unit, seed and model. Ready, small
+- The C++ writer is already tested: `tests/qt/test_real_validation_connect.cpp` lines 270-300 (second run gets its own
+  folder, first file still there, index row checked) and `test_real_validation_cli.cpp` (nine columns).
+- Missing for the Python writer, `keep_song` in `scripts/experiments/run_experiment.py` lines 508-538: nothing asserts
+  that a taken name becomes `_2`, or that old index rows survive.
+- Change: extend that Qt test to compare the first song's sha256 and the first `index.csv` bytes after the second run and
+  to use a non-empty model; add one planted case for `keep_song` in an existing Python experiment test.
+- Edge cases: same arm, unit and seed twice with different bytes; a source file beside it with the same name (today it is
+  skipped, not renamed, so the new song keeps the old source; assert or fix this); a missing model written as empty.
+- Keep: the column order `file,kind,experiment,arm,unit,seed,model,sha256,command`; `songs/index.csv` is read by
+  `tools/evidence/equiv_compare.cpp` and `reproduce_track.cpp`.
+- Related: MG-3456 (`chore/mg-3456-song-index`) adds another index builder; no shared file. MG-1083 retires Python: do the
+  Python case only if `run_experiment.py` is still there.
+
+### MG-3212: nothing asserts the RP-181 classification. Needs a decision; recommend closing
+- `docs/lab/process/stale-script-refs-rp181.md` is a dated count of 1086 lines. A test of it would break at each ordinary
+  edit of those files, and many are due to move or be deleted.
+- A useful live rule already exists for the retired names (`retired_checks.cpp`), and MG-3455 did the newer scan.
+- Decision: guard a dated count or leave it as a record. Recommended: leave it and close.
+
+### MG-3050: stale proposals refused when what they read has changed. Done in the library
+- `include/midigenesis/workspace/stale_proposal.h` (`acceptWithContext`, `acceptIfDisjoint`), tested in
+  `tests/core_standalone/workspace_proposal_context_check.cpp` and `workspace_stale_accept_check.cpp`: a drum edit apart
+  from the proposal is accepted, a changed chord refused with `ws.proposal.context_stale`, a register clash with
+  `ws.proposal.semantic`.
+- The item repeats one acceptance text three times. Open point, belonging to MG-2169: no command or window calls these
+  functions yet.

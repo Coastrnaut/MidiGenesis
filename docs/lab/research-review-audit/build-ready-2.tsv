@@ -6,3 +6,10 @@ MG-2739	on a branch	small	tools/repo_check/checks/no_python_tooling.cpp	MG-1083;
 MG-2765	on a branch	small	tests/governance/r8/mg965_wording_note.cmake; tests/test-audit.tsv	ledger wording note for MG-965
 MG-2766	on a branch	small	tests/governance/r8/input_builders.cmake	MG-2765
 MG-2769	on a branch (tasks open)	large	CMakeLists.txt; src/CMakeLists.txt; cmake/MidiGenesisCompilerFlags.cmake; CMakePresets.json; 6 src files; tests/core_standalone; CI workflows	CI on three platforms for the last two tasks
+MG-2764	needs a decision (recommend close)	-	tests/governance/portability/equivalence_report_test.cmake	owner
+MG-2758	needs a decision (recommend close)	-	none; experiment run	owner
+MG-2869	done	-	tools/repo_check/checks/retired_checks.cpp	MG-2738 holds its second line
+MG-2908	done	-	tools/repo_check/checks/capability_catalog.cpp	none
+MG-3154	ready	small	tests/qt/test_real_validation_connect.cpp; scripts/experiments/run_experiment.py (test only)	after MG-1083 if it removes the runner
+MG-3212	needs a decision (recommend close)	-	docs/lab/process/stale-script-refs-rp181.md	owner
+MG-3050	done	-	include/midigenesis/workspace/stale_proposal.h	surface work is MG-2169
