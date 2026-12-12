@@ -56,18 +56,34 @@ SONG = re.compile(r"(?P<brief>P0\d\d)(_s(?P<plan>\d+)-e(?P<seed>[1-5]))?")
 SCORE_FILE = re.compile(r"[^/]+/(?P<group>[^/]+)/stdout/(?P<song>[^/]+)\.txt")
 
 
-def song_key(group, song):
-    """(arm, brief, engine seed), or None for a group that is not part of RP-031's tables."""
+def read_selection(folder, paths):
+    """{brief: number of arm D's plan ranked first}, from the stored `lab rank` outputs. Ties go to the lowest number."""
+    chosen = {}
+    for path in paths:
+        if hit := re.fullmatch(r"rank-d-[^/]+/stdout/(P0\d\d)\.txt", path):
+            ranking = json.loads((folder / path).read_text(encoding="utf-8"))["result"]["ranking"]
+            order = sorted((row["rank"], int(re.match(r"seed-(\d+)-", row["id"])[1]), row["score"]) for row in ranking["order"])
+            tied = [number for _, number, score in order if score == order[0][2]]
+            if ranking["ranker"] != "composite" or order[0][0] != 0 or order[0][1] != min(tied):
+                raise Stop(f"{path}: not a composite ranking, or a tie that did not go to the lowest seed")
+            chosen[hit[1]] = order[0][1]
+    return chosen
+
+
+def song_key(group, song, chosen):
+    """(arm, brief, engine seed), or None for a group outside RP-031's tables and for arm D's plans that were not ranked first."""
     if group not in GROUPS:
         return None
     hit = SONG.fullmatch(song)
     if not hit or (group in ("R", "C-route")) != (hit["plan"] is None):
         raise Stop(f"unexpected song name: {group}/{song}")
+    if group == "D" and int(hit["plan"]) != chosen.get(hit["brief"]):
+        return None
     arm = "A" + hit["plan"] if group == "varA" else "C" if group == "C-route" else group
     return arm, hit["brief"], int(hit["seed"] or 1)
 
 
-def locate(paths):
+def locate(paths, chosen):
     """{kind: {(arm, brief, seed): path}} from the paths of the hash list. A file without a seed in its name is seed 1."""
     folders = {"e63": "score-e63-", "e57": "score-e57-", "route": "score-route-e63-"}
     found = {kind: {} for kind in folders}
@@ -77,15 +93,15 @@ def locate(paths):
         hit = SCORE_FILE.fullmatch(path)
         for kind, start in folders.items():
             if hit and path.startswith(start):
-                key = song_key(hit["group"], hit["song"])
+                key = song_key(hit["group"], hit["song"], chosen)
                 if key is None:
                     continue
                 if key in found[kind]:
                     raise Stop(f"two files for {kind} {key}")
                 found[kind][key] = path
-        if path.endswith("/validate.json"):
-            arm, brief = path.split("/")[-3:-1]
-            found["validate"][arm, brief] = path
+        if hit := re.fullmatch(r"realise-[^/]+/([^/]+)/stdout/(P0\d\d_s\d+)-validate\.txt", path):
+            if key := song_key(hit[1], hit[2] + "-e1", chosen):
+                found["validate"][key[:2]] = path
     return found
 
 
@@ -179,13 +195,13 @@ def cell_values(songs, arms, seeds):
     return out
 
 
-def read_confidence(folder, files):
+def read_confidence(folder, files, chosen):
     """{(arm, brief, seed): confidence} of the plans' songs. Columns: group, song, realised_key_confidence."""
     out = {}
     for path in files:
         with open(folder / path, newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
-                key = None if r["group"] == "C-route" else song_key(r["group"], r["song"])
+                key = None if r["group"] == "C-route" else song_key(r["group"], r["song"], chosen)
                 if key is None:
                     continue
                 value = float(r["realised_key_confidence"])
@@ -434,9 +450,14 @@ def run(folder, out, not_realised=frozenset()):
     folder, out, cells_file = Path(folder), Path(out), HERE / "xc13-cells.csv"
     if out.exists():
         raise Stop(f"{out} exists already")
-    found = locate(check_hashes(folder))
+    paths = check_hashes(folder)
+    chosen = read_selection(folder, paths)
+    found = locate(paths, chosen)
     cells = read_cells(cells_file)
+    if set(chosen) != {b for b in BRIEFS if cells["D", b] == "ok"}:
+        raise Stop("the rankings do not cover exactly the briefs where arm D has a plan")
     check_complete(found, cells, set(not_realised))
+    print("arm D, plan ranked first:", " ".join(f"{b}:{n}" for b, n in sorted(chosen.items())))
     print("hash list and completeness: ok;", sum(len(found[k]) for k in ("e63", "e57", "route")), "scores")
 
     prompts = json.loads((ROOT / "scripts/experiments/prompt_attributes.json").read_text(encoding="utf-8"))["prompts"]
@@ -445,7 +466,7 @@ def run(folder, out, not_realised=frozenset()):
              for kind in ("e63", "e57", "route")}
     per_cell = lambda s: {**cell_values(s, PLAN_ARMS, range(1, 6)), **cell_values(s, ["R"], [1])}
     values, e57, route = per_cell(songs["e63"]), per_cell(songs["e57"]), cell_values(songs["route"], ["C"], [1])["C"]
-    confidence, five_arms = read_confidence(folder, found["confidence"]), {k: v for k, v in songs["e63"].items() if k[0] in "ABCDR"}
+    confidence, five_arms = read_confidence(folder, found["confidence"], chosen), {k: v for k, v in songs["e63"].items() if k[0] in "ABCDR"}
     if lost := sorted(k for k in five_arms if k not in confidence):
         raise Stop(f"no key confidence for {len(lost)} songs, first {lost[:5]}")
     recount = per_cell(key_not_met(five_arms, confidence))
@@ -551,6 +572,15 @@ def make_folder(folder, cells, skip):
     for b in BRIEFS:
         if cells["C", b] == "ok":
             put(folder / f"score-route-e63-TEST/C-route/stdout/{b}.txt", b, "e63", True)
+    for b in BRIEFS:
+        if cells["D", b] == "ok":  # plan 7 is ranked first; plan 2 is ranked second
+            rows = [{"rank": 0, "id": "seed-7-x", "score": 0.6}, {"rank": 1, "id": "seed-2-x", "score": 0.5}]
+            path = folder / f"rank-d-TEST/stdout/{b}.txt"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"result": {"ranking": {"ranker": "composite", "order": rows}}}), encoding="utf-8")
+    for s in range(1, 6):  # arm D's second plan for P001 meets everything and has no key confidence 0: it must be left out
+        put(folder / f"score-e63-TEST/D/stdout/P001_s2-e{s}.txt", "P001", "e63", True)
+        put(folder / f"score-e57-TEST/D/stdout/P001_s2-e{s}.txt", "P001", "e57", True)
     put(folder / "score-e63-TEST/R4-Chigh/stdout/P001_s1-e1.txt", "P001", "e63", False)  # a supplement song, which must be left out
     confidence.append(["R4-Chigh", "P001_s1-e1", 0])
     for n in (0, 1):
