@@ -1,8 +1,7 @@
 # Owner disposition packet for the end of the experiments (XC-28)
 
-**Draft, 2026-12-12 afternoon, research lead. Not ready to answer:** the claim tables (XC-12) and the first paid
-study's report (XC-13) have not been produced yet. Anything they change is added before this goes to the owner through
-the PM. Answer with the number and a letter, for example "1 A, 2 A".
+**Draft, 2026-12-12, research lead. Not ready to answer:** the first paid study's result (XC-13) is still to be added below.
+Answer with the number and a letter, for example "1 A, 2 A, 3 A".
 
 ## Where the experiments ended
 
@@ -11,6 +10,10 @@ the PM. Answer with the number and a letter, for example "1 A, 2 A".
 - "Met the registered rule" is not the same as "the claim is shown". Most of the 18 show
   something narrower than the claim's full wording (support-validity-review.md). For one of them, E50, the result
   also met the condition registered against it (3 of 83 codes), so the paper makes only a narrow claim from it.
+- Claim table, from the frozen tool: 6 claim reasons hold across all 17 registered tests. The threshold set before the runs was 6, so
+  it is met with no margin. A seventh reason (E50) holds only in its own family of tests and is not counted.
+- **First paid study (RP-031):** [XC-13 RESULT: to be filled from the fixed sentences in xc13-fill-plan.md]. Most paid attempts failed:
+  736 of 1,064 counted cells gave no accepted plan or song.
 - Spend: 934.212748 USD billed. The run logs total 939.321898 USD, which includes 5.109150 USD booked but not billed.
   The paid evidence lines cost 160.050544 USD.
 - The results are exploratory. Nothing here is a confirmatory test or a listening result.
@@ -47,22 +50,20 @@ engineering ledger cites only the run on the previous candidate (20261209T185826
 |---|---|
 | End of the experiments | Owner, 2026-12-12 ~13:20 EST; nothing was running (rulings §174, §175) |
 | Literature scope | Owner, ~13:10 EST: narrowed scope accepted; 13 later contrary entries checked (4 accurate, 9 not in the archive) |
-| Reproduction | Owner, ~14:15 EST: "Sign off first (Recommended)". Windows, Linux and macOS are still owed, in that order; the paper says none has run |
+| Reproduction | Owner, ~14:15 EST: "Sign off first (Recommended)"; ~14:25 EST: Linux (WSL) runs first, then Windows, then macOS (deviation item 70). The paper says no reproduction has been run until the first one is reviewed |
 | Documentation cut | Owner, 2026-12-09: all recommendations accepted |
 | `neto2026.pdf` | Owner, ~13:05 EST: mark unavailable, omit the citations it cannot support |
 | Publication planning, listening session | Owner, ~13:05 EST: none until after the 400 USD study; private check only, never cited |
 
-## Still owed before this is sent
+## What your answers do not cover
 
-| Item | Waits on |
-|---|---|
-| Claim tables and family-adjusted results | XC-12, after closeout/records merges to main |
-| First paid study's report | XC-13 |
-| Filled manuscript and its review | XC-20, XC-21, XC-25 |
+- The Linux (WSL) rerun. Its result comes later and is reported apart; it can change what the paper says about repeatability.
+- The held files. They go only after that rerun is reviewed and, for the closeout records, after this sign-off.
+- A second close review of the filled papers by a person. None is planned; the papers say that the reviews were AI-assisted.
 
 ## Sources
 
 Counts: [xc08-10-checks.md](xc08-10-checks.md), [rev11-limitations-register.md](rev11-limitations-register.md).
-Rulings §174-§185: [rulings-2026-12-10.md](rulings-2026-12-10.md). Ledger citation: `paper/experiments.md`, Track C1
+Rulings §174-§194: [rulings-2026-12-10.md](rulings-2026-12-10.md). Ledger citation: `paper/experiments.md`, Track C1
 part 2.1; origin/main's ledger was searched again on 2026-12-12 and still does not name run 20261209T200610Z. Open
 items: `paper/reviews.md` section 6.
