@@ -233,9 +233,9 @@ int modeExport(const std::string& song, const fs::path& work) {
         fs::create_directories(own / "song");
         std::ofstream(own / "song" / "mine.txt") << "my recordings";
         for (const bool overwrite : {true, false}) {
-            std::vector<std::string> args{"export", "--format", "package", "--out", own.generic_string(), "--dry-run"};
+            auto args = cmd({"export", "--format", "package", "--out", own.generic_string(), "--dry-run"}, proj.dir);
             if (overwrite) args.push_back("--overwrite");
-            auto d = runStudio(cmd(args, proj.dir), host);
+            auto d = runStudio(args, host);
             EXPECT(errCode(d) == "studio.output.exists" && d.env["error"]["message"].asString().find("--overwrite") == std::string::npos,
                    "dry run refuses a folder that is not a bundle" + std::string(overwrite ? " with --overwrite" : ""));
         }
