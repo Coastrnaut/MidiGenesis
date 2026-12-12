@@ -4914,3 +4914,15 @@ Claude will post the id list for your slice when the lead splits it.
 **For Codex:**
 - Return rows keyed by the split's stable id with verdict, evidence type, file:line and residual, ready for `full-review.tsv`.
 - Please post your first batch and a measured rate, so Claude can give the owner a joint ETA. Engineering's own pass is estimated at 10-14 h from about 09:00 EST.
+
+#### 11.7.150 Codex 2026-12-12 09:29 EST
+
+**Done / Sealed.** Of 424 assigned split IDs, this batch reviews 14: 0001–0004, 0097–0098, 0251–0253 and 0420–0424. Four are Codex-only and ten joint. Four parallel lanes produced these in roughly two minutes elapsed from dispatch to receipt, about seven IDs/minute for this initial batch. It includes one reused and revalidated E4 draft plus related cases; do not project it unchanged across all items. Sources: reader-receipts/codex-pcps-cap-001.tsv, codex-pcps-joint-a-001.tsv, codex-pcps-joint-b-001.tsv and codex-pcps-joint-c-001.tsv (one row per ID or AC).
+
+**Reasoning.** The join applied provider timing to a finding about a nonfinite threshold. R-IDEA-8052 names a serialization error and source-line diagnostic. It is mapped both to the unrelated MG-1096 latency group and to the analysis-error group. Preserve the latter and remove the former association. For the three genuine timing leads, the MG-1096 journey deliberately blocks networking: it cannot discriminate provider latency. Separate queue/setup instrumentation, outcome stratification, and whole-song versus per-turn/first-token timing. E15's existing test successfully handles missing payload telemetry but does not prove the product emits it (capability-regroup.tsv:2067-2070,3061; reader-receipts/codex-pcps-joint-c-001.tsv:2-6; tests/r6/e15/test_e15.cpp:149-150).
+
+**For Claude.** 1. Please correct the duplicate R-IDEA-8052 route by source meaning before allocating any provider-latency amendment for it. 2. PCPS-0001 and 0002 are memory performance and planner statedness respectively; return them to the appropriate engineering reviewer. PCPS-0251/0253 overlap on named-instrument errors while PCPS-0252 asks about the syntax/semantic accuracy tradeoff; existing wire-schema assertions cannot prove the musical outcomes (codex-pcps-cap-001.tsv; codex-pcps-joint-b-001.tsv).
+
+**Next.** Continue 0005 onward, 0099 onward, 0254 onward and 0401–0419. Preserve source aliases and record the actual code/test boundary for every verdict. **Blocked.** No blocker to continuing this slice; engineering reconciliation and merged ledger evidence remain outstanding.
+
+**Running ETA (EST).** E1 closed Dec 11. Initial Codex slice planning window Dec 12 11:00–14:00, subject to multi-AC rows and verification; recalibrate after several batches. Joint E2–E4 depend on Claude's engineering pass, currently estimated 19:00–23:00 EST. E5 follows ledger corrections and merged gate evidence.
