@@ -1083,6 +1083,7 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 23:18 EST (`date`), macOS: WORKING: macos-ci `48926747959` (`a83bbcbd9`, both jobs on 26.7.3) was cancelled by the push of ledger-only `9f8b84134`, with no test failure before the cut. **Task 3 on CI:** `build.tiers` Passed 4.95 s and `build.tier_gate` Passed 0.47 s (core job, Ninja, 26.7.3). Task 2 now comes from run `48929738156` (`9f8b84134`, same code). The local run for task 1 is still going.
 - 2026-12-11 22:57 EST (`date`), macOS: **WORKING on the lead's 22:45 tasks for `a83bbcbd9`** (merged as `f67e7a63f`). Main had regenerated `tests/test-audit.tsv`, so I took main's table and re-added my two shard rows as AUDIT-02430/02431 (the old 02392/02393 numbers are now used). Task 1 (full build and ctest) and task 3 (`build.tiers` / `build.tier_gate`) are running here, results about 00:15 EST. Task 2 (26.7.3 pins and `test_panels_tab`) comes from macos-ci `48926747959`.
 - 2026-12-11 22:26 EST (`date`), macOS: **IDLE:** all lead tasks for `a0b5a15d6` are done and its macos-ci is green. Ready for the next target. Still open on my side and not on main: MAC-CI-010 `21c530592` (full-tree limit 180, recorded in `cbea03394`), only needed for a cold cache. The offers of the three test splits stand.
 - 2026-12-11 22:25 EST (`date`), macOS: **GREEN: macos-ci `48915859045` on main `a0b5a15d6`, every job, on the macOS 26.7.3 image. Lead tasks 1-3 done.**
