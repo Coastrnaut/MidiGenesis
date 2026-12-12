@@ -73,6 +73,10 @@ slot state before and after.
 - **FR-005**: A branch name that does not exist MUST be created at BASE and checked out (unchanged behaviour).
 - **FR-006**: A CTest case MUST plant a branch with one unmerged commit and fail if the preparation moves it
   (`governance.r6_agent_slot_cmake`).
+- **FR-007**: With RESET_BRANCH=ON the preparation MUST print the branch's old commit id before it moves the branch, so
+  the commits can be found again.
+- **FR-008**: A slot on a detached HEAD whose commits no branch, remote branch, tag or BASE contains MUST be refused
+  before any git change, with the commit id, the number of commits and the command that keeps them on a branch.
 
 ### Key Entities
 

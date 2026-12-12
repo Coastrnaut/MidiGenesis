@@ -69,3 +69,13 @@ same change so the status checks stay green.
 - [X] T023 Run the validator in the `amend-acceptance` dry run too (FR-014) in tools/ledger/backlog.cpp (no separate failing case: the validator reads neither acceptance nor notes, so no amendment row can plant a new violation)
 - [X] T024 Report a backlog first_id that does not follow the last declared block (FR-013) in tools/ledger/validate.cpp; cases in tests/ledger_cpp/planning/backlog.cmake (written, not run)
 - [X] T025 Cover every id up to the last one in the ledger (research, 2026-12-12): the block declares MG-1287..MG-3458 (2,172 ids), the same list that was cut from the Round 8 manifest; `mg_ledger validate` fails when the count misses a record, so no last id is typed in anywhere
+
+## Phase 9: Second review (lead, 2026-12-12)
+
+- [ ] T026 One exclusive lock per ledger from load to save for every writing command, a second hash check before the replace and a temporary name per process (FR-015, FR-016) in tools/ledger/ledger.cpp, main.cpp and round_amend6.cpp, on the platform seam (`NamedProcessLock`, `replaceFile`)
+- [ ] T027 Write and restore the plan through a temporary file and one replace (FR-016) in tools/ledger/backlog.cpp
+- [ ] T028 Report "plan ids without a ledger record" with ids and repair in validate and allocate (FR-017) in tools/ledger/ledger.cpp, validate.cpp and backlog.cpp
+- [ ] T029 Run the validator in the allocate and note dry runs (FR-018) in tools/ledger/backlog.cpp and commands.cpp
+- [ ] T030 Refuse the test switches without the marker file (FR-019) in tools/ledger/ledger.cpp
+- [ ] T031 Tests for T026..T030 in tests/ledger_cpp/planning/crash.cmake (CTest `governance.ledger_crash_safety`): three processes at once, a holder that dies, a failed save, a crash before and after the plan write, the late race, the dry runs, the marker
+- [ ] T032 Correct the `governance.ledger_batch` invariant in tests/governance/dispositions.json (allocate writes no append manifest)

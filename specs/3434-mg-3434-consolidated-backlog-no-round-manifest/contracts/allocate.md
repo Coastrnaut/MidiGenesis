@@ -11,3 +11,8 @@
 - Refusals (exit 1, nothing written): bad rows, malformed backlog block, new validator violations, a plan another run
   changed since this run read it ("stale plan"; that run's bytes are kept).
 - A `--from-tsv` file that cannot be read or is not valid UTF-8: exit 2, nothing written, the line named.
+- Writing commands (allocate, amend-acceptance, note with `--apply`; record, set, wording, repath, current, real, extend,
+  amend-round6) take one lock per ledger file. While another run holds it: one line on stderr, then a wait of up to
+  10 minutes, then exit 1 with nothing written.
+- "plan ids without a ledger record: <ids>; ..." with the repair: reported by validate and by every form of allocate
+  (exit 1, nothing written).

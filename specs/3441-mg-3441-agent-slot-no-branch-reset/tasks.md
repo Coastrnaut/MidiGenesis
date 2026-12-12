@@ -35,3 +35,8 @@ T001, T002 → T003/T004/T006 → T005/T007 → T008. US1 and US2 share the scri
 ## Implementation strategy
 
 One change: the classification is the MVP; both stories land together since they share the branch decision.
+
+## Phase: Second review (lead, 2026-12-12)
+
+- [ ] T009 Print the old commit id before a reset (FR-007) and refuse a detached slot with commits of its own (FR-008) in cmake/agent_slot.cmake
+- [ ] T010 Cases for T009 in tests/r6/agent_slot/slot_cmake_test.cmake
