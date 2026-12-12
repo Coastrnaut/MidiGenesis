@@ -14,6 +14,7 @@ with `verdict_spec` yes and `verdict_impl` no. Ledger: `.autonomy/ledger.json` a
 | `amendments-001.tsv` | The drafted amendment rows: proposed AC text, input, expected result, one passing fixture and one failing (planted) fixture, placement note |
 | `partial-blocked-001.tsv` | The a-rows with `verdict_impl` unknown, kept apart; blocked items marked |
 | `mg-293-amendment-draft.md` | Task 2: MG-293 keyboard-only precondition draft |
+| `am-1061-rc.md` | AM-1061-RC (steer.md 11.7.88-11.7.90): MG-1061 right-context check, two trials with disjoint approach-note sets, four planted arms |
 
 Verdicts in `by-mg-001.tsv`:
 - `covered`: the acceptance (ledger text, a Part B AC, or the named test in the feature's existing spec folder) names an
