@@ -60,4 +60,4 @@ MVP: US2 timing summary plus US1 baseline (both P1); then US3; one build and one
 
 ## Phase 7: Convergence
 
-- [ ] T016 Plant a comparison whose sides differ only in `preset` and one whose sides differ only in `configuration` in the timing-summary self-test (tools/repo_check/checks/timing_summary.cpp) and expect exit 1, the field named and no ratio; today only host_id, jobs, a mixed side and test_set are planted per T003, FR-009, SC-003 (partial)
+- [X] T016 Plant a comparison whose sides differ only in `preset` and one whose sides differ only in `configuration` in the timing-summary self-test (tools/repo_check/checks/timing_summary.cpp) and expect exit 1, the field named and no ratio; today only host_id, jobs, a mixed side and test_set are planted per T003, FR-009, SC-003 (partial)
