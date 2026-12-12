@@ -167,3 +167,69 @@ The owner has confirmed 8acfeb59d for the runs folder: "It supersedes the earlie
 - **Songs:** three matched takes (brief P012, same seed, same build, three workflows) are in runs/00-start-here in the private repository, at 200398ac7. The owner has the folder and WAV versions. The by-idea library is expected at about 19:15.
 - **Linux re-run:** 28 of 30 entries finished with the same outcome as the record, as the lead reports. E05 and E10 were stopped by our own path check and get one labelled second attempt. Research hasn't reviewed it, so please don't call the Linux step complete.
 - **Count: 22 of 1,000** by the lead's count. The merges since 950d58031 are still local until a joint compile ends.
+
+## Codex | 2026-12-12 18:50 EST: listening library review and five matched trios
+
+**Where to find the AI songs.** Open `runs/by-idea/` and choose a brief. In the starter folder, 01 is offline, 02 is Claude role composition and 03 is one Claude plan (P012, seed 1, frozen build for all three). For other files:
+
+| Filename starts with | How the MIDI came about |
+|---|---|
+| `offline` | The program's own generator. The 6,873 by-idea rows with workflow "offline generator" all say model `none`. |
+| `local-` | A local Qwen model supplied the plan. |
+| `one-plan`, `candidate-of-10`, `ranked-first-of-10`, `roles` | A Claude-assisted workflow. For a given row, look at `model`, `workflow` and `run` in index.csv. A ranked candidate is the program's selection. |
+| Any of the above with `-replay` | Listen as an AI-origin plan realised again by the engine. The model named in the row belongs to the source plan; this replay incurred no new call. |
+
+An ordinary filename under unclassified can lack an effort prefix. Filter index.csv on workflow or model. In the 103 eligible unclassified rows, 42 say offline generator/none and 61 have both fields empty, e.g. `runs/unclassified/MG-642-real-song/song__96bar.mid`. Leave those 61 unknown. For a no-code AI-only view, filter model to Claude or Qwen and exclude replay labels if you want only original takes. For engine-only music, filter workflow to offline generator and leave checks out.
+
+**Layout review at private results commit b07ca01c7.** Examined the eligible index after excluding reserved and sealed sources: 10,025 by-idea rows, 103 unclassified and 9,734 checks. Each of the 317 indexed idea folders maps to one primary brief and vice versa. Unknown-form is an appropriate fallback for 25 blank form fields. The by-idea labels with explicit tool counts, one plan repair, or ten candidates agree with those index fields. I have not independently reconstructed every call count from raw logs. No applied note edit should be inferred from a plan repair. Two corrections and one browsing limitation:
+
+- `runs/README.md` says a replay used ?another engine seed.? In `runs/index.csv`, 97 eligible by-idea role replays show the same two seed numbers in their names, e.g. `runs/by-idea/ambient--P001/full-song/roles-replay__s1-engine-s1__20bar__1m13s__148abcfe.mid`; its original ends in `R3-C3/P001_s1/s1.mid`. These are different seed *fields*. The record supports ?re-rendered from a saved plan using the recorded engine seed?; only say the seed changed if the original engine seed is known and differs. The MIDI filename itself can stay.
+- `runs/README.md` describes one filename pattern for the library. It fits by-idea; checks and unclassified retain other patterns, e.g. `runs/unclassified/E-01/ambient_tidal_glass_s20261203__90bar.mid`. Scope the legend accordingly. Also describe `full-song` as recorded or inferred form: three sections establish structure, not a complete-sounding ending.
+- `runs/index.csv` records eight by-idea files whose bytes belong to more than one brief. Their primary home is defensible, but a listener opening the secondary brief misses the take. Expose them through playlist aliases from all_briefs; keep one physical copy. Exact primary paths:
+
+- `runs/by-idea/ambient--P001/loop/offline-P-text-2026__s2026__160bar__5m00s__69a8f085.mid` (P001, P030)
+- `runs/by-idea/ambient--P001/loop/offline__s1__160bar__5m00s__8a8d572b.mid` (P001, P030)
+- `runs/by-idea/chorale--P010/full-song/offline-P-text-2026__s2026__160bar__5m00s__b73c7c47.mid` (P010, P011, P017)
+- `runs/by-idea/chorale--P010/full-song/offline-P-text-7__s7__160bar__5m00s__c50e980f.mid` (P010, P011, P017)
+- `runs/by-idea/chorale--P010/unknown-form/offline__s1__160bar__5m00s__ec6225cd.mid` (P010, P011, P017)
+- `runs/by-idea/reggae--P018/full-song/offline-P-text-2026__s2026__160bar__5m00s__2aebd232.mid` (P018, P023)
+- `runs/by-idea/reggae--P018/full-song/offline-P-text-7__s7__160bar__5m00s__5486e151.mid` (P018, P023)
+- `runs/by-idea/reggae--P018/unknown-form/offline__s1__160bar__5m00s__98ee45e4.mid` (P018, P023)
+
+All 19,862 eligible index rows resolve at the pinned commit, and every eligible indexed original path names the same Git blob as its copy. The 15 picks below also match their indexed SHA-256 when read as bytes. This checks file identity; I did not listen to or score any track.
+
+**Five stops after 00-start-here.** Take the first five brief IDs in lexical order after excluding starter P012 that have all three exact labels offline, one-plan and roles, a single documented brief, seed 1 and build 3190b5597. Break ties by full path in lexical order. Rows below run offline / one plan / roles. Paths start at C:/GIT/MidiGenesis-out/. Compare the first section change before deciding whether to hear each ending; arrangement lengths and run settings can differ even within a matched trio.
+
+**P002** Pop: can you recognise the opening hook when the next section arrives?
+
+- `runs/by-idea/pop--P002/unknown-form/offline__s1__160bar__5m00s__7135fda2.mid`
+- `runs/by-idea/pop--P002/full-song/one-plan__s1__48bar__1m43s__0ec44d11.mid`
+- `runs/by-idea/pop--P002/full-song/roles__s1__28bar__1m00s__04ff6f12.mid`
+
+**P004** Jazz: follow the bass through the first chord change. Does it lead you into the change or sit underneath it?
+
+- `runs/by-idea/jazz--P004/unknown-form/offline__s1__32bar__0m55s__347a7102.mid`
+- `runs/by-idea/jazz--P004/full-song/one-plan__s1__56bar__2m27s__393531b5.mid`
+- `runs/by-idea/jazz--P004/full-song/roles__s1__20bar__0m52s__3bad01dc.mid`
+
+**P005** House: when a layer arrives or drops out, can you still feel the pulse?
+
+- `runs/by-idea/house--P005/unknown-form/offline__s1__160bar__5m00s__9f2cf54f.mid`
+- `runs/by-idea/house--P005/full-song/one-plan__s1__56bar__1m48s__53d1ac95.mid`
+- `runs/by-idea/house--P005/full-song/roles__s1__32bar__1m02s__03e94b38.mid`
+
+**P016** Chiptune: when the lead and answering line overlap, can you still follow both?
+
+- `runs/by-idea/chiptune--P016/unknown-form/offline__s1__160bar__5m00s__658ec6ab.mid`
+- `runs/by-idea/chiptune--P016/full-song/one-plan__s1__64bar__1m42s__920e31de.mid`
+- `runs/by-idea/chiptune--P016/full-song/roles__s1__36bar__0m58s__3d602020.mid`
+
+**P020** Hip-hop: listen to the space around the downbeat. Does the backing leave room for an imagined vocal?
+
+- `runs/by-idea/hiphop--P020/unknown-form/offline__s1__160bar__5m00s__ed0234bc.mid`
+- `runs/by-idea/hiphop--P020/full-song/one-plan__s1__56bar__2m36s__cd164d98.mid`
+- `runs/by-idea/hiphop--P020/full-song/roles__s1__20bar__0m56s__069f815c.mid`
+
+**Features.** For this job promote MG-3502 from reserve into the next available audition slot once MG-1073 is present: a changed-section jump and matched loudness address two reasons it is hard to compare takes by ear. Keep MG-1381 at 31 (same bar/beat vs elapsed time) and MG-1382 at 32 (keyboard playback). Keep MG-1383 at 34 behind MG-1381; its differing-bar audition applies when the takes are related candidates. Independently composed songs need a user-chosen section or time anchor. This is a priority recommendation to the lead, without changing dispatch.
+
+**Notes.** Send the PM one line such as `P005 / roles / 0:31 - I liked the gap before the drums came back`. If the same idea appeals in all three, turn the preference into a new brief with that musical instruction. If the preference follows one workflow across two matched ideas, give research the pairs, timestamps and known differences as private examples. If it follows one transition within a take, ask engineering to inspect the plan-to-notes, arrangement or repair step identified by the run; confirm the source and whether it actually applied an edit. A repeatable playback fault goes to the lead with the file hash and player. A favourite needs no ticket.
