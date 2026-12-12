@@ -55,3 +55,12 @@ Run `python -I assemble.py`. It reports the pilot plus every lane together.
 - Never open steer.md, codex-wave or codex-exchange TSVs, or docs/lab/owner/**.
 - No builds, no sub-agents, no attribution.
 - Final report under 120 words: rows, items, P-REJ findings, measured items, dropped, bytes of your file and the assemble result.
+
+## Amendment 1 (owner via PM, 12-12 ~12:20): no archive items
+Every research-ledger item must be actionable, so `act:"archive"` is no longer allowed and the assembler rejects it. Rows that would have gone to an archive item go to one of these instead:
+- **FOLD**, for an exact or near duplicate of a row held elsewhere, for example a second reading of the same table. Add it to `{"id":"FOLD","f":[[refs, target], ...]}`.
+  - If the target is a row ref such as `"252#300"`, the duplicate joins the finding that holds that row as a merged alias, with its locator kept.
+  - If the target is an item id such as `"L1-014"` or pilot `"P-029"`, the duplicate becomes one extra finding on that item. A third element gives its claim, for example "second reading of the C13 screening table".
+  - The target may be in another lane.
+- **INFO**, for an actionable row (research or theme-residual) that has truly nothing left to do. Add it to `{"id":"INFO","f":[[refs, reason], ...]}`. These rows are kept apart for a ruling and are never dropped. Use INFO sparingly, and say why in at most 80 characters.
+- **Information-only rows** (subtype none) keep the four routes: research item, P-REJ, measured, DROP.

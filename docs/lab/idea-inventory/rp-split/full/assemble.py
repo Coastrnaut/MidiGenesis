@@ -60,7 +60,7 @@ rej = {"id": "P-REJ", "parent": set(), "t": "Rejected and superseded ideas: rese
        "q": "Which ideas were rejected or superseded, and why, so they are not re-proposed?", "act": "rule",
        "acc": "Research writes one rejected-ideas section listing each idea below with its reason and authority, linked from the paper ledger.",
        "f": [], "_hits": []}
-ids = set()
+ids = set(); special = []
 for it in frags:
     if it["id"] == "DROP":
         for hs in it["_hits"]:
@@ -68,6 +68,8 @@ for it in frags:
                 if r["subtype"] != "c-none": errs.append(f"actionable row in DROP: {r['ref']} ({r['subtype']})")
                 take(r, DROPTAG, 0, "dropped")
         continue
+    if it["id"] in ("FOLD", "INFO"):
+        special.append(it); continue
     if it["id"] == "P-REJ":
         rej["f"] += it["f"]; rej["_hits"] += it["_hits"]; rej["parent"].update(it["parent"].split("|")); continue
     if it["id"] in ids: errs.append(f"duplicate item id {it['id']} ({it['_src']})")
@@ -81,6 +83,27 @@ for it in items:
             kind = "archive" if it["act"] == "archive" else "rejected" if it["id"] == "P-REJ" else "measured" if it["meas"] else ("claim" if j == 0 else "merged")
             if kind in ("rejected", "measured") and r["subtype"] != "c-none": kind = "claim" if j == 0 else "merged"
             take(r, it["id"], fi, kind)
+# FOLD: duplicates join the item holding their original. Target "<ref>" = the finding holding that row (rows merged);
+# target "<item id>" = one extra finding on that item (third element = its claim). INFO: actionable rows judged truly
+# information-only (reason given); kept apart for a ruling, never in the owner-drop set.
+where = {v[3]["ref"]: (v[0], v[1]) for v in used.values() if v[0] != DROPTAG}
+byid = {it["id"]: it for it in items}
+info = []
+for sp in special:
+    for x, hs in zip(sp["f"], sp["_hits"]):
+        if sp["id"] == "INFO":
+            for r in hs: take(r, "INFO", 0, "info-reclassified"); info.append((r["ref"], x[1]))
+            continue
+        tgt = x[1]
+        if "#" in tgt and tgt in where:
+            iid, fi = where[tgt]; byid[iid]["_hits"][fi - 1] += hs
+            for r in hs: take(r, iid, fi, "merged")
+        elif tgt in byid:
+            it = byid[tgt]; it["f"].append([x[0], x[2] if len(x) > 2 else "Same rows re-read in another table."]); it["_hits"].append(hs)
+            for r in hs: take(r, tgt, len(it["f"]), "merged")
+        else: errs.append(f"FOLD target {tgt} not found (refs {x[0][:40]})")
+for it in items:
+    if it["act"] == "archive": errs.append(f"archive item {it['id']} ({it['_src']}): no task; fold its rows (FOLD) or mark INFO")
 # 4. checks against the frozen base
 frozen = [l.split("\t") for l in open(os.path.join(H, "..", "all-rows-frozen.tsv"), encoding="utf-8").read().splitlines()[1:] if l]
 fkeys = {k for k, _, _ in frozen}; fsub = {k: s for k, _, s in frozen}
@@ -128,5 +151,6 @@ print("CHECK dropped == frozen c-none minus rejected/measured:", "PASS" if dropp
 print("CHECK no actionable row dropped:", "PASS" if not bad_drop else f"FAIL {len(bad_drop)}")
 print("CHECK measured findings with locator:", "PASS" if all(o['f'] and all(x[1] for x in o['f']) for o, i in zip(out, items) if i['meas']) else "FAIL")
 print("CHECK measured findings with a denominator:", "PASS" if not nometer else f"REVIEW {len(nometer)}: {' '.join(nometer[:40])}")
+print("INFO (actionable rows judged information-only, need a ruling):", len(info))
 print("errors", len(errs)); [print(" ", e) for e in errs[:60]]
 if miss: print("  missing e.g.", [byk for byk in miss[:10]])
