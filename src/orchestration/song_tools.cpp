@@ -11,6 +11,7 @@
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/mgl/format.h"
+#include "midigenesis/mgl/harmony.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/preview.h"
 #include "midigenesis/mgl/transaction.h"
@@ -394,6 +395,46 @@ std::string generalIssue(const std::string& code) {
     return "orch.songtool.change: the change does not compile with this song";
 }
 
+// Themes and harmonies have typed names, which can hold notes. A model gets and uses neutral handles instead.
+std::string handleOf(const char* what, std::size_t index) { return std::string(what) + "_" + std::to_string(index + 1); }
+
+template <typename Statements>
+bool handleToName(const char* what, const Statements& statements, std::string& name) {
+    for (std::size_t i = 0; i < statements.size(); ++i)
+        if (name == handleOf(what, i)) {
+            name = statements[i].name;
+            return true;
+        }
+    return false;
+}
+
+// The handles with what is needed to choose one: the tracks of a theme, the bars and sections of a harmony.
+void addHandles(Json& summary, const mgl::Document& plan) {
+    Json themes = Json::array();
+    for (std::size_t i = 0; i < plan.themes.size(); ++i) {
+        Json x = Json::object();
+        x["name"] = Json(handleOf("theme", i));
+        Json tracks = Json::array();
+        for (const auto& t : plan.tracks)
+            if (t.theme == plan.themes[i].name) tracks.push(Json(t.name));
+        x["tracks"] = tracks;
+        themes.push(x);
+    }
+    Json harmonies = Json::array();
+    for (std::size_t i = 0; i < plan.harmonies.size(); ++i) {
+        Json x = Json::object();
+        x["name"] = Json(handleOf("harmony", i));
+        x["bars"] = Json(static_cast<std::int64_t>(mgl::expandHarmonyBars(plan.harmonies[i]).size()));
+        Json in = Json::array();
+        for (const auto& s : plan.sections)
+            if (s.harmony.value_or("main") == plan.harmonies[i].name) in.push(Json(s.name));
+        x["sections"] = in;
+        harmonies.push(x);
+    }
+    summary["themes"] = themes;
+    summary["harmonies"] = harmonies;
+}
+
 struct NotelessCheck {
     std::optional<ChangeRequest> request;  // set when nothing was found
     std::vector<std::string> issues;
@@ -427,6 +468,12 @@ NotelessCheck checkWithoutNotes(const Snapshot& base, const std::string& role, s
         out.request = std::move(req).take();
         return out;
     }
+    for (auto& op : req.value().transaction.ops)
+        if ((op.kind == mgl::TxOpKind::ReplaceMotif && !handleToName("theme", song.plan.themes, op.theme)) ||
+            (op.kind == mgl::TxOpKind::ReviseChord && !handleToName("harmony", song.plan.harmonies, op.harmony))) {
+            out.issues.push_back(generalIssue("mgl.tx.unknown_theme"));
+            return out;
+        }
     mgl::Transaction tx = req.value().transaction;
     tx.baseRevision = mgl::revisionOf(song);
     mgl::Project changed = song;
@@ -527,6 +574,9 @@ ai::ToolOutcome propose(const Json& in, const SongToolTarget& t) {
     std::string reason = in["reason"].asString();
     if (reason.empty()) return err("orch.songtool.input", "give a one-line reason");
     if (reason.size() > 500) reason.resize(500);
+    if (t.scope == ContentScope::StatisticsOnly && kind == "plan")
+        return {false, "orch.songtool.change: refused, nothing staged: this task shares statistics only, and a complete plan would replace a song you "
+                       "cannot see; propose an MGL patch instead"};
     if (t.scope == ContentScope::StatisticsOnly) {  // MG-1227: staged after the check without notes; the review decides
         auto c = checkWithoutNotes(*t.snapshot, t.role, kind, in["change"].asString());
         if (!c.request) return {false, "refused, nothing staged: " + (c.issues.empty() ? std::string("the change cannot be applied") : c.issues.front())};
@@ -635,7 +685,11 @@ ai::ToolOutcome runSongTool(std::string_view name, const Json& input, const Song
     const Composition& c = t.snapshot->project.score;
     if (t.scope == ContentScope::StatisticsOnly && isWithheldTool(name))
         return err("orch.songtool.unavailable", "this task shares statistics only; the song's notes, plan and motifs are not given out");
-    if (name == "song.summary") return ok(summary(c));
+    if (name == "song.summary") {
+        Json s = summary(c);
+        if (t.scope == ContentScope::StatisticsOnly) addHandles(s, t.snapshot->project.plan);
+        return ok(s);
+    }
     if (name == "song.sections") return ok(sections(c));
     if (name == "song.notes") return notes(input, c);
     if (name == "song.harmony") return harmony(input, c);
@@ -652,17 +706,21 @@ ai::ClientTool songClientTool(const SongToolSpec& spec, SongToolTarget target) {
     tool.definition.name = songToolProviderName(spec.name);
     tool.definition.description = spec.description;
     if (target.scope == ContentScope::StatisticsOnly) {  // MG-1227: say what this scope's answers leave out
-        if (spec.name == kDraftCheckTool)
+        if (spec.name == "song.summary")
+            tool.definition.description += " Themes and harmonies of the plan are listed under neutral names (theme_1, harmony_1) for use in a patch.";
+        else if (spec.name == kDraftCheckTool)
             tool.definition.description =
                 "Check a draft before you give it: kind 'transaction' (an MGL patch object with ops replace_motif, revise_chord, "
                 "regenerate_phrase, adjust_track) or 'plan' (a complete MGL plan text) is checked against the song's structure and its "
                 "locked tracks, sections and chords; kind 'answer' checks your final JSON answer against its required shape and that its "
-                "bars and tracks exist. This task shares statistics only: notes, locked notes and metrics of the draft are not "
+                "bars and tracks exist. In a patch, name themes and harmonies as song_summary lists them (theme_1, harmony_1). "
+                "This task shares statistics only: notes, locked notes and metrics of the draft are not "
                 "reported, so leave family empty. Nothing is stored or changed.";
         else if (spec.name == kSessionProposeTool)
             tool.definition.description =
-                "Stage a change as your proposal: kind 'transaction' (an MGL patch object) or 'plan' (a complete revised MGL plan text). "
-                "It is checked like song_check_draft, without the song's notes, and then waits for the review and the person's "
+                "Stage a change as your proposal: kind 'transaction' (an MGL patch object). Name themes and harmonies as song_summary "
+                "lists them (theme_1, harmony_1). Kind 'plan' is refused: a complete plan would replace a song you cannot see. "
+                "The patch is checked like song_check_draft, without the song's notes, and then waits for the review and the person's "
                 "approval in the session; it never changes the song by itself.";
     }
     tool.definition.inputSchema = spec.inputSchema;

@@ -83,6 +83,9 @@ std::size_t RoleToolSession::proposalCount() const {
 std::string statisticsOnlyGuidance(bool canPropose, bool proposes) {
     std::string s = "This task shares statistics only: the song's notes, its plan text, its motifs and the metrics of a draft are not given to "
                     "you. Do not guess at them.";
+    if (proposes && canPropose)
+        s += " Propose patches only; a complete plan is refused, because it would replace a song you cannot see. Name themes and harmonies as "
+             "song_summary lists them (theme_1, harmony_1).";
     if (proposes && !canPropose)
         s += " No change can be stored here, because that needs the complete score; describe the change you suggest in your answer.";
     return s;
@@ -110,10 +113,11 @@ std::string roleToolGuidance(std::string_view role, const std::vector<std::strin
     if (kind == RoleToolKind::Planning)
         g += has("song_plan")
                  ? "2. Draft your change as a revised MGL plan (start from song_plan) or an MGL patch, using the arrangement and MGL tools.\n"
-                 : "2. Draft your change as an MGL patch or a new MGL plan, using the arrangement and MGL tools.\n";  // MG-1227
+                 : "2. Draft your change as an MGL patch, using the arrangement and MGL tools.\n";  // MG-1227
     else
         g += "2. Draft material with your generation tools (their results are only material), then write the change as an MGL patch "
-             "{\"ops\":[...]} with replace_motif, revise_chord, regenerate_phrase or adjust_track, or as a revised MGL plan.\n";
+             "{\"ops\":[...]} with replace_motif, revise_chord, regenerate_phrase or adjust_track" +
+             std::string(statisticsOnly ? ".\n" : ", or as a revised MGL plan.\n");
     if (has("song_check_draft"))
         g += std::string("3. Check your draft with song_check_draft") + (statisticsOnly ? "" : " (and a metric family)") +
              " and fix every issue it reports before you continue.\n";
