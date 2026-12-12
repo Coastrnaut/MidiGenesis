@@ -91,7 +91,7 @@ remaining tracked file names a deleted path without the `research/paper:` prefix
 
 **Acceptance Scenarios**:
 
-1. **Given** the batch rules, **When** the branch is built, **Then** it holds fewer than about 200 deletions, none of
+1. **Given** the batch rules, **When** the branch is built, **Then** it holds at most 200 deletions, none of
    them protected, read by code, the research ledger or the rules set.
 2. **Given** a remaining doc naming a deleted file, **When** the batch is applied, **Then** that mention points to
    `research/paper:<path>` and no Markdown link to the deleted file remains.
@@ -123,7 +123,7 @@ remaining tracked file names a deleted path without the `research/paper:` prefix
   with main action `delete-from-main`; the summary lists the retired studies with their locations (RP-302).
 - **FR-007**: The summary gives counts by disposition and main action, MB per area on main, the merge groups, the
   living documents after merges (fewer than 40), and the owner questions (RP-295, RP-757).
-- **FR-008**: The batch branch is made from origin/main, holds deletions from one named area only, fewer than about
+- **FR-008**: The batch branch is made from origin/main, holds deletions from one named area only, at most
   200 files, and the reference fixes; it is committed locally and never pushed by research.
 - **FR-009**: Nothing on research/paper is moved, merged or deleted; the ledger, CLAUDE.md, frozen files,
   deviations.md, steer.md, Codex TSVs and docs/lab/owner are not edited, and the last three are not opened.
@@ -142,7 +142,7 @@ remaining tracked file names a deleted path without the `research/paper:` prefix
 - **SC-001**: 100% of research-owned paths have exactly one row; 0 rows contain the holdout folder name.
 - **SC-002**: 0 protected or code-read files have main action `delete-from-main` or `trim`.
 - **SC-003**: The research living-document count after the merges is below 40.
-- **SC-004**: The batch deletes fewer than about 200 files and leaves 0 plain mentions or Markdown links to a deleted
+- **SC-004**: The batch deletes at most 200 files and leaves 0 plain mentions or Markdown links to a deleted
   path in the remaining tracked files.
 - **SC-005**: All eight items have a proposed status.
 
