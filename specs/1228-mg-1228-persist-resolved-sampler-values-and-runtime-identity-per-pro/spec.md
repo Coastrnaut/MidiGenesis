@@ -116,9 +116,16 @@ text, system text or credential; the spy counts 0 real sends (it is a mock); a f
 - **FR-004**: Values MUST be taken from the request and settings at send time; reading a record MUST NOT consult the
   current settings.
 - **FR-005**: The record MUST NOT contain prompt, system or tool text, or any credential; it holds the call number,
-  provider name and kind, model, the fields above and the schema id.
+  provider kind, model, the fields above and the schema id. The provider's name is not stored: it contains the server
+  address, and a person may type a user name and password into an address. The check that refuses such an address runs
+  after the record is written, so the record must be safe without it (review finding, 2026-12-12).
 - **FR-006**: If the record cannot be written, the call MUST NOT be sent and the caller MUST get the failure
-  `identity.write_failed`.
+  `identity.write_failed`. Its message names the log file (not its folder, because failure messages are also kept in the
+  audit records) and says what to do.
+- **FR-013**: When a log already holds the largest call number (2^63 - 1, only possible in a damaged or edited file), the
+  next call MUST be refused with the same failure instead of getting a negative number.
+- **FR-014**: A provider's name, which audit records and messages show, MUST NOT contain a user name or password typed
+  into the address.
 - **FR-007**: The log MUST be append-only (one JSON line per record) and readable back in order. Reading MUST return
   every good record together with the list of damaged or torn lines (line number and reason); a damaged line MUST never
   hide the good ones, be dropped silently or be overwritten.
@@ -133,7 +140,7 @@ text, system text or credential; the spy counts 0 real sends (it is a mock); a f
 
 ### Key Entities
 
-- **Call identity record** (`mg.provider_call_identity/1`): call number, provider name, provider kind, model, five
+- **Call identity record** (`mg.provider_call_identity/1`): call number, provider kind, model, five
   sampler fields, three runtime fields.
 - **Sampler field**: state `requested` (value) | `provider_default`.
 - **Runtime field**: state `known` (value, and for weights the source) | `unavailable` (reason).

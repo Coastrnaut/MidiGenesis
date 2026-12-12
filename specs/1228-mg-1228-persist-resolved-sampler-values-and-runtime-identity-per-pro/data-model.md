@@ -5,7 +5,6 @@
 |---|---|---|
 | schema | string | `mg.provider_call_identity/1` |
 | call | int >= 1 | order within the log's writer |
-| provider | string | provider name (no host, no key) |
 | provider_kind | string | `claude` / `local_compatible` / `mock` / ... |
 | model | string | requested model id |
 | sampler | object | `temperature`, `top_p`, `top_k`, `seed`, `max_tokens` -> SamplerField |
