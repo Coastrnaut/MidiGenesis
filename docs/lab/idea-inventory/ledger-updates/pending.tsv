@@ -1,5 +1,4 @@
 item	status	claim_fix	evidence	source_branch
-# next ledger batch also applies text fixes L1-L8 from specs/rp-723-ledger-hygiene/status.md (titles RP-094..097, RP-105, RP-132, RP-135; RP-164 evidence note)
 RP-267	done	owner: close as recommended	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
 RP-416	done	owner: close as recommended	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
 RP-380	done	owner: close as recommended	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
