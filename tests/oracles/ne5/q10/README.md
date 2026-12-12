@@ -1,5 +1,9 @@
 # NE5' Q10 fixtures (MG-1149)
 
+What this is: the lineage and receipt fixtures of the independent NE5 endpoint.
+How to run it: nothing to run here; the test `ne5.lineage_receipts` reads them (run with `ctest --preset
+windows-msvc-release`).
+
 Used by the CTest `ne5.lineage_receipts` (`../Q10LineageReceipts.cmake`) and by the `mg_oracle_ne5` subcommands
 `freeze`, `q10`, `set` and `check` (specs/1149-mg-1149-ne5-b-lineage-wire-receipts-instrument-errors/contracts).
 
@@ -29,5 +33,5 @@ copies are compared by sha256.
 - No run on study core or extension cells before their last end record (design v6.9 §11); this feature runs on these
   fixtures only. The checker refuses any path with a `MidiGenesis-out` or `r6-holdout` component.
 - Per-arm counts are written only to set reports, never to the console (Q sealing).
-- The oracle-independence reviewer (RT), not the writer, recomputes the expected values before any F0 row 10 PASS.
+- The oracle-independence reviewer (RT), not the writer, recomputes the expected values before any F0 row 10 `PASS`.
   Open item for RT and research: the Q10-X04 flags (see the comment in expected.tsv).

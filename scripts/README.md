@@ -1,5 +1,10 @@
 # scripts/
 
+What this is: notes on the repository's scripts folder: the remaining owner and experiment helpers, and where the
+tooling moved.
+How to run it: most tooling now runs as CMake scripts and C++ tools (`cmake -P ...`, `mg_repo_check`, `mg_ledger`), as
+listed below.
+
 The repository's tooling is C++ and CMake (owner, 2026-12-04, docs/lab/process/scripts-consolidation-plan.md). The
 checks live in `mg_repo_check` (tools/repo_check), the ledger and its pages in `mg_ledger` (tools/ledger), and the
 runners in CMake scripts:

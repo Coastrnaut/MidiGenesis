@@ -1,0 +1,70 @@
+# Allowed capitalised words for docs.jargon_check (MG-1169). Owner: the lead.
+# Words written in capitals that are not project abbreviations, so they need no glossary entry.
+# One word per line; lines starting with # are comments.
+
+# Ordinary words and file names written in capitals
+README
+TODO
+OK
+LICENSE
+CONTRIBUTING
+US
+
+# Placeholders in command usage lines (stand for a value the reader types)
+ALBUM
+DIR
+FILE
+ID
+IDS
+INDEX
+LABEL
+LIST
+NAME
+NN
+PATH
+PIPELINE
+PLAN
+REPO
+SONG
+SOURCE
+TEXT
+TOKEN
+
+# Roman numerals of chord degrees
+II
+III
+VI
+VII
+
+# Keywords of the MGL plan language, written in capitals in plans (docs/mgl/grammar.md lists them)
+AUTHENTIC
+BEND
+CADENCE
+COMPOSITION
+DENSITY
+ENERGY
+ENGINE
+FOLLOW
+HALF
+HARMONY
+IN
+KEY
+LOCK
+METER
+MODULATE
+NOTE
+PATCH
+PERCUSSION
+PHRASE
+PICKUP
+PLAGAL
+REGISTER
+ROLE
+ROLES
+SECTION
+SNAP
+TEMPO
+TENSION
+THEME
+TRACK
+TRANSPOSE

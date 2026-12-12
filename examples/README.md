@@ -1,5 +1,9 @@
 # Example projects
 
+What this is: example batch configuration files for `midigenesis batch`.
+How to run it: run `midigenesis batch <file>.json` with one of the files below; each item becomes one production
+bundle.
+
 Batch configs for `midigenesis batch`. Each item becomes one production bundle (MIDI, per-track MIDI,
 variations, MusicXML, JSON reports, `generation_settings.json`). Batch skips the WAV preview.
 

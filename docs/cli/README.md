@@ -1,5 +1,10 @@
 # Command-line reference
 
+What this is: the reference for the three MidiGenesis command lines (`midigenesis`, `midigenesis_ws` and the studio
+commands).
+How to run it: build the Release preset, then run the programs from `build/windows-msvc/Release`; every command below
+works offline.
+
 MidiGenesis has three command lines. All of them work offline: they make no network connections and never contact
 a model.
 
@@ -310,7 +315,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio role run` | run one role task (--task TEXT) on the in-process mock or replay provider (--provider); every change is a staged proposal, main never changes | [catalog](../lab/reference/cli/command-catalog.md#studio-role-run) |
 | `studio proposals list` | the role proposals of the song (staged, accepted, rejected) in staging order; --state filters | [catalog](../lab/reference/cli/command-catalog.md#studio-proposals-list) |
 | `studio proposals show` | one proposal record: role, task, base, candidate branch and hash, state and decision | [catalog](../lab/reference/cli/command-catalog.md#studio-proposals-show) |
-| `studio proposals accept` | commit ONE staged proposal into main; --base must be the main head you reviewed (stale or locked material: exit 7, nothing changed) | [catalog](../lab/reference/cli/command-catalog.md#studio-proposals-accept) |
+| `studio proposals accept` | commit one staged proposal into main; --base must be the main head you reviewed (stale or locked material: exit 7, nothing changed) | [catalog](../lab/reference/cli/command-catalog.md#studio-proposals-accept) |
 | `studio proposals reject` | record the decision to reject a staged proposal (--reason TEXT); the song is unchanged | [catalog](../lab/reference/cli/command-catalog.md#studio-proposals-reject) |
 | `studio critique run` | the studio's critique of a revision (--revision, else the head of --branch): the independent critic, or --critic role on the mock or replay provider (a staged critique); diagnostic, not quality; never commits | [catalog](../lab/reference/cli/command-catalog.md#studio-critique-run) |
 | `studio critique list` | the critiques recorded in the song, oldest first (--critic independent/role filters) | [catalog](../lab/reference/cli/command-catalog.md#studio-critique-list) |

@@ -1,0 +1,56 @@
+# Maintained docs checked by docs.jargon_check (MG-1169). Owner: the lead. One repository path per line, no wildcards;
+# lines starting with # are comments. Adding a doc is a one-line change; a listed path that does not exist fails.
+# First list (MG-1169 FR-004): every tracked README.md outside specs/ and docs/lab/, every docs/*.md and docs/<folder>/*.md
+# outside docs/lab/, the glossary, and docs/lab/engineering/README.md. Research docs join through RP-224.
+# Not listed: planted test READMEs (folders named planted/) and the six READMEs whose bytes are pinned by a sha256
+# manifest (two fixture folders, the frozen critique validation set, the two fault sets and the paraphrased briefs);
+# editing them would change a frozen fixture's hash.
+# Not listed yet: the READMEs inside folders whose names still carry history wording (the folder-rename features
+# MG-1186..1195 add them when they rename those folders; naming them here would grow governance.no_round_wording).
+# They already open with "What this is:" and "How to run it:".
+docs/glossary.md
+docs/lab/engineering/README.md
+README.md
+docs/README.md
+docs/architecture/README.md
+docs/cli/README.md
+docs/cli/provider-state.md
+docs/guides/ai-composer.md
+docs/guides/build.md
+docs/guides/engines.md
+docs/guides/privacy-security.md
+docs/guides/professional.md
+docs/guides/quickstart.md
+docs/guides/troubleshooting.md
+docs/licenses/THIRD_PARTY_NOTICES.md
+docs/mcp/README.md
+docs/mcp/tool-catalog.md
+docs/mgl/README.md
+docs/mgl/grammar.md
+docs/mgl/grammar/versioning.md
+docs/samples/README.md
+examples/README.md
+scripts/README.md
+scripts/experiments/README.md
+tests/album/checks/README.md
+tests/cli/studio/album_export/README.md
+tests/cli/studio/script/census/README.md
+tests/evidence/reproduce_labels/README.md
+tests/fixtures/autogen_guard/README.md
+tests/fixtures/claude_cli/README.md
+tests/fixtures/gen1146/README.md
+tests/fixtures/listening_loop/README.md
+tests/fixtures/mg1127/README.md
+tests/fixtures/mg1147/README.md
+tests/fixtures/mg1212/README.md
+tests/fixtures/mg1214/README.md
+tests/fixtures/mgl/energy/README.md
+tests/fixtures/mgl/lint/README.md
+tests/journeys/README.md
+tests/ledger_cpp/fixtures/README.md
+tests/ledger_cpp/start_labels/README.md
+tests/oracles/lock/contract/README.md
+tests/oracles/ne5/contract/README.md
+tests/oracles/ne5/q10/README.md
+tests/oracles/stats_methods/contract/README.md
+tests/oracles/theory/contract/README.md

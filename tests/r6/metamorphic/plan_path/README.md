@@ -1,5 +1,9 @@
 # Brief-perturbation robustness on the plan path (MG-716, R6-142)
 
+What this is: the brief-perturbation robustness test of the studio's plan step.
+How to run it: build the Release preset and run `ctest --preset windows-msvc-release`; it runs offline and spends
+nothing.
+
 Measures how the studio's plan step extracts the explicit targets of a brief when the brief is paraphrased without
 changing its meaning. Inputs: the 24 frozen R6-004 briefs and their 240 paraphrases (`../briefs`, MG-713). Offline,
 0 USD, zero outbound connections.

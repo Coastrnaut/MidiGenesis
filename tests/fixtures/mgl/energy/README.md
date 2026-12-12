@@ -1,5 +1,9 @@
 # Section ENERGY velocity fixtures (MG-894)
 
+What this is: hand-built plans for the section energy velocity tests.
+How to run it: nothing to run here; the energy velocity tests read them (run with `ctest --preset
+windows-msvc-release`).
+
 Hand-built MGL plans written for MG-894 (no copied music; not the R6-004 songs, E03 output or the sealed holdout).
 `@ENERGY@` is replaced by the check program with nothing (no section ENERGY) or `; ENERGY a` / `; ENERGY a TO b`.
 

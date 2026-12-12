@@ -1,5 +1,8 @@
 # Sample compositions
 
+What this is: four short sample pieces made by MidiGenesis, with the command and seed that made each one.
+How to run it: open a `.mid` file in a DAW or MIDI player; to make it again, run the command shown in its row.
+
 Four short pieces made by MidiGenesis itself, each from one seeded command. They are here so you can open real
 output in a DAW or MIDI player without building anything, and reproduce it byte for byte when you do build.
 
