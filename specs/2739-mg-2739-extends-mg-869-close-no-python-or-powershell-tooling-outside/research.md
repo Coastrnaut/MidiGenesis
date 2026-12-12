@@ -1,8 +1,7 @@
 # Research: MG-2739
 
 - **Decision**: separate returned-names table rather than extending `deletedScripts()`. **Rationale**: the docs rule
-  uses that list; adding `source_register_replay.py` there would start failing docs that are not guarded today only
-  if they are guarded docs, and keeps MG-869's docs rule byte-for-byte in behaviour. **Alternative**: one list
+  uses that list; a separate table leaves MG-869's docs rule exactly as it is. **Alternative**: one list
   (rejected: mixes two rules' scopes).
 - **Decision**: match the file name, case-insensitive, whole name. **Rationale**: Windows file names are
   case-insensitive; look-alikes (`my_ledger.py`) must not hit.
