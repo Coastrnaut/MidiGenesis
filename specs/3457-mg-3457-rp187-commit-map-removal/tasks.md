@@ -8,11 +8,11 @@
 
 ## Phase 1: User Story 1 - No leftover map, no reader that needs it (P1)
 
-- [ ] T001 [US1] Search tracked files and main's history for a map file by name and by content (FR-001)
-- [ ] T002 [US1] Search `src/`, `tools/`, `tests/`, `cmake/` and `scripts/` for a reader (FR-001)
-- [ ] T003 [US1] Read every mention in tracked pages and sort it by kind (FR-003)
-- [ ] T004 [US1] Delete a tracked map if T001 found one, otherwise state that none exists (FR-002, FR-004)
-- [ ] T005 [US1] Write the searches, counts and result to `evidence/search.md` (SC-001, SC-002)
+- [x] T001 [US1] Search tracked files and main's history for a map file by name and by content (FR-001)
+- [x] T002 [US1] Search `src/`, `tools/`, `tests/`, `cmake/` and `scripts/` for a reader (FR-001)
+- [x] T003 [US1] Read every mention in tracked pages and sort it by kind (FR-003)
+- [x] T004 [US1] Delete a tracked map if T001 found one, otherwise state that none exists (FR-002, FR-004)
+- [x] T005 [US1] Write the searches, counts and result to `evidence/search.md` (SC-001, SC-002)
 
 ## Dependencies
 
