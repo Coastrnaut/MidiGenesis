@@ -52,6 +52,32 @@ mg_apply_flags(workspace_service_core_check)
 add_test(NAME core.workspace_service_standalone COMMAND mg_core_tests workspace_service_core_check)
 set_tests_properties(core.workspace_service_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_service_check: OK")
 
+# MG-1226: Qt-free check that a command-line lock clear records its real driver (person, script, agent session) and that a
+# commit clearing a lock and editing the unlocked material is accepted only from a caller permitted to unlock.
+mg_test_program(mg_core_tests workspace_lock_override_actor_check core_standalone/workspace_lock_override_actor_check.cpp)
+target_link_libraries(workspace_lock_override_actor_check PRIVATE mg_core)
+mg_apply_flags(workspace_lock_override_actor_check)
+add_test(NAME core.workspace_lock_override_actor COMMAND mg_core_tests workspace_lock_override_actor_check)
+set_tests_properties(core.workspace_lock_override_actor PROPERTIES PASS_REGULAR_EXPRESSION "workspace_lock_override_actor_check: OK")
+# MG-1236: Qt-free check that a compiled version records the model label and audit id of the exchange that wrote its plan.
+mg_test_program(mg_core_tests workspace_plan_origin_check core_standalone/workspace_plan_origin_check.cpp)
+target_link_libraries(workspace_plan_origin_check PRIVATE mg_core)
+mg_apply_flags(workspace_plan_origin_check)
+add_test(NAME core.workspace_plan_origin COMMAND mg_core_tests workspace_plan_origin_check)
+set_tests_properties(core.workspace_plan_origin PROPERTIES PASS_REGULAR_EXPRESSION "workspace_plan_origin_check: OK")
+# MG-1238: Qt-free check that a scoped proposal's context (chords, key, meter, form, read tracks) is checked against the head.
+mg_test_program(mg_core_tests workspace_proposal_context_check core_standalone/workspace_proposal_context_check.cpp)
+target_link_libraries(workspace_proposal_context_check PRIVATE mg_core)
+mg_apply_flags(workspace_proposal_context_check)
+add_test(NAME core.workspace_proposal_context COMMAND mg_core_tests workspace_proposal_context_check)
+set_tests_properties(core.workspace_proposal_context PROPERTIES PASS_REGULAR_EXPRESSION "workspace_proposal_context_check: OK")
+# MG-1239: Qt-free check of accepting a moved-head proposal only when its context is unchanged and the semantic check passes.
+mg_test_program(mg_core_tests workspace_stale_accept_check core_standalone/workspace_stale_accept_check.cpp)
+target_link_libraries(workspace_stale_accept_check PRIVATE mg_core)
+mg_apply_flags(workspace_stale_accept_check)
+add_test(NAME core.workspace_stale_accept COMMAND mg_core_tests workspace_stale_accept_check)
+set_tests_properties(core.workspace_stale_accept PROPERTIES PASS_REGULAR_EXPRESSION "workspace_stale_accept_check: OK")
+
 # MG-202 FR-006 (Round 5 fix): a locked section protects the notes, controller events and chords in its bar range on
 # every track at commit (lock invariant, workspace service, cli/gui/mcp command contract, agent patches), every preset.
 mg_test_program(mg_core_tests section_lock_notes_check core_standalone/section_lock_notes_check.cpp)

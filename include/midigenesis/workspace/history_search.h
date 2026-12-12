@@ -49,6 +49,7 @@ struct HistoryEntry {
     std::string author;     // Actor label as stored
     std::string operation;  // "create" or changeKindName
     std::optional<ProviderRef> provider;
+    std::optional<PlanOrigin> planOrigin;  // MG-1236
     UtcTime createdAt;
     std::vector<TouchedTrack> tracks;       // by id
     std::vector<TouchedSection> sections;   // by start bar, then label
