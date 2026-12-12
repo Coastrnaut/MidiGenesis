@@ -1,113 +1,43 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Mock dispatch results emit payload and transport categories
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-1273-1281-evidence-arms` (ledger MG-1281) | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The studio's single dispatch point (`dispatchProvider`) wraps the mock or replay provider in a small receive recorder,
+derives `payload_categories` from the request the provider received, compares it with the caller's declared categories
+and writes the result keys into the `mg.studio.provider_run` manifest. Offline manifests get the two transport counters.
+Two pure helpers (category list, category report) are exported so planted requests can be tested without a workspace.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 | **Primary Dependencies**: mg_studio_cli (Qt-free), mg_core ai types
+**Testing**: `core.r6_studio_mock_categories` (new mode `categories` of r6_studio_provider_check), existing
+`core.r6_studio_*`, `cli.r6_studio_provider`, `research.r6_e14`, `research.r6_e15`
+**Constraints**: no network code (studio CLI), offline default, manifests additive only (no existing key changes)
+**Scale/Scope**: ~80 lines in studio_provider.cpp, 1 line in studio_song.cpp, one test mode
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| Offline default / no silent fallback | Pass: nothing new is contacted; offline still touches no consent or budget |
+| Qt-free core | Pass: studio CLI library stays Qt-free |
+| Test-first, planted failures | Pass: planted undeclared and absent categories; offline-after-mock isolation |
+| Honest claims | Pass: transport counters carry their source label (no network code), not a measured probe |
+| Privacy | Pass: payload text goes only to the local result; no credentials are ever in a request |
 
-[Gates determined based on constitution file]
+Post-design: unchanged.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+src/cli/studio/studio_provider.h     # payloadCategories(), categoryReport(), declared parameter
+src/cli/studio/studio_provider.cpp   # receive recorder, manifest keys
+src/cli/studio/studio_song.cpp       # declares system, user_text, assistant_text
+tests/cli/studio/provider/studio_provider_check.cpp, provider.cmake   # mode categories
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
