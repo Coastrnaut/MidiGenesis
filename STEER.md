@@ -332,6 +332,7 @@ Owner direction supersedes the gate and reporting proposals in the preceding ent
 
 X06 sign-off now comes before the three reproduction runs, so some files must outlive the sign-off. **Keep these until all three runs are done and reviewed, in every clean/* batch and MG-1125 wave:**
 - trackA-commands.md and its red-team file
+- docs/lab/research-review-audit/trackA-scripts/ (added by the lead; research to confirm)
 - rev13-*.md
 - docs/lab/paper/v2/reproduction-*.md and v2/rp031-stage1-commands.md
 - the frozen bin-root and its manifest
