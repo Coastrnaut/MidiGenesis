@@ -1,113 +1,80 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Lock override records the real actor
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-1226-1239-workspace` | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1226-mg-1226-lock-override-records-the-real-actor/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The workspace service records `user:lock-override` for every command-line lock clear made with
+`--allow-lock-override`. The command-line hosts now classify their caller (person at a terminal, script, agent
+session) and pass that driver with the `Actor`; the service writes one of three override authors
+(`user:lock-override`, `script:lock-override`, `agent-session:lock-override`) and reads all three back as valid
+person-typed authors. The combined clear-and-edit commit keeps the existing permission checks (only a permitted
+caller passes; `lock_change` never carries content) and gains a planted-failure test.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, GCC, Clang)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: none new; mg_core (workspace service), studio command family, midigenesis_ws
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: the existing revision `author` column (1..32 bytes) and the `revision.committed` event; no migration
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: Qt-free core check (`core.workspace_lock_override_actor`), the existing `core.workspace_service_standalone`,
+`cli.studio_edit_*` lock fixtures and `workspace_qt` `test_ws_cli`
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux and macOS (development)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: desktop application with a command line and a Qt-free core library
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: classification costs one `isatty` call and three environment reads per process (cached)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: mg_core stays Qt-free; the caller is never read from a request payload; Windows outputs of every
+command that clears no lock stay byte-identical
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 10 source files, one new core check
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- I. Native toolchains: plain C++ and CMake; `_isatty`/`isatty` behind one platform seam. PASS
+- II. Local-first, deterministic core: no network; the classifier is a pure function of (terminal flag, environment);
+  the probe is only in the host path. PASS
+- V. Test-first: the new core check covers all three drivers and the planted "every caller is the person" recorder
+  (asserted by distinct labels). PASS
+- VI. Honest quality: the record no longer claims a person for a script or agent. PASS
+- VII. Provenance: the author label is provenance; old records keep reading as before. PASS
+- Studio 2.0 (single workspace service, lock checks, person-only unlock): unchanged rules; only the label changes. PASS
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1226-mg-1226-lock-override-records-the-real-actor/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/override-author.md
+└── tasks.md (speckit-tasks)
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/workspace/service.h     CliDriver, override author constants, Actor::cli(flag, driver)
+include/midigenesis/workspace/cli_driver.h  classifyCliDriver (pure) and detectedCliDriver (host probe)
+src/workspace/cli_driver.cpp                classifier and probe
+src/workspace/service.cpp                   override author by driver; metadata reads the three labels
+src/workspace/commands.cpp                  hostActor(Cli) uses the detected driver
+src/orchestration/provenance_badges.cpp     badge per override author
+src/cli/studio/*.cpp, src/cli_ws/ws_cli.cpp hosts pass the detected driver
+tests/core_standalone/workspace_lock_override_actor_check.cpp  new core check
+tests/workspace/CMakeLists.txt              registration
+tests/core_standalone/workspace_service_check.cpp, tests/workspace_qt/test_ws_cli.cpp  author expectations
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the classifier lives in mg_core (pure, testable); the only side-effecting probe reads the
+environment and the standard-input terminal flag, which mg_core already may do (no filesystem, Qt or network).
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
