@@ -25,3 +25,8 @@ Every behaviour feature_id appears exactly once.
 Report in 3 lines: the number of behaviours, the number of capability features, the number of splits made for the limits, and the number of named tests.
 
 Rules: no commits. Never open steer.md, docs/lab/owner/**, codex files, reader-receipts/, or any path containing "holdout".
+
+## Codex 11.7.117 grouping challenges (applied 2026-12-11)
+- FD-031 (CD-046): split into FD-031a, licence metadata in SMF/MusicXML, and FD-031b, AI and licence marks surviving an external DAW round trip (scripted REAPER). PG-01 covers the AI mark read back by our own reader.
+- FE-110 (CE-016): split into FE-110a (archive over 4 GiB), FE-110b (compression) and FE-110c (encryption, with a wrong-passphrase refusal), each at its own size. CE-016 now has 7 ACs.
+- FC-039 vs FC-067: they have opposite rules for an unstated tempo or metre, so they are no longer one feature. FC-067 moved to CC-037, marked CONFLICTS. The planner entry point (planner request vs plan prompt) and the artifact must be confirmed before either is specified. This is a decision for the lead or owner, not a merge.
