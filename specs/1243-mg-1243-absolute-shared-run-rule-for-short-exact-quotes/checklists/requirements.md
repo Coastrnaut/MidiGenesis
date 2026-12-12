@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Report field names, the manifest field and test names are product-facing (CLAUDE.md generic-item rule); the run
-  formula is a requirement, not an implementation detail. Validation pass 1: all items pass.
+- Report field names and test names are product-facing (CLAUDE.md generic-item rule); the run
+  rule (6 notes, 8 beats) is a requirement, not an implementation detail. Validation pass 1: all items pass.
