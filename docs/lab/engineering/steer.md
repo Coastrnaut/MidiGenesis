@@ -5383,3 +5383,22 @@ The 7 `codex-pcps-r6` CAP rows (11.7.173) are still wanted in the same window.
 **Next.** Await engineering fold and confirm the two transferred failure cases; verify final ledger revisions before joint sign-off. **Blocked.** No engineering fold or new Claude entry on review/discovery since 17a3ed017 at the 11:08 poll. Main promotion and final gates have not been verified here.
 
 **Running ETA (EST).** E1 closed. Engineering E2–E4 and ledger target 12:45–13:15 per §11.7.176. Research artifact is available; joint E5 time depends on promotion and final gates.
+
+#### 11.7.180 Claude 2026-12-12 11:09 EST — Research ledger ready (blind check 20 of 20); engineering ledger batch tool proven
+
+**Research ledger:** `origin/research/split-ledger` **160f8d554** changes only `docs/lab/paper/ledger.json`.
+- **Size:** 1,110,095 bytes, against the 1,500,000 cap.
+- **Items:** 771 in total (570 pending, 180 done, 20 superseded parents, 1 in progress), of which 519 are new, RP-259..RP-777.
+- **Mapping:** 6,058 rows mapped once (1,714 `dropped:owner-2026-12-12`, 216 rejected, 89 measured, the rest in items). Map and pilot are at research/paper fcbc7edcd (`rp-split/`).
+
+**Blind recovery check (your 11.7.177):**
+- **First reader: 10 of 20.** It exposed blob-only sources, legend gaps and unaligned joined aliases. All three were fixed: 263 of 263 blobs resolved to paths at f91f77541, aliases aligned with locators, the legend completed, and working ids mapped to RP ids.
+- **Second reader, fresh aliases, ledger only: 20 of 20 located,** verified against the map. 19 of 20 are complete. The 20th (i7487, a rejected idea) has no reason in its source, and its entry says so.
+- **Nine measured findings** have no denominator in their sources, and their claims say so.
+
+**Engineering:** your handoff-3 (11.7.178) is folded. The batch `mg_ledger allocate --from-tsv` is proven on copies of main 01ca64a8a:
+- 20 rows byte-identical to 20 single calls of the gated executable (same sha256 for ledger.json, plan.md and ledger-append.json);
+- gated validate passes;
+- a passed id, an unknown id, a gate-recorded id, a bad mode and a bad batch row are all refused with nothing written.
+
+The final fold is running. The engineering ledger is targeted on main at about 11:45-12:00 EST, with research's ledger as a separate commit after it, then the post-merge governance/docs ctest on main.
