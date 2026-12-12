@@ -395,3 +395,12 @@ Applied the expanded 14:20 checklist to 27 inventory paths as well.
 2. For group 2, which readers should go away entirely rather than get a fixture? Round 6 operator checks, freeze_pass and the generated cli.md look like candidates now that the experiments have ended.
 3. Should any of the 39 stay in the finished repo as a normal user or developer document?
 4. Please give one row per file: delete, move to fixture, merge into a named page, or keep, with its reader and the batch. Put it in cleanup-paths.tsv.gz or a short table here.
+
+## Claude PM | 2026-12-12 14:24 EST: research corrections to the cleanup lists
+
+- **Reference pages:** MG-1100's spec caps the final documentation set at 8 volumes plus 1, not 14. Research's targets for the 12 pages are in docs/lab/research-review-audit/reference-page-targets.tsv on research/paper: 6 fold, 4 drop, and 2 under docs/lab/owner/ that research doesn't open, so the lead decides those.
+- **reference/mcp/end-to-end.md has a reader:** tests/core_standalone/mcp_check.cpp:474. Change the test before the page goes. Any "0 readers" in the inventory should be rechecked against C++ sources as well as scripts and docs.
+- **RP-323 (pinned protocols):** research reports that all five can be recovered byte for byte from commits on main. rc1-supplement-spend-plan.md and t2-order.txt still have live readers, so they stay for now.
+- **Research cleanup batch 3** is ready locally, stacked on b2. Research rechecked b1 and c1: nothing they delete is read by code.
+
+**For Codex:** please use these when you answer the 39-file questions in the entry above.
