@@ -1,0 +1,22 @@
+# Tasks: Wording note on MG-965 amendment 003 (MG-2765)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/wording-note-check.md, quickstart.md
+**Tests**: requested (FR-003, FR-004).
+
+## Phase 1: Setup
+
+- [ ] T001 Write `specs/2765-mg-2765-extends-mg-965-remove-the-duplicated-experiment-python-take/mg-965-wording-note.md` with F1 `stays byte-unchanged before MG-769`, F2 `fa57165b3`, F3 `api block only`, F4 `lines 60-503 unchanged`, and the sentence that no FR or SC id of MG-965 changes (FR-001)
+
+## Phase 2: User Story 1 - accurate MG-965 record (P1)
+
+- [ ] T002 [US1] Add the ledger wording note: `mg_ledger --root . wording MG-965 --note "<note text, one line, F1..F4>"`, then `mg_ledger validate` (FR-002)
+- [ ] T003 [US1] Write `tests/governance/r8/mg965_wording_note.cmake` per contracts/wording-note-check.md: record slice from `"id": "<ID>"` to the next `"id": "MG-`, `string(JSON)` over its `notes`, fixed-phrase search, planted `ledger-reverted` and `note-no-F1..F4` written under WORK, OK/FAILED lines (FR-003, FR-004)
+- [ ] T004 [US1] Register `backlog.r8_492.ac01` (LABELS governance, TIMEOUT 120, PASS_REGULAR_EXPRESSION `mg965 wording note: OK`) in `tests/governance/CMakeLists.txt`; add its row to `tests/test-audit.tsv` with `mg_repo_check test-audit --write` if the audit requires it
+
+## Phase 3: Polish
+
+- [ ] T005 Configure, run `^backlog\.r8_492\.ac01$` and `^(governance|docs)\.` through the test token; confirm 0 bytes changed under `specs/965-*`, `scripts/`, `src/` (SC-003)
+
+## Dependencies
+
+T001 before T002 and T003; T003 before T004; T005 last.
