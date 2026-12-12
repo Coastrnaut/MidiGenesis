@@ -141,7 +141,10 @@ std::string rankingJson(const RankingResult& r, const RankingOptions& o);
 inline constexpr const char* kSelectionSchemaVersion = "mg.selection.v1";
 // pareto: the rankCandidates order (default, unchanged); composite: weighted mean of resolved values, descending;
 // chebyshev: weighted worst shortfall from the ideal point 1, ascending; sweep: Chebyshev over a simplex weight grid,
-// most wins first, then mean rank.
+// most wins first, then mean rank. MG-1230: in the Chebyshev order of the chebyshev ranker and of every sweep vector, a
+// candidate never follows one it weakly dominates among exactly equal scores (objectiveDominates on the policy-resolved
+// values); ties without a dominance pair keep "more resolved objectives first, then id". So neither ranker places a
+// candidate above one that weakly dominates it. Scores and the mg.selection.v1 keys are unchanged.
 enum class RankerKind { Pareto, Composite, Chebyshev, Sweep };
 std::string rankerName(RankerKind k);
 Result<RankerKind> rankerFromName(const std::string& name);  // else ranking.bad_options
