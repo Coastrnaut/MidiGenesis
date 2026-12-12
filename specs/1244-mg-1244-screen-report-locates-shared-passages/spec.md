@@ -18,6 +18,20 @@ the track, the first and last tick and the bars (1-based, first and last bar). T
 run that MG-1243 already measures. It is attributed per source, from that source's own notes, so two sources that
 score the same are never given each other's spans.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run: each answer is a reversible lead decision (CLAUDE.md "work autonomously").
+
+- Q: Should a passage be located with exact runs or with shared n-gram positions? → A: Exact runs (MG-1243), because
+  they give a single contiguous span in both songs; a match that has only near-literal n-grams says "not located"
+  with its reason rather than guessing a span.
+- Q: Which song line gives the span when a track has more than one screened line? → A: The line holding the longest
+  exact run with that reference line (ties: the first line), the same choice MG-1243 reports.
+- Q: Do the swapped-label control sources need equal scores exactly? → A: Yes; the test builds the second source as
+  the pitch mirror of the first, so both have the same rhythm and n-gram count and the two quotes give equal overlaps.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A quote is located in both songs (Priority: P1)
