@@ -10,3 +10,7 @@
   later gate.
 - Records, registration files (`tools/ledger/repath.cpp` list), deviation records, frozen records, evidence and holdout
   paths are not touched. Gated spec text is not edited; this file is the start note.
+
+## Parked (slot-7, 2026-12-12)
+
+Not implemented. T001 imports the second map's rows by a lead wording note (mg_ledger wording), and the moves touch research-owned docs/lab folders; both need the lead or research first. The map is on research/paper at docs/lab/research-review-audit/agents-1210b/b1-merge-map-outside-paper.md. Rows already done here under MG-1112: docs/lab/cycles/** and docs/lab/promoted.json moved to tests/fixtures/lab/ (readers tests/tools/lab_tool.cpp and src/evolution/lab.cpp repointed); docs/lab/catalog and docs/lab/reference generated pages moved to tests/resources/generated/.

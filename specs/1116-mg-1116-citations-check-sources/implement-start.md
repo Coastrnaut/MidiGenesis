@@ -10,3 +10,7 @@
   later gate.
 - Records, registration files (`tools/ledger/repath.cpp` list), deviation records, frozen records, evidence and holdout
   paths are not touched. Gated spec text is not edited; this file is the start note.
+
+## Parked (slot-7, 2026-12-12)
+
+Not implemented in this group. T001's own start condition needs MG-1099 and MG-1017 recorded; MG-1099 is pending and X06-gated. The port of integrate.py's countable/review_order/provenance gate to C++ is also over 3 h (cycle-time rule 7: split by wording note). SOURCES.md stays a generated-marker residual in tools/repo_check/data/generated-out-of-docs.tsv until the rename lands.

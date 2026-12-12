@@ -10,3 +10,7 @@
   later gate.
 - Records, registration files (`tools/ledger/repath.cpp` list), deviation records, frozen records, evidence and holdout
   paths are not touched. Gated spec text is not edited; this file is the start note.
+
+## Parked (slot-7, 2026-12-12)
+
+Not implemented. The feature needs X06 and research amendment 11 a recorded; X06 is not recorded on 2026-12-12. Research's second map exists on research/paper (docs/lab/research-review-audit/agents-1210b/b1-merge-map-outside-paper.md) and is the input of MG-1122, not this feature.

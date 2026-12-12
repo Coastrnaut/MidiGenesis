@@ -10,3 +10,7 @@
   later gate.
 - Records, registration files (`tools/ledger/repath.cpp` list), deviation records, frozen records, evidence and holdout
   paths are not touched. Gated spec text is not edited; this file is the start note.
+
+## Parked (slot-7, 2026-12-12)
+
+Not implemented in this group. Spec drift: tasks T001/T002 name tests/r6/r7/reproduce_check.py, which no longer exists on main (the Round 7/8 C++ moves replaced it; the reproduce tracks now run through tools/evidence/reproduce_track.cpp and tests/evidence). The tasks need an analyze pass that re-targets the tests to the C++ suites before implement, and the schema bump v1 -> v2 (kReproduceTrackSchema) needs a check that no frozen pin or recorded run folder names v1. Readers of docs/lab/paper/v2/reproduction-rules.md on main are all cite-only comments (python_math.h, r7_stats_check.cpp, runtime_pins.h, the runtime-pin JSON rules) except kReproductionRules in tools/evidence/reproduce_track.h, which opens it.
