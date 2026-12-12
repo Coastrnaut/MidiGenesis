@@ -145,6 +145,14 @@ target_link_libraries(recipe_description_check PRIVATE mg_core)
 mg_apply_flags(recipe_description_check)
 add_test(NAME core.recipes.differs_from_preset_stated COMMAND mg_core_tests recipe_description_check)
 set_tests_properties(core.recipes.differs_from_preset_stated PROPERTIES PASS_REGULAR_EXPRESSION "recipe_description_check: OK" TIMEOUT 300)
+
+# MG-1536: the six ex_* expression strategies shape a given part without changing pitches or adding notes.
+# Written and compiled; run in the owner's final test run.
+mg_test_program(mg_core_tests expression_shaping_check core_standalone/expression_shaping_check.cpp)
+target_link_libraries(expression_shaping_check PRIVATE mg_core)
+mg_apply_flags(expression_shaping_check)
+add_test(NAME backlog.cap_0180.ac02_expression_shapes_existing_notes COMMAND mg_core_tests expression_shaping_check)
+set_tests_properties(backlog.cap_0180.ac02_expression_shapes_existing_notes PROPERTIES PASS_REGULAR_EXPRESSION "expression_shaping_check: OK" TIMEOUT 300)
 # MG-1069 (Round 8 F19-b): recipe lifecycle rules (promotion, refusals, staleness, demotion, pairs, retirement).
 mg_test_program(mg_core_tests recipe_lifecycle_check core_standalone/recipe_lifecycle_check.cpp)
 target_link_libraries(recipe_lifecycle_check PRIVATE mg_core)
