@@ -1,7 +1,7 @@
 # XC-20 and XC-22: what is still open, and where sources disagree
 
 Date: 2026-12-12 (EST). Covers `docs/lab/paper/manuscript.md` and `technical-report.md` Sections 7 and 7.1 on branch
-`research/xc-ms`. Rulings = `rulings-2026-12-10.md` in this folder at 1dffba101. Closing records =
+`research/xc-ms`, updated on `research/xc-ms2` for rulings §180-§184. Rulings = `rulings-2026-12-10.md` in this folder. Closing records =
 `docs/lab/paper/v2/closing-records-2026-12-12.md` at 2932ea03a (branch `closeout/records`, not on main yet).
 
 ## 1. Waiting
@@ -9,14 +9,17 @@ Date: 2026-12-12 (EST). Covers `docs/lab/paper/manuscript.md` and `technical-rep
 | Place | Waits for |
 |---|---|
 | Slot E, Holm column | XC-12 (frozen claim table). Research's recompute exists: `xc15-holm-recompute.md` at 85a6ad01b |
-| Count of newly backed reasons (six; five without E04) | XC-12 must match rulings §178; a table that counts E03 is a mismatch |
+| Count of newly backed reasons (six) | XC-12 must match rulings §178 (E03) and §184 (E04); a table that counts E03 is a mismatch |
 | Slot G, Slot I, Slot K, the arm C against arm D sentence in Section 1 | XC-13 |
 | U and L (truncated role answers per paid line) | XC-13; not computed in any source read |
 | Slot L, Section 8.3 item 9 | the owner's listening session and its packet build |
-| Section 8.3 item 21, overlap list per entry | nobody has written it |
+| Section 8.3 item 21, which paid lines ran beside each entry | nobody has written it. The list of inputs seen before is written (`experiments.md` Section 5.6) |
 | All reproduction text | XC-19 (Windows), XC-17 (Linux), XC-32 (macOS). None has run; the papers say so |
 
-## 2. Disagreements that stay open
+## 2. Disagreements, all settled on 2026-12-12
+
+No. 1 and 2 by rulings §183: the two cost gaps measure different things, and `experiments.md` Section 6.3 is corrected.
+No. 3: the commit of record is 2dcf0545b on the repository's main branch. The table keeps the state before that.
 
 | No. | Value | Source A | Source B | In the manuscript |
 |---|---|---|---|---|
@@ -43,13 +46,13 @@ Date: 2026-12-12 (EST). Covers `docs/lab/paper/manuscript.md` and `technical-rep
 - E65: the registration says 23 presets; the result file holds 56.
 - E39: 8 contrasts expected; 5 of 17 reached.
 - E50: the interval starts at 0.0 although the raw p is 0.0416. The registered falsifier also names "CI includes 0",
-  but only together with a second condition (fix arm not better than hint arm) that the result file was not checked for here.
+  together with a second condition (fix arm not better than hint arm). Both are met; rulings §181 governs the wording.
 
 ## 5. C13-R1 narrowing (rulings §178 follow-up, question of grade C or D)
 
 The registered consequence of E59 is: "it is removed from quality wording in the paper" (`experiments-r6.md`, E59, "if
 contrary"). Before this work the manuscript did not state it. It is now stated in Section 6.2 under Slot E ("Narrowing
-after E59"), in Section 7.2 ("RC1 narrowing") and in Section 9 item 7. The grade itself is research's to set in technical
+after E59"), in Section 7.2 ("RC1 narrowing") and in Section 9 item 7. The grade is C (rulings §183) and is set in technical
 report Section 7.2.
 
 ## 6. Other
