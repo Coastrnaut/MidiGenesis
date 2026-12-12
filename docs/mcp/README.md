@@ -24,7 +24,7 @@ usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.wr
 ```
 
 The server currently registers <!--count:mcp-tools-->83 tools (counted from its own `tools/list` answer by the
-documentation checker). Every tool, with its capabilities and side-effect class, is in the [tool catalog](tool-catalog.md).
+documentation checker). Every tool, with its capabilities and side-effect class, is in the [tool catalog](../../tests/resources/generated/mcp/tool-catalog.md).
 
 ## Set up
 

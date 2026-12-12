@@ -591,6 +591,9 @@
           "file": "src/cli/studio/studio_album_export.cpp",
           "calls": [
             "analysis::registryReport(",
+            "analysis::leadRepetition(",
+            "analysis::themeCheck(",
+            "analysis::grooveBaseline(",
             "analysis::chooseCompositeProfile(",
             "analysis::compositeScore("
           ]
@@ -681,6 +684,17 @@
           "file": "src/cli/studio/studio_album_motifs.cpp",
           "calls": [
             "analysis::albumMotifMap("
+          ]
+        }
+      ]
+    },
+    "album links": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_links.cpp",
+          "calls": [
+            "analysis::albumLinks("
           ]
         }
       ]

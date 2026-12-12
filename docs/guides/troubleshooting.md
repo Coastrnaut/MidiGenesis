@@ -80,6 +80,15 @@ In the studio, see [Recovery](professional.md#recovery) in the professional guid
 - The studio adds a project to the library when you save or export it; projects never saved or exported
   are not listed. Deleting an entry asks for confirmation and removes only the index row.
 
+## Provider call log
+
+- Location: `%LOCALAPPDATA%\MidiGenesis\MidiGenesis Studio\provider-calls.jsonl`, one line per AI request.
+- Each line holds the model, the sampling settings that were sent and what is known about the server that ran the
+  model. It holds no prompt, answer, key or file path.
+- The line is written before the request is sent. If it cannot be written (full disk, read-only folder), the request
+  is not sent and the message names `identity.write_failed`. Free some space or fix the folder and try again.
+- A damaged line does no harm: the other lines stay readable and new ones are added after it.
+
 ## Layout and settings
 
 *View > Save layout* (classic studio) stores dock positions in the per-user Qt settings

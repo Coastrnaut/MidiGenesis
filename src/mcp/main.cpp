@@ -124,7 +124,7 @@ int main(int argc, char** argv) {
         } else if (a == "--help" || a == "-h") {
             usage();
             return 0;
-        } else if (a == "--print-catalog") {  // MG-200: the generated tool catalog (docs/mcp/tool-catalog.md)
+        } else if (a == "--print-catalog") {  // MG-200: the generated tool catalog (tests/resources/generated/mcp/tool-catalog.md)
             const std::string md = mcp::toolCatalogMarkdown(mcp::toolCatalog(mcp::builtinRegistry()));
             std::fputs(md.c_str(), stdout);
             return std::fflush(stdout) == 0 ? 0 : 1;

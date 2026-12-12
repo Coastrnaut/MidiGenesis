@@ -32,8 +32,26 @@
 
 - [X] T008 Add `platform::replaceFile` (flush, then one replace step) in include/midigenesis/core/platform.h and src/platform/, with the test `core.util_replace_file` (faults at flush and replace, a child killed before the replace) in tests/core/util/file_io_check.cpp (written, not run)
 - [X] T009 Add `ArchiveRequest::replace` and the archive SHA-256 to `ArchiveReport` (archive.h, archive.cpp); the studio command no longer removes the old archive first (studio_album_export.cpp)
-- [X] T010 Add the `--overwrite` cases to tests/cli/archive_deep_path.cmake and the failed-replace case to tests/core_standalone/workspace_archive_check.cpp (written, not run)
+- [X] T010 Add the `--overwrite` cases to tests/cli/archive_deep_path.cmake and the case of an export with `replace` that fails before the replace step to tests/core_standalone/workspace_archive_check.cpp (written, not run; the failed replace itself is T014)
 - [ ] T011 Audit row for `core.util_replace_file` and runs of `core.util_replace_file`, `core.workspace_archive_standalone`, `cli.archive_deep_path` (run deferred to the final test run)
+
+## Phase 7: Review follow-ups (FR-008..FR-010)
+
+- [X] T012 A manifest that was not saved: message and removal of the old manifest in src/cli/studio/studio_album_export.cpp, code `ws.archive.folder_flush` in src/workspace/archive.cpp; test switches `Host::exportFaults` (studio_core.h), `ArchiveRequest::replaceOptions` (archive.h) and `SaveStep::FolderFlush` (platform.h); test `core.archive_manifest_not_saved` (written, not run)
+- [X] T013 Include the system's reason in the failed-replace message (src/workspace/archive.cpp)
+- [X] T014 Failed replace through exportArchive: tests/core/r6_archive/archive_replace_check.cpp, test `core.archive_replace_existing` (a forced replace fault, a folder flush fault, and on Windows an archive held open) (written, not run)
+- [X] T015 Name the too-long path in the help text of exit 7 (exitTable) and in docs/cli/README.md; use `ws::kArchivePathTooLong` in exitCodeFor
+- [ ] T016 Regenerate docs/lab/reference/cli/command-catalog.md and the evidence-release cli.md (needs a test program; run deferred to the final test run, reported to the lead)
+- [ ] T017 Audit rows and runs of `core.archive_manifest_not_saved` and `core.archive_replace_existing` (run deferred to the final test run)
+
+## Phase 8: Review follow-ups 2 (FR-011..FR-014)
+
+- [X] T018 `io.folder_flush` from saveAtomic (src/platform/platform.cpp, platform.h) and writeTextAtomic (src/core/project.cpp), `studio.io.folder_flush` from `Invocation::writeOutput` (src/cli/studio/studio_core.cpp); a case in tests/core/util/file_io_check.cpp
+- [X] T019 One manifest rule for every export format and the album export: old bytes compared before the removal, file names only, no "original preserved" (src/cli/studio/studio_album_export.cpp)
+- [X] T020 Planted cases in tests/core/r6_archive/archive_replace_check.cpp: new manifest in place and folder flush failed, old manifest held open, exported file in place and folder flush failed; the album export in tests/cli/studio/album_export/studio_album_export_check.cpp (written, not run)
+- [X] T021 Audit rows AUDIT-02538 `core.archive_replace_existing` and AUDIT-02539 `core.archive_manifest_not_saved` in tests/test-audit.tsv (fingerprint `unknown` until the next census write)
+- [ ] T022 Runs of `core.util_save_atomic_faults`, `core.r6_studio_album`, `core.archive_replace_existing` and `core.archive_manifest_not_saved` (run deferred to the final test run)
+- [X] T023 `platform::placeNewFile` (hard link, else a rename that never replaces) in include/midigenesis/core/platform.h and src/platform/, used by src/workspace/archive.cpp; cases in `core.archive_replace_existing` with a file planted just before the last step (FR-015) (written, not run; the Linux and macOS code was not compiled here)
 
 ## Dependencies
 

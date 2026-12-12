@@ -250,7 +250,7 @@ Tested by `test_studio_promotion`, `test_studio_branch_switch` and `test_compose
 ### Panels added to the pages in Round 4
 
 These panels were built before Round 4 without a studio entry; since Round 4 the pages host them (at the professional
-level), and the Panels tab lists them too ([panel reference](../../engineering/rounds/round4/panel-reference.md)).
+level), and the Panels tab lists them too ([panel reference](../../../../tests/resources/generated/engineering/rounds/round4/panel-reference.md)).
 
 | Feature | Where it is | Tested by |
 |---|---|---|

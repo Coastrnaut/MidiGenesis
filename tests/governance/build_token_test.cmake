@@ -201,4 +201,40 @@ _case(quick_limit_too_high 1 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=quick
       "${CMAKE_COMMAND}" -E true)
 _case(quick_limit_bad 1 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=quick -DQUICK_LIMIT=0 -P "${_wrap}" --
       "${CMAKE_COMMAND}" -E true)
-message(STATUS "build token: OK (30 cases)")
+# 31-34. Quiet stretch: while TOKEN_DIR/QUIET exists nothing new starts in any pool, running commands go on, and the
+# message says why and since when.
+file(WRITE "${_dir}/QUIET" "timing entries, planted\n")
+foreach(_pool IN ITEMS build test quick)
+    execute_process(COMMAND "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=${_pool} -DMODE=try -P "${_wrap}" --
+                            "${CMAKE_COMMAND}" -E echo MUST-NOT-RUN
+                    RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+    if(NOT _rc STREQUAL "2" OR _out MATCHES "MUST-NOT-RUN" OR _out MATCHES "older than 4 hours"
+       OR NOT _out MATCHES "quiet stretch since 20[0-9-]+ [0-9:]+: .*[(]timing entries, planted[)]")
+        message(FATAL_ERROR "build_token case 'quiet_try_${_pool}': expected exit 2 and the quiet message, got ${_rc}
+${_out}
+${_err}")
+    endif()
+    message(STATUS "build_token case 'quiet_try_${_pool}': exit 2 with the quiet message as expected")
+endforeach()
+# 32. Wait mode gives up after MAX_WAIT as usual.
+_case(quiet_wait_timeout 3 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DMAX_WAIT=0 -P "${_wrap}" -- "${CMAKE_COMMAND}" -E true)
+# 33. An old file is still obeyed, and the message says that it is old.
+if(CMAKE_HOST_WIN32)
+    execute_process(COMMAND powershell -NoProfile -Command
+                            "(Get-Item -LiteralPath '${_dir}/QUIET').LastWriteTime = (Get-Date).AddHours(-5)")
+else()
+    execute_process(COMMAND touch -t 202001010000 "${_dir}/QUIET")
+endif()
+execute_process(COMMAND ${_try} "${CMAKE_COMMAND}" -E true RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+file(REMOVE "${_dir}/QUIET")
+if(NOT _rc STREQUAL "2" OR NOT _out MATCHES "older than 4 hours")
+    message(FATAL_ERROR "build_token case 'quiet_old': expected exit 2 and the age remark, got ${_rc}
+${_out}
+${_err}")
+endif()
+message(STATUS "build_token case 'quiet_old': exit 2 with the age remark as expected")
+# 34. A running command is not stopped when the file appears, and without the file everything starts again.
+_case(quiet_running_goes_on 0 ${_w} "${CMAKE_COMMAND}" -E touch "${_dir}/QUIET")
+file(REMOVE "${_dir}/QUIET")
+_case(quiet_over 0 ${_try} "${CMAKE_COMMAND}" -E true)
+message(STATUS "build token: OK (34 cases)")

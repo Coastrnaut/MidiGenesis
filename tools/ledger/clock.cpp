@@ -9,7 +9,12 @@ namespace mgledger {
 
 std::string nowIso() {
     const char* fixed = std::getenv("MG_LEDGER_NOW");  // NOLINT(concurrency-mt-unsafe): read-only, single thread
-    if (fixed && *fixed) return fixed;
+    if (fixed && *fixed) {
+        static bool warned = false;  // once per run
+        if (!warned) std::fprintf(stderr, "mg_ledger: warning: MG_LEDGER_NOW is set; the time written is %s, not the clock\n", fixed);
+        warned = true;
+        return fixed;
+    }
     using namespace std::chrono;
     const auto t = floor<seconds>(system_clock::now());
     const auto day = floor<days>(t);

@@ -1,7 +1,7 @@
 # Reviews of the research: one record
 
 Status: DRAFT for the REV-16 consolidation. Research, 2026-12-09. This is file 8 of the 11 final research documents
-planned in [../research-review-audit/rev06-16-internal-paper-plan.md](../research-review-audit/rev06-16-internal-paper-plan.md)
+planned in `docs/lab/research-review-audit/rev06-16-internal-paper-plan.md` (research/paper, d00de4d27)
 (section 6.1, row 8). It summarises every review of the research: the advisory review of 2026-12-07 and its
 REV-01..REV-18 items, the follow-up audits, the literature red teams and the earlier review waves.
 
@@ -12,14 +12,14 @@ This draft changes no ledger, registration, grade, claim, manuscript or MG/RP id
 files only. Pin: research/paper at 9515a2225.
 
 Merge of 2026-12-09 (EST), at research/paper 741f97b05, under
-[consolidation-map-addendum.md](../research-review-audit/consolidation-map-addendum.md): 15 settled working files
+`docs/lab/research-review-audit/consolidation-map-addendum.md` (research/paper, d00de4d27): 15 settled working files
 merged here. Into REV-06: `rev06-manuscript-edits.md`. Into REV-09: `rev09-narrowings.md`. Into REV-16:
 `rev16-split-map.md`, `technical-report-assembly.md`. Into REV-17: `rev17-delta-check.md`, `rev17-leftovers.md`,
 `rev17-leftover-fixes.md`, `rev17-remaining-checks.md`. Into section 4: `directness-disagreements.md`,
 `uncounted-direct-ratings.md`, `track-c1-record-check.md`, `songwriter-guide-review.md`, `songwriter-guide-edits.md`,
 `c05-c20-manuscript-edits.md`, `manuscript-fix-pass-2026-12-09.md`. Not merged yet: `doc-cut-decision-packet.md`
 (merge last), `consolidation-map-addendum.md` (still in use until the cut). The source files stay until the cut. Log:
-[reviews-merge-log.md](../research-review-audit/reviews-merge-log.md).
+`docs/lab/research-review-audit/reviews-merge-log.md` (research/paper, d00de4d27).
 
 ## How to read this record
 
@@ -31,7 +31,7 @@ merged here. Into REV-06: `rev06-manuscript-edits.md`. Into REV-09: `rev09-narro
 - **Superseded.** Some items were replaced by owner decisions of 2026-12-09: RC1 is exploratory and internal (G1),
   certificates became a baseline-readiness note (G2), the holdout stays sealed (G3), a new 400 USD study follows the
   reengineering backlog (G6). The G codes are those of
-  [rev18-reconciliation.md](../research-review-audit/rev18-reconciliation.md), section 1.
+  `docs/lab/research-review-audit/rev18-reconciliation.md` (research/paper, d00de4d27), section 1.
 - **AI-assisted.** Every review here was done by AI agents with a research-lead check. None is an independent human
   peer review.
 

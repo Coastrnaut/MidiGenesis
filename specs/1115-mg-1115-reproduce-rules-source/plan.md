@@ -5,14 +5,14 @@
 ## Summary
 
 1. Base value: on the base commit run `evidence.r7_reproduce_tracks` and record `rules.sha256` (dev fixtures) as a
-   constant in `tests/r6/r7/reproduce_check.py`.
+   constant in `tests/r6/r7/repro_harness.cpp --case tracks`.
 2. Pin: in `tools/evidence/reproduce_track.h` add `kReproductionRulesCommit` (40 hex) and `kReproductionRulesSha256`
    beside `kReproductionRules` (path unchanged).
 3. Read: `reproduce_track.cpp` gets the bytes from `--rules-file FILE` if given, else `git -C <root> show
    <commit>:<path>`; computes sha256; mismatch or missing object -> `EvidenceError(kExitValidation,
    "evidence.validation.rules_pin", ...)`; writes `rules: { path, commit, sha256 }`.
-4. Schema: `kReproduceTrackSchema` from `midigenesis.r7.reproduce_track.v1` to `.v2`; reproduce_check.py expects v2.
-5. Tests: `reproduce_check.py --tracks` new cases: pass with `--rules-file`, mismatch fail, working-tree file absent
+4. Schema: `kReproduceTrackSchema` from `midigenesis.r7.reproduce_track.v1` to `.v2`; repro_harness.cpp expects v2.
+5. Tests: `repro_harness.cpp --tracks` new cases: pass with `--rules-file`, mismatch fail, working-tree file absent
    pass; base sha256 compare.
 6. Reader guard: `governance.r8_reproduce_rules_readers` (C++ `mg_repo_check reproduce-rules-readers`) lists every hit of
    `v2/reproduction-rules.md` (holdout pruned, name lists filtered) and fails on any open of the working-tree path
@@ -40,7 +40,7 @@ Post-design: PASS.
 
 ```text
 tools/evidence/reproduce_track.h, reproduce_track.cpp
-tests/r6/r7/reproduce_check.py
+tests/r6/r7/repro_harness.cpp
 tools/repo_check/checks/reproduce_rules_readers.cpp (+ registration), its CTest
 ```
 

@@ -24,7 +24,7 @@ set(_plan
     "feat/expected=tests/cli/out.expected.txt"
     "feat/plain-2=docs/x.md"
     "feat/golden-name=tests/oracles/song_golden.json"
-    "feat/inventory=docs/lab/engineering/rounds/round3/ux/inventory.md")
+    "feat/inventory=tests/resources/generated/engineering/rounds/round3/ux/inventory.md")
 set(_order "")
 foreach(_e IN LISTS _plan)
     string(REPLACE "=" ";" _e "${_e}")
@@ -59,7 +59,7 @@ endfunction()
 # test_golden_branches_last_input_order_kept
 planted_case(golden_last_input_order RC 0 CWD "${R}"
     TEXTS "4 feat/golden-fixture golden: tests/fixtures/mcp/interop/legacy.expected.jsonl"
-          "3 feat/inventory regenerate: docs/lab/engineering/rounds/round3/ux/inventory.md"
+          "3 feat/inventory regenerate: tests/resources/generated/engineering/rounds/round3/ux/inventory.md"
     ARGS order ${_order} --repo "${R}")
 _names(_got "${PLANTED_OUT}")
 _expect_names(golden_last_input_order_names "${_got}"

@@ -777,8 +777,7 @@ mg_r7_converted_test(
     ALLOW_INCLUDES tests/r6/r7/entry_cases.h
     ALLOW_LINKS r7_entry_cases
     FIXTURES tests/r6/e04/recorded
-    OLD_HARNESS tests/r6/e04/test_e04.py
-    SUBPROCESS_SCRIPTS tests/r6/e04/residual_e04.py scripts/experiments/stats.py)
+    OLD_HARNESS tests/r6/e04/test_e04.py)
 add_test(NAME research.r6_e04 COMMAND mg_core_tests r6_e04 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e04")
 set_tests_properties(research.r6_e04 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e04: OK" TIMEOUT 1200
                      FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
@@ -1516,7 +1515,7 @@ mg_r7_converted_test(
     ALLOW_LINKS he_test_support hb_test_support
     FIXTURES tests/r6/e34/fixtures
     OLD_HARNESS tests/r6/e34/test_e34.py
-    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py scripts/experiments/freeze.py tests/r6/e34/residual_e34.py)
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py scripts/experiments/freeze.py)
 add_test(NAME research.r6_e34 COMMAND mg_core_tests r6_e34 ${_mg_he_args})
 set_tests_properties(research.r6_e34 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e34: OK" TIMEOUT 300)
 endif()

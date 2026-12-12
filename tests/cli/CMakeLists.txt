@@ -691,7 +691,7 @@ target_link_libraries(r6_metrics_catalog_validity_check PRIVATE mg_mcp)
 mg_apply_flags(r6_metrics_catalog_validity_check)
 add_test(NAME mcp.r6_metrics_catalog_validity COMMAND mg_core_tests r6_metrics_catalog_validity_check)
 set_tests_properties(mcp.r6_metrics_catalog_validity PROPERTIES PASS_REGULAR_EXPRESSION "r6_metrics_catalog_validity_check: OK" TIMEOUT 300)
-# MG-1248..MG-1252 mcp.literature_metrics: metrics.catalog lists the literature family; evaluate.metrics returns it.
+# MG-1248..MG-1253 mcp.literature_metrics: metrics.catalog lists the literature family; evaluate.metrics returns it.
 mg_test_program(mg_core_tests literature_metrics_mcp_check ${PROJECT_SOURCE_DIR}/tests/core_standalone/literature_metrics_mcp_check.cpp)
 target_link_libraries(literature_metrics_mcp_check PRIVATE mg_mcp)
 mg_apply_flags(literature_metrics_mcp_check)
@@ -914,7 +914,7 @@ add_test(NAME cli.r6_campaign_guard_flag COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGE
 set_tests_properties(cli.r6_campaign_guard_flag PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_campaign_guard_flag: OK" TIMEOUT 600)
 
 # MG-694 (R6-206) studio action audit: governance.r6_studio_action_audit regenerates
-# docs/lab/reference/cli/studio-action-audit.json and .md from the IA catalogue, the programs' help output, the MCP tool
+# tests/resources/generated/reference/cli/studio-action-audit.json and .md from the IA catalogue, the programs' help output, the MCP tool
 # fixture, the frozen experiment entries and tests/cli/studio/audit/coverage-map.json and fails on a stale file, an
 # unmapped row or a hidden violation; docs.r6_studio_action_audit checks the committed audit's rows and counts.
 if(TARGET midigenesis AND TARGET midigenesis_ws AND TARGET mg_repo_check)
@@ -973,6 +973,26 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_album_motif_map"
                 -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_motif/r6_album_motif_map.cmake")
     set_tests_properties(cli.r6_album_motif_map PROPERTIES PASS_REGULAR_EXPRESSION "r6_album_motif_map: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-1264, MG-1270, MG-1233: the report blocks of `studio analyze --all` (bar repetition of leads, theme check, groove
+# baselines) on a planted eight-bar plan (cmake -P, offline).
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.studio_analyze_reports
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_analyze_reports"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/studio_analyze_reports.cmake")
+    set_tests_properties(cli.studio_analyze_reports PROPERTIES PASS_REGULAR_EXPRESSION "studio_analyze_reports: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-1234: `studio album links` on planted albums (above and within chance, held-out bible motif, not_measured, refusals,
+# byte-identical rerun); midigenesis_ws only, like the other album commands.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_album_links
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DALBUMS=${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_motif/fixtures" "-DSONGS=${MG_FIXTURE_DIR}/r6/main/songs"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_album_links"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/studio_album_links.cmake")
+    set_tests_properties(cli.studio_album_links PROPERTIES PASS_REGULAR_EXPRESSION "studio_album_links: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-746 (R6-102): `studio album duplicates` (flagged copy pair, clear with masked motif uses, too_few_songs, refusals,

@@ -28,13 +28,13 @@ mg_test_program(mg_core_tests catalog_tool tools/catalog_tool.cpp)
 target_link_libraries(catalog_tool PRIVATE mg_core)
 mg_apply_flags(catalog_tool)
 # MG-252: catalog integration (metadata, vocabulary, >= 250 target, fixture runs, MGL reachability, genre-profile
-# references, docs/lab/catalog/integration.md freshness) and its negative self-test; Qt-free, every preset.
+# references, tests/resources/generated/catalog/integration.md freshness) and its negative self-test; Qt-free, every preset.
 add_test(NAME catalog.integration COMMAND mg_core_tests catalog_tool integration-check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(catalog.integration PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "\\(target 250\\), 0 gaps, report fresh")
 add_test(NAME catalog.integration_negative COMMAND mg_core_tests catalog_tool integration-selftest)
 set_tests_properties(catalog.integration_negative PROPERTIES PASS_REGULAR_EXPRESSION "integration selftest: all [0-9]+ defects detected")
 # MG-253: multi-seed semantic diversity, near-duplicates, coverage matrix (5 contexts x 8 seeds), alias audit and
-# instability; docs/lab/catalog/semantic-diversity.md freshness; negative self-test. Qt-free, every preset.
+# instability; tests/resources/generated/catalog/semantic-diversity.md freshness; negative self-test. Qt-free, every preset.
 add_test(NAME catalog.semantic_diversity COMMAND mg_core_tests catalog_tool diversity-check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(catalog.semantic_diversity PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "strategies, 0 violations, report fresh")
 add_test(NAME catalog.semantic_diversity_negative COMMAND mg_core_tests catalog_tool diversity-selftest)
@@ -42,8 +42,8 @@ set_tests_properties(catalog.semantic_diversity_negative PROPERTIES PASS_REGULAR
 # MG-2142: pairs of strategies closer than 0.40 are listed for review (planted distances, no strategy is run).
 add_test(NAME backlog.cap_0514.ac03_close_pairs_listed_for_review COMMAND mg_core_tests catalog_tool review-selftest)
 set_tests_properties(backlog.cap_0514.ac03_close_pairs_listed_for_review PROPERTIES TIMEOUT 60 PASS_REGULAR_EXPRESSION "review selftest: OK")
-# MG-255: generator discovery lab. Every committed research cycle in docs/lab/cycles is rerun from its brief and must
-# reproduce report.json/report.md exactly, promotions must match docs/lab/promoted.json and reproduce, >= 5 cycles
+# MG-255: generator discovery lab. Every committed research cycle in tests/fixtures/lab/cycles is rerun from its brief and must
+# reproduce report.json/report.md exactly, promotions must match tests/fixtures/lab/promoted.json and reproduce, >= 5 cycles
 # successful; negative self-test with an independent objective/Pareto oracle. Qt-free, every preset.
 mg_test_program(mg_core_tests lab_tool tools/lab_tool.cpp)
 target_link_libraries(lab_tool PRIVATE mg_core)

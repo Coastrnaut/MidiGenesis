@@ -519,7 +519,7 @@ Value limitations(const fs::path& root) {
         "Benchmark and validity results are exploratory tuning-set results; the sealed holdout has not been evaluated.",
     };
     try {
-        const auto b = readJsonOpt(root / "docs/lab/engineering/research/round2-backlog.json");
+        const auto b = readJsonOpt(root / "tools/repo_check/data/research/round2-backlog.json");
         if (!b) throw py::Error(py::ErrorKind::Value, "unreadable");
         std::vector<std::string> open;
         for (const auto& i : (*b)["items"].items())
@@ -1043,7 +1043,7 @@ int cmdNegative(const Context& ctx, const Args& a) {
 // ---------------------------------------------------------------- framework self-test (mini root, no repository scan)
 void selfTest(Cases& c, const Context&) {
     TempTree t("quality_gate_mini");
-    t.write("docs/lab/engineering/research/round2-backlog.json",
+    t.write("tools/repo_check/data/research/round2-backlog.json",
             R"({"items": [{"id": "B1", "status": "fixed"}, {"id": "B2", "status": "open"}]})");
     t.write("docs/lab/engineering/benchmarks/round2-comparative-tuning.json",
             R"({"blocked_arms": [{"id": "A2", "status": "blocked"}, {"id": "A9", "status": "done"}]})");

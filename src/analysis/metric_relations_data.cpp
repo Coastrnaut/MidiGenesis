@@ -284,7 +284,7 @@ const std::vector<Row>& table() {
         MG_R("seam.cadence_at_boundary", "keyrel", "tick", "bar", "t_secnote", "ord", "chan", "resp", "x_seq", "vel0"),
         MG_R("seam.closing_long_note", "relpitch", "tick", "bar", "t_secnote", "ordmel", "chan", "resp", "x_seq", "vel0"),
         MG_R("seam.closing_tonic", "keyrel", "tick", "bar", "t_secnote", "ordmel", "chan", "resp", "x_seq", "vel0"),
-        // MG-1248..MG-1252 literature family
+        // MG-1248..MG-1253 literature family
         MG_R("harmony.melody_onset_chord_tone_ratio", "keyrel", "tick", "bar", "pitchdur_t", "ordmel", "chan", "resp", "x_chordpool", "vel0"),
         MG_R("harmony.melodic_anchoring_index", "keyrel", "tick", "bar", "t_grid", "ordmel", "chan", "resp", "x_chordpool", "vel0"),
         MG_R("form.structureness_short", "pchist", "tick", "b_form", "t_barwin", "ord", "chan", "resp", "x_form", "vel0"),
@@ -293,6 +293,7 @@ const std::vector<Row>& table() {
         MG_R("rhythm.cross_track_beat_sync", "notpitch", "tick", "bar", "t_grid", "ord", "chan", "resp", "x_sim", "vel0"),
         MG_R("rhythm.cross_track_beat_dispersion", "notpitch", "tick", "bar", "t_grid", "ord", "chan", "resp", "x_sim", "vel0"),
         MG_R("rhythm.measured_swing_ratio", "notpitch", "tick", "bar", "t_grid", "ord", "chan", "resp", "x_seq", "vel0"),
+        MG_R("form.section_exact_repeat_share", "relpitch", "tick", "bar", "t_secnote", "ord", "chan", "resp", "x_seqsec", "vel0"),
     };
     return t;
 }

@@ -22,8 +22,11 @@
 
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/core/paths.h"
+#include "midigenesis/analysis/groove_baseline.h"
+#include "midigenesis/analysis/lead_repetition.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/registry_report.h"
+#include "midigenesis/analysis/theme_check.h"
 #include "midigenesis/composer/album.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
@@ -126,14 +129,69 @@ Json sortedFiles(std::vector<Json> files) {
     return arr;
 }
 
-// Writes the manifest (sorted keys, trailing newline) through Invocation::writeOutput; returns its file entry.
-Result<Json> writeManifest(Invocation& inv, const fs::path& dir, const std::string& name, Json manifest) {
+// ---------------- export manifest ----------------
+constexpr const char* kOutputFolderFlush = "studio.io.folder_flush";  // the file is in place, its folder was not flushed
+
+// The manifest file beside an export, and the hash of the one that was there before the export wrote anything (MG-1282).
+struct ManifestPlace {
+    fs::path dir;
+    std::string name;
+    std::string oldSha;  // "" when there was none, or it could not be read
+    fs::path path() const { return dir / pathFromUtf8(name); }
+};
+
+std::string fileSha(const fs::path& p) {
+    auto bytes = readText(pathToUtf8(p), kMaxReadBackBytes);
+    return bytes.ok() ? sha256Hex(bytes.value()) : std::string();
+}
+
+// Called before the first write. Only an --overwrite run can replace the files an old manifest describes.
+ManifestPlace manifestPlace(const Invocation& inv, const fs::path& dir, const std::string& name) {
+    ManifestPlace m{dir, name, {}};
+    std::error_code ec;
+    if (!inv.dryRun && inv.params["overwrite"].asBool() && fs::is_regular_file(m.path(), ec)) m.oldSha = fileSha(m.path());
+    return m;
+}
+
+// Why a save failed, without the folder and without "original preserved": the exported files were replaced (FR-013).
+std::string saveReason(const Error& e, const std::string& name) {
+    if (e.code == "io.open") return "cannot create a temporary file for '" + name + "'";
+    if (e.code == "io.write") return "'" + name + "' could not be written";
+    return e.message;  // the replace step and the folder flush: no path, the system's reason
+}
+
+// MG-1282 (FR-008, FR-012): `what` is in place but its manifest was not saved. An old manifest describes files that were
+// replaced, so it is removed now (never before the replace), and only if it is still the one found before the export.
+Result<Json> manifestNotSaved(const ManifestPlace& place, const std::string& what, const std::string& code, const std::string& reason) {
+    std::string message = "the " + what + " was written but its manifest was not";
+    std::error_code ec;
+    if (fs::is_regular_file(place.path(), ec)) {
+        if (place.oldSha.empty() || fileSha(place.path()) != place.oldSha)
+            message += "; '" + place.name + "' is not known to be the old manifest and was left in place";
+        else if (fs::remove(place.path(), ec))
+            message += "; the old manifest was removed";
+        else
+            message += "; the old manifest '" + place.name + "' could not be removed and does not describe the new files";
+    }
+    return Result<Json>::fail(code, message + " (" + reason + ")");
+}
+
+// Writes the manifest (sorted keys, trailing newline) through Invocation::writeOutput; returns its file entry. `what`
+// names the exported files, which are in place by now.
+Result<Json> writeManifest(Invocation& inv, const ManifestPlace& place, const std::string& what, Json manifest) {
     manifest["schema"] = kExportManifestSchema;
     manifest["engine_version"] = std::string(ws::kEngineVersion);
     const std::string bytes = manifest.dump(1) + "\n";
-    auto w = inv.writeOutput(pathToUtf8(dir / pathFromUtf8(name)), bytes, "json");
-    if (!w.ok()) return w;
-    return fileEntry(name, static_cast<std::uint64_t>(bytes.size()), w.value()["sha256"].asString());
+    OutputSave save;
+    if (inv.host) save.failAt = inv.host->exportFaults.manifestSave;
+    auto w = inv.writeOutput(pathToUtf8(place.path()), bytes, "json", &save);
+    if (w.ok()) return fileEntry(place.name, static_cast<std::uint64_t>(bytes.size()), w.value()["sha256"].asString());
+    if (inv.dryRun) return w;
+    const std::string reason = save.cause ? saveReason(*save.cause, place.name) : w.error().message;
+    if (w.error().code == kOutputFolderFlush)  // the new manifest is in place: nothing is removed
+        return Result<Json>::fail(kOutputFolderFlush, "the " + what + " and its manifest were written, but the save is not certain to "
+                                                      "survive a power loss (" + reason + ")");
+    return manifestNotSaved(place, what, w.error().code, reason);
 }
 
 // ---------------- studio export ----------------
@@ -162,6 +220,7 @@ Result<Json> cmdExport(Invocation& inv) {
     // PG-01: a song with no model-written version is never marked (the result says why).
     const std::optional<exporter::AiProvenanceMark> aiMark = aiRequested ? ws::aiProvenanceMark(inv.service, snap.value()) : std::nullopt;
     const std::string manifestName = std::string(kSongStem) + "." + format + ".manifest.json";
+    const ManifestPlace place = manifestPlace(inv, dir.value(), manifestName);
     std::vector<Json> files;
     bool written = !inv.dryRun;
 
@@ -186,7 +245,10 @@ Result<Json> cmdExport(Invocation& inv) {
         if (bytes.empty()) return Result<Json>::fail("studio.export.empty", "the realised output is empty; nothing was written");
         const std::string name = std::string(kSongStem) + ext;
         if (auto s = checkTargets(inv, dir.value(), {name, manifestName}); !s.ok()) return Result<Json>(s.error());
-        auto w = inv.writeOutput(pathToUtf8(dir.value() / pathFromUtf8(name)), bytes, format);
+        OutputSave save;
+        if (inv.host) save.failAt = inv.host->exportFaults.outputSave;
+        auto w = inv.writeOutput(pathToUtf8(dir.value() / pathFromUtf8(name)), bytes, format, &save);
+        if (!w.ok() && w.error().code == kOutputFolderFlush) return manifestNotSaved(place, "export", w.error().code, save.cause->message);
         if (!w.ok()) return w;
         files.push_back(fileEntry(name, static_cast<std::uint64_t>(bytes.size()), w.value()["sha256"].asString()));
     } else if (format == "package") {
@@ -207,7 +269,7 @@ Result<Json> cmdExport(Invocation& inv) {
             if (!b.ok()) return Result<Json>::fail("studio.export.package", "[" + b.error().code + "] " + b.error().message);
             for (const auto& rel : b->files) {
                 auto bytes = readText(pathToUtf8(dir.value() / pathFromUtf8(folder) / pathFromUtf8(rel)), kMaxReadBackBytes);
-                if (!bytes.ok()) return Result<Json>::fail("studio.io.output", "cannot read back the written bundle file " + rel);
+                if (!bytes.ok()) return manifestNotSaved(place, "export", "studio.io.output", "cannot read back the written bundle file " + rel);
                 files.push_back(fileEntry(folder + "/" + rel, static_cast<std::uint64_t>(bytes->size()), sha256Hex(bytes.value())));
             }
         }
@@ -226,7 +288,10 @@ Result<Json> cmdExport(Invocation& inv) {
             // MG-1282: --overwrite replaces the old archive only after the new one is written and read back.
             request.replace = inv.params["overwrite"].asBool();
             request.siblings = {manifestName};  // MG-1282: the manifest written beside the archive is in the path check
+            request.replaceOptions.failAt = inv.host->exportFaults.archiveReplace;
             auto a = ws::exportArchive(*inv.store, request, inv.host->storeOpener);
+            if (!a.ok() && a.error().code == ws::kArchiveFolderFlush)
+                return manifestNotSaved(place, "archive", a.error().code, a.error().message);
             if (!a.ok()) return Result<Json>(a.error());
             files.push_back(fileEntry(name, a->bytes, a->sha256));
         }
@@ -245,7 +310,7 @@ Result<Json> cmdExport(Invocation& inv) {
         else a["reason"] = std::string("no_model_written_version");
         manifest["ai_provenance"] = a;
     }
-    auto m = writeManifest(inv, dir.value(), manifestName, manifest);
+    auto m = writeManifest(inv, place, format == "archive" ? "archive" : "export", manifest);
     if (!m.ok()) return m;
 
     Json j = Json::object();
@@ -401,6 +466,11 @@ Result<Json> cmdAnalyze(Invocation& inv) {
     j["unknown_count"] = Json(static_cast<std::uint64_t>(unknown));
     if (a->seeds) j["seeds"] = analysis::seedVarianceToJson(*a->seeds);
     if (all) j["seams"] = analyzeSeamsBlock(score);  // MG-891: the legacy seam report of the analysed song
+    if (all) {
+        j["lead_repetition"] = analysis::leadRepetitionJson(analysis::leadRepetition(score));  // MG-1264
+        j["theme_check"] = analysis::themeCheckJson(analysis::themeCheck(score));              // MG-1270
+        j["groove_baseline"] = analysis::grooveBaselineJson(analysis::grooveBaseline(score));  // MG-1233
+    }
     if (all && inv.mglRealisation) j["realisation"] = realisationJson(inv, score);
     if (composite) {
         const auto choice = analysis::chooseCompositeProfile(score, weights);
@@ -718,10 +788,18 @@ Result<Json> cmdAlbumExport(Invocation& inv) {
     std::vector<std::string> names{manifestName};
     for (const auto& f : bundle.value()) names.push_back(f.name);
     if (auto s = checkTargets(inv, dir.value(), names); !s.ok()) return Result<Json>(s.error());
+    const ManifestPlace place = manifestPlace(inv, dir.value(), manifestName);
     std::vector<Json> files;
     for (const auto& f : bundle.value()) {
-        auto w = inv.writeOutput(pathToUtf8(dir.value() / pathFromUtf8(f.name)), f.bytes, "album");
-        if (!w.ok()) return w;
+        OutputSave save;
+        if (inv.host) save.failAt = inv.host->exportFaults.outputSave;
+        auto w = inv.writeOutput(pathToUtf8(dir.value() / pathFromUtf8(f.name)), f.bytes, "album", &save);
+        if (!w.ok()) {
+            const std::size_t inPlace = files.size() + (w.error().code == kOutputFolderFlush ? 1 : 0);
+            if (inPlace == 0 || inv.dryRun) return w;  // nothing was replaced: the old manifest still holds
+            return manifestNotSaved(place, inPlace == bundle->size() ? "album" : "part of the album", w.error().code,
+                                    save.cause ? saveReason(*save.cause, f.name) : w.error().message);
+        }
         files.push_back(fileEntry(f.name, static_cast<std::uint64_t>(f.bytes.size()), f.sha256));
     }
     Json albumJ = albumRevisionJson(rev.value());
@@ -739,7 +817,7 @@ Result<Json> cmdAlbumExport(Invocation& inv) {
     manifest["album"] = albumJ;
     manifest["files"] = sortedFiles(files);
     manifest["reproducible"] = true;
-    auto m = writeManifest(inv, dir.value(), manifestName, manifest);
+    auto m = writeManifest(inv, place, "album", manifest);
     if (!m.ok()) return m;
     Json j = Json::object();
     j["outcome"] = "exported";
@@ -847,6 +925,9 @@ CatalogInfo analyzeCatalog() {
         "unknown_count": {"type": "integer", "minimum": 0},
         "seeds": {"type": "object", "description": "mg.analyze_seeds.v1 over the listed seeds"},
         "seams": {"type": "object", "description": "--all only: the per-boundary seam report (mg.seam_report/2) of the analysed song, as midigenesis analyze --all prints it"},
+        "lead_repetition": {"type": "object", "description": "--all only: mg.lead_repetition/1, exact bar repetition per lead with the advisory finding melody.looping"},
+        "theme_check": {"type": "object", "description": "--all only: mg.theme_check/1, whether the notes tagged with a theme play its intervals, per section"},
+        "groove_baseline": {"type": "object", "description": "--all only: mg.groove_baseline/1, every groove descriptor with its shuffled-pairing baseline and style reference"},
         "realisation": {"type": "object", "description": "--all with an MGL plan input: source mgl_plan, seed, engine_mode, humanize off, groove 0"},
         "composite": {"type": "object", "required": ["profile", "score", "coverage", "basis", "source", "excluded", "interpretation"], "properties": {
             "profile": {"type": "string"}, "score": {"type": "number", "minimum": 0, "maximum": 1},

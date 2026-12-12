@@ -13,7 +13,7 @@ are reported as information. Current numbers always come from the ledger and the
 - **MidiGenesis is a research preview.** Version 0.1.0, native Windows x64. Written on source revision `436505e0`
   (branch of the MG-571..MG-581 closing agent, merged with main at that point).
 - **Release: HOLD.** Owner decision OD-4 (2026-11-30, reaffirmed 2026-12-01): no tag, no release, no publication. See
-  [release and packaging](../../release/packaging.md) and the [release readiness report](../../release/release-readiness.md).
+  [release and packaging](../../release/packaging.md) and the [release readiness report](../../../../../tests/resources/generated/engineering/release/release-readiness.md).
 - Ledger (updated by the lead after gate 16, 2026-12-02): 581 features; 579 pass, 0 pending, 2 blocked (owner holds:
   MG-010 withdrawn, MG-135 release hold). Round 3: 280 of 280 pass.
 - Release readiness (MG-571) at writing time: engineering verdict **no-go** (performance targets missed, hosted CI

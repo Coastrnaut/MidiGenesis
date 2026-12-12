@@ -18,6 +18,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/legacy_import.h"
@@ -39,7 +40,7 @@ const std::vector<ExitRow>& exitTable() {
         {4, "parse", "parse error: request or input document is not valid"},
         {5, "validation", "validation error: content fails a workspace or plan check"},
         {6, "export", "export error: an export or generation produced no usable output"},
-        {7, "refused", "refused: stale, locked, in use, read-only, existing target or no persistent store"},
+        {7, "refused", "refused: stale, locked, in use, read-only, existing target, path too long or no persistent store"},
         {8, "consent_required", "consent required before a provider may be contacted"},
         {9, "budget", "budget limit reached; nothing further was sent"},
         {10, "provider_failure", "provider failure without fallback (no silent switch, no automatic resend)"},
@@ -207,7 +208,7 @@ int exitCodeFor(std::string_view codeView) {
                                                   "ws.merge.conflicts", "ws.merge.nothing", "ws.merge.locked", "ws.promote.hash",
                                                   "ws.promote.candidate", "ws.bridge.branch", "ws.bridge.noop",
                                                   "ws.merge.semantic",  // MG-745: held until --accept-semantic
-                                                  "ws.archive.path_too_long"};  // MG-1282: refused before anything is written
+                                                  kArchivePathTooLong};  // MG-1282: refused before anything is written
     static const std::set<std::string> usageCodes = {"ws.cli.usage", "ws.service.branch", "ws.service.revision", "ws.service.limit",
                                                      "ws.service.name", "ws.service.text", "ws.merge.unknown", "ws.merge.scope",
                                                      "ws.bridge.token",
@@ -345,7 +346,7 @@ bool insideDir(const fs::path& target, const fs::path& dir) { return mg::isInsid
 
 }  // namespace
 
-Result<Json> Invocation::writeOutput(const std::string& path, const std::string& bytes, const std::string& format) {
+Result<Json> Invocation::writeOutput(const std::string& path, const std::string& bytes, const std::string& format, OutputSave* save) {
     const fs::path target = pathFromUtf8(path);
     std::error_code ec;
     if (!projectDir.empty() && insideDir(target, pathFromUtf8(projectDir)))
@@ -357,8 +358,17 @@ Result<Json> Invocation::writeOutput(const std::string& path, const std::string&
     if (!fs::is_directory(parent, ec)) return Result<Json>::fail("studio.io.output", "the output folder does not exist; create it first");
     bool written = false;
     if (!dryRun) {
-        if (auto s = writeTextAtomic(pathToUtf8(target), bytes, false); !s.ok())
-            return Result<Json>::fail("studio.io.output", s.error().message + "; the song was not changed");
+        const platform::SaveStep failAt = save ? save->failAt : platform::SaveStep::None;
+        Status s = failAt == platform::SaveStep::None || failAt == platform::SaveStep::FolderFlush
+                       ? writeTextAtomic(pathToUtf8(target), bytes, false)
+                       : Status::fail("io.write", "write failed; original preserved");
+        if (s.ok() && failAt == platform::SaveStep::FolderFlush)
+            s = Status::fail("io.folder_flush", "replaced, but the folder could not be flushed");
+        if (!s.ok()) {
+            if (save) save->cause = s.error();
+            const bool inPlace = s.error().code == "io.folder_flush";
+            return Result<Json>::fail(inPlace ? "studio.io.folder_flush" : "studio.io.output", s.error().message + "; the song was not changed");
+        }
         written = true;
     }
     Json j = Json::object();
@@ -754,6 +764,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k == std::string("album-brief") ? "album_brief" : "scripts"] = p.get(k);
             if (row->name == "auto album" && p.has("guard")) params["guard"] = p.get("guard");  // chore C57
             if (row->name == "auto run" && p.has("novelty-guard")) params["novelty_guard"] = p.get("novelty-guard");  // MG-1256
+            if (row->name == "role run" && p.has("content-scope")) params["content_scope"] = p.get("content-scope");  // MG-1227
             if (row->name.rfind("auto ", 0) == 0)
                 for (const auto& [opt, key] : {std::pair<const char*, const char*>{"n", "n"}, {"run", "run"}, {"continue-run", "continue_run"}, {"passes", "passes"},
                                                                                          {"album-patience", "album_patience"},

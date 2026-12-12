@@ -7,3 +7,16 @@ MG-3453	33d9fc649	case in test_citations.py	no C++ change	Python citation tests 
 MG-3454	33d9fc649	none (one link)	no C++ change	done	no, started before
 MG-3455	33d9fc649	none (15 stale references)	comments only	done	no, started before
 MG-3457	33d9fc649	none (proof of absence)	no C++ change	done	no, started before
+MG-3444	e9a91050f; 5982c6904	governance.research_records_selftest; governance.research_ledger_schema	yes, on the branch	written, not run	yes
+MG-3445	caf397fed; 5982c6904	governance.research_rules_sources	yes, on the branch	written, not run; T006 open until the rules files arrive	yes
+MG-3446	e09d44af5; 5982c6904	governance.research_registers	yes, on the branch	written, not run	yes
+MG-3447	847987997; 5982c6904	governance.research_proposals	yes, on the branch	written, not run	yes
+MG-1237	392057c21	core.parallel_role_context_stale; core.concurrent_realisation	yes, on the branch	written, not run	no, started before
+MG-1240	392057c21	core.promotion_harmonic_interference	yes, on the branch	written, not run	no, started before
+MG-1259	392057c21	core.role_task_schedule	yes, on the branch	written, not run	no, started before
+MG-1276	392057c21	see specs/1276-*	yes, on the branch	written, not run	no, started before
+MG-1253	5b954f39f	core.literature_section_repeat	yes, on the branch	written, not run; relation table hash waits for research's ruling	yes
+MG-1264	5b954f39f	core.lead_repetition; cli.studio_analyze_reports	yes, on the branch	written, not run	yes
+MG-1270	5b954f39f	core.theme_check	yes, on the branch	written, not run	yes
+MG-1233	5b954f39f	core.groove_baseline	yes, on the branch	written, not run; time of --all on a long song not measured	yes
+MG-1234	5b954f39f	core.album_links; cli.studio_album_links	yes, on the branch	written, not run	yes

@@ -1,21 +1,21 @@
 // Catalog developer tool (links mg_core only, no Qt).
 //   catalog_tool fixtures <repo root>           MG-059: write docs/catalog/fixtures.json and
-//                                               docs/lab/reference/catalog/strategies.md from the builtin catalog.
+//                                               tests/resources/generated/reference/catalog/strategies.md from the builtin catalog.
 //                                               Fixtures are golden-master hashes; regenerate only on an intended,
 //                                               reviewed algorithm change.
 //   catalog_tool integration-check <repo root>  MG-252: metadata/vocabulary/count validation, fixture runs (twice),
 //                                               committed fixture match, MGL semantic + compile reachability, genre
-//                                               profile references; compares docs/lab/catalog/integration.md; exit 1 on gaps
-//   catalog_tool integration-report <repo root> MG-252: same checks, writes docs/lab/catalog/integration.md
+//                                               profile references; compares tests/resources/generated/catalog/integration.md; exit 1 on gaps
+//   catalog_tool integration-report <repo root> MG-252: same checks, writes tests/resources/generated/catalog/integration.md
 //   catalog_tool integration-selftest           MG-252: each hand-built defect must be detected
 //   catalog_tool diversity-check <repo root>    MG-253: seed policies, multi-seed semantic diversity, near-duplicates,
 //                                               5-context coverage matrix, alias audit, instability; compares
-//                                               docs/lab/catalog/semantic-diversity.md
+//                                               tests/resources/generated/catalog/semantic-diversity.md
 //   catalog_tool diversity-report <repo root>   MG-253: same, writes the report
 //   catalog_tool diversity-selftest             MG-253: descriptor oracle and planted defects
 //   catalog_tool review-selftest                MG-2142: which strategy pairs are listed for review, with planted distances
 //   catalog_tool limits-check <repo root>       MG-636: re-measures every engine's minimum section bars and register
-//                                               span; compares docs/lab/reference/catalog/engine-limits.md
+//                                               span; compares tests/resources/generated/reference/catalog/engine-limits.md
 //   catalog_tool limits-report <repo root>      MG-636: same, writes the page
 #include "mg_test_main.h"
 #include <algorithm>
@@ -61,12 +61,12 @@ std::string lf(const std::string& s) {
     return o;
 }
 std::filesystem::path catalogDir(const std::string& root) { return std::filesystem::path(root) / "docs" / "catalog"; }
-// Generated reference pages (strategies.md, engine-limits.md) live in the lab reference (RP-186); fixtures.json stays.
+// Generated reference pages (strategies.md, engine-limits.md) live under tests/resources/generated (MG-1112); fixtures.json stays.
 std::filesystem::path catalogPageDir(const std::string& root) {
-    return std::filesystem::path(root) / "docs" / "lab" / "reference" / "catalog";
+    return std::filesystem::path(root) / "tests" / "resources" / "generated" / "reference" / "catalog";
 }
-// Generated freshness reports (integration, semantic diversity) live with the engineering records.
-std::filesystem::path reportDir(const std::string& root) { return std::filesystem::path(root) / "docs" / "lab" / "catalog"; }
+// Generated freshness reports (integration, semantic diversity) live under tests/resources/generated (MG-1112).
+std::filesystem::path reportDir(const std::string& root) { return std::filesystem::path(root) / "tests" / "resources" / "generated" / "catalog"; }
 
 int writeFixtures(const std::string& repoRoot) {
     const auto& reg = GeneratorRegistry::builtin();
@@ -303,7 +303,7 @@ int integration(const std::string& root, bool write) {
         fresh = readFile(path, committed) && lf(committed) == lf(md);
     }
     for (const auto& g : gaps) std::fprintf(stderr, "gap %s [%s] %s\n", g.id.c_str(), g.kind.c_str(), g.detail.c_str());
-    if (!fresh) std::fprintf(stderr, "docs/lab/catalog/integration.md is stale: run catalog_tool integration-report <repo root>\n");
+    if (!fresh) std::fprintf(stderr, "tests/resources/generated/catalog/integration.md is stale: run catalog_tool integration-report <repo root>\n");
     double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
     std::printf("catalog integration: %zu strategies (target %zu), %zu gaps, report %s, mgl compiled %zu, %.1f s\n", all.size(), kCatalogStrategyTarget, gaps.size(),
                 write ? "written" : (fresh ? "fresh" : "STALE"), compiledOk, secs);
@@ -718,7 +718,7 @@ int diversity(const std::string& root, bool write) {
         fresh = readFile(path, committed) && lf(committed) == lf(md);
     }
     for (const auto& v : res.violations) std::fprintf(stderr, "violation %s [%s] %s\n", v.id.c_str(), v.kind.c_str(), v.detail.c_str());
-    if (!fresh) std::fprintf(stderr, "docs/lab/catalog/semantic-diversity.md is stale: run catalog_tool diversity-report <repo root>\n");
+    if (!fresh) std::fprintf(stderr, "tests/resources/generated/catalog/semantic-diversity.md is stale: run catalog_tool diversity-report <repo root>\n");
     double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
     std::printf("semantic diversity: %zu strategies, %zu violations, report %s, %zu runs, closest pair %.3f, %.1f s\n", res.profiles.size(), res.violations.size(),
                 write ? "written" : (fresh ? "fresh" : "STALE"), res.runs, res.closest.empty() ? 1.0 : res.closest.front().distance, secs);
@@ -905,7 +905,7 @@ int limits(const std::string& root, bool write) {
     } else {
         std::string committed;
         fresh = readFile(path, committed) && lf(committed) == lf(md);
-        if (!fresh) std::fprintf(stderr, "docs/lab/reference/catalog/engine-limits.md is stale: run catalog_tool limits-report <repo root>\n");
+        if (!fresh) std::fprintf(stderr, "tests/resources/generated/reference/catalog/engine-limits.md is stale: run catalog_tool limits-report <repo root>\n");
     }
     double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
     std::printf("engine_limits: %zu engines, report %s, %.1f s\n", all.size(), write ? "written" : (fresh ? "fresh" : "STALE"), secs);

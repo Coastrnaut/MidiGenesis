@@ -359,6 +359,32 @@ int modeAlbum(const fs::path& songsDir, const fs::path& work) {
     auto exAgain = runStudio(cmd({"album", "export", "--out", out.generic_string()}, proj.dir), host);
     EXPECT(exAgain.code == 7, "album export onto existing files refused (7)");
 
+    // MG-1282 (FR-014): the album export follows the manifest rule of `studio export`.
+    {
+        using mg::platform::SaveStep;
+        const fs::path albumManifest = out / "album.export.manifest.json";
+        const std::string before = readFile(albumManifest);
+        const auto again = [&] { return runStudio(cmd({"album", "export", "--out", out.generic_string(), "--overwrite"}, proj.dir), host); };
+        const auto message = [](const RunOut& r) { return r.env["error"]["message"].asString(); };
+        host.exportFaults.outputSave = SaveStep::Write;
+        auto r = again();
+        EXPECT(r.code == 3 && errCode(r) == "studio.io.output" && readFile(albumManifest) == before, "no album file replaced: the manifest stays");
+        host.exportFaults.outputSave = SaveStep::FolderFlush;
+        r = again();
+        EXPECT(r.code == 3 && errCode(r) == "studio.io.folder_flush" && !fs::exists(albumManifest), "some album files replaced: the manifest is removed");
+        EXPECT(message(r).find("part of the album was written but its manifest was not") != std::string::npos, "partial album named: " + message(r));
+        host.exportFaults = {};
+        EXPECT(again().code == 0 && readFile(albumManifest) == before, "album exported again");
+        host.exportFaults.manifestSave = SaveStep::FolderFlush;
+        r = again();
+        EXPECT(errCode(r) == "studio.io.folder_flush" && readFile(albumManifest) == before, "the new album manifest stays");
+        host.exportFaults.manifestSave = SaveStep::Write;
+        r = again();
+        EXPECT(errCode(r) == "studio.io.output" && !fs::exists(albumManifest), "album manifest not saved: the old one is removed");
+        EXPECT(message(r).find("original preserved") == std::string::npos, "no preserved original claimed: " + message(r));
+        host.exportFaults = {};
+    }
+
     // Planted palette failure: a second workspace whose palette misses the first program of song one.
     {
         TestProject bad;
