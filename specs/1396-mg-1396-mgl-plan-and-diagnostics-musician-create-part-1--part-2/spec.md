@@ -12,6 +12,19 @@ compiled record keeps it, and analyze reports the stated genre and whether it ma
 A *brief* is the short order for a song (genre, tempo, length and so on). A *preset id* is a genre name the product
 knows, as `midigenesis presets` lists them.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Resolved with reversible defaults under the standing autonomy rule, no owner question.
+
+- Q: Where does the brief come from? → A: From a file named with `--brief`, the brief record or the brief file of the
+  studio. A project compiled from a plan holds no brief of its own.
+- Q: May the genre change the music? → A: No. It is recorded and compared only.
+- Q: How are the two genres compared? → A: As preset ids. The brief may use the id or the preset's name, in any case; a
+  brief genre that is no preset never matches.
+- Q: Is `GENRE` a reserved word? → A: No, for the same reason as `PRESSURE` (MG-1393).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - State the genre in the plan (Priority: P1)
