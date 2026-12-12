@@ -1,5 +1,8 @@
 # Privacy and security guide (MG-576)
 
+> The public guide [docs/guides/privacy-security.md](../../../guides/privacy-security.md) is the maintained one. This longer lab copy is kept for its
+> detail and sources; where the two differ, follow the public guide.
+
 This guide covers what happens to your music and your words when you use a model provider, what MidiGenesis keeps,
 what a project archive contains, and how API keys are handled. It describes behaviour that exists and is tested on
 main; each statement is listed with its source and test under "Source facts". The full threat model is

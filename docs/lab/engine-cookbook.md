@@ -4,6 +4,12 @@ A shortlist of generator engines per role and genre preset, for an AI (or a pers
 choosing `--strategy ROLE=ID`. **These are symbolic-metric rankings, not judgements of musical quality**; no one has
 listened to these results yet. Use the shortlist to pick 2-3 engines to try, then listen.
 
+**How to read the tables (note of 2026-12-12).** The sweep ran once, on the 2026-12-02 build, with three seeds per
+engine, and was not repeated on a later build. Engines have changed since (for example `chord_snap`, MG-621), so treat
+the numbers as a starting point. Many differences are below 0.01, which three seeds cannot separate from seed noise.
+"Avoid" lists engines that failed in some seed and then the lowest scores; a low score is not a fault. Four guitar rows had only one
+engine in the sweep, so they compare nothing; they are marked "one engine only".
+
 ## Method
 
 - 15 presets; for each role present in the preset, every engine registered for that role, seeds 1-3:
@@ -134,7 +140,7 @@ Weight profile: `progressive_rock`. Preset defaults composite 0.771.
 | bass | `bi_pedal_to_walking` 0.807 (+0.015), `bass_pedal` 0.807 (+0.015), `bi_delayed_root` 0.795 (+0.002) | `bass_syncopated`, `bass_root_fifth` |
 | chords | `comp_ostinato` 0.795 (+0.020), `comp_alberti` 0.788 (+0.014), `comp_broken` 0.788 (+0.013) | `tm_direct_modulation`, `tm_common_tone_modulation` |
 | drums | `drums_four_on_floor` 0.714 (+0.023), `euclid_drum_layers` 0.714 (+0.022), `drums_broken_beat` 0.701 (+0.009) | `drums_ambient_pulse`, `pc_call_response` |
-| guitar | `ii_guitar_voicing` 0.758 (-0.016) | `ii_guitar_voicing` |
+| guitar | `ii_guitar_voicing` 0.758 (-0.016) | one engine only, no comparison |
 | lead | `af_sonata` 0.809 (+0.072), `contour_flat` 0.796 (+0.059), `gc_spanning_tree_form` 0.785 (+0.048) | `expect_implication_realization`, `expect_leap_compensation`, `expect_phrase_arch`, `af_passacaglia`, `hocket` (3 fail to generate in some seed) |
 
 ### piano_solo
@@ -187,7 +193,7 @@ Weight profile: `common`. Preset defaults composite 0.776.
 |---|---|---|
 | bass | `bi_contrary_to_lead` 0.841 (+0.041), `bass_pedal` 0.834 (+0.034), `bi_pedal_to_walking` 0.832 (+0.032) | `bi_chromatic_walk`, `bass_syncopated` |
 | drums | `euclid_drum_layers` 0.687 (+0.033), `drums_four_on_floor` 0.686 (+0.032), `drums_broken_beat` 0.674 (+0.020) | `drums_ambient_pulse`, `pc_call_response` |
-| guitar | `ii_guitar_voicing` 0.817 (+0.012) | `ii_guitar_voicing` |
+| guitar | `ii_guitar_voicing` 0.817 (+0.012) | one engine only, no comparison |
 | lead | `motif_interval_contraction` 0.802 (+0.043), `motif_metric_reinterpretation` 0.790 (+0.031), `motif_recombination` 0.787 (+0.028) | `expect_phrase_arch`, `hocket`, `thue_morse_rhythm` (1 fail to generate in some seed) |
 
 ### funk
@@ -198,7 +204,7 @@ Weight profile: `common`. Preset defaults composite 0.734.
 |---|---|---|
 | bass | `bass_pedal` 0.849 (+0.053), `bi_contrary_to_lead` 0.816 (+0.020), `bi_syncopated_anticipation` 0.813 (+0.017) | `bass_walking`, `bi_chromatic_walk` |
 | drums | `euclid_drum_layers` 0.735 (+0.023), `drums_four_on_floor` 0.735 (+0.023), `drums_broken_beat` 0.723 (+0.011) | `drums_ambient_pulse`, `pc_call_response` |
-| guitar | `ii_guitar_voicing` 0.729 (-0.066) | `ii_guitar_voicing` |
+| guitar | `ii_guitar_voicing` 0.729 (-0.066) | one engine only, no comparison |
 
 ### bossa_nova
 
@@ -208,5 +214,5 @@ Weight profile: `jazz`. Preset defaults composite 0.746.
 |---|---|---|
 | bass | `bass_arpeggiated` 0.868 (+0.005), `bi_contrary_to_lead` 0.865 (+0.003), `bi_delayed_root` 0.863 (+0.001) | `bi_chromatic_walk`, `bass_walking` |
 | drums | `euclid_drum_layers` 0.734 (+0.010), `drums_four_on_floor` 0.730 (+0.006), `pc_brush_accents` 0.724 (+0.000) | `drums_ambient_pulse`, `pc_call_response` |
-| guitar | `ii_guitar_voicing` 0.834 (+0.012) | `ii_guitar_voicing` |
+| guitar | `ii_guitar_voicing` 0.834 (+0.012) | one engine only, no comparison |
 | lead | `gc_spanning_tree_form` 0.785 (+0.062), `contour_flat` 0.785 (+0.062), `motif_interpolation` 0.780 (+0.057) | `expect_phrase_arch`, `hocket`, `thue_morse_rhythm` (1 fail to generate in some seed) |

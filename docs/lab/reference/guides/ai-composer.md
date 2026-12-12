@@ -1,5 +1,8 @@
 # AI composer guide (MG-575)
 
+> The public guide [docs/guides/ai-composer.md](../../../guides/ai-composer.md) is the maintained one. This longer lab copy is kept for its
+> detail and sources; where the two differ, follow the public guide.
+
 **Start here (MG-604).** For your first song, follow the AI-first steps of the
 [quickstart](../../../guides/quickstart.md#the-ai-first-path) (open, Compose with AI, accept, connect, brief, plan, generate, approve,
 edit, review, export); this guide explains the same path in depth and does not repeat those steps.

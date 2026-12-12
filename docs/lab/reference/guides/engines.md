@@ -1,5 +1,8 @@
 # Engines guide
 
+> The public guide [docs/guides/engines.md](../../../guides/engines.md) is the maintained one. This longer lab copy is kept for its
+> detail and sources; where the two differ, follow the public guide.
+
 MidiGenesis composes with deterministic algorithmic engines that are always available offline. Optional language
 models (Claude over the official API, or a local OpenAI-compatible server) can plan a piece, but the notes are always
 written by these engines. Nothing on this page needs a network connection.

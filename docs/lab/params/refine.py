@@ -18,6 +18,7 @@ DENSITIES = [0.55, 0.6, 0.65, 0.7]
 
 def main(out):
     os.makedirs(out, exist_ok=True)
+    sweep.SONGS_KEPT = sweep.Songs("params-refine")  # sweep.one() stores each song here; only sweep.main() set it before
     jobs = [(s, "search_cadence_target", {"phrase_bars": p}, d, "song", seed)
             for p in PHRASE_BARS for d in DENSITIES for s in sweep.SONGS for seed in sweep.SEEDS]
     print(f"{len(jobs)} runs", flush=True)

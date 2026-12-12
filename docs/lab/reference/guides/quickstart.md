@@ -1,5 +1,8 @@
 # Quickstart: your first song with AI
 
+> The public guide [docs/guides/quickstart.md](../../../guides/quickstart.md) is the maintained one. This longer lab copy is kept for its
+> detail and sources; where the two differ, follow the public guide.
+
 MG-604 (rewrites the MG-573 quickstart). This guide follows the AI-first path: the studio offers to compose with an AI
 model first, and composing offline is always one choice away. Nothing connects to any provider until you choose AI and
 agree. The studio opens in Studio 2.0, the default layout since MG-406; the classic layout (`--shell=classic`) is not

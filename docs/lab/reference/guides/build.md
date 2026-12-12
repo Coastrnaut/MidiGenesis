@@ -1,8 +1,12 @@
 # Build, test, install and package (Windows 11 x64)
 
+> The public guide [docs/guides/build.md](../../../guides/build.md) is the maintained one. This longer lab copy is kept for its
+> detail and sources; where the two differ, follow the public guide.
+
 This walkthrough starts from a clean Windows 11 x64 machine. Every command below was run on the reference
-host, and its exit code is noted where it matters. The only supported target is native Windows x64 with
-MSVC. WSL, MinGW and 32-bit Qt kits are not supported, and configure refuses them (ABI check, MG-003).
+host, and its exit code is noted where it matters. Native Windows x64 with
+MSVC is the primary platform and the only one for runs of record. MinGW and 32-bit Qt kits are not supported, and
+configure refuses them (ABI check, MG-003). Linux x64 is a second development platform (section 6 of the public guide).
 
 ## 1. Prerequisites
 

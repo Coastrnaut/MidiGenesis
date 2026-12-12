@@ -1,5 +1,8 @@
 # Professional guide
 
+> The public guide [docs/guides/professional.md](../../../guides/professional.md) is the maintained one. This longer lab copy is kept for its
+> detail and sources; where the two differ, follow the public guide.
+
 MG-574. The piano roll, the arrangement timeline, versions and branches, alternatives and shortcuts for people who
 edit in depth. Start with the [quickstart](../../../guides/quickstart.md) if you have not made a song yet. How songs are stored is in
 the [workspace format guide](workspace-format.md); AI composer sessions with providers have their own guide (MG-575).
