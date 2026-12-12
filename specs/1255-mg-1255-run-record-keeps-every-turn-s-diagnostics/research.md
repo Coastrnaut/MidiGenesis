@@ -15,9 +15,11 @@
 
 ## Decision 3: format
 
-- Decision: diagnostic objects {code, line, column, message} (same fields as the formatted error line, parsed from the
-  structured diagnostic, not the string).
-- Rationale: machine-readable for X8 analysis.
+- Decision: formatted error lines ("line:col: code: message"), the same form as the existing `error` field and the
+  repair message, as FR-001 and the Assumptions state.
+- Rationale: one representation across the cell record; the code is the first token after the location, so analysis
+  can still group by code.
+- Alternatives: structured objects (rejected for now: a second representation beside `error`; reversible later).
 
 ## Decision 4: compatibility
 
