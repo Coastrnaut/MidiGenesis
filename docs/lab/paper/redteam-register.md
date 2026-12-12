@@ -468,7 +468,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C12-R2 | Ensuring Fair LLM Serving Amid Diverse Applications (arxiv:2411.15997) | - | accepted-as-contrary | review-round2-C10-C11-C12-C14.json, review-round3-C12.json |
 | reason | C12-R2 | Towards Fair Resource Sharing in Agentic LLM Serving (arxiv:2611.23558) | - | accepted-as-contrary | review-round3-C12.json |
 | reason | C12-R2 | Token Management in Multi-Tenant AI Inference Platforms (arxiv:2603.00356) | - | accepted-as-contrary | review-round3-C12.json |
-| reason | C12-R2 | Token Latency Fairness: Performance Isolation for Multi-Tenant LLM Serving (arxiv:2609.18112) | - | added from review-round3-C12 (reviewer read Sec 1, Table 1) | review-round3-C12.json |
+| reason | C12-R2 | Token Latency Fairness: Performance Isolation for Multi-Tenant LLM Serving (arxiv:2609.18112) | - | accepted-as-contrary | review-round3-C12.json |
 | reason | C12-R2 | Not All Turns Are Equally Hard: Adaptive Thinking Budgets For Efficient Multi-Turn Reasoni (arxiv:2604.05164) | - | accepted-as-contrary | review-round4-C12.json, review-round5-C12.json, review-round6-C12.json |
 | reason | C12-R3 | Fault tolerance via idempotence (doi:10.1145/2429069.2429100) | - | - | none |
 | reason | C12-R3 | Checking Retry Transparency in Agent Tools (arxiv:2611.23307) | - | - | review-round2-C10-C11-C12-C14.json, review-round3-C12.json |

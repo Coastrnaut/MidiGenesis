@@ -4047,7 +4047,7 @@
      "work_key": "arxiv:2609.18112",
      "title": "Token Latency Fairness: Performance Isolation for Multi-Tenant LLM Serving",
      "stance": null,
-     "review_status": "added from review-round3-C12 (reviewer read Sec 1, Table 1)",
+     "review_status": "accepted-as-contrary",
      "reviewed_by": [
       "review-round3-C12.json"
      ]

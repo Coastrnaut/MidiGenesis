@@ -986,7 +986,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "added from review-round3-C12 (reviewer read Sec 1, Table 1)"
+     "review_status": "accepted-as-contrary",
+     "review_note": "added from review-round3-C12 (reviewer read Sec 1, Table 1)"
     },
     {
      "work_key": "arxiv:2604.05164",

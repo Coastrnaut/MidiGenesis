@@ -41,6 +41,11 @@ item edits them, and the builder only warns about old rows.
 Any explanation goes in a separate `review_note` field, never in the code. Reports show the code and the note in
 full; they do not cut text at 80 characters (RP-388 finding i7658).
 
+On 2026-12-12 the older long texts were moved into `review_note` word for word (one link in C05 already had a note, so its
+older text is in `review_history`). The code was taken from the opening words of the old text. An old text such as
+"reviewed: contrary, accurate" therefore became `reviewed`, not `accepted-as-contrary`; read the note for the difference.
+Whether a link counts is in `counted` and the review files, never in this code.
+
 ## 4. Answer codes for red-team findings
 
 Every red-team finding gets one answer code. The code describes the change the finding caused, whenever that change
@@ -136,10 +141,3 @@ wrong count spread to eight places before it was caught.
 | C19-R4 | doi:10.31234/osf.io/wtd8n | .docx | `docx_text` |
 | C20-R1 | doi:10.1007/s10664-021-09961-9 | .xml | `xml_text` |
 | C20-R3 | doi:10.1073/pnas.2304862120 (not in that re-read; from the file type of its archived copy) | .xml | `xml_text` |
-
-## 11. Review status and its note (2026-12-12)
-
-- `review_status` holds one code only: `reviewed`, `accepted-as-contrary`, `awaiting-re-review` or `unreviewed`.
-- Everything else about the review goes into `review_note`. On 2026-12-12 the older long texts were moved there word for word.
-  One link in C05 already had a note, so its older text is in `review_history`.
-- The code says whether a review took place. Whether a link counts is in `counted` and the review files, never in this code.
