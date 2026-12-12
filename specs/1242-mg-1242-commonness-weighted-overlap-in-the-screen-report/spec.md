@@ -77,7 +77,8 @@ which scale runs are common. The report shows a weighted overlap below the unwei
    provenance are reported, and every match carries `weighted_overlap`.
 3. **Given** a background entry with provenance other than `original` or `approved:<note>`, an empty or duplicate
    background label, or an unreadable background file, **When** the screen runs, **Then** it fails with the MG-669
-   error class (validation 5, I/O 3, parse 4) and prints no report.
+   error class (validation 5, I/O 3, parse 4) and prints no report; more than 64 background pieces is the usage
+   class (exit 2).
 
 ### Edge Cases
 
