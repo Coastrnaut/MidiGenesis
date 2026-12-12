@@ -1,6 +1,6 @@
-# Limitations known before the Round 6 runs of record (research lead, 2026-12-06)
+# Limitations known before the experiment runs of record (research lead, 2026-12-06)
 
-Written before any Round 6 run of record. No registered result exists or was seen. This file lists the limitations that the frozen entries, the v2 decision rules and the MG-769 readiness review already fix, so that section 7.3 of `sections-5-7-draft.md` states them whatever the results are. It adds no rule, outcome branch or grade, and it changes no frozen file. At fill time each row becomes one sentence in 7.3, next to the existing placeholder branches there.
+Written before any experiment run of record. No registered result exists or was seen. This file lists the limitations that the frozen entries, the v2 decision rules and the MG-769 readiness review already fix, so that section 7.3 of `sections-5-7-draft.md` states them whatever the results are. It adds no rule, outcome branch or grade, and it changes no frozen file. At fill time each row becomes one sentence in 7.3, next to the existing placeholder branches there.
 
 Sources: `decision-rules.md` (frozen by sha256 in the RP-184 status record), `narrative-plan.md` section 6, `docs/lab/agents/readiness/mg-769-readiness.md` section B, and the pre-run rows of `deviation-log.md`.
 
@@ -29,7 +29,7 @@ Sources: `decision-rules.md` (frozen by sha256 in the RP-184 status record), `na
 | L14 | E51 | Two known development-set defects (MG-877 FR-018) remain if amendment (f) stays deferred. | Readiness row; PM disposition f374b0a1a | Report as a limitation of the checker's development set. |
 | L15 | E52 | The `as` arm is not run (MG-876 deferred by the owner). | Deviation-log row 33 | Name the excluded arm. |
 | L16 | C20 | No confirmatory primary bears on C20. It rests on checks, censuses and design properties only. | `narrative-plan.md` section 2 | Say so where C20 is discussed. |
-| L17 | C04 | No Round 6 entry measures agent effectiveness at matched budget. E47 tests a deterministic located check. | `narrative-plan.md` section 4 | C04 stays an open question; Round 7 priority 2. |
+| L17 | C04 | No experiment entry measures agent effectiveness at matched budget. E47 tests a deterministic located check. | `narrative-plan.md` section 4 | C04 stays an open question; cycle 7 priority 2. |
 
 ## 3. Limitations that depend on the run and are only placeholders now
 

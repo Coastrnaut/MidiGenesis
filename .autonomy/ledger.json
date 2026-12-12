@@ -104330,8 +104330,8 @@
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-11T00:04:20+00:00",
+      "started_utc": "2026-12-11T03:02:09+00:00",
+      "updated_utc": "2026-12-12T18:24:59+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -104340,7 +104340,8 @@
         "Allocated from the engineering allocation draft alloc-eng.md (steer.md 844e3741f + a6314cbee) for the owner, PM session 18:48 EST: 'both research and engineering needs to put all these features on the ledger'. Priority P2. Kind: new. Predecessors as drafted: MG-1083 ; RP-226 (findings)",
         "full review a codex-wave-019:26: residual on pending MG-1170 (no new id)",
         "full review research_a R-IDEA-11815: residual on pending MG-1170 (no new id)",
-        "full review research_a R-IDEA-11816: residual on pending MG-1170 (no new id)"
+        "full review research_a R-IDEA-11816: residual on pending MG-1170 (no new id)",
+        "research cleanup lane D (docs/lab/research-review-audit/lane-d/engineering-asks.md on research/paper) LD-02 (RP-226): readability findings for scripts/experiments (experiments-readability.tsv: 58 files; regex call lines, long and branchy functions) are input to this feature; stats.py and theory_reference change only under the oracle-independence note; acceptance per file is byte-identical output before and after on dev, synthetic and planted inputs."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -169962,9 +169963,165 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3453",
+      "name": "citations.py drops the old docs/pdf fallback",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3453-citations-pdf-dir-fallback-removal",
+      "spec_path": "specs/3453-mg-3453-citations-pdf-dir-fallback-removal",
+      "scope": "scripts/experiments/citations.py:30",
+      "acceptance": "AC-1: DEFAULT_PDF_DIRS keeps only docs/lab/pdf. | AC-2: the MG-1116 citations tests pass; with docs/lab/pdf present the report is byte-identical before and after except pdf_dirs_searched loses docs/pdf; with --pdf-dir given the output is identical",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T18:26:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research cleanup lane D (docs/lab/research-review-audit/lane-d/engineering-asks.md on research/paper) LD-01 (RP-325); tech debt."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3454",
+      "name": "Owner validation guide points to the moved DAW page",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3454-owner-validation-daw-link",
+      "spec_path": "specs/3454-mg-3454-owner-validation-daw-link",
+      "scope": "docs/lab/owner/owner-validation.md:111",
+      "acceptance": "AC-1: the line names docs/lab/reference/guides/daw-compatibility.md, which exists on main; no other line of the file changes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T18:26:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research cleanup lane D (docs/lab/research-review-audit/lane-d/engineering-asks.md on research/paper) LD-03 (RP-288); cleanup."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3455",
+      "name": "Stale-reference scan of engineering docs and code comments",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3455-engineering-stale-reference-scan",
+      "spec_path": "specs/3455-mg-3455-engineering-stale-reference-scan",
+      "scope": "docs/lab/engineering (all files); comments in src, tools, tests, cmake",
+      "acceptance": "AC-1: a scan (paths not on main, commit ids that are not commits) of the scope produces a classification table with every hit marked fixed, noted, record or false positive. | AC-2: 0 unfixed run-instructions; dated records are left unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T18:26:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research cleanup lane D (docs/lab/research-review-audit/lane-d/engineering-asks.md on research/paper) LD-04 (RP-288); cleanup."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3456",
+      "name": "Offline song indexes in the results repository",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3456-offline-song-indexes",
+      "spec_path": "specs/3456-mg-3456-offline-song-indexes",
+      "scope": "MidiGenesis-out rc1/offline/<entry>/songs/index.csv",
+      "acceptance": "AC-1: one step writes path,sha256,bytes sorted by path for every .mid under the 12 offline entries listed in offline-song-index.md, with holdout paths pruned; no .mid moved or rewritten; committed in the results repository. | AC-2: 12 files, 33,325 rows; a second run gives identical bytes; every .mid has one row and every hash matches; run outside quiet windows",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T18:26:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research cleanup lane D (docs/lab/research-review-audit/lane-d/engineering-asks.md on research/paper) LD-06 (RP-708); matches research \u00a7175 gap 8."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3457",
+      "name": "Delete the RP-187 commit map",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3457-rp187-commit-map-removal",
+      "spec_path": "specs/3457-mg-3457-rp187-commit-map-removal",
+      "scope": "RP-187 commit map file",
+      "acceptance": "AC-1: the RP-187 commit map is deleted from main (git history only) after git grep shows no reader; any reference becomes a plain name marked (git history)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T18:26:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research cleanup lane D (docs/lab/research-review-audit/lane-d/engineering-asks.md on research/paper) LD-07: research no longer needs it; lead decides deletion."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3458",
+      "name": "Engineering doc reader of the RP-330 history record",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3458-rp330-history-reader-move",
+      "spec_path": "specs/3458-mg-3458-rp330-history-reader-move",
+      "scope": "the engineering doc named in LD-08",
+      "acceptance": "AC-1: when the RP-330 history record moves, the engineering doc that reads it points to the new path in the same commit; a link check passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T18:26:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research cleanup lane D (docs/lab/research-review-audit/lane-d/engineering-asks.md on research/paper) LD-08 (RP-330); do it with the history move."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-12T18:05:10+00:00",
+  "updated_utc": "2026-12-12T18:26:18+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -170150,7 +170307,7 @@
   "round8": {
     "baseline_revision": "ceb5804e46eb5aff1e2a21d32af81c0daaaf23b0",
     "baseline_count": 993,
-    "new_count": 2453,
+    "new_count": 2459,
     "baseline_records_sha256": "2326fe64d55ce8f862c2b0c7209749c4a9219c7f43cad62dc9bdeaffdc4041a9",
     "plan": "docs/lab/engineering/rounds/round8/round8-plan.md",
     "historical_plan": "docs/lab/engineering/autocreator.md",

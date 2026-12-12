@@ -635,9 +635,10 @@ int runCoverage(const Context& ctx) {
 
 std::string manifestJson(const std::string& label, const std::string& host, const std::string& samples,
                          bool comparable = true, const std::string& reasons = "", const std::string& testSet = "null",
-                         int jobs = 8) {
-    return "{\"schema\": \"mg.timing_sample/1\", \"label\": \"" + label + "\", \"preset\": \"timing-ninja-release\", "
-           "\"configuration\": \"Release\", \"jobs\": " + std::to_string(jobs) + ", \"host_id\": \"" + host +
+                         int jobs = 8, const std::string& preset = "timing-ninja-release",
+                         const std::string& configuration = "Release") {
+    return "{\"schema\": \"mg.timing_sample/1\", \"label\": \"" + label + "\", \"preset\": \"" + preset +
+           "\", \"configuration\": \"" + configuration + "\", \"jobs\": " + std::to_string(jobs) + ", \"host_id\": \"" + host +
            "\", \"comparable\": " + (comparable ? "true" : "false") + ", \"not_comparable_reasons\": [" + reasons +
            "], \"test_set\": " + testSet + ", \"samples\": [" + samples + "]}";
 }
@@ -707,6 +708,10 @@ void timingSelfTest(Cases& c, const Context&) {
     t.write("c1.json", manifestJson("c1", "aaaa", sample("clean-build", "clean", "15") + "," +
                                                       sample("noop-build", "noop", "1")));
     t.write("j4.json", manifestJson("j4", "aaaa", sample("clean-build", "clean", "15"), true, "", "null", 4));
+    t.write("p1.json", manifestJson("p1", "aaaa", sample("clean-build", "clean", "15"), true, "", "null", 8,
+                                    "timing-vs-release"));
+    t.write("d1.json", manifestJson("d1", "aaaa", sample("clean-build", "clean", "15"), true, "", "null", 8,
+                                    "timing-ninja-release", "Debug"));
     auto cmp = [&](std::vector<std::string> b, std::vector<std::string> cand) {
         Context q;
         q.root = t.root();
@@ -727,6 +732,16 @@ void timingSelfTest(Cases& c, const Context&) {
                                 !host.contains("ratio="));
     const Outcome jobs = cmp({"a1.json"}, {"j4.json"});
     c.expect("refuse-jobs", jobs.exit == kExitDefects && jobs.contains("jobs differs (8 vs 4)"));
+    const Outcome preset = cmp({"a1.json"}, {"p1.json"});
+    c.expect("refuse-preset",
+             preset.exit == kExitDefects &&
+                 preset.contains("refused: clean clean-build: preset differs (timing-ninja-release vs timing-vs-release)") &&
+                 !preset.contains("ratio="));
+    const Outcome config = cmp({"a1.json"}, {"d1.json"});
+    c.expect("refuse-configuration",
+             config.exit == kExitDefects &&
+                 config.contains("refused: clean clean-build: configuration differs (Release vs Debug)") &&
+                 !config.contains("ratio="));
     const Outcome mixedSide = cmp({"a1.json", "b1.json"}, {"c1.json"});
     c.expect("refuse-mixed-side", mixedSide.exit == kExitDefects && mixedSide.contains("host_id differs (baseline mixed"));
     t.write("l1.json", manifestJson("l1", "aaaa", sample("ctest-list", "list", "1"), true, "",

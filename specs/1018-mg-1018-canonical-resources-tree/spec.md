@@ -142,8 +142,8 @@ credential in it.
 
 ### Edge Cases
 
-- Line endings: a checkout that converts `\n` to `\r\n` in `resources/` would change embedded bytes; the digest check
-  refuses it, and `.gitattributes` keeps the resource files byte-exact.
+- Line endings: a checkout that converts `\n` to `\r\n` in `resources/` still passes the digest check, because the
+  digest folds CRLF to LF; the build embeds the working-copy bytes, as before the move (Clarifications, first answer).
 - An icon added to the folder but not to the manifest is not embedded silently: configure fails naming the unlisted
   file.
 - A manifest row with mode `install` and no installed consumer yet is allowed (validated, not embedded).

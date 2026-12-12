@@ -1,6 +1,6 @@
 # R08 full reads: seven priority works and the SeraEdit re-read
 
-Status: PREP, research, 2026-12-09. Follows [r08-novelty-prep.md](r08-novelty-prep.md) section 7 items 1 and 2. It
+Status: PREP, research, 2026-12-09. Follows `r08-novelty-prep.md` (git history) section 7 items 1 and 2. It
 reads in full the seven works that section 7 put first, re-reads SeraEdit sections 3.1-3.2, and drafts register rows
 so the 400 USD study protocol (P06) may cite them once the rows are integrated. Nothing here is registered. No RC1
 outcome was read. `sources.csv`, `sources.json` and the claim JSONs were not edited: the rows below are drafts for the

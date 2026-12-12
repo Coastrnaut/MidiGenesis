@@ -9247,3 +9247,27 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3452 — real_validation connect uses the key ring like bench and aisong
 
 **Dependency:** none. **Spec slug:** mg-3452-connect-uses-key-ring. **Scope:** real_validation connect. **Acceptance:** AC-1: real_validation connect without --preflight resolves the key through the key ring as bench and aisong do, instead of failing with keyfile.path_empty. | AC-2: a test with a mock key ring and no key file shows connect resolves the ring key; no key value is printed or logged; no network in the test.
+
+#### MG-3453 — citations.py drops the old docs/pdf fallback
+
+**Dependency:** none. **Spec slug:** mg-3453-citations-pdf-dir-fallback-removal. **Scope:** scripts/experiments/citations.py:30. **Acceptance:** AC-1: DEFAULT_PDF_DIRS keeps only docs/lab/pdf. | AC-2: the MG-1116 citations tests pass; with docs/lab/pdf present the report is byte-identical before and after except pdf_dirs_searched loses docs/pdf; with --pdf-dir given the output is identical.
+
+#### MG-3454 — Owner validation guide points to the moved DAW page
+
+**Dependency:** none. **Spec slug:** mg-3454-owner-validation-daw-link. **Scope:** docs/lab/owner/owner-validation.md:111. **Acceptance:** AC-1: the line names docs/lab/reference/guides/daw-compatibility.md, which exists on main; no other line of the file changes.
+
+#### MG-3455 — Stale-reference scan of engineering docs and code comments
+
+**Dependency:** none. **Spec slug:** mg-3455-engineering-stale-reference-scan. **Scope:** docs/lab/engineering (all files); comments in src, tools, tests, cmake. **Acceptance:** AC-1: a scan (paths not on main, commit ids that are not commits) of the scope produces a classification table with every hit marked fixed, noted, record or false positive. | AC-2: 0 unfixed run-instructions; dated records are left unchanged.
+
+#### MG-3456 — Offline song indexes in the results repository
+
+**Dependency:** none. **Spec slug:** mg-3456-offline-song-indexes. **Scope:** MidiGenesis-out rc1/offline/<entry>/songs/index.csv. **Acceptance:** AC-1: one step writes path,sha256,bytes sorted by path for every .mid under the 12 offline entries listed in offline-song-index.md, with holdout paths pruned; no .mid moved or rewritten; committed in the results repository. | AC-2: 12 files, 33,325 rows; a second run gives identical bytes; every .mid has one row and every hash matches; run outside quiet windows.
+
+#### MG-3457 — Delete the RP-187 commit map
+
+**Dependency:** none. **Spec slug:** mg-3457-rp187-commit-map-removal. **Scope:** RP-187 commit map file. **Acceptance:** AC-1: the RP-187 commit map is deleted from main (git history only) after git grep shows no reader; any reference becomes a plain name marked (git history).
+
+#### MG-3458 — Engineering doc reader of the RP-330 history record
+
+**Dependency:** none. **Spec slug:** mg-3458-rp330-history-reader-move. **Scope:** the engineering doc named in LD-08. **Acceptance:** AC-1: when the RP-330 history record moves, the engineering doc that reads it points to the new path in the same commit; a link check passes.
