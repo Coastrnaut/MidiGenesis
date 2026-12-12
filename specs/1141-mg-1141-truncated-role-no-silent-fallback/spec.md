@@ -1,131 +1,156 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Truncated role answers, no silent offline fallback
 
-**Feature Branch**: `[###-feature-name]`
-
-**Created**: [DATE]
-
-**Status**: Draft
-
-**Input**: User description: "$ARGUMENTS"
+**Feature Branch**: `feat/mg-1128-1141-safety` (spec folder `specs/1141-mg-1141-truncated-role-no-silent-fallback`)
+**Created**: 2026-12-12
+**Status**: Draft (Round 8, group G18, Wave 4; after research's T6 verdict; never on the frozen build)
+**Input**: MG-1141 (ledger scope and acceptance). Today a role whose model answer stops at the output limit is refused
+and the role falls back to its offline part silently, so the AI song still ends with exit code 0 and the run record
+cannot tell a fully model-written song from one with offline parts. Source: research acceptance b81 section 2
+(research/paper `docs/lab/research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md`), rulings section 70,
+crosswalk T02. Not MG-1128 (plan stage only). Placed before the full-song study ids (MG-1133, MG-1134).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Every role fallback is counted and named in the run record (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A researcher reading an AI song run sees, for every role outcome, whether the model's answer was used, whether any
+answer was cut off at the output limit, and, when the role fell back to its offline part, one reason code and the
+reason text; per-role counts and a song-level flag say whether every part was written by a real model.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: the USD 400 study must not count songs with offline parts as model-written; without these
+fields the fallback is invisible.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: mock run with one role's answer cut at the output limit (partial text): that role's outcome has
+`truncated` true, `fallback` true, code `truncated`, the per-role counts are 1, `all_roles_answered` and
+`all_roles_model_written` are false, and the run still ends with exit code 0.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a role whose answer stops at the output limit with partial text, **When** the song runs, **Then** its
+   outcome records truncated, fallback, reason code `truncated` and the raw stop reason; `roles_truncated` and
+   `roles_fallback` are 1; `all_roles_model_written` is false; the exit code is unchanged.
+2. **Given** a role whose answer stops at the output limit with no text, **When** the song runs, **Then** the outcome
+   is the same as scenario 1 and the wire log totals count one truncated result.
+3. **Given** a tool-loop role whose turn stops at the output limit, **When** the song runs, **Then** the outcome has
+   `tool_loop` true and code `truncated`, and the existing tool-loop failure list still names the role.
+4. **Given** a role answer cut by the context window, **When** the song runs, **Then** the outcome is a fallback with
+   code `context_exhausted` and `truncated` false, and the wire totals count it as context-exhausted, not truncated.
+5. **Given** every role answers normally, **When** the song runs, **Then** every count is 0 and
+   `all_roles_answered` is true; under a mock provider `all_roles_model_written` is still false (mocks never count as
+   real models).
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - The fallback is announced, never silent (Priority: P1)
 
-[Describe this user journey in plain language]
+When a role falls back, the run says so where a person reads it: one announcement per fallback in the session log
+(naming the role, stage, reason code, reason text and raw stop reason) and one warning line in the command's JSON
+output, worded like the planner's existing pattern: `offline fallback (announced): role <role>: <reason>`.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: the offline rules forbid a silent fallback.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the scenario 1 run has exactly one `fallback` log event and exactly one such warning, and
+`fallback_announced` is true.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** one role falls back, **When** the run ends, **Then** there is exactly one `fallback` log event and one
+   warning for it, and `fallback_announced` is true.
+2. **Given** one step yields two role outcomes and only the second falls back, **When** the run ends, **Then** two
+   outcomes are recorded and exactly one `fallback` event names the second (the second outcome is no longer hidden).
+3. **Given** a truncated role answer, **When** it is handled, **Then** the provider receives exactly one request for
+   it (no automatic resend at any limit).
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - The study qualification refuses a song with a fallback part (Priority: P1)
 
-[Describe this user journey in plain language]
+The USD 400 study's qualification check (Q11 "All parts model-written"), computed by an independent study oracle and
+not by the product, passes a cell only when the run record and its wire log agree that every role answer was a
+model answer, and fails closed otherwise.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: the qualification is the place where a fallback part stops counting as evidence.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: planted cells: a clean real-model-labelled cell passes; cells with a truncated role, a budget
+skip, a flag/wire disagreement or a missing `role` field fail.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a cell whose record says all roles model-written and whose wire log shows every role's last result ok
+   with a normal stop, **When** Q11 is computed, **Then** it passes.
+2. **Given** a cell with any fallback, a missing field, an unreadable wire log, a wire result without a role, or a
+   disagreement between record and wire log, **When** Q11 is computed, **Then** it fails and names the reason.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A role skipped by the call or token budget falls back with code `budget`; a cancelled role with `cancelled`; a
+  refused or non-JSON answer with `refusal` or `invalid_answer`; any other provider failure with `provider_failure`.
+- A truncated answer recovered by a later accepted answer of the same role (`truncated_responses` above 0,
+  `fallback` false) does not fail Q11; it is reported as a process field.
+- A role that never consults a provider (offline by configuration, no reason) is not a fallback but is not
+  model-written either.
+- Wire-log totals count distinct result ids, so an appended wire log of a resumed run counts one truncated send once.
+- Older run records without the new fields still parse; Q11 fails closed on them.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: Each role outcome (one per role per stage that ran, in run order) MUST record: role, stage, source
+  (`model`, `mock` or `offline`), provider calls, whether it was a tool loop, whether any answer was truncated, the
+  number of truncated answers, the raw stop reason of the last answer, whether it fell back, one reason code from
+  {`""`, `truncated`, `context_exhausted`, `refusal`, `invalid_answer`, `provider_failure`, `budget`, `cancelled`,
+  `policy`} and the existing reason text.
+- **FR-002**: A truncated answer is one whose normalized stop reason is the output limit (`max_tokens` for Claude,
+  `length` for OpenAI-compatible local servers), with or without text; a context-window stop is not truncation.
+- **FR-003**: The AI song run record MUST add, under `generation`: `role_outcomes`, `truncated_by_role`,
+  `fallback_by_role`, `roles_truncated`, `roles_fallback`, `all_roles_answered`, `all_roles_model_written`,
+  `fallback_announced`; at top level `warnings`; under `wire_log_totals`: `results_truncated`,
+  `results_context_exhausted`, `results_truncated_by_role`. The final song block MUST carry
+  `all_roles_model_written` too. Every field is additive.
+- **FR-004**: Every fallback MUST be announced once in the session log (event `fallback`, with role, stage, reason
+  code, reason text and raw stop reason) and once as a warning `offline fallback (announced): role <role>: <reason>`;
+  every outcome of a step with several outcomes is considered, not only the first.
+- **FR-005**: A truncated role answer MUST NOT be retried or resent automatically; exit codes MUST stay unchanged.
+- **FR-006**: `all_roles_model_written` MUST be true only when no outcome fell back and every outcome's source is
+  `model` (mocks never count).
+- **FR-007**: A run with no fallback MUST produce a record whose existing fields are unchanged; only the new fields
+  are added.
+- **FR-008**: An independent study oracle MUST compute Q11 from a cell's final run record and final wire log: pass
+  only when the record's `all_roles_model_written` is true, `roles_fallback` is 0, every role's last wire result is
+  ok with a stop reason outside {`max_tokens`, `length`, `model_context_window_exceeded`, `refusal`}, and the two
+  agree; it MUST fail closed on any missing field, unreadable log or wire result without a role. The oracle shares no
+  code with the product.
+- **FR-009**: Tests MUST be named per acceptance item: `core.role_fallback_outcomes` (outcome fields and codes, the
+  second-provenance event, no resend), `test_real_validation_role_outcomes` (run record, warnings, wire totals,
+  clean-run byte identity), `oracle.q11_planted` (Q11 on planted cells).
+- **FR-010**: No provider is contacted by any test; mocks and fakes only; no network use is added.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Role outcome**: the final provenance of one role step in one session.
+- **Fallback**: a role outcome whose contribution did not come from an accepted provider answer.
+- **Announcement**: the `fallback` session-log event plus the JSON warning line.
+- **Q11 verdict**: pass or fail with a reason, per study cell.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: In every planted truncation case (partial text, no text, tool loop, local `length`), 100% of affected
+  roles have `truncated` true and code `truncated`, and `all_roles_model_written` is false.
+- **SC-002**: Every fallback produces exactly 1 log event and exactly 1 warning; 0 silent fallbacks.
+- **SC-003**: A truncated role gets exactly 1 provider request (0 resends).
+- **SC-004**: A clean run's record equals the earlier record on every earlier field (0 changed values apart from
+  run-time values such as times and ids).
+- **SC-005**: Q11 passes 1 of 1 clean planted cell and fails 100% of the planted fallback, disagreement and
+  missing-field cells.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The "song record" is the coordinator's session log (the `fallback` events) and the run record's `final` block.
+- Deferred to later ids, recorded in the plan: the GUI per-role notice (b81 2.2 item 2c, T15), the `fallback_effect`
+  field (b81 2.2 item 4; Q11 fails every fallback regardless), the `replayed` field and resume cases T8/T9, and the
+  `studio song` / MCP session views. Q11 does not depend on any of them.
+- The wire `role` label and the granted `max_tokens` on wire lines come from MG-1128 in the same branch.
+- No paid send; live runs are not part of this feature.
