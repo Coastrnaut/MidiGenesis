@@ -50,4 +50,4 @@ User Story 1 first; User Story 2 is independent.
 
 ## Phase 6: Convergence
 
-- [ ] T014 Write file names relative to the run folder into `jobs.tsv` and give REAPER its absolute list only for the run in `cmake/owner/reaper_import.cmake`, and check it in `tests/daw/ReaperSchema2Exact.cmake` per US2/AC1 (contradicts)
+- [X] T014 Write file names relative to the run folder into `jobs.tsv` and give REAPER its absolute list only for the run in `cmake/owner/reaper_import.cmake`, and check it in `tests/daw/ReaperSchema2Exact.cmake` per US2/AC1 (contradicts)
