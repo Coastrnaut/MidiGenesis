@@ -1,11 +1,11 @@
-# MG-1256 cli.r8_auto_novelty_guard: `studio auto run --novelty-guard on|off` through the real executable (cmake -P,
+# MG-1256 cli.auto_novelty_guard: `studio auto run --novelty-guard on|off` through the real executable (cmake -P,
 # mock provider, 0 USD). The mock script's repairs reach the archive selector, so the result lists the kept archive:
 #   on     exit 0; result.novelty_guard on; result.archive non-empty, every row has revision, satisfied, hard_total,
 #          chebyshev, a novelty key (number or null) and a boolean novelty_decided; selection_decided_by_novelty boolean.
 #   off    exit 0; novelty_guard off; archive rows present with the same keys; selection_decided_by_novelty false.
 #   absent exit 0; no novelty_guard, archive or selection_decided_by_novelty key (MG-767 result unchanged).
 #   maybe  exit 2 studio.usage.novelty_guard.
-# Inputs: -DWS= -DROOT= -DFIXTURES= -DWORK=
+# Inputs: -DWS= -DSCRIPTS= (the MG-758 mock script folder) -DFIXTURES= -DWORK=
 cmake_minimum_required(VERSION 3.25)
 
 set(_failures 0)
@@ -23,8 +23,8 @@ function(run out_var rc_var)
     set(${rc_var} "${_rc}" PARENT_SCOPE)
 endfunction()
 
-set(_song "${FIXTURES}/r6/main/songs/main-01.mgl")
-set(_mock "${ROOT}/tests/r6/autonomy/scripts/regressing_repair.json")
+set(_song "${FIXTURES}/album/01_ignition.mgl")
+set(_mock "${SCRIPTS}/regressing_repair.json")
 set(_p "${WORK}/p")
 run(_o _rc import "${_song}" --into "${_p}" --json)
 if(NOT _rc EQUAL 0)
@@ -99,6 +99,6 @@ if(NOT _c STREQUAL "studio.usage.novelty_guard")
 endif()
 
 if(_failures GREATER 0)
-    message(FATAL_ERROR "r8_auto_novelty_guard: ${_failures} failure(s)")
+    message(FATAL_ERROR "auto_novelty_guard: ${_failures} failure(s)")
 endif()
-message(STATUS "r8_auto_novelty_guard: OK")
+message(STATUS "auto_novelty_guard: OK")

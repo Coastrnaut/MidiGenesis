@@ -5,7 +5,7 @@ Logs (slot build folder, not committed): build/g2-b4.log (build rc=0), build/g2-
 
 ## Feature tests
 
-- `core.r8_archive_near_copies` Passed: inversion and transposition merges explained as objective-vector closeness with musical similarity below 0.8 (musically distinct); planted keep-both run detected; per-class keep/drop rates; bad options refused (originality.bad_options); planted failures detected 2/2.
+- `core.archive_near_copies` Passed: inversion and transposition merges explained as objective-vector closeness with musical similarity below 0.8 (musically distinct); planted keep-both run detected; per-class keep/drop rates; bad options refused (originality.bad_options); planted failures detected 2/2.
 - Regression: `catalog.semantic_diversity`, `core.variant_ranking`, ranking suites Passed (build/g2-t1.log).
 
 ## Targeted areas

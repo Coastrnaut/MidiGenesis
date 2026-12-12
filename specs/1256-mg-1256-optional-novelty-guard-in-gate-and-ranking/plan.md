@@ -23,8 +23,8 @@ mg_studio_cli `src/cli/studio/studio_auto.cpp`; reads `computeDevelopmentDescrip
 
 **Storage**: N/A (the decision log records the select reason as before)
 
-**Testing**: `core.r8_auto_novelty_guard` (tests/r6/autonomy/select/novelty_guard_check.cpp, select_common.h pools);
-`cli.r8_auto_novelty_guard` (tests/r6/autonomy/cli/auto_novelty_guard.cmake); regression `core.r6_auto_select_*`,
+**Testing**: `core.auto_novelty_guard` (tests/core_standalone/auto_novelty_guard_check.cpp, select_common.h pools);
+`cli.auto_novelty_guard` (tests/cli/auto_novelty_guard.cmake); regression `core.r6_auto_select_*`,
 `cli.r6_auto_*`, `core.r6_auto_loop*`
 
 **Target Platform**: Windows x64 (record), Linux/macOS dev
@@ -64,8 +64,8 @@ specs/1256-mg-1256-optional-novelty-guard-in-gate-and-ranking/
 include/midigenesis/orchestration/autonomy_select.h   # ArchiveSettings::noveltyGuard, ArchiveEntry novelty fields
 src/orchestration/autonomy/autonomy_select.cpp        # novelty order, noveltyDecided, better_novelty
 src/cli/studio/studio_auto.cpp                        # --novelty-guard, result.archive
-tests/r6/autonomy/select/novelty_guard_check.cpp      # core.r8_auto_novelty_guard
-tests/r6/autonomy/cli/auto_novelty_guard.cmake        # cli.r8_auto_novelty_guard
+tests/core_standalone/auto_novelty_guard_check.cpp      # core.auto_novelty_guard
+tests/cli/auto_novelty_guard.cmake        # cli.auto_novelty_guard
 tests/core/CMakeLists.txt, tests/cli/CMakeLists.txt   # registrations
 ```
 

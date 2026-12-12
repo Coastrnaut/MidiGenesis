@@ -3,11 +3,11 @@
 **Input**: Design documents from `specs/1231-mg-1231-diversity-archive-tested-on-planted-near-copies/`
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/archive-explanation.md
 
-**Tests**: requested (every AC names `core.r8_archive_near_copies` with a planted failure).
+**Tests**: requested (every AC names `core.archive_near_copies` with a planted failure).
 
 ## Phase 1: Setup
 
-- [X] T001 Register `core.r8_archive_near_copies` (pass regex `r8_archive_near_copies_check: OK`) in tests/core/CMakeLists.txt, source tests/core_standalone/r8_archive_near_copies_check.cpp
+- [X] T001 Register `core.archive_near_copies` (pass regex `archive_near_copies_check: OK`) in tests/core/CMakeLists.txt, source tests/core_standalone/archive_near_copies_check.cpp
 
 ## Phase 2: Foundational
 
@@ -20,7 +20,7 @@
 **Goal**: inversion merge reason `objective_vector_close` with explanation text. **Test**: case `inversion`.
 
 - [X] T005 [US1] Implement `explainArchiveMerges` in src/analysis/diversity.cpp: one entry per ranked candidate; for merged entries fingerprint both compositions (invariantFingerprint, unitSteps, top voice), Jaccard similarity when both known, reason `near_copy` (>= threshold) else `objective_vector_close`, texts per contracts/archive-explanation.md, disclaimer kSimilarityDisclaimer; bad options -> `originality.bad_options`
-- [X] T006 [US1] In tests/core_standalone/r8_archive_near_copies_check.cpp plant melody M (12 notes) and its inversion with equal objective vectors; assert both listed (one kept, one merged into it), reason `objective_vector_close`, text contains "objective vectors are close" and the similarity is below 0.8; planted failure: the bare decision (MG-274 result without reason/text) fails the same validator
+- [X] T006 [US1] In tests/core_standalone/archive_near_copies_check.cpp plant melody M (12 notes) and its inversion with equal objective vectors; assert both listed (one kept, one merged into it), reason `objective_vector_close`, text contains "objective vectors are close" and the similarity is below 0.8; planted failure: the bare decision (MG-274 result without reason/text) fails the same validator
 
 ## Phase 4: User Story 2 - A transposed copy is reported as a near-copy drop (P1)
 
@@ -37,7 +37,7 @@
 
 ## Phase 6: Polish
 
-- [X] T010 Build Release (build token) and run `core.r8_archive_near_copies` plus `ranking|diversity|originality|r6_chebyshev` regressions; record in specs/1231-mg-1231-diversity-archive-tested-on-planted-near-copies/evidence.md
+- [X] T010 Build Release (build token) and run `core.archive_near_copies` plus `ranking|diversity|originality|r6_chebyshev` regressions; record in specs/1231-mg-1231-diversity-archive-tested-on-planted-near-copies/evidence.md
 
 ## Dependencies
 

@@ -1,5 +1,5 @@
-// MG-1256 core.r8_auto_novelty_guard: the optional novelty guard breaks a tie between equally satisfying candidates.
-// Planted pool from the frozen R6-004 songs: the current song is a looping copy of songs[0] (every bar repeats its first
+// MG-1256 core.auto_novelty_guard: the optional novelty guard breaks a tie between equally satisfying candidates.
+// Planted pool from the frozen main songs: the current song is a looping copy of songs[0] (every bar repeats its first
 // two bars, so development.novelty_ratio is low) and a pool candidate realised from songs[1] has the same hand-set hard
 // checks (5/6, equal distances) and a higher novelty.
 //   guard on : the pool candidate is staged with reason better_novelty; both novelty values are reported and the staged
@@ -7,11 +7,11 @@
 //   guard off: the current song is kept (not_better) and the archive JSON has no novelty keys. This is the planted
 //              failure: the assertion "the novel candidate was staged with a novelty value" must be false here.
 //   checks first: a pool candidate with one more satisfied check but lower novelty wins with reason better.
-//   mg_core_tests r8_auto_novelty_guard_check ROOT
+//   mg_core_tests auto_novelty_guard_check ROOT
 // mg_core only (Qt-free), offline, 0 USD.
 #include "mg_test_main.h"
 
-#include "select_common.h"
+#include "../r6/autonomy/select/select_common.h"
 
 using namespace autoselect;
 
@@ -32,9 +32,9 @@ bool hasNoveltyKeys(const ArchiveReport& r) {
 
 }  // namespace
 
-MG_TEST_MAIN_ARGS(r8_auto_novelty_guard_check, int argc, char** argv) {
+MG_TEST_MAIN_ARGS(auto_novelty_guard_check, int argc, char** argv) {
     if (argc < 2) {
-        std::fprintf(stderr, "usage: r8_auto_novelty_guard_check ROOT\n");
+        std::fprintf(stderr, "usage: auto_novelty_guard_check ROOT\n");
         return 2;
     }
     const fs::path root = argv[1];
@@ -91,6 +91,6 @@ MG_TEST_MAIN_ARGS(r8_auto_novelty_guard_check, int argc, char** argv) {
     std::printf("checks first: pick=%d reason=%s\n", pickBetter, reasonBetter.c_str());
     CHECK(pickBetter == 1 && reasonBetter == "better");
 
-    std::printf("r8_auto_novelty_guard_check: OK\n");
+    std::printf("auto_novelty_guard_check: OK\n");
     return 0;
 }

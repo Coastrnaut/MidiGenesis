@@ -1,8 +1,8 @@
-# MG-1257 cli.r8_auto_regressions_refused: `studio auto curve` shows regressions_refused for the iteration where the
+# MG-1257 cli.auto_regressions_refused: `studio auto curve` shows regressions_refused for the iteration where the
 # MG-758 re-check refused a regressing repair (mock provider breaking_repair.json, cmake -P, 0 USD). Every point has an
 # integer regressions_refused, point 0 shows 0 and at least one point shows 1. Planted failure: the same assertions on a
 # point with the key removed must fail.
-# Inputs: -DWS= -DROOT= -DFIXTURES= -DWORK=
+# Inputs: -DWS= -DSCRIPTS= (the MG-758 mock script folder) -DFIXTURES= -DWORK=
 cmake_minimum_required(VERSION 3.25)
 
 set(_failures 0)
@@ -32,11 +32,11 @@ function(point_count point out)
 endfunction()
 
 set(_p "${WORK}/p")
-run(_o _rc import "${FIXTURES}/r6/main/songs/main-01.mgl" --into "${_p}" --json)
+run(_o _rc import "${FIXTURES}/album/01_ignition.mgl" --into "${_p}" --json)
 if(NOT _rc EQUAL 0)
     fail("import: exit ${_rc}: ${_o}")
 endif()
-run(o rc studio auto run --project "${_p}" --provider mock --mock-script "${ROOT}/tests/r6/autonomy/scripts/breaking_repair.json"
+run(o rc studio auto run --project "${_p}" --provider mock --mock-script "${SCRIPTS}/breaking_repair.json"
     --seed 1 --clock 2026-01-01T00:00:00Z --json)
 if(NOT rc EQUAL 0)
     fail("auto run: exit ${rc}: ${o}")
@@ -80,6 +80,6 @@ else()
 endif()
 
 if(_failures GREATER 0)
-    message(FATAL_ERROR "r8_auto_regressions_refused: ${_failures} failure(s)")
+    message(FATAL_ERROR "auto_regressions_refused: ${_failures} failure(s)")
 endif()
-message(STATUS "r8_auto_regressions_refused: OK")
+message(STATUS "auto_regressions_refused: OK")

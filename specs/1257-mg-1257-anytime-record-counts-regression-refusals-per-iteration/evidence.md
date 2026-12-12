@@ -5,8 +5,8 @@ Logs (slot build folder, not committed): build/g2-b4.log (build rc=0), build/g2-
 
 ## Feature tests
 
-- `core.r8_auto_regressions_refused` Passed: breaking_repair iterations 0/1/2 record 0/1/1 (equal to the re-check refusals); regressing_repair records 0/0/0; planted failure (points without the key) detected on 6 points.
-- `cli.r8_auto_regressions_refused` Passed: `studio auto curve` points 0/1/2 show regressions_refused 0/1/1; a point without the key fails the predicate (planted failure detected).
+- `core.auto_regressions_refused` Passed: breaking_repair iterations 0/1/2 record 0/1/1 (equal to the re-check refusals); regressing_repair records 0/0/0; planted failure (points without the key) detected on 6 points.
+- `cli.auto_regressions_refused` Passed: `studio auto curve` points 0/1/2 show regressions_refused 0/1/1; a point without the key fails the predicate (planted failure detected).
 
 ## Targeted areas
 

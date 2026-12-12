@@ -31,7 +31,7 @@ share of four-interval figures heard for the first time) instead of keeping the 
 **Why this priority**: without it two equally valid songs are decided by revision order only, and the loop drifts to
 the most repetitive, band-centred song.
 
-**Independent Test**: CTest `core.r8_auto_novelty_guard` builds a planted pool (the current song and one novel pool
+**Independent Test**: CTest `core.auto_novelty_guard` builds a planted pool (the current song and one novel pool
 candidate with equal hard-check results) and runs the archive selector with the guard on and off.
 
 **Acceptance Scenarios**:
@@ -56,7 +56,7 @@ chosen by novelty).
 
 **Why this priority**: the AC names the studio result; agents read it headlessly.
 
-**Independent Test**: CTest `cli.r8_auto_novelty_guard` runs `studio auto run` offline on the frozen song with
+**Independent Test**: CTest `cli.auto_novelty_guard` runs `studio auto run` offline on the frozen song with
 `--novelty-guard on`, `off`, absent and an invalid value.
 
 **Acceptance Scenarios**:

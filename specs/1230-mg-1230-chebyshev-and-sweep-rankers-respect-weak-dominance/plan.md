@@ -21,7 +21,7 @@ augmentation term), no new JSON keys.
 
 **Storage**: N/A
 
-**Testing**: CTest; new Qt-free check `core.r8_rank_weak_dominance` (tests/core_standalone/r8_rank_weak_dominance_check.cpp);
+**Testing**: CTest; new Qt-free check `core.rank_weak_dominance` (tests/core_standalone/rank_weak_dominance_check.cpp);
 regression: `core.r6_chebyshev`, `core.r6_unknown_policy`, `core.r6_objective_conflict`, `core.ranking*`
 
 **Target Platform**: Windows x64 (record), Linux and macOS dev
@@ -67,8 +67,8 @@ specs/1230-mg-1230-chebyshev-and-sweep-rankers-respect-weak-dominance/
 ```text
 include/midigenesis/analysis/ranking.h      # ranker description: dominance tie-break
 src/analysis/ranking.cpp                    # chebyshevOrder: dominance pass over exact-score tie groups
-tests/core_standalone/r8_rank_weak_dominance_check.cpp   # new check (AC-1..AC-3, planted failures)
-tests/core/CMakeLists.txt                   # registers core.r8_rank_weak_dominance
+tests/core_standalone/rank_weak_dominance_check.cpp   # new check (AC-1..AC-3, planted failures)
+tests/core/CMakeLists.txt                   # registers core.rank_weak_dominance
 ```
 
 **Structure Decision**: existing mg_core analysis module; test beside the MG-647 checks in tests/core_standalone.

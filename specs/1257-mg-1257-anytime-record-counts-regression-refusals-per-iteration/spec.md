@@ -26,22 +26,22 @@ many candidates of that iteration the re-check refused for regressing a previous
 
 **Why this priority**: it is the whole feature; it makes a flat curve explainable.
 
-**Independent Test**: `core.r8_auto_regressions_refused` and `cli.r8_auto_regressions_refused`.
+**Independent Test**: `core.auto_regressions_refused` and `cli.auto_regressions_refused`.
 
 **Acceptance Scenarios**:
 
 1. **Given** the mock provider script whose repair breaks the plan's tempo (a satisfied brief constraint), **When** the
    loop runs two iterations, **Then** the anytime record of each iteration with a re-check refusal has
    `regressions_refused` equal to the number of `recheck` steps of that iteration with code `orch.recheck.broken`
-   (1 each), and iteration 0 has 0 (`core.r8_auto_regressions_refused`).
+   (1 each), and iteration 0 has 0 (`core.auto_regressions_refused`).
 2. **Given** that run, **When** the person runs `studio auto curve --run N --json`, **Then** every point has an integer
    `regressions_refused`, and the point of an iteration where a regressing repair was refused shows 1
-   (`cli.r8_auto_regressions_refused`). Planted failure: a curve whose points lack the key (the MG-761 curve) fails the
+   (`cli.auto_regressions_refused`). Planted failure: a curve whose points lack the key (the MG-761 curve) fails the
    check; the check evaluates its "count present and equal to the refusals" assertion on a copy of the points with the
    key removed and requires it to be false.
 3. **Given** the mock script whose repair regresses the score without breaking a satisfied constraint (refused by
    selection, `not_better`), **When** the loop runs, **Then** every point has `regressions_refused` 0 (a refusal by
-   selection is not a regression refusal) (`core.r8_auto_regressions_refused`).
+   selection is not a regression refusal) (`core.auto_regressions_refused`).
 
 ### Edge Cases
 

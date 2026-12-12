@@ -5,7 +5,7 @@ Logs (slot build folder, not committed): build/g2-b4.log (build rc=0), build/g2-
 
 ## Feature tests
 
-- `core.r8_rank_weak_dominance` Passed: chebyshev ranks A (2-A) first while the old tie-break puts B (1-B) first; sweep A ahead in 5/5 vectors, winner A; chain A, B, E; no-dominance pool keeps C, D; planted failures detected 3/3 (old comparator, old per-vector order, augmented rho=10).
+- `core.rank_weak_dominance` Passed: chebyshev ranks A (2-A) first while the old tie-break puts B (1-B) first; sweep A ahead in 5/5 vectors, winner A; chain A, B, E; no-dominance pool keeps C, D; planted failures detected 3/3 (old comparator, old per-vector order, augmented rho=10).
 - Regression: `core.r6_chebyshev`, `core.r6_unknown_policy`, `core.r6_objective_conflict`, `test_ranking`, `core.variant_ranking`, `oracle.multiobjective_ranking`, `cli.r6_studio_lab_rank_pools` Passed (build/g2-t1.log, g2-t2.log).
 
 ## Targeted areas

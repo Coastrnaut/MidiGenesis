@@ -1,13 +1,13 @@
-// MG-1257 core.r8_auto_regressions_refused: each anytime record counts the candidates of its iteration that the MG-758
+// MG-1257 core.auto_regressions_refused: each anytime record counts the candidates of its iteration that the MG-758
 // re-check refused for breaking a previously satisfied constraint (code orch.recheck.broken).
 //   breaking_repair.json  every repair breaks the satisfied tempo: the refused iterations record 1, iteration 0 records 0.
 //   regressing_repair.json the repair is refused by selection (not_better), not by the re-check: every record is 0.
 //   planted failure: the MG-761 record without the key fails the "count present and equal to the refusals" predicate.
-//   mg_core_tests r8_auto_regressions_refused_check ROOT
+//   mg_core_tests auto_regressions_refused_check SCRIPTS
 // mg_core only (Qt-free), mock provider, 0 USD.
 #include "mg_test_main.h"
 
-#include "../loop/auto_loop_common.h"
+#include "../r6/autonomy/loop/auto_loop_common.h"
 
 using namespace autoloop;
 
@@ -28,15 +28,15 @@ bool pointOk(const Json& point, int refusals) {
 
 }  // namespace
 
-MG_TEST_MAIN_ARGS(r8_auto_regressions_refused_check, int argc, char** argv) {
+MG_TEST_MAIN_ARGS(auto_regressions_refused_check, int argc, char** argv) {
     if (argc < 2) {
-        std::fprintf(stderr, "usage: r8_auto_regressions_refused_check ROOT\n");
+        std::fprintf(stderr, "usage: auto_regressions_refused_check SCRIPTS\n");
         return 2;
     }
-    const fs::path root = argv[1];
+    const fs::path scripts = argv[1];  // the mock script folder of the MG-758 loop checks
     int plantedCaught = 0;
     for (const char* name : {"breaking_repair.json", "regressing_repair.json"}) {
-        auto s = mockScriptFromJson(Json::parse(readFile(root / "tests/r6/autonomy/scripts" / name)).take()).take();
+        auto s = mockScriptFromJson(Json::parse(readFile(scripts / name)).take()).take();
         World w(s.limits);
         CHECK(w.ok);
         auto mock = s.provider();
@@ -67,6 +67,6 @@ MG_TEST_MAIN_ARGS(r8_auto_regressions_refused_check, int argc, char** argv) {
     }
     CHECK(plantedCaught > 0);
     std::printf("planted failure detected: %d curve points without the key fail the predicate\n", plantedCaught);
-    std::printf("r8_auto_regressions_refused_check: OK\n");
+    std::printf("auto_regressions_refused_check: OK\n");
     return 0;
 }

@@ -29,7 +29,7 @@ better candidate to rank first, not the one whose id sorts first.
 **Why this priority**: today the tie is broken by the number of resolved objectives and then by id, so a strictly worse
 candidate can win the selection. That is the defect this feature removes.
 
-**Independent Test**: CTest `core.r8_rank_weak_dominance` builds the planted pool A=(0.5,0.9), B=(0.5,0.5) with equal
+**Independent Test**: CTest `core.rank_weak_dominance` builds the planted pool A=(0.5,0.9), B=(0.5,0.5) with equal
 weights and ids B<A and checks the Chebyshev order.
 
 **Acceptance Scenarios**:
@@ -49,7 +49,7 @@ ahead of B, and the sweep winner (most wins, then mean rank) is A.
 **Why this priority**: the sweep reuses the per-vector Chebyshev order, so the same defect gives B wins on vectors that
 ignore the objective where A is better (for example weight (1, 0)).
 
-**Independent Test**: `core.r8_rank_weak_dominance` checks every one of the 5 weight vectors of the 2-objective grid with
+**Independent Test**: `core.rank_weak_dominance` checks every one of the 5 weight vectors of the 2-objective grid with
 4 steps, and the final sweep order.
 
 **Acceptance Scenarios**:
@@ -69,7 +69,7 @@ the change.
 **Why this priority**: the MG-647 results and the E11 run (MG-782) must stay reproducible.
 
 **Independent Test**: the existing MG-647 checks `core.r6_chebyshev`, `core.r6_unknown_policy` and
-`core.r6_objective_conflict` pass unchanged, and `core.r8_rank_weak_dominance` checks that a non-dominated tie pool
+`core.r6_objective_conflict` pass unchanged, and `core.rank_weak_dominance` checks that a non-dominated tie pool
 keeps the old order (a planted augmentation term large enough to reorder it fails the check).
 
 **Acceptance Scenarios**:

@@ -1,4 +1,4 @@
-// MG-1231 Qt-free check core.r8_archive_near_copies: the MG-274 ranking diversity archive on planted near-copies and
+// MG-1231 Qt-free check core.archive_near_copies: the MG-274 ranking diversity archive on planted near-copies and
 // musically distinct candidates with nearly equal objective vectors. AC-1 a melody and its inversion with equal objective
 // vectors are both listed and the merge reason is objective-vector closeness (planted failure: the bare archive decision
 // without a reason). AC-2 a transposed copy with an equal vector is a near_copy drop (planted failure: a keep-both filter,
@@ -10,9 +10,42 @@
 #include <string>
 #include <vector>
 
-#include "../support/r6_ranking_pools.h"
+#include <optional>
+
+#include "midigenesis/analysis/ranking.h"
 #include "midigenesis/analysis/diversity.h"
 
+namespace pools {
+// Synthetic two- or three-objective candidates (registered metric ids as labels only, values on the 0..1 scale).
+inline const std::vector<std::string>& labels() {
+    static const std::vector<std::string> l = {"pitch.range_semitones", "rhythm.syncopation", "texture.polyphony_mean"};
+    return l;
+}
+inline mg::analysis::RankCandidate cand(const std::string& id, const std::vector<std::optional<double>>& v) {
+    mg::analysis::RankCandidate c;
+    c.id = id;
+    for (std::size_t k = 0; k < v.size(); ++k) {
+        mg::analysis::MetricValue m;
+        m.id = labels()[k];
+        m.unknown = !v[k].has_value();
+        m.value = v[k].value_or(0.0);
+        m.raw = m.value;
+        m.confidence = m.unknown ? 0.0 : 1.0;
+        m.explanation = "synthetic pool value";
+        c.metrics.push_back(m);
+    }
+    return c;
+}
+inline std::vector<mg::analysis::Objective> objectives(std::size_t m, std::vector<double> w = {}) {
+    std::vector<mg::analysis::Objective> o;
+    for (std::size_t k = 0; k < m; ++k) {
+        mg::analysis::Objective x{labels()[k], mg::analysis::ObjectiveSense::More};
+        if (k < w.size()) x.weight = w[k];
+        o.push_back(x);
+    }
+    return o;
+}
+}  // namespace pools
 namespace {
 using namespace mg;
 using namespace mg::analysis;
@@ -73,17 +106,17 @@ const ArchiveMergeExplanation* entry(const ArchiveMergeReport& r, const std::str
 }
 RankingOptions options(double minDistance = 0.05) {
     RankingOptions o;
-    o.objectives = r6pools::objectives(2);
+    o.objectives = pools::objectives(2);
     o.archiveSize = 20;
     o.archiveMinDistance = minDistance;
     return o;
 }
 }  // namespace
 
-MG_TEST_MAIN(r8_archive_near_copies_check) {
+MG_TEST_MAIN(archive_near_copies_check) {
     // AC-1 a melody and its inversion with equal objective vectors
     {
-        std::vector<RankCandidate> pool{r6pools::cand("mel", {0.5, 0.5}), r6pools::cand("inv", {0.5, 0.5})};
+        std::vector<RankCandidate> pool{pools::cand("mel", {0.5, 0.5}), pools::cand("inv", {0.5, 0.5})};
         auto r = rankCandidates(pool, options());
         check(r.ok() && r.value().archiveDecisions.size() == 2, "AC-1 one decision per candidate");
         std::vector<NamedComposition> music{{"mel", melody(kOriginals[0])}, {"inv", melody(kOriginals[0], 0, true)}};
@@ -110,7 +143,7 @@ MG_TEST_MAIN(r8_archive_near_copies_check) {
     }
     // AC-2 a transposed copy with an equal objective vector
     {
-        std::vector<RankCandidate> pool{r6pools::cand("mel", {0.5, 0.5}), r6pools::cand("up5", {0.5, 0.5})};
+        std::vector<RankCandidate> pool{pools::cand("mel", {0.5, 0.5}), pools::cand("up5", {0.5, 0.5})};
         std::vector<NamedComposition> music{{"mel", melody(kOriginals[0])}, {"up5", melody(kOriginals[0], 5)}};
         auto r = rankCandidates(pool, options());
         auto x = explainArchiveMerges(r.value(), 0.05, music, {});
@@ -138,7 +171,7 @@ MG_TEST_MAIN(r8_archive_near_copies_check) {
         std::vector<NamedComposition> music;
         std::map<std::string, std::string> classOf;
         auto add = [&](const std::string& id, const std::string& cls, double v, Composition c) {
-            pool.push_back(r6pools::cand(id, {v, v}));
+            pool.push_back(pools::cand(id, {v, v}));
             music.push_back({id, std::move(c)});
             classOf[id] = cls;
         };
@@ -151,7 +184,7 @@ MG_TEST_MAIN(r8_archive_near_copies_check) {
             add("v" + s, "revoicing", base[k] - 0.003, melody(kOriginals[k], 0, false, false, true));
             add("d" + s, "distinct", base[k] - 0.004, melody(kDistinct[k]));
         }
-        pool.push_back(r6pools::cand("nomusic", {0.9 - 0.005, 0.9 - 0.005}));  // no composition: similarity unknown
+        pool.push_back(pools::cand("nomusic", {0.9 - 0.005, 0.9 - 0.005}));  // no composition: similarity unknown
         auto r = rankCandidates(pool, options());
         auto x = explainArchiveMerges(r.value(), 0.05, music, classOf);
         check(x.ok(), "classes ok");
@@ -184,6 +217,6 @@ MG_TEST_MAIN(r8_archive_near_copies_check) {
     std::printf("planted failures detected: %d/2\n", planted);
     check(planted == 2, "all planted failures detected");
     if (failures) return 1;
-    std::printf("r8_archive_near_copies_check: OK\n");
+    std::printf("archive_near_copies_check: OK\n");
     return 0;
 }

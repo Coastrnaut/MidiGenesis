@@ -20,8 +20,8 @@ mg_studio_cli `src/cli/studio/studio_auto.cpp`
 
 **Storage**: the decision log's run-end summary (curve) gains the key; hash chain unchanged in form
 
-**Testing**: `core.r8_auto_regressions_refused` (tests/r6/autonomy/stop/regressions_refused_check.cpp, mock scripts
-breaking_repair.json and regressing_repair.json); `cli.r8_auto_regressions_refused` (tests/r6/autonomy/cli/auto_regressions_refused.cmake);
+**Testing**: `core.auto_regressions_refused` (tests/core_standalone/auto_regressions_refused_check.cpp, mock scripts
+breaking_repair.json and regressing_repair.json); `cli.auto_regressions_refused` (tests/cli/auto_regressions_refused.cmake);
 regression `core.r6_auto_anytime_curve`, `core.r6_auto_stop_rules`, `cli.r6_auto_*`
 
 **Target Platform**: Windows x64 (record), Linux/macOS dev
@@ -59,8 +59,8 @@ specs/1257-mg-1257-anytime-record-counts-regression-refusals-per-iteration/
 include/midigenesis/orchestration/autonomy_loop.h   # AnytimeRecord::regressionsRefused
 src/orchestration/autonomy/autonomy_loop.cpp        # count in the record step, toJson key
 src/cli/studio/studio_auto.cpp                      # curveJson key
-tests/r6/autonomy/stop/regressions_refused_check.cpp
-tests/r6/autonomy/cli/auto_regressions_refused.cmake
+tests/core_standalone/auto_regressions_refused_check.cpp
+tests/cli/auto_regressions_refused.cmake
 tests/core/CMakeLists.txt, tests/cli/CMakeLists.txt
 ```
 

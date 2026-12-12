@@ -1,4 +1,4 @@
-// MG-1230 Qt-free check core.r8_rank_weak_dominance: the Chebyshev and weight-sweep rankers never place a candidate above
+// MG-1230 Qt-free check core.rank_weak_dominance: the Chebyshev and weight-sweep rankers never place a candidate above
 // one that weakly dominates it. AC-1 planted pool A=(0.5,0.9), B=(0.5,0.5), equal weights, ids B<A: Chebyshev ranks A
 // first. AC-2 the same pool with sweep steps 4: A ahead of B in every one of the 5 weight vectors, B no wins, sweep winner
 // A. AC-3 a tie pool without dominance, C=(0.7,0.5), D=(0.5,0.9), keeps the MG-647 order C, D. Each AC has a planted
@@ -9,8 +9,41 @@
 #include <string>
 #include <vector>
 
-#include "../support/r6_ranking_pools.h"
+#include <optional>
 
+#include "midigenesis/analysis/ranking.h"
+
+namespace pools {
+// Synthetic two- or three-objective candidates (registered metric ids as labels only, values on the 0..1 scale).
+inline const std::vector<std::string>& labels() {
+    static const std::vector<std::string> l = {"pitch.range_semitones", "rhythm.syncopation", "texture.polyphony_mean"};
+    return l;
+}
+inline mg::analysis::RankCandidate cand(const std::string& id, const std::vector<std::optional<double>>& v) {
+    mg::analysis::RankCandidate c;
+    c.id = id;
+    for (std::size_t k = 0; k < v.size(); ++k) {
+        mg::analysis::MetricValue m;
+        m.id = labels()[k];
+        m.unknown = !v[k].has_value();
+        m.value = v[k].value_or(0.0);
+        m.raw = m.value;
+        m.confidence = m.unknown ? 0.0 : 1.0;
+        m.explanation = "synthetic pool value";
+        c.metrics.push_back(m);
+    }
+    return c;
+}
+inline std::vector<mg::analysis::Objective> objectives(std::size_t m, std::vector<double> w = {}) {
+    std::vector<mg::analysis::Objective> o;
+    for (std::size_t k = 0; k < m; ++k) {
+        mg::analysis::Objective x{labels()[k], mg::analysis::ObjectiveSense::More};
+        if (k < w.size()) x.weight = w[k];
+        o.push_back(x);
+    }
+    return o;
+}
+}  // namespace pools
 namespace {
 using namespace mg::analysis;
 int failures = 0;
@@ -52,15 +85,15 @@ std::vector<std::string> augmentedOrder(const std::vector<SelectedCandidate>& c,
 }
 mg::Result<SelectionReport> rank(const std::vector<RankCandidate>& pool, RankerKind k, std::vector<double> w, std::size_t steps = 4) {
     SelectionOptions so;
-    so.ranking.objectives = r6pools::objectives(2, std::move(w));
+    so.ranking.objectives = pools::objectives(2, std::move(w));
     so.ranker = k;
     so.sweepSteps = steps;
     return selectCandidates(pool, so);
 }
-std::vector<RankCandidate> abPool() { return {r6pools::cand("2-A", {0.5, 0.9}), r6pools::cand("1-B", {0.5, 0.5})}; }
+std::vector<RankCandidate> abPool() { return {pools::cand("2-A", {0.5, 0.9}), pools::cand("1-B", {0.5, 0.5})}; }
 }  // namespace
 
-MG_TEST_MAIN(r8_rank_weak_dominance_check) {
+MG_TEST_MAIN(rank_weak_dominance_check) {
     const std::vector<std::string> AB{"2-A", "1-B"};
     // AC-1 chebyshev
     {
@@ -103,13 +136,13 @@ MG_TEST_MAIN(r8_rank_weak_dominance_check) {
     }
     // dominance chain of three tied members: A=(0.5,0.9) > B=(0.5,0.7) > E=(0.5,0.5), ids E<B<A... order A, B, E
     {
-        std::vector<RankCandidate> pool{r6pools::cand("E", {0.5, 0.5}), r6pools::cand("B", {0.5, 0.7}), r6pools::cand("A", {0.5, 0.9})};
+        std::vector<RankCandidate> pool{pools::cand("E", {0.5, 0.5}), pools::cand("B", {0.5, 0.7}), pools::cand("A", {0.5, 0.9})};
         auto r = rank(pool, RankerKind::Chebyshev, {1.0, 1.0});
         check(r.ok() && ids(r.value()) == std::vector<std::string>({"A", "B", "E"}), "chain A, B, E");
     }
     // AC-3 no dominance: C=(0.7,0.5), D=(0.5,0.9) keep the MG-647 order
     {
-        std::vector<RankCandidate> pool{r6pools::cand("D", {0.5, 0.9}), r6pools::cand("C", {0.7, 0.5})};
+        std::vector<RankCandidate> pool{pools::cand("D", {0.5, 0.9}), pools::cand("C", {0.7, 0.5})};
         auto r = rank(pool, RankerKind::Chebyshev, {1.0, 1.0});
         check(r.ok(), "AC-3 ok");
         if (r.ok()) {
@@ -129,6 +162,6 @@ MG_TEST_MAIN(r8_rank_weak_dominance_check) {
     std::printf("planted failures detected: %d/3\n", planted);
     check(planted == 3, "all planted failures detected");
     if (failures) return 1;
-    std::printf("r8_rank_weak_dominance_check: OK\n");
+    std::printf("rank_weak_dominance_check: OK\n");
     return 0;
 }

@@ -30,7 +30,7 @@ objective vectors are close, not because the music is the same.
 **Why this priority**: without the reason the archive silently looks like a duplicate filter, and a musically new
 candidate disappears without explanation.
 
-**Independent Test**: CTest `core.r8_archive_near_copies` case `inversion`.
+**Independent Test**: CTest `core.archive_near_copies` case `inversion`.
 
 **Acceptance Scenarios**:
 
@@ -50,7 +50,7 @@ near-copy drop.
 **Why this priority**: the second half of the distinction; together with story 1 it separates real duplicates from
 musically distinct candidates.
 
-**Independent Test**: `core.r8_archive_near_copies` case `transposition`.
+**Independent Test**: `core.archive_near_copies` case `transposition`.
 
 **Acceptance Scenarios**:
 
@@ -69,7 +69,7 @@ reason.
 
 **Why this priority**: the rates make the archive's behaviour on near-copies measurable for E11-style comparisons.
 
-**Independent Test**: `core.r8_archive_near_copies` case `classes`.
+**Independent Test**: `core.archive_near_copies` case `classes`.
 
 **Acceptance Scenarios**:
 

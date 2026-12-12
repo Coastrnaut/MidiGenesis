@@ -23,7 +23,7 @@ keep/drop rates from caller-given labels. A new check plants the near-copy set.
 
 **Storage**: N/A
 
-**Testing**: new `core.r8_archive_near_copies` (tests/core_standalone/r8_archive_near_copies_check.cpp); regression:
+**Testing**: new `core.archive_near_copies` (tests/core_standalone/archive_near_copies_check.cpp); regression:
 `core.r6_*` ranking checks, `core.ranking*`, diversity checks (`ctest -R "ranking|diversity|originality"`)
 
 **Target Platform**: Windows x64 (record), Linux/macOS dev
@@ -64,8 +64,8 @@ include/midigenesis/analysis/ranking.h       # ArchiveDecision, RankingResult::a
 src/analysis/ranking.cpp                     # record decisions in the archive loop
 include/midigenesis/analysis/diversity.h     # ArchiveMergeOptions/Explanation/ClassRate/Report, explainArchiveMerges
 src/analysis/diversity.cpp                   # explainArchiveMerges
-tests/core_standalone/r8_archive_near_copies_check.cpp
-tests/core/CMakeLists.txt                    # core.r8_archive_near_copies
+tests/core_standalone/archive_near_copies_check.cpp
+tests/core/CMakeLists.txt                    # core.archive_near_copies
 ```
 
 **Structure Decision**: decisions live where the archive runs (ranking.cpp); the musical explanation lives in the
