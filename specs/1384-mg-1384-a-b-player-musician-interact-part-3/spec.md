@@ -61,6 +61,7 @@ For any two sides the A/B panel states the seed and the target track of each, an
 ### Edge Cases
 
 - No song, no track or only locked tracks: the request isn't available and the panel says why.
+- The musician has edits that could not be saved: no pair is made and the panel says why.
 - The bars lie outside the song or are in the wrong order: the request is refused with the reason and nothing is stored.
 - One of the two can't be generated or is refused by the checks: the panel names it and the reason; a candidate that was
   stored stays, and no pair is announced.
