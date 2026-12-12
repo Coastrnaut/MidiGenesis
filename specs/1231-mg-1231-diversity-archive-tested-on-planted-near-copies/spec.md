@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-1231: The ranking diversity archive is tested on a planted set of near-copies (transposition, jitter, re-voicing) and musically distinct candidates with nearly equal objective vectors, with per-class keep/drop rates, and its explanation states when two candidates were merged only because their objective vectors are close. Source group PG-07 (product, ranking); source key CX015-0513. Nearest: MG-274 (pass)."
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run: each question resolved with the recommended default as a reversible lead decision.
+
+- Q: Should the archive keep a musically distinct candidate that it currently merges on objective closeness? → A: No; the MG-274 keep rule stays unchanged (results and goldens stable). The feature explains the merge; changing the rule would be a separate feature.
+- Q: Which musical similarity decides "near copy"? → A: The MG-270 transposition- and tempo-invariant fingerprint Jaccard similarity (top voice, 4-step units) at or above 0.8, the MG-270 default duplicate threshold.
+- Q: Where does the explanation appear? → A: As a library report in mg_core (Qt-free) next to the diversity measurements; the MG-274 rankingJson output is not changed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The archive says why a musically distinct candidate was dropped (Priority: P1)
