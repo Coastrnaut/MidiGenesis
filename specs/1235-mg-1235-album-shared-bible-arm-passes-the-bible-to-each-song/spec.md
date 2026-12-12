@@ -38,6 +38,9 @@ Resolved autonomously with reversible documented defaults (owner standing rule: 
   provider's answer is the song's MGL plan; a song whose answer is empty uses the brief's plan for that song.
 - Q: What is out of scope? → A: Applying the bible's motifs and palette to the music, and changing the recorded E31
   tool steps; both are follow-ups. Arm A (the album loop) is unchanged.
+- Q: What is the planted brief? → A: Two short in-repo MGL plans written for the test (no copied music): song one in
+  E minor at 150 BPM, song two in F# major at 64 BPM, with a bible of keys {C major, A minor} and tempo band 90..120.
+  Arm B must move song one to A minor (1 step) or C major and 150 to 120; song two to its nearest bible key and 64 to 90.
 
 ## User Scenarios & Testing *(mandatory)*
 
