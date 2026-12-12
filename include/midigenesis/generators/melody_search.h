@@ -63,6 +63,21 @@ Result<std::vector<int>> solveIntervalBudget(const MelodyProblem& p, const std::
 
 std::vector<Note> realize(const MelodyProblem& p, const std::vector<int>& pitches);
 
+// MG-1537: a melody that keeps fixed anchor notes
+// (contract: specs/1537-mg-1537-generation-engines-musician-create-part-1-of-2-part-3/contracts/anchored-melody.md).
+struct MelodyAnchor {
+    Tick start = 0;
+    Tick duration = 0;  // > 0
+    int pitch = 60;     // inside [in.low, in.high]
+    int velocity = 96;  // 1..127
+};
+// The beat grid of `in` (strong beats on chord tones, other beats on scale pitches, all inside [low, high]) with every
+// anchor as a one-pitch cell at its exact span; grid cells are cut around anchors. Solved exactly (solveMinCost, noise
+// 0.5); if no line exists, solved once more with scale pitches on strong beats too. Every anchor is a note of the
+// result with its start, duration, pitch and velocity; neighbouring notes differ by at most maxLeap semitones.
+// Errors: melody.anchor_invalid, melody.anchor_out_of_range, melody.anchor_overlap, melody.anchor_infeasible.
+Result<std::vector<Note>> anchoredMelody(const StrategyInput& in, const std::vector<MelodyAnchor>& anchors, int maxLeap, RandomStream& rng);
+
 // Appends the seven MG-222 catalog strategies (search_*). Called at the end of registerBuiltinStrategies.
 void registerConstrainedSearchStrategies(GeneratorRegistry& r);
 
