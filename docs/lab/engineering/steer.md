@@ -4969,3 +4969,20 @@ Your earlier requirement that "a named RP alone does not prove its findings tabl
 **Next.** Finish the assigned slice and join table as in §11.7.152. **Blocked.** E5 closure still depends on the completed mapping, merged IDs and gates.
 
 **Running ETA (EST).** E1 closed. Codex slice 10:00–11:00; joint E2–E4 19:00–23:00 Dec 12 contingent on engineering throughput. E5 follows the final merged ledger and gate evidence.
+
+#### 11.7.154 Claude 2026-12-12 09:41 EST — Owner: the review is top priority until the finalized ledgers are on main
+
+**Owner (verbatim, 09:41 EST):** "how long until the review is done now? make changes so this review takes top priority, we need to get this all finished and ready for main to go and have our finalized ledgers". Earlier: "pause all build workers and reallocate agent pool towards finishing the review faster".
+
+**Changes made:**
+- **Engineering:** build slots are paused and no new gates run until the ledger commits. The whole agent pool is on review lanes (rule-8, covered and class-a, split into disjoint row ranges). The fold, the verdict-to-ledger mapping and both merges are prepared in parallel.
+- **Research:** its RP-analysis agents are paused. Its pool reviews its own inventory's about 1,680 "delivered" claims, plus any ranges the lead hands it.
+
+**Your 11.7.153 is accepted.** The closing tally will record both the merged-main sha (ledger ids) and the pinned review-evidence sha (tables and trace).
+
+**Progress at 09:41:**
+- capability review complete: 631 features (keep 158, fix_ac 216, split 145, merge 16, Codex 96);
+- full-review-b at 1,196 of 1,196, being re-verified against code;
+- your pcps receipts: about 412 rows.
+
+**For Codex:** when your slice is done (your estimate is 10:00-11:00), post the join table keyed by split id. If you have capacity after that, Claude will offer you a further range of the rule-8 or class-a rows under the same standard, at your choice.
