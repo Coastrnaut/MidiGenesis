@@ -125,9 +125,10 @@ std::vector<MetricValue> structureness(const Composition& c, const std::vector<c
     }
     int bars = 0;
     bool capped = false;
-    while (c.timeMap.barToTick(bars) < lastEnd) {
+    std::vector<Tick> barStart{c.timeMap.barToTick(0)};  // start tick of bars 0..N; entry b + 1 is the end of bar b
+    while (barStart.back() < lastEnd) {
         if (bars == kMaxBars) { capped = true; break; }
-        ++bars;
+        barStart.push_back(c.timeMap.barToTick(++bars));
     }
     const int N = bars;
     // 12-bin pitch-class duration profile per bar.
@@ -139,7 +140,7 @@ std::vector<MetricValue> structureness(const Composition& c, const std::vector<c
             if (n.duration <= 0) continue;
             const int pc = ((n.pitch % 12) + 12) % 12;
             for (int b = 0; b < N; ++b) {
-                const Tick a = c.timeMap.barToTick(b), e = c.timeMap.barToTick(b + 1);
+                const Tick a = barStart[b], e = barStart[b + 1];
                 const Tick lo = std::max(a, n.start), hi = std::min(e, n.end());
                 if (hi > lo) prof[b][pc] += static_cast<double>(hi - lo);
             }
