@@ -15,6 +15,18 @@ src/generators, src/arrange, src/composer, src/theory and their tests; work in s
 or catalogs is written as a request under "Needs from other lanes" in docs/lab/macos.md. Tests are written and
 compiled, never run, and are reported as "written, not run".
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run: each answer is the recommended reversible default (no blocking questions, owner rule 2026-12-04),
+recorded as a lead-reviewable decision.
+
+- Q: Should common stepwise runs (a plain scale fragment shared by two songs) count as undeclared links? → A: Yes; every shared six-note figure counts and is listed with its intervals, so the reader judges it; only runs of six repeated notes are skipped (FR-002). A filter of "common" figures would need a corpus baseline this check does not have.
+- Q: Does a figure that only partly overlaps a declared motif (shares some intervals but neither contains the other) count as declared? → A: No; only the two containment rules of FR-003 make a figure declared, so a near-copy of a motif stays visible as undeclared.
+- Q: How is a linked pair named, and is it listed once? → A: Once per unordered pair, the earlier song in album order first (FR-004).
+- Q: How large may the measured album be? → A: Any album the album store accepts; the measurement is one pass over the notes plus a sorted figure table, with no per-pair search, and its counts are exact (no sampling) (SC-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a musician (or an AI agent acting for one) checking a finished album with `studio album check`, and the
@@ -81,15 +93,17 @@ albums with the link measurement present, and compared with the results without 
 - **FR-001**: The album link measurement MUST search every produced song of the album, on one melodic line per
   non-drum part (the highest note at each onset, in time order), the same lines the MG-695 motif search reads.
 - **FR-002**: A figure MUST be six consecutive notes of one such line, compared by its five pitch intervals only
-  (transposition and rhythm ignored); a figure whose five intervals are all 0 MUST be skipped.
+  (transposition and rhythm ignored); a figure whose five intervals are all 0 MUST be skipped. Every other shared
+  figure counts, stepwise runs included (no "common figure" filter).
 - **FR-003**: A figure MUST count as declared when it is part of a declared bible motif in any of its four forms
   (prime, inversion, retrograde, retrograde inversion): the form's interval sequence contains the figure's five
   intervals as a contiguous run, or the figure contains the whole interval sequence of the form (motifs of three to
-  six notes).
+  six notes). A figure that only partly overlaps a declared form is undeclared.
 - **FR-004**: A link MUST be a figure found in at least two different songs. The measurement MUST report the number
   of declared links (declared searchable motifs found in at least two songs, as the MG-695 recurrence reads them),
   the number of undeclared links (distinct undeclared figures found in at least two songs), and the linked song pairs
-  (pairs sharing at least one undeclared figure, in album order).
+  (pairs sharing at least one undeclared figure; each unordered pair once, the earlier song in album order first,
+  pairs in album order).
 - **FR-005**: Each listed undeclared figure MUST give its five intervals and the songs it occurs in; at most 8 are
   listed (most songs first, then by intervals), and the counts MUST cover every figure.
 - **FR-006**: When fewer than two songs have a song version, the measurement MUST report "not_applicable" with the
@@ -115,6 +129,8 @@ albums with the link measurement present, and compared with the results without 
   the pair of the two sharing songs is listed (100% of runs; the measurement is deterministic).
 - **SC-002**: On an album with no shared figure, the undeclared link count is 0 and no pair is listed.
 - **SC-003**: A declared figure is never counted as undeclared (0 double counts on the declared-motif fixture).
+- **SC-005**: The counts are exact for any album the album store accepts (no sampling or per-pair cap); only the
+  example list is capped at 8.
 - **SC-004**: For every fixture album, the album check outcome and its palette, signature and order results are
   identical with and without the link measurement.
 
