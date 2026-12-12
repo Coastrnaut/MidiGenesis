@@ -44,3 +44,110 @@ C07-R1	156	doi:10.1145/223784.223785	A critique of ANSI SQL isolation levels
 C07-R2	161	doi:10.1145/289.291	Principles of transaction-oriented database recovery
 C07-R2	160	url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf	The Transaction Concept: Virtues and Limitations
 C07-R3	167	doi:10.1145/192844.193011	Real time groupware as a distributed system: concurrency control and its effect on the int
+C07-R3	166	url:cs.purdue.edu/homes/bb/cs542-20spr/readings/cc/granularity-locks.pdf	(no work record in the register)
+C07-R4	174	arxiv:1612.01010	DeepBach: a Steerable Model for Bach Chorales Generation
+C07-R4	173	doi:10.5281/zenodo.10265291	Composer's Assistant: An Interactive Transformer for Multi-Track MIDI Infilling
+C08-R1	179	arxiv:2008.01951	MusPy: A Toolkit for Symbolic Music Generation
+C08-R1	180	arxiv:2206.01071	Partitura: A Python Package for Symbolic Music Processing
+C08-R2	183	doi:10.1145/3394171.3413671	Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Composit
+C08-R2	182	url:colinraffel.com/publications/ismir2016extracting.pdf	Extracting Ground Truth Information from MIDI Files: A MIDIfesto
+C08-R3	190	doi:10.48550/arxiv.2410.00210	End-to-End Piano Performance-MIDI to Score Conversion with Transformers
+C08-R3	189	url:ismir2010.ismir.net/proceedings/ismir2010-108.pdf	music21: A Toolkit for Computer-Aided Musicology and Symbolic Music Data
+C08-R4	191	doi:10.1145/3358664.3358671	A diff procedure for music score files
+C08-R4	194	doi:10.5281/zenodo.1418160	Further Steps Towards a Standard Testbed for Optical Music Recognition
+C09-R1	201	doi:10.1145/2517349.2522726	Optimistic crash consistency
+C09-R1	200	url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf	The Transaction Concept: Virtues and Limitations
+C09-R2	207	doi:10.1145/3635636.3656195	SHARP: Exploring Version Control Systems in Live Coding Music
+C09-R2	206	doi:10.1145/568513.568515	Cooperative visual manipulation of music notation
+C09-R3	212	doi:10.1145/3635636.3656195	SHARP: Exploring Version Control Systems in Live Coding Music
+C09-R3	209	doi:10.14778/2947618.2947619	Decibel: The Relational Dataset Branching System
+C09-R4	213	doi:10.3233/ds-210053	(no work record in the register)
+C09-R4	215	url:usenix.org/legacy/event/atc11/tech/final_files/guoengler.pdf	(no work record in the register)
+C10-R1	219	doi:10.1145/3359591.3359737	Local-first software: you own your data, in spite of the cloud
+C10-R1	224	doi:10.56553/popets-2026-0015	Personal Data Flows and Privacy Policy Traceability in Third-party LLM Apps in the GPT Eco
+C10-R2	231	arxiv:2610.41045	Measuring Personal Information Exposure in Mental Health-Related Conversations with LLMs
+C10-R2	228	doi:10.18653/v1/2025.findings-acl.1343	Protecting Users From Themselves: Safeguarding Contextual Privacy in Interactions with Con
+C10-R3	236	doi:10.1109/eit68936.2026.11670372	Silent Egress: When Implicit Prompt Injection Makes LLM Agents Leak without a Trace
+C10-R3	232	doi:10.1109/proc.1975.9939	(no work record in the register)
+C10-R4	240	arxiv:2407.11438	Trust No Bot: Discovering Personal Disclosures in Human-LLM Conversations in the Wild
+C10-R4	243	doi:10.18653/v1/2025.acl-long.1227	Unveiling Privacy Risks in LLM Agent Memory
+C11-R1	250	arxiv:2510.11977	Holistic Agent Leaderboard: The Missing Infrastructure for AI Agent Evaluation
+C11-R1	252	doi:10.48550/arxiv.2506.09501	Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference (v1 titl
+C11-R2	258	arxiv:2610.33949	Why Does Structured Output Fail? An Empirical Study of Prompt-Enforced Pydantic Schemas Ac
+C11-R2	259	openalex:w7202357543	(no work record in the register)
+C11-R3	262	arxiv:2404.14618	Hybrid LLM: Cost-Efficient and Quality-Aware Query Routing
+C11-R3	263	arxiv:2601.06007	Don't Break the Cache: An Evaluation of Prompt Caching for Long-Horizon Agentic Tasks
+C11-R4	266	doi:10.1162/99608f92.5317da47	How is ChatGPT's behavior changing over time?
+C11-R4	269	openalex:w7242542998	(no work record in the register)
+C12-R1	273	arxiv:2503.04697	L1: Controlling How Long A Reasoning Model Thinks With Reinforcement Learning
+C12-R1	277	doi:10.18653/2026.findings-emnlp.363	CoIn: Counting the Invisible Reasoning Tokens in Commercial Opaque LLM APIs
+C12-R2	283	arxiv:2411.15997	Ensuring Fair LLM Serving Amid Diverse Applications
+C12-R2	282	openalex:w2111087562	(no work record in the register)
+C12-R3	291	arxiv:2609.29095	Where Does Exactly-Once Live? Model, Harness, and Tool-Contract Effects on Duplicate Side 
+C12-R3	289	doi:10.1145/2429069.2429100	Fault tolerance via idempotence
+C12-R4	299	arxiv:2308.03688	AgentBench: Evaluating LLMs as Agents
+C12-R4	303	arxiv:2609.38699	Budget Boundary Effects in Test-Time Mathematical Reasoning
+C13-R1	309	doi:10.1007/s10844-013-0249-4	Evaluation in Music Information Retrieval
+C13-R1	308	doi:10.1007/s10994-023-06309-w	Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music 
+C13-R2	318	arxiv:2304.08953	From Words to Music: A Study of Subword Tokenization Techniques in Symbolic Music Generati
+C13-R2	320	arxiv:2311.01616	Adapting Frechet Audio Distance for Generative Music Evaluation
+C13-R3	322	arxiv:2210.10760	Scaling Laws for Reward Model Overoptimization
+C13-R3	326	arxiv:2406.03460	The PESQetarian: On the Relevance of Goodhart's Law for Speech Enhancement
+C13-R4	331	doi:10.1007/s10994-023-06309-w	Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music 
+C13-R4	329	ismir:2011-000023	Audio Music Similarity and Retrieval: Evaluation Power and Stability
+C14-R1	337	arxiv:1611.02796	Sequence Tutor: Conservative Fine-Tuning of Sequence Generation Models with KL-control
+C14-R1	336	doi:10.5281/zenodo.849964	Melody Harmonization in Evolutionary Music Using Multiobjective Genetic Algorithms
+C14-R2	347	doi:10.1007/s11047-018-9685-y	A tutorial on multiobjective optimization: fundamentals and evolutionary methods
+C14-R2	344	doi:10.5281/zenodo.849964	Melody Harmonization in Evolutionary Music Using Multiobjective Genetic Algorithms
+C14-R3	351	arxiv:2310.13032	Quality-Diversity through AI Feedback
+C14-R3	350	doi:10.3389/frobt.2016.00040	Quality Diversity: A New Frontier for Evolutionary Computation
+C14-R4	355	doi:10.1007/s11081-023-09839-3	A taxonomy of constraints in black-box simulation-based optimization
+C14-R4	356	doi:10.1136/bmj.b2393	Multiple imputation for missing data in epidemiological and clinical research: potential a
+C15-R1	360	doi:10.1080/09298215.2021.1873392	Automatic melody harmonization with triad chords: A comparative study
+C15-R1	364	doi:10.5334/tismir.357	The MPB Corpus: A Dataset of Melody, Rhythm, Harmony, and Melody-Harmony Relationships in 
+C15-R2	366	doi:10.1109/tmm.2022.3161851	Theme Transformer: Symbolic Music Generation With Theme-Conditioned Transformer
+C15-R2	368	ismir:2013-161	SIARCT-CFP: Improving Precision and the Discovery of Inexact Musical Patterns in Point-Set
+C15-R3	371	arxiv:2010.07518	Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony i
+C15-R3	373	arxiv:2208.14345	MeloForm: Generating Melody with Musical Form based on Expert Systems and Neural Networks
+C15-R4	380	doi:10.1525/mp.2021.38.5.473	Instrument Timbre Enhances Perceptual Segregation in Orchestral Music
+C15-R4	381	doi:10.30535/mto.28.3.6	A Taxonomy of Orchestral Grouping Effects Derived from Principles of Auditory Perception
+C16-R1	385	arxiv:2201.10936	FIGARO: Controllable Music Generation using Learned and Expert Features
+C16-R1	384	doi:10.1007/s00521-018-3708-6	Conditional neural sequence learners for generating drums' rhythms
+C16-R2	391	doi:10.1007/978-3-031-03789-4_12	Conditional Drums Generation Using Compound Word Representations
+C16-R2	387	doi:10.1145/3394171.3413721	PopMAG: Pop Music Accompaniment Generation
+C16-R3	395	doi:10.1007/s00521-018-3758-9	This time with feeling: learning expressive musical performance
+C16-R3	394	doi:10.3389/fdigh.2018.00025	Computational Models of Expressive Music Performance: A Comprehensive and Critical Review
+C16-R4	400	doi:10.1038/s42005-022-00995-z	Downbeat delays are a key component of swing in jazz
+C16-R4	401	doi:10.3389/fdigh.2017.00020	Aspects of Tempo and Rhythmic Elaboration in Hindustani Music: A Corpus Study
+C17-R1	407	doi:10.5281/zenodo.1492519	StructureNet: Inducing Structure in Generated Melodies
+C17-R1	403	doi:10.5281/zenodo.4245389	The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music th
+C17-R2	411	arxiv:2010.07518	Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony i
+C17-R2	412	doi:10.5281/zenodo.1415037	Corpus Analysis Tools for Computational Hook Discovery
+C17-R3	419	arxiv:2010.07518	Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony i
+C17-R3	418	arxiv:2108.05064	Variable-Length Music Score Infilling via XLNet and Musically Specialized Positional Encod
+C17-R4	428	arxiv:2010.06230	A variational autoencoder for music generation controlled by tonal tension
+C17-R4	427	doi:10.1109/taffc.2017.2737984	MorpheuS: Generating Structured Music with Constrained Patterns and Tension
+C18-R1	434	doi:10.1109/ijcnn.2019.8851988	Music Artist Classification with Convolutional Recurrent Neural Networks
+C18-R1	433	ismir:2005-mandel	Song-Level Features and Support Vector Machines for Music Classification
+C18-R2	436	doi:10.1007/978-3-031-34732-0_24	Understanding and Compressing Music with Maximal Transformable Patterns
+C18-R2	439	doi:10.5281/zenodo.1417134	Automatic Tune Family Identification by Musical Sequence Alignment
+C18-R3	441	doi:10.1080/09298215.2024.2423610	The algorithmic nature of song-sequencing: statistical regularities in music albums
+C18-R3	443	doi:10.1371/journal.pone.0316963	An album is a story: Feature arcs in sequences of tracks
+C18-R4	448	arxiv:2509.16662	On the De-duplication of the Lakh MIDI Dataset
+C18-R4	449	doi:10.5920/jcms.950	The Ai Music Generation Challenge 2020: Double Jigs in the Style of O'Neill's 1001
+C19-R1	451	doi:10.1002/cpe.3035	Provenance and data differencing for workflow reproducibility analysis
+C19-R1	450	doi:10.1007/s10723-006-9055-3	The Requirements of Using Provenance in e-Science Experiments
+C19-R2	457	arxiv:2107.09889	Fine-Grained Music Plagiarism Detection: Revealing Plagiarists through Bipartite Graph Mat
+C19-R2	455	doi:10.1007/s10618-022-00835-2	An adaptive meta-heuristic for music plagiarism detection based on text similarity and clu
+C19-R3	463	arxiv:2105.05241	Addressing "Documentation Debt" in Machine Learning Research: A Retrospective Datasheet fo
+C19-R3	461	doi:10.1609/aies.v8i1.36528	Sound Check: Auditing Recent Audio Dataset Practices
+C19-R4	468	doi:10.1038/s41598-024-70027-z	The association between liking, learning and creativity in music
+C19-R4	470	doi:10.31234/osf.io/wtd8n	The Construct Validity of Creativity: Empirical Arguments in Favor of Novelty as the Basis
+C20-R1	478	arxiv:2509.05666	Accuracy of Mathematical Functions in Julia
+C20-R1	475	doi:10.1109/msr66628.2025.00115	(no work record in the register)
+C20-R2	482	doi:10.1007/978-3-030-58595-2_41	A Metric Learning Reality Check
+C20-R2	485	doi:10.5281/zenodo.3527749	mirdata: Software for Reproducible Usage of Datasets
+C20-R3	488	arxiv:1707.05589	On the State of the Art of Evaluation in Neural Language Models
+C20-R3	489	doi:10.1007/978-3-030-58595-2_41	A Metric Learning Reality Check
+C20-R4	500	arxiv:2512.00651	Large Language Models for Software Engineering: A Reproducibility Crisis
+C20-R4	499	doi:10.1162/comj_a_00147	Following Gesture Following: Grounding the Documentation of a Multi-Agent Music Creation P
