@@ -33,7 +33,7 @@ build and test tokens. Holdout paths are never listed or walked. Never edit gate
 
 **Independent test**: no Python lookup, variable, setter or CI step remains; the gate steps pass without Python on PATH.
 
-- [ ] T007 [US3] Once `governance.r8_no_python` passes on the tree, remove `find_package(Python3)` from `tests/core/CMakeLists.txt`, `tests/governance/CMakeLists.txt`, `tests/mcp/CMakeLists.txt` and every remaining `Python3_EXECUTABLE` use under `tests/` and `cmake/` (shared-file order S7 after MG-1083)
+- [ ] T007 [US3] Once `governance.r8_no_python` passes on the tree, and after recording output-byte, exit-code and planted-failure parity per removed line in evidence/parity.md, remove `find_package(Python3)` from `tests/core/CMakeLists.txt`, `tests/governance/CMakeLists.txt`, `tests/mcp/CMakeLists.txt` and every remaining `Python3_EXECUTABLE` use under `tests/` and `cmake/` (shared-file order S7 after MG-1083)
 - [ ] T008 [US3] Remove the `PYTHONDONTWRITEBYTECODE` setter from the root `CMakeLists.txt` (S5 after MG-1081); keep `tests/evidence/freeze_env` reading the frozen record value
 - [ ] T009 [US3] Remove every setup-python step, `MG_PYTHON3` export and `-DPython3_EXECUTABLE` argument from `.github/workflows/windows-ci.yml`, `linux-ci.yml` and `macos-ci.yml`
 - [ ] T010 [US3] Write `tests/governance/r8/python_retirement.tsv` (columns `file line removed_text last_commit reason keeping_test`), one row per line removed by T007-T009, each with a non-empty reason and `-` or a registered keeping test
