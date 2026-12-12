@@ -175,7 +175,7 @@
       ],
       "mutation_group": "planted cases in governance.cli_auth_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.cli_auth_selftest",
@@ -186,7 +186,7 @@
       ],
       "mutation_group": "its own self-test cases",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.cmake_script_policy",
