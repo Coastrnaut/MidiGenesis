@@ -87,8 +87,8 @@ clashes parallel writing can create (AC-1 fail condition).
 - **FR-003**: The concurrent arm runs one generation job per track (one role per track) in one MG-373 parallel batch
   from the base; each job sends one request naming its track and accepts a role result limited to that track.
 - **FR-004**: The single arm runs one generation job with whole-song scope that sends one request naming every track.
-- **FR-005**: For each arm the report lists per track: notes, chord-tone time share (MG-742 per-track chord fit), and
-  for the concurrent arm the job outcome; plus the merge check (MG-745 semantic findings of the arm's song against the
+- **FR-005**: For each arm the report lists per track: notes, chord-tone time share (MG-742 per-track chord fit) and
+  the job outcome (concurrent arm: the outcome of that track's job; single arm: the outcome of the one job); plus the merge check (MG-745 semantic findings of the arm's song against the
   base): ran, count and keys; plus provider calls made.
 - **FR-006**: Dry-plan mode returns both arms' planned jobs and call counts with no provider call.
 - **FR-007**: The report has a stable JSON form and a digest over its deterministic content.
