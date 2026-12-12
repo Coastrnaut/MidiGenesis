@@ -144,9 +144,9 @@ string(JSON fam3 ERROR_VARIABLE e3 GET "${m3}" preset_family)
 check("fam3 STREQUAL \"mgfix\"" "manifest names the family mgfix ('${fam3}')")
 
 # 3. Resume with another family is refused before any step; with the same family it resumes.
-gate("${A}" r1 o "-DGATE_STEPS=pass-probe,fail-probe" -DGATE_PRESET_FAMILY=mgfix)
+gate("${A}" x1 o "-DGATE_STEPS=pass-probe,fail-probe" -DGATE_PRESET_FAMILY=mgfix)
 check("NOT o MATCHES \"^0[|]\"" "planted failing run fails (to be resumed)")
-gate("${A}" r1 o -DGATE_RESUME=r1)
+gate("${A}" x1 o -DGATE_RESUME=x1)
 string(REGEX REPLACE "[ \t\r\n]+" " " o "${o}")
 check("NOT o MATCHES \"^0[|]\" AND o MATCHES \"recorded with preset family 'mgfix', resumed with '${HOST}'\""
       "resume on the host default of an mgfix run is refused naming both families")
@@ -156,7 +156,7 @@ gate("${A}" d3 o -DGATE_RESUME=d3 -DGATE_PRESET_FAMILY=mgfix)
 string(REGEX REPLACE "[ \t\r\n]+" " " o "${o}")
 check("o MATCHES \"recorded with preset family '${HOST}', resumed with 'mgfix'\""
       "resume with mgfix of a host-default run (no key) is refused")
-gate("${A}" r1 o -DGATE_RESUME=r1 -DGATE_PRESET_FAMILY=mgfix)
+gate("${A}" x1 o -DGATE_RESUME=x1 -DGATE_PRESET_FAMILY=mgfix)
 check("NOT o MATCHES \"recorded with preset family\"" "resume with the recorded family is not refused for the family")
 
 # 4. pins-digest.txt after a passing run: sorted by path, two spaces, MISSING for the absent file.

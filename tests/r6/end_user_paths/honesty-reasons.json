@@ -517,6 +517,14 @@
       "reason": "Round 8 group S2 (MG-1150/1151 ne6 driver cases; MG-1153 token-bound check and refusals). mg_ne6_test runs one named case, counts failed checks and returns non-zero when any check failed (77 when the case is skipped in a quiet window); its pass line is printed only after every check passed. The token_bound drivers compare each case's exit code and output and end with message(FATAL_ERROR) when any case differs; only a fully passing run prints the summary line that is the pass pattern."
     },
     {
+      "id": "mg-1202-gate-family",
+      "programs": [
+        "gate_preset_family_manifest_test.cmake",
+        "gate_family_parity_test.cmake"
+      ],
+      "reason": "MG-1202 gate preset family drivers (manifest family key, resume refusal and pins digest; VS and Ninja family parity). Each counts its failed checks and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any check failed; only a run where every check passed prints its summary line last (`gate_preset_family_manifest: OK`, `gate_family_parity: OK`), which is the pass pattern, and each also has the FAIL_REGULAR_EXPRESSION \"FAIL \"."
+    },
+    {
       "id": "c-r8-2-drivers",
       "programs": [
         "unknown_option_test.cmake",

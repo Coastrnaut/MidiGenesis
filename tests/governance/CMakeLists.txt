@@ -582,10 +582,9 @@ set_tests_properties(governance.gate_unknown_option PROPERTIES TIMEOUT 300
 # change, a passing run writes pins-digest.txt; cmake/gate_family_parity.cmake compares a VS and a Ninja gate run of
 # one commit (per-test results, pinned files, property-check and golden tests). Planted inputs only, no build.
 foreach(_mg1202_t gate_preset_family_manifest gate_family_parity)
-    string(REPLACE "gate_" "" _mg1202_f "${_mg1202_t}")
     add_test(NAME governance.${_mg1202_t}
              COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/${_mg1202_t}"
-                     -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/gate_workflow/${_mg1202_f}_test.cmake")
+                     -P "${CMAKE_CURRENT_LIST_DIR}/${_mg1202_t}_test.cmake")
     set_tests_properties(governance.${_mg1202_t} PROPERTIES TIMEOUT 300
                          PASS_REGULAR_EXPRESSION "${_mg1202_t}: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
 endforeach()

@@ -79,8 +79,8 @@ specs/1202-mg-1202-gate-ninja-presets/
 cmake/gate.cmake                               # preset_family key, resume family check, pins-digest.txt
 cmake/gate_family_parity.cmake                 # NEW: VS vs Ninja run-folder parity
 tools/repo_check/checks/gate_evidence.cpp      # Ninja-family manifests accepted (strict), planted cases
-tests/r6/gate_workflow/family_parity_test.cmake         # NEW: governance.gate_family_parity
-tests/r6/gate_workflow/preset_family_manifest_test.cmake # NEW: governance.gate_preset_family_manifest
+tests/governance/gate_family_parity_test.cmake         # NEW: governance.gate_family_parity
+tests/governance/gate_preset_family_manifest_test.cmake # NEW: governance.gate_preset_family_manifest
 tests/governance/CMakeLists.txt                # registrations
 tests/governance/dispositions.json             # disposition rows for the two new tests
 docs/lab/engineering/process/regression-and-ci.md       # Ninja gate section
