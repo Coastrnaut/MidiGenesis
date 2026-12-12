@@ -68,6 +68,10 @@ foreach(_pm "jazz_waltz|3/4" "celtic_jig|6/8" "synthwave|4/4")
   set_tests_properties(cli.generate_profile_metre_${_pp}_check PROPERTIES DEPENDS cli.generate_profile_metre_${_pp}
       FIXTURES_REQUIRED mg_metre_${_pp} PASS_REGULAR_EXPRESSION "timesig=${_pmeter}")
 endforeach()
+# MG-1395: --bars and --meter give the exact length and metre; values outside the range are refused before any file is written.
+add_test(NAME cli.generate.length_and_metre
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DMIDI_INFO=$<TARGET_FILE:mg_core_tests>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/length_metre" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/generate_length_metre.cmake")
 add_test(NAME cli.export COMMAND midigenesis export "${MG_CLI_OUT}/ref.mgproj" --dir "${MG_CLI_OUT}" --name Composition_cli --replace)
 add_test(NAME cli.reproduce COMMAND midigenesis reproduce "${MG_CLI_OUT}/Composition_cli/generation_settings.json")
 add_test(NAME cli.catalog COMMAND midigenesis catalog)

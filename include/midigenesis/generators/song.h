@@ -57,6 +57,9 @@ struct ComposeRequest {
     int meterNumerator = 4, meterDenominator = 4;
     std::string form;                        // template id or "label:bars,..."; empty = preset form
     std::vector<FormSection> sections;       // explicit sections (override form) e.g. from an AI plan
+    // MG-1395: exact length of the song in bars. The sections of the form keep their order and, as closely as groups of
+    // 4, 2 or 1 bars allow, their share; each has at least one bar. Outside that range: song.bad_length.
+    std::optional<int> totalBars;
     std::vector<TrackRole> roles;            // empty = all preset roles; roles outside the preset need a strategyOverride
     std::map<TrackRole, std::string> strategyOverride;
     // MG-621 amendment 2026-12-03 (second): engine parameter values per role, set by AI-authored requests (the one-step

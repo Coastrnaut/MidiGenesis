@@ -10,6 +10,8 @@
 #include <optional>
 #include <sstream>
 #include <string>
+#include <tuple>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/ai/ai.h"
@@ -57,7 +59,7 @@ struct Args {
 // error (exit 2) naming the option, never read as "true" or ignored.
 const std::map<std::string, cli::OptionTable>& commandOptions() {
     static const std::map<std::string, cli::OptionTable> t = {
-        {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "strategy", "out", "project", "title"}, {"strict"}}},
+        {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title"}, {"strict"}}},
         {"validate", {{}, {}}},
         {"analyze", {{"weights"}, {"all"}}},
         {"render", {{"out"}, {}}},
@@ -88,7 +90,7 @@ int usage() {
     std::cout << "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
                  "usage:\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--strategy ROLE=ID[,ROLE=ID]] [--strict] --out FILE.mid [--project FILE.mgproj]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] --out FILE.mid [--project FILE.mgproj]\n"
                  "  midigenesis validate FILE.mid\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all]   (--all: every catalogue metric, not only the 39 baseline ones)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -120,6 +122,19 @@ Result<Composition> loadAny(const std::string& path) {
     if (!smf) return smf.error();
     midi::ImportReport rep;
     return midi::smfToComposition(smf.value(), rep);
+}
+
+// "3/4" -> {3, 4}; nullopt when the text is not N/D with whole numbers of 1 to 4 digits.
+std::optional<std::pair<int, int>> parseMeter(const std::string& text) {
+    const auto slash = text.find('/');
+    if (slash == std::string::npos) return std::nullopt;
+    const auto whole = [](const std::string& s) {
+        const bool digits = !s.empty() && s.size() <= 4 && s.find_first_not_of("0123456789") == std::string::npos;
+        return digits ? std::stoi(s) : -1;
+    };
+    const int numerator = whole(text.substr(0, slash)), denominator = whole(text.substr(slash + 1));
+    if (numerator < 0 || denominator < 0) return std::nullopt;
+    return std::pair{numerator, denominator};
 }
 
 Result<gen::ComposeRequest> requestFrom(const Args& a) {
@@ -154,6 +169,9 @@ Result<gen::ComposeRequest> requestFrom(const Args& a) {
         r.key = KeySignature{tonic.value(), colon == std::string::npos ? "major" : k.substr(colon + 1)};
     }
     if (a.has("form")) { r.form = a.get("form"); r.sections.clear(); }
+    // MG-1395: cmdGenerate has already checked the text of both options; the song engine checks their range.
+    if (a.has("bars")) r.totalBars = static_cast<int>(std::clamp(std::floor(*cli::parseNumber(a.get("bars"))), -1.0, 1e6));
+    if (a.has("meter")) std::tie(r.meterNumerator, r.meterDenominator) = *parseMeter(a.get("meter"));
     if (a.has("title")) r.title = a.get("title");
     if (a.has("strategy")) {  // MG-252: select catalog strategies per role
         auto preset = gen::findPreset(r.preset);
@@ -197,10 +215,16 @@ int cmdGenerate(const Args& a) {
         if (std::get<long long>(s) < 0) return fail(2, "--seed needs a whole number >= 0");
     }
     if (a.has("tempo") && !cli::parseNumber(a.get("tempo"))) return fail(2, "--tempo needs a complete finite number, got '" + a.get("tempo") + "'");
+    if (a.has("bars")) {
+        auto b = cli::wholeOption("bars", a.get("bars"), strict, nullptr);
+        if (auto* f = std::get_if<cli::ParseFailure>(&b)) return fail(f->exitCode, f->message);
+    }
+    if (a.has("meter") && !parseMeter(a.get("meter"))) return fail(2, "--meter needs N/D, for example 3/4, got '" + a.get("meter") + "'");
     auto req = requestFrom(a);
     if (!req) return fail(5, req.error().message);
     gen::ComposeReport report;
     auto c = gen::composeSong(req.value(), &report);
+    if (!c && (c.error().code == "song.bad_length" || c.error().code == "song.bad_meter")) return fail(5, "[" + c.error().code + "] " + c.error().message);
     if (!c) return fail(6, c.error().message);
     for (const auto& f : report.fallbacks) std::cout << "fallback: " << gen::describeFallback(f.detail, f.track, f.section) << "\n";  // MG-636
     midi::SmfExportReport midiReport;  // MG-830: the same export report as every MIDI export path (stderr)
