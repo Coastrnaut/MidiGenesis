@@ -1,0 +1,16 @@
+{
+  "batch": "R8-MG1115",
+  "mg": "MG-1115",
+  "note": "new Round 8 check reproduce-rules-readers (F43-D1), no old tool replaced",
+  "checks": [
+    {
+      "check": "reproduce-rules-readers",
+      "tests": [
+        "governance.r8_reproduce_rules_readers",
+        "governance.r8_reproduce_rules_readers_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    }
+  ]
+}
