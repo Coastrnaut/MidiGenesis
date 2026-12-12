@@ -127,7 +127,8 @@ differing pins-digest line, or a missing property-check test fails with that dif
   `windows-msvc-ninja` (C38 behaviour, kept under test).
 - **FR-004**: When all requested steps have passed and the executing checkout has `tests/fixtures/pins-manifest.json`,
   the gate MUST write `pins-digest.txt` in the run folder: one line `<sha256>  <path>` per file listed in the pins
-  manifest, as found on disk after the run, sorted by path, with `MISSING` in place of the hash for an absent file.
+  manifest, as found on disk after the run (hashed with CRLF line ends read as LF, since a worktree file's line ends
+  depend on when git wrote it, not on the build), sorted by path, with `MISSING` in place of the hash for an absent file.
 - **FR-005**: A family-parity comparison MUST take a VS run folder and a Ninja run folder and refuse unless both
   manifests have the same `source_revision`, `worktree_dirty` false, every step exit code 0, the VS side's family
   `windows-msvc` (recorded or default) and the Ninja side's recorded family `windows-msvc-ninja`.

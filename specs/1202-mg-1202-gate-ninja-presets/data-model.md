@@ -7,6 +7,7 @@
 
 ## pins-digest.txt — new, in the run folder
 - Written once all requested steps passed, when the executing checkout has tests/fixtures/pins-manifest.json.
+- sha256 of the file text with CRLF line ends read as LF.
 - Lines `<sha256 lowercase>  <repo-relative path>` (two spaces), sorted by path, one per `files[].path` of the pins
   manifest; `MISSING` instead of the hash for an absent file. LF line ends, trailing newline.
 

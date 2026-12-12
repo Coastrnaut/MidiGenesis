@@ -1255,7 +1255,7 @@ macro(_gate_do_step _step)
 endmacro()
 
 # MG-1202 (FR-004): pins-digest.txt, the sha256 of every file tests/fixtures/pins-manifest.json lists, as the run left
-# them on disk: lines "<sha256>  <path>" sorted by path, MISSING for an absent file, LF ends. The family-parity script
+# them on disk, with CRLF line ends read as LF: lines "<sha256>  <path>" sorted by path, MISSING for an absent file, LF ends. The family-parity script
 # (cmake/gate_family_parity.cmake) compares it between a VS gate and a Ninja gate of one revision. The paths are read
 # from the manifest's "path" lines (one parse of the 1 MB file would be repeated per entry with string(JSON)); their
 # count must equal the length of "files", else the digest is not written and the gate says why.
@@ -1286,7 +1286,11 @@ function(_gate_pins_digest repo out_file)
     set(body "")
     foreach(p IN LISTS paths)
         if(EXISTS "${repo}/${p}" AND NOT IS_DIRECTORY "${repo}/${p}")
-            file(SHA256 "${repo}/${p}" h)
+            # Line ends normalised (CRLF read as LF): a worktree file's line ends depend on when it was checked out
+            # (core.autocrlf), not on the build; the pinned hash literals inside do not.
+            file(READ "${repo}/${p}" c)
+            string(REPLACE "\r\n" "\n" c "${c}")
+            string(SHA256 h "${c}")
         else()
             set(h "MISSING")
         endif()
