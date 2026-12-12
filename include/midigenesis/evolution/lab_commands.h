@@ -20,6 +20,7 @@
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/evolution/comparative_benchmark.h"
+#include "midigenesis/evolution/diversity_search.h"
 #include "midigenesis/mgl/transaction.h"
 
 namespace mg::labcmd {
@@ -86,7 +87,10 @@ Result<Json> criticAblation(const Composition& song, std::uint64_t seed, int bud
 // Errors: lab.usage.mode, lab.usage.rounds, lab.usage.budget, orch.*, critic.*.
 Result<Json> critiqueLoop(const mgl::Project& project, const std::string& mode, std::uint64_t seed, int rounds, int budget);
 // method quality_diversity | novelty | crowding; evaluations 1..100000. Errors: lab.usage.method, diversity.*.
-Result<Json> qd(const Composition& song, const std::string& method, int evaluations, std::uint64_t seed);
+// MG-1245: optional approved references and policy (see evo::CompositionSearchOptions); none = unchanged output.
+Result<Json> qd(const Composition& song, const std::string& method, int evaluations, std::uint64_t seed,
+                const std::vector<analysis::ScreenSource>& references = {},
+                evo::ReferencePolicy policy = evo::ReferencePolicy::Flag);
 
 // ---- retry ----
 // script: the mg.mock_script v1 document (authored replies, optional fault schedule). Limits as ws::RetryLimits.

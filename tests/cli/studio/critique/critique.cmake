@@ -20,3 +20,22 @@ add_test(NAME cli.r6_studio_critique COMMAND mg_core_tests r6_studio_critique_ch
          "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_critique_cli" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_critique_transcript.txt")
 set_tests_properties(cli.r6_studio_critique PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_critique_check: OK cli" TIMEOUT 600
     ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+
+# MG-1196: critique facts and critique s5a. In-process checks (Qt-free): the facts printer against the full-song
+# runner's facts at commit 3190b5597 (tests/fixtures/orchestration/s5a/reference-3190b5597.tsv) on the dev fixture
+# songs, and s5a through a stand-in for the host's loopback call (no socket, 0 USD, a stand-in reply is never a model
+# result) with a scratch consent store; then the released midigenesis_ws host.
+set(_mg1196_tsv "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/orchestration/s5a/reference-3190b5597.tsv")
+mg_test_program(mg_core_tests studio_critique_s5a_check "${_mg731_dir}/critique_s5a_check.cpp")
+target_link_libraries(studio_critique_s5a_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(studio_critique_s5a_check)
+add_test(NAME core.studio_critique_facts COMMAND mg_core_tests studio_critique_s5a_check facts "${MG_FIXTURE_DIR}/mgl/genres" "${_mg1196_tsv}"
+         "${CMAKE_CURRENT_BINARY_DIR}/studio_critique_facts")
+set_tests_properties(core.studio_critique_facts PROPERTIES PASS_REGULAR_EXPRESSION "studio_critique_s5a_check: OK facts" TIMEOUT 300)
+add_test(NAME core.studio_critique_s5a COMMAND mg_core_tests studio_critique_s5a_check s5a "${MG_FIXTURE_DIR}/mgl/genres"
+         "${CMAKE_CURRENT_BINARY_DIR}/studio_critique_s5a")
+set_tests_properties(core.studio_critique_s5a PROPERTIES PASS_REGULAR_EXPRESSION "studio_critique_s5a_check: OK s5a" TIMEOUT 300)
+add_test(NAME cli.studio_critique_facts COMMAND mg_core_tests studio_critique_s5a_check cli "${_mg731_ws}" "${MG_FIXTURE_DIR}/mgl/genres"
+         "${_mg1196_tsv}" "${CMAKE_CURRENT_BINARY_DIR}/studio_critique_facts_cli")
+set_tests_properties(cli.studio_critique_facts PROPERTIES PASS_REGULAR_EXPRESSION "studio_critique_s5a_check: OK cli" TIMEOUT 600
+    ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")

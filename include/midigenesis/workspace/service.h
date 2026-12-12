@@ -35,7 +35,18 @@ inline constexpr std::size_t kMaxMergeParents = 7;  // plus the first parent = 8
 enum class ActorKind { User, Agent, System };
 // RP-179 C07-R3: author recorded for a version in which a person acting through a non-interactive command line cleared
 // a lock with the explicit override flag (--allow-lock-override). Read back as a person (RevisionMetadata::authorType User).
-inline constexpr const char* kLockOverrideAuthor = "user:lock-override";
+// MG-1226 (owner PG-02 "Record the real actor"): the override author names who really drove the command line.
+inline constexpr const char* kLockOverrideAuthor = "user:lock-override";               // a person at a terminal
+inline constexpr const char* kLockOverrideScriptAuthor = "script:lock-override";       // no terminal, no agent marker
+inline constexpr const char* kLockOverrideAgentSessionAuthor = "agent-session:lock-override";  // an agent's shell
+
+// MG-1226: who drives a command-line caller (cli_driver.h classifies it; never read from a request payload).
+enum class CliDriver { Person, Script, AgentSession };
+std::string_view cliDriverName(CliDriver d);  // person | script | agent_session
+// The override author written for a version that cleared a lock with --allow-lock-override.
+const char* lockOverrideAuthor(CliDriver d);
+// True for each of the three override authors (old records hold kLockOverrideAuthor).
+bool isLockOverrideAuthor(std::string_view author);
 
 struct Actor {
     ActorKind kind = ActorKind::User;
@@ -43,14 +54,18 @@ struct Actor {
     // RP-179 C07-R3: a person acting through a non-interactive command line (midigenesis_ws, the studio command family).
     // Such a caller may not clear a lock (track, chord, note, section or region) unless lockOverride is set (the command
     // was given --allow-lock-override); without it the change is refused with ws.service.lock_override_required and
-    // nothing is stored. A version that clears a lock with the override is recorded with the author kLockOverrideAuthor.
+    // nothing is stored. A version that clears a lock with the override is recorded with lockOverrideAuthor(driver).
     bool nonInteractive = false;
     bool lockOverride = false;
+    // MG-1226: the real driver of a command-line caller; the library default is Script (never the person).
+    CliDriver driver = CliDriver::Script;
     std::string label() const;  // "user" | "agent:<role>" | "system"
     static Actor user() { return {ActorKind::User, {}}; }
     static Actor agent(std::string role) { return {ActorKind::Agent, std::move(role)}; }
     static Actor system() { return {ActorKind::System, {}}; }
-    static Actor cli(bool allowLockOverride = false) { return {ActorKind::User, {}, true, allowLockOverride}; }
+    static Actor cli(bool allowLockOverride = false, CliDriver driver = CliDriver::Script) {
+        return {ActorKind::User, {}, true, allowLockOverride, driver};
+    }
 };
 
 enum class ChangeKind { ManualEdit, LockChange, MglCompile, Undo, Redo, Restore, AgentPatch, Merge, Approval, Constraints };
@@ -69,6 +84,16 @@ struct ProviderRef {
     bool operator==(const ProviderRef&) const = default;
 };
 Status validateProviderRef(const ProviderRef& p);
+
+// MG-1236: the model label and provider audit id (MG-490 row seq) of the exchange that wrote a compiled MGL plan.
+// Recorded only with kind mgl_compile; the model label follows the ProviderRef model rules; auditId >= 1. Labels and
+// ids only: never prompts, answers, request ids or credentials. Errors: ws.service.plan_origin.
+struct PlanOrigin {
+    std::string model;
+    std::int64_t auditId = 0;
+    bool operator==(const PlanOrigin&) const = default;
+};
+Status validatePlanOrigin(const PlanOrigin& o);
 
 // MG-338: a decision recorded in the same transaction as the version it produced. Only `approve` may name a proposal
 // (which must be pending and becomes approved); `reject` is not a commit decision (it creates no version).
@@ -100,6 +125,8 @@ struct ChangeRequest {
     // malformed and ws.service.out_of_scope when a note outside it changes. Absent: whole song (unchanged behaviour).
     // Never stored; `scope` stays the recorded text.
     std::optional<DeclaredScope> declaredScope;
+    // MG-1236: kind mgl_compile only: which model's plan was compiled (ws.service.plan_origin otherwise).
+    std::optional<PlanOrigin> planOrigin;
 };
 
 struct StagedChange {
@@ -149,6 +176,7 @@ struct RevisionMetadata {
     std::optional<RevisionId> target;  // restore, undo, redo
     std::string scope, rationale;
     std::optional<ProviderRef> provider;
+    std::optional<PlanOrigin> planOrigin;  // MG-1236: compiled versions whose plan a provider wrote
     UtcTime createdAt;
     bool recorded = false;  // false: derived from the version record (initial version, or saved before MG-378)
 };

@@ -22,6 +22,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/analysis/originality_screen.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/random.h"
 #include "midigenesis/core/result.h"
@@ -150,6 +151,9 @@ struct DiversityReport {
     // Optional composition-level figures (MG-270 public API); known flags false otherwise.
     bool fingerprintKnown = false;
     double fingerprintDuplicateRate = 0.0, fingerprintMeanNearest = 0.0;
+    // MG-1245: the screen of the final set against approved references; written as reference_screen only when the
+    // search was given references (without references the report is unchanged).
+    Json referenceScreen;
     Json toJson() const;
 };
 
@@ -312,12 +316,22 @@ using DescriptorFn = std::function<Descriptor(const Composition&)>;
 // Error diversity.unknown_metric for ids outside the baseline catalog; diversity.bad_config when empty.
 Result<DescriptorFn> baselineMetricDescriptor(const std::vector<std::string>& metricIds);
 
+// MG-1245: what the search does with a final-set candidate the reference screen flags.
+enum class ReferencePolicy { Flag, Exclude };
+const char* referencePolicyName(ReferencePolicy p);  // flag | exclude
+
 struct CompositionSearchOptions {
     std::vector<std::string> mutationOps;  // empty = every MG-277 catalog operator
     MutationTarget target;                 // region / track the variations act on (locks always honoured)
     std::vector<std::string> descriptorMetrics = {"melody.range_usage", "rhythm.diversity"};
+    // MG-1245: approved references (MG-669 screen sources, 0..64, provenance original or approved:...). Empty = no
+    // screen and an unchanged result. Otherwise every final-set candidate is screened (default threshold and the
+    // MG-1243 run rule); a hit is flagged, or removed from the final set under ReferencePolicy::Exclude.
+    std::vector<analysis::ScreenSource> references;
+    ReferencePolicy referencePolicy = ReferencePolicy::Flag;
 };
-// Errors: diversity.bad_config, diversity.bad_grid, diversity.unknown_metric, mutation.unknown_op.
+// Errors: diversity.bad_config, diversity.bad_grid, diversity.unknown_metric, mutation.unknown_op; with references,
+// the screen's screen.* codes before any evaluation.
 // The report adds MG-270 fingerprint duplicate rate and mean nearest distance of the final set.
 Result<DiversityResult<Composition>> diversitySearchCompositions(const Composition& seed, const DiversityConfig& cfg, const ScoreFn& fitness,
                                                                  const CompositionSearchOptions& opt = {}, const std::atomic<bool>* cancel = nullptr);

@@ -545,6 +545,33 @@ void history() {
     auto badLimit = studio({"history", "list"}, "hist", {"--limit", "0"});
     EXPECT(badLimit.code == 2, "limit 0" + why(badLimit));
     EXPECT(stateOf("hist") == before, "history commands write nothing");
+
+    // MG-1236 (FR-006): history list names the plan model and audit row of a compiled version, and omits them otherwise.
+    project("hist-plan", Fixture::Clean);
+    {
+        auto svc = WorkspaceService::open(*g_stores["hist-plan"]);
+        bool stored = false;
+        if (auto snap = svc.ok() ? svc->snapshot("main") : mg::Result<Snapshot>(mg::Error{"x", "no project"}); snap.ok()) {
+            ChangeRequest r;
+            r.branch = "main";
+            r.baseToken = snap->token.str();
+            r.proposed = envelopeFromScore(song(3, 0, 0, false)).value();
+            r.kind = ChangeKind::MglCompile;
+            r.reason = "compiled plan";
+            r.planOrigin = PlanOrigin{"claude-mock-opus", 7};
+            stored = svc->commit(r, Actor::user()).ok();
+        }
+        EXPECT(stored, "plan-origin compile stored");
+    }
+    auto planned = studio({"history", "list"}, "hist-plan", {"--limit", "2"});
+    bool shown = planned.code == 0 && planned.env["result"]["revisions"].size() == 2;
+    if (shown) {
+        const Json top = planned.env["result"]["revisions"].asArray()[0];
+        const Json prior = planned.env["result"]["revisions"].asArray()[1];
+        shown = top["plan_model"].asString() == "claude-mock-opus" && top["plan_audit_id"].asInt() == 7 && !prior.contains("plan_model") &&
+                !prior.contains("plan_audit_id");
+    }
+    EXPECT(shown, "history list shows the plan origin only on the compiled version" + why(planned));
 }
 
 // ---------------- exit-code mappings and catalog ----------------

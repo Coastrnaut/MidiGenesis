@@ -106,10 +106,23 @@ struct ConflictDiagnostic {
     UnknownPolicy policy = UnknownPolicy::Incomparable;
 };
 
+// MG-1231: what the diversity archive did with one ranked candidate. kept: archived; merged: rejected because its RMS
+// objective distance to the archived candidate `mergedInto` is below archiveMinDistance (the first such one, `distance`);
+// archive_full: not looked at because the archive was full; all_unknown: every objective unknown. Explained (with musical
+// similarity and per-class rates) by explainArchiveMerges in diversity.h.
+struct ArchiveDecision {
+    std::size_t index = 0;  // input index
+    std::string id;
+    std::string decision;   // kept | merged | archive_full | all_unknown
+    std::optional<std::size_t> mergedInto;  // input index, merged only
+    double distance = 0.0;
+};
+
 struct RankingResult {
     std::vector<RankedCandidate> ranked;           // rank order
     std::vector<std::vector<std::size_t>> fronts;  // input indices per front, ascending
     std::vector<std::size_t> archive;              // input indices, rank order
+    std::vector<ArchiveDecision> archiveDecisions; // MG-1231: one per ranked candidate, rank order (not in rankingJson)
     UnknownPolicy policy = UnknownPolicy::Incomparable;
     std::string note;
     ConflictDiagnostic diagnostic;                 // MG-647
@@ -141,7 +154,10 @@ std::string rankingJson(const RankingResult& r, const RankingOptions& o);
 inline constexpr const char* kSelectionSchemaVersion = "mg.selection.v1";
 // pareto: the rankCandidates order (default, unchanged); composite: weighted mean of resolved values, descending;
 // chebyshev: weighted worst shortfall from the ideal point 1, ascending; sweep: Chebyshev over a simplex weight grid,
-// most wins first, then mean rank.
+// most wins first, then mean rank. MG-1230: in the Chebyshev order of the chebyshev ranker and of every sweep vector, a
+// candidate never follows one it weakly dominates among exactly equal scores (objectiveDominates on the policy-resolved
+// values); ties without a dominance pair keep "more resolved objectives first, then id". So neither ranker places a
+// candidate above one that weakly dominates it. Scores and the mg.selection.v1 keys are unchanged.
 enum class RankerKind { Pareto, Composite, Chebyshev, Sweep };
 std::string rankerName(RankerKind k);
 Result<RankerKind> rankerFromName(const std::string& name);  // else ranking.bad_options

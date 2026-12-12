@@ -450,6 +450,29 @@
         }
       ]
     },
+    "critique facts": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_critique_s5a.cpp",
+          "calls": [
+            "orch::s5aFactsOfPlan(",
+            "orch::criticFactsText("
+          ]
+        }
+      ]
+    },
+    "critique s5a": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_critique_s5a.cpp",
+          "calls": [
+            "orch::s5aUserText("
+          ]
+        }
+      ]
+    },
     "critique list": {
       "kind": "cli_only",
       "cli": [

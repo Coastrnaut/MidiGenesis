@@ -164,6 +164,7 @@ workspace	ai	10
 workspace	analysis	1	
 workspace	composer	1	cycle
 workspace	core	83	
+workspace	export	1	MG-1225 the AI provenance mark (export::AiProvenanceMark) is derived from the revision history
 workspace	generators	1	
 workspace	mgl	7	
 workspace	midi	2	

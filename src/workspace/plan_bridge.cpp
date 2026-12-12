@@ -9,6 +9,7 @@
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/workbench.h"
+#include "midigenesis/workspace/provider_audit.h"
 
 namespace mg::ws {
 
@@ -73,6 +74,21 @@ Result<RevisionEnvelope> compiledEnvelope(const RevisionEnvelope& base, const mg
 Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& req) {
     using R = Result<CommitResult>;
     if (req.source.size() > kMaxDraftTextBytes) return R::fail("ws.plan.too_large", "the plan text exceeds 1 MiB");
+    // MG-1236: the named audit row must exist, be completed and name a model; resolved before anything is written.
+    std::optional<PlanOrigin> origin;
+    if (req.planAuditId) {
+        const std::string id = std::to_string(*req.planAuditId);
+        ProviderAuditLog audit(bridge.service().store());
+        auto row = audit.entry(*req.planAuditId);
+        if (!row.ok()) return row.error();
+        if (!row.value()) return R::fail("ws.plan.audit", "no provider audit row " + id + "; nothing was compiled");
+        if (row.value()->outcome != AuditOutcome::Completed)
+            return R::fail("ws.plan.audit", "provider audit row " + id + " is " + std::string(auditOutcomeName(row.value()->outcome)) +
+                                                ", not completed; nothing was compiled");
+        if (row.value()->model.empty()) return R::fail("ws.plan.audit", "provider audit row " + id + " names no model; nothing was compiled");
+        origin = PlanOrigin{row.value()->model, *req.planAuditId};
+        if (auto st = validatePlanOrigin(*origin); !st.ok()) return R::fail("ws.plan.audit", st.error().message);
+    }
     const Composition& current = bridge.score();
     auto loaded = orch::wb::loadPlan(req.source, req.seed, &current);  // existing compiler; locks kept or refused
     if (!loaded.ok()) {
@@ -96,13 +112,13 @@ Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& r
     // stays and the error says that the plan's locks were not stored.
     const RevisionEnvelope base = bridge.head().envelope;
     if (lockKeyText(base.locks) == lockKeyText(env.value().locks))
-        return bridge.commitEnvelope(std::move(env).take(), ChangeKind::MglCompile, req.baseToken, req.label);
+        return bridge.commitCompiled(std::move(env).take(), req.baseToken, req.label, origin);
     Composition music = withLocksOf(env.value().score, base.score);
     if (lockKeyText(orch::lockSummaryOf(music)) != lockKeyText(base.locks))  // a lock the song had is gone: the service decides
-        return bridge.commitEnvelope(std::move(env).take(), ChangeKind::MglCompile, req.baseToken, req.label);
+        return bridge.commitCompiled(std::move(env).take(), req.baseToken, req.label, origin);
     auto first = compiledEnvelope(base, st.project->plan, std::move(music));
     if (!first.ok()) return first.error();
-    auto compiled = bridge.commitEnvelope(std::move(first).take(), ChangeKind::MglCompile, req.baseToken, req.label);
+    auto compiled = bridge.commitCompiled(std::move(first).take(), req.baseToken, req.label, origin);
     if (!compiled.ok()) return compiled;
     auto locked = bridge.commitEnvelope(std::move(env).take(), ChangeKind::LockChange, compiled.value().token.str(),
                                         req.label + " (locks declared by the plan)");
