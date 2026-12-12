@@ -223,6 +223,7 @@ void addBuiltinCommands(Registry& r) {
     addCritiqueCheckCommand(r);  // MG-747
     addCritiqueCounterfactualCommand(r);  // MG-748
     addCritiqueConsistencyCommand(r);  // MG-749
+    addCritiqueS5aCommands(r);  // MG-1196
     addAdherenceCommand(r);  // MG-668
     addToolSafetyCommands(r);  // MG-692
     addAlbumExportCommands(r);  // MG-691

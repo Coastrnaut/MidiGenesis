@@ -6097,10 +6097,10 @@ int cmdAiSong(const Args& a) {
 namespace prod {
 
 constexpr std::size_t kSpecBound = 6000;      // S0 spec text inside the S1 prompt
-constexpr std::size_t kPlanBound = 48000;     // canonical plan text (S1, S2, revised)
+constexpr std::size_t kPlanBound = orch::kS5aPlanBound;  // canonical plan text (S1, S2, revised); MG-1196 shared
 constexpr std::size_t kCritiqueBound = 4000;  // S5a critique text inside the S5b prompt
-constexpr std::size_t kFactBound = 300;       // one guard fact
-constexpr std::size_t kMaxFacts = 12;
+constexpr std::size_t kFactBound = orch::kS5aFactBound;  // one guard fact (MG-1196 shared)
+constexpr std::size_t kMaxFacts = orch::kS5aMaxFacts;
 constexpr std::size_t kJudgeFactsBound = 4000;  // one candidate's facts in the judge prompt (< orch::kMaxJudgeFactsBytes)
 constexpr std::size_t kJudgeBriefBound = 280;
 constexpr double kStopShare = 0.8;            // owner stop rule: stop when 80% of the run allowance is reserved
@@ -6131,11 +6131,7 @@ constexpr const char* kS2System =
     "tones of the harmony they play over, move mostly by step, and make the chorus peak higher than the verse. Keep every "
     "other statement exactly as it is. Reply with the complete plan only, as plain text starting with the line `MGL 1`, no "
     "prose, no code fences. Never imitate an artist or an existing song.";
-constexpr const char* kS5aSystem =
-    "You are the first-pass critic of one original song in MidiGenesis. You get its MGL plan and measured facts (guards, not "
-    "quality judgements); facts marked ! are outside their band. Name at most 3 problems, each citing fact ids, with a "
-    "concrete change to the plan. Never claim to have listened. Reply with one JSON object only: "
-    "{\"findings\":[{\"facts\":[\"F1\"],\"problem\":string,\"change\":string}]}";
+constexpr const char* kS5aSystem = orch::kS5aSystem;  // MG-1196: one source with studio critique s5a
 
 enum class Kind { Claude, Qwen };
 
@@ -6173,10 +6169,7 @@ std::vector<orch::CampaignStage> stageTable(bool album, int qwenTokens) {
     return s;
 }
 
-std::string bounded(std::string s, std::size_t n) {
-    if (s.size() > n) s.resize(n);
-    return s;
-}
+std::string bounded(std::string s, std::size_t n) { return orch::boundedText(std::move(s), n); }
 [[maybe_unused]] std::string jsonDump(const Json& j) { return j.dump(); }
 Json parseOr(std::string_view text) {
     auto p = Json::parse(std::string(text));
@@ -6225,68 +6218,9 @@ std::vector<orch::PlanReason> planReasons(const std::vector<std::string>& in) {
 }
 
 // ---------------- guards (alarms, not quality judgements) ----------------
-std::optional<double> metricValue(const std::vector<analysis::MetricResult>& ms, const std::string& id) {
-    for (const auto& m : ms)
-        if (m.id == id) return m.unknown || !std::isfinite(m.value) ? std::nullopt : std::optional<double>(m.value);
-    return std::nullopt;
-}
-struct GuardSet {
-    Json values = Json::object();
-    std::vector<std::pair<std::string, bool>> facts;  // text, outside its band
-    int flags = 0;
-    double score = 0;
-};
-GuardSet measure(const Composition& c, double targetSeconds) {
-    GuardSet g;
-    const auto gate = analysis::hardGate(c, analysis::GateConfig{});
-    std::int64_t gateErrors = 0;
-    for (const auto& d : gate.diagnostics) gateErrors += d.severity == mg::Severity::Error ? 1 : 0;
-    const auto ms = analysis::computeMetrics(c);
-    const double seconds = c.timeMap.tickToSeconds(c.endTick());
-    g.values["hard_gate_passed"] = gate.passed;
-    g.values["hard_gate_reasons"] = gateErrors;
-    g.values["bars"] = c.totalBars();
-    g.values["seconds"] = seconds;
-    g.values["target_seconds"] = targetSeconds;
-    auto fact = [&](const std::string& text, bool out) {
-        g.facts.emplace_back(bounded(text, kFactBound), out);
-        g.flags += out ? 1 : 0;
-    };
-    fact("hard gate " + std::string(gate.passed ? "passed" : "failed") + " (" + std::to_string(gateErrors) + " reasons); band: pass", !gate.passed);
-    const double dev = targetSeconds > 0 ? std::abs(seconds - targetSeconds) / targetSeconds : 0.0;
-    fact("length " + std::to_string(c.totalBars()) + " bars = " + std::to_string(static_cast<int>(seconds)) + " s against " +
-             std::to_string(static_cast<int>(targetSeconds)) + " s; band: within 10%",
-         dev > 0.10);
-    struct Band {
-        const char* id;
-        const char* name;
-        double lo, hi;
-    };
-    const Band bands[] = {{"arrangement.register_collisions", "register collisions", 0.0, 0.20},
-                          {"melody.stepwise_ratio", "melody stepwise ratio", 0.60, 0.75},
-                          {"melody.interval_entropy", "melody interval entropy", 0.50, 1.0},
-                          {"harmony.chord_tone_ratio", "chord-tone ratio", 0.90, 1.0},
-                          {"longform.theme_recurrence", "theme recurrence", 0.30, 1.0},
-                          {"melody.range_usage", "melody range usage", 0.0, 1.0}};
-    double collisions = 0;
-    for (const auto& b : bands) {
-        const auto v = metricValue(ms, b.id);
-        if (!v) {
-            g.values[b.id] = Json();
-            fact(std::string(b.name) + " unknown (not enough material)", false);
-            continue;
-        }
-        g.values[b.id] = *v;
-        if (std::string(b.id) == "arrangement.register_collisions") collisions = *v;
-        char buf[64];
-        std::snprintf(buf, sizeof buf, "%.3f (band %.2f..%.2f)", *v, b.lo, b.hi);
-        fact(std::string(b.name) + " " + buf, *v < b.lo || *v > b.hi);
-    }
-    g.score = (gate.passed ? 100.0 : 0.0) - 10.0 * g.flags - collisions;
-    g.values["flags"] = g.flags;
-    g.values["score"] = g.score;
-    return g;
-}
+// MG-1196: the guard measurement lives in the prompt kit (one source with studio critique facts).
+using GuardSet = orch::GuardMeasure;
+GuardSet measure(const Composition& c, double targetSeconds) { return orch::measureGuards(c, targetSeconds); }
 
 // ---------------- critic diff application (whole statements of the canonical plan) ----------------
 std::vector<std::string> statements(const std::string& text) {
@@ -6382,19 +6316,8 @@ private:
     State& s_;
 };
 
-std::vector<orch::CriticFact> factsFromS4(const Json& s4) {
-    std::vector<orch::CriticFact> f;
-    for (const auto& x : s4["facts"].asArray()) {
-        if (f.size() >= kMaxFacts) break;
-        f.push_back(orch::CriticFact{"F" + std::to_string(f.size() + 1), bounded(x["text"].asString(), kFactBound), x["flagged"].asBool()});
-    }
-    return f;
-}
-std::string factsText(const std::vector<orch::CriticFact>& facts) {
-    std::string t;
-    for (const auto& f : facts) t += f.id + (f.flagged ? " ! " : "   ") + f.text + "\n";
-    return t;
-}
+std::vector<orch::CriticFact> factsFromS4(const Json& s4) { return orch::criticFactsFromJson(s4); }  // MG-1196 shared
+std::string factsText(const std::vector<orch::CriticFact>& facts) { return orch::criticFactsText(facts); }
 // The plan of a candidate id ("claude/s1", "qwen/s2", "revised/s1"): its plan text from the stage outputs.
 std::string planOf(const std::map<std::string, std::string>& outputs, const std::string& plan) {
     auto get = [&](const char* k) {
@@ -6476,7 +6399,7 @@ ai::StructuredRequest buildRequest(State& s, const orch::CampaignStepContext& c)
         r = simple(model, kS2System, "Approved plan:\n" + bounded(out("S1"), kPlanBound) + "\nReply with the complete plan only.", c.stage.maxOutputTokens);
     } else if (k == "S5a") {
         const auto facts = factsFromS4(parseOr(out("S4")));
-        r = simple(model, kS5aSystem, "Plan:\n" + basePlanForCritique(c.outputs) + "\nFacts:\n" + factsText(facts), c.stage.maxOutputTokens);
+        r = simple(model, kS5aSystem, orch::s5aUserText(basePlanForCritique(c.outputs), facts), c.stage.maxOutputTokens);
     } else if (k == "S5b") {
         const auto facts = factsFromS4(parseOr(out("S4")));
         r = orch::criticDiffRequest(basePlanForCritique(c.outputs), "s4", facts, {}, model, c.stage.maxOutputTokens);
@@ -6667,27 +6590,8 @@ orch::StageCheck checkReply(State& s, const orch::CampaignStepContext& c, std::s
 }
 
 // ---------------- offline stages ----------------
-struct Compiled {
-    std::optional<Composition> score;
-    std::vector<std::string> errors;
-};
-Compiled compilePlan(const std::string& text, std::uint64_t seed) {
-    Compiled c;
-    auto parsed = mgl::parseText(text);
-    if (!parsed.ok()) {
-        for (const auto& d : parsed.diagnostics)
-            if (d.severity == mgl::Severity::Error && c.errors.size() < 5) c.errors.push_back(bounded(d.code + ": " + d.message, 200));
-        if (c.errors.empty()) c.errors.push_back("mgl.parse");
-        return c;
-    }
-    mgl::CompileOptions o;
-    o.seed = seed;
-    auto r = mgl::compile(*parsed.document, o);
-    for (const auto& d : r.diagnostics)
-        if (d.severity == mgl::Severity::Error && c.errors.size() < 5) c.errors.push_back(bounded(d.code + ": " + d.message, 200));
-    c.score = std::move(r.composition);
-    return c;
-}
+using Compiled = orch::CompiledPlan;  // MG-1196: one source with studio critique facts
+Compiled compilePlan(const std::string& text, std::uint64_t seed) { return orch::compilePlanText(text, seed); }
 struct Candidate {
     std::string id, plan;
     std::uint64_t seed = 1;
@@ -6701,16 +6605,7 @@ std::vector<Candidate> candidates(const std::map<std::string, std::string>& outp
     if (withRevised && !planOf(outputs, "revised").empty()) v.push_back({"revised/s1", "revised", 1});
     return v;
 }
-Json factsJson(const GuardSet& g) {
-    Json fs = Json::array();
-    for (const auto& [t, out] : g.facts) {
-        Json f = Json::object();
-        f["text"] = t;
-        f["flagged"] = out;
-        fs.push(f);
-    }
-    return fs;
-}
+Json factsJson(const GuardSet& g) { return orch::guardFactsJson(g); }
 // Measures every compiled candidate; ranking by guard score (gate, flags, collisions), ties in candidate order.
 Json rank(const std::map<std::string, std::string>& outputs, const std::vector<Candidate>& cands, double target) {
     Json vs = Json::array();

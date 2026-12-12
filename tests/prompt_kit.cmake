@@ -18,3 +18,13 @@ set_tests_properties(core.prompt_kit_plan PROPERTIES PASS_REGULAR_EXPRESSION "pr
 
 # The A/B protocol checks docs.prompt_kit_ab_mg625(_negative): mg_repo_check prompt-kit-ab,
 # tests/repo_check/batches/r6-279.cmake (MG-855).
+
+# MG-1196: the S5a system text and facts of the prompt kit equal the full-song runner's at commit 3190b5597 on the dev
+# fixture songs (research ruling 165 part 2a); the reference helper source and its sha256 table live in
+# tests/fixtures/orchestration/s5a/.
+mg_test_program(mg_core_tests s5a_reference_check core_standalone/s5a_reference_check.cpp)
+target_link_libraries(s5a_reference_check PRIVATE mg_core)
+mg_apply_flags(s5a_reference_check)
+add_test(NAME core.s5a_reference COMMAND mg_core_tests s5a_reference_check check "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/genres"
+         "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/orchestration/s5a/reference-3190b5597.tsv")
+set_tests_properties(core.s5a_reference PROPERTIES PASS_REGULAR_EXPRESSION "s5a_reference_check: OK" TIMEOUT 300)
