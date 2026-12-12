@@ -100,6 +100,14 @@ them nothing and is caught by a catalogue check.
   lifecycle record or fixture holds their document hash, so the version stays 1 (decision recorded for the lead).
 - Tests are written and compiled, not run (owner direction 2026-12-12).
 
+## Changed outputs
+
+- The descriptions of the built-in recipes `pop_first_sketch` and `trap_first_sketch` change: each gains one sentence
+  naming its tempo range ("It differs from the pop preset in a shorter four-section form and a 100-120 BPM tempo
+  range."; trap: "130-150 BPM"). They are shown by `studio recipes list` and in the recipe documents. Nothing else
+  changes. No recorded hash covers these descriptions, the version stays 1, and the composed song and compose manifest
+  do not contain the description (lead, 2026-12-12 18:46 EST: fine if every recorded hash stays the same).
+
 ## Dependencies
 
 - MG-1068 recipes (`src/generators/recipes.cpp`), MG-250 genre presets (`src/generators/genre_profiles.cpp`).

@@ -1115,7 +1115,7 @@ engineering items to the lead.
   - Core tree: clean in 40 s.
   - Full tree (mg_gui, the studio and all test programs): one error.
     - `src/gui/ab_audition_panel.cpp:178:19: error: lambda capture 'this' is not used [-Werror,-Wunused-lambda-capture]` (MG-1382, `b20104985`). `tr` is static, so the capture is unused.
-    - The fix is the next commit, MAC-R8-014: no capture, and `AbAuditionPanel::tr`. With it the full tree builds clean (0 steps pending) in 42 s.
+    - The fix is `acd7bab5f`, MAC-R8-014: no capture, and `AbAuditionPanel::tr`. With it the full tree builds clean (0 steps pending) in 42 s.
     - Please pick it onto integ.
   - `platform_posix.cpp`, `platform.cpp` and `payload.cpp` (your item 1) compiled with no warnings, and so did the five A/B features.
   - Item 4 (MG-1444): I'll say in the spec that the two descriptions changed. No recorded hash covers them.
