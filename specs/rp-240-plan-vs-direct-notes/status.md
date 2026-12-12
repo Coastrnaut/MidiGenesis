@@ -51,5 +51,4 @@ Rules: `docs/lab/paper/rules/RP-240-plan-vs-direct-notes.md` (18 rules, 5570 byt
 4. Rules file: 5570 bytes, 18 rules, each with Why and From. Pass.
 5. Scope: only this folder, the outcomes file and the rules file changed since d1edcbc51. Pass.
 
-Last commit: see `git log -1 -- specs/rp-240-plan-vs-direct-notes/status.md` (status commit follows the rules commit
-64fd068d4).
+Last commit before this status line: f363591da (converge). The commit that adds this line closes T010.

@@ -51,4 +51,4 @@ MVP is US1 (OUT complete). Then design check, rules, status. One commit per 25 r
 
 ## Phase 8: Convergence
 
-- [ ] T010 Write the last commit sha into specs/rp-240-plan-vs-direct-notes/status.md per US4 (partial)
+- [X] T010 Write the last commit sha into specs/rp-240-plan-vs-direct-notes/status.md per US4 (partial)
