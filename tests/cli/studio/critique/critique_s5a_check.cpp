@@ -135,7 +135,7 @@ int modeFacts(const fs::path& dir, const fs::path& tsvFile, const fs::path& scra
     auto n = runStudio({"studio", "critique", "facts", "--song", mg::pathToUtf8(scratch / "broken.mgl")}, host, false);
     EXPECT(n.code == 0 && n.out.empty(), "no facts: exit 0, prints nothing " + describe(n));
     // Holdout paths are refused before reading.
-    auto h = runStudio({"studio", "critique", "facts", "--song", "out/r6-holdout/x.mgl"}, host);
+    auto h = runStudio({"studio", "critique", "facts", "--song", "out/sealed-holdout/x.mgl"}, host);
     EXPECT(h.code == 7 && h.errCode() == "studio.refused.holdout_path", "holdout path refused " + describe(h));
     // No --song: usage.
     auto u = runStudio({"studio", "critique", "facts"}, host);

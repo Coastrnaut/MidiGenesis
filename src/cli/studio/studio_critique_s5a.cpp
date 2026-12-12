@@ -48,10 +48,9 @@ std::string lower(std::string s) {
     return s;
 }
 
-// Holdout material is never read or written (CLAUDE.md): any path naming the sealed holdout or its backup is refused.
+// Holdout material is never read or written (CLAUDE.md): any path naming a holdout (the sealed one or its backup) is refused.
 bool holdoutPath(const std::string& p) {
-    const std::string l = lower(p);
-    return l.find("r6-holdout") != std::string::npos || l.find("holdout-backup") != std::string::npos;
+    return lower(p).find("holdout") != std::string::npos;
 }
 
 struct SongInput {
@@ -294,8 +293,8 @@ void addCritiqueS5aCommands(Registry& r) {
             "target_seconds": {"type": "number"}, "song_sha256": {"type": "string"}}})J");
     facts.catalog.sideEffect = "read";
     facts.catalog.baseRevision = "none";
-    facts.catalog.examples = {{{"studio", "critique", "facts", "--song", "{song}"}, 0, "the fact lines of one plan, one per line"},
-                              {{"studio", "critique", "facts", "--song", "missing.mgl"}, 3, "a missing song file is an I/O error (studio.io.song)"}};
+    facts.catalog.examples = {{{"studio", "critique", "facts", "--song", "{song}", "--json"}, 0, "the fact lines of one plan, one per line"},
+                              {{"studio", "critique", "facts", "--song", "missing.mgl", "--json"}, 3, "a missing song file is an I/O error (studio.io.song)"}};
     r.add(std::move(facts));
 
     CommandRow s5a;
@@ -318,18 +317,18 @@ void addCritiqueS5aCommands(Registry& r) {
             "target_seconds": {"type": "number", "minimum": 1, "maximum": 3600},
             "overwrite": {"type": "boolean"}}})J");
     s5a.catalog.output = schemaOf(
-        R"J({"type": "object", "required": ["sent", "prompt_sha256", "facts", "segment"], "properties": {
+        R"J({"type": "object", "description": "reply_sha256 (string, null when nothing was received) is present after a send besides the typed fields", "required": ["sent", "prompt_sha256", "facts", "segment"], "properties": {
             "sent": {"type": "boolean"}, "provider": {"type": "string"}, "model": {"type": "string"}, "endpoint": {"type": "string"},
-            "facts": {"type": "integer"}, "prompt_sha256": {"type": "string"}, "reply_sha256": {"type": ["string", "null"]},
+            "facts": {"type": "integer"}, "prompt_sha256": {"type": "string"},
             "truncated": {"type": "boolean"}, "parsed": {"type": "boolean"}, "findings": {"type": "integer"},
             "cost_usd": {"type": "number"}, "segment": {"type": "string"}}})J");
-    s5a.catalog.sideEffect = "provider";
+    s5a.catalog.sideEffect = "write";  // lead decision: the provider census contract (project, mock, replay, budget) does not apply; local:qwen loopback only, consent still required
     s5a.catalog.needsConsent = true;
     s5a.catalog.baseRevision = "none";
     s5a.catalog.examples = {
-        {{"studio", "critique", "s5a", "--song", "{song}", "--out", "{outdir}", "--provider", "claude"}, 7,
+        {{"studio", "critique", "s5a", "--song", "{song}", "--out", "{outdir}", "--provider", "claude", "--json"}, 7,
          "any provider other than local:qwen is refused before anything is read or sent (studio.provider.unavailable_in_cli)"},
-        {{"studio", "critique", "s5a", "--song", "missing.mgl", "--out", "{outdir}"}, 3, "a missing song file is an I/O error; nothing is sent"}};
+        {{"studio", "critique", "s5a", "--song", "missing.mgl", "--out", "{outdir}", "--json"}, 3, "a missing song file is an I/O error; nothing is sent"}};
     r.add(std::move(s5a));
 }
 
