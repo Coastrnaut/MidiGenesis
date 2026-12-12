@@ -5,8 +5,8 @@
 // measurement and the line format come from the prompt kit, the runner's own source (core.s5a_reference).
 // `critique s5a --song PLAN.mgl --out DIR` sends the runner's S5a system text, the plan and the facts to local:qwen on a
 // loopback server, once. Order: the song and its facts, consent (a provider grant recorded in the one consent store,
-// MG-896, given under the consent text that names the whole plan; the command line never asks), the loopback check, prompt.json written, one request through the host
-// (Host::localModel), then reply.txt and hashes.json. Only local:qwen is accepted; 0 USD; no retry, no resend, no
+// MG-896, given under the consent text that names the whole plan; the command line never asks), the loopback check,
+// prompt.json written, one request through the host (Host::localModel), then reply.txt and hashes.json. Only local:qwen is accepted; 0 USD; no retry, no resend, no
 // switch to another provider, no remote fallback. A run on a build with MG-1196 is a new segment: hashes.json names the
 // build and such runs are never pooled with runs of record made on the frozen binaries. Qt-free, network-free: the
 // request itself is made by the host.
