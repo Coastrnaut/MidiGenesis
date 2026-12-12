@@ -226,7 +226,7 @@ const Row kRows[] = {
     {"mgl.sem.role_mismatch", 'w', 'a', "", ""},
     {"mgl.sem.unknown_chord", 'e', 'a', "", ""},
     {"mgl.sem.unknown_engine", 'e', 'a', "", ""},
-    {"mgl.sem.unknown_genre", 'e', 'a', "", ""},
+    {"mgl.sem.unknown_genre", 'e', 'a', "unknown genre '{v}'", "mgl.genre.kept_and_checked covers it; the recorded quality census keeps its sample"},
     {"mgl.sem.unknown_param", 'e', 'a', "", ""},
     {"mgl.sem.unknown_pitch_class", 'e', 's', "unknown key tonic {x}",
      "shadowed: the text parser (mgl.parse.bad_key) and the JSON loader (mgl.schema.pitch) refuse an unknown tonic first"},
