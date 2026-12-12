@@ -3,7 +3,7 @@
 This guide covers what happens to your music and your words when you use a model provider, what MidiGenesis keeps,
 what a project archive contains, and how API keys are handled. It describes behaviour that exists and is tested on
 main; each statement is listed with its source and test under "Source facts". The full threat model is
-[docs/lab/engineering/security/threat-model.md](../../../../tests/resources/generated/engineering/security/threat-model.md) (MG-144), and the older reference page is
+[tests/resources/generated/engineering/security/threat-model.md](../../../../tests/resources/generated/engineering/security/threat-model.md) (MG-144), and the older reference page is
 [docs/lab/engineering/security/security.md](../../engineering/security/security.md).
 
 MidiGenesis does not promise how long anyone keeps anything. It tells you what it stores itself, what it deletes when
