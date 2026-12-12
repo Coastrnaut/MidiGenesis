@@ -26,7 +26,7 @@ Ledger updated 2026-12-12T18:26:18+00:00; current feature MG-582.
 | 4 | MG-582..MG-611 | 30 | 30 | pass 30 |
 | 5 | MG-612..MG-643 | 32 | 32 | pass 32 |
 | 6 | MG-644..MG-993 | 350 | 291 | blocked 1, pass 291, pending 58 |
-| 8 | MG-1000..MG-3452 | 2453 | 82 | pass 82, pending 2371 |
+| 8 | MG-1000..MG-3458 | 2459 | 82 | pass 82, pending 2377 |
 
 Round 6 row: Round 7 ran as the Round 6 amendment round7pre1206 and has no ledger round block; its ids are counted in this row.
 
