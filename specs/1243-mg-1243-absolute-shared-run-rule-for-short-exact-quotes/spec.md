@@ -19,6 +19,19 @@ consecutive notes that the song and a reference line share exactly is measured, 
 rule's length is flagged on its own, whatever share of the reference it is. The rule finds shared material only; it is
 not a judgement of overlap risk or merit.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run: each answer is a reversible lead decision (CLAUDE.md "work autonomously").
+
+- Q: Must both the note count and the beat length reach the rule, or either one? → A: Both (FR-003): many short notes
+  in one beat, or two long notes over two bars, are too little to call a quote.
+- Q: Is the rule caller-adjustable in this feature? → A: No; the minimums are fixed and reported in `run_rule`, so a
+  reader can re-judge from `shared_run`; a caller option can follow after E04.
+- Q: Which ticks define a beat when the reference has its own resolution? → A: Both lines are put on a 480-per-quarter
+  grid before comparing, and a beat is one quarter note (480 grid ticks) whatever the meter.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Two exact bars of a long reference are flagged (Priority: P1)
