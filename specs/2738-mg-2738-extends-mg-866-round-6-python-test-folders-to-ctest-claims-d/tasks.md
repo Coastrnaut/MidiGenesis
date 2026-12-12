@@ -19,6 +19,7 @@
 
 - [ ] T004 Build mg_repo_check and run `^governance\.r6_repo_check_(batch_parity|helpers)$` and `^(governance|docs)\.`
   through the test token (SC-001, SC-002)
+  (Note 2026-12-12: run deferred to the final test run; compiled only. The self-test binary built before the fix failed `negative-coverage-no-reason` (the case was not planted); the rebuilt cases are written, not run)
 
 ## Dependencies
 

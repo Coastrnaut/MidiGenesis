@@ -9,6 +9,7 @@
 - [X] T002 [US2] In the same driver, rule `order`: the five name MG-930..934 in order as first MG-93x/94x id; every other `scripts/experiments/eNN/analysis.py` names one above MG-934; none missing (FR-004)
 - [X] T003 [US1] [US2] Planted runs on copied folders under WORK: `long`, `no-cpp`, `no-steps`, `no-analyze`, `import-stats`, `order-swap`, `order-low`; pass only when each is refused with its rule (FR-005)
 - [X] T004 [US1] Register `backlog.r8_493.ac01` in `tests/governance/CMakeLists.txt` (LABELS governance, TIMEOUT 120, PASS_REGULAR_EXPRESSION `input builders: OK \(5 builders, 42 scripts ordered, 7 planted rejected\)`)
+  (Note 2026-12-12: the registered expression accepts any script count, `[0-9]+` instead of 42, so retiring an entry script under MG-1085 does not break it; the rows in tests/test-audit.tsv are owed)
 
 ## Phase 2: User Story 3 (P2)
 
@@ -17,6 +18,7 @@
 ## Phase 3: Polish
 
 - [ ] T006 Configure; run `^backlog\.r8_493\.` and `^(governance|docs)\.` through the test token; confirm no change under `scripts/`, `specs/965-*`, `tests/governance/portability/` (FR-007, SC-003)
+  (Note 2026-12-12: run deferred to the final test run)
 
 ## Dependencies
 
