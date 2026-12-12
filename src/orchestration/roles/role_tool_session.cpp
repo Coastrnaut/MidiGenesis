@@ -19,7 +19,10 @@ RoleToolSession::RoleToolSession(std::string role, SnapshotPtr snapshot, std::sh
 
 std::vector<ai::ClientTool> RoleToolSession::clientTools(const std::optional<Json>& answerSchema) {
     std::vector<ai::ClientTool> out;
-    for (const auto& e : roleToolEntries(role_, ToolBinding::Session)) {
+    for (const auto& listed : roleToolEntries(role_, ToolBinding::Session)) {
+        const auto scoped = entryUnderScope(listed, policy_->contentScope);  // MG-1227
+        if (!scoped) continue;
+        const RoleToolEntry& e = *scoped;
         if (e.source == ToolSource::Song) {
             const SongToolSpec* spec = findSongTool(e.tool);
             if (!spec) continue;

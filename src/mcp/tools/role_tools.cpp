@@ -241,7 +241,7 @@ std::vector<RoleToolIssue> validateRoleToolSets(const ToolRegistry& registry, co
 }
 
 Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& registry, std::string_view role, ws::WorkspaceService& song,
-                                                         RoleToolRun& run) {
+                                                         RoleToolRun& run, orch::ContentScope scope) {
     const orch::RoleToolSet* set = orch::roleToolSet(role);
     if (!set) return Result<std::vector<ai::ClientTool>>::fail("mcp.roletools.role", "unknown role '" + std::string(role) + "'");
     std::vector<RoleToolIssue> issues;
@@ -272,7 +272,10 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
         return out;
     };
     std::vector<ai::ClientTool> tools;
-    for (const auto& e : orch::roleToolEntries(role, orch::ToolBinding::Workspace)) {
+    for (const auto& listed : orch::roleToolEntries(role, orch::ToolBinding::Workspace)) {
+        const auto scoped = orch::entryUnderScope(listed, scope);  // MG-1227
+        if (!scoped) continue;
+        const orch::RoleToolEntry& e = *scoped;
         const std::string name = e.tool;
         if (e.source == orch::ToolSource::Song) {
             if (!snap) continue;  // the head cannot be read as a project: song tools are not offered
@@ -298,10 +301,21 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
             t.identity = {"registry", name, spec->version, std::string(orch::toolClassName(e.cls)), readsSong ? "base" : "stateless"};
         }
         const bool propose = e.cls == orch::ToolClass::Propose;
-        t.handler = [&registry, &song, &run, name, propose](const Json& input) -> ai::ToolOutcome {
+        t.handler = [&registry, &song, &run, name, propose, e](const Json& offeredInput) -> ai::ToolOutcome {
             if (run.mainChanged) return {false, "mcp.roletools.main_changed: the main branch changed during this run; no further tool calls"};
             ToolContext ctx;  // fresh deadline per call; bound to the song workspace only
             ctx.songWorkspace = &song;
+            // MG-1227: only the offered optional parameters reach the registry (a withheld parameter is dropped even if a
+            // loop without schema checks passed it through).
+            Json input = offeredInput;
+            if (offeredInput.isObject())
+                for (const auto& [tool, param] : orch::kNoteEventParams)
+                    if (name == tool && offeredInput.contains(param) &&
+                        std::find(e.optional.begin(), e.optional.end(), std::string(param)) == e.optional.end()) {
+                        JsonObject copy = offeredInput.asObject();  // a deep enough copy: the shared input is never changed
+                        copy.erase(param);
+                        input = Json(std::move(copy));
+                    }
             auto out = registry.call(name, input, ctx);  // validates the full registry schema
             if (!out) return {false, "unknown tool"};
             run.calls.push_back(name);

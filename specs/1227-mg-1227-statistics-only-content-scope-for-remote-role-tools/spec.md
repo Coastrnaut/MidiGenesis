@@ -41,6 +41,10 @@ Resolved autonomously with reversible documented defaults (owner standing rule: 
   for byte what it is today.
 - Q: Does the scope change the musical summary sent with every request? → A: No. The musical summary
   (minimalScoreContext) already holds statistics only (counts and ranges, no note events); the scope governs the tools.
+- Q: Does any other tool return the score's notes? → A: Yes, the workspace binding's `song.read` returns the full
+  canonical score when its optional parameter `include_score` is set. Under statistics only that parameter is not
+  offered (and is dropped if it ever reaches the handler); `song.read` itself stays offered (implementation finding,
+  2026-12-12).
 - Q: Is the chosen scope visible after the run (observability)? → A: Yes, in the run's result (`content_scope` and the
   reduced `tools_offered` count); the refused call appears in the tool-loop events as an unknown tool. No new stored
   record is added (the scope is a per-task setting).
@@ -115,7 +119,8 @@ A musician who does not choose a scope gets literal notes, exactly as today.
 
 - **FR-001**: The system MUST offer a content scope with exactly two values, `literal_notes` (default) and
   `statistics_only`, for tool-using role tasks.
-- **FR-002**: With `statistics_only`, the tool list of every request of the role task MUST NOT contain `song.notes`, in
+- **FR-002**: With `statistics_only`, the tool list of every request of the role task MUST NOT contain `song.notes` (nor `song.read`'s
+  `include_score` parameter), in
   both the session binding and the workspace binding; every other tool of the role's set is offered as before.
 - **FR-003**: With `statistics_only`, a `song.notes` call from the model MUST be refused by the tool loop as a call to a
   tool that was not offered: no handler runs, no note event is returned, the refusal is not resent.
@@ -156,4 +161,6 @@ A musician who does not choose a scope gets literal notes, exactly as today.
 - `song.notes` is the only tool that returns note events; registry tools in role sets are analyze or generation tools
   that do not read the song's notes.
 - The scope is chosen per task; it is not stored in songs or workspaces.
+- The plan text (`song.plan`) and motif summaries (`song.motifs`) can name theme pitches the person wrote in the plan;
+  they are not the score's note events and stay offered under statistics only (a stricter scope is a possible follow-up).
 - The Studio GUI control for the scope is out of scope here (the policy field is the seam a GUI can set later).

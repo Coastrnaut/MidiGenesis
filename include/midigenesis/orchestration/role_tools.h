@@ -16,6 +16,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/json.h"
@@ -57,6 +58,23 @@ struct RoleToolSet {
     std::string role;
     std::vector<RoleToolEntry> tools;  // at most kMaxRoleTools
 };
+
+// MG-1227: the content scope of a tool-using role task. LiteralNotes (default) offers the role's whole set as before;
+// StatisticsOnly leaves out every tool that returns note events (kNoteEventTools) and the optional parameters that make
+// a tool return the score (kNoteEventParams), where the tool list is built (session and workspace binding). A model call
+// to a tool that was not offered is refused by the strict tool loop (tool.unknown). Contract:
+// specs/1227-mg-1227-statistics-only-content-scope-for-remote-role-tools/contracts/content-scope.md.
+enum class ContentScope { LiteralNotes, StatisticsOnly };
+std::string_view contentScopeName(ContentScope s);  // literal_notes | statistics_only
+// Accepts the names above and the CLI spellings literal-notes | statistics-only; nullopt otherwise.
+std::optional<ContentScope> contentScopeFromName(std::string_view name);
+inline constexpr const char* kNoteEventTools[] = {"song.notes"};
+// {tool, optional parameter}: song.read's include_score returns the canonical score with every note.
+inline constexpr std::pair<const char*, const char*> kNoteEventParams[] = {{"song.read", "include_score"}};
+bool isNoteEventTool(std::string_view tool);
+// The entry as offered under `scope`: nullopt when the tool is withheld; otherwise the entry with withheld optional
+// parameters removed (LiteralNotes: the entry unchanged).
+std::optional<RoleToolEntry> entryUnderScope(const RoleToolEntry& e, ContentScope scope);
 
 // The 20 sets in role-profile order.
 const std::vector<RoleToolSet>& roleToolSets();

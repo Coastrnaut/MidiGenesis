@@ -19,5 +19,5 @@
 
 ## R4 Privacy summary wording
 - Decision: one statement id `content_scope`, sent=false, text: "Role tools share statistics only: note events
-  (song.notes) are not offered to the model." Added only for statistics only, after `score_context`.
+  (song.notes) and the full score are not offered to the model." Added only for statistics only, after `score_context`.
 - Rationale: default summary text must stay byte-identical (AC-4 and MG-591 goldens).

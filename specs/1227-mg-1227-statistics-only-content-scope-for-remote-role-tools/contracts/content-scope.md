@@ -3,6 +3,8 @@
 ## Core (mg_core, Qt-free)
 - `enum class ContentScope { LiteralNotes, StatisticsOnly }`; `contentScopeName()` -> `literal_notes|statistics_only`;
   `contentScopeFromName()` accepts those names and the CLI spellings `literal-notes|statistics-only`.
+- `kNoteEventParams` = {(`song.read`, `include_score`)}: removed from the offered optional parameters under
+  StatisticsOnly, and dropped by the workspace handler if present.
 - `kNoteEventTools` = {`song.notes`}; `offeredUnderScope(tool, scope)` is false only for a note-event tool under
   StatisticsOnly.
 - `RoleToolSession::clientTools` skips entries not offered under `policy().contentScope`.
@@ -17,7 +19,7 @@
 
 ## Privacy summary
 - `PrivacySummaryInput::statisticsOnlyRoleTools`; when true and the provider sends, one statement
-  `{id: content_scope, sent: false, text: "Role tools share statistics only: note events (song.notes) are not offered to the model."}`
+  `{id: content_scope, sent: false, text: "Role tools share statistics only: note events (song.notes) and the full score are not offered to the model."}`
   directly after `score_context`. Default: no statement, text unchanged.
 
 ## Tool loop (unchanged)

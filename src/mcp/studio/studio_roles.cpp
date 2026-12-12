@@ -179,9 +179,21 @@ R cmdRoleRun(Invocation& inv) {
         if (maxTurns < kMinMaxTurns || maxTurns > kMaxMaxTurns) return R::fail("studio.usage.max_turns", "--max-turns must be an integer from 2 to 8");
     }
 
+    // MG-1227: content scope (default literal notes, as before); refused before anything is built or sent.
+    orch::ContentScope scope = orch::ContentScope::LiteralNotes;
+    if (inv.params.contains("content_scope")) {
+        const Json& v = inv.params["content_scope"];
+        const std::string name = v.isString() ? v.asString() : std::string();
+        const bool cliSpelling = name == "literal-notes" || name == "statistics-only";
+        auto parsed = cliSpelling ? orch::contentScopeFromName(name) : std::nullopt;
+        if (!parsed)
+            return R::fail("studio.usage.content_scope", "--content-scope must be literal-notes or statistics-only; nothing was sent or staged");
+        scope = *parsed;
+    }
+
     const auto registry = mcp::inAppRegistry();
     mcp::RoleToolRun run;
-    auto tools = mcp::buildRoleClientTools(registry, profile.id, inv.service, run);
+    auto tools = mcp::buildRoleClientTools(registry, profile.id, inv.service, run, scope);
     if (!tools.ok()) return R::fail("studio.validation.role_tools", "the role's tool set does not validate: " + tools.error().message);
     if (tools.value().empty())
         return R::fail("studio.usage.role", "role '" + profile.id + "' never consults a provider and offers no tools; nothing was sent");
@@ -198,6 +210,7 @@ R cmdRoleRun(Invocation& inv) {
     out["cost_usd"] = Json(0);
     out["max_turns"] = Json(static_cast<std::int64_t>(maxTurns));
     out["tools_offered"] = Json(static_cast<std::uint64_t>(tools.value().size()));
+    out["content_scope"] = std::string(orch::contentScopeName(scope));  // MG-1227
     if (inv.dryRun) {
         out["outcome"] = "would_run";
         out["provider_calls"] = Json(0);
@@ -363,7 +376,8 @@ void addRoleCommands(Registry& r) {
                    "provider": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "mock:<mock script> or replay:<session audit>; required (offline is the default)"},
                    "events": {"type": "boolean", "description": "print each tool-loop event as one JSON line on standard error"},
                    "max_turns": {"type": "integer", "minimum": 2, "maximum": 8, "description": "provider calls in the tool loop (default 4)"},
-                   "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session to charge every provider call to (it must exist, else exit 9)"})J",
+                   "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session to charge every provider call to (it must exist, else exit 9)"},
+                   "content_scope": {"type": "string", "enum": ["literal-notes", "statistics-only"], "description": "what the role's tools may share: literal-notes (default) or statistics-only (song.notes and song.read's include_score are not offered)"})J",
                "\"args\", \"task\""),
         R"J({"type": "object", "required": ["role", "task", "provider_class", "is_mock", "provider_calls", "tool_calls", "proposals", "main_head", "outcome"],
             "properties": {"role": {"type": "string"}, "task": {"type": "string"}, "provider_class": {"type": "string"}, "provider": {"type": "string"},
@@ -371,7 +385,8 @@ void addRoleCommands(Registry& r) {
             "tools_offered": {"type": "integer"}, "provider_calls": {"type": "integer"}, "tool_calls": {"type": "integer"}, "iterations": {"type": "integer"},
             "proposals": {"type": "array", "items": {"type": "object"}}, "main_head": {"type": "string"}, "main_unchanged": {"type": "boolean"},
             "outcome": {"type": "string", "enum": ["staged", "no_proposal", "would_run", "failed"]}, "failure": {"type": "string"},
-            "session": {"type": "string"}, "provider_attempts": {"type": "array", "items": {"type": "string"}}}})J",
+            "session": {"type": "string"}, "provider_attempts": {"type": "array", "items": {"type": "string"}},
+            "content_scope": {"type": "string", "enum": ["literal_notes", "statistics_only"]}}})J",
         "propose", {"staged", "no_proposal", "would_run"},
         {{{"studio", "role", "run", "bass_specialist", "--task", "tighten the bass", "--input", "{song}", "--json"}, 7,
           "without --provider the run is refused (offline default, studio.role.provider_required); nothing is sent or staged"}});

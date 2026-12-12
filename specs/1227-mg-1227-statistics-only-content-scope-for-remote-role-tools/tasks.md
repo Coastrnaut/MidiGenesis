@@ -18,7 +18,7 @@
 - [ ] T003 [US1] Add `ContentScope contentScope = ContentScope::LiteralNotes` to RoleToolPolicy in include/midigenesis/orchestration/role_tool_session.h and skip entries not `offeredUnderScope` in RoleToolSession::clientTools (src/orchestration/roles/role_tool_session.cpp)
 - [ ] T004 [US1] Add trailing `orch::ContentScope scope = orch::ContentScope::LiteralNotes` to mcp::buildRoleClientTools (include/midigenesis/mcp/role_tools.h, src/mcp/tools/role_tools.cpp) and skip the same entries
 - [ ] T005 [US1] Add `content_scope` param (enum `literal-notes|statistics-only`, default `literal-notes`; other values `studio.usage.content_scope`, exit 2, nothing sent) and result field `content_scope` to `studio role run` in src/mcp/studio/studio_roles.cpp
-- [ ] T006 [US1] Check program tests/ai/scope/content_scope_check.cpp: recording mock provider over both bindings (AC-1), scripted `song.notes` call (AC-2: `tool.unknown`, 0 handlers, no note event in any tool result), CLI `--content-scope` via mg::studio in-process run (result `content_scope`, `tools_offered` reduced, bad value exit 2)
+- [ ] T006 [US1] Check program tests/ai/scope/content_scope_check.cpp: recording mock provider over both bindings (AC-1), scripted `song.notes` call (AC-2: `tool.unknown`, 0 handlers, no note event in any tool result), `song.read` without `include_score`; CLI `--content-scope` in tests/cli/studio/roles/roles_check.cpp mode role_run (result `content_scope`, `tools_offered` reduced by one, bad value exit 2)
 
 ## Phase 4: User Story 2 - See the scope before sending (P2)
 
