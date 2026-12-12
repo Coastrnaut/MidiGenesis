@@ -1,113 +1,42 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Proposals record the base revision of their context
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-1226-1239-workspace` | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A new Qt-free unit `stale_proposal` in the workspace library adds `ProposalContext` (base revision id and token,
+scope tracks and tick range, extra read tracks) built from the snapshot a scoped proposal (MG-1059 `ScopedProposal`)
+was made on, and `contextFindings(base, head, context)`, a pure comparison of the base and head scores over the read
+set (chords, key, meter and tempo, form boundaries, scope tracks, read tracks) that reports kind, 1-based bars and
+tracks. `checkProposalContext(service, context, branch)` reads both versions; `acceptWithContext` refuses a proposal
+with any finding with `ws.proposal.context_stale` before any write. MG-1239 extends the same unit with acceptance of a
+moved head.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 · **Primary Dependencies**: mg_core (workspace service, generators edit
+`ScopedProposal`, core score) · **Storage**: none new (the context is a value kept beside the proposal) ·
+**Testing**: Qt-free core check `core.workspace_proposal_context` · **Target Platform**: Windows x64 (record), Linux,
+macOS · **Project Type**: Qt-free core library · **Performance Goals**: linear in notes and chords of the two
+versions · **Constraints**: mg_core Qt-free; no change to existing acceptance (`acceptScopedProposal`) · **Scale/Scope**:
+one header, one source, one check
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- II deterministic local core: pure comparison, sorted output. PASS
+- V test-first with planted failures: chord rewrite must be named (silent commit fails); rename must give 0 findings
+  (flag-on-any-move fails). PASS
+- Studio 2.0: the context never bypasses the single commit path; refusal happens before any write. PASS
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/workspace/stale_proposal.h   ProposalContext, ContextFinding, contextOf, contextFindings,
+                                                 checkProposalContext, acceptWithContext
+src/workspace/stale_proposal.cpp
+tests/core_standalone/workspace_proposal_context_check.cpp, tests/workspace/CMakeLists.txt
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
