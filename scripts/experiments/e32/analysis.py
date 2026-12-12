@@ -8,7 +8,8 @@ the registered analysis, in the old order, and lists each call with its unit and
 2. per R6-004 song, 10 planted copies (5 types x 2 seeds, `studio lab plant`), one album with the original and every
    copy (`album create`, `album add-track --song`) and the MG-746 guard (`album duplicates`);
 3. per frozen fixture pair the route stage returns (intended-reuse and unrelated negatives), one album of the pair;
-4. per E31 arm-A album brief, guard off and on, and seed: `studio auto album`, then `album duplicates` when it ran.
+4. per E31 arm-A album brief, guard off and on, and seed: `studio auto album`, then (when it ran) `album check` on the
+   album it stored (MG-1111) and `album duplicates`.
 Chore C58: each album and `auto album` project is first created with `midigenesis_ws import BASE --into DIR --format
 mgl --seed 20261203` (ctx.workspace_import, as E06 and E60; a setup step, not a studio call, so steps.json is
 unchanged). The old list never created them, so every album call was refused (ws.cli.not_found). BASE is a one-bar
@@ -100,6 +101,7 @@ def analyze(ctx):
                 if call(ctx, steps, unit, "auto_album", ["auto", "album", "--project", str(project), "--album-brief",
                                                          str(brief), "--provider", "offline", "--seed", str(seed),
                                                          "--guard", guard]):
+                    call(ctx, steps, unit + "|album", "album", ["album", "check", "--project", str(project)])  # MG-1111
                     call(ctx, steps, unit + "|duplicates", "duplicates", ["album", "duplicates", "--project",
                                                                           str(project)])
     return entry(ctx, steps)

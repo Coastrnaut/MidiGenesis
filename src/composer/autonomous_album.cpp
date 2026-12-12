@@ -2,6 +2,8 @@
 // specs/768-mg-768-autonomous-album-production-loop/contracts/auto-album.md.
 #include "midigenesis/composer/autonomous_album.h"
 
+#include "midigenesis/workspace/album_store.h"
+
 #include <algorithm>
 #include <memory>
 #include <utility>
@@ -163,11 +165,18 @@ Json AlbumRun::toJson() const {
     j["repairs"] = rp;
     j["branch"] = branch;
     j["final_revision"] = finalRevision;
+    j["run"] = run;  // MG-1137: the N of auto-album/run-N (`auto log --album-run N`)
     j["log_run"] = logRun;
     j["evaluations"] = evaluations;
     j["provider_requests"] = providerRequests;
     j["cost_micros"] = 0;
     if (duplicateGuard) j["guard"] = *duplicateGuard ? "on" : "off";  // chore C57: only when given
+    if (album) {  // MG-1111: only when the run stored its album
+        Json a = Json::object();
+        a["revision"] = album->token;
+        a["number"] = static_cast<std::int64_t>(album->number);
+        j["album"] = a;
+    }
     return j;
 }
 
@@ -320,6 +329,7 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
     };
 
     AlbumRun run;
+    run.run = runNo;  // MG-1137
     run.branch = base;
     run.duplicateGuard = o.duplicateGuard;
     const orch::AutonomyLimits albumLimits{o.budget.requests, o.budget.seconds, 0};
@@ -382,6 +392,27 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
         if (auto a = record("album_budget", 0, ev); !a.ok()) return R(a.error());
     }
     Json checks = Json::array();
+    // MG-1111: the brief's album with each track naming the branch it ended on (track_branches, album order), committed
+    // as the next album revision on top of the current head (append-only), as the person running the command.
+    auto saveAlbum = [&]() -> Result<AlbumStored> {
+        auto branches = song_->branches();
+        if (!branches.ok()) return Result<AlbumStored>(branches.error());
+        album::Album next = o.album;
+        for (std::size_t i = 0; i < next.tracks.size() && i < run.trackBranches.size(); ++i) {
+            std::optional<std::string> id;
+            for (const auto& b : branches.value())
+                if (b.name == run.trackBranches[i]) id = b.id.str();
+            if (!id) return Result<AlbumStored>::fail("orch.auto.album.branch", "track branch " + run.trackBranches[i] + " not found");
+            next.tracks[i].branch = *id;
+        }
+        ws::AlbumService albums(*song_);
+        auto head = albums.head();
+        if (!head.ok()) return Result<AlbumStored>(head.error());
+        const std::string headToken = head.value() ? head.value()->token() : std::string();
+        auto rev = albums.commit(next, headToken, "studio auto album run " + std::to_string(runNo), ws::Actor::user());
+        if (!rev.ok()) return Result<AlbumStored>(rev.error());
+        return AlbumStored{rev.value().token(), rev.value().number};
+    };
     auto finish = [&](const std::string& outcome) -> R {
         run.outcome = outcome;
         run.checks = checks;
@@ -391,8 +422,16 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
             all += (snap.ok() ? snap.value().revision.envelopeHash : std::string("-")) + "\n";
         }
         run.finalRevision = n == 0 ? std::string() : sha256Hex(all);
+        if (n > 0) {
+            auto saved = saveAlbum();
+            if (!saved.ok()) return R(saved.error());
+            run.album = saved.value();
+        }
         Json ev = run.toJson();
         ev.mutObject().erase("checks");
+        // MG-1111: the record keeps the album number only; the revision token hashes the workspace's branch ids, which
+        // differ between workspaces, so the decision log stays byte-identical across reruns (as before MG-1111)
+        if (ev.contains("album")) ev["album"].mutObject().erase("revision");
         if (auto a = record("album_stop", run.passes, ev, outcome, {}, run.finalRevision); !a.ok()) return R(a.error());
         return run;
     };
