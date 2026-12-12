@@ -29,7 +29,7 @@
 
 - [x] T007 Write `beatAndTimeViews` in `tests/gui/test_timeline_compare_panel.cpp`: places of a bar, of a second, tempo change, switch back, chosen bar
 - [x] T008 Register `gui.timeline_compare.beat_and_time_views` in `tests/qt/CMakeLists.txt`, add its row to `tests/test-audit.tsv` and the new control to `docs/lab/engineering/rounds/round3/ux/capability-map.md`
-- [ ] T009 Compile the touched targets in Release without a warning
+- [x] T009 Compile the touched targets in Release without a warning
 - [ ] T010 Run the new test, the panel's and the timeline view's tests (SC-001..SC-003); run deferred to the final test run
 
 ## Dependencies

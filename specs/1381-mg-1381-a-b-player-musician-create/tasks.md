@@ -29,7 +29,7 @@
 ## Phase 5: Checks
 
 - [x] T008 Register `gui.ab_audition.alignment_mode_kept_on_return` in `tests/qt/CMakeLists.txt` and add its row to `tests/test-audit.tsv`
-- [ ] T009 Compile the touched targets in Release without a warning
+- [x] T009 Compile the touched targets in Release without a warning
 - [ ] T010 Run the new tests and the existing A/B tests (SC-001..SC-003); run deferred to the final test run
 
 ## Dependencies
