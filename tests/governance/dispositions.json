@@ -4790,7 +4790,7 @@
     },
     {
       "test": "governance.source_register_negative",
-      "invariant": "The former tests/scripts/test_source_register_check.py: the validator self-test, then union-merge damage and an add/add conflict in temporary git repositories (local git only) by tests/repo_check/r6-278/merge_driver.cmake.",
+      "invariant": "The former tests/scripts/test_source_register_check.py: the validator self-test, then union-merge damage and two branches that add the same record, in temporary git repositories (local git only) by tests/repo_check/r6-278/merge_driver.cmake.",
       "consumers": [
         "gate",
         "ci",

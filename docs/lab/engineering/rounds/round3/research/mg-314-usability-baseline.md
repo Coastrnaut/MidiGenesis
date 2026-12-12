@@ -1,6 +1,6 @@
 # MG-314 research note: usability baseline
 
-Sources: S430..S434. The full records are in [register/sources/](../../../../../../tools/repo_check/data/research/register/sources/) and the
+Sources: S430..S434. The full records are in [register/sources.jsonl](../../../../../../tools/repo_check/data/research/register/sources.jsonl) and the
 [source register](../../../../../../tools/repo_check/data/research/source-register.md). The baseline itself is
 [usability-baseline.md](../../../../../../tests/resources/generated/engineering/rounds/round3/ux/usability-baseline.md). It is an automated measurement, not user research.
 
