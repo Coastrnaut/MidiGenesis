@@ -24,28 +24,75 @@ if(Python3_FOUND)
         list(GET _t 3 _label)
         list(GET _t 4 _timeout)
         string(REPLACE "/" "_" _work "${_script}")
-        add_test(NAME ${_name}
-                 COMMAND ${CMAKE_COMMAND} "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
-                         "-DWS=${_mg752_ws}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg752_${_work}"
-                         -P "${_mg752}/${_script}.cmake")
-        set_tests_properties(${_name} PROPERTIES LABELS ${_label} TIMEOUT ${_timeout} PASS_REGULAR_EXPRESSION "${_pass}"
-            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
-        if(TARGET mg_evidence)  # MG-963: studio.py op forwards to mg_evidence; op-normalize and op-lint run there too
-            set_property(TEST ${_name} APPEND PROPERTY ENVIRONMENT "MG_EVIDENCE=$<TARGET_FILE:mg_evidence>")
-        endif()
+        # MG-1204: the two heavy client checks run as 4 case shards each (`-DSHARD=K/4`): shard 1 keeps the old name
+        # and is registered here; shards 2..4 are recorded below and registered by tests/operator_shards.cmake as
+        # cli.studio_client_cli_parity.shardK and cli.operator_authored_replay.shardK, each with its own WORK folder and
+        # temporary root (old-to-new map: specs/1204-mg-1204-serial-tests-parallel/evidence/test-name-map.md). Instead of RUN_SERIAL (MG-1197 reason
+        # "CPU contention": each is a sequential Python driver starting one studio child at a time, sharing no file,
+        # folder, port or registry key) each shard reserves PROCESSORS 6 of the gate's -j 24 slots; COST is its measured
+        # seconds, so ctest starts the shards early.
+        set(_shards 1)
+        set(_heavy OFF)
         if(_name STREQUAL "cli.r6_operator_authored_replay" OR _name STREQUAL "cli.r6_studio_client_cli_parity")
-            # Heavy multi-process runs, RUN_SERIAL since gates CE/CF/INTEG2 for "CPU contention" (MG-1197 review: each
-            # writes only below its own WORK folder and shares no file, folder, port or registry key). MG-1200 (FR-019):
-            # each also gets its own temporary root, so nothing it or its children write is shared with a neighbour, and
-            # runs beside the rest (proof: specs/1200-.../evidence/repeat-20-serial.md).
-            set(_tmp "${CMAKE_CURRENT_BINARY_DIR}/mg752_${_work}_tmp")
-            file(MAKE_DIRECTORY "${_tmp}")
-            set_property(TEST ${_name} APPEND PROPERTY ENVIRONMENT "TEMP=${_tmp};TMP=${_tmp};TMPDIR=${_tmp}")
-            # MG-1200 proofs beside the -j 24 x20 runs: cli_parity passed in 612 s and 366 s, then timed out at 900 s;
-            # authored_replay passed 9 times (113-538 s), then timed out at 900 s beside a gate. CPU contention is
-            # observed, not assumed: both stay RUN_SERIAL (own TEMP roots kept); no longer timeout used.
-            set_property(TEST ${_name} PROPERTY RUN_SERIAL TRUE)
+            set(_shards 1 2 3 4)
+            set(_heavy ON)
         endif()
+        # The heavy checks' shard folders use short names (mg752_cp<K> parity, mg752_ar<K> replay): the parity case
+        # e057 (archive export) writes staging and extraction paths about 135 characters below WORK, so WORK must stay
+        # at or under about 116 characters or the export hits the Windows 260-character limit (measured 2026-12-12:
+        # at 118..124 the client and the CLI fail at different steps and the shard reports a parity difference; the
+        # gate's tests folder alone is 96 characters, so mg752_client_client_parity_2 (28) was 124).
+        set(_short "${_work}")
+        if(_script STREQUAL "client/client_parity")
+            set(_short "cp")
+        elseif(_script STREQUAL "driver/authored_replay")
+            set(_short "ar")
+        endif()
+        foreach(_k IN LISTS _shards)
+            set(_tn "${_name}")
+            set(_tw "${_work}")
+            if(_heavy)
+                set(_tw "${_short}${_k}")
+            endif()
+            set(_shard_arg "")
+            if(_heavy)
+                set(_shard_arg "-DSHARD=${_k}/4")
+                if(NOT _k EQUAL 1)
+                    # Recorded for tests/operator_shards.cmake (fields without semicolons, in this order).
+                    string(REGEX REPLACE "^cli[.][a-z0-9]+_" "cli." _base "${_name}")
+                    if(_script STREQUAL "client/client_parity")
+                        set(_cost 80)
+                    else()
+                        set(_cost 60)
+                    endif()
+                    set_property(GLOBAL APPEND PROPERTY MG1204_SHARDS "${_base}.shard${_k}")
+                    set_property(GLOBAL PROPERTY "MG1204_SHARD_${_base}.shard${_k}"
+                        "${_k}" "${CMAKE_CURRENT_BINARY_DIR}/mg752_${_tw}" "${_mg752_ws}"
+                        "${_mg752}/${_script}.cmake" "${_label}" "${_timeout}" "${_pass}" "${_cost}")
+                    continue()
+                endif()
+            endif()
+            add_test(NAME ${_tn}
+                     COMMAND ${CMAKE_COMMAND} "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
+                             "-DWS=${_mg752_ws}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg752_${_tw}" ${_shard_arg}
+                             -P "${_mg752}/${_script}.cmake")
+            set_tests_properties(${_tn} PROPERTIES LABELS ${_label} TIMEOUT ${_timeout} PASS_REGULAR_EXPRESSION "${_pass}"
+                ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+            if(TARGET mg_evidence)  # MG-963: studio.py op forwards to mg_evidence; op-normalize and op-lint run there too
+                set_property(TEST ${_tn} APPEND PROPERTY ENVIRONMENT "MG_EVIDENCE=$<TARGET_FILE:mg_evidence>")
+            endif()
+            if(_heavy)
+                set(_tmp "${CMAKE_CURRENT_BINARY_DIR}/mg752_${_tw}_tmp")
+                file(MAKE_DIRECTORY "${_tmp}")
+                set_property(TEST ${_tn} APPEND PROPERTY ENVIRONMENT "TEMP=${_tmp};TMP=${_tmp};TMPDIR=${_tmp}")
+                set_property(TEST ${_tn} PROPERTY PROCESSORS 6)
+                if(_script STREQUAL "client/client_parity")
+                    set_property(TEST ${_tn} PROPERTY COST 80)
+                else()
+                    set_property(TEST ${_tn} PROPERTY COST 60)
+                endif()
+            endif()
+        endforeach()
         if(_name STREQUAL "governance.r6_studio_client_catalog")
             set_property(TEST ${_name} APPEND PROPERTY LABELS generated-staleness)  # cmake/regen_generated.cmake
         endif()

@@ -1,0 +1,163 @@
+#pragma once
+// Claude Code CLI experiment backend, Qt-free part (MG-1205..1209, group A). The CLI backend runs experiment cells
+// through Claude Code in print mode (`claude -p --output-format stream-json`) instead of the Claude Messages API. Owner
+// rulings 2026-12-11 ~17:40 EST via the PM ("yea approved as recommended"): the CLI is used only by experiment lanes
+// started explicitly with --backend cli, never by the in-app path (Q2); CLI cells are a separate arm and record the CLI
+// version (Q5); Claude Code's stored credentials are never read, copied or logged (Q6); research v2's isolation flags
+// are used and recorded on every cell (Q8). Nothing here starts a program or contacts anything; the Qt service layer
+// (include/midigenesis/qt/claude_cli.h) starts the child process. Tests use a fake claude executable and are mocks.
+#include <map>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/core/json.h"
+
+namespace mg::ai {
+
+// ---------------- MG-1205: flag table and help-text flag check ----------------
+
+enum class CliFlagClass { Required, Optional, Forbidden };
+std::string cliFlagClassName(CliFlagClass c);  // required | optional | forbidden
+
+struct CliFlag {
+    std::string name;  // long form, e.g. "--model"; "--print" also matches the short form "-p,"
+    CliFlagClass cls = CliFlagClass::Required;
+    std::string purpose;
+};
+
+// The flags the backend uses: 16 required (print mode, stream-json, isolation per research amendment v2), optional
+// --max-turns and --effort (passed only when the installed help lists them) and the forbidden --bare (never passed: it
+// forces API-key authentication). Table order is stable.
+const std::vector<CliFlag>& cliBackendFlags();
+
+struct CliFlagRow {
+    std::string flag;
+    CliFlagClass cls = CliFlagClass::Required;
+    bool present = false;
+    std::string purpose;
+};
+
+struct CliFlagReport {
+    std::vector<CliFlagRow> rows;              // table order
+    std::vector<std::string> missingRequired;  // names of absent required flags
+    bool ok = false;                           // true exactly when missingRequired is empty
+    bool mock = false;                         // the help text came from the fake claude executable
+    std::string versionText;                   // the `--version` text the report was made with (may be empty)
+    // True when the flag is in the table, present and not forbidden.
+    bool mayPass(std::string_view flag) const;
+};
+
+// True when `flag` appears in `helpText` as a whole option token: preceded by the start of a line, a space or a comma
+// and followed by the end of the line, a space, a comma, '=', '<' or '['. CRLF and LF line endings read the same.
+bool cliHelpListsFlag(std::string_view helpText, std::string_view flag);
+// Checks every flag of cliBackendFlags() against a help text. Starts nothing, contacts nothing.
+CliFlagReport checkCliHelp(std::string_view helpText, bool mock, std::string versionText = {});
+// Schema mg.claude_cli.flag_report/1 (specs/1205-mg-1205-cli-fake-and-flags/contracts/flag-report.md).
+Json flagReportJson(const CliFlagReport& report);
+
+// ---------------- MG-1206: command line and child environment (the invoker's Qt-free part) ----------------
+
+// Which optional flags the installed CLI lists (from CliFlagReport::mayPass).
+struct CliOptionalSupport {
+    bool maxTurns = false;
+    bool effort = false;
+};
+CliOptionalSupport cliOptionalSupport(const CliFlagReport& report);
+
+inline constexpr std::size_t kCliMaxSystemPromptBytes = 24000;  // Windows command line limit is 32,767 characters
+
+struct CliInvocation {
+    std::string model;                      // full id, starts with "claude-" (never an alias)
+    std::string systemPrompt;               // <= kCliMaxSystemPromptBytes; empty = not passed
+    int maxTurns = 0;                       // 0 = none; passed only when support.maxTurns
+    std::string effort;                     // "" or low | medium | high | xhigh | max; passed only when support.effort
+    std::vector<std::string> allowedTools;  // mcp__<server>__<tool>
+    std::string mcpConfigPath;              // empty = no --mcp-config
+    CliOptionalSupport support;
+};
+
+struct CliArgs {
+    std::vector<std::string> args;  // the command line after the program name
+    std::string maxTurnsControl;    // passed | not_controlled_by_cli | not_requested
+    std::string effortControl;      // passed | not_controlled_by_cli | not_requested
+};
+
+// Builds the command line in the fixed order of specs/1206-mg-1206-cli-invoker/contracts/command-line.md. Refuses
+// (failure kind InvalidRequest or PolicyRefused, nothing started): cli.bare_refused, cli.model_invalid,
+// cli.effort_invalid, cli.prompt_too_long, cli.tool_name_invalid. Never emits --bare, --max-budget-usd,
+// --fallback-model or the permission-bypass flags.
+struct CliArgsResult {
+    std::optional<CliArgs> args;
+    ProviderFailure failure;  // kind None when args is set
+};
+CliArgsResult buildCliArgs(const CliInvocation& inv);
+
+using EnvMap = std::map<std::string, std::string>;
+// Spec 1206 FR-005: the name (compared without case) contains API_KEY, AUTH_TOKEN, OAUTH_TOKEN, SECRET, PASSWORD or
+// ACCESS_KEY, starts with ANTHROPIC_ or AWS_, or is CLAUDE_CODE_USE_BEDROCK, CLAUDE_CODE_USE_VERTEX,
+// CLAUDE_CODE_USE_FOUNDRY or GOOGLE_APPLICATION_CREDENTIALS. Such a variable never reaches the child.
+bool isCredentialVariable(std::string_view name);
+// The fixed isolation variables of every CLI run (research amendment v2 section 3, owner Q8).
+const EnvMap& cliIsolationVariables();
+// The child environment: allow-listed variables of `parent` (Windows names compared without case), the isolation
+// variables, CLAUDE_CODE_MAX_OUTPUT_TOKENS when maxOutputTokens > 0, and `extra` entries that are neither credential
+// variables nor isolation names. Values of the parent are never logged by the callers (names only).
+EnvMap buildCliEnvironment(const EnvMap& parent, const EnvMap& extra, int maxOutputTokens);
+
+// ---------------- MG-1207: stream-json parser ----------------
+
+// What the caller allowed for one cell (spec 1207 FR-003/FR-004). An empty model skips the model check (tests only).
+struct CliExpectations {
+    std::string model;
+    std::vector<std::string> allowedTools;       // exact names; init tools must be a subset
+    std::vector<std::string> allowedMcpServers;  // init MCP server names must be a subset
+};
+
+inline constexpr std::size_t kCliMaxStreamBytes = std::size_t{64} << 20;
+
+struct CliStreamRecord {
+    StructuredResponse response;  // provider "claude-code-cli", kind Claude
+    std::string sessionId, cliVersion, initModel, authSource;
+    std::vector<std::string> initTools, mcpServers, plugins;
+    std::vector<std::string> servedModels, auxModels;
+    int hookEvents = 0, unknownEvents = 0, extraResults = 0, lines = 0;
+    int numTurns = 0, permissionDenials = 0;
+    bool sawInit = false, sawResult = false, isError = false;
+    std::string resultSubtype;
+    std::optional<double> costEstimateUsd;  // total_cost_usd: an estimate on a subscription, never booked (owner Q3)
+    bool stopReasonInferred = false;
+    std::string voidRule;  // "" or tools | plugins | mcp_servers | hook_event | no_init
+    bool mock = false;
+};
+
+// Parses one run's standard output (spec 1207). Never throws, reads nothing, prints nothing; malformed-line text,
+// thinking text and credentials never reach the result or the record.
+CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& expect, bool mock);
+// Schema mg.claude_cli.stream_record/1 (specs/1207-mg-1207-cli-stream-parser/contracts/stream-record.md).
+Json streamRecordJson(const CliStreamRecord& rec);
+
+// ---------------- MG-1209: auth preflight ----------------
+
+// Spec 1209 "API-key variable": a variable that would make Claude Code bill or route other than through the
+// subscription (names compared without case). Never reads values.
+bool isApiKeyVariable(std::string_view name);
+// Sorted, de-duplicated (without case) API-key variable names present in `parent` or `extra`.
+std::vector<std::string> apiKeyVariables(const EnvMap& parent, const EnvMap& extra);
+
+inline constexpr const char* kCliAuthSubscription = "subscription (no API-key variables set)";
+
+struct CliPreflight {
+    bool ok = false;
+    ProviderFailure failure;              // cli.api_key_env (policy refused) when not ok
+    std::string authMode;                 // kCliAuthSubscription when ok
+    std::vector<std::string> offending;   // variable names only
+    std::string cliVersion, binarySha256;
+    std::string logLine;                  // "claude-cli preflight: auth=...; cli_version=...; binary_sha256=...; api_key_variables=none"
+};
+// Qt-free; reads nothing but the given names. Owner Q6: never a value, never a credential file.
+CliPreflight cliAuthPreflight(const EnvMap& parent, const EnvMap& extra, std::string cliVersion, std::string binarySha256);
+
+}  // namespace mg::ai

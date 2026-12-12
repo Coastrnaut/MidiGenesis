@@ -26,6 +26,10 @@ if(MIDIGENESIS_BUILD_QT)
 
     mg_test_program(mg_core_tests mock_worker tools/mock_worker.cpp)
     mg_apply_flags(mock_worker)
+    # MG-1205: fake claude executable for the Claude Code CLI backend tests (Qt-free; replays fixtures, never a model).
+    mg_test_program(mg_core_tests fake_claude_cli tools/fake_claude_cli.cpp)
+    target_link_libraries(fake_claude_cli PRIVATE mg_core)
+    mg_apply_flags(fake_claude_cli)
     # The adversarial worker attacks the Win32 job-object sandbox (MG-096) and is Win32 code throughout.
     if(WIN32)
         mg_test_program(mg_core_tests adversarial_worker tools/adversarial_worker.cpp)
@@ -38,6 +42,11 @@ if(MIDIGENESIS_BUILD_QT)
         mg_add_qtest(mg_qt_tests ${n} ${src})
         target_link_libraries(${n} PRIVATE mg_qtsupport Qt6::Network Qt6::Sql Qt6::Multimedia)
         target_compile_definitions(${n} PRIVATE MG_MOCK_WORKER="$<TARGET_FILE:mg_core_tests>" MG_MOCK_WORKER_PROGRAM="mock_worker" MG_ADVERSARIAL_WORKER="$<TARGET_FILE:mg_core_tests>" MG_ADVERSARIAL_WORKER_PROGRAM="adversarial_worker" MG_SAMPLE_EXTENSION="$<TARGET_FILE:sample_extension>")
+        # MG-1205..1209: Claude Code CLI backend tests start the fake claude (mg_core_tests fake_claude_cli).
+        if(n MATCHES "^test_claude_cli")
+            target_compile_definitions(${n} PRIVATE MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli"
+                MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+        endif()
     endforeach()
     # test_sandbox measures CPU-time and wall-time kills of a sandboxed worker (wall limit 6 s, whole case < 10 s); under a
     # full parallel run the worker is starved and the case fails with no output (gates I and M, 2026-12-04; passes alone).
@@ -190,9 +199,12 @@ if(MIDIGENESIS_BUILD_QT)
 
     # Owner-approved real-provider validation runs (2026-12-01: MG-494 crash-resume, MG-375 full song). Contacts LM Studio
     # on loopback and, when asked, the Claude API under a hard spend cap, so it is never run by CTest.
+    # MG-1210..1213: the Claude Code CLI tool bridge (library, programs and test links).
+    include("${CMAKE_CURRENT_LIST_DIR}/cli_bridge.cmake")
     # MG-607: the commands live in a library so the mock-only test drives the same code in process (connect, aisong).
     add_library(mg_real_validation STATIC tools/real_validation.cpp tools/real_validation.h)
-    target_link_libraries(mg_real_validation PUBLIC mg_provider_smoke mg_workspace_qt mg_mcp Qt6::Core Qt6::Network)
+    # MG-1215: the Claude Code CLI backend (`--backend cli`, `mg_real_run tool-bridge`) uses the group B bridge library.
+    target_link_libraries(mg_real_validation PUBLIC mg_provider_smoke mg_workspace_qt mg_mcp mg_cli_bridge Qt6::Core Qt6::Network)
     mg_apply_flags(mg_real_validation)
     # MG-1081: the paid-run client is its own executable (mg_real_run <command> ...), never a program of a test runner, so
     # no test can start it (the tier check and the runner guard refuse it); no install rule.
@@ -224,6 +236,12 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-1080: payload minimisation and leak checks of the same tool (planted fake values, mocks only, serial).
     target_link_libraries(test_real_validation_leaks PRIVATE mg_real_validation)
     set_tests_properties(test_real_validation_leaks PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    # MG-1215..1219: the CLI backend of the same tool over the fake claude programs (group A single-turn fake, group B
+    # tool-loop fake and bridge); mocks only, never the real Claude Code (serial: shares the tool code).
+    target_link_libraries(test_real_validation_cli PRIVATE mg_real_validation)
+    target_compile_definitions(test_real_validation_cli PRIVATE MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli"
+        MG_QT_TESTS_EXE="$<TARGET_FILE:mg_qt_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    set_tests_properties(test_real_validation_cli PROPERTIES RUN_SERIAL TRUE TIMEOUT 900)
     # RP-173 integrity (MG-642 FR-015): resuming a real song production run commits the selected song exactly once.
     # Same tool code with mock adapters only (serial, like test_real_song_production).
     mg_test_program(mg_qt_tests real_song_resume_commits_once integrity/real_song_resume_commits_once.cpp)
@@ -253,6 +271,35 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME gen.no_hidden_constraint COMMAND mg_qt_tests gen_readonly_context hiddenConstraintCheck)
     set_tests_properties(gen.no_hidden_constraint PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1127 FS-A: the fullsong safe spend path (scripted mock adapters, planted key-ring ledgers, transport spy; no key,
+    # no transport). One program, one ctest per slot.
+    mg_test_program(mg_qt_tests fsa_route qt/fs/fsa_route.cpp)
+    target_link_libraries(fsa_route PRIVATE mg_real_validation mg_core Qt6::Test Qt6::Core)
+    target_compile_definitions(fsa_route PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}")
+    set_target_properties(fsa_route PROPERTIES AUTOMOC ON)
+    mg_apply_flags(fsa_route)
+    foreach(_fsa IN ITEMS mock_route:mockRoute dry_run_w:dryRunW song_cap:songCap strict_options:strictOptions resume_identity:resumeIdentity)
+        string(REPLACE ":" ";" _fsa_pair "${_fsa}")
+        list(GET _fsa_pair 0 _fsa_name)
+        list(GET _fsa_pair 1 _fsa_slot)
+        add_test(NAME fullsong.fsa_${_fsa_name} COMMAND mg_qt_tests fsa_route ${_fsa_slot})
+        set_tests_properties(fullsong.fsa_${_fsa_name} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-1133 FS-B: fullsong study inputs (planted briefs, scripted mock adapters, transport spy; no key, no transport).
+    mg_test_program(mg_qt_tests fsb_inputs qt/fs/fsb_inputs.cpp)
+    target_link_libraries(fsb_inputs PRIVATE mg_real_validation mg_core Qt6::Test Qt6::Core)
+    target_compile_definitions(fsb_inputs PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}")
+    set_target_properties(fsb_inputs PROPERTIES AUTOMOC ON)
+    mg_apply_flags(fsb_inputs)
+    foreach(_fsb IN ITEMS brief:brief tool_turns:toolTurns form:form matched_prompts:matchedPrompts)
+        string(REPLACE ":" ";" _fsb_pair "${_fsb}")
+        list(GET _fsb_pair 0 _fsb_name)
+        list(GET _fsb_pair 1 _fsb_slot)
+        add_test(NAME fullsong.fsb_${_fsb_name} COMMAND mg_qt_tests fsb_inputs ${_fsb_slot})
+        set_tests_properties(fullsong.fsb_${_fsb_name} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
 
     file(GLOB _gui_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/gui/test_*.cpp")
     foreach(src IN LISTS _gui_tests)

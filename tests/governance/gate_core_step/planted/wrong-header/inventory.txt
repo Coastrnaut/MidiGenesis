@@ -1,0 +1,6 @@
+cli.a
+core.x
+evidence.b
+governance.g
+cli.reproduce
+cli.version

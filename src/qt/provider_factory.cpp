@@ -49,6 +49,7 @@ private:
 std::unique_ptr<ModelProvider> realAdapter(const AdapterSpec& s) {
     if (s.claude) return std::make_unique<ClaudeMessagesProvider>(*s.claude);
     if (s.local) return std::make_unique<OpenAiCompatibleProvider>(*s.local);
+    if (s.claudeCli) return std::make_unique<ClaudeCodeCliProvider>(*s.claudeCli);  // MG-1208
     return nullptr;
 }
 
@@ -76,6 +77,7 @@ std::string entryPointName(ProviderEntryPoint e) {
         case ProviderEntryPoint::HybridRunTool: return "hybrid_run_tool";
         case ProviderEntryPoint::PairwiseJudge: return "pairwise_judge";
         case ProviderEntryPoint::Test: return "test";
+        case ProviderEntryPoint::ExperimentCli: return "experiment_cli";
     }
     return "unknown";
 }
@@ -151,6 +153,18 @@ mg::ai::ProviderResponse ProviderChain::complete(const std::string& system, cons
 const mg::ai::BudgetLedger& ProviderChain::budgetLedger() const { return budget_->ledger(); }
 
 PayloadPreview ProviderChain::previewPayload(const mg::ai::StructuredRequest& req) const {
+    if (cliCfg_) {  // MG-1208: no HTTP body; the command line is hashed into the cell record instead
+        PayloadPreview p;
+        p.destination = QStringLiteral("Claude Code CLI on this computer (it contacts Anthropic itself)");
+        p.leavesComputer = true;
+        p.provider = QStringLiteral("claude-code-cli");
+        p.model = cliCfg_->model;
+        p.decision.allowed = true;
+        p.decision.code = QStringLiteral("cli.local_program");
+        p.decision.reason = QStringLiteral("runs the Claude Code program; the request text goes on its standard input");
+        (void)req;
+        return p;
+    }
     return claudeCfg_ ? previewClaudePayload(*claudeCfg_, req, policy_) : previewCompatiblePayload(*localCfg_, req, policy_);
 }
 
@@ -175,8 +189,13 @@ void ProviderFactory::setOutcomeObserver(ChainOutcomeObserver o) {
 
 Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptions o) const {
     using namespace mg::ai;
-    if (o.claude.has_value() == o.local.has_value())
-        return fail("factory.adapter_config", "exactly one adapter configuration (Claude or local) is required");
+    if (int(o.claude.has_value()) + int(o.local.has_value()) + int(o.claudeCli.has_value()) != 1)
+        return fail("factory.adapter_config", "exactly one adapter configuration (Claude, local or Claude Code CLI) is required");
+    // MG-1208 (owner Q2): the CLI backend serves experiment lanes started with --backend cli only; never the in-app path.
+    if (o.claudeCli && o.entry != ProviderEntryPoint::ExperimentCli && o.entry != ProviderEntryPoint::Test)
+        return fail("factory.cli_entry", "the Claude Code CLI backend is only for experiment lanes (entry point experiment_cli); nothing was built");
+    if (o.claudeCli && (o.keyRing || o.accounts || o.payloadApproval))
+        return fail("factory.cli_options", "key ring, key-file accounts and payload approval belong to the API path and cannot be used with the CLI backend");
     if ((o.consentStore == nullptr) != !o.consentRequest.has_value())
         return fail("factory.consent_incomplete", "a consent gate needs both the consent store and the consent request");
     if (o.accounts && o.local)
@@ -215,12 +234,13 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     // MG-487: the payload binding is checked by the adapter itself, immediately before transmission.
     if (o.payloadApproval) {
         if (o.claude) o.claude->payloadGate = payloadGateFor(o.payloadApproval);
-        else o.local->payloadGate = payloadGateFor(o.payloadApproval);
+        else if (o.local) o.local->payloadGate = payloadGateFor(o.payloadApproval);
     }
     AdapterSpec spec;
-    spec.kind = o.claude ? ProviderKind::Claude : ProviderKind::LocalCompatible;
+    spec.kind = o.local ? ProviderKind::LocalCompatible : ProviderKind::Claude;
     spec.claude = o.claude ? &*o.claude : nullptr;
     spec.local = o.local ? &*o.local : nullptr;
+    spec.claudeCli = o.claudeCli ? &*o.claudeCli : nullptr;
     // Construction performs no I/O: the adapters only store their configuration.
     std::unique_ptr<ModelProvider> adapter = builder ? builder(spec) : realAdapter(spec);
     if (!adapter) return fail("factory.adapter_null", "the adapter builder returned no adapter");
@@ -228,8 +248,10 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     // MG-171/MG-486: one rule decides whether consent is required: the adapter's capabilities or, independently of the
     // adapter (a substituted adapter cannot weaken it), mg::ai::consentRequired under the configured consent policy.
     // Status checks get no exemption. A required consent needs a gate or an embedded consent check.
-    const bool embedded = o.claude ? static_cast<bool>(o.claude->consent) : static_cast<bool>(o.local->consent);
-    const bool remote = o.claude ? true : !endpointIsLoopback(o.local->baseUrl);
+    const bool embedded = o.claude ? static_cast<bool>(o.claude->consent)
+                          : o.local ? static_cast<bool>(o.local->consent)
+                                    : static_cast<bool>(o.claudeCli->consent);
+    const bool remote = o.local ? !endpointIsLoopback(o.local->baseUrl) : true;
     const mg::ai::ConsentPolicy consentPolicy = o.local ? o.local->consentPolicy : mg::ai::ConsentPolicy{};
     const bool consentRequired =
         adapter->capabilities().requiresConsent || mg::ai::consentRequired(spec.kind, remote, consentPolicy, actionFor(o.entry));
@@ -242,9 +264,12 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     if (o.claude) {
         chain->planModel_ = o.claude->model.toStdString();
         chain->planMaxTokens_ = o.claude->maxTokens;
-    } else {
+    } else if (o.local) {
         chain->planModel_ = o.local->model.toStdString();
         chain->planMaxTokens_ = o.local->maxTokens;
+    } else {
+        chain->planModel_ = o.claudeCli->model.toStdString();
+        chain->planMaxTokens_ = o.claudeCli->maxTokens;
     }
     const bool mockAdapter = adapter->isMock();
     chain->outcome_ = std::move(outcomeObserver);  // MG-590: reported around every send; no layer
@@ -297,7 +322,8 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         b->setDefaultModel(chain->planModel_);
         // RP-179 C12-R1: a real adapter at a non-loopback destination is billable; without a price it needs the
         // person's recorded approval (budget.price_missing otherwise, nothing sent).
-        const bool billableDestination = o.claude ? !endpointIsLoopback(o.claude->baseUrl) : remote;
+        // MG-1208 (owner Q3): the CLI backend runs on the person's Claude Code subscription; not billable per token.
+        const bool billableDestination = o.claude ? !endpointIsLoopback(o.claude->baseUrl) : o.local ? remote : false;
         b->setUnpricedAdmission({billableDestination && !mockAdapter, o.unpricedApproved});
         if (o.accountLabel) b->setAccountLabel(std::move(o.accountLabel));
         if (o.retryOwner == RetryOwner::DurablePolicy) {
@@ -314,6 +340,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     chain->policy_ = policy;
     chain->claudeCfg_ = o.claude;
     chain->localCfg_ = o.local;
+    chain->cliCfg_ = o.claudeCli;
     push(std::make_unique<PrivacyFilteredProvider>(*cur, policy), "privacy");
     if (o.persistentAudit) {
         chain->auditPort_ = o.persistentAudit->port;

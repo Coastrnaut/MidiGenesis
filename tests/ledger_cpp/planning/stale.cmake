@@ -4,12 +4,15 @@
 # the tool's own load and save (MG_LEDGER_TEST_RACE_FROM, tests only) are refused; a read-only command ignores a
 # wrong hash. All on a copy of this checkout's ledger.
 #   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir>
+# Lead correction (batch-gate records of 2026-12-11): MG-1000/1001/1002 are now recorded pass in the live ledger, so the copy
+# reopens them (reopen_on_copy, state pending on the copy only) before the planted writes; every assertion is unchanged.
 cmake_minimum_required(VERSION 3.28)
 set(DRIVER stale.cmake)
 include("${CMAKE_CURRENT_LIST_DIR}/common.cmake")
 
 set(L "${SCRATCH}/ledger.json")
 _r8_copy_live("${L}")
+reopen_on_copy("${L}" MG-1000 MG-1001 MG-1002)
 file(SHA256 "${L}" H0)
 
 # writer 1 lands with the planned hash

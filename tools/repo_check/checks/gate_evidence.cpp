@@ -510,8 +510,28 @@ Value verify(const fs::path& root, const fs::path& mpath, const VerifyInput& in,
                         preset = &p;
                         break;
                     }
-                if (!preset) findings.push_back(step + ": no ctest -N list for its preset (" + cmd + ")");
-                else compareLists(step + " vs ctest -N " + *preset, ran, *lists.find(*preset), findings);
+                if (!preset) {
+                    findings.push_back(step + ": no ctest -N list for its preset (" + cmd + ")");
+                    continue;
+                }
+                // MG-1201: a step run with an include pattern (`-R <rx>`, e.g. the gate's narrowed core-test-release
+                // step) is compared with the preset's list narrowed by the same pattern.
+                std::set<std::string> listed = *lists.find(*preset);
+                if (const size_t at = cmd.find(" -R "); at != std::string::npos) {
+                    const size_t b = at + 4, e = cmd.find(' ', b);
+                    const std::string rx = cmd.substr(b, e == std::string::npos ? std::string::npos : e - b);
+                    try {
+                        const std::regex re(rx);
+                        std::set<std::string> kept;
+                        for (const auto& n : listed)
+                            if (std::regex_search(n, re)) kept.insert(n);
+                        listed = std::move(kept);
+                    } catch (const std::regex_error&) {
+                        findings.push_back(step + ": include pattern '" + rx + "' is not a valid regular expression");
+                        continue;
+                    }
+                }
+                compareLists(step + " vs ctest -N " + *preset, ran, listed, findings);
             }
         }
     } else {
@@ -921,6 +941,25 @@ int plantedSelfTest(const std::string& head, std::ostream& os, int& caseCount) {
     }, true, true);
     if (hostSkip["findings"].size()) {
         os << "self-test: allowed host skip refused: " << py::repr(hostSkip["findings"]) << "\n";
+        ++failures;
+    }
+    // MG-1201: the gate's narrowed core step (-R core filter) is compared with the core list narrowed the same way.
+    const Value narrowed = runFixture(head, [](Fixture& c) {
+        c.listCore.insert("cli.dup");
+        c.cmds["core-test-release"] =
+            "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24 -R ^(core|unit|regression|policy|perf)\\.";
+    }, true, true);
+    if (narrowed["findings"].size()) {
+        os << "self-test: narrowed core step refused: " << py::repr(narrowed["findings"]) << "\n";
+        ++failures;
+    }
+    const Value narrowedMissing = runFixture(head, [](Fixture& c) {
+        c.listCore.insert("core.three");
+        c.cmds["core-test-release"] =
+            "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24 -R ^(core|unit|regression|policy|perf)\\.";
+    }, true, true);
+    if (!narrowedMissing["findings"].size()) {
+        os << "self-test: narrowed core step missing core.three not detected\n";
         ++failures;
     }
     const Value bare = runFixture(head, nullptr, false, false);

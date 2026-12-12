@@ -399,7 +399,8 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                     auto more = options.extraWindowTools(b, w, scope);
                                     tools.insert(tools.end(), std::make_move_iterator(more.begin()), std::make_move_iterator(more.end()));
                                 }
-                                auto lr = ai::runToolLoop(guarded, req, tools, options.toolLoop);
+                                auto lr = options.toolLoopRunner ? options.toolLoopRunner(guarded, req, tools, options.toolLoop)
+                                                                  : ai::runToolLoop(guarded, req, tools, options.toolLoop);
                                 toolCalls += lr.toolCallsExecuted;
                                 if (!lr.ok) return Error{lr.failure.code, "the tool loop failed"};
                                 text = lr.text;

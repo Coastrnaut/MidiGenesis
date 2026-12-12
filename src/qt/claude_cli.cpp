@@ -1,0 +1,229 @@
+// MG-1206: Claude Code CLI invoker (service layer). See include/midigenesis/qt/claude_cli.h. Stops only the child it
+// started (QProcess::kill of its own process); reads no credential file; never passes --bare.
+#include "midigenesis/qt/claude_cli.h"
+
+#include <QCryptographicHash>
+#include <QDir>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QDateTime>
+#include <QFileInfo>
+#include <QMutex>
+#include <QMutexLocker>
+#include <QProcess>
+#include <QProcessEnvironment>
+#include <QStandardPaths>
+#include <QTemporaryDir>
+
+#include <map>
+#include <tuple>
+
+namespace mg::qt {
+
+using namespace mg::ai;
+
+std::string cliRunEndName(CliRunEnd e) {
+    switch (e) {
+        case CliRunEnd::Exited: return "exited";
+        case CliRunEnd::Timeout: return "timeout";
+        case CliRunEnd::IdleTimeout: return "idle_timeout";
+        case CliRunEnd::Cancelled: return "cancelled";
+        case CliRunEnd::OutputTooLarge: return "output_too_large";
+        case CliRunEnd::StartFailed: return "start_failed";
+        case CliRunEnd::Refused: return "refused";
+    }
+    return "unknown";
+}
+
+EnvMap processEnvironmentMap() {
+    EnvMap m;
+    const QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    for (const QString& k : env.keys()) m[k.toStdString()] = env.value(k).toStdString();
+    return m;
+}
+
+std::string cliBinarySha256(const QString& program) {
+    // MG-1209: hashes only the program file (never a settings or credential file); cached by path, size and mtime.
+    QString path = program;
+    if (!QFileInfo(path).isAbsolute() || !QFileInfo::exists(path)) {
+        const QString found = QStandardPaths::findExecutable(program);
+        if (!found.isEmpty()) path = found;
+    }
+    const QFileInfo fi(path);
+    if (!fi.isFile()) return {};
+    using Key = std::tuple<QString, qint64, qint64>;
+    static QMutex mutex;
+    static std::map<Key, std::string> cache;
+    const Key key{fi.absoluteFilePath(), fi.size(), fi.lastModified().toMSecsSinceEpoch()};
+    {
+        QMutexLocker lock(&mutex);
+        if (auto it = cache.find(key); it != cache.end()) return it->second;
+    }
+    QFile f(fi.absoluteFilePath());
+    if (!f.open(QIODevice::ReadOnly)) return {};
+    QCryptographicHash h(QCryptographicHash::Sha256);
+    if (!h.addData(&f)) return {};
+    std::string hex = h.result().toHex().toStdString();
+    QMutexLocker lock(&mutex);
+    cache[key] = hex;
+    return hex;
+}
+
+namespace {
+
+std::string sha256Hex(const QByteArray& b) { return QCryptographicHash::hash(b, QCryptographicHash::Sha256).toHex().toStdString(); }
+
+// True when `path` or one of its parents holds a .git entry (a repository or a worktree).
+bool insideGitRepository(const QString& path) {
+    QDir d(QFileInfo(path).absoluteFilePath());
+    for (int i = 0; i < 64; ++i) {
+        if (QFileInfo::exists(d.filePath(QStringLiteral(".git")))) return true;
+        if (!d.cdUp()) break;
+    }
+    return false;
+}
+
+CliRunResult refused(CliRunResult r, FailureKind kind, std::string code, std::string message) {
+    r.end = CliRunEnd::Refused;
+    r.failure = makeFailure(kind, std::move(code), std::move(message));
+    return r;
+}
+
+}  // namespace
+
+CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, const std::string& stdinText,
+                          const std::atomic<bool>* cancel) {
+    CliRunResult r;
+    const CliArgsResult built = buildCliArgs(inv);
+    if (!built.args) {
+        r.failure = built.failure;
+        return r;
+    }
+    r.args = built.args->args;
+    r.maxTurnsControl = built.args->maxTurnsControl;
+    r.effortControl = built.args->effortControl;
+
+    // MG-1209: auth preflight after the argument checks, before the cell folder and the start (contracts/preflight.md).
+    const EnvMap parent = cfg.environmentSource ? cfg.environmentSource() : processEnvironmentMap();
+    r.binarySha256 = cliBinarySha256(cfg.program);
+    if (r.binarySha256.empty())
+        return refused(std::move(r), FailureKind::Unsupported, "cli.binary_unreadable",
+                       "the Claude Code program file could not be read; nothing was started");
+    const CliPreflight pre = cliAuthPreflight(parent, cfg.extraEnv, cfg.cliVersion, r.binarySha256);
+    r.preflightLog = pre.logLine;
+    if (!pre.ok) {
+        r.end = CliRunEnd::Refused;
+        r.failure = pre.failure;
+        return r;
+    }
+    r.authMode = pre.authMode;
+
+    const QString root = cfg.workRoot.isEmpty() ? QDir::tempPath() : cfg.workRoot;
+    if (insideGitRepository(root))
+        return refused(std::move(r), FailureKind::PolicyRefused, "cli.cwd_in_repo",
+                       "the CLI cell folder would lie inside a git repository; nothing was started");
+    QDir().mkpath(root);
+    QTemporaryDir cell(QDir(root).filePath(QStringLiteral("mg-claude-cli-XXXXXX")));
+    if (!cell.isValid())
+        return refused(std::move(r), FailureKind::Unsupported, "cli.start_failed", "the CLI cell folder could not be created");
+    r.cellFolder = cell.path();
+    if (insideGitRepository(cell.path()))
+        return refused(std::move(r), FailureKind::PolicyRefused, "cli.cwd_in_repo",
+                       "the CLI cell folder lies inside a git repository; nothing was started");
+
+    const EnvMap childEnv = buildCliEnvironment(parent, cfg.extraEnv, cfg.maxOutputTokens);
+    QProcessEnvironment env;
+    for (const auto& [k, v] : childEnv) {
+        env.insert(QString::fromStdString(k), QString::fromStdString(v));
+        r.envNames.push_back(k);
+    }
+
+    QStringList args = cfg.programPrefixArgs;
+    for (const auto& a : r.args) args << QString::fromStdString(a);
+
+    QProcess p;
+    p.setProgram(cfg.program);
+    p.setArguments(args);
+    p.setWorkingDirectory(cell.path());
+    p.setProcessEnvironment(env);
+    p.setProcessChannelMode(QProcess::SeparateChannels);
+    QElapsedTimer total;
+    total.start();
+    p.start();
+    if (!p.waitForStarted(30000)) {
+        r.end = CliRunEnd::StartFailed;
+        r.failure = makeFailure(FailureKind::Unsupported, "cli.start_failed", "the CLI program could not be started");
+        r.elapsedMs = total.elapsed();
+        return r;
+    }
+    r.started = true;
+    p.write(stdinText.data(), static_cast<qint64>(stdinText.size()));
+    p.closeWriteChannel();
+
+    QByteArray out;
+    QElapsedTimer idle;
+    idle.start();
+    auto stop = [&](CliRunEnd end, FailureKind kind, const char* code, const char* message) {
+        r.end = end;
+        r.failure = makeFailure(kind, code, message);
+        p.kill();  // own child only
+        p.waitForFinished(5000);
+        out += p.readAllStandardOutput();
+    };
+    bool stopped = false;
+    while (true) {
+        const bool finished = p.state() == QProcess::NotRunning || p.waitForFinished(0);
+        p.waitForReadyRead(finished ? 0 : 50);
+        const QByteArray chunk = p.readAllStandardOutput();
+        if (!chunk.isEmpty()) {
+            out += chunk;
+            idle.restart();
+        }
+        p.readAllStandardError();  // drained, never logged (may hold prompt echoes)
+        if (finished || p.state() == QProcess::NotRunning) {
+            out += p.readAllStandardOutput();
+            break;
+        }
+        if (out.size() > kCliMaxOutputBytes) {
+            stop(CliRunEnd::OutputTooLarge, FailureKind::LimitExceeded, "cli.output_too_large", "the CLI output passed 64 MiB; the run was stopped");
+            stopped = true;
+            break;
+        }
+        if (cancel && cancel->load()) {
+            stop(CliRunEnd::Cancelled, FailureKind::Cancelled, "cli.cancelled", "the CLI run was cancelled");
+            stopped = true;
+            break;
+        }
+        if (cfg.timeoutMs > 0 && total.elapsed() > cfg.timeoutMs) {
+            stop(CliRunEnd::Timeout, FailureKind::Timeout, "cli.timeout", "the CLI run passed its wall-clock limit and was stopped");
+            stopped = true;
+            break;
+        }
+        if (cfg.idleTimeoutMs > 0 && idle.elapsed() > cfg.idleTimeoutMs) {
+            stop(CliRunEnd::IdleTimeout, FailureKind::Timeout, "cli.idle_timeout", "the CLI run wrote nothing within its idle limit and was stopped");
+            stopped = true;
+            break;
+        }
+    }
+    if (!stopped) {
+        p.waitForFinished(5000);
+        out += p.readAllStandardOutput();
+        r.end = CliRunEnd::Exited;
+        r.exitCode = p.exitStatus() == QProcess::NormalExit ? p.exitCode() : -1;
+    }
+    r.elapsedMs = total.elapsed();
+    r.out = out.toStdString();
+    r.stdoutSha256 = sha256Hex(out);
+    if (!cfg.transcriptDir.isEmpty()) {
+        QDir().mkpath(cfg.transcriptDir);
+        const QString name = cfg.transcriptName.isEmpty() ? QStringLiteral("cli-stream.jsonl") : cfg.transcriptName;
+        QFile f(QDir(cfg.transcriptDir).filePath(name));
+        if (f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write(out) == out.size()) {
+            r.transcriptPath = f.fileName();
+            r.transcriptSha256 = r.stdoutSha256;
+        }
+    }
+    return r;
+}
+
+}  // namespace mg::qt

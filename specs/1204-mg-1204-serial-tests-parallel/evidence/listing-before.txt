@@ -1,0 +1,12 @@
+MG-1204 T001: test properties before the change, read from main 2eb9ba710 sources.
+
+cli.r6_studio_client_cli_parity   RUN_SERIAL TRUE, TIMEOUT 900, one test (all cases)
+                                  tests/r6/operator/client/client.cmake:15,36-47
+cli.r6_operator_authored_replay   RUN_SERIAL TRUE, TIMEOUT 900, one test (all songs and hazards)
+                                  tests/r6/operator/client/client.cmake:19,36-47
+test_review_hub                   RUN_SERIAL TRUE, TIMEOUT 300
+                                  tests/studio_pages.cmake:64-69
+
+After (this branch): each of the first two is 4 shards (old name = shard 1, _2.._4 new), PROCESSORS 6,
+COST 80 (parity) / 60 (replay), own WORK and TEMP per shard, TIMEOUT 900 unchanged, no RUN_SERIAL.
+test_review_hub: RESOURCE_LOCK qt-offscreen, TIMEOUT 300, no RUN_SERIAL.

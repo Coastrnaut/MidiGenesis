@@ -1,0 +1,2 @@
+# Synthetic lane protocol (mock: true), MG-1220 test fixture.
+lane: T1

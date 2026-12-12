@@ -120,6 +120,24 @@ mg::Status saveAtomic(const std::filesystem::path& target, std::string_view byte
 // returned as "".
 mg::Result<std::string> readLimited(const std::filesystem::path& path, std::size_t maxBytes);
 
+// ---- durable append (MG-1079 amendment 003) ------------------------------------------------------------------------
+// Appends `bytes` to the end of `path` (created when missing) and flushes the file to the device before returning
+// (Windows: FlushFileBuffers; POSIX: fsync). Codes: io.open, io.write (failed or short write), io.flush, io.disk_full
+// (Windows ERROR_DISK_FULL / ERROR_HANDLE_DISK_FULL, POSIX ENOSPC). On a write failure part of `bytes` may be in the
+// file; callers that need whole records detect a partial last line. Not atomic between processes: callers serialize
+// with their own lock. Never throws.
+enum class AppendFault { None, Open, Write, ShortWrite, Flush, DiskFull };
+struct AppendOptions {
+    // Test switch only (no product caller sets it): fail at this step as if the system call had failed. ShortWrite
+    // writes the first half of the bytes, then fails with io.write.
+    AppendFault failAt = AppendFault::None;
+    // true: written through to the device before the call returns (Windows FILE_FLAG_WRITE_THROUGH, POSIX O_DSYNC).
+    // false: the bytes are written but not flushed to the device (the next flushed append of the file persists them).
+    // Only for lines whose loss errs on the safe side (MG-1079 amendment 003: a settlement; a lost one stays held).
+    bool flush = true;
+};
+mg::Status appendDurable(const std::filesystem::path& path, std::string_view bytes, const AppendOptions& options = {});
+
 // ---- process start -------------------------------------------------------------------------------------------------
 // Quotes one argument for the platform shell the C runtime pipe uses; nullopt when that cannot be done safely
 // (NUL, CR, LF anywhere; on Windows also `"` and `%`).
@@ -205,6 +223,8 @@ BoundedResult runBounded(const std::string& program, const std::vector<std::stri
 // The start time of a live process as a decimal string (Windows: creation FILETIME; Linux: /proc/<pid>/stat field 22;
 // macOS: proc_pidinfo start seconds and microseconds), or nullopt when it is not alive or not readable.
 std::optional<std::string> processStartTime(long long pid);
+// This process's own id (MG-1151 journal.lock holder record).
+long long currentProcessId();
 enum class StopOutcome { stopped, not_alive, pid_reused, failed };
 const char* stopOutcomeName(StopOutcome outcome);  // "stopped", "not_alive", "pid_reused", "failed"
 // Stops the process only when its live start time equals startTime (Windows: that one process, nothing else).

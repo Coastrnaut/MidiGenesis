@@ -180,7 +180,7 @@ private slots:
     void resultBoundOptionStrict() {
         QCOMPARE(fullsong("rb-low", {"--tool-subset", "gen-t", "--tool-result-bytes", "1023"}), 2);
         QCOMPARE(fullsong("rb-high", {"--tool-subset", "gen-t", "--tool-result-bytes", "65537"}), 2);
-        QCOMPARE(fullsong("rb-noroute", {"--tool-turns", "4"}), 2);
+        QCOMPARE(fullsong("rb-noroute", {"--request-bytes", "4096"}), 2);  // MG-1133: --tool-turns alone is the general T bound
         QCOMPARE(mgrv::run({"real_validation", "fullsong", "--provider", "local", "--mock", "yes", "--variant", "plan_only", "--tool-subset", "gen-t",
                             "--out", path("rb-variant")}),
                  2);

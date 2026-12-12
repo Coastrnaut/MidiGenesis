@@ -266,6 +266,51 @@ int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes
     return 0;
 }
 
+int appendFileDurably(const std::filesystem::path& path, std::string_view bytes, AppendFault failAt, bool flush, std::string& sys) {
+    int err = 0;
+    const auto lastError = [&sys, &err]() {
+        err = errno;
+        sys = std::generic_category().message(err);
+    };
+    if (failAt == AppendFault::Open) return 1;
+    // A durable append uses O_DSYNC: each write returns once its bytes are on the device (no separate fsync).
+    const int fd = ::open(path.c_str(), O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC | (flush ? O_DSYNC : 0), 0666);
+    if (fd < 0) {
+        lastError();
+        return 1;
+    }
+    if (failAt == AppendFault::DiskFull || failAt == AppendFault::Write) {
+        ::close(fd);
+        return failAt == AppendFault::DiskFull ? 4 : 2;
+    }
+    const std::size_t limit = failAt == AppendFault::ShortWrite ? bytes.size() / 2 : bytes.size();
+    std::size_t done = 0;
+    while (done < limit) {
+        const ssize_t n = ::write(fd, bytes.data() + done, limit - done);
+        if (n < 0 && errno == EINTR) continue;
+        if (n <= 0) {
+            lastError();
+            ::close(fd);
+            return err == ENOSPC ? 4 : 2;
+        }
+        done += static_cast<std::size_t>(n);
+    }
+    if (failAt == AppendFault::ShortWrite) {
+        ::fsync(fd);
+        ::close(fd);
+        return 2;
+    }
+    if (failAt == AppendFault::Flush) {  // test fault: the bytes are written, the flush is reported failed
+        ::close(fd);
+        return 3;
+    }
+    if (::close(fd) != 0) {
+        lastError();
+        return 3;
+    }
+    return 0;
+}
+
 int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
     if (std::rename(tmp.c_str(), target.c_str()) != 0) {
         sys = std::generic_category().message(errno);
