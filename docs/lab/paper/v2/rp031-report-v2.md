@@ -494,6 +494,15 @@ Committed disclosure line for truncated role answers (XC-23):
     result is marked ok, so the narrower count must not be read as the number of lost contributions. One R-3 result
     failed for another reason (HTTP 503) and is in neither count. R-3, R-4 and R-6 are supplement blocks, shown as
     context and never pooled with C or C2.
+  - *Replaced for these lines, 2026-12-12* (rulings §186; register item 56, last update): "In 128 of the 146 songs at
+    least one role answer was cut at the token limit and discarded without notice. These answers are comments and change
+    no notes. All note edits after the plan come from offline rules, not from the model." The 146 songs are those of C,
+    C2, R-3, R-4 and R-6 that reached the role step. All 462 answers of the wider count were discarded, so the wider
+    count is the number of answers lost to the limit; the sentence above about the narrower count stands.
+  - *Who wrote the notes.* The model wrote the plan and, at most, comments. All 303 note edits after the plan (133 of the
+    146 songs) came from offline rules, and no edit proposed by the model was kept. Arm C is "a model-written plan with
+    model comments, edited by offline rules". 116 cut answers belonged to two roles that can propose edits; their content
+    is not stored.
 
 ### T8. Qwen stratum (exploratory, owner 2026-12-09; not confirmatory evidence)
 
@@ -601,7 +610,9 @@ Earlier pins: command lines b42cdd2b0, RV path and Qt check a3c34cad1, RV/W path
     then be "met" on no evidence. A failed cell already counts as 0 under ITT, so this affects only cells that realise.
     T3b reports the recount (ruling dd710290c).
 12. **Truncated role answers.** Some arm C role answers can stop at max_tokens. The cell keeps what the route produced
-    (ruling fcb838c67). T7 counts them.
+    (ruling fcb838c67). T7 counts them. They are comments and change no notes.
+13. **Who wrote the notes.** In arms C and C2 the model wrote the plan and, at most, comments; every note edit after the
+    plan came from offline rules (rulings §186). Arm C is not evidence about several model roles writing music.
 
 ## 10. Not in this report
 

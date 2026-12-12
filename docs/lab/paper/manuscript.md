@@ -26,7 +26,7 @@ song plan that other engines expand (Section 2). Among the sixteen systems we co
 LLM's output path, and validity or control is tested apart from listening quality in a minority of them (Table 1). The registered primary question asks whether combining
 general-purpose LLMs, the MGL plan language and deterministic engines brings advantages or disadvantages under matched
 tasks and resources. This report does not answer it: no arm compared plans with direct note writing, or models with each
-other, at a matched budget. One registered contrast, the paid supplement's role route (arm C) against one-shot plans
+other, at a matched budget. One registered contrast, the paid supplement's role route (arm C: a model-written plan, edited by offline rules) against one-shot plans
 designed to match arm C's median cost (arm D), is part of the RC1 runs; like every RC1 result it is exploratory, and its
 estimate is not reported in this version (Section 6, Slot G). The question stays open; the later 400 USD study, which comes next, asks a narrower question. Its written design concerns scoped regeneration
 and declared context; its primary is not yet decided (Section 10.3). The question this internal report does answer is descriptive: what one system's
@@ -347,7 +347,7 @@ rationale, not an evaluated result (technical report Sections 3.3 and 2.4).
 ### 3.5 Roles and tools (implemented, tested-repo, observed)
 
 There are 20 role profiles; the coordinator runs 9 of them. Each role gets at most 16 tools from the musical tool registry (the registry the stdio MCP server also serves) that only read,
-analyse or propose (a provider request carries at most 20 strict tools), and tool changes are staged as proposals. No role gets shell, network, file or code tools. At the pinned build a role answer cut off at the output token limit is refused (`src/orchestration/role.cpp:400` at f30c9b8d), and the role's part then falls back to the offline generator (for example `src/orchestration/melody_specialist.cpp:218-222` at f30c9b8d; commentary text falls back the same way, `src/orchestration/specialist_util.cpp:162-164`; Section 8.2, item 19); this role path is separate from plan validation, which refuses an invalid plan with no offline fallback (Section 3.1).
+analyse or propose (a provider request carries at most 20 strict tools), and tool changes are staged as proposals. No role gets shell, network, file or code tools. At the pinned build a role answer cut off at the output token limit is refused (`src/orchestration/role.cpp:400` at f30c9b8d), and the role keeps only its offline result (for example `src/orchestration/melody_specialist.cpp:218-222` at f30c9b8d; a refused comment is dropped, `src/orchestration/specialist_util.cpp:162-164`; Section 8.2, item 19); this role path is separate from plan validation, which refuses an invalid plan with no offline fallback (Section 3.1).
 
 ### 3.6 Song workspace (implemented, tested-repo, tested-X4)
 
@@ -985,7 +985,7 @@ An offline result is used only after a per-run check that every recorded call na
 and program. This check stands in for a missing mutation test; it is not one. A p value or interval end that falls at a decision threshold is reported as such, with a higher-precision value
 beside it.
 
-Every results row of a paid line carries a suffix fixed before any count was read (rulings §70.3; here and below, "rulings §N" is section N of the research rulings file `docs/lab/research-review-audit/rulings-2026-12-10.md`, at e83e73771 on branch `research/paper`, which holds §1-§184; §1-§99 are unchanged from 5c8c3bcf6. "T6" is the T6 closeout, research's final review step at which these slots are filled, not the technical report's Table T6. MDE is the minimum detectable effect. OD-R8-1 is a recorded owner decision): "includes offline fallback parts where roles were truncated (U = __, L = __)". U is the number of truncated role answers on the line, an upper bound (not every one ended in a fallback); L, given only where the route names the roles, is a lower bound on roles affected. Both are process counts, filled only after the runs end. The runs have ended, but U and L are not computed yet; they stay blank until Slot G is filled. No row gives a count of affected songs (Section 8.2, item 19).
+For the paid lines whose route asks several roles, the text states how many role answers were cut at the token limit (rulings §186; here and below, "rulings §N" is section N of the research rulings file `docs/lab/research-review-audit/rulings-2026-12-10.md`, at 7e93489e2 on branch `research/paper`, which holds §1-§187; §1-§99 are unchanged from 5c8c3bcf6. "T6" is the T6 closeout, research's final review step at which these slots are filled, not the technical report's Table T6. MDE is the minimum detectable effect. OD-R8-1 is a recorded owner decision). An earlier suffix said that such songs may contain parts written by the offline generator because of the cuts. The count showed that this is wrong, so the suffix is withdrawn (Section 8.2, item 19).
 
 ### 6.2 Slots C-H
 
@@ -1010,7 +1010,7 @@ briefs forward without resending them.
 |---|---|---|---|
 | RP-031, arm A (direct plan) | 30 | 13 | 17 |
 | RP-031, arm B (tools, at most 2 tool turns) | 30 | 0 | 30 (all at the tool-turn bound) |
-| RP-031, arm C (roles) | 30 | 28 | 2 (plan refused) |
+| RP-031, arm C (model-written plan with model comments, edited by offline rules) | 30 | 28 | 2 (plan refused) |
 | RP-031, arm D (10 plans per brief) | 300 | 59 | 241 |
 | RP-031, arm C2 (second arm C sample) | 30 | 26 | 4 |
 | RP-031, var-A (further arm A samples) | 90 | 44 | 46 |
@@ -1026,8 +1026,9 @@ These are process counts. Comparisons between arms belong to Slot G and are not 
 rows for these lines: 328 unique MIDI files, one per accepted cell, and 173 rows that repeat a file carried forward.
 Failures stay in the denominators. The lines sent 4,600 requests: RP-031 1,878 and the supplement 2,722. RP-031 cost
 71.075888 USD, all billed. The supplement cost 88.974656 USD, of which 0.209640 USD was booked but not billed (2
-requests with no usage report). Every song row here includes offline fallback parts where roles were truncated (U =
-__, L = __; not computed yet, see Section 6.1). RP-031's arm R is an offline reference for context only. It is no
+requests with no usage report). In the lines with several roles (C, C2, R-3,
+R-4 and R-6), 462 role answers were cut at the token limit and discarded: C 90, C2 85, R-3 88, R-4 2 at low and 149 at
+high effort, R-6 48. These are comments. All note edits after the plan came from offline rules (Section 8.2, item 19). RP-031's arm R is an offline reference for context only. It is no
 part of any analysis and is counted nowhere (item 68; rulings §177). Sources: `rp031/stage1` and `rp031/stage2` cell
 files, `rc1-supp/songs/index.csv`, `paper/experiments.md` Sections 6.3 and 6.5.
 
@@ -1320,9 +1321,8 @@ billed USD beside it.
   and missing songs with reasons, and cost; songs not sent after a lane's key refusal are "not run (funds)".
 
 **[SLOT K, empty, waiting for XC-13: one row per study: intended, attempted, completed and missing units with reasons, cost, and the
-primary estimate with its interval where the protocol has one. Filled only from verified result files.]** Every Slot K
-row that counts or scores model output carries the Section 6.1 suffix "includes offline fallback parts where roles
-were truncated (U = __, L = __)", with that line's own U and L (rulings §70).
+primary estimate with its interval where the protocol has one. Filled only from verified result files.]** Cut role
+answers were not counted in these studies (Section 8.2, item 19; rulings §186).
 
 **Owner listening (limited evidence).** The project owner may listen blind in one session of at most 60 minutes
 (protocol O amendments O4 and O8; gated on the packet tool, Section 8.3 item 9): 20 frozen-against-optimised pairs of fixed 45 s excerpts, then a 10-excerpt garbage
@@ -1593,7 +1593,27 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    It did not read all 547 files of the paper folder or all 807 distinct cached PDFs (868 files) in full (REV-11 register item
    L01, `research-review-audit/rev11-limitations-register.md:546` at 550fa93f6). The owner has not yet
    accepted this narrower scope.
-19. **Silent offline fallback per role, in the RC1 build and already at the pin.** In the evidence build (3190b5597), a role answer that stopped at the output token limit was refused, and the product filled that role's part with its offline generator without announcing it. The same code path exists at the pinned build (`src/orchestration/role.cpp:400` and `:260` at f30c9b8d; Section 3.5), so the exploratory provider counts of Section 5.11 may include offline-filled role parts; the offline audit (X1-X8) called no model and is unaffected. The run's result file, which the analyses read, does not record the fallback: it keeps no role provenance and no fallback reason. A coordinator log line carries the fallback label only for a step's first provenance, so a later fallback in the same step leaves no log trace; inside the workspace, a proposal from such a step names the offline engine as its author (code reading at 3190b5597 in `research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md` Section 1.2, at 375d33afd). The song still completed normally. Songs counted in the model arms may therefore contain offline-generated parts. No record the analyses read covers every fallback per role, so the number of affected songs is not known. For each paid line we report the number of truncated role answers as an upper bound and, where the route names roles, a lower bound on roles affected. Results that compare or describe model-written music hold only for "the product as shipped, including any offline fallback". They are not estimates for fully model-written songs. The defect has been reported for repair (MG-1141). Any later study will count fallback parts per role and treat a song with one as not model-written. This role path is separate from the plan validator, which refuses an invalid plan with no silent fallback (Section 3.1).
+19. **Cut role answers, and who wrote the notes.** This concerns the paid lines whose route asks several roles:
+    RP-031 arms C and C2, and supplement lines R-3, R-4 and R-6. Together they gave 146 songs (rulings §186;
+    `research-review-audit/xc13-role-truncation.md`).
+    *The larger limit.* In these songs the model wrote the plan and, at most, short comments. After the plan, all
+    note edits came from offline rules: 303 edits in 133 songs. No edit proposed by the model was kept. This is how
+    the route works. So arm C is "a model-written plan with model comments, edited by offline rules". This paper
+    does not call its songs written by several model roles, and it does not claim that model roles improved the
+    notes.
+    *Cut answers.* In 128 of the 146 songs at least one role answer was cut at the token limit and discarded without
+    notice. These answers are comments and change no notes. In total 462 answers were cut and none was retried. The
+    wire log marks 423 of them as ok. Counting every cause, 139 of the 146 songs lost at least one answer.
+    *Not announced.* The evidence build (3190b5597) did not report these losses as a fallback. Its result file never
+    says that a role fell back to its offline result. That breaks the product's own rule that a fallback is
+    announced. The defect is repaired on the main branch (MG-1141), not in the build measured here.
+    *What cannot be measured.* Of the cut answers, 116 belonged to two roles that can also propose edits. Their
+    content was not stored, so it is not known whether any was the start of an edit.
+    *Scope.* The counts cover these lines only. The same code runs in the MIDI lanes and the later studies, where
+    nothing was counted. The pinned build refuses cut answers in the same way (`src/orchestration/role.cpp:400` and
+    `:260` at f30c9b8d). What the exploratory provider runs of Section 5.11 lost was not counted either. X1-X8
+    called no model and are unaffected. The comparisons of arm C use its plan, so they are unaffected too. The plan
+    validator is a separate path: it refuses an invalid plan and has no silent fallback (Section 3.1).
 20. **Limits that appeared only in the RC1 run outputs (Slot J).**
     (a) Several results that met their criterion reach less than their names suggest (Section 6.2). E04's motif
     finder has high recall but flags most songs without a planted copy. E08 counts 1,000 histories, of which 595 had

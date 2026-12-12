@@ -467,8 +467,8 @@ inventory (unpinned binary) the MCP server listed 70 tool contracts (65 distinct
 states 69. The paper build tree has no MCP server executable. So this count was not re-taken on the pinned build, and
 the discrepancy is unresolved. In exploratory logs, tool use ranged from 0 to 520 calls, depending on settings
 (manuscript Section 5.11). A role answer refused by the provider path, for example one truncated at the token limit, is
-replaced by the role's offline generator; the provenance label records it, but the run records do not count it
-(Section 9.2a, limitation 14).
+discarded and the role keeps only its offline result; the provenance label records it, but the run records do not count
+it (Section 9.2a, limitation 14).
 
 ### 2.6 Song workspace (implemented, tested-repo, tested-X4)
 
@@ -1405,9 +1405,8 @@ tested in the repository, tested here, or only observed.
 The runs in this subsection are **exploratory**. They were not preregistered by this paper. Each used a single model
 version, mostly **one run per cell**, and none is a matched comparison. None used the pinned build of X1-X7. The P1a
 pilot's Claude arm ran on a build that includes a post-pin prompt fix (Section 4). The earlier engineering runs used
-the builds of their time. We therefore report them as a catalogue of failure modes, not as rates. The counts may include role parts that the
-product filled with its offline generator after refusing a role answer, a path present at the pin as in RC1 (Section
-9.2a, limitation 14); X1-X8 are unaffected. The counts are below
+the builds of their time. We therefore report them as a catalogue of failure modes, not as rates. Role answers may have been
+cut and discarded in these runs too; that was not counted (Section 9.2a, limitation 14); X1-X8 are unaffected. The counts are below
 (Table T10). The cells differ in model, settings, prompt version and build. So the counts must not be read as
 Claude-vs-Qwen, plan-vs-notes or tools-vs-no-tools comparisons. The runs come from two sources. One is the P1a pilot (the earlier pilot P1, `docs/lab/p1`, before RC1; not the P1
 production lane of manuscript Section 6.4):
@@ -1443,9 +1442,8 @@ None of this tests whether tools help.
 <!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "Appendix B. Exploratory provider-run counts" -->
 
 **Table T10.** Counts behind the failure modes of manuscript Section 5.11. Each cell is one configuration, mostly one
-run. Cells differ in model, settings, prompt version and build, so no row may be compared with another. Role outcomes
-may include parts filled by the offline generator after a refused role answer; the records do not count them
-(Section 9.2a, limitation 14).
+run. Cells differ in model, settings, prompt version and build, so no row may be compared with another. Role answers
+may have been cut and discarded in these runs; that was not counted (Section 9.2a, limitation 14).
 
 | Run | Model and settings | Outcome counts | Tool calls | Cost |
 |---|---|---|---|---|
@@ -1562,7 +1560,7 @@ E07, E11, E34, E36, E41, E48, E49, E60, E64, E65) carry the runner outcome "self
 an interval on plain counts; research ruled that their results stand (rulings §173).
 
 Full hashes, manifests, dates and paid-line detail are in `paper/experiments.md` Sections 5.3, 6.3 and 6.5. Rulings
-are in `research-review-audit/rulings-2026-12-10.md` at e83e73771 (branch `research/paper`).
+are in `research-review-audit/rulings-2026-12-10.md` at 7e93489e2 (branch `research/paper`).
 
 ### 7.2 Historical grades under v2/decision-rules.md
 
@@ -1874,31 +1872,34 @@ First-revision text (X1-X7); manuscript Sections 8-9 summarise it and add X8.
 13. **No systems measurements** beyond command wall time (about 25 ms per logged command for X1-X3 and X5-X7; 132 s
     for 2,387 X4 requests). Project sizes, memory and build time were not measured.
 
-### 9.2a Limitation found in RC1: silent offline fallback per role
+### 9.2a Limitation found in RC1: cut role answers, and who wrote the notes
 
-14. **Silent offline fallback per role, in the RC1 build and already at the pin** (added with manuscript Section 8.2,
-    item 19). In the evidence build (3190b5597), a role answer that stopped at the output token limit was refused, and
-    the product filled that role's part with its offline generator without announcing it. The same code path already
-    exists at the pinned build: the refusal (`src/orchestration/role.cpp:400` at f30c9b8d), the provenance label
-    "fallback: <reason>" (`role.cpp:260`), and the offline fill of role parts and commentary
-    (for example `src/orchestration/melody_specialist.cpp:218-222`; commentary: `src/orchestration/specialist_util.cpp:162-165`). It does not touch
-    X1-X8, which called no model (X8 replays recorded plans), but the exploratory provider counts of Section 6.11 and
-    Table T10 may include offline-filled role parts.
-    The run's result file, which the analyses read, does not record the fallback: it keeps no role provenance and no
-    fallback reason. A coordinator log line carries the fallback label only for a step's first provenance, so a later
-    fallback in the same step leaves no log trace; inside the workspace, a proposal from such a step names the offline
-    engine as its author. Code at 3190b5597: `src/orchestration/role.cpp:265-276` (fallback label),
-    `src/orchestration/coordinator.cpp:312-321` (offline engine as proposal author) and `coordinator.cpp:518-535`
-    (first provenance only); secondary pointer: `docs/lab/research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md`
-    Section 1.2, at 375d33afd.
-    The song still completed normally. Songs counted in the model arms may therefore contain offline-generated parts.
-    No record the analyses read covers every fallback per role, so the number of affected songs is not known. For each
-    paid line we report the number of truncated role answers as an upper bound and, where the route names roles, a
-    lower bound on roles affected. Results that compare or describe model-written music hold only for "the product as
-    shipped, including any offline fallback". They are not estimates for fully model-written songs. The defect has been
-    reported for repair (MG-1141). Any later study will count fallback parts per role and treat a song with one as not
-    model-written. This role path is separate from the plan validator, which refuses an invalid plan with no silent
-    fallback (Section 2.1, step 3 of the AI song flow).
+14. **Cut role answers, and who wrote the notes.** This concerns the paid lines whose route asks several roles:
+    RP-031 arms C and C2, and supplement lines R-3, R-4 and R-6. Together they gave 146 songs (rulings §186;
+    `research-review-audit/xc13-role-truncation.md`).
+    *The larger limit.* In these songs the model wrote the plan and, at most, short comments. After the plan, all
+    note edits came from offline rules: 303 edits in 133 songs. No edit proposed by the model was kept. This is how
+    the route works. So arm C is "a model-written plan with model comments, edited by offline rules". This paper
+    does not call its songs written by several model roles, and it does not claim that model roles improved the
+    notes.
+    *Cut answers.* In 128 of the 146 songs at least one role answer was cut at the token limit and discarded without
+    notice. These answers are comments and change no notes. In total 462 answers were cut and none was retried. The
+    wire log marks 423 of them as ok. Counting every cause, 139 of the 146 songs lost at least one answer.
+    *Not announced.* The evidence build (3190b5597) did not report these losses as a fallback. Its result file never
+    says that a role fell back to its offline result. That breaks the product's own rule that a fallback is
+    announced. The defect is repaired on the main branch (MG-1141), not in the build measured here.
+    *What cannot be measured.* Of the cut answers, 116 belonged to two roles that can also propose edits. Their
+    content was not stored, so it is not known whether any was the start of an edit.
+    *Scope.* The counts cover these lines only. The same code runs in the MIDI lanes and the later studies, where
+    nothing was counted. The pinned build refuses cut answers in the same way (`src/orchestration/role.cpp:400` and
+    `:260` at f30c9b8d). What the exploratory provider runs of Section 6.11 and Table T10 lost was not counted
+    either. X1-X8 called no model and are unaffected. The comparisons of arm C use its plan, so they are unaffected
+    too. The plan validator is a separate path: it refuses an invalid plan and has no silent fallback (Section 2.1,
+    step 3 of the AI song flow).
+    *Code.* At 3190b5597: `src/orchestration/role.cpp:265-276` (fallback label),
+    `src/orchestration/coordinator.cpp:312-321` (offline engine named as the author of a proposal) and
+    `coordinator.cpp:518-535` (only a role's first review is logged). Manuscript Section 8.2, item 19 gives the same
+    limit.
 
 ### 9.3 Claims not made: first-revision list and evidence notes
 
