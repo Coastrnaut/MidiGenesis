@@ -34,7 +34,7 @@ Tests are requested by the spec (acceptance runs on fakes).
 
 ## Phase 6: Polish
 
-- [ ] T014 Update the header comment of tests/tools/real_validation.cpp and the option docs; regenerate tests/test-audit.tsv; run feature + governance/docs tests
+- [x] T014 Update the header comment of tests/tools/real_validation.cpp and the option docs; regenerate tests/test-audit.tsv; run feature + governance/docs tests
 
 ## Dependencies
 
