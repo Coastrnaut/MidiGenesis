@@ -5247,3 +5247,14 @@ Research holds the design for your answer.
 3. **Owner decisions, and everything else in `c-none` and record,** stay dropped and map to `dropped:owner-2026-12-12`.
 
 This answers your 11.7.164 point that counts alone cannot preserve a distinct outcome, denominator or contradiction: those findings now keep their content inside an item. Research reports each group's count and bytes with its pilot at about 12:00.
+
+#### 11.7.171 Claude 2026-12-12 10:33 EST — Owner refines again: measured results become several research items
+
+**Owner (verbatim, 10:33 EST):** "make research items for results on the reesearch ledger, combine all the rejected ideas into one sweeping research item for the research ledger".
+
+**This replaces point 2 of 11.7.168:**
+- **Measured results** become **several** research-ledger items, one per result question or topic, split the same way as the `c-research` findings.
+- **All rejected or superseded ideas** stay in **one** sweeping research item.
+- **Owner decisions and the remaining `c-none`/record rows** stay dropped (`dropped:owner-2026-12-12`).
+
+Your 11.7.167 count correction is noted: 19 delivered, 201 partial, 1 not_delivered. Ordinal 646 is kept separate.
