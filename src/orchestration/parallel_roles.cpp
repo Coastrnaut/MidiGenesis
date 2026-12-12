@@ -10,6 +10,7 @@
 #include <utility>
 
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/score.h"
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
@@ -125,6 +126,12 @@ std::string BatchReport::digest() const {
         o["conflict_with"] = r.conflictWith;
         o["findings"] = static_cast<std::int64_t>(r.findings);
         o["error"] = r.errorCode;
+        if (r.conflictKind == "context_stale") {  // MG-1237: only here, so every other digest is unchanged
+            o["kind"] = r.conflictKind;
+            Json bars = Json::array();
+            for (int b : r.contextBars) bars.push(Json(static_cast<std::int64_t>(b)));
+            o["context_bars"] = bars;
+        }
         arr.push(o);
     }
     j["jobs"] = arr;
@@ -162,7 +169,39 @@ JobOutcome outcomeForError(const std::string& code) {
     return JobOutcome::Failed;
 }
 
+// MG-1237: bars a footprint touches (note cells and chord bars), ascending.
+std::set<int> footprintBars(const Footprint& f) {
+    std::set<int> bars(f.chordBars.begin(), f.chordBars.end());
+    for (const auto& [track, bar] : f.cells) bars.insert(bar);
+    return bars;
+}
+
+// MG-1237: every track the footprint names is on the GM percussion channel in `base` (and it names at least one).
+bool percussionOnly(const Footprint& f, const Composition& base) {
+    std::set<std::string> names = f.tracks;
+    for (const auto& [track, bar] : f.cells) names.insert(track);
+    if (names.empty() || f.whole || !f.chordBars.empty()) return false;
+    for (const auto& n : names) {
+        bool drum = false;
+        for (const auto& t : base.tracks)
+            if (t.name == n) drum = t.channel == kPercussionChannel;
+        if (!drum) return false;
+    }
+    return true;
+}
+
+struct MergedEntry {
+    std::string key;
+    Footprint footprint;
+    bool harmonic = false;
+};
+
 }  // namespace
+
+bool changesHarmonicContext(const RoleJob& job) {
+    if (job.harmonicContext) return *job.harmonicContext;
+    return job.role == "harmony_specialist" || job.role == "form_specialist";
+}
 
 bool footprintsOverlap(const Footprint& a, const Footprint& b, std::vector<std::string>* cells) {
     cells->clear();
@@ -227,7 +266,7 @@ Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenera
     BatchReport report;
     report.baseToken = base.token.str();
     Composition merged = base.envelope.score;
-    std::vector<std::pair<std::string, Footprint>> mergedFootprints;
+    std::vector<MergedEntry> mergedFootprints;
     bool anyMerged = false;
     for (std::size_t i = 0; i < jobs.size(); ++i) {
         const RoleJob& job = jobs[i];
@@ -262,14 +301,33 @@ Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenera
         jr.resultHash = in.resultHash;
         std::vector<std::string> cells;
         std::string with;
-        for (const auto& [key, fp] : mergedFootprints) {
+        for (const auto& m : mergedFootprints) {
             cells.clear();
-            if (footprintsOverlap(fp, in.footprint, &cells)) {
-                with = key;
+            if (footprintsOverlap(m.footprint, in.footprint, &cells)) {
+                with = m.key;
                 break;
             }
         }
-        if (!with.empty() || options.storeJobCandidates) {
+        // MG-1237: shared bars with an earlier merged result where either side changes harmonic context.
+        std::string staleWith;
+        std::vector<int> staleBars;
+        const bool harmonic = changesHarmonicContext(job);
+        if (with.empty() && options.contextCheck) {
+            const std::set<int> mine = footprintBars(in.footprint);
+            for (const auto& m : mergedFootprints) {
+                const bool dependsOnEarlier = m.harmonic && !percussionOnly(in.footprint, base.envelope.score);
+                const bool changesEarlier = harmonic && !percussionOnly(m.footprint, base.envelope.score);
+                if (!dependsOnEarlier && !changesEarlier) continue;
+                std::vector<int> shared;
+                for (int b : footprintBars(m.footprint))
+                    if (mine.count(b)) shared.push_back(b);
+                if (shared.empty()) continue;
+                staleWith = m.key;
+                staleBars = std::move(shared);
+                break;
+            }
+        }
+        if (!with.empty() || !staleWith.empty() || options.storeJobCandidates) {
             auto stored = storeIngestedCandidate(service, ids, job.task, CandidateProvenance{job.role, job.providerProfile, job.model, job.mock},
                                                  base, in, ws::utcNow());
             if (!stored.ok()) return stored.error();
@@ -279,6 +337,15 @@ Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenera
             jr.outcome = JobOutcome::Conflict;
             jr.overlapCells = cells;
             jr.conflictWith = with;
+            jr.conflictKind = "overlap";
+            report.jobs.push_back(std::move(jr));
+            continue;
+        }
+        if (!staleWith.empty()) {
+            jr.outcome = JobOutcome::Conflict;
+            jr.conflictWith = staleWith;
+            jr.conflictKind = "context_stale";
+            jr.contextBars = std::move(staleBars);
             report.jobs.push_back(std::move(jr));
             continue;
         }
@@ -287,11 +354,12 @@ Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenera
             // Disjoint by footprint but not applicable on the combined draft: keep it separate, never force it.
             jr.outcome = JobOutcome::Conflict;
             jr.conflictWith = "merged-draft";
+            jr.conflictKind = "merged_draft";
             report.jobs.push_back(std::move(jr));
             continue;
         }
         merged = *applied.candidate;
-        mergedFootprints.emplace_back(job.key, in.footprint);
+        mergedFootprints.push_back(MergedEntry{job.key, in.footprint, harmonic});
         anyMerged = true;
         jr.outcome = JobOutcome::Merged;
         report.jobs.push_back(std::move(jr));
