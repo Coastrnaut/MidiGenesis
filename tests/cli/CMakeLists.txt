@@ -323,6 +323,15 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenes
     set_tests_properties(cli.r6_studio_analyze_seeds PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_analyze_seeds: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-1282: a deep-path archive export works or is refused up front with ws.archive.path_too_long, never midway
+# (cmake -P, offline): short, deep export folder with short TEMP, both deep, and a depth sweep across the limit.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.archive_deep_path
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DSONG=${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/adp" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/archive_deep_path.cmake")
+    set_tests_properties(cli.archive_deep_path PROPERTIES PASS_REGULAR_EXPRESSION "archive_deep_path: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
 # MG-720 (R6-011): `studio lab` research commands through the real executables (cmake -P, offline): arms, replay,
 # generate byte equality, critic ablation, critique loop, QD, retry (commands); planting, detection, ranking.
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenesis)
@@ -695,6 +704,10 @@ add_test(NAME cli.r6_param_integrity COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FI
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_param_integrity" "-DLOG=${CMAKE_CURRENT_BINARY_DIR}/r6_param_integrity.log"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/r6_param_integrity.cmake")
 set_tests_properties(cli.r6_param_integrity PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_param_integrity: OK")
+# MG-1263: the opt-in density_level moves the contour strategies' note count in the set direction (preview and MGL).
+add_test(NAME cli.density_level_direction COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/density_level" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/density_level.cmake")
+set_tests_properties(cli.density_level_direction PROPERTIES PASS_REGULAR_EXPRESSION "density_level_direction: OK 6 strategies")
 
 # MG-894: `studio export --input PLAN --format mid` velocities rise strictly with section ENERGY on the hand-built grid
 # (tests/fixtures/mgl/energy); the exported means equal the core-compiled song (r6_energy_velocity_monotone_check smf).

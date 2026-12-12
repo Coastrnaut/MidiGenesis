@@ -4,6 +4,7 @@
 // duration window that the catalog validator checks against the computed length. Forms are generic, widely taught
 // conventions (sources: research register ids or "general practice convention"); no song-specific structure.
 #include "midigenesis/generators/arrangement_templates.h"
+#include "midigenesis/core/portable_math.h"  // MG-1246
 
 #include <algorithm>
 #include <cctype>
@@ -563,7 +564,7 @@ double templateDistance(const ArrangementTemplate& a, const ArrangementTemplate&
     for (const auto& s : a.sections) ta.push_back(s.type);
     for (const auto& s : b.sections) tb.push_back(s.type);
     double c1 = static_cast<double>(editDistance(ta, tb)) / static_cast<double>(std::max(ta.size(), tb.size()));
-    double c2 = std::min(1.0, std::abs(std::log2(templateBeats(a) / templateBeats(b))));
+    double c2 = std::min(1.0, std::abs(pmath::log2(templateBeats(a) / templateBeats(b))));
     double c3 = (a.meterNumerator == b.meterNumerator && a.meterDenominator == b.meterDenominator) ? 0.0 : 1.0;
     auto ca = energyCurve(a, 64), cb = energyCurve(b, 64);
     double sum = 0;

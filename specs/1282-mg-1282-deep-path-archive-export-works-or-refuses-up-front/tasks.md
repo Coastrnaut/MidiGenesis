@@ -1,0 +1,40 @@
+# Tasks: Deep-path archive export works or refuses up front (MG-1282)
+
+**Input**: plan.md, spec.md, research.md, data-model.md, contracts/archive-path-limit.md, quickstart.md
+
+## Phase 1: Setup
+
+- [X] T001 Write tests/cli/archive_deep_path.cmake (planted project; cases: short path exports; deep target + short TEMP exports with equal manifest entries under a fixed `--clock`; deep target + deep TEMP refuses with `ws.archive.path_too_long`, refusal exit, 0 new entries in target and TEMP; a sweep of working-folder depths across the limit (TEMP equally deep) where every run either exports or refuses with the code, never another failure, including one depth each side of the boundary; non-Windows: all export) printing `archive_deep_path: OK`; register `cli.archive_deep_path` in tests/cli/CMakeLists.txt (Qt builds)
+
+## Phase 2: Foundational
+
+- [X] T002 In src/workspace/archive.cpp fix `stagingDepth` to count the real backup folder name length (backupFolderName, 28 characters) and the -journal/-wal/-shm suffixes; let the studio caller name files it writes beside the archive (`ArchiveRequest::siblings` in include/midigenesis/workspace/archive.h)
+
+## Phase 3: User Story 1 - A deep export is refused before anything is written (P1)
+
+**Independent test**: deep case of `cli.archive_deep_path` refuses with the code and leaves nothing.
+
+- [X] T003 [US1] In exportArchive (src/workspace/archive.cpp) compute the deepest path (target, partial file, staging parent + staging name + depth) before creating anything; when neither staging parent fits, or target/partial reach 259 (Windows only), return `ws.archive.path_too_long` with message "the archive export would write a path of N characters, at or over the Windows limit of 259, below <export folder or temporary folder (TEMP)>; move the project or export to a shorter folder"
+- [X] T004 [US1] In src/cli/studio/studio_album_export.cpp include the manifest file beside the archive in the same bound before calling the export
+- [X] T005 [US1] Map `ws.archive.path_too_long` to the refusal exit in exitCodeFor (src/cli/studio/studio_core.cpp)
+
+## Phase 4: User Story 2 - Export still works wherever it can (P1)
+
+**Independent test**: short and deep-target/short-TEMP cases export with equal manifest entries.
+
+- [ ] T006 [US2] stagingParent uses the same bound so the check and the chosen layout agree (src/workspace/archive.cpp); run existing archive tests (test_workspace_archive, workspace_archive_check, MG-1139 tests) (run deferred to the final test run: code done; the feature's own tests passed on 2026-12-12 before main and integ/build-1000 were merged in; not run on the merged tree)
+
+## Phase 5: Polish
+
+- [ ] T007 Audit row for `cli.archive_deep_path` in tests/test-audit.tsv; run `archive` and `^(governance|docs)\.` tests (run deferred to the final test run: audit row not written (it needs the ctest listing) and checks not run)
+
+## Phase 6: Review fix - a refused or failed --overwrite keeps the old archive (FR-007)
+
+- [X] T008 Add `platform::replaceFile` (flush, then one replace step) in include/midigenesis/core/platform.h and src/platform/, with the test `core.util_replace_file` (faults at flush and replace, a child killed before the replace) in tests/core/util/file_io_check.cpp (written, not run)
+- [X] T009 Add `ArchiveRequest::replace` and the archive SHA-256 to `ArchiveReport` (archive.h, archive.cpp); the studio command no longer removes the old archive first (studio_album_export.cpp)
+- [X] T010 Add the `--overwrite` cases to tests/cli/archive_deep_path.cmake and the failed-replace case to tests/core_standalone/workspace_archive_check.cpp (written, not run)
+- [ ] T011 Audit row for `core.util_replace_file` and runs of `core.util_replace_file`, `core.workspace_archive_standalone`, `cli.archive_deep_path` (run deferred to the final test run)
+
+## Dependencies
+
+T002 -> T003/T006 -> T004/T005 -> T001 run -> T007. MVP: Phases 1-3.

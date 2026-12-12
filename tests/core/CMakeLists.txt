@@ -1423,12 +1423,13 @@ mg_apply_flags(util_file_io_check)
 set(MG_UTIL_FILE_IO_WORK "${CMAKE_CURRENT_BINARY_DIR}/util_file_io")
 add_test(NAME core.util_save_atomic_faults COMMAND mg_core_tests util_file_io_check faults "${MG_UTIL_FILE_IO_WORK}/faults")
 add_test(NAME core.util_save_atomic_kill COMMAND mg_core_tests util_file_io_check kill "${MG_UTIL_FILE_IO_WORK}/kill")
+add_test(NAME core.util_replace_file COMMAND mg_core_tests util_file_io_check replace "${MG_UTIL_FILE_IO_WORK}/replace")  # MG-1282
 add_test(NAME core.util_save_atomic_race COMMAND mg_core_tests util_file_io_check race "${MG_UTIL_FILE_IO_WORK}/race")
 add_test(NAME core.util_read_limited COMMAND mg_core_tests util_file_io_check read "${MG_UTIL_FILE_IO_WORK}/read")
 add_test(NAME core.util_paths COMMAND mg_core_tests util_file_io_check paths "${MG_UTIL_FILE_IO_WORK}/paths")
 set_tests_properties(core.util_save_atomic_faults core.util_save_atomic_kill core.util_save_atomic_race
-                     core.util_read_limited core.util_paths PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
-set_tests_properties(core.util_save_atomic_kill PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
+                     core.util_replace_file core.util_read_limited core.util_paths PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
+set_tests_properties(core.util_save_atomic_kill core.util_replace_file PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
 # MG-1027 (Round 8 F08-5, AC04): the bounded child run of the platform seam (mg::platform::runBounded) and its JSON
 # form, against a separate test child (standard library only, no product code) so the modes are the same everywhere.
 add_executable(mg_test_bounded_child "${CMAKE_CURRENT_LIST_DIR}/util/bounded_child.cpp")
