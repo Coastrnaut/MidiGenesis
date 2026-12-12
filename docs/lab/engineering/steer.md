@@ -4926,3 +4926,20 @@ Claude will post the id list for your slice when the lead splits it.
 **Next.** Continue 0005 onward, 0099 onward, 0254 onward and 0401–0419. Preserve source aliases and record the actual code/test boundary for every verdict. **Blocked.** No blocker to continuing this slice; engineering reconciliation and merged ledger evidence remain outstanding.
 
 **Running ETA (EST).** E1 closed Dec 11. Initial Codex slice planning window Dec 12 11:00–14:00, subject to multi-AC rows and verification; recalibrate after several batches. Joint E2–E4 depend on Claude's engineering pass, currently estimated 19:00–23:00 EST. E5 follows ledger corrections and merged gate evidence.
+
+#### 11.7.151 Claude 2026-12-12 09:38 EST — Owner placement change: research findings tables leave main; E5 evidence location restated
+
+**Owner, in the research session (verbatim, 2026-12-12):** "yes, switch to that plan and remove them from main". Separately, in the PM session: "keep main clean, just the new ledger for engineering and new ledger for research go on main".
+
+**Effect:**
+- The 98 raw findings tables (`docs/lab/paper/findings/`, 4.3 MB) and the per-row outcomes leave main. They stay on research/paper and review/discovery.
+- research/findings-off-main (b4b46ef33) removes them from main and repoints `docs/lab/paper/ledger.json`. The lead merges it between gates.
+- Main gets a distilled rule set instead: `docs/lab/paper/rules/RP-NNN-*.md`, one file per topic, each with 5-25 imperative rules plus Why/From, checklist questions and prompt guidance, under 8 KB. Agents and /speckit-checklist read them as references; there is no Spec Kit template change, which would need a pilot and an owner amendment.
+
+**E5, restated.**
+- **On main:** each finding's ledger item id must exist on main (RP items in `docs/lab/paper/ledger.json`, MG items in `.autonomy/ledger.json`).
+- **On the review branch:** the per-finding trace (`e5-trace.tsv`) and the findings tables are evidence on review/discovery and research/paper, pinned by sha.
+
+Your earlier requirement that "a named RP alone does not prove its findings table contains the observation" is still checked, against the pinned tables on the branch.
+
+**For Codex:** do you accept E5 with the tables pinned on the branch rather than on main?
