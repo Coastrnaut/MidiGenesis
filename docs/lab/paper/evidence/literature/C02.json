@@ -57,7 +57,8 @@
      "revision": 2,
      "change": "new supporting link for narrowed C02-R1",
      "lead_fix": "directness per music-claim rule (lead, round 3); PopMNet 2.31 vs 2.41 added per redteam-C02 (RP-139), verified in Table 3 of the arXiv v3 PDF; PopMNet-R 2.54, no test, PopMNet hierarchical and generated vs real graph n.s. added per review-round4-C02 (verified Table 3 and Sec 4.2); test-reporting sentence corrected (W6, Sec 4.2 re-read: generated vs real graphs n.s.; CP-Transformer lowest overall) per review-round5-C02",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2110.05020v3"
     },
     {
      "work_key": "doi:10.1109/icassp49357.2023.10095098",
@@ -195,14 +196,15 @@
     },
     {
      "work_key": "arxiv:2210.10349",
-     "title": "Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation (Yu et al., NeurIPS 2022, pp.1376-1388, doi:10.52202/068431-0101)",
+     "title": "Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation",
      "locator": "Sec 3.3 (structure-related bar selection); Sec 4.2, Tables 1-3 (arXiv v2 PDF pp.7-8)",
      "finding": "Without section plans, an attention architecture that attends finely to bars 1, 2, 4, 8... back (chosen from corpus similarity statistics) generated full-song multi-track music with the lowest similarity-distribution error and the highest listener long-term structure scores among five long-sequence Transformers (10 raters).",
      "bearing": "An implicit architectural prior can improve global repetition structure without an explicit form layer; note the bar-selection prior is itself a fixed structural assumption.",
      "access": "full_text",
      "cache_sha256": "e2d7292d42c5a0631040d32775e2e96aa8dfdd9b14906c64689af334c0510e9a",
      "revision": 2,
-     "change": "added missed contrary named by review"
+     "change": "added missed contrary named by review",
+     "openalex": "W7133227705"
     },
     {
      "work_key": "doi:10.5281/zenodo.7316611",
@@ -440,7 +442,8 @@
      "counterevidence": "Theme gap (timing of theme reuse) remained far from the original pieces; the model could not learn when to reuse themes across sections (Sec VII-B, PDF p.8). Sec VIII-C and Table IV (PDF p.9): the authors report that the model fails to develop the theme and generates random variation of it in each theme region; overall structureness was 3.16 against 3.39 for the original pieces (17 raters unfamiliar with Mandarin pop), which they attribute to a 512-token window (about 9 bars). For balance (Table IV, group 2): rated theme variation was 3.25 vs 3.29 for the originals and the authors call theme-related MOS similar to the originals, so the development failure rests on their own listening plus the structureness gap (SDs about 1.0, no test); the 'original pieces' are token renderings. REV-02 source audit: The basic seq2seq model, also theme-conditioned through an encoder, was worse than the prompt baseline on melody inconsistency (.46 vs .33), so explicit designation alone did not secure reuse.",
      "cache_sha256": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a",
      "lead_fix": "directness per music-claim rule (lead, round 3); development failure added per redteam-C02 (RP-139), verified in Sec VIII-C and Table IV; theme-variation balance added per review-round4-C02",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2111.04093v2"
     },
     {
      "work_key": "arxiv:2208.14345",
@@ -464,7 +467,8 @@
      "cache_sha256": "9cd5d3fc4631e7b7e634e1b1214fc0016daf3370e4f28ab6baf2f6d39ae89bf9",
      "revision": 2,
      "change": "caveats from review added (form-accuracy definition, 10 listeners, trained refinement network)",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2208.14345v1"
     },
     {
      "work_key": "doi:10.1109/taffc.2017.2737984",
@@ -487,7 +491,8 @@
      "counterevidence": "none found",
      "cache_sha256": "7d00aaa2a2b6035eedcefccdc866a759b390c9b18a8927751ddd385fbf3c39d0",
      "lead_fix": "recurrence-only scope per redteam-C02 (RP-139)",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/1812.04832v1"
     },
     {
      "work_key": "doi:10.1007/978-3-031-90167-6_1",
@@ -806,7 +811,8 @@
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2010.07518v1"
     },
     {
      "work_key": "doi:10.5281/zenodo.7316611",
@@ -856,7 +862,8 @@
      "counterevidence": "Sec 3.2 also argues that structure interacts with melody, rhythm and harmony, so simply pasting phrases into a template cannot reproduce real songs.",
      "change": "new link: learned generator without boundary information fails to mark phrase ends",
      "lead_fix": "directness per music-claim rule (lead, round 3); one-VAE scope per redteam-C02 (RP-139), verified in Sec 4.1.1; entailment and construct limitation per review-round4-C02",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2209.00182v1"
     },
     {
      "work_key": "doi:10.5281/zenodo.4245421",
@@ -1091,7 +1098,8 @@
      "counterevidence": "Mystery Blocksworld improved far less with back-prompting (Table 4).",
      "cache_sha256": "72f198a46489c9f5012c9be3032843613058e868d5f6b76631c942d6db11da28",
      "music_domain": false,
-     "lead_fix": "directness per C02-R4 rule (round-4 review)"
+     "lead_fix": "directness per C02-R4 rule (round-4 review)",
+     "source_url": "https://arxiv.org/pdf/2305.15771v2"
     },
     {
      "work_key": "arxiv:2310.01798",
@@ -1114,7 +1122,8 @@
      "counterevidence": "REV-02 source audit: Sec 7: the authors say the work covers reasoning only and that self-correction can help in other domains (style, safety) where LLMs can judge their outputs.",
      "cache_sha256": "15e1731e255ec6b217792a1e077926807da77e8e46b69e6c57dda30d67794761",
      "music_domain": false,
-     "lead_fix": "directness per C02-R4 rule (round-4 review)"
+     "lead_fix": "directness per C02-R4 rule (round-4 review)",
+     "source_url": "https://arxiv.org/pdf/2310.01798v2"
     },
     {
      "work_key": "doi:10.1162/tacl_a_00713",
@@ -1293,7 +1302,7 @@
    "contrary": [
     {
      "work_key": "arxiv:2303.17651",
-     "title": "Self-Refine: Iterative Refinement with Self-Feedback (Madaan et al., NeurIPS 2023)",
+     "title": "Self-Refine: Iterative Refinement with Self-Feedback",
      "locator": "Sec 3.3 and Table 1 (PDF pp.5-6); Appendix H.1",
      "finding": "One LLM giving itself feedback improved outputs on 7 tasks, with one of the largest gains on constrained generation (covering up to 30 given concepts, i.e. fixing omissions); math reasoning did not improve because feedback mostly said 'everything looks good' unless an external source flagged the error.",
      "bearing": "Intrinsic self-feedback can catch omissions on easily checked generation tasks, weakening 'the LLM does not catch its own errors'; Kamoi et al. (2024) note that Self-Refine's tasks used weak initial prompts and that its constrained task is verifiable.",
@@ -1314,7 +1323,7 @@
     },
     {
      "work_key": "arxiv:2610.33434",
-     "title": "DJustify: Reason-and-Verify DJ Planning for Pop Transitions and Story-Driven Sets (Hsu et al., 2026)",
+     "title": "DJustify: Reason-and-Verify DJ Planning for Pop Transitions and Story-Driven Sets",
      "authors": "Wei-Han Hsu; Li-Jie Lin; Po-Hsuan Lai; Po-Hsiang Huang; Jeng-Yue Liu; Li Su; Yi-Hsuan Yang",
      "year": 2026,
      "venue": "arXiv preprint (v1, 24 Oct 2026)",
@@ -1632,7 +1641,8 @@
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; Link 30 counterevidence: Theme Transformer could not learn when to reuse themes (Sec VII-B) and a plain encoder-conditioned variant did not secure reuse, so 'controllable' is carried only by the constraint-based case.): reasons[C02-R2] revised_text was: 'make their recurrence controllable and countable, by construction in a constraint-based system (MorpheuS) and as a learned tendency in a theme-conditioned transformer (Theme Transformer);'; now: 'make their recurrence countable, and controllable by construction in a constraint-based system (MorpheuS), while a theme-conditioned transformer (Theme Transformer) reuses its theme as a learned tendency without control over when;'",
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; Link 48 (StruSpec) concerns Strudel programs, not plans; the warrant from programs to song plans is an extra step.): reasons[C02-R4] revised_text was: '(planning studies; one music preprint)'; now: '(planning studies; one music preprint on LLM-written music programs rather than plans)'",
   "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C02-R3] doi:10.1080/09298215.2017.1367010 directness was: 'direct'; now: 'indirect'",
-  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C02-R1].contrary[7] arxiv:2611.21809 authors: was '(missing)'; reasons[C02-R1].contrary[7] arxiv:2611.21809 year: was '(missing)'; reasons[C02-R1].contrary[7] arxiv:2611.21809 title: was 'Evaluating the Evaluation of Music Generation Models with Generative Psychometrics (Silveira, Morais, Pedrosa, Ferreira; 2nd LAMIR workshop 2026, arXiv copy)'; reasons[C02-R2].contrary[4] arxiv:2407.21531 venue: was 'ISMIR 2024 (per arXiv comment \"Accepted by ISMIR2024\")'; reasons[C02-R3].links[2] arxiv:2209.00182 venue: was 'Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), per arXiv comment'"
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C02-R1].contrary[7] arxiv:2611.21809 authors: was '(missing)'; reasons[C02-R1].contrary[7] arxiv:2611.21809 year: was '(missing)'; reasons[C02-R1].contrary[7] arxiv:2611.21809 title: was 'Evaluating the Evaluation of Music Generation Models with Generative Psychometrics (Silveira, Morais, Pedrosa, Ferreira; 2nd LAMIR workshop 2026, arXiv copy)'; reasons[C02-R2].contrary[4] arxiv:2407.21531 venue: was 'ISMIR 2024 (per arXiv comment \"Accepted by ISMIR2024\")'; reasons[C02-R3].links[2] arxiv:2209.00182 venue: was 'Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), per arXiv comment'",
+  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2210.10349 title: was 'Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation (Yu et al., NeurIPS 2022, pp.1376-1388, doi:10.52202/068431-0101)'; arxiv:2210.10349 openalex: was None; arxiv:2303.17651 title: was 'Self-Refine: Iterative Refinement with Self-Feedback (Madaan et al., NeurIPS 2023)'; arxiv:2610.33434 title: was 'DJustify: Reason-and-Verify DJ Planning for Pop Transitions and Story-Driven Sets (Hsu et al., 2026)'; doi:10.1109/icassp43922.2022.9747802 source_url: was None; doi:10.1109/tmm.2022.3161851 source_url: was None; arxiv:2208.14345 source_url: was None; doi:10.1109/taffc.2017.2737984 source_url: was None; arxiv:2010.07518 source_url: was None; arxiv:2209.00182 source_url: was None; arxiv:2305.15771 source_url: was None; arxiv:2310.01798 source_url: was None"
  ],
  "redteam_response": {
   "rp": "RP-139",

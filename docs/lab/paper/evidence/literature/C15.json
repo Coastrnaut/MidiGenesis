@@ -55,7 +55,8 @@
      "directness_note": "Round 3: indirect -> direct. C15 directness definition (lead decision 2026-12-03, review-round3-C15): direct = measured on symbolic music or music generation; no generation test required.",
      "change": "round 3: directness indirect -> direct per review-round3-C15 (lead keeps the stated C15 definition)",
      "review_status": "reviewed: supports, direct (directness restated for consistency, independent-review-round3-C15, 2026-12-03)",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2010.07518v1"
     },
     {
      "work_key": "doi:10.1109/access.2021.3065831",
@@ -199,7 +200,8 @@
      "locator": "Table 2 and its discussion (p. 6)",
      "finding": "Models sharing inter-track latents gave inter-track tonal distance below the training data, which the authors read as stronger harmonic relations (Table 2: smaller values are better); reading it as overshooting the human reference is this record's inference.",
      "bearing": "Chord-relation measures need human-referenced target ranges, not maximisation.",
-     "revision": 2
+     "revision": 2,
+     "version": "read as arXiv 1709.06298v2"
     },
     {
      "work_key": "arxiv:1907.05208",
@@ -358,7 +360,8 @@
      "authors": "Atharva Mehta; Shivam Chauhan; Monojit Choudhury",
      "year": 2026,
      "cache_file": "out/rp179/verify/ethics/mehta-missing.pdf",
-     "cache_sha256": "1be52d4846d0c19b7299ec616a8fd19b1285cbb824a9450339f5d5f2ad59f9ba"
+     "cache_sha256": "1be52d4846d0c19b7299ec616a8fd19b1285cbb824a9450339f5d5f2ad59f9ba",
+     "openalex": "W4405095107"
     },
     {
      "work_key": "arxiv:1612.04742",
@@ -493,7 +496,8 @@
      "counterevidence": "Authors report the model reproduces the theme but makes random variations and fails to develop it across the piece (Sec VIII-C); large gap to original pieces remains. REV-02 source audit: The plainly theme-conditioned seq2seq model had worse melody inconsistency (0.46) than the unconditioned prompt baseline (0.33), so explicit conditioning alone did not produce recurrence.",
      "cache_sha256": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a",
      "revision": 2,
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2111.04093v2"
     },
     {
      "work_key": "arxiv:2208.14345",
@@ -515,7 +519,8 @@
      "directness": "direct",
      "counterevidence": "Simply repeating phrases achieved perfect form accuracy but poor ratings.",
      "cache_sha256": "9cd5d3fc4631e7b7e634e1b1214fc0016daf3370e4f28ab6baf2f6d39ae89bf9",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2208.14345v1"
     },
     {
      "work_key": "ismir:2013-161",
@@ -796,7 +801,8 @@
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2010.07518v1"
     },
     {
      "work_key": "doi:10.5281/zenodo.4245389",
@@ -841,7 +847,8 @@
      "directness": "direct",
      "counterevidence": "Repetition alone deficient.",
      "cache_sha256": "9cd5d3fc4631e7b7e634e1b1214fc0016daf3370e4f28ab6baf2f6d39ae89bf9",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2208.14345v1"
     },
     {
      "work_key": "doi:10.30535/mto.22.1.3",
@@ -1627,7 +1634,8 @@
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; REV-08 overstated: Table 2 caption says smaller TD is better; larger TD means weaker relations (ax-1709.06298.pdf PDF pp.5-6)): reasons[id=C15-R1].contrary[work_key=doi:10.1609/aaai.v32i1.11312].finding was: 'so tighter harmonic coupling overshot the human reference.'; now: 'which the authors read as stronger harmonic relations (Table 2: smaller values are better); reading it as overshooting the human reference is this record's inference.'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; inter-track TD is Table 2 only (Table 1 is intra-track), PDF p.6): reasons[id=C15-R1].contrary[work_key=doi:10.1609/aaai.v32i1.11312].locator was: 'Tables 1-2'; now: 'Table 2 and its discussion (p. 6)'",
   "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C15-R1].contrary[7] doi:10.1609/aies.v9i3.43269 authors: was '(missing)'; reasons[C15-R1].contrary[7] doi:10.1609/aies.v9i3.43269 year: was '(missing)'; reasons[C15-R1].contrary[7] doi:10.1609/aies.v9i3.43269 title: was 'Missing Melodies: AI Music Generation and its \"Nearly\" Complete Omission of the Global South (Mehta, Chauhan, Choudhury; AIES 2026)'",
-  "2026-12-12 RP-764 link recheck (research-review-audit/counts-check.md; repetition coverage only): reasons[C15-R3].links[work_key=arxiv:2010.07518].entailment was: 'Gives corpus baselines showing phrase-level repetition with variation is pervasive and quantifiable.'"
+  "2026-12-12 RP-764 link recheck (research-review-audit/counts-check.md; repetition coverage only): reasons[C15-R3].links[work_key=arxiv:2010.07518].entailment was: 'Gives corpus baselines showing phrase-level repetition with variation is pervasive and quantifiable.'",
+  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): doi:10.1609/aaai.v32i1.11312 version: was None; doi:10.1609/aies.v9i3.43269 openalex: was None; arxiv:2010.07518 source_url: was None; doi:10.1109/tmm.2022.3161851 source_url: was None; arxiv:2208.14345 source_url: was None; arxiv:2010.07518 source_url: was None; arxiv:2208.14345 source_url: was None"
  ],
  "redteam_response": {
   "rp": "RP-152",

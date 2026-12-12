@@ -354,7 +354,7 @@
     },
     {
      "work_key": "doi:10.5281/zenodo.4245389",
-     "title": "The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures (Wu and Yang, ISMIR 2020)",
+     "title": "The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures",
      "locator": "Sec 4 (blind listening test, Fig. 2); Sec 6 (Table 2); Sec 7",
      "finding": "In a blind test with 59 listeners the model fell short of human pieces on all four rated aspects (p < 0.05), and the proposed symbolic metrics (pitch-class entropy, grooving similarity, chord irregularity, structureness) exposed deficits consistent with that result; the authors offer the metrics as effective quantitative measures but did not compute correlations.",
      "bearing": "Symbolic metrics can track listener judgements directionally, so the claim must not imply they are unrelated to quality.",
@@ -548,7 +548,8 @@
      "authors": "Daniel Lakens",
      "year": 2017,
      "cache_file": "out/rp179/verify/stats/lakens2017.xml",
-     "cache_sha256": "13b10764c494385e99f54096032ca81d329cf9fd629f73ca5f77958955b5d1aa"
+     "cache_sha256": "13b10764c494385e99f54096032ca81d329cf9fd629f73ca5f77958955b5d1aa",
+     "openalex": "W2610765860"
     },
     {
      "work_key": "doi:10.1007/s11023-007-9066-2",
@@ -1316,7 +1317,7 @@
    "contrary": [
     {
      "work_key": "doi:10.52202/068431-0687",
-     "title": "Defining and Characterizing Reward Hacking (Skalse et al., NeurIPS 2022)",
+     "title": "Defining and Characterizing Reward Hacking",
      "locator": "Abstract; Sec 5.2 Finite Policy Sets",
      "finding": "On finite sets of policies, non-trivial unhackable proxy-target pairs always exist (simplifications), unlike on the set of all stationary policies.",
      "bearing": "Qualifier evidence (not contrary to the core of R3): on finite policy sets non-trivial unhackable proxy-target pairs exist, so finite-pool selection is not inherently hackable; it shows existence only, not that a given metric set is such a pair.",
@@ -2504,7 +2505,8 @@
   "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C13-R3].contrary added doi:10.1109/access.2026.3751322 (Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI Control; stance mixed, directness direct; contrary entry, never counted)",
   "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C13-R1].links added arxiv:2610.36715 (SMEBENCH: Benchmarking Neural Music Editing with Synthetized MIDI Edits; directness indirect; not counted: no independent review and no cached PDF hash)",
   "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C13-R1].links added arxiv:2512.14629 (Evaluating Music Context Preservation: A Multi-facet Framework for Music Editing Systems; directness indirect; not counted: no independent review and no cached PDF hash)",
-  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C13-R1].contrary[6] acl:2026.nlp4musa-1.5 authors: was '(missing)'; reasons[C13-R1].contrary[6] acl:2026.nlp4musa-1.5 year: was '(missing)'; reasons[C13-R1].contrary[6] acl:2026.nlp4musa-1.5 title: was 'How Far Can Pretrained LLMs Go in Symbolic Music? Controlled Comparisons of Supervised and Preference-based Adaptation (Kumar, Karystinaios, Widmer, Schedl; NLP4MusA 2026, pp. 27-32)'; reasons[C13-R1].contrary[7] doi:10.1177/1948550617697177 authors: was '(missing)'; reasons[C13-R1].contrary[7] doi:10.1177/1948550617697177 year: was '(missing)'; reasons[C13-R1].contrary[7] doi:10.1177/1948550617697177 title: was 'Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses (Lakens, Social Psychological and Personality Science 8(4):355-362, 2017)'; C13-R1 arxiv:1611.02796 title: was 'Sequence Tutor'"
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C13-R1].contrary[6] acl:2026.nlp4musa-1.5 authors: was '(missing)'; reasons[C13-R1].contrary[6] acl:2026.nlp4musa-1.5 year: was '(missing)'; reasons[C13-R1].contrary[6] acl:2026.nlp4musa-1.5 title: was 'How Far Can Pretrained LLMs Go in Symbolic Music? Controlled Comparisons of Supervised and Preference-based Adaptation (Kumar, Karystinaios, Widmer, Schedl; NLP4MusA 2026, pp. 27-32)'; reasons[C13-R1].contrary[7] doi:10.1177/1948550617697177 authors: was '(missing)'; reasons[C13-R1].contrary[7] doi:10.1177/1948550617697177 year: was '(missing)'; reasons[C13-R1].contrary[7] doi:10.1177/1948550617697177 title: was 'Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses (Lakens, Social Psychological and Personality Science 8(4):355-362, 2017)'; C13-R1 arxiv:1611.02796 title: was 'Sequence Tutor'",
+  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): doi:10.5281/zenodo.4245389 title: was 'The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures (Wu and Yang, ISMIR 2020)'; doi:10.1177/1948550617697177 openalex: was None; doi:10.52202/068431-0687 title: was 'Defining and Characterizing Reward Hacking (Skalse et al., NeurIPS 2022)'"
  ],
  "redteam_response": {
   "source": "lit/redteam-C13.json (RP-150)",

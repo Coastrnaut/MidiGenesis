@@ -56,7 +56,8 @@
      "revision": 2,
      "change": "relabelled direct->indirect per review-C07-C08-C09-C20 (database/file-system/versioning result transfers to a music workspace only by analogy)",
      "redteam_fix": "2026-12-03 RP-144: first-committer-wins prevents lost updates on the written item only; the same paper's write skew (A5B) limit is stated in the argument note, not only in the contrary list",
-     "music_domain": false
+     "music_domain": false,
+     "source_url": "https://arxiv.org/pdf/cs/0701157v1"
     },
     {
      "work_key": "url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf",
@@ -171,7 +172,7 @@
     },
     {
      "work_key": "doi:10.1145/32204.32220",
-     "title": "Concurrency control performance modeling: alternatives and implications (Agrawal, Carey, Livny; ACM TODS 12(4):609-654, 1987)",
+     "title": "Concurrency control performance modeling: alternatives and implications",
      "locator": "Sec 7 'Conclusions and implications', pp.650-651",
      "finding": "In simulation, blocking (two-phase locking) outperformed immediate-restart and optimistic control at medium to high resource utilization; the optimistic algorithm did best only when utilization was low (e.g. interactive use with long think times), and both blocking and optimistic schemes thrash as concurrency grows.",
      "bearing": "Validate-and-refuse schemes pay restart (redo) costs under contention; the benefit depends on workload, so refusal cost must be measured in-system. Read via a course-hosted copy (web.eecs.umich.edu), cache sha256 d6b37df3db8655bdb94642a7ce4877713a99c21b860eaae763816bbe651410b8; Crossref identity verified. For balance: optimistic control did best at low utilization with long think times (Sec 7), which is closer to a single-owner interactive song workspace, so this contrary weakens under MidiGenesis's own workload; it measures throughput lost to restarts in simulation, not false refusals of valid proposals.",
@@ -193,7 +194,7 @@
      "revision": 3,
      "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review; reviewed (independent reviews rounds 2-5, last review-round5-C07)",
      "lead_fix": "locator corrected (worked example in Sec 2.2-2.3, not Sec 3) and bearing restated as context, not contrary, per review-round2-C07-C08-C09-C20.json",
-     "authors": "Antila; Treviño; Weaver",
+     "authors": "Christopher Antila; Jeffrey Treviño; Gabriel Weaver",
      "year": 2017
     },
     {
@@ -279,7 +280,8 @@
      "revision": 3,
      "review_status": "reviewed (review-round4-C07)",
      "music_domain": false,
-     "target_reason": "C07-R1"
+     "target_reason": "C07-R1",
+     "version": "read as arXiv 2310.04269v1"
     },
     {
      "work_key": "doi:10.1145/2168836.2168853",
@@ -322,7 +324,8 @@
      "redteam_note": "RP-179 systems-01",
      "music_domain": false,
      "cache_file": "out/rp179/verify/arxiv-2611.40161.pdf",
-     "cache_sha256": "dbadaa33a11be94b035eaf9389c82ecae52f41e66f0eb2cee234d8a93e99687a"
+     "cache_sha256": "dbadaa33a11be94b035eaf9389c82ecae52f41e66f0eb2cee234d8a93e99687a",
+     "openalex": "W7241947349"
     },
     {
      "work_key": "arxiv:2606.15376",
@@ -339,7 +342,8 @@
      "redteam_note": "RP-179 systems-10",
      "music_domain": false,
      "cache_file": "out/rp179/verify/arxiv-2606.15376.pdf",
-     "cache_sha256": "b006d2993a9cd6cef286c4402f4b15665522b2b050c2ff27f5911be718d315d4"
+     "cache_sha256": "b006d2993a9cd6cef286c4402f4b15665522b2b050c2ff27f5911be718d315d4",
+     "openalex": "W7164896787"
     },
     {
      "work_key": "arxiv:2606.17182",
@@ -356,7 +360,8 @@
      "redteam_note": "RP-179 systems-10",
      "music_domain": false,
      "cache_file": "out/rp179/verify/arxiv-2606.17182.pdf",
-     "cache_sha256": "9b6bda07a1491118cd7358b058df2fc850d6230a1fdfd67d63182fa5205767e7"
+     "cache_sha256": "9b6bda07a1491118cd7358b058df2fc850d6230a1fdfd67d63182fa5205767e7",
+     "openalex": "W7165002405"
     },
     {
      "work_key": "doi:10.1145/3276535",
@@ -770,7 +775,8 @@
      "review_status": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R2",
-     "directness": "indirect"
+     "directness": "indirect",
+     "version": "read as arXiv 2611.27090v1"
     }
    ],
    "note": "Narrowed per review: Gray and Haerder/Reuter define atomicity (definitional, not empirical); Pillai et al. show that claimed atomic update protocols often fail on real file systems, so atomicity holds only if correctly implemented. 2026-12-03 (RP-063): Gray, Haerder and Reuter, and Pillai et al. also support C09, so they are not independent corroboration across C07 and C09; IteraSong stays partial for R2 (its 'state consistency' metric is undefined and no failure is injected mid-mutation). 2026-12-03 (RP-063 reconcile, red team RP-144): conceded to a design property; Pillai moved to contrary; former R4 merged in as a corollary with Bernstein et al. and Kung-Robinson; R4 slot replaced by an edit-locality reason (RP-065).",
@@ -1026,7 +1032,8 @@
      "review_status": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R3",
-     "directness": "indirect"
+     "directness": "indirect",
+     "version": "read as arXiv 2606.22528v2"
     },
     {
      "work_key": "doi:10.5281/zenodo.23439870",
@@ -1468,7 +1475,8 @@
      "redteam_note": "RP-179 systems-01",
      "music_domain": false,
      "cache_file": "out/rp179/verify/arxiv-2611.40161.pdf",
-     "cache_sha256": "dbadaa33a11be94b035eaf9389c82ecae52f41e66f0eb2cee234d8a93e99687a"
+     "cache_sha256": "dbadaa33a11be94b035eaf9389c82ecae52f41e66f0eb2cee234d8a93e99687a",
+     "openalex": "W7241947349"
     },
     {
      "work_key": "arxiv:2607.24873",
@@ -1625,7 +1633,8 @@
   "2026-12-09 register identity fix (research-review-audit/register-identity-fixes.md): reasons[id=C07-R4].links[work_key=doi:10.5281/zenodo.10265291].version was: 'published'; now: edition note (identity checked against arXiv, OpenReview, DataCite and OpenAlex; title and DOI unchanged)",
   "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C07-R4].links added doi:10.5281/zenodo.14877367 (Composer's Assistant 2: Interactive Multi-Track MIDI Infilling with Fine-Grained User Control; directness indirect; not counted: no independent review and no cached PDF hash)",
   "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C07-R3].contrary[4] doi:10.1145/192844.193011 locator: was \"Section 'Groupware and Locking'\"; reasons[C07-R3].contrary[4] doi:10.1145/192844.193011 finding: was 'Coarse locks force serial turn-taking and are denied more often; waiting for non-optimistic locks makes the interface feel jerky and unresponsive.'; reasons[C07-R3].contrary[4] doi:10.1145/192844.193011 bearing: was 'Opposes coarse or blocking locks on interface grounds. Partly answered: MidiGenesis locks are person-set policy flags checked at commit, not locks acquired per edit, so there is no lock wait; the grain cost (coarse locks refuse more) stands and is conceded.'; displaced_reasons[0].contrary[0] url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf locator: was 'TR p.2'; displaced_reasons[0].contrary[0] url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf finding: was 'Real actions (e.g. physical output) cannot be undone once done.'; displaced_reasons[0].contrary[0] url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf bearing: was 'Rejection preserves state only for effects kept inside the transactional store; side effects outside it are not covered.'; reasons[C07-R1].contrary[5] url:zenodo.org/records/924191 authors: was '(missing)'; reasons[C07-R1].contrary[5] url:zenodo.org/records/924191 year: was '(missing)'; reasons[C07-R1].contrary[5] url:zenodo.org/records/924191 title: was 'A Hierarchic Diff Algorithm for Collaborative Music Document Editing (Antila, Treviño, Weaver; TENOR 2017)'; reasons[C07-R3].contrary[1] doi:10.1145/192844.193011: entry removed, its locator, finding and bearing are kept in the other entry of the same scope; displaced_reasons[0].contrary[2] url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf: entry removed, its locator, finding and bearing are kept in the other entry of the same scope",
-  "2026-12-12 RP-764 link recheck (research-review-audit/counts-check.md; limit stated): reasons[C07-R3].links[work_key=doi:10.1145/192844.193011].entailment was: 'Supports that locks constrain edits and that the choice of unit (track vs note) matters.'"
+  "2026-12-12 RP-764 link recheck (research-review-audit/counts-check.md; limit stated): reasons[C07-R3].links[work_key=doi:10.1145/192844.193011].entailment was: 'Supports that locks constrain edits and that the choice of unit (track vs note) matters.'",
+  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2606.15376 openalex: was None; arxiv:2606.17182 openalex: was None; arxiv:2611.40161 openalex: was None; arxiv:2611.40161 openalex: was None; doi:10.1145/32204.32220 title: was 'Concurrency control performance modeling: alternatives and implications (Agrawal, Carey, Livny; ACM TODS 12(4):609-654, 1987)'; doi:10.48550/arxiv.2310.04269 version: was None; doi:10.48550/arxiv.2606.22528 version: was None; doi:10.48550/arxiv.2611.27090 version: was None; url:zenodo.org/records/924191 authors: was 'Antila; Treviño; Weaver'; doi:10.1145/223784.223785 source_url: was None"
  ],
  "displaced_reasons": [
   {

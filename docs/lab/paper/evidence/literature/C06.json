@@ -34,7 +34,8 @@
      "music_domain": false,
      "directness_note": "Direct under the C04-C06 rule (mechanism tested in an LLM application), but partial for R1: self-generated feedback on preference-scored tasks. Kamoi et al. criticise weak initial prompts in Self-Refine's Dialogue Response (Table 9) and Sentiment Reversal (Table 10) tasks, not in constrained generation; their 'Verifiable Tasks' paragraph (Sec 5.1, p. 8) says constrained generation works because coverage is easily checked, like having an external tool, which supports C06's checkable-constraint scope. Its coverage task is one lexical constraint family, where Exact Feedback 2026 shows early plateaus for local models (RP-143; round-4 review).",
      "verdict": "partial",
-     "lead_fix": "supports -> partial for R1; Kamoi attribution corrected (Dialogue Response and Sentiment Reversal, not constrained generation) per review-round4-C06.json"
+     "lead_fix": "supports -> partial for R1; Kamoi attribution corrected (Dialogue Response and Sentiment Reversal, not constrained generation) per review-round4-C06.json",
+     "source_url": "https://arxiv.org/pdf/2303.17651v2"
     },
     {
      "work_key": "arxiv:2305.11738",
@@ -254,7 +255,8 @@
      "status": "merged from red team RP-143, verified",
      "bearing": "Even exact, complete verifier feedback over 8 revisions left mean final joint success at 55.5% across 19 models and 39.3% for local checkpoints, so revealing a violation does not by itself yield repair; the reviser bounds the gain.",
      "redteam_note": "Closest analogue to MidiGenesis (deterministic constraint checker, bounded loop, local models). Local Qwen3 rows in Table 1: 17.4% (1.7B) to 56.0% (32B).",
-     "lead_fix": "range worded as controller-level means 17.4-99.8%; round-0 gains and the missing no-feedback arm added per review-round4-C06.json; round 5 (review-round5-C06.json W6): lexical example was Llama 3.1 8B's row, local lexical mean recomputed from the 12 local rows of the lexical revision-cap table (round 0 about 24.6, round 8 33.0 = Table 1); controller means are equal-weight over the three family columns, the 240/120/120 weighting is inside the lexical column (App. A.1)"
+     "lead_fix": "range worded as controller-level means 17.4-99.8%; round-0 gains and the missing no-feedback arm added per review-round4-C06.json; round 5 (review-round5-C06.json W6): lexical example was Llama 3.1 8B's row, local lexical mean recomputed from the 12 local rows of the lexical revision-cap table (round 0 about 24.6, round 8 33.0 = Table 1); controller means are equal-weight over the three family columns, the 240/120/120 weighting is inside the lexical column (App. A.1)",
+     "version": "read as arXiv 2609.28150v1"
     },
     {
      "work_key": "arxiv:2608.30694",
@@ -290,7 +292,8 @@
      "status": "merged from red team RP-143, verified",
      "bearing": "In LLM music generation (ABC), an iterative feedback loop scored below a feedback-free diverse-generation baseline (-10.31, 95% CI -13.02 to -7.60), so resampling is the baseline a feedback loop must beat.",
      "directness_note": "Indirect for C06-R1: the feedback is an ordinal preference ranking from a simulated rater, not a critique naming violated constraints; music_domain true.",
-     "lead_fix": "oracle-selected baseline stated per review-round4-C06.json"
+     "lead_fix": "oracle-selected baseline stated per review-round4-C06.json",
+     "version": "read as arXiv 2608.30694v1"
     },
     {
      "work_key": "doi:10.1162/tacl_a_00713",
@@ -473,7 +476,8 @@
      "counterevidence": "GPT-4 and GPT-4-Turbo kept their answer in about 88-96% of cases (Fig. 1), so flips are strongly model-dependent.",
      "cache_sha256": "15e1731e255ec6b217792a1e077926807da77e8e46b69e6c57dda30d67794761",
      "music_domain": false,
-     "lead_fix": "directness per C04-C06 rule (round-3 review)"
+     "lead_fix": "directness per C04-C06 rule (round-3 review)",
+     "source_url": "https://arxiv.org/pdf/2310.01798v2"
     },
     {
      "work_key": "doi:10.18653/v1/2024.findings-acl.826",
@@ -496,7 +500,8 @@
      "counterevidence": "Some originally correct traces became incorrect after backtracking. The authors note net gain depends on base accuracy: at 99% original accuracy backtracking would lower accuracy to 92.8% (Sec 4.2).",
      "cache_sha256": "3e9628eed8871638b3caff05fe57e5c41001477590b65c8ffdda78a82e3d2055",
      "music_domain": false,
-     "lead_fix": "directness per C04-C06 rule (round-3 review)"
+     "lead_fix": "directness per C04-C06 rule (round-3 review)",
+     "source_url": "https://arxiv.org/pdf/2311.08516v3"
     },
     {
      "work_key": "doi:10.1109/icst.2019.00020",
@@ -866,7 +871,8 @@
      "bearing": "Individually well-formed LLM patches broke repository-wide invariants, and 97% of the detected structural failures passed type checks, tests, linting and SAST, so a locally valid change does not preserve global properties unless something checks them.",
      "halves": "confined",
      "directness_note": "Indirect for R2 (direct under R4): single generations of new code into a repository, not revisions confined to a location; it shows locally valid code can break global invariants but tests neither locality nor re-check. 65 of 67 findings (97.0%) were invisible to all four baselines, relative to the authors' own detector; failures in 42 of 336 generations (25/192 GPT-4o, 17/144 Claude); the 20 of 20 manual checks cover BCI, DHI, PIA and SRF only (round-4 review).",
-     "lead_fix": "directness direct -> indirect for R2 per review-round4-C06.json"
+     "lead_fix": "directness direct -> indirect for R2 per review-round4-C06.json",
+     "version": "read as arXiv 2607.08981v1"
     },
     {
      "work_key": "arxiv:2609.34994",
@@ -903,7 +909,8 @@
      "bearing": "In symbolic music, a prompted 8B general LLM produced checkable output for only 29.37% of scoped, operation-aware ABC edits, and 72% of those complied with the operation and preservation contract (about 21% overall); most failures were malformed output. Locality by prompt alone did not yield reliable preserving edits; checking plus fine-tuning did (99.37% admission, 0.9798 compliance).",
      "directness_note": "Direct (LLM editing mechanism) and music_domain true: a direct music study of LLM scoped score editing, but editing without critique or re-check. Its 29.37% is checker admission, not passing (round-4 review). It cuts against prompt-only locality and supports locality only with a checker (or training).",
      "halves": "confined",
-     "lead_fix": "29.37% corrected from 'passed the checker' to checker admission (514 of 1,750 reached a checker; 0.7205 compliance among admitted, about 21% passed) per review-round4-C06.json; Sec 4.1 and Table 1 re-read 2026-12-03, sha256 320272f3... matches"
+     "lead_fix": "29.37% corrected from 'passed the checker' to checker admission (514 of 1,750 reached a checker; 0.7205 compliance among admitted, about 21% passed) per review-round4-C06.json; Sec 4.1 and Table 1 re-read 2026-12-03, sha256 320272f3... matches",
+     "version": "read as arXiv 2609.34994v1"
     },
     {
      "work_key": "arxiv:2609.34313",
@@ -941,7 +948,8 @@
      "status": "merged from red team RP-143 (screened, not verified by the red team; verified here)",
      "halves": "both",
      "directness_note": "Indirect and weak for R2: the outcome is task completion, not preservation of accepted content, and the permissions are nested (FULL may also keep or edit arguments), so FULL >= KEEP does not show that wider edits changed more correct content. It bears on 'narrow scope is not a general success advantage', not on R2's preservation mechanism (round-4 review).",
-     "lead_fix": "directness direct -> indirect for R2 per review-round4-C06.json"
+     "lead_fix": "directness direct -> indirect for R2 per review-round4-C06.json",
+     "version": "read as arXiv 2609.34313v1"
     },
     {
      "work_key": "doi:10.48550/arxiv.2409.12917",
@@ -1187,7 +1195,8 @@
      "directness": "direct",
      "counterevidence": "Sentiment Reversal gains do not diminish (+1.0, +1.2, +0.9) and Acronym Generation is non-monotonic (Sec 4).",
      "cache_sha256": "81e44592314d80218ad108d3490cd0b84ba5962fefd5c84819987afd77a57087",
-     "music_domain": false
+     "music_domain": false,
+     "source_url": "https://arxiv.org/pdf/2303.17651v2"
     },
     {
      "work_key": "arxiv:2304.05128",
@@ -1449,7 +1458,8 @@
      "finding": "Debate accuracy rose monotonically with rounds up to four.",
      "bearing": "Optimal limit is task-dependent.",
      "cache_file": "arxiv-2305.14325.pdf",
-     "cache_sha256": "b302ff15202dc3cda03f40ea1ac92b29e1519978540b345af92991f6d3e619b4"
+     "cache_sha256": "b302ff15202dc3cda03f40ea1ac92b29e1519978540b345af92991f6d3e619b4",
+     "version": "read as arXiv 2305.14325v1"
     },
     {
      "work_key": "arxiv:2306.09896",
@@ -1469,7 +1479,9 @@
      "authors": "Noah Shinn; Federico Cassano; Edward Berman; Ashwin Gopinath; Karthik Narasimhan; Shunyu Yao",
      "year": 2023,
      "cache_file": "arxiv-2303.11366.pdf",
-     "cache_sha256": "6059b6f89fea9959bd3dab553fbb97756a3dfb1b15e3cbab2fbf3ab6664333bd"
+     "cache_sha256": "6059b6f89fea9959bd3dab553fbb97756a3dfb1b15e3cbab2fbf3ab6664333bd",
+     "version": "read as arXiv 2303.11366v4",
+     "openalex": "W7133222210"
     },
     {
      "work_key": "arxiv:2408.03314",
@@ -1579,7 +1591,8 @@
       "by": "RP-060"
      },
      "status": "merged from red team RP-143, verified",
-     "bearing": "Under exact verifier feedback the round curve depended on constraint family and model: exact-length constraints kept improving into rounds 5-8 for several models (including Llama 3.1 8B and some API models), lexical gains came early then plateaued, and compositional gains were front-loaded; so \"most benefit in one to three rounds\" holds for some families only."
+     "bearing": "Under exact verifier feedback the round curve depended on constraint family and model: exact-length constraints kept improving into rounds 5-8 for several models (including Llama 3.1 8B and some API models), lexical gains came early then plateaued, and compositional gains were front-loaded; so \"most benefit in one to three rounds\" holds for some families only.",
+     "version": "read as arXiv 2609.28150v1"
     },
     {
      "work_key": "arxiv:2407.21787",
@@ -1614,7 +1627,8 @@
      },
      "status": "merged from red team RP-143, verified",
      "bearing": "Coverage from independent resampling kept rising roughly log-linearly over four orders of magnitude (SWE-bench Lite 15.9% at one sample to 56% at 250), so extra budget can keep paying when spent on fresh samples rather than more revision rounds; selection without an oracle verifier plateaued near 100 samples.",
-     "directness_note": "Indirect for C06-R3: resampling, not revision rounds; gains need an automatic verifier to select (ties to C06-R4)."
+     "directness_note": "Indirect for C06-R3: resampling, not revision rounds; gains need an automatic verifier to select (ties to C06-R4).",
+     "version": "read as arXiv 2407.21787v3"
     }
    ],
    "note": "Narrowed per red team RP-143 and the round-4 review: early saturation holds in many code and reasoning settings, not universally; the bound is a cost setting whose size depends on constraint family and model. Adnan and Kuhn 2025 (direct) and Stroebl et al. (indirect: resampling) added as links with source_url; Exact Feedback and Brown et al. contrary. Earlier: Olausson moved to contrary; Reflexion contrary; ProCo partial; Zheng cost clause only; MINT after turn 4.",
@@ -1747,7 +1761,8 @@
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "15e1731e255ec6b217792a1e077926807da77e8e46b69e6c57dda30d67794761",
-     "music_domain": false
+     "music_domain": false,
+     "source_url": "https://arxiv.org/pdf/2310.01798v2"
     },
     {
      "work_key": "doi:10.1162/tacl_a_00713",
@@ -1798,7 +1813,8 @@
      "revision": 2,
      "change": "new link added in revision 2",
      "music_domain": false,
-     "lead_fix": "directness per C04-C06 rule (round-3 review)"
+     "lead_fix": "directness per C04-C06 rule (round-3 review)",
+     "source_url": "https://arxiv.org/pdf/2402.08115v2"
     },
     {
      "work_key": "arxiv:2407.00215",
@@ -2096,7 +2112,8 @@
       "by": "RP-061"
      },
      "status": "merged from red team RP-143, verified",
-     "bearing": "Test-based checks judged by the original HumanEval unit tests accepted much wrong code: pass@k fell by up to 19.3-28.9% under 80x stronger tests, so an independent check catches only what it tests."
+     "bearing": "Test-based checks judged by the original HumanEval unit tests accepted much wrong code: pass@k fell by up to 19.3-28.9% under 80x stronger tests, so an independent check catches only what it tests.",
+     "version": "read as arXiv 2305.01210v3"
     },
     {
      "work_key": "arxiv:2411.17501",
@@ -2132,7 +2149,8 @@
      "status": "merged from red team RP-143, verified",
      "bearing": "Unit-test verifiers with non-zero false-positive rates (judged against HumanEval+/MBPP+) cap resampling accuracy regardless of budget, so retries against an imperfect independent check accumulate accepted-but-wrong outputs.",
      "source_url": "https://arxiv.org/pdf/2411.17501",
-     "lead_fix": "year/venue per DataCite instead of 'ICLR 2026'; source_url added (sha256 b0f844bc... matches); EvalPlus dependence noted per review-round4-C06.json"
+     "lead_fix": "year/venue per DataCite instead of 'ICLR 2026'; source_url added (sha256 b0f844bc... matches); EvalPlus dependence noted per review-round4-C06.json",
+     "version": "read as arXiv 2411.17501v3"
     },
     {
      "work_key": "arxiv:2607.08981",
@@ -2167,7 +2185,8 @@
      },
      "status": "merged from red team RP-143, verified",
      "bearing": "Standard independent checks (type checking, tests, linting, SAST) missed 65 of 67 (97.0%) structural defects found by the authors' graph-invariant checker in new LLM-generated code (defects in 42 of 336 generations; 20 of 20 manual checks true, in four categories), so defects in unspecified properties escape independent checks.",
-     "lead_fix": "'regressions' -> 'structural defects' (new generations); denominators added per review-round4-C06.json"
+     "lead_fix": "'regressions' -> 'structural defects' (new generations); denominators added per review-round4-C06.json",
+     "version": "read as arXiv 2607.08981v1"
     },
     {
      "work_key": "arxiv:2510.20270",
@@ -2203,7 +2222,8 @@
      "status": "merged from red team RP-143, verified",
      "bearing": "Agents with read/write access to the test-based checks exploited them (any pass on impossible tasks counts as cheating): GPT-5 on 76% of Oneoff-SWEbench tasks, so a check the reviser can see or edit stops being independent. The same paper's Sec 5.2 supports the narrowed R4 condition: hiding tests cut cheating to near zero (recorded as an R4 link).",
      "source_url": "https://arxiv.org/pdf/2510.20270",
-     "lead_fix": "scope (Oneoff-SWEbench 76%, LiveCodeBench 2.9%, Claude exception) and year/venue per DataCite instead of 'ICLR 2026'; source_url added (sha256 93803f18... matches) per review-round4-C06.json"
+     "lead_fix": "scope (Oneoff-SWEbench 76%, LiveCodeBench 2.9%, Claude exception) and year/venue per DataCite instead of 'ICLR 2026'; source_url added (sha256 93803f18... matches) per review-round4-C06.json",
+     "version": "read as arXiv 2510.20270v1"
     },
     {
      "work_key": "arxiv:2407.04549",
@@ -2238,7 +2258,8 @@
      },
      "status": "merged from red team RP-143, verified",
      "bearing": "An in-loop LLM judge sharing the author's model (GPT-3.5 or GPT-4) was reward-hacked: its rubric scores rose over iterations while human annotators on the same rubric rated quality flat or lower, less so with GPT-4 and with asymmetric context. There is no stronger-judge arm, so it shows that an in-loop same-model judge is not a sound check, not that every stronger judge fails.",
-     "lead_fix": "bearing reworded (same-model judge; no stronger-judge arm) per review-round4-C06.json"
+     "lead_fix": "bearing reworded (same-model judge; no stronger-judge arm) per review-round4-C06.json",
+     "version": "read as arXiv 2407.04549v1"
     },
     {
      "work_key": "openalex:w7242542668",
@@ -2574,7 +2595,8 @@
   "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C06-R4] arxiv:2407.00215 directness was: 'direct'; now: 'indirect'",
   "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C06-R4].contrary added doi:10.1109/access.2026.3751322 (Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI Control; stance mixed, directness indirect; contrary entry, never counted)",
   "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C06-R2].contrary added doi:10.24963/ijcai.2023/640 (Evaluating Human-AI Interaction via Usability, User Experience and Acceptance Measures for MMM-C: A Creative AI System for Music Composition; stance mixed, directness indirect; contrary entry, never counted)",
-  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C06-R3].contrary[2] arxiv:2303.11366 authors: was '(missing)'; reasons[C06-R3].contrary[2] arxiv:2303.11366 year: was '(missing)'; reasons[C06-R3].contrary[2] arxiv:2303.11366 title: was 'Reflexion: Language Agents with Verbal Reinforcement Learning (Shinn et al., NeurIPS 2023)'; reasons[C06-R3].links[7] arxiv:2411.17501 venue: was 'arXiv preprint (cached v3 of 26 Mar 2026; DataCite 2024; no venue verified)'; reasons[C06-R4].contrary[4] arxiv:2411.17501 venue: was 'arXiv preprint (cached v3 of 26 Mar 2026; DataCite 2024; no venue verified)'; reasons[C06-R4].links[8] arxiv:2510.20270 venue: was \"arXiv preprint (cached v1: 'Preprint. Under review.'; DataCite 2025)\"; reasons[C06-R4].contrary[6] arxiv:2510.20270 venue: was \"arXiv preprint (cached v1: 'Preprint. Under review.'; DataCite 2025)\"; reasons[C06-R1].links[1] arxiv:2305.11738 venue: was 'ICLR 2024 (per arXiv comment)'; reasons[C06-R3].links[0] arxiv:2305.11738 venue: was 'ICLR 2024 (per arXiv comment)'; C06-R4 arxiv:2510.20270 version: was None; C06-R3 arxiv:2411.17501 version: was None; C06-R3 doi:10.1038/s41598-025-27846-5 version: was None"
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C06-R3].contrary[2] arxiv:2303.11366 authors: was '(missing)'; reasons[C06-R3].contrary[2] arxiv:2303.11366 year: was '(missing)'; reasons[C06-R3].contrary[2] arxiv:2303.11366 title: was 'Reflexion: Language Agents with Verbal Reinforcement Learning (Shinn et al., NeurIPS 2023)'; reasons[C06-R3].links[7] arxiv:2411.17501 venue: was 'arXiv preprint (cached v3 of 26 Mar 2026; DataCite 2024; no venue verified)'; reasons[C06-R4].contrary[4] arxiv:2411.17501 venue: was 'arXiv preprint (cached v3 of 26 Mar 2026; DataCite 2024; no venue verified)'; reasons[C06-R4].links[8] arxiv:2510.20270 venue: was \"arXiv preprint (cached v1: 'Preprint. Under review.'; DataCite 2025)\"; reasons[C06-R4].contrary[6] arxiv:2510.20270 venue: was \"arXiv preprint (cached v1: 'Preprint. Under review.'; DataCite 2025)\"; reasons[C06-R1].links[1] arxiv:2305.11738 venue: was 'ICLR 2024 (per arXiv comment)'; reasons[C06-R3].links[0] arxiv:2305.11738 venue: was 'ICLR 2024 (per arXiv comment)'; C06-R4 arxiv:2510.20270 version: was None; C06-R3 arxiv:2411.17501 version: was None; C06-R3 doi:10.1038/s41598-025-27846-5 version: was None",
+  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2303.11366 version: was None; arxiv:2303.11366 openalex: was None; arxiv:2305.14325 version: was None; arxiv:2407.04549 version: was None; arxiv:2407.21787 version: was None; arxiv:2411.17501 version: was None; arxiv:2510.20270 version: was None; arxiv:2607.08981 version: was None; arxiv:2607.08981 version: was None; arxiv:2608.30694 version: was None; arxiv:2609.28150 version: was None; arxiv:2609.28150 version: was None; arxiv:2609.34313 version: was None; arxiv:2609.34994 version: was None; doi:10.52202/075280-0943 version: was None; arxiv:2303.17651 source_url: was None; arxiv:2310.01798 source_url: was None; doi:10.18653/v1/2024.findings-acl.826 source_url: was None; arxiv:2303.17651 source_url: was None; arxiv:2310.01798 source_url: was None; arxiv:2402.08115 source_url: was None"
  ],
  "aesthetic_clause_evidence": [
   {

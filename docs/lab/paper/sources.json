@@ -307,7 +307,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/1504.04909v1"
+   ],
    "used_in": [
     {
      "claim": "C14",
@@ -628,7 +630,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/1707.05589v2"
+   ],
    "used_in": [
     {
      "claim": "C20",
@@ -1198,7 +1202,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2002.06305v1"
+   ],
    "used_in": [
     {
      "claim": "C03",
@@ -1220,7 +1226,7 @@
    "year": 2020,
    "venue": "arXiv",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2007.15474v1",
    "doi": "",
    "arxiv": "2007.15474",
    "openalex": "W3045523713",
@@ -1475,7 +1481,8 @@
     "checked": "2026-12-03"
    },
    "source_urls": [
-    "https://arxiv.org/pdf/2010.06230"
+    "https://arxiv.org/pdf/2010.06230",
+    "https://arxiv.org/pdf/2010.06230v2"
    ],
    "used_in": [
     {
@@ -1542,7 +1549,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2010.07518v1"
+   ],
    "used_in": [
     {
      "claim": "C02",
@@ -1676,6 +1685,7 @@
     "checked": "2026-12-03"
    },
    "source_urls": [
+    "https://arxiv.org/pdf/2103.03098v1",
     "https://arxiv.org/pdf/2103.03098"
    ],
    "used_in": [
@@ -1857,7 +1867,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2108.05064v1"
+   ],
    "used_in": [
     {
      "claim": "C17",
@@ -2163,7 +2175,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2206.01071v1"
+   ],
    "used_in": [
     {
      "claim": "C08",
@@ -2246,12 +2260,12 @@
    "year": 2023,
    "venue": "ICASSP 2023, pp. 1-5",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2207.06983v4",
    "doi": "10.1109/icassp49357.2023.10094628",
    "arxiv": "2207.06983",
    "openalex": "W4372259826",
    "landing_url": "https://doi.org/10.1109/icassp49357.2023.10094628",
-   "pdf_url": "https://arxiv.org/pdf/2207.06983",
+   "pdf_url": "https://arxiv.org/pdf/2207.06983v4",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -2335,7 +2349,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2208.14345v1"
+   ],
    "used_in": [
     {
      "claim": "C02",
@@ -2417,7 +2433,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2209.00182v1"
+   ],
    "used_in": [
     {
      "claim": "C02",
@@ -2685,14 +2703,14 @@
    "work_key": "arxiv:2210.10349",
    "bibkey": null,
    "authors": "Botao Yu; Peiling Lu; Rui Wang; Wei Hu; Xu Tan; Wei Ye; Shikun Zhang; Tao Qin; Tie-Yan Liu",
-   "title": "Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation (Yu et al., NeurIPS 2022, pp.1376-1388, doi:10.52202/068431-0101)",
+   "title": "Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation",
    "year": 2022,
    "venue": "NeurIPS 2022 (arXiv 2210.10349)",
    "venue_type": "conference",
    "version": "published",
    "doi": "10.48550/arXiv.2210.10349",
    "arxiv": "2210.10349",
-   "openalex": "",
+   "openalex": "W7133227705",
    "landing_url": "https://arxiv.org/abs/2210.10349",
    "pdf_url": "https://arxiv.org/pdf/2210.10349v2",
    "pdf_url_method": "cache-match",
@@ -2861,7 +2879,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2211.09110v2"
+   ],
    "used_in": [
     {
      "claim": "C11",
@@ -2886,17 +2906,17 @@
   {
    "work_key": "arxiv:2302.00093",
    "bibkey": null,
-   "authors": "Freda Shi; Xinyun Chen; Kanishka Misra; Nathan Scales; Dohan, David; Ed H.; Nathanael Schärli; Denny Zhou",
+   "authors": "Freda Shi; Xinyun Chen; Kanishka Misra; Nathan Scales; David Dohan; Ed Chi; Nathanael Schärli; Denny Zhou",
    "title": "Large Language Models Can Be Easily Distracted by Irrelevant Context",
    "year": 2023,
    "venue": "International Conference on Machine Learning",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2302.00093v3",
    "doi": "10.48550/arxiv.2302.00093",
    "arxiv": "2302.00093",
    "openalex": "W4319049323",
    "landing_url": "https://arxiv.org/abs/2302.00093",
-   "pdf_url": "https://arxiv.org/pdf/2302.00093",
+   "pdf_url": "https://arxiv.org/pdf/2302.00093v3",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -2996,10 +3016,10 @@
    "year": 2023,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2303.11366v4",
    "doi": "",
    "arxiv": "2303.11366",
-   "openalex": "",
+   "openalex": "W7133222210",
    "landing_url": "https://arxiv.org/abs/2303.11366",
    "pdf_url": "https://arxiv.org/pdf/2303.11366v4",
    "pdf_url_method": "cache-match",
@@ -3050,7 +3070,7 @@
    "work_key": "arxiv:2303.17651",
    "bibkey": "Madaan2023selfrefine",
    "authors": "Aman Madaan; Niket Tandon; Prakhar Gupta; Skyler Hallinan; Luyu Gao; Sarah Wiegreffe; Uri Alon; Nouha Dziri; Shrimai Prabhumoye; Yiming Yang; Shashank Gupta; Bodhisattwa Prasad Majumder; Katherine Hermann; Sean Welleck; Amir Yazdanbakhsh; Peter Clark",
-   "title": "Self-Refine: Iterative Refinement with Self-Feedback (Madaan et al., NeurIPS 2023)",
+   "title": "Self-Refine: Iterative Refinement with Self-Feedback",
    "year": 2023,
    "venue": "NeurIPS 2023 (per OpenAlex locations)",
    "venue_type": "conference",
@@ -3090,7 +3110,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2303.17651v2"
+   ],
    "used_in": [
     {
      "claim": "C02",
@@ -3302,7 +3324,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2305.05176v1"
+   ],
    "used_in": [
     {
      "claim": "C11",
@@ -3416,7 +3440,7 @@
    "year": 2024,
    "venue": "International Conference on Machine Learning",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2305.14325v1",
    "doi": "",
    "arxiv": "2305.14325",
    "openalex": "W4378509427",
@@ -3510,7 +3534,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2305.15771v2"
+   ],
    "used_in": [
     {
      "claim": "C02",
@@ -3746,7 +3772,7 @@
    "version": "preprint",
    "doi": "10.48550/arxiv.2306.10548",
    "arxiv": "2306.10548",
-   "openalex": "",
+   "openalex": "W7133238265",
    "landing_url": "https://arxiv.org/abs/2306.10548",
    "pdf_url": "https://arxiv.org/pdf/2306.10548v4",
    "pdf_url_method": "cache-match",
@@ -3884,7 +3910,9 @@
     "latest_version": 7,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2308.00352v7"
+   ],
    "used_in": [
     {
      "claim": "C04",
@@ -4047,7 +4075,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2310.01798v2"
+   ],
    "used_in": [
     {
      "claim": "C02",
@@ -4164,7 +4194,7 @@
    "version": "published",
    "doi": "",
    "arxiv": "2310.07298",
-   "openalex": "",
+   "openalex": "W6928808459",
    "landing_url": "https://arxiv.org/abs/2310.07298",
    "pdf_url": "https://arxiv.org/pdf/2310.07298v2",
    "pdf_url_method": "cache-match",
@@ -4197,7 +4227,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2310.07298v2"
+   ],
    "used_in": [
     {
      "claim": "C10",
@@ -4342,7 +4374,7 @@
    "year": 2024,
    "venue": "International Conference on Learning Representations",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2310.11324v2",
    "doi": "",
    "arxiv": "2310.11324",
    "openalex": "W4387799916",
@@ -4507,7 +4539,7 @@
    "year": 2024,
    "venue": "International Conference on Machine Learning",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2311.17371v3",
    "doi": "",
    "arxiv": "2311.17371",
    "openalex": "W4389217455",
@@ -4691,7 +4723,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2401.00588v2"
+   ],
    "used_in": [
     {
      "claim": "C12",
@@ -4766,7 +4800,7 @@
    "year": 2024,
    "venue": "International Conference on Machine Learning",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2402.01030v4",
    "doi": "",
    "arxiv": "2402.01030",
    "openalex": "W4391555701",
@@ -4951,7 +4985,8 @@
     "checked": "2026-12-03"
    },
    "source_urls": [
-    "https://arxiv.org/pdf/2402.08115"
+    "https://arxiv.org/pdf/2402.08115",
+    "https://arxiv.org/pdf/2402.08115v2"
    ],
    "used_in": [
     {
@@ -5098,12 +5133,12 @@
    "year": 2024,
    "venue": "COLM 2024",
    "venue_type": "other",
-   "version": "",
+   "version": "read as arXiv 2404.03602v2",
    "doi": "10.48550/arXiv.2404.03602",
    "arxiv": "2404.03602",
    "openalex": "W4394007697",
    "landing_url": "https://arxiv.org/abs/2404.03602",
-   "pdf_url": "https://arxiv.org/pdf/2404.03602",
+   "pdf_url": "https://arxiv.org/pdf/2404.03602v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -5141,7 +5176,7 @@
    "year": 2025,
    "venue": "International Conference on Learning Representations",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2404.06393v4",
    "doi": "",
    "arxiv": "2404.06393",
    "openalex": "W4394774588",
@@ -5202,7 +5237,7 @@
    "version": "law-review version (arXiv 2404.12590)",
    "doi": "",
    "arxiv": "2404.12590",
-   "openalex": "",
+   "openalex": "W4395022135",
    "landing_url": "https://arxiv.org/abs/2404.12590",
    "pdf_url": "https://arxiv.org/pdf/2404.12590",
    "pdf_url_method": "arxiv",
@@ -5242,12 +5277,12 @@
    "year": 2024,
    "venue": "NeurIPS 2024",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2404.13076v1",
    "doi": "10.48550/arXiv.2404.13076",
    "arxiv": "2404.13076",
    "openalex": "W4415797148",
    "landing_url": "https://arxiv.org/abs/2404.13076",
-   "pdf_url": "https://arxiv.org/pdf/2404.13076",
+   "pdf_url": "https://arxiv.org/pdf/2404.13076v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -5321,7 +5356,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2404.14618v1"
+   ],
    "used_in": [
     {
      "claim": "C11",
@@ -5343,12 +5380,12 @@
    "year": 2025,
    "venue": "ICASSP 2025, pp. 1-5 (doi 10.1109/ICASSP49660.2025.10888146); arXiv 2404.16969v4 read",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2404.16969v4",
    "doi": "10.1109/ICASSP49660.2025.10888146",
    "arxiv": "2404.16969",
    "openalex": "W4408345573",
    "landing_url": "https://doi.org/10.1109/ICASSP49660.2025.10888146",
-   "pdf_url": "https://arxiv.org/pdf/2404.16969",
+   "pdf_url": "https://arxiv.org/pdf/2404.16969v4",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -5424,7 +5461,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2405.00492v1"
+   ],
    "used_in": [
     {
      "claim": "C19",
@@ -5441,7 +5480,7 @@
   {
    "work_key": "arxiv:2405.01480",
    "bibkey": "Akhter2026common",
-   "authors": "Junaid Akhter; Paul David Faehrmann; Konstantin Sonntag; Sebastian Peitz; Daniel Schwietert",
+   "authors": "Junaid Akhter; Paul David Fährmann; Konstantin Sonntag; Sebastian Peitz; Daniel Schwietert",
    "title": "Common pitfalls to avoid while using multiobjective optimization in machine learning",
    "year": 2026,
    "venue": "SIAM Review 68(3):656-683 (2026); cited content read in arXiv v2 (2025, OA)",
@@ -5482,7 +5521,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2405.01480v2"
+   ],
    "used_in": [
     {
      "claim": "C14",
@@ -5625,6 +5666,7 @@
     "checked": "2026-12-03"
    },
    "source_urls": [
+    "https://arxiv.org/pdf/2405.14782v3",
     "https://arxiv.org/pdf/2405.14782"
    ],
    "used_in": [
@@ -5659,7 +5701,7 @@
    "version": "published",
    "doi": "",
    "arxiv": "2405.15793",
-   "openalex": "",
+   "openalex": "W7103754783",
    "landing_url": "https://arxiv.org/abs/2405.15793",
    "pdf_url": "https://arxiv.org/pdf/2405.15793v3",
    "pdf_url_method": "cache-match",
@@ -6054,7 +6096,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2407.01502v1"
+   ],
    "used_in": [
     {
      "claim": "C11",
@@ -6108,12 +6152,12 @@
    "year": 2024,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2407.04549v1",
    "doi": "10.48550/arXiv.2407.04549",
    "arxiv": "2407.04549",
    "openalex": "W4400434891",
    "landing_url": "https://arxiv.org/abs/2407.04549",
-   "pdf_url": "https://arxiv.org/pdf/2407.04549",
+   "pdf_url": "https://arxiv.org/pdf/2407.04549v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -6232,7 +6276,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2407.11438v2"
+   ],
    "used_in": [
     {
      "claim": "C10",
@@ -6370,12 +6416,12 @@
    "year": 2024,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2407.21787v3",
    "doi": "10.48550/arXiv.2407.21787",
    "arxiv": "2407.21787",
    "openalex": "W4402733601",
    "landing_url": "https://arxiv.org/abs/2407.21787",
-   "pdf_url": "https://arxiv.org/pdf/2407.21787",
+   "pdf_url": "https://arxiv.org/pdf/2407.21787v3",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -6656,12 +6702,12 @@
    "year": 2024,
    "venue": "arXiv",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2410.06992v2",
    "doi": "10.48550/arxiv.2410.06992",
    "arxiv": "2410.06992",
    "openalex": "W4403363594",
    "landing_url": "https://arxiv.org/abs/2410.06992",
-   "pdf_url": "https://arxiv.org/pdf/2410.06992",
+   "pdf_url": "https://arxiv.org/pdf/2410.06992v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -6754,12 +6800,12 @@
    "year": 2024,
    "venue": "arXiv",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2410.19385v1",
    "doi": "10.48550/arxiv.2410.19385",
    "arxiv": "2410.19385",
    "openalex": "W4404311627",
    "landing_url": "https://arxiv.org/abs/2410.19385",
-   "pdf_url": "https://arxiv.org/pdf/2410.19385",
+   "pdf_url": "https://arxiv.org/pdf/2410.19385v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by-nc-sa",
@@ -6867,12 +6913,12 @@
    "year": 2024,
    "venue": "ICLR 2025",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2411.00081v1",
    "doi": "10.48550/arXiv.2411.00081",
    "arxiv": "2411.00081",
    "openalex": "W4404344627",
    "landing_url": "https://arxiv.org/abs/2411.00081",
-   "pdf_url": "https://arxiv.org/pdf/2411.00081",
+   "pdf_url": "https://arxiv.org/pdf/2411.00081v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -7165,7 +7211,9 @@
     "latest_version": 3,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2501.10868v3"
+   ],
    "used_in": [
     {
      "claim": "C01",
@@ -7240,12 +7288,12 @@
    "year": 2025,
    "venue": "ICLR 2025",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2502.05227v1",
    "doi": "10.48550/arXiv.2502.05227",
    "arxiv": "2502.05227",
    "openalex": "W4407368669",
    "landing_url": "https://arxiv.org/abs/2502.05227",
-   "pdf_url": "https://arxiv.org/pdf/2502.05227",
+   "pdf_url": "https://arxiv.org/pdf/2502.05227v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -7328,12 +7376,12 @@
    "year": 2025,
    "venue": "arXiv preprint (v3)",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2502.08788v3",
    "doi": "10.48550/arXiv.2502.08788",
    "arxiv": "2502.08788",
    "openalex": "W4407571050",
    "landing_url": "https://arxiv.org/abs/2502.08788",
-   "pdf_url": "https://arxiv.org/pdf/2502.08788",
+   "pdf_url": "https://arxiv.org/pdf/2502.08788v3",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -7476,12 +7524,12 @@
    "year": 2025,
    "venue": "IEEE ICASSP 2025, doi:10.1109/icassp49660.2025.10888854; read as arXiv 2503.06346v2",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2503.06346v2",
    "doi": "10.48550/arXiv.2503.06346",
    "arxiv": "2503.06346",
    "openalex": "W6947885727",
    "landing_url": "https://doi.org/10.48550/arXiv.2503.06346",
-   "pdf_url": "https://arxiv.org/pdf/2503.06346",
+   "pdf_url": "https://arxiv.org/pdf/2503.06346v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -7569,7 +7617,7 @@
    "version": "preprint",
    "doi": "",
    "arxiv": "2503.18813",
-   "openalex": "",
+   "openalex": "W6891874193",
    "landing_url": "https://arxiv.org/abs/2503.18813",
    "pdf_url": "https://arxiv.org/pdf/2503.18813v2",
    "pdf_url_method": "cache-match",
@@ -7602,7 +7650,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2503.18813v2"
+   ],
    "used_in": [
     {
      "claim": "C10",
@@ -8319,12 +8369,12 @@
    "year": 2025,
    "venue": "NeurIPS 2025",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2508.17536v2",
    "doi": "10.48550/arXiv.2508.17536",
    "arxiv": "2508.17536",
    "openalex": "W7196961442",
    "landing_url": "https://arxiv.org/abs/2508.17536",
-   "pdf_url": "https://arxiv.org/pdf/2508.17536",
+   "pdf_url": "https://arxiv.org/pdf/2508.17536v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -8423,7 +8473,7 @@
    "year": 2025,
    "venue": "arXiv",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2509.00132v1",
    "doi": "",
    "arxiv": "2509.00132",
    "openalex": "W4416681942",
@@ -8481,12 +8531,12 @@
    "year": 2026,
    "venue": "International Conference on Learning Representations",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2509.03312v2",
    "doi": "10.48550/arxiv.2509.03312",
    "arxiv": "2509.03312",
    "openalex": "W4416716969",
    "landing_url": "https://arxiv.org/abs/2509.03312",
-   "pdf_url": "https://arxiv.org/pdf/2509.03312",
+   "pdf_url": "https://arxiv.org/pdf/2509.03312v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -8654,7 +8704,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2509.13658v2"
+   ],
    "used_in": [
     {
      "claim": "C18",
@@ -9075,7 +9127,7 @@
    "version": "preprint",
    "doi": "10.48550/arxiv.2510.27275",
    "arxiv": "2510.27275",
-   "openalex": "",
+   "openalex": "W4415917294",
    "landing_url": "https://arxiv.org/abs/2510.27275",
    "pdf_url": "https://arxiv.org/pdf/2510.27275",
    "pdf_url_method": "arxiv",
@@ -9256,12 +9308,12 @@
    "year": 2025,
    "venue": "NeurIPS 2025 Workshop: AI for Music (arXiv 2511.08755v1)",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2511.08755v1",
    "doi": "10.48550/arXiv.2511.08755",
    "arxiv": "2511.08755",
    "openalex": "W4416235016",
    "landing_url": "https://doi.org/10.48550/arXiv.2511.08755",
-   "pdf_url": "https://arxiv.org/pdf/2511.08755",
+   "pdf_url": "https://arxiv.org/pdf/2511.08755v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -9630,7 +9682,7 @@
    "version": "",
    "doi": "",
    "arxiv": "2512.11348",
-   "openalex": "",
+   "openalex": "W4417462369",
    "landing_url": "https://arxiv.org/abs/2512.11348",
    "pdf_url": "https://arxiv.org/pdf/2512.11348",
    "pdf_url_method": "arxiv",
@@ -9846,12 +9898,12 @@
    "year": 2026,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2601.12307v1",
    "doi": "10.48550/arXiv.2601.12307",
    "arxiv": "2601.12307",
    "openalex": "W7125201773",
    "landing_url": "https://arxiv.org/abs/2601.12307",
-   "pdf_url": "https://arxiv.org/pdf/2601.12307",
+   "pdf_url": "https://arxiv.org/pdf/2601.12307v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -9889,7 +9941,7 @@
    "year": 2026,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "preprint (arXiv v2 read)",
+   "version": "read as arXiv 2601.13295v2",
    "doi": "10.48550/arXiv.2601.13295",
    "arxiv": "2601.13295",
    "openalex": "W7125231248",
@@ -10108,12 +10160,12 @@
    "year": 2026,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2603.04474v2",
    "doi": "10.48550/arXiv.2603.04474",
    "arxiv": "2603.04474",
    "openalex": "W7134087660",
    "landing_url": "https://arxiv.org/abs/2603.04474",
-   "pdf_url": "https://arxiv.org/pdf/2603.04474",
+   "pdf_url": "https://arxiv.org/pdf/2603.04474v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -10277,7 +10329,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2604.02460v2"
+   ],
    "used_in": [
     {
      "claim": "C04",
@@ -10368,12 +10422,12 @@
    "year": 2026,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2604.05343v1",
    "doi": "",
    "arxiv": "2604.05343",
-   "openalex": "",
+   "openalex": "W7151739767",
    "landing_url": "https://arxiv.org/abs/2604.05343",
-   "pdf_url": "https://arxiv.org/pdf/2604.05343",
+   "pdf_url": "https://arxiv.org/pdf/2604.05343v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -10954,7 +11008,7 @@
    "year": 2026,
    "venue": "arXiv",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2606.09780v1",
    "doi": "",
    "arxiv": "2606.09780",
    "openalex": "W7164029129",
@@ -11156,7 +11210,7 @@
    "version": "arXiv preprint",
    "doi": "",
    "arxiv": "2606.15376",
-   "openalex": "",
+   "openalex": "W7164896787",
    "landing_url": "https://arxiv.org/abs/2606.15376",
    "pdf_url": "https://arxiv.org/pdf/2606.15376",
    "pdf_url_method": "arxiv",
@@ -11199,7 +11253,7 @@
    "version": "arXiv preprint",
    "doi": "",
    "arxiv": "2606.17182",
-   "openalex": "",
+   "openalex": "W7165002405",
    "landing_url": "https://arxiv.org/abs/2606.17182",
    "pdf_url": "https://arxiv.org/pdf/2606.17182",
    "pdf_url_method": "arxiv",
@@ -11499,12 +11553,12 @@
    "year": 2026,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2607.08981v1",
    "doi": "10.48550/arXiv.2607.08981",
    "arxiv": "2607.08981",
    "openalex": "W7168178510",
    "landing_url": "https://arxiv.org/abs/2607.08981",
-   "pdf_url": "https://arxiv.org/pdf/2607.08981",
+   "pdf_url": "https://arxiv.org/pdf/2607.08981v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -11711,12 +11765,12 @@
    "year": 2026,
    "venue": "arXiv",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2607.18261v1",
    "doi": "10.48550/arxiv.2607.18261",
    "arxiv": "2607.18261",
    "openalex": "W7170064029",
    "landing_url": "https://arxiv.org/abs/2607.18261",
-   "pdf_url": "https://arxiv.org/pdf/2607.18261",
+   "pdf_url": "https://arxiv.org/pdf/2607.18261v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -11907,12 +11961,12 @@
    "year": 2026,
    "venue": "arXiv preprint (DataCite 10.48550/arxiv.2608.21678)",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2608.21678v1",
    "doi": "10.48550/arxiv.2608.21678",
    "arxiv": "2608.21678",
    "openalex": "W7204174426",
    "landing_url": "https://arxiv.org/pdf/2608.21678",
-   "pdf_url": "https://arxiv.org/pdf/2608.21678",
+   "pdf_url": "https://arxiv.org/pdf/2608.21678v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -12056,12 +12110,12 @@
    "year": 2026,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2608.30694v1",
    "doi": "10.48550/arXiv.2608.30694",
    "arxiv": "2608.30694",
    "openalex": "W7204946886",
    "landing_url": "https://arxiv.org/abs/2608.30694",
-   "pdf_url": "https://arxiv.org/pdf/2608.30694",
+   "pdf_url": "https://arxiv.org/pdf/2608.30694v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -12142,7 +12196,7 @@
    "year": 2026,
    "venue": "arXiv",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2609.05779v1",
    "doi": "",
    "arxiv": "2609.05779",
    "openalex": "W7212025276",
@@ -12512,12 +12566,12 @@
    "year": 2026,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2609.28150v1",
    "doi": "10.48550/arXiv.2609.28150",
    "arxiv": "2609.28150",
    "openalex": "W7214178239",
    "landing_url": "https://arxiv.org/abs/2609.28150",
-   "pdf_url": "https://arxiv.org/pdf/2609.28150",
+   "pdf_url": "https://arxiv.org/pdf/2609.28150v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -12704,12 +12758,12 @@
    "year": 2026,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2609.34313v1",
    "doi": "10.48550/arXiv.2609.34313",
    "arxiv": "2609.34313",
    "openalex": "W7214774476",
    "landing_url": "https://arxiv.org/abs/2609.34313",
-   "pdf_url": "https://arxiv.org/pdf/2609.34313",
+   "pdf_url": "https://arxiv.org/pdf/2609.34313v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -12754,7 +12808,7 @@
    "arxiv": "2609.34994",
    "openalex": "W7214754139",
    "landing_url": "https://arxiv.org/abs/2609.34994",
-   "pdf_url": "https://arxiv.org/pdf/2609.34994",
+   "pdf_url": "https://arxiv.org/pdf/2609.34994v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -13427,7 +13481,7 @@
    "work_key": "arxiv:2610.33434",
    "bibkey": null,
    "authors": "Wei-Han Hsu; Li-Jie Lin; Po-Hsuan Lai; Po-Hsiang Huang; Jeng-Yue Liu; Li Su; Yi-Hsuan Yang",
-   "title": "DJustify: Reason-and-Verify DJ Planning for Pop Transitions and Story-Driven Sets (Hsu et al., 2026)",
+   "title": "DJustify: Reason-and-Verify DJ Planning for Pop Transitions and Story-Driven Sets",
    "year": 2026,
    "venue": "arXiv preprint (v1, 24 Oct 2026)",
    "venue_type": "preprint",
@@ -13926,12 +13980,12 @@
    "year": 2026,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2611.23283v1",
    "doi": "10.48550/arXiv.2611.23283",
    "arxiv": "2611.23283",
    "openalex": "W7236709447",
    "landing_url": "https://arxiv.org/abs/2611.23283",
-   "pdf_url": "https://arxiv.org/pdf/2611.23283",
+   "pdf_url": "https://arxiv.org/pdf/2611.23283v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -14040,7 +14094,7 @@
    "version": "",
    "doi": "",
    "arxiv": "2611.23353",
-   "openalex": "",
+   "openalex": "W7233992680",
    "landing_url": "https://arxiv.org/abs/2611.23353",
    "pdf_url": "https://arxiv.org/pdf/2611.23353",
    "pdf_url_method": "arxiv",
@@ -14388,7 +14442,7 @@
    "version": "arXiv preprint",
    "doi": "",
    "arxiv": "2611.40161",
-   "openalex": "",
+   "openalex": "W7241947349",
    "landing_url": "https://arxiv.org/abs/2611.40161",
    "pdf_url": "https://arxiv.org/pdf/2611.40161",
    "pdf_url_method": "arxiv",
@@ -14566,7 +14620,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/1406.0905v1"
+   ],
    "used_in": [
     {
      "claim": "C19",
@@ -14714,7 +14770,9 @@
     "latest_version": 3,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2003.08505v3"
+   ],
    "used_in": [
     {
      "claim": "C20",
@@ -14870,7 +14928,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2201.11085v2"
+   ],
    "used_in": [
     {
      "claim": "C18",
@@ -15040,7 +15100,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2403.13763v1"
+   ],
    "used_in": [
     {
      "claim": "C08",
@@ -15203,7 +15265,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/1210.6621v2"
+   ],
    "used_in": [
     {
      "claim": "C10",
@@ -15236,7 +15300,7 @@
    "version": "",
    "doi": "10.1007/s00146-025-02601-6",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W4414259901",
    "landing_url": "https://doi.org/10.1007/s00146-025-02601-6",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -16089,7 +16153,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/1505.07881v1"
+   ],
    "used_in": [
     {
      "claim": "C14",
@@ -16248,16 +16314,16 @@
    "work_key": "doi:10.1016/j.cor.2022.105857",
    "bibkey": null,
    "authors": "Richard Allmendinger; Andrzej Jaszkiewicz; Arnaud Liefooghe; Christiane Tammer",
-   "title": "What if we increase the number of objectives? Theoretical and empirical implications for many-objective combinatorial optimization (Allmendinger, Jaszkiewicz, Liefooghe, Tammer; Computers & Operations Research 145:105857, 2022)",
+   "title": "What if we increase the number of objectives? Theoretical and empirical implications for many-objective combinatorial optimization",
    "year": 2022,
    "venue": "Computers & Operations Research",
    "venue_type": "other",
-   "version": "",
+   "version": "read as arXiv 2106.03275v1",
    "doi": "10.1016/j.cor.2022.105857",
    "arxiv": "2106.03275",
    "openalex": "W4280585670",
    "landing_url": "https://doi.org/10.1016/j.cor.2022.105857",
-   "pdf_url": "https://arxiv.org/pdf/2106.03275",
+   "pdf_url": "https://arxiv.org/pdf/2106.03275v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -17192,7 +17258,9 @@
     "latest_version": 3,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2310.16787v3"
+   ],
    "used_in": [
     {
      "claim": "C19",
@@ -17477,7 +17545,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2408.04383v1"
+   ],
    "used_in": [
     {
      "claim": "C18",
@@ -17751,12 +17821,12 @@
    "year": 2025,
    "venue": "IEEE/ACM International Conference on Automated Software Engineering (ASE)",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2506.04418v2",
    "doi": "10.1109/ase63991.2025.00137",
    "arxiv": "2506.04418",
    "openalex": "W7125984020",
    "landing_url": "https://arxiv.org/abs/2506.04418",
-   "pdf_url": "https://arxiv.org/pdf/2506.04418",
+   "pdf_url": "https://arxiv.org/pdf/2506.04418v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -17841,12 +17911,12 @@
    "year": 2019,
    "venue": "ESEM 2019",
    "venue_type": "other",
-   "version": "",
+   "version": "read as arXiv 1907.06274v1",
    "doi": "10.1109/ESEM.2019.8870173",
    "arxiv": "1907.06274",
    "openalex": "W2957211096",
    "landing_url": "https://arxiv.org/abs/1907.06274",
-   "pdf_url": "https://arxiv.org/pdf/1907.06274",
+   "pdf_url": "https://arxiv.org/pdf/1907.06274v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -17965,7 +18035,9 @@
     "latest_version": 3,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2110.05020v3"
+   ],
    "used_in": [
     {
      "claim": "C02",
@@ -18161,12 +18233,12 @@
    "year": 2025,
    "venue": "ICASSP 2025 (Crossref)",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2409.10831v2",
    "doi": "10.1109/icassp49660.2025.10890217",
    "arxiv": "2409.10831",
    "openalex": "W4408354053",
    "landing_url": "https://arxiv.org/pdf/2409.10831",
-   "pdf_url": "https://arxiv.org/pdf/2409.10831",
+   "pdf_url": "https://arxiv.org/pdf/2409.10831v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -18212,12 +18284,12 @@
    "year": 2026,
    "venue": "IEEE International Conference on Acoustics Speech and Signal Processing",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2509.23350v1",
    "doi": "10.1109/icassp55912.2026.11463289",
    "arxiv": "2509.23350",
    "openalex": "W4415332383",
    "landing_url": "https://arxiv.org/abs/2509.23350",
-   "pdf_url": "https://arxiv.org/pdf/2509.23350",
+   "pdf_url": "https://arxiv.org/pdf/2509.23350v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by-nc-sa",
@@ -18867,7 +18939,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/1812.04832v1"
+   ],
    "used_in": [
     {
      "claim": "C02",
@@ -19039,7 +19113,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2111.04093v2"
+   ],
    "used_in": [
     {
      "claim": "C02",
@@ -19476,7 +19552,7 @@
    "version": "",
    "doi": "10.1145/1353445.1353446",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W2130084210",
    "landing_url": "https://doi.org/10.1145/1353445.1353446",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -19732,7 +19808,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/cs/0701157v1"
+   ],
    "used_in": [
     {
      "claim": "C07",
@@ -19894,7 +19972,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/1410.0846v1"
+   ],
    "used_in": [
     {
      "claim": "C09",
@@ -20225,7 +20305,7 @@
    "work_key": "doi:10.1145/32204.32220",
    "bibkey": null,
    "authors": "Rakesh Agrawal; Michael J. Carey; Miron Livny",
-   "title": "Concurrency control performance modeling: alternatives and implications (Agrawal, Carey, Livny; ACM TODS 12(4):609-654, 1987)",
+   "title": "Concurrency control performance modeling: alternatives and implications",
    "year": 1987,
    "venue": "ACM Transactions on Database Systems",
    "venue_type": "journal",
@@ -20412,7 +20492,9 @@
     "latest_version": 3,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/1907.06902v3"
+   ],
    "used_in": [
     {
      "claim": "C20",
@@ -20568,7 +20650,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2001.00973v1"
+   ],
    "used_in": [
     {
      "claim": "C20",
@@ -20973,7 +21057,9 @@
     "latest_version": 8,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/1803.09010v8"
+   ],
    "used_in": [
     {
      "claim": "C19",
@@ -21354,7 +21440,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2302.12173v2"
+   ],
    "used_in": [
     {
      "claim": "C10",
@@ -21412,7 +21500,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2309.11653v2"
+   ],
    "used_in": [
     {
      "claim": "C10",
@@ -21751,7 +21841,9 @@
     "latest_version": 3,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2304.07590v3"
+   ],
    "used_in": [
     {
      "claim": "C04",
@@ -22197,12 +22289,12 @@
    "year": 2025,
    "venue": "ACM SIGIR International Conference on Theory of Information Retrieval (ICTIR)",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2412.18004v1",
    "doi": "10.1145/3731120.3744592",
    "arxiv": "2412.18004",
    "openalex": "W4412673546",
    "landing_url": "https://arxiv.org/abs/2412.18004",
-   "pdf_url": "https://arxiv.org/pdf/2412.18004",
+   "pdf_url": "https://arxiv.org/pdf/2412.18004v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -23181,7 +23273,7 @@
    "work_key": "doi:10.1162/tacl_a_00681",
    "bibkey": null,
    "authors": "Moran Mizrahi; Guy Kaplan; Dan Malkin; Rotem Dror; Dafna Shahaf; Gabriel Stanovsky",
-   "title": "State of What Art? A Call for Multi-Prompt LLM Evaluation (Mizrahi et al., TACL 12:933-949, 2024)",
+   "title": "State of What Art? A Call for Multi-Prompt LLM Evaluation",
    "year": 2024,
    "venue": "Transactions of the Association for Computational Linguistics",
    "venue_type": "conference",
@@ -23421,7 +23513,7 @@
    "version": "",
    "doi": "10.1177/1948550617697177",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W2610765860",
    "landing_url": "https://doi.org/10.1177/1948550617697177",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -23456,7 +23548,7 @@
   {
    "work_key": "doi:10.1177/2050312118822912",
    "bibkey": null,
-   "authors": "Marianne Riksheim Stavseth; Thomas Clausen; Jo Roislien",
+   "authors": "Marianne Riksheim Stavseth; Thomas Clausen; Jo Røislien",
    "title": "How handling missing data may impact conclusions: A comparison of six different imputation methods for categorical questionnaire data",
    "year": 2019,
    "venue": "SAGE Open Medicine 7",
@@ -24005,12 +24097,12 @@
    "year": 2018,
    "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 1709.06298v2",
    "doi": "10.1609/aaai.v32i1.11312",
    "arxiv": "1709.06298",
    "openalex": "W2772474126",
    "landing_url": "https://doi.org/10.1609/aaai.v32i1.11312",
-   "pdf_url": "https://arxiv.org/pdf/1709.06298",
+   "pdf_url": "https://arxiv.org/pdf/1709.06298v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -24140,6 +24232,7 @@
     "checked": "2026-12-03"
    },
    "source_urls": [
+    "https://arxiv.org/pdf/1709.06560v3",
     "https://arxiv.org/pdf/1709.06560"
    ],
    "used_in": [
@@ -24479,7 +24572,7 @@
    "version": "",
    "doi": "10.1609/aies.v9i3.43269",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W4405095107",
    "landing_url": "https://doi.org/10.1609/aies.v9i3.43269",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -24614,7 +24707,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/1402.0585v1"
+   ],
    "used_in": [
     {
      "claim": "C03",
@@ -25427,7 +25522,9 @@
     "latest_version": 5,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2307.07924v5"
+   ],
    "used_in": [
     {
      "claim": "C04",
@@ -25488,7 +25585,7 @@
    "work_key": "doi:10.18653/v1/2024.emnlp-industry.91",
    "bibkey": null,
    "authors": "Zhi Rui Tam; Cheng-Kuang Wu; Yi-Lin Tsai; Chieh-Yen Lin; Hung-yi Lee; Yun-Nung Chen",
-   "title": "Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models (Tam et al., EMNLP 2024 Industry Track, pp.1218-1236)",
+   "title": "Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models",
    "year": 2024,
    "venue": "Proceedings of EMNLP 2024: Industry Track, pp. 1218-1236",
    "venue_type": "conference",
@@ -25528,7 +25625,9 @@
     "latest_version": 3,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2408.02442v3"
+   ],
    "used_in": [
     {
      "claim": "C01",
@@ -25822,7 +25921,9 @@
     "latest_version": 3,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2311.08516v3"
+   ],
    "used_in": [
     {
      "claim": "C06",
@@ -26166,7 +26267,9 @@
     "latest_version": 6,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2412.18547v6"
+   ],
    "used_in": [
     {
      "claim": "C12",
@@ -27599,7 +27702,7 @@
    "version": "preprint",
    "doi": "10.31234/osf.io/xck3w",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W4391022185",
    "landing_url": "https://osf.io/xck3w",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -27893,7 +27996,7 @@
    "version": "",
    "doi": "10.3389/fninf.2015.00012",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W1979051296",
    "landing_url": "https://doi.org/10.3389/fninf.2015.00012",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -28789,7 +28892,7 @@
    "version": "preprint (arXiv v2 of the journal article)",
    "doi": "10.48550/arxiv.1810.01520",
    "arxiv": "1810.01520",
-   "openalex": "",
+   "openalex": "W2974397365",
    "landing_url": "https://arxiv.org/abs/1810.01520",
    "pdf_url": "https://arxiv.org/pdf/1810.01520v2",
    "pdf_url_method": "arxiv",
@@ -29014,7 +29117,7 @@
    "version": "",
    "doi": "10.48550/arxiv.2211.10435",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W4309591663",
    "landing_url": "https://doi.org/10.48550/arxiv.2211.10435",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -29185,12 +29288,12 @@
    "year": 2023,
    "venue": "arXiv (cs.SE)",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2310.04269v1",
    "doi": "10.48550/arXiv.2310.04269",
    "arxiv": "2310.04269",
    "openalex": "W4387686888",
    "landing_url": "https://arxiv.org/abs/2310.04269",
-   "pdf_url": "https://arxiv.org/pdf/2310.04269",
+   "pdf_url": "https://arxiv.org/pdf/2310.04269v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -29591,12 +29694,12 @@
    "year": 2025,
    "venue": "arXiv (v3 2026) (DataCite 10.48550/arxiv.2506.10488)",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2506.10488v3",
    "doi": "10.48550/arxiv.2506.10488",
    "arxiv": "2506.10488",
    "openalex": "W4417351608",
    "landing_url": "https://arxiv.org/pdf/2506.10488",
-   "pdf_url": "https://arxiv.org/pdf/2506.10488",
+   "pdf_url": "https://arxiv.org/pdf/2506.10488v3",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -29769,12 +29872,12 @@
    "year": 2026,
    "venue": "arXiv (cs.AI)",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2606.22528v2",
    "doi": "10.48550/arXiv.2606.22528",
    "arxiv": "2606.22528",
    "openalex": "W7165669240",
    "landing_url": "https://arxiv.org/abs/2606.22528",
-   "pdf_url": "https://arxiv.org/pdf/2606.22528",
+   "pdf_url": "https://arxiv.org/pdf/2606.22528v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -29898,12 +30001,12 @@
    "year": 2026,
    "venue": "arXiv preprint (under review at TISMIR) (DataCite 10.48550/arxiv.2608.04511)",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2608.04511v2",
    "doi": "10.48550/arxiv.2608.04511",
    "arxiv": "2608.04511",
    "openalex": "W7196938750",
    "landing_url": "https://arxiv.org/pdf/2608.04511",
-   "pdf_url": "https://arxiv.org/pdf/2608.04511",
+   "pdf_url": "https://arxiv.org/pdf/2608.04511v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -30225,12 +30328,12 @@
    "year": 2026,
    "venue": "ISMIR 2026 Late-Breaking Demo extended abstract (DataCite 10.48550/arxiv.2610.38545)",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2610.38545v1",
    "doi": "10.48550/arxiv.2610.38545",
    "arxiv": "2610.38545",
    "openalex": "W7224838453",
    "landing_url": "https://arxiv.org/pdf/2610.38545",
-   "pdf_url": "https://arxiv.org/pdf/2610.38545",
+   "pdf_url": "https://arxiv.org/pdf/2610.38545v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -30313,12 +30416,12 @@
    "year": 2026,
    "venue": "arXiv (cs.SE)",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2611.27090v1",
    "doi": "10.48550/arXiv.2611.27090",
    "arxiv": "2611.27090",
    "openalex": "W7238743799",
    "landing_url": "https://arxiv.org/abs/2611.27090",
-   "pdf_url": "https://arxiv.org/pdf/2611.27090",
+   "pdf_url": "https://arxiv.org/pdf/2611.27090v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -30352,7 +30455,7 @@
    "work_key": "doi:10.52202/068431-0687",
    "bibkey": null,
    "authors": "Joar Skalse; Nikolaus H. R. Howe; Dmitrii Krasheninnikov; David Krueger",
-   "title": "Defining and Characterizing Reward Hacking (Skalse et al., NeurIPS 2022)",
+   "title": "Defining and Characterizing Reward Hacking",
    "year": 2022,
    "venue": "neural information processing systems",
    "venue_type": "conference",
@@ -30534,12 +30637,12 @@
    "year": 2023,
    "venue": "NeurIPS 2023",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2305.01210v3",
    "doi": "10.52202/075280-0943",
    "arxiv": "2305.01210",
    "openalex": "W7133198585",
    "landing_url": "https://arxiv.org/abs/2305.01210",
-   "pdf_url": "https://arxiv.org/pdf/2305.01210",
+   "pdf_url": "https://arxiv.org/pdf/2305.01210v3",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -30573,7 +30676,7 @@
    "work_key": "doi:10.52202/075280-1608",
    "bibkey": null,
    "authors": "Aleksandar Petrov; Emanuele La Malfa; Philip Torr; Adel Bibi",
-   "title": "Language Model Tokenizers Introduce Unfairness Between Languages (Petrov et al., NeurIPS 36, 2023)",
+   "title": "Language Model Tokenizers Introduce Unfairness Between Languages",
    "year": 2023,
    "venue": "neural information processing systems",
    "venue_type": "conference",
@@ -30718,12 +30821,12 @@
    "year": 2023,
    "venue": "neural information processing systems",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2305.04388v2",
    "doi": "10.52202/075280-3275",
    "arxiv": "2305.04388",
    "openalex": "W7133228402",
    "landing_url": "https://arxiv.org/abs/2305.04388",
-   "pdf_url": "https://arxiv.org/pdf/2305.04388",
+   "pdf_url": "https://arxiv.org/pdf/2305.04388v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -30861,12 +30964,12 @@
    "year": 2024,
    "venue": "neural information processing systems",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2404.10198v3",
    "doi": "10.52202/079017-1053",
    "arxiv": "2404.10198",
    "openalex": "W4415797873",
    "landing_url": "https://arxiv.org/abs/2404.10198",
-   "pdf_url": "https://arxiv.org/pdf/2404.10198",
+   "pdf_url": "https://arxiv.org/pdf/2404.10198v3",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -31189,11 +31292,11 @@
    "work_key": "doi:10.52202/085713-5653",
    "bibkey": "Yuan2025understanding",
    "authors": "Jiayi Yuan; Hao Li; Xinheng Ding; Wenya Xie; Yu-Jhe Li; Wentian Zhao; Kun Wan; Jing Shi; Xia Hu; Zirui Liu",
-   "title": "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference (Yuan et al., NeurIPS 2025)",
+   "title": "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference",
    "year": 2025,
    "venue": "Advances in Neural Information Processing Systems 38 (NeurIPS 2025; DOI 10.52202/085713-5653)",
    "venue_type": "conference",
-   "version": "conference paper (NeurIPS 2025), read as the arXiv copy",
+   "version": "read as arXiv 2506.09501v2",
    "doi": "10.48550/arxiv.2506.09501",
    "arxiv": "2506.09501",
    "openalex": "W7196924653",
@@ -31459,7 +31562,7 @@
    "version": "published",
    "doi": "10.5281/zenodo.1417105",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W2769788077",
    "landing_url": "https://zenodo.org/record/1417105",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -31683,7 +31786,8 @@
     "checked": "2026-12-03"
    },
    "source_urls": [
-    "https://arxiv.org/pdf/2404.18081"
+    "https://arxiv.org/pdf/2404.18081",
+    "https://arxiv.org/pdf/2404.18081v2"
    ],
    "used_in": [
     {
@@ -31927,7 +32031,7 @@
    "version": "",
    "doi": "10.5281/zenodo.23377447",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W7221786563",
    "landing_url": "https://doi.org/10.5281/zenodo.23377447",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -32082,7 +32186,7 @@
    "version": "published",
    "doi": "10.5281/zenodo.3527852",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W2989673982",
    "landing_url": "https://zenodo.org/record/3527852",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -32249,7 +32353,8 @@
     "checked": "2026-12-03"
    },
    "source_urls": [
-    "https://arxiv.org/pdf/2008.01307"
+    "https://arxiv.org/pdf/2008.01307",
+    "https://arxiv.org/pdf/2008.01307v1"
    ],
    "used_in": [
     {
@@ -32519,7 +32624,7 @@
    "version": "published",
    "doi": "10.5281/zenodo.849479",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W1498174297",
    "landing_url": "https://doi.org/10.5281/zenodo.849479",
    "pdf_url": "https://zenodo.org/records/849479/files/smc_2007_055.pdf",
    "pdf_url_method": "cache-match",
@@ -32652,7 +32757,7 @@
    "version": "published",
    "doi": "10.5281/zenodo.849964",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W6894144410",
    "landing_url": "https://zenodo.org/records/849964",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -32893,7 +32998,7 @@
    "version": "",
    "doi": "10.5334/tismir.13",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W2890376498",
    "landing_url": "https://doi.org/10.5334/tismir.13",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -33035,7 +33140,7 @@
    "version": "",
    "doi": "10.5334/tismir.256",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W4413998965",
    "landing_url": "https://doi.org/10.5334/tismir.256",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -33120,12 +33225,12 @@
    "year": 2026,
    "venue": "Transactions of the International Society for Music Information Retrieval 9(1) (Crossref)",
    "venue_type": "journal",
-   "version": "",
+   "version": "read as arXiv 2605.06627v1",
    "doi": "10.5334/tismir.333",
    "arxiv": "2605.06627",
    "openalex": "W7156140413",
    "landing_url": "https://arxiv.org/pdf/2605.06627",
-   "pdf_url": "https://arxiv.org/pdf/2605.06627",
+   "pdf_url": "https://arxiv.org/pdf/2605.06627v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -34092,7 +34197,7 @@
    "version": "published",
    "doi": "10.5281/zenodo.1418357",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W2106922619",
    "landing_url": "https://zenodo.org/records/1418357",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -34910,7 +35015,7 @@
   {
    "work_key": "url:hal.science/hal-01161037",
    "bibkey": null,
-   "authors": "Guercio; Barthélemy; Bonardi",
+   "authors": "Mariella Guercio; Jérôme Barthélemy; Alain Bonardi",
    "title": "Authenticity Issue in Performing Arts using Live Electronics",
    "year": 2007,
    "venue": "",
@@ -35218,7 +35323,9 @@
     "latest_version": 4,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2003.12206v4"
+   ],
    "used_in": [
     {
      "claim": "C20",
@@ -35435,7 +35542,7 @@
   {
    "work_key": "url:usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai",
    "bibkey": null,
-   "authors": "Zheng; Tucek; Huang; Qin; Lillibridge; Yang; Zhao; Singh",
+   "authors": "Mai Zheng; Joseph Tucek; Dachuan Huang; Feng Qin; Mark Lillibridge; Elizabeth S. Yang; Bill W. Zhao; Shashank Singh",
    "title": "Torturing Databases for Fun and Profit",
    "year": 2014,
    "venue": "",
@@ -35523,7 +35630,7 @@
   {
    "work_key": "url:zenodo.org/records/924191",
    "bibkey": null,
-   "authors": "Antila; Treviño; Weaver",
+   "authors": "Christopher Antila; Jeffrey Treviño; Gabriel Weaver",
    "title": "A Hierarchic Diff Algorithm for Collaborative Music Document Editing",
    "year": 2017,
    "venue": "",
@@ -35568,7 +35675,7 @@
   {
    "work_key": "zenodo:1415721",
    "bibkey": null,
-   "authors": "Kim; Williamson; Pilli",
+   "authors": "Youngmoo E. Kim; Donald S. Williamson; Sridhar Pilli",
    "title": "Towards Quantifying the \"Album Effect\" in Artist Identification",
    "year": 2006,
    "venue": "",

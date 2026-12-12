@@ -323,7 +323,8 @@
      "redteam_note": "RP-179 agents-01",
      "music_domain": false,
      "cache_file": "arxiv-2211.10435.pdf",
-     "cache_sha256": "388628b05575ce71a9e8c0dd3a371addcb293f3b4fe31f61d58f7ec99560597b"
+     "cache_sha256": "388628b05575ce71a9e8c0dd3a371addcb293f3b4fe31f61d58f7ec99560597b",
+     "openalex": "W4309591663"
     },
     {
      "work_key": "doi:10.1145/3839592.3839710",
@@ -665,12 +666,13 @@
      "bearing": "Supports the reason's premise (structural misalignment in raw text output) but shows a representation change, not a validator, as the remedy; preprint.",
      "music_domain": true,
      "cache_file": "arxiv-2404.06393.pdf",
-     "cache_sha256": "e34a031bc5ce507336736f4f98de89b92939f5b532390f7a7828b9bfb6258952"
+     "cache_sha256": "e34a031bc5ce507336736f4f98de89b92939f5b532390f7a7828b9bfb6258952",
+     "version": "read as arXiv 2404.06393v4"
     },
     {
      "work_key": "doi:10.18653/v1/2024.emnlp-industry.91",
      "arxiv": "2408.02442",
-     "title": "Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models (Tam et al., EMNLP 2024 Industry Track, pp.1218-1236)",
+     "title": "Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models",
      "locator": "Abstract; Sec 4.1 and Fig. 2; Sec 5.1 and Table 1; Sec 5.3 and Table 3; Sec 7 (arXiv v3 PDF)",
      "finding": "Strict format restrictions (JSON-mode, schema-constrained prompts) lowered LLM accuracy on reasoning tasks such as GSM8K and Last Letter, while helping classification; parsing errors were not the main cause of the gap.",
      "bearing": "Forcing an LLM to write a typed DSL may cost plan quality even as it raises validity; a competing effect to the reason. Tasks are text reasoning/classification, not music planning.",
@@ -2780,7 +2782,8 @@
   "2026-12-09 register identity fix (research-review-audit/register-identity-fixes.md): displaced_reasons[former_id=C01-R4].links[work_key=doi:10.5281/zenodo.10265291].version was: 'published'; now: edition note (identity checked against arXiv, OpenReview, DataCite and OpenAlex; title and DOI unchanged)",
   "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C01-R4].links added doi:10.5281/zenodo.14877367 (Composer's Assistant 2: Interactive Multi-Track MIDI Infilling with Fine-Grained User Control; directness indirect; not counted: no independent review and no cached PDF hash)",
   "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C01-R4].links added doi:10.1609/aaai.v39i2.32138 (MIDI-GPT: A Controllable Generative Model for Computer-Assisted Multitrack Music Composition; directness indirect; not counted: no independent review and no cached PDF hash)",
-  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C01-R2].contrary[8] arxiv:2305.19234 authors: was '(missing)'; reasons[C01-R2].contrary[8] arxiv:2305.19234 year: was '(missing)'; reasons[C01-R2].contrary[7] doi:10.1145/3729274 authors: was '(missing)'; reasons[C01-R2].contrary[7] doi:10.1145/3729274 year: was '(missing)'"
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C01-R2].contrary[8] arxiv:2305.19234 authors: was '(missing)'; reasons[C01-R2].contrary[8] arxiv:2305.19234 year: was '(missing)'; reasons[C01-R2].contrary[7] doi:10.1145/3729274 authors: was '(missing)'; reasons[C01-R2].contrary[7] doi:10.1145/3729274 year: was '(missing)'",
+  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2404.06393 version: was None; doi:10.18653/v1/2024.emnlp-industry.91 title: was 'Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models (Tam et al., EMNLP 2024 Industry Track, pp.1218-1236)'; doi:10.48550/arxiv.2211.10435 openalex: was None"
  ],
  "displaced_reasons": [
   {

@@ -668,7 +668,7 @@
    "venue": "NeurIPS 2023 Datasets and Benchmarks Track (arXiv 2306.10548, camera-ready version)",
    "doi": "10.48550/arxiv.2306.10548",
    "arxiv": "2306.10548",
-   "openalex": "",
+   "openalex": "W7133238265",
    "url": "https://arxiv.org/abs/2306.10548",
    "version": "preprint",
    "bibkey": null,
@@ -738,7 +738,7 @@
    "venue": "ICLR 2024 (conference paper, per arXiv v2 header)",
    "doi": "",
    "arxiv": "2310.07298",
-   "openalex": "",
+   "openalex": "W6928808459",
    "url": "https://arxiv.org/abs/2310.07298",
    "version": "published",
    "bibkey": "Staab2024beyond",
@@ -859,7 +859,7 @@
   {
    "work_key": "arxiv:2405.01480",
    "title": "Common pitfalls to avoid while using multiobjective optimization in machine learning",
-   "authors": "Junaid Akhter; Paul David Faehrmann; Konstantin Sonntag; Sebastian Peitz; Daniel Schwietert",
+   "authors": "Junaid Akhter; Paul David Fährmann; Konstantin Sonntag; Sebastian Peitz; Daniel Schwietert",
    "year": 2026,
    "venue": "SIAM Review 68(3):656-683 (2026); cited content read in arXiv v2 (2025, OA)",
    "doi": "10.1137/24m1658875",
@@ -906,7 +906,7 @@
    "venue": "NeurIPS 2024 (38th Conference on Neural Information Processing Systems, per PDF footer)",
    "doi": "",
    "arxiv": "2405.15793",
-   "openalex": "",
+   "openalex": "W7103754783",
    "url": "https://arxiv.org/abs/2405.15793",
    "version": "published",
    "bibkey": "Yang2024sweagent",
@@ -1200,7 +1200,7 @@
    "venue": "arXiv preprint (cs.CR), v2",
    "doi": "",
    "arxiv": "2503.18813",
-   "openalex": "",
+   "openalex": "W6891874193",
    "url": "https://arxiv.org/abs/2503.18813",
    "version": "preprint",
    "bibkey": "Debenedetti2025defeating",
@@ -4896,7 +4896,7 @@
    "venue": "Proceedings of the 4th Sound and Music Computing Conference (SMC'07), Lefkada, Greece, pp.330-337; paper record on Zenodo",
    "doi": "10.5281/zenodo.849479",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W1498174297",
    "url": "https://doi.org/10.5281/zenodo.849479",
    "version": "published",
    "bibkey": "Keller2007a",
@@ -4938,7 +4938,7 @@
    "venue": "Proceedings of the Sound and Music Computing Conference (SMC 2011); Zenodo record 849964",
    "doi": "10.5281/zenodo.849964",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W6894144410",
    "url": "https://zenodo.org/records/849964",
    "version": "published",
    "bibkey": "Freitas2011melody",
@@ -5204,7 +5204,7 @@
    "venue": "Proc. 16th ISMIR Conference, Malaga 2015, pp. 659-665",
    "doi": "10.5281/zenodo.1418357",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W2106922619",
    "url": "https://zenodo.org/records/1418357",
    "version": "published",
    "bibkey": "Janssen2015a",
@@ -6178,7 +6178,7 @@
    "counterevidence": "Large remaining gap to human melodies (about 4.5 for structure). In the same listening test PopMNet, itself a two-network hierarchical system, scored 2.31 on structure with its own generated graph and 2.54 with a real-song graph, against 2.41 for the unconditioned CP-Transformer (Table 3); Holm-corrected tests are reported for MELONS against the others and for generated vs real graphs (not significant, which covers PopMNet 2.31 vs 2.54); no PopMNet vs CP-Transformer test is reported, so that gap is not shown to be a difference. MELONS with its own generated graph (3.53) did not differ significantly from MELONS with real-song graphs (3.60) (Sec 4.2).",
    "access": "full_text",
    "cache_sha256": "c68d7896cd000aeb436263714d961e8f274586705c86c562bbd9f7ca0bdce5d0",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2110.05020v3",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -6313,7 +6313,7 @@
    "counterevidence": "Theme gap (timing of theme reuse) remained far from the original pieces; the model could not learn when to reuse themes across sections (Sec VII-B, PDF p.8). Sec VIII-C and Table IV (PDF p.9): the authors report that the model fails to develop the theme and generates random variation of it in each theme region; overall structureness was 3.16 against 3.39 for the original pieces (17 raters unfamiliar with Mandarin pop), which they attribute to a 512-token window (about 9 bars). For balance (Table IV, group 2): rated theme variation was 3.25 vs 3.29 for the originals and the authors call theme-related MOS similar to the originals, so the development failure rests on their own listening plus the structureness gap (SDs about 1.0, no test); the 'original pieces' are token renderings. REV-02 source audit: The basic seq2seq model, also theme-conditioned through an encoder, was worse than the prompt baseline on melody inconsistency (.46 vs .33), so explicit designation alone did not secure reuse.",
    "access": "full_text",
    "cache_sha256": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2111.04093v2",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -6340,7 +6340,7 @@
    "counterevidence": "Authors note expert-system output alone can be musically monotonous (Sec 1).",
    "access": "full_text",
    "cache_sha256": "9cd5d3fc4631e7b7e634e1b1214fc0016daf3370e4f28ab6baf2f6d39ae89bf9",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2208.14345v1",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -6367,7 +6367,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "7d00aaa2a2b6035eedcefccdc866a759b390c9b18a8927751ddd385fbf3c39d0",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/1812.04832v1",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -6448,7 +6448,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2010.07518v1",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -6502,7 +6502,7 @@
    "counterevidence": "Sec 3.2 also argues that structure interacts with melody, rhythm and harmony, so simply pasting phrases into a template cannot reproduce real songs.",
    "access": "full_text",
    "cache_sha256": "1730781570fd0111fa906bf3fbadf38c5e93ff7d5d646344577aa386612368f6",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2209.00182v1",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -6610,7 +6610,7 @@
    "counterevidence": "Mystery Blocksworld improved far less with back-prompting (Table 4).",
    "access": "full_text",
    "cache_sha256": "72f198a46489c9f5012c9be3032843613058e868d5f6b76631c942d6db11da28",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2305.15771v2",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -6637,7 +6637,7 @@
    "counterevidence": "REV-02 source audit: Sec 7: the authors say the work covers reasoning only and that self-correction can help in other domains (style, safety) where LLMs can judge their outputs.",
    "access": "full_text",
    "cache_sha256": "15e1731e255ec6b217792a1e077926807da77e8e46b69e6c57dda30d67794761",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2310.01798v2",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -6826,7 +6826,7 @@
    "counterevidence": "Same section: rule systems are labor-intensive to build and maintain.",
    "access": "full_text",
    "cache_sha256": "832f2bdbec7631aabe79942da72637aea604f473953accaa1948bb1b9eb449c9",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/1402.0585v1",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -6880,7 +6880,7 @@
    "counterevidence": "Sec 7.3: fitting a template's profile tends to revert toward the original piece. Sec 7.1 (pattern set B): with many short pattern constraints the template piece was almost replicated exactly, so dense written constraints cost originality.",
    "access": "full_text",
    "cache_sha256": "7d00aaa2a2b6035eedcefccdc866a759b390c9b18a8927751ddd385fbf3c39d0",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/1812.04832v1",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -7015,7 +7015,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "9cd5d3fc4631e7b7e634e1b1214fc0016daf3370e4f28ab6baf2f6d39ae89bf9",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2208.14345v1",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -7042,7 +7042,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "7d00aaa2a2b6035eedcefccdc866a759b390c9b18a8927751ddd385fbf3c39d0",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/1812.04832v1",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -7285,7 +7285,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "0fc34bc1fb56746be58c2a4aa3d65b4b6fd7c732886edff368898ea00273e917",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/1709.06560v3",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -7312,7 +7312,7 @@
    "counterevidence": "Recommends randomizing seed-controlled sources rather than fixing them, i.e. contrary to 'fix one seed' as the route to comparable results. REV-02 source audit: p.4: 200 training runs with all seeds fixed still showed numerical noise, so fixing seeds does not by itself give identical results in trained pipelines.",
    "access": "full_text",
    "cache_sha256": "1f458f7e606e4db86b207315c049a38b52cacde15ad34def2cc6c29124fc5d4c",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2103.03098v1",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -7339,7 +7339,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "68ae08d15db8130fe6d261562437725977a3dfe112e974839d7c760c464aa6e5",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2002.06305v1",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -7447,7 +7447,7 @@
    "counterevidence": "Single-agent baselines were not given matched token budgets.",
    "access": "full_text",
    "cache_sha256": "2d03b3ea2bc44d43915c512b174a131b59dbfd6de9b8178128b76a6a25311e2a",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2404.18081v2",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -7474,7 +7474,7 @@
    "counterevidence": "Sec 6 notes multi-agent runs need more tokens and time than single-agent approaches.",
    "access": "full_text",
    "cache_sha256": "1cffa12eae0586ec7074fc660a90b4fe90e406e9c07f3a48819a899e4bf55fd1",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2307.07924v5",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -7501,7 +7501,7 @@
    "counterevidence": "Adding a compiler role did not help further (Table 4).",
    "access": "full_text",
    "cache_sha256": "7d137abfca03d2f0731891489ad93fad4ad4470cf3961b30206b76fb2d9f2ae2",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2304.07590v3",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -7636,7 +7636,7 @@
    "counterevidence": "In ChatDev's own evaluation (ACL 2024, Table 1) MetaGPT scored lower than ChatDev on all four metrics.",
    "access": "full_text",
    "cache_sha256": "17582e47647fac8eaa3681feade41c8408310c4133acc5c6823565fbe880e1ac",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2308.00352v7",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -7663,7 +7663,7 @@
    "counterevidence": "REV-02 source audit: Same table: a tester role alone added more (56.8) than the analyst plan (54.9).",
    "access": "full_text",
    "cache_sha256": "7d137abfca03d2f0731891489ad93fad4ad4470cf3961b30206b76fb2d9f2ae2",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2304.07590v3",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -7879,7 +7879,7 @@
    "counterevidence": "Sec 5.2, Table 1: feedback content barely mattered and plain resampling with the verifier matched critique conditions.",
    "access": "full_text",
    "cache_sha256": "90544a98c961a4c94414d58f8cd39be6f166974e14332abadbdf6a0b41b8e9c4",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2402.08115v2",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -8743,7 +8743,7 @@
    "counterevidence": "Gains on math reasoning were modest.",
    "access": "full_text",
    "cache_sha256": "81e44592314d80218ad108d3490cd0b84ba5962fefd5c84819987afd77a57087",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2303.17651v2",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -8851,7 +8851,7 @@
    "counterevidence": "GPT-4 and GPT-4-Turbo kept their answer in about 88-96% of cases (Fig. 1), so flips are strongly model-dependent.",
    "access": "full_text",
    "cache_sha256": "15e1731e255ec6b217792a1e077926807da77e8e46b69e6c57dda30d67794761",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2310.01798v2",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -8878,7 +8878,7 @@
    "counterevidence": "Some originally correct traces became incorrect after backtracking. The authors note net gain depends on base accuracy: at 99% original accuracy backtracking would lower accuracy to 92.8% (Sec 4.2).",
    "access": "full_text",
    "cache_sha256": "3e9628eed8871638b3caff05fe57e5c41001477590b65c8ffdda78a82e3d2055",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2311.08516v3",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -9175,7 +9175,7 @@
    "counterevidence": "Sentiment Reversal gains do not diminish (+1.0, +1.2, +0.9) and Acronym Generation is non-monotonic (Sec 4).",
    "access": "full_text",
    "cache_sha256": "81e44592314d80218ad108d3490cd0b84ba5962fefd5c84819987afd77a57087",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2303.17651v2",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -9391,7 +9391,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "15e1731e255ec6b217792a1e077926807da77e8e46b69e6c57dda30d67794761",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2310.01798v2",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -9445,7 +9445,7 @@
    "counterevidence": "LLM self-verification was moderately accurate in Game of 24 and Blocksworld, where the loop degraded less (Sec 5). Plain resampling against the same sound verifier (k=15/25) matched or beat critique feedback in most domains (Table 1); in Blocksworld the LLM-verified loop improved over standard prompting (40% to 55%).",
    "access": "full_text",
    "cache_sha256": "90544a98c961a4c94414d58f8cd39be6f166974e14332abadbdf6a0b41b8e9c4",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2402.08115v2",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -9661,7 +9661,7 @@
    "counterevidence": "Sec 4.2: Snapshot Isolation still permits write skew (A5B), i.e. per-item conflict checks miss violations of constraints spanning items.",
    "access": "full_text",
    "cache_sha256": "734e83d498b9730ed5a2c73edbff9785df965b64f67a4924ea2672d7f757c818",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/cs/0701157v1",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -10309,7 +10309,7 @@
    "counterevidence": "Sec 4 (p.8): the authors plan to make parsers more robust to bad encoding practices they call very frequent in symbolic scores, so reading is not robust in general.",
    "access": "full_text",
    "cache_sha256": "3dea57b86b6bf31fcc9b6f7a123addc9d83790974fc294964dbce75663bfe36e",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2206.01071v1",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -10525,7 +10525,7 @@
    "counterevidence": "Sec 4 (p.8): bad encoding practices are very frequent in symbolic scores and parsers need to be more robust, which bears on whether a given MusicXML file carries the structure.",
    "access": "full_text",
    "cache_sha256": "3dea57b86b6bf31fcc9b6f7a123addc9d83790974fc294964dbce75663bfe36e",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2206.01071v1",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -10714,7 +10714,7 @@
    "counterevidence": "Sec 7: canonicalization tied to one editor's behaviour and quirks; some cross-measure slurs are not delinearized correctly.",
    "access": "full_text",
    "cache_sha256": "315d99fcb4a331c5ff22728ad1e2052ea4b4a15cc19ad28e945160d7619d7618",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2403.13763v1",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -11227,7 +11227,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "2fdba2d91307e48f5e6bb6d9fb69e762c82bc1a23fca284f0504c7e3947edb5a",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/1410.0846v1",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -11416,7 +11416,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "ae9ae91720f011ac516708876e49ae9753d0bc08e01ccb23ae5f46832dafb350",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/1210.6621v2",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -11524,7 +11524,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "ae9ae91720f011ac516708876e49ae9753d0bc08e01ccb23ae5f46832dafb350",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/1210.6621v2",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -11551,7 +11551,7 @@
    "counterevidence": "Same work shows anonymization of retained text is only partly effective (Table 3), so minimization of scope, not redaction, is needed; no evidence that minimal structured payloads are leak-free.",
    "access": "full_text",
    "cache_sha256": "1acb05f148494739ba962d1387b0b7da09521313458906c4911bd689a2419e2c",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2310.07298v2",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -11578,7 +11578,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "8397538ea7bbe340c9406b1f8454dd177656de95692c62b95ed9df8aaf68ae76",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2309.11653v2",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -11740,7 +11740,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "428e23e8c7e4f89310e113e38d082b3f65548a8b887188ebc536099061800e81",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2302.12173v2",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -11767,7 +11767,7 @@
    "counterevidence": "Reports utility degradation (77% vs 84% tasks) and notes that capability systems need ecosystem participation (p. 23).",
    "access": "full_text",
    "cache_sha256": "c3719f6ce73eecf45e3764debef8a3d8ff8c9233b37d128c558b694ec3790cc7",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2503.18813v2",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -11929,7 +11929,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "dfe3ab44254afce46828df573994211b2f992dbfcb29db40a2b9c5113233d25d",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2407.11438v2",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -11956,7 +11956,7 @@
    "counterevidence": "Interviewees often accepted disclosure for utility (Sec 5).",
    "access": "full_text",
    "cache_sha256": "8397538ea7bbe340c9406b1f8454dd177656de95692c62b95ed9df8aaf68ae76",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2309.11653v2",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -12091,7 +12091,7 @@
    "counterevidence": "HELM finding 22 and Sec 8.2: models differ in which prompting decisions maximise accuracy and the best prompt format is not consistent across models, so standardized prompts favour some models; multiple-choice adaptation alone moved OPT-175B HellaSwag from 79.1% to 30.2% (finding 23).",
    "access": "full_text",
    "cache_sha256": "30970bda8958a1a8adf6a0a82feef9728331840288b7d2b49368bac87fd25f18",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2211.09110v2",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -12118,7 +12118,7 @@
    "counterevidence": "Table 1: whichever single style a contract fixes favours some models (cloze best for NeoX, Falcon and Llama-2; MMLU-style for Mistral and Mixtral), so fixing it chooses the direction of the confound rather than removing it.",
    "access": "full_text",
    "cache_sha256": "6d6d34212ad7ad1853190b0543f7c0d3bd71d96de1cb12eeb372f2450ebe1d9e",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2405.14782v3",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -12145,7 +12145,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "1681013e0421f9d193ca5bb556b566f50d1e5eaa43d7a9700a31ca3dd0e2ff7a",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2407.01502v1",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -12307,7 +12307,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "0c540f59b5a143f2f18de79ede30ae16b109d13698a824316bda4190ca3aa50e",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2501.10868v3",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -12334,7 +12334,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "75753e5c9cbbd0f35a805d7aa998c3712525ee72d64d6c64da3ba5dcf288e993",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2604.02460v2",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -12469,7 +12469,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "035ae8b90333dad8b7817fc8f55e7c4cbca435368c5c1a4dbf7bba9e5db87473",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2305.05176v1",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -12496,7 +12496,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "1681013e0421f9d193ca5bb556b566f50d1e5eaa43d7a9700a31ca3dd0e2ff7a",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2407.01502v1",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -12523,7 +12523,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "c0ebc21073112b8f8e51c7ea279eeac4d5b62be88c69a5cd2bccc2d58ec28cbb",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2404.14618v1",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -12658,7 +12658,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "172930a8e9166ded9df95bb9ec41aafb7f43907969d14ea2dd05240d2c902f75",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2408.02442v3",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -12739,7 +12739,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "035ae8b90333dad8b7817fc8f55e7c4cbca435368c5c1a4dbf7bba9e5db87473",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2305.05176v1",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -12766,7 +12766,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "1681013e0421f9d193ca5bb556b566f50d1e5eaa43d7a9700a31ca3dd0e2ff7a",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2407.01502v1",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -12793,7 +12793,7 @@
    "counterevidence": "The same paper shows prompt-stated budgets in a reasonable range cut token use substantially (TALE-EP about 67% reduction, p. 2).",
    "access": "full_text",
    "cache_sha256": "2163402ba91ac4e7a2968c5d130c39b5172af31a8f632c44d81f3c9dec8ccccf",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2412.18547v6",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -13036,7 +13036,7 @@
    "counterevidence": "Shows hard per-client request-per-minute limits under-utilize resources when few clients are active (Sec 2.2, p. 3).",
    "access": "full_text",
    "cache_sha256": "2fa74f1e7ff787bdf4ce7702ac0c28be0a4d627ecd08dab19df5b65f530060da",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2401.00588v2",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -13468,7 +13468,7 @@
    "counterevidence": "Premature termination and unrecognised completion end without any cap, timeout or error signal, so a caller-side stop reason would not expose them.",
    "access": "full_text",
    "cache_sha256": "1b9e317a2a421e60ca2b2eda4a30844557a01e63286a790890c0ecef32d25460",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2503.13657v3",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -14710,7 +14710,7 @@
    "counterevidence": "Same paper (Sec 1, p. 3) notes evolutionary methods such as NSGA-II scale poorly with higher dimensions.",
    "access": "full_text",
    "cache_sha256": "383a425260885dfa13019823936270a057a22e4fe5698903acbc51016fe5d64c",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2405.01480v2",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -14764,7 +14764,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "1681013e0421f9d193ca5bb556b566f50d1e5eaa43d7a9700a31ca3dd0e2ff7a",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2407.01502v1",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -14872,7 +14872,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "df7344343b14893a1d79a5459c1f56db50562e246d132cd0269f5201d1455872",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/1504.04909v1",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -15034,7 +15034,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "960bfe8554957211889ab320c2265eff1beefb66572d85dc36b43542dfa6acef",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/1505.07881v1",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -15196,7 +15196,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2010.07518v1",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -15331,7 +15331,7 @@
    "counterevidence": "Authors report the model reproduces the theme but makes random variations and fails to develop it across the piece (Sec VIII-C); large gap to original pieces remains. REV-02 source audit: The plainly theme-conditioned seq2seq model had worse melody inconsistency (0.46) than the unconditioned prompt baseline (0.33), so explicit conditioning alone did not produce recurrence.",
    "access": "full_text",
    "cache_sha256": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2111.04093v2",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -15358,7 +15358,7 @@
    "counterevidence": "Simply repeating phrases achieved perfect form accuracy but poor ratings.",
    "access": "full_text",
    "cache_sha256": "9cd5d3fc4631e7b7e634e1b1214fc0016daf3370e4f28ab6baf2f6d39ae89bf9",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2208.14345v1",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -15466,7 +15466,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2010.07518v1",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -15520,7 +15520,7 @@
    "counterevidence": "Repetition alone deficient.",
    "access": "full_text",
    "cache_sha256": "9cd5d3fc4631e7b7e634e1b1214fc0016daf3370e4f28ab6baf2f6d39ae89bf9",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2208.14345v1",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -16330,7 +16330,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "81a86b0c0de4c56d58bb2ef4f77515fe3d248337c07a07160f5f868afee6ffe5",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2008.01307v1",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -16357,7 +16357,7 @@
    "counterevidence": "Same work (Table III): the 1024-token variant brought theme gap and consistency much closer to the originals, so the shortfall is largely a training-window effect, not a limit of theme conditioning.",
    "access": "full_text",
    "cache_sha256": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2111.04093v2",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -16384,7 +16384,7 @@
    "counterevidence": "none found in this work",
    "access": "full_text",
    "cache_sha256": "1730781570fd0111fa906bf3fbadf38c5e93ff7d5d646344577aa386612368f6",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2209.00182v1",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -16546,7 +16546,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2010.07518v1",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -16735,7 +16735,7 @@
    "counterevidence": "Still a gap to real data in the 'favorite' rating.",
    "access": "full_text",
    "cache_sha256": "04b15eef61ef43a745090ac3b7993d566e3486483718664e6e8b480415d225c5",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2108.05064v1",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -16762,7 +16762,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2010.07518v1",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -16978,7 +16978,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "7d00aaa2a2b6035eedcefccdc866a759b390c9b18a8927751ddd385fbf3c39d0",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/1812.04832v1",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -17005,7 +17005,7 @@
    "counterevidence": "Cloud-diameter steering changed melody rhythm more than tensile strain, and changing cloud diameter tends to change tensile strain, so the two tension measures are not independent of each other either (Sec 4.3, Fig. 2, PDF p.6); the related-work section reports, second-hand (Verstraelen 2019, not read here), that a generated tension profile worked worse than a template profile (Sec 2, PDF p.2). Table 1: adding the cloud-diameter output raised melody-rhythm loss (about 0.17 to 0.30), so rhythm reconstruction suffered in training too.",
    "access": "full_text",
    "cache_sha256": "e79e1b9284ca04d117d10348b82f31c09c40b0955d44fa2bf5d61eae70d6916d",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2010.06230v2",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -17221,7 +17221,7 @@
    "counterevidence": "Broader transformation classes did not improve compression. F2TR (adding retrograde-type transformations) scored the same 0.61 as F2T, and the author suggests complex transformations occur too rarely in these melodies to pay off.",
    "access": "full_text",
    "cache_sha256": "fffc7d9963ebcd63261d04c72bcbc380ebd7a3a5e2ff3f1708869be063c330e3",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2201.11085v2",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -17356,7 +17356,7 @@
    "counterevidence": "Position effects are tiny (partial eta2 about .001, Sec 6.2), and for i.i.d. random orders an up is followed by a down with probability 2/3, so the observed 0.66-0.70 alternation is close to what any random order shows.",
    "access": "full_text",
    "cache_sha256": "319472bc152e9612f9502477f65518a524b79a80782ea61135076c3a0442096d",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2408.04383v1",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -17491,7 +17491,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "228121e90d5a990a4bcbc2f7235f9a5487a9c9e718d7a6aa0bf14e214b05a6ac",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2509.13658v2",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -17626,7 +17626,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "2528135af8181f8f9bebeaedd87b929549b2ce4217ffa542695f995a6e19c2c6",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/1406.0905v1",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -17842,7 +17842,7 @@
    "counterevidence": "Existing metadata frequently wrong.",
    "access": "full_text",
    "cache_sha256": "6766e913dad8c29ca0624d95a115d17f75cd3869ddb32ffa0aa1400db6a5f6df",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2310.16787v3",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -17869,7 +17869,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "c7f595988ee2c109631d5173fdae37ff1774c68ec17add51bd012f2a6e8792d0",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/1803.09010v8",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -18004,7 +18004,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "67766250b5059f0009ca9f70c5bb0a4449c058cf8a50fe94cf7882a5a7d66acb",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2405.00492v1",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -18193,7 +18193,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "2fdba2d91307e48f5e6bb6d9fb69e762c82bc1a23fca284f0504c7e3947edb5a",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/1410.0846v1",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -18463,7 +18463,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "ecb578c46d28803977446fba3428711f5515107156709544ddb8bd2907d95c85",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2003.08505v3",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -18598,7 +18598,7 @@
    "counterevidence": "One method did outperform the baselines, though not consistently a tuned non-neural method.",
    "access": "full_text",
    "cache_sha256": "772fd88ba7ae952415e34e5c3e89eced1bd77dfa2d2222a8c36440d6729bc9dd",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/1907.06902v3",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -18625,7 +18625,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "a4f5bd479f3e660d6d9a0a8b3fbb2960066975e3846e21defdc4f9ac537a7e89",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/1707.05589v2",
    "revision": 2,
    "provenance_ok": true,
    "review": {
@@ -18652,7 +18652,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "ecb578c46d28803977446fba3428711f5515107156709544ddb8bd2907d95c85",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2003.08505v3",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -18733,7 +18733,7 @@
    "counterevidence": "Of 5,298 reviews with code provided, most (57%) did not look at it.",
    "access": "full_text",
    "cache_sha256": "0ea62d8ae3eede31d18faedf4246d59f9c07346df59b4ca99407ef4323d2307f",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2003.12206v4",
    "revision": null,
    "provenance_ok": true,
    "review": {
@@ -18787,7 +18787,7 @@
    "counterevidence": "none found",
    "access": "full_text",
    "cache_sha256": "dd509e76cc4698d50bae2eb450d74e2506a6c5e12c33838df77850a4a1ba4824",
-   "source_url": null,
+   "source_url": "https://arxiv.org/pdf/2001.00973v1",
    "revision": null,
    "provenance_ok": true,
    "review": {

@@ -31,7 +31,8 @@
      "cache_sha256": "81a86b0c0de4c56d58bb2ef4f77515fe3d248337c07a07160f5f868afee6ffe5",
      "lead_fix": "directness per C17 rule (round-3 review)",
      "review_status": "reviewed: supports, direct, counted (directness per C17 rule: measured on symbolic music or music generation; independent-review-round3-C17, 2026-12-03)",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2008.01307v1"
     },
     {
      "work_key": "doi:10.1109/tmm.2022.3161851",
@@ -55,7 +56,8 @@
      "cache_sha256": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a",
      "lead_fix": "directness per C17 rule (round-3 review)",
      "review_status": "reviewed: supports, direct, counted (directness per C17 rule: measured on symbolic music or music generation; independent-review-round3-C17, 2026-12-03)",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2111.04093v2"
     },
     {
      "work_key": "arxiv:2209.00182",
@@ -81,7 +83,8 @@
      "change": "new supporting link replacing the Music Transformer example",
      "lead_fix": "directness per C17 rule (round-3 review)",
      "review_status": "reviewed: supports, direct, counted (directness per C17 rule: measured on symbolic music or music generation; independent-review-round3-C17, 2026-12-03)",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2209.00182v1"
     },
     {
      "work_key": "doi:10.1109/taslp.2022.3178203",
@@ -257,7 +260,7 @@
     },
     {
      "work_key": "arxiv:2210.10349",
-     "title": "Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation (NeurIPS 2022)",
+     "title": "Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation",
      "locator": "Sec 3.3 (PDF p.5); Sec 4.1-4.2, Tables 1-3 (arXiv v2 PDF pp.7-8)",
      "finding": "A fine-/coarse-grained attention model generated full-song music with the best listener long-term structure scores and lowest similarity error among five long-sequence Transformers, without section plans. Long-term structure 6.72 vs 5.30-6.26 for four long-sequence baselines (SD about 2.5-2.8, so 6.72 vs 6.26 is well inside one SD; 10 listeners); the Wilcoxon p 0.0003-0.0424 in Table 3 test the overall scores, not long-term structure. Its attention attends in full to structure-related earlier bars (by default 1, 2, 4, 8, 12, 16, 24 and 32 bars back) chosen from corpus statistics, an engineered structural prior.",
      "bearing": "Global coordination of repetition may be achievable by architecture; the full-song scale is reached here, unlike Yin et al.'s 30 s spans.",
@@ -267,7 +270,8 @@
      "lead_fix": "numbers and the bar-selection prior added per redteam-C17.json R1 (Tables 1-3 read in docs/pdf/arxiv-2210.10349.pdf, sha256 matches); directness per C17 rule (round-3 review); filled per redteam-C17.json directness_disputes; round 4 per review-round4-C17.json: overall-score Wilcoxon p, eight default structure bars, gap inside one SD",
      "music_domain": true,
      "directness": "direct",
-     "review_status": "reviewed: contrary; p-values reattached to overall scores and bar list completed (independent-review-round4-C17, 2026-12-03)"
+     "review_status": "reviewed: contrary; p-values reattached to overall scores and bar list completed (independent-review-round4-C17, 2026-12-03)",
+     "openalex": "W7133227705"
     },
     {
      "work_key": "doi:10.24963/ijcai.2025/1134",
@@ -413,7 +417,8 @@
      "authors": "Longshen Ou; Ye Wang",
      "year": 2025,
      "cache_file": "out/rp179/verify/mir/2512.11348.pdf",
-     "cache_sha256": "e6fd154aceeccd0971e65ed226b94fa8a225a54e418ecfb3390b9f0169bde50e"
+     "cache_sha256": "e6fd154aceeccd0971e65ed226b94fa8a225a54e418ecfb3390b9f0169bde50e",
+     "openalex": "W4417462369"
     },
     {
      "work_key": "arxiv:2604.05343",
@@ -427,7 +432,9 @@
      "authors": "Boyu Cao; Lekai Qian; Dehan Li; Haoyu Gu; Mingda Xu; Qi Liu",
      "year": 2026,
      "cache_file": "arxiv-2604.05343.pdf",
-     "cache_sha256": "838288eb78de539005a23921a11e62bd565494dc778611f58e2721104294ba3f"
+     "cache_sha256": "838288eb78de539005a23921a11e62bd565494dc778611f58e2721104294ba3f",
+     "version": "read as arXiv 2604.05343v1",
+     "openalex": "W7151739767"
     },
     {
      "work_key": "doi:10.5334/tismir.100",
@@ -603,7 +610,8 @@
      "counterevidence": "none found",
      "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
      "lead_fix": "directness per C17 rule (round-3 review): direct confirmed (symbolic corpus measurement), consistent with C17-R3",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2010.07518v1"
     },
     {
      "work_key": "doi:10.5281/zenodo.1415037",
@@ -795,7 +803,7 @@
      "venue": "NeurIPS 2022 (arXiv 2210.10349)",
      "doi": "10.48550/arXiv.2210.10349",
      "arxiv": "2210.10349",
-     "openalex": "",
+     "openalex": "W7133227705",
      "url": "https://arxiv.org/abs/2210.10349",
      "version": "published",
      "access": "full_text",
@@ -1093,7 +1101,8 @@
      "cache_sha256": "04b15eef61ef43a745090ac3b7993d566e3486483718664e6e8b480415d225c5",
      "lead_fix": "directness per C17 rule (round-3 review)",
      "review_status": "reviewed: supports, direct, counted (directness per C17 rule; independent-review-round3-C17, 2026-12-03)",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2108.05064v1"
     },
     {
      "work_key": "arxiv:2010.07518",
@@ -1119,7 +1128,8 @@
      "change": "dropped the unmeasured 'non-melodic phrases act as transitions' half (a labelling remark in Sec 3/4.2)",
      "lead_fix": "directness per C17 rule (round-3 review)",
      "review_status": "reviewed: supports, direct, counted (directness per C17 rule; independent-review-round3-C17, 2026-12-03)",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2010.07518v1"
     },
     {
      "work_key": "arxiv:1907.01164",
@@ -1507,7 +1517,8 @@
      "cache_sha256": "7d00aaa2a2b6035eedcefccdc866a759b390c9b18a8927751ddd385fbf3c39d0",
      "revision": 2,
      "change": "single-example scope stated per review",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/1812.04832v1"
     },
     {
      "work_key": "arxiv:2010.06230",
@@ -1531,7 +1542,8 @@
      "cache_sha256": "e79e1b9284ca04d117d10348b82f31c09c40b0955d44fa2bf5d61eae70d6916d",
      "lead_fix": "directness per C17 rule (round-3 review); counterevidence extended (cloud-diameter rhythm change; generated profiles worse than templates, second-hand) per redteam-C17.json R4 cherry_picking; Sec 2 and 4.3 read in docs/pdf/arxiv-2010.06230.pdf; round 4 per review-round4-C17.json: cloud diameter also changes tensile strain; Verstraelen marked second-hand",
      "review_status": "reviewed: supports, direct, counted (directness per C17 rule; independent-review-round3-C17, 2026-12-03)",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2010.06230v2"
     },
     {
      "work_key": "arxiv:2511.19342",
@@ -1602,7 +1614,8 @@
      "directness": "direct",
      "lead_fix": "directness per C17 rule (round-3 review); filled per redteam-C17.json directness_disputes",
      "cache_file": "arxiv-2007.15474.pdf",
-     "cache_sha256": "a8f78877831f161605177cd6ccf6b8d570880da6d78009b7d50ae6312d6fbe2b"
+     "cache_sha256": "a8f78877831f161605177cd6ccf6b8d570880da6d78009b7d50ae6312d6fbe2b",
+     "version": "read as arXiv 2007.15474v1"
     },
     {
      "work_key": "arxiv:2306.00110",
@@ -1637,7 +1650,7 @@
      "venue": "PsyArXiv preprint",
      "doi": "10.31234/osf.io/xck3w",
      "arxiv": "",
-     "openalex": "",
+     "openalex": "W4391022185",
      "url": "https://osf.io/xck3w",
      "version": "preprint",
      "access": "full_text",
@@ -1964,7 +1977,8 @@
   "2026-12-09 REV-17 leftover (research-review-audit/rev17-leftovers.md; claim text and R1 disagreed on years (2018-2021 vs 2018-2022); R1's counted pre-2024 links are StructureNet 2018, Jazz Transformer 2020, Dai et al. 2022 and Theme Transformer 2023 (TMM; arXiv 2021)): reasons[id=C17-R1].links[work_key=arxiv:2612.00553].entailment was: 'it extends R1's gap beyond the 2018-2022 models.'; now: 'it extends R1's gap beyond the models of the 2018-2023 studies.'",
   "2026-12-09 REV-17 leftover (research-review-audit/rev17-leftovers.md; claim text and R1 disagreed on years (2018-2021 vs 2018-2022); R1's counted pre-2024 links are StructureNet 2018, Jazz Transformer 2020, Dai et al. 2022 and Theme Transformer 2023 (TMM; arXiv 2021)): reasons[C17-R1] argument_note was: 'measure missing long-range repetition in 2018-2021 learned generators'; now: 'measure missing long-range repetition in learned generators (studies of 2020 and 2022)'",
   "2026-12-09 REV-17 leftover (research-review-audit/rev17-leftover-fixes.md, fix 5; response kept the pre-REV-02 span): reasons[C17-R1] must_answer response was: 'scoped to the 2018-2021 models tested'; now: 'scoped to the models tested in studies published 2018-2023'",
-  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C17-R1].contrary[8] arxiv:2512.11348 authors: was '(missing)'; reasons[C17-R1].contrary[8] arxiv:2512.11348 year: was '(missing)'; reasons[C17-R1].contrary[8] arxiv:2512.11348 title: was 'PhraseVAE and PhraseLDM: Latent Diffusion for Full-Song Multitrack Symbolic Music Generation (Ou and Wang; arXiv 2512.11348v2, technical report)'; reasons[C17-R1].contrary[9] arxiv:2604.05343 authors: was '(missing)'; reasons[C17-R1].contrary[9] arxiv:2604.05343 year: was '(missing)'; reasons[C17-R1].contrary[9] arxiv:2604.05343 title: was 'Anchored Cyclic Generation: A Novel Paradigm for Long-Sequence Symbolic Music Generation (Cao, Qian, Li, Gu, Xu, Liu; arXiv 2604.05343v1 preprint)'; reasons[C17-R1].links[2] arxiv:2209.00182 venue: was 'Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), per arXiv comment'; reasons[C17-R3].links[2] arxiv:1907.01164 venue: was 'Proceedings of the 20th International Society for Music Information Retrieval Conference (ISMIR 2019) (per arXiv comment)'"
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C17-R1].contrary[8] arxiv:2512.11348 authors: was '(missing)'; reasons[C17-R1].contrary[8] arxiv:2512.11348 year: was '(missing)'; reasons[C17-R1].contrary[8] arxiv:2512.11348 title: was 'PhraseVAE and PhraseLDM: Latent Diffusion for Full-Song Multitrack Symbolic Music Generation (Ou and Wang; arXiv 2512.11348v2, technical report)'; reasons[C17-R1].contrary[9] arxiv:2604.05343 authors: was '(missing)'; reasons[C17-R1].contrary[9] arxiv:2604.05343 year: was '(missing)'; reasons[C17-R1].contrary[9] arxiv:2604.05343 title: was 'Anchored Cyclic Generation: A Novel Paradigm for Long-Sequence Symbolic Music Generation (Cao, Qian, Li, Gu, Xu, Liu; arXiv 2604.05343v1 preprint)'; reasons[C17-R1].links[2] arxiv:2209.00182 venue: was 'Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), per arXiv comment'; reasons[C17-R3].links[2] arxiv:1907.01164 venue: was 'Proceedings of the 20th International Society for Music Information Retrieval Conference (ISMIR 2019) (per arXiv comment)'",
+  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2007.15474 version: was None; arxiv:2210.10349 title: was 'Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation (NeurIPS 2022)'; arxiv:2210.10349 openalex: was None; arxiv:2210.10349 openalex: was ''; arxiv:2512.11348 openalex: was None; arxiv:2604.05343 version: was None; arxiv:2604.05343 openalex: was None; doi:10.31234/osf.io/xck3w openalex: was ''; doi:10.5281/zenodo.4245389 source_url: was None; doi:10.1109/tmm.2022.3161851 source_url: was None; arxiv:2209.00182 source_url: was None; arxiv:2010.07518 source_url: was None; arxiv:2108.05064 source_url: was None; arxiv:2010.07518 source_url: was None; doi:10.1109/taffc.2017.2737984 source_url: was None; arxiv:2010.06230 source_url: was None"
  ],
  "redteam_response": [
   {

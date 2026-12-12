@@ -169,7 +169,7 @@
      "cache_sha256": "bfc7039c345b839676e4ea264ae7d7e5bbe2f315d3778a77589395b47dc92e44",
      "cache_note": "The cached PDF is the Zenodo record 1415722 (version DOI 10.5281/zenodo.1415722) of the work keyed zenodo:1415721 (concept record); sha256 recomputed 2026-12-03, matches.",
      "access": "full_text",
-     "authors": "Kim; Williamson; Pilli",
+     "authors": "Youngmoo E. Kim; Donald S. Williamson; Sridhar Pilli",
      "year": 2006
     },
     {
@@ -337,7 +337,8 @@
      "cache_sha256": "fffc7d9963ebcd63261d04c72bcbc380ebd7a3a5e2ff3f1708869be063c330e3",
      "revision": 2,
      "music_domain": true,
-     "entailment_before_redteam": "Transformed patterns shared across different pieces measurably link related pieces."
+     "entailment_before_redteam": "Transformed patterns shared across different pieces measurably link related pieces.",
+     "source_url": "https://arxiv.org/pdf/2201.11085v2"
     },
     {
      "work_key": "doi:10.5334/tismir.116",
@@ -369,7 +370,7 @@
      "venue": "Proc. 16th ISMIR Conference, Malaga 2015, pp. 659-665",
      "doi": "10.5281/zenodo.1418357",
      "arxiv": "",
-     "openalex": "",
+     "openalex": "W2106922619",
      "url": "https://zenodo.org/records/1418357",
      "version": "published",
      "access": "full_text",
@@ -497,7 +498,7 @@
      "venue": "Proc. 18th ISMIR, Suzhou (Zenodo 10.5281/zenodo.1417105)",
      "doi": "10.5281/zenodo.1417105",
      "arxiv": "",
-     "openalex": "",
+     "openalex": "W2769788077",
      "url": "https://zenodo.org/record/1417105",
      "version": "published",
      "locator": "Abstract; Sec 3.1; Sec 3.2 Table 1 (MIREX boundary P/R/F1) and Table 2 (MTC-ANN); Sec 3.2 text (PPA F1 0.360 and 0.534; SIACFP overall best); Fig. 6; Sec 4",
@@ -689,7 +690,8 @@
      "cache_sha256": "319472bc152e9612f9502477f65518a524b79a80782ea61135076c3a0442096d",
      "lead_fix": "directness relabelled direct -> indirect per review-round3-C18 relabel_reviews and the C18 directness rule (audio features of real albums; R3 is not an audio reason)",
      "music_domain": true,
-     "entailment_before_round4": "Order-dependent regularities exist and can be encoded as constraints and tested against shuffles."
+     "entailment_before_round4": "Order-dependent regularities exist and can be encoded as constraints and tested against shuffles.",
+     "source_url": "https://arxiv.org/pdf/2408.04383v1"
     },
     {
      "work_key": "ismir:2017-bittner",
@@ -869,7 +871,7 @@
      "venue": "ACM Transactions on Intelligent Systems and Technology (arXiv 1810.01520 v2 read)",
      "doi": "10.48550/arxiv.1810.01520",
      "arxiv": "1810.01520",
-     "openalex": "",
+     "openalex": "W2974397365",
      "url": "https://arxiv.org/abs/1810.01520",
      "version": "preprint (arXiv v2 of the journal article)",
      "locator": "Abstract (113 teams, 1,228 runs, best R-precision 0.2241); Sec 3 result bullets (random vs first seed tracks, adjacent-track explanation); Sec 7 key findings; appendix metric definition (R-precision invariant to order)",
@@ -1063,7 +1065,8 @@
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "228121e90d5a990a4bcbc2f7235f9a5487a9c9e718d7a6aa0bf14e214b05a6ac",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2509.13658v2"
     },
     {
      "work_key": "arxiv:2407.14364",
@@ -1221,7 +1224,7 @@
      "venue": "Proc. 15th ISMIR, Taipei (Zenodo 10.5281/zenodo.1416970)",
      "doi": "10.5281/zenodo.1416970",
      "arxiv": "",
-     "openalex": "",
+     "openalex": "W2293132876",
      "url": "https://zenodo.org/record/1416970",
      "version": "published",
      "locator": "Abstract; Sec 4.1 Table 1 (grader correlations); Sec 4.2 Fig. 2 (upper bound vs best systems 2007-2013)",
@@ -1256,7 +1259,7 @@
      "venue": "Proc. 20th ISMIR, Delft (Zenodo 10.5281/zenodo.3527852)",
      "doi": "10.5281/zenodo.3527852",
      "arxiv": "",
-     "openalex": "",
+     "openalex": "W2989673982",
      "url": "https://zenodo.org/record/3527852",
      "version": "published",
      "locator": "Abstract; Sec 4; Tables 1-3 (inter-rater r at t1/t2); Table 4 (intra-rater r between t1 and t2, mean 0.80)",
@@ -1591,7 +1594,8 @@
   "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md; C18-R3: no direct work: three analogous and one background work): reasons[C18-R3] revised_text was: 'Because track order in real albums and playlists shows small but measurable position and transition regularities against shuffled baselines (for example a position effect size of .018 on 5-track sets), while a next-song model gained nothing from order in one study and users rank order below set composition, order profiles could be stated and checked as user-chosen settings, though the post-pin album layer checks only one fixed, advisory arc template (classic-v1), a convention rather than a user choice; neither contrast between neighbours nor any arc shape is an empirically validated target. The position effects measured in real corpora are tiny (effect sizes of about .001 to .018), and no counted study tests generated sequences.'; now: 'Because track order in real albums and playlists shows small but measurable position and transition regularities against shuffled baselines (for example a position effect size of .018 on 5-track sets), while a next-song model gained nothing from order in one study and users rank order below set composition, order profiles could be stated and checked as user-chosen settings, though the post-pin album layer checks only one fixed, advisory arc template (classic-v1), a convention rather than a user choice; neither contrast between neighbours nor any arc shape is an empirically validated target. The position effects measured in real corpora are tiny (effect sizes of about .001 to .018), and no counted study tests generated sequences. REV-02 rates none of the four counted links direct, so order profiles rest on analogous evidence from real albums and playlists, not on tests of generated albums.'",
   "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md): argument-nodes/C18.md was: 'R3: 0 direct.'; now: 'R3: 0 direct (analogous evidence from real collections only; design rationale).'",
   "2026-12-10 agents-1210b b44 Q54 (b38 2.2; rulings §42, §46, §53 K5 scope): revised_claim last clause: RC1 E31's primary and shared-bible comparison have no source on the frozen build, so C18-R2 and the shared-bible comparison were not evaluated in RC1; C18-R4 keeps E32 as its route; previous wording: 'and no album plan has been run (RQ18 has not been run; its offline arms no longer need a product change, an LLM-planned arm needs a provider cap; RQ19 deferred).'",
-  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C18-R1].contrary[0] zenodo:1415721 authors: was '(missing)'; reasons[C18-R1].contrary[0] zenodo:1415721 year: was '(missing)'; reasons[C18-R1].contrary[0] zenodo:1415721 title: was 'Towards Quantifying the \"Album Effect\" in Artist Identification (Kim, Williamson, Pilli, ISMIR 2006)'"
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C18-R1].contrary[0] zenodo:1415721 authors: was '(missing)'; reasons[C18-R1].contrary[0] zenodo:1415721 year: was '(missing)'; reasons[C18-R1].contrary[0] zenodo:1415721 title: was 'Towards Quantifying the \"Album Effect\" in Artist Identification (Kim, Williamson, Pilli, ISMIR 2006)'",
+  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): doi:10.48550/arxiv.1810.01520 openalex: was ''; doi:10.5281/zenodo.1416970 openalex: was ''; doi:10.5281/zenodo.1417105 openalex: was ''; doi:10.5281/zenodo.3527852 openalex: was ''; ismir:2015-janssen openalex: was ''; zenodo:1415721 authors: was 'Kim; Williamson; Pilli'; doi:10.1007/978-3-031-34732-0_24 source_url: was None; doi:10.1080/09298215.2024.2423610 source_url: was None; arxiv:2509.13658 source_url: was None"
  ],
  "revised_claim_before_redteam": "A shared album plan can encode and check explicit cross-track constraints (sound palette, whose consistency evidence is from audio and partly production imprint; transformed motif reuse, order/position profiles chosen by the user, similarity-based duplication thresholds); the literature shows these are measurable properties of real collections, not that satisfying them yields perceived album coherence, and no single arc template is established, so arcs are user-set constraints. Listening-test results reported in the cited works concern those works' own systems and listeners; they do not show perceived quality for MidiGenesis output.",
  "counterargument_before_redteam": "Album coherence may come mostly from shared production and performer identity (audio-level palette) that MIDI plans cannot capture, and order effects in real albums are small; measured cross-track constraint satisfaction therefore does not establish coherence as perceived.",
