@@ -611,6 +611,10 @@ Paid USD is planning cost with pilot, without reserve.
 
 CS-11 was added after the ranking. Its place against CS-1 is the O13 question (sections 8 and 10), not a rank.
 
+CS-12 (tool use on full songs) was proposed after the owner's steer of 2026-12-10: with the same model, briefs, budget and
+seeds, do full songs made with the product's MCP tools meet more independently checked constraints than plan-only
+songs? Not ranked, not decided and not registered. It needs the tool route qualified first, and fresh briefs.
+
 **Budget fit.** CS-1 with CS-2 commits 239 USD (80 reserve), leaving about 161 USD. That headroom can do one of two
 things: raise CS-1's n under its final-n rule, or fund one second paid study at n about 60 (CS-3, CS-5 or CS-6). It
 cannot do both, and it cannot fund two second studies. This is an owner choice before registration. A second study
