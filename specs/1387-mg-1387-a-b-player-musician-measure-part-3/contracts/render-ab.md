@@ -14,9 +14,14 @@ loudness_match=on difference_lu=0.01
 | Refusal | Exit |
 |---|---|
 | `--ab` without `--out-b`, or `--out-b` or `--match-loudness` without `--ab` | 2 |
-| an output names the other output or an input | 2 |
+| an output names the other output or an input, also through another spelling, letter case or a link | 2, before rendering |
 | an input cannot be read | 4 |
 | `audio.ab_loudness_unmeasurable` (names the side), `audio.ab_loudness_not_reached` | 6, nothing written |
-| a file cannot be written | 6, neither new file is left |
+| `audio.ab_target`: an output exists and is no ordinary file (a folder, a link), or its name ends in a working ending | 6, before rendering, nothing changed |
+| `audio.ab_leftover`: the working name `<output>.old-part` or `<output>.new-part` is taken; it may be the only copy of an earlier file | 6, before rendering, nothing changed |
+| a file cannot be written or put in place | 6, neither new file is left and earlier files are back; if one cannot be put back, the message says where it is now |
+
+After success an earlier file is deleted. If that fails, the command still exits 0 and a `note:` line on the error output
+names the place where the earlier file is kept.
 
 `midigenesis render FILE --out FILE.wav` keeps its output and bytes.
