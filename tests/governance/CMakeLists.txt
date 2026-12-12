@@ -1012,3 +1012,16 @@ set_tests_properties(governance.coverage_index_counts PROPERTIES LABELS governan
 
 # MG-1184/MG-1185: round wording inventory, allow-list and no-growth check (tests/governance/repo_structure/round_wording.cmake).
 include("${CMAKE_CURRENT_LIST_DIR}/repo_structure/round_wording.cmake")
+
+# MG-2765 (R8-492) and MG-2766 (R8-493 AC-2): the wording note on MG-965 amendment 003 (studio.py changed at fa57165b3
+# before MG-769) is in the feature folder and in MG-965's ledger record; planted inputs (the record reverted to its
+# passed state, the note with one fact removed) are refused. Reads two files; runs nothing.
+foreach(_mg_wn_test IN ITEMS backlog.r8_492.ac01 backlog.r8_493.ac02)
+    add_test(NAME ${_mg_wn_test} COMMAND ${CMAKE_COMMAND}
+        "-DNOTE=${PROJECT_SOURCE_DIR}/specs/2765-mg-2765-extends-mg-965-remove-the-duplicated-experiment-python-take/mg-965-wording-note.md"
+        "-DLEDGER=${PROJECT_SOURCE_DIR}/.autonomy/ledger.json" "-DID=MG-965"
+        "-DWORK=${CMAKE_BINARY_DIR}/governance/${_mg_wn_test}"
+        -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/mg965_wording_note.cmake")
+    set_tests_properties(${_mg_wn_test} PROPERTIES LABELS governance TIMEOUT 120
+        PASS_REGULAR_EXPRESSION "mg965 wording note: OK \\(4 facts, 5 planted rejected\\)")
+endforeach()

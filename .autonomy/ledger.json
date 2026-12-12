@@ -94451,7 +94451,7 @@
       "attempts": 3,
       "source_revision": "d477a50408c34717d60576c90b9ffc6bac817763",
       "started_utc": "2026-12-07T16:14:15+00:00",
-      "updated_utc": "2026-12-09T19:46:23+00:00",
+      "updated_utc": "2026-12-12T17:49:28+00:00",
       "checks": [
         {
           "name": "configure",
@@ -94525,7 +94525,16 @@
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow; also waits for MG-914, MG-917, MG-927 and MG-962 (amendment window 2026-12-07, lead decision, reversible; round7-plan.md section 11.2)"
+      "next_action": "bind feature and execute actual SpecKit workflow; also waits for MG-914, MG-917, MG-927 and MG-962 (amendment window 2026-12-07, lead decision, reversible; round7-plan.md section 11.2)",
+      "wording_note": {
+        "note": "MG-2765 wording note: amendment 003 says studio.py stays byte-unchanged before MG-769; untrue since fa57165b3 (2026-12-08 19:03 EST, regen after C57-C59, before the MG-769 pass): api block only (album add-track compile_seed/song, auto album guard); the call-and-record runtime lines 60-503 unchanged and every existing call unchanged; no FR or SC id changes (specs/2765-*/mg-965-wording-note.md)",
+        "source_revision": "d477a50408c34717d60576c90b9ffc6bac817763",
+        "blobs": {
+          "spec.md": "4b4070c0adb62c18ebddbb10a841924b2b773e6c",
+          "plan.md": "476849dcd98a3115323332806c7c9fa6cdf6a9ca"
+        },
+        "utc": "2026-12-12T17:49:28+00:00"
+      }
     },
     {
       "id": "MG-966",
@@ -169697,7 +169706,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-12T17:35:09+00:00",
+  "updated_utc": "2026-12-12T17:49:28+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,

@@ -48,7 +48,7 @@ the amendment protects (lines 60-503) did not change.
 ### Session 2026-12-12
 
 - Q: How does the check decide that a fact is present? → A: by fixed phrases, case-sensitive: "stays byte-unchanged before MG-769", "fa57165b3", "api block only", "lines 60-503 unchanged" (lead default, reversible; plain substring search, no pattern language).
-- Q: Which ledger text is read? → A: the `notes` of the MG-965 record in `.autonomy/ledger.json`; a fact must appear in one note line (not split across notes).
+- Q: Which ledger text is read? → A: the MG-965 record in `.autonomy/ledger.json`: its `wording_note.note` (where `mg_ledger wording` writes) or one of its `notes` strings; all four facts must appear in one of them (not split across notes).
 
 ## Requirements *(mandatory)*
 
