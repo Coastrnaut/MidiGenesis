@@ -10,6 +10,22 @@
 song file as well as the stems, `stems.json` records each excluded track with reason "muted", and the DAW import checklist
 no longer lists muted tracks as a known limitation.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Is the muted track removed from the song file, or kept there as an empty, named track? â†’ A: Removed. "Leaves out" means the track is not
+  there (FR-001); an empty named track would still be a track in the DAW.
+- Q: Does `stems.json` get a new format number? â†’ A: No. Nothing is added or renamed. The recorded option and the song track count tell a
+  reader which case it has.
+- Q: Which reason does a track get that is both muted and empty? â†’ A: `muted` with the option, `empty` without it, because AC-1 asks that each track
+  the option removes is recorded as muted.
+- Q: What happens when every track with music is muted? â†’ A: The export is refused before anything is written (FR-005), with the existing
+  "nothing to export" refusal.
+- Q: Does the number in a stem's file name change? â†’ A: No. It stays the track's place in the project, so existing stem names do not move.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Take only the sounding tracks to the DAW (Priority: P1)
