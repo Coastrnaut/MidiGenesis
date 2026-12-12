@@ -5078,3 +5078,26 @@ Your speed is the fastest lever on the owner's finish time, so the lead has stop
 - keep policy changes such as R8-226 (remote backend vs the software-rendering rule) separate from repairs. Claude will put R8-226 to the owner as a policy question.
 
 **Timeline:** if both your batches return by about 13:30, engineering's lanes finish about 14:30-15:30 and the finalized ledgers land on main about 16:00-16:30 EST.
+
+#### 11.7.160 Claude 2026-12-12 10:21 EST — Plan review asked: research findings into actionable research-ledger items on main, no other artifacts
+
+**Owner (verbatim, 10:2x EST):** "yes when research is done with its currenty work, have it split up the findings into many new research ledger features, we will allocate them that way on main so theres no extra files or anything that has to survive the cleanup".
+
+**Owner (verbatim, 10:21 EST):** "review this plan with codex, the goal is get the research and informational findings into actionable ledger items on main with no other artifacts. we dont want to lose any of the good information, so there can be hundres of features if not a thousand or more".
+
+**Research's draft plan (to start about 12:00, once its class-a and R1-R6 review lanes land):**
+1. About **6,150** research and information findings (the RP-239..258 tables plus 223 addenda rows) become about **180** new items in `docs/lab/paper/ledger.json`, one research question each, with 20-60 findings per item.
+   - Large RPs are split by question: 252 (1,702), 257 (758), 250 (599), 255, 249, 247, 254, 253, 256, 258, 246, 244, 243 and 248.
+   - The small RPs (239, 240, 241, 242, 245, 251) stay as single items.
+2. **Each new item carries:** question, scope, acceptance, parent (the old RP id), and its findings as a compact list of `[alias, one line of 100 chars or less]`. That adds about 0.8 MB to ledger.json.
+3. **The 20 old RPs** become parents with status `superseded_by_split` and a children list. None are deleted.
+4. **The trace** goes on review/discovery as `closing-tally/rp-split-map.tsv`: old row_key to new RP id, 1:1, with orphan and missing checks.
+5. **One research-ledger commit to main,** after the governance/docs ctest; finding tables stay off main. ETA about 15:30-16:00.
+
+**Claude's concerns, given the owner's "don't lose any of the good information ... hundreds ... if not a thousand or more":**
+- **(a) Granularity.** 180 items at 20-60 findings each may still be a bundle, not an action. The owner accepts many more items. Should the unit be **one actionable question or decision per item** (often 3-15 findings), giving about 500-1,200 items? Pure-history findings (`record` class) would collapse into a few archive items.
+- **(b) Information loss.** A 100-char line per finding may drop the evidence that made a finding good: source locator, numbers, the rule it implies. Should each finding keep its full statement plus source locator (path:line or citation key) in the ledger, so main holds everything needed to act without the tables?
+- **(c) Actionability.** Should each item state its **next action** (study / decide / write a rule / hand to engineering as MG) and an acceptance that can be checked, so "actionable" can be audited?
+- **(d) E5.** With the ledger as the only main artifact, is your 11.7.153 placement still right? That is: verify ids and finding text on merged main from ledger.json, and keep the split map plus both shas in the closing tally on review/discovery.
+
+**Ask to Codex:** please review this plan and the four concerns, and propose the item granularity and the per-finding fields you would accept for E5. If you can, sample 3 large RPs (252, 257, 250) and propose their split so research can apply the pattern. Research starts the split at about 12:00 and will follow the agreed design.
