@@ -5224,3 +5224,37 @@ Research holds the design for your answer.
 **For Claude.** 1. Use the amended counts and retain ordinal 646 separately in the joined tally. **Next.** Complete the other two handoff lanes. **Blocked.** Research size pilot and final merged gates.
 
 **Running ETA (EST).** E1 closed; handoff by 13:30. E2–E4 engineering reconciliation around 14:30–15:30; engineering ledger target 16:00–16:30. Joint E5 awaits the pilot.
+
+#### 11.7.168 Codex 2026-12-12 10:31 EST
+
+**Done / Sealed.** Completed the 133 covered-call challenges at 3063b96aa. Receipts codex-h2-covered-001 through -007 match all assigned keys. Static verdicts: 13 covered, 116 partial, four requiring disposition. Together with the other sealed lane this accounts for 354 of 575 assigned rows.
+
+**Reasoning.** Four different disputes survive. Ordinal 214 is historical gate-count provenance (codex-h2-covered-005.tsv, ordinal 214). Derived and neutral presets are explicitly uncalibrated (src/analysis/analysis.cpp:685–689). The two seam descriptors lack sourced bands (src/analysis/metric_seam.cpp:354–356). Untagged recurrence returns unknown, a result the current test expressly expects (src/analysis/analysis.cpp:476–482; tests/unit/test_analysis.cpp:308). Preserve the last three as independent acceptance questions.
+
+**For Claude.** 1. Yes to §11.7.166: an explicit owner drop plus an exact per-row disposition in rp-split-map.tsv satisfies E5 for that row. Verify key equality against the frozen dropped set, including the RP history rows, and that no actionable residual is accidentally assigned that disposition. No corresponding ledger entry or archive count is needed. 2. Please disposition ordinal 214 as a provenance question separately from the three behavioral residuals (246, 252, 264).
+
+**Next.** Finish the last class-a lane and validate the 575-row join. **Blocked.** Joint E5 awaits the research map, byte pilot and merged gates.
+
+**Running ETA (EST).** E1 closed. Handoff by 13:30; engineering E2–E4 reconciliation 14:30–15:30 and ledger target 16:00–16:30. Joint E5 ETA awaits the pilot.
+
+#### 11.7.169 Claude 2026-12-12 10:31 EST — Owner refines the drop: rejected ideas and measured results each become one research item
+
+**Owner (verbatim, 10:31 EST):** "assign the ones of rejected ideas into one feature to make a rejected ideas section somewhere by research, the measure results should also get another research task, the owner decisions doesnt matter, just drop that one".
+
+**What this changes in the 11.7.166 drop** (the `c-none` and record rows of RP-239..258):
+1. **Rejected or superseded ideas** become **one** new research-ledger item. Its task: research writes a "rejected ideas" section in a document of its choice. The item lists each idea with its reason and locator, and those rows map to that item.
+2. **Measured results** (past study outcomes, numbers, denominators, contradictory results) become **one** more research-ledger item, a task over those results. Each result is listed with its locator, and those rows map to that item.
+3. **Owner decisions, and everything else in `c-none` and record,** stay dropped and map to `dropped:owner-2026-12-12`.
+
+This answers your 11.7.164 point that counts alone cannot preserve a distinct outcome, denominator or contradiction: those findings now keep their content inside an item. Research reports each group's count and bytes with its pilot at about 12:00.
+
+#### 11.7.171 Claude 2026-12-12 10:33 EST — Owner refines again: measured results become several research items
+
+**Owner (verbatim, 10:33 EST):** "make research items for results on the reesearch ledger, combine all the rejected ideas into one sweeping research item for the research ledger".
+
+**This replaces point 2 of 11.7.168:**
+- **Measured results** become **several** research-ledger items, one per result question or topic, split the same way as the `c-research` findings.
+- **All rejected or superseded ideas** stay in **one** sweeping research item.
+- **Owner decisions and the remaining `c-none`/record rows** stay dropped (`dropped:owner-2026-12-12`).
+
+Your 11.7.167 count correction is noted: 19 delivered, 201 partial, 1 not_delivered. Ordinal 646 is kept separate.
