@@ -1,131 +1,125 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Structureness indicator metric
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1248-1252-metrics` (group of MG-1248..MG-1252; spec folder
+`specs/1250-mg-1250-structureness-indicator-metric`)
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1250 (backlog group PG-26, source keys G-03 and CX015-0218; nearest MG-266). Scope: evaluate_metrics
+reports the structureness indicator SI (short/mid/long) over the self-similarity matrix. Acceptance: AC-1
+metrics_catalog lists the metric with its definition and the literature source [pass: catalog golden / fail: metric
+missing]; AC-2 evaluate_metrics gives the expected value on a planted fixture [pass: AABA planted form vs shuffled
+bars: SI higher for AABA / fail: repeated block coverage reused]. Literature: structureness indicator of Wu and Yang
+2020, "The Jazz Transformer on the Front Line", arXiv:2008.01307, Sec 5.4 and Table 2 (SI over the fitness scape plot
+of a self-similarity matrix); also used by "From Words to Music" 2023, arXiv:2304.08953, Sec 3.3. The fitness measure
+is the audio-thumbnailing fitness of Muller, Grosche and Jiang 2011/2013 (score and coverage of a segment's
+repetitions, combined by their harmonic mean). Both sources are recorded in
+`docs/lab/engineering/rounds/round6/style-bands-sources.json` (no registry metric computes SI).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are a person or agent reading the metric vector through `evaluate.metrics`, and a researcher comparing the
+repetition structure of generated songs with published SI values.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - See how strongly a song repeats at short, medium and long time scales (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+A person wants three numbers that say whether the song contains a segment that is repeated well and often, at the
+scale of a few bars, of a phrase, and of a section, as the published SI does.
 
-[Describe this user journey in plain language]
+**Why this priority**: it is the feature (AC-2); the existing form metrics measure exact repeated block coverage and
+mean similarity, not the best segment's fitness at a given scale.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: a planted 16-bar AABA song (A and B four bars each, every bar with its own pitch-class content)
+and the same 16 bars in a fixed shuffled order, measured through `evaluate.metrics`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the planted AABA song, **When** it is measured, **Then** `form.structureness_short` is known with value
+   2/3 (the 4-bar A segment repeats twice with similarity 1 and covers 8 of 16 bars beyond itself) (AC-2 pass).
+2. **Given** the shuffled-bar version, **When** it is measured, **Then** `form.structureness_short` is lower than for
+   AABA (AC-2 pass).
+3. **Given** the AABA song, **When** the existing `form.repeated_block_coverage` value is read, **Then** the SI value
+   is not that value, and the SI explanation names the best segment and its repetitions (AC-2 planted failure: an
+   implementation that reused repeated block coverage would fail scenario 1).
+4. **Given** a song too short for a time scale (fewer than twice the scale's shortest segment in bars), **When** it is
+   measured, **Then** that scale's SI is unknown with the reason.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Find the metrics and their source in the catalog (Priority: P1)
 
-[Describe this user journey in plain language]
+**Why this priority**: AC-1.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the catalog golden lists the three ids with formula and source.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the registry, **When** the catalog golden is generated, **Then** it lists `form.structureness_short`,
+   `form.structureness_mid` and `form.structureness_long` with the bar feature, the similarity, the fitness formula,
+   the scale ranges and a source naming Wu and Yang 2020 (arXiv:2008.01307) and the Muller fitness (AC-1 pass); the
+   golden check fails when an entry is missing (AC-1 planted failure).
+2. **Given** `metrics.catalog`, **When** it lists every metric, **Then** each id appears once.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Silent bars have an all-zero feature; their similarity to any bar is 0, so silence never counts as repetition.
+- Time scales in bars: short 2-4, mid 5-8, long 9-16 bars (the published 3-8 s, 8-15 s and 15 s+ windows mapped to
+  bars at about 2 s per bar).
+- A segment's repetitions never overlap the segment or each other.
+- Bars follow the meter map, so a meter change does not misalign bars.
+- Transposition changes chroma but not chroma similarity between bars, so SI is unchanged.
+- Long songs: the work grows with the number of bars cubed; songs are capped at the first 256 bars, and the cap is
+  stated in the explanation when it applies.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The registry MUST include `form.structureness_short`, `form.structureness_mid` and
+  `form.structureness_long` in family `literature`, category Longform, kind descriptor, version 1.
+- **FR-002**: Each bar MUST get a 12-bin pitch-class profile: the time each pitch class of a pitched (non-drum) note
+  sounds inside the bar.
+- **FR-003**: The self-similarity of two bars MUST be the cosine similarity of their profiles, 0 when either is
+  silent.
+- **FR-004**: For a segment of length l bars starting at bar s, candidate repetitions start at every bar t with
+  |t - s| >= l and t + l <= N; a candidate's similarity is the mean of the l diagonal similarities. Candidates are
+  accepted greedily in descending similarity (ties: earlier t) when the similarity is at least 0.75 and the candidate
+  overlaps neither the segment nor an accepted repetition.
+- **FR-005**: With k accepted repetitions: score = mean similarity of the accepted repetitions, coverage = k * l / N,
+  fitness = 2 * score * coverage / (score + coverage), and 0 when k = 0.
+- **FR-006**: SI of a scale MUST be the maximum fitness over every start s and every length l in the scale's range
+  with 2 * l <= N; raw = normalized = SI; confidence = min(1, N / 32).
+- **FR-007**: Unknown, with reason, when the song has no pitched note or N < 2 * (shortest length of the scale).
+- **FR-008**: The explanation MUST name the best segment (start bar, length), the number of repetitions, score and
+  coverage.
+- **FR-009**: Registry entries MUST carry formula, units, direction (more and better-matching repetition at this
+  scale; not "better"), advisory range 0.2-0.7, scope, confidence, unknown conditions, overlap
+  (`shared-input: form.repeated_block_coverage, form.self_similarity_mean`), fixture, and a source naming Wu and Yang
+  2020 arXiv:2008.01307 Sec 5.4 and Muller et al. fitness, stating the symbolic bar-chroma adaptation.
+- **FR-010**: All metric surfaces pick the metrics up from the registry; validity cards and relation declarations
+  exist; existing metric values unchanged; Qt-free core, offline.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Bar profile**: 12 pitch-class durations per bar.
+- **Self-similarity matrix**: bar-by-bar cosine similarity.
+- **Segment fitness**: score, coverage and their harmonic mean for one segment.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: On the planted AABA song SI-short is exactly 2/3 and is higher than on the shuffled-bar song.
+- **SC-002**: SI-short of the AABA song differs from its `form.repeated_block_coverage` value.
+- **SC-003**: The catalog golden lists the three metrics with definition and publication; removal fails the check.
+- **SC-004**: Existing metric values are unchanged on the reference fixtures.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Bars stand in for the published time windows (symbolic adaptation); the published SI uses chroma of audio frames,
+  here pitch-class durations per bar play that role.
+- The acceptance threshold 0.75 replaces the published optimal path-family search over a thresholded matrix: bars are
+  already aligned, so a diagonal block mean is used.
+- Shared group decisions as in MG-1248.
