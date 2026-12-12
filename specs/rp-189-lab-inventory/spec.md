@@ -29,6 +29,25 @@ covers the eight items together and replaces nothing in that folder; it reads it
   `frozen.json` files), evidence of a run, a run or decision record, a parked documentation-system record, the
   research ledger, or the rules set.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run: each question resolved with the recommended default (reversible research decision).
+
+- Q: Which area does the first main batch take? → A: the top level of `docs/lab/research-review-audit/` (dated
+  review working notes, the largest set of unread research files), without its subfolders.
+- Q: Which remaining docs may the batch edit to fix references? → A: research-owned docs that are not protected and
+  not read by code: other `research-review-audit/` notes, `docs/lab/research-review.md`, `docs/lab/README.md` and the
+  paper's README, reviews, findings-backlog, candidate-studies, argument-map and technical-report. A file with any
+  other reader stays out of the batch.
+- Q: How is a reference to a deleted file fixed? → A: the plain path becomes `research/paper:<path>`; a Markdown link
+  becomes its link text followed by `(research/paper:<path>)`. Mentions of a file name without its folder are left as
+  they are.
+- Q: Does "no deletion before X06" forbid deletion from main? → A: no; bytes stay on research/paper and in git history
+  (PM direction 2026-12-12). This is listed as an owner check in the summary.
+- Q: Are files only on research/paper counted toward the 40? → A: no; the count is of living documents on main.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One disposition per file (Priority: P1)
