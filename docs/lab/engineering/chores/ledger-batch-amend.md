@@ -1,0 +1,48 @@
+# Chore: batch ledger edits (`allocate --from-tsv`, `amend-acceptance`)
+
+Lead tooling chore of 2026-12-12, branch `chore/mg-ledger-batch-amend`. It has no MG id: it changes only the ledger
+tool and its tests, so this note stands in for a `specs/` folder.
+
+## Why
+
+The owner's full review needs about 1,700 ledger edits. Each `mg_ledger allocate --apply` or `set` call loads the
+whole ledger (about 6 MB), checks it twice and writes it again. Run one by one, the edits take 3 to 4 hours.
+
+## What
+
+- `mg_ledger allocate --from-tsv FILE [--apply] [--manifest P]` reads one entry per row (tab-separated: key, name,
+  slug, deps, scope, acceptance, note, and an optional phase that defaults to `Backlog`). It loads the ledger once,
+  gives every row its id, checks every row and writes once. It prints `key<TAB>id` for each row.
+- `mg_ledger amend-acceptance --from-tsv FILE [--apply]` reads rows of mg_id, mode (`add` or `replace`), ac_text and
+  note. `add` appends ` | ac_text` to the record's acceptance and `replace` sets it. The note is added to the
+  record's notes.
+- Without `--apply`, both commands are dry runs and write nothing.
+
+## Rules
+
+- **Same result as single calls.** A batch writes exactly what the same rows given one at a time to `allocate
+  --apply` would write: the same ids in order, the same `ledger.json`, `docs/lab/engineering/backlog/plan.md` and
+  `rounds/round8/ledger-append.json`, and no other file. A row may name an id given to an earlier row as a
+  dependency. The single command shares the same check and plan-text code and behaves as before.
+- **All or nothing.** Any bad row (wrong field count, bad slug, unknown dependency, unknown id, bad mode, or a new
+  validator problem) refuses the whole batch, and nothing is written.
+- **Passed features stay closed.** `amend-acceptance` refuses a passed id and any id recorded on a gate (evidence or
+  source_revision set), because a change to a passed feature is a new id (cycle-time rule 8). It never changes the
+  state. It changes only the record's `acceptance` and `notes`. Allocated plan entries are never edited and the
+  append manifest is not rewritten, so the record's notes say where an acceptance text came from.
+
+## Tests
+
+CTest `governance.r8_ledger_batch` (`tests/ledger_cpp/planning/batch.cmake`) runs on copies of this checkout's
+ledger, plan and manifest:
+
+- Five rows given to one batch give the same three files, byte for byte, as five single allocates. The rows include
+  a phase change and a dependency on an earlier row.
+- The dry run, a batch with one bad row and a usage error write nothing.
+- `amend-acceptance` refuses a passed id, a gate-recorded id and an unknown id. One bad row leaves the good rows
+  unwritten. A good batch changes only `acceptance` and `notes`.
+- A 500-row allocate and a 500-row amend are timed and the times are written to `timing.log` in the test's scratch
+  folder. The target is under 30 s each; the test logs the times and does not fail on them.
+
+The test uses copies of the live ledger rather than a small fixture, because allocation needs the real Round 8 plan
+and append declaration. The existing `governance.r8_ledger_backlog` test does the same.
