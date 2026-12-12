@@ -349,7 +349,9 @@ file no longer has the recorded hash.
   number of answers cut at the output limit), `replayed`, `uncertain` and `error` (string or absent), and a `final` block with `revision`, `score_hash`, `metrics`, `song_kept` and `songs_folder` (relative to the
   songs root), using aisong's names, types and meanings; every field the record had before this feature (including
   MG-1127's FR-009 fields) MUST keep its name and value.
-- **FR-005**: `generation.status` MUST be `completed` when every selected window was accepted and the run did not halt,
+- **FR-005**: A run commits a song when at least one selected window was accepted (an `offline` run: when the engine
+  composed the song). Engine windows beside a provider selection do not count, so a run whose selected windows all failed
+  commits nothing. `generation.status` MUST be `completed` when every selected window was accepted and the run did not halt,
   `partial` when a song was committed but at least one window failed or the run halted after a commit, and `failed` when
   no song was committed; `generation.error` MUST be the stop code (`real.song_cap`, `budget.credit_gate`,
   `real.uncertain`, `real.paused`, the wire guard's halt reason, `real.song_not_kept`, or else the first failed window's
@@ -376,7 +378,8 @@ file no longer has the recorded hash.
   `output_sha256`, `output_bytes`, `output_kept` (the retention rule: at most the first 4096 bytes) and `notes` (the notes
   the result offers, each as role, on, off, pitch, velocity). The GEN route keeps its `gen_receipt` rows only. A cell is
   named `<experiment>/<unit>/s<seed>/<arm>` and `result.json` carries it as `cell_id`.
-- **FR-011**: Every fullsong run that commits a song MUST write `records/` in the run folder with the files and fields of
+- **FR-011**: Every fullsong run whose workflow ended MUST write `records/` in the run folder, also when no song was
+  committed (then `song.mid` is absent and `sidecar.jsonl` is empty, and the rejected answers are still kept), with the files and fields of
   data-model.md "Records folder" (arm `GEN`, `P+` or the variant name): `song.json`, `run.json`, `answers.jsonl` and `answers/`, `wire.jsonl`,
   `receipts.jsonl`, `native.jsonl`, `snapshot.jsonl`, `supersede.jsonl`, `merged.jsonl`, `sidecar.jsonl` and `song.mid`,
   using the field names of MG-1149's input contract.
@@ -399,7 +402,8 @@ file no longer has the recorded hash.
 - **FR-016**: `result.json` MUST carry `window_outcomes`: one entry per window of the song with `window`, `index`, `route`
   (`provider` or `offline`), `status` (`complete` or `missing`), `class`, `attempts`, `tool_calls` and `notes_added`. `class` is one of
   `accepted`, `rejected_answer`, `truncated`, `empty_timeout`, `refused`, `uncertain`, `paused`, `not_sent`, `loop_limit`,
-  `conflict` and `provider_error`.
+  `conflict` and `provider_error`. `empty_timeout` is a timeout of this run without any answer text; `uncertain` is a request
+  that an earlier process dispatched without a saved answer, or a connection lost after the dispatch.
 - **FR-017**: `fullsong-summary --cells FILE --out FILE [--songs-root DIR]` MUST read a tab-separated list of `cell`, `route`
   and run folder, and write one row per listed cell with its status (`completed`, `partial`, `failed` or `unrun`), error,
   model, and file check (`ok`, `sha256_mismatch`, `missing_file`, `no_records`), plus per route the planned, run, completed

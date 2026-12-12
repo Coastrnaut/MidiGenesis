@@ -41,7 +41,7 @@ own answer language.
 ## `fullsong-summary --cells FILE --out FILE [--songs-root DIR]`
 
 Reads only the listed run folders, writes only `--out`. Exit 0, 2 (bad option or list, `real.cell_list_invalid`), 4 (the
-output cannot be written), 5 (a file check failed; the report is written). With `--songs-root` the kept song is checked as
+output cannot be written), 5 (a file check failed; the report is written). A bad list names its line and writes nothing. With `--songs-root` the kept song is checked as
 well as the folder's own copy.
 
 ## Tests
@@ -51,7 +51,7 @@ well as the folder's own copy.
 | `fullsong.fsc_resume` | resume | US1, FR-001..FR-003, FR-008a (kill hook) |
 | `fullsong.fsc_result_fields` | result_fields | US2, FR-004, FR-005 |
 | `fullsong.fsc_kept_song` | kept_song | US3, FR-006, FR-007 |
-| `core.fullsong_records` | (core program) | FR-010, FR-012..FR-014, FR-017 on planted inputs |
+| `core.fullsong_records` | (core program) | FR-010..FR-014, FR-016 (classes), FR-017 on planted inputs |
 | `fullsong.fsc_tool_log` | tool_log | US5, FR-010 |
 | `fullsong.fsc_lineage` | lineage | US6, FR-011..FR-013 |
 | `fullsong.fsc_usage_rows` | usage_rows | US7, FR-014 |
@@ -59,3 +59,16 @@ well as the folder's own copy.
 | `fullsong.fsc_summary` | summary | US9, FR-016..FR-018 |
 | `fullsong.fsc_qualify_mock` | qualify_mock | US4 mock, FR-008 |
 | `fullsong.fsc_qualify_local` | qualify_local | US4 local, FR-008 (skip 77 unless `MG1134_LOCAL_QUALIFY=1` and a loopback server answers) |
+
+## Ledger acceptance added to MG-1134
+
+| item | covered by |
+|---|---|
+| actual effort with latency and truncation; recovery keeps finished units | FR-004 (`effort`, `latency_ms`, `truncated`), FR-003 |
+| batch summary with `unrun` rows; rates per route | FR-017 |
+| export redone from the retained answer; rebuilt from accepted events | FR-018 |
+| pause with receipt and restart point; marker sends nothing until removed | FR-015 |
+| verify notices a changed `.mid` byte; rows carry the model | FR-013, FR-017 |
+| manifest beside the kept files | FR-006, FR-013 |
+| per-window complete or missing with note counts | FR-016 |
+| last completed step saved; empty timeout apart from rejection | FR-003, FR-016 |

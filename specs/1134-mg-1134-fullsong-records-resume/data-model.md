@@ -46,7 +46,7 @@ Window class, first rule that fits:
 | `accepted` | the batch merged the window's result |
 | `conflict` | an earlier window already holds the same cells |
 | `paused` | failure code `real.paused` |
-| `uncertain` | `real.uncertain`, or the request failed after its dispatch with no known outcome (connection lost) |
+| `uncertain` | `real.uncertain` (an earlier process dispatched it), or the connection was lost after the dispatch |
 | `empty_timeout` | the last request timed out and no answer text arrived |
 | `truncated` | `response.truncated` or `tool.truncated` |
 | `refused` | the model declined |
