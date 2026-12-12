@@ -77,7 +77,7 @@ The command runs from files only and refuses records it cannot use instead of gu
 
 - **FR-001**: The command MUST read one JSON record per line with schema `mg.role_passk.record/1` and keys role (text),
   brief (text), seed (integer), repeat (integer), proposals (integer >= 0), rejected (integer, 0..proposals) and
-  success (true/false).
+  success (true/false). Any other key, or a missing one, makes the line invalid; blank lines are skipped.
 - **FR-002**: A task MUST be the pair (brief, seed) within one role; roles MUST never be pooled.
 - **FR-003**: For each task with n >= k repeats and c successes, the task's pass^k MUST be C(c,k) / C(n,k); the role's
   pass^k MUST be the mean over those tasks. Tasks with n < k MUST be counted as excluded.
