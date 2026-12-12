@@ -196,6 +196,13 @@ private slots:
         QCOMPARE(c.chords[4].roman, std::string("vi"));
         QCOMPARE(std::set<int>(c.chords[4].pitchClasses.begin(), c.chords[4].pitchClasses.end()), (std::set<int>{6, 9, 1}));
     }
+    void aPhraseCopiedOverTheChangeFitsTheNewKey() {
+        Composition c = keyChange();
+        const MutationReport r = apply(c, "motif.sequence", 3, 2);  // bar 4 is copied into bar 5
+        QCOMPARE(r.addedNotes.size(), std::size_t(4));
+        for (const Note& n : c.tracks[0].notes)
+            if (changed(r, n.id)) QVERIFY(n.start >= 4 * 1920 && kAMajor.count(n.pitch % 12));
+    }
     void aChordMovedOverTheChangeGetsANewNumeral() {
         Composition c = keyChange();
         apply(c, "harmony.repeat_previous", 4, 1);  // bar 5 takes the G of bar 4
