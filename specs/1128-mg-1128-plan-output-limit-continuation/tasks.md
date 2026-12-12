@@ -53,4 +53,4 @@ into its own id at implement if the estimate passes ~3 h). Commit after each tas
 
 ## Phase 7: Convergence
 
-- [ ] T016 State in contracts/aisong-record.md that the plan outcome and result.json carry the single plan code while the wire log result line keeps the provider's own transport code (`response.truncated` for an empty cut), so readers count plan stops from result.json per FR-007 (partial)
+- [X] T016 State in contracts/aisong-record.md that the plan outcome and result.json carry the single plan code while the wire log result line keeps the provider's own transport code (`response.truncated` for an empty cut), so readers count plan stops from result.json per FR-007 (partial)
