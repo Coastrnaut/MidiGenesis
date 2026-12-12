@@ -1,11 +1,11 @@
 # Feature Specification: FS-C fullsong records and resume
 
-**Feature Branch**: `feat/mg-1079a3-1134-s2b` (spec folder `specs/1134-mg-1134-fullsong-records-resume`)
+**Feature Branch**: `feat/mg-1134-records` (spec folder `specs/1134-mg-1134-fullsong-records-resume`)
 
 **Created**: 2026-12-11
 
-**Status**: Draft (specify..tasks run now under pipelined Spec Kit, schedule rule 2; implement waits until MG-1127 is
-reported done)
+**Status**: Extended 2026-12-12 (MG-1127 and MG-1133 are in the tree; the record fields MG-1147, MG-1149 and MG-1153
+read, and the ledger's added acceptance items, are User Stories 5-9)
 
 **Input**: MG-1134 (Round 8 wave 4, group G18, paid safety for X06). Ledger scope: "FS-C (research hand-off
 b9-fullsong-route-handoff.md): a checkpoint settings line, result.json aligned with aisong's fields, the kept .mid of
@@ -18,6 +18,14 @@ on `feat/mg-1127-1133-gen`): the mock window scripts (`window_ok`, `window_repai
 `window_uncertain`), `--song-cap-usd`, the credit gate, replay by request hash (its FR-007) and the result fields `mock`,
 `song_cap_usd`, `charged_usd`, `credit_gate_usd`, `stop_reason` (its FR-009). Its clarification: "MG-1134's settings line
 binds a resume to the same cap."
+
+**Extension input (2026-12-12)**: three features read records this feature did not specify. MG-1147 needs one shared
+tool-result log with a stated retention rule and a cell name; MG-1149 needs the raw window records and a lineage record
+per exported note (its contract `contracts/q10-input-records.md`); MG-1153 needs one usage row per request with the bound
+computed before the send (its 14 columns). The ledger also added acceptance items to MG-1134: the actual effort with
+latency and truncation, a batch summary with `unrun` rows and rates per route, a re-export from saved answers, a pause
+with receipt and restart point, a check that notices a changed `.mid` byte, a manifest of the kept files, a per-window
+complete/missing list with note counts, and an empty timeout classed apart from a rejected answer.
 
 ## Clarifications
 
@@ -156,6 +164,122 @@ its skip code, never counted as passed, unless `MG1134_LOCAL_QUALIFY=1` is set a
    **Then** it exits with the test's skip code and prints why; the test is reported skipped, not passed (gates and agents
    never drive a local model that another lane may be using).
 
+### User Story 5 - One tool-result log that every tool call writes to (Priority: P1)
+
+Whoever checks a tool-use song reads one log, `tool-results.jsonl` in the run folder, with one row per tool call in call
+order: what was called, with which arguments, what came back and for which window attempt. The tools study's own receipt
+rows (MG-1147) go to the same log through the same writer; there is no second log.
+
+**Why this priority**: MG-1147's replay and MG-1149's lineage check both start from this log; without it neither can run
+on a product record.
+
+**Independent Test**: `fullsong.fsc_tool_log`: a mock `tool_use` run; the rows equal the tool calls made, per window and in
+order; a long result keeps only its first 4096 bytes and its full hash and size; a second run in the same folder starts a
+new log and keeps the old one.
+
+**Acceptance Scenarios**:
+
+1. **Given** a mock `tool_use` run whose windows each call one tool, **When** it ends, **Then** the log has one
+   `tool_result` row per call with the fields of FR-010, and the count per window equals `window_outcomes[i].tool_calls`.
+2. **Given** a tool result longer than 4096 bytes, **When** its row is written, **Then** `output_kept` holds the first 4096
+   bytes (cut on a character boundary), and `output_bytes` and `output_sha256` describe the whole result.
+3. **Given** a run folder that already holds a tool-result log, **When** a run starts there, **Then** the old log is
+   renamed with the next free number and the new run's rows start at order 1.
+4. **Given** a `plan_only` or `offline` run, **When** it ends, **Then** no tool-result log exists.
+
+---
+
+### User Story 6 - Every note of the song can be traced to its cause (Priority: P1)
+
+The independent lineage checker (MG-1149) and the research lead open one folder, `records/`, in the run folder. It holds
+the answers as received, the result of every request, the engine's own material, the merged song before export, the
+exported `.mid` and one lineage record per exported note naming the origin and the answer or tool result it came from. A
+note whose cause cannot be established says so and is counted.
+
+**Why this priority**: without these records no song can be attributed to a model, which is the study's endpoint.
+
+**Independent Test**: `core.fullsong_records` (planted inputs, hand-written expected rows) and `fullsong.fsc_lineage` (mock
+runs): every exported note has exactly one current record; the planted unattributed note is counted.
+
+**Acceptance Scenarios**:
+
+1. **Given** a mock `plan_only` run of two provider windows, **When** it ends, **Then** every note those windows added is
+   `model_direct` with the request id of the accepted answer, and every note of the other windows is `native_autonomous`.
+2. **Given** a window answer that repeats a note a tool returned earlier in the same attempt, **When** the records are
+   written, **Then** that note is `model_selected_tool` and names the tool result's id.
+3. **Given** two identical notes in one song, **When** the records are written, **Then** they have multiplicity index 0
+   and 1.
+4. **Given** a note whose end the exporter moved to make room for the next one, **When** the records are written, **Then**
+   its record carries the exported end and the transform `smf_overlap_trim`.
+5. **Given** a final note that no merged answer or engine window explains, **When** the records are written, **Then** its
+   origin is `unattributed` and `records.unattributed_notes` in `result.json` counts it.
+
+---
+
+### User Story 7 - Every request has a usage row with the bound computed before the send (Priority: P2)
+
+The spend checker (MG-1153) reads `usage.tsv` in the run folder: one row per request sent to Claude, with the worst case
+that was reserved before the send and the usage the provider reported after it.
+
+**Why this priority**: it is the only way to show that the reserved bound was never below what was billed.
+
+**Independent Test**: `fullsong.fsc_usage_rows`: a Claude mock run on a planted key ring; the file's header is exactly
+MG-1153's 14 columns, the rows equal the requests sent, and `core.fullsong_records` checks the row text.
+
+**Acceptance Scenarios**:
+
+1. **Given** a Claude mock run with two requests, **When** it ends, **Then** `usage.tsv` has the header and two rows whose
+   `e_micro_usd` equals the request's reserved worst case in micro-USD.
+2. **Given** a request that timed out without reported usage, **When** its row is written, **Then** every usage, tier and
+   fee column is `-`.
+3. **Given** a resumed run, **When** it replays an answer, **Then** it writes no row for it, and the rows of the earlier
+   process are kept.
+4. **Given** a local or Claude Code CLI run, **When** it ends, **Then** no `usage.tsv` is written (no price applies).
+
+---
+
+### User Story 8 - A run can be paused between windows and continued (Priority: P2)
+
+The operator creates a pause file. The run finishes the window it is in, sends nothing more, records where it stopped and
+ends. While the file exists every rerun sends nothing. Once it is removed, the same command continues at the recorded
+window.
+
+**Why this priority**: lanes pause for quiet windows; today the only way is to kill the process, which can leave a paid
+request uncertain.
+
+**Independent Test**: `fullsong.fsc_pause`, mock adapter only.
+
+**Acceptance Scenarios**:
+
+1. **Given** a pause file that exists before the first window, **When** the run starts, **Then** 0 requests are sent, the
+   run exits 3, `generation.error` is `real.paused` and `pause.restart_window` names the first window not started.
+2. **Given** a pause file created while a window is being answered, **When** that window ends, **Then** its answer is
+   saved, the next window is not started and the checkpoint holds one `paused` line naming it.
+3. **Given** the pause file removed, **When** the same command is rerun, **Then** the saved windows are replayed with 0
+   sends, the rest is sent and the song hash equals an uninterrupted run's.
+4. **Given** a request that was already uncertain, **When** the run is paused and continued, **Then** it is never resent.
+
+---
+
+### User Story 9 - A batch is summarised honestly and kept songs are checked (Priority: P2)
+
+The research lead lists the planned cells of a batch, some not yet run. One command reports every cell, marks the ones
+without a record `unrun`, gives completion and qualification rates per route, and notices when a kept `.mid` or record
+file no longer has the recorded hash.
+
+**Why this priority**: a summary that omits unrun or damaged cells overstates the result.
+
+**Independent Test**: `fullsong.fsc_summary`: two finished mock runs and one unrun cell; then one planted byte change.
+
+**Acceptance Scenarios**:
+
+1. **Given** a list of three cells of which two ran, **When** the summary runs, **Then** it has three rows, one `unrun`,
+   and the rates count the unrun cell in the denominator.
+2. **Given** one changed byte in a kept `.mid`, **When** the summary runs, **Then** that cell is `sha256_mismatch`, is not
+   qualified, and the command exits 5 naming it.
+3. **Given** a complete checkpoint and a lost songs folder, **When** the run is repeated, **Then** the `.mid` is written
+   again with the same sha256 and 0 requests are sent.
+
 ### Edge Cases
 
 - A planted stop between writing the settings line and the first dispatch: the rerun accepts the same settings and sends
@@ -168,6 +292,16 @@ its skip code, never counted as passed, unless `MG1134_LOCAL_QUALIFY=1` is set a
   differ between runs and is not recorded.
 - A dry run never writes a checkpoint settings line (a dry run creates no checkpoint).
 - A replayed answer charges nothing; the resumed record's `charged_usd` is this process's charge only (MG-1127).
+- A run folder used twice: the earlier `records/` folder and tool-result log are renamed with the next free number, never
+  overwritten; `usage.tsv` is appended to.
+- A window answer that is valid but loses its place to an earlier overlapping window is listed as `conflict` and adds no
+  lineage records.
+- A run whose records cannot be written completes its song and reports `records.error`; it exits 3, because a song without
+  records cannot be attributed.
+- An answer may change or remove a note that is already in the song. The changed note has no record that explains it and is
+  `unattributed`; it is never guessed.
+- The records folder holds answer text, like the checkpoint beside it. It stays in the gitignored output folder; only
+  hashes and paths are ever committed.
 - Two runs on the same settings in one songs root: each gets its own run folder (`-2`, `-3`), nothing overwritten.
 
 ## Requirements *(mandatory)*
@@ -176,11 +310,12 @@ its skip code, never counted as passed, unless `MG1134_LOCAL_QUALIFY=1` is set a
 
 - **FR-001**: A fullsong run with `--checkpoint F` MUST, when F is new or empty, write as its first line one settings line
   (`event` = `settings`, schema `mg.fullsong_checkpoint/1`) holding: provider, model, variant, window selection, repairs,
-  critique rounds, workers, max tokens, effort, timeout, check-draft, rich tools, no-think, mock, mock script, mock
-  failing window, target, tool subset, tool-turn bound, request-bytes and tool-result-bytes bounds, guard families
-  sha256, song cap (or null), share name (or null), budget profile hash (or null), brief sha256 (or null) and system
-  suffix sha256 (every fullsong option on the branch that changes a request or a limit), each as canonical text (USD with 6 fraction digits, integers in decimal, flags `yes`/`no`); it
-  MUST hold no file path, key material or prompt text, and MUST be flushed to disk before the first request is
+  critique rounds, workers, max tokens, effort, timeout, check-draft, rich tools, no-think, mock, target, tool subset,
+  tool-turn bound, loop-turn budget (or null), cell time cap (or null), request-bytes and tool-result-bytes bounds, guard
+  families sha256, song cap (or null), share name (or null), budget profile hash (or null), brief id and sha256 (or null),
+  seed (or null) and system suffix sha256 (every fullsong option on the branch that changes a request or a limit), each as canonical text (USD with 6 fraction digits, integers in decimal, flags `yes`/`no`); it
+  MUST hold no file path, key material or prompt text, MUST leave out the mock script (it describes the simulated
+  provider, not the requests, and MG-1127's resume test changes it between runs), and MUST be flushed to disk before the first request is
   dispatched.
 - **FR-002**: When F already has content, the run MUST read its first line as the settings line and compare every
   recorded setting with this run's values before any chain, ledger, workspace or song file is touched; any difference
@@ -191,18 +326,20 @@ its skip code, never counted as passed, unless `MG1134_LOCAL_QUALIFY=1` is set a
   FR-007 defines (a saved answer is served only to a request with the same request hash; a request dispatched without a
   saved answer is never resent, `real.uncertain`).
 - **FR-004**: A fullsong `result.json` MUST add a `generation` block with `status`, `provider_calls`, `tool_calls`,
-  `usage` (`input`, `output`, `cache_write`, `cache_read`, `reasoning`), `replayed`, `uncertain` and `error` (string or
-  absent), and a `final` block with `revision`, `score_hash`, `metrics`, `song_kept` and `songs_folder` (relative to the
+  `usage` (aisong's `reported`, `input_tokens` and `output_tokens`, plus `cache_creation_tokens`, `cache_read_tokens` and
+  `reasoning_tokens`), `effort` (the setting sent, or `provider_default`), `latency_ms` (`total`, `max`), `truncated` (the
+  number of answers cut at the output limit), `replayed`, `uncertain` and `error` (string or absent), and a `final` block with `revision`, `score_hash`, `metrics`, `song_kept` and `songs_folder` (relative to the
   songs root), using aisong's names, types and meanings; every field the record had before this feature (including
   MG-1127's FR-009 fields) MUST keep its name and value.
 - **FR-005**: `generation.status` MUST be `completed` when every selected window was accepted and the run did not halt,
   `partial` when a song was committed but at least one window failed or the run halted after a commit, and `failed` when
   no song was committed; `generation.error` MUST be the stop code (`real.song_cap`, `budget.credit_gate`,
-  `real.uncertain`, the wire guard's halt reason or `real.song_not_kept`) and absent on `completed`.
+  `real.uncertain`, `real.paused`, the wire guard's halt reason, `real.song_not_kept`, or else the first failed window's
+  failure code) and absent on `completed`. A window is accepted when its answer passed the checks and was merged.
 - **FR-006**: Every fullsong run that commits a song MUST keep it through the same song keeper as aisong and the bench:
   the `.mid` (type-1 SMF), the project file and the plan, one row in `songs/index.csv` with the sha256 of the written
-  `.mid`; the arm is the variant (`plan_only` or `tool_use`), the unit is the brief id when given and `fullsong`
-  otherwise; nothing is overwritten (a taken name gets a numbered suffix, a taken run folder `-2`, `-3`).
+  `.mid`, and a copy of the records manifest (FR-013) beside it; the arm is the variant (`plan_only` or `tool_use`), the unit is the brief id when given and `fullsong`
+  otherwise, the seed is the study seed or 0; nothing is overwritten (a taken name gets a numbered suffix, a taken run folder `-2`, `-3`).
 - **FR-007**: A failure to write the kept song MUST set `final.song_kept` false, `generation.error` to
   `real.song_not_kept` and exit 3; it never deletes or rewrites another file in the songs folder.
 - **FR-008**: The qualification tests MUST run both variants on the mock adapter every time, and on local Qwen only over
@@ -213,6 +350,44 @@ its skip code, never counted as passed, unless `MG1134_LOCAL_QUALIFY=1` is set a
   (exit 2 with `real.option_conflict` otherwise); qualification runs are two windows (`--windows keys:` with the reference form's first two keys),
   `--repairs 1`, `--critique 0`, per variant, and a local qualification passes on FR-001..FR-007 alone, whatever
   `generation.status` the local model reaches.
+- **FR-010**: Every tool call of a provider window (delivered or refused) MUST write one row to the run's
+  `tool-results.jsonl`, through one shared writer that also writes MG-1147's `gen_receipt` rows. A `tool_result` row holds
+  `kind`, `order` (1-based), `cell`, `window`, `attempt` (0-based), `tool`, `call_id`, `result_id`, `args`, `args_sha256`,
+  `handler_digest`, `outcome` (`delivered` or `refused`), `refusal_code` (refused only), and for a delivered result
+  `output_sha256`, `output_bytes`, `output_kept` (the retention rule: at most the first 4096 bytes) and `notes` (the notes
+  the result offers, each as role, on, off, pitch, velocity). The GEN route keeps its `gen_receipt` rows only. A cell is
+  named `<experiment>/<unit>/s<seed>/<arm>` and `result.json` carries it as `cell_id`.
+- **FR-011**: Every fullsong run that commits a song MUST write `records/` in the run folder with the files and fields of
+  data-model.md "Records folder": `song.json`, `run.json`, `answers.jsonl` and `answers/`, `wire.jsonl`,
+  `receipts.jsonl`, `native.jsonl`, `snapshot.jsonl`, `supersede.jsonl`, `merged.jsonl`, `sidecar.jsonl` and `song.mid`,
+  using the field names of MG-1149's input contract.
+- **FR-012**: `sidecar.jsonl` MUST hold exactly one current record per exported note with `note_id`, `origin`, `cause_ref`,
+  `transform_chain`, `parent_note_id`, `multiplicity_index`, `state`, `binary_identity`, `run_label` and `tuple`. Origins
+  are `model_direct`, `model_selected_tool`, `deterministic_expansion`, `native_autonomous` and `silent_fallback`; a note
+  without an established cause has the status `unattributed`, an empty cause, and is counted. A tool-selected note names the latest
+  delivered result of the same window attempt that offers the identical note.
+- **FR-013**: `records/manifest.json` MUST list every other file of the folder with its sha256 and size, the cell, the model
+  and the kept song's path relative to the songs root with its sha256.
+- **FR-014**: Every request sent to the Claude API MUST append one row to `usage.tsv` with exactly the columns
+  `request_id`, `lane`, `bound_version`, `e_micro_usd`, `input`, `cache_read`, `cache_write_5m`, `cache_write_1h`, `output`,
+  `size_tier`, `service_tier`, `priority_tier`, `batch_tier`, `fees`. `e_micro_usd` is the worst case reserved before the
+  send; `request_id` is unique in the file; `lane` is the experiment name. Values the provider did not report are `-`,
+  never zero.
+- **FR-015**: With `--pause-file PATH` (needs `--checkpoint`; refused on the CLI backend, exit 2) a run MUST check the file
+  before it starts each window. When the file exists it starts no further window in this process, finishes the window in
+  progress, appends one `paused` line with the next window to the checkpoint, records `pause` (`paused`, `restart_window`,
+  `windows_done`) and exits 3 with `real.paused`.
+- **FR-016**: `result.json` MUST carry `window_outcomes`: one entry per window of the song with `window`, `index`, `route`
+  (`provider` or `offline`), `status` (`complete` or `missing`), `class`, `attempts`, `tool_calls` and `notes_added`. `class` is one of
+  `accepted`, `rejected_answer`, `truncated`, `empty_timeout`, `refused`, `uncertain`, `paused`, `not_sent`, `loop_limit`,
+  `conflict` and `provider_error`.
+- **FR-017**: `fullsong-summary --cells FILE --out FILE [--songs-root DIR]` MUST read a tab-separated list of `cell`, `route`
+  and run folder, and write one row per listed cell with its status (`completed`, `partial`, `failed` or `unrun`), error,
+  model, and file check (`ok`, `sha256_mismatch`, `missing_file`, `no_records`), plus per route the planned, run, completed
+  and qualified counts and both rates over the planned cells. Qualified means completed, song kept and file check `ok`.
+  It sends nothing and changes no run folder. Exit 0 when no check failed, 5 when one did, 2 on a bad list.
+- **FR-018**: Repeating a command whose checkpoint holds every answer MUST rebuild and keep the song with 0 sends and the
+  same `.mid` sha256.
 - **FR-009**: Tests MUST use temporary folders, mock adapters, planted stops and planted checkpoints only (local Qwen as
   in FR-008), and MUST NOT touch the frozen bin-root, the freeze worktree, the reserve build, the MidiGenesis-out folders
   or out/r6-holdout.
@@ -222,6 +397,10 @@ its skip code, never counted as passed, unless `MG1134_LOCAL_QUALIFY=1` is set a
 - **Settings line**: the first checkpoint line; the settings that define one fullsong cell.
 - **Fullsong record**: `result.json`, its earlier fields plus the aisong `generation` and `final` blocks.
 - **Kept song**: the `.mid`, project file and plan of one run, with its index row and sha256.
+- **Tool-result log**: one row per tool call of a run, shared with MG-1147.
+- **Records folder**: the raw window records, the merged song, the lineage records and their manifest (read by MG-1149).
+- **Usage row**: one request's reserved bound and reported usage (read by MG-1153).
+- **Pause receipt**: the checkpoint's `paused` line and the record's `pause` block.
 - **Planted stop**: a test-only kill or timeout at a named point of a mock run.
 
 ## Success Criteria *(mandatory)*
@@ -239,16 +418,29 @@ its skip code, never counted as passed, unless `MG1134_LOCAL_QUALIFY=1` is set a
 - **SC-005**: Every song-producing test run has exactly one index row whose sha256 equals the `.mid` bytes (US3).
 - **SC-006**: Mock qualification passes for both variants with 0 non-loopback transport attempts; local qualification
   passes or is reported skipped, never passed without a server (US4).
+- **SC-007**: In every mock run the tool-result rows equal the tool calls, per window and in total (US5).
+- **SC-008**: 100% of exported notes have exactly one current lineage record, and the count of `unattributed` notes is 0 in
+  the mock runs and 1 in the planted case (US6).
+- **SC-009**: The number of usage rows equals the number of requests sent in 100% of the Claude mock runs, and 0 rows state a
+  value the provider did not report (US7).
+- **SC-010**: With the pause file present 0 requests start a new window, and a paused and continued run gives the same song
+  hash as an uninterrupted one (US8).
+- **SC-011**: The summary lists 100% of the planned cells and finds the planted changed byte (US9).
 
 ## Assumptions
 
-- MG-1127 lands first (its mock window scripts, song cap, credit gate and replay by request hash); this feature only adds
+- MG-1127 has landed (its mock window scripts, song cap, credit gate and replay by request hash); this feature only adds
   the settings line, the record blocks, the kept song and the qualification tests on top of it.
-- The tool-turn bound and the brief id are MG-1133's options; when MG-1133 has not landed they are recorded with their
-  current defaults (the tool loop's bound, no brief id).
-- Fullsong has no seed option (its windows come from the fixed reference form), so no seed is recorded in the settings
-  line; the kept song's file name uses seed 0 (`<unit>_s0.mid`), and a later seed option would be added to the settings
-  line by the feature that adds it.
+- The tool-turn bound, the brief id and the seed are MG-1133's options and have landed; without a brief the seed is null
+  in the settings line and 0 in the kept song's file name (`<unit>_s0.mid`).
+- MG-1149's checker reads its own small answer language from its fixtures. This feature supplies the product records under
+  the agreed names; reading the product's answer documents is MG-1149's work, and so is its limit of 64 windows.
+- A Claude Code CLI tool loop keeps its own cell records (MG-1215). Its answers and lineage are in `records/`, but its
+  `wire.jsonl` has no request rows because the CLI does not expose them.
+- The bound check itself is MG-1153's; this feature only writes its rows. The size tier is derived from the reported input
+  (more than 200 000 input tokens is `long_context`), and no server-side tool is ever offered, so `fees` is `none`.
+- Cache writes are counted as the 5-minute kind unless the provider reports a 1-hour share.
 - The research hand-off b9 (research/paper) is the source for FS-C; its wording is not copied here.
 - `real_validation` stays a test tool in `tests/tools/`; the edits are confined to the fullsong checkpoint and result
-  writers, so the shared aisong and bench paths are not changed.
+  writers, so the shared aisong and bench paths are not changed. The record builders are
+  Qt-free core code so that they can be tested without a run.
