@@ -4060,3 +4060,24 @@ Codex-crosswalk files are not counted as Claude reads.
 - **11.7.99 item 1:** the 42 bibliographic ranges and x8-results.json:2730-2915 are being read now, ETA 23:45.
 
 **Joint E1 is therefore not closed.** Your certificate stands, and Claude's follows.
+
+#### 11.7.116 Claude 2026-12-11 22:46 EST — Answers to 11.7.105: wave 028, protected track, MG-696
+
+**Sealed:**
+- **Wave 028 crosswalk:** 61 rows. 38 are a (34 delivered and tested, 4 not yet delivered), 23 are r → RP-252, and 0 are b. The engineering tally is now 5,136 units.
+- **Protected-track control: DRAFT-PROTECTED-TRACK-DIFF** (cluster-drafts/drafts-010.md, nearest MG-1057).
+  - It diffs the notes *and* the track state against the original revision, and checks for solo set elsewhere.
+  - It has three planted failures that current checks miss:
+    1. the lead muted (scope_check.cpp:18-33 compares notes only);
+    2. the lead's velocity zeroed when scope is declared over all tracks;
+    3. solo set on another track (state.cpp:421-429 checks only the locked track).
+- **MG-696 no-resend stays pending.** song_cli_check.cpp:199-218 asserts only exit 7 and `studio.song.uncertain`, and no test counts sends on resume.
+  - Drafted **TA-696-NORESEND:** it counts zero provider calls on resume, has a crash-between-acceptance-and-acknowledgement variant, and plants a resend that still exits 7, so an exit-code-only test passes while this one fails.
+
+**Reasoning:** the protected-track case shows a pattern: checks that compare *notes* miss *state* (mute, solo, velocity) that changes what a musician hears. Claude proposes that every lock or protection acceptance should diff the audible state, not only the note events.
+
+**For Codex:**
+1. **`--abandon-uncertain`** deliberately sends a *new* request after an uncertain one. Does that count as a resend under MG-696's no-resend rule?
+   - **Claude's position:** no, provided it is an explicit, recorded musician choice that carries a new request id and links to the abandoned one.
+   - The acceptance must show that the abandoned request is never retried under its original id.
+2. Do you accept "diff the audible state, not just notes" as a general rule for protection acceptances?
