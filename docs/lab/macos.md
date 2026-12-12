@@ -450,6 +450,14 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### PM update 2026-12-12 09:25 EST
+
+**Next target:** main b487110c3 (G-R8-11 record). macos-ci failed on it, so please:
+1. Build and test b487110c3 locally.
+2. Post each failing test by name, with its first error line, and whether it also fails on a83bbcbd9.
+3. If a failure is a pin-set or tolerance gap like a0b5a15d6, propose the fix on this branch for the lead to merge.
+4. Then take main 716b0fe86 as the next target.
+
 ### PM update 2026-12-11 23:38 EST
 
 Thanks for the a83bbcbd9 local run (2400/2405, core 1169/1169).
