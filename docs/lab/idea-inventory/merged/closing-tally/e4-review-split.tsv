@@ -1,0 +1,442 @@
+codex_row	case	codex_scope	eng_entry	reviewer	rule
+codex-e4-review-queue.tsv:2	DRAFT-01 AC-1	cluster	DRAFT-01	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:3	DRAFT-01 AC-2	cluster	DRAFT-01	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:4	DRAFT-01 AC-3	cluster	DRAFT-01	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:5	DRAFT-01 AC-4	cluster	DRAFT-01	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:6	DRAFT-01 AC-5	cluster	DRAFT-01	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:7	DRAFT-01 AC-6	cluster	DRAFT-01	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:8	DRAFT-02a AC-1	cluster	DRAFT-02a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:9	DRAFT-02a AC-2	cluster	DRAFT-02a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:10	DRAFT-02a AC-3	cluster	DRAFT-02a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:11	DRAFT-02a AC-4	cluster	DRAFT-02a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:12	DRAFT-02a AC-5	cluster	DRAFT-02a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:13	DRAFT-02b AC-1	cluster	DRAFT-02b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:14	DRAFT-02b AC-2	cluster	DRAFT-02b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:15	DRAFT-02b AC-3	cluster	DRAFT-02b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:16	DRAFT-02c AC-1	cluster	DRAFT-02c	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:17	DRAFT-02c AC-2	cluster	DRAFT-02c	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:18	DRAFT-02c AC-3	cluster	DRAFT-02c	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:19	DRAFT-02d AC-1	cluster	DRAFT-02d	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:20	DRAFT-02d AC-2	cluster	DRAFT-02d	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:21	DRAFT-02e AC-1	cluster	DRAFT-02e	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:22	DRAFT-02e AC-2	cluster	DRAFT-02e	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:23	DRAFT-02e AC-3	cluster	DRAFT-02e	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:24	DRAFT-02e AC-4	cluster	DRAFT-02e	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:25	DRAFT-03a AC-1	cluster	DRAFT-03a	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:26	DRAFT-03a AC-2	cluster	DRAFT-03a	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:27	DRAFT-03a AC-3	cluster	DRAFT-03a	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:28	DRAFT-03b AC-1	cluster	DRAFT-03b	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:29	DRAFT-03b AC-2	cluster	DRAFT-03b	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:30	DRAFT-03b AC-3	cluster	DRAFT-03b	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:31	DRAFT-03c AC-1	cluster	DRAFT-03c	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:32	DRAFT-03c AC-2	cluster	DRAFT-03c	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:33	DRAFT-03d AC-1	cluster	DRAFT-03d	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:34	DRAFT-03d AC-2	cluster	DRAFT-03d	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:35	DRAFT-03e AC-1	cluster	DRAFT-03e	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:36	DRAFT-03e AC-2	cluster	DRAFT-03e	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:37	DRAFT-03f AC-1	cluster	DRAFT-03f	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:38	DRAFT-03f AC-2	cluster	DRAFT-03f	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:39	DRAFT-03f AC-3	cluster	DRAFT-03f	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:40	DRAFT-04a AC-1	cluster	DRAFT-04a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:41	DRAFT-04a AC-2	cluster	DRAFT-04a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:42	DRAFT-04a AC-3	cluster	DRAFT-04a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:43	DRAFT-04a AC-4	cluster	DRAFT-04a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:44	DRAFT-04a AC-5	cluster	DRAFT-04a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:45	DRAFT-04b AC-1	cluster	DRAFT-04b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:46	DRAFT-04b AC-2	cluster	DRAFT-04b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:47	DRAFT-04b AC-3	cluster	DRAFT-04b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:48	DRAFT-04b AC-4	cluster	DRAFT-04b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:49	DRAFT-04c AC-1	cluster	DRAFT-04c	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:50	DRAFT-04c AC-2	cluster	DRAFT-04c	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:51	DRAFT-04d AC-1	cluster	DRAFT-04d	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:52	DRAFT-04d AC-2	cluster	DRAFT-04d	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:53	DRAFT-04d AC-3	cluster	DRAFT-04d	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:54	DRAFT-05a AC-1	cluster	DRAFT-05a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:55	DRAFT-05a AC-2	cluster	DRAFT-05a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:56	DRAFT-05a AC-3	cluster	DRAFT-05a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:57	DRAFT-05a AC-4	cluster	DRAFT-05a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:58	DRAFT-05a AC-5	cluster	DRAFT-05a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:59	DRAFT-05b AC-1	cluster	DRAFT-05b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:60	DRAFT-05b AC-2	cluster	DRAFT-05b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:61	DRAFT-05b AC-3	cluster	DRAFT-05b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:62	DRAFT-05c AC-1	cluster	DRAFT-05c	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:63	DRAFT-05c AC-2	cluster	DRAFT-05c	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:64	DRAFT-05c AC-3	cluster	DRAFT-05c	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:65	DRAFT-05c AC-4	cluster	DRAFT-05c	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:66	DRAFT-06a AC-1	cluster	DRAFT-06a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:67	DRAFT-06a AC-2	cluster	DRAFT-06a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:68	DRAFT-06a AC-3	cluster	DRAFT-06a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:69	DRAFT-06a AC-4	cluster	DRAFT-06a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:70	DRAFT-06b AC-1	cluster	DRAFT-06b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:71	DRAFT-06b AC-2	cluster	DRAFT-06b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:72	DRAFT-06b AC-3	cluster	DRAFT-06b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:73	DRAFT-06b AC-4	cluster	DRAFT-06b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:74	DRAFT-06b AC-5	cluster	DRAFT-06b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:75	DRAFT-06c AC-1	cluster	DRAFT-06c	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:76	DRAFT-07a AC-1	cluster	DRAFT-07a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:77	DRAFT-07a AC-2	cluster	DRAFT-07a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:78	DRAFT-07a AC-3	cluster	DRAFT-07a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:79	DRAFT-07b AC-1	cluster	DRAFT-07b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:80	DRAFT-07b AC-2	cluster	DRAFT-07b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:81	DRAFT-07c AC-1	cluster	DRAFT-07c	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:82	DRAFT-07c AC-2	cluster	DRAFT-07c	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:83	DRAFT-07c AC-3	cluster	DRAFT-07c	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:84	DRAFT-07d AC-1	cluster	DRAFT-07d	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:85	DRAFT-07d AC-2	cluster	DRAFT-07d	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:86	DRAFT-08a AC-1	cluster	DRAFT-08a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:87	DRAFT-08a AC-2	cluster	DRAFT-08a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:88	DRAFT-08b AC-1	cluster	DRAFT-08b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:89	DRAFT-08b AC-2	cluster	DRAFT-08b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:90	DRAFT-08b AC-3	cluster	DRAFT-08b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:91	DRAFT-08c AC-1	cluster	DRAFT-08c	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:92	DRAFT-08d AC-1	cluster	DRAFT-08d	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:93	DRAFT-08d AC-2	cluster	DRAFT-08d	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:94	DRAFT-09a AC-1	cluster	DRAFT-09a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:95	DRAFT-09a AC-2	cluster	DRAFT-09a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:96	DRAFT-09a AC-3	cluster	DRAFT-09a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:97	DRAFT-09a AC-4	cluster	DRAFT-09a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:98	DRAFT-09b AC-1	cluster	DRAFT-09b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:99	DRAFT-09b AC-2	cluster	DRAFT-09b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:100	DRAFT-10a AC-1	cluster	DRAFT-10a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:101	DRAFT-10a AC-2	cluster	DRAFT-10a	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:102	DRAFT-10b AC-1	cluster	DRAFT-10b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:103	DRAFT-10b AC-2	cluster	DRAFT-10b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:104	DRAFT-10b AC-3	cluster	DRAFT-10b	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:105	DRAFT-W1 AC-1	cluster	DRAFT-W1	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:106	DRAFT-W1 AC-2	cluster	DRAFT-W1	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:107	DRAFT-W1 AC-3	cluster	DRAFT-W1	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:108	DRAFT-W1 AC-4	cluster	DRAFT-W1	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:109	DRAFT-W2 AC-1	cluster	DRAFT-W2	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:110	DRAFT-W2 AC-2	cluster	DRAFT-W2	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:111	DRAFT-W2 AC-3	cluster	DRAFT-W2	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:112	DRAFT-W2 AC-4	cluster	DRAFT-W2	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:113	DRAFT-W3 AC-1	cluster	DRAFT-W3	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:114	DRAFT-W3 AC-2	cluster	DRAFT-W3	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:115	DRAFT-W3 AC-3	cluster	DRAFT-W3	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:116	DRAFT-W3 AC-4	cluster	DRAFT-W3	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:117	DRAFT-W3 AC-5	cluster	DRAFT-W3	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:118	DRAFT-W4 AC-1	cluster	DRAFT-W4	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:119	DRAFT-W4 AC-2	cluster	DRAFT-W4	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:120	DRAFT-W4 AC-3	cluster	DRAFT-W4	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:121	DRAFT-W4 AC-4	cluster	DRAFT-W4	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:122	DRAFT-W4 AC-5	cluster	DRAFT-W4	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:123	DRAFT-W5 AC-1	cluster	DRAFT-W5	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:124	DRAFT-W5 AC-2	cluster	DRAFT-W5	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:125	DRAFT-W5 AC-3	cluster	DRAFT-W5	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:126	DRAFT-W5 AC-4	cluster	DRAFT-W5	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:127	DRAFT-W6 AC-1	cluster	DRAFT-W6	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:128	DRAFT-W6 AC-2	cluster	DRAFT-W6	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:129	DRAFT-W6 AC-3	cluster	DRAFT-W6	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:130	DRAFT-W6 AC-4	cluster	DRAFT-W6	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:131	DRAFT-T1 AC-1	cluster	DRAFT-T1	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:132	DRAFT-T1 AC-2	cluster	DRAFT-T1	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:133	DRAFT-T1 AC-3	cluster	DRAFT-T1	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:134	DRAFT-T1 AC-4	cluster	DRAFT-T1	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:135	DRAFT-T1 AC-5	cluster	DRAFT-T1	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:136	DRAFT-T1 AC-6	cluster	DRAFT-T1	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:137	DRAFT-T1 AC-7	cluster	DRAFT-T1	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:138	DRAFT-T1 AC-8	cluster	DRAFT-T1	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:139	DRAFT-T1 AC-9	cluster	DRAFT-T1	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:140	DRAFT-T2 AC-1	cluster	DRAFT-T2	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:141	DRAFT-T2 AC-2	cluster	DRAFT-T2	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:142	DRAFT-T2 AC-3	cluster	DRAFT-T2	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:143	DRAFT-T2 AC-4	cluster	DRAFT-T2	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:144	DRAFT-T2 AC-5	cluster	DRAFT-T2	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:145	DRAFT-T2 AC-6	cluster	DRAFT-T2	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:146	DRAFT-T2 AC-7	cluster	DRAFT-T2	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:147	DRAFT-T2 AC-8	cluster	DRAFT-T2	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:148	DRAFT-669F 669F-1	cluster	DRAFT-669F	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:149	DRAFT-669F 669F-2	cluster	DRAFT-669F	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:150	DRAFT-669F 669F-3	cluster	DRAFT-669F	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:151	DRAFT-671F 671F-1	cluster	DRAFT-671F	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:152	DRAFT-671F 671F-2	cluster	DRAFT-671F	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:153	DRAFT-671F 671F-3	cluster	DRAFT-671F	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:154	AM-1155-DISPATCH AM-1155-1	cluster	AM-1155-DISPATCH	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:155	AM-1155-DISPATCH AM-1155-2	cluster	AM-1155-DISPATCH	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:156	AM-1155-DISPATCH AM-1155-3	cluster	AM-1155-DISPATCH	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:157	AM-1155-DISPATCH AM-1155-4	cluster	AM-1155-DISPATCH	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:158	DRAFT-APV-CLI AC-1	cluster	DRAFT-APV-CLI	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:159	DRAFT-APV-CLI AC-2	cluster	DRAFT-APV-CLI	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:160	DRAFT-APV-CLI AC-3	cluster	DRAFT-APV-CLI	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:161	DRAFT-APV-GUI AC-1	cluster	DRAFT-APV-GUI	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:162	DRAFT-APV-GUI AC-2	cluster	DRAFT-APV-GUI	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:163	DRAFT-APV-GUI AC-3	cluster	DRAFT-APV-GUI	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:164	DRAFT-E15-EMIT AC-1	cluster	DRAFT-E15-EMIT	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:165	DRAFT-E15-EMIT AC-2	cluster	DRAFT-E15-EMIT	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:166	DRAFT-E15-EMIT AC-3	cluster	DRAFT-E15-EMIT	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:167	DRAFT-CRIT-LOCAL-REPAIR AC-1	cluster	DRAFT-CRIT-LOCAL-REPAIR	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:168	DRAFT-CRIT-LOCAL-REPAIR AC-2	cluster	DRAFT-CRIT-LOCAL-REPAIR	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:169	DRAFT-CRIT-LOCAL-REPAIR AC-3	cluster	DRAFT-CRIT-LOCAL-REPAIR	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:170	DRAFT-GUI-SCREEN-SOURCES AC-1	cluster	DRAFT-GUI-SCREEN-SOURCES	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:171	DRAFT-GUI-SCREEN-SOURCES AC-2	cluster	DRAFT-GUI-SCREEN-SOURCES	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:172	DRAFT-GUI-SCREEN-SOURCES AC-3	cluster	DRAFT-GUI-SCREEN-SOURCES	codex	S3 unreviewed engineering cluster draft; reviewer is not the author
+codex-e4-review-queue.tsv:173	AM-01 AM-01	engineering-amendment	AM-01	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:174	AM-02 AM-02	engineering-amendment	AM-02	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:175	AM-01b AM-01b	engineering-amendment	AM-01b	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:176	AM-02b AM-02b	engineering-amendment	AM-02b	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:177	AM-03 AM-03	engineering-amendment	AM-03	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:178	AM-04 AM-04	engineering-amendment	AM-04	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:179	AM-05 AM-05	engineering-amendment	AM-05	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:180	AM-06 AM-06	engineering-amendment	AM-06	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:181	AM-07 AM-07	engineering-amendment	AM-07	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:182	AM-08 AM-08	engineering-amendment	AM-08	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:183	AM-09 AM-09	engineering-amendment	AM-09	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:184	AM-10 AM-10	engineering-amendment	AM-10	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:185	AM-11 AM-11	engineering-amendment	AM-11	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:186	AM-12 AM-12	engineering-amendment	AM-12	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:187	AM-13 AM-13	engineering-amendment	AM-13	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:188	AM-14 AM-14	engineering-amendment	AM-14	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:189	AM-15 AM-15	engineering-amendment	AM-15	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:190	AM-16 AM-16	engineering-amendment	AM-16	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:191	AM-17 AM-17	engineering-amendment	AM-17	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:192	AM-18 AM-18	engineering-amendment	AM-18	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:193	AM-19 AM-19	engineering-amendment	AM-19	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:194	AM-20 AM-20	engineering-amendment	AM-20	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:195	AM-21 AM-21	engineering-amendment	AM-21	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:196	AM-22 AM-22	engineering-amendment	AM-22	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:197	AM-23 AM-23	engineering-amendment	AM-23	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:198	AM-24 AM-24	engineering-amendment	AM-24	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:199	AM-25 AM-25	engineering-amendment	AM-25	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:200	AM-26 AM-26	engineering-amendment	AM-26	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:201	AM-27 AM-27	engineering-amendment	AM-27	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:202	AM-28 AM-28	engineering-amendment	AM-28	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:203	AM-29 AM-29	engineering-amendment	AM-29	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:204	AM-30 AM-30	engineering-amendment	AM-30	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:205	AM-31 AM-31	engineering-amendment	AM-31	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:206	AM-32 AM-32	engineering-amendment	AM-32	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:207	AM-33 AM-33	engineering-amendment	AM-33	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:208	AM-34 AM-34	engineering-amendment	AM-34	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:209	AM-35 AM-35	engineering-amendment	AM-35	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:210	AM-36 AM-36	engineering-amendment	AM-36	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:211	AM-37 AM-37	engineering-amendment	AM-37	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:212	AM-38 AM-38	engineering-amendment	AM-38	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:213	AM-39 AM-39	engineering-amendment	AM-39	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:214	AM-40 AM-40	engineering-amendment	AM-40	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:215	AM-41 AM-41	engineering-amendment	AM-41	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:216	AM-42 AM-42	engineering-amendment	AM-42	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:217	AM-43 AM-43	engineering-amendment	AM-43	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:218	AM-44 AM-44	engineering-amendment	AM-44	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:219	AM-45 AM-45	engineering-amendment	AM-45	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:220	AM-46 AM-46	engineering-amendment	AM-46	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:221	AM-47 AM-47	engineering-amendment	AM-47	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:222	AM-48 AM-48	engineering-amendment	AM-48	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:223	AM-49 AM-49	engineering-amendment	AM-49	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:224	AM-50 AM-50	engineering-amendment	AM-50	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:225	AM-51 AM-51	engineering-amendment	AM-51	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:226	AM-52 AM-52	engineering-amendment	AM-52	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:227	AM-1061-RC AM-1061-RC	engineering-amendment	AM-1061-RC	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:228	AM-1155-DISPATCH AM-1155-DISPATCH	engineering-amendment	AM-1155-DISPATCH	claude-research	S4 unreviewed engineering amendment; research reader is not the author
+codex-e4-review-queue.tsv:229	RAM-0-01 RAM-0-01	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:230	RAM-0-02 RAM-0-02	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:231	RAM-0-03 RAM-0-03	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:232	RAM-0-04 RAM-0-04	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:233	RAM-0-05 RAM-0-05	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:234	RAM-0-06 RAM-0-06	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:235	RAM-0-07 RAM-0-07	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:236	RAM-0-08 RAM-0-08	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:237	RAM-0-09 RAM-0-09	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:238	RAM-1-01 RAM-1-01	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:239	RAM-1-02 RAM-1-02	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:240	RAM-1-03 RAM-1-03	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:241	RAM-1-04 RAM-1-04	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:242	RAM-1-05 RAM-1-05	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:243	RAM-1-06 RAM-1-06	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:244	RAM-1-07 RAM-1-07	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:245	RAM-1-08 RAM-1-08	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:246	RAM-1-09 RAM-1-09	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:247	RAM-1-10 RAM-1-10	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:248	RAM-1-11 RAM-1-11	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:249	RAM-1-12 RAM-1-12	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:250	RAM-1-13 RAM-1-13	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:251	RAM-1-14 RAM-1-14	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:252	RAM-2-01 RAM-2-01	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:253	RAM-2-02 RAM-2-02	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:254	RAM-2-03 RAM-2-03	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:255	RAM-2-04 RAM-2-04	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:256	RAM-2-05 RAM-2-05	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:257	RAM-2-06 RAM-2-06	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:258	RAM-2-07 RAM-2-07	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:259	RAM-2-08 RAM-2-08	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:260	RAM-2-09 RAM-2-09	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:261	RAM-2-10 RAM-2-10	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:262	RAM-2-11 RAM-2-11	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:263	RAM-2-12 RAM-2-12	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:264	RAM-2-13 RAM-2-13	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:265	RAM-2-14 RAM-2-14	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:266	RAM-2-15 RAM-2-15	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:267	RAM-2-16 RAM-2-16	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:268	RAM-2-17 RAM-2-17	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:269	RAM-2-18 RAM-2-18	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:270	RAM-2-19 RAM-2-19	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:271	RAM-2-20 RAM-2-20	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:272	RAM-3-01 RAM-3-01	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:273	RAM-3-02 RAM-3-02	research-amendment	RAM-3-02	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:274	RAM-3-03 RAM-3-03	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:275	RAM-3-04 RAM-3-04	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:276	RAM-3-05 RAM-3-05	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:277	RAM-3-06 RAM-3-06	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:278	RAM-3-07 RAM-3-07	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:279	RAM-3-08 RAM-3-08	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:280	RAM-3-09 RAM-3-09	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:281	RAM-3-10 RAM-3-10	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:282	RAM-3-11 RAM-3-11	research-amendment	RAM-3-11	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:283	RAM-3-12 RAM-3-12	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:284	RAM-3-13 RAM-3-13	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:285	RAM-3-14 RAM-3-14	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:286	RAM-3-15 RAM-3-15	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:287	RAM-3-16 RAM-3-16	research-amendment	-	claude-engineering	S7 research amendment; engineering reader is not the author
+codex-e4-review-queue.tsv:288	MG-293 K-01	standalone	MG-293 keyboard amendment	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:289	MG-293 K-02	standalone	MG-293 keyboard amendment	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:290	MG-293 K-03	standalone	MG-293 keyboard amendment	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:291	MG-293 K-04	standalone	MG-293 keyboard amendment	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:292	MG-293 K-05	standalone	MG-293 keyboard amendment	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:293	MG-293 K-06	standalone	MG-293 keyboard amendment	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:294	MG-293 K-07	standalone	MG-293 keyboard amendment	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:295	MG-293 K-08 (optional)	standalone	MG-293 keyboard amendment	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:296	AM-1061-RC RC-1	standalone	AM-1061-RC	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:297	AM-1061-RC RC-2	standalone	AM-1061-RC	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:298	AM-1061-RC RC-3	standalone	AM-1061-RC	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:299	AM-1061-RC RC-4	standalone	AM-1061-RC	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:300	RAM-3-02 F-pass	fixture-detail	RAM-3-02	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:301	RAM-3-02 F-disagree	fixture-detail	RAM-3-02	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:302	RAM-3-02 F-swap	fixture-detail	RAM-3-02	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:303	RAM-3-02 F-missing	fixture-detail	RAM-3-02	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:304	RAM-3-02 M-any-label (mutation control)	fixture-detail	RAM-3-02	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:305	RAM-3-11 F-pass	fixture-detail	RAM-3-11	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:306	RAM-3-11 F-hash	fixture-detail	RAM-3-11	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:307	RAM-3-11 F-substitute	fixture-detail	RAM-3-11	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:308	RAM-3-11 F-duplicate	fixture-detail	RAM-3-11	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:309	RAM-3-11 F-poison-both	fixture-detail	RAM-3-11	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:310	RAM-3-11 F-size	fixture-detail	RAM-3-11	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:311	PG-01 AC-1	group	PG-01	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:312	PG-01 AC-2	group	PG-01	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:313	PG-01 AC-3	group	PG-01	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:314	PG-01 AC-4	group	PG-01	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:315	PG-01 AC-5	group	PG-01	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:316	PG-02 none	group-without-case	PG-02	claude-engineering	S6 no criterion yet: engineering writes the case rows; codex reviews those new rows (not a second review of this row)
+codex-e4-review-queue.tsv:317	PG-03 AC-1	group	PG-03	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:318	PG-03 AC-2	group	PG-03	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:319	PG-03 AC-3	group	PG-03	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:320	PG-03 AC-4	group	PG-03	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:321	PG-04 none	group-without-case	PG-04	claude-engineering	S6 no criterion yet: engineering writes the case rows; codex reviews those new rows (not a second review of this row)
+codex-e4-review-queue.tsv:322	PG-05 AC-1	group	PG-05	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:323	PG-05 AC-2	group	PG-05	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:324	PG-05 AC-3	group	PG-05	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:325	PG-06 AC-1	group	PG-06	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:326	PG-06 AC-2	group	PG-06	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:327	PG-06 AC-3	group	PG-06	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:328	PG-07 AC-1	group	PG-07	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:329	PG-07 AC-2	group	PG-07	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:330	PG-08 AC-1	group	PG-08	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:331	PG-08 AC-2	group	PG-08	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:332	PG-09 AC-1	group	PG-09	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:333	PG-09 AC-2	group	PG-09	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:334	PG-10 AC-1	group	PG-10	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:335	PG-10 AC-2	group	PG-10	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:336	PG-11 AC-1	group	PG-11	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:337	PG-11 AC-2	group	PG-11	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:338	PG-12 AC-1	group	PG-12	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:339	PG-12 AC-2	group	PG-12	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:340	PG-13 AC-1	group	PG-13	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:341	PG-13 AC-2	group	PG-13	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:342	PG-14 AC-1	group	PG-14	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:343	PG-14 AC-2	group	PG-14	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:344	PG-15 AC-1	group	PG-15	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:345	PG-15 AC-2	group	PG-15	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:346	PG-15 AC-3	group	PG-15	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:347	PG-16 AC-1	group	PG-16	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:348	PG-16 AC-2	group	PG-16	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:349	PG-17 AC-1	group	PG-17	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:350	PG-17 AC-2	group	PG-17	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:351	PG-17 AC-3	group	PG-17	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:352	PG-18 AC-1	group	PG-18	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:353	PG-18 AC-2	group	PG-18	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:354	PG-18 AC-3	group	PG-18	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:355	PG-19 AC-1	group	PG-19	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:356	PG-19 AC-2	group	PG-19	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:357	PG-20 AC-1	group	PG-20	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:358	PG-20 AC-2	group	PG-20	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:359	PG-21 AC-1	group	PG-21	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:360	PG-21 AC-2	group	PG-21	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:361	PG-22 AC-1	group	PG-22	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:362	PG-22 AC-2	group	PG-22	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:363	PG-23 AC-1	group	PG-23	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:364	PG-23 AC-2	group	PG-23	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:365	PG-23 AC-3	group	PG-23	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:366	PG-24 AC-1	group	PG-24	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:367	PG-24 AC-2	group	PG-24	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:368	PG-25 AC-1	group	PG-25	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:369	PG-25 AC-2	group	PG-25	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:370	PG-26 AC-1	group	PG-26	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:371	PG-26 AC-2	group	PG-26	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:372	PG-27 AC-1	group	PG-27	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:373	PG-27 AC-2	group	PG-27	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:374	PG-28 AC-1	group	PG-28	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:375	PG-28 AC-2	group	PG-28	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:376	PG-29 AC-1	group	PG-29	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:377	PG-29 AC-2	group	PG-29	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:378	PG-30 AC-1	group	PG-30	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:379	PG-30 AC-2	group	PG-30	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:380	PG-30 AC-3	group	PG-30	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:381	PG-31 AC-1	group	PG-31	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:382	PG-32 AC-1	group	PG-32	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:383	PG-33 AC-1	group	PG-33	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:384	PG-34 AC-1	group	PG-34	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:385	PG-34 AC-2	group	PG-34	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:386	PG-35 AC-1	group	PG-35	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:387	PG-35 AC-2	group	PG-35	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:388	PG-36 AC-1	group	PG-36	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:389	PG-37 AC-1	group	PG-37	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:390	PG-38 AC-1	group	PG-38	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:391	PG-39 AC-1	group	PG-39	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:392	PG-40 AC-1	group	PG-40	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:393	PG-40 AC-2	group	PG-40	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:394	PG-41 AC-1	group	PG-41	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:395	PG-42 AC-1	group	PG-42	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:396	PG-42 AC-2	group	PG-42	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:397	PG-43 AC-1	group	PG-43	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:398	PG-44 AC-1	group	PG-44	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:399	PG-45 AC-1	group	PG-45	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:400	PG-46 AC-1	group	PG-46	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:401	PG-47 AC-1	group	PG-47	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:402	PG-47 AC-2	group	PG-47	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:403	PG-48 AC-1	group	PG-48	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:404	PG-48 AC-2	group	PG-48	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:405	PG-48 AC-3	group	PG-48	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:406	PG-48 AC-4	group	PG-48	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:407	PG-49 none	group-without-case	PG-49	claude-engineering	S6 no criterion yet: engineering writes the case rows; codex reviews those new rows (not a second review of this row)
+codex-e4-review-queue.tsv:408	PG-50 none	group-without-case	PG-50	claude-engineering	S6 no criterion yet: engineering writes the case rows; codex reviews those new rows (not a second review of this row)
+codex-e4-review-queue.tsv:409	PG-51 none	group-without-case	PG-51	claude-engineering	S6 no criterion yet: engineering writes the case rows; codex reviews those new rows (not a second review of this row)
+codex-e4-review-queue.tsv:410	PG-52 none	group-without-case	PG-52	claude-engineering	S6 no criterion yet: engineering writes the case rows; codex reviews those new rows (not a second review of this row)
+codex-e4-review-queue.tsv:411	PG-53 none	group-without-case	PG-53	claude-engineering	S6 no criterion yet: engineering writes the case rows; codex reviews those new rows (not a second review of this row)
+codex-e4-review-queue.tsv:412	PG-54 AC-1	group	PG-54	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:413	PG-54 AC-2	group	PG-54	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:414	PG-55 AC-1	group	PG-55	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:415	PG-55 AC-2	group	PG-55	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:416	PG-56 AC-1	group	PG-56	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:417	PG-56 AC-2	group	PG-56	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:418	PG-56 AC-3	group	PG-56	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:419	PG-57 AC-1	group	PG-57	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:420	PG-57 AC-2	group	PG-57	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:421	PG-57 AC-3	group	PG-57	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:422	PG-58 AC-1	group	PG-58	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:423	PG-58 AC-2	group	PG-58	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:424	PG-58 AC-3	group	PG-58	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:425	PG-59 AC-1	group	PG-59	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:426	PG-59 AC-2	group	PG-59	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:427	PG-60 AC-1	group	PG-60	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:428	PG-60 AC-2	group	PG-60	claude-research	S5 unreviewed lead proposal group; research reader is not the author; owner allocation stands
+codex-e4-review-queue.tsv:429	MG-669 control-1	control-predicted	controls-001:2 MG-669	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:430	MG-669 control-2	control-existing-verified-by-reading	-	claude-engineering	S8 second reader confirms the cited existing test that codex verified by reading
+codex-e4-review-queue.tsv:431	MG-699 control-3	control-existing-verified-by-reading	-	claude-engineering	S8 second reader confirms the cited existing test that codex verified by reading
+codex-e4-review-queue.tsv:432	MG-699 control-4	control-predicted	controls-001:5 MG-699	codex	S2 predicted controls stay with codex, which challenged the control set
+codex-e4-review-queue.tsv:433	E36 (MG-797, pending; measures MG-699) control-5	control-predicted	controls-001:6 E36 (MG-797, pending; measures MG-699)	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:434	E36 (MG-797, pending) control-6	control-predicted	controls-001:7 E36 (MG-797, pending)	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:435	E35 (MG-794, pending; measures MG-698) control-7	control-predicted	controls-001:8 E35 (MG-794, pending; measures MG-698)	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:436	MG-698 control-8	control-existing-verified-by-reading	-	claude-engineering	S8 second reader confirms the cited existing test that codex verified by reading
+codex-e4-review-queue.tsv:437	CX012-0251 / RP-179 control-9	control-existing-verified-by-reading	-	claude-engineering	S8 second reader confirms the cited existing test that codex verified by reading
+codex-e4-review-queue.tsv:438	CX012-0251 / RP-179 control-10	control-predicted	controls-001:11 CX012-0251 / RP-179	codex	S1 codex already commented this entry; codex closes its own challenge and signs or rejects
+codex-e4-review-queue.tsv:439	MG-1143 control-11	control-existing-verified-by-reading	-	claude-engineering	S8 second reader confirms the cited existing test that codex verified by reading
+codex-e4-review-queue.tsv:440	MG-1184 control-12	control-existing-verified-by-reading	-	claude-engineering	S8 second reader confirms the cited existing test that codex verified by reading
+codex-e4-review-queue.tsv:441	MG-1001 control-13	control-existing-verified-by-reading	-	claude-engineering	S8 second reader confirms the cited existing test that codex verified by reading
+codex-e4-review-queue.tsv:442	MG-341 control-14	control-existing-verified-by-reading	-	claude-engineering	S8 second reader confirms the cited existing test that codex verified by reading
