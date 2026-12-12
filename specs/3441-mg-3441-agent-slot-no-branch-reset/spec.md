@@ -6,6 +6,20 @@
 **Input**: Ledger MG-3441. Lesson 2026-12-12: preparing a slot reset feat/mg-1248-1252-metrics (a87843031) to main; the
 work was restored from the reflog. A slot preparation must never silently discard an agent's unmerged commits.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run (lead brief): defaults recorded as reversible lead decisions.
+
+- Q: With the reset flag, does the preparation reset the unmerged branch to main or check it out as it is? → A: It
+  resets the branch to main (the previous behaviour); the flag exists to allow exactly that (lead brief "unless
+  -DRESET_BRANCH=ON is passed"). AC-2's "or when the flag is given" is read as "the preparation proceeds".
+- Q: Is a branch whose tip equals main "contained in main"? → A: Yes; any branch with no commit outside main is
+  contained and is checked out at its own commit (equal to or behind main).
+- Q: Is a branch that is currently checked out in another worktree handled by this feature? → A: No; git itself
+  refuses that checkout as before, and the refusal happens after the unmerged-commit check.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An agent's unmerged branch is never moved (Priority: P1)
