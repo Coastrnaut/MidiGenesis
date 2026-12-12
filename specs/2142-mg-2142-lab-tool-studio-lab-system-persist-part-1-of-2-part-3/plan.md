@@ -11,7 +11,7 @@ distances are measured already; only the selection and the text are new.
 
 **Language/Version**: C++20
 **Primary Dependencies**: `seedSetDistance`, `GeneratorRegistry::list` (MG-253)
-**Storage**: the generated report docs/lab/catalog/semantic-diversity.md
+**Storage**: the generated report tests/resources/generated/catalog/semantic-diversity.md
 **Testing**: `backlog.cap_0514.ac03_close_pairs_listed_for_review` (`catalog_tool review-selftest`, no generation run)
 **Target Platform**: all three; Qt-free
 **Project Type**: command-line check program

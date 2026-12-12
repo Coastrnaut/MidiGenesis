@@ -18,7 +18,7 @@
 ## Phase 2: Polish
 
 - [X] T005 Compile the touched targets, warnings as errors
-- [ ] T006 Write docs/lab/catalog/semantic-diversity.md with the catalog program (left to the lead's final run; SC-003)
+- [ ] T006 Write tests/resources/generated/catalog/semantic-diversity.md with the catalog program (left to the lead's final run; SC-003)
 - [ ] T007 Run the new test and the catalog checks (run deferred to the final test run; SC-002)
 
 ## Dependencies
