@@ -34,7 +34,7 @@ build and test tokens.
 
 ## Phase 6: Polish
 
-- [ ] T013 Build Release and run the targeted tests through the tokens: `llm_song_plan`, `real_validation`, `^(governance|docs)\.`, and the orchestration and CLI areas touched
+- [X] T013 Build Release and run the targeted tests through the tokens: `llm_song_plan`, `real_validation`, `^(governance|docs)\.`, and the orchestration and CLI areas touched
 - [X] T014 L1-L2 live runs only under an owner-approved cap (L1 raised plan limit, L2 a live continuation); without a cap record both as not run in the feature evidence (2026-12-12: no cap approved for this feature; L1 and L2 recorded not run)
 - [X] T015 Tell research the new result.json fields and schema id for the rulings-35 readers (message, no research file edits) (named in the slot agent's hand-back to the lead for relay: schema, plan_max_tokens, plan_continuations, budget_tokens_refusals, role_loops, wire role and max_tokens)
 

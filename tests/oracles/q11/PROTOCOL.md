@@ -1,6 +1,6 @@
 # Protocol: independent study qualification Q11 `mg_oracle_q11` (MG-1141)
 
-Author: slot-6 agent session (Round 8, MG-1128/MG-1141 group); wrote the product's role outcome fields in the same
+Author: slot-6 agent session (MG-1128/MG-1141 group); wrote the product's role outcome fields in the same
 branch, so the oracle is kept independent by construction rather than by authorship (disclosed here).
 Date: 2026-12-12
 Sources read: `specs/1141-mg-1141-truncated-role-no-silent-fallback/spec.md` FR-008 and its contract

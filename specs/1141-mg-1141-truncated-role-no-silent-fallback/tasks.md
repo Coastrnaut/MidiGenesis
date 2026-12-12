@@ -31,8 +31,8 @@
 
 ## Phase 6: Polish
 
-- [ ] T012 Update docs/guides/privacy-security.md if a recorded-field list changes; build Release and run the targeted tests through the tokens (feature tests, ^(governance|docs)\., the orchestration, real_validation and oracle areas)
-- [ ] T013 Name the new record fields, the `fallback` event and the Q11 oracle in the hand-back to the lead for research (no research file edits)
+- [X] T012 Update docs/guides/privacy-security.md if a recorded-field list changes; build Release and run the targeted tests through the tokens (feature tests, ^(governance|docs)\., the orchestration, real_validation and oracle areas)
+- [X] T013 Name the new record fields, the `fallback` event and the Q11 oracle in the hand-back to the lead for research (no research file edits)
 
 ## Dependencies
 
