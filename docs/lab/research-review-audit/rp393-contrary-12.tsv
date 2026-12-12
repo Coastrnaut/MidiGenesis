@@ -1,0 +1,14 @@
+reason	index	work_key	verdict	locator	reason_note	fix
+C01-R1	5	doi:10.1145/3839592.3839710	pending			
+C01-R1	6	doi:10.48550/arxiv.2608.03999	pending			
+C04-R1	10	arxiv:2604.25737	pending			
+C04-R1	11	arxiv:2609.04217	pending			
+C05-R1	9	arxiv:2604.15597	pending			
+C05-R1	10	arxiv:2610.29060	pending			
+C05-R2	8	openalex:W7165984335	pending			
+C06-R2	5	doi:10.24963/ijcai.2023/640	pending			
+C06-R4	9	doi:10.1109/access.2026.3751322	pending			
+C13-R3	10	doi:10.1109/access.2026.3751322	pending			
+C20-R1	11	doi:10.21203/rs.3.rs-9096283/v1	pending			
+C20-R1	12	arxiv:2511.07585	pending			
+C20-R1	13	doi:10.1145/3830418.3843901	pending			
