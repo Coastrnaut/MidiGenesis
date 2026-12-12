@@ -6,6 +6,7 @@
 # MG-1184: round-wording added.
 # MG-1223: cli-auth added.
 # MG-1169: jargon added.
+# MG-3448: search added.
 accessibility-claims
 accessibility-review
 active-scope
@@ -96,6 +97,7 @@ round6-migration
 run-honesty
 sbom
 screenshot-inventory
+search
 song-album-guide
 songwriter-guide-ab
 source-bytes
