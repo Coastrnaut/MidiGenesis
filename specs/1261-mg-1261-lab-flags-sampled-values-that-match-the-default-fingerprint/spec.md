@@ -74,7 +74,7 @@ report with the flags cleared) must be refused by the same check.
 - **FR-004**: The flag MUST NOT change any candidate's status, values, rank, front, shortlist or promotion.
 - **FR-005**: The committed lab cycle reports MUST be regenerated in the same change so that the reproduction check
   (`catalog.discovery_lab`) stays byte-exact, and every promoted preset still reproduces.
-- **FR-006**: A check MUST replay c03, verify the flags of FR-001 and refuse a planted report without them.
+- **FR-006**: A check MUST replay c03, verify the flags of FR-001 and refuse a planted report without them; it exits 0 when both hold and 1 otherwise, naming the missing or extra flag.
 
 ### Key Entities
 
