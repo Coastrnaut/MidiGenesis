@@ -97,12 +97,12 @@ everything) and must see the report state that the inversion pair was not kept a
   near-copy class = anchor transposed +12, -12 and +5 semitones; distinct class = the anchor's inversion about its first
   pitch and its retrograde. It is shared with PG-07 (MG-1231) as the same named members.
 - **FR-003**: The class report MUST give, per class, kept, dropped, keep rate and drop rate (three decimals, `n/a` for
-  an empty class), and per member: name, class, decision and nearest distance to an already kept item.
+  an empty class), and per member: name, class, decision and nearest distance to an already kept item (three decimals; 1.000 when nothing is kept yet).
 - **FR-004**: The report MUST print `inversion pair kept: yes|no` and either `transposed near-copies dropped: all` or one
   `filter miss: <member> kept at distance <d>` line per transposed copy that was kept.
 - **FR-005**: The report MUST exit 1 when the inversion pair is not kept or when no member of the near-copy class
   is dropped (a filter that keeps everything); otherwise 0. A filter miss on a single member is stated, not hidden, and
-  does not by itself fail.
+  does not by itself fail. A bad option (threshold not a number in 0..2) exits 2.
 - **FR-006**: A planted-defect run with a threshold that drops everything MUST be detected (exit 1, `inversion pair
   kept: no (FAIL)`).
 - **FR-007**: The feature MUST NOT change any committed lab cycle report, promotion or fingerprint.
