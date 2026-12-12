@@ -736,7 +736,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (row->name == "auto album" && p.has("guard")) params["guard"] = p.get("guard");  // chore C57
             if (row->name.rfind("auto ", 0) == 0)
                 for (const auto& [opt, key] : {std::pair<const char*, const char*>{"n", "n"}, {"run", "run"}, {"continue-run", "continue_run"}, {"passes", "passes"},
-                                                                                         {"album-patience", "album_patience"}})
+                                                                                         {"album-patience", "album_patience"},
+                                                                                         {"album-run", "album_run"}})  // MG-1137: auto log --album-run
                     if (p.has(opt)) {
                         auto j = Json::parse(p.get(opt));
                         params[key] = j.ok() && j.value().isInt() ? j.value() : Json(p.get(opt));
