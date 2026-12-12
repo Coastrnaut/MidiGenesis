@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 140
+Catalog version: mg.studio.catalog/1 minor 142
 
-Commands: 140. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 142. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -3747,6 +3747,211 @@ Output schema (`result`):
 }
 ```
 
+## studio critique facts
+
+the S5a fact lines of one MGL plan (compiled with --seed, default 1, and measured as the full-song runner does), printed byte for byte as the runner gives them to its first-pass critic; offline
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio critique facts --song {song} --json` -> exit 0: the fact lines of one plan, one per line
+- `studio critique facts --song missing.mgl --json` -> exit 3: a missing song file is an I/O error (studio.io.song)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "song": {
+      "description": "the MGL plan file (.mgl)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "target_seconds": {
+      "description": "target length of the length fact (default 200, the runner's)",
+      "maximum": 3600,
+      "minimum": 1,
+      "type": "number"
+    }
+  },
+  "required": [
+    "song"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "facts": {
+      "type": "integer"
+    },
+    "flagged": {
+      "type": "integer"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "song_sha256": {
+      "type": "string"
+    },
+    "target_seconds": {
+      "type": "number"
+    },
+    "text": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "text",
+    "facts",
+    "flagged",
+    "seed",
+    "target_seconds",
+    "song_sha256"
+  ],
+  "type": "object"
+}
+```
+
+## studio critique s5a
+
+the S5a first-pass critic on one MGL plan with local:qwen on a loopback server only (consent recorded first, 0 USD, one request, never resent or switched); writes prompt.json before sending, then reply.txt and hashes.json to --out; a run on a build containing MG-1196 is a new segment: never pooled with runs of record made on the frozen binaries
+
+- Side effect: write
+- Needs: consent yes, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 7 (refused) 8 (consent_required) 10 (provider_failure)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio critique s5a --song {song} --out {outdir} --provider claude --json` -> exit 7: any provider other than local:qwen is refused before anything is read or sent (studio.provider.unavailable_in_cli)
+- `studio critique s5a --song missing.mgl --out {outdir} --json` -> exit 3: a missing song file is an I/O error; nothing is sent
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "endpoint": {
+      "description": "the loopback server (default http://127.0.0.1:1234)",
+      "maxLength": 2048,
+      "minLength": 1,
+      "type": "string"
+    },
+    "max_output_tokens": {
+      "description": "default 4096, the S5a stage's",
+      "maximum": 4096,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "model": {
+      "description": "the local model (default qwen/qwen3.8-27b)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "an existing folder for prompt.json, reply.txt and hashes.json",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "type": "boolean"
+    },
+    "provider": {
+      "description": "local:qwen only (the default); any other is refused",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "song": {
+      "description": "the MGL plan file (.mgl)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "target_seconds": {
+      "maximum": 3600,
+      "minimum": 1,
+      "type": "number"
+    },
+    "timeout_s": {
+      "description": "default 300",
+      "maximum": 900,
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "song",
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "reply_sha256 (string, null when nothing was received) is present after a send besides the typed fields",
+  "properties": {
+    "cost_usd": {
+      "type": "number"
+    },
+    "endpoint": {
+      "type": "string"
+    },
+    "facts": {
+      "type": "integer"
+    },
+    "findings": {
+      "type": "integer"
+    },
+    "model": {
+      "type": "string"
+    },
+    "parsed": {
+      "type": "boolean"
+    },
+    "prompt_sha256": {
+      "type": "string"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "segment": {
+      "type": "string"
+    },
+    "sent": {
+      "type": "boolean"
+    },
+    "truncated": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "sent",
+    "prompt_sha256",
+    "facts",
+    "segment"
+  ],
+  "type": "object"
+}
+```
+
 ## studio adherence
 
 per-field adherence: plan vs brief and song vs plan, notes-only key, chord fit (--plan FILE [--brief FILE] --score FILE)
@@ -4786,6 +4991,7 @@ Examples:
 - `studio export --project {project} --format archive --out {outdir} --json` -> exit 0: the portable archive of the song workspace (transcripts excluded) plus its manifest
 - `studio export --input {song} --format wav --out {outdir} --json` -> exit 2: an unknown format is refused before anything runs
 - `studio export --input {song} --format mid --originality-screen --out {outdir} --json` -> exit 2: --originality-screen is for the package bundle only (studio.usage.originality_screen)
+- `studio export --input {song} --format mgproj --ai-provenance --out {outdir} --json` -> exit 2: --ai-provenance is for mid, musicxml and package only (studio.usage.ai_provenance)
 
 Parameter schema:
 
@@ -4793,6 +4999,10 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "ai_provenance": {
+      "description": "mid, musicxml and package: add the opt-in AI provenance mark when a version of the song was model-written (off by default)",
+      "type": "boolean"
+    },
     "branch": {
       "description": "branch whose head is addressed, default main",
       "maxLength": 256,
@@ -4844,6 +5054,32 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "ai_provenance": {
+      "properties": {
+        "marked": {
+          "type": "boolean"
+        },
+        "reason": {
+          "description": "why no mark was written (present only when none was)",
+          "enum": [
+            "no_model_written_version"
+          ],
+          "type": "string"
+        },
+        "requested": {
+          "type": "boolean"
+        },
+        "text": {
+          "description": "the mark text (present only when a mark was written)",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requested",
+        "marked"
+      ],
+      "type": "object"
+    },
     "engine_version": {
       "type": "string"
     },
@@ -6582,7 +6818,7 @@ Output schema (`result`):
 
 ## studio screen
 
-near-literal originality screen against labelled reference sources (--references FILE [--threshold X] --score FILE)
+near-literal originality screen against labelled reference sources (--references FILE [--threshold X] [--mode top|all_voice] --score FILE)
 
 - Side effect: read
 - Needs: consent no, budget no, base revision optional, persistent project no
@@ -6606,8 +6842,14 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "mode": {
+      "description": "top (default: the top-line screen) or all_voice (also interval and contour over every voice line)",
+      "maxLength": 16,
+      "minLength": 1,
+      "type": "string"
+    },
     "references": {
-      "description": "references manifest (midigenesis.screen_references/1): sources [{label, provenance, file}]",
+      "description": "references manifest (midigenesis.screen_references/1): sources [{label, provenance, file}], optional background [{label, provenance, file}]",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
@@ -6651,7 +6893,7 @@ Output schema (`result`):
     },
     "matches": {
       "items": {
-        "description": "source, provenance, reference_track, track, overlap, hit",
+        "description": "source, provenance, reference_track, track, overlap, hit, weighted_overlap (with a background)",
         "type": "object"
       },
       "type": "array"
@@ -6659,12 +6901,36 @@ Output schema (`result`):
     "max_overlap": {
       "type": "number"
     },
+    "mode": {
+      "enum": [
+        "top",
+        "all_voice"
+      ],
+      "type": "string"
+    },
     "outcome": {
       "enum": [
         "hit",
         "clear"
       ],
       "type": "string"
+    },
+    "representation_hits": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "representations": {
+      "items": {
+        "description": "all_voice: source, representation, rhythm, transposition, n, version, voices, known, reference_size, shared, containment, hit",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "run_rule": {
+      "description": "absolute shared-run rule: min_notes, min_beats, exact, rule, version; every match carries shared_run {notes, beats} and run_hit, and passage {located, song and reference spans: track, start_tick, end_tick, bars [first, last]} or {located false, reason}",
+      "type": "object"
     },
     "schema": {
       "enum": [
@@ -6691,6 +6957,10 @@ Output schema (`result`):
     "threshold": {
       "description": "value, status (uncalibrated | caller_set), rule, note",
       "type": "object"
+    },
+    "weighting": {
+      "description": "status (weighted | absent), rule, pieces, background, or reason when absent",
+      "type": "object"
     }
   },
   "required": [
@@ -6705,7 +6975,10 @@ Output schema (`result`):
     "song_lines",
     "sources",
     "matches",
-    "inputs"
+    "inputs",
+    "mode",
+    "weighting",
+    "run_rule"
   ],
   "type": "object"
 }
@@ -10406,6 +10679,20 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "reference_policy": {
+      "description": "flagged candidates: flag (default) or exclude; needs references",
+      "enum": [
+        "flag",
+        "exclude"
+      ],
+      "type": "string"
+    },
+    "references": {
+      "description": "approved references (MG-669 references manifest; MG-1245 screens the final set)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
     "song": {
       "description": "song file: .mgl/.json (compiled with --compile-seed), .mid or .mgproj",
       "maxLength": 4096,
@@ -10437,7 +10724,11 @@ Output schema (`result`):
     "method": {
       "type": "string"
     },
+    "references": {
+      "type": "string"
+    },
     "report": {
+      "description": "reference_screen (policy, threshold, references, items, flagged, excluded) only with --references",
       "type": "object"
     },
     "seed": {

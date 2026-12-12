@@ -931,6 +931,10 @@ class api:
         return client.call("critique counterfactual", *words, **given(locals()))
 
     @staticmethod
+    def critique_facts(client, *words, song: str = None, target_seconds: float = None, **host) -> Result:
+        return client.call("critique facts", *words, **given(locals()))
+
+    @staticmethod
     def critique_list(client, *words, critic: str = None, **host) -> Result:
         return client.call("critique list", *words, **given(locals()))
 
@@ -938,6 +942,12 @@ class api:
     def critique_run(client, *words, branch: str = None, critic: str = None, provider: str = None, revision: str = None,
                      role: str = None, **host) -> Result:
         return client.call("critique run", *words, **given(locals()))
+
+    @staticmethod
+    def critique_s5a(client, *words, endpoint: str = None, max_output_tokens: int = None, model: str = None,
+                     out: str = None, overwrite: bool = None, provider: str = None, song: str = None,
+                     target_seconds: float = None, timeout_s: int = None, **host) -> Result:
+        return client.call("critique s5a", *words, **given(locals()))
 
     @staticmethod
     def critique_show(client, *words, **host) -> Result:
@@ -952,8 +962,9 @@ class api:
         return client.call("edit apply", *words, **given(locals()))
 
     @staticmethod
-    def export(client, *words, branch: str = None, format: str = None, originality_screen: bool = None, out: str = None,
-               overwrite: bool = None, revision: str = None, **host) -> Result:
+    def export(client, *words, ai_provenance: bool = None, branch: str = None, format: str = None,
+               originality_screen: bool = None, out: str = None, overwrite: bool = None, revision: str = None,
+               **host) -> Result:
         return client.call("export", *words, **given(locals()))
 
     @staticmethod
@@ -1048,7 +1059,8 @@ class api:
 
     @staticmethod
     def lab_qd(client, *words, branch: str = None, compile_seed: str = None, evaluations: str = None,
-               method: str = None, song: str = None, **host) -> Result:
+               method: str = None, reference_policy: str = None, references: str = None, song: str = None,
+               **host) -> Result:
         return client.call("lab qd", *words, **given(locals()))
 
     @staticmethod
@@ -1226,7 +1238,8 @@ class api:
         return client.call("run", *words, **given(locals()))
 
     @staticmethod
-    def screen(client, *words, branch: str = None, references: str = None, threshold: str = None, **host) -> Result:
+    def screen(client, *words, branch: str = None, mode: str = None, references: str = None, threshold: str = None,
+               **host) -> Result:
         return client.call("screen", *words, **given(locals()))
 
     @staticmethod
