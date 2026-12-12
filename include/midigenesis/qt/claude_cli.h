@@ -1,0 +1,116 @@
+#pragma once
+// Claude Code CLI experiment backend, service-layer part (MG-1206 invoker). Starts `claude -p` as one bounded child
+// process per cell: the command line and child environment come from the Qt-free builders in
+// midigenesis/ai/claude_cli.h; the child runs in a new empty cell folder outside any git repository, gets the prompt on
+// standard input, and is stopped (own PID only) on a wall-clock limit, an idle limit, an output size limit or a cancel.
+// Owner rulings 2026-12-11 ~17:40 EST via the PM: only experiment lanes started with --backend cli use this (Q2); no
+// dollar cap, turn and time caps per cell (Q3); Claude Code's stored credentials are never read, copied or logged (Q6);
+// transcripts only to a caller-given run folder under out/, hashes recorded (Q7). Tests run the fake claude only.
+#include <QString>
+#include <QStringList>
+#include <atomic>
+#include <functional>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/claude_cli.h"
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/qt/netpolicy.h"
+
+namespace mg::qt {
+
+struct ClaudeCliConfig {
+    std::string cliVersion;           // MG-1209: `claude --version` text from the lane (recorded, never run here)
+    QString program;                  // the claude executable (or the fake's test runner)
+    QStringList programPrefixArgs;    // test seam: e.g. {"fake_claude_cli"} for `mg_core_tests fake_claude_cli ...`
+    QString workRoot;                 // parent of the cell folder; empty = the system temporary folder
+    int timeoutMs = 600000;           // wall clock per run
+    int idleTimeoutMs = 120000;       // no output for this long stops the run
+    int maxOutputTokens = 0;          // > 0: CLAUDE_CODE_MAX_OUTPUT_TOKENS
+    mg::ai::EnvMap extraEnv;          // added to the child unless credential-named or an isolation name
+    QString transcriptDir;            // Q7: when set, the raw output is saved here (a run folder under out/)
+    QString transcriptName;           // file name inside transcriptDir (default "cli-stream.jsonl")
+    std::function<mg::ai::EnvMap()> environmentSource;  // test seam: the parent environment (default: this process)
+};
+
+enum class CliRunEnd { Exited, Timeout, IdleTimeout, Cancelled, OutputTooLarge, StartFailed, Refused };
+std::string cliRunEndName(CliRunEnd e);  // exited | timeout | idle_timeout | cancelled | output_too_large | start_failed | refused
+
+struct CliRunResult {
+    bool started = false;
+    int exitCode = -1;
+    CliRunEnd end = CliRunEnd::Refused;
+    mg::ai::ProviderFailure failure;      // kind None when the child exited by itself
+    std::string out;                      // everything the child wrote to standard output
+    qint64 elapsedMs = 0;
+    std::vector<std::string> args;        // the command line after the program name (prefix arguments excluded)
+    std::vector<std::string> envNames;    // names of the child's variables (never values)
+    QString cellFolder;                   // removed after the run
+    std::string maxTurnsControl;          // passed | not_controlled_by_cli | not_requested
+    std::string effortControl;
+    std::string stdoutSha256;             // of `out`
+    QString transcriptPath;               // empty unless saved
+    std::string transcriptSha256;
+    // MG-1209: the auth preflight (run after the argument checks, before the cell folder and the start)
+    std::string authMode;                 // "subscription (no API-key variables set)" when it passed
+    std::string binarySha256;             // SHA-256 of the program file
+    std::string preflightLog;             // the preflight log line (names only, never values)
+};
+
+// MG-1209: SHA-256 (lowercase hex) of a program file, cached by absolute path, size and modification time; empty when
+// the file cannot be read.
+std::string cliBinarySha256(const QString& program);
+
+inline constexpr qint64 kCliMaxOutputBytes = qint64{64} << 20;
+
+// The process environment as a name -> value map (used as the default environmentSource).
+mg::ai::EnvMap processEnvironmentMap();
+
+// One bounded run. `cancel` may be null; it is polled every 50 ms. Never throws; the child is stopped before return.
+CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const mg::ai::CliInvocation& inv, const std::string& stdinText,
+                          const std::atomic<bool>* cancel = nullptr);
+
+// ---------------- MG-1208: the CLI model provider ----------------
+
+// Configuration of one CLI provider (spec 1208 data-model.md). Built only by experiment lanes started with
+// --backend cli, through the provider factory's experiment_cli entry point (owner Q2).
+struct ClaudeCodeCliConfig {
+    ClaudeCliConfig run;                  // MG-1206 run settings (program, limits, transcript folder)
+    QString model;                        // pinned full id, claude-...
+    int maxTokens = 4096;                 // > 0: passed as CLAUDE_CODE_MAX_OUTPUT_TOKENS
+    int maxTurns = 0;                     // per-cell turn cap (owner Q3); 0 = none
+    QString effort;                       // "" or low | medium | high | xhigh | max
+    mg::ai::CliOptionalSupport support;   // from the MG-1205 flag report
+    ConsentCheck consent;                 // empty or false -> consent.required, nothing started
+    bool fake = false;                    // the fake claude: every response and record is a mock
+    std::string authMode;                 // MG-1209 preflight label, e.g. "subscription (no API-key variables set)"
+    std::string cliVersion;               // `claude --version` text, recorded per cell (owner Q5)
+    std::string binarySha256;             // SHA-256 of the claude executable (MG-1209)
+};
+
+class ClaudeCodeCliProvider : public mg::ai::ModelProvider {
+public:
+    explicit ClaudeCodeCliProvider(ClaudeCodeCliConfig cfg);
+    std::string name() const override { return "claude-code-cli"; }
+    bool isMock() const override { return cfg_.fake; }
+    mg::ai::ProviderCapabilities capabilities() const override;
+    // Single-turn only; checks shape, model, consent and a pending cancel before starting (spec 1208 FR-013); one bounded
+    // run; never retries or resends. Never throws.
+    mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;
+    void cancel() override { cancel_ = true; }
+    void resetCancel() override { cancel_ = false; }
+    // Schema mg.claude_cli.cell_record/1 of the last started run; null Json before any run.
+    const Json& lastCellRecord() const { return lastRecord_; }
+    const ClaudeCodeCliConfig& config() const { return cfg_; }
+
+private:
+    ClaudeCodeCliConfig cfg_;
+    std::atomic<bool> cancel_{false};
+    Json lastRecord_;
+};
+
+// The cell record of one run (spec 1208 FR-007). No prompt, reply or credential text.
+Json cliCellRecordJson(const ClaudeCodeCliConfig& cfg, const CliRunResult& run, const mg::ai::CliStreamRecord& stream);
+
+}  // namespace mg::qt

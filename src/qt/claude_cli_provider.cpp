@@ -1,0 +1,131 @@
+// MG-1208: the Claude Code CLI model provider. Single-turn requests only; one bounded run per send (MG-1206), parsed by
+// MG-1207; a cell record per run. Never retries, resends or switches anything by itself (owner Q4); built only through
+// the provider factory for the experiment_cli entry point (owner Q2).
+#include <QCryptographicHash>
+#include <QFileInfo>
+#include <algorithm>
+
+#include "midigenesis/qt/claude_cli.h"
+
+namespace mg::qt {
+
+using namespace mg::ai;
+
+namespace {
+
+std::string argvSha256(const std::vector<std::string>& args) {
+    QByteArray joined;
+    for (std::size_t i = 0; i < args.size(); ++i) {
+        if (i) joined.append('\0');
+        joined.append(args[i].data(), static_cast<qsizetype>(args[i].size()));
+    }
+    return QCryptographicHash::hash(joined, QCryptographicHash::Sha256).toHex().toStdString();
+}
+
+// The fixed isolation flags of research amendment v2 section 3 (owner Q8), as they appear on every command line.
+const std::vector<std::string>& isolationFlags() {
+    static const std::vector<std::string> flags = {
+        "--tools \"\"", "--setting-sources project,local", "--settings {\"disableAllHooks\":true}", "--disable-slash-commands",
+        "--disallowedTools Skill,Agent", "--permission-mode dontAsk", "--no-session-persistence", "--strict-mcp-config",
+        "--verbose", "--include-hook-events"};
+    return flags;
+}
+
+}  // namespace
+
+ClaudeCodeCliProvider::ClaudeCodeCliProvider(ClaudeCodeCliConfig cfg) : cfg_(std::move(cfg)) {}
+
+ProviderCapabilities ClaudeCodeCliProvider::capabilities() const {
+    ProviderCapabilities c;
+    c.kind = ProviderKind::Claude;
+    c.remote = true;
+    c.toolUse = false;
+    c.structuredOutput = false;
+    c.streaming = false;
+    c.systemPrompt = true;
+    c.requiresCredential = false;  // Claude Code signs in by itself; MidiGenesis never reads its credentials (owner Q6)
+    c.requiresConsent = true;
+    c.maxOutputTokens = cfg_.maxTokens;
+    return c;
+}
+
+StructuredResponse ClaudeCodeCliProvider::send(const StructuredRequest& req) {
+    // FR-013 order: shape, model, consent, pending cancel. Nothing is started before all pass.
+    bool single = req.turns.size() == 1 && req.turns[0].role == "user" && req.turns[0].toolCalls.empty() &&
+                  req.turns[0].toolResults.empty() && req.tools.empty() && !req.outputSchema.has_value();
+    if (!single)
+        return failedResponse(*this, makeFailure(FailureKind::Unsupported, "cli.unsupported_request",
+                                                 "the CLI backend runs single-turn requests only (one user turn, no tools, no output schema); nothing was started"));
+    const std::string pinned = cfg_.model.toStdString();
+    if (!req.model.empty() && req.model != pinned)
+        return failedResponse(*this, makeFailure(FailureKind::InvalidRequest, "cli.model_invalid",
+                                                 "the request model differs from the CLI provider's pinned model; nothing was started"));
+    if (!cfg_.consent || !cfg_.consent())
+        return failedResponse(*this, makeFailure(FailureKind::ConsentRequired, "consent.required",
+                                                 "allow use of Claude Code for this lane and model first; nothing was started"));
+    if (cancel_.load())
+        return failedResponse(*this, makeFailure(FailureKind::Cancelled, "cli.cancelled", "the request was cancelled before it started"));
+
+    CliInvocation inv;
+    inv.model = pinned;
+    inv.systemPrompt = req.system;
+    inv.maxTurns = cfg_.maxTurns;
+    inv.effort = cfg_.effort.toStdString();
+    inv.support = cfg_.support;
+    ClaudeCliConfig run = cfg_.run;
+    run.maxOutputTokens = cfg_.maxTokens > 0 ? std::min(cfg_.maxTokens, req.maxTokens > 0 ? req.maxTokens : cfg_.maxTokens) : 0;
+    const CliRunResult r = runClaudeCli(run, inv, req.turns[0].text, &cancel_);
+
+    CliExpectations expect;
+    expect.model = pinned;
+    CliStreamRecord stream = parseCliStream(r.out, expect, cfg_.fake);
+    StructuredResponse resp;
+    if (r.started) lastRecord_ = cliCellRecordJson(cfg_, r, stream);
+    if (r.failure.kind != FailureKind::None) {
+        resp = failedResponse(*this, r.failure);
+    } else {
+        resp = std::move(stream.response);
+    }
+    resp.providerName = name();
+    resp.providerKind = ProviderKind::Claude;
+    resp.isMock = cfg_.fake;
+    if (resp.model.empty()) resp.model = pinned;
+    return resp;
+}
+
+Json cliCellRecordJson(const ClaudeCodeCliConfig& cfg, const CliRunResult& run, const CliStreamRecord& stream) {
+    JsonArray flags;
+    for (const auto& f : isolationFlags()) flags.push_back(Json(f));
+    JsonArray vars;
+    for (const auto& [k, v] : cliIsolationVariables()) vars.push_back(Json(k));
+    const ProviderFailure& f = run.failure.kind != FailureKind::None ? run.failure : stream.response.failure;
+    const bool isVoid = f.code == "cli.isolation_void" || f.code == "cli.api_key_source";
+    return Json(JsonObject{
+        {"schema", "mg.claude_cli.cell_record/1"},
+        {"backend", "cli"},
+        {"arm_backend", "cli"},
+        {"mock", cfg.fake},
+        {"model", cfg.model.toStdString()},
+        {"cli_version", cfg.cliVersion.empty() ? stream.cliVersion : cfg.cliVersion},
+        {"auth_mode", cfg.authMode.empty() ? run.authMode : cfg.authMode},
+        {"binary_sha256", cfg.binarySha256.empty() ? run.binarySha256 : cfg.binarySha256},
+        {"isolation", Json(JsonObject{{"flags", Json(std::move(flags))}, {"variables", Json(std::move(vars))}})},
+        {"argv_sha256", argvSha256(run.args)},
+        {"stdout_sha256", run.stdoutSha256},
+        {"transcript_sha256", run.transcriptSha256},
+        {"transcript_file", run.transcriptPath.isEmpty() ? std::string{} : QFileInfo(run.transcriptPath).fileName().toStdString()},
+        {"run_end", cliRunEndName(run.end)},
+        {"exit_code", run.exitCode},
+        {"elapsed_ms", static_cast<std::int64_t>(run.elapsedMs)},
+        {"max_turns", cfg.maxTurns},
+        {"max_turns_control", run.maxTurnsControl},
+        {"effort_control", run.effortControl},
+        {"void", isVoid},
+        {"attempt", 1},
+        {"switched_from", ""},
+        {"failure_code", f.code},
+        {"stream", streamRecordJson(stream)},
+    });
+}
+
+}  // namespace mg::qt

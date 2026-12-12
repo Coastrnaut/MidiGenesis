@@ -201,3 +201,5 @@ tests/governance/r8/test_audit/** -text
 # study400 (400 USD study, H1 red team B2): scripts and committed records hashed as git blobs; LF in every checkout
 scripts/experiments/study400/** text eol=lf
 docs/lab/research-review-audit/agents-1210b/h1-record/** text eol=lf
+# MG-1205 Claude Code CLI fake fixtures: replayed byte for byte by tests/tools/fake_claude_cli.cpp
+tests/fixtures/claude_cli/*.jsonl text eol=lf
