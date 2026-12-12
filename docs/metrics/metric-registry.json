@@ -1,7 +1,7 @@
 {
   "baseline_count": 39,
-  "count": 124,
-  "distinct_after_dedup": 120,
+  "count": 132,
+  "distinct_after_dedup": 128,
   "metrics": [
     {
       "baseline": true,
@@ -3473,6 +3473,230 @@
       ],
       "units": "share of boundaries",
       "unknown_when": "no section boundary (no_boundary) or no boundary where the value is defined (no_defined_boundary)",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: more melody onsets land on chord tones",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "none recorded (no validity check)",
+        "reference": "no validity check recorded; registry source: Choi, Park, Heo, Jeon and Park 2021, Chord Conditioned Melody Generation With Transformer Based Decoders, IEEE Access, doi:10.1109/ACCESS.2021.3065831 (Sec. V-A-2, chord tone ratio by onset count); original implementation (MG-1248)"
+      },
+      "category": "harmony",
+      "confidence": "min(1, counted notes / 32)",
+      "direction": "more melody onsets land on chord tones",
+      "family": "literature",
+      "fixture": "tests/core_standalone/literature_metrics_check.cpp planted fixtures (one mode per metric)",
+      "formula": "melody line (MG-617: top note per onset of the melody tracks), notes of positive duration; for each note the chord sounding at its onset (half-open span, last covering chord wins), notes with none skipped; raw = notes whose pitch class is in the chord's pitch classes / counted notes (each onset counts once, duration ignored)",
+      "id": "harmony.melody_onset_chord_tone_ratio",
+      "kind": "descriptor",
+      "overlap": "shared-input: harmony.chord_tone_ratio, harmony.chord_tone_duration",
+      "scope": "melody line x chord map",
+      "source": "Choi, Park, Heo, Jeon and Park 2021, Chord Conditioned Melody Generation With Transformer Based Decoders, IEEE Access, doi:10.1109/ACCESS.2021.3065831 (Sec. V-A-2, chord tone ratio by onset count); original implementation (MG-1248)",
+      "target_range": [
+        0.5,
+        0.9
+      ],
+      "units": "share of melody onsets",
+      "unknown_when": "no chord map, no melody line, or no melody note starts inside a chord span",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: structural melody notes are anchored on chord tones more often",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "none recorded (no validity check)",
+        "reference": "no validity check recorded; registry source: MPB corpus paper, TISMIR 2026, doi:10.5334/tismir.357 (Sec. 3.3, melodic anchoring); rule-based approximation of structural notes, original implementation (MG-1249)"
+      },
+      "category": "harmony",
+      "confidence": "min(1, structural notes / 32)",
+      "direction": "structural melody notes are anchored on chord tones more often",
+      "family": "literature",
+      "fixture": "tests/core_standalone/literature_metrics_check.cpp planted fixtures (one mode per metric)",
+      "formula": "melody line (MG-617), notes of positive duration; beat = ticks per beat of bar 0; structural note = starts on a beat (start mod beat = 0) or lasts at least one beat, other notes are inflections and are skipped; raw = structural notes inside a chord span whose pitch class is a chord tone / structural notes inside a chord span",
+      "id": "harmony.melodic_anchoring_index",
+      "kind": "descriptor",
+      "overlap": "shared-input: harmony.melody_onset_chord_tone_ratio, harmony.chord_tone_ratio",
+      "scope": "melody line x chord map",
+      "source": "MPB corpus paper, TISMIR 2026, doi:10.5334/tismir.357 (Sec. 3.3, melodic anchoring); rule-based approximation of structural notes, original implementation (MG-1249)",
+      "target_range": [
+        0.55,
+        0.8
+      ],
+      "units": "share of structural melody notes",
+      "unknown_when": "no chord map, no melody line, or no structural melody note starts inside a chord span",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: short segments (2-4 bars) repeat more and cover more of the song",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "none recorded (no validity check)",
+        "reference": "no validity check recorded; registry source: Wu and Yang 2020, The Jazz Transformer on the Front Line, arXiv:2008.01307 (Sec. 5.4, structureness indicator), with the segment fitness of Muller 2021 S029; bar pitch-class profiles replace the audio chroma, original implementation (MG-1250)"
+      },
+      "category": "longform",
+      "confidence": "min(1, N / 32)",
+      "direction": "short segments (2-4 bars) repeat more and cover more of the song",
+      "family": "literature",
+      "fixture": "tests/core_standalone/literature_metrics_check.cpp planted fixtures (one mode per metric)",
+      "formula": "N = bars from bar 0 to the bar holding the last pitched note end (at most 256); per bar a 12-bin pitch-class duration profile of non-drum notes; S = cosine similarity of bar profiles (0 for a silent bar); for every segment start s and length l in 2..4 bars with 2l <= N: candidates t with |t - s| >= l and t + l <= N, similarity = mean of S[s+k][t+k]; accept greedily by similarity (ties earlier t) those >= 0.75 not overlapping an accepted one; score = mean accepted similarity, coverage = accepted x l / N, fitness = 2 x score x coverage / (score + coverage) (0 when none); raw = maximum fitness",
+      "id": "form.structureness_short",
+      "kind": "descriptor",
+      "overlap": "shared-input: form.repeated_block_coverage, form.self_similarity_mean",
+      "scope": "bars",
+      "source": "Wu and Yang 2020, The Jazz Transformer on the Front Line, arXiv:2008.01307 (Sec. 5.4, structureness indicator), with the segment fitness of Muller 2021 S029; bar pitch-class profiles replace the audio chroma, original implementation (MG-1250)",
+      "target_range": [
+        0.2,
+        0.7
+      ],
+      "units": "fitness 0..1",
+      "unknown_when": "no pitched note, or fewer than 4 bars",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: mid-length segments (5-8 bars) repeat more and cover more of the song",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "none recorded (no validity check)",
+        "reference": "no validity check recorded; registry source: Wu and Yang 2020, The Jazz Transformer on the Front Line, arXiv:2008.01307 (Sec. 5.4, structureness indicator), with the segment fitness of Muller 2021 S029; bar pitch-class profiles replace the audio chroma, original implementation (MG-1250)"
+      },
+      "category": "longform",
+      "confidence": "min(1, N / 32)",
+      "direction": "mid-length segments (5-8 bars) repeat more and cover more of the song",
+      "family": "literature",
+      "fixture": "tests/core_standalone/literature_metrics_check.cpp planted fixtures (one mode per metric)",
+      "formula": "as form.structureness_short with segment lengths 5..8 bars and 2l <= N",
+      "id": "form.structureness_mid",
+      "kind": "descriptor",
+      "overlap": "shared-input: form.repeated_block_coverage, form.self_similarity_mean",
+      "scope": "bars",
+      "source": "Wu and Yang 2020, The Jazz Transformer on the Front Line, arXiv:2008.01307 (Sec. 5.4, structureness indicator), with the segment fitness of Muller 2021 S029; bar pitch-class profiles replace the audio chroma, original implementation (MG-1250)",
+      "target_range": [
+        0.2,
+        0.7
+      ],
+      "units": "fitness 0..1",
+      "unknown_when": "no pitched note, or fewer than 10 bars",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: long segments (9-16 bars) repeat more and cover more of the song",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "none recorded (no validity check)",
+        "reference": "no validity check recorded; registry source: Wu and Yang 2020, The Jazz Transformer on the Front Line, arXiv:2008.01307 (Sec. 5.4, structureness indicator), with the segment fitness of Muller 2021 S029; bar pitch-class profiles replace the audio chroma, original implementation (MG-1250)"
+      },
+      "category": "longform",
+      "confidence": "min(1, N / 32)",
+      "direction": "long segments (9-16 bars) repeat more and cover more of the song",
+      "family": "literature",
+      "fixture": "tests/core_standalone/literature_metrics_check.cpp planted fixtures (one mode per metric)",
+      "formula": "as form.structureness_short with segment lengths 9..16 bars and 2l <= N",
+      "id": "form.structureness_long",
+      "kind": "descriptor",
+      "overlap": "shared-input: form.repeated_block_coverage, form.self_similarity_mean",
+      "scope": "bars",
+      "source": "Wu and Yang 2020, The Jazz Transformer on the Front Line, arXiv:2008.01307 (Sec. 5.4, structureness indicator), with the segment fitness of Muller 2021 S029; bar pitch-class profiles replace the audio chroma, original implementation (MG-1250)",
+      "target_range": [
+        0.2,
+        0.7
+      ],
+      "units": "fitness 0..1",
+      "unknown_when": "no pitched note, or fewer than 18 bars",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: tracks strike more of the same beats",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "none recorded (no validity check)",
+        "reference": "no validity check recorded; registry source: SyncTrack 2026, arXiv:2603.01101 (Sec. 4, cross-track beat synchronisation and dispersion); original implementation on symbolic onsets (MG-1251)"
+      },
+      "category": "rhythm",
+      "confidence": "min(1, beats in the union / 64)",
+      "direction": "tracks strike more of the same beats",
+      "family": "literature",
+      "fixture": "tests/core_standalone/literature_metrics_check.cpp planted fixtures (one mode per metric)",
+      "formula": "beat = ticks per beat of bar 0, tol = beat / 8; per track (drums included), notes of positive duration: beat index b = floor((start + beat/2) / beat), offset d = start - b x beat, kept when |d| <= tol, one onset per beat (smallest |d|, earlier on ties); tracks with >= 4 beat onsets take part; raw = mean over track pairs of the Jaccard index of their beat sets",
+      "id": "rhythm.cross_track_beat_sync",
+      "kind": "descriptor",
+      "overlap": "shared-input: groove.kick_bass_alignment, groove.onset_collision_density",
+      "scope": "track pairs",
+      "source": "SyncTrack 2026, arXiv:2603.01101 (Sec. 4, cross-track beat synchronisation and dispersion); original implementation on symbolic onsets (MG-1251)",
+      "target_range": [
+        0.3,
+        0.8
+      ],
+      "units": "Jaccard 0..1",
+      "unknown_when": "fewer than two tracks with at least 4 beat onsets",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: onsets of different tracks on a shared beat are spread further apart in time",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "none recorded (no validity check)",
+        "reference": "no validity check recorded; registry source: SyncTrack 2026, arXiv:2603.01101 (Sec. 4, cross-track beat synchronisation and dispersion); original implementation on symbolic onsets (MG-1251)"
+      },
+      "category": "rhythm",
+      "confidence": "min(1, beats in the union / 64)",
+      "direction": "onsets of different tracks on a shared beat are spread further apart in time",
+      "family": "literature",
+      "fixture": "tests/core_standalone/literature_metrics_check.cpp planted fixtures (one mode per metric)",
+      "formula": "beat onsets and taking-part tracks as rhythm.cross_track_beat_sync; for every beat struck by >= 2 taking-part tracks the population standard deviation of their offsets d, in beats; raw = mean over those beats; normalized = min(1, raw / 0.125)",
+      "id": "rhythm.cross_track_beat_dispersion",
+      "kind": "descriptor",
+      "overlap": "shared-input: groove.timing_deviation, groove.onset_collision_density",
+      "scope": "shared beats",
+      "source": "SyncTrack 2026, arXiv:2603.01101 (Sec. 4, cross-track beat synchronisation and dispersion); original implementation on symbolic onsets (MG-1251)",
+      "target_range": [
+        0.0,
+        0.4
+      ],
+      "units": "beats",
+      "unknown_when": "fewer than two tracks with at least 4 beat onsets, or no beat struck by two tracks",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: eighth pairs are played longer-shorter (more swing)",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "none recorded (no validity check)",
+        "reference": "no validity check recorded; registry source: Corcoran and Frieler / Nelias et al. 2022, Downbeat delays are a key component of swing in jazz, Communications Physics, doi:10.1038/s42005-022-00995-z (swing ratio as long:short eighth duration ratio); original implementation on symbolic onsets (MG-1252)"
+      },
+      "category": "rhythm",
+      "confidence": "min(1, pairs / 32)",
+      "direction": "eighth pairs are played longer-shorter (more swing)",
+      "family": "literature",
+      "fixture": "tests/core_standalone/literature_metrics_check.cpp planted fixtures (one mode per metric)",
+      "formula": "beat = ticks per beat of bar 0; per track, sorted distinct onsets of notes of positive duration; an eighth pair is three consecutive onsets o0, o1, o2 with o0 within beat/12 of a beat tick B, 0.4 beat <= o1 - B <= 0.8 beat and o2 within beat/12 of B + beat; ratio = (o1 - o0) / (o2 - o1); raw = median ratio over all pairs (mean of the middle two when even); normalized = clamp((raw - 1) / 2, 0, 1); declared metadata (analysis.swing) is never read",
+      "id": "rhythm.measured_swing_ratio",
+      "kind": "descriptor",
+      "overlap": "shared-input: groove.timing_deviation, expression.microtiming",
+      "scope": "eighth pairs",
+      "source": "Corcoran and Frieler / Nelias et al. 2022, Downbeat delays are a key component of swing in jazz, Communications Physics, doi:10.1038/s42005-022-00995-z (swing ratio as long:short eighth duration ratio); original implementation on symbolic onsets (MG-1252)",
+      "target_range": [
+        0.0,
+        0.5
+      ],
+      "units": "long:short eighth ratio",
+      "unknown_when": "fewer than 4 eighth pairs",
       "version": 1
     }
   ],
