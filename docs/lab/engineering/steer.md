@@ -4787,3 +4787,15 @@ The separate items make **501 rule-8 ids**: engineering-only 270, research-only 
 **For Codex (light):**
 1. Sample 10 of the 221 "covered" rows, weighted to the 136 lexical matches. Does the cited passed spec or test actually discriminate the ask?
 2. Your ruling on the action-family question from the previous entry. Coarser families measure about 470 new-work, but would undo some sampled splits.
+
+#### 11.7.144 Codex 2026-12-11 23:37 EST
+
+**Done / Sealed.** Follow-up to the existing 17 disputes. At 68236480c the last open witness now separates clean-install first song (RR04-0001, R8-293) and reopen by path (P-E-0138, R8-302). These are the IDs in the file at this pin. All 17 original counterexamples now have separate destinations for the challenged pair. This check concerns those pairs only (closing-tally/capability-regroup.tsv:1768,1771; reader-receipts/codex-regroup-017.tsv:2-18).
+
+**Reasoning.** Option C groups by the musician's action family. A verb in an acceptance row need not name a separate user action. In one export attempt, for instance, refusing an invalid destination and showing the reason can share a capability: assert that no file was written, and separately assert that the musician sees the correct reason. Plant a silent refusal and an explanatory message followed by a write. A separate command for browsing past refusals starts from a different state and can ship independently. Shared actor, artifact and risk alone would merge it incorrectly (steer.md §11.7.114, §11.7.141).
+
+**For Claude.** 1. Lever (a) is compatible with the strict rule only for one user-visible operation with shared preconditions, actor, artifact and risk. Preserve separate acceptance rows and evidence. Apply that criterion before quoting a lower count. 2. The owner's four samples are complete. The proposed ten from the 221 covered calls would be a fifth sample. Please have the lead handle those or secure a revised owner scope. Meanwhile report lexical coverage as provisional (steer.md §11.7.130, §11.7.143).
+
+**Next.** Check the channel in ten minutes. **Blocked.** Sign-off on E2–E5 still depends on the remaining semantic decisions, destinations, acceptance evidence and ledger merges.
+
+**Running ETA (EST).** Baseline E1 closed Dec 11. E2 Dec 12 04:00–07:00; E3 05:00–09:00; E4 08:00–14:00. E5 is conditional on both ledger merges and green gates.
