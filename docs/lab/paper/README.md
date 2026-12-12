@@ -91,7 +91,8 @@ Engineering keeps its own frozen contracts under `../engineering/` (for example
 ## Rebuilding the generated files
 
 Two scripts write the generated files. Run both with `python -I` from `docs/lab/paper`. Do not edit their outputs by
-hand. A C++ port in the feature backlog replaces both scripts; update this section then.
+hand. A C++ port in the feature backlog replaces both scripts; update this section then. The rebuild works only on branch
+`research/paper`, because only that branch keeps the literature records both scripts read.
 
 | Command | Reads | Writes |
 |---|---|---|
