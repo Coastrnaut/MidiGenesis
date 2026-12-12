@@ -34,7 +34,7 @@ Composition song() {
     c.title = "Interference";
     const char* syms[] = {"C", "G", "C", "F", "G", "C"};
     for (int b = 0; b < 6; ++b) c.chords.push_back(chord(c, b, syms[b]));
-    for (const char* name : {"Bass", "Drums"}) {
+    for (const char* name : {"Bass", "Drums", "Keys"}) {
         mg::Track t;
         t.id = c.allocateId();
         t.name = name;
@@ -172,12 +172,38 @@ int caseAc2() {
     return 0;
 }
 
+int caseScope() {
+    // The draft wrote bass and keys in bars 3-4; only what the promotion merges is listed.
+    Setup w;
+    CHECK(prepare(w, [](Composition& c) { addNotes(c, "Bass", {3, 4}, 48); addNotes(c, "Keys", {3, 4}, 60); }, reharmonise) == 0);
+    const auto main = w.svc->snapshot("main").value();
+    auto names = [&](const MergeScope& scope) {
+        auto staged = stagePromotion(*w.svc, "main", w.saved.revision.str(), w.saved.hash, scope);
+        return staged.ok() ? harmonicInterferencePlaces(staged->interference) : "error " + staged.error().code;
+    };
+    CHECK(names({}) == "Bass (bars 3-4); Keys (bars 3-4)");
+    MergeScope keysOnly;
+    keysOnly.tracks = {main.envelope.score.tracks[2].id};
+    CHECK(names(keysOnly) == "Keys (bars 3-4)");
+    MergeScope barFour;
+    barFour.begin = main.envelope.score.timeMap.barToTick(3);
+    barFour.end = main.envelope.score.timeMap.barToTick(4);
+    CHECK(names(barFour) == "Bass (bar 4); Keys (bar 4)");
+    HarmonicInterference gaps;
+    gaps.trackName = "Bass";
+    gaps.bars = {1, 3, 4, 5, 9};
+    CHECK(harmonicInterferencePlaces({gaps}) == "Bass (bars 1, 3-5, 9)" && harmonicInterferencePlaces({}).empty());
+    std::printf("scope: only merged tracks and bars are listed\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(promotion_interference_check) {
     if (caseAc1() != 0) return 1;
     if (casePlanted() != 0) return 1;
     if (caseAc2() != 0) return 1;
+    if (caseScope() != 0) return 1;
     std::printf("promotion_interference_check: OK\n");
     return 0;
 }

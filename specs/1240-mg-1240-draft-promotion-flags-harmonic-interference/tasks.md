@@ -29,6 +29,9 @@
 - [X] T008 Update the MG-388 header comment in include/midigenesis/workspace/candidate_promotion.h (advisory MG-1240 findings)
 - [ ] T009 Build Release through the build token and run `core\.promotion_harmonic_interference` plus the existing promotion/merge checks (run deferred to the final test run)
 
+- [X] T010 Review fix: list only tracks and bars the merge takes (src/workspace/candidate_promotion.cpp); case `scope` in promotion_interference_check.cpp (written, not run)
+- [X] T011 Review fix: show one line of findings in the accept prompt (src/gui/mainwindow.cpp, `harmonicInterferencePlaces`)
+
 ## Dependencies
 
 T001, T002 -> T003 -> T004 -> T005, T006, T007 -> T008, T009.

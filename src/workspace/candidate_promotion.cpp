@@ -2,6 +2,9 @@
 #include "midigenesis/workspace/candidate_promotion.h"
 
 #include <algorithm>
+#include <map>
+#include <set>
+#include <string>
 
 namespace mg::ws {
 
@@ -37,6 +40,24 @@ Result<Snapshot> verifyCandidate(WorkspaceService& service, std::string_view can
     return snap;
 }
 
+namespace {
+
+// MG-1240: the candidate with only the notes this merge takes from it, so that tracks and regions left out of the
+// merge are not reported.
+Composition mergedPartOf(const Composition& candidate, const StagedMerge& merge) {
+    const std::set<std::string> applied(merge.applied.begin(), merge.applied.end());
+    const std::map<StableId, StableId> renumbered(merge.renumbered.begin(), merge.renumbered.end());
+    Composition out = candidate;
+    for (auto& t : out.tracks)
+        std::erase_if(t.notes, [&](const Note& n) {
+            const auto it = renumbered.find(n.id);
+            return !applied.count("note:" + std::to_string(it == renumbered.end() ? n.id : it->second));
+        });
+    return out;
+}
+
+}  // namespace
+
 Result<StagedPromotion> stagePromotion(WorkspaceService& service, std::string_view target, std::string_view candidate,
                                        std::string_view candidateHash, const MergeScope& scope,
                                        const PromotionStageOptions& options) {
@@ -48,7 +69,8 @@ Result<StagedPromotion> stagePromotion(WorkspaceService& service, std::string_vi
     if (options.checkHarmony) {  // MG-1240: read the merge base; its errors are staging errors (nothing partial)
         auto base = service.snapshotAt(out.merge.baseRevision.str());
         if (!base.ok()) return base.error();
-        out.interference = harmonicInterference(base->envelope.score, out.merge.current.score, snap->envelope.score);
+        out.interference = harmonicInterference(base->envelope.score, out.merge.current.score,
+                                                mergedPartOf(snap->envelope.score, out.merge));
     }
     if (auto meta = service.revisionMetadata(snap->revision.id.str()); meta.ok()) out.provider = meta->provider;
     return out;

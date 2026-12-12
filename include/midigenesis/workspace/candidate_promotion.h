@@ -7,7 +7,7 @@
 // commitPromotion is the person's compare-and-commit with the candidate as second parent and a `promote` decision.
 // Both verify the candidate's content against the hash the person chose. Part of mg_core: no Qt, no network.
 // MG-1240: stagePromotion also lists harmonic-interference findings (merge_conflicts.h) computed from the merge base,
-// the target and the candidate, for the person to review; advisory, commitPromotion is unchanged.
+// the target and the candidate notes this merge takes, for the person to review; advisory, commitPromotion is unchanged.
 #include <cstdint>
 #include <optional>
 #include <string>

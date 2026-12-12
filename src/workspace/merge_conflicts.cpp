@@ -384,4 +384,22 @@ Json harmonicInterferenceJson(const HarmonicInterference& f) {
                            {"main_chords", lists(f.mainChords)}});
 }
 
+std::string harmonicInterferencePlaces(const std::vector<HarmonicInterference>& findings) {
+    std::string out;
+    for (const auto& f : findings) {
+        if (!out.empty()) out += "; ";
+        out += f.trackName + (f.bars.size() == 1 ? " (bar " : " (bars ");
+        for (std::size_t i = 0; i < f.bars.size();) {
+            std::size_t last = i;
+            while (last + 1 < f.bars.size() && f.bars[last + 1] == f.bars[last] + 1) ++last;
+            if (i > 0) out += ", ";
+            out += std::to_string(f.bars[i]);
+            if (last > i) out += "-" + std::to_string(f.bars[last]);
+            i = last + 1;
+        }
+        out += ")";
+    }
+    return out;
+}
+
 }  // namespace mg::ws
