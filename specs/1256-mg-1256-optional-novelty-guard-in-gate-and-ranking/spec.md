@@ -8,6 +8,17 @@
 
 **Input**: User description: "MG-1256: The revision gate and ranking may use an optional novelty/surprise guard, reported beside band deviation for each kept candidate. AC-1: studio auto result lists a novelty value per kept candidate and whether it decided selection [pass: planted pool with one novel candidate of equal constraint satisfaction / fail: band-centred selection with no novelty value]. Source group PG-32 (product, autonomy loop); source key G-09. Nearest: MG-764 (pass); development.novelty_ratio metric exists."
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run: each question resolved with the recommended default as a reversible lead decision.
+
+- Q: Should novelty be a ranking term (weighted into the objective) or only a tie-break? → A: Only a tie-break after the equal loop objective; a weighted term would let novelty outrank constraint satisfaction, which the brief-first loop forbids.
+- Q: How are two novelty values compared? → A: Exactly (the metric value as computed, no tolerance); equal values fall back to the MG-764 order (incumbent, then revision).
+- Q: Is the novelty decision visible in the decision log? → A: Yes, through the existing select step reason (`better_novelty`); no new log fields, so the MG-762 record schema is unchanged.
+- Q: Which melody line does novelty read? → A: The line the registered metric `development.novelty_ratio` defines (its own line rule); the guard does not choose a track.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Novelty breaks a tie between equally satisfying candidates (Priority: P1)
@@ -30,8 +41,9 @@ candidate with equal hard-check results) and runs the archive selector with the 
    guard on, **Then** the pool candidate is staged with reason `better_novelty`, and every kept archive entry lists its
    novelty value and `novelty_decided` true for the entry whose place was decided by novelty.
 2. **Given** the same pool with the guard off (the default), **When** the selector runs, **Then** the current song is
-   kept (reason `not_better`) and no novelty value is reported (MG-764 behaviour; planted failure for the guard check:
-   the check asserting a novelty-decided selection fails on this run).
+   kept (reason `not_better`) and no novelty value is reported (MG-764 behaviour). This guard-off run is the planted
+   failure: the assertion "the novel candidate was staged with a novelty value" is evaluated on it and must be false,
+   which the check requires (the band-centred selection is detected).
 
 ---
 
