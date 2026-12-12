@@ -11,7 +11,7 @@
 // mg_core only (Qt-free), offline, 0 USD.
 #include "mg_test_main.h"
 
-#include "../r6/autonomy/select/select_common.h"
+#include "select_common.h"
 
 using namespace autoselect;
 

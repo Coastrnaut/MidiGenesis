@@ -7,7 +7,7 @@
 // mg_core only (Qt-free), mock provider, 0 USD.
 #include "mg_test_main.h"
 
-#include "../r6/autonomy/loop/auto_loop_common.h"
+#include "auto_loop_common.h"
 
 using namespace autoloop;
 
