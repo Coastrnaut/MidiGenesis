@@ -99,3 +99,14 @@ set_tests_properties(catalog.lab_shortlist_classes PROPERTIES TIMEOUT 300
 add_test(NAME catalog.lab_shortlist_classes_planted COMMAND mg_core_tests lab_tool shortlist-classes --threshold 1.01)
 set_tests_properties(catalog.lab_shortlist_classes_planted PROPERTIES TIMEOUT 300
     PASS_REGULAR_EXPRESSION "inversion pair kept: no \\(FAIL\\).*shortlist classes: FAIL \\(inversion pair not kept\\)")
+# MG-1261, MG-1262, MG-1265, MG-1272: lab report fields checked on replayed committed cycles, each with a planted defect
+# that the check must refuse (flag-free report, always-true seed measurement, raw-free report, bass-only and
+# warn-on-every-run scope rules).
+add_test(NAME catalog.lab_no_effect COMMAND mg_core_tests lab_tool no-effect "${PROJECT_SOURCE_DIR}")
+set_tests_properties(catalog.lab_no_effect PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "lab no-effect: c03 flags ok, planted flag-free report refused")
+add_test(NAME catalog.lab_seed_sensitive COMMAND mg_core_tests lab_tool seed-sensitive "${PROJECT_SOURCE_DIR}")
+set_tests_properties(catalog.lab_seed_sensitive PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "lab seed-sensitive: ok")
+add_test(NAME catalog.lab_raw_semitones COMMAND mg_core_tests lab_tool raw-semitones "${PROJECT_SOURCE_DIR}")
+set_tests_properties(catalog.lab_raw_semitones PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "lab raw-semitones: c04 band and -002 \\(18 semitones beside 0.3000\\) ok, planted raw-free report refused")
+add_test(NAME catalog.lab_band_scope COMMAND mg_core_tests lab_tool band-scope "${PROJECT_SOURCE_DIR}")
+set_tests_properties(catalog.lab_band_scope PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "lab band-scope: c01 lead, c02 bass, c03 drums warned; c04 and whole song silent; 2 planted defects detected")
