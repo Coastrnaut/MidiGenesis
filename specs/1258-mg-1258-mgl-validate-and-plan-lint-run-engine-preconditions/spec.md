@@ -15,6 +15,23 @@ octave"). One recorded Claude plan (cell P019 of the X8 benchmark, seed 2026) pa
 compile with `mgl.compile.engine_failed`. A patch that writes a note over a generated note of the same pitch
 (`mgl.patch.overlap`) is likewise found only when the notes exist. After this feature a plan that validates also compiles.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Resolved by the lead agent under the autonomous-run rule (documented reversible defaults; no question was asked).
+
+- Q: Should an engine refusal be an error or only a warning in validation, given that the default compile replaces a
+  refusing engine by its role's fallback engine? → A: An error with the compile's code, judged against the strict
+  compile (engine fallback off), because the acceptance asks for a refusal with the same code (FR-001, FR-002).
+- Q: Which seed does the engine stage use? → A: The compile's default seed 1; engine preconditions in this build are
+  input checks, not seed-dependent (Assumptions).
+- Q: Does the MCP `mgl.lint` tool gain the engine stage, or only the CLI lint? → A: All three lint surfaces (FR-005).
+- Q: Can the engine stage make validation slow or unbounded? → A: It runs once, only after every generator-free stage
+  passed and the resource estimate is within the compile limits (FR-001, Edge Cases).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD (FR-007).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Validate refuses a plan whose engine will refuse it (Priority: P1)
