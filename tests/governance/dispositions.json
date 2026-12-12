@@ -3814,6 +3814,18 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
     },
     {
+      "test": "governance.r8_oracle_contamination",
+      "invariant": "MG-1026 (F08-4): no product or tool build compiles an oracle source and no product or tool source includes an oracle header, except the reasoned entries of oracle_contamination_allow.txt",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "the two plantings under tests/governance/repo_structure/planted/oracle_contamination, required in every run",
+      "disposition": "keep",
+      "reason": "protects the independence of the test oracles from the product and tool builds"
+    },
+    {
       "test": "governance.r8_oracle_isolation",
       "invariant": "governance.r8_oracle_isolation (MG-1004, R8F03-AC05, shared execution with R8F33-AC01; distinct assertion kept): a negative configure. A disposable project (tests/governance/repo_structure/oracle_project) is configured with the repository's oracle registration helper; cmake/OracleIndependence.cmake must refuse each contaminated...",
       "consumers": [
