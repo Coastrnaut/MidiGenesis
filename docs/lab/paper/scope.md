@@ -44,12 +44,4 @@ RQ01-RQ20 in [candidate-studies.md](candidate-studies.md#merged-from-docslabpape
 - needs provider (blocked without a cap);
 - blocked.
 
-## Venue shortlist (author policies to be checked before submission; not decided)
-- **ISMIR** conference (systems, symbolic music, evaluation). It has an LLM-use policy that must be checked.
-- **TISMIR** (Transactions of ISMIR), journal-length systems and evaluation.
-- **AIMC** (AI Music Creativity) conference.
-- **ICCC** (International Conference on Computational Creativity), for the architecture and evaluation framing.
-- **Journal of New Music Research.**
-
-The choice depends on whether the confirmatory experiments run (journal) or the paper stays an architecture and
-methods contribution (conference or workshop).
+Full text (with the undecided venue shortlist): this path on branch `research/paper` at 85a6ad01b.
