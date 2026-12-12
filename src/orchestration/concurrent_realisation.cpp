@@ -211,7 +211,7 @@ Result<RealisationReport> runConcurrentRealisation(std::string_view mglPlan, ai:
             scope.tracks = {t.name};
             jobs.push_back(realiseJob(pt.key, tr.role, scope, provider, requestText("concurrent", t.name, base), calls));
         }
-        SharedBudget budget;
+        SharedBudget budget({report.concurrent.plannedCalls});  // one call per track
         ParallelOptions po;
         po.workers = options.workers;
         po.storeJobCandidates = false;
@@ -237,7 +237,7 @@ Result<RealisationReport> runConcurrentRealisation(std::string_view mglPlan, ai:
         if (auto added = plan.addTask(pt); !added.ok()) return added.error();
         auto calls = std::make_shared<std::atomic<int>>(0);
         std::vector<RoleJob> jobs{realiseJob(pt.key, pt.role, IngestScope::song(pt.role), provider, requestText("single", allNames, base), calls)};
-        SharedBudget budget;
+        SharedBudget budget({report.single.plannedCalls});  // one call
         ParallelOptions po;
         po.workers = 1;
         po.storeJobCandidates = false;
