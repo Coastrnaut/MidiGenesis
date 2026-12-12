@@ -73,6 +73,8 @@ left.
   copies (snapshot, renders, assets) and the partial file beside the target; asset names and renders are included.
 - The archive name itself being too long is covered by the same code.
 - A depth just under the limit exports; one just over refuses (boundary pinned in the test).
+- Other failures (disk full, a real permission failure on a short path) keep their codes and the existing staging
+  cleanup; only path-length causes use the new code.
 
 ## Requirements *(mandatory)*
 
