@@ -51,8 +51,8 @@ void ComparisonStrip::paintEvent(QPaintEvent*) {
     for (const auto& c : cmp_->cells) {
         const Tick t0 = after_->timeMap.barToTick(c.startBar);
         const Tick t1 = after_->timeMap.barToTick(c.endBar);
-        const double x0 = header + double(vp.xOfTick(t0));
-        const double x1 = header + double(vp.xOfTick(t1));
+        const double x0 = header + double(vp.xOfTick(view_->axisPlace(t0)));
+        const double x1 = header + double(vp.xOfTick(view_->axisPlace(t1)));
         const QRectF r(x0, rowH * double(c.track), std::max(2.0, x1 - x0), rowH - 1);
         // Pattern encodes the kind (never colour alone): diagonal = added, cross = removed, dense = changed only.
         Qt::BrushStyle style = c.added ? Qt::BDiagPattern : c.removed ? Qt::DiagCrossPattern : Qt::Dense5Pattern;
@@ -82,6 +82,13 @@ TimelineComparisonPanel::TimelineComparisonPanel(StudioDocument* doc, QWidget* p
     mode_->setAccessibleName(tr("Comparison layout"));
     mode_->addItem(tr("Side by side"));
     mode_->addItem(tr("Overlay"));
+    axis_ = new QComboBox(this);
+    axis_->setObjectName("timelineCompareAxis");
+    axis_->setAccessibleName(tr("Axis: beats or time"));
+    axis_->addItem(tr("Beats"));
+    axis_->addItem(tr("Time"));
+    auto* axisLabel = new QLabel(tr("Axis:"), this);
+    axisLabel->setBuddy(axis_);
     compareBtn_ = new QPushButton(tr("&Compare"), this);
     compareBtn_->setObjectName("timelineCompareRun");
     compareBtn_->setAccessibleName(tr("Compare the chosen versions (read only)"));
@@ -94,6 +101,8 @@ TimelineComparisonPanel::TimelineComparisonPanel(StudioDocument* doc, QWidget* p
     row->addWidget(la);
     row->addWidget(after_, 1);
     row->addWidget(mode_);
+    row->addWidget(axisLabel);
+    row->addWidget(axis_);
     row->addWidget(compareBtn_);
     root->addLayout(row);
     beforeLabel_ = new QLabel(this);
@@ -126,11 +135,12 @@ TimelineComparisonPanel::TimelineComparisonPanel(StudioDocument* doc, QWidget* p
     connect(beforeView_, &ArrangementTimelineView::viewportChanged, this, [this] { syncFrom(beforeView_); });
     connect(afterView_, &ArrangementTimelineView::viewportChanged, this, [this] { syncFrom(afterView_); });
     connect(mode_, &QComboBox::currentIndexChanged, this, [this](int i) { setOverlay(i == 1); });
+    connect(axis_, &QComboBox::currentIndexChanged, this, [this](int i) { setTimeAxis(i == 1); });
     connect(compareBtn_, &QPushButton::clicked, this, [this] { compare(before_->currentData().toString(), after_->currentData().toString()); });
     connect(doc_, &StudioDocument::changed, this, &TimelineComparisonPanel::refillRefs);
     refillRefs();
     setOverlay(false);
-    status_->setText(tr("Choose two versions and compare. Comparing never changes the song or any branch."));
+    setStatus(tr("Choose two versions and compare. Comparing never changes the song or any branch."));
     exposeLabelTextTree(this);
 }
 
@@ -180,12 +190,12 @@ bool TimelineComparisonPanel::compare(const QString& beforeRef, const QString& a
     if (auto* svc = doc_->workspaceService()) {
         auto b = arrange::readVersion(*svc, beforeRef.toStdString());
         if (!b.ok()) {
-            status_->setText(tr("Not compared: %1").arg(q(b.error().message)));
+            setStatus(tr("Not compared: %1").arg(q(b.error().message)));
             return false;
         }
         auto a = arrange::readVersion(*svc, afterRef.toStdString());
         if (!a.ok()) {
-            status_->setText(tr("Not compared: %1").arg(q(a.error().message)));
+            setStatus(tr("Not compared: %1").arg(q(a.error().message)));
             return false;
         }
         compareSongs(b->score, a->score, q(b->label), q(a->label));
@@ -194,13 +204,13 @@ bool TimelineComparisonPanel::compare(const QString& beforeRef, const QString& a
     if (beforeRef == QStringLiteral("file") && !doc_->path().isEmpty()) {
         auto saved = loadProject(doc_->path().toStdString());
         if (!saved.ok()) {
-            status_->setText(tr("Not compared: %1").arg(q(saved.error().message)));
+            setStatus(tr("Not compared: %1").arg(q(saved.error().message)));
             return false;
         }
         compareSongs(saved.value(), doc_->comp(), tr("saved file %1").arg(doc_->path()), tr("open song"));
         return true;
     }
-    status_->setText(tr("Not compared: comparison needs a song workspace or a saved file of the open song."));
+    setStatus(tr("Not compared: comparison needs a song workspace or a saved file of the open song."));
     return false;
 }
 
@@ -214,14 +224,39 @@ void TimelineComparisonPanel::compareSongs(const Composition& before, const Comp
     beforeView_->setAccessibleName(tr("Before: %1").arg(beforeLabel));
     afterView_->setAccessibleName(tr("After: %1").arg(afterLabel));
     diff_->setPlainText(q(cmp_.text()));
-    // One time axis: fit the longer version, then hold both views on exactly the same viewport.
-    ArrangementTimelineView* longer = cmp_.afterBars >= cmp_.beforeBars ? afterView_ : beforeView_;
+    fitLonger();
+    strip_->setComparison(&cmp_, &afterDoc_->comp(), afterView_);
+    setStatus(cmp_.identical() ? tr("The two versions are identical.")
+                               : tr("Compared (read only): nothing in the song or its branches was changed."));
+}
+
+// One axis: fit the longer version, then hold both views on exactly the same viewport.
+void TimelineComparisonPanel::fitLonger() {
+    const bool after = timeAxis() ? afterView_->axisEnd() >= beforeView_->axisEnd() : cmp_.afterBars >= cmp_.beforeBars;
+    ArrangementTimelineView* longer = after ? afterView_ : beforeView_;
     longer->fitSong();
     longer->setViewport(longer->viewport());
     syncFrom(longer);
-    strip_->setComparison(&cmp_, &afterDoc_->comp(), afterView_);
-    status_->setText(cmp_.identical() ? tr("The two versions are identical.")
-                                      : tr("Compared (read only): nothing in the song or its branches was changed."));
+}
+
+bool TimelineComparisonPanel::timeAxis() const { return afterView_->axis() == ArrangementTimelineView::Axis::Time; }
+
+void TimelineComparisonPanel::setTimeAxis(bool time) {
+    if (axis_->currentIndex() != (time ? 1 : 0)) {
+        const QSignalBlocker b(axis_);
+        axis_->setCurrentIndex(time ? 1 : 0);
+    }
+    if (time == timeAxis()) return;
+    const auto axis = time ? ArrangementTimelineView::Axis::Time : ArrangementTimelineView::Axis::Beats;
+    beforeView_->setAxis(axis);
+    afterView_->setAxis(axis);
+    fitLonger();
+    setStatus(message_);
+}
+
+void TimelineComparisonPanel::setStatus(const QString& text) {
+    message_ = text;
+    status_->setText(text + QLatin1Char(' ') + (timeAxis() ? tr("Axis: time (seconds from the start).") : tr("Axis: beats.")));
 }
 
 void TimelineComparisonPanel::syncFrom(ArrangementTimelineView* source) {

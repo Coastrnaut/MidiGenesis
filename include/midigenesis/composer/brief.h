@@ -82,6 +82,15 @@ std::optional<std::string> briefArtistReference(const SongBrief& b);
 // Field-by-field conversion for the offline lead composer (MG-203): prompt -> text, genre, mood, tempo, meter,
 // duration. Instruments and constraints have no lead-composer field; they stay in the brief and the ticket.
 orch::CompositionBrief toCompositionBrief(const SongBrief& b);
+// MG-1399: the title of a song composed from a brief. A title the text states wins (called, named,
+// titled or title followed by "X" in quotes, or "title: X" up to the line end). Otherwise the first words of the text, up to 60 bytes;
+// a longer text gets a short mark made from the whole text, so two different briefs never share a title. A blank text
+// gives an empty title.
+std::string briefTitle(std::string_view text);
+// MG-1399: the offline song request of a brief: the planner's reading of the text (ai::planFromConstraints), with the
+// structured genre, tempo, meter, mood and duration of the brief in front of it, and briefTitle as the title. No model is
+// contacted. Errors: the first briefIssues() entry, composer.brief.empty, composer.brief.artist_reference.
+Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t seed);
 // EP-25 (2026-12-03): a tempo or metre written only in the prose. tempoFromText finds the first "<n> BPM", "<n>bpm" or
 // "BPM: <n>" (case-insensitive, whole word, 20..300); MG-886 adds "<n> beats per minute", "<n> beats a minute" and
 // "tempo <n>" ("tempo: <n>", "tempo of <n>"); meterFromText finds the first "<n>/<d>" with n 1..32 and d 1, 2,

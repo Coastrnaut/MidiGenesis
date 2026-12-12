@@ -159,6 +159,7 @@ struct ThemeStmt {
     std::optional<std::string> development;
     std::optional<IntervalMotif> intervals;   // MG-153
     std::vector<MotifTransform> transforms;   // MG-153, applied in order
+    std::optional<MeterStmt> meter;           // MG-1400: the meter the theme is written in (bar unused); unset = as placed
     SourceLocation loc;
 };
 
@@ -219,7 +220,7 @@ struct TrackStmt {
 // clear: target? (notes|controls|all, default all); note: pitch, at, length, velocity?, articulation?;
 // velocity: velocity; articulation: articulation; cc: controller, value, at; bend: value, at.
 struct PatchOp {
-    std::string op;  // clear | note | velocity | articulation | cc | bend
+    std::string op;  // clear | note | velocity | articulation | cc | bend | pressure (MG-1393; with pitch: that key only)
     std::optional<std::string> target;
     std::optional<std::string> pitch;
     std::optional<BeatPosition> at;
@@ -242,6 +243,7 @@ struct PatchStmt {
 struct Document {
     int version = kMglVersion;
     std::optional<std::string> title;
+    std::optional<std::string> genre;  // MG-1396: id of a genre profile (gen::genreProfiles), lower case
     std::optional<int> ppq;
     std::optional<Duration> pickup;
     std::optional<KeySpec> key;

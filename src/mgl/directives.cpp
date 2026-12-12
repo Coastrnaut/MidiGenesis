@@ -145,6 +145,93 @@ void applyVariation(std::vector<Note>& notes, double amount, bool percussive, co
     }
 }
 
+const MeterStmt* themeMeter(const Document& doc, const std::string& theme) {
+    const std::string* name = &theme;
+    for (std::size_t step = 0; step <= doc.themes.size(); ++step) {  // bounded: a FROM cycle is reported by the checks
+        const auto t = std::find_if(doc.themes.begin(), doc.themes.end(), [&](const ThemeStmt& x) { return x.name == *name; });
+        if (t == doc.themes.end()) return nullptr;
+        if (t->meter) return &*t->meter;
+        if (!t->from) return nullptr;
+        name = &*t->from;
+    }
+    return nullptr;
+}
+
+std::optional<ThemeBars> themeBars(const Document& doc, const std::string& theme, const MusicalTimeline& tl, int startBar, int bars) {
+    const MeterStmt* m = themeMeter(doc, theme);
+    if (!m || m->denominator <= 0 || bars <= 0) return std::nullopt;
+    const Rational written = Rational(m->numerator, m->denominator) * Rational(4LL * tl.ppq(), 1);
+    if (written.den != 1 || written.num <= 0) return std::nullopt;
+    ThemeBars out;
+    out.written = written.num;
+    bool other = false;
+    for (int k = 0; k < bars; ++k) {
+        const auto start = tl.barStart(startBar + k);
+        const auto length = tl.ticksPerBar(startBar + k);
+        if (!start.ok() || !length.ok()) return std::nullopt;
+        if (k == 0) out.barStarts.push_back(start.value());
+        out.barStarts.push_back(start.value() + length.value());
+        other = other || length.value() != out.written;
+    }
+    if (!other) return std::nullopt;
+    return out;
+}
+
+namespace {
+// The items [from, to) of `items` get a total length of `target`.
+void fitBar(std::vector<ThemeItem>& items, std::size_t from, std::size_t to, Tick target) {
+    Tick sum = 0;
+    for (std::size_t i = from; i < to; ++i) sum += items[i].second;
+    while (sum > target) {
+        std::size_t longest = from;
+        for (std::size_t i = from; i < to; ++i)
+            if (items[i].second >= items[longest].second) longest = i;
+        Tick& length = items[longest].second;
+        if (length <= 1) return;  // more items than ticks
+        const Tick excess = sum - target;
+        const Tick kept = std::max(length - excess, (length + 1) / 2);
+        sum -= length - kept;
+        length = kept;
+    }
+    items[to - 1].second += target - sum;
+}
+}  // namespace
+
+std::vector<ThemeItem> regroupBars(const std::vector<ThemeItem>& items, const ThemeBars& bars, Tick at) {
+    std::vector<ThemeItem> out = items;
+    auto bar = static_cast<std::size_t>(std::lower_bound(bars.barStarts.begin(), bars.barStarts.end(), at) - bars.barStarts.begin());
+    // The section bar `count` bars after bar b; behind the section the last bar length goes on.
+    const auto barsLength = [&](std::size_t b, std::size_t count) {
+        Tick sum = 0;
+        for (std::size_t k = b; k < b + count; ++k) {
+            const std::size_t last = std::min(k, bars.barStarts.size() - 2);
+            sum += bars.barStarts[last + 1] - bars.barStarts[last];
+        }
+        return sum;
+    };
+    Tick position = 0;  // in the theme as written
+    std::size_t from = 0;
+    while (from < items.size()) {
+        const Tick writtenBar = position / bars.written;
+        std::size_t to = from;
+        while (to < items.size() && position / bars.written == writtenBar) position += items[to++].second;
+        // An item that sounds through whole written bars keeps them: the group covers every bar up to the next start.
+        const Tick next = to < items.size() ? position / bars.written : (position + bars.written - 1) / bars.written;
+        const auto count = static_cast<std::size_t>(std::max<Tick>(1, next - writtenBar));
+        fitBar(out, from, to, barsLength(bar, count));
+        bar += count;
+        from = to;
+    }
+    return out;
+}
+
+Rational placedThemeLength(const Document& doc, const std::string& theme, const Rational& length, const Rational& bar) {
+    const MeterStmt* m = themeMeter(doc, theme);
+    if (!m || m->numerator <= 0 || m->denominator <= 0 || Rational(m->numerator, m->denominator) == bar) return length;
+    const Rational bars = length / Rational(m->numerator, m->denominator);
+    return Rational((bars.num + bars.den - 1) / bars.den, 1) * bar;
+}
+
 std::vector<ThemeItem> developStatement(const std::vector<ThemeItem>& items, std::string_view development, int statement, const KeySignature& key) {
     return developStatement(items, development, statement, key, nullptr);
 }

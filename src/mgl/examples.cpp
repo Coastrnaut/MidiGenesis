@@ -114,8 +114,8 @@ std::string modelReference() {
     r += "## Rules\n\n";
     r += "- A plan describes intent and structure; the compiler turns it into notes. Text starts with `MGL 1`; JSON uses\n"
          "  `{\"mgl_version\": 1, ...}` and must match the schema.\n";
-    r += "- One statement per line, in this order: COMPOSITION, PPQ, PICKUP, KEY, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE,\n"
-         "  TRACK, PATCH. Block items are separated by `;`. `//` starts a comment.\n";
+    r += "- One statement per line, in this order: COMPOSITION, GENRE, PPQ, PICKUP, KEY, TEMPO, METER, SECTION, HARMONY, THEME,\n"
+         "  PHRASE, TRACK, PATCH. Block items are separated by `;`. `//` starts a comment.\n";
     r += "- Names are identifiers (`[A-Za-z_][A-Za-z0-9_]*`, at most 64). Keywords and enum words are uppercase in text.\n";
     r += "- Pitches use scientific notation (`C4` = middle C, `F#3`, `Bb2`); `R` is a rest in a MOTIF.\n";
     r += "- Durations are fractions of a whole note: `1/4`, `1/8.` (dotted), `1/8t3:2` (triplet).\n";
@@ -136,13 +136,15 @@ std::string modelReference() {
          "  theme's length does not fit its section's harmony loop (mgl.compile.theme_loop).\n";
     r += "- `ENERGY a TO b` ramps note velocities across the section; `VARIATION v` (track or IN block, ENGINE material only)\n"
          "  moves about v/2 of the notes to neighbouring chord tones; `DEVELOPMENT` develops every second statement of a\n"
-         "  theme (SEQUENTIAL moves each statement a scale step further).\n";
+         "  theme (SEQUENTIAL moves each statement a scale step further). `THEME T { METER 4/4; ... }` says in which meter the\n"
+         "  theme is written, so a section in 3/4 regroups its bars.\n";
+    r += "- `GENRE POP` (an id of `midigenesis presets`) states the genre; it changes no note.\n";
     r += "- CADENCE (checked against the chords) shapes the ENGINE notes of the goal bar's last chord: melody arrival and\n"
          "  approach, bass roots and the top voice of chords and pads. VOICING does not change the notes: validation warns `mgl.compile.no_effect`, as\n"
          "  it does when a directive cannot act. FOLLOW on ENGINE tracks and FOLLOW TRACK are recorded\n"
          "  only (the compiler reports a note). Prefer the realized constructs shown in the examples; `midigenesis mgl coverage`\n"
          "  lists every construct.\n";
-    r += "- PATCH TRACK t BARS a..b { CLEAR [NOTES|CONTROLS|ALL]; NOTE ...; CC ...; BEND ... } writes exact events in order\n"
+    r += "- PATCH TRACK t BARS a..b { CLEAR [NOTES|CONTROLS|ALL]; NOTE ...; CC ...; BEND ...; PRESSURE ... } writes exact events in order\n"
          "  (CLEAR alone = ALL); locked material is never changed.\n";
     r += "- PICKUP adds bar 0, but sections and themes start at bar 1: write pickup notes with PATCH on BAR 0 (a 1/4 pickup\n"
          "  in 4/4 is BEAT 4, see pickup_melody); otherwise validation warns `mgl.compile.pickup_empty`.\n";

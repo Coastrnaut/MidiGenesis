@@ -80,7 +80,7 @@ wrote waltz.mid bars=8 ...
   compilers and runtime libraries, so MIDI from a different build is not claimed to be identical.
   Cross-compiler results are tracked by the E01 determinism census
   ([experiments](../../round6/experiments-r6.md)) and mismatch item 16
-  ([paper-code mismatches](../../round6/paper-code-mismatches.md)). Changing only the seed gives a
+  ([paper-code mismatches](https://github.com/Coastrnaut/MidiGenesis/blob/4dfaf356b78affcf3ca07da1acbfccd75ec0a216/docs/lab/round6/paper-code-mismatches.md)). Changing only the seed gives a
   different piece in the same style.
 - `generation_settings.json` stores the full request, the engine version, the catalog hash and
   `midiSha256`. `midigenesis reproduce <bundle>\generation_settings.json` composes the song again and exits

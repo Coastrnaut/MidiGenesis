@@ -8,7 +8,10 @@
 //      canonical MGL text of the MGL format fixtures. Compared on every platform; a mismatch off Windows is a
 //      cross-platform finding (fixed in its own feature, MG-994..MG-999), never a pin change.
 // Passing does not prove that a Linux build succeeds or is warning-clean (first run by the Linux CI job, MG-993).
-// Usage: r7_linux_build_check <part1|part2> <repository root> [<fixture dir>]   (fixture dir required for part1)
+// MG-2769 core.unspecified_order: the mode `order` plants its own cases and then compares every use of an ordering function
+// or container whose order the standard leaves open, in the folders of both parts, with the reviewed list
+// tests/core_standalone/order_sites.tsv (specs/2769-*/contracts/order-and-receipts.md).
+// Usage: r7_linux_build_check <part1|part2|order> <repository root> [<fixture dir>]   (fixture dir required for part1)
 // Exit 0 OK, 1 a failed step, 2 usage error, missing directory or unreadable input.
 #include "mg_test_main.h"
 
@@ -119,6 +122,88 @@ const std::map<std::string, std::string>& part1Pins() {
 
 bool readText(const fs::path& p, std::string& out) { return rp::readFile(p, out); }
 
+// MG-2769: planted sources and lists of the order mode, each with the exact lines it must report.
+bool orderSelfTest() {
+    struct Planted {
+        const char* name;
+        const char* source;
+        const char* list;
+        std::vector<std::string> want;
+    };
+    const std::string tieId = "an open-tie note starts with the MG id of its follow-up";
+    const Planted cases[] = {
+        {"unlisted_sort", "#include <algorithm>\nvoid f(int* a) {\n    std::sort(a, a + 2);\n}\n", "",
+         {"FINDING planted.cpp:3 unspecified-order sort"}},
+        {"ranges_and_heap", "void f(V& v) {\n  std::ranges::sort(v);\n  std :: push_heap(v.begin(), v.end());\n}\n", "",
+         {"FINDING planted.cpp:2 unspecified-order sort", "FINDING planted.cpp:3 unspecified-order push_heap"}},
+        {"unqualified_call", "void f(V& v) { sort(v.begin(), v.end()); }\n", "", {"FINDING planted.cpp:1 unspecified-order sort"}},
+        {"unordered_container", "#include <unordered_map>\nstd::unordered_map<int, int> m;\n", "",
+         {"FINDING planted.cpp:2 unspecified-order unordered_map"}},
+        {"not_a_use",
+         "// std::sort(a, b)\nconst char* s = \"std::sort(a, b)\";\nvoid f(V& v) { std::stable_sort(v.begin(), v.end()); v.sort(1); int sort = 0; }\n",
+         "", {}},
+        {"listed", "  std::sort(a, b);\nint x;\n std::sort(a, b);\n", "# comment\nplanted.cpp\t2\tvalues\tnumbers\tstd::sort(a, b);\n", {}},
+        {"count_too_small", "std::sort(a, b);\nstd::sort(a, b);\n", "planted.cpp\t1\tvalues\tnumbers\tstd::sort(a, b);\n",
+         {"FINDING planted.cpp:2 unspecified-order sort"}},
+        {"stale_row", "int x;\n", "planted.cpp\t1\tvalues\tnumbers\tstd::sort(a, b);\n", {"STALE planted.cpp std::sort(a, b);"}},
+        {"unknown_reason", "int x;\n", "planted.cpp\t1\tfine\tnumbers\tstd::sort(a, b);\n", {"BAD ROW 1 unknown reason 'fine'"}},
+        {"open_tie_without_id", "int x;\n", "planted.cpp\t1\topen-tie\tlater\tstd::sort(a, b);\n", {"BAD ROW 1 " + tieId}},
+        {"missing_column", "int x;\n", "planted.cpp\t1\tvalues\tstd::sort(a, b);\n",
+         {"BAD ROW 1 needs five columns: file, count, reason, note, line"}},
+        {"row_twice", "std::sort(a, b);\n", "planted.cpp\t1\tvalues\tn\tstd::sort(a, b);\nplanted.cpp\t1\tvalues\tn\tstd::sort(a, b);\n",
+         {"BAD ROW 2 rows are sorted by file and line text, each once"}},
+    };
+    bool ok = true;
+    for (const auto& c : cases) {
+        const rp::OrderResult r = rp::checkOrder({rp::makeSource("planted.cpp", c.source)}, c.list);
+        if (r.problems == c.want) {
+            std::cout << "self-test " << c.name << ": as expected\n";
+            continue;
+        }
+        ok = false;
+        std::cout << "FAIL self-test " << c.name << ": reported " << r.problems.size() << " lines, expected " << c.want.size() << "\n";
+        for (const auto& p : r.problems) std::cout << "  got " << p << "\n";
+    }
+    return ok;
+}
+
+int checkOrderSites(const fs::path& root) {
+    const bool selfOk = orderSelfTest();
+    std::string list;
+    if (!readText(root / "tests/core_standalone/order_sites.tsv", list)) {
+        std::cout << "FAIL cannot read tests/core_standalone/order_sites.tsv\n";
+        return 2;
+    }
+    std::vector<rp::Source> sources;
+    for (const char* partName : {"part1", "part2"}) {
+        const rp::Part part = partNamed(partName);
+        for (const auto& dir : part.dirs) {
+            if (!fs::is_directory(root / dir)) {
+                std::cout << "FAIL missing directory " << dir << "\n";
+                return 2;
+            }
+            for (const auto& file : rp::sourceFiles(root / dir)) {
+                std::string text;
+                const std::string rel = rp::relOf(root, file);
+                if (!readText(file, text)) {
+                    std::cout << "FAIL cannot read " << rel << "\n";
+                    return 2;
+                }
+                sources.push_back(rp::makeSource(rel, text));
+            }
+        }
+    }
+    const rp::OrderResult r = rp::checkOrder(sources, list);
+    for (const auto& p : r.problems) std::cout << p << "\n";
+    if (selfOk && r.problems.empty()) {
+        std::cout << "r7_linux_build_check: OK (order: " << sources.size() << " files, " << r.sites << " listed sites, " << r.openTies
+                  << " open ties)\n";
+        return 0;
+    }
+    std::cout << "r7_linux_build_check: FAILED (order: " << r.problems.size() << " problems)\n";
+    return 1;
+}
+
 // Returns 0 when all pins match, 1 on a mismatch or a fixture that does not compile/format, 2 on unreadable input.
 int checkPins(const fs::path& fixtures) {
     std::map<std::string, std::string> got;
@@ -177,10 +262,11 @@ int checkPins(const fs::path& fixtures) {
 
 MG_TEST_MAIN_ARGS(r7_linux_build_check, int argc, char** argv) {
     if (argc < 3) {
-        std::cerr << "usage: r7_linux_build_check <part1|part2> <repository root> [<fixture dir>]\n";
+        std::cerr << "usage: r7_linux_build_check <part1|part2|order> <repository root> [<fixture dir>]\n";
         return 2;
     }
     const std::string partName = argv[1];
+    if (partName == "order") return checkOrderSites(fs::path(argv[2]));
     if (partName != "part1" && partName != "part2") {
         std::cerr << "r7_linux_build_check: unknown part '" << partName << "'\n";
         return 2;

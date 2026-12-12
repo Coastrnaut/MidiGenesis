@@ -2,11 +2,12 @@
 # For each family F in linux-gcc and linux-clang: configure presets F and F-core (Ninja Multi-Config, Debug;Release,
 # hidden off Linux, plain C++ compiler names g++ or clang++ with no version pin and no CMAKE_C_COMPILER (the project is
 # LANGUAGES CXX, so CMake warned that the variable was unused; chore C45), Qt ON for F and OFF for F-core,
-# warnings-as-errors OFF until the Linux CI job MG-993, binaryDir build/<name>, no MinGW); build presets F-debug,
+# warnings-as-errors OFF but ON for the core library (MIDIGENESIS_CORE_WARNINGS_AS_ERRORS, MG-2769), binaryDir
+# build/<name>, no MinGW); build presets F-debug,
 # F-release, F-core-debug, F-core-release, F-install; test presets F-debug, F-release, F-core-debug, F-core-release
 # with the Windows execution settings, the core ones excluding ^(governance|docs)\. . Every linux-* configure preset
 # (hidden ones included) carries the Linux host condition, directly or inherited; no other preset inherits or points at
-# a Linux preset. Eight planted preset files must each fail first (self-test), then the real file must pass with 22
+# a Linux preset. Nine planted preset files must each fail first (self-test), then the real file must pass with 22
 # visible Linux presets. These names are the ones cmake/host_platform.cmake, gate.cmake and agent_slot.cmake call
 # (MG-988). Windows-preset byte identity is shown by the append-only diff at merge, not here (spec Clarifications).
 # Linux configure and build are not run here (no Linux toolchain on the Windows host; first run by MG-993). Usage:
@@ -150,7 +151,11 @@ function(_check json out_defects out_count)
             endif()
             _prop("${json}" "${name}" werr cacheVariables MIDIGENESIS_WARNINGS_AS_ERRORS)
             if(NOT werr STREQUAL "OFF")
-                list(APPEND d "configure preset ${name}: MIDIGENESIS_WARNINGS_AS_ERRORS '${werr}' (expected OFF until MG-993)")
+                list(APPEND d "configure preset ${name}: MIDIGENESIS_WARNINGS_AS_ERRORS '${werr}' (expected OFF: tests and tools still warn)")
+            endif()
+            _prop("${json}" "${name}" core_werr cacheVariables MIDIGENESIS_CORE_WARNINGS_AS_ERRORS)
+            if(NOT core_werr STREQUAL "ON")
+                list(APPEND d "configure preset ${name}: MIDIGENESIS_CORE_WARNINGS_AS_ERRORS '${core_werr}' (expected ON)")
             endif()
             _prop("${json}" "${name}" bdir binaryDir)
             if(NOT bdir STREQUAL "\${sourceDir}/build/${name}")
@@ -281,7 +286,7 @@ if(_perr)
     return()
 endif()
 
-# Self-test: eight planted files, each derived from the real file, must each fail.
+# Self-test: nine planted files, each derived from the real file, must each fail.
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 set(_planted_ok TRUE)
@@ -307,6 +312,8 @@ if(_i GREATER -1)
     _plant(pinned_compiler "${_p}")
     string(JSON _p SET "${_real}" configurePresets ${_ig} cacheVariables CMAKE_C_COMPILER "\"gcc\"")
     _plant(c_compiler_set "${_p}")
+    string(JSON _p SET "${_real}" configurePresets ${_ig} cacheVariables MIDIGENESIS_CORE_WARNINGS_AS_ERRORS "\"OFF\"")
+    _plant(core_warnings_not_fatal "${_p}")
     _index("${_real}" configurePresets linux-clang _ic)
     string(JSON _p SET "${_real}" configurePresets ${_ic} condition
            "{\"type\":\"equals\",\"lhs\":\"\${hostSystemName}\",\"rhs\":\"Windows\"}")
@@ -335,5 +342,5 @@ if(NOT _defects AND NOT _count EQUAL 22)
     set(_defects "count")
 endif()
 if(_planted_ok AND NOT _defects)
-    message("r7_linux_presets: OK (8 planted files refused, ${_count} Linux presets for linux-gcc and linux-clang)")
+    message("r7_linux_presets: OK (9 planted files refused, ${_count} Linux presets for linux-gcc and linux-clang)")
 endif()

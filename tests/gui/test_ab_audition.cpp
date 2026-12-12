@@ -12,22 +12,32 @@
 // start bar; Cancel unloads the pair (play refused with ab.not_loaded, "cleared"); a start bar beyond the end is
 // refused and the previous bar kept; the panel's Start at bar, Stop and Cancel preview controls (Escape) and the
 // compare dock's side A choice. [LOGICAL]/[MOCK] only; no listening is claimed.
+// MG-1381: "Keep when switching" with the same elapsed time lands at the same second, stays chosen over switches, stop,
+// cancel and a new pair, and names the limit that moved a landing; the bar and beat rule stays the first choice.
+// MG-1382: play, switch, stop and accept from the keyboard while the focus is in the panel; No and every refusal leave
+// the number of versions as it was, Yes adds exactly one.
+// MG-1384: the fair pair controls make and load two candidates, and the panel names seed and track for both sides.
 #include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPushButton>
+#include <QShortcut>
 #include <QSignalSpy>
 #include <QtTest>
 #include <algorithm>
 #include <memory>
 
+#include <QCheckBox>
 #include <QComboBox>
 #include <QSpinBox>
+#include <QTabWidget>
 
 #include "ab_audition_controller.h"
 #include "ab_audition_panel.h"
 #include "accessible_naming.h"
 #include "compare_dock.h"
+#include "fair_pair_panel.h"
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/midi/output_schedule.h"
@@ -458,6 +468,316 @@ private slots:
         QVERIFY2(panel.stateText().contains("cleared"), qPrintable(panel.stateText()));
         QVERIFY(panel.stateText().contains("nothing loaded"));
         QVERIFY(!panel.findChild<QPushButton*>("abAuditionPlay")->isEnabled());
+    }
+
+    // MG-1381: the chosen rule stays as set and both directions land at the same second.
+    void alignmentModeKeptOnReturn() {
+        qt::TransportService t(false);
+        AbAuditionController ab(&t);
+        AbAuditionPanel panel(&ab);
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        auto* choice = panel.findChild<QComboBox*>("abAuditionAlignment");
+        QVERIFY(choice);
+        QCOMPARE(choice->count(), 2);
+        QCOMPARE(choice->currentText(), QString("Same bar and beat"));
+        QCOMPARE(choice->accessibleName(), QString("Keep when switching"));
+        bool labelled = false;
+        for (auto* l : panel.findChildren<QLabel*>())
+            if (l->text() == QLatin1String("Keep when switching (&Z)") && l->buddy() == choice) labelled = true;
+        QVERIFY2(labelled, "the list has a label with Alt+Z");
+        const Composition a = longSong(), b = slowerCandidate(a);
+        QVERIFY(ab.load(a, b, {}, "tokA", "candB").ok());
+        // First the rule of today: the same bar and beat, which is another second in the slower song.
+        QVERIFY(ab.play().ok());
+        t.seek(10.0);  // bar 6 beat 1 of A at 120 BPM
+        QVERIFY(ab.switchTo(AbSide::B).ok());
+        QVERIFY(atBarStart(ab.pair()->b, ab.position(), 6));
+        QVERIFY(std::abs(ab.position() - 10.0) > 1.0);
+        QVERIFY(ab.switchTo(AbSide::A).ok());
+        // Chosen with the keyboard; the playback stays where it is.
+        const double before = ab.position();
+        const std::size_t events = t.events().size();
+        choice->setFocus();
+        QTest::keyClick(choice, Qt::Key_Down);
+        QCOMPARE(choice->currentText(), QString("Same elapsed time"));
+        QCOMPARE(ab.alignment(), exporter::AbAlignment::ElapsedTime);
+        QCOMPARE(t.events().size(), events);
+        QVERIFY(std::abs(ab.position() - before) < 1e-9);
+        // 10.0 seconds of A is 10.0 seconds of B (90 BPM: bar 4 beat 4), and back, four switches in a row.
+        t.seek(10.0);
+        for (const AbSide side : {AbSide::B, AbSide::A, AbSide::B, AbSide::A}) {
+            QVERIFY(ab.switchTo(side).ok());
+            QVERIFY(ab.playing());
+            QVERIFY2(std::abs(ab.position() - 10.0) <= 0.01, qPrintable(QString::number(ab.position())));
+            QCOMPARE(ab.alignment(), exporter::AbAlignment::ElapsedTime);
+            QCOMPARE(choice->currentText(), QString("Same elapsed time"));
+            QVERIFY2(panel.stateText().contains("at 10.0 s, bar "), qPrintable(panel.stateText()));
+        }
+        // Stop, a new start bar, cancel and a new pair leave the choice alone.
+        ab.stop();
+        QVERIFY(ab.setStartBar(3).ok());
+        QCOMPARE(ab.alignment(), exporter::AbAlignment::ElapsedTime);
+        QVERIFY(ab.setStartBar(1).ok());
+        ab.cancel();
+        QCOMPARE(choice->currentText(), QString("Same elapsed time"));
+        QVERIFY(ab.load(a, b, {}, "tokA2", "candB2").ok());
+        QCOMPARE(ab.alignment(), exporter::AbAlignment::ElapsedTime);
+        QCOMPARE(choice->currentText(), QString("Same elapsed time"));
+    }
+
+    // MG-1381: the three limits of the same elapsed time, each named in the sentence.
+    void elapsedTimeLimits() {
+        const Composition a = longSong(), b = slowerCandidate(a);
+        const double endA = a.timeMap.tickToSeconds(31 * 480 + 400);
+        const auto plain = exporter::planElapsedSwitch(b, 10.0, true, AbSide::B);
+        QCOMPARE(QString::fromStdString(plain.text), QString("Switched to B at 10.0 s, bar 4 beat 4 (playing)"));
+        QVERIFY(plain.resume);
+        const auto late = exporter::planElapsedSwitch(a, 20.0, false, AbSide::A);  // A is the shorter song
+        QVERIFY(std::abs(late.toSeconds - endA) < 1e-9);
+        QVERIFY2(QString::fromStdString(late.text).endsWith("; moved to the end of A"), late.text.c_str());
+        const auto early = exporter::planElapsedSwitch(b, 1.0, true, AbSide::B, 5.0);
+        QCOMPARE(early.toSeconds, 5.0);
+        QVERIFY2(QString::fromStdString(early.text).endsWith("; moved to the start bar"), early.text.c_str());
+        const auto loop = exporter::planElapsedSwitch(b, 10.0, true, AbSide::B, 0.0, 2.0, 6.0);
+        QCOMPARE(loop.toSeconds, 2.0);
+        QVERIFY2(QString::fromStdString(loop.text).endsWith("; moved to the start of the loop"), loop.text.c_str());
+        const auto inside = exporter::planElapsedSwitch(b, 3.0, true, AbSide::B, 0.0, 2.0, 6.0);
+        QCOMPARE(inside.toSeconds, 3.0);
+        QVERIFY(!QString::fromStdString(inside.text).contains("moved to"));
+    }
+
+    // MG-1382: the whole path by keyboard, with both answers and the refusals.
+    void keyboardAccept() {
+        ws::MemoryWorkspaceStore store;
+        auto s = ws::WorkspaceService::create(store, "accept").take();
+        auto person = ws::DocumentBridge::attach(s).take();
+        Composition base = longSong();
+        base.tracks.pop_back();  // bass only
+        QVERIFY(person.edit(base, "seed").ok());
+        const auto task = ws::processIdGenerator().next<ws::IdKind::Task>().take();
+        const auto snap = s.snapshot("main").value();
+        orch::NotePatch patch;
+        patch.add = {orch::NoteAdd{"Bass", 43, 2 * 1920 + 960, 240, 90}};
+        const auto checked = orch::checkNotePatch(snap.envelope.score, orch::IngestScope::bars("bass_specialist", 3, 6, {"Bass"}), patch);
+        const auto stored = orch::storeIngestedCandidate(s, ws::processIdGenerator(), task,
+                                                         orch::CandidateProvenance{"bass_specialist", "offline", "native", false}, snap, checked,
+                                                         ws::UtcTime{1700000000000})
+                                .take();
+        const QString hash = QString::fromStdString(stored.recordHash);
+        auto versions = [&s] { return s.history("main", 100).value().size(); };
+        auto noteCount = [&s] { return s.snapshot("main").value().envelope.score.tracks[0].notes.size(); };
+
+        qt::TransportService t(false);
+        CompareDock dock([&s] { return &s; }, &t, nullptr);
+        QStringList questions;
+        bool answer = false;
+        dock.setConfirmer([&](const QString& question) {
+            questions << question;
+            return answer;
+        });
+        int changes = 0;
+        QObject::connect(&dock, &CompareDock::workspaceChanged, &dock, [&changes] { ++changes; });
+        auto* panel = dock.abPanel();
+        dock.tabs()->setCurrentWidget(panel);
+        dock.show();
+        dock.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&dock));
+        auto* accept = panel->findChild<QPushButton*>("abAuditionAccept");
+        auto* start = panel->findChild<QSpinBox*>("abAuditionStartBar");
+        QVERIFY(accept && start);
+        auto press = [&](int key, Qt::KeyboardModifiers mods) { QTest::keyClick(start, static_cast<Qt::Key>(key), mods); };
+
+        // Each of the four actions has its own id, name and key, and the panel names the keys in words.
+        QStringList ids;
+        for (auto* sc : panel->findChildren<QShortcut*>()) {
+            ids << sc->property("mgKeyId").toString();
+            QVERIFY(!sc->property("mgKeyLabel").toString().isEmpty());
+            QCOMPARE(sc->property("mgKeyScope").toString(), QString("panel:dockCompare"));
+        }
+        ids.sort();
+        QCOMPARE(ids, (QStringList{"compare.abAccept", "compare.abPlay", "compare.abStop", "compare.abToggle"}));
+        for (auto* sc : panel->findChildren<QShortcut*>())
+            QVERIFY2(panel->keysText().contains(sc->key().toString(QKeySequence::NativeText)), qPrintable(panel->keysText()));
+
+        // Nothing opened: accept says what to do first.
+        const std::size_t before = versions(), notesBefore = noteCount();
+        QVERIFY(!accept->isEnabled());
+        panel->requestAccept();
+        QVERIFY2(panel->outcomeText().contains("Open a candidate"), qPrintable(panel->outcomeText()));
+        // Opened, but no branch to write to.
+        QVERIFY2(dock.openCandidate(hash), qPrintable(dock.statusText()));
+        QVERIFY(!accept->isEnabled());
+        QVERIFY(accept->accessibleDescription().contains("Not available"));
+        dock.setPersonBridge([&person] { return &person; });
+        QVERIFY(accept->isEnabled());
+        // Unsaved edits that can't be stored: refused before any question.
+        dock.setBeforeWrite([] { return QString("Your latest edits could not be saved yet."); });
+        panel->requestAccept();
+        QCOMPARE(panel->outcomeText(), QString("Your latest edits could not be saved yet. Nothing was changed."));
+        QCOMPARE(versions(), before);
+        dock.setBeforeWrite({});
+        QVERIFY(questions.isEmpty());
+
+        // Play, switch, stop, accept: five key presses with the answer.
+        start->setFocus();
+        press(Qt::Key_P, Qt::ControlModifier);
+        QVERIFY(dock.abController()->playing());
+        press(Qt::Key_T, Qt::ControlModifier);
+        QCOMPARE(dock.abController()->active(), AbSide::B);
+        press(Qt::Key_Period, Qt::ControlModifier);
+        QVERIFY(!dock.abController()->playing());
+        press(Qt::Key_A, Qt::ControlModifier | Qt::ShiftModifier);
+        QCOMPARE(questions.size(), 1);
+        QVERIFY2(questions.first().contains(hash.left(16)) && questions.first().contains("into main") && questions.first().contains("is kept"),
+                 qPrintable(questions.first()));
+        QCOMPARE(panel->outcomeText(), QString("Nothing was changed."));
+        QCOMPARE(versions(), before);
+        QCOMPARE(noteCount(), notesBefore);
+        QCOMPARE(changes, 0);
+        QVERIFY(start->hasFocus());
+        QVERIFY(dock.abController()->loaded());
+
+        // Yes: exactly one new version with the candidate's note; the candidate is kept.
+        answer = true;
+        press(Qt::Key_A, Qt::ControlModifier | Qt::ShiftModifier);
+        QCOMPARE(questions.size(), 2);
+        QVERIFY2(panel->outcomeText().contains("accepted as version"), qPrintable(panel->outcomeText()));
+        QCOMPARE(versions(), before + 1);
+        QCOMPARE(noteCount(), notesBefore + 1);
+        QCOMPARE(changes, 1);
+        QVERIFY(orch::loadCandidate(s, stored.recordHash).ok());
+
+        // Again: nothing of it is new, so no question is asked and nothing is written.
+        press(Qt::Key_A, Qt::ControlModifier | Qt::ShiftModifier);
+        QCOMPARE(questions.size(), 2);
+        QVERIFY2(panel->outcomeText().contains("Not accepted") && panel->outcomeText().contains("Nothing was changed"),
+                 qPrintable(panel->outcomeText()));
+        QCOMPARE(versions(), before + 1);
+        // A newly loaded pair clears the last outcome.
+        QVERIFY(dock.openCandidate(hash));
+        QVERIFY(panel->outcomeText().isEmpty());
+        for (const auto& d : namingDefects(panel)) QFAIL(qPrintable(d.rule + " " + d.path + " " + d.detail));
+    }
+
+    // MG-1382: "No" is what Enter and Escape answer.
+    void acceptQuestionDefaultsToNo() {
+        const std::unique_ptr<QMessageBox> box(CompareDock::acceptQuestion("Accept?", nullptr));
+        QVERIFY(box->button(QMessageBox::Yes) && box->button(QMessageBox::No));
+        QCOMPARE(box->defaultButton(), qobject_cast<QPushButton*>(box->button(QMessageBox::No)));
+        QCOMPARE(box->escapeButton(), box->button(QMessageBox::No));
+    }
+
+    // MG-1382: the branch changes or the dock is closed while the question is open; nothing is written.
+    void acceptAfterChange() {
+        ws::MemoryWorkspaceStore store;
+        auto s = ws::WorkspaceService::create(store, "gone").take();
+        auto person = ws::DocumentBridge::attach(s).take();
+        auto other = ws::DocumentBridge::attach(s).take();
+        Composition base = longSong();
+        base.tracks.pop_back();  // bass only
+        QVERIFY(person.edit(base, "seed").ok());
+        const auto task = ws::processIdGenerator().next<ws::IdKind::Task>().take();
+        const auto snap = s.snapshot("main").value();
+        orch::NotePatch patch;
+        patch.add = {orch::NoteAdd{"Bass", 43, 2 * 1920 + 960, 240, 90}};
+        const auto checked = orch::checkNotePatch(snap.envelope.score, orch::IngestScope::bars("bass_specialist", 3, 6, {"Bass"}), patch);
+        const auto stored = orch::storeIngestedCandidate(s, ws::processIdGenerator(), task,
+                                                         orch::CandidateProvenance{"bass_specialist", "offline", "native", false}, snap, checked,
+                                                         ws::UtcTime{1700000000000})
+                                .take();
+        const std::size_t before = s.history("main", 100).value().size();
+        qt::TransportService t(false);
+        auto* dock = new CompareDock([&s] { return &s; }, &t, nullptr);
+        const QPointer<CompareDock> alive(dock);
+        dock->setPersonBridge([&person] { return &person; });
+        QVERIFY(dock->openCandidate(QString::fromStdString(stored.recordHash)));
+        int questions = 0;
+        dock->setConfirmer([&](const QString&) {
+            ++questions;
+            dock->setPersonBridge([&other] { return &other; });
+            return true;
+        });
+        dock->abPanel()->requestAccept();
+        QCOMPARE(questions, 1);
+        QCOMPARE(dock->abPanel()->outcomeText(), QString("Another song or branch was opened meanwhile. Nothing was changed."));
+        QCOMPARE(s.history("main", 100).value().size(), before);
+        dock->setConfirmer([&](const QString&) {
+            ++questions;
+            delete dock;
+            return true;
+        });
+        dock->abPanel()->requestAccept();
+        QCOMPARE(questions, 2);
+        QVERIFY(alive.isNull());
+        QCOMPARE(s.history("main", 100).value().size(), before);
+    }
+
+    // MG-1384: request, recorded seeds in words, the loaded pair, an unfair pair and a refusal.
+    void fairPairInPanel() {
+        ws::MemoryWorkspaceStore store;
+        auto s = ws::WorkspaceService::create(store, "fair").take();
+        auto person = ws::DocumentBridge::attach(s).take();
+        Composition base = longSong();
+        base.tracks[0].role = TrackRole::Bass;
+        base.tracks[1].role = TrackRole::Lead;
+        QVERIFY(person.edit(base, "seed").ok());
+        qt::TransportService t(false);
+        CompareDock dock([&s] { return &s; }, &t, nullptr);
+        dock.setPersonBridge([&person] { return &person; });
+        auto* panel = dock.fairPanel();
+        dock.tabs()->setCurrentWidget(dock.abPanel());
+        dock.show();
+        dock.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&dock));
+        auto* track = panel->findChild<QComboBox*>("fairPairTrack");
+        auto* whole = panel->findChild<QCheckBox*>("fairPairWholeSong");
+        auto* from = panel->findChild<QSpinBox*>("fairPairFrom");
+        auto* to = panel->findChild<QSpinBox*>("fairPairTo");
+        auto* seed = panel->findChild<QSpinBox*>("fairPairSeed");
+        auto* make = panel->findChild<QPushButton*>("fairPairMake");
+        QVERIFY(track && whole && from && to && seed && make);
+        QCOMPARE(track->count(), 2);
+        QCOMPARE(seed->value(), 1);
+        for (const auto& d : namingDefects(dock.abPanel())) QFAIL(qPrintable(d.rule + " " + d.path + " " + d.detail));
+
+        const std::string head = s.snapshot("main").value().revision.id.str();
+        track->setCurrentIndex(track->findText("Lead"));
+        whole->setChecked(false);
+        from->setValue(3);
+        to->setValue(6);
+        seed->setValue(7);
+        make->setFocus();
+        QTest::keyClick(make, Qt::Key_Space);
+        QVERIFY2(panel->statusText().contains("both with seed 7"), qPrintable(panel->statusText()));
+        QVERIFY(make->isEnabled() && make->hasFocus());
+        QCOMPARE(seed->value(), 7);  // the last used seed stays
+        const QStringList lines = panel->originText().split(QLatin1Char('\n'));
+        QCOMPARE(lines.size(), 3);
+        QCOMPARE(lines[0], QString("A: seed 7, track Lead, bars 3-6, plain generation"));
+        QCOMPARE(lines[1], QString("B: seed 7, track Lead, bars 3-6, fits the other tracks"));
+        QCOMPARE(lines[2], QString("Fair pair: same seed, track, bars and starting version, and one setting differs."));
+        QVERIFY(dock.abController()->loaded() && !dock.sideA().isEmpty() && dock.sideA() != dock.currentCandidate());
+        QCOMPARE(s.snapshot("main").value().revision.id.str(), head);
+        // Unsaved edits that can't be stored: no pair is made and the loaded one stays.
+        const QString loadedB = dock.currentCandidate();
+        dock.setBeforeWrite([] { return QString("Your latest edits could not be saved yet."); });
+        make->click();
+        QCOMPARE(panel->statusText(), QString("Your latest edits could not be saved yet. No pair was made."));
+        QCOMPARE(dock.currentCandidate(), loadedB);
+        dock.setBeforeWrite({});
+        // Against the base version the claim is withdrawn.
+        QVERIFY(dock.setSideA(QString()));
+        QVERIFY2(panel->originText().contains("A: no seed recorded") && panel->originText().contains("Not a fair pair"),
+                 qPrintable(panel->originText()));
+        // A refused request says why and keeps the loaded pair.
+        const QString opened = dock.currentCandidate();
+        from->setValue(6);
+        to->setValue(3);
+        make->click();
+        QVERIFY2(panel->statusText().contains("No pair was made") && panel->statusText().contains("not changed"), qPrintable(panel->statusText()));
+        QCOMPARE(dock.currentCandidate(), opened);
+        QCOMPARE(s.snapshot("main").value().revision.id.str(), head);
     }
 
     // MG-1073 compare dock: side A = the base version or another candidate of the same task; labels say which.

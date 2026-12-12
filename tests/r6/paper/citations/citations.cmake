@@ -17,7 +17,7 @@ set_tests_properties(governance.r6_citations_keys PROPERTIES LABELS governance T
 add_test(NAME governance.r6_citations_source_pins COMMAND ${Python3_EXECUTABLE} -I "${_mg663_test}" pins)
 set_tests_properties(governance.r6_citations_source_pins PROPERTIES LABELS governance TIMEOUT 300
     PASS_REGULAR_EXPRESSION "r6_citations_source_pins: OK")
-# MG-1116 (Round 8 F43-D2): the C++ counting rule (MG-1017) equals the Python rule on the real paper folder.
+# MG-1116 (Round 8 F43-D2): the C++ counting rule (MG-1017) equals the Python rule on the planted paper folder.
 if(TARGET mg_evidence)
     add_test(NAME governance.r8_citations_rule_parity
              COMMAND ${CMAKE_COMMAND} "-DEVIDENCE=$<TARGET_FILE:mg_evidence>" "-DPYTHON=${Python3_EXECUTABLE}"

@@ -1,0 +1,9 @@
+# Analysis: spec, plan and tasks of MG-1381
+
+| ID | Category | Severity | Location | Summary | Disposition |
+| --- | --- | --- | --- | --- | --- |
+| U1 | Underspecification | LOW | spec FR-006 | "shown in words" is met by a list with text entries | accepted |
+
+Coverage: FR-001 T006; FR-002 T002, T004; FR-003 T004, T010; FR-004 T005; FR-005 T002; FR-006 T006, T007; FR-007 T005;
+SC-001..SC-003 T003, T010. 7 of 7 requirements have a task; no task without a requirement except the setup and compile
+steps. No conflict with the constitution. 0 critical, 0 high, 0 medium, 1 low.

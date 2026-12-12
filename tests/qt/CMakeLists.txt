@@ -606,4 +606,20 @@ if(MIDIGENESIS_BUILD_QT)
     if(TARGET test_cloud_regression)
         target_link_libraries(test_cloud_regression PRIVATE mg_mcp)
     endif()
+    # A/B player acceptance tests (MG-1381, MG-1382, MG-1384): one ctest per QTest slot of the same program.
+    foreach(_ab "alignment_mode_kept_on_return;alignmentModeKeptOnReturn" "keyboard_accept;keyboardAccept" "fair_pair;fairPairInPanel")
+        list(GET _ab 0 _ab_name)
+        list(GET _ab 1 _ab_slot)
+        add_test(NAME gui.ab_audition.${_ab_name} COMMAND mg_studio_tests test_ab_audition ${_ab_slot})
+        set_tests_properties(gui.ab_audition.${_ab_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-1385 section values in the Compare metrics panel: one ctest for the acceptance slot.
+    add_test(NAME gui.compare_metrics.section_trajectory_unmeasured COMMAND mg_studio_tests test_compare_metrics_panel sectionTrajectoryUnmeasured)
+    set_tests_properties(gui.compare_metrics.section_trajectory_unmeasured PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1386 beat and time axis of the timeline comparison: one ctest for the acceptance slot.
+    add_test(NAME gui.timeline_compare.beat_and_time_views COMMAND mg_studio_tests test_timeline_compare_panel beatAndTimeViews)
+    set_tests_properties(gui.timeline_compare.beat_and_time_views PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

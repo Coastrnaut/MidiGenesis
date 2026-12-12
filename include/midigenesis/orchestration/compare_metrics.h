@@ -13,12 +13,14 @@
 // no aggregate or quality score and ranks nothing. Computing writes nothing and contacts no provider; it works on
 // read-only workspaces. Part of mg_core: no Qt, no network.
 #include <cstddef>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
 
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/analysis/section_trajectory.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/service.h"
@@ -104,5 +106,44 @@ struct MetricComparison {
 // Errors: orch.compare.count, orch.compare.duplicate, orch.compare.metric, orch.compare.base, cand.*, ws.blob.*,
 // ws.service.*, ws.store.*. Writes nothing.
 Result<MetricComparison> compareCandidateMetrics(ws::WorkspaceService& song, const CompareMetricsRequest& request);
+
+// MG-1385 section values of a finished comparison. They are kept apart from MetricComparison, so its JSON and its
+// fingerprint stay as they are.
+inline constexpr std::size_t kMaxSectionMetrics = 8;
+inline constexpr const char* kNoSuchSection = "this version has no such section";
+
+struct SectionRef {
+    std::string name;
+    int startBar = 0;  // 0-based
+    int bars = 0;
+    std::string text() const;  // "Chorus, bars 5-8"
+    bool operator==(const SectionRef&) const = default;
+};
+
+// Every symbolic metric of every section of every compared column, measured once.
+struct SectionMeasures {
+    std::vector<SectionRef> sections;  // of all columns, matched by name, first bar and length; in song order
+    // [column][section] -> metric id -> value; an empty map = the column has no such section
+    std::vector<std::vector<std::map<std::string, analysis::SectionValue>>> values;
+};
+
+struct SectionLine {
+    std::string metric, units;
+    std::size_t column = 0;                      // index into MetricComparison::columns
+    std::vector<analysis::SectionValue> values;  // one per section
+};
+
+struct SectionLines {
+    std::vector<SectionRef> sections;
+    std::vector<SectionLine> lines;  // metric order, then column order
+    std::size_t leftOut = 0;         // metrics beyond kMaxSectionMetrics
+};
+
+// Reads the versions of `comparison` again. Errors: cand.*, ws.blob.*, ws.service.*. Writes nothing.
+Result<SectionMeasures> measureSections(ws::WorkspaceService& song, const MetricComparison& comparison);
+// Errors: orch.compare.metric (not a registered symbolic metric).
+Result<SectionLines> sectionLines(const SectionMeasures& measures, const std::vector<std::string>& metrics);
+// "0.42 ratio" | "unmeasured (no notes in this section)"
+std::string sectionValueText(const analysis::SectionValue& value, const std::string& units);
 
 }  // namespace mg::orch

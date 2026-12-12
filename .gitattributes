@@ -13,8 +13,9 @@ docs/samples/*.mgl -text
 src/workspace/schema/*.sql -text
 # MG-605 generated panel reference: the checker compares exact LF bytes with a fresh render
 tests/resources/generated/engineering/rounds/round4/panel-reference.md text eol=lf
-# RP-174 research source register: one file per entry (register/), LF everywhere; the markdown view merges by union
-# (mg_repo_check source-register, CTest governance.source_register_duplicates, reports union-merge damage)
+# RP-174 research source register: one record per line in register/*.jsonl, LF everywhere. Two branches that add a record
+# at the same place get a conflict (no union there); the markdown view merges by union. mg_repo_check source-register
+# (CTest governance.source_register_duplicates) reports damage in both.
 tools/repo_check/data/research/register/** text eol=lf
 tools/repo_check/data/research/source-register.md text eol=lf merge=union
 # MG-651 structural MCP goldens, tool catalogue and pin manifest: LF so the update front end and the tests see one byte form
@@ -49,8 +50,6 @@ docs/lab/ep-pilot/*.mgl text eol=lf
 docs/lab/songs/*.mgl text eol=lf
 docs/lab/songs2/*.mgl text eol=lf
 docs/lab/ep-pilot/midi/*.mid binary
-docs/lab/songs/midi/*.mid binary
-docs/lab/songs2/midi/*.mid binary
 # RP-180 #1: the same manifest pins the LF bytes of the paper experiment inputs and scripts ("inputs", "scripts")
 docs/lab/paper/exp/*.py text eol=lf
 docs/lab/paper/exp/briefs.json text eol=lf

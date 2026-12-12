@@ -130,8 +130,6 @@ Json sortedFiles(std::vector<Json> files) {
 }
 
 // ---------------- export manifest ----------------
-constexpr const char* kOutputFolderFlush = "studio.io.folder_flush";  // the file is in place, its folder was not flushed
-
 // The manifest file beside an export, and the hash of the one that was there before the export wrote anything (MG-1282).
 struct ManifestPlace {
     fs::path dir;
@@ -157,7 +155,7 @@ ManifestPlace manifestPlace(const Invocation& inv, const fs::path& dir, const st
 std::string saveReason(const Error& e, const std::string& name) {
     if (e.code == "io.open") return "cannot create a temporary file for '" + name + "'";
     if (e.code == "io.write") return "'" + name + "' could not be written";
-    return e.message;  // the replace step and the folder flush: no path, the system's reason
+    return e.message;  // the replace step: no path, the system's reason
 }
 
 // MG-1282 (FR-008, FR-012): `what` is in place but its manifest was not saved. An old manifest describes files that were
@@ -188,9 +186,6 @@ Result<Json> writeManifest(Invocation& inv, const ManifestPlace& place, const st
     if (w.ok()) return fileEntry(place.name, static_cast<std::uint64_t>(bytes.size()), w.value()["sha256"].asString());
     if (inv.dryRun) return w;
     const std::string reason = save.cause ? saveReason(*save.cause, place.name) : w.error().message;
-    if (w.error().code == kOutputFolderFlush)  // the new manifest is in place: nothing is removed
-        return Result<Json>::fail(kOutputFolderFlush, "the " + what + " and its manifest were written, but the save is not certain to "
-                                                      "survive a power loss (" + reason + ")");
     return manifestNotSaved(place, what, w.error().code, reason);
 }
 
@@ -248,7 +243,6 @@ Result<Json> cmdExport(Invocation& inv) {
         OutputSave save;
         if (inv.host) save.failAt = inv.host->exportFaults.outputSave;
         auto w = inv.writeOutput(pathToUtf8(dir.value() / pathFromUtf8(name)), bytes, format, &save);
-        if (!w.ok() && w.error().code == kOutputFolderFlush) return manifestNotSaved(place, "export", w.error().code, save.cause->message);
         if (!w.ok()) return w;
         files.push_back(fileEntry(name, static_cast<std::uint64_t>(bytes.size()), w.value()["sha256"].asString()));
     } else if (format == "package") {
@@ -290,9 +284,10 @@ Result<Json> cmdExport(Invocation& inv) {
             request.siblings = {manifestName};  // MG-1282: the manifest written beside the archive is in the path check
             request.replaceOptions.failAt = inv.host->exportFaults.archiveReplace;
             auto a = ws::exportArchive(*inv.store, request, inv.host->storeOpener);
-            if (!a.ok() && a.error().code == ws::kArchiveFolderFlush)
-                return manifestNotSaved(place, "archive", a.error().code, a.error().message);
+            if (!a.ok() && a.error().code == ws::kArchiveNoSafeName)
+                return Result<Json>::fail(a.error().code, a.error().message + ", or pass --overwrite to save it here anyway");
             if (!a.ok()) return Result<Json>(a.error());
+            if (!a->folderNotFlushed.empty()) inv.warnFolderNotFlushed(a->folderNotFlushed);
             files.push_back(fileEntry(name, a->bytes, a->sha256));
         }
     }
@@ -795,9 +790,8 @@ Result<Json> cmdAlbumExport(Invocation& inv) {
         if (inv.host) save.failAt = inv.host->exportFaults.outputSave;
         auto w = inv.writeOutput(pathToUtf8(dir.value() / pathFromUtf8(f.name)), f.bytes, "album", &save);
         if (!w.ok()) {
-            const std::size_t inPlace = files.size() + (w.error().code == kOutputFolderFlush ? 1 : 0);
-            if (inPlace == 0 || inv.dryRun) return w;  // nothing was replaced: the old manifest still holds
-            return manifestNotSaved(place, inPlace == bundle->size() ? "album" : "part of the album", w.error().code,
+            if (files.empty() || inv.dryRun) return w;  // nothing was replaced: the old manifest still holds
+            return manifestNotSaved(place, "part of the album", w.error().code,
                                     save.cause ? saveReason(*save.cause, f.name) : w.error().message);
         }
         files.push_back(fileEntry(f.name, static_cast<std::uint64_t>(f.bytes.size()), f.sha256));

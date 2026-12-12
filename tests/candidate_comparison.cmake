@@ -55,3 +55,4 @@ set_tests_properties(core.loop_region PROPERTIES PASS_REGULAR_EXPRESSION "loop_r
 if(TEST test_loop_region_audition)
   set_tests_properties(test_loop_region_audition PROPERTIES RESOURCE_LOCK qt-offscreen)
 endif()
+include("${CMAKE_CURRENT_LIST_DIR}/ab_player.cmake")

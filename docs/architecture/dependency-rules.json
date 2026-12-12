@@ -29,7 +29,8 @@
     {"id": "toolservice-no-studio", "layer": "toolservice", "forbid": ["midigenesis/gui/", "^QWidget", "^QtWidgets", "^QMainWindow"], "adr": "0005-mcp-tool-service-process"},
     {"id": "cli-core-only", "layer": "cli", "forbid": ["^Q[A-Za-z]", "^Qt[A-Z]", "midigenesis/(qt|gui|mcp)/"], "adr": "0006-cli-and-studio-composition"},
     {"id": "storage-no-gui-network", "layer": "storage", "forbid": ["^QWidget", "^QtWidgets", "^QMainWindow", "^QDialog", "^QPainter", "^QtGui", "^QNetwork", "^QTcpSocket", "^QSslSocket", "^QLocalSocket", "^QtNetwork", "midigenesis/(gui|qt|mcp)/"], "adr": "0008-workspace-single-authority"},
-    {"id": "wscli-no-gui-network", "layer": "wscli", "forbid": ["^QWidget", "^QtWidgets", "^QMainWindow", "^QDialog", "^QPainter", "^QtGui", "^QNetwork", "^QTcpSocket", "^QSslSocket", "^QLocalSocket", "^QtNetwork", "midigenesis/(gui|qt)/"], "adr": "0008-workspace-single-authority"},
+    {"id": "wscli-no-gui-network", "layer": "wscli", "forbid": ["^QWidget", "^QtWidgets", "^QMainWindow", "^QDialog", "^QPainter", "^QtGui", "^QNetwork", "^QTcpSocket", "^QSslSocket", "^QLocalSocket", "^QtNetwork", "midigenesis/(gui|qt)/"],
+     "allow_includes": {"src/cli_ws/studio_host.cpp": ["midigenesis/qt/provider_factory.h", "midigenesis/qt/providersettings.h"]}, "adr": "0008-workspace-single-authority"},
     {"id": "visualhost-no-studio", "layer": "visualhost", "forbid": ["midigenesis/(gui|mcp|workspace_qt)/", "^QWidget", "^QtWidgets", "^QMainWindow", "^QDialog"], "adr": "0004-provider-transport-in-service-layer"}
   ],
   "link_rules": [
@@ -38,7 +39,8 @@
     {"id": "toolservice-links-no-studio", "targets": ["midigenesis_mcp"], "forbid": ["^mg_gui$", "^Qt6?::Widgets$", "^Qt6?::Gui$"], "transitive": true, "adr": "0005-mcp-tool-service-process"},
     {"id": "service-links-no-studio", "targets": ["mg_qtsupport"], "forbid": ["^mg_gui$", "^Qt6?::Widgets$"], "transitive": true, "adr": "0004-provider-transport-in-service-layer"},
     {"id": "storage-links-core-sql-only", "targets": ["mg_workspace_qt"], "forbid": ["^Qt6?::Network$", "^Qt6?::Widgets$", "^Qt6?::Gui$", "^mg_qtsupport$", "^mg_gui$"], "transitive": true, "adr": "0008-workspace-single-authority"},
-    {"id": "wscli-links-no-gui-network", "targets": ["mg_ws_cli", "midigenesis_ws", "midigenesis_ws_mcp"], "forbid": ["^Qt6?::Network$", "^Qt6?::Widgets$", "^Qt6?::Gui$", "^mg_qtsupport$", "^mg_gui$"], "transitive": true, "adr": "0008-workspace-single-authority"},
+    {"id": "wscli-links-no-gui-network", "targets": ["midigenesis_ws_mcp"], "forbid": ["^Qt6?::Network$", "^Qt6?::Widgets$", "^Qt6?::Gui$", "^mg_qtsupport$", "^mg_gui$"], "transitive": true, "adr": "0008-workspace-single-authority"},
+    {"id": "wscli-links-no-gui", "targets": ["mg_ws_cli", "midigenesis_ws"], "forbid": ["^Qt6?::Widgets$", "^Qt6?::Gui$", "^mg_gui$"], "transitive": true, "adr": "0008-workspace-single-authority"},
     {"id": "studio-cli-links-core-mcp-only", "targets": ["mg_studio_cli", "midigenesis_studio_core"], "forbid": ["^Qt6?::", "^mg_qtsupport$", "^mg_gui$", "^mg_workspace_qt$", "^mg_ws_cli$"], "transitive": true, "adr": "0006-cli-and-studio-composition"},
     {"id": "visualhost-links-no-studio", "targets": ["midigenesis_visualhost"], "forbid": ["^mg_gui$", "^mg_mcp$", "^mg_workspace_qt$", "^Qt6?::Widgets$"], "transitive": true, "adr": "0004-provider-transport-in-service-layer"}
   ],

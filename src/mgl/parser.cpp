@@ -19,7 +19,7 @@ constexpr std::array<const char*, 13> kStatementKeywords = {
     "MGL", "COMPOSITION", "PPQ", "PICKUP", "TEMPO", "KEY", "METER", "SECTION", "HARMONY", "THEME", "TRACK", "PHRASE", "PATCH"};
 const std::vector<std::string> kArticulationWords = {"normal", "staccato", "legato", "accent", "tenuto", "marcato"};  // MG-155
 constexpr std::array<const char*, 4> kSectionItems = {"TYPE", "ENERGY", "TENSION", "HARMONY"};
-constexpr std::array<const char*, 5> kThemeItems = {"MOTIF", "RHYTHM", "DEVELOPMENT", "INTERVALS", "TRANSFORM"};
+constexpr std::array<const char*, 6> kThemeItems = {"MOTIF", "RHYTHM", "DEVELOPMENT", "INTERVALS", "TRANSFORM", "METER"};
 const std::vector<std::string> kTransformOps = {"transpose", "invert", "retrograde", "augment", "diminish", "fragment"};  // MG-153
 constexpr std::array<const char*, 13> kTrackItems = {"ENGINE", "ROLE",  "FOLLOW",   "REGISTER", "THEME",      "VARIATION", "PARAM",
                                                      "SECTIONS", "CHANNEL", "PROGRAM", "INSTRUMENT", "DENSITY", "IN"};
@@ -68,12 +68,13 @@ public:
             skipSemis();
             if (atEnd()) break;
             const Token& tok = cur();
-            if (tok.kind == TokenKind::Keyword && contains(kStatementKeywords, tok.text)) {
+            const bool genre = tok.kind == TokenKind::Identifier && tok.text == "GENRE";  // MG-1396: not a reserved word
+            if (genre || (tok.kind == TokenKind::Keyword && contains(kStatementKeywords, tok.text))) {
                 const int line = tok.loc.line;
                 if (!statement(doc)) syncStatement(line);
                 continue;
             }
-            std::string hint = "statements start with MGL, COMPOSITION, PPQ, PICKUP, TEMPO, KEY, METER, SECTION, HARMONY, THEME, PHRASE, TRACK or PATCH";
+            std::string hint = "statements start with MGL, COMPOSITION, GENRE, PPQ, PICKUP, TEMPO, KEY, METER, SECTION, HARMONY, THEME, PHRASE, TRACK or PATCH";
             if ((tok.kind == TokenKind::Identifier) && contains(kStatementKeywords, upper(tok.text)))
                 hint = "keywords are uppercase: write " + upper(tok.text);
             sink_.error("mgl.parse.unexpected_token", "unexpected " + describe(tok) + " at the start of a statement", {}, tok.loc, hint);
@@ -297,6 +298,14 @@ private:
             bump();
             return true;
         }
+        if (k == "GENRE") {
+            const bool dup = duplicateStatement(kw);
+            if (!dup) mark("/genre", cur().loc);
+            auto v = word("a genre id (list them with `midigenesis presets`)");
+            if (!v) return false;
+            if (!dup) doc.genre = *v;
+            return true;
+        }
         if (k == "PPQ") {
             const bool dup = duplicateStatement(kw);
             mark("/ppq", cur().loc);
@@ -361,21 +370,9 @@ private:
             MeterStmt m;
             m.loc = kw.loc;
             const std::string mp = ix("/meters/", doc.meters.size());
-            if (!isKind(TokenKind::Fraction)) return expected("a meter such as 4/4 or 7/8");
-            mark(mp + "/numerator", cur().loc);
-            mark(mp + "/denominator", cur().loc);
-            const std::string s = cur().text;
-            const auto slash = s.find('/');
-            const std::string num = s.substr(0, slash), den = s.substr(slash + 1);
-            const bool digitsOnly = !num.empty() && !den.empty() && num.size() <= 6 && den.size() <= 6 &&
-                                    std::all_of(num.begin(), num.end(), ::isdigit) && std::all_of(den.begin(), den.end(), ::isdigit);
-            if (!digitsOnly) {
-                badValue("mgl.parse.bad_meter", "invalid meter '" + s + "'", "a meter is NUMERATOR/DENOMINATOR without dots or tuplets, e.g. 6/8");
-                return true;
-            }
-            m.numerator = std::stoi(num);
-            m.denominator = std::stoi(den);
-            bump();
+            const auto read = meterValue(m, mp);
+            if (!read) return false;
+            if (!*read) return true;
             if (isKw("AT")) {
                 bump();
                 if (!isKw("BAR")) return expected("BAR after AT");
@@ -431,7 +428,7 @@ private:
     static std::string itemHint(Ctx ctx) {
         switch (ctx) {
             case Ctx::Section: return "section items: TYPE, ENERGY, TENSION, HARMONY";
-            case Ctx::Theme: return "theme items: MOTIF, INTERVALS, RHYTHM, DEVELOPMENT, TRANSFORM";
+            case Ctx::Theme: return "theme items: MOTIF, INTERVALS, RHYTHM, METER, DEVELOPMENT, TRANSFORM";
             case Ctx::Track: return "track items: ENGINE, ROLE, FOLLOW, REGISTER, THEME, VARIATION, PARAM, SECTIONS, CHANNEL, PROGRAM, INSTRUMENT, DENSITY, IN";
             case Ctx::Override: return "section override items: ENGINE, THEME, DENSITY, PARAM, VARIATION, MUTE";
         }
@@ -862,8 +859,22 @@ private:
             auto at = atPosition(opp + "/at");
             if (!at) return false;
             op.at = *at;
+        } else if (isKind(TokenKind::Identifier) && cur().text == "PRESSURE") {  // MG-1393: not a reserved word
+            bump();
+            op.op = "pressure";
+            if (!isKind(TokenKind::Integer)) {
+                auto p = pitch();
+                if (!p) return false;
+                op.pitch = *p;
+            }
+            auto v = integer("a pressure value 0..127");
+            if (!v) return false;
+            op.value = *v;
+            auto at = atPosition(opp + "/at");
+            if (!at) return false;
+            op.at = *at;
         } else {
-            return expected("a patch operation (CLEAR, NOTE, VELOCITY, ARTICULATION, CC or BEND)");
+            return expected("a patch operation (CLEAR, NOTE, VELOCITY, ARTICULATION, CC, BEND or PRESSURE)");
         }
         ps.ops.push_back(std::move(op));
         return true;
@@ -982,6 +993,29 @@ private:
         return true;
     }
 
+    // NUMERATOR/DENOMINATOR at the cursor into m: nullopt ends the statement, false is a refused value that was skipped.
+    std::optional<bool> meterValue(MeterStmt& m, const std::string& path) {
+        if (!isKind(TokenKind::Fraction)) {
+            expected("a meter such as 4/4 or 7/8");
+            return std::nullopt;
+        }
+        mark(path + "/numerator", cur().loc);
+        mark(path + "/denominator", cur().loc);
+        const std::string s = cur().text;
+        const auto slash = s.find('/');
+        const std::string num = s.substr(0, slash), den = s.substr(slash + 1);
+        const bool digitsOnly = !num.empty() && !den.empty() && num.size() <= 6 && den.size() <= 6 &&
+                                std::all_of(num.begin(), num.end(), ::isdigit) && std::all_of(den.begin(), den.end(), ::isdigit);
+        if (!digitsOnly) {
+            badValue("mgl.parse.bad_meter", "invalid meter '" + s + "'", "a meter is NUMERATOR/DENOMINATOR without dots or tuplets, e.g. 6/8");
+            return false;
+        }
+        m.numerator = std::stoi(num);
+        m.denominator = std::stoi(den);
+        bump();
+        return true;
+    }
+
     bool theme(Document& doc, const Token& kw) {
         ThemeStmt t;
         t.loc = kw.loc;
@@ -1009,6 +1043,13 @@ private:
                 return true;
             }
             const bool dup = duplicateItem(seen, ik);
+            if (ik.text == "METER") {  // MG-1400
+                MeterStmt m;
+                m.loc = ik.loc;
+                const auto read = meterValue(m, tp + "/meter");
+                if (read && *read && !dup) t.meter = m;
+                return read.has_value();
+            }
             if (ik.text == "INTERVALS") {  // MG-153
                 IntervalMotif m;
                 mark(tp + "/intervals", ik.loc);
