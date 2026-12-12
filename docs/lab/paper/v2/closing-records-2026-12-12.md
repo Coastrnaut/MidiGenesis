@@ -276,3 +276,8 @@ Research §173 says the selfcheck_failed outcomes on records with check, census 
 9. **E15 reason wording.** op.log:133 records "runner timeout"; dv 65 corrects this to the zip64 bundle failure. The operator log itself is append-only and was not changed.
 10. **Out of scope of OUT.** The MG-375 dry2 folder is in the MidiGenesis repo's out/x38-tools/dry2, not in OUT. I did not check it for MANIFEST.sha256 or index.csv.
 11. **Holdout.** The E39-r2 sub-run folder list was read only up to E-29 in a truncated listing; I did not list it further, to stay clear of any sealed-entry names.
+
+## 6. Disclosure: index.csv missing for three MIDI-lane folders (research §175, gap 8)
+
+Added 2026-12-12 by the lead's close-out record (branch closeout/records), append-only; read-only checks, holdout pruned. Three MIDI-lane folders in OUT have no index.csv: `midi/M1c-3` (23 entries: start.json, end.json, before/after JSON, dry runs and the funk-1 s1-s3 song folders and logs; no songs/index.csv), `midi/M5a` (start.json, one before JSON and one dry run; nothing was sent after the dry-run refusal) and `midi-production/P2` (only P2-lead.log; P2's songs are under `midi/O-ext`, which has its index). The index is missing for these three folders and was not written afterwards: MidiGenesis-out is not changed by this record. The MIDI lane is exploratory and never evidence, so this does not affect any evidence entry or claim; any later use of these folders lists their files from the folder itself.
+
