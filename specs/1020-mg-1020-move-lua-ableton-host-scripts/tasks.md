@@ -43,6 +43,6 @@ T001 → T002..T005; T006 → T007, T008. US2 and US1 are independent after T001
 
 ## Phase 7: Convergence
 
-- [ ] T012 Fix finding F-1020-1 in cmake/qt_attribution.cmake: start `mg_repo_check qt-attribution generate` inside the install prefix and pass the prefix as `--package .`, so a prefix with characters outside the Windows ANSI code page never goes through the program's narrow command line; same page bytes as before, every refusal kept, per US2 and R8F07-AC05 (partial)
+- [X] T012 Fix finding F-1020-1 in cmake/qt_attribution.cmake: start `mg_repo_check qt-attribution generate` inside the install prefix and pass the prefix as `--package .`, so a prefix with characters outside the Windows ANSI code page never goes through the program's narrow command line; same page bytes as before, every refusal kept, per US2 and R8F07-AC05 (partial)
 - [ ] T013 Extend tests/r8/install/install_tree.cmake and its registration in tests/cli/CMakeLists.txt: keep the spaces-only install `<WORK>/mg install tree` and add a second install into a prefix with spaces and non-ASCII characters on Windows; both installs hold the same files and both run generate, midi-export and the planted docs run, per FR-005 and SC-002 (partial)
 - [ ] T014 Restore the spaces and non-ASCII wording that T011 narrowed (Clarifications, US2, FR-005, SC-002, SC-003) in spec.md, contracts/install-tree-test.md and quickstart.md, per FR-005 (contradicts)
