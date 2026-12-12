@@ -57,3 +57,4 @@ T002 and T003 touch different files ([P] in practice). T007, T008 and T009 touch
 ## Implementation strategy
 
 MVP: US1 with US2 (the guard and its exceptions). US3 retires the coupling once the guard passes.
+- Paused 2026-12-12 (lead scope change): predecessors MG-1048 and MG-1050 pending. State: implement in progress; T001 (files part), T002-T006 done; T001 tests part, T005b, T007-T012 open.
