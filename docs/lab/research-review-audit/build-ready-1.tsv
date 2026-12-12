@@ -1,0 +1,8 @@
+id	verdict	size	files	depends_on
+MG-792	owner decision	small (records)	docs/lab/engineering/rounds/round6/results/E-32 (on closeout/records)	closeout/records merge
+MG-795	owner decision	small (records)	none (tools/evidence/cleanroom.cpp is built)	MG-789; MG-791
+MG-816	built; record	small (records)	docs/lab/engineering/rounds/round6/results/E-60 (on closeout/records)	closeout/records merge
+MG-1020	ready (small residue)	small	tests/r8/install/install_tree.cmake	integ/build-1000; MG-1018
+MG-1021	already built on main	none	tools/repo_check/checks/ia_catalogue.cpp	MG-1018
+MG-1022	already built on main	none	tools/repo_check/checks/docs_reads.cpp	MG-1018
+MG-1028	already built on main	none	tools/repo_check/checks/*	MG-1023; MG-1024; MG-1025; MG-1026
