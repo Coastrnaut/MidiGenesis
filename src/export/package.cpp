@@ -1044,7 +1044,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
                                              : "cannot move new bundle into place"});
     }
     swapStep("after_moves");
-    std::vector<std::string> notes;
+    std::vector<std::string> aboutEarlier;
     if (putBack.restored) aboutEarlier.push_back(detail::putBackNote(target.value(), putBack.unfinishedCopy, oldNow));
     std::string notRemoved;  // FR-014: what is left of the replaced bundle, when another program holds a file of it
     if (oldNow) {
