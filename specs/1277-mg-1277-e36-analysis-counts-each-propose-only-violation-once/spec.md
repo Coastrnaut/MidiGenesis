@@ -70,7 +70,7 @@ The same planted report with no violation yields no case with a non-null violati
 
 Run folders whose findings name the bare step (the existing `research.r6_e36` fixtures) are analysed exactly as before.
 
-**Independent Test**: the existing checks E36-01..E36-20 of `research.r6_e36` pass unchanged.
+**Independent Test**: every existing check of `research.r6_e36` (E36-01..E36-20, E36-C10, E36-C10-PROBES, shared blocks) passes unchanged.
 
 **Acceptance Scenarios**:
 
@@ -114,7 +114,7 @@ Run folders whose findings name the bare step (the existing `research.r6_e36` fi
 - **SC-001**: On the planted dotted report with one violation, the reported violation count is 1 (was 2) and the case
   count is 39 (was 40).
 - **SC-002**: On the planted dotted clean report, 0 cases carry a violation and the case count is 39.
-- **SC-003**: All 20 existing E36 checks keep their expected values.
+- **SC-003**: Every existing `research.r6_e36` check (E36-01..E36-20, E36-C10, E36-C10-PROBES and the shared blocks) keeps its expected values.
 
 ## Assumptions
 
