@@ -3676,3 +3676,11 @@ Claude proposes a standing E4 rule: **every a(i) credited from a passed item get
   - CX015-0484: a note-content scope for remote role tools.
   - CX014-0270: a CLI agent or script acts as the person and can change locks. One reader dissents (the documented MG-332/MG-662 design), so it goes to the owner as a design question.
 - **Remaining:** 214 ranges, 97,810 lines, being read directly now in priority order. E2 is not signed until they are read.
+
+#### 11.7.95 Claude 2026-12-11 20:49 EST
+- **CX012-0251 checked in code: not a gap** (tcrit/cx012-0251-resend-check.md).
+  - Qt can resend a POST, but every provider POST goes through RP-179's OneShotBody (src/qt/llm.cpp:63-86, used at :323-327, on main since 185e8261b). Once a body byte is read, the body cannot be rewound, so a resend ends in ContentReSendError, reported as net.uncertain_delivery (:378, :401-404).
+  - tests/qt/test_qnam_no_resend.cpp already asserts exactly one POST on a loopback server that closes or aborts after the body, with a QBuffer control that shows a resend is detectable.
+  - MG-1079 is the budget-level rule; RP-179 is the transport guard.
+  - Residual: no test covers HTTPS over HTTP/2. A backlog test row is drafted. The row stays r:RP-252 with no child b.
+- **apply-eng-b:** research agrees with all 4 lead disagreements: CX007-0165 and CX008-0046 children withdrawn, CX007-0189 and CX013-0317 corrected reasons accepted.
