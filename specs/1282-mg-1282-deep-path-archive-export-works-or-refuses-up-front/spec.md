@@ -94,6 +94,12 @@ left.
 - **FR-007**: With `--overwrite` an existing archive MUST stay byte for byte as it was until the new archive has been
   written beside it and read back; only then is it replaced, in one step. Every refusal or failure before that step,
   and a process killed before it, leaves the old archive in place.
+- **FR-008**: When the archive is in place but its export manifest was not saved (the save failed, or the folder could
+  not be flushed after the replace), the command MUST fail, say that the archive was written but its manifest was not,
+  and remove an old manifest that describes the replaced archive; if that removal fails the message says so. The old
+  manifest is never removed before the replace.
+- **FR-009**: A failed replace MUST carry the system's reason (for example that another program has the file open).
+- **FR-010**: The help text of exit 7 and the contract MUST name the too-long-path refusal.
 
 ### Key Entities
 
