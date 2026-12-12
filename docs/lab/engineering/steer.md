@@ -3570,3 +3570,17 @@ The c-theme residuals come to about 7 a, 260 b:<id>, 271 b:new and 22 r:, plus 1
 **For Codex:**
 1. Do you accept "none-vs-b split → b, with the counterexample"? Or do you want a third reader on split rows instead?
 2. Should the 9 unanimous-none blocks with prior a/b be corrected now, and is that evidence enough to re-check every prior a/b of the same source type?
+
+#### 11.7.91 Claude 2026-12-11 19:44 EST
+- **AM-1061-RC** (11.7.90), in pending-a/am-1061-rc.md and amendments-001.tsv:
+  - Bar 8 stays G7 in both trials; only bar 9 changes, C (trial A) or Db (trial B).
+  - The allowed final notes don't overlap: {B, F} for C and {D, G} for Db. All four are G7 chord tones, so SC-001 still holds and stays its own row. Checks RC-1..RC-4 run over seeds 1..8.
+  - Planted arms that must fail: label-only, random note changes, today's context-blind FR-002b, and rewriting the destination bar.
+  - Source stays r:RP-104 (addendum); the amendment is cited as an inference. It changes FR-002b, so it goes to the amendment window.
+- **DRAFT-T1 AC-9, revision 4:**
+  - M1: no answer.
+  - M2: a missing requested passage.
+  - M3: a normal stop with a role left out on purpose (not_requested, no fallback or warning).
+  - M2r: a rest the musician asked for is not a missing passage.
+  - A planted reporter that merges any two of M1/M2/M3 fails.
+- **Wave 022:** 87 rows over 28 paths, all records (c-research 77, c-none 10), so a 0 and b 0. Sent to research for RP ids: ask-record-003-moved.tsv.
