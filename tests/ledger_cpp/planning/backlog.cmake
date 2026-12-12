@@ -5,8 +5,8 @@
 # and the append manifest so that the copy still validates. Every case runs on COPIES under SCRATCH (ledger, plan,
 # manifest); the repository ledger, plan and manifest are never written (SHA-256 before and after).
 #   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir>
-# Lead correction (G-R8-7 records, 2026-12-11): MG-1000/1001 are now recorded pass in the live ledger, so the copy reopens
-# them (_r8_reopen_on_copy, state pending on the copy only) before the planted writes; every assertion is unchanged.
+# Lead correction (batch-gate records of 2026-12-11): MG-1000/1001 are now recorded pass in the live ledger, so the copy
+# reopens them (reopen_on_copy, state pending on the copy only) before the planted writes; every assertion is unchanged.
 cmake_minimum_required(VERSION 3.28)
 set(DRIVER backlog.cmake)
 include("${CMAKE_CURRENT_LIST_DIR}/common.cmake")
@@ -19,7 +19,7 @@ file(SHA256 "${_live_man}" _man_before)
 # ---------------------------------------------------------------- backlog
 set(L "${SCRATCH}/ledger.json")
 _r8_copy_live("${L}")
-_r8_reopen_on_copy("${L}" MG-1000 MG-1001)
+reopen_on_copy("${L}" MG-1000 MG-1001)
 file(READ "${L}" J)
 _r8_feature_index("${J}" MG-1000 I0)
 _r8_feature_index("${J}" MG-1001 I1)

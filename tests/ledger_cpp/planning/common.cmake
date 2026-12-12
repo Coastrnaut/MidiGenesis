@@ -78,14 +78,23 @@ function(_r8_feature_index json id out)
     endforeach()
     set(${out} ${found} PARENT_SCOPE)
 endfunction()
-# _r8_reopen_on_copy(ledger id...): sets each named feature's state to "pending" on the COPY only. Lead correction
-# caused by the G-R8-7 records (2026-12-11): MG-1000/1001/1002/1005 are now recorded pass in the live ledger, so the
-# drivers that plant writes or open-feature premises on those ids reopen them on their copy first; every check keeps
-# its original assertion (same commands, same expected text), and the repository ledger is still never written.
-function(_r8_reopen_on_copy ledger)
+# reopen_on_copy(ledger id...): sets each named feature's state to "pending" on the COPY only. Lead correction
+# caused by the batch-gate records of 2026-12-11 (MG-1000/1001/1002/1005 are now recorded pass in the live ledger):
+# the drivers that plant writes or open-feature premises on those ids reopen them on their copy first; every check
+# keeps its original assertion (same commands, same expected text), and the repository ledger is still never written.
+function(reopen_on_copy ledger)
     file(READ "${ledger}" j)
+    string(JSON n LENGTH "${j}" features)
+    math(EXPR last "${n} - 1")
     foreach(id IN LISTS ARGN)
-        _r8_feature_index("${j}" ${id} idx)
+        set(idx -1)
+        foreach(i RANGE 0 ${last})
+            string(JSON fid GET "${j}" features ${i} id)
+            if(fid STREQUAL id)
+                set(idx ${i})
+                break()
+            endif()
+        endforeach()
         if(idx EQUAL -1)
             message(FATAL_ERROR "${DRIVER}: ${id} is not in the ledger copy")
         endif()

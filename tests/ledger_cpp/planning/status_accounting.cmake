@@ -3,15 +3,15 @@
 # original, the successor and its state, the retirement reason, the summary rows and the Round 6 row note; `set pass`
 # of the retired feature is refused; an unknown or self successor and an empty retirement reason are refused.
 #   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir>
-# Lead correction (G-R8-7 records, 2026-12-11): MG-1000/1002 are now recorded pass in the live ledger, so the copy reopens
-# them (_r8_reopen_on_copy, state pending on the copy only) before the planted writes; every assertion is unchanged.
+# Lead correction (batch-gate records of 2026-12-11): MG-1000/1002 are now recorded pass in the live ledger, so the copy
+# reopens them (reopen_on_copy, state pending on the copy only) before the planted writes; every assertion is unchanged.
 cmake_minimum_required(VERSION 3.28)
 set(DRIVER status_accounting.cmake)
 include("${CMAKE_CURRENT_LIST_DIR}/common.cmake")
 
 set(L "${SCRATCH}/ledger.json")
 _r8_copy_live("${L}")
-_r8_reopen_on_copy("${L}" MG-1000 MG-1002)
+reopen_on_copy("${L}" MG-1000 MG-1002)
 file(READ "${L}" J)
 _r8_feature_index("${J}" MG-001 IA)
 _r8_feature_index("${J}" MG-1002 IR)
