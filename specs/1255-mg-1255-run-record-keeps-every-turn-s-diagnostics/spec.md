@@ -14,6 +14,23 @@ record keeps only the first error of the last failed turn (`error`) and the numb
 first turn that a repair fixed are lost, so the diagnostic miner of MG-739 and the paper's per-turn tables cannot count
 what models actually got wrong before repairing it. This feature keeps every turn's diagnostics in the cell record.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Resolved by the lead agent under the autonomous-run rule (documented reversible defaults; no question was asked).
+
+- Q: Which record is "the run/cell record"? → A: The comparative benchmark's model-arm cell record (report `cells` and
+  the per-cell run file lines), the X8 record the acceptance names (Assumptions).
+- Q: Are warnings recorded too, or errors only? → A: Errors only, as the existing `error` field and repair message use
+  (FR-001).
+- Q: How many diagnostics per turn? → A: At most 100 (the MGL diagnostic bound) plus the total count; the repair message
+  to the model keeps its existing 20-line list (FR-001, FR-004).
+- Q: What is the field name? → A: `turns` on model-arm cells only; absent on offline cells so their records stay
+  byte-identical (FR-003).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, scripted mock provider,
+  zero outbound connections, 0 USD (FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A repaired cell keeps the diagnostics of both turns (Priority: P1)
