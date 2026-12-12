@@ -7,6 +7,7 @@
 #include <set>
 #include <string>
 
+#include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/theory/theory.h"
 
@@ -155,7 +156,7 @@ std::vector<Diagnostic> themeLoopDiagnostics(const Document& doc, const Arrangem
         auto perBar = tl.ticksPerBar(sec.startBar);
         if (loopBars <= 0 || !perBar.ok()) continue;
         const Rational loop = tl.ticksToWholeNotes(perBar.value() * loopBars);
-        const Rational themeLen = totalLength(*notes);
+        const Rational themeLen = placedThemeLength(doc, *theme, totalLength(*notes), tl.ticksToWholeNotes(perBar.value()));
         if (themeFitsLoop(themeLen, loop) || !seen.insert(*theme + "|" + hname).second) continue;
         Diagnostic d;
         d.severity = Severity::Warning;

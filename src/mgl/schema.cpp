@@ -85,7 +85,8 @@ Json buildSchema() {
                             {"rhythm", arrayOf(refObj("duration"), true)},
                             {"development", enumOf({"none", "sequential", "inversion", "retrograde", "retrograde_inversion", "augmentation",
                                                     "diminution", "fragmentation"})},
-                            {"intervals", refObj("intervals")}, {"transforms", arrayOf(refObj("transform"), true)}},
+                            {"intervals", refObj("intervals")}, {"transforms", arrayOf(refObj("transform"), true)},
+                            {"meter", closed({{"numerator", refObj("int32")}, {"denominator", refObj("int32")}}, {"denominator", "numerator"})}},
                            {"name"});
     defs["phraseItem"] = obj({{"oneOf", arr({closed({{"ref", refObj("identifier")}, {"transforms", arrayOf(refObj("transform"), true)}}, {"ref"}),
                                              closed({{"rest", refObj("duration")}}, {"rest"})})}});
@@ -102,7 +103,7 @@ Json buildSchema() {
                             {"variation", number}, {"params", refObj("params")}, {"sections", arrayOf(refObj("identifier"), true)},
                             {"channel", refObj("int32")}, {"program", refObj("int32")}},
                            {"name"});
-    defs["patchOp"] = closed({{"op", enumOf({"clear", "note", "velocity", "articulation", "cc", "bend"})},
+    defs["patchOp"] = closed({{"op", enumOf({"clear", "note", "velocity", "articulation", "cc", "bend", "pressure"})},
                               {"target", enumOf({"notes", "controls", "all"})}, {"pitch", refObj("pitch")}, {"at", refObj("position")},
                               {"length", refObj("duration")}, {"velocity", refObj("int32")},
                               {"articulation", enumOf({"normal", "staccato", "legato", "accent", "tenuto", "marcato"})},
@@ -115,6 +116,7 @@ Json buildSchema() {
     JsonObject props{
         {"mgl_version", obj({{"type", "integer"}, {"const", kMglVersion}})},
         {"title", obj({{"type", "string"}, {"minLength", 1}, {"maxLength", 256}})},
+        {"genre", refObj("enumWord")},
         {"ppq", refObj("int32")},
         {"pickup", refObj("duration")},
         {"key", refObj("key")},

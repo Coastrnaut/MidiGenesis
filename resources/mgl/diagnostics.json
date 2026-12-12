@@ -488,12 +488,21 @@
       "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
     },
     {
+      "code": "mgl.decompile.plan_not_used",
+      "hint": "sometimes",
+      "rule": "decompile checks",
+      "severity": "note",
+      "stage": "decompile",
+      "template": "the project's own plan no longer gives this song; the plan below holds the exact notes instead",
+      "unreachable": "mgl.decompile.plan_level_roundtrip covers it: it needs a project with an edited song, not a plan text"
+    },
+    {
       "code": "mgl.decompile.pressure",
       "hint": "sometimes",
       "rule": "decompile checks",
       "severity": "warning",
       "stage": "decompile",
-      "template": "{n} channel or polyphonic pressure event(s) are not expressible in MGL and were dropped",
+      "template": "{n} channel or polyphonic pressure event(s) are not carried by the plan and were dropped",
       "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
     },
     {
@@ -666,6 +675,33 @@
       "severity": "error",
       "stage": "harmony",
       "template": "roman numeral '{x}' is not understood: unknown roman numeral suffix '13x'"
+    },
+    {
+      "code": "mgl.import.abc",
+      "hint": "always",
+      "rule": "import checks",
+      "severity": "error",
+      "stage": "import",
+      "template": "line {n}, column {n}: {why}",
+      "unreachable": "raised while reading ABC text or a JSON note list (MG-1600), which the census does not seed; note_import_check covers it"
+    },
+    {
+      "code": "mgl.import.left_out",
+      "hint": "never",
+      "rule": "import checks",
+      "severity": "note",
+      "stage": "import",
+      "template": "{n} {what} left out, first in line {n}",
+      "unreachable": "raised while reading ABC text or a JSON note list (MG-1600), which the census does not seed; note_import_check covers it"
+    },
+    {
+      "code": "mgl.import.notes",
+      "hint": "always",
+      "rule": "import checks",
+      "severity": "error",
+      "stage": "import",
+      "template": "{path}: {why}",
+      "unreachable": "raised while reading ABC text or a JSON note list (MG-1600), which the census does not seed; note_import_check covers it"
     },
     {
       "code": "mgl.jsonschema.additional",
@@ -1725,6 +1761,15 @@
       "template": "engine '{x}' is not a registered strategy"
     },
     {
+      "code": "mgl.sem.unknown_genre",
+      "hint": "always",
+      "rule": "genre",
+      "severity": "error",
+      "stage": "semantic",
+      "template": "unknown genre '{v}'",
+      "unreachable": "mgl.genre.kept_and_checked covers it; the recorded quality census keeps its sample"
+    },
+    {
       "code": "mgl.sem.unknown_param",
       "example": "MGL 1\\x0aTRACK T { ENGINE bass_octave; PARAM zz_not_a_param = 1 }",
       "example_kind": "plan",
@@ -2133,6 +2178,6 @@
       "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
     }
   ],
-  "count": 221,
+  "count": 226,
   "schema": "midigenesis.mgl.diagnostics.v1"
 }

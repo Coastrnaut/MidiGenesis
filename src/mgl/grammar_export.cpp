@@ -35,13 +35,16 @@ std::vector<GrammarProduction> buildProductions() {
          {"MGL 1\nTEMPO 90; KEY C_MAJOR\nSECTION A 4 BARS", "MGL 1;"},
          "A plan: the header MGL 1 first, then statements separated by line breaks or ';'."});
     add({"statement", "statement",
-         "composition | ppq | pickup | tempo | key | meter | section | harmony | theme | phrase | track | patch", "",
+         "composition | genre | ppq | pickup | tempo | key | meter | section | harmony | theme | phrase | track | patch", "",
          {"mgl.parse.unexpected_token", "mgl.parse.duplicate_statement"}, {}, {}, kStmt,
          {"PPQ 480", "TEMPO 120"},
-         "Canonical order written by `mgl format`: COMPOSITION, PPQ, PICKUP, KEY, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH."});
+         "Canonical order written by `mgl format`: COMPOSITION, GENRE, PPQ, PICKUP, KEY, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH."});
     add({"composition", "statement", R"("COMPOSITION" , String)", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected"},
          {"mgl.schema.string_length"}, {{"COMPOSITION", kOncePerDocument}}, kStmt, {"COMPOSITION \"Night Bus\""},
          "The title (1..256 bytes)."});
+    add({"genre", "statement", R"('GENRE' , word)", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected", "mgl.parse.bad_enum"},
+         {"mgl.sem.unknown_genre"}, {{"GENRE", kOncePerDocument}}, kStmt, {"GENRE POP"},
+         "The stated genre, an id of `midigenesis presets`; at most once. It is recorded and changes no note."});
     add({"ppq", "statement", R"("PPQ" , Integer)", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected"},
          {"mgl.time.ppq", "mgl.time.ppq_indivisible"}, {{"PPQ", kOncePerDocument}}, kStmt, {"PPQ 960"},
          "Pulses per quarter note."});
@@ -121,13 +124,16 @@ std::vector<GrammarProduction> buildProductions() {
          {"THEME MAIN { MOTIF D5 F5 R A5; RHYTHM 1/4 1/8 1/8 1/2 }", "THEME VAR FROM MAIN { TRANSFORM TRANSPOSE -2 }"},
          "FROM derives a theme from another; TRANSFORM steps apply in order."});
     add({"theme_item", "item",
-         R"("MOTIF" , motif_element , { motif_element } | "INTERVALS" , pitch , interval_step , { interval_step } | "RHYTHM" , duration , { duration } | "DEVELOPMENT" , development | "TRANSFORM" , transform)",
+         R"("MOTIF" , motif_element , { motif_element } | "INTERVALS" , pitch , interval_step , { interval_step } | "RHYTHM" , duration , { duration } | "DEVELOPMENT" , development | "TRANSFORM" , transform | theme_meter)",
          "ThemeStmt", {"mgl.parse.duplicate_item", "mgl.parse.bad_pitch", "mgl.parse.bad_interval", "mgl.parse.bad_duration", "mgl.parse.bad_enum"},
          {"lint.theme.bar_sum", "mgl.compile.no_effect"},
          {{"MOTIF", kOnce}, {"INTERVALS", kOnce}, {"RHYTHM", kOnce}, {"DEVELOPMENT", kOnce}, {"TRANSFORM", kRepeatable}},
          "MGL 1\nTHEME T { %s }\n",
-         {"MOTIF D5 F5 R A5", "INTERVALS D5 3 R -4 2", "RHYTHM 1/4 1/8 1/8", "DEVELOPMENT SEQUENTIAL", "TRANSFORM INVERT D5"},
+         {"MOTIF D5 F5 R A5", "INTERVALS D5 3 R -4 2", "RHYTHM 1/4 1/8 1/8", "DEVELOPMENT SEQUENTIAL", "TRANSFORM INVERT D5", "METER 3/4"},
          "RHYTHM gives one duration per motif item."});
+    add({"theme_meter", "item", R"("METER" , Fraction)", "ThemeStmt", {"mgl.parse.duplicate_item", "mgl.parse.expected", "mgl.parse.bad_meter"},
+         {"mgl.sem.range"}, {{"METER", kOnce}}, "MGL 1\nTHEME T { %s }\n", {"METER 3/4"},
+         "The meter the theme is written in; its bars are regrouped in a section of another meter."});
     add({"motif_element", "value", R"(pitch | 'R')", "", {"mgl.parse.bad_pitch"}, {}, {}, "MGL 1\nTHEME T { MOTIF %s }\n", {"R", "G4"},
          "'R' is a rest."});
     add({"interval_step", "value", R"(Integer | 'R')", "IntervalMotif", {"mgl.parse.bad_interval"}, {}, {}, "MGL 1\nTHEME T { INTERVALS C4 %s }\n",
@@ -191,15 +197,15 @@ std::vector<GrammarProduction> buildProductions() {
          {"PATCH TRACK LEAD BARS 1..2 { CLEAR NOTES; NOTE C5 AT BAR 1 LENGTH 1/4 }", "PATCH TRACK LEAD BAR 3 { CLEAR }"},
          "Exact events in a whole-bar region after generation; also a statement of document. At least one operation."});
     add({"patch_op", "item",
-         R"("CLEAR" , [ clear_target ] | "NOTE" , pitch , "AT" , position , "LENGTH" , duration , [ "VELOCITY" , Integer ] , [ "ARTICULATION" , articulation ] | "VELOCITY" , Integer | "ARTICULATION" , articulation | "CC" , Integer , "=" , Integer , "AT" , position | "BEND" , Integer , "AT" , position)",
+         R"("CLEAR" , [ clear_target ] | "NOTE" , pitch , "AT" , position , "LENGTH" , duration , [ "VELOCITY" , Integer ] , [ "ARTICULATION" , articulation ] | "VELOCITY" , Integer | "ARTICULATION" , articulation | "CC" , Integer , "=" , Integer , "AT" , position | "BEND" , Integer , "AT" , position | 'PRESSURE' , [ pitch ] , Integer , "AT" , position)",
          "PatchOp", {"mgl.parse.expected", "mgl.parse.bad_enum", "mgl.parse.bad_pitch", "mgl.parse.bad_duration"},
          {"mgl.patch.argument", "mgl.patch.outside_region", "mgl.patch.boundary_note", "mgl.sem.range"},
          {{"CLEAR", kRepeatable}, {"NOTE", kRepeatable}, {"VELOCITY", kRepeatable}, {"ARTICULATION", kRepeatable}, {"CC", kRepeatable},
           {"BEND", kRepeatable}},
          "MGL 1\nPATCH TRACK LEAD BARS 1..2 { %s }\n",
          {"CLEAR CONTROLS", "NOTE E5 AT BAR 1 BEAT 2 LENGTH 1/8t3:2 VELOCITY 96 ARTICULATION ACCENT", "VELOCITY 80",
-          "ARTICULATION LEGATO", "CC 64 = 127 AT BAR 2", "BEND -512 AT BAR 2 BEAT 3"},
-         "VELOCITY 1..127; CC n = v with 0..127; BEND -8192..8191."});
+          "ARTICULATION LEGATO", "CC 64 = 127 AT BAR 2", "BEND -512 AT BAR 2 BEAT 3", "PRESSURE 80 AT BAR 2", "PRESSURE E4 60 AT BAR 2 BEAT 3"},
+         "VELOCITY 1..127; CC n = v with 0..127; BEND -8192..8191; PRESSURE 0..127 for the channel, or for one key."});
     add({"clear_target", "value", R"('NOTES' | 'CONTROLS' | 'ALL')", "", {"mgl.parse.bad_enum"}, {}, {}, "MGL 1\nPATCH TRACK L BAR 1 { CLEAR %s }\n",
          {"NOTES", "all"}, "Default ALL."});
     add({"articulation", "value", R"('NORMAL' | 'STACCATO' | 'LEGATO' | 'ACCENT' | 'TENUTO' | 'MARCATO')", "", {"mgl.parse.bad_enum"}, {}, {},

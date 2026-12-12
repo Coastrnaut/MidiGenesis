@@ -105,6 +105,48 @@ double softRangePenalty(double deviation) { return deviation <= 0 ? 0.0 : std::m
 
 double tempoRangeDeviation(const GenrePreset& preset, double bpm) { return rangeDeviation(bpm, preset.tempoMin, preset.tempoMax); }
 
+namespace {
+constexpr int kMaxSongBars = 2048;
+
+// MG-1395: gives the sections the stated total length. Contract:
+// specs/1395-mg-1395-mgl-plan-and-diagnostics-musician-create-part-1-of-2/contracts/generate.md.
+Status fitSections(std::vector<FormSection>& sections, int bars) {
+    const int count = static_cast<int>(sections.size());
+    if (bars < count || bars > kMaxSongBars)
+        return Status::fail("song.bad_length", "the length must be " + std::to_string(count) + ".." + std::to_string(kMaxSongBars) +
+                                                   " bars for a form of " + std::to_string(count) + " sections, got " + std::to_string(bars));
+    int formBars = 0;
+    for (const FormSection& s : sections) formBars += s.bars;
+    if (formBars == bars) return okStatus();
+    int group = 1;
+    for (int g : {2, 4})
+        if (bars % g == 0 && bars / g >= count) group = g;
+    const int groups = bars / group;
+    // share[i]: the exact number of groups of a section; given[i]: the whole number it gets.
+    std::vector<double> share;
+    std::vector<int> given;
+    int sum = 0;
+    for (const FormSection& s : sections) {
+        share.push_back(static_cast<double>(groups) * s.bars / formBars);
+        given.push_back(std::max(1, static_cast<int>(share.back())));
+        sum += given.back();
+    }
+    for (; sum != groups; sum += sum < groups ? 1 : -1) {
+        // The section furthest below its share gets one more group; the one furthest above it gives one back.
+        const int step = sum < groups ? 1 : -1;
+        int best = -1;
+        for (int i = 0; i < count; ++i) {
+            const auto at = static_cast<std::size_t>(i);
+            if (step < 0 && given[at] == 1) continue;
+            if (best < 0 || step * (share[at] - given[at]) > step * (share[static_cast<std::size_t>(best)] - given[static_cast<std::size_t>(best)])) best = i;
+        }
+        given[static_cast<std::size_t>(best)] += step;
+    }
+    for (std::size_t i = 0; i < sections.size(); ++i) sections[i].bars = given[i] * group;
+    return okStatus();
+}
+}  // namespace
+
 Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report) {
     jobs::noteUiThreadEntry("generation.composeSong");  // MG-547: recorded when entered on the registered UI thread
     using R = Result<Composition>;
@@ -148,6 +190,8 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
         arrangement.reset();
     }
     if (!form) return form.error();
+    if (req.totalBars)
+        if (auto st = fitSections(form.value(), *req.totalBars); !st) return st.error();
     if (auto st = planSections(c, form.value()); !st) return st.error();
     // Declared section tension (research mismatch item 14); absent = neutral, the notes are unchanged.
     std::vector<std::optional<double>> sectionTension;
