@@ -43,7 +43,7 @@ namespace {
 const char* const kLedgerRel = ".autonomy/ledger.json";
 const long long kRound6First = 644;
 const char* const kGoldenDir = "tests/fixtures/";
-const char* const kGenerated[] = {"docs/lab/engineering/rounds/round3/ux/inventory.md",
+const char* const kGenerated[] = {"tests/resources/generated/engineering/rounds/round3/ux/inventory.md",
                                   "docs/lab/engineering/rounds/round3/ux/inventory.json",
                                   "docs/lab/engineering/reports/feature-evidence.md",
                                   "docs/lab/engineering/rounds/round2/owner-review.md"};

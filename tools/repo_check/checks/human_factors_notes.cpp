@@ -23,8 +23,8 @@ namespace {
 using notetext::contains;
 using notetext::startsWith;
 
-const char* kRegister = "docs/lab/engineering/research/register";
-const char* kResearchDir = "docs/lab/engineering/research";
+const char* kRegister = "tools/repo_check/data/research/register";
+const char* kResearchDir = "tools/repo_check/data/research";
 const char* kMarker = "No statement in this note is observed MidiGenesis user evidence.";
 const std::vector<std::string> kCommonSections = {"## Scope and non-goals", "## Sources", "## Method", "## Limitations",
                                                   "## Evidence status"};
@@ -1073,7 +1073,7 @@ int plant(const fs::path& root, const fs::path& out) {
     auto write = [&](const std::string& name, const std::string& mutFid, const std::string* text, const py::Value& r,
                      bool dropNote) {
         const fs::path dir = out / notetext::caseDir(name);
-        notetext::writeFile(dir, "docs/lab/engineering/research/sources.json", sreg::legacyText(r));
+        notetext::writeFile(dir, "tools/repo_check/data/research/sources.json", sreg::legacyText(r));
         for (const auto& f : features()) {
             if (f.fid == mutFid && dropNote) continue;
             notetext::writeFile(dir, f.doc, (f.fid == mutFid && text) ? *text : notes.at(f.fid));
@@ -1117,7 +1117,7 @@ void selfTest(Cases& cs, const Context& ctx) {
         ++total;
         if (c.missingNote) {
             TempTree t("r3");
-            t.write("docs/lab/engineering/research/sources.json", sreg::legacyText(reg));
+            t.write("tools/repo_check/data/research/sources.json", sreg::legacyText(reg));
             const auto o = [&] {
                 std::ostringstream buf;
                 std::streambuf* old = std::cout.rdbuf(buf.rdbuf());

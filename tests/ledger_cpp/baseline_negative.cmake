@@ -190,7 +190,7 @@ _mg_restore()
 # report written, then current, then stale after an edit
 _mg_run(report_written 0 "wrote " report --root "${R}")
 _mg_run(report_current 0 "reconciliation report current" report --root "${R}" --check-stale)
-set(md "${R}/docs/lab/engineering/rounds/round2/baseline.md")
+set(md "${R}/tests/resources/generated/engineering/rounds/round2/baseline.md")
 file(APPEND "${md}" "edited by test")
 _mg_run(stale_report_detected 1 "STALE" report --root "${R}" --check-stale)
 

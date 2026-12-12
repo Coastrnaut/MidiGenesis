@@ -155,7 +155,7 @@ std::string relShown(const Paths& P, const fs::path& p) {
 
 namespace {
 
-const char* const kViewRel = "docs/lab/engineering/backlog/backlog.md";
+const char* const kViewRel = "tests/resources/generated/engineering/backlog/backlog.md";
 
 struct Row {
     std::string id, state, preds, open, group, start, name;

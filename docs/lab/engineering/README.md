@@ -20,7 +20,7 @@ who use or build MidiGenesis stays in [docs/](../../README.md).
 | The equivalence checklist for Round 7 migrations (research-owned) | [../paper/v2/equivalence-checklist.md](../paper/v2/equivalence-checklist.md) |
 | The execution ledger | [`.autonomy/ledger.json`](../../../.autonomy/ledger.json) (validate with `mg_ledger validate`) |
 | Per-feature evidence and the owner review (generated) | [reports/feature-evidence.md](reports/feature-evidence.md), [rounds/round2/owner-review.md](rounds/round2/owner-review.md) |
-| Release readiness and the quality gate (generated) | [release/release-readiness.md](release/release-readiness.md), [release/quality-gate.md](release/quality-gate.md) |
+| Release readiness and the quality gate (generated) | [release/release-readiness.md](../../../tests/resources/generated/engineering/release/release-readiness.md), [release/quality-gate.md](release/quality-gate.md) |
 | Round 6 experiment results and their registry | [rounds/round6/results/README.md](rounds/round6/results/README.md) |
 | Plan amendments waiting for the next window | [rounds/round6/amendment-queue.md](rounds/round6/amendment-queue.md) |
 
@@ -37,7 +37,7 @@ who use or build MidiGenesis stays in [docs/](../../README.md).
 | [protocol/](protocol/) | Preregistrations v1/v2, protocol index, prompt sets (tuning and holdout), blind-listening procedure, human-study status (not run). |
 | [release/](release/) | Release readiness, quality gate, final reconciliation (scope, record, JSON), offline regression, packaging, CI verdicts. Release is on hold. |
 | [reports/](reports/) | Generated feature evidence index, Round 1 final report, measured performance record. |
-| [research/](research/) | Source register: [source-register.md](research/source-register.md) (readable) and `register/` (one JSON per source in `register/sources/`, one per feature in `register/feature-map/`; keep the feature-map stubs, tools read them), Round 2 research and backlog, research-session runbook. The old single `sources.json` was split into `register/` (c3305b025); older notes that name `research/sources.json` mean `register/sources/`. |
+| [research/](research/) | Source register: [source-register.md](../../../tools/repo_check/data/research/source-register.md) (readable) and `register/` (one JSON per source in `register/sources/`, one per feature in `register/feature-map/`; keep the feature-map stubs, tools read them), Round 2 research and backlog, research-session runbook. The old single `sources.json` was split into `register/` (c3305b025); older notes that name `research/sources.json` mean `register/sources/`. |
 | [rounds/](rounds/) | One folder per round (below). |
 | [security/](security/) | Security trust summary, threat model (generated from `threat-register.json`), threat register. |
 
@@ -61,21 +61,21 @@ was retired (MG-867) are kept as records and are not regenerated.
 
 - [reports/feature-evidence.md](reports/feature-evidence.md): `mg_ledger evidence`
 - [rounds/round2/owner-review.md](rounds/round2/owner-review.md): `mg_ledger owner-review --write` (CTest `governance.owner_review` fails when stale)
-- [rounds/round2/baseline.md](rounds/round2/baseline.md): `mg_ledger baseline report`
+- [rounds/round2/baseline.md](../../../tests/resources/generated/engineering/rounds/round2/baseline.md): `mg_ledger baseline report`
 - [rounds/round6/round6-plan.md](rounds/round6/round6-plan.md): `mg_ledger` plan section
-- [release/release-readiness.md](release/release-readiness.md): `mg_repo_check release-readiness write`
+- [release/release-readiness.md](../../../tests/resources/generated/engineering/release/release-readiness.md): `mg_repo_check release-readiness write`
 - [release/quality-gate.md](release/quality-gate.md): `mg_repo_check quality-gate run`
 - [release/final-reconciliation.md](release/final-reconciliation.md) and its JSON: generator retired by MG-867, kept as the MG-301/MG-580 record
-- [rounds/round3/ux/usability-baseline.md](rounds/round3/ux/usability-baseline.md): `mg_repo_check ux-baseline write`
-- [rounds/round4/role-toolsets.md](rounds/round4/role-toolsets.md): `mg_repo_check role-toolsets-doc write`
-- [rounds/round4/scripted-journeys.md](rounds/round4/scripted-journeys.md): `mg_repo_check round4-journeys --write`
-- [rounds/round4/panel-reference.md](rounds/round4/panel-reference.md) and [rounds/round4/ux/ia-catalogue.md](rounds/round4/ux/ia-catalogue.md): from `ia-catalogue.json`
-- [rounds/round6/metric-validity.md](rounds/round6/metric-validity.md): `mg_repo_check metric-validity-table write`
-- [rounds/round6/metric-relations.md](rounds/round6/metric-relations.md) and [rounds/round6/mgl-diagnostic-quality.md](rounds/round6/mgl-diagnostic-quality.md): `mg_core_tests ... --write`
-- [rounds/round6/mgl-error-taxonomy.md](rounds/round6/mgl-error-taxonomy.md), [rounds/round6/validity-summary.md](rounds/round6/validity-summary.md), [rounds/round6/results/registry.md](rounds/round6/results/registry.md)
+- [rounds/round3/ux/usability-baseline.md](../../../tests/resources/generated/engineering/rounds/round3/ux/usability-baseline.md): `mg_repo_check ux-baseline write`
+- [rounds/round4/role-toolsets.md](../../../tests/resources/generated/engineering/rounds/round4/role-toolsets.md): `mg_repo_check role-toolsets-doc write`
+- [rounds/round4/scripted-journeys.md](../../../tests/resources/generated/engineering/rounds/round4/scripted-journeys.md): `mg_repo_check round4-journeys --write`
+- [rounds/round4/panel-reference.md](../../../tests/resources/generated/engineering/rounds/round4/panel-reference.md) and [rounds/round4/ux/ia-catalogue.md](../../../tests/resources/generated/engineering/rounds/round4/ux/ia-catalogue.md): from `ia-catalogue.json`
+- [rounds/round6/metric-validity.md](../../../tests/resources/generated/engineering/rounds/round6/metric-validity.md): `mg_repo_check metric-validity-table write`
+- [rounds/round6/metric-relations.md](../../../tests/resources/generated/engineering/rounds/round6/metric-relations.md) and [rounds/round6/mgl-diagnostic-quality.md](../../../tests/resources/generated/engineering/rounds/round6/mgl-diagnostic-quality.md): `mg_core_tests ... --write`
+- [rounds/round6/mgl-error-taxonomy.md](../../../tests/resources/generated/engineering/rounds/round6/mgl-error-taxonomy.md), [rounds/round6/validity-summary.md](rounds/round6/validity-summary.md), [rounds/round6/results/registry.md](rounds/round6/results/registry.md)
 - `rounds/round6/metric-cards/*.md`: `midigenesis_ws studio metrics card --all --markdown`
 - [rounds/round6/evidence-release/](rounds/round6/evidence-release/) reports (`cli.md`, `citation-integrity.md` and JSON)
-- [security/threat-model.md](security/threat-model.md): from `threat-register.json`
+- [security/threat-model.md](../../../tests/resources/generated/engineering/security/threat-model.md): from `threat-register.json`
 - [benchmarks/round1-audit.md](benchmarks/round1-audit.md): generator retired by MG-867, kept as the MG-141 record
 
 Frozen or hashed records are never edited, only superseded: `rounds/archive/`, `rounds/round6/claim-table-rules.md`,

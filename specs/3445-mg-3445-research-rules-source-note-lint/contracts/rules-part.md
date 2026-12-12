@@ -10,7 +10,7 @@ Failure, exit 1, `DEFECT <file>:<line> <reason>` per finding (line 0 for the fil
 | Reason | Rule |
 |---|---|
 | `file name does not start with a research id and "-"` / `file name: <id> is not in the research ledger` | FR-002 |
-| `malformed source note, expected "source: RP-NNN"` | FR-003 |
+| `malformed source note, expected "source: RP-NNN"` (also for `RP331`, `rp-331` and `331`) | FR-003 |
 | `empty From note` | FR-004 |
 | `malformed research id "<text>"` / `<id> is not in the research ledger` | FR-005 |
 
