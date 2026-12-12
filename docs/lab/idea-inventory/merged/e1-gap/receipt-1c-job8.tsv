@@ -1,0 +1,4 @@
+# pin f91f77541; reader: claude e1-gap 1c job 8; assignment docs/lab/engineering/rounds/round8/planning/census/test-registrations.csv lines 6001-8950
+# method: git show f91f77541:<path> printed in consecutive ~300-line ranges (no line in range over 2,000 chars), every row read; source-file reading only
+pin	path	blob	bytes	physical_lines	line_ranges_read	credit	ideas
+f91f77541	docs/lab/engineering/rounds/round8/planning/census/test-registrations.csv	7887b2f2a06ce14db19cb471935b165c54c600c0	1068508	8950	6001-6300;6301-6600;6601-6900;6901-7200;7201-7500;7501-7800;7801-8100;8101-8400;8401-8700;8701-8950	range-full:6001-8950	zero new ideas (CTest registration rows only: revision, configuration, test name, fingerprint, source; research.r6_e*, research.r7_equiv_*, test_*, unit.*, usability.*, ux.*, visualhost.*, workspace.*)
