@@ -1,8 +1,8 @@
 {
   "format": "midigenesis.round8.ledger_append_provenance",
   "historical_count": 993,
-  "new_count": 2443,
-  "cumulative_count": 3436,
+  "new_count": 2444,
+  "cumulative_count": 3437,
   "plan": "docs/lab/engineering/rounds/round8/round8-plan.md",
   "owner_plan": "docs/lab/engineering/rounds/round8/round8-master-plan.md",
   "warning": "Applied once by the lead with `mg_ledger extend --round 8`; never re-append. Historical entries are authoritative in .autonomy/ledger.json.",
@@ -60879,6 +60879,32 @@
       "spec_path": "specs/3442-mg-3442-e04-screen-motif-excerpt",
       "scope": "scripts/experiments/e04/analysis.py and the studio screen command it calls",
       "acceptance": "AC-1: the E04 analysis screens each planted song against the motif source excerpt, not the whole source song. | AC-2: on dev or planted data the screen scores vary with transform and level (not all 1.0), and the report states the miss rate with its denominator. | AC-3: recorded E04 results are not rewritten; the change is a new analysis version, and the report says which recorded entries it does not cover",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3443",
+      "name": "Residual on MG-609: observed OS contrast theme vs internal theme list",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-609"
+      ],
+      "slug": "mg-3443-residual-mg-609-os-contrast-theme",
+      "spec_path": "specs/3443-mg-3443-residual-mg-609-os-contrast-theme",
+      "scope": "full review NA-0602 (MG-609, passed)",
+      "acceptance": "AC-1: Internal theme list is distinct from observed Windows contrast theme. (full review NA-0602 on MG-609, Codex handoff-2 row realigned) -- covered by a test assertion that fails when the behaviour is planted out",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,

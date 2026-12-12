@@ -9207,3 +9207,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3442 — E04 memorisation screen against the motif excerpt, with a miss rate
 
 **Dependency:** none. **Spec slug:** mg-3442-e04-screen-motif-excerpt. **Scope:** scripts/experiments/e04/analysis.py and the studio screen command it calls. **Acceptance:** AC-1: the E04 analysis screens each planted song against the motif source excerpt, not the whole source song. | AC-2: on dev or planted data the screen scores vary with transform and level (not all 1.0), and the report states the miss rate with its denominator. | AC-3: recorded E04 results are not rewritten; the change is a new analysis version, and the report says which recorded entries it does not cover.
+
+#### MG-3443 — Residual on MG-609: observed OS contrast theme vs internal theme list
+
+**Dependency:** MG-609. **Spec slug:** mg-3443-residual-mg-609-os-contrast-theme. **Scope:** full review NA-0602 (MG-609, passed). **Acceptance:** AC-1: Internal theme list is distinct from observed Windows contrast theme. (full review NA-0602 on MG-609, Codex handoff-2 row realigned) -- covered by a test assertion that fails when the behaviour is planted out.
