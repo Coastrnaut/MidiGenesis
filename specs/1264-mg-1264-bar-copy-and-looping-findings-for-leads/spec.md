@@ -89,7 +89,8 @@ much of the lead is copied and names the bars where it is stuck.
   `bar_copy_share` = bar copies / bars with content.
 - **FR-004**: `longest_exact_repeat_bars` MUST be the largest number of bars L such that L consecutive bars come back,
   the same bar by bar, at a later place that does not overlap them. The first and last bar of the block must have
-  content; silent bars may lie inside it. It is 0 when nothing comes back.
+  content; silent bars may lie inside it. It is 0 when nothing comes back. The search covers the first 4096
+  bars, so a very long file cannot stall the analysis; the other numbers cover the whole song.
 - **FR-005**: `max_consecutive_bar_copies` MUST be the length of the longest unbroken run of bar copies.
 - **FR-006**: An advisory finding `melody.looping` MUST be given for a lead exactly when
   `max_consecutive_bar_copies` is at least 3 (one bar heard four times in a row). It MUST use the existing finding

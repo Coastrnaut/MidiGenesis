@@ -15,4 +15,5 @@
 
 - `reason` is present and `leads` empty when the song has no melody line.
 - `source` `melody_line`: no Lead track; `track` is -1 when the line is taken from several tracks, and `tracks` lists them.
+- `longest_exact_repeat_bars` is searched in the first 4096 bars; the other numbers cover the whole song.
 - Bars in `first_bar` and `last_bar` count from 1; the location follows the finding record (end exclusive).
