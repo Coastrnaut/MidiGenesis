@@ -1822,8 +1822,10 @@ Beyond the threats above (full list of the earlier limitations in technical repo
     (i) Withdrawn 2026-12-12: an earlier version said the song indexes of seven offline entries were missing and E02's
     was partial. The originals were kept in another folder, and each matches its entry's manifest (rulings §203).
     (j) For keys 2 to 5 the spend ledger is below the wire total by 11.906370, 2.232813, 1.962229 and 4.608128 USD.
-    Of these, 0.439325 USD (key 3) and 0.118805 USD (key 4) were booked but not billed; the rest is unexplained. Key
-    1 differs by 0.000454 USD. The wire total is the record. This is a different measure from the gap in Section
+    Of these, 0.439325 USD (key 3) and 0.118805 USD (key 4) were booked but not billed. One cause is known: the key
+    ledger books an answer that was cut off at the length limit before any text as free, although the provider bills
+    it. Over the evidence lines this class of failed requests accounts for a difference of 1.752356 USD, request by request (rulings §20.5). For the
+    other lines the rest has not been itemised. Key 1 differs by 0.000454 USD. The wire total is the record. This is a different measure from the gap in Section
     8.3, item 23 (rulings §183).
     (k) E50 meets its criterion and its falsifier at once, because the registration did not say which one governs,
     and its measure is narrower than registered (Section 6.2, Slot E).
