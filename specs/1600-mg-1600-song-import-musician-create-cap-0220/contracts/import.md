@@ -33,6 +33,9 @@ Left out with a count: lyrics, words, decorations, grace notes, slurs, chord nam
 Refused: a second tune, `&` overlays, a metre or tempo change inside the tune, `M:none`, key signatures with listed
 accidentals, octave or transpose settings, endings above 2, a bar that does not fill its metre (see the spec).
 
+Defaults: tempo 120 quarter notes per minute, velocity 90, no role, program or channel stated (the compiler assigns them
+as for any track without them). The plan has one section `ALL`; a short first bar becomes the plan's `PICKUP`.
+
 ## Codes
 
 | Code | Meaning |
