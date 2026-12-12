@@ -302,9 +302,10 @@ otherwise `studio.consent.required`, exit 8), checks the host next (`studio.prov
 `hashes.json` (the sha256 of both files, `truncated`, `parsed` and the build version and commit). It never resends,
 never switches to another provider and never falls back to a remote one; any provider other than `local:qwen` is refused
 with `studio.provider.unavailable_in_cli`. A reply that is not one JSON object is still written and exits 10
-(`studio.critique.reply_not_json`). The request is made by the host program: `midigenesis_ws` and
-`midigenesis_studio_core` have no network code and refuse with `studio.host.no_local_model` (exit 7) after the consent
-and loopback checks, before anything is written.
+(`studio.critique.reply_not_json`). The request is made by the host program: `midigenesis_ws` sends it through the
+studio's guarded local-model client, local only: it checks every address the host name resolves to before connecting
+and refuses a redirect (`studio.provider.not_loopback`, exit 7). `midigenesis_studio_core` has no network code and
+refuses with `studio.host.no_local_model` (exit 7) after the consent and loopback checks, before anything is written.
 
 **New segment.** Any run on a build containing MG-1196 is a new segment. It is never pooled with runs of record made on
 the frozen binaries; `hashes.json` names the build so the two can always be told apart.

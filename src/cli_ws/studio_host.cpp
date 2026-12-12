@@ -7,7 +7,7 @@
 //                   system temp directory, opened there and deleted afterwards; SQLite never opens the project itself,
 //                   so every project file keeps its bytes (refused with ws.cli.in_use while a writer holds the lock)
 // MG-872: the key ring of `studio keys ...`: a Win32 Credential Manager vault (same targets, blob and persistence as the
-// studio's MG-871 CredentialKeyVault; this target may not link the Qt support library, MG-332), the studio's
+// studio's MG-871 CredentialKeyVault, written while this target could not link the Qt support library), the studio's
 // machine-wide key-ring ledger and a clipboard reader that opens no window.
 // MG-1196 T011 (owner decision, option A): `studio critique s5a` reaches local:qwen through the Qt support library's
 // guarded OpenAI-compatible client (Host::localModel below), in local-only network mode: loopback hosts only, every
