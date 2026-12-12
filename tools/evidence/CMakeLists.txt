@@ -59,6 +59,7 @@ add_library(mg_evidence_lib STATIC
     reproduce_label.cpp  # Round 8 MG-1162: reproduce label
     reproduce_track.cpp
     release.cpp
+    licences.cpp  # Round 8 MG-1247: licence classes
     # Round 7 OC: mg_evidence op (MG-956..959, the studio.py operator)
     op_session.cpp
     op_child.cpp
