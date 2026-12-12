@@ -1,0 +1,28 @@
+# RP-419, RP-300 and RP-334: state of each item (2026-12-12)
+
+Paper and argument-node changes wait in [rp-trace-patches.tsv](rp-trace-patches.tsv); they are not applied yet.
+Product changes named below are requests for engineering.
+
+## RP-419: every reported result traces to source, build, command and settings
+
+Proposed status: **partial**. Evidence: "All 35 offline entries and every scoring and statistics step of RP-031 trace to
+stored bytes (record-trace.md, MidiGenesis-out 7f0a854c2). Open: no program hash or key label per call for 71 paid lines, the
+stage 1 arm C scripts are not stored, and X6/X7 analyze runs were never logged."
+
+| Finding | State | What was checked |
+|---|---|---|
+| i47 | Done now | All 46 release files and the build record are stored and match. The freeze-env file is stored; its hash was not compared with the freeze record |
+| i43207 | Open | RC1 results have commit, command and hashes. Older lab results were not checked |
+| i43336 | Partly done | The trace hashes committed bytes at one results commit, and the results repository turns off line-end changes. The paper repository sets no line-end rule for the registered study files, so a Windows checkout can give other hashes (one hash in sheet 7.1 was such a form; corrected) |
+| i43516 | Open, cannot be repaired | Met from supplement line R-1 on. The 71 paid lines of RP-031 have no program hash or key label per call; disclosed |
+| i7444 | Open | Product change. No RC1 result uses a local model. The technical report already says which settings are missing |
+| i41335 | Open, cannot be repaired | The X4 harness and the X8 analysis were committed after their runs; disclosed in the manuscript |
+| i42410 | Open, cannot be repaired | 360 X6/X7 analyze runs are not logged; disclosed. RP-031 logs every scoring call |
+| i42359 | Done before | `rp031-stage1-commands.md` names the folder of every stage 1 line |
+| i10702 | Partly done | Both stage 2 scripts are stored. The two stage 1 arm C scripts and `custody.py` are not (record-trace.md section 2.1) |
+| i41106 | Done before, by narrowing | No deposit and no persistent id. The papers say that outside readers cannot yet re-execute the study |
+| i41109, i7792 | Done before | Technical report section 11 states the agreement of CI and local hashes |
+| i7587 | Partly done | The technical report gives the counts and says the gate logs are not committed. `experiments.md` line 1270 records that the ledger cites the earlier gate run |
+
+Numbers derived again from the stored files: 41 values, all equal to the stored ones. They cover 11 reason families, seven
+further checks and the three RP-031 tests. The bootstrap intervals were not derived again.

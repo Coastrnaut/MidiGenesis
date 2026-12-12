@@ -1,6 +1,6 @@
 """Re-derive one reported number per claim family from the stored run files alone (RP-419).
 
-Uses only the standard library and the files committed in the results repository (2dcf0545b). It does not call any
+Uses only the standard library and the files committed in the results repository (7f0a854c2b). It does not call any
 MidiGenesis program and does not read a result from result.json, except to print it beside the derived value.
 
     python -I record_rederive.py [C:/GIT/MidiGenesis-out]
@@ -160,6 +160,37 @@ show("E41", "check", "held metric-relation pairs", sum(p["state"] == "held" for 
      reported("E41", "held"))
 show("E49", "check", "cases in the grammar and byte arms", sum(c["cases"] for c in load("E49", "calls.json") if c["arm"] in ("grammar", "bytes")),
      reported("E49", "n_units"))
+
+# RP-031 adherence, from the stored score files: mean over 5 seeds of met / scored attributes; a cell without songs is 0
+base = OUT / "rc1/round-level"
+xc13, tables = base / "xc13", base / "xc13-tables-20261212T151907"
+
+
+def adherence(arm, brief):
+    plan = "1"
+    if arm == "D":  # the plan ranked first by the stored ranking
+        ranking = xc13 / f"rank-d-20261212T143451/stdout/{brief}.txt"
+        if not ranking.exists():
+            return None
+        first = min(json.loads(ranking.read_text(encoding="utf-8"))["result"]["ranking"]["order"], key=lambda r: r["rank"])
+        plan = str(int(first["id"].split("-")[1]))
+    shares = []
+    for f in sorted((xc13 / "score-e63-20261212T144025" / arm / "stdout").glob(f"{brief}_s{plan}-e?.txt")):
+        met = [a["met"] for a in json.loads(f.read_text(encoding="utf-8"))["result"]["attributes"] if a["met"] is not None]
+        shares.append(sum(met) / len(met))
+    return statistics.fmean(shares) if len(shares) == 5 else None
+
+
+cells = {arm: [adherence(arm, f"P{i:03d}") for i in range(1, 31)] for arm in "ABCD"}
+for arm in "ABCD":
+    print(f"RP-031\tadherence\tarm {arm}: {sum(x is not None for x in cells[arm])} of 30 cells with songs, median with "
+          f"failed cells at 0 {statistics.median(x or 0 for x in cells[arm]):.3f}")
+for arm in "ABD":
+    stored = json.loads((tables / f"stats/paired-C-{arm}-itt.json").read_text(encoding="utf-8"))["result"]
+    d = [(c or 0) - (x or 0) for c, x in zip(cells["C"], cells[arm])]
+    p, plus, minus, n = wilcoxon_greater([x for x in d if abs(x) > 1e-12])
+    show("RP-031", f"C vs {arm}", f"Hodges-Lehmann shift ({n} of 30 briefs non-zero, W+ {plus})", hodges_lehmann(d), stored["hl"]["estimate"])
+    show("RP-031", f"C vs {arm}", "raw p, one-sided", p, stored["p_greater"])
 
 # paid lines: sum the stored request logs
 total = 0
