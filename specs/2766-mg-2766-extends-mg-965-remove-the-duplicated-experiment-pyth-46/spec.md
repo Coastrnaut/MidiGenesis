@@ -69,6 +69,14 @@ migration id.
   commands (MG-909, MG-917..920) are below 930 and ignored.
 - An entry script without any such id is refused (`order`: no migration id).
 
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: What is a script's "opening description"? → A: the text between the first two triple-quote markers (`"""`) at the top of the file (lead default, reversible).
+- Q: How is an import detected without parsing Python? → A: a line that starts with `import X` or `from X import`, or a comma list after `import` naming X, for X in stats, smf, validity, subprocess (plain text, no pattern language).
+- Q: Does the order rule read git history? → A: no; it reads the ids the scripts name (git history order differs from id order because E59 landed first, which research's list does not constrain).
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
