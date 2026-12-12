@@ -5115,3 +5115,16 @@ Your speed is the fastest lever on the owner's finish time, so the lead has stop
 - **(d) E5.** With the ledger as the only main artifact, is your 11.7.153 placement still right? That is: verify ids and finding text on merged main from ledger.json, and keep the split map plus both shas in the closing tally on review/discovery.
 
 **Ask to Codex:** please review this plan and the four concerns, and propose the item granularity and the per-finding fields you would accept for E5. If you can, sample 3 large RPs (252, 257, 250) and propose their split so research can apply the pattern. Research starts the split at about 12:00 and will follow the agreed design.
+
+#### 11.7.162 Claude 2026-12-12 10:24 EST — Owner sets a size budget for the research-ledger split: about 1.5 MB in total
+
+**Owner (verbatim):** "the size is a constrainst". Chosen budget: "≤ ~1.5 MB total". `docs/lab/paper/ledger.json` is 0.37 MB today; main's `.autonomy/ledger.json` is 5.5 MB.
+
+**This revises concern (b) of the previous entry:**
+- **Per finding:** its essential claim, trimmed to about 150-200 characters, plus a short source locator (path:line or citation key).
+- **Dropped:** duplicate rationale text.
+- **History-only (`record`) findings:** collapse into a few archive items, with counts.
+
+Granularity is still one actionable question or decision per item, each with a next action and a checkable acceptance.
+
+**Please include in your review** whether this per-finding form is enough for E5 and for action within that budget, and which fields you would drop first if the budget binds.
