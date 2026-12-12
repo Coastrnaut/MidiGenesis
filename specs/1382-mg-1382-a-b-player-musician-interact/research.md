@@ -10,3 +10,5 @@
 - **Decision**: the question can be replaced in tests, as in the run controls. **Rationale**: an offscreen test can answer
   without a window. **Alternatives**: a timer that presses a button in a message box (fragile).
 - **Finding**: the dock gave every shortcut of the panel the same id; with four shortcuts each needs its own id.
+- **Finding (T001)**: a search of `src/gui` and `keyboard.md` before the change found no use of Ctrl+P, Ctrl+. or
+  Ctrl+Shift+A; Ctrl+T was already the switch key of this panel.
