@@ -28,8 +28,10 @@ measures (Table 1). The registered primary question asks whether combining gener
 language and deterministic engines brings advantages or disadvantages under matched tasks and resources. This report
 does not answer it: no arm compared plans with direct note writing, or models with each other, at a matched budget.
 One registered contrast, the paid supplement's role route (arm C: a model-written plan, edited by offline rules)
-against one-shot plans designed to match its median cost (arm D), is exploratory like every RC1 result, and its
-estimate is not reported in this version (Section 6, Slot G). The later 400 USD study asks a narrower question, on
+against one-shot plans designed to match its median cost (arm D), is exploratory like every RC1 result.
+This exploratory comparison did not show higher adherence for arm C (shift 0.000, 95% interval 0.000 to 0.500, Holm-adjusted
+p = 0.117, 30 briefs), which does not show that the arms are equal. Arm C always ran last, only its planning step is
+compared, and failed cells count 0 (Section 6, Slot G). The later 400 USD study asks a narrower question, on
 scoped regeneration and declared context; its primary is not yet decided (Section 10.3). The question this report
 does answer is descriptive: what one system's deterministic substrate did with plans it was given.
 
@@ -95,9 +97,12 @@ design; they are not evidence that it works.
   either. Its written design asks about scoped regeneration under locks and declared context; its primary is not
   yet decided (Section 10.3).
 - **Registered contrast held for RC1 (exploratory).** The one contrast of roles against one-shot plans registered as a
-  matched-budget contrast (paid supplement arm C against arm D) is part of RC1; its place is held in Section 6, Slot G. It does not
-  turn the open question into an answered one. **[post-run, waiting for XC-13: arm C against arm D exploratory estimate,
-  interval, n and cost per arm, from Section 6, SLOT G.]**
+  matched-budget contrast (paid supplement arm C against arm D) is part of RC1; it is reported in Section 6, Slot G. It does not
+  turn the open question into an answered one. This exploratory comparison did not show higher adherence for arm C (shift 0.000, 95% interval 0.000 to 0.500, Holm-adjusted
+  p = 0.117, 30 briefs), which does not show that the arms are equal. Arm C always ran last, only its planning step is
+  compared, and failed cells count 0 (Section 6, Slot G).
+  Median cost per brief was 0.579 USD for arm C and 0.682 USD for arm D. This does not answer
+  the open question.
 
 Literature motivates each design choice, often by analogy from other fields; it is not evidence about this system.
 Half of the 392 counted literature links (196) are indirect: 118 by analogy, 78 as background (REV-09, an internal review audit, `research-review-audit/rev09-evidence-separation.md` at 026197f34; paths in this report are relative to docs/lab unless they start with docs/, src/, scripts/ or tools/;
@@ -1190,7 +1195,7 @@ entry is not estimable as a whole. No cell was made up in their place and no fig
 claude-tools cells that called a tool, planned as a description beside E56, is not reported either. Result files:
 E56 `33b6fbf4`, E57 `40bf0487`, E58 `10d66f77`.
 
-**[RC1 SLOT G, empty, waiting for XC-13: paid supplement and RP-031.]** Arms A+B, D and C as run under items 32-35;
+**Slot G. Paid supplement and RP-031.** Arms A+B, D and C as run under items 32-35;
 cost per arm; failures. Exploratory; RP-031 has no significance test by its protocol. The RR replication supplement
 (items 45 and 47) and the MIDI-lane studies are not part of this slot; they are in Section 6.4. RR lines: Slot K
 only (Section 6.4). Cost is billed USD from the wire logs, with booked but not billed USD beside it. The unexplained part of the ledger gap
@@ -1198,7 +1203,7 @@ only (Section 6.4). Cost is billed USD from the wire logs, with booked but not b
 
 *Method of Slot G, fixed on 2026-12-12 before any adherence value was seen* (rulings §182). Known at that time was
 only which cells have a valid plan. Briefs with at least one valid plan: arm A 13, arm B 0, arm C 28 and arm D 23 of
-30. No result of the comparison is given here.
+30.
 
 - *Attributes scored.* The registered outcome names two rules that disagree: score only what the brief's text states
   (the E63 rule), and require at least three verdicts, which would also count the tempo and genre hints. The primary
@@ -1214,10 +1219,55 @@ only which cells have a valid plan. Briefs with at least one valid plan: arm A 1
   are not registered and are not run.
 - *Zero differences* are dropped by the frozen test; the number dropped is reported beside each p.
 - *Plan ranking in R-5* has already run and is not repeated.
-- *Order of the arms.* **[To be printed beside every arm comparison when this slot is filled (rulings §190):]** "In
-  RP-031 arm C ran after arms A, B and D in every block, and the repeat samples C2 and var-A ran last. In R-2 and
-  R-4 the low and high effort cells ran after the medium cells. A change at the provider over those hours cannot be
-  told apart from a difference between arms."
+*Results, filled on 2026-12-12* (full tables: `paper/v2/rp031-report-v2.md`).
+
+| Arm | Briefs with a value | Median adherence, all 30 briefs | Median, briefs with a value | Range | Median cost per brief, USD |
+|---|---|---|---|---|---|
+| A, one plan from one call | 13 | 0.000 | 1.000 | 0.000 to 1.000 | 0.121 |
+| B, tool loop | 0 | 0.000 | not estimable | 0.000 to 0.000 | 0.098 |
+| C, role route (plan only) | 28 | 1.000 | 1.000 | 0.000 to 1.000 | 0.579 |
+| D, first ranked of ten plans | 23 | 1.000 | 1.000 | 0.000 to 1.000 | 0.682 |
+| R, offline engine, no model (context) | 30 | 1.000 | 1.000 | 0.000 to 1.000 | 0 |
+
+A failed cell counts 0 in the column for all 30 briefs. Over all 30 briefs the median adherence was 0.000 for arm A, 0.000 for arm B, 1.000 for arm C and 1.000 for arm D, with failed cells
+counted 0. Among the cells that gave a song at all five seeds it was 1.000 (13 cells), 1.000 (28) and 1.000 (23). These
+groups hold different briefs, so their medians are not compared. Arm R, the offline engine with no model, had a median of 1.000 at one seed. It is context only and part of no analysis.
+The final songs of arm C's route had the same median as its plans (1.000). This does not show that the edits changed nothing.
+
+**C against A (one plan from one call).** Counting every brief, adherence was higher for arm C's plans than for arm A's
+(Hodges-Lehmann shift 0.500, 95% bootstrap interval 0.100 to 0.500; one-sided exact Wilcoxon W+ = 157, raw p = 0.0003, Holm-adjusted p = 0.0006, m = 3; 30 briefs, of which 12 had no difference and were dropped by the test). Arm A had no accepted plan in 17 of 30 briefs and arm C in 2. After the five engine seeds, 17 cells of arm A
+and 2 of arm C count as failed. In the 11 briefs where both arms have a value, the shift was 0.000 (95% interval 0.000
+to 0.000; raw p = 1.0000, a sensitivity row outside the Holm family). Where both arms have a value, arm C's shift was not above 0. The difference
+over all briefs therefore comes from failed cells, not from closer following of the brief.
+
+**C against D (the highest ranked of ten plans, designed to match arm C's median cost).** Counting every brief, the test did not show higher adherence for arm C's plans than for the plan ranked first of
+ten in arm D (Hodges-Lehmann shift 0.000, 95% bootstrap interval 0.000 to 0.500; one-sided exact Wilcoxon W+ = 40.5, raw p = 0.1172, Holm-adjusted p = 0.1172, m = 3; 30 briefs, of which 20 had no difference and were dropped by the test). This does not show that the arms are equal. With 30 briefs the test could detect a standardised shift of about 0.48.
+The measured median cost per brief was 0.579 USD for arm C and 0.682 USD for arm D, so the match is approximate. Arm C's
+cost includes role comments that are not part of its plan. Arm D had no accepted plan among ten in 7 of 30 briefs and arm C none in 2.
+After the five engine seeds, 7 cells of arm D and 2 of arm C count as failed. In the 22 briefs where both arms
+have a value, the shift was 0.000 (95% interval 0.000 to 0.000; raw p = 0.9375, a sensitivity row outside the Holm family).
+
+**C against B (tool loop, at most two tool turns).** Counting every brief, adherence was higher for arm C's plans than for arm B (Hodges-Lehmann shift 1.000, 95% bootstrap interval 0.600 to 1.000; one-sided exact Wilcoxon W+ = 351, raw p < 0.0001, Holm-adjusted p < 0.0001, m = 3; 30 briefs, of which 4 had no difference and were dropped by the test). Arm B gave no accepted plan in any of
+its 30 cells, because each one stopped at the registered limit of two tool turns. Every arm B value is therefore 0, and the
+result shows only that arm B failed at that limit. It is no evidence against tools in general. There is no per-protocol row, because arm B has no value (rulings §20.7).
+
+Adding the tempo hint and scoring the key as one attribute does not change the order of the
+medians. No test was run on this row. No scored song had an undefined key, so the recount changes nothing.
+
+In a second sample of arm C, run after all other arms, the median change per brief was 0.000 (range -1.000 to 1.000), and 4 of 30 briefs had a
+valid plan in only one of the two samples. A median change of 0 does not mean that the samples agree; the range and the 4 briefs show how much they differ.
+
+Over four samples of arm A, the adherence of one brief varied by a median range of 1.000 (SD 0.500). In 23 of 30 briefs some samples gave a
+valid plan and others did not, and a failed sample counts 0. So the spread includes whether a plan was accepted
+at all. One sample per brief is a noisy measure of an arm.
+
+**Limits of all three comparisons.** These results are exploratory, and the Holm correction does not make them confirmatory. In RP-031 arm C ran after arms A, B and D
+in every block, and the repeat samples C2 and var-A ran last. In R-2 and R-4 the low and high effort cells ran after the medium
+cells. A change at the provider over those hours cannot be told apart from a difference between arms. Arm C's value comes from the
+plan its route kept, so the comparison measures arm C's planning step, not the route with several roles. Each brief has few
+scored attributes: one in 7 briefs, two in 21 and three in 2. A failed cell counts 0, so a difference can come from how many
+plans were accepted as well as from how well the songs follow the brief. Adherence checks the key, mode and metre that the brief names against the song.
+It does not measure musical quality, and nobody listened to the songs for it.
 
 **Slot H. Not run or not estimable.** 17 of the 42 entries have no result: 7 not run and 10 not estimable. None of
 them is counted as zero, as a pass or as "no effect".
@@ -1469,10 +1519,15 @@ cross-build identity (Section 5.8). *Untested hypothesis:* byte identity on anot
 untested; the engines call math-library functions whose results can differ between versions (Section 8.2,
 item 10); the LLM step is recorded, not shown to be repeatable.
 
-**[RC1 SLOT I, empty, waiting for XC-13 (Slot G): one sentence per pipeline step (plan, structure, tools, revision, metrics, re-execution) on
-what RC1 adds, written only after Slot G is filled. The re-execution sentence names which planned steps (W, Linux
-Track A, macOS A-ind; reproducibility statement) have run and states no result for a step that has not. It also states that E26 was not run (Slot H) and draws nothing
-from it.]**
+**Slot I. What RC1 adds, by pipeline step.**
+
+- *Plan.* Exploratory: the plans of arm C's route followed the named key, mode and metre more closely than arm A's when failed plans count 0. Where both arms have a value, arm C's shift was not above 0, so the difference comes from failed cells.
+  Exploratory: no closer following could be shown for arm C's plans than for arm D's, which does not show that they are equal. The limits stand in Slot G.
+- *Tools.* All 30 tool cells stopped at the registered limit of two tool turns, so RC1 says nothing about tools beyond that limit.
+- *Structure.* RP-031 scored no structure, only key, mode and metre.
+- *Revision.* RP-031 gives no test of model revision: every note edit after the plan came from offline rules.
+- *Metrics.* Adherence uses the product's own key estimate from the notes, so an error there enters every arm.
+- *Re-execution.* Planned reproduction steps that have run: none. E26 was not run (Slot H), and nothing is concluded from it.
 
 ### 7.3 Alternative explanations and falsifying conditions
 

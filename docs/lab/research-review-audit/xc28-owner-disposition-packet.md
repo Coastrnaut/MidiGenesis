@@ -1,6 +1,6 @@
 # Owner disposition packet for the end of the experiments (XC-28)
 
-**Draft, 2026-12-12, research lead. Not ready to answer:** the first paid study's result (XC-13) is still to be added below.
+**Ready to answer, 2026-12-12 ~15:30 EST, research lead.** Nothing is pending in this packet.
 Answer with the number and a letter, for example "1 A, 2 A, 3 A".
 
 ## Where the experiments ended
@@ -12,8 +12,19 @@ Answer with the number and a letter, for example "1 A, 2 A, 3 A".
   also met the condition registered against it (3 of 83 codes), so the paper makes only a narrow claim from it.
 - Claim table, from the frozen tool: 6 claim reasons hold across all 17 registered tests. The threshold set before the runs was 6, so
   it is met with no margin. A seventh reason (E50) holds only in its own family of tests and is not counted.
-- **First paid study (RP-031):** [XC-13 RESULT: to be filled from the fixed sentences in xc13-fill-plan.md]. Most paid attempts failed:
-  736 of 1,064 counted cells gave no accepted plan or song.
+- **First paid study (RP-031, 30 briefs, exploratory).** The score is the share of the key, mode and metre named in the
+  brief that the song has. A failed song counts 0.
+  - The longer route (C) scored higher than one direct call (A). (shift 0.500, 95% interval 0.100 to 0.500, adjusted p 0.0006)
+  - No higher score could be shown for C than for picking the best ranked of ten plans (D), at roughly similar cost. They
+    may still differ. (shift 0.000, 95% interval 0.000 to 0.500, adjusted p 0.117)
+  - C scored higher than the tool route (B), but only because B failed all 30 times at its limit of two tool turns.
+    (shift 1.000, 95% interval 0.600 to 1.000, adjusted p < 0.0001)
+  - A gave no accepted plan in 17 of 30 briefs, D in 7 and C in 2, and each such brief counts 0. Where both arms had a
+    value, the shift was 0.000 for C and A and 0.000 for C and D.
+  - C always ran last, so a change at the provider could explain a difference. Only C's plan was compared, not its
+    role comments. Most briefs name only one or two things that can be scored. This says nothing about how the music
+    sounds, and it changes no claim grade.
+- Most paid attempts failed: 736 of 1,064 counted cells gave no accepted plan or song.
 - Spend: 934.212748 USD billed. The run logs total 939.321898 USD, which includes 5.109150 USD booked but not billed.
   The paid evidence lines cost 160.050544 USD.
 - The results are exploratory. Nothing here is a confirmatory test or a listening result.
@@ -64,6 +75,7 @@ engineering ledger cites only the run on the previous candidate (20261209T185826
 ## Sources
 
 Counts: [xc08-10-checks.md](xc08-10-checks.md), [rev11-limitations-register.md](rev11-limitations-register.md).
-Rulings §174-§194: [rulings-2026-12-10.md](rulings-2026-12-10.md). Ledger citation: `paper/experiments.md`, Track C1
+First paid study: [rp031-report-v2.md](../paper/v2/rp031-report-v2.md).
+Rulings §174-§200: [rulings-2026-12-10.md](rulings-2026-12-10.md). Ledger citation: `paper/experiments.md`, Track C1
 part 2.1; origin/main's ledger was searched again on 2026-12-12 and still does not name run 20261209T200610Z. Open
 items: `paper/reviews.md` section 6.

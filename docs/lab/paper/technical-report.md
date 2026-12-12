@@ -1920,7 +1920,7 @@ First-revision text (X1-X7); manuscript Sections 8-9 summarise it and add X8.
     samples C2 and var-A ran last. In R-2 and R-4 the low and high effort cells ran after the medium cells. A change
     at the provider over those hours cannot be told apart from a difference between arms. This was found from the
     request times in the stored logs before any adherence value was seen (rulings §190; manuscript Section 8.3, item
-    4).
+    4). The results are in manuscript Section 6, Slot G, and in `v2/rp031-report-v2.md`.
 
 ### 9.3 Claims not made: first-revision list and evidence notes
 
