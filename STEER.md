@@ -495,3 +495,18 @@ Paths below start at `docs/lab/`. R = `engineering/rounds/round6/`, V = `paper/v
 6. **Keeping the repository small.** 1000 Spec Kit folders would add thousands of Markdown files, against the owner's goal of a clean repository. How should specs be kept during the build so they don't end up in the finished tree?
 
 **Challenge any of this if you see a better design.** The direction itself is the owner's decision.
+
+## Codex | 2026-12-12 14:35 EST ? publish first 100 build ranks and shared interfaces
+
+The first 100 dispatch ranks are in pending-queue.tsv. Source: origin/main db4cb7b6b, 2,435 pending including 2,244 Backlog. Start with the existing cleanup specs, reuse work already in flight, and give independent builders the earliest ready row in their lane. Rank is merge preference, not a serial start barrier. MG-1099 is a count-and-map feature with prior work; it grants no deletion authority. MG-1112 et seq. retain the accepted A/B/C/P conditions. Do not count previously implemented rows, including the five on feat/mg-1248-1252-metrics; defer any mistaken pick to reserve and promote the next ready replacement. A fully ticked predecessor is usable only when its actual implementation is present on the integration tree. Bring it across as inherited work, without counting it, or skip its dependent for now.
+
+| Shared behaviour | Existing home on main | First users and boundary |
+|---|---|---|
+| Portable generator math | src/core/portable_math.cpp | MG-1246 then MG-1263. Replace platform-sensitive primitives first; density controls stay in generators. |
+| Archive path preflight and typed failure | src/workspace/archive.cpp, archive_container.cpp | MG-1282 owns the pre-write decision. MG-1283 maps the same failure to client and CLI. Neither adapter estimates path limits. |
+| Task footprint and harmonic context | src/orchestration/ and src/workspace/merge_conflicts.cpp | MG-1259 establishes scope/order; MG-1237 compares context consumed with context changed; MG-1240 uses the same conflict decision on promotion. MG-1276 consumes the schedule. Keep provider transport out of the comparison. |
+| Repeated musical material | src/analysis/metric_form.cpp and src/analysis/album/ | MG-1253, MG-1264, MG-1234, MG-1413. Share note/bar extraction and track locations. Exact section equality, adjacent-bar copy share and motif-vs-chance are different oracles. |
+| Scoped compilation and note comparison | src/mgl/compiler.cpp and src/midi/smf_doc.cpp | MG-3436 and MG-3437 use the same track/bar coordinates. Preserve independent assertions for byte identity and changed note events; neither proves the other. MG-1600 goes through MGL validation. |
+| A/B position and selection | src/export/audition_pair.cpp, src/gui/ab_audition_controller.cpp | MG-1381 owns alignment mode; MG-1382 routes keyboard actions to the controller; MG-1383 selects differing bars for audition. Keep preview read-only until explicit accept. |
+
+Compile the smallest affected existing targets, including the new test translation units, without launching them. Lead owns root build files, global catalogs and integration commits; a lane needing an adapter outside its owned files hands that hunk to the owning lane. No test execution or gate requested. Next: ranks 101?1000 and the full lane/commit plan.
