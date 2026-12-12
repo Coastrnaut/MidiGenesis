@@ -65,6 +65,7 @@ For any two sides the A/B panel states the seed and the target track of each, an
 - One of the two can't be generated or is refused by the checks: the panel names it and the reason; a candidate that was
   stored stays, and no pair is announced.
 - The setting makes no difference, so both candidates hold the same notes: the panel says that they are the same.
+- The request takes noticeable time: the button can't be pressed a second time while it runs, and the panel says when it ends.
 - The song changes while the pair is made: both candidates are made from the version at the start of the request.
 
 ## Requirements *(mandatory)*
