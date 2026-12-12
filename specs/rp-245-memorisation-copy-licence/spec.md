@@ -16,6 +16,23 @@ Parent RP-245 is `superseded` on main. Its findings now live in four children (f
 feature analyses the child findings only. It never edits the ledger: it proposes a status per child, and the
 coordinator records it.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Run autonomously: each answer is the recommended default, recorded as a reversible research decision.
+
+- Q: What status is proposed for a child whose acceptance line is only partly met? → A: `pending`, with the unmet
+  part and its blocker named; `done` only when every part of the acceptance line is met.
+- Q: What is the row key of an outcome line? → A: `<child id>:<idea ids as in the ledger finding>`, for example
+  `RP-374:i7575`; one line per child finding (16 lines).
+- Q: May the regenerated X8 plans stand in for the lost 137 sequences? → A: Not by this feature; the substitution
+  changes the sample, so it is an owner question.
+- Q: How are recorded E04 flags counted? → A: A read-only count of the recorded cases file; cases with no screen
+  result (refused plantings) are counted separately and never as misses.
+- Q: Is the rules file still written although the findings stay off main? → A: Yes; the rules file is the short
+  instruction set main receives (brief v2), and the outcomes file stays in docs/lab/paper/findings/.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Memorisation screen and copy-screen miss rate (RP-372) (Priority: P1)
@@ -109,13 +126,17 @@ sets and the album palette check are used.
 ### Functional Requirements
 
 - **FR-001 (RP-372, RP-373, RP-374, RP-375)**: Every finding of the four children MUST get exactly one outcome:
-  `closed`, `proposed`, `reopened` or `owner`, keyed by the child id and the finding's idea ids.
+  `closed`, `proposed`, `reopened` or `owner`, keyed `<child id>:<idea ids>`.
+- **FR-001a (all)**: A child's proposed status MUST be `done` only when every part of its acceptance line is met;
+  otherwise `pending` with the unmet part and blocker named.
 - **FR-002 (all)**: Each `closed` outcome MUST cite the file:line or recorded result that settles it.
 - **FR-003 (all)**: Each `proposed` outcome MUST name a file:line, the change and an acceptance test.
 - **FR-004 (all)**: Each `owner` outcome MUST give the exact question; this feature never answers it.
 - **FR-005 (RP-372)**: The analysis MUST recount the recorded E04 screen flags per transform and level and on the
-  unrelated negatives, from the recorded cases file, and state what they can and cannot show.
-- **FR-006 (RP-372)**: The analysis MUST state whether the 137 X8 THEME/MOTIF sequences can still be screened.
+  unrelated negatives, from the recorded cases file, and state what they can and cannot show. Cases with no screen
+  result are counted separately, never as misses.
+- **FR-006 (RP-372)**: The analysis MUST state whether the 137 X8 THEME/MOTIF sequences can still be screened; a
+  substitute sample is an owner question.
 - **FR-007 (RP-373)**: The analysis MUST check the p = L-1 clause against the Q9 rule text with a hand-worked case.
 - **FR-008 (RP-374)**: The analysis MUST recount empty licence cells in sources.csv.
 - **FR-009 (all)**: Outcomes MUST be written to `docs/lab/paper/findings/RP-245-outcomes.tsv` with columns
