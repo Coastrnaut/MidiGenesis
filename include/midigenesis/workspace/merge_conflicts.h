@@ -91,6 +91,8 @@ struct HarmonicInterference {
 // Sorted by track id.
 std::vector<HarmonicInterference> harmonicInterference(const Composition& base, const Composition& current, const Composition& incoming);
 Json harmonicInterferenceJson(const HarmonicInterference& f);
+// Ascending bar numbers as ranges: {3, 4, 7} -> "3-4", "7".
+std::vector<std::string> barRanges(const std::vector<int>& bars);
 // Where to look, on one line: "Bass (bars 3-4, 7); Keys (bar 5)". Empty for no findings.
 std::string harmonicInterferencePlaces(const std::vector<HarmonicInterference>& findings);
 

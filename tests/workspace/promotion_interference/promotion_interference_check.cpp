@@ -193,6 +193,7 @@ int caseScope() {
     gaps.trackName = "Bass";
     gaps.bars = {1, 3, 4, 5, 9};
     CHECK(harmonicInterferencePlaces({gaps}) == "Bass (bars 1, 3-5, 9)" && harmonicInterferencePlaces({}).empty());
+    CHECK((barRanges({1, 3, 4, 5, 9}) == std::vector<std::string>{"1", "3-5", "9"}) && barRanges({}).empty());
     std::printf("scope: only merged tracks and bars are listed\n");
     return 0;
 }
