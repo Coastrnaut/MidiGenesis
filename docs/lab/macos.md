@@ -1095,7 +1095,7 @@ engineering items to the lead.
 - 2026-12-12 00:18 EST (`date`), macOS: **PM 23:38 tasks 1-2 done: `9f8b84134` (merged as `f3baf31bc`) on this Mac (27.2.1): full tree 2400/2405, core 1169/1169, same as `a83bbcbd9`.** The 5 non-passing tests, from this run's own output:
   1. `ux.usability_baseline`: "J6/experienced run 1: Alt+F did not open the File menu". macOS menus have no Alt mnemonics, so this keyboard-journey baseline is Windows-only.
   2. `governance.r6_evidence_build_record`: "EBR-007: live check ... outcome build_input_after_freeze". A local ctest on a post-freeze checkout always hits this; CI waives it (EBR-007).
-  3. `governance.no_round_wording`: "docs/lab lines=20381 allowed=20255". The excess is this branch's own `docs/lab/macos.md` (6146 lines here against 5193 on main). It isn't on main and passes there.
+  3. `governance.no_round_wording`: "docs/lab lines=20381 allowed=20255". The 126-line excess is this branch's own `docs/lab/macos.md` (791 flagged lines in it here). With a rough round-word count, my copy has about 137 more than main's (671 against 534), which covers the 126. The check passes on main.
   4. `test_workspace_archive_import`: "importEqualsSourceAndLeavesSourcesUnchanged: compared lists have different sizes (expected assets, song.db)". Apple's system SQLite leaves an extra file; CI's SQLite passes.
   5. `test_fault_disk_access`: "injectionMatrix ... (m1.sqlite)" and "recoverAndExportOffered". The same Apple-SQLite behavior; CI passes.
   - **Task 3:** watching for the G-R8-11 candidate sha. macos-ci `48929738156` on `9f8b84134` is still running.
