@@ -71,8 +71,8 @@ tagged notes of section 2 moved to other pitches, tags kept.
 - **FR-001**: `studio analyze --all --json` MUST report a block `theme_check` with schema `mg.theme_check/1` that lists
   every recorded theme that tags at least one note.
 - **FR-002**: The tagged notes of a theme MUST be read per track and section in onset order (positive duration, highest
-  pitch per onset). Pitches MUST be read as scale steps of the song's key, as the theme itself is stored; a section after
-  a key change MAY match in the key in force at its start instead.
+  pitch per onset). Pitches MUST be read as scale steps of the song's key, as the theme itself is stored; a section that
+  starts in another key MUST also be read in that key, and the reading with more realised notes counts.
 - **FR-003**: A statement MUST be a run of tagged notes whose steps from its first note equal the theme's steps, for the
   whole theme, or for its beginning when the section's tagged notes of that track end there and at least min(3, n - 1)
   notes of an n-note theme (never fewer than 2) are played. Statements are taken from left to right without overlap.
@@ -82,7 +82,7 @@ tagged notes of section 2 moved to other pitches, tags kept.
   `theme.not_realised` that uses the existing finding record and names the theme, the section and the tagged notes.
 - **FR-006**: The check MUST give, for the main theme, `tagged_recurrence` (sections holding a tagged note / sections, the
   rule and value of `longform.theme_recurrence`) and `realised_recurrence` (sections realising the theme / sections). The
-  main theme is chosen as that metric chooses it.
+  main theme is chosen as that metric chooses it. When the main theme is not checkable, `realised_recurrence` is null.
 - **FR-007**: The registered metric `longform.theme_recurrence` MUST keep its definition and values. No composite score,
   gate or default `analyze` output changes.
 - **FR-008**: With nothing to check the block MUST have `checked` false and a `reason`.
