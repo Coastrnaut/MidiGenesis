@@ -1,131 +1,98 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Deep-path archive export works or refuses up front
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1246-1283-portability-export` (group G-G)
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1282 (source group PG-59; G-R8-10 shard2 diagnosis, cand/g-r8-10-fix a9ca8b445). `studio export --format
+archive` on a deep project path either works or refuses up front with one named code before writing anything.
+Nearest: MG-355, MG-624, MG-676, MG-1139 (archive staging beside the target or in the temporary folder).
+
+## Background
+
+Gate G-R8-10 measured the portable-archive export from a project below a padded working folder (WORK): up to 116
+characters it ran; at 118..124 it failed midway on Windows, at different steps depending on the exact depth (the
+backup snapshot write, `ws.store.permission`, or an extracted read-back file, `ws.archive.io`), because some file the
+export writes crossed the 260-character Windows path limit even after MG-1139 moved the staging folder to the
+temporary folder (the test's temporary folder was itself below WORK).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A deep export is refused before anything is written (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person exports a song workspace as a portable archive from a deeply nested folder. If the export cannot write every
+file it needs within the platform's path limit, it stops before writing anything and says, with one named code, that
+the path is too long and how many characters are needed.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: A midway failure with a misleading I/O or permission message wastes time and may leave
+half-written files.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: Plant a project at a working folder of about 130 characters (temporary folder also deep), export
+an archive; the command refuses with `ws.archive.path_too_long`, and no staging folder, partial file or archive is
+left.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted project whose target folder and temporary folder are both so deep that the deepest export file
+   would reach 260 characters, **When** `studio export --format archive` runs on Windows, **Then** it exits with the
+   refusal code for `ws.archive.path_too_long`, and the message names the path length, the limit and the folder.
+2. **Given** that refusal, **When** the target folder and the temporary folder are listed, **Then** no
+   `.mgarchive-staging-*`, `.partial-*`, `.mga-*` entry and no `.mgarchive` file exists, and the workspace is unchanged.
+3. **Given** the same project below a short working folder, **When** exported, **Then** the export succeeds as before.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Export still works wherever it can (Priority: P1)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: A project whose target folder is deep but whose temporary folder is short exports successfully
+(MG-1139), and its archive reads back the same as an archive of the same project from a short path.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a deep target folder and a short temporary folder, **When** exported, **Then** the export succeeds and the
+   archive's manifest entries (names, sizes, hashes of the snapshot database and renders) equal those of the same
+   project exported from a short path, except the archive id and creation time, which are per-export by design.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- On Linux and macOS (no 260-character limit) the up-front check never refuses.
+- The limit check counts the deepest file the export writes: the backup snapshot's journal in staging, the read-back
+  copies (snapshot, renders, assets) and the partial file beside the target; asset names and renders are included.
+- The archive name itself being too long is covered by the same code.
+- A depth just under the limit exports; one just over refuses (boundary pinned in the test).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: Before creating any staging folder or partial file, the archive export MUST compute the longest path it
+  will write (target folder or temporary folder for staging, as MG-1139 chooses; partial file beside the target) and,
+  when that would reach the platform path limit, refuse with `ws.archive.path_too_long`.
+- **FR-002**: The refusal message MUST name the cause in plain words: the path would be N characters, the limit is 259,
+  and the folder to move the project or archive to a shorter path.
+- **FR-003**: On refusal nothing is written: no staging folder, partial file, archive or backup folder.
+- **FR-004**: Every export that passes the check MUST complete without a path-length failure at any later step (the
+  check's depth bound covers every file the export writes).
+- **FR-005**: `ws.archive.path_too_long` MUST map to the refusal exit class of the studio command family.
+- **FR-006**: Exports that succeed today MUST give the same archive content as before (no format change).
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Deepest export path**: the longest absolute path among the files an archive export writes.
+- **ws.archive.path_too_long**: the one refusal code for a path-length limit.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The planted ~130-character project refuses with exactly one code, `ws.archive.path_too_long`, 0 leftover
+  entries.
+- **SC-002**: Short-path and deep-target-with-short-temporary exports succeed with equal manifest entries.
+- **SC-003**: Over a sweep of working-folder depths, every run either succeeds or refuses up front; 0 midway I/O or
+  permission failures.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- "Works (Windows long paths)" is not taken: long-path support depends on a machine-wide setting and an application
+  manifest the product does not control, so the deterministic up-front refusal is the chosen branch of the acceptance.
+- The 259-character limit (MAX_PATH without the terminator) applies only on Windows, as in MG-1139.
