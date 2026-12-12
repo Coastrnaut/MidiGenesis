@@ -1,131 +1,86 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Deleted tooling scripts stay deleted everywhere (MG-2739)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1083-2739-python-retire`
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-2739, extends the passed MG-869 (rule 8; source R8-466, R-IDEA-40263; full-review
+AC-2..AC-4). AC-1: portability guard and no-Python-tooling guard with reasoned exceptions. AC-2, AC-3: covered by
+other features (trace). AC-4 (R-IDEA-6015): register_layout_measure.py and source_register_replay.py were to move to
+docs/lab/eng-support/tools/ but were deleted; only their absence from scripts/ is asserted."
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A deleted tooling script cannot come back unnoticed (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A maintainer who restores a deleted tooling script (for example `register_layout_measure.py` under
+`docs/lab/eng-support/tools/`, the place the consolidation plan once named) sees `governance.r6_no_python_tooling`
+fail and name the file, even though `docs/lab/` is an allowed place for research Python.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: the allowed places are whole folders; without a name rule a deleted script could return there
+and the record "deleted, not moved" would silently become untrue.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: `governance.r6_no_python_tooling_selftest` passes with the new planted cases;
+`governance.r6_no_python_tooling` passes on the tree.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted `docs/lab/eng-support/tools/register_layout_measure.py`, **When** the check runs, **Then** it
+   fails with `[deleted-returned]` naming the file and the deleted script.
+2. **Given** a planted `docs/lab/x/source_register_replay.py` or `tests/r6/runner/ledger.py` (inside allowed places),
+   **When** the check runs, **Then** each fails with `[deleted-returned]`.
+3. **Given** a file whose name only contains a deleted name (`my_ledger.py`, `ledger.pyx`), **When** the check runs,
+   **Then** it is not a `[deleted-returned]` hit.
+4. **Given** the tree, **When** the check runs, **Then** no `[deleted-returned]` defect and the OK line is unchanged.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Each acceptance item of the source is traced (Priority: P2)
 
-[Describe this user journey in plain language]
+A reviewer finds, in this feature's folder, where each of AC-1..AC-4 is met: the portability guard
+(`governance.r6_tooling_portable` and `_selftest`, MG-868), the reasoned exception check (`allowlist-well-formed`
+self-test case: unique paths, non-empty reasons, known successors), the features that own the mg_repo_check
+subcommands, mg_ledger, gate preset and `cmake -P` drivers (AC-2), the single no-Python contract (AC-3), and the
+disposition of the two one-off scripts (AC-4).
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+**Independent Test**: `trace.md` names a test or file for every AC; the named tests exist in the registrations.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Name match is on the file name only (last path part), compared case-insensitively, whole name.
+- The docs rule (`[deleted-script-in-docs]`) keeps its current list; `source_register_replay.py` joins only the new
+  name rule, so the docs rule's results do not change.
+- `docs/lab/` pages that mention deleted names stay allowed (history), as today.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
-
-*Example of marking unclear requirements:*
-
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **FR-001**: The no-python-tooling check MUST report `DEFECT <path>:1 [deleted-returned] <name> was deleted by
+  <feature> (successor: <successor>)` for every listed file whose name equals a deleted script, wherever it is.
+- **FR-002**: The deleted-name list MUST hold MG-869's 14 scripts plus `source_register_replay.py` (MG-854), each with
+  the feature that deleted it and its successor (`none` for the two one-off measurements).
+- **FR-003**: The self-test MUST include the three planted cases of US1 and the two non-hit names.
+- **FR-004**: No allowlist entry is added, removed or loosened; CTest names, pass patterns and the OK line format
+  stay the same.
+- **FR-005**: `trace.md` in the feature folder MUST map AC-1..AC-4 to tests or owning features, and
+  `disposition.md` MUST record for both one-off scripts: deleted (not moved), deleting commit, no caller, successor
+  none.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 3 of 3 planted restored scripts fail with `[deleted-returned]`; 2 of 2 look-alike names do not.
+- **SC-002**: the real tree passes with 0 `[deleted-returned]` defects.
+- **SC-003**: 4 of 4 acceptance items traced.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Checked on the tree: no tracked file has a deleted script's name (git ls-files).
+- The two one-off scripts had no caller (scripts-consolidation-plan.md); deleting rather than moving was the
+  executed choice (MG-869 T016/T017 at 74b1f78b6 for register_layout_measure.py; MG-854 at 174efe44e for
+  source_register_replay.py). Restoring them would add Python against the C++-first rule, so the record is
+  corrected instead of the files restored.
