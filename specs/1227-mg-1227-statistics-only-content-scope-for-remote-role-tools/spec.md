@@ -1,131 +1,152 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Statistics-only content scope for remote role tools
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `1227-mg-1227-statistics-only-content-scope-for-remote-role-tools` (spec directory; work happens on the
+group branch `feat/mg-1227-1254-provider-audit`)
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger MG-1227 (owner 2026-12-11 22:07 EST via PM, "Allocate as backlog now (Recommended)"; started in group
+G-D on 2026-12-12): "A musician starting a tool-using remote role task can choose a content scope \"statistics only\";
+then song.notes is not offered (or returns no note events) and the privacy summary says so." Source group PG-03 (AI
+privacy). Nearest features: MG-611 (role tool sets), MG-660, MG-591 (privacy summary), MG-488 (context minimization).
+
+## Context
+
+A role task that uses tools can read the song through its read tools. One of them, `song.notes`, returns the literal
+note events (pitch, onset, duration, velocity) of a bar range. Every other read tool returns summaries or statistics
+(counts, ranges, harmony, sections, metrics). A person who is willing to share statistics about the song with a remote
+model but not the notes themselves has no way to say so today: the only choices are to run the role with all its tools
+or without tools. This feature adds a per-task content scope with two values: "literal notes" (today's behaviour, the
+default) and "statistics only".
+
+## Clarifications
+
+### Session 2026-12-12
+
+Resolved autonomously with reversible documented defaults (owner standing rule: work autonomously; no questions held).
+
+- Q: Which tools count as "note events"? → A: Exactly `song.notes`, the only song read tool that returns note events.
+  Every other offered tool returns statistics, summaries or staged proposals; the list is one named constant so later
+  tools can be added to it.
+- Q: How is a `song.notes` call refused under statistics only? → A: The tool is not offered, so a call to it is a call
+  to a tool that was not offered; the strict tool loop already refuses such a call (code `tool.unknown`): no handler of
+  that turn runs, no note event is returned and the loop stops. No new refusal path is invented.
+- Q: Where can the person choose the scope? → A: On the role tool policy of a composer session (session binding), on
+  the workspace binding used by the studio, and on the studio command `studio role run` with
+  `--content-scope literal-notes|statistics-only` (default `literal-notes`). The result reports `content_scope`.
+- Q: What does the privacy summary say? → A: With statistics only, one extra statement (id `content_scope`) says that
+  role tools share statistics only and that note events are not offered. With the default scope the summary is byte
+  for byte what it is today.
+- Q: Does the scope change the musical summary sent with every request? → A: No. The musical summary
+  (minimalScoreContext) already holds statistics only (counts and ranges, no note events); the scope governs the tools.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Run a role task without sharing note events (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A musician starts a tool-using role task on a remote provider and chooses the content scope "statistics only". The
+model is offered the role's tools except `song.notes`; if the model still asks for `song.notes`, the call is refused and
+no note events reach it.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: This is the privacy guarantee the feature exists for.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: With a mock provider that records the tool list of every request, run a role task with
+statistics only: no recorded request lists `song.notes`. With a scripted mock that calls `song.notes`, the loop refuses
+the call and no tool result contains note events.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a role whose tool set includes `song.notes` and the scope statistics only, **When** the role task sends
+   its first request to the mock provider, **Then** the recorded tool list has no `song.notes` entry and keeps every
+   other tool of the role.
+2. **Given** the scope statistics only and a scripted mock that calls `song.notes`, **When** the tool loop handles that
+   call, **Then** the loop refuses it (`tool.unknown`), no handler runs, no tool result holds a note event, and nothing
+   is resent.
+3. **Given** `studio role run` with `--content-scope statistics-only` and a mock provider, **When** it runs, **Then** the
+   result reports `content_scope: statistics_only` and the tools offered exclude `song.notes`.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - See the scope before sending (Priority: P2)
 
-[Describe this user journey in plain language]
+Before anything is sent, the privacy summary ("what is sent and to whom") states that role tools share statistics only.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: The person must be able to check what the setting does before consenting.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: Build the privacy summary for a Claude provider with statistics only and compare its text to a
+golden; build it with the default scope and compare it to today's text.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** statistics only, **When** the summary is built, **Then** it holds a `content_scope` statement whose text
+   equals the golden sentence.
+2. **Given** the default scope, **When** the summary is built, **Then** it has no `content_scope` statement and its
+   text equals today's text.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Default behaviour unchanged (Priority: P1)
 
-[Describe this user journey in plain language]
+A musician who does not choose a scope gets literal notes, exactly as today.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: The existing role tool set goldens and tests pass unchanged; the default policy offers
+`song.notes` to every role that lists it.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the default policy, **When** the role's tools are built, **Then** `song.notes` is offered to every role
+   whose set lists it and the offered list equals today's list.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A role whose set does not list `song.notes` (analysis roles without it, offline roles): the scope changes nothing.
+- An unknown scope name on the command line is a usage error (exit 2, `studio.usage.content_scope`); nothing is sent.
+- `--dry-run` with statistics only reports the reduced tool count and sends nothing.
+- A provider that never asks for a tool: the scope only changes the offered list.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The system MUST offer a content scope with exactly two values, `literal_notes` (default) and
+  `statistics_only`, for tool-using role tasks.
+- **FR-002**: With `statistics_only`, the tool list of every request of the role task MUST NOT contain `song.notes`, in
+  both the session binding and the workspace binding; every other tool of the role's set is offered as before.
+- **FR-003**: With `statistics_only`, a `song.notes` call from the model MUST be refused by the tool loop as a call to a
+  tool that was not offered: no handler runs, no note event is returned, the refusal is not resent.
+- **FR-004**: The privacy summary MUST carry one statement with id `content_scope` stating the statistics-only scope
+  when (and only when) the scope is `statistics_only`.
+- **FR-005**: With `literal_notes` (default) the offered tools, the role tool set goldens and the privacy summary text
+  MUST be identical to the behaviour before this feature.
+- **FR-006**: `studio role run` MUST accept `--content-scope literal-notes|statistics-only` (default `literal-notes`),
+  refuse any other value with `studio.usage.content_scope` (exit 2) before anything is sent, and report
+  `content_scope` (`literal_notes` | `statistics_only`) in its result, also on `--dry-run`.
+- **FR-007**: The scope MUST be enforced where the tool list is built (not only in a user interface), so every route
+  that builds the role's tools through the policy or the workspace binding obeys it.
+- **FR-008**: The core part stays free of Qt and network code; all tests use mock providers only (no real sends).
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Content scope**: the per-task choice `literal_notes` | `statistics_only`.
+- **Note-event tool list**: the named tools withheld under statistics only (`song.notes`).
+- **Privacy statement `content_scope`**: one sentence in the privacy summary, present only for statistics only.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: In 100% of recorded mock requests of a statistics-only role task, the offered tool list has 0
+  `song.notes` entries (AC-1).
+- **SC-002**: A scripted `song.notes` call under statistics only yields 0 executed handlers and 0 note events in any
+  tool result (AC-2).
+- **SC-003**: The statistics-only privacy summary text equals its golden; the default summary text is unchanged (AC-3).
+- **SC-004**: All existing role tool goldens and tests pass unchanged with the default scope (AC-4).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- `song.notes` is the only tool that returns note events; registry tools in role sets are analyze or generation tools
+  that do not read the song's notes.
+- The scope is chosen per task; it is not stored in songs or workspaces.
+- The Studio GUI control for the scope is out of scope here (the policy field is the seam a GUI can set later).
