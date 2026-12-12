@@ -21,7 +21,7 @@ role: pooling roles hides a weak role behind a strong one. Today no tool compute
 
 - Q: Do records of a task with fewer than k repeats count towards the role's rejection rate? → A: Yes: the rejection rate uses every record of the role; only pass^k and pass@k leave such tasks out (FR-005, US1 scenario 3).
 - Q: Who decides what "success" means for a repeat? → A: The record producer: `success` is taken as given; the command does not re-derive it from other fields (Assumptions).
-- Q: How are fractional values written? → A: As JSON numbers rounded half-to-even to 6 decimals (so 1/3 is 0.333333), with null for undefined values; the expected fixture report is written with the same rule.
+- Q: How are fractional values written? → A: As JSON numbers rounded to the nearest 6th decimal (halves away from zero) (so 1/3 is 0.333333), with null for undefined values; the expected fixture report is written with the same rule.
 
 ## User Scenarios & Testing *(mandatory)*
 
