@@ -64,6 +64,7 @@ and accept the proposal.
 - A renamed section (same boundaries) or a renamed track is not a context change.
 - A change to the proposal's own tracks inside its bars is a context change of kind `scope`.
 - A chord change entirely outside the proposal's bars is not a context change.
+- A proposal prepared on another branch is compared the same way (FR-008).
 - A proposal whose recorded base revision no longer exists, or whose recorded token does not match it, is refused
   (`ws.proposal.base`).
 
@@ -74,14 +75,20 @@ and accept the proposal.
 - **FR-001**: A scoped proposal MUST record its context: the base revision id and token it was prepared against, its
   scope (tracks and bar range) and its read set (chords, key, meter and tempo, form, plus any other tracks it read).
 - **FR-002**: The context check MUST compare the base revision with the branch head and report each change inside the
-  read set as a finding with a kind (`chords`, `key`, `meter`, `form`, `scope`, `track`), the 1-based bars affected
-  and the tracks affected.
+  read set as a finding with a kind (`chords`: chord events; `key`: the key or a key change; `meter`: a meter or tempo
+  change; `form`: a section boundary added, removed or moved; `scope`: notes of the proposal's own tracks; `track`:
+  notes of another read track), the 1-based bars affected (ascending, unique) and the tracks affected.
 - **FR-003**: Only changes that overlap the proposal's bars count for chords, scope and read tracks; key, meter/tempo
   and form changes count when they take effect before the proposal's last bar.
 - **FR-004**: Track names and section labels are not part of the read set.
 - **FR-005**: Accepting a proposal whose context check has any finding MUST be refused with `ws.proposal.context_stale`
   naming each finding's kind and bars; nothing is stored.
 - **FR-006**: When the head has not moved, the context check reports no finding.
+- **FR-007**: For `key`, `meter` and `form` findings the bars are those bars, counted from the first bar of the
+  song up to the proposal's last bar, at which the base and head differ (for a key or meter change, the bar where the
+  change takes effect, clipped to bar 1 when it precedes the song; for a section boundary, the boundary bar).
+- **FR-008**: The base revision may belong to any branch; the check compares the two versions' music and needs no
+  ancestry between them.
 
 ### Key Entities
 
