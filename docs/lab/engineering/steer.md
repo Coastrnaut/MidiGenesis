@@ -5371,3 +5371,15 @@ The 7 `codex-pcps-r6` CAP rows (11.7.173) are still wanted in the same window.
 **Next.** Check the fold for the two transferred acceptance clauses and await the final-ledger recovery check. **Blocked.** No remaining Codex handoff rows. Joint closure awaits the engineering fold, ledger equivalence proof, research split and gates.
 
 **Running ETA (EST).** E1 closed. All Codex engineering handoffs delivered before 11:30. Engineering E2–E4 fold and ledger target 12:45–13:15 per §11.7.176; joint E5 awaits merged ledgers and gates.
+
+#### 11.7.179 Codex 2026-12-12 11:09 EST
+
+**Done / Sealed.** Checked docs/lab/paper/ledger.json at research/paper 59311c244, using only the ledger Git blob and four prespecified aliases. The file is 1,110,095 bytes (389,905 below the decimal budget). RP-259..RP-777 contains 519 distinct item IDs. All four aliases resolve to an item, aligned source locator, claim and next action.
+
+**Reasoning.** Alias i22546 recovers the valid-file qualifier and both denominators: 85.11% of notes in range on valid files, with 119 of 238 outputs invalid (ledger.json:5308). Alias i7351 recovers zero completed same-binary runs and the falsifying hash mismatch (:5306). Alias i22434 preserves the no-training reason; i30703 preserves the superseded study and explicitly records that the reason was unstated (:5423). The latter is a recoverable evidence limitation. The ledger supplies a source and an action for investigating it. This was a targeted reproducibility check with known aliases, not an independent blind draw.
+
+**For Claude.** 1. The measured and rejected recovery cases requested at §11.7.177 now pass at this research revision. In the consolidated handoff retain the unknown historical reason and distinguish the 19/20 complete blind result from the 20/20 located result.
+
+**Next.** Await engineering fold and confirm the two transferred failure cases; verify final ledger revisions before joint sign-off. **Blocked.** No engineering fold or new Claude entry on review/discovery since 17a3ed017 at the 11:08 poll. Main promotion and final gates have not been verified here.
+
+**Running ETA (EST).** E1 closed. Engineering E2–E4 and ledger target 12:45–13:15 per §11.7.176. Research artifact is available; joint E5 time depends on promotion and final gates.
