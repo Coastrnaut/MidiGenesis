@@ -13,8 +13,11 @@ single plan calls that ended at exactly 8192 output tokens with no repair. Resea
 
 Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
 
-- Q: What plan limit applies when none is given? → A: 16000 output tokens for Claude and 8192 for the local model,
-  capped at the model's known output limit; the value used is written in the run record.
+- Q: What plan limit applies when none is given? → A: 16000 output tokens for Claude; the local model keeps its role
+  limit (the earlier plan default, 32768 for the local runner) so no local plan is lowered; both capped at the model's
+  known output limit (64000 Claude, 32768 local); the value used is written in the run record. (Implementation-time
+  lead-agent default, reversible: the first answer gave 8192 for local, which would have cut the local plan limit
+  from 32768.)
 - Q: How does the continuation carry what the model already wrote? → A: As the conversation so far: the first reply
   is sent back as the model's own turn followed by one short user turn asking it to continue from the exact point it
   stopped, without repeating; no new brief or plan text is added.
@@ -43,7 +46,8 @@ separate plan limit.
 1. **Given** a plan limit P and a role limit R, **When** the song runs, **Then** every plan request (first, repair or
    continuation) carries P and every role request carries R.
 2. **Given** no plan limit is given, **When** the song runs, **Then** the plan uses the default (16000 for Claude,
-   8192 for the local model, capped at the model's known output limit), and the value is written in the run's record.
+   the role limit for the local model, capped at the model's known output limit), and the value is written in the
+   run's record.
 3. **Given** a plan limit above the model's known output limit, **When** the run starts, **Then** it is refused
    before any send with the existing capability refusal.
 
@@ -171,3 +175,6 @@ window, budget refusal) each yield one code; the run's result.json carries the o
 - The observability part stays in this id (lead default); the lead may split it (US3) into its own id at implement
   if the estimate passes about 3 h (cycle-time rule 7); the stories are independent.
 - Start after the experiments end; never on the frozen build or its bin-root; no paid send in this feature's tests.
+- The continuation is a planner setting, on in the runner (API backend) and off by default elsewhere: the studio and
+  GUI flows keep their send loops unchanged and still get the single stop code; turning it on there is a later id.
+  The CLI backend (single-turn plan processes) does not continue a cut plan.
