@@ -592,6 +592,10 @@ Earlier pins: command lines b42cdd2b0, RV path and Qt check a3c34cad1, RV/W path
    confirmatory evidence.
 2. **Arm order confounding.** `bench` runs A and B in its own loop. D and C are separate commands. Blocks go A+B, D, C,
    and C2 and the variance block come last. Provider drift over the run is confounded with arm.
+   The request times confirm it (rulings §190): arm C ran after arms A, B and D in every block, and the repeat samples
+   C2 and var-A ran last. In R-2 and R-4 the low and high effort cells ran after the medium cells. A change at the
+   provider over those hours cannot be told apart from a difference between arms. This must be repeated beside every arm
+   comparison in this report. It was found before any adherence value was seen.
 3. **Arm B measures the registered limit.** Observed (stage 1): arm B reached its tool-loop limit in 6 of 6 stage 1
    cells at `--tool-iterations 2` (source: `rp031-stage1-commands.md`, ruling 15883d90a). Arm B ran as registered, and
    by that ruling those cells count as 0 under ITT. So arm B measures the registered limit, not tool use in general.

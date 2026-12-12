@@ -25,7 +25,7 @@ Results are filled in only after the last paid line and the offline steps have e
 | Evidence build | freeze commit `3190b5597e03c27e7654af6060f7b9c455e4675c`, freeze record `3b30d4a9b24cd65b24980afd7a4dd8822cbb1bed`, release-folder manifest `cddd8b152b4ed623070401a459b1293605e5d939` (`docs/lab/engineering/rounds/round6/bin-root-release-manifest.txt`, 46 files) |
 | Route binary (`RV`) | frozen `mg_qt_tests.exe real_validation` from the release folder of 3190b5597 (sha256 `379ee27670b00a1c5a4f3a5a7b975aa7100b87c2ead18271a77935de61eeb741`, 37836288 bytes, manifest cddd8b152) |
 | Offline binaries (`WS`, `MG`) | frozen `midigenesis_ws.exe` and `midigenesis.exe` from the same release folder; manifest cddd8b152: `midigenesis_ws.exe` sha256 `5d935f57bd2d9e8b8a1bfbce4ee79f7b82c4966816fbfd5c1d920af3d38bef77` (16901120 bytes), `midigenesis.exe` sha256 `a2de46d189793d76f30956715f367ff80ffa0b3a2d4d42bc72ba8d99e244b2f9` (6376960 bytes) |
-| Worktree (`W`) | `C:/GIT/MidiGenesis/.claude/worktrees/freeze-mg769`, detached at 3190b5597 |
+| Worktree (`W`) | detached worktree at 3190b5597 |
 | Model | `claude-opus-5-5`, pinned (section 8, item R1) |
 | Effort, timeout | `--effort medium`, `--timeout 600` (deviation item 32) |
 | Briefs | P001-P030 of `docs/lab/engineering/protocol/prompts/tuning.json`; verdicts from `scripts/experiments/prompt_attributes.json` |
