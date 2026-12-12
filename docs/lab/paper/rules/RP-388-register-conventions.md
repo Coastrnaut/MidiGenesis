@@ -136,3 +136,10 @@ wrong count spread to eight places before it was caught.
 | C19-R4 | doi:10.31234/osf.io/wtd8n | .docx | `docx_text` |
 | C20-R1 | doi:10.1007/s10664-021-09961-9 | .xml | `xml_text` |
 | C20-R3 | doi:10.1073/pnas.2304862120 (not in that re-read; from the file type of its archived copy) | .xml | `xml_text` |
+
+## 11. Review status and its note (2026-12-12)
+
+- `review_status` holds one code only: `reviewed`, `accepted-as-contrary`, `awaiting-re-review` or `unreviewed`.
+- Everything else about the review goes into `review_note`. On 2026-12-12 the older long texts were moved there word for word.
+  One link in C05 already had a note, so its older text is in `review_history`.
+- The code says whether a review took place. Whether a link counts is in `counted` and the review files, never in this code.

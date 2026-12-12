@@ -640,7 +640,8 @@
      "directness_note": "REV-02 rule: tests the exact property in the claim's LLM clause (whether repeated identical LLM requests reproduce outputs), though not on music.",
      "music_domain": false,
      "stance": "mixed",
-     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "review_status": "unreviewed",
+     "review_note": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
      "verified": {
       "identity": "Crossref 10.21203/rs.3.rs-9096283/v1 (posted-content, 2026-03-13; Rover, Siqueira, Azevedo, Bacalhau, Tadano; abstract present); OpenAlex W7135181399 (preprint)",
       "hash_match": false,
@@ -673,7 +674,8 @@
      "directness_note": "REV-02 rule: repeatability of LLM outputs, but on financial workflows with 16 runs per condition; treated as indirect (conservative).",
      "music_domain": false,
      "stance": "mixed",
-     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "review_status": "unreviewed",
+     "review_note": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
      "verified": {
       "identity": "arXiv API (2511.07585v1, 2025-11-10; Khatchadourian, Franco; comment: AI4F @ ACM ICAIF '25); OpenAlex W4416188991 (preprint)",
       "hash_match": false,
@@ -706,7 +708,8 @@
      "directness_note": "REV-02 rule: a serving-system method on a different engine, not a measurement of the claim's LLM paths.",
      "music_domain": false,
      "stance": "mixed",
-     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "review_status": "unreviewed",
+     "review_note": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
      "verified": {
       "identity": "Crossref 10.1145/3830418.3843901 (SOSP 2026, pp. 916-931, issued 2026-09-28; Gond, Kamath, Ramjee, Panwar); OpenAlex W7125770334; arXiv API 2601.17768v2 (same title and authors)",
       "hash_match": false,

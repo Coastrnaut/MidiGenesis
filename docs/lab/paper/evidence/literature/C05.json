@@ -149,7 +149,8 @@
      "round4_fixes": [
       "2026-12-03 review-round4-C05: added FEVER (ReAct 60.9 vs CoT 56.3) and ReAct+CoT-SC 35.1 so the accuracy caveat is not one-sided."
      ],
-     "review_status": "reviewed (review-round5-C05: accurate yes, indirect)"
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round5-C05: accurate yes, indirect)"
     },
     {
      "work_key": "doi:10.18653/v1/2024.emnlp-main.637",
@@ -181,7 +182,8 @@
      "scout": "contra",
      "music_domain": false,
      "merged_from": "scout-contra",
-     "review_status": "reviewed (review-round3-C05: accurate yes for the numbers, bearing partly; corrections applied; status recorded and numbers re-checked in review-round8-C05; contrary entry, never counted)"
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C05: accurate yes for the numbers, bearing partly; corrections applied; status recorded and numbers re-checked in review-round8-C05; contrary entry, never counted)"
     },
     {
      "work_key": "arxiv:2410.19385",
@@ -206,7 +208,8 @@
      "source_url": "https://arxiv.org/abs/2410.19385",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round5-C05: accurate yes, direct)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round5-C05: accurate yes, direct)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2410.19385): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -244,7 +247,8 @@
      "source_url": "https://arxiv.org/pdf/2404.10198v3",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round5-C05: accurate partly, direct; corrections applied 2026-12-03; Table 2 range and metric context re-checked in review-round8-C05: accurate yes; contrary entry, never counted)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round5-C05: accurate partly, direct; corrections applied 2026-12-03; Table 2 range and metric context re-checked in review-round8-C05: accurate yes; contrary entry, never counted)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.52202/079017-1053): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -282,7 +286,8 @@
      "source_url": "https://arxiv.org/abs/2302.00093",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round5-C05: accurate partly, indirect; corrections applied 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round5-C05: accurate partly, indirect; corrections applied 2026-12-03)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2302.00093): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -319,7 +324,8 @@
      "source_url": "https://arxiv.org/abs/2609.23665",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round5-C05: accurate yes, indirect)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round5-C05: accurate yes, indirect)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2609.23665): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -356,7 +362,8 @@
      "source_url": "https://arxiv.org/abs/2509.23350",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round5-C05: accurate partly, indirect; corrections applied 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round5-C05: accurate partly, indirect; corrections applied 2026-12-03)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.1109/icassp55912.2026.11463289): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -394,7 +401,8 @@
      "source_url": "https://arxiv.org/abs/2407.21531",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round5-C05: accurate yes, indirect)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round5-C05: accurate yes, indirect)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2407.21531): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -422,7 +430,8 @@
      "cache_file": "docs/pdf/arxiv-2405.15793.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round5-C05: accurate yes, direct)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round5-C05: accurate yes, direct)",
      "verified": {
       "identity": "same work as the C05-R2/R3 link arxiv:2405.15793",
       "hash_match": true,
@@ -459,7 +468,8 @@
      "directness_note": "REV-02 rule: not a test of fact-returning tools or explicit-rule validators on symbolic music; music notation is one domain among 52 with no separate tool result.",
      "music_domain": false,
      "stance": "mixed",
-     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "review_status": "unreviewed",
+     "review_note": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
      "also_bears_on": "C07-R4 (link, supports: unenforced model-written edits damage content they should leave unchanged); C05-R2 (write_file is whole-file overwrite; no bounded-edit arm)",
      "verified": {
       "identity": "arXiv API (2604.15597v1, 2026-04-17; Laban, Schnabel, Neville; no journal ref); OpenAlex W7154980156 (preprint, DOI 10.48550/arxiv.2604.15597)",
@@ -495,7 +505,8 @@
      "directness_note": "REV-02 rule: tests the reason's mechanism (models using returned tool facts) on LLM-driven music analysis.",
      "music_domain": true,
      "stance": "mixed",
-     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "review_status": "unreviewed",
+     "review_note": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
      "verified": {
       "identity": "arXiv API (2610.29060v1, 2026-10-21; 7 authors, first Rupali Rajesh; no comment or journal ref); OpenAlex W7223223879 (preprint)",
       "hash_match": false,
@@ -771,7 +782,8 @@
      "source_url": "https://arxiv.org/pdf/2609.38257v1",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round5-C05: supports, indirect; counted)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round5-C05: supports, indirect; counted)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2609.38257): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -812,7 +824,8 @@
      "source_url": "https://arxiv.org/pdf/2611.29225v1",
      "revision": 3,
      "verdict_proposed": "partial",
-     "review_status": "reviewed (review-round7-C05: partial, direct, not counted)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round7-C05: partial, direct, not counted)",
      "verified": {
       "identity": "arXiv API (2611.29225v1 only version, published 2026-11-22; comment AAAI 2027 Demonstration Program) and DataCite 10.48550/arxiv.2611.29225 (title exact, eight authors Lu, Zhang, Gao, Zhang, Wang, Zhou, Li, Sun; 2026); OpenAlex W7239380243 (2026-12-03, authenticated key, works/doi lookup: title exact, 8 authors (first Di Lu), 2026, preprint, DOI 10.48550/arxiv.2611.29225)",
       "hash_match": true,
@@ -863,7 +876,8 @@
       "source_url": "https://arxiv.org/abs/2610.35328",
       "revision": 3,
       "merged_from": "redteam-RP-142",
-      "review_status": "reviewed (review-round5-C05: accurate yes, context only)",
+      "review_status": "reviewed",
+      "review_note": "reviewed (review-round5-C05: accurate yes, context only)",
       "verified": {
        "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2610.35328): title and year match; title checked on the PDF first page",
        "hash_match": true,
@@ -923,7 +937,8 @@
      "source_url": "https://arxiv.org/abs/2410.06992",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round5-C05: accurate yes, direct)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round5-C05: accurate yes, direct)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2410.06992): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -960,7 +975,8 @@
      "source_url": "https://arxiv.org/abs/2605.12270",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round5-C05: accurate yes, direct)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round5-C05: accurate yes, direct)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2605.12270): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -997,7 +1013,8 @@
      "source_url": "https://arxiv.org/abs/2506.04418",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round5-C05: accurate yes, indirect)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round5-C05: accurate yes, indirect)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.1109/ase63991.2025.00137): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -1037,7 +1054,8 @@
      "cache_sha256": "320272f3ce531ed02b6c59a259cb0e689e6ff97690be9f5ee4bc948b54db1afc",
      "source_url": "https://arxiv.org/pdf/2609.34994v1",
      "revision": 3,
-     "review_status": "reviewed (review-round7-C05: mixed, indirect; contrary entry, never counted)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round7-C05: mixed, indirect; contrary entry, never counted)",
      "verified": {
       "identity": "arXiv API (2609.34994v1 only version, published 2026-09-28) and DataCite 10.48550/arxiv.2609.34994 (title exact; Fernandes, Briot, Barbosa, Lopes; 2026); OpenAlex W7214754139 (2026-12-03, authenticated key, works/doi lookup: title exact, 4 authors (first Andre Ricardo Ducca Fernandes), 2026, preprint, DOI 10.48550/arxiv.2609.34994; same ID that C07 records)",
       "hash_match": true,
@@ -1328,7 +1346,8 @@
      "source_url": "https://engrxiv.org/preprint/download/7995/12969/11241",
      "revision": 4,
      "merged_from": "rp-056-gap-search",
-     "review_status": "reviewed (review-round4-C05: supports, direct, music; counted; applied 2026-12-03)",
+     "review_status": "reviewed",
+     "review_history": "reviewed (review-round4-C05: supports, direct, music; counted; applied 2026-12-03)",
      "review_note": "Reviewed in review-round4-C05 (all numbers exact; counted). First counted music-domain link in C05: Strudel live-coding programs (a music DSL, not MIDI or a score); 'sat' is explicit-obligation satisfaction, not musical quality (Sec 9). RQ2 compares two verifier feedback formats, both after a verifier rejection, so it shows that a validator returning the violated rule and its location makes repair more likely, which partly answers the Olausson concession.",
      "round4_fixes": [
       "2026-12-03 review-round4-C05: review outcome recorded (counted, first music link); RQ2 framing and Strudel scope added; 'awaiting re-review' removed."
@@ -1357,7 +1376,8 @@
      "source_url": "https://arxiv.org/pdf/2611.10063v1",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round5-C05: supports, direct; counted)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round5-C05: supports, direct; counted)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2611.10063): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -1394,7 +1414,8 @@
      "directness_note": "REV-02 rule: symbolic checks of LLM music edits, but used for offline scoring, not to reject proposals before commit; borderline, rated indirect.",
      "counterevidence": "Sec 4.3: a constraint test passed an edit a musician would reject (swing request answered with two notes).",
      "music_domain": true,
-     "review_status": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash",
+     "review_status": "unreviewed",
+     "review_note": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash",
      "verified": {
       "identity": "arXiv API and DataCite 10.48550/arxiv.2505.08203 (Li Zhang; v1 2025-05-13, v2 2026-05-05; cc-by-sa-4.0); no OpenAlex record found",
       "hash_match": false,
@@ -1440,7 +1461,8 @@
      "directness": "indirect",
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "merged_from": "scout-hci",
-     "review_status": "reviewed (review-round3-C05: accurate yes, N = 9 added; status recorded and re-checked in review-round8-C05; contrary entry, never counted)"
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C05: accurate yes, N = 9 added; status recorded and re-checked in review-round8-C05; contrary entry, never counted)"
     },
     {
      "work_key": "arxiv:2406.12045",
@@ -1472,7 +1494,8 @@
      "scout": "contra",
      "music_domain": false,
      "merged_from": "scout-contra",
-     "review_status": "reviewed (review-round3-C05: accurate partly, bearing reworded; status recorded and numbers re-checked in review-round8-C05; contrary entry, never counted)"
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C05: accurate partly, bearing reworded; status recorded and numbers re-checked in review-round8-C05; contrary entry, never counted)"
     },
     {
      "work_key": "arxiv:2306.09896",
@@ -1497,7 +1520,8 @@
      "source_url": "https://arxiv.org/abs/2306.09896",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round5-C05: accurate yes, direct)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round5-C05: accurate yes, direct)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2306.09896): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -1533,7 +1557,8 @@
      "source_url": "https://arxiv.org/abs/2410.06992",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round5-C05: accurate yes, direct)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round5-C05: accurate yes, direct)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2410.06992): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -1570,7 +1595,8 @@
      "source_url": "https://arxiv.org/abs/2605.12270",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round5-C05: accurate yes, indirect)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round5-C05: accurate yes, indirect)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2605.12270): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -1607,7 +1633,8 @@
      "source_url": "https://arxiv.org/abs/2609.23665",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round5-C05: accurate yes, indirect)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round5-C05: accurate yes, indirect)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2609.23665): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -1644,7 +1671,8 @@
      "source_url": "https://arxiv.org/pdf/2607.18261v1",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round6-C05; range and stance separated in review-round8-C05: accurate yes, direct, stance mixed; contrary entry, never counted)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round6-C05; range and stance separated in review-round8-C05: accurate yes, direct, stance mixed; contrary entry, never counted)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2607.18261): title and year match; title checked on the PDF first page; OpenAlex W7170064029 confirmed 2026-12-03 with the authenticated key (title exact, 1 author (Yin Li), 2026, arXiv preprint, DOI 10.48550/arxiv.2607.18261)",
       "hash_match": true,
@@ -1924,7 +1952,8 @@
      "source_url": "https://arxiv.org/pdf/2608.25920v2",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round4-C05: supports, direct, conditional on the move to links)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C05: supports, direct, conditional on the move to links)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2608.25920): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -1969,7 +1998,8 @@
      "source_url": "https://arxiv.org/abs/2509.03312",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round5-C05: accurate yes, direct)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round5-C05: accurate yes, direct)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2509.03312): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -2006,7 +2036,8 @@
      "source_url": "https://doi.org/10.18653/2026.emnlp-main.925",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round6-C05; attribution re-checked in review-round8-C05: accurate yes, direct; contrary entry, never counted)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round6-C05; attribution re-checked in review-round8-C05: accurate yes, direct; contrary entry, never counted)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.18653/2026.emnlp-main.925): title and year match; title checked on the PDF first page; OpenAlex W7123625959 confirmed 2026-12-03 with the authenticated key (title exact, 5 authors (first Xuannan Liu), 2026, EMNLP 2026 conference paper, DOI 10.18653/2026.emnlp-main.925)",
       "hash_match": true,
@@ -2040,7 +2071,8 @@
      "source_url": "https://doi.org/10.5281/zenodo.23072657",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round5-C05: accurate yes, indirect)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round5-C05: accurate yes, indirect)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.5281/zenodo.23072657): title and year match; title checked on the PDF first page",
       "hash_match": true,
@@ -2078,7 +2110,8 @@
      "source_url": "https://arxiv.org/pdf/2305.04388v2",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round6-C05; review-round8-C05: accurate yes after the 426 split, indirect; contrary entry, never counted)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round6-C05; review-round8-C05: accurate yes after the 426 split, indirect; contrary entry, never counted)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.52202/075280-3275): title and year match; title checked on the PDF first page; OpenAlex W7133228402 confirmed 2026-12-03 with the authenticated key (title exact, 4 authors (first Miles Turpin), 2023, NeurIPS conference paper, DOI 10.52202/075280-3275)",
       "hash_match": true,
@@ -2114,7 +2147,8 @@
      "source_url": "https://arxiv.org/abs/2412.18004",
      "revision": 3,
      "merged_from": "redteam-RP-142",
-     "review_status": "reviewed (review-round5-C05: accurate yes, direct)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round5-C05: accurate yes, direct)",
      "verified": {
       "identity": "DataCite/Crossref lookup by the worker (10.1145/3731120.3744592): title and year match; title checked on the PDF first page",
       "hash_match": true,

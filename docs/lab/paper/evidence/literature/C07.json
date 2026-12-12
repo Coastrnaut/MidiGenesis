@@ -108,7 +108,8 @@
      "revision": 3,
      "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review; reviewed (review-round4-C07)",
      "directness_scope": "direct only in that the stale check fires on 20 constructed fingerprint mismatches; no real intervening commit was observed in any music system (redteam RP-144)",
-     "review_status": "reviewed (review-round4-C07)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C07)",
      "music_domain": true
     },
     {
@@ -252,7 +253,8 @@
      "verification": "2026-12-03 RP-062 reconcile: DataCite identity (title, Pinckard, 2026); sha256 recomputed equal to red-team record; Abstract, Sec 5.2 Table 3 and Sec 5.3 read (pdftotext)",
      "merged_from": "redteam-RP-144",
      "revision": 3,
-     "review_status": "reviewed (review-round4-C07)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R1",
      "version": "preprint (Zenodo deposit)"
@@ -279,7 +281,8 @@
      "verification": "2026-12-03 RP-062 reconcile: DataCite identity (title, four authors, 2023); sha256 recomputed equal; Sec 5.1 read (33 units with interference out of 99)",
      "merged_from": "redteam-RP-144",
      "revision": 3,
-     "review_status": "reviewed (review-round4-C07)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R1",
      "version": "read as arXiv 2310.04269v1"
@@ -306,7 +309,8 @@
      "verification": "2026-12-03 RP-062 reconcile: Crossref identity (title, Yabandeh and Gomez Ferro, EuroSys 2012); sha256 recomputed equal; Sec 1 and Sec 2 read",
      "merged_from": "redteam-RP-144",
      "revision": 3,
-     "review_status": "reviewed (review-round4-C07)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R1",
      "version": "read as arXiv 2405.18393"
@@ -587,7 +591,8 @@
      "revision": 3,
      "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review; reviewed (review-round4-C07)",
      "directness_scope": "direct only for in-memory rollback of a failed check (apply to a clone, commit after checks); atomic commit on storage under crash or I/O failure is untested",
-     "review_status": "reviewed (review-round4-C07)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C07)",
      "music_domain": true
     },
     {
@@ -613,7 +618,8 @@
      "change": "2026-12-03 RP-063 reconcile: R4 conceded as a corollary of R2 (red team RP-144); link moved with its deferred-update finding",
      "revision": 3,
      "merged_from": "C07-R4 (RP-144 merge)",
-     "review_status": "reviewed (review-round4-C07)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C07)",
      "source_url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2016/05/chapter6.pdf",
      "cache_file": "docs/pdf/bhg1987-chapter6.pdf",
      "provenance_check": "2026-12-03 RP-063: chapter 6 PDF linked from the author's book page downloaded; sha256 b08a2aa3... equals docs/pdf/bhg1987-chapter6.pdf and cache_sha256",
@@ -642,7 +648,8 @@
      "revision": 3,
      "change": "2026-12-03 RP-063 reconcile: R4 conceded as a corollary of R2 (red team RP-144); link moved with its deferred-update finding",
      "merged_from": "C07-R4 (RP-144 merge)",
-     "review_status": "reviewed (review-round4-C07)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C07)",
      "source_url": "https://www.eecs.harvard.edu/~htk/publication/1981-tods-kung-robinson.pdf",
      "cache_file": "docs/pdf/kung1981.pdf",
      "provenance_check": "2026-12-03 RP-063: source_url downloaded; sha256 5bd2f2e7... equals docs/pdf/kung1981.pdf and cache_sha256",
@@ -674,7 +681,8 @@
      "bearing": "Opposes: correct implementation of atomic update protocols is not the norm on real storage stacks, so crash-time atomicity of the MidiGenesis SQLite-backed save path cannot be assumed; the mitigating half (cross-call atomicity bugs mostly minor) is kept.",
      "revision": 3,
      "change": "2026-12-03 RP-063 reconcile (red team RP-144 cherry_picking): moved from links; headline result stated with the mitigating half",
-     "review_status": "reviewed (review-round4-C07)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C07)",
      "cache_sha256": "4f802c5aa5f5d6f367d0fc14a6314cf26972065bfaf4bfd3d45867b1606da47e",
      "verification": "sha256 of docs/pdf/pillai2014.pdf recomputed equal; Abstract and Sec 4 '60 vulnerabilities' read"
     },
@@ -698,7 +706,8 @@
      "verification": "2026-12-03 RP-063 reconcile: Crossref identity (TOS 2021, five authors); sha256 recomputed equal; Abstract and Sec 1 read",
      "merged_from": "redteam-RP-144",
      "revision": 3,
-     "review_status": "reviewed (review-round4-C07)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R2",
      "directness": "indirect"
@@ -723,7 +732,8 @@
      "verification": "2026-12-03 RP-063 reconcile: Crossref identity (PVLDB 2024, seven authors); sha256 recomputed equal; Abstract read",
      "merged_from": "redteam-RP-144",
      "revision": 3,
-     "review_status": "reviewed (review-round4-C07)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R2",
      "directness": "indirect",
@@ -749,7 +759,8 @@
      "verification": "2026-12-03 RP-063 reconcile: DataCite identity (title, Madan; Tiwari on the title page); sha256 recomputed equal; Abstract and results paragraph read",
      "merged_from": "redteam-RP-144",
      "revision": 3,
-     "review_status": "reviewed (review-round4-C07)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R2",
      "directness": "indirect",
@@ -776,7 +787,8 @@
      "verification": "2026-12-03 RP-063 reconcile: DataCite identity (title, Hapuarachchi, 2026); sha256 recomputed equal; Abstract and Fig. 1 read",
      "merged_from": "redteam-RP-144",
      "revision": 3,
-     "review_status": "reviewed (review-round4-C07)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R2",
      "directness": "indirect",
@@ -972,7 +984,8 @@
      "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review; reviewed (review-round4-C07)",
      "directness_scope": "indirect for R3 (directness audit 2026-12-09): role and symbol-type permissions set in advance by the archivist, not person-set locks on accepted units (review-round4-C07)",
      "review_decision": "2026-12-03 review-round4-C07: the RP-064 rebuttal (MOODS profiles are the same kind of protection as MidiGenesis locks) is rejected and accepted here; MOODS is partial for R3 and not counted (verified: Sec 4 profiles set by the archivist per instrument and task; p.232 musicians may change other lecterns where etiquette allows)",
-     "review_status": "reviewed (review-round4-C07)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C07)",
      "music_domain": true
     },
     {
@@ -1000,7 +1013,8 @@
      "revision": 3,
      "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review; reviewed (review-round4-C07)",
      "directness_scope": "partial for R3: a per-patch declared protected scope, not a lock that constrains other actors over time; its locality measurement (0/73 leakage) now supports the new C07-R4 (red team RP-144)",
-     "review_status": "reviewed (review-round4-C07)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C07)",
      "music_domain": true
     }
    ],
@@ -1033,7 +1047,8 @@
      "verification": "2026-12-03 RP-064 reconcile: DataCite identity (title, Chen, 2026); sha256 recomputed equal; Abstract read",
      "merged_from": "redteam-RP-144",
      "revision": 3,
-     "review_status": "reviewed (review-round4-C07)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R3",
      "directness": "indirect",
@@ -1061,7 +1076,8 @@
      "verification": "2026-12-03 RP-062 reconcile: DataCite identity (title, Pinckard, 2026); sha256 recomputed equal to red-team record; Abstract, Sec 5.2 Table 3 and Sec 5.3 read (pdftotext)",
      "merged_from": "redteam-RP-144",
      "revision": 3,
-     "review_status": "reviewed (review-round4-C07)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R3",
      "version": "preprint (Zenodo deposit)"
@@ -1085,7 +1101,8 @@
      "verification": "2026-12-03 RP-064 reconcile: sha256 of docs/pdf/greenberg1994.pdf recomputed equal to the link record; 'Groupware and Locking' read (grain, waiting); identity as recorded on the existing link",
      "merged_from": "redteam-RP-144 (cherry_picking: interface-cost half)",
      "revision": 3,
-     "review_status": "reviewed (review-round4-C07)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R3"
     }
@@ -1200,7 +1217,8 @@
      "revision": 3,
      "directness_scope": "direct: measured in a music score editor; one author, 20 synthetic scores, one model alias, development set",
      "merged_from": "C07-R3 measurement reassigned (red team RP-144) / C01 displaced_reasons",
-     "review_status": "reviewed (review-round4-C07)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C07)",
      "verification": "2026-12-03 RP-065 reconcile: manuscript sha256 a06d02d8... recomputed equal; Sec 2.2, Sec 3 and the Sec 3.1 table (leakage 17/105, 18/92, 0/73; refusals 5, 10, 34 of 110) read",
      "music_domain": true
     },
@@ -1240,7 +1258,8 @@
      "change": "2026-12-03 RP-041: merged from red team RP-138 as a contrary entry; 2026-12-03 RP-065: recast as a supporting R4 link (29% base-model admission removed as format/reachability, not leakage); reviewed in review-round4-C07",
      "music_domain": true,
      "directness_scope": "direct for the premise that model-written edits leak outside the target; the checker evaluates offline and does not refuse commits in an editor",
-     "review_status": "reviewed (review-round4-C07)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C07)",
      "verification": "2026-12-03 RP-065 reconcile: DataCite identity (title, Fernandes, Briot, Barbosa, Lopes, 2026); docs/pdf/arxiv-2609.34994.pdf sha256 320272f3... recomputed; Abstract and Sec 4.1 with Table 1 read"
     },
     {
@@ -1279,7 +1298,8 @@
      "change": "2026-12-03 RP-041: merged from scout-music as a direct link; reviewed in review-round3-C01 (supports)",
      "music_domain": true,
      "directness_scope": "mechanism only: region infilling inside the REAPER DAW keeps unselected measures as context by construction; preservation of non-target material is not measured",
-     "review_status": "reviewed (review-round4-C07)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C07)",
      "verification": "2026-12-03 RP-065 reconcile: DataCite identity (Composer's Assistant, Malandro, 2023); docs/pdf/arxiv-2301.12525.pdf sha256 aaeef272... recomputed; Sec 1 (REAPER integration) and the 18-row comparison summary read"
     },
     {
@@ -1307,7 +1327,8 @@
      "redteam_fix": "2026-12-03 RP-041: mechanism-only scope per redteam-C01 R4 directness_disputes",
      "merged_from": "C01 displaced_reasons (redteam-RP-138) / redteam-RP-144",
      "revision": 3,
-     "review_status": "reviewed (review-round4-C07)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C07)",
      "verification": "2026-12-03 RP-065 reconcile: docs/pdf/arxiv-1612.01010.pdf sha256 be2bf8c5... recomputed; Sec 1 and the MuseScore plugin section (Fig. 7) read; identity as arXiv 1612.01010 / ICML 2017",
      "source_url": "https://arxiv.org/pdf/1612.01010",
      "cache_file": "docs/pdf/arxiv-1612.01010.pdf",
@@ -1335,7 +1356,8 @@
      "directness_note": "REV-02 rule: tests the reason's mechanism (typed scoped edits vs model-written rewrites, with collateral change measured) in LLM-driven music; plan-level, not score-level.",
      "counterevidence": "Typed operations do not eliminate semantic mistakes (Sec 5.1); protected fields changed twice under typed operations (Qwen).",
      "music_domain": true,
-     "review_status": "unreviewed (lit sweep 2026-12 integration); not counted: no independent review and no cached PDF hash",
+     "review_status": "unreviewed",
+     "review_note": "unreviewed (lit sweep 2026-12 integration); not counted: no independent review and no cached PDF hash",
      "verified": {
       "identity": "arXiv API (2611.29283v2, updated 2026-12-08; Henry Tan, Eidee Tan; comment: HUMANE-LLM workshop, ACM IUI 2027); OpenAlex W7239354358 (preprint)",
       "hash_match": false,
@@ -1395,7 +1417,8 @@
      "access_note": "arXiv HTML full text (v1) read through a text extraction; no PDF downloaded or cached",
      "context": "Multi-track MIDI infilling of selected track-measures inside the REAPER DAW; T5-like encoder-decoder trained on public-domain and permissively licensed MIDI; Lakh folders used only for validation and test.",
      "music_domain": true,
-     "review_status": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash",
+     "review_status": "unreviewed",
+     "review_note": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash",
      "verified": {
       "identity": "DataCite 10.5281/zenodo.14877367 (ConferencePaper, Malandro, ISMIR 2024, issued 2024-11-10, cc-by-4.0, IsVersionOf 10.5281/zenodo.14877366) and Zenodo record 14877367 (ISMIR community, meeting ISMIR 2024, 000047.pdf 434,045 bytes); duplicate record 14877074 (226-byte file) noted, not used; arXiv/DataCite 10.48550/arxiv.2407.14700 (v1 2024-07-19, cc-by-4.0); OpenAlex W4406072155 (preprint)",
       "hash_match": false,
@@ -1453,7 +1476,8 @@
      },
      "change": "2026-12-03 RP-041: merged from red team RP-138 after independent verification; needs lead re-review; reviewed (review-round4-C07)",
      "music_domain": true,
-     "review_status": "reviewed (review-round4-C07)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C07)",
      "verification": "2026-12-03 RP-065 reconcile: DataCite identity (Tan, Su, Yang, 2022); docs/pdf/2210.02829.pdf sha256 4442f25c... recomputed; Table 3 read"
     },
     {
@@ -1463,7 +1487,8 @@
      "finding": "The scope-checked pipeline produced 73 scores against 105 for full rewriting and erroneously refused 34/110 executable tasks (5/110 for full rewriting); the strict-success difference, -8.18 points (95% CI -21.10 to 5.50), is not established.",
      "bearing": "Locality enforced by checking costs completion; the reason claims preservation of non-target material, not completion.",
      "revision": 3,
-     "review_status": "reviewed (review-round4-C07)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C07)",
      "merged_from": "redteam-RP-144",
      "target_reason": "C07-R4"
     },

@@ -119,7 +119,8 @@
       "notes": "RP-110 2026-12-03: sha256 recomputed equal; read Abstract, Sec. 2 with Table 1 (pp. 3-6; forward/backward query definitions p. 6) and Sec. 5 (pp. 12-14; 393 nodes, 946 GPUs; 0.67% overhead in the stress test). The WORKS 2019 version (arXiv 1910.04223, docs/pdf/arxiv-1910.04223.pdf) is the same study and is not a separate link."
      },
      "scope_note": "2026-12-03 RP-156 response: cited only for capture cost (<1% overhead) and backward/forward queries over an instrumented ML lifecycle; not evidence that provenance traces data origins inside a model.",
-     "review_status": "reviewed (review-round3-C19)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C19)",
      "source_url_note": "2026-12-03 review-round4 fix: versioned URL; download sha256 recomputed equal to cache_sha256."
     }
    ],
@@ -165,7 +166,8 @@
      "cache_file": "ax-2409.19998.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-156",
-     "review_status": "reviewed (review-round3-C19)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C19)",
      "verification": {
       "identity_source": "Crossref 10.18653/v1/2025.findings-emnlp.775 (Li, Zhao, Li, Sun; 2025)",
       "identity_ok": true,
@@ -203,7 +205,8 @@
      "cache_file": "ax-2505.12546.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-156",
-     "review_status": "reviewed (review-round3-C19)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C19)",
      "verification": {
       "identity_source": "DataCite 10.48550/arXiv.2505.12546 (Cooper, Lemley, Casasola et al.; 2025)",
       "identity_ok": true,
@@ -241,7 +244,8 @@
      "cache_file": "ax-2006.14651.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-156",
-     "review_status": "reviewed (review-round3-C19)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C19)",
      "verification": {
       "identity_source": "DataCite 10.48550/arXiv.2006.14651 (Basu, Pope, Feizi; arXiv 2020, ICLR 2021)",
       "identity_ok": true,
@@ -633,7 +637,8 @@
      "scout": "thin-reason search 2026-12-03",
      "merged_from": "thin-reason search 2026-12-03 (scratch candidate file C19-R2.json); independent re-review independent-review-thin-2026-12-03 copied to review-round6-C19.json",
      "change": "2026-12-03 thin-reason search: new link, reviewer's required fixes applied (review-round6-C19.json)",
-     "review_status": "reviewed: supports, direct, counted, narrowed to near-literal vs heavily altered copies (independent-review-round6-C19, 2026-12-03)"
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, direct, counted, narrowed to near-literal vs heavily altered copies (independent-review-round6-C19, 2026-12-03)"
     },
     {
      "work_key": "doi:10.5281/zenodo.14877451",
@@ -668,7 +673,8 @@
      "scout": "thin-reason search 2026-12-03",
      "merged_from": "thin-reason search 2026-12-03 (scratch candidate file C19-R2.json); independent re-review independent-review-thin-2026-12-03 copied to review-round6-C19.json",
      "change": "2026-12-03 thin-reason search: new link, reviewer's required fixes applied (review-round6-C19.json)",
-     "review_status": "reviewed: partial, direct, not counted (qualifier; independent-review-round6-C19, 2026-12-03)"
+     "review_status": "reviewed",
+     "review_note": "reviewed: partial, direct, not counted (qualifier; independent-review-round6-C19, 2026-12-03)"
     }
    ],
    "contrary": [
@@ -720,7 +726,8 @@
       "locator_read": true,
       "notes": "RP-111 2026-12-03: sha256 recomputed equal; read Abstract, Sec. 4.1 with Table 2 and Sec. 4.2. Directness relabelled from the scout's \"indirect\" to \"direct\": measured on music (audio). Contrary entries do not raise the direct count."
      },
-     "review_status": "reviewed (review-round3-C19)"
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C19)"
     },
     {
      "work_key": "doi:10.31234/osf.io/76fmq",
@@ -759,7 +766,8 @@
       "locator_read": true,
       "notes": "RP-111 2026-12-03: sha256 recomputed equal; read Sec. 4.1 with Figure 2 and Sec. 4.2. Directness relabelled from the scout's \"indirect\" to \"direct\": measured on music (audio). Separate finding from Flexer (cited by the authors), not a duplicate."
      },
-     "review_status": "reviewed (review-round3-C19)"
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C19)"
     },
     {
      "work_key": "doi:10.5334/tismir.151",
@@ -788,7 +796,8 @@
      "cache_file": "tismir-151-yuan2023.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-156",
-     "review_status": "reviewed (review-round3-C19)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C19)",
      "verification": {
       "identity_source": "Crossref 10.5334/tismir.151 (Yuan, Cronin, Mullensiefen, Fujii, Savage; TISMIR 2023)",
       "identity_ok": true,
@@ -826,7 +835,8 @@
      "cache_file": "acl-J13-4005.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-156",
-     "review_status": "reviewed (review-round3-C19)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C19)",
      "verification": {
       "identity_source": "Crossref 10.1162/COLI_a_00153 (Barron-Cedeno, Vila, Marti, Rosso; Computational Linguistics 39(4), 2013)",
       "identity_ok": true,
@@ -864,7 +874,8 @@
      "cache_file": "ax-2407.14364.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-156",
-     "review_status": "reviewed (review-round3-C19)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C19)",
      "verification": {
       "identity_source": "DataCite 10.48550/arXiv.2407.14364 (Batlle-Roca, Liao, Serra, Mitsufuji, Gomez; ISMIR 2024)",
       "identity_ok": true,
@@ -912,7 +923,8 @@
      },
      "scope_note": "2026-12-03 RP-156 response: an unmeasured position; its point (similarity attribution is only probabilistic) bears on R2's limits more than it supports R1; kept for 'record provenance when references are used'.",
      "bearing": "A position paper without measurement arguing that in music generation similarity does not imply causation, so a similarity flag cannot establish which source shaped an output; it proposes inference-time attribution instead.",
-     "review_status": "reviewed (review-round3-C19)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C19)",
      "moved_note": "2026-12-03 review-round3 fix: moved from C19-R1 links (partial: position paper, no measurement; it limits R2 more than it supports R1) to C19-R2 contrary.",
      "source_url_note": "2026-12-03 review-round4 fix: versioned URL; download sha256 recomputed equal to cache_sha256."
     },
@@ -953,7 +965,8 @@
      },
      "directness_note": "2026-12-03 RP-156 response: direct on domain (symbolic music measured), but it measures the influence of training data on a trained model, not overlap between a deterministic engine's output and declared references; the transfer to MidiGenesis screening is argued, not measured. Headline result: near-zero correlation of similarity with retraining attribution (Spearman 0.014-0.068, Table 2).",
      "bearing": "In symbolic music generation (Anticipatory Music Transformer fine-tuned on TheoryTab) computed similarity correlated near zero with retraining-based attribution (Spearman 0.014-0.068, Table 2) and missed low-similarity, high-attribution 'hidden influencers', so a similarity screen gives no complete account of derivation.",
-     "review_status": "reviewed (review-round3-C19)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C19)",
      "moved_note": "2026-12-03 review-round3 fix: moved from C19-R2 links (partial: headline result contrary) to C19-R2 contrary.",
      "source_url_note": "2026-12-03 review-round4 fix: versioned URL; download sha256 recomputed equal to cache_sha256."
     },
@@ -1326,7 +1339,8 @@
       "notes": "RP-112 2026-12-03: sha256 recomputed equal; read end of Sec. 3.3.3 and opening of Sec. 4 (PDF p. 617). Eligible: reasoned legal analysis with cited law in a peer-reviewed journal, not opinion only; finding worded as the authors' argument. Directness relabelled from the scout's \"direct\" to \"indirect\" (music venue, but argued, not measured on music)."
      },
      "scope_note": "2026-12-03 review-round3-C19: partial, not counted: a legal argument for necessity, not evidence that documentation is sufficient or accurate.",
-     "review_status": "reviewed (review-round3-C19)"
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C19)"
     },
     {
      "work_key": "arxiv:2105.05241",
@@ -1364,7 +1378,8 @@
       "notes": "RP-112 2026-12-03: sha256 recomputed equal; read Abstract, Sec. 4.2 (7,185 unique of 11,038; copyright notices) and Sec. 4.3; indirect (text corpus); goes in links only."
      },
      "scope_note": "2026-12-03 RP-156 response: its finding is that the original release did not document duplicates and restrictions; it supports only retrospective expert recovery.",
-     "review_status": "reviewed (review-round3-C19)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C19)",
      "source_url_note": "2026-12-03 review-round4 fix: versioned URL; download sha256 recomputed equal to cache_sha256."
     }
    ],
@@ -1423,7 +1438,8 @@
      "cache_file": "ax-2502.04484.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-156",
-     "review_status": "reviewed (review-round3-C19)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C19)",
      "verification": {
       "identity_source": "Crossref 10.1145/3776739 (Stalnaker, Wintersgill, Chaparro et al.; TOSEM 2026)",
       "identity_ok": true,
@@ -1461,7 +1477,8 @@
      "cache_file": "ax-2511.08637.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-156",
-     "review_status": "reviewed (review-round3-C19)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C19)",
      "verification": {
       "identity_source": "Crossref 10.1609/aaai.v40i45.41225 (Lee, Hong, Jiang et al.; AAAI 2026)",
       "identity_ok": true,
@@ -1499,7 +1516,8 @@
      "cache_file": "ax-2402.05160.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-156",
-     "review_status": "reviewed (review-round3-C19)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C19)",
      "verification": {
       "identity_source": "Crossref 10.1038/s42256-024-00857-z (Liang, Rajani, Yang et al.; Nature Machine Intelligence 2024)",
       "identity_ok": true,
@@ -1834,7 +1852,8 @@
       "notes": "RP-113 2026-12-03: sha256 recomputed equal; read Sec. 1 and Sec. 6 with Figs. 5-6 (rise, peak, decline). Direct: measured on music (audio features and lyrics)."
      },
      "directness_note": "2026-12-03 RP-156 response: stays direct under the C19 rule (direct = measured on music, audio or symbolic; FR-008); modality audio. The red team applied a symbolic-only convention that is not C19's.",
-     "review_status": "reviewed (review-round3-C19)"
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C19)"
     },
     {
      "work_key": "doi:10.1038/s41598-024-70027-z",
@@ -1871,7 +1890,8 @@
       "locator_read": true,
       "notes": "RP-113 2026-12-03: sha256 recomputed equal; read Abstract and Results; scout statistic 21.97 matches 21.967 in the text. Direct: measured on music (symbolic note probabilities, listener ratings)."
      },
-     "review_status": "reviewed (review-round3-C19)"
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C19)"
     },
     {
      "work_key": "doi:10.3389/fpsyg.2023.1175682",
@@ -1908,7 +1928,8 @@
       "locator_read": true,
       "notes": "RP-113 2026-12-03: sha256 recomputed equal; read Abstract, Results and Fig. 4 (quadratic over linear; context shift between Alone and Combined). Direct: measured on music (melodies, listener ratings)."
      },
-     "review_status": "reviewed (review-round3-C19)"
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C19)"
     },
     {
      "work_key": "doi:10.31234/osf.io/wtd8n",
@@ -1936,7 +1957,8 @@
      "cache_file": "psyarxiv-wtd8n.docx",
      "revision": 3,
      "merged_from": "redteam-RP-156",
-     "review_status": "reviewed (review-round3-C19)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C19)",
      "verification": {
       "identity_source": "Crossref 10.1080/10400419.2021.1997176 (Pichot, Bonetto, Pavani et al.; Creativity Research Journal, online 2021); accepted manuscript PsyArXiv wtd8n",
       "identity_ok": true,
@@ -1977,7 +1999,8 @@
      "cache_file": "fnhum-2017-00263.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-156",
-     "review_status": "reviewed (review-round3-C19)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C19)",
      "verification": {
       "identity_source": "Crossref 10.3389/fnhum.2017.00263 (Miles, Rosen, Grzywacz; Frontiers in Human Neuroscience 2017)",
       "identity_ok": true,
@@ -2015,7 +2038,8 @@
      "cache_file": "fpsyg-2021-694927.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-156",
-     "review_status": "reviewed (review-round3-C19)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round3-C19)",
      "verification": {
       "identity_source": "Crossref 10.3389/fpsyg.2021.694927 (Song, Kwak, Kim; Frontiers in Psychology 2021)",
       "identity_ok": true,

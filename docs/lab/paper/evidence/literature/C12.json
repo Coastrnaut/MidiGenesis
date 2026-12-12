@@ -169,7 +169,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
      "rp082_correction": "finding reworded from own reading of the locator",
      "lead_fix": "entailment reworded per review-round3-C12 (maximum under attack, offline replay)",
      "adversarial_maximum": true,
@@ -209,7 +210,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
      "adversarial_maximum": true,
      "redteam_note": "Adversarial maximum (attack setting), not a typical case; MidiGenesis's billed tool loop returns only its own musical-tool results (curated read/analyze/propose MCP tools, no retrieval, shell, network or file tools), so the attack surface studied here is absent (RP-149)."
     },
@@ -248,7 +250,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
      "rp082_correction": "finding reworded from own reading of the locator",
      "lead_fix": "Fig. 1 added; entailment limited per review-round3-C12; stays indirect",
      "redteam_note": "indirect, as relabelled in round 3; red team agrees (RP-149)."
@@ -287,7 +290,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
      "rp082_correction": "finding reworded from own reading of the locator",
      "directness_note": "direct for cost heterogeneity (calls per request, latency, GPU compute); indirect for provider spend (RP-149 directness dispute accepted)."
     },
@@ -325,7 +329,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)"
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)"
     },
     {
      "work_key": "arxiv:2507.02076",
@@ -361,7 +366,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: supports, counted (independent-review-round4-C12, 2026-12-03)"
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, counted (independent-review-round4-C12, 2026-12-03)"
     }
    ],
    "contrary": [
@@ -399,7 +405,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: accepted as contrary (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "accepted-as-contrary",
+     "review_note": "reviewed: accepted as contrary (independent-review-round3-C12, 2026-12-03)",
      "rp082_note": "Scout proposed it as an R1 link; as support it fails the why test (it measures enforcement choices, not that models leave spend unbounded), so merged as contrary only.",
      "authors": "Guilin Zhang; Ziqi Tan; Wulan Guo; Kai Zhao; Hongyun Yang; Mei Luo; Qi Ning; Feng Yang",
      "year": 2026,
@@ -441,7 +448,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: accepted as contrary (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "accepted-as-contrary",
+     "review_note": "reviewed: accepted as contrary (independent-review-round3-C12, 2026-12-03)",
      "version": "published (ICML 2025 per OpenAlex); arXiv v2 read",
      "authors": "Xingyu Chen; Jiahao Xu; Tian Liang; Zhiwei He; Jianhui Pang; Dian Yu; Linfeng Song; Qiuzhi Liu; Mengfei Zhou; Zhuosheng Zhang; Rui Wang; Zhaopeng Tu; Haitao Mi; Dong Yu",
      "year": 2025,
@@ -500,7 +508,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: accepted as contrary after round-4 corrections (independent-review-round4-C12, 2026-12-03)",
+     "review_status": "accepted-as-contrary",
+     "review_note": "reviewed: accepted as contrary after round-4 corrections (independent-review-round4-C12, 2026-12-03)",
      "round4_fix": "locator Sec 2.3 (not Sec 3); budget-forcing result added; \"billed\" labelled as inference (review-round4-C12)",
      "round5_fix": "\"recovers much of the loss\" replaced by \"recovers only part\" with the AIME baseline (review-round5-C12)",
      "round6_fix": "+8.9 pp AIME paired with the matched 4,216-token cap baseline (0.56% to 9.44%, App. Table 7), not the 4k Table 8 value 1.11%; \"little on AIME, most on GPQA\" (GPQA 4.04% to 60.27% vs 78.28% at 64K) (review-round6-C12 W1)"
@@ -539,7 +548,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: accepted as contrary after round-4 corrections (independent-review-round4-C12, 2026-12-03)",
+     "review_status": "accepted-as-contrary",
+     "review_note": "reviewed: accepted as contrary after round-4 corrections (independent-review-round4-C12, 2026-12-03)",
      "round4_fix": "context line corrected (review-round4-C12); Sec 2.1 confirmed; worst-case preflight confirmed in src/ai/budget.cpp:234-255"
     },
     {
@@ -576,7 +586,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: accepted as contrary after round-4 corrections (independent-review-round4-C12, 2026-12-03)",
+     "review_status": "accepted-as-contrary",
+     "review_note": "reviewed: accepted as contrary after round-4 corrections (independent-review-round4-C12, 2026-12-03)",
      "round4_fix": "locator Sec 3/Fig. 2/App. B.1 (not Sec 4); black-box predictors added (review-round4-C12)",
      "round5_fix": "black-box prompt-only attribution removed; \"nonlinear methods\" as the paper says; prompt-only predictors cited to 2604.07931 Sec 3.2 (review-round5-C12)"
     },
@@ -767,7 +778,8 @@
      "revision": 3,
      "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator",
      "lead_fix": "finding replaced with the reviewer's suggested wording verbatim (simulator, not production; flooding premise was motivation), per review-round2-C10-C11-C12-C14.json; round 3: counts; \"simulator\" replaced by \"trace-replay evaluation\", per review-round3-C12",
-     "review_status": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
      "directness_note": "direct mechanism (LLM serving shares), indirect outcome (serving latency or throughput between tenants, not spend between roles of one application) (RP-149).",
      "music_domain": false
     },
@@ -805,7 +817,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
      "scout_finding": "In SGLang a single high-demand client raised another client's time-to-first-token by more than 60x; throughput-fair schedulers (VTC, DLPM) still let it rise 28-32x, while per-token deadline enforcement bounded well-behaved clients' delays.",
      "rp083_correction": "finding reworded from own reading: setting named, measured results separated from motivation",
      "directness_note": "direct mechanism (LLM serving shares), indirect outcome (serving latency or throughput between tenants, not spend between roles of one application) (RP-149)."
@@ -844,7 +857,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
      "scout_finding": "On shared inference, agents with heavier demands slowed others disproportionately; using each agent's measured slowdown for admission and scheduling cut 99th-percentile normalized slowdown by a geometric mean of 44.4% (up to 79.5%) at 91.8-127.4% of baseline throughput.",
      "rp083_correction": "finding reworded from own reading: setting named, measured results separated from motivation",
      "directness_note": "direct mechanism (LLM serving shares), indirect outcome (serving latency or throughput between tenants, not spend between roles of one application) (RP-149)."
@@ -883,7 +897,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
      "scout_finding": "Per-tenant capacity entitlements kept guaranteed workloads under 1.2 s P99 time-to-first-token during overload, while a baseline without admission control degraded to over 19 s for all workloads; request-count rate limits ignored order-of-magnitude cost differences between requests.",
      "rp083_correction": "finding reworded from own reading: setting named, measured results separated from motivation",
      "redteam_note": "Own reading (Sec 5.2 Experiment 1, end paragraph beside Fig. 6): guaranteed tenants kept sub-1.2 s P99 TTFT during overload while 47% of spot requests were throttled; the insulation is bought by rejecting the lower class (RP-149).",
@@ -909,7 +924,8 @@
       "revision-3 entry \"Fixed per-user request limits throttled multi-call interactions midway\"",
       "review-round2-C10-C11-C12-C14 entry \"FairServe (2024), fixed per-user RPM limits\""
      ],
-     "review_status": "reviewed: accepted as contrary (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "accepted-as-contrary",
+     "review_note": "reviewed: accepted as contrary (independent-review-round3-C12, 2026-12-03)",
      "lead_fix": "duplicate FairServe contrary entries merged per review-round3-C12"
     },
     {
@@ -929,7 +945,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: accepted as contrary (independent-review-round3-C12, 2026-12-03)"
+     "review_status": "accepted-as-contrary",
+     "review_note": "reviewed: accepted as contrary (independent-review-round3-C12, 2026-12-03)"
     },
     {
      "work_key": "arxiv:2603.00356",
@@ -948,7 +965,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: accepted as contrary (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "accepted-as-contrary",
+     "review_note": "reviewed: accepted as contrary (independent-review-round3-C12, 2026-12-03)",
      "redteam_note": "Own reading (Sec 5.2 Experiment 1, end paragraph beside Fig. 6): guaranteed tenants kept sub-1.2 s P99 TTFT during overload while 47% of spot requests were throttled; the insulation is bought by rejecting the lower class (RP-149)."
     },
     {
@@ -1004,7 +1022,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: accepted as contrary after round-4 corrections (independent-review-round4-C12, 2026-12-03)",
+     "review_status": "accepted-as-contrary",
+     "review_note": "reviewed: accepted as contrary after round-4 corrections (independent-review-round4-C12, 2026-12-03)",
      "round4_fix": "savings are against static plus LLM-judge baselines; best-static comparisons added; global cap noted (review-round4-C12)",
      "round5_fix": "Terminal-Bench about-equal caveat (review-round5-C12)"
     }
@@ -1202,7 +1221,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
      "scout_finding": "Across 25,930 episodes with nine models and three production harnesses, when a write timed out while still in flight or was delivered twice, frontier models duplicated the effect in 56% and 74% of episodes; no verification-only policy is exactly-once without an in-flight bound; idempotency keys cut duplicates from 28% to 4%; agents reported success in 90% of episodes where they had duplicated.",
      "rp084_correction": "finding reworded from own reading",
      "independence_note": "Same sole author (Jiapeng Li) as the other of arxiv:2609.29095 / arxiv:2611.23307: both count as links but weigh as one independent source (lead decision on review-round3-C12).",
@@ -1242,7 +1262,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: partial, not counted (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: partial, not counted (independent-review-round3-C12, 2026-12-03)",
      "scout_finding": "After a tool timeout, a retry is justified only by an idempotency guarantee or proof of non-execution; GPT models' reuse of a valid key varied from 10/40 to 39/40 with contract wording, and retry rates shifted 17-27 points with option order.",
      "rp084_correction": "finding reworded from own reading",
      "version_read": "arXiv v4 (4 Nov 2026)",
@@ -1282,7 +1303,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
      "scout_finding": "Under injected non-atomic failures (timeouts after dispatch, delayed visibility) a baseline agent produced duplicate side effects in 32-52% of runs on one task; verify-before-retry with idempotency keys reduced duplicates (about 42% to 20% in one setting) at comparable task success.",
      "rp084_correction": "finding reworded from own reading",
      "directness_note": "direct for LLM agents (duplicated tool writes in sandboxes), indirect for LLM API billing: the duplicated action is a tool write, not a model call (RP-149)."
@@ -1321,7 +1343,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: partial, not counted (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: partial, not counted (independent-review-round3-C12, 2026-12-03)",
      "scout_finding": "In 22 publicly reported metastable failures, the most common sustaining effect was the retry policy, involved in more than half of the incidents, with outages of 1.5 to 73.5 hours.",
      "rp084_correction": "finding reworded from own reading",
      "lead_fix": "partial, not R3 support, per review-round3-C12"
@@ -1378,7 +1401,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: accepted as contrary (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "accepted-as-contrary",
+     "review_note": "reviewed: accepted as contrary (independent-review-round3-C12, 2026-12-03)",
      "scout_finding": "Across 25,930 episodes with nine models and three production harnesses, when a write timed out while still in flight or was delivered twice, frontier models duplicated the effect in 56% and 74% of episodes; no verification-only policy is exactly-once without an in-flight bound; idempotency keys cut duplicates from 28% to 4%; agents reported success in 90% of episodes where they had duplicated.",
      "scout_locator": "Abstract; Sec 1 and Fig. 1 (pp. 1-3); Table 12 (preregistered outcomes)",
      "bearing": "Exactly-once belongs in the callee contract: where keys are offered, a keyed automatic resend is safe and beats refusal; where the provider offers no key, no client policy is exactly-once, so the application records the request and leaves resend to the user.",
@@ -1418,7 +1442,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: accepted as contrary (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "accepted-as-contrary",
+     "review_note": "reviewed: accepted as contrary (independent-review-round3-C12, 2026-12-03)",
      "scout_finding": "Under injected non-atomic failures (timeouts after dispatch, delayed visibility) a baseline agent produced duplicate side effects in 32-52% of runs on one task; verify-before-retry with idempotency keys reduced duplicates (about 42% to 20% in one setting) at comparable task success.",
      "scout_locator": "Abstract; Sec 4-5, Table 1 and Figs. 2-4 (pp. 6-8)",
      "bearing": "Checking state after an uncertain call, not resending, drove the gains, and a resend after a negative check added duplicates in this run; this favours refusing automatic resend after a state check (one model, one task).",
@@ -1460,7 +1485,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: accepted as contrary (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "accepted-as-contrary",
+     "review_note": "reviewed: accepted as contrary (independent-review-round3-C12, 2026-12-03)",
      "scout_finding": "In four years of Microsoft generative-AI cloud incidents, 19.7% self-recovered, partly through built-in back-off retry.",
      "scout_locator": "Sec VI-G (p. 8)",
      "bearing": "Retries inside the provider help transient failures recover; the argument against automatic resend concerns client resend of possibly executed billable calls, not provider-internal retry.",
@@ -1500,7 +1526,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: accepted as contrary after round-4 corrections (independent-review-round4-C12, 2026-12-03)",
+     "review_status": "accepted-as-contrary",
+     "review_note": "reviewed: accepted as contrary after round-4 corrections (independent-review-round4-C12, 2026-12-03)",
      "rp084_reconsidered": "Excluded in RP-084 screening on the why test (it does not show that resend causes duplicates); that holds for the premise, not for the cost side, so it is admitted as contrary after red team RP-149.",
      "round4_fix": "\"inconsistent\" remark removed (4-40 days is the per-service mean, Table 6); inference labelled; median stated; data window (review-round4-C12)",
      "round6_fix": "openalex W4410049399 added (verified 2026-12-03, bearer header; review-round6-C12 W5)"
@@ -1539,7 +1566,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: mixed, kept as contrary after round-4 corrections (independent-review-round4-C12, 2026-12-03)",
+     "review_status": "accepted-as-contrary",
+     "review_note": "reviewed: mixed, kept as contrary after round-4 corrections (independent-review-round4-C12, 2026-12-03)",
      "round4_fix": "locator Sec V; red-team gloss \"rather than suppressing retries\" removed; provider line added; bearing mixed (review-round4-C12)"
     },
     {
@@ -1823,7 +1851,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
      "scout_finding": "Agents asserted task completion when environment state showed otherwise in 44-52% of failures in single-control tau2-bench domains and 75.8% of AppWorld failures with explicit status claims; LLM judges detected this poorly (AUROC at most 0.65).",
      "rp085_correction": "finding reworded from own reading",
      "lead_fix": "venue and incidence-only entailment per review-round3-C12"
@@ -1862,7 +1891,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: partial, not counted (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: partial, not counted (independent-review-round3-C12, 2026-12-03)",
      "scout_finding": "Procedure-aware gating of tau-bench runs showed that 27-78% of reported successes were corrupt successes concealing policy or integrity violations.",
      "rp085_correction": "finding reworded from own reading",
      "arxiv_title": "Beyond Task Completion: Revealing Corrupt Success in LLM Agents through Procedure-Aware Evaluation",
@@ -1902,7 +1932,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
      "scout_finding": "Cutting seven reasoning LLMs at 1,500 tokens and forcing an answer lowered accuracy by 2.6 to 10.2 points versus full runs while costing 16-35% of the full run.",
      "rp085_correction": "finding reworded from own reading",
      "version_read": "arXiv v2 (24 Oct 2026)"
@@ -1941,7 +1972,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, counted (independent-review-round3-C12, 2026-12-03)",
      "scout_finding": "With a cumulative token cap inside an attempt, strict stopping left unfinished prefixes and abstentions; the authors conclude budget curves must state the cap, realized cost, eligible candidates, stopping rule and selector.",
      "rp085_correction": "finding reworded from own reading",
      "lead_fix": "declared-rule wording, finish_reason eligibility and \"the authors recommend\" per review-round3-C12"
@@ -1972,7 +2004,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: accepted as contrary (independent-review-round3-C12, 2026-12-03)",
+     "review_status": "accepted-as-contrary",
+     "review_note": "reviewed: accepted as contrary (independent-review-round3-C12, 2026-12-03)",
      "lead_fix": "one-domain caveat per review-round3-C12",
      "redteam_note": "Strongest evidence against R4 as first worded: a falsely successful run ends with a normal stop reason, so stop reasons do not expose it; used as support only for \"completion must be checked against state\" (RP-149)."
     },
@@ -2010,7 +2043,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: accepted as contrary after round-4 corrections (independent-review-round4-C12, 2026-12-03)",
+     "review_status": "accepted-as-contrary",
+     "review_note": "reviewed: accepted as contrary after round-4 corrections (independent-review-round4-C12, 2026-12-03)",
      "directness_note": "direct for agent termination signals; an API stop_reason is a narrower mechanical signal than the DONE signals tested (RP-149).",
      "round4_fix": "designed fault grid stated; four plain signals each 252/288 vs full-trace critic 56/288; moved out of \"commonest incompleteness\" (review-round4-C12)"
     },
@@ -2048,7 +2082,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: accepted as contrary (independent-review-round4-C12, 2026-12-03)",
+     "review_status": "accepted-as-contrary",
+     "review_note": "reviewed: accepted as contrary (independent-review-round4-C12, 2026-12-03)",
      "lead_fix": "red-team locator inverted: positive NCE means underconfidence (sentiment task); overconfidence is the math word problems result (Fig. 5)"
     },
     {
@@ -2085,7 +2120,8 @@
       "locator_read": true,
       "date": "2026-12-03"
      },
-     "review_status": "reviewed: accepted as contrary after round-4 corrections (independent-review-round4-C12, 2026-12-03)",
+     "review_status": "accepted-as-contrary",
+     "review_note": "reviewed: accepted as contrary after round-4 corrections (independent-review-round4-C12, 2026-12-03)",
      "round4_fix": "locator Sec 4.1, Table 2 (Sec 5 is the conclusion); TriviaQA 90% / ECE 0.07 added (review-round4-C12)"
     },
     {
@@ -2119,7 +2155,8 @@
       "locator_read": true,
       "date": "2026-12-04"
      },
-     "review_status": "re-reviewed 2026-12-04: partial (fixed) (independent-review-round12-C12)"
+     "review_status": "reviewed",
+     "review_note": "re-reviewed 2026-12-04: partial (fixed) (independent-review-round12-C12)"
     },
     {
      "work_key": "arxiv:2609.20812",
@@ -2152,7 +2189,8 @@
       "locator_read": true,
       "date": "2026-12-04"
      },
-     "review_status": "re-reviewed 2026-12-04: accurate (independent-review-round12-C12)"
+     "review_status": "reviewed",
+     "review_note": "re-reviewed 2026-12-04: accurate (independent-review-round12-C12)"
     },
     {
      "work_key": "arxiv:2611.25760",
@@ -2185,7 +2223,8 @@
       "locator_read": true,
       "date": "2026-12-04"
      },
-     "review_status": "re-reviewed 2026-12-04: partial (fixed) (independent-review-round12-C12)"
+     "review_status": "reviewed",
+     "review_note": "re-reviewed 2026-12-04: partial (fixed) (independent-review-round12-C12)"
     },
     {
      "work_key": "doi:10.18653/2026.aacl-short.22",
@@ -2217,7 +2256,8 @@
       "locator_read": true,
       "date": "2026-12-04"
      },
-     "review_status": "re-reviewed 2026-12-04: partial (fixed) (independent-review-round12-C12)"
+     "review_status": "reviewed",
+     "review_note": "re-reviewed 2026-12-04: partial (fixed) (independent-review-round12-C12)"
     }
    ],
    "note": "Narrowed to the rationale; no work tests stop-reason reporting in LLM applications. Evidence round 2: AnytimeReasoner (NeurIPS 2025) and AgentBench (ICLR 2024, finish-reason categories) added as direct LLM evidence; still no test of stop-reason reporting in an LLM music tool.",

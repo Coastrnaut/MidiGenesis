@@ -30,7 +30,8 @@
      "counterevidence": "none found",
      "cache_sha256": "81a86b0c0de4c56d58bb2ef4f77515fe3d248337c07a07160f5f868afee6ffe5",
      "lead_fix": "directness per C17 rule (round-3 review)",
-     "review_status": "reviewed: supports, direct, counted (directness per C17 rule: measured on symbolic music or music generation; independent-review-round3-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, direct, counted (directness per C17 rule: measured on symbolic music or music generation; independent-review-round3-C17, 2026-12-03)",
      "music_domain": true,
      "source_url": "https://arxiv.org/pdf/2008.01307v1"
     },
@@ -55,7 +56,8 @@
      "counterevidence": "Same work (Table III): the 1024-token variant brought theme gap and consistency much closer to the originals, so the shortfall is largely a training-window effect, not a limit of theme conditioning.",
      "cache_sha256": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a",
      "lead_fix": "directness per C17 rule (round-3 review)",
-     "review_status": "reviewed: supports, direct, counted (directness per C17 rule: measured on symbolic music or music generation; independent-review-round3-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, direct, counted (directness per C17 rule: measured on symbolic music or music generation; independent-review-round3-C17, 2026-12-03)",
      "music_domain": true,
      "source_url": "https://arxiv.org/pdf/2111.04093v2"
     },
@@ -82,7 +84,8 @@
      "counterevidence": "none found in this work",
      "change": "new supporting link replacing the Music Transformer example",
      "lead_fix": "directness per C17 rule (round-3 review)",
-     "review_status": "reviewed: supports, direct, counted (directness per C17 rule: measured on symbolic music or music generation; independent-review-round3-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, direct, counted (directness per C17 rule: measured on symbolic music or music generation; independent-review-round3-C17, 2026-12-03)",
      "music_domain": true,
      "source_url": "https://arxiv.org/pdf/2209.00182v1"
     },
@@ -140,7 +143,8 @@
      "merged_from": "scout-music",
      "music_domain": true,
      "verification": "RP-102 2026-12-03: identity DataCite + OpenAlex W2902052009 (title, 8 authors, 2018); cached docs/pdf/ismir2018-medeot-structurenet.pdf sha256 matches; locator read in full text, finding confirmed, page split corrected.",
-     "review_status": "reviewed: supports, direct, counted for the phrase-scale clause only (independent-review-round3-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, direct, counted for the phrase-scale clause only (independent-review-round3-C17, 2026-12-03)",
      "lead_fix": "scope limited to phrase scale (repeat distances <= 16 crotchets); no significance or listening test, per review-round3-C17.json"
     },
     {
@@ -168,7 +172,8 @@
      "revision": 3,
      "merged_from": "redteam-RP-154",
      "verification": "RP-154 response 2026-12-03: identity Crossref (3 authors, 2022); cached docs/pdf/acl-2022.emnlp-main.815.pdf sha256 matches; Sec 1 observation and Table 2 caption read.",
-     "review_status": "reviewed: partial, not counted (text analogue); source_url added (independent-review-round4-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: partial, not counted (text analogue); source_url added (independent-review-round4-C17, 2026-12-03)",
      "verdict": "partial (text analogue; not counted for a music claim; review-round4-C17)",
      "counted": false,
      "source_url": "https://aclanthology.org/2022.emnlp-main.815.pdf",
@@ -200,7 +205,8 @@
      "revision": 3,
      "merged_from": "review-round4-C17 leads_review (M6(GPT)3)",
      "verification": "RP-102 round 4 2026-12-03: identity Crossref 10.1109/ICMEW68306.2025.11152218 (title, ICMEW 2025) and arXiv API 2409.12638 (3 authors, DOI link); cached docs/pdf/arxiv-2409.12638v3.pdf sha256 5f603d13...; Sec 3.1, 7.1-7.3 and Tables 5-7 read.",
-     "review_status": "reviewed: partial, direct, not counted (independent-review-round5-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: partial, direct, not counted (independent-review-round5-C17, 2026-12-03)",
      "verdict": "partial (not counted; existence of an LLM-authored plan, no plan ablation)",
      "counted": false,
      "lead_fix": "round 5 per review-round5-C17.json: CI overlap only vs MMT (not ComposerX); Table 6 CIs overlap on every aspect, no test; MMT quality comparison on curated outputs; no plan ablation; MIDICaps reference advantage marked as reviewer background; openalex W4414140891"
@@ -244,7 +250,8 @@
      "lead_fix": "listening test and the 10-15 s caveat added per redteam-C17.json R1 overstated_links (App. B read in docs/pdf/arxiv-1809.04281.pdf, sha256 matches); directness per C17 rule (round-3 review); filled per redteam-C17.json directness_disputes; round 4 per review-round4-C17.json: not better than LSTM (p = 0.018), authors say real music still better",
      "music_domain": true,
      "directness": "direct",
-     "review_status": "reviewed: contrary; LSTM non-significance and the authors' real-music caveat added (independent-review-round4-C17, 2026-12-03)"
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary; LSTM non-significance and the authors' real-music caveat added (independent-review-round4-C17, 2026-12-03)"
     },
     {
      "work_key": "doi:10.1007/s10994-023-06309-w",
@@ -270,7 +277,8 @@
      "lead_fix": "numbers and the bar-selection prior added per redteam-C17.json R1 (Tables 1-3 read in docs/pdf/arxiv-2210.10349.pdf, sha256 matches); directness per C17 rule (round-3 review); filled per redteam-C17.json directness_disputes; round 4 per review-round4-C17.json: overall-score Wilcoxon p, eight default structure bars, gap inside one SD",
      "music_domain": true,
      "directness": "direct",
-     "review_status": "reviewed: contrary; p-values reattached to overall scores and bar list completed (independent-review-round4-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary; p-values reattached to overall scores and bar list completed (independent-review-round4-C17, 2026-12-03)",
      "openalex": "W7133227705"
     },
     {
@@ -301,7 +309,8 @@
      "merged_from": "scout-contra",
      "music_domain": true,
      "verification": "RP-102 2026-12-03: identity Crossref 10.24963/ijcai.2025/1134 + OpenAlex W4414359717 (IJCAI) / W4415100157 (arXiv 2502.18008); cached docs/pdf/arxiv-2502.18008.pdf sha256 matches; locator read; finding corrected (92 is the total participant pool; baselines not all flat).",
-     "review_status": "reviewed: contrary, accurate numbers, bearing reworded (no \"near-human\"); direct per C17 rule, no count effect (independent-review-round3-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, accurate numbers, bearing reworded (no \"near-human\"); direct per C17 rule, no count effect (independent-review-round3-C17, 2026-12-03)",
      "lead_fix": "bearing reworded to the 41.7 vs 50.0 vote share, no test, coherence not scored separately; directness per C17 rule (round-3 review)"
     },
     {
@@ -330,7 +339,8 @@
      "revision": 3,
      "merged_from": "redteam-RP-154",
      "verification": "RP-154 response 2026-12-03: identity arXiv API and DataCite 10.48550/arXiv.2506.23094 (title, 3 authors, 2025), ISMIR 2025 licence footer in PDF; cached docs/pdf/arxiv-2506.23094.pdf sha256 matches the red-team record; Table 2 and Sec 4.2 (same section sequence for all methods) read.",
-     "review_status": "reviewed: contrary, accurate; evaluation-only sequence and audio-embedding directness added (independent-review-round5-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, accurate; evaluation-only sequence and audio-embedding directness added (independent-review-round5-C17, 2026-12-03)",
      "lead_fix": "round 4 per review-round4-C17.json: arm relabelled (LLM without reuse links, not plan-only), 'at or below' Random, gain needs LLM plus reuse links, FAD 5.84 vs 6.92, SDs and no tests, ILS circularity marked as our inference, locator pp.4-6 (Table 2 re-read in docs/pdf/arxiv-2506.23094.pdf); round 5 per review-round5-C17.json: given sequence for evaluation only (Sec 3.2), directness indirect (audio embeddings), source_url",
      "directness_note": "Outputs are rendered audio and ILS/FAD are computed on audio embeddings (MERT, Mel, waveform), so under the strict C17 rule (measured on symbolic music or symbolic music generation) this is indirect; contrary entry, no count effect (review-round5-C17).",
      "source_url": "https://arxiv.org/pdf/2506.23094"
@@ -361,7 +371,8 @@
      "revision": 3,
      "merged_from": "redteam-RP-154",
      "verification": "RP-154 response 2026-12-03: identity Crossref (Findings of ACL 2024; 32 authors); cached docs/pdf/arxiv-2402.16153.pdf sha256 matches; Sec 5.2.2 and Table 5 read (76%, 70.2). Also C01-R2 support (key acl:2024.findings-acl.373 there).",
-     "review_status": "reviewed: contrary, numbers confirmed; corrections applied (independent-review-round4-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, numbers confirmed; corrections applied (independent-review-round4-C17, 2026-12-03)",
      "lead_fix": "round 4 per review-round4-C17.json: locator p.8; repeat-sign explanation attributed to compression ratio, not to the models' repetition (Sec 5.2.1-5.2.2 re-read)",
      "source_url": "https://arxiv.org/pdf/2402.16153"
     },
@@ -391,7 +402,8 @@
      "revision": 3,
      "merged_from": "redteam-RP-154",
      "verification": "RP-154 response 2026-12-03: identity Crossref (3 authors, 2024); cached docs/pdf/acl-2024.findings-emnlp.94.pdf sha256 matches; Table 4 text (39%, 24%) and Sec 5.1 (16% unmet) read.",
-     "review_status": "reviewed: contrary, numbers confirmed; corrections applied (independent-review-round4-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, numbers confirmed; corrections applied (independent-review-round4-C17, 2026-12-03)",
      "lead_fix": "round 4 per review-round4-C17.json: locator pp.1728-1729 and App. F.3.2; low human agreement; truncated-training-text explanation; bearing limited to LLM-judge unreliability",
      "source_url": "https://aclanthology.org/2024.findings-emnlp.94.pdf"
     },
@@ -692,7 +704,8 @@
      "revision": 3,
      "merged_from": "scout-music",
      "music_domain": true,
-     "review_status": "reviewed: partial, indirect, not counted (context only) (independent-review-round3-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: partial, indirect, not counted (context only) (independent-review-round3-C17, 2026-12-03)",
      "verification": "RP-103 2026-12-03: identity DataCite + OpenAlex W1500744329; cached PDF sha256 matches; locator read, finding confirmed.",
      "verdict": "partial (not counted; context only)",
      "counted": false,
@@ -723,7 +736,8 @@
      "revision": 3,
      "merged_from": "scout-music",
      "music_domain": true,
-     "review_status": "reviewed: partial, indirect, not counted (independent-review-round3-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: partial, indirect, not counted (independent-review-round3-C17, 2026-12-03)",
      "verification": "RP-103 2026-12-03: identity HAL API + OpenAlex W2589014638; cached PDF sha256 matches; locator read, finding confirmed with refined context.",
      "verdict": "partial (not counted; counterevidence on the monotonic reading)",
      "counted": false,
@@ -754,7 +768,8 @@
      "revision": 3,
      "merged_from": "scout-theory",
      "music_domain": true,
-     "review_status": "reviewed: partial, indirect, not counted (independent-review-round3-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: partial, indirect, not counted (independent-review-round3-C17, 2026-12-03)",
      "verification": "RP-103 2026-12-03: identity Crossref + OpenAlex W2600458274; cached PDF sha256 matches; locator read; figure corrected from Fig. 4 to Fig. 5.",
      "verdict": "partial (not counted; context only)",
      "counted": false,
@@ -793,7 +808,8 @@
      "scout": "thin-reason search 2026-12-03",
      "merged_from": "thin-reason search 2026-12-03 (scratch candidate file C17-R2.json); independent re-review independent-review-thin-2026-12-03 copied to review-round7-C17.json",
      "change": "2026-12-03 thin-reason search: new link, reviewer's required fixes applied (review-round7-C17.json)",
-     "review_status": "reviewed: supports, indirect, counted (pervasiveness premise only; independent-review-round7-C17, 2026-12-03)"
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, indirect, counted (pervasiveness premise only; independent-review-round7-C17, 2026-12-03)"
     }
    ],
    "contrary": [
@@ -823,7 +839,8 @@
      "revision": 3,
      "merged_from": "redteam-RP-154",
      "verification": "RP-154 response 2026-12-03: cached docs/pdf/arxiv-2210.10349.pdf sha256 matches the C17-R1 contrary record; App. C sentence read (excess repetition judged annoying, lower musicality).",
-     "review_status": "reviewed: contrary, sentence confirmed, bearing narrowed to an anecdote (independent-review-round4-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, sentence confirmed, bearing narrowed to an anecdote (independent-review-round4-C17, 2026-12-03)",
      "lead_fix": "round 4 per review-round4-C17.json: locator pp.18-19; anecdote, not measurement; Table 2 scores show no penalty (re-read)",
      "source_url": "https://arxiv.org/pdf/2210.10349"
     },
@@ -853,7 +870,8 @@
      "revision": 3,
      "merged_from": "redteam-RP-154",
      "verification": "RP-154 response 2026-12-03: identity arXiv API (title); cached docs/pdf/arxiv-1904.09751.pdf sha256 matches; Table 1 row \"Repetition %\" read (0.28, 73.66, 28.94).",
-     "review_status": "reviewed: contrary, numbers confirmed, bearing narrowed to greedy or beam decoding (independent-review-round4-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, numbers confirmed, bearing narrowed to greedy or beam decoding (independent-review-round4-C17, 2026-12-03)",
      "lead_fix": "round 4 per review-round4-C17.json: pure sampling 0.22% and stochastic beam 0.32% added; \"under greedy or beam decoding\" (Table 1 re-read)",
      "source_url": "https://arxiv.org/pdf/1904.09751"
     },
@@ -883,7 +901,8 @@
      "revision": 3,
      "merged_from": "redteam-RP-154",
      "verification": "RP-154 response 2026-12-03: identity Crossref (NeurIPS 2023, 8 authors); cached docs/pdf/arxiv-2310.10226.pdf sha256 matches; Sec 3 findings paragraph read (more than 10 times).",
-     "review_status": "reviewed: contrary, quotes confirmed, music bearing marked as extrapolation (independent-review-round4-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, quotes confirmed, music bearing marked as extrapolation (independent-review-round4-C17, 2026-12-03)",
      "lead_fix": "round 4 per review-round4-C17.json: greedy search, instruction-tuned rare, music over-repetition marked as our extrapolation, locator p.4",
      "source_url": "https://arxiv.org/pdf/2310.10226"
     },
@@ -922,7 +941,8 @@
      "bearing": "Contrary/qualifier, weak null: adding recurrence did not measurably raise judged stylistic success, which is consistent with the reason's caution that more repetition is not shown to be better; it is not evidence that recurrence does not help. Never a link.",
      "change": "2026-12-03 thin-reason search: new contrary entry (access not open; weak null) per review-round7-C17.json; 2026-12-03 access harmonized: 'not open' -> full_text (bronze, free to read), per the lawful-full-text rule (protocol.md, lit/WORKER-BRIEF.md: OA publisher pages) and the C02 precedent; still contrary, never counted",
      "also_in": "C02 and C03 contrary entries (same work key)",
-     "review_status": "reviewed: contrary (weak null), direct, never counted; Table 3 p. 38 (independent-review-round7-C17, 2026-12-03); access recorded by that review as 'not open' (no CC licence), harmonized 2026-12-03 to full_text (bronze, free to read) as in C02/C03"
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary (weak null), direct, never counted; Table 3 p. 38 (independent-review-round7-C17, 2026-12-03); access recorded by that review as 'not open' (no CC licence), harmonized 2026-12-03 to full_text (bronze, free to read) as in C02/C03"
     },
     {
      "work_key": "doi:10.30535/mto.11.4.2",
@@ -1104,7 +1124,8 @@
      "counterevidence": "Still a gap to real data in the 'favorite' rating.",
      "cache_sha256": "04b15eef61ef43a745090ac3b7993d566e3486483718664e6e8b480415d225c5",
      "lead_fix": "directness per C17 rule (round-3 review)",
-     "review_status": "reviewed: supports, direct, counted (directness per C17 rule; independent-review-round3-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, direct, counted (directness per C17 rule; independent-review-round3-C17, 2026-12-03)",
      "music_domain": true,
      "source_url": "https://arxiv.org/pdf/2108.05064v1"
     },
@@ -1131,7 +1152,8 @@
      "revision": 2,
      "change": "dropped the unmeasured 'non-melodic phrases act as transitions' half (a labelling remark in Sec 3/4.2)",
      "lead_fix": "directness per C17 rule (round-3 review)",
-     "review_status": "reviewed: supports, direct, counted (directness per C17 rule; independent-review-round3-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, direct, counted (directness per C17 rule; independent-review-round3-C17, 2026-12-03)",
      "music_domain": true,
      "source_url": "https://arxiv.org/pdf/2010.07518v1"
     },
@@ -1185,7 +1207,8 @@
      "revision": 3,
      "merged_from": "scout-hci",
      "music_domain": true,
-     "review_status": "reviewed: supports, direct, counted after the MOS correction (independent-review-round3-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, direct, counted after the MOS correction (independent-review-round3-C17, 2026-12-03)",
      "published_doi": "10.5281/zenodo.7316792",
      "verification": "RP-104 2026-12-03: identity OpenAlex W4303647705 + DataCite (arXiv and ISMIR 2022 Zenodo record); cached PDF sha256 matches; locator read, finding confirmed with context lengths added.",
      "lead_fix": "fluency MOS 3.46/2.96/2.60 (real 3.77) separated from liking 3.42/2.97/2.64 (real 3.66), Table 3; no significance test, 3 of 15 sets, ground-truth labels; ISMIR 2022 venue with published_doi 10.5281/zenodo.7316792, per review-round3-C17.json"
@@ -1215,7 +1238,8 @@
      "revision": 3,
      "merged_from": "scout-music",
      "music_domain": true,
-     "review_status": "reviewed: supports, indirect, counted (independent-review-round3-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, indirect, counted (independent-review-round3-C17, 2026-12-03)",
      "verification": "RP-104 2026-12-03: identity Crossref + OpenAlex W1555860499; cached PDF sha256 matches; locator read, finding confirmed; directness overridden to indirect (research D2).",
      "lead_fix": "context corrected: author's own judgements; cadence at the end of the verse-chorus unit's vocal line, per review-round3-C17.json; round 4: directness reasoning recorded (directness_note), kept indirect",
      "directness_note": "Round 4 (RP-104, C17 rule 'measured on symbolic music or symbolic music generation'): kept indirect. The 59% figure is not a count computed over an encoded symbolic corpus: per para 3.4 Temperley examined each of the RS 200 songs and judged, by his own analytical definition, whether it has a sectional cadence (Table 3 lists his and de Clercq's judgements; only his are counted). The object measured is the recorded song as heard by an analyst, the output is an analytical label, so it is analytical corpus evidence like Nobile 2022 and de Clercq 2017 (both indirect), not a measurement on symbolic music like Dai 2020 (computed from POP909 MIDI). Under the reviewer's tighter wording ('generated output or a machine-readable symbolic corpus') it is also indirect. Counts: R3 7 counted / 5 direct."
@@ -1245,7 +1269,8 @@
      "revision": 3,
      "merged_from": "scout-music",
      "music_domain": true,
-     "review_status": "reviewed: supports, direct, counted (same lab as Dai 2020) (independent-review-round3-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, direct, counted (same lab as Dai 2020) (independent-review-round3-C17, 2026-12-03)",
      "verification": "RP-104 2026-12-03: both Zenodo DOIs resolve in DataCite to the same title and 4 authors (2021); OpenAlex W3196954682 (arXiv 2109.00663); cached PDF sha256 matches the C01 record; locator read, finding confirmed.",
      "bibliography_doi": "10.5281/zenodo.5625667",
      "alias_note": "Work key doi:10.5281/zenodo.5574609 kept for cross-claim de-duplication with C01/C02 (lead decision 2); the bibliography cites doi:10.5281/zenodo.5625667, the record in the ISMIR proceedings community (same file 000017.pdf); 5574609 is an earlier separate upload of the same paper.",
@@ -1276,7 +1301,8 @@
      "revision": 3,
      "merged_from": "scout-music",
      "music_domain": true,
-     "review_status": "reviewed: supports weakly, indirect, counted as analytical evidence only (independent-review-round3-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports weakly, indirect, counted as analytical evidence only (independent-review-round3-C17, 2026-12-03)",
      "verification": "RP-104 2026-12-03: identity Crossref + OpenAlex W4392836381; cached PDF sha256 matches; locator paras 0.1, 1.1-1.2, 3.12 read, finding confirmed.",
      "verdict": "supports (weak; analytical)",
      "lead_fix": "marked weak analytical support, not a corpus statistic, per review-round3-C17.json"
@@ -1306,7 +1332,8 @@
      "revision": 3,
      "merged_from": "scout-music",
      "music_domain": true,
-     "review_status": "reviewed: partial, indirect, not counted (independent-review-round3-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: partial, indirect, not counted (independent-review-round3-C17, 2026-12-03)",
      "verification": "RP-104 2026-12-03: identity OpenAlex W4294530677 (arXiv preprint); cached PDF sha256 matches; locator read, finding confirmed with context size added.",
      "published_doi": "10.5281/zenodo.7316646",
      "verdict": "partial (not counted)",
@@ -1339,7 +1366,8 @@
      "revision": 3,
      "merged_from": "redteam-RP-154 lead (read in round 4)",
      "verification": "RP-104 round 4 2026-12-03: identity Crossref 10.1109/access.2025.3554648 (exact title, vol 13, pp.54873-54891, CC BY 4.0 licence) and OpenAlex W4408859749 (gold OA); publisher PDF fetched directly (application/pdf, no challenge page), cached docs/pdf/ieee-access-2025.3554648-guo-herremans.pdf; Sec III-A, IV-A, V-B, V-D read.",
-     "review_status": "reviewed: partial, direct, not counted (independent-review-round5-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: partial, direct, not counted (independent-review-round5-C17, 2026-12-03)",
      "verdict": "partial (not counted; bar-scale two-sided infilling, no seam-quality test)",
      "counted": false,
      "lead_fix": "round 5 per review-round5-C17.json: Ebrahimzadeh group attribution corrected (independent), Tables 3-4 on p.54883"
@@ -1371,7 +1399,8 @@
      "revision": 3,
      "merged_from": "scout-music",
      "music_domain": true,
-     "review_status": "reviewed: contrary, accurate; bearing softened to a limit (independent-review-round3-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, accurate; bearing softened to a limit (independent-review-round3-C17, 2026-12-03)",
      "bearing": "A limit, not a refutation: about three in four boundaries agree across a mixed-genre corpus and two analysts share two-thirds of labels, so seam checks will meet genuine ambiguity at a minority of boundaries.",
      "verification": "RP-104 2026-12-03: identity Crossref + OpenAlex W2757114578; cached PDF sha256 matches; paras 1.2-1.5 read, cited figures confirmed as cited.",
      "lead_fix": "77% attributed to Smith's median F-measure, mixed genre, note 5; bearing as a limit, per review-round3-C17.json"
@@ -1402,7 +1431,8 @@
      "revision": 3,
      "merged_from": "redteam-RP-154",
      "verification": "RP-154 response 2026-12-03: identity Crossref (4 authors, 2017); cached docs/pdf/mcfee2017-hierarchical-annotations.pdf sha256 matches; Sec 7 sentence read.",
-     "review_status": "reviewed: contrary, accurate; genre mix and SPAM difficulty sampling added (independent-review-round4-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, accurate; genre mix and SPAM difficulty sampling added (independent-review-round4-C17, 2026-12-03)",
      "lead_fix": "round 4 per review-round4-C17.json: SALAMI genre mix, SPAM sampled for difficulty (Sec 2.2 re-read), no single agreement percentage",
      "source_url": "https://www.frontiersin.org/articles/10.3389/fpsyg.2017.01337",
      "source_url_note": "Landing page recorded in RP-154; the exact PDF download URL was not recorded (no count effect: contrary entry)."
@@ -1545,7 +1575,8 @@
      "counterevidence": "Cloud-diameter steering changed melody rhythm more than tensile strain, and changing cloud diameter tends to change tensile strain, so the two tension measures are not independent of each other either (Sec 4.3, Fig. 2, PDF p.6); the related-work section reports, second-hand (Verstraelen 2019, not read here), that a generated tension profile worked worse than a template profile (Sec 2, PDF p.2). Table 1: adding the cloud-diameter output raised melody-rhythm loss (about 0.17 to 0.30), so rhythm reconstruction suffered in training too.",
      "cache_sha256": "e79e1b9284ca04d117d10348b82f31c09c40b0955d44fa2bf5d61eae70d6916d",
      "lead_fix": "directness per C17 rule (round-3 review); counterevidence extended (cloud-diameter rhythm change; generated profiles worse than templates, second-hand) per redteam-C17.json R4 cherry_picking; Sec 2 and 4.3 read in docs/pdf/arxiv-2010.06230.pdf; round 4 per review-round4-C17.json: cloud diameter also changes tensile strain; Verstraelen marked second-hand",
-     "review_status": "reviewed: supports, direct, counted (directness per C17 rule; independent-review-round3-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, direct, counted (directness per C17 rule; independent-review-round3-C17, 2026-12-03)",
      "music_domain": true,
      "source_url": "https://arxiv.org/pdf/2010.06230v2"
     },
@@ -1601,7 +1632,8 @@
      "merged_from": "scout-music",
      "music_domain": true,
      "verification": "RP-105 2026-12-03: identity Crossref (LNCS, 5 authors, 2022, pp.341-356); OpenAlex W4225570023 as recorded by C01 (OpenAlex budget exhausted, not re-queried); cached docs/pdf/arxiv-2202.05528.pdf sha256 matches; Sec 3.1, 5.2, Fig. 7, Sec 6 read; limitation corrected (no tension-adherence test).",
-     "review_status": "reviewed: partial, direct, not counted (independent-review-round3-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: partial, direct, not counted (independent-review-round3-C17, 2026-12-03)",
      "verdict": "partial (not counted; design plus one example)",
      "counted": false,
      "lead_fix": "directness per C17 rule (round-3 review) (consistent with C01-R4); verdict partial: \"separate from density\" is design, tension adherence never measured, per review-round3-C17.json"
@@ -1673,7 +1705,8 @@
      "revision": 3,
      "merged_from": "redteam-RP-154",
      "verification": "RP-154 response 2026-12-03: identity Crossref (PsyArXiv, 3 authors, 2022); cached docs/pdf/barchet2022-tensemusic.pdf sha256 matches; Final model configuration paragraph read (loudness highest; tonal tension medium; 0.59, 0.61).",
-     "review_status": "reviewed: contrary, numbers confirmed; version preprint; bearing narrowed to loudness (independent-review-round4-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, numbers confirmed; version preprint; bearing narrowed to loudness (independent-review-round4-C17, 2026-12-03)",
      "lead_fix": "round 4 per review-round4-C17.json: version preprint; tonal tension small predictive power, tempo small and onset negative weights, transcription caveat (re-read)",
      "source_url": "https://osf.io/xck3w",
      "source_url_note": "OSF preprint landing page recorded in RP-154; the exact download URL was not recorded (contrary entry, no count effect)."
@@ -1704,7 +1737,8 @@
      "revision": 3,
      "merged_from": "redteam-RP-154",
      "verification": "RP-154 response 2026-12-03: identity Crossref (TASLP 31, 2 authors, 2023); cached docs/pdf/arxiv-2105.04090.pdf sha256 matches; Sec V-C paragraph read (.950, .023, correlated by nature about .3).",
-     "review_status": "reviewed: numbers confirmed; bearing narrowed to training objective; mixed rather than contrary (independent-review-round4-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: numbers confirmed; bearing narrowed to training objective; mixed rather than contrary (independent-review-round4-C17, 2026-12-03)",
      "stance": "mixed",
      "lead_fix": "round 4 per review-round4-C17.json: \"specific architecture\" -> \"suitable training objective\"; VAE and pre-attention variants; marked mixed",
      "source_url": "https://arxiv.org/pdf/2105.04090"
@@ -1733,7 +1767,8 @@
      "revision": 3,
      "merged_from": "redteam-RP-154 lead (read in round 4)",
      "verification": "RP-105 round 4 2026-12-03: same copy as the C17-R3 link (identity Crossref + OpenAlex W4408859749; CC BY; sha256 recorded); Sec V-B read.",
-     "review_status": "reviewed: mixed, accurate; balancing half added (independent-review-round5-C17, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: mixed, accurate; balancing half added (independent-review-round5-C17, 2026-12-03)",
      "lead_fix": "round 5 per review-round5-C17.json: Tables 3-4 on p.54883; balancing half (consistent bar targets, uncorrelated occupation/polyphony errors); round 6 per review-round6-C17.json: locator pp.54882-54883 and p.54884 for Tables 5-8; 'similar to' (the paper's word)"
     },
     {

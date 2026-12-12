@@ -89,7 +89,8 @@
      "scout": "thin-reason search 2026-12-03",
      "merged_from": "thin-reason search 2026-12-03 (scratch candidate file C09-R1.json); independent re-review independent-review-thin-2026-12-03 copied to review-round6-C09.json",
      "change": "2026-12-03 thin-reason search: new link, reviewer's required fixes applied (review-round6-C09.json)",
-     "review_status": "reviewed: supports, indirect, counted (independent-review-round6-C09, 2026-12-03)"
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, indirect, counted (independent-review-round6-C09, 2026-12-03)"
     },
     {
      "work_key": "doi:10.1145/2815400.2815402",
@@ -123,7 +124,8 @@
      "scout": "thin-reason search 2026-12-03",
      "merged_from": "thin-reason search 2026-12-03 (scratch candidate file C09-R1.json); independent re-review independent-review-thin-2026-12-03 copied to review-round6-C09.json",
      "change": "2026-12-03 thin-reason search: new link, reviewer's required fixes applied (review-round6-C09.json)",
-     "review_status": "reviewed: partial, indirect, not counted (independent-review-round6-C09, 2026-12-03)"
+     "review_status": "reviewed",
+     "review_note": "reviewed: partial, indirect, not counted (independent-review-round6-C09, 2026-12-03)"
     }
    ],
    "contrary": [
@@ -195,7 +197,8 @@
      "bearing": "Limits the reason: mature Linux file systems, and the verified FSCQ, broke crash-consistency guarantees (rename atomicity, files lost after fsync), so logged recovery returns a consistent state only if the file system honours its ordering and durability assumptions; recoverability must be checked by crash injection. B3 crashes only after persistence points and excludes crashes mid-operation (Sec 1), so it bounds rather than exhausts file-system failure modes.",
      "merged_from": "scout-repro",
      "music_domain": false,
-     "review_status": "reviewed: accepted as contrary/qualifier (independent-review-round3-C09, 2026-12-03)",
+     "review_status": "accepted-as-contrary",
+     "review_note": "reviewed: accepted as contrary/qualifier (independent-review-round3-C09, 2026-12-03)",
      "verification": {
       "identity": "OpenAlex W2895482461 (arXiv 1810.02904): title, 5 authors, 2018 match; published version OSDI 2018 (one study; extended version ACM TOS 2019, doi:10.1145/3320275, not read)",
       "cache": "docs/pdf/repro-crashmonkey-1810.02904.pdf sha256 matches cache_sha256",
@@ -234,7 +237,8 @@
      "scout": "contra",
      "merged_from": "scout-contra",
      "music_domain": false,
-     "review_status": "reviewed: accepted as contrary (independent-review-round3-C09, 2026-12-03; fsync-failure and CuttleFS wording applied)",
+     "review_status": "accepted-as-contrary",
+     "review_note": "reviewed: accepted as contrary (independent-review-round3-C09, 2026-12-03; fsync-failure and CuttleFS wording applied)",
      "verification": {
       "identity": "OpenAlex W3042805522 (USENIX ATC 2020) and the USENIX ATC 2020 open-access proceedings cover page in the cached PDF: title, 5 authors, 2020 match; an extended version is ACM TOS 2021 (doi:10.1145/3450338, OpenAlex W3171277139), not read",
       "cache": "docs/pdf/usenix-atc20-rebello.pdf sha256 matches cache_sha256",
@@ -1243,7 +1247,8 @@
      "revision": 3,
      "scout": "repro",
      "merged_from": "scout-repro",
-     "review_status": "reviewed: partial, indirect, not counted (independent-review-round3-C09, 2026-12-03; downgraded from provisional direct)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: partial, indirect, not counted (independent-review-round3-C09, 2026-12-03; downgraded from provisional direct)",
      "music_domain": true,
      "verification": {
       "identity": "Crossref doi:10.1038/s41597-025-04976-z and OpenAlex W4409781970: title, 4 authors, 2025, Scientific Data match",
@@ -1280,7 +1285,8 @@
      "source_url": "https://doi.org/10.17615/fhkk-dv90",
      "revision": 3,
      "merged_from": "redteam-RP-146",
-     "review_status": "reviewed round 4 (independent-review-round4-C09: supports, indirect; record fixes applied)",
+     "review_status": "reviewed",
+     "review_note": "reviewed round 4 (independent-review-round4-C09: supports, indirect; record fixes applied)",
      "verdict": "supports (indirect; expert opinion, formats only)",
      "verification": {
       "identity": "DataCite doi:10.17615/fhkk-dv90: title, author Ryan, Heather, 2014, UNC Chapel Hill match",
@@ -1340,7 +1346,8 @@
      "revision": 3,
      "scout": "repro",
      "merged_from": "scout-repro",
-     "review_status": "reviewed: accepted as contrary (independent-review-round3-C09, 2026-12-03; 'report' wording and Sec 4 p. 239 locator applied)",
+     "review_status": "accepted-as-contrary",
+     "review_note": "reviewed: accepted as contrary (independent-review-round3-C09, 2026-12-03; 'report' wording and Sec 4 p. 239 locator applied)",
      "music_domain": true,
      "scout_directness": "direct",
      "bearing": "Limits the reason from the music domain: the authors report, from a publisher-archive survey and their own migrations, that saved settings in proprietary formats become unusable once the reading device, program or OS is obsolete; they recommend generic formats (e.g. MIDI files) and platform-independent text records but report no re-realisation from such a record, so an archive is only as reusable as its format is self-describing.",
@@ -1378,7 +1385,8 @@
      "revision": 3,
      "scout": "repro",
      "merged_from": "scout-repro",
-     "review_status": "reviewed: accepted as contrary/weak qualifier (independent-review-round3-C09, 2026-12-03; 'argue' wording and pp. 65-66 locator applied)",
+     "review_status": "accepted-as-contrary",
+     "review_note": "reviewed: accepted as contrary/weak qualifier (independent-review-round3-C09, 2026-12-03; 'argue' wording and pp. 65-66 locator applied)",
      "music_domain": true,
      "bearing": "Weak qualifier: the authors argue from one grounded-theory case (not a test) that a-posteriori documentation cannot capture process knowledge, which bounds 'only as complete as what was captured'; the point concerns process and intent, closer to provenance than to transferring a captured state.",
      "verification": {

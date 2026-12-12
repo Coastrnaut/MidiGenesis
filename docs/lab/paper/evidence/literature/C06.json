@@ -823,7 +823,8 @@
      "counterevidence": "Sec 4.7: no advantage when the source is fully corrupted.",
      "found_by": "RP-059 round-3 trail (OpenAlex r3q1 hit, read in round 3)",
      "revision": 3,
-     "review_status": "re-reviewed (round 4)",
+     "review_status": "reviewed",
+     "review_note": "re-reviewed (round 4)",
      "verdict": "partial",
      "lead_fix": "finding corrected per review-round4-C06.json: .394 is AR-Detect (detector-located), prompt-only AR <= .15; partial, indirect, not counted; text re-read 2026-12-03 (sha256 1111632c... matches); round 5 (W12): 'prompt-only AR' reworded to AR-Prompt and AR-Teacher (trained model, no positional guidance), at most .152 (App. I.1 text and table re-read)"
     }
@@ -975,7 +976,8 @@
      "source_url": "https://arxiv.org/pdf/2409.12917",
      "revision": 4,
      "merged_from": "peer-review RP-179 (agents referee)",
-     "review_status": "reviewed (review-round15-agents: identity ok, locator partly, finding accurate with corrected wording, contradicts)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round15-agents: identity ok, locator partly, finding accurate with corrected wording, contradicts)",
      "redteam_note": "RP-179 agents-07"
     },
     {
@@ -1001,7 +1003,8 @@
      "directness_note": "REV-02 rule: user-reported control of region regeneration, not a test of confined revision on checked properties.",
      "music_domain": true,
      "stance": "mixed",
-     "review_status": "unreviewed (R08 full reads integration; contrary entry, never counted)",
+     "review_status": "unreviewed",
+     "review_note": "unreviewed (R08 full reads integration; contrary entry, never counted)",
      "verified": {
       "identity": "Crossref 10.24963/ijcai.2023/640 (title, seven authors as listed, Proceedings of IJCAI-23, pp. 5769-5778, issued 2023-08); OpenAlex W4385764036",
       "hash_match": false,
@@ -1989,7 +1992,8 @@
       "date": "2026-12-03",
       "note": "re-verified for C06-R4: sha256 56495b52... matches; Table 2 row 'Verifier 61/100 (61%) ... 38/45' and Sec 5.2 text read"
      },
-     "review_status": "re-reviewed (round 4)",
+     "review_status": "reviewed",
+     "review_note": "re-reviewed (round 4)",
      "music_domain": false,
      "entailment": "Partial, not separately counted: an LLM checking LLM plans accepted invalid plans that a sound verifier catches, but this is the earlier preprint of the Blocksworld arm of Stechly et al. (arXiv 2402.08115, counted under R4): same group, same GPT-4 loop, near-identical results; and its 38 of 45 is not replicated (Stechly Table 2: 64 of 345).",
      "found_by": "round-3 review suggestion (contrary_reviews C06-R1)",
@@ -2019,7 +2023,8 @@
      "cache_file": "docs/pdf/arxiv-2510.20270.pdf",
      "revision": 3,
      "merged_from": "review-round4",
-     "review_status": "re-reviewed (round 5)",
+     "review_status": "reviewed",
+     "review_note": "re-reviewed (round 5)",
      "verified": {
       "identity": "DataCite 10.48550/arxiv.2510.20270: 2025, Zhong, Raghunathan, Carlini (OpenAlex 429 per review round 4)",
       "hash_match": true,
@@ -2285,7 +2290,8 @@
      "source_url": "https://arxiv.org/pdf/2612.05155",
      "revision": 4,
      "merged_from": "peer-review RP-179 (agents referee)",
-     "review_status": "reviewed (review-round15-agents: identity ok, locator yes, finding accurate, partial; not counted)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round15-agents: identity ok, locator yes, finding accurate, partial; not counted)",
      "redteam_note": "RP-179 agents-04"
     },
     {
@@ -2311,7 +2317,8 @@
      "limitations": "Abstract only (full text not read); one primary generation seed (three seeds on a 100-prompt subset); independent measures are automatic models, not listeners; selection, not revision.",
      "music_domain": true,
      "stance": "mixed",
-     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "review_status": "unreviewed",
+     "review_note": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
      "verified": {
       "identity": "Crossref 10.1109/access.2026.3751322 (title exact; Xiaofei Yu, Jingzi Guo; IEEE Access 14:176775-176789, 2026); OpenAlex W7225621952",
       "hash_match": false,
@@ -2621,7 +2628,8 @@
    "cache_file": "docs/pdf/arxiv-2407.04549.pdf",
    "revision": 3,
    "merged_from": "redteam-RP-143",
-   "review_status": "re-reviewed (round 4)",
+   "review_status": "reviewed",
+   "review_note": "re-reviewed (round 4)",
    "verified": {
     "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
     "hash_match": true,
@@ -2655,7 +2663,8 @@
    "cache_file": "docs/pdf/arxiv-2402.14285.pdf",
    "revision": 3,
    "merged_from": "redteam-RP-143",
-   "review_status": "re-reviewed (round 4)",
+   "review_status": "reviewed",
+   "review_note": "re-reviewed (round 4)",
    "verified": {
     "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
     "hash_match": true,
@@ -2689,7 +2698,8 @@
    "cache_file": "docs/pdf/arxiv-2608.30694.pdf",
    "revision": 3,
    "merged_from": "redteam-RP-143",
-   "review_status": "re-reviewed (round 4)",
+   "review_status": "reviewed",
+   "review_note": "re-reviewed (round 4)",
    "verified": {
     "identity": "DataCite/Crossref DOI record (OpenAlex budget exhausted); title and authors match the PDF first page",
     "hash_match": true,

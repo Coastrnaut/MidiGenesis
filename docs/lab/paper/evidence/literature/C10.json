@@ -141,7 +141,8 @@
       "locator_read": true,
       "notes": "RP-074: locator pages corrected to PDF pages (4.1 on p. 4, 7.9 on p. 11); finding reworded so the by-construction zero is not cited as a measurement (FR-013); 95% semantic leak on n=20 added from Sec 7.9; directness direct (LLM request pipeline)."
      },
-     "review_status": "reviewed: supports, direct, countable (independent-review-round4-C10, 2026-12-03; finding matches Tables 4-6; round 3 had left finding_accurate 'partly', so it counts from round 4)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, direct, countable (independent-review-round4-C10, 2026-12-03; finding matches Tables 4-6; round 3 had left finding_accurate 'partly', so it counts from round 4)",
      "lead_fix": "finding, locator, limitations and counterevidence corrected per review-round3-C10.json (Tables 4-6, Table 11; Sec 8.1 vs Table 5 conflict recorded)"
     },
     {
@@ -178,7 +179,8 @@
       "locator_read": true,
       "notes": "RP-074: 5,286 GPTs, 44,102 parameters, about 35% enabling sensitive or identifying sharing, 15% full policy disclosure confirmed in the abstract (p. 1); measures declared parameters, not observed traffic; direct (LLM app ecosystem)."
      },
-     "review_status": "reviewed: supports, direct, countable (independent-review-round3-C10, 2026-12-03; locator: published pagination starts at p. 273)"
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, direct, countable (independent-review-round3-C10, 2026-12-03; locator: published pagination starts at p. 273)"
     }
    ],
    "contrary": [
@@ -233,7 +235,8 @@
       "locator_read": true,
       "notes": "RP-074: Table I is on p. 4 (scout said p. 3); \"without authentication by default\" dropped from the finding (the abstract reports response rates, not defaults); contrary, does not raise the direct count."
      },
-     "review_status": "reviewed: contrary, accurate (independent-review-round3-C10, 2026-12-03; author-count difference between versions recorded)"
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, accurate (independent-review-round3-C10, 2026-12-03; author-count difference between versions recorded)"
     },
     {
      "work_key": "arxiv:2606.10173",
@@ -270,7 +273,8 @@
       "locator_read": true,
       "notes": "RP-074: abstract read; Private Cloud Compute added to the audited set; indirect (documentation audit)."
      },
-     "review_status": "reviewed: contrary, accurate, indirect (independent-review-round3-C10, 2026-12-03; Google LLC authorship noted in limitations)"
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, accurate, indirect (independent-review-round3-C10, 2026-12-03; Google LLC authorship noted in limitations)"
     },
     {
      "work_key": "doi:10.1145/3777912.3839823",
@@ -309,7 +313,8 @@
       "locator_read": true,
       "notes": "RP-074: key changed from arxiv:2609.07115 to the published DOI (research R2); directness relabelled indirect -> direct by the C10 rule (measures deployed LLM serving endpoints), logged; contrary, does not raise the direct count; with POMACS, one finding (exposed local inference servers), not two independent confirmations of one number."
      },
-     "review_status": "reviewed: contrary, accurate, direct (independent-review-round3-C10, 2026-12-03; cache_file prefix added; bearing notes cloud and hosting networks dominate)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, accurate, direct (independent-review-round3-C10, 2026-12-03; cache_file prefix added; bearing notes cloud and hosting networks dominate)",
      "lead_fix": "cache_file given the docs/pdf/ prefix; bearing extended per review-round3-C10.json"
     },
     {
@@ -344,7 +349,8 @@
       "locator_read": true,
       "notes": "RP-074 (red team RP-147): sha256 equals the red-team hash; 26.0% IDFA (Sec 4.3.2), Crashlytics 734 / 43.6% and pre-interaction tracker domains 4.0 before, 4.7 after (Sec 4.3.1) read on PDF p. 6; indirect by the C10 rule (mobile apps, not LLM applications)."
      },
-     "review_status": "reviewed: contrary, accurate, indirect (independent-review-round4-C10, 2026-12-03; cite 4.0 to 4.7 as 'pre-consent tracker contacts remained common', not ATT-caused; PDF p. 6 correct); re-checked accurate (independent-review-round5-C10, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, accurate, indirect (independent-review-round4-C10, 2026-12-03; cite 4.0 to 4.7 as 'pre-consent tracker contacts remained common', not ATT-caused; PDF p. 6 correct); re-checked accurate (independent-review-round5-C10, 2026-12-03)",
      "bearing": "The offline generation path issuing no provider request does not show that the application opens no other outbound connection; that needs a traffic measurement.",
      "lead_fix": "round 4: finding reworded per review-round4-C10.json (Firebase restructuring)"
     },
@@ -380,7 +386,8 @@
       "locator_read": true,
       "notes": "RP-074 (red team RP-147): sha256 equals the red-team hash; abstract read (widespread tracking, tracking without user consent); indirect by the C10 rule."
      },
-     "review_status": "reviewed: contrary, accurate (one nuance applied), indirect (independent-review-round4-C10, 2026-12-03; 'potential violations' wording); re-checked accurate (independent-review-round5-C10, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, accurate (one nuance applied), indirect (independent-review-round4-C10, 2026-12-03; 'potential violations' wording); re-checked accurate (independent-review-round5-C10, 2026-12-03)",
      "bearing": "Declared boundaries often diverge from observed traffic in shipped software, so the reason holds for the generation path, not for the whole application, until traffic is captured.",
      "lead_fix": "round 4: 'potential violations' wording per review-round4-C10.json"
     },
@@ -419,7 +426,8 @@
       "date": "2026-12-04",
       "notes": "OpenAlex-rerun lead screened under C10-R4 (title/abstract: opposes, direct); full text read 2026-12-04; counted under C10-R1 (LLM-app instance of declared-vs-observed recipients); for R4 coded mixed and indirect."
      },
-     "review_status": "re-reviewed 2026-12-04: accurate"
+     "review_status": "reviewed",
+     "review_note": "re-reviewed 2026-12-04: accurate"
     }
    ],
    "note": "Original reason was a tautology; narrowed to the design rationale that local processing avoids remote access. The literature supports the rationale, not a measured MidiGenesis outcome. Evidence round 2: PAPILLON adds a direct LLM measurement of leakage to the remote model. Revision 4 (RP-074): LLM-Redactor and the PoPETs GPT data-flow study merged as direct links; POMACS, Ollama in the Wild and the OS on-device audit merged as contrary; all awaiting re-review. Round 3 (RP-074): LLM-Redactor finding corrected per review-round3-C10.json (15.3% combined, 7.0% exact; 94% is routing; Sec 8.1 vs Table 5 conflict noted) and now countable direct; PAPILLON 88.2 to 77.2 reattributed to redaction; contrary metadata fixed. Red team RP-147 (RP-074): verdict narrow accepted; revised_text limited to the generation path with whole-application egress unmeasured; Kollnig et al. 2022a/2022b merged as contrary (awaiting re-review); redteam_response recorded; argument_note rev 6. Round 4 (RP-074): per review-round4-C10.json, LLM-Redactor counts from round 4 (6 countable, 3 direct); RT1-02 reworked to the partial in-process check (MG-292 counters and source scan; no traffic capture) and revised_text changed accordingly (wording_log); RT1-07 attribution corrected and recoded b; RT1-06 completed in the node; Kollnig 2022a/2022b reviewed (Firebase caveat; 'potential violations'); argument_note rev 7. Round 5 (RP-074, review-round5-C10.json): Kollnig 2022a/2022b re-checked accurate; MG-292 idle stated as short (about 1 s, tests/gui/test_provider_studio.cpp:155); client-side loopback enforcement named in the argument_note (rev 8); RT1-03/04 stale status removed; counts unchanged 6/3.",
@@ -707,7 +715,8 @@
       "locator_read": true,
       "notes": "RP-075: Table 4 and Sec 4.2.1 are on PDF pp. 7-8 (scout said pp. 5-6); the 46.5% applies to the search-query data type, wording narrowed; data types inferred from Action specifications by an LLM classifier; direct (LLM app ecosystem)."
      },
-     "review_status": "reviewed: supports, direct, countable (independent-review-round3-C10, 2026-12-03; 46.5% is collection prevalence; over-collection rests on the examples, 9.1% and one-fifth of Actions with 10 or more items)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, direct, countable (independent-review-round3-C10, 2026-12-03; 46.5% is collection prevalence; over-collection rests on the examples, 9.1% and one-fifth of Actions with 10 or more items)",
      "lead_fix": "entailment rests over-collection on the examples and 9.1%, not on 46.5%, per review-round3-C10.json"
     },
     {
@@ -744,7 +753,8 @@
       "locator_read": true,
       "notes": "RP-075: N=12 within-subjects, reduced unnecessary disclosure and Llama3-8B detection perceived on par with GPT-4o confirmed (abstract p. 1, Sec 5 pp. 8-9); a 2026-11 title-stage exclusion (\"same lab as Zhang et al.\") is superseded: distinct study, not a duplicate; direct."
      },
-     "review_status": "reviewed: partial, context only, not counted (independent-review-round3-C10, 2026-12-03; premise from Zhang et al. (same senior author); prepared scenarios; no control)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: partial, context only, not counted (independent-review-round3-C10, 2026-12-03; premise from Zhang et al. (same senior author); prepared scenarios; no control)",
      "verdict": "partial (not countable; context only)",
      "counted": false,
      "lead_fix": "finding corrected (background premise removed; 4.1 vs 8.0 items added); marked partial, context only, per review-round3-C10.json"
@@ -783,7 +793,8 @@
       "locator_read": true,
       "notes": "RP-075: abstract and Sec 1 read; 45.0% all-six figure added; directness indirect by the C10 rule (synthetic conversations, not a measured LLM system or real users' payloads); same fields are used under C10-R4."
      },
-     "review_status": "reviewed: supports, indirect, countable (independent-review-round3-C10, 2026-12-03; synthetic topic-selected conversations; 76.5% first-inference accuracy; adds little beyond Staab et al.)"
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, indirect, countable (independent-review-round3-C10, 2026-12-03; synthetic topic-selected conversations; 76.5% first-inference accuracy; adds little beyond Staab et al.)"
     }
    ],
    "contrary": [
@@ -845,7 +856,8 @@
       "locator_read": true,
       "notes": "RP-075: identity and sha256 shared with the RP-074 C10-R1 entry (identical fields, FR-014); locator pages corrected to PDF pages; contrary, does not raise the direct count."
      },
-     "review_status": "reviewed: contrary, corrected (independent-review-round3-C10, 2026-12-03; 43.6% includes local routing; redaction alone 95.0%, redaction plus rephrasing 94.1%)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, corrected (independent-review-round3-C10, 2026-12-03; 43.6% includes local routing; redaction alone 95.0%, redaction plus rephrasing 94.1%)",
      "lead_fix": "misattributed 43.6% replaced by the redaction-only and redaction-plus-rephrasing figures (Table 5) per review-round3-C10.json"
     },
     {
@@ -880,7 +892,8 @@
       "locator_read": true,
       "notes": "RP-075 (red team RP-147): sha256 equals the red-team hash; 18.75%/6.25% (p. 6), 25.51% maximum overlap and \"does not equate to enhanced privacy\" (p. 7) read; indirect."
      },
-     "review_status": "reviewed: contrary, partly accurate, fixed, indirect (independent-review-round4-C10, 2026-12-03; individualized per-record removal reconstructed by imputation from dataset statistics; 'may' pose varying risks; Sec 5.1/Fig. 4 added); round 5: reviewed, accurate after the risk-fell clause and Fig. 3(c) page fix (independent-review-round5-C10, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, partly accurate, fixed, indirect (independent-review-round4-C10, 2026-12-03; individualized per-record removal reconstructed by imputation from dataset statistics; 'may' pose varying risks; Sec 5.1/Fig. 4 added); round 5: reviewed, accurate after the risk-fell clause and Fig. 3(c) page fix (independent-review-round5-C10, 2026-12-03)",
      "bearing": "Values removed per record stayed reconstructable from correlations and dataset statistics, so omission limits what is sent, not what can be inferred; the paper does not test whole-class omission.",
      "lead_fix": "round 4: finding, entailment, bearing and locator corrected per review-round4-C10.json"
     },
@@ -916,7 +929,8 @@
       "locator_read": true,
       "notes": "RP-075 (red team RP-147): sha256 equals the red-team hash; 74% on MedQA read in the Abstract and on PDF pp. 2 and 6; directness indirect by the C10 rule (red team: direct), recorded in redteam_response."
      },
-     "review_status": "reviewed: contrary, accurate, indirect (independent-review-round4-C10, 2026-12-03; reason restated: dataset release, not 'not an LLM application'; 45-74% range cited); round 5: reviewed, accurate after the p. 11 locator and non-DP qualifier (independent-review-round5-C10, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, accurate, indirect (independent-review-round4-C10, 2026-12-03; reason restated: dataset release, not 'not an LLM application'; 45-74% range cited); round 5: reviewed, accurate after the p. 11 locator and non-DP qualifier (independent-review-round5-C10, 2026-12-03)",
      "bearing": "Sanitized free text still leaked 45-74% of the original information across datasets (74% for one commercial tool on MedQA); minimization limits volume and categories, not inferable content.",
      "lead_fix": "round 4: limitations reason, 45-74% range and bearing per review-round4-C10.json"
     },
@@ -955,7 +969,8 @@
       "date": "2026-12-04",
       "notes": "OpenAlex-rerun lead screened under C10-R2 (title/abstract: opposes, direct); full text read 2026-12-04; counted under C10-R2: direct (LLM agents), strengthens the conceded clause."
      },
-     "review_status": "re-reviewed 2026-12-04: partial (fixed)"
+     "review_status": "reviewed",
+     "review_note": "re-reviewed 2026-12-04: partial (fixed)"
     },
     {
      "work_key": "doi:10.1007/s00146-025-02601-6",
@@ -1260,7 +1275,8 @@
       "locator_read": true,
       "notes": "RP-076: Table 7 read: system prompt 0.667, delimiter tags 1.000, both 0.567, domain allowlist 0.000 (100% blocked); Tables 6-7 on p. 10; single-model ablation; direct (LLM agent); satisfies SC-002."
      },
-     "review_status": "reviewed: supports, direct, countable only for one small ablation (independent-review-round3-C10, 2026-12-03; block close to a design property; deny-list also blocked 100%; cite as arXiv v1)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, direct, countable only for one small ablation (independent-review-round3-C10, 2026-12-03; block close to a design property; deny-list also blocked 100%; cite as arXiv v1)",
      "lead_fix": "caveats added (design-property block, deny-list also 100%, one model and company); numbers cited as arXiv v1, per review-round3-C10.json"
     },
     {
@@ -1297,7 +1313,8 @@
       "locator_read": true,
       "notes": "RP-076 correction: scout authors (Andriushchenko, Souly, Dziemian, ...) belong to another paper, copied from the faulty OpenAlex arXiv record; replaced with the resolved authors; key moved to the published DOI, arXiv ID kept; 7.5% and 17% confirmed on p. 9; direct (LLM agents)."
      },
-     "review_status": "reviewed: supports, direct, countable (independent-review-round3-C10, 2026-12-03; Table 5 6.84% used; self-restriction, not host-enforced; shared authors with CaMeL)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, direct, countable (independent-review-round3-C10, 2026-12-03; Table 5 6.84% used; self-restriction, not host-enforced; shared authors with CaMeL)",
      "lead_fix": "Table 5 value, self-restriction and shared CaMeL authorship added per review-round3-C10.json"
     },
     {
@@ -1334,7 +1351,8 @@
       "locator_read": true,
       "notes": "RP-076: protection against the evaluated attacks without loss of functionality and under 30% overhead for 75.73% of queries confirmed (pp. 1-2, 14); direct (LLM-based systems)."
      },
-     "review_status": "reviewed: supports, direct, countable (independent-review-round3-C10, 2026-12-03; 75.73% is a cost, not a blocking result)"
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, direct, countable (independent-review-round3-C10, 2026-12-03; 75.73% is a cost, not a blocking result)"
     },
     {
      "work_key": "doi:10.18653/v1/2025.findings-naacl.395",
@@ -1368,7 +1386,8 @@
       "locator_read": true,
       "notes": "RP-076 (red team RP-147): sha256 equals the red-team hash; \"bypass all of them\" and above-50% success read on pp. 1-2; direct by the C10 rule (LLM agents); reported by the red team as missed supporting work."
      },
-     "review_status": "reviewed: supports, direct, countable for the exposure premise only (independent-review-round4-C10, 2026-12-03; entailment reworded: elimination argument not made or tested; white-box, two open 7-8B agents; weaker on AgentDojo App. B); re-checked accurate (independent-review-round5-C10, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, direct, countable for the exposure premise only (independent-review-round4-C10, 2026-12-03; entailment reworded: elimination argument not made or tested; white-box, two open 7-8B agents; weaker on AgentDojo App. B); re-checked accurate (independent-review-round5-C10, 2026-12-03)",
      "lead_fix": "round 4: entailment, finding, locator and limitations per review-round4-C10.json"
     }
    ],
@@ -1380,7 +1399,8 @@
      "finding": "Policy enforcement cannot stop text-to-text manipulation that does not change data flow. Sec 7 shows side channels (indirect dependency, one-bit exceptions, timing) that can leak private data past data-flow policies; STRICT mode blocks the first and mitigates the second (exceptions raised through tool data may remain), the timing example cannot run in the current interpreter (no time module), and the authors do not exclude other side channels, which undermine strong guarantees 'to a degree'.",
      "bearing": "Allowlisting narrows destinations but does not prevent disclosure to an allowed provider; data-flow policies remain exposed to side channels, which CaMeL's STRICT mode blocks or mitigates in two of its three examples.",
      "redteam_fix": "Sec 7 side channels added after reading the cached PDF (sha256 c3719f6c... unchanged), per redteam-C10.json RP-147",
-     "review_status": "reviewed: contrary, partly accurate, fixed, direct (independent-review-round4-C10, 2026-12-03; Sec 7 no longer overstated: STRICT blocks one channel, mitigates one, timing unavailable); re-checked accurate (independent-review-round5-C10, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, partly accurate, fixed, direct (independent-review-round4-C10, 2026-12-03; Sec 7 no longer overstated: STRICT blocks one channel, mitigates one, timing unavailable); re-checked accurate (independent-review-round5-C10, 2026-12-03)",
      "lead_fix": "round 4: Sec 7 finding and bearing corrected per review-round4-C10.json",
      "openalex": "W6891874193"
     },
@@ -1427,7 +1447,8 @@
       "locator_read": true,
       "notes": "RP-076: CSP allowlist blocking and the bypass through an allowed Teams proxy confirmed (pp. 1, 4; scout pages 2-3 corrected); single exploit case, not a prevalence measure; contrary."
      },
-     "review_status": "reviewed: contrary, accurate (independent-review-round3-C10, 2026-12-03; single production case; supports the no-relay/redirect qualifier)"
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, accurate (independent-review-round3-C10, 2026-12-03; single production case; supports the no-relay/redirect qualifier)"
     },
     {
      "work_key": "arxiv:2611.10395",
@@ -1464,7 +1485,8 @@
       "locator_read": true,
       "notes": "RP-076: abstract and Sec 1 read; correlation is with density (negative), reported as absolute value; indirect (simulation); contrary."
      },
-     "review_status": "reviewed: contrary, accurate, indirect (independent-review-round3-C10, 2026-12-03; no-LLM pipeline and graph-proxy utility added to limitations)"
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, accurate, indirect (independent-review-round3-C10, 2026-12-03; no-LLM pipeline and graph-proxy utility added to limitations)"
     },
     {
      "work_key": "doi:10.1145/2976749.2978363",
@@ -1498,7 +1520,8 @@
       "locator_read": true,
       "notes": "RP-076 (red team RP-147): sha256 equals the red-team hash; 14 of 15 domains, 94.68% and 99.34% read in the Abstract (p. 1) and 94.68% in Sec 3.4 (pp. 7-8); indirect. Round 4: 75.81% (Abstract p. 1; Table 2) and 41.65% (Table 2; Sec 3.4.5) read from the cached PDF."
      },
-     "review_status": "reviewed: contrary, partly accurate, fixed, indirect (independent-review-round4-C10, 2026-12-03; proviso uses 14 of 15 hosts and 75.81%, not 94.68%; limitations no longer say two-host allowlist); re-checked accurate (independent-review-round5-C10, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, partly accurate, fixed, indirect (independent-review-round4-C10, 2026-12-03; proviso uses 14 of 15 hosts and 75.81%, not 94.68%; limitations no longer say two-host allowlist); re-checked accurate (independent-review-round5-C10, 2026-12-03)",
      "bearing": "An allowlist bounds destinations only if no allowlisted host relays, redirects or serves attacker-controlled content, a condition most deployed web script allowlists failed (14 of 15 hosts; 75.81% of policies).",
      "lead_fix": "round 4: finding, entailment, bearing, locator and limitations per review-round4-C10.json"
     }
@@ -1759,7 +1782,8 @@
       "locator_read": true,
       "notes": "RP-077: 30 prompts, 50 and 26 extracted queries at memory size 200 confirmed (p. 5); growth with memory size in Table 2 (p. 6); scout table pages corrected; transfer limit recorded; direct (LLM agents); clause store exposed."
      },
-     "review_status": "reviewed: supports, direct, countable (independent-review-round3-C10, 2026-12-03; \"generally grew\"; benchmark task queries; answers the store-exposure clause now in revised_text)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, direct, countable (independent-review-round3-C10, 2026-12-03; \"generally grew\"; benchmark task queries; answers the store-exposure clause now in revised_text)",
      "lead_fix": "finding says \"generally grew\" and names benchmark task queries, per review-round3-C10.json"
     },
     {
@@ -1796,7 +1820,8 @@
       "locator_read": true,
       "notes": "RP-077: sixth platform is Pi; 18-month Gemini default (p. 13), training opt-out (p. 9) and retention after account deletion (p. 10) confirmed; scout locator pages corrected; direct (LLM applications); clause default retention."
      },
-     "review_status": "reviewed: partial, context only, not counted (independent-review-round3-C10, 2026-12-03; status-quo description, no measured exposure)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: partial, context only, not counted (independent-review-round3-C10, 2026-12-03; status-quo description, no measured exposure)",
      "verdict": "partial (not countable; context only)",
      "counted": false,
      "lead_fix": "downgraded to context only per review-round3-C10.json"
@@ -1835,7 +1860,8 @@
       "locator_read": true,
       "notes": "RP-077: identity, cache and sha256 identical to the RP-075 C10-R2 entry (FR-014 consistency); abstract re-read; indirect (synthetic conversations); clause content."
      },
-     "review_status": "reviewed: partial, indirect, not counted for R4 (independent-review-round3-C10, 2026-12-03; synthetic topic-selected sample cannot show prevalence)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: partial, indirect, not counted for R4 (independent-review-round3-C10, 2026-12-03; synthetic topic-selected sample cannot show prevalence)",
      "verdict": "partial (not countable for R4; illustrative only)",
      "counted": false,
      "lead_fix": "not counted for R4 (prevalence) per review-round3-C10.json; identity fields unchanged"
@@ -1881,7 +1907,8 @@
       "locator_read": true,
       "notes": "RP-077 (red team RP-147): sha256 equals the red-team hash; 93.8% agree (p. 12) and 4.0% changed behaviour (p. 13) read, abstract read; indirect."
      },
-     "review_status": "reviewed: contrary, accurate, indirect (independent-review-round4-C10, 2026-12-03; Experiment 2 locator Sec 3.2.1 p. 20 and OR added; 'strongly' dropped); round 5: reviewed, accurate; page extents corrected (independent-review-round5-C10, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, accurate, indirect (independent-review-round4-C10, 2026-12-03; Experiment 2 locator Sec 3.2.1 p. 20 and OR added; 'strongly' dropped); round 5: reviewed, accurate; page extents corrected (independent-review-round5-C10, 2026-12-03)",
      "bearing": "An opt-in shown as a consent prompt is mostly clicked through; a default-off setting avoids that, and defaults steered choices (odds about doubled in one experiment, no effect in the other).",
      "lead_fix": "round 4: locator, finding, entailment and bearing per review-round4-C10.json"
     },
@@ -1917,7 +1944,8 @@
       "locator_read": true,
       "notes": "RP-077 (red team RP-147): sha256 equals the red-team hash; 51.1%/48.7% (p. 7) and 76.5%, 14.1% (p. 8) read; direct by the C10 rule (users of LLM applications), like Tran et al."
      },
-     "review_status": "reviewed: contrary, accurate, direct (independent-review-round4-C10, 2026-12-03; consistent with Tran et al.)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, accurate, direct (independent-review-round4-C10, 2026-12-03; consistent with Tran et al.)",
      "bearing": "Self-reported sharing of sensitive data varies across surveys, so R4's premise holds for general chatbot use with this spread, and provider retention is outside local control.",
      "openalex": "W4415917294"
     },
@@ -1954,7 +1982,8 @@
       "locator_read": true,
       "notes": "RP-077 round 4 (review-round4-C10.json unmerged_lead_review): fetched by the lead from the author-hosted URL (HTTP 200, application/pdf, 287,265 bytes; sha256 equals the reviewer's scratch copy 2b0a0adf...), cached in docs/pdf; Abstract, Study 1 Results and Study 3 Results read; indirect."
      },
-     "review_status": "reviewed: contrary, accurate, indirect (independent-review-round5-C10, 2026-12-03; Study 1 80.8% vs 61.5%, Study 3 all explicit-aggregate participants checked the default-off box)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: contrary, accurate, indirect (independent-review-round5-C10, 2026-12-03; Study 1 80.8% vs 61.5%, Study 3 all explicit-aggregate participants checked the default-off box)",
      "bearing": "A visible privacy or transcript control may raise what people send to the provider, and a default-off box can be switched on by nearly everyone (Study 3); default-off local retention does not bound what is sent, and whether people turn retention on is unmeasured."
     },
     {
@@ -1993,7 +2022,8 @@
       "notes": "OpenAlex-rerun lead screened under C10-R1 (title/abstract: opposes, direct); full text read 2026-12-04; recorded as a C10-R4 contrary entry, not a counted link (new point: a local server log outside the transcript control); not counted under R1 (supports no outbound transmission; exposure duplicates the conceded POMACS/Ollama in the Wild items).",
       "openalex_note": "OpenAlex W7213530856 spells the first author \"Youssef Hamdi Zafaan Ibrahim\"; the arXiv v3 PDF has \"Zafan\"; title, year 2026, DOI and three authors otherwise equal; PDF spelling kept."
      },
-     "review_status": "re-reviewed 2026-12-04: partial (fixed)"
+     "review_status": "reviewed",
+     "review_note": "re-reviewed 2026-12-04: partial (fixed)"
     }
    ],
    "note": "Revision 2: narrowed from 'retained text can later be exposed, so opt-in retention limits a known exposure' to the content of transcripts; Carlini et al. removed (provider training data); Zhang et al. relocated to Sec 3.2.1. No work evaluates opt-in encrypted local transcripts. Revision-1 text: 'Because LLM conversation transcripts routinely contain sensitive and creative material, and retained text can later be exposed, so opt-in retention limits a known exposure.' Evidence round 2: Tran et al. (AIES 2025 survey) added as a third, method-independent source. Revision 4 (RP-077): ACL 2025 agent-memory extraction (store exposed) and CHI 2026 platform walkthrough (default retention) merged as direct links, Wang et al. (content) as indirect; all awaiting re-review. Round 3 (RP-077): per review-round3-C10.json, revised_text gains the store-exposure clause (wording_log); Wang et al. (illustrative) and the CHI 2026 walkthrough (context) not counted; ACL entry says \"generally grew\"; Mireshghallah and Zhang relabelled direct under the C10 rule. Red team RP-147 (RP-077): verdict narrow accepted; revised_text limited to general chatbot transcripts and default-off retention; Grassl et al. and Grosse and Ebert merged as contrary (awaiting re-review); Brandimarte et al. 2013 not merged (no open-access copy); redteam_response recorded; argument_note rev 6. Round 4 (RP-077): per review-round4-C10.json, Brandimarte et al. 2013 verified (author-hosted copy, cached) and merged as indirect contrary (awaiting re-review), RT4-06 reworked; 'strongly' removed from revised_text (wording_log), RT4-01 recoded b; Grassl locator Sec 3.2.1 p. 20 and OR added; Mireshghallah and Zhang settled indirect to match their counting reviewers (4 countable, 2 direct); argument_note rev 7. Round 5 (RP-077, review-round5-C10.json): Brandimarte et al. reviewed (contrary, accurate, indirect); \"pending re-review\" dropped from the argument_note (rev 8); Grassl locator pp. 12-14 and 19-20; RT4-02 recoded b; RT4-04/05/06 stale status removed; counts unchanged 4/2.",

@@ -54,7 +54,8 @@
      "revision": 2,
      "directness_note": "Round 3: indirect -> direct. C15 directness definition (lead decision 2026-12-03, review-round3-C15): direct = measured on symbolic music or music generation; no generation test required.",
      "change": "round 3: directness indirect -> direct per review-round3-C15 (lead keeps the stated C15 definition)",
-     "review_status": "reviewed: supports, direct (directness restated for consistency, independent-review-round3-C15, 2026-12-03)",
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, direct (directness restated for consistency, independent-review-round3-C15, 2026-12-03)",
      "music_domain": true,
      "source_url": "https://arxiv.org/pdf/2010.07518v1"
     },
@@ -143,7 +144,8 @@
       "status": "merged; re-review passed (round 3)"
      },
      "change": "round 3: directness indirect -> direct per review-round3-C15 (lead keeps the stated C15 definition)",
-     "review_status": "reviewed: supports, direct, counted (independent-review-round3-C15, 2026-12-03; locator pages corrected, single-annotator and inflection-definition caveats added)"
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, direct, counted (independent-review-round3-C15, 2026-12-03; locator pages corrected, single-annotator and inflection-definition caveats added)"
     },
     {
      "work_key": "doi:10.2197/ipsjjip.34.998",
@@ -183,7 +185,8 @@
       "status": "merged; re-review passed (round 3)"
      },
      "change": "round 3: directness indirect -> direct per review-round3-C15 (lead keeps the stated C15 definition)",
-     "review_status": "reviewed: supports, direct, counted (independent-review-round3-C15, 2026-12-03; all-voices, prior-harmony-label and multiple-reading caveats added)"
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, direct, counted (independent-review-round3-C15, 2026-12-03; all-voices, prior-harmony-label and multiple-reading caveats added)"
     }
    ],
    "contrary": [
@@ -249,7 +252,8 @@
       "by": "RP-094",
       "status": "merged; re-review passed (round 3)"
      },
-     "review_status": "reviewed: accepted as contrary (independent-review-round3-C15, 2026-12-03; \"plain-triad chord label\" wording; metric bearing marked as our inference)",
+     "review_status": "accepted-as-contrary",
+     "review_note": "reviewed: accepted as contrary (independent-review-round3-C15, 2026-12-03; \"plain-triad chord label\" wording; metric bearing marked as our inference)",
      "context_note": "The broader melodic-harmonic divorce frame is Temperley (2007) and Nobile (2015), cited second-hand by Reed and unread here.",
      "directness_note": "analytic, example-based",
      "version": "published (open-access journal)"
@@ -257,7 +261,8 @@
     {
      "revision": 3,
      "merged_from": "redteam-RP-152",
-     "review_status": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate; strength caveat added (about 0.06 on 0.2-1, per-h means, no test, one study)",
+     "review_status": "reviewed",
+     "review_note": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate; strength caveat added (about 0.06 on 0.2-1, per-h means, no test, one study)",
      "music_domain": true,
      "work_key": "doi:10.1109/icassp49357.2023.10096398",
      "title": "Chord-Conditioned Melody Harmonization With Controllable Harmonicity",
@@ -289,7 +294,8 @@
     {
      "revision": 3,
      "merged_from": "redteam-RP-152",
-     "review_status": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate; locator fixed (Sec 7.1, p. 78 for the objective-vs-subjective sentence); weighted as narrative assertion",
+     "review_status": "reviewed",
+     "review_note": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate; locator fixed (Sec 7.1, p. 78 for the objective-vs-subjective sentence); weighted as narrative assertion",
      "music_domain": true,
      "work_key": "arxiv:2011.06801",
      "title": "A Comprehensive Survey on Deep Music Generation: Multi-level Representations, Algorithms, Evaluations, and Future Directions",
@@ -320,7 +326,8 @@
     {
      "revision": 3,
      "merged_from": "redteam-RP-152",
-     "review_status": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate partly; locator moved from Sec 4 to Sec 3; finding restated (distributional metrics tracked rankings, only perplexity diverged)",
+     "review_status": "reviewed",
+     "review_note": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate partly; locator moved from Sec 4 to Sec 3; finding restated (distributional metrics tracked rankings, only perplexity diverged)",
      "music_domain": true,
      "work_key": "arxiv:2511.07268",
      "title": "Generating Piano Music with Transformers: A Comparative Study of Scale, Data, and Metrics",
@@ -584,7 +591,8 @@
       "status": "merged; re-review: partial on R2 (round 3)"
      },
      "verdict": "partial (not countable for R2; context only)",
-     "review_status": "reviewed: partial, indirect, not counted for R2 (independent-review-round3-C15, 2026-12-03): shows recurrence in human film themes but tests no conditioning or development operation, so it fails the why test for R2",
+     "review_status": "reviewed",
+     "review_note": "reviewed: partial, indirect, not counted for R2 (independent-review-round3-C15, 2026-12-03): shows recurrence in human film themes but tests no conditioning or development operation, so it fails the why test for R2",
      "change": "round 3: verdict partial on R2 (context only), counterevidence corrected for motto themes, per review-round3-C15"
     },
     {
@@ -632,7 +640,8 @@
     {
      "revision": 3,
      "merged_from": "redteam-RP-152",
-     "review_status": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate; locator pages split (p. 364 Table 4, p. 365 metric limitation, p. 366 major limitation)",
+     "review_status": "reviewed",
+     "review_note": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate; locator pages split (p. 364 Table 4, p. 365 metric limitation, p. 366 major limitation)",
      "music_domain": true,
      "work_key": "doi:10.5334/tismir.250",
      "title": "Improving Motif Discovery of Symbolic Polyphonic Music with Motif Note Identification",
@@ -664,7 +673,8 @@
     {
      "revision": 3,
      "merged_from": "redteam-RP-152",
-     "review_status": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate partly; listening result corrected (more musical, significant only vs the baseline Transformer, 10-15 s; Sec 4.2.3 not Sec 5); prime supplies the motif",
+     "review_status": "reviewed",
+     "review_note": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate partly; listening result corrected (more musical, significant only vs the baseline Transformer, 10-15 s; Sec 4.2.3 not Sec 5); prime supplies the motif",
      "music_domain": true,
      "work_key": "arxiv:1809.04281",
      "title": "Music Transformer: Generating Music with Long-Term Structure",
@@ -888,7 +898,8 @@
       "by": "RP-096",
       "status": "merged; re-review passed for R3 (round 3)"
      },
-     "review_status": "reviewed: supports, indirect, counted for R3 (independent-review-round3-C15, 2026-12-03; \"among the grammatical themes\" wording and motto-theme correction applied)"
+     "review_status": "reviewed",
+     "review_note": "reviewed: supports, indirect, counted for R3 (independent-review-round3-C15, 2026-12-03; \"among the grammatical themes\" wording and motto-theme correction applied)"
     },
     {
      "work_key": "doi:10.5281/zenodo.1415623",
@@ -927,13 +938,15 @@
       "status": "merged; re-review: partial (round 3)"
      },
      "verdict": "partial (not countable for R3; context for section function only)",
-     "review_status": "reviewed: partial, indirect, not counted (independent-review-round3-C15, 2026-12-03): repetition-independent audio correlates fail the why test for R3; \"below repetition detectors\" is the authors' unquantified assertion",
+     "review_status": "reviewed",
+     "review_note": "reviewed: partial, indirect, not counted (independent-review-round3-C15, 2026-12-03): repetition-independent audio correlates fail the why test for R3; \"below repetition detectors\" is the authors' unquantified assertion",
      "change": "round 3: verdict partial, finding and entailment corrected per review-round3-C15"
     },
     {
      "revision": 3,
      "merged_from": "redteam-RP-152",
-     "review_status": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): partial, not counted (rejected as link); finding, entailment and limitation corrected (listener survey n = 106 with ANOVA plus pattern plots, not likelihood)",
+     "review_status": "reviewed",
+     "review_note": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): partial, not counted (rejected as link); finding, entailment and limitation corrected (listener survey n = 106 with ANOVA plus pattern plots, not likelihood)",
      "music_domain": true,
      "work_key": "doi:10.1109/mmrp.2019.00022",
      "title": "The Effect of Explicit Structure Encoding of Deep Neural Networks for Symbolic Music Generation",
@@ -970,7 +983,8 @@
     {
      "revision": 3,
      "merged_from": "redteam-RP-152",
-     "review_status": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): partial, not counted (rejected as link); context only",
+     "review_status": "reviewed",
+     "review_note": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): partial, not counted (rejected as link); context only",
      "music_domain": true,
      "work_key": "doi:10.1038/s41598-021-82629-y",
      "title": "Western listeners detect boundary hierarchy in Indian music: a segmentation study",
@@ -1041,7 +1055,8 @@
     {
      "revision": 3,
      "merged_from": "redteam-RP-152",
-     "review_status": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate; balance added (MusicVAE and CoRe fell short), excerpt selection (56% discarded) and string-quartet scope",
+     "review_status": "reviewed",
+     "review_note": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate; balance added (MusicVAE and CoRe fell short), excerpt selection (56% discarded) and string-quartet scope",
      "music_domain": true,
      "work_key": "doi:10.1007/s10994-023-06309-w",
      "title": "Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music generation",
@@ -1074,7 +1089,8 @@
     {
      "revision": 3,
      "merged_from": "redteam-RP-152",
-     "review_status": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate partly; same correction as R2 (more musical, significant only vs the baseline Transformer, 10-15 s, Sec 4.2.3); not measured repetition parity",
+     "review_status": "reviewed",
+     "review_note": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate partly; same correction as R2 (more musical, significant only vs the baseline Transformer, 10-15 s, Sec 4.2.3); not measured repetition parity",
      "music_domain": true,
      "work_key": "arxiv:1809.04281",
      "title": "Music Transformer: Generating Music with Long-Term Structure",
@@ -1106,7 +1122,8 @@
     {
      "revision": 3,
      "merged_from": "redteam-RP-152",
-     "review_status": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate; text only, indirect analogy for loops vs form, not music evidence",
+     "review_status": "reviewed",
+     "review_note": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate; text only, indirect analogy for loops vs form, not music evidence",
      "music_domain": false,
      "work_key": "doi:10.52202/075280-3187",
      "title": "Repetition In Repetition Out: Towards Understanding Neural Text Degeneration from the Data Perspective",
@@ -1258,7 +1275,8 @@
      "counterevidence": "REV-02 source audit: Voice ranges are the corpus ranges and overlap (21, 21, 21, 28 pitches), so per-voice range bounds do not by themselves prevent crossing or overlap; enforcement is by construction of each voice's output vocabulary.",
      "cache_sha256": "be2bf8c5ba8f11333367b0b4e20b214093ca0acee4e0e11aab5462a192d183d7",
      "directness_note": "Round 3 (red team RP-152 directness dispute): relabelled direct under the C15 rule (measured on symbolic music or music generation); DeepBach is a symbolic generation system enforcing per-voice ranges during sampling. Accepted in review-round4-C15. Caveat: per-voice range restriction is enforcement by construction (a design property of the sampler), not a measurement; no collision, crossing or overlap outcome is reported, and the enforceability half of R4 rests on this one system.",
-     "review_status": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): relabel to direct accepted (C15 rule: symbolic generation); caveat: enforcement by construction, not a measurement; confirmed review-round5-C15",
+     "review_status": "reviewed",
+     "review_note": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): relabel to direct accepted (C15 rule: symbolic generation); caveat: enforcement by construction, not a measurement; confirmed review-round5-C15",
      "music_domain": true
     },
     {
@@ -1347,7 +1365,8 @@
       "status": "merged; re-review: partial (round 3)"
      },
      "verdict": "partial (not countable for R4; register position only)",
-     "review_status": "reviewed: partial, direct, not counted (independent-review-round3-C15, 2026-12-03): exploratory register-position effect; pitch separation and part crossing not manipulated; does not lift the one-lab concession",
+     "review_status": "reviewed",
+     "review_note": "reviewed: partial, direct, not counted (independent-review-round3-C15, 2026-12-03): exploratory register-position effect; pitch separation and part crossing not manipulated; does not lift the one-lab concession",
      "change": "round 3: verdict partial (directness kept direct, same basis as Fischer et al.) per review-round3-C15"
     }
    ],
@@ -1355,7 +1374,8 @@
     {
      "revision": 3,
      "merged_from": "redteam-RP-152",
-     "review_status": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate partly; timbre finding restated with its limits; attention unsupported by either reading (Exp. 1 null uninformative by design)",
+     "review_status": "reviewed",
+     "review_note": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate partly; timbre finding restated with its limits; attention unsupported by either reading (Exp. 1 null uninformative by design)",
      "music_domain": true,
      "work_key": "doi:10.3389/fnins.2018.00121",
      "title": "Assessing Top-Down and Bottom-Up Contributions to Auditory Stream Segregation and Integration With Polyphonic Music",
@@ -1388,7 +1408,8 @@
     {
      "revision": 3,
      "merged_from": "redteam-RP-152",
-     "review_status": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate; extreme-contrast limitation added",
+     "review_status": "reviewed",
+     "review_note": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate; extreme-contrast limitation added",
      "music_domain": false,
      "work_key": "doi:10.1371/journal.pone.0323964",
      "title": "Rivalry between pitch and timbre in auditory stream segregation",

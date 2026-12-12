@@ -569,7 +569,8 @@
      "source_url": "https://arxiv.org/pdf/2611.03931",
      "revision": 4,
      "merged_from": "peer-review RP-179 (agents referee)",
-     "review_status": "reviewed (review-round15-agents: identity ok, locator yes, finding accurate, contradicts)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round15-agents: identity ok, locator yes, finding accurate, contradicts)",
      "redteam_note": "RP-179 agents-03"
     },
     {
@@ -596,7 +597,8 @@
      "source_url": "https://arxiv.org/pdf/2611.17610",
      "revision": 4,
      "merged_from": "peer-review RP-179 (agents referee)",
-     "review_status": "reviewed (review-round15-agents: identity ok, locator yes, finding accurate, partial; not counted)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round15-agents: identity ok, locator yes, finding accurate, partial; not counted)",
      "redteam_note": "RP-179 agents-03"
     },
     {
@@ -622,7 +624,8 @@
      "directness_note": "REV-02 rule: code editing, not symbolic or LLM-driven music.",
      "music_domain": false,
      "stance": "mixed",
-     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "review_status": "unreviewed",
+     "review_note": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
      "verified": {
       "identity": "arXiv API (2604.25737v1, 2026-04-28; 7 authors, first Noam Tarshish; comment: EQUISA workshop at EASE 2026); OpenAlex W7157549293 (preprint)",
       "hash_match": false,
@@ -655,7 +658,8 @@
      "directness": "indirect",
      "directness_note": "REV-02 rule: not symbolic or LLM-driven music.",
      "music_domain": false,
-     "review_status": "unreviewed (R08 full reads integration; contrary entry, never counted); supplementary only (identity unverified, date caveat)",
+     "review_status": "unreviewed",
+     "review_note": "unreviewed (R08 full reads integration; contrary entry, never counted); supplementary only (identity unverified, date caveat)",
      "verified": {
       "identity": "arXiv API (2609.04217v1, published 2026-06-25, six authors as listed); DataCite 10.48550/arxiv.2609.04217 (cc-by-4.0; Submitted 2026-06-25, Updated 2026-09-07, Available 2026-09); OpenAlex W7211870663 (publication date 2026-06-25, created 2026-09-08); date-id mismatch not explained by any registry: UNVERIFIED",
       "hash_match": false,
@@ -2176,7 +2180,8 @@
      "source_url": "https://arxiv.org/pdf/2402.01817",
      "revision": 4,
      "merged_from": "peer-review RP-179 (agents referee)",
-     "review_status": "reviewed (review-round15-agents: identity ok, locator yes, finding accurate, partial; not counted)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round15-agents: identity ok, locator yes, finding accurate, partial; not counted)",
      "redteam_note": "RP-179 agents-01"
     }
    ],

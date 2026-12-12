@@ -150,7 +150,8 @@
       "note": "identity (DataCite concept 849592, version 849593), hash and locators confirmed; direct only because R1 is an audio-timbre reason",
       "date": "2026-12-03"
      },
-     "review_status": "reviewed (round 3): supports, direct",
+     "review_status": "reviewed",
+     "review_note": "reviewed (round 3): supports, direct",
      "entailment_before_redteam": "Large-scale evidence that songs on one album share a measurable timbral palette beyond the artist effect, supporting palette consistency as a measurable within-collection property."
     }
    ],
@@ -197,7 +198,8 @@
      "music_domain": true,
      "merged_from": "redteam-RP-155",
      "revision": 3,
-     "review_status": "reviewed (review-round4-C18: valid contrary, partly accurate; locators, genres and variance wording corrected)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C18: valid contrary, partly accurate; locators, genres and variance wording corrected)",
      "verified": {
       "identity": "Crossref 10.3389/fpsyg.2017.00639: Modeling Timbre Similarity of Short Music Clips, Siedenburg; Müllensiefen, Frontiers in Psychology 2017-04-26 (OpenAlex HTTP 429)",
       "hash_match": true,
@@ -230,7 +232,8 @@
      "cache_path": "docs/lab/pdf/jensen2007.pdf",
      "music_domain": true,
      "merged_from": "redteam-OpenAlex-rerun",
-     "review_status": "reviewed (review-round7-C18: valid contrary, direct for the MIDI-palette concession; numbers ok; locator, method and finding made precise)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round7-C18: valid contrary, direct for the MIDI-palette concession; numbers ok; locator, method and finding made precise)",
      "verified_by": "OpenAlex rerun 2026-12-03: identity OpenAlex W1506810019; open-access PDF read; sha256 recorded",
      "verified": {
       "identity": "OpenAlex W1506810019 (bearer header) and DataCite 10.5281/zenodo.40392: title, 2007 and authors match; EUSIPCO 2007 pp. 926-930 per the publisher PDF",
@@ -426,7 +429,8 @@
       "note": "finding corrected per review (family split, in-sample settings, Sec 4.3 p. 167); countable after correction; re-read by RP-107 in the cached PDF (sha256 3b079a10...)",
       "date": "2026-12-03"
      },
-     "review_status": "reviewed (round 3): supports, direct, countable after the finding correction applied"
+     "review_status": "reviewed",
+     "review_note": "reviewed (round 3): supports, direct, countable after the finding correction applied"
     },
     {
      "work_key": "doi:10.3389/fpsyg.2017.00662",
@@ -470,7 +474,8 @@
       "note": "fails the because test: listener recognition memory within one 10-minute passage of one work (Siegfried, Gotterdammerung excerpts in the two experiments), not computational detection of transformed recurrence across pieces; kept as a qualifier on any perceptual benefit",
       "date": "2026-12-03"
      },
-     "review_status": "reviewed (round 3): partial, qualifier only",
+     "review_status": "reviewed",
+     "review_note": "reviewed (round 3): partial, qualifier only",
      "entailment_before_redteam": "Recurring motifs are a recognisable link for listeners, but recognition is imperfect and depends on motif structure and listener expertise, matching the reason's 'with nontrivial error'."
     }
    ],
@@ -515,7 +520,8 @@
      "music_domain": true,
      "merged_from": "redteam-RP-155",
      "revision": 3,
-     "review_status": "reviewed (review-round4-C18: valid contrary, finding was wrong (range misreported, copied from the red team); corrected)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C18: valid contrary, finding was wrong (range misreported, copied from the red team); corrected)",
      "verified": {
       "identity": "DataCite 10.5281/zenodo.1417105: In Search Of The Consensus Among Musical Pattern Discovery Algorithms, Ren; Koops; Volk, 2017 (OpenAlex HTTP 429)",
       "hash_match": true,
@@ -551,7 +557,8 @@
      "music_domain": true,
      "merged_from": "redteam-RP-155",
      "revision": 3,
-     "review_status": "reviewed (review-round5-C18: finding correct; bearing ratio corrected to 3-9x)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round5-C18: finding correct; bearing ratio corrected to 3-9x)",
      "verified": {
       "identity": "Crossref 10.5334/tismir.250: Improving Motif Discovery of Symbolic Polyphonic Music with Motif Note Identification, Wang; Kuo; Su, TISMIR 2025-09-18 (OpenAlex HTTP 429)",
       "hash_match": true,
@@ -792,7 +799,8 @@
       "note": "main result (playlists above the shuffled level, Sec 6.1) added; empirical-shuffle caveat added",
       "date": "2026-12-03"
      },
-     "review_status": "reviewed (round 3): supports, indirect",
+     "review_status": "reviewed",
+     "review_note": "reviewed (round 3): supports, indirect",
      "entailment_before_redteam": "Track-to-track transition smoothness is a formally defined, checkable statistic with a shuffle baseline, so an order constraint can be stated and verified, and real sequences vary in how much they follow it."
     }
    ],
@@ -861,7 +869,8 @@
       "verdict": "partly accurate; corrected per review (two readings; cannot detect noisy orders; item identity, not position profiles); duplicate entailment field removed",
       "date": "2026-12-03"
      },
-     "review_status": "reviewed (round 3): valid contrary, weak",
+     "review_status": "reviewed",
+     "review_note": "reviewed (round 3): valid contrary, weak",
      "redteam_note": "Red team RP-155 reads the synthetic controls as showing the RNN detects a true order, so the real-playlist null is not a blind spot; the round-3 review reads Fig. 7d as degradation under several noisy orders. Both hold: the RNN exploited simple synthetic orders but degraded on several noisy orders, so the real-playlist null rules out simple strict order, not complex noisy order rules."
     },
     {
@@ -889,7 +898,8 @@
      "music_domain": true,
      "merged_from": "redteam-RP-155",
      "revision": 3,
-     "review_status": "reviewed (review-round5-C18: accurate, weak contrary; metric wording made precise)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round5-C18: accurate, weak contrary; metric wording made precise)",
      "verified": {
       "identity": "DataCite 10.48550/arxiv.1810.01520: An Analysis of Approaches Taken in the ACM RecSys Challenge 2018, Zamani; Schedl; Lamere, 2018 (OpenAlex HTTP 429)",
       "hash_match": true,
@@ -927,7 +937,8 @@
      "music_domain": true,
      "merged_from": "redteam-RP-155",
      "revision": 3,
-     "review_status": "reviewed (review-round4-C18: accurate; valid, mixed contrary; locator corrected)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C18: accurate; valid, mixed contrary; locator corrected)",
      "verified": {
       "identity": "Crossref 10.1007/s11257-019-09237-4: Effects of recommendations on the playlist creation behavior of users, Kamehkhosh; Bonnin; Jannach, UMUAI 2019-05-22",
       "hash_match": true,
@@ -1141,7 +1152,8 @@
       "note": "published ISMIR 2025 version preferred; RP-109 copied the reviewer's downloaded PDF into docs/pdf, sha256 recomputed (b7c4ae08...6d9f5f, matches), numbers re-read (38,134 of 178,561; CLaMP2 recall .339, CAugBERT .336 at precision about .90; union recall .411 at precision .881; Tables 3-4 on p. 48)",
       "date": "2026-12-03"
      },
-     "review_status": "reviewed (round 3): supports, direct",
+     "review_status": "reviewed",
+     "review_note": "reviewed (round 3): supports, direct",
      "entailment_before_redteam": "Similarity-based screening does detect substantial duplication in a symbolic collection, and its detection rate can be quantified.",
      "source_url_before_round4": "https://zenodo.org/records/17811316 (file 000005.pdf)"
     },
@@ -1186,7 +1198,8 @@
       "note": "finding extended (two found only in stage 3; both judge-A counts cited)",
       "date": "2026-12-03"
      },
-     "review_status": "reviewed (round 3): supports, direct",
+     "review_status": "reviewed",
+     "review_note": "reviewed (round 3): supports, direct",
      "entailment_before_redteam": "Duplication screening is a practical step in evaluating generated collections and does catch copies; inconsistent human screening motivates explicit, measurable thresholds.",
      "entailment_before_round4": "Tool-assisted expert screening caught some copies of existing tunes, including transposed and mode-changed ones, but inconsistently: no copy was caught by every judge and two were found only in a later stage.",
      "entailment_before_round5": "Tool-assisted expert screening found seven copies of existing tunes but inconsistently: no copy was caught by every judge, and of four whole-step, mode-changed copies two were caught at screening, one (98) only after rating and one (3745) by no judge (Sec 4.1), so transformed copies largely evaded screening.",
@@ -1215,7 +1228,8 @@
      "cache_sha256": "972c067881d09f28f839c4da3564ad04ecd18804caa4337d6eb563075fe565fc",
      "access": "full_text",
      "cross_reference": "Same work and cached file as the counted C18-R4 link arxiv:2407.14364 (provenance copied in round 5).",
-     "review_status": "reviewed (review-round5-C18: accurate)"
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round5-C18: accurate)"
     },
     {
      "work_key": "doi:10.5281/zenodo.1416970",
@@ -1242,7 +1256,8 @@
      "music_domain": true,
      "merged_from": "redteam-RP-155",
      "revision": 3,
-     "review_status": "reviewed (review-round4-C18: accurate; valid contrary; bearing narrowed)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C18: accurate; valid contrary; bearing narrowed)",
      "verified": {
       "identity": "DataCite 10.5281/zenodo.1416970: On Inter-Rater Agreement In Audio Music Similarity, Flexer, 2014 (OpenAlex HTTP 429)",
       "hash_match": true,
@@ -1277,7 +1292,8 @@
      "music_domain": true,
      "merged_from": "redteam-RP-155",
      "revision": 3,
-     "review_status": "reviewed (review-round4-C18: accurate; valid, mixed contrary; pilot of six raters and 75 pairs; locator fixed)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C18: accurate; valid, mixed contrary; pilot of six raters and 75 pairs; locator fixed)",
      "verified": {
       "identity": "DataCite 10.5281/zenodo.3527852: Can We Increase Inter- and Intra-Rater Agreement in Modeling General Music Similarity?, Flexer; Lallai, 2019",
       "hash_match": true,
@@ -1311,7 +1327,8 @@
      "music_domain": true,
      "merged_from": "redteam-RP-155",
      "revision": 3,
-     "review_status": "reviewed (review-round4-C18: valid but narrower contrary; scope, kappa and author order corrected)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C18: valid but narrower contrary; scope, kappa and author order corrected)",
      "verified": {
       "identity": "Crossref 10.31234/osf.io/76fmq: Agreement among human and automated estimates of similarity in a global music sample, Daikoku; Ding; ... 2020-07-13 (posted content)",
       "hash_match": true,
@@ -1348,7 +1365,8 @@
      "music_domain": false,
      "merged_from": "redteam-RP-155",
      "revision": 3,
-     "review_status": "reviewed (review-round4-C18: accurate; valid but marginal contrary, text by analogy; locator fixed)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round4-C18: accurate; valid but marginal contrary, text by analogy; locator fixed)",
      "verified": {
       "identity": "Crossref 10.18653/v1/2021.eacl-main.25: Evaluating the Evaluation of Diversity in Natural Language Generation, Tevet; Berant, EACL 2021",
       "hash_match": true,
@@ -1380,7 +1398,8 @@
      "cache_path": "docs/lab/pdf/arxiv-2609.00987.pdf",
      "music_domain": true,
      "merged_from": "redteam-OpenAlex-rerun",
-     "review_status": "reviewed (review-round7-C18: valid mixed contrary; numbers ok; directness direct -> indirect, bearing and limitations narrowed)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round7-C18: valid mixed contrary; numbers ok; directness direct -> indirect, bearing and limitations narrowed)",
      "verified_by": "OpenAlex rerun 2026-12-03: identity OpenAlex W7206193159; open-access PDF read; sha256 recorded",
      "directness_note": "Relabelled indirect (review-round7-C18) under the C18 rule: audio counts as direct only for R1; the same correction was applied to Batlle-Roca et al. 2024.",
      "verified": {

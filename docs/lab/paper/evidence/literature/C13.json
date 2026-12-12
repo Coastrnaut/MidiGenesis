@@ -298,7 +298,8 @@
      "directness_note": "REV-02 rule: tests metric dependence of rankings on audio editing, not hand-crafted symbolic metrics.",
      "counterevidence": "none on R1; the benchmark's own listening check found three operations below the scale midpoint on instruction alignment (App E), a limit of the ground truth rather than of the rank-flip finding.",
      "music_domain": true,
-     "review_status": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash",
+     "review_status": "unreviewed",
+     "review_note": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash",
      "verified": {
       "identity": "arXiv API (2610.36715v1, 2026-10-27, only version; six authors as listed); DataCite 10.48550/arxiv.2610.36715 (licence arXiv non-exclusive distribution 1.0; OpenAlex W7224108808 reports cc-by-nc-sa for its best OA location, not used)",
       "hash_match": false,
@@ -331,7 +332,8 @@
      "directness_note": "REV-02 rule: validates audio-domain metrics, not hand-crafted symbolic metrics; the one note-level metric is not run on symbolic data.",
      "counterevidence": "Rhythm metrics agreed with listeners in every judgement (100%), so for some facets a metric does track its construct.",
      "music_domain": true,
-     "review_status": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash",
+     "review_status": "unreviewed",
+     "review_note": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash",
      "verified": {
       "identity": "arXiv API and DataCite 10.48550/arxiv.2512.14629 (v1 submitted 2025-12-16, v2 2026-08-18; seven authors as listed; cc-by-4.0); OpenAlex W4417474200 (preprint)",
       "hash_match": false,
@@ -1702,7 +1704,8 @@
      "limitations": "Abstract only (full text not read); one primary generation seed (three seeds on a 100-prompt subset); independent measures are automatic models, not listeners; selection, not revision.",
      "music_domain": true,
      "stance": "mixed",
-     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "review_status": "unreviewed",
+     "review_note": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
      "verified": {
       "identity": "Crossref 10.1109/access.2026.3751322 (title exact; Xiaofei Yu, Jingzi Guo; IEEE Access 14:176775-176789, 2026); OpenAlex W7225621952",
       "hash_match": false,

@@ -164,7 +164,8 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "reviewed (review rounds 4-5)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review rounds 4-5)",
      "source_url": "https://arxiv.org/pdf/2002.00212",
      "review_fix": "review round 4: grid has no effect (Baseline 2 = Baseline 3); over-regularising REMI row; source_url"
     },
@@ -195,7 +196,8 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "reviewed (review rounds 4-5)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review rounds 4-5)",
      "source_url": "https://arxiv.org/pdf/2310.08497",
      "review_fix": "review round 4: 'cannot produce' (by construction), POP909, classification gaps; source_url"
     },
@@ -226,7 +228,8 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "reviewed (review rounds 4-5)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review rounds 4-5)",
      "source_url": "https://arxiv.org/pdf/2008.01307"
     },
     {
@@ -254,7 +257,8 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "reviewed (review rounds 4-5)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review rounds 4-5)",
      "source_url": "https://arxiv.org/pdf/1808.03715",
      "finding_note": "Sec 3.1 also states that a grid cannot represent melody staggered from accompaniment (review round 4)."
     }
@@ -514,7 +518,8 @@
      "verdict_proposed": "supports",
      "revision": 3,
      "merged_from": "review-round5-C16 missed_contrary (RP-099 screen)",
-     "review_status": "reviewed (review-round6-C16: supports, direct; counted)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round6-C16: supports, direct; counted)",
      "music_domain": true,
      "verified": {
       "identity": "OpenAlex W4415445931 (bearer key): title, Luo/Yang/Herremans, ESWA 2025, doi 10.1016/j.eswa.2025.130059",
@@ -574,7 +579,8 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "reviewed (review rounds 4-5)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review rounds 4-5)",
      "source_url": "https://arxiv.org/pdf/1709.06298",
      "review_fix": "review round 4: system-vs-data gap added; source_url; review round 5: composer and hybrid models; jamming at the training value; authors' reading",
      "version": "read as arXiv 1709.06298v2"
@@ -606,7 +612,8 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "reviewed (review rounds 4-5)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review rounds 4-5)",
      "doi_arxiv": "10.48550/arXiv.2207.06983",
      "source_url": "https://arxiv.org/pdf/2207.06983",
      "review_fix": "review round 4: groove order agrees with listeners; published DOI; source_url",
@@ -641,7 +648,8 @@
      },
      "merged_from": "redteam-RP-153-R2",
      "revision": 3,
-     "review_status": "reviewed (review-round7-C16)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round7-C16)",
      "review_fix": "review round 7: which models match ground truth on Unique PC Ratio corrected from the Table 1 bold cells (font switch in the page stream re-checked by RP-099); PCS comparison marked as means, no test between models",
      "version": "read as arXiv 2511.08755v1"
     },
@@ -674,7 +682,8 @@
      },
      "merged_from": "redteam-RP-153-R2",
      "revision": 3,
-     "review_status": "reviewed (review-round7-C16)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round7-C16)",
      "doi_arxiv": "10.48550/arXiv.2404.16969",
      "review_fix": "review round 7: published DOI recorded; arXiv DOI kept as doi_arxiv",
      "version": "read as arXiv 2404.16969v4"
@@ -708,7 +717,8 @@
      },
      "merged_from": "redteam-RP-153-R2",
      "revision": 3,
-     "review_status": "reviewed (review-round7-C16)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round7-C16)",
      "version": "published (Europe PMC full text)"
     },
     {
@@ -740,7 +750,8 @@
      },
      "merged_from": "redteam-RP-153-R2",
      "revision": 3,
-     "review_status": "reviewed (review-round7-C16)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round7-C16)",
      "version": "read as arXiv 2503.06346v2"
     },
     {
@@ -772,7 +783,8 @@
      },
      "merged_from": "redteam-RP-153-R2",
      "revision": 3,
-     "review_status": "reviewed (review-round7-C16)"
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round7-C16)"
     }
    ],
    "note": "Revision 2: MuseGAN and Makris et al. 2019 removed as support (reviewer: harmonic-only with contrary drum data; metre-only conditioning as good or better) and recorded as contrary. Replaced by PopMAG (symbolic, harmonic agreement), JukeDrummer and SyncTrack (audio, rhythmic alignment). No symbolic study of rule-based role rhythms was found; all support is from learned models and two of three are audio. Revision 3: Lattner and Grachten (WASPAA 2019, audio onset functions) added; targeted searches for a symbolic with/without-conditioning study of rhythmic alignment between parts found none (search-log-C16). Revision 4 (review round 4, red team RP-153 'concede'): status replaced. Original reason: 'Because role rhythms coordinate tracks.' It is abandoned: no work tests rule-based role rhythms, and the evidence supports only that cross-part relations are measurable with metrics that discriminate, not that MidiGenesis role rhythms coordinate parts. The replacement gives why cross-part relations are measurable (discriminating metrics with baselines), not a restatement of the claim's effect sentence. Revision 5 (supplementary red team redteam-RP-153-R2, verdict narrow; review round 6): the reason is narrowed from 'metrics that move with how the parts are generated' to computability with responsiveness, not validity; counted measures are part-to-condition (PopMAG, BandCondiNet), part-to-reference (JukeDrummer) or ratings (Makris 2022), none part-to-part; five verified opposing works merged as contrary entries (Salem et al. 2025, COCOLA, Jacoby-Polak-London 2021, APA, Kader-Karmaker); deterministic role-rhythm alignment conceded as rule conformance.",
@@ -1238,7 +1250,8 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "reviewed (review rounds 4-5)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review rounds 4-5)",
      "source_url": "https://arxiv.org/pdf/2002.00212"
     },
     {
@@ -1270,7 +1283,8 @@
       "by": "RP-100"
      },
      "merged_from": "redteam-RP-153",
-     "review_status": "reviewed (review rounds 4-5)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review rounds 4-5)",
      "source_url": "https://www.frontiersin.org/articles/10.3389/fdigh.2018.00025/pdf"
     },
     {
@@ -1619,7 +1633,8 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "reviewed (review rounds 4-5)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review rounds 4-5)",
      "source_url": "https://arxiv.org/pdf/1306.1461",
      "review_fix": "review round 4: 22-point drop attributed to artist filtering and repetitions; unverified JNMR journal-version claim dropped; source_url"
     },
@@ -1650,7 +1665,8 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "reviewed (review rounds 4-5)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review rounds 4-5)",
      "doi_arxiv": "10.48550/arXiv.2207.06983",
      "source_url": "https://arxiv.org/pdf/2207.06983",
      "review_fix": "review round 4: bearing reworded; published DOI; source_url",
@@ -1682,7 +1698,8 @@
      },
      "merged_from": "redteam-RP-153",
      "revision": 3,
-     "review_status": "reviewed (review rounds 4-5)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review rounds 4-5)",
      "source_url": "https://www.jcms.org.uk/article/521/galley/44/download/",
      "byline_note": "Crossref and OpenAlex list O'Neill first; the PDF byline is Loughran and O'Neill (kept).",
      "version": "published (open-access journal)"
