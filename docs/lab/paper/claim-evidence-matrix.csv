@@ -193,7 +193,7 @@ C08,C08-R3,doi:10.48550/arxiv.2410.00210,Beyer2024endtoend,"Table 5 (p. 5, rows 
 C08,C08-R4,doi:10.1145/3358664.3358671,Foscarin2019a,"Sec 1; Sec 3.1-3.2; Sec 4 (OMR test, XML quality issues); Sec 5 Conclusion (""not useful per se""; ignored notation)",direct,independent-review-round17-rev02,supports,True
 C08,C08-R4,url:ismir2018.ismir.net/doc/pdfs/148_paper.pdf,,Sec 1; Sec 3 (MV2H components),indirect,independent-rereview-C07-C08-C09-C20,partial,False
 C08,C08-R4,url:colinraffel.com/publications/ismir2014mir_eval.pdf,Raffel2014mireval,Sec 4.2 (P-score normalization); Sec 5,indirect,independent-rereview-C07-C08-C09-C20,partial,False
-C08,C08-R4,doi:10.5281/zenodo.1418160,jr2016further,"Sec 3.3 'Assessing some metrics' and Table 1, pp.161-162; Sec 5 p.162",direct,independent-review-round17-rev02,supports,True
+C08,C08-R4,doi:10.5281/zenodo.1418160,Hajic2016further,"Sec 3.3 'Assessing some metrics' and Table 1, pp.161-162; Sec 5 p.162",direct,independent-review-round17-rev02,supports,True
 C08,C08-R4,doi:10.1007/978-3-031-70552-6_4,Mayer2024practical,"Sec 2 (MusicXML canonicalization via MuseScore, arXiv p.6); Sec 4 'Evaluation' (TEDn, arXiv pp.9-10); Sec 6 Table 3 (arXiv p.13); Sec 7 limitations (arXiv p.15)",direct,independent-review-round17-rev02,supports,True
 C08,C08-R4,doi:10.1145/3273024.3273027,Npoles2018encoding,Sec. 4 and Table 1 (p. 72),direct,independent-review-round17-rev02,supports,True
 C08,C08-R4,url:music-encoding.org/conference/abstracts/abstracts_mec2019/the%20effects%20of%20translation%20between%20the%20humdrum%20%20lilypond%20%20mei%20%20and%20musicxml.pdf,,"Sec. 3 Survey (pp. 1-2), Sec. 5 Results (pp. 2-3)",direct,independent-review-round5-C08,partial,False

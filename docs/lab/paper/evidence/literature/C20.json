@@ -211,7 +211,7 @@
     {
      "work_key": "arxiv:2509.05666",
      "title": "Accuracy of Mathematical Functions in Julia",
-     "authors": "Mikaitis; Giordano; Rizyal",
+     "authors": "Mantas Mikaitis; Mosè Giordano; Tejaswa Rizyal",
      "year": 2026,
      "venue": "ACM Transactions on Mathematical Software (doi:10.1145/3860891); read as arXiv v2",
      "doi": "10.1145/3860891",
@@ -238,7 +238,7 @@
     {
      "work_key": "arxiv:2402.07530",
      "title": "Reproducibility, Replicability and Repeatability: A survey of reproducible research with a focus on high performance computing",
-     "authors": "Antunes; Hill",
+     "authors": "Benjamin Antunes; David Hill",
      "year": 2024,
      "venue": "Computer Science Review (per the PDF header); read as arXiv 2402.07530",
      "doi": "",
@@ -1086,7 +1086,7 @@
     {
      "work_key": "arxiv:2405.14782",
      "title": "Lessons from the Trenches on Reproducible Evaluation of Language Models",
-     "authors": "Stella Biderman; Hailey Schoelkopf; Lintang Sutawika; et al.",
+     "authors": "Stella Biderman; Hailey Schoelkopf; Lintang Sutawika; Leo Gao; Jonathan Tow; Baber Abbasi; Jessica Zosa Forde; Alham Fikri Aji; Pawan Sasanka Ammanamanchi; Sidney Black; Jordan Clive; Anthony DiPofi; Julen Etxaniz; Benjamin Fattori; Charles Foster; Jeffrey Hsu; Mimansa Jaiswal; Wilson Y. Lee; Haonan Li; Charles Lovering; Niklas Muennighoff; Ellie Pavlick; Jason Phang; Aviya Skowron; Samson Tan; Xiangru Tang; Kevin A. Wang; Genta Indra Winata; François Yvon; Andy Zou",
      "year": 2024,
      "venue": "arXiv preprint",
      "doi": "10.48550/arxiv.2405.14782",
@@ -1251,7 +1251,7 @@
     {
      "work_key": "arxiv:2103.03098",
      "title": "Accounting for Variance in Machine Learning Benchmarks",
-     "authors": "Xavier Bouthillier; Pierre Delaunay; Mirko Bronzi; et al.; Gael Varoquaux; Pascal Vincent",
+     "authors": "Xavier Bouthillier; Pierre Delaunay; Mirko Bronzi; Assya Trofimov; Brennan Nichyporuk; Justin Szeto; Naz Sepah; Edward Raff; Kanika Madan; Vikram Voleti; Samira Ebrahimi Kahou; Vincent Michalski; Dmitriy Serdyuk; Tal Arbel; Christopher Pal; Gael P. Varoquaux; Pascal Vincent",
      "year": 2021,
      "venue": "MLSys 2021 (arXiv 2103.03098)",
      "doi": "10.48550/arxiv.2103.03098",
@@ -1742,7 +1742,7 @@
     {
      "work_key": "arxiv:2103.03098",
      "title": "Accounting for Variance in Machine Learning Benchmarks",
-     "authors": "Xavier Bouthillier; Pierre Delaunay; Mirko Bronzi; et al.; Gael Varoquaux; Pascal Vincent",
+     "authors": "Xavier Bouthillier; Pierre Delaunay; Mirko Bronzi; Assya Trofimov; Brennan Nichyporuk; Justin Szeto; Naz Sepah; Edward Raff; Kanika Madan; Vikram Voleti; Samira Ebrahimi Kahou; Vincent Michalski; Dmitriy Serdyuk; Tal Arbel; Christopher Pal; Gael P. Varoquaux; Pascal Vincent",
      "year": 2021,
      "venue": "MLSys 2021 (arXiv 2103.03098)",
      "doi": "10.48550/arxiv.2103.03098",
@@ -2176,7 +2176,7 @@
     {
      "work_key": "arxiv:2512.00651",
      "title": "Large Language Models for Software Engineering: A Reproducibility Crisis",
-     "authors": "Siddiq; Islam-Gomes; Sekerak; Santos",
+     "authors": "Mohammed Latif Siddiq; Arvin Islam-Gomes; Natalie Sekerak; Joanna C. S. Santos",
      "year": 2025,
      "venue": "arXiv preprint (University of Notre Dame; no venue)",
      "doi": "",

@@ -374,7 +374,7 @@
     {
      "work_key": "arxiv:2407.21531",
      "title": "Can LLMs \"Reason\" in Music? An Evaluation of LLMs' Capability of Music Understanding and Generation",
-     "authors": "Ziya Zhou; Wu, Yuhang; Zhiyue Wu; Xinyue Zhang; Ruibin Yuan; Yinghao Ma; Lu Wang; Emmanouil Benetos; et al.",
+     "authors": "Ziya Zhou; Yuhang Wu; Zhiyue Wu; Xinyue Zhang; Ruibin Yuan; Yinghao Ma; Lu Wang; Emmanouil Benetos; Wei Xue; Yike Guo",
      "year": 2024,
      "venue": "arXiv",
      "doi": "10.48550/arxiv.2407.21531",
@@ -751,7 +751,7 @@
     {
      "work_key": "arxiv:2609.38257",
      "title": "How Should Diffusion Language Models Edit Code?",
-     "authors": "Xijia Tao; Ziru Liu; Shansan Gong; Jiacheng Ye; Kecheng Chen; Zirui Wu; Lin Zheng; Xinyu Fu; et al.",
+     "authors": "Xijia Tao; Ziru Liu; Shansan Gong; Jiacheng Ye; Kecheng Chen; Zirui Wu; Lin Zheng; Xinyu Fu; Rui Liu; Lingpeng Kong",
      "year": 2026,
      "venue": "arXiv",
      "doi": "10.48550/arxiv.2609.38257",
@@ -1043,42 +1043,17 @@
       "date": "2026-12-03",
       "by": "independent-review-round7-C05"
      }
-    },
-    {
-     "work_key": "openalex:w7165984335",
-     "title": "ScoreSpeak: An Agentic System for Natural Language Control of Musical Scores",
-     "authors": "Nathan S. Lim",
-     "year": 2026,
-     "venue": "Master's thesis, California Polytechnic State University, San Luis Obispo",
-     "doi": "",
-     "arxiv": "",
-     "openalex": "W7165984335",
-     "url": "https://digitalcommons.calpoly.edu/theses/3338",
-     "version": "submitted version (thesis, June 2026)",
-     "access": "abstract",
-     "access_note": "Repository abstract page read 2026-12-10; full-text link returned HTTP 403 and OpenAlex lists the work as closed; no PDF downloaded or cached",
-     "locator": "Abstract",
-     "finding": "An LLM agent with over 80 MusicXML editing tools passed 99.60% of 752 natural-language score-edit cases with executable reference edits in its best configuration, against 75.40% for a Cursor CLI coding-agent baseline; latency and cost were also measured.",
-     "entailment": "qualifies: in music, typed score-editing tools beat a generic coding agent on precise edits to existing scores, the musical analogue of C05-R2's bounded edits; the abstract does not say the baseline used the same model or a matched budget.",
-     "bearing": "First music-domain tool-versus-generic-agent edit comparison found; supports C05-R2's direction for score edits but is not counted (abstract only, model and budget not stated, one thesis). Edits, not generated songs, so it does not touch the generation gap.",
-     "context": "MusicXML scores edited from natural-language prompts; 752-case benchmark with executable reference edits; metrics are pass rate, latency and cost.",
-     "limitations": "Master's thesis, not peer reviewed; read from the abstract only; LLM(s) not named; baseline model, tools and budget not stated; cost and latency figures not in the abstract; edits only, no composition; no user study mentioned.",
-     "directness": "direct",
-     "directness_note": "REV-02 rule: tests the reason's mechanism (typed edit actions vs generic editing) on LLM-driven score editing.",
-     "music_domain": true,
-     "stance": "mixed",
-     "review_status": "unreviewed (agents-1210b b17; contrary entry, abstract only, never counted)",
-     "verified": {
-      "identity": "Cal Poly Digital Commons theses/3338 (author, title, June 2026, MS Computer Science); OpenAlex W7165984335 (no DOI, closed); arXiv search 'ScoreSpeak' 0 results",
-      "hash_match": false,
-      "locator_read": "Abstract only",
-      "date": "2026-12-10",
-      "by": "research agent, agents-1210b b17 (no PDF downloaded or cached)"
-     },
-     "revision": 4
     }
    ],
    "note": "Revision 2: narrowed to range- or diff-bounded edit actions (reviewer suggestion); CodeAct and JSONSchemaBench removed as topical; SWE-bench added (patch vs whole-file). Original revision-1 text: 'Because edits expressed as constrained, machine-executable actions (an edit command with explicit ranges, code actions, or schema-constrained outputs) can be applied and checked mechanically, whereas free-form rewrites are error-prone.' Original reason: 'Because structured patches make edits executable.' Revision 3: no third supporting study found; format-comparison searches returned mixed results (SWE-Edit, arXiv 2604.26102: an adaptive find-replace/whole-file policy beat fixed find-replace; Cheng et al., Findings ACL 2026: line-number diffs far below full code). Cheng et al. added as contrary; SWE-Edit screened out (no bounded-vs-whole-file contrast). Revision 3 (red team RP-142, verdict narrow): task resolution kept only as a dated, benchmark-bound observation; the counted claim is mechanical application and checking.",
+   "removed_contrary": [
+    {
+     "work_key": "openalex:w7165984335",
+     "title": "ScoreSpeak: An Agentic System for Natural Language Control of Musical Scores",
+     "revision": 4,
+     "change": "removed 2026-12-12 (RP-757, owner decision of about 13:05 EST): only the abstract could be read, so the work is not cited until its full text is held. It was never counted."
+    }
+   ],
    "removed_links": [
     {
      "work_key": "arxiv:2402.01030",
@@ -1095,7 +1070,7 @@
      "change": "removed from links: reviewer verdict weak: measures schema validity, not whether edits apply or can be checked; topical only."
     }
    ],
-   "argument_note": "SWE-agent (a range-bounded edit command beat whole-file redirection or sed, 10.3% to 15.0% on 300 instances in one run) and SWE-bench (patches applied with unix patch beat whole-file regeneration for Claude 2, 4.8% vs 2.2%, and malformed patches fail to apply rather than silently corrupt) show bounded edits being applied and checked mechanically, Diff-XYZ adds that strong models write search-replace edits that apply exactly (0.94-0.95) while small ones do not, and Tao et al. (preprint, indirect) is the one head-to-head interface comparison, with fine-tuning recipes that differ: search-and-replace 23.3% vs whole-file rewrite 11.4% for diffusion code models, and a quarter of its predicted search anchors failed to apply (apply rate 75%), failures the paper reports as distinct from Python syntax errors (Sec 5.1). The task-resolution gains are small, dated and measured on SWE-bench, where SWE-Bench+ audited SWE-agent's own Lite run (18 of 54 passes leaked); leakage inflates levels in both arms rather than explaining the differences, but 7-14 task differences in single runs stay unverified, and the same SWE-agent table shows other interface changes that moved success by similar margins in both directions. The strongest counterevidence is conceded: frontier models editing with plain bash rarely failed at the edit step (1.6% of 243 failures; Jiang et al. 2026, preprint), so the SWE-agent gain may be model-dated; model-written line-number diffs fell below full code (Cheng et al. 2026); whole files won for non-local edits (Andrejev 2026); and bounded interfaces depend on locating every region (Tao: 11.3% multi-span). For MidiGenesis the analogy is not yet shown: the commit path tested in X4 replaces the whole score (experiments.md deviation 7), and no music editing study is counted (ScoreSpeak, a thesis read from its abstract only, reports 99.60% of 752 MusicXML edit cases passed with over 80 score-editing tools against 75.40% for a coding-agent baseline, model and budget not stated): IteraSong (preprint demo, one model) shows scoped music edit tools rejecting 3 mistargeted and 40 invalid requests without changing the project, but has no whole-project arm and its rejections come from a pre-mutation validator, and Fernandes et al. (preprint) show an 8B model rewriting whole ABC scores leaking into 157 of 9,043 non-target bars even after fine-tuning, a leak their checker caught without bounded edits.",
+   "argument_note": "SWE-agent (a range-bounded edit command beat whole-file redirection or sed, 10.3% to 15.0% on 300 instances in one run) and SWE-bench (patches applied with unix patch beat whole-file regeneration for Claude 2, 4.8% vs 2.2%, and malformed patches fail to apply rather than silently corrupt) show bounded edits being applied and checked mechanically, Diff-XYZ adds that strong models write search-replace edits that apply exactly (0.94-0.95) while small ones do not, and Tao et al. (preprint, indirect) is the one head-to-head interface comparison, with fine-tuning recipes that differ: search-and-replace 23.3% vs whole-file rewrite 11.4% for diffusion code models, and a quarter of its predicted search anchors failed to apply (apply rate 75%), failures the paper reports as distinct from Python syntax errors (Sec 5.1). The task-resolution gains are small, dated and measured on SWE-bench, where SWE-Bench+ audited SWE-agent's own Lite run (18 of 54 passes leaked); leakage inflates levels in both arms rather than explaining the differences, but 7-14 task differences in single runs stay unverified, and the same SWE-agent table shows other interface changes that moved success by similar margins in both directions. The strongest counterevidence is conceded: frontier models editing with plain bash rarely failed at the edit step (1.6% of 243 failures; Jiang et al. 2026, preprint), so the SWE-agent gain may be model-dated; model-written line-number diffs fell below full code (Cheng et al. 2026); whole files won for non-local edits (Andrejev 2026); and bounded interfaces depend on locating every region (Tao: 11.3% multi-span). For MidiGenesis the analogy is not yet shown: the commit path tested in X4 replaces the whole score (experiments.md deviation 7), and no music editing study is counted: IteraSong (preprint demo, one model) shows scoped music edit tools rejecting 3 mistargeted and 40 invalid requests without changing the project, but has no whole-project arm and its rejections come from a pre-mutation validator, and Fernandes et al. (preprint) show an 8B model rewriting whole ABC scores leaking into 157 of 9,043 non-target bars even after fine-tuning, a leak their checker caught without bounded edits.",
    "redteam_response": {
     "source": "lit/redteam-C05.json (RP-142)",
     "verdict": "narrow",
@@ -2347,7 +2322,7 @@
    "how_it_compares": "Agent-computer interface with range edit command and linter guardrail; MidiGenesis's MCP tool registry with staged proposals is the musical analogue."
   }
  ],
- "gaps": "No study of tool grounding for symbolic-score or MIDI diagnoses (tool grounding for symbolic-score question answering measured once: CSyMR, one model, 126 multiple-choice items; score edits with typed tools against a coding agent reported once: ScoreSpeak, thesis, abstract only); the one counted music link is a music programming language (StruSpec, Strudel, single-author preprint: explicit-constraint satisfaction, not musical quality). No evidence on unsupported revision diagnoses as an endpoint (closest: Done Is Not Correct, CAD preprint, counted under C05-R3; the claim rule's own silent-failure effect marginal, p=0.056). Most evidence is code/QA. C05-R2's task-resolution observations rest on two SWE-bench studies (leakage and weak tests inflate levels) plus one diffusion-LM interface comparison with unmatched recipes (Tao et al., preprint, counted indirect). For small local models only one 8B preprint: model-called tools hurt, harness-injected search helped. Human step-level agreement on traces measured once (Repair or Resample, preprint: 73.88% exact node agreement, kappa 0.62), agreement not accuracy; no independent reliability estimate for MAST; no study of failure attribution from musical tool traces.",
+ "gaps": "No study of tool grounding for symbolic-score or MIDI diagnoses (tool grounding for symbolic-score question answering measured once: CSyMR, one model, 126 multiple-choice items); the one counted music link is a music programming language (StruSpec, Strudel, single-author preprint: explicit-constraint satisfaction, not musical quality). No evidence on unsupported revision diagnoses as an endpoint (closest: Done Is Not Correct, CAD preprint, counted under C05-R3; the claim rule's own silent-failure effect marginal, p=0.056). Most evidence is code/QA. C05-R2's task-resolution observations rest on two SWE-bench studies (leakage and weak tests inflate levels) plus one diffusion-LM interface comparison with unmatched recipes (Tao et al., preprint, counted indirect). For small local models only one 8B preprint: model-called tools hurt, harness-injected search helped. Human step-level agreement on traces measured once (Repair or Resample, preprint: 73.88% exact node agreement, kappa 0.62), agreement not accuracy; no independent reliability estimate for MAST; no study of failure attribution from musical tool traces.",
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C04-...-C14.json",
   "2026-12-03 evidence round 2 worker: argument notes added; C05-R2 new contrary (Cheng et al., Findings ACL 2026), revision 3.",
@@ -2535,7 +2510,8 @@
   "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C05-R3].contrary[2] arxiv:2406.12045 venue: was 'arXiv preprint'; reasons[C05-R1].links[1] arxiv:2305.11738 venue: was 'ICLR 2024 (per arXiv comment)'; C05-R2 arxiv:2609.38257 version: was None; C05-R3 arxiv:2611.10063 version: was None",
   "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2302.00093 version: was None; arxiv:2402.01030 version: was None; arxiv:2405.15793 openalex: was None; arxiv:2405.15793 openalex: was ''; arxiv:2405.15793 openalex: was ''; arxiv:2410.06992 version: was None; arxiv:2410.06992 version: was None; arxiv:2410.19385 version: was None; arxiv:2509.03312 version: was None; arxiv:2607.18261 version: was None; arxiv:2609.05779 version: was None; doi:10.1109/ase63991.2025.00137 version: was None; doi:10.1109/icassp55912.2026.11463289 version: was None; doi:10.1145/3731120.3744592 version: was None; doi:10.52202/075280-3275 version: was None; doi:10.52202/079017-1053 version: was None; arxiv:2302.00093 authors: was 'Freda Shi; Xinyun Chen; Kanishka Misra; Nathan Scales; Dohan, David; Ed H.; Nathanael Schärli; Denny Zhou'",
   "2026-12-12 ruling 192 item 2: C05-R4 doi:10.1145/3706598.3713581 verdict partial recorded (review-round18-lint.json); review_status was None",
-  "2026-12-12 ruling 192 item 2: C05-R4 AGDebugger finding was 'six developers' and argument_note 'developers found'; now 'participants'"
+  "2026-12-12 ruling 192 item 2: C05-R4 AGDebugger finding was 'six developers' and argument_note 'developers found'; now 'participants'",
+  "2026-12-12 RP-757 (owner decision): C05-R2 contrary entry openalex:W7165984335 (ScoreSpeak, abstract only) moved to removed_contrary; its clause taken out of the C05-R2 argument_note and of gaps"
  ],
  "redteam_response": {
   "source": "lit/redteam-C05.json (RP-142)",
@@ -2812,7 +2788,7 @@
    "finding": "ScoreSpeak (Lim, Cal Poly MS thesis 2026, OpenAlex W7165984335, abstract only): over 80 typed MusicXML editing tools passed 99.60% of 752 edit cases vs 75.40% for a Cursor CLI coding agent; model and budget not stated.",
    "answer_type": "c",
    "response": "Recorded as a C05-R2 contrary entry (direct, mixed, abstract only). It is the first music editing comparison found, so the R2 argument names it next to IteraSong and Fernandes et al.; nothing is counted until the full text is read.",
-   "action": "C05-R2 contrary entry; C05-R2 argument_note and gaps reworded (b17 P4, P7)",
+   "action": "C05-R2 contrary entry; C05-R2 argument_note and gaps reworded (b17 P4, P7). Undone 2026-12-12 by owner decision (RP-757): entry and wording removed, full text not held",
    "evidence": [
     "openalex:W7165984335"
    ]

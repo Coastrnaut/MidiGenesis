@@ -763,7 +763,8 @@
     {
      "work_key": "doi:10.17613/qs67n-sf047",
      "title": "Preventing Conversion Failure across Encoding Formats: A Transcription Protocol and Representation Scheme Considerations",
-     "authors": "Emilia Parada-Cabaleiro; Alvaro Torrente (PDF header; the DataCite record lists further names, probably proceedings editors)",
+     "authors": "Emilia Parada-Cabaleiro; Alvaro Torrente",
+     "authors_note": "PDF header; the DataCite record lists further names, probably proceedings editors",
      "year": 2020,
      "venue": "Music Encoding Conference Proceedings 2020, pp. 105-107 (DataCite 10.17613/qs67n-sf047, Humanities Commons)",
      "doi": "10.17613/qs67n-sf047",
@@ -1049,7 +1050,7 @@
     {
      "work_key": "doi:10.5281/zenodo.1418160",
      "title": "Further Steps Towards a Standard Testbed for Optical Music Recognition",
-     "authors": "Jan Hajic jr.; Jiri Novotny; Pavel Pecina; Jaroslav Pokorny",
+     "authors": "Hajic, jr., Jan; Jiri Novotny; Pavel Pecina; Jaroslav Pokorny",
      "year": 2016,
      "venue": "Proceedings of the 17th International Society for Music Information Retrieval Conference (ISMIR 2016), New York, pp. 157-163",
      "doi": "10.5281/zenodo.1418160",

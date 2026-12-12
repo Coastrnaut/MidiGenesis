@@ -549,7 +549,7 @@ Columns:
 |---|---|---|---|---|
 | L01 | The literature audit covers the counted and contrary links, not all 547 paper files or all 807 cached PDFs; the owner has not yet accepted that narrower scope. | R18:202, R18:204, R18:206, R18:241, R18:252 | Proposed: P01 | none |
 | L02 | Reviews, red teams and source audits were AI-assisted and internal, not external peer review. | R18:50, R18:77, R18:203, R18:242 | Stated: MS:8-9, MS:1060, MS:1143, MS:1288-1290 | none |
-| L03 | One file in the private copy of the PDF cache (neto2026.pdf in MG-doc) is empty; the owner replaces it. | R18:49, R18:263 | Proposed: P02 | none |
+| L03 | One file in the private copy of the PDF cache (neto2026.pdf in MG-doc) is empty; it is marked unavailable (owner, 2026-12-12) and nothing cites it. | R18:49, R18:263 | Proposed: P02 | none |
 | L04 | X8's repair-turn split, tool-call counts and "125 within one turn" come from the lost raw MG-286 record; X8 is conditioned on earlier acceptance (183 of 229 cells). | R18:52, R18:74, R18:136, R18:238, R18:253 | Stated: MS:666, MS:1103-1106, MS:1120-1121 (remaining REV-04 wording: rev04-manuscript-proposals.md) | none |
 | L05 | Wording is "repeatable on one machine and build", not "reproducible"; plans may carry explicit notes (PATCH). | R18:53, R18:130, R18:131 | Stated: MS:47, MS:116, MS:285, MS:584 | none |
 | L06 | Novelty is integration; the code column and parts of the validation column of the comparison table were not re-checked. | R18:55, R18:73, R18:132 | Stated: MS:187-189 (the Okuda and Jo id is checked: rev17-tonight-recheck.md:178-180) | none |
