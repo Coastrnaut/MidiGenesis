@@ -274,3 +274,5 @@ Q-R8-1).
   backlog row 2df1d91f6), XC-37 (offline execution-root addenda 28a1a91db, 3be1cd888, a56c25158, 201714302;
   rc1-exec and rc1-exec2 kept until the closeout, then removed by the lead) and XC-38 (quiet window E06, E29, E41,
   E46, E49; BLK K14 still names three). Counts, merge column and the old-to-new id line updated; earlier counts kept.
+
+- 2026-12-12 ~13:45 EST (research lead): experiments ended early by owner declaration (~13:20, ruling §174). XC-04 done (main merged into research/paper, c7d9f5a57). XC-05 not needed: research/paper is no longer merged into main (owner 12-12: main gets the research ledger and rules/ only, through the lead, whose gates cover them). XC-26 done in substance: the owner answered all six questions on 2026-12-09, "Accept all recommended"; the doc-cut packet's status table and answer sheet now say so.

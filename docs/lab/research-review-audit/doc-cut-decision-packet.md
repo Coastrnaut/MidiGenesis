@@ -76,13 +76,13 @@ a delete; the final README keeps it. Decision 3 settles which one holds.
 | # | Decision | Status | Source |
 |---|---|---|---|
 | — | How documents are counted | **Settled by the owner** | PM relay, verbatim: "Also count tool READMEs" (option 2, [doc-count-40.md](doc-count-40.md) last section) |
-| 1 | E17 variants leave `docs/` | Open. Option B no longer fits the cap. | cap 39; union counts every file under `docs/` |
-| 2 | `experiments-r6.md` stays | Open (a confirmation) | — |
-| 3 | Registered and read-only `v2/` files | Open. New sub-question: 4 or 6 kept. | final paper README |
+| 1 | E17 variants leave `docs/` | **Decided A** (owner 2026-12-09) | cap 39; union counts every file under `docs/` |
+| 2 | `experiments-r6.md` stays | **Decided A** (owner 2026-12-09) | — |
+| 3 | Registered and read-only `v2/` files | **Decided A, keep 6** (owner 2026-12-09) | final paper README |
 | 4 | Research files under the cap | **Settled by the facts, not by an owner answer** | owner counting rule; final paper README |
-| 5 | Stale paths in frozen records | Open. Option B no longer fits the cap in the README case. | cap 39; final paper README |
-| 6 | 400 USD study protocol | Open | — |
-| 7 | Recorded help text for `p1/RESULTS.md` | Open | — |
+| 5 | Stale paths in frozen records | **Decided A** (owner 2026-12-09) | cap 39; final paper README |
+| 6 | 400 USD study protocol | **Decided A** (owner 2026-12-09) | — |
+| 7 | Recorded help text for `p1/RESULTS.md` | **Decided A** (owner 2026-12-09) | — |
 
 ## 2. Recount under the cap-39 rule
 
@@ -387,13 +387,13 @@ Each block stands alone. The recommended option is first.
 | # | Question | Recommended | Other options | Count effect vs 34 | Registered path involved | Blocked options | Earliest | Default if parked | Status |
 |---|---|---|---|---|---|---|---|---|---|
 | — | Counting rule | — | — | — | — | — | — | — | Settled: owner, "Also count tool READMEs" (PM relay) |
-| 1 | E17 variants leave docs? | A: move to `tests/fixtures/`, fold README | C delete; B keep | B +27 | no | B (cap) | after RC1 runs and X06 | stay in docs | open |
-| 2 | `experiments-r6.md` stays? | A: stays for good | B move; C merge | 0 | yes | B, C (owner words) | A now | stays | open |
-| 3 | Read-only `v2/` files? | A: keep 6 | A2 keep 4; B; C | A2 -2; B -3; C -6 | yes (deviation-log, deviations.md) | B, C (owner words) | after XR-14/15 and X06 | keep 6 | open |
+| 1 | E17 variants leave docs? | A: move to `tests/fixtures/`, fold README | C delete; B keep | B +27 | no | B (cap) | after RC1 runs and X06 | stay in docs | decided A (owner 2026-12-09, "Accept all recommended") |
+| 2 | `experiments-r6.md` stays? | A: stays for good | B move; C merge | 0 | yes | B, C (owner words) | A now | stays | decided A (owner 2026-12-09, "Accept all recommended") |
+| 3 | Read-only `v2/` files? | A: keep 6 | A2 keep 4; B; C | A2 -2; B -3; C -6 | yes (deviation-log, deviations.md) | B, C (owner words) | after XR-14/15 and X06 | keep 6 | decided A (owner 2026-12-09, "Accept all recommended") |
 | 4 | Research files under the cap? | A: own files | — | — | yes (`deviations.md`) | — | — | — | Settled by the facts |
-| 5 | Stale paths in frozen records? | A: locator table | B keep 6; C edit | B +6 | yes | B (cap), C | before the first named delete | keep the 6 | open |
-| 6 | Study protocol? | A: own frozen file | B section | B -1 | becomes registered if pinned | none | at registration | A | open |
-| 7 | `help.json` default? | A: repoint and re-record | B dead string; C keep | C +1 | no | none | Round 8 | keep `p1/RESULTS.md` | open |
+| 5 | Stale paths in frozen records? | A: locator table | B keep 6; C edit | B +6 | yes | B (cap), C | before the first named delete | keep the 6 | decided A (owner 2026-12-09, "Accept all recommended") |
+| 6 | Study protocol? | A: own frozen file | B section | B -1 | becomes registered if pinned | none | at registration | A | decided A (owner 2026-12-09, "Accept all recommended") |
+| 7 | `help.json` default? | A: repoint and re-record | B dead string; C keep | C +1 | no | none | Round 8 | keep `p1/RESULTS.md` | decided A (owner 2026-12-09, "Accept all recommended") |
 
 With every recommended answer: research 19 + engineering volumes 9 + public docs 6 + folded READMEs 0 = **34**, under
 the cap of 39 by 5.
