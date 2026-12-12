@@ -4,6 +4,8 @@
 # that would close a cycle with MG-1078 not enforced, FR-016); planted: MG-1004 before MG-1005 refused at `set pass`
 # and at `premerge check`, accepted once MG-1005 passes; unknown, self and hard-cycle ordering ids refused.
 #   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir>
+# Lead correction (batch-gate records of 2026-12-11): MG-1005 are now recorded pass in the live ledger, so the copy
+# reopens them (reopen_on_copy, state pending on the copy only) before the planted writes; every assertion is unchanged.
 cmake_minimum_required(VERSION 3.28)
 set(DRIVER later_id.cmake)
 include("${CMAKE_CURRENT_LIST_DIR}/common.cmake")
@@ -23,6 +25,7 @@ _r8_run("${L}" -- validate)
 _r8_lacks("live ledger: no ordering error" "later-id ordering")
 _r8_lacks("live ledger: soft MG-1043 edge is not a cycle" "MG-1043: later-id ordering cycle")
 
+reopen_on_copy("${L}" MG-1005)
 file(READ "${L}" J)
 _r8_feature_index("${J}" MG-1004 I4)
 _r8_feature_index("${J}" MG-1005 I5)
@@ -36,6 +39,7 @@ _r8_check("MG-1004 scope names MG-1005" "NOT _p EQUAL -1")
 # set MG-1004 pass while MG-1005 is pending: refused naming MG-1005
 set(P "${SCRATCH}/planted/ledger.json")
 _r8_copy_live("${P}")
+reopen_on_copy("${P}" MG-1005)
 _r8_run("${P}" -- set MG-1004 pass)
 _r8_check("MG-1004 pass before MG-1005 exit 1" "NOT rc EQUAL 0")
 _r8_has("MG-1004 refused naming MG-1005" "MG-1004: pass before later-id ordering predecessor MG-1005 passed")
