@@ -7,7 +7,7 @@
 #
 # EXPORT_DIR (MG-1392) takes the place of JOBS: the song file and every stem named in its stems.json are checked against
 # the SHA-256 there and copied, unchanged, into <OUT_DIR>/inputs, with inputs/manifest.json (file names and SHA-256, no
-# folder names) and jobs.tsv. PREPARE_ONLY=ON stops there and starts nothing. After a run compare the reports with
+# folder names) and jobs.tsv (names relative to OUT_DIR; REAPER gets full names in a list that is removed after the run). PREPARE_ONLY=ON stops there and starts nothing. After a run compare the reports with
 # `mg_repo_check daw-reaper-reports <OUT_DIR>`. EXPORT_DIR is only read.
 #
 # Starts the given REAPER ONCE as `<reaper> -nosplash -new tools/daw/reaper_import_check.lua`
@@ -104,7 +104,7 @@ function(_reaper_prepare out_count)
             string(APPEND files ",\n")
         endif()
         string(APPEND files "    ${quoted}: \"${sha}\"")
-        string(APPEND jobs "${to}/inputs/${name}\t${to}/reports/${stem}.json\n")
+        string(APPEND jobs "inputs/${name}\treports/${stem}.json\n")
     endforeach()
     math(EXPR n "${last} + 1")
     set(${out_count} ${n} PARENT_SCOPE)
@@ -199,6 +199,13 @@ function(_reaper_log text)
     owner_log("${log}" "${t}Z ${text}")
 endfunction()
 
+if(DEFINED prepared)
+    file(READ "${jobs_abs}" run_jobs)
+    string(REPLACE "\treports/" "\t${out_abs}/reports/" run_jobs "${run_jobs}")
+    string(REGEX REPLACE "(^|\n)inputs/" "\\1${out_abs}/inputs/" run_jobs "${run_jobs}")
+    set(jobs_abs "${out_abs}/reaper-jobs-run.tsv")
+    file(WRITE "${jobs_abs}" "${run_jobs}")
+endif()
 set(ENV{MG_REAPER_JOBS} "${jobs_abs}")
 set(ENV{MG_REAPER_DONE} "${done}")
 if(DEFINED RENDER)
@@ -211,6 +218,9 @@ string(TIMESTAMP t0 "%s" UTC)
 execute_process(COMMAND "${REAPER}" -nosplash -new "${script}"
     WORKING_DIRECTORY "${out_abs}" RESULT_VARIABLE rc OUTPUT_QUIET ERROR_QUIET TIMEOUT ${TIMEOUT})
 string(TIMESTAMP t1 "%s" UTC)
+if(DEFINED prepared)
+    file(REMOVE "${jobs_abs}")
+endif()
 math(EXPR secs "${t1} - ${t0}")
 if(EXISTS "${done}")
     set(outcome "done")
