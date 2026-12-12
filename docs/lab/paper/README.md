@@ -16,8 +16,8 @@ design of the later study. The set has 11 files, listed below. Registered and fr
 are read-only.
 
 The folder is in transition. The consolidation plan (section 6 of
-[../research-review-audit/rev06-16-internal-paper-plan.md](../research-review-audit/rev06-16-internal-paper-plan.md),
-with [../research-review-audit/consolidation-map-addendum.md](../research-review-audit/consolidation-map-addendum.md))
+`docs/lab/research-review-audit/rev06-16-internal-paper-plan.md` (research/paper, d00de4d27),
+with `docs/lab/research-review-audit/consolidation-map-addendum.md` (research/paper, d00de4d27))
 merges the older files into the 11 and then deletes them. Until that cut, the older files stay at their paths,
 because tests, scripts and frozen records read them by name. Do not move or rename any of them by hand.
 
@@ -115,7 +115,7 @@ Two working files will merge into this section later:
 
 - [../research-review-audit/x06-research-closeout-checklist.md](../research-review-audit/x06-research-closeout-checklist.md):
   the sign-off, counts and locators.
-- [../research-review-audit/doc-cut-decision-packet.md](../research-review-audit/doc-cut-decision-packet.md): the
+- `docs/lab/research-review-audit/doc-cut-decision-packet.md` (research/paper, d00de4d27): the
   owner's documentation-cut decisions and the history locator table (deleted path, last commit, where its content
   now lives).
 

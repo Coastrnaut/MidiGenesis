@@ -11,6 +11,10 @@
 // All workers draw on one SharedBudget of calls, tokens and wall time; SharedBudgetProvider charges each provider send -
 // so each turn of an MG-174 tool loop - as one call with its worst-case tokens reserved before the send. Part of
 // mg_core: no Qt, no network (the job functions decide which provider to call).
+// MG-1237 (contract specs/1237-.../contracts/parallel-context.md): after the overlap rule, a generation result that
+// shares a bar with an earlier merged result is held back as a `context_stale` conflict (own candidate, never merged)
+// when either side changes harmonic context (harmony/form role or RoleJob::harmonicContext) and the dependent side
+// does not touch only percussion-channel tracks. ParallelOptions::contextCheck = false restores the footprint-only rule.
 #include <cstdint>
 #include <functional>
 #include <mutex>
@@ -109,6 +113,9 @@ struct RoleJob {
     std::string providerProfile = "offline";
     std::string model = "native";
     bool mock = false;
+    // MG-1237: whether this job's result changes harmonic context; unset = derived from the role
+    // (harmony_specialist, form_specialist).
+    std::optional<bool> harmonicContext;
     // Runs on a worker thread. Returns an mg.role.result/1 document. Error code budget.shared_exhausted or
     // orch.parallel.budget_* -> budget_exhausted; orch.parallel.cancelled -> cancelled; anything else -> failed.
     std::function<Result<Json>(const ws::Snapshot& base, SharedBudget& budget)> work;
@@ -119,7 +126,9 @@ struct JobReport {
     JobOutcome outcome = JobOutcome::Failed;
     std::string resultHash;
     std::vector<std::string> overlapCells;  // conflict only
-    std::string conflictWith;               // conflict only: the earlier merged key
+    std::string conflictWith;               // conflict only: the earlier merged key (or "merged-draft")
+    std::string conflictKind;               // conflict only: overlap | context_stale | merged_draft (MG-1237)
+    std::vector<int> contextBars;           // context_stale only: shared 1-based bars, ascending
     std::optional<std::string> candidateRecordHash;
     std::size_t findings = 0;
     std::string errorCode;
@@ -141,7 +150,12 @@ struct ParallelOptions {
     // Store every merged result as its own MG-363 candidate (default). A caller whose durable result is the merged draft
     // itself (MG-375 full-song stages) may turn this off; conflicting results are always stored (never lost).
     bool storeJobCandidates = true;
+    // MG-1237 harmonic-context rule; false = the MG-373 footprint-only rule.
+    bool contextCheck = true;
 };
+
+// MG-1237: the job's explicit declaration, else true for roles harmony_specialist and form_specialist.
+bool changesHarmonicContext(const RoleJob& job);
 
 // Errors before any work: orch.parallel.workers, orch.parallel.duplicate, orch.parallel.unknown_key,
 // orch.parallel.dependent, orch.parallel.job (no work function). Storage errors of the single writer afterwards.

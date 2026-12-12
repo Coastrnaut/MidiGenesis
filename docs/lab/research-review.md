@@ -673,7 +673,7 @@ This follow-up narrows outstanding work into concrete, auditable items and provi
 
 ## 10B. Progress record (research lead)
 
-- **2026-12-07, REV-01 (archive reconciliation), done except three follow-ups:** [research-review-audit/rev01-archive-reconciliation.md](research-review-audit/rev01-archive-reconciliation.md), with the per-link ledger [rev01-link-ledger.csv](research-review-audit/rev01-link-ledger.csv). The pins are research/paper 6fb973372 and MG-doc 78819abaa.
+- **2026-12-07, REV-01 (archive reconciliation), done except three follow-ups:** [research-review-audit/rev01-archive-reconciliation.md](research-review-audit/rev01-archive-reconciliation.md), with the per-link ledger `docs/lab/research-review-audit/rev01-link-ledger.csv` (research/paper, d00de4d27). The pins are research/paper 6fb973372 and MG-doc 78819abaa.
   - All 868 archive PDFs match `index.csv` on the actual bytes: 807 distinct contents and one empty file.
   - All 392 counted links are located, and none is unavailable. The review's 29 unmatched or candidate-only links resolve: 18 by exact hash, to non-PDF full texts or working-folder copies outside MG-doc, and 11 to a single local edition.
   - Follow-ups:
