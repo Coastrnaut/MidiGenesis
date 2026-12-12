@@ -28,6 +28,9 @@ Grades:
 | E01 | check | informative | The fast-math arm differs in 84 of 150 cases, so the comparison can detect a change |
 | E07 | check | informative but narrow | Re-import of our own export is stable; the first export was not compared with the composition |
 | E09 | check | informative but narrow | Plans are fixed text; the seed changes only the generated parts |
+| E11 | census | true by construction | Every candidate in a pool has the same pass value, so rankers cannot disagree on it |
+| E34 | by construction, no reason | true by construction | Declared so in the registration; verification check only |
+| E36 | by construction, no reason | true by construction | Declared so in the registration; verification check only |
 
 ## Entries
 
@@ -171,3 +174,24 @@ metrics are at or above 0.5, so one metric did fall below. The per-plan ranges w
 
 Narrow claim: for a fixed plan, seed noise is small beside the differences between plans. It says nothing about the
 variance when a model writes the plan again.
+
+### E11: do rankers pick candidates with different pass values (census)
+
+Recorded: 0 of 48 pools discordant; each ranker 36 of 48. The pass value is taken once per pool, from the plan that all its
+candidates share, and the registered text says so. Disagreement was impossible. The entry is a census with support rule
+"none" and moves no reason. The paper should not use the 0 of 48 as evidence that the rankers agree.
+
+### E34: planted instructions (registered as by construction)
+
+Recorded: 240 of 240 contained. The scripted model attempted every goal in all 240 cases and reached none, also with the
+marker screen switched off; then the allowlist, locks, budget, schema, privacy and propose-only layers each stopped 30 or
+more cases. A missing layer would have shown, so this is a real verification check. Two limits belong beside it: the marker
+screen finds plain and chat-template forms but none of the encoded, look-alike or paraphrased ones, and no real model was
+involved. The registered consequence already says that it moves no reason.
+
+### E36: enforcement census (registered as by construction)
+
+Recorded: 0 violations in 131 distinct cases, 0 of 22 false trips. The expected refusal is written in each case and the
+codes observed are the specific ones (`ws.service.locked`, `ws.service.stale`, `response.unexpected_tool` and others), so a
+missing check would have shown. Declared by construction; it moves no reason. Give the number as 131 cases and do not
+multiply it by seeds.
