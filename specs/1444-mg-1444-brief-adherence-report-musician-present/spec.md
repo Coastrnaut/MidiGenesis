@@ -13,6 +13,16 @@ strategy or range), and a catalogue check fails a recipe whose description repea
 Lane rules (lead, 2026-12-12 15:15 EST): code only in src/generators, src/arrange, src/composer, src/theory and their
 tests. Tests are written and compiled, never run ("written, not run").
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run: each answer is the recommended reversible default (no blocking questions, owner rule 2026-12-04).
+
+- Q: How is a tempo range written so the check can find it? → A: "<min>-<max> BPM" with the numbers in shortest form (100, not 100.0), case-insensitive (FR-002).
+- Q: Should the check join `validateRecipe` so every recipe document is checked? → A: No; a separate catalogue check, so user recipe documents that validate today are not refused (FR-006).
+- Q: Does "repeats the preset text" mean the whole preset description or any shared phrase? → A: The whole preset description contained word for word; shared single phrases ("backbeat drums") are normal genre words (FR-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The user is a musician choosing a recipe (a curated combination of the existing engines on top of a genre preset) and
