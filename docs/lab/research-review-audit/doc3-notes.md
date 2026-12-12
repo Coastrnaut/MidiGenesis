@@ -50,3 +50,27 @@ Every RP-384 row of `lit-register-left.tsv`, plus the rows the lint had left ope
 
 `integrate.py` was rerun. `build_sources.py` was not: it hashes the whole PDF folder, which this worktree does not have.
 So `sources.json`, `sources.csv` and `SOURCES.md` still show the old values until its next offline run.
+
+## RP-392: method and related-work sources
+
+[doc3-method-sources.tsv](doc3-method-sources.tsv) lists the 61 sources and rules the item names, each with its id, how much was read,
+the note that says so, its key in the source register and its use in the paper.
+
+- **In the register:** 9. CSyMR, four edit-fidelity works, and the four conceded findings (Barkley and van der Merwe, CooperBench,
+  Tran and Kiela, OneFlow). All four conceded findings have a full-text record: CooperBench is counted under C04-R4, the other
+  three are contrary entries, which is their right place because they argue against the claim.
+- **Not in the register:** 52, of which 3 are the study's own rules and need no source. No source was added. The register is built
+  from claim links, and none of these works has a locator and an entailment for a claim reason. Adding them needs either a
+  "method source" list in the tool or a claim link written from a reading of the work.
+- **Used in the paper but not cited:** the McNemar test and the Wilson interval. Their original papers were checked by
+  bibliographic record only, so a citation should wait until the cited page is read. Newcombe 1998 and Hudak 2012 are in the
+  manuscript's reference list but not in the register.
+- **The study's own rules, no outside source:** show the exact McNemar test when min(f, g) <= 2; the bound by the larger stop share;
+  how refused or interrupted paid calls count.
+- **BS.1770-5:** read in full (b43). The older note b25 still says "record only". libebur128 is MIT by its licence file.
+- **C05 and CSyMR:** already narrowed. The counterargument names CSyMR and what it measures. ScoreSpeak stays out (RP-757).
+- **C04 study without an id:** it has two now, RP-331 and RP-560, which ask the same question. The lead may merge them.
+- **Versions of record:** SeraEdit was read as the author's R1 manuscript because the publisher page refused access, and M6(GPT)3
+  as arXiv v3. The manuscript says this for SeraEdit. Neither was compared with the version of record.
+- **Comparisons not done:** constrained decoding against repair (one patch row adds this as a limit), and earlier music
+  languages against MGL.
