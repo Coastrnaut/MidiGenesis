@@ -92,15 +92,22 @@ Result<std::vector<std::string>> previousTokens(const detail::BundleTarget& targ
     return tokens;
 }
 
+// The manifest of a folder this exporter wrote, or null.
+Json bundleManifest(const fs::path& folder) {
+    auto bytes = midi::readFileBytes(pathToUtf8(folder / "manifest.json"));
+    if (!bytes) return {};
+    auto manifest = Json::parse(std::string(bytes.value().begin(), bytes.value().end()));
+    if (!manifest || !manifest.value().isObject()) return {};
+    if (manifest.value()["schema"].asString() != "midigenesis.bundle") return {};
+    return manifest.value();
+}
+
 // Every file the bundle's manifest lists is there. A file the person edited or added does not matter: putting the
 // bundle back only renames its folder.
 bool isCompleteBundle(const fs::path& folder) {
-    auto bytes = midi::readFileBytes(pathToUtf8(folder / "manifest.json"));
-    if (!bytes) return false;
-    auto manifest = Json::parse(std::string(bytes.value().begin(), bytes.value().end()));
-    if (!manifest || !manifest.value().isObject()) return false;
-    if (manifest.value()["schema"].asString() != "midigenesis.bundle") return false;
-    const Json& files = manifest.value()["files"];
+    const Json manifest = bundleManifest(folder);
+    if (!manifest.isObject()) return false;
+    const Json& files = manifest["files"];
     if (!files.isObject() || files.size() == 0) return false;
     for (const auto& [name, hash] : files.asObject()) {
         std::error_code ec;
@@ -133,6 +140,20 @@ Result<BundleTarget> bundleTarget(const std::string& parentDir, const std::strin
     if (target.folder.parent_path() != target.parent || target.folder.filename() != pathFromUtf8(target.safe))
         return R::fail("bundle.unsafe_name", "the bundle name '" + name + "' does not give a folder directly inside the parent");
     return target;
+}
+
+ExistingBundle existingBundle(const BundleTarget& target) {
+    if (!somethingAt(target.folder)) return ExistingBundle::None;
+    std::error_code ec;
+    if (!fs::is_directory(target.folder, ec)) return ExistingBundle::Other;
+    const fs::directory_iterator first(target.folder, ec);
+    if (ec) return ExistingBundle::Other;
+    if (first == fs::directory_iterator()) return ExistingBundle::EmptyFolder;
+    return bundleManifest(target.folder).isObject() ? ExistingBundle::Bundle : ExistingBundle::Other;
+}
+
+Error notABundleError(const BundleTarget& target) {
+    return Error{"bundle.exists", "'" + target.safe + "' already exists and is not a MidiGenesis bundle; it was not changed and is never replaced, so choose another folder or name"};
 }
 
 std::string swapLockName(const fs::path& parent) {
@@ -202,6 +223,11 @@ std::string keptCopiesNote(const BundleTarget& target, const std::string& except
 }
 
 }  // namespace detail
+
+ExistingBundle existingBundle(const std::string& parentDir, const std::string& name) {
+    const auto target = detail::bundleTarget(parentDir, name);
+    return target ? detail::existingBundle(target.value()) : ExistingBundle::None;
+}
 
 std::string keptBundleCopies(const std::string& parentDir, const std::string& name) {
     const auto target = detail::bundleTarget(parentDir, name);

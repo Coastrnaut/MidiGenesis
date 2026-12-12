@@ -863,9 +863,11 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         if (putBack.restored) e.message += "; " + putBack.note;
         return e;
     };
-    const bool hadOld = fs::exists(finalDir, ec);
-    if (hadOld && !opt.replace) return failed(Error{"bundle.exists", "a bundle named '" + safe + "' already exists (pass replace to replace it)"});
-    if (hadOld && !fs::is_directory(finalDir, ec)) return failed(Error{"bundle.exists", "'" + safe + "' exists and is not a bundle folder (never replaced)"});
+    // Amendment 002 (FR-015): only a bundle or an empty folder may be replaced; a folder with other content is never touched.
+    const ExistingBundle before = detail::existingBundle(target.value());
+    if (before == ExistingBundle::Other) return failed(detail::notABundleError(target.value()));
+    if (before != ExistingBundle::None && !opt.replace)
+        return failed(Error{"bundle.exists", (before == ExistingBundle::Bundle ? "a bundle named '" : "an empty folder named '") + safe + "' already exists (pass replace to replace it)"});
     const std::string token = helperToken();
     fs::path staging = parent / pathFromUtf8(safe + ".partial-" + token);
     if (fs::exists(staging, ec)) return failed(Error{"bundle.io", "the staging folder name is already taken"});
@@ -1020,8 +1022,10 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         if (earlier.value().restored) putBack = std::move(earlier.value());
     }
     auto swapStep = [&opt](const char* step) { if (opt.onSwapStep) opt.onSwapStep(step); };
-    const bool oldNow = fs::exists(finalDir, ec);
-    if (oldNow && (!opt.replace || !fs::is_directory(finalDir, ec))) {
+    const ExistingBundle now = detail::existingBundle(target.value());
+    const bool oldNow = now != ExistingBundle::None;
+    if (now == ExistingBundle::Other) { cleanup(); return failed(detail::notABundleError(target.value())); }
+    if (oldNow && !opt.replace) {
         cleanup();
         return failed(Error{"bundle.exists", "'" + safe + "' appeared during export (never replaced)"});
     }
@@ -1045,10 +1049,11 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     std::string notRemoved;  // FR-014: what is left of the replaced bundle, when another program holds a file of it
     if (oldNow) {
         std::error_code removeError, e4;
-        fs::remove_all(old, removeError);
+        if (now == ExistingBundle::EmptyFolder) fs::remove(old, removeError);  // fails when a file was put into it meanwhile
+        else fs::remove_all(old, removeError);
         if (removeError || fs::exists(old, e4)) {
             notRemoved = pathToUtf8(old.filename());
-            aboutEarlier.push_back("the replaced bundle could not be fully removed; what is left is in '" + notRemoved + "'");
+            aboutEarlier.push_back("the replaced folder could not be fully removed; what is left is in '" + notRemoved + "'");
         }
     }
     if (std::string kept = detail::keptCopiesNote(target.value(), notRemoved); !kept.empty()) aboutEarlier.push_back(std::move(kept));

@@ -89,6 +89,11 @@ MG_TEST_MAIN(shell_recovery_check) {
     CHECK(recoveryMessage("bundle.cancelled", back).cause == "The export was cancelled; the copy left by an earlier export was renamed back to song.");
     back.name.reset();
     CHECK(oneSentence(recoveryMessage("bundle.cancelled", back).cause));
+    RecoveryFacts foreign;
+    foreign.name = "song";
+    foreign.notABundle = true;
+    CHECK(recoveryMessage("bundle.exists", foreign).cause == "A file or folder named song is already there and is not a song bundle, so it was not changed.");
+    CHECK(recoveryMessage("bundle.exists", foreign).action == "Choose another folder, or change the song's title.");
     CHECK(displayName("plain") == "plain" && displayName("a/b\\c") == "c");
     std::printf("shell_recovery_check: OK (%zu codes)\n", codes.size());
     return 0;

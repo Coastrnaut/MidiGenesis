@@ -100,6 +100,21 @@ std::string allNotes(const Result<exporter::BundleResult>& r) {
     return text;
 }
 
+// Renders normally and, while the export is still writing, a person's folder appears at the target.
+class PlantsFolder final : public exporter::SynthBackend {
+public:
+    explicit PlantsFolder(fs::path folder) : folder_(std::move(folder)) {}
+    BACKEND
+    Result<audio::Buffer> render(const Composition& c, const audio::RenderOptions& opt) const override {
+        fs::create_directories(folder_);
+        writeAll(folder_ / "mine.txt", "my recordings");
+        return audio::render(c, opt);
+    }
+
+private:
+    fs::path folder_;
+};
+
 mgh::RunSpec childSpec(const std::string& runner, const fs::path& parent, const char* step, const char* action) {
     mgh::RunSpec spec;
     spec.program = runner;
@@ -298,6 +313,50 @@ void runCases(const std::string& runner, const fs::path& root, std::vector<std::
         const bool finished = child.wait(60.0) == 0;
         got.push_back(std::string("two_exporters_first") + (finished ? " child_finished" : " child_failed") + (tree(p / "song") == newFiles ? " new_at_target" : " not_new") +
                       (marked(p, ".previous-").empty() && marked(p, ".partial-").empty() ? " no_helpers" : " helpers_left"));
+    }
+    // Amendment 002: only a bundle or an empty folder may be replaced; everything else stays as it is.
+    {
+        struct Case { const char* label; const char* file; const char* text; };
+        const Case cases[] = {{"replace_own_files", "mine.txt", "my recordings"},
+                              {"replace_other_manifest", "manifest.json", "{\"schema\": \"other.program\", \"files\": {\"a.mid\": \"0\"}}"},
+                              {"replace_damaged_manifest", "manifest.json", "{\"schema\": \"midigenesis.bundle\", \"files\": {"}};
+        for (const Case& c : cases) {
+            const fs::path p = folderWith(root, c.label, nullptr);
+            fs::create_directories(p / "song");
+            writeAll(p / "song" / c.file, c.text);
+            const Files before = tree(p);
+            const auto with = exportSong(p, second, true);
+            const auto without = exportSong(p, second, false);
+            got.push_back(std::string(c.label) + " " + codeOf(with) + " " + codeOf(without) + (tree(p) == before ? " nothing_changed" : " changed") +
+                          (has(allNotes(with), "not a MidiGenesis bundle") ? " says_not_a_bundle" : " silent"));
+        }
+    }
+    {
+        const fs::path p = folderWith(root, "replace_empty", nullptr);
+        fs::create_directories(p / "song");
+        const auto refused = exportSong(p, second, false);
+        got.push_back("replace_empty_without_choice " + codeOf(refused) + (fs::is_empty(p / "song") ? " still_empty" : " changed"));
+        const auto r = exportSong(p, second, true);
+        got.push_back("replace_empty_folder " + codeOf(r) + (tree(p / "song") == newFiles ? " new_at_target" : " not_new") + (marked(p, ".previous-").empty() ? " no_previous" : " previous_left"));
+    }
+    // Only the schema counts: a bundle with an edited and a missing file can be replaced.
+    {
+        const fs::path p = folderWith(root, "replace_edited", &first);
+        writeAll(p / "song" / "chord_progression.json", "{\"mine\": true}\n");
+        fs::remove(p / "song" / "composition.json");
+        const auto r = exportSong(p, second, true);
+        got.push_back("replace_edited_bundle " + codeOf(r) + (tree(p / "song") == newFiles ? " new_at_target" : " not_new"));
+    }
+    // The person's folder appears while the export writes: the second check, right before the moves, refuses it.
+    {
+        const fs::path p = folderWith(root, "replace_meanwhile", nullptr);
+        PlantsFolder backend(p / "song");
+        auto bo = options(true);
+        bo.renderAudio = true;
+        bo.audioBackend = &backend;
+        const auto r = exporter::exportBundle(second, nullptr, pathToUtf8(p), "song", bo);
+        const Files now = tree(p);
+        got.push_back("replace_appeared_meanwhile " + codeOf(r) + (readAll(p / "song" / "mine.txt") == "my recordings" && now.size() == 2 ? " nothing_changed" : " changed"));
     }
     // One revision (FR-012): after a replace every file is the second revision's, and none of the first one is left.
     {

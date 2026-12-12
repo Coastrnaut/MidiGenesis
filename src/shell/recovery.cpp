@@ -94,6 +94,9 @@ RecoveryMessage recoveryMessage(std::string_view code, const RecoveryFacts& f) {
         set(name.empty() ? "A folder with the song's name is already there, so nothing was replaced."
                          : "A folder named " + name + " is already there, so nothing was replaced.",
             "Choose another folder or name.");
+    else if (code == "bundle.exists" && f.notABundle)
+        set((name.empty() ? "A file or folder with the song's name" : "A file or folder named " + name) + " is already there and is not a song bundle, so it was not changed.",
+            "Choose another folder, or change the song's title.");
     else if (code == "bundle.exists")
         set(name.empty() ? "A folder with the song's name is already there, so nothing was replaced."
                          : "A folder named " + name + " is already there, so nothing was replaced.",

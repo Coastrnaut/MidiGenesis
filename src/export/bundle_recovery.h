@@ -24,6 +24,10 @@ struct BundleTarget {
 // Checks the requested name and the parent. Codes: bundle.unsafe_name, bundle.no_parent.
 Result<BundleTarget> bundleTarget(const std::string& parentDir, const std::string& name);
 
+ExistingBundle existingBundle(const BundleTarget& target);
+// The refusal for ExistingBundle::Other.
+Error notABundleError(const BundleTarget& target);
+
 // The lock every replace in one parent folder holds over its two moves. Its holder may move bundles there; nobody else
 // may decide that a replace was interrupted. The system releases it when its holder ends.
 std::string swapLockName(const std::filesystem::path& parent);

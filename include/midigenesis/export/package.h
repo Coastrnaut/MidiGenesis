@@ -96,6 +96,7 @@ struct BundleOptions { bool renderAudio = true; bool includeVariations = true; b
                        // MG-1041: an existing target is refused with bundle.exists unless replace is set (explicit consent:
                        // CLI --replace, the Studio prompt). With replace the old bundle moves aside only after the new one is
                        // complete and is removed only after the new one is in place; on failure it is restored (bundle.swap).
+                       // Amendment 002: replace applies only to a bundle or an empty folder (existingBundle below).
                        // Codes: bundle.exists (target exists, folder or file), bundle.unsafe_name (a ".." segment),
                        // bundle.no_parent, bundle.io (staging or write failed; this call's staging removed), bundle.swap.
                        bool replace = false;
@@ -138,6 +139,10 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
 // unfinishedCopy: the folder name of the stopped export's own copy when it is still there, else empty.
 struct BundleRecovery { bool restored = false; std::string note; std::string unfinishedCopy; };
 Result<BundleRecovery> recoverInterruptedBundle(const std::string& parentDir, const std::string& name, int waitMs = 30000);
+// MG-1041 amendment 002: what has the bundle's name in parentDir. Bundle: a folder whose manifest.json has the schema
+// "midigenesis.bundle"; nothing else in it is checked. Other: any other folder or a file; exportBundle never replaces it.
+enum class ExistingBundle { None, Bundle, EmptyFolder, Other };
+ExistingBundle existingBundle(const std::string& parentDir, const std::string& name);
 // The names of those kept folders, quoted and separated by commas, for a message about bundle.interrupted; may be empty.
 std::string keptBundleCopies(const std::string& parentDir, const std::string& name);
 // MG-830 (R6-254): the export report of one written MIDI file as every MIDI export path shows it (contracts in

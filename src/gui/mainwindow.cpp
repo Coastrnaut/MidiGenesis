@@ -1583,6 +1583,7 @@ void MainWindow::showExportFailure(const Error& e, const QString& parentDir, con
     // MG-1041: the folders the person has to choose between are in the message itself.
     if (e.code == "bundle.interrupted") facts.name = exporter::keptBundleCopies(parentDir.toStdString(), name.toStdString());
     facts.putBack = putBack;
+    facts.notABundle = e.code == "bundle.exists" && exporter::existingBundle(parentDir.toStdString(), name.toStdString()) == exporter::ExistingBundle::Other;
     QString text = QString::fromStdString(mg::shell::recoveryText(mg::shell::recoveryMessage(e.code, facts)));
     if (putBack && e.code != "bundle.cancelled") text += QLatin1Char(' ') + tr("A copy left by an earlier export was put back.");
     const QString detail = QStringLiteral("%1 (%2: %3)").arg(text, QString::fromStdString(e.code), QString::fromStdString(e.message));
@@ -1608,13 +1609,17 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
         putBack = earlier.value().restored;
     }
     // MG-1041 (FR-004): an existing bundle is replaced only after the person agrees (default Cancel); Cancel writes
-    // nothing. A caller that already passes replace (bo.replace) has made that choice.
+    // nothing. A caller that already passes replace (bo.replace) has made that choice. Amendment 002: there is no question
+    // about a folder that is not a bundle; exportBundle refuses it.
     if (!opt.replace) {
         const QString safe = QString::fromStdString(exporter::safeFileName(name.toStdString()));
-        if (QFileInfo::exists(QDir(parentDir).filePath(safe))) {
+        const auto there = exporter::existingBundle(parentDir.toStdString(), name.toStdString());
+        if (there == exporter::ExistingBundle::Bundle || there == exporter::ExistingBundle::EmptyFolder) {
             QMessageBox box(QMessageBox::Question, tr("Replace bundle"),
                             (putBack ? tr("A copy left by an earlier export was put back.") + QLatin1Char(' ') : QString()) +
-                            tr("A bundle named %1 already exists in %2. Replace it? The old bundle is removed only after the new one is complete.")
+                            (there == exporter::ExistingBundle::Bundle
+                                 ? tr("A bundle named %1 already exists in %2. Replace it? The old bundle is removed only after the new one is complete.")
+                                 : tr("An empty folder named %1 already exists in %2. Replace it with the new bundle?"))
                                 .arg(safe, QDir::toNativeSeparators(parentDir)),
                             QMessageBox::NoButton, this);
             auto* replaceButton = box.addButton(tr("Replace"), QMessageBox::AcceptRole);
