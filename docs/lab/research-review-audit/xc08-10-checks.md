@@ -102,3 +102,84 @@ above; no MIDI-lane row is in the evidence-line table (DISC line 1).
    copies (0 USD; one local dispatch). The closing records say evidence/ is a byte-identical copy of x38/.
 4. The OUT working tree is at commit 25b6248625 (12-11 13:19 EST) with uncommitted files; the closing records cite
    a25c2e1b9 (an existing commit, not checked out). The figures above come from the working tree.
+
+## XC-09: run inventory
+
+Sources: `rc1/offline/operator.log` (155 lines) and `operator-binary.log` (51), `rp031/stage1/attempts.md`,
+`rp031/stage2/room.log` (256), `rc1-supp/room.log`, every `cells.jsonl` and `result.json` of the evidence folders. The
+filled tables are in [../paper/experiments.md](../paper/experiments.md) sections 5.3, 6.3 and 6.5 (shells replaced).
+
+### Offline entries (42)
+
+| Status | Count | Entries |
+|---|---|---|
+| ran (support, null or contrary) | 25 | E01 E02 E03 E04 E05 E06 E07 E08 E09 E10 E11 E17 E34 E36 E39 E41 E42 E47 E48 E49 E50 E59 E60 E64 E65 |
+| not estimable | 10 | E13 E14 E29 E31 E35 E46 E51 E56 E57 E58 |
+| not run, own reason | 5 | E15 (bundle write failure, dv 65), E26 (§98, dv 54), E32 (analysis_error), E44 (analysis_error, analysis timeout), E52 (method_not_validated) |
+| not run, holdout_sealed | 2 | E43, E63: no operator-log line, no folder, no binary line |
+| **Total** | **42** | |
+
+Attempts: 50 run lines in the operator log over 39 entries (E26, E43, E63 never invoked). E15 4 (21:09 wrong_build
+refusal, 21:37 dirty_tree refusal, r3, r4); E03, E04, E08, E17, E31, E32, E52 2 each (the 21:09 first pass, which
+refused itself as wrong_build with nothing executed, op.log:10, then r2); E39 2 (r2 stopped by the lead, §95, then r3);
+the other 30 entries 1 each. `operator-binary.log` has 51 lines: those 50 plus one `--dry-run` into the temp folder at
+21:08:37 on 12-09. No hidden retry: every run folder under `rc1/offline` maps to a run line, except the two
+analysis-only side folders E32-r3-analysis and E44-r2-analysis (deviation items 46 and 49; op.log:67 for E44), which are
+beside the record. Every result.json outcome equals its operator-log outcome.
+
+### Paid evidence lines
+
+| Line | Units planned | Units with a status | Ok | Failed (ITT) | Refused before dispatch | Uncertain, not resent | Requests (wire) | Operator-log count |
+|---|---|---|---|---|---|---|---|---|
+| RP-031 stage 1 | 6 briefs (A, B, C 6 each; D 60 plans) | 6 | 28 cells | 50 | 2 | 0 | 228 | attempts.md: 10 rows, sent column sums to 228 |
+| RP-031 stage 2 | 30 briefs (A, B, C, C2 30 each; D 300 plans; var-A 90) | 30 | 170 cells | 340 | 0 | 0 | 1650 | room.log: 63 folder end lines (62 "OK/rc" lines + c-P011 STOP line :26), dispatch sum 1650 |
+| R-1 | 90 cells | 90 | 0 | 90 | 0 | 0 | 179 | room.log:3, :9, :10 |
+| R-2 | 60 cells | 60 | 23 | 37 | 0 | 0 | 112 | 3 SUMMARY lines |
+| R-3 | 30 briefs | 30 | 29 | 1 | 0 | 0 (one HTTP 503 role request inside P010, not resent) | 676 | 30 SUMMARY lines |
+| R-4 | 60 briefs | 60 | 49 | 11 | 0 | 0 | 1124 | 60 SUMMARY lines |
+| R-5 | 30 briefs (300 plans) | 30 | 43 plans; 20 briefs | 257 plans | 0 | 0 | 300 | 1 SUMMARY line |
+| R-6 | 15 briefs | 15 | 14 | 1 | 0 | 0 | 331 | 15 SUMMARY lines |
+
+No SUMMARY or end line is duplicated, so no folder ran twice. Checkpoints replayed earlier answers (stage 2 b3-b5,
+R-2 A-high 9 answers from A-high-n6) and `replay_refused`, `refused_by_cap` and `uncertain_not_resent` are 0 in every
+result.json read.
+
+Reason codes of every refusal and failed brief:
+- Pre-dispatch refusals (stage 1): `keyfile.path_empty` (step 1 connect, 0 requests, skipped by ruling); usage refusal
+  before dispatch on C P001 attempt 1 (rc 2, 0 requests).
+- Provider refusals: R-1 P022 seed 2, HTTP 400 usage limit on key 1 (`claude.invalid_request_error`, booked 0.188600,
+  not resent; room.log:3, :5). R-3 P010, HTTP 503 `server_error` on one role request (booked 0.021040, not resent;
+  room.log:66).
+- Refused plans (aisong, no song, no fallback, counted ITT; 19): `mgl.parse.unexpected_token` 8 (c-P011, c2-P001, c2-P025,
+  R4-Clow P002, P004, P007, P013, R6-C4-P001); `mgl.arr.unknown_instrument` 10 (c2-P009, c2-P021, R3-C3-P017, R4-Clow
+  P011, P012, P015, P019, P022, P023, P024); `lint.range.role_gate` 1 (c-P025). Codes read from each result.json
+  `plan.reasons`.
+- Bench cell failures carry their codes in `cells.jsonl` (`error`): `tool.loop_limit` for every arm B / claude-tools
+  failure (6 + 30 + 89), and `mgl.*` validation codes for arms A and D (counts in EXP 6.3).
+
+S0, R0 and the included ranks: S0 130.396822, R0 368.603178, CAPS 499.00, R-1 to R-6 all included (BLK line 456;
+rc1-supp/room.log:1). The research wire sum at stage 2's end is 129.806402 (MG-375 accidental 1.451910 + X38 57.278604
++ stage 1 9.235848 + stage 2 61.840040), 0.590420 below S0: the same unsourced difference as XC-08 discrepancy 1.
+
+Lanes outside the evidence lines (RR, ring P3, RND, MIDI): their stops and not-run reasons are the closing records'
+section 1 with research's §175 rulings; this step did not re-inventory them cell by cell.
+
+### Pass conditions
+
+| Condition | Result | Evidence |
+|---|---|---|
+| Every planned unit has exactly one status | **pass** for the 42 entries, the 36 RP-031 briefs and the 285 supplement units; **open** for arm R (offline A0) | arm R has no folder under `rp031/` |
+| Attempt counts equal the operator log | **pass** | 50 offline run lines = 50 non-dry binary lines; 228 and 1650 stage requests equal attempts.md and room.log; one end line per paid folder |
+| Every refusal names its reason code | **pass** | list above |
+| No hidden retry | **pass** | no duplicate end line; replays only from checkpoints; the two analysis-only folders are disclosed by deviation items 46 and 49 |
+| EXP 5.3, 6.3 and 6.5 filled; totals add up | **pass**, with unit counts of the offline entries marked "XC-14" and Holm-adjusted p marked "XC-12" | 25 + 10 + 7 = 42; 36 of 36 briefs; 285 of 285 units, 135 + 150 = 285; 2722 requests, 88.974656 USD |
+
+### Discrepancies (XC-09)
+
+1. Arm R (offline A0, stage 1 and 2): no output folder in the results repository; its status is not established.
+2. E15's operator-log reason (op.log:133, "runner timeout") differs from deviation item 65 (bundle write failure, zip64);
+   the table uses item 65 and names both.
+3. E39-r3 has no RECORDED operator-log line yet (§175 ruling 6); its outcome comes from result.json 7a340354....
+4. E04's result.json reports `p_raw` 0.0 with no primary `n_units`; a raw p of exactly 0 should be checked in XC-14.
+5. Stage 2 ran through two driver copies: `rp031-s2b.sh` from 18:51:09 on (stage2/room.log:27, after the c-P011 stop),
+   which narrows closing-record gap 6 (which copy ran).
