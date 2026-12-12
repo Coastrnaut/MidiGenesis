@@ -1,7 +1,7 @@
 # Round-2 metric families (mg.metrics.v1)
 
 Families appended after the 39 frozen baseline metrics. Full per-metric fields are in the generated
-[metric-catalog.md](../../reference/metrics/metric-catalog.md). Every new metric reports a raw value in physical units, a
+[metric-catalog.md](../../../../tests/resources/generated/reference/metrics/metric-catalog.md). Every new metric reports a raw value in physical units, a
 normalized value in 0..1, a confidence and an explicit unknown flag; target ranges are advisory and
 genre-neutral. Values are estimates of measurable properties, not judgements of taste or quality.
 Independent oracle: `tests/oracles/metric_family/` (C++, standard library only since MG-843; CTest `oracle.metric_families`).
@@ -521,7 +521,7 @@ unknown rule, overlap, fixtures and a source statement (register ids per family,
 known on at least one reference or calibration fixture. CTest `core.metric_catalog_target` (`metric_tool
 catalog-check`, every preset) fails below 100, on any field gap or on an id named nowhere in `tests/`; six baseline
 metrics are named only by the frozen baseline oracle and are listed as such. Summary and merged groups: generated
-[metric-catalog.md](../../reference/metrics/metric-catalog.md#catalog-target-mg-275). Metric values are estimates of measurable properties,
+[metric-catalog.md](../../../../tests/resources/generated/reference/metrics/metric-catalog.md#catalog-target-mg-275). Metric values are estimates of measurable properties,
 not claims of quality.
 
 ## Evaluation visualization (MG-276)

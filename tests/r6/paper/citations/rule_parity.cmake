@@ -1,0 +1,72 @@
+# MG-1116 (Round 8 F43-D2, governance.r8_citations_rule_parity): the C++ counting rule (`mg_evidence sources check`,
+# MG-1017) gives the same recount as the paper's Python rule on the real paper folder: counted links per reason and in
+# total, the provenance-gated count, the verdicts and the summary agreement. Planted roots are covered by
+# evidence.r8_sources_equivalence. Both sides only read; the 10 paper files integrate.py's main() would write are hashed
+# before and after. Offline; nothing under out/ is read.
+#   cmake -DEVIDENCE=<mg_evidence> -DPYTHON=<python> -DREPO=<source root> -DWORK=<scratch> -P rule_parity.cmake
+cmake_minimum_required(VERSION 3.21)
+set(paper "${REPO}/docs/lab/paper")
+set(written redteam-register.md redteam-register.json evidence-register.json claim-evidence-matrix.csv bibliography.bib
+    search-log.jsonl screening.csv counterarguments.md assertionoutline.md validation-report.md)
+function(hash_written out)
+    set(all "")
+    foreach(f IN LISTS written)
+        set(h absent)
+        if(EXISTS "${paper}/${f}")
+            file(SHA256 "${paper}/${f}" h)
+        endif()
+        list(APPEND all "${f}=${h}")
+    endforeach()
+    set(${out} "${all}" PARENT_SCOPE)
+endfunction()
+
+hash_written(before)
+file(REMOVE_RECURSE "${WORK}")
+execute_process(COMMAND "${PYTHON}" -I "${REPO}/scripts/experiments/citations.py" --paper-dir "${paper}"
+                        --pdf-dir "${WORK}/no-cache" --out-dir "${WORK}/python"
+                OUTPUT_VARIABLE o ERROR_VARIABLE e RESULT_VARIABLE rc TIMEOUT 300)
+if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "r8_citations_rule_parity: the Python check exited ${rc}: ${e}")
+endif()
+execute_process(COMMAND "${EVIDENCE}" sources check --paper-dir "${paper}" --pdf-dir "${WORK}/no-cache" --json
+                OUTPUT_VARIABLE native ERROR_VARIABLE e RESULT_VARIABLE rc TIMEOUT 300)
+if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "r8_citations_rule_parity: mg_evidence sources check exited ${rc}: ${e}")
+endif()
+file(READ "${WORK}/python/citation-integrity.json" python)
+
+set(failed "")
+foreach(field recomputed per_reason provenance_gated recorded sources_md_counted differences orphan_reviews status)
+    string(JSON p GET "${python}" result checks recount ${field})
+    string(JSON n ERROR_VARIABLE missing GET "${native}" result recount ${field})
+    if(missing)
+        list(APPEND failed "${field} (missing)")
+    elseif(NOT p STREQUAL n)
+        string(JSON type TYPE "${python}" result checks recount ${field})
+        set(same OFF)
+        if(type STREQUAL "OBJECT" OR type STREQUAL "ARRAY")
+            string(JSON same EQUAL "${p}" "${n}")
+        endif()
+        if(NOT same)
+            list(APPEND failed "${field}")
+            message("FAIL ${field}: Python ${p}\nnative ${n}")
+        endif()
+    endif()
+endforeach()
+string(JSON per_reason GET "${python}" result checks recount per_reason)
+string(JSON changed SET "${per_reason}" C01-R1 99999)  # a planted difference in one reason must be seen
+string(JSON same EQUAL "${per_reason}" "${changed}")
+if(same)
+    list(APPEND failed "planted difference not seen")
+endif()
+hash_written(after)
+if(NOT before STREQUAL after)
+    list(APPEND failed "a paper file integrate.py writes changed")
+endif()
+if(failed)
+    message(FATAL_ERROR "r8_citations_rule_parity: ${failed}")
+endif()
+string(JSON counted GET "${python}" result checks recount recomputed counted_links)
+string(JSON gated GET "${python}" result checks recount provenance_gated counted)
+string(JSON reasons LENGTH "${per_reason}")
+message("r8_citations_rule_parity: OK ${counted} counted links, ${gated} provenance-gated, ${reasons} reasons")

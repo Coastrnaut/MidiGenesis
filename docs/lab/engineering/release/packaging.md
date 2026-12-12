@@ -5,7 +5,7 @@ today, the Qt modules it uses, the legal holds that govern distribution and the 
 
 **Release: on HOLD.** Owner decision OD-4 (2026-11-30, reaffirmed 2026-12-01): no tag, no release and no publication
 of a binary package without the owner's separate, explicit authorization. Nothing in this document is a release
-announcement. The current engineering verdict per area is in the [release readiness report](release-readiness.md)
+announcement. The current engineering verdict per area is in the [release readiness report](../../../../tests/resources/generated/engineering/release/release-readiness.md)
 (MG-571); the record of distribution claims and owner decisions is the
 [packaging review](../licenses-review/packaging-review.md) (MG-299).
 

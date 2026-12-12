@@ -1,5 +1,5 @@
 // `mg_evidence reproduce label` (Round 8 MG-1162). Reads one leg input (mg.reproduce_leg_input/1), the leg's MG-954
-// track document (midigenesis.r7.reproduce_track.v1) when it ran, and the RP-222 leg map (protocol.tsv), and writes one
+// track document (midigenesis.r7.reproduce_track.v1 or .v2) when it ran, and the RP-222 leg map (protocol.tsv), and writes one
 // leg record (mg.reproduce_leg/1). The rules, first match wins (FR-016):
 //
 //   origin:  did not run -> not_run; patched -> patched; Windows on the record host -> same-host; WSL host -> WSL host
@@ -32,7 +32,9 @@ using mg::Json;
 
 constexpr const char* kSchema = "mg.reproduce_leg/1";
 constexpr const char* kInputSchema = "mg.reproduce_leg_input/1";
-constexpr const char* kTrackSchema = "midigenesis.r7.reproduce_track.v1";
+// Both versions give the same entries and labels; v2 (MG-1115) only adds the commit of the rules.
+constexpr const char* kTrackSchemaV1 = "midigenesis.r7.reproduce_track.v1";
+constexpr const char* kTrackSchemaV2 = "midigenesis.r7.reproduce_track.v2";
 
 const char* const kSameHost = "same-host";
 const char* const kWsl = "WSL host and toolchain change";
@@ -208,7 +210,9 @@ Command reproduceLabelCommand() {
         if (ran) {
             if (!a.value("track")) throw EvidenceError(kExitUsage, "evidence.usage.argument", "--track is required when the leg ran");
             const Json track = readJson(fs::absolute(pathFromUtf8(*a.value("track"))), "track document");
-            if (str(track, "schema") != kTrackSchema) refuse("track", "track document schema is not " + std::string(kTrackSchema));
+            const std::string trackSchema = str(track, "schema");
+            if (trackSchema != kTrackSchemaV1 && trackSchema != kTrackSchemaV2)
+                refuse("track", "track document schema is not " + std::string(kTrackSchemaV1) + " or .v2");
             const Json entries = track.contains("entries") ? track["entries"] : Json::array();
             for (const auto& e : entries.asArray()) {
                 const std::string id = str(e, "id"), label = str(e, "label");

@@ -19,7 +19,7 @@ if(NOT VERDICT_OK)
     verdict_fail("copy" "the unplanted copy does not check ok: ${VERDICT_OUT}")
 endif()
 # a hand-edited card
-file(GLOB _cards "${vc_DIR}/${R6}/metric-cards/*.md")
+file(GLOB _cards "${vc_DIR}/${R6_CARDS}/*.md")
 list(FILTER _cards EXCLUDE REGEX "/index\\.md$")
 list(GET _cards 0 _card)
 get_filename_component(_page "${_card}" NAME)

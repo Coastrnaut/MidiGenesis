@@ -1,0 +1,247 @@
+{
+ "schema": "midigenesis.paper.briefs.v1",
+ "seed": 20261203,
+ "n": 24,
+ "briefs": [
+  {
+   "brief_id": "B01",
+   "preset": "celtic_jig",
+   "tonic": "F#",
+   "mode": "major",
+   "tempo": 111,
+   "metre": "6/8",
+   "duration_s": 180,
+   "prose": "Jig instrumental in F# major at 111 BPM, 6/8 time, about 180 seconds long."
+  },
+  {
+   "brief_id": "B02",
+   "preset": "baroque_fugue",
+   "tonic": "C",
+   "mode": "minor",
+   "tempo": 67,
+   "metre": "4/4",
+   "duration_s": 180,
+   "prose": "Fugal texture instrumental in C minor at 67 BPM, 4/4 time, about 180 seconds long."
+  },
+  {
+   "brief_id": "B03",
+   "preset": "cinematic",
+   "tonic": "D",
+   "mode": "minor",
+   "tempo": 77,
+   "metre": "4/4",
+   "duration_s": 120,
+   "prose": "Cinematic instrumental in D minor at 77 BPM, 4/4 time, about 120 seconds long."
+  },
+  {
+   "brief_id": "B04",
+   "preset": "drum_and_bass",
+   "tonic": "E",
+   "mode": "minor",
+   "tempo": 200,
+   "metre": "4/4",
+   "duration_s": 180,
+   "prose": "Drum and bass instrumental in E minor at 200 BPM, 4/4 time, about 180 seconds long."
+  },
+  {
+   "brief_id": "B05",
+   "preset": "downtempo",
+   "tonic": "C#",
+   "mode": "major",
+   "tempo": 108,
+   "metre": "4/4",
+   "duration_s": 90,
+   "prose": "Downtempo instrumental in C# major at 108 BPM, 4/4 time, about 90 seconds long."
+  },
+  {
+   "brief_id": "B06",
+   "preset": "synthwave",
+   "tonic": "C#",
+   "mode": "minor",
+   "tempo": 110,
+   "metre": "4/4",
+   "duration_s": 120,
+   "prose": "Synthwave instrumental in C# minor at 110 BPM, 4/4 time, about 120 seconds long."
+  },
+  {
+   "brief_id": "B07",
+   "preset": "boom_bap",
+   "tonic": "D",
+   "mode": "minor",
+   "tempo": 98,
+   "metre": "4/4",
+   "duration_s": 180,
+   "prose": "Boom-bap instrumental in D minor at 98 BPM, 4/4 time, about 180 seconds long."
+  },
+  {
+   "brief_id": "B08",
+   "preset": "minuet",
+   "tonic": "A",
+   "mode": "major",
+   "tempo": 93,
+   "metre": "3/4",
+   "duration_s": 60,
+   "prose": "Minuet and trio instrumental in A major at 93 BPM, 3/4 time, about 60 seconds long."
+  },
+  {
+   "brief_id": "B09",
+   "preset": "fractal_lsystem",
+   "tonic": "G",
+   "mode": "minor",
+   "tempo": 84,
+   "metre": "4/4",
+   "duration_s": 60,
+   "prose": "L-system fractal instrumental in G minor at 84 BPM, 4/4 time, about 60 seconds long."
+  },
+  {
+   "brief_id": "B10",
+   "preset": "uk_two_step",
+   "tonic": "Eb",
+   "mode": "minor",
+   "tempo": 132,
+   "metre": "4/4",
+   "duration_s": 90,
+   "prose": "Two-step garage instrumental in Eb minor at 132 BPM, 4/4 time, about 90 seconds long."
+  },
+  {
+   "brief_id": "B11",
+   "preset": "sonata_allegro",
+   "tonic": "Eb",
+   "mode": "minor",
+   "tempo": 126,
+   "metre": "4/4",
+   "duration_s": 90,
+   "prose": "Sonata-allegro instrumental in Eb minor at 126 BPM, 4/4 time, about 90 seconds long."
+  },
+  {
+   "brief_id": "B12",
+   "preset": "progressive_trance",
+   "tonic": "G",
+   "mode": "minor",
+   "tempo": 153,
+   "metre": "4/4",
+   "duration_s": 90,
+   "prose": "Progressive trance instrumental in G minor at 153 BPM, 4/4 time, about 90 seconds long."
+  },
+  {
+   "brief_id": "B13",
+   "preset": "slip_jig",
+   "tonic": "C#",
+   "mode": "major",
+   "tempo": 91,
+   "metre": "9/8",
+   "duration_s": 90,
+   "prose": "Slip jig instrumental in C# major at 91 BPM, 9/8 time, about 90 seconds long."
+  },
+  {
+   "brief_id": "B14",
+   "preset": "house",
+   "tonic": "D",
+   "mode": "minor",
+   "tempo": 135,
+   "metre": "4/4",
+   "duration_s": 90,
+   "prose": "House instrumental in D minor at 135 BPM, 4/4 time, about 90 seconds long."
+  },
+  {
+   "brief_id": "B15",
+   "preset": "jazz",
+   "tonic": "E",
+   "mode": "major",
+   "tempo": 124,
+   "metre": "4/4",
+   "duration_s": 60,
+   "prose": "Jazz (AABA) instrumental in E major at 124 BPM, 4/4 time, about 60 seconds long."
+  },
+  {
+   "brief_id": "B16",
+   "preset": "chiptune",
+   "tonic": "D",
+   "mode": "major",
+   "tempo": 155,
+   "metre": "4/4",
+   "duration_s": 90,
+   "prose": "Chiptune instrumental in D major at 155 BPM, 4/4 time, about 90 seconds long."
+  },
+  {
+   "brief_id": "B17",
+   "preset": "polymetric_additive",
+   "tonic": "F",
+   "mode": "major",
+   "tempo": 117,
+   "metre": "7/8",
+   "duration_s": 180,
+   "prose": "Polymetric additive instrumental in F major at 117 BPM, 7/8 time, about 180 seconds long."
+  },
+  {
+   "brief_id": "B18",
+   "preset": "spectral_drift",
+   "tonic": "B",
+   "mode": "minor",
+   "tempo": 64,
+   "metre": "4/4",
+   "duration_s": 90,
+   "prose": "Spectral drift instrumental in B minor at 64 BPM, 4/4 time, about 90 seconds long."
+  },
+  {
+   "brief_id": "B19",
+   "preset": "techno",
+   "tonic": "F",
+   "mode": "minor",
+   "tempo": 117,
+   "metre": "4/4",
+   "duration_s": 60,
+   "prose": "Techno instrumental in F minor at 117 BPM, 4/4 time, about 60 seconds long."
+  },
+  {
+   "brief_id": "B20",
+   "preset": "stochastic_sieve",
+   "tonic": "C#",
+   "mode": "minor",
+   "tempo": 108,
+   "metre": "5/4",
+   "duration_s": 60,
+   "prose": "Stochastic sieve instrumental in C# minor at 108 BPM, 5/4 time, about 60 seconds long."
+  },
+  {
+   "brief_id": "B21",
+   "preset": "piano_solo",
+   "tonic": "D",
+   "mode": "major",
+   "tempo": 79,
+   "metre": "4/4",
+   "duration_s": 60,
+   "prose": "Piano solo instrumental in D major at 79 BPM, 4/4 time, about 60 seconds long."
+  },
+  {
+   "brief_id": "B22",
+   "preset": "deep_house",
+   "tonic": "G",
+   "mode": "major",
+   "tempo": 102,
+   "metre": "4/4",
+   "duration_s": 60,
+   "prose": "Deep house instrumental in G major at 102 BPM, 4/4 time, about 60 seconds long."
+  },
+  {
+   "brief_id": "B23",
+   "preset": "bluegrass_breakdown",
+   "tonic": "Ab",
+   "mode": "minor",
+   "tempo": 179,
+   "metre": "2/4",
+   "duration_s": 120,
+   "prose": "Bluegrass breakdown instrumental in Ab minor at 179 BPM, 2/4 time, about 120 seconds long."
+  },
+  {
+   "brief_id": "B24",
+   "preset": "electro",
+   "tonic": "E",
+   "mode": "major",
+   "tempo": 109,
+   "metre": "4/4",
+   "duration_s": 60,
+   "prose": "Electro instrumental in E major at 109 BPM, 4/4 time, about 60 seconds long."
+  }
+ ]
+}

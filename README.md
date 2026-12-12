@@ -45,7 +45,7 @@ nothing is tagged or uploaded. Development is tracked in [`.autonomy/ledger.json
 round is <!--status:round-->Round 8 and the ledger holds <!--status:records-->3452 records (136 Round 1, 165 Round 2,
 280 Round 3, 30 Round 4, 32 Round 5, 350 Round 6 with the Round 7 amendment and 2459 Round 8). Package and readiness records:
 [release and packaging](docs/lab/engineering/release/packaging.md),
-[release readiness](docs/lab/engineering/release/release-readiness.md). Metrics are explained estimates, not
+[release readiness](tests/resources/generated/engineering/release/release-readiness.md). Metrics are explained estimates, not
 judgements of quality; no listening study was run. What is not done or not verified is listed in the
 [full project overview](docs/lab/reference/root/README.md#status).
 

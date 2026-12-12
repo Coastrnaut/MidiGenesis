@@ -3,7 +3,7 @@
 This guide covers what happens to your music and your words when you use a model provider, what MidiGenesis keeps,
 what a project archive contains, and how API keys are handled. It describes behaviour that exists and is tested on
 main; each statement is listed with its source and test under "Source facts". The full threat model is
-[docs/lab/engineering/security/threat-model.md](../../engineering/security/threat-model.md) (MG-144), and the older reference page is
+[tests/resources/generated/engineering/security/threat-model.md](../../../../tests/resources/generated/engineering/security/threat-model.md) (MG-144), and the older reference page is
 [docs/lab/engineering/security/security.md](../../engineering/security/security.md).
 
 MidiGenesis does not promise how long anyone keeps anything. It tells you what it stores itself, what it deletes when
@@ -208,7 +208,7 @@ owned by MG-150 in the register, so the generated model lists them as open. This
 - [AI composer guide](../../../guides/ai-composer.md): local or cloud, modes, what is saved and when.
 - [Provider privacy notice](provider-privacy-notice.md): recipients and what each provider says it keeps.
 - [Provider operations](provider-operations.md): every pipeline layer in reference depth.
-- [Threat model](../../engineering/security/threat-model.md) and [security reference](../../engineering/security/security.md).
+- [Threat model](../../../../tests/resources/generated/engineering/security/threat-model.md) and [security reference](../../engineering/security/security.md).
 
 ## Source facts
 
