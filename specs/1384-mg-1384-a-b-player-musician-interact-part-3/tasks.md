@@ -5,32 +5,32 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `include/midigenesis/orchestration/fair_ab.h` with the request, pair, origin and verdict of `data-model.md`
+- [x] T001 Add `include/midigenesis/orchestration/fair_ab.h` with the request, pair, origin and verdict of `data-model.md`
 
 ## Phase 2: Foundational
 
-- [ ] T002 Read the recorded origin of a candidate from the job records in `src/orchestration/fair_ab.cpp` (FR-003, FR-005)
+- [x] T002 Read the recorded origin of a candidate from the job records in `src/orchestration/fair_ab.cpp` (FR-003, FR-005)
 
 ## Phase 3: User Story 1 - Ask for a fair pair (P1)
 
 **Goal**: two stored candidates from one seed. **Independent test**: `cli.candidate.fair_ab_seed_lock`.
 
-- [ ] T003 [US1] Write `tests/core_standalone/fair_ab_check.cpp`: equal recorded seeds and tracks, same notes when repeated, refusals, unchanged song
-- [ ] T004 [US1] Make the pair in `src/orchestration/fair_ab.cpp`: plain generation, then the second job with the setting, both from the same starting version (FR-002, FR-004, FR-007, FR-008)
-- [ ] T005 [US1] Add the request controls to the A/B page in `src/gui/compare_dock.cpp` and open the pair afterwards (FR-001, FR-007, FR-008)
+- [x] T003 [US1] Write `tests/core_standalone/fair_ab_check.cpp`: equal recorded seeds and tracks, same notes when repeated, refusals, unchanged song
+- [x] T004 [US1] Make the pair in `src/orchestration/fair_ab.cpp`: plain generation, then the second job with the setting, both from the same starting version (FR-002, FR-004, FR-007, FR-008)
+- [x] T005 [US1] Add the request controls to the A/B page in `src/gui/compare_dock.cpp` and open the pair afterwards (FR-001, FR-007, FR-008)
 
 ## Phase 4: User Story 2 - See how each side was made (P1)
 
 **Goal**: seed and track of both sides. **Independent test**: `gui.ab_audition.fair_pair`.
 
-- [ ] T006 [US2] Judge two origins in `src/orchestration/fair_ab.cpp` (FR-006)
-- [ ] T007 [US2] Show both origins and the verdict in `src/gui/ab_audition_panel.cpp`, filled by `src/gui/compare_dock.cpp` (FR-005, FR-006)
-- [ ] T008 [US2] Write `fairPairInPanel` in `tests/gui/test_ab_audition.cpp`
+- [x] T006 [US2] Judge two origins in `src/orchestration/fair_ab.cpp` (FR-006)
+- [x] T007 [US2] Show both origins and the verdict in `src/gui/ab_audition_panel.cpp`, filled by `src/gui/compare_dock.cpp` (FR-005, FR-006)
+- [x] T008 [US2] Write `fairPairInPanel` in `tests/gui/test_ab_audition.cpp`
 
 ## Phase 5: Checks
 
 - [ ] T009 Register both tests (`tests/ab_player.cmake`, `tests/qt/CMakeLists.txt`) and add their rows to `tests/test-audit.tsv`
-- [ ] T010 Add the new controls to `docs/lab/engineering/rounds/round3/ux/keyboard.md` and `capability-map.md`
+- [x] T010 Add the new controls to `docs/lab/engineering/rounds/round3/ux/keyboard.md` and `capability-map.md`
 - [ ] T011 Compile the touched targets in Release without a warning
 - [ ] T012 Run both tests and the A/B tests (SC-001..SC-004); run deferred to the final test run
 
