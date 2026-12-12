@@ -38,7 +38,7 @@
   (arXiv 2604.02460 at lines 280-285, matched thinking budgets: single agent matched or beat multi-agent; arXiv
   2512.08296 at lines 286-300: mean multi-agent change about zero, gains only on decomposable tasks; arXiv 2609.04217 at
   lines 629-645, supplementary only because of a date caveat). The C04 claim already states parity or loss at matched
-  budgets (docs/lab/paper/argument-nodes/C04.md:3) and that personas or role text alone are not relied on. The persona
+  budgets (docs/lab/paper/argument-nodes/C04.md:2) and that role prompts only partition a task one agent can follow (C04.md:3). The persona
   null result (Zheng et al. 2024) is in docs/lab/paper/sources.json:25854-25862.
 - Consequence: no wording reopens; the related-work draft line saying the register lists the contrary sources without
   findings (docs/lab/paper/v2/rc1-related-work-draft.md:48-50) can cite C04.json instead; that is a research wording
