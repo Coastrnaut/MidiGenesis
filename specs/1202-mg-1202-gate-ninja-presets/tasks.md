@@ -57,3 +57,8 @@
 ## Implementation strategy
 
 MVP: US1 (family recorded + gate-evidence acceptance) lets the lead record a Ninja gate; US2 then proves parity.
+
+## Phase 7: Convergence
+
+- [ ] T018 Lead run: one batch gate with `-DGATE_PRESET_FAMILY=windows-msvc-ninja` that passes all six default steps and whose manifest names the family, per SC-001 and the ledger acceptance (missing)
+- [ ] T019 Lead run: `cmake/gate_family_parity.cmake` over that Ninja run and a Visual Studio gate run of the same commit, with `family-parity: PASS` and 0 differences, per SC-002 (missing)

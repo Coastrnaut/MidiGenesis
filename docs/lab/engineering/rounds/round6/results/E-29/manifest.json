@@ -1,0 +1,206 @@
+{
+  "binary_sha256": "informational only (never used in a check; MSVC binaries embed paths and timestamps)",
+  "build_type": "Release",
+  "checks": [
+    {
+      "detail": "3a60bc9f0ae8c756741c2d6dc92eb3fe2f0980c4d759dfbdcbbeea6c19980893",
+      "status": "pass",
+      "step": "entry_hash"
+    },
+    {
+      "detail": "7b3c1117af7c2ca2a4b140b8b0a024125526396baac6ee501a34400e3d0cb522",
+      "status": "pass",
+      "step": "multiplicity_registry"
+    },
+    {
+      "detail": "scripts/experiments/e29/analysis.py",
+      "status": "pass",
+      "step": "analysis_module"
+    },
+    {
+      "detail": "4c3d727d159da169814542f27c688f50c74581651ecd159371e1daf7d5c347ad",
+      "status": "pass",
+      "step": "claim_table_rules"
+    },
+    {
+      "detail": "source commit 3190b5597e03c27e7654af6060f7b9c455e4675c",
+      "status": "pass",
+      "step": "evidence_build"
+    },
+    {
+      "detail": "e274c2e7349a79aa74c6fdf1da7e98bd146d08453ce5876c97c6a4e0de3ac906",
+      "status": "pass",
+      "step": "fixture_manifest"
+    },
+    {
+      "detail": "3b30d4a9b24cd65b24980afd7a4dd8822cbb1bed",
+      "status": "pass",
+      "step": "clean_tree"
+    },
+    {
+      "detail": "wilcoxon_signed_rank_exact, hodges_lehmann, percentile_bootstrap_ci, exact_mcnemar, holm",
+      "status": "pass",
+      "step": "method_gate"
+    }
+  ],
+  "claim_table_rules_frozen": true,
+  "claim_table_rules_sha256": "4c3d727d159da169814542f27c688f50c74581651ecd159371e1daf7d5c347ad",
+  "compiler": "MSVC 19.51.36260.0",
+  "compiler_flags": {
+    "fp": "precise"
+  },
+  "configurations": {
+    "release": {
+      "build_type": "Release",
+      "clis": {
+        "midigenesis": {
+          "binary_sha256_informational": "a2de46d189793d76f30956715f367ff80ffa0b3a2d4d42bc72ba8d99e244b2f9",
+          "version_json": {
+            "buildType": "Release",
+            "compiler": "MSVC 19.51.36260.0",
+            "engineVersion": "midigenesis 0.1.0",
+            "fpMode": "precise",
+            "qt": true,
+            "sourceCommit": "3190b5597e03c27e7654af6060f7b9c455e4675c"
+          }
+        },
+        "midigenesis_studio_core": {
+          "binary_sha256_informational": "966bc5ac1259487e4d06a6d992795faadb311451bfac79bed59c2ccf8277a52f",
+          "version_json": {
+            "buildType": "Release",
+            "compiler": "MSVC 19.51.36260.0",
+            "engineVersion": "midigenesis 0.1.0",
+            "fpMode": "precise",
+            "qt": true,
+            "sourceCommit": "3190b5597e03c27e7654af6060f7b9c455e4675c"
+          }
+        },
+        "midigenesis_ws": {
+          "binary_sha256_informational": "5d935f57bd2d9e8b8a1bfbce4ee79f7b82c4966816fbfd5c1d920af3d38bef77",
+          "version_json": {
+            "buildType": "Release",
+            "compiler": "MSVC 19.51.36260.0",
+            "engineVersion": "midigenesis 0.1.0",
+            "fpMode": "precise",
+            "qt": true,
+            "sourceCommit": "3190b5597e03c27e7654af6060f7b9c455e4675c"
+          }
+        },
+        "midigenesis_ws_mcp": {
+          "binary_sha256_informational": "d38194045ada5c33569acf6943ce407d196f91c9ceb6d854641587cbdf254d2c",
+          "version_json": {
+            "buildType": "Release",
+            "compiler": "MSVC 19.51.36260.0",
+            "engineVersion": "midigenesis 0.1.0",
+            "fpMode": "precise",
+            "qt": true,
+            "sourceCommit": "3190b5597e03c27e7654af6060f7b9c455e4675c"
+          }
+        }
+      },
+      "compiler": "MSVC 19.51.36260.0",
+      "engine_version": "midigenesis 0.1.0",
+      "fp_mode": "precise",
+      "preset": "windows-msvc",
+      "qt": true
+    }
+  },
+  "configurations_declared": [
+    "release"
+  ],
+  "driving_clean": true,
+  "driving_commit": "3b30d4a9b24cd65b24980afd7a4dd8822cbb1bed",
+  "ended_utc": "2026-12-12T09:13:16Z",
+  "engine_version": "midigenesis 0.1.0",
+  "entry": "E29",
+  "entry_index_sha256": "3a60bc9f0ae8c756741c2d6dc92eb3fe2f0980c4d759dfbdcbbeea6c19980893",
+  "entry_sha256": "3a60bc9f0ae8c756741c2d6dc92eb3fe2f0980c4d759dfbdcbbeea6c19980893",
+  "evidence_source_commit": "3190b5597e03c27e7654af6060f7b9c455e4675c",
+  "exclusions": 0,
+  "exit_code": 0,
+  "fallback": "sign_test",
+  "fallback_used": null,
+  "family": "C06-R1",
+  "fixture_manifest_sha256": "b9cc8ccd7e79179653b201d741ab7ededb59ae4cf937319cf30ae8795a11a181",
+  "fixture_set_sha256": "e274c2e7349a79aa74c6fdf1da7e98bd146d08453ce5876c97c6a4e0de3ac906",
+  "method_gate": "checked",
+  "methods": [
+    "wilcoxon_signed_rank_exact",
+    "hodges_lehmann",
+    "percentile_bootstrap_ci",
+    "exact_mcnemar",
+    "holm"
+  ],
+  "methods_refused": [],
+  "mock": false,
+  "mode": "registered",
+  "moves": [
+    "C06-R1"
+  ],
+  "of_record": true,
+  "outcome": "not_estimable",
+  "preset": "windows-msvc",
+  "qt": true,
+  "raw_tables": {
+    "raw.json": "976eefed800c76b4e454a37ffb41fc63a1a0ff55eb9c9b0485fdb7dc26146d04"
+  },
+  "recorded_inputs": {
+    "count": 15456,
+    "index": "recorded/index.jsonl",
+    "index_sha256": "343f03daf647f3e0f5a3fbad0305737641beba86d460281fe945fe506b86b5fc",
+    "run_id": "20261212T084108Z"
+  },
+  "reuse_key": [
+    "entry_sha256",
+    "evidence_source_commit",
+    "preset",
+    "compiler",
+    "seeds",
+    "fixture_set_sha256",
+    "driving_commit",
+    "scripts_r6_sha256",
+    "runner_version"
+  ],
+  "run_environment": {
+    "drives": {
+      "root": "C:",
+      "temp": "C:"
+    },
+    "env_PYTHONDONTWRITEBYTECODE": "1",
+    "env_QT_QPA_PLATFORM": null,
+    "env_TEMP": "~\\AppData\\Local\\Temp",
+    "env_TMP": "~\\AppData\\Local\\Temp",
+    "git_core_autocrlf": "true",
+    "gitattributes_sha256_on_disk": "d61aa751e7bd4faf9e3d61ef5a6a3d5262717f1b694e97456949c194b0e47174",
+    "python_interpreter": "~\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+    "python_interpreter_sha256": "4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a",
+    "python_isolated": true,
+    "python_version": "3.12.10",
+    "variables": {},
+    "variables_withheld": 0
+  },
+  "runner_version": "r6-runner/1.0.0",
+  "schema": "midigenesis.r6.run_manifest.v1",
+  "scripts_r6_sha256": "8d89b34fe5d3ee18c480bb7e206cd7096926f06a65dd37f25217fc5bd8c5b2e0",
+  "seeds": [
+    20261203,
+    20261204,
+    20261205,
+    20261206,
+    20261207,
+    20261208,
+    20261209,
+    20261210,
+    20261211,
+    20261212
+  ],
+  "songs": {
+    "count": 3864,
+    "folder": "out/experiments/E-29/20261212T084108Z/songs",
+    "index_sha256": "a98433d1c2f0d682ab0b2e333a41961d3d23047e4485cbafc74f49f522f4cfea"
+  },
+  "started_utc": "2026-12-12T08:41:08Z",
+  "studio_calls": 15456,
+  "support_rule": "holm_p < 0.05 and hl_shift(L - O) > 0 on the anytime AUC (evaluations 1-12)",
+  "weight": "contrast"
+}

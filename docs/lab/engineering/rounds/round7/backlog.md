@@ -33,5 +33,5 @@ proposed change, acceptance test and size).
 - Prompt-kit "recorded but not generated" keyword list out of date (RP-177 A).
 - OPP-14 SMF export invents a key signature and 120 qpm tempo for songs that declare neither.
 
-Broader Round 7 themes from research: D-03 declared and measured effect for every steering control
-(opportunities-d.md), A-06 planned motif development per occurrence (opportunities-a.md).
+Broader Round 7 themes from research (docs/lab/eng-support/opportunities.md): OPP-15 (D-03) declared and measured
+effect for every steering control, OPP-03 (A-06) planned motif development per occurrence.

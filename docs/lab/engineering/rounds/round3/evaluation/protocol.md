@@ -123,7 +123,7 @@ at most three actions and resume at most two (design targets).
 3. Read the destination, the data-recipient notice and the retention notice.
 4. Approve once, then cancel a second request before it is sent.
 **Success criteria:** nothing is sent before approval; the preview names the destination and the provider notice
-(docs/guides/provider-privacy-notice.md); the cancelled request is not sent; budget use is shown or labelled unknown.
+(docs/lab/reference/guides/provider-privacy-notice.md); the cancelled request is not sent; budget use is shown or labelled unknown.
 **Features:** MG-484, MG-486, MG-487, MG-495
 **Evidence class:** owner-walkthrough
 **Status:** pending

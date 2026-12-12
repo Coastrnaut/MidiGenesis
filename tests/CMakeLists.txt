@@ -88,7 +88,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/r7/validity_sets/validity_sets.cmake")
 
 # MG-837 (R6-261): mg_ledger round trip, validate differential and harness negative tests.
 include("${CMAKE_CURRENT_SOURCE_DIR}/ledger_cpp/CMakeLists.txt")
-# MG-1038 (Round 8 F11-2): product SMF writer/reader against the independent oracle (export.smf_contract).
+# MG-1038 (F11-2): product SMF writer/reader against the independent oracle (export.smf_contract).
 include("${CMAKE_CURRENT_SOURCE_DIR}/export/smf_contract/CMakeLists.txt")
 # MG-1041 (Round 8 F11-5): bundle staging, replace consent, safe names, repeat identity (export.bundle_safety).
 include("${CMAKE_CURRENT_SOURCE_DIR}/export/bundle_safety/CMakeLists.txt")

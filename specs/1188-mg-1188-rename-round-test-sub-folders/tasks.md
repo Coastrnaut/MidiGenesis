@@ -56,3 +56,8 @@ T001-T003 -> T004-T008 -> T009-T010 -> T011 -> US2 (T012-T013) and US3 (T014-T01
 ## Implementation strategy
 
 Moves and repointing in one commit (US1), map rows and records evidence in a second (US3), ratchet in a third; US2 needs no code beyond MG-1185 and is evidence only.
+
+## Phase 6: Convergence
+
+- [ ] T018 Move the files that later merges added to the old folder to `tests/governance/repo_structure/` with `git mv`: `tests/governance/r8/extended_tier.cmake`, `serial_locks_b.cmake`, `test_audit.cmake` and `test_audit/**` (57 files, none hash-pinned or on the registration list); repoint `tests/governance/CMakeLists.txt` (lines 981 and 987), `tests/repo_check/batches/r8-mg1163.cmake:9`, `tests/governance/dispositions.json` (2 texts), `.gitattributes:200` and any path inside the moved files; append one `MG-1188` row per file to `docs/lab/history-words/engineering-path-map.tsv`; lower the `tests/governance` ratchet; `ctest -N` names stay identical per SC-001, US1/AC1, FR-001 (partial)
+- [ ] T019 After T018 check that `tests/governance/r8/` holds only the README and the three hash-pinned files the README names per FR-001 and Clarifications (partial)
