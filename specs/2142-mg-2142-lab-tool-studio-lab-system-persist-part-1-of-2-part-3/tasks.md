@@ -8,12 +8,12 @@
 
 **Independent test**: six planted distances, four rows in order.
 
-- [ ] T001 [US1] Add the command `review-selftest` with the planted distances to tests/tools/catalog_tool.cpp and register it as
+- [X] T001 [US1] Add the command `review-selftest` with the planted distances to tests/tools/catalog_tool.cpp and register it as
   `backlog.cap_0514.ac03_close_pairs_listed_for_review` in tests/catalog/CMakeLists.txt (SC-001, FR-002, FR-003)
-- [ ] T002 [US1] Extend the existing diversity self-test in tests/tools/catalog_tool.cpp: the planted near duplicate fails and is
+- [X] T002 [US1] Extend the existing diversity self-test in tests/tools/catalog_tool.cpp: the planted near duplicate fails and is
   listed (FR-004)
-- [ ] T003 [US1] Add the review distance to include/midigenesis/generators/semantic_diversity.h (FR-001)
-- [ ] T004 [US1] Collect the review pairs and write the section in tests/tools/catalog_tool.cpp (FR-002 to FR-005)
+- [X] T003 [US1] Add the review distance to include/midigenesis/generators/semantic_diversity.h (FR-001)
+- [X] T004 [US1] Collect the review pairs and write the section in tests/tools/catalog_tool.cpp (FR-002 to FR-005)
 
 ## Phase 2: Polish
 
