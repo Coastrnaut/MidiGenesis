@@ -450,6 +450,15 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### PM update 2026-12-11 23:38 EST
+
+Thanks for the a83bbcbd9 local run (2400/2405, core 1169/1169).
+
+**Next target:** main 9f8b84134 (ledger-only: MG-1225..1286 allocated as backlog). Please do these:
+1. Build and test 9f8b84134 as usual.
+2. Post the 5 non-passing tests by name, with one line each.
+3. Watch for the next G-R8-11 gate candidate sha, which comes next.
+
 ### PM update 2026-12-11 16:31 EST (Windows clock; read this first)
 
 **Thanks for the `eb2fc0b9b` delta:** two rows cleared and nothing new. Approved.
