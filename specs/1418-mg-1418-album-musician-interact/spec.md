@@ -21,6 +21,17 @@ Lane rules (lead, 2026-12-12 15:15 EST): code only in src/generators, src/arrang
 tests; the rest is written as a request under "Needs from other lanes" in docs/lab/macos.md. Tests are written and
 compiled, never run, and are reported as "written, not run".
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run: each answer is the recommended reversible default (no blocking questions, owner rule 2026-12-04),
+recorded as a lead-reviewable decision.
+
+- Q: Does the switch also remove the MG-1067 source pickup notes (`pickupTicks`, source notes near the end of bar 8)? → A: No; those are source material, not transition material. Only the fills and pickups the transitions step adds at section joins are left out (FR-002).
+- Q: Is the intended mark a flag or free text? → A: A boolean per pair; AC-1 names one meaning, and a label text would be read as a judgement (FR-004).
+- Q: What does the build report say for a join the switch left out? → A: One line per join, "section <label>: <kind> left out (transitions off)"; a fill that would have been skipped anyway is reported as skipped only when the switch is on (FR-003, Edge Cases).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a musician (or an AI agent acting for one) planning and building an album and its songs, and the
@@ -91,7 +102,8 @@ reading the mark as a statement that the seam is good.
 - **FR-002**: With the switch off, the build MUST leave out every planned transition (fills in Drums and pickups in the
   Transitions track) and MUST NOT change any other note: the result MUST equal the same plan with every join set to
   "none".
-- **FR-003**: With the switch off, the report MUST name each join whose planned transition was left out, and the
+- **FR-003**: With the switch off, the report MUST name each join whose planned transition was left out (one line,
+  "section <label>: <kind> left out (transitions off)"), and the
   arrangement diagnosis MUST NOT treat those joins as transition windows.
 - **FR-004**: The album relation plan MUST accept an optional boolean `intended` per pair (default false), and write it
   only when true, so plans without it keep their bytes.
