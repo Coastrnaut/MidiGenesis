@@ -413,6 +413,7 @@ int cmdRenderLoop(const Args& a) {
         if (!v) return fail(2, "--" + name + " needs a whole number, got '" + a.get(name) + "'");
         value = *v;
     }
+    if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
     auto c = loadAny(a.positional[0]);
     if (!c) return fail(4, c.error().message);
     auto region = transport::planLoopRegion(c.value(), *from, *to, n["lead-in"], n["lead-out"]);

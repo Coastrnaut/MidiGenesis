@@ -126,6 +126,11 @@ add_test(NAME cli.render.ab_loudness_match COMMAND ${CMAKE_COMMAND} "-DCLI=$<TAR
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/render_ab_loudness.cmake")
 set_tests_properties(cli.render.ab_loudness_match PROPERTIES TIMEOUT 300
     PASS_REGULAR_EXPRESSION "render_ab_loudness: OK")
+# MG-1427: the loop audition command (the passes and the shift themselves: core.loop_region.lead_in_first_pass_and_transpose).
+add_test(NAME cli.render.loop_audition COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/render_loop_audition" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/render_loop_audition.cmake")
+set_tests_properties(cli.render.loop_audition PROPERTIES TIMEOUT 120
+    PASS_REGULAR_EXPRESSION "render_loop_audition: OK")
 # C++ oracles since MG-861 (R6-286): mg_oracle_smf (independent SMF reader and production oracle, its built-in reader
 # self-test) and the CMake negative-control driver that tampers copies of the reference export (tests/oracles/fileformat).
 add_test(NAME oracle.production_midi COMMAND mg_oracle_smf
