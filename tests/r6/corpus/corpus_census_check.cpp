@@ -9,6 +9,10 @@
 // recorded source absent, the old skip line is printed byte for byte and the program exits 0 (CTest SKIP_REGULAR_EXPRESSION).
 // Usage: mg_core_tests corpus_census_check STUDIO_EXE REPO_ROOT WORK_DIR
 // Assertion map: specs/974-mg-974-convert-corpus-mgl-holdout/evidence/test_corpus_census.assertion-map.md
+// MG-1119 (F43-D5): the X8 Inputs table is read from tests/fixtures/r6_corpus_census/x8-results.md, a byte-unchanged
+// copy of f84b7340b:docs/lab/paper/exp/x8-results.md (sha256 kX8Sha256). The input checks (sha256 guard, CC-002, a
+// planted count and CC-002b: no input path under docs/lab/paper/) run before the local-sources skip decision.
+#include "midigenesis/core/project.h"
 #include "mg_test_main.h"
 #include "r6_test_util.h"
 #include "report.h"
@@ -30,7 +34,8 @@ using r6t::at;
 using r6t::contains;
 
 const char* const kCensusFile = "docs/lab/engineering/rounds/round6/results/corpus-census.json";
-const char* const kX8 = "docs/lab/paper/exp/x8-results.md";
+const char* const kX8 = "tests/fixtures/r6_corpus_census/x8-results.md";
+const char* const kX8Sha256 = "d98ac5e87318cb57dbdc282a801761ab4831a0822af3c92c61dda60881d5a355";
 const char* const kTuningPrompts = "docs/lab/engineering/protocol/prompts/tuning.json";
 const std::map<std::string, long long> kExpected = {
     {"claude-direct-mgl", 54}, {"claude-tools", 55}, {"local-llm", 46}, {"local-llm-tools", 28}};
@@ -119,8 +124,7 @@ int body(const std::string& exe, const fs::path& repo, const fs::path& work) {
     c.check(gen.ok() && r6t::readFile(out / "census.json") == r6t::lf(r6t::readFile(repo / kCensusFile)), "CC-001",
             "census differs from the files on disk; run studio corpus census --check for the fields");
 
-    // test_x8_counts
-    c.check(x8PlanCounts(repo / kX8) == kExpected, "CC-002", "X8 Inputs table plan counts");
+    // test_x8_counts: CC-002 runs in inputChecks() before the skip decision (MG-1119)
     c.check(byArmIsExpected(at(at(cen, "accepted_plans"), "by_arm")), "CC-003", "accepted plans by arm");
     c.equal(numL(at(at(cen, "accepted_plans"), "total")), 183LL, "CC-004");
     c.check(r6t::sameJson(at(cen, "hash_mismatches"), "[]"), "CC-005", "no hash mismatch");
@@ -244,12 +248,51 @@ int body(const std::string& exe, const fs::path& repo, const fs::path& work) {
 
 }  // namespace
 
+// MG-1119: checks on committed inputs only, so they run even where the local recorded sources are absent.
+int inputChecks(const fs::path& repo, const fs::path& work) {
+    mgh::Report c("corpus census inputs");
+    const std::string x8 = r6t::readFile(repo / kX8);
+    c.check(mg::sha256Hex(x8) == kX8Sha256, "CC-002a",
+            std::string(kX8) + " sha256 differs from the pinned copy of f84b7340b:docs/lab/paper/exp/x8-results.md");
+    c.check(x8PlanCounts(repo / kX8) == kExpected, "CC-002", "X8 Inputs table plan counts");
+    std::string planted = x8;
+    const std::string from = "| claude-tools |";
+    const std::size_t at = planted.find(from);
+    bool plantedDiffers = false;
+    if (at != std::string::npos) {
+        const std::size_t eol = planted.find('\n', at);
+        std::string row = planted.substr(at, eol == std::string::npos ? std::string::npos : eol - at);
+        const std::size_t last = row.rfind(" 55 |");
+        if (last != std::string::npos) {
+            row.replace(last, 5, " 56 |");
+            planted.replace(at, row.size(), row);
+            const fs::path copy = r6t::freshDir(work, "planted-x8") / "x8-results.md";
+            r6t::writeFile(copy, planted);
+            plantedDiffers = x8PlanCounts(copy) != kExpected;
+        }
+    }
+    c.check(plantedDiffers, "CC-002p", "a planted claude-tools count 55 -> 56 must change the X8 plan counts");
+    bool noPaperPath = true;
+    for (const char* p : {kCensusFile, kX8, kTuningPrompts})
+        noPaperPath = noPaperPath && std::string(p).rfind("docs/lab/paper/", 0) != 0;
+    c.check(noPaperPath, "CC-002b", "no census input path under docs/lab/paper/");
+    return c.finish();
+}
+
 MG_TEST_MAIN_ARGS(corpus_census_check, int argc, char** argv) {
     if (argc != 4) {
         std::printf("usage: mg_core_tests corpus_census_check STUDIO_EXE REPO_ROOT WORK_DIR\n");
         return 2;
     }
     const fs::path repo = r6t::u8path(argv[2]);
+    try {
+        if (inputChecks(repo, r6t::u8path(argv[3])) != 0) {
+            return 1;
+        }
+    } catch (const std::exception& e) {
+        std::printf("FAIL: %s\n", e.what());
+        return 1;
+    }
     const auto missing = r6t::missingLocalSources(repo);
     if (!missing.empty()) {  // owner 2026-12-05: recorded evidence is local only (not in git)
         std::printf("corpus census: SKIPPED (local evidence not available: %d recorded source(s), first %s)\n",

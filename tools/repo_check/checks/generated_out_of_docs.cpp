@@ -4,7 +4,7 @@
 //    "Generated", "Auto-generated", "This file is generated" or "Do not edit" (case-sensitive, so prose such as
 //    "generated reports" is not a marker) is a defect unless the table lists it as a residual with its reason.
 // 2. Moves: every moved or untracked row's old path is gone from the tree, a moved row's new path exists, and no file
-//    under src, include, tools, tests, cmake, scripts or .github names an old path (a folder row covers every path
+//    under src, include, tools, tests, cmake, scripts or .github (or the root CMake files and .gitattributes) names an old path (a folder row covers every path
 //    below it). The table itself and the moved files are not searched.
 //   mg_repo_check generated-out-of-docs [--root DIR] [--table TSV]
 // Table (default tools/repo_check/data/generated-out-of-docs.tsv): `old_path<TAB>new_path<TAB>status`, status
@@ -22,6 +22,7 @@ namespace {
 
 constexpr const char* kDefaultTable = "tools/repo_check/data/generated-out-of-docs.tsv";
 const std::vector<std::string> kSearchRoots = {"src/", "include/", "tools/", "tests/", "cmake/", "scripts/", ".github/"};
+const std::set<std::string> kSearchFiles = {"CMakeLists.txt", "CMakePresets.json", ".gitattributes"};
 const std::vector<std::string> kMarkers = {"Generated", "Auto-generated", "This file is generated", "Do not edit"};
 constexpr std::size_t kMaxSearchBytes = 4u * 1024u * 1024u;
 
@@ -137,7 +138,7 @@ int run(const Context& ctx) {
         }
     }
     for (const auto& f : files) {
-        bool searched = false;
+        bool searched = kSearchFiles.count(f) > 0;
         for (const auto& root : kSearchRoots) searched = searched || startsWith(f, root);
         if (!searched || f == tableName) continue;
         bool movedFile = false;
