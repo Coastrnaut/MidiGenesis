@@ -319,6 +319,9 @@ class CacheTests(Base):
         code, rep = self.run_check("--pdf-dir", str(cache), pdf=self.tmp / "missing-first")
         self.assertEqual(rep["result"]["checks"]["cache_hashes"]["counts"]["hash-verified"], 3)
 
+    def test_default_cache_folder_is_one(self):
+        self.assertEqual([Path(d).relative_to(REPO).as_posix() for d in self.mod.DEFAULT_PDF_DIRS], ["docs/lab/pdf"])
+
     def test_real_paper_without_cache(self):
         before = tree_hash(REAL_PAPER)
         code, rep = self.run_check(paper=REAL_PAPER, pdf=self.tmp / "no-cache-here")

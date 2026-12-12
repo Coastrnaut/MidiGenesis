@@ -226,7 +226,7 @@ std::string layerOfCode(const std::string& code) {
 Json strictObject(std::initializer_list<const char*> stringProps) {
     Json props = Json::object(), req = Json::array();
     for (const char* p : stringProps) {
-        props[p] = obj({{"type", Json("string")}});  // strict subset: no maxLength (src/ai/structured.cpp)
+        props[p] = obj({{"type", Json("string")}});  // strict subset: no maxLength (src/ai/provider/structured.cpp)
         req.push(Json(p));
     }
     return obj({{"type", Json("object")}, {"properties", props}, {"required", req}, {"additionalProperties", Json(false)}});
