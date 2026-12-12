@@ -203,5 +203,3 @@ scripts/experiments/study400/** text eol=lf
 docs/lab/research-review-audit/agents-1210b/h1-record/** text eol=lf
 # MG-1205 Claude Code CLI fake fixtures: replayed byte for byte by tests/tools/fake_claude_cli.cpp
 tests/fixtures/claude_cli/*.jsonl text eol=lf
-# RC1 offline records: result files copied byte for byte from MidiGenesis-out rc1/offline; hashes must stay LF-exact
-docs/lab/engineering/rounds/round6/results/E-*/** -text
