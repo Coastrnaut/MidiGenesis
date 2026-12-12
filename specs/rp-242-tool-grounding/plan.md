@@ -64,6 +64,12 @@ None. This record changes no source, test, tool, script or CMake file.
 
 **Structure Decision**: documents only, in the three locations the brief allows.
 
+## Child mapping
+
+RP-340 (rule): rows 1-6, 9, 12-14; RP-341 (study): rows 7, 10, 11, 17-31; RP-342 (study): rows 8, 15, 16; rows
+32-40 dropped by the split (still given an outcome). The converge report states each child's outcome against its
+acceptance and the status research proposes; the coordinator records it.
+
 ## Steps
 
 1. Count: for every `cells.jsonl` under MidiGenesis-out (rp031, rc1-supp, x38, midi, evidence; holdout pruned), per

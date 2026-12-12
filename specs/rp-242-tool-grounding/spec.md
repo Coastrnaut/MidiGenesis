@@ -30,6 +30,8 @@ row one outcome with evidence, and writes a short study design for the wrong-fac
 - **Tools offered / tools used**: an arm offers tools when its requests carry tool definitions; a cell used tools when
   its record shows one or more tool calls.
 - **Tool-call count per cell**: the `tool_calls` value (or equivalent count) in a recorded cell record.
+- **Cell ended ok**: a recorded cell whose status is not failed and that has no error code; it means the plan was
+  accepted (compiled), a process fact, never a musical-quality result.
 - **Wrong-fact cell**: a study cell where a tool returns a planted false musical fact.
 
 ## Scope after the split (research lead, 2026-12-12 ~12:30 EST)
@@ -47,7 +49,8 @@ folder serves them; every FR and task names the child it serves. Ledger status i
   categories by two labellers with agreement, codes checked against causes, failed tasks replayable from the causing
   step. Rows 8, 15, 16.
 - Rows 32-40 (Codex wave records and one reread list) were dropped by the split as information only; they still get
-  an outcome line here so the findings table stays fully addressed.
+  an outcome line here so the findings table stays fully addressed: `closed` with the cited permitted file as evidence
+  when that file settles it, otherwise `closed` with the note "dropped by the split, information only".
 
 ## Clarifications
 
