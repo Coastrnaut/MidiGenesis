@@ -1,0 +1,165 @@
+// MG-1141 truncated role answers in the aisong command of the real_validation developer tool, driven in process with
+// MOCKS ONLY: the provider adapter is the tool's scripted mock, the key file holds a fake key and every spend file is
+// temporary. Nothing is sent to any provider; every result is labelled mock and is never real evidence.
+// US1: a role answer cut at the output limit (half an answer or no text) is counted per role with code `truncated`;
+// a context-window stop is `context_exhausted`, not truncation; all_roles_model_written is false (mocks never count);
+// the exit code is unchanged. US2: every fallback is announced once as a warning. FR-007: a clean run keeps every earlier
+// generation field and adds only the MG-1141 fields.
+#include "mg_test_main.h"
+#include <QDir>
+#include <QFile>
+#include <QTemporaryDir>
+#include <QtTest>
+#include <set>
+
+#include "../tools/real_validation.h"
+#include "midigenesis/core/json.h"
+
+using namespace mg;
+
+namespace {
+QString fakeKey() { return QStringLiteral("sk-ant-fake-mg1141-") + QString(32, QChar('0')); }
+QString account() { return QStringLiteral("acct-mg1141") + QChar('@') + QStringLiteral("fixture.invalid"); }
+
+Json readJson(const QString& path) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) return Json();
+    auto j = Json::parse(f.readAll().toStdString());
+    return j.ok() ? j.value() : Json();
+}
+
+const std::set<std::string> kEarlierGenerationKeys = {"status",     "error",        "max_calls",      "steps",
+                                                     "provider_calls", "usage",     "role_order",     "per_role_calls",
+                                                     "tool_decisions", "tool_calls_by_name", "tool_calls", "tool_loops",
+                                                     "tool_loops_durable", "tool_loop_failures", "proposals"};
+const std::set<std::string> kNewGenerationKeys = {"role_outcomes",      "truncated_by_role", "fallback_by_role",      "roles_truncated",
+                                                 "roles_fallback",     "all_roles_answered", "all_roles_model_written", "fallback_announced"};
+}  // namespace
+
+class TestRealValidationRoleOutcomes : public QObject {
+    Q_OBJECT
+private slots:
+    void initTestCase();
+    void cleanRunAddsOnlyNewFields();
+    void partialCutIsAnnouncedTruncation();
+    void emptyCutIsTruncation();
+    void contextStopIsNotTruncation();
+
+private:
+    QTemporaryDir dir_;
+    QString keyFile_;
+    Json clean_;
+    int run(const QStringList& args) { return mgrv::run(QStringList{QStringLiteral("real_validation")} + args); }
+    QString path(const QString& name) const { return dir_.filePath(name); }
+    QStringList claude(const QString& name, const QString& script) const {
+        return {"aisong", "--out", path(name), "--work", path(name + "-work"), "--provider", "claude", "--key-file", keyFile_, "--spend-file",
+                path(name + "-spend.jsonl"), "--mock", "yes", "--mock-script", script};
+    }
+    Json result(const QString& name) const { return readJson(QDir(path(name)).filePath("result.json")); }
+    // The outcome of the one role with a truncated or context-cut answer (the cut role), checked to be unique.
+    Json cutOutcome(const Json& r, const std::string& code) const {
+        Json found;
+        int n = 0;
+        for (const auto& o : r["generation"]["role_outcomes"].asArray())
+            if (o["fallback_reason_code"].asString() == code) {
+                found = o;
+                ++n;
+            }
+        if (n != 1)
+            qWarning("no single %s outcome: outcomes %s; tool loop failures %s; warnings %s", code.c_str(),
+                     r["generation"]["role_outcomes"].dump().c_str(), r["generation"]["tool_loop_failures"].dump().c_str(),
+                     r["warnings"].dump().c_str());
+        return n == 1 ? found : Json();
+    }
+    void checkAnnounced(const Json& r) const {
+        const Json& g = r["generation"];
+        QCOMPARE(std::int64_t(r["warnings"].asArray().size()), g["roles_fallback"].asInt());
+        QVERIFY(g["fallback_announced"].asBool());
+        QVERIFY(!g["all_roles_answered"].asBool());
+        QVERIFY(!g["all_roles_model_written"].asBool());
+        QVERIFY(!r["final"]["all_roles_model_written"].asBool());
+        for (const auto& w : r["warnings"].asArray()) QVERIFY(w.asString().rfind("offline fallback (announced): role ", 0) == 0);
+    }
+};
+
+void TestRealValidationRoleOutcomes::initTestCase() {
+    QVERIFY(dir_.isValid());
+    keyFile_ = path("keys.txt");
+    QFile f(keyFile_);
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write((account() + "\n" + fakeKey() + "\n").toUtf8());
+    f.close();  // flushed before the run reads it
+    QCOMPARE(run(claude("clean", "ok")), 0);
+    clean_ = result("clean");
+    QVERIFY(clean_.isObject());
+}
+
+void TestRealValidationRoleOutcomes::cleanRunAddsOnlyNewFields() {
+    const Json& g = clean_["generation"];
+    std::set<std::string> keys;
+    for (const auto& [k, v] : g.asObject()) keys.insert(k);
+    for (const auto& k : kEarlierGenerationKeys) QVERIFY2(keys.count(k), k.c_str());
+    for (const auto& k : kNewGenerationKeys) QVERIFY2(keys.count(k), k.c_str());
+    for (const auto& k : keys) QVERIFY2(kEarlierGenerationKeys.count(k) || kNewGenerationKeys.count(k), k.c_str());
+    QCOMPARE(g["roles_truncated"].asInt(), std::int64_t(0));
+    QVERIFY(!g["role_outcomes"].asArray().empty());
+    QVERIFY(!g["all_roles_model_written"].asBool());  // mocks never count as model-written
+    QCOMPARE(std::int64_t(clean_["warnings"].asArray().size()), g["roles_fallback"].asInt());
+    QCOMPARE(g["fallback_announced"].asBool(), g["roles_fallback"].asInt() > 0);
+    QCOMPARE(clean_["wire_log_totals"]["results_truncated"].asInt(), std::int64_t(0));
+    QCOMPARE(clean_["wire_log_totals"]["results_context_exhausted"].asInt(), std::int64_t(0));
+    for (const auto& o : g["role_outcomes"].asArray()) {
+        QVERIFY(!o["truncated"].asBool());
+        QCOMPARE(o["fallback_reason_code"].asString().empty(), !o["fallback"].asBool());
+    }
+}
+
+void TestRealValidationRoleOutcomes::partialCutIsAnnouncedTruncation() {
+    QCOMPARE(run(claude("cut", "role_cut")), 0);  // exit code unchanged
+    const Json r = result("cut");
+    const Json& g = r["generation"];
+    const Json o = cutOutcome(r, "truncated");
+    QVERIFY(o.isObject());
+    const std::string role = o["role"].asString();
+    QVERIFY(o["truncated"].asBool() && o["fallback"].asBool());
+    QCOMPARE(o["truncated_responses"].asInt(), std::int64_t(1));
+    QCOMPARE(QString::fromStdString(o["stop_reason_raw"].asString()), QString("max_tokens"));
+    QCOMPARE(QString::fromStdString(o["source"].asString()), QString("offline"));
+    QCOMPARE(g["roles_truncated"].asInt(), std::int64_t(1));
+    QCOMPARE(g["truncated_by_role"][role].asInt(), std::int64_t(1));
+    QVERIFY(g["fallback_by_role"][role].asInt() >= 1);
+    QCOMPARE(g["roles_fallback"].asInt(), clean_["generation"]["roles_fallback"].asInt() + 1);
+    checkAnnounced(r);
+    int named = 0;
+    for (const auto& w : r["warnings"].asArray()) named += w.asString().rfind("offline fallback (announced): role " + role + ": ", 0) == 0 ? 1 : 0;
+    QVERIFY(named >= 1);
+    QCOMPARE(r["wire_log_totals"]["results_truncated"].asInt(), std::int64_t(1));
+    QCOMPARE(r["wire_log_totals"]["results_truncated_by_role"][role].asInt(), std::int64_t(1));
+    QCOMPARE(r["wire_log_totals"]["dispatched_without_result"].asInt(), std::int64_t(0));
+}
+
+void TestRealValidationRoleOutcomes::emptyCutIsTruncation() {
+    QCOMPARE(run(claude("empty", "role_cut_empty")), 0);
+    const Json r = result("empty");
+    const Json o = cutOutcome(r, "truncated");
+    QVERIFY(o.isObject());
+    QVERIFY(o["truncated"].asBool());
+    QCOMPARE(r["generation"]["roles_truncated"].asInt(), std::int64_t(1));
+    QCOMPARE(r["wire_log_totals"]["results_truncated"].asInt(), std::int64_t(1));
+    checkAnnounced(r);
+}
+
+void TestRealValidationRoleOutcomes::contextStopIsNotTruncation() {
+    QCOMPARE(run(claude("context", "role_context")), 0);
+    const Json r = result("context");
+    const Json o = cutOutcome(r, "context_exhausted");
+    QVERIFY(o.isObject());
+    QVERIFY(!o["truncated"].asBool() && o["fallback"].asBool());
+    QCOMPARE(r["generation"]["roles_truncated"].asInt(), std::int64_t(0));
+    QCOMPARE(r["wire_log_totals"]["results_truncated"].asInt(), std::int64_t(0));
+    QCOMPARE(r["wire_log_totals"]["results_context_exhausted"].asInt(), std::int64_t(1));
+    checkAnnounced(r);
+}
+
+MG_QTEST_GUILESS_MAIN(test_real_validation_role_outcomes, TestRealValidationRoleOutcomes)
+#include "test_real_validation_role_outcomes.moc"

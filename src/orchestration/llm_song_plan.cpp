@@ -117,6 +117,7 @@ PlanProvenance provenanceFromJson(const Json& j) {
     p.draftHash = j["draftHash"].asString();
     p.briefHash = j["briefHash"].asString();
     p.fallbackReason = j["fallbackReason"].asString();
+    p.continuationTurns = static_cast<int>(j["continuationTurns"].asInt());
     p.personRepaired = j["personRepaired"].asBool();
     return p;
 }
@@ -287,6 +288,7 @@ Json PlanProvenance::toJson() const {
     j["draftHash"] = Json(draftHash);
     j["briefHash"] = Json(briefHash);
     j["fallbackReason"] = Json(fallbackReason);
+    if (continuationTurns > 0) j["continuationTurns"] = Json(continuationTurns);  // MG-1128: only when sent
     if (personRepaired) j["personRepaired"] = Json(true);  // MG-624: only when set, so earlier records hash the same
     return j;
 }
@@ -561,6 +563,16 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
     return out;
 }
 
+std::string planStopCode(const ai::StructuredResponse& reply) {
+    switch (reply.stopReason) {
+        case ai::StopReason::MaxTokens: return kPlanStopMaxTokens;
+        case ai::StopReason::ContextWindowExceeded: return kPlanStopContextWindow;
+        case ai::StopReason::Refusal: return kPlanStopRefusal;
+        case ai::StopReason::PauseTurn: return kPlanStopPauseTurn;
+        default: return {};
+    }
+}
+
 // ---------------- durable planner ----------------
 
 SongSessionPlanner::SongSessionPlanner(ws::WorkspaceService& song, ws::IdGenerator& ids, Clock clock)
@@ -575,7 +587,7 @@ namespace {
 
 // One request event in its own transaction; returns the event id text.
 Result<std::string> recordRequest(ws::WorkspaceService& song, ws::IdGenerator& ids, ws::UtcTime at, const std::string& attempt, int turn,
-                                  const std::string& digest, const std::string& briefHash, const PlanProviderLabel& who) {
+                                  const std::string& digest, const std::string& briefHash, const PlanProviderLabel& who, bool continuation = false) {
     if (song.readOnly()) return fail("ws.service.read_only", "the workspace is open read-only; nothing was sent");
     auto eid = ids.next<ws::IdKind::Event>();
     if (!eid.ok()) return eid.error();
@@ -589,6 +601,7 @@ Result<std::string> recordRequest(ws::WorkspaceService& song, ws::IdGenerator& i
     p["providerKind"] = Json(clip(who.providerKind, 64));
     p["model"] = Json(clip(who.model, 64));
     p["mock"] = Json(who.mock);
+    if (continuation) p["kind"] = Json("continuation");  // MG-1128 (absent on first and repair requests)
     auto tx = song.store().write();
     if (!tx.ok()) return mapTxError(tx.error());
     auto& w = *tx.value();
@@ -631,43 +644,77 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
     pv.model = !reply.model.empty() ? clip(reply.model, 64) : ask.who.model;
     pv.mock = ask.who.mock || reply.isMock;
     pv.attempts = static_cast<int>(ask.digests.size());
-    pv.repairTurns = ask.turn - 1;
+    pv.repairTurns = ask.repairTurns;
+    pv.continuationTurns = ask.continuationTurns;
     pv.inputTokens = ask.usageReported ? ask.inputTokens : 0;
     pv.outputTokens = ask.usageReported ? ask.outputTokens : 0;
     pv.usageReported = ask.usageReported;
     pv.requestDigests = ask.digests;
     pv.briefHash = ask.briefHash;
-    if (reply.ok) pv.replyHash = sha256Hex(reply.text);
+    if (reply.ok) pv.replyHash = sha256Hex(ask.continuation ? ask.cutText + reply.text : reply.text);  // MG-1128: the joined reply
 
-    if (!reply.ok) {
+    // MG-1128: the joined text of a continued reply (the cut-off part, then the continuation).
+    const bool continued = ask.continuation;
+    const std::string replyText = continued ? ask.cutText + reply.text : reply.text;
+    ask.continuation = false;
+    ask.cutText.clear();
+    const std::string stopCode = planStopCode(reply);
+    const bool canContinue = continuation_.enabled && ask.repairTurns == 0 && ask.continuationTurns < kMaxLlmPlanContinuationTurns && reply.ok &&
+                             reply.stopReason == ai::StopReason::MaxTokens && reply.text.find_first_not_of(" \t\r\n") != std::string::npos;
+    if (canContinue) {
+        // One continuation: the conversation so far (the cut-off reply as the model's turn) plus one continue turn,
+        // with the plan limit; its worst case is reserved before it is recorded and handed out.
+        ai::StructuredRequest next = ask.request;
+        next.turns.push_back(ai::ChatTurn{"assistant", reply.text, {}, {}});
+        next.turns.push_back(ai::ChatTurn{"user", kPlanContinueText, {}, {}});
+        std::optional<std::string> refused;
+        if (continuation_.reserve) refused = continuation_.reserve(next);
+        if (!refused) {
+            const std::string digest = llmPlanRequestDigest(next);
+            auto rec = recordRequest(*song_, *ids_, now(), ask.attempt, ask.turn + 1, digest, ask.briefHash, ask.who, true);
+            if (!rec.ok()) return rec.error();
+            ask.turn += 1;
+            ask.continuationTurns += 1;
+            ask.continuation = true;
+            ask.cutText = reply.text;
+            ask.request = std::move(next);
+            ask.digest = digest;
+            ask.digests.push_back(digest);
+            PlanStep step;
+            step.status = LlmPlanStatus::NeedsRepair;  // send ask.request (the continuation) next
+            return step;
+        }
+        out.status = LlmPlanStatus::ProviderFailed;
+        out.failureKind = ai::failureKindName(ai::FailureKind::LimitExceeded);
+        out.failureCode = kPlanStopReserve;
+        out.reasons.push_back(PlanReason{kPlanStopReserve, "continuation", clip(*refused, kMaxLlmPlanReasonBytes), {}});
+    } else if (!stopCode.empty()) {
+        // MG-1128: one code per stop reason (an empty max-token reply is provider.max_tokens too, never
+        // response.truncated, and a second cut after the continuation ends the attempt the same way).
+        out.status = LlmPlanStatus::ProviderFailed;
+        out.failureKind = reply.stopReason == ai::StopReason::Refusal ? "refusal" : "incomplete";
+        out.failureCode = stopCode;
+    } else if (!reply.ok) {
         out.status = LlmPlanStatus::ProviderFailed;
         out.failureKind = ai::failureKindName(reply.failure.kind);
         out.failureCode = clip(reply.failure.code, 64);
-    } else if (reply.stopReason == ai::StopReason::Refusal) {
-        out.status = LlmPlanStatus::ProviderFailed;
-        out.failureKind = "refusal";
-        out.failureCode = "provider.refusal";
-    } else if (reply.stopReason == ai::StopReason::MaxTokens || reply.stopReason == ai::StopReason::PauseTurn ||
-               reply.stopReason == ai::StopReason::ContextWindowExceeded) {
-        out.status = LlmPlanStatus::ProviderFailed;
-        out.failureKind = "incomplete";
-        out.failureCode = "provider." + ai::stopReasonName(reply.stopReason);
     } else {
         // MG-625: lint errors of a model reply are sent back (kit prompt); kit findings only when enforced.
-        auto check = checkLlmPlanReply(reply.text, ask.base,
+        auto check = checkLlmPlanReply(replyText, ask.base,
                                        PlanCheckOptions{ask.options.version != kPlanPromptVersionMg593, ask.options.enforceKit});
         if (check.ok) {
             out.status = LlmPlanStatus::Proposed;
             out.draft = std::move(check.draft);
             out.mgl = std::move(check.mgl);
             out.divergences = std::move(check.divergences);
-        } else if (ask.turn <= kMaxLlmPlanRepairTurns) {
+        } else if (ask.repairTurns < kMaxLlmPlanRepairTurns) {
             // One repair turn: the new request is recorded before it is handed back for sending.
             ai::StructuredRequest next = llmPlanRequest(ask.base, ask.who.model, ask.request.maxTokens, check.reasons, ask.options, check.lintText);
             const std::string digest = llmPlanRequestDigest(next);
             auto rec = recordRequest(*song_, *ids_, now(), ask.attempt, ask.turn + 1, digest, ask.briefHash, ask.who);
             if (!rec.ok()) return rec.error();
             ask.turn += 1;
+            ask.repairTurns += 1;
             ask.request = std::move(next);
             ask.digest = digest;
             ask.digests.push_back(digest);
@@ -736,7 +783,7 @@ Result<LlmPlanOutcome> SongSessionPlanner::run(ai::ModelProvider& provider, cons
     auto ask = begin(base, std::move(briefHash), labelOf(provider, std::move(model)), maxTokens);
     if (!ask.ok()) return ask.error();
     PlanAsk a = std::move(ask).take();
-    for (int sends = 0; sends <= kMaxLlmPlanRepairTurns; ++sends) {
+    for (int sends = 0; sends <= kMaxLlmPlanRepairTurns + kMaxLlmPlanContinuationTurns; ++sends) {
         const ai::StructuredResponse reply = provider.send(a.request);
         auto step = receive(a, reply);
         if (!step.ok()) return step.error();
