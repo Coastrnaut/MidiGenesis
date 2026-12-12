@@ -283,5 +283,5 @@ Q-R8-1).
   note. Kept until all three are reviewed (rulings §179): `trackA-commands.md`, `trackA-commands-redteam.md`,
   `rev13-*.md`, `v2/reproduction-*.md`, `v2/rp031-stage1-commands.md`, the frozen bin-root and its manifest, the freeze
   worktree and the rc1-exec and rc1-exec2 worktrees. This replaces XC-37's "after XC-29 the lead removes them".
-- 2026-12-12 ~14:35 EST (research lead): XC-07 to XC-11 and XC-15's recompute are done; XC-10's results-repository item
+- 2026-12-12 ~14:12 EST (research lead): XC-07 to XC-11 and XC-15's recompute are done; XC-10's results-repository item
   closed at MidiGenesis-out 685c6d3fe99d (local and remote equal).
