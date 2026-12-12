@@ -1,113 +1,71 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Anytime record counts regression refusals per iteration
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-1230-1257-ranking-auto` | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1257-mg-1257-anytime-record-counts-regression-refusals-per-iteration/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`AnytimeRecord` (MG-761) gains `regressionsRefused`. The loop's record step (one record per iteration, written after the
+iteration's steps exist) counts the iteration's `recheck` steps whose code is `orch.recheck.broken` (MG-758). The JSON
+key `regressions_refused` is added to the record and to the studio curve points (`curveJson`, read by `studio auto
+curve` from the run-end summary). Loop behaviour is unchanged.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core `src/orchestration/autonomy/autonomy_loop.cpp` + `include/midigenesis/orchestration/autonomy_loop.h`;
+mg_studio_cli `src/cli/studio/studio_auto.cpp`
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: the decision log's run-end summary (curve) gains the key; hash chain unchanged in form
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `core.r8_auto_regressions_refused` (tests/r6/autonomy/stop/regressions_refused_check.cpp, mock scripts
+breaking_repair.json and regressing_repair.json); `cli.r8_auto_regressions_refused` (tests/r6/autonomy/cli/auto_regressions_refused.cmake);
+regression `core.r6_auto_anytime_curve`, `core.r6_auto_stop_rules`, `cli.r6_auto_*`
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux/macOS dev
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library + CLI
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: a scan of the run's steps per record (tens of steps)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free core; mock/offline only; no change to selection, staging or stop
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 3 source files, 2 checks
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I C++/CMake PASS. II Qt-free, deterministic, offline PASS. III additive field PASS. V planted refusal run plus
+  key-removed planted failure PASS. VI a count of refusals, no quality claim PASS. Autonomy rules unchanged PASS.
 
-[Gates determined based on constitution file]
+Post-design re-check: PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1257-mg-1257-anytime-record-counts-regression-refusals-per-iteration/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/curve-point.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/orchestration/autonomy_loop.h   # AnytimeRecord::regressionsRefused
+src/orchestration/autonomy/autonomy_loop.cpp        # count in the record step, toJson key
+src/cli/studio/studio_auto.cpp                      # curveJson key
+tests/r6/autonomy/stop/regressions_refused_check.cpp
+tests/r6/autonomy/cli/auto_regressions_refused.cmake
+tests/core/CMakeLists.txt, tests/cli/CMakeLists.txt
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: extend the MG-761 record in place.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
