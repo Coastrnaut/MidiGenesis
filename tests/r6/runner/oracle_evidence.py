@@ -15,7 +15,6 @@ files evidence.py found beside itself); every other line is the old code.
 import importlib.util
 import io
 import os
-import shutil
 import subprocess
 import sys
 import tarfile
@@ -35,6 +34,15 @@ LINES = (  # (old text, new text with {lib} / {repo}, expected count or None for
 
 def old_rev() -> str:
     return REV_FILE.read_text(encoding="utf-8").split()[0]
+
+
+def _remove_tree(path: Path) -> None:
+    """tests/r6/runner/tmpclean.py remove_tree (read-only files too), loaded from beside this file."""
+    spec = importlib.util.spec_from_file_location("mg_tmpclean", Path(__file__).resolve().parent / "tmpclean.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    if not mod.remove_tree(path):
+        print(f"warning: could not remove the temporary folder {path}", file=sys.stderr)
 
 
 def library() -> Path:
@@ -65,8 +73,8 @@ def library() -> Path:
                 os.replace(part, cache)
             except OSError:  # another test process replaced it first
                 pass
-            shutil.rmtree(stale, ignore_errors=True)
-    shutil.rmtree(part, ignore_errors=True)  # an export that was not moved into place
+            _remove_tree(stale)
+    _remove_tree(part)  # an export that was not moved into place (gone when it was)
     if not (lib / "evidence.py").is_file():
         raise RuntimeError(f"oracle evidence.py: no scripts/experiments/evidence.py at {rev}")
     return lib
