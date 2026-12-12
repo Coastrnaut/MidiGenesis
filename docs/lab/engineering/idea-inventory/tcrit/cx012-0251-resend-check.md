@@ -35,7 +35,7 @@ route; spec FR-007 and SC-002). The transport-level guard belongs to RP-179.
 - Only one QNetworkAccessManager exists in src/: `src/qt/llm.cpp:302`. Every adapter (claude.cpp,
   claude_connect_service.cpp, localserver.cpp, local_detect.cpp) goes through `guardedPostJson`. The only other match,
   in tools/repo_check, is architecture and threat-model checks that do not use the network.
-- Plain-http GETs (local model listing and detection) skip QNAM. `src/qt/llm.cpp:189-280` `plainHttpGet` makes one
+- Plain-http GETs (local model listing and detection) skip QNAM. `src/qt/llm.cpp:189-272` `plainHttpGet` makes one
   QTcpSocket attempt with `Connection: close` and no retry (MAC-TEST-038). HTTPS GETs still use QNAM and can be
   resent by Qt. They are model listings only: idempotent, never billed, and not a POST.
 
