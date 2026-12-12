@@ -129,7 +129,8 @@ for k, case in enumerate(cases):
     elif got[1] != 'refused before start' and got[1] != want[1] and product_varies(case, d, argv, want[1]):
         counts['product_nondeterministic'].append(d + ' ' + case['id'])
     elif got[1] != 'refused before start' and got[1] != want[1]:
-        a, b = (got[1] or b'').decode(), (want[1] or b'').decode()
+        # Normalizer returns str (op-normalize JSON text) or None; bytes are decoded for older callers
+        a, b = (x.decode() if isinstance(x, bytes) else (x or '') for x in (got[1], want[1]))
         at = next((j for j in range(min(len(a), len(b))) if a[j] != b[j]), min(len(a), len(b)))
         problem(f'{d} {case[\"label\"]}: envelopes differ at {at}: client ...{a[max(0, at - 80):at + 80]} CLI ...{b[max(0, at - 80):at + 80]}')
     else:

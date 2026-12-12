@@ -37,9 +37,23 @@ if(Python3_FOUND)
             set(_shards 1 2 3 4)
             set(_heavy ON)
         endif()
+        # The heavy checks' shard folders use short names (mg752_cp<K> parity, mg752_ar<K> replay): the parity case
+        # e057 (archive export) writes staging and extraction paths about 135 characters below WORK, so WORK must stay
+        # at or under about 116 characters or the export hits the Windows 260-character limit (measured 2026-12-12:
+        # at 118..124 the client and the CLI fail at different steps and the shard reports a parity difference; the
+        # gate's tests folder alone is 96 characters, so mg752_client_client_parity_2 (28) was 124).
+        set(_short "${_work}")
+        if(_script STREQUAL "client/client_parity")
+            set(_short "cp")
+        elseif(_script STREQUAL "driver/authored_replay")
+            set(_short "ar")
+        endif()
         foreach(_k IN LISTS _shards)
             set(_tn "${_name}")
             set(_tw "${_work}")
+            if(_heavy)
+                set(_tw "${_short}${_k}")
+            endif()
             set(_shard_arg "")
             if(_heavy)
                 set(_shard_arg "-DSHARD=${_k}/4")
@@ -53,7 +67,7 @@ if(Python3_FOUND)
                     endif()
                     set_property(GLOBAL APPEND PROPERTY MG1204_SHARDS "${_base}.shard${_k}")
                     set_property(GLOBAL PROPERTY "MG1204_SHARD_${_base}.shard${_k}"
-                        "${_k}" "${CMAKE_CURRENT_BINARY_DIR}/mg752_${_work}_${_k}" "${_mg752_ws}"
+                        "${_k}" "${CMAKE_CURRENT_BINARY_DIR}/mg752_${_tw}" "${_mg752_ws}"
                         "${_mg752}/${_script}.cmake" "${_label}" "${_timeout}" "${_pass}" "${_cost}")
                     continue()
                 endif()

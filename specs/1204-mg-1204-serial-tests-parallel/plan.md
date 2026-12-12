@@ -16,7 +16,7 @@ fails, and summed counts.
 
 **Language/Version**: CMake 3.28+ scripts with embedded Python 3 (`python -I`) driver text; C++20 with Qt Test (test_review_hub)
 **Primary Dependencies**: CTest (PROCESSORS, COST, RESOURCE_LOCK), scripts/experiments/studio.py client, midigenesis_ws, mg_evidence
-**Storage**: per-shard WORK folders under the build tree (`mg752_<script>[_K]`), each with its own `run-*` folders and `_tmp` root
+**Storage**: per-shard WORK folders under the build tree (`mg752_cp<K>`, `mg752_ar<K>`: short so archive-export paths stay under 260 characters), each with its own `run-*` folders and `_tmp` root
 **Testing**: the eight shards and test_review_hub themselves; ×20 proof; planted failure run
 **Target Platform**: Windows x64 (gate), Linux/macOS CI unchanged
 **Project Type**: test infrastructure
