@@ -1,0 +1,96 @@
+// MG-1256 core.r8_auto_novelty_guard: the optional novelty guard breaks a tie between equally satisfying candidates.
+// Planted pool from the frozen R6-004 songs: the current song is a looping copy of songs[0] (every bar repeats its first
+// two bars, so development.novelty_ratio is low) and a pool candidate realised from songs[1] has the same hand-set hard
+// checks (5/6, equal distances) and a higher novelty.
+//   guard on : the pool candidate is staged with reason better_novelty; both novelty values are reported and the staged
+//              entry has novelty_decided true.
+//   guard off: the current song is kept (not_better) and the archive JSON has no novelty keys. This is the planted
+//              failure: the assertion "the novel candidate was staged with a novelty value" must be false here.
+//   checks first: a pool candidate with one more satisfied check but lower novelty wins with reason better.
+//   mg_core_tests r8_auto_novelty_guard_check ROOT
+// mg_core only (Qt-free), offline, 0 USD.
+#include "mg_test_main.h"
+
+#include "select_common.h"
+
+using namespace autoselect;
+
+namespace {
+
+bool stagedWithNovelty(int pick, const std::string& reason, const ArchiveReport& r) {
+    return pick == 0 && reason == kSelectBetterNovelty && !r.entries.empty() && r.entries.front().novelty.has_value();
+}
+
+bool hasNoveltyKeys(const ArchiveReport& r) {
+    for (const auto& e : r.entries) {
+        const Json j = e.toJson();
+        if (j.isObject() && (j.asObject().count("novelty") || j.asObject().count("novelty_decided"))) return true;
+    }
+    const Json s = r.settings.toJson();
+    return s.isObject() && s.asObject().count("novelty_guard") > 0;
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(r8_auto_novelty_guard_check, int argc, char** argv) {
+    if (argc < 2) {
+        std::fprintf(stderr, "usage: r8_auto_novelty_guard_check ROOT\n");
+        return 2;
+    }
+    const fs::path root = argv[1];
+    const auto songs = frozenSongs(root);
+    CHECK(songs.size() >= 3);
+    CHECK(!ArchiveSettings{}.noveltyGuard);
+
+    auto base = realise(songs[0], 1, 5, 6);
+    CHECK(base);
+    auto looping = loopingExploit(*base, 6);
+    CHECK(looping);
+    LoopCandidate current = *looping;
+    setChecks(current.evaluation, 5, 6);
+    auto novel = realise(songs[1], 1, 5, 6);
+    CHECK(novel);
+    const auto nc = songNovelty(current), nn = songNovelty(*novel);
+    std::printf("novelty current=%s novel=%s\n", nc ? std::to_string(*nc).c_str() : "unknown", nn ? std::to_string(*nn).c_str() : "unknown");
+    CHECK(nn && (!nc || *nn > *nc));
+    CHECK(loopObjective(current.evaluation).chebyshev == loopObjective(novel->evaluation).chebyshev);
+
+    // guard on
+    ArchiveSettings on;
+    on.noveltyGuard = true;
+    ArchiveSelector withGuard(on);
+    std::string reason;
+    const int pickOn = withGuard.select(current, {*novel}, reason);
+    const ArchiveReport& ron = withGuard.lastReport();
+    std::printf("guard on: pick=%d reason=%s\n", pickOn, reason.c_str());
+    CHECK(stagedWithNovelty(pickOn, reason, ron));
+    CHECK(ron.entries.front().revision == novel->evaluation.revision && ron.entries.front().noveltyDecided);
+    CHECK(hasNoveltyKeys(ron));
+    std::printf("%s\n", ron.toJson().dump().c_str());
+
+    // guard off (planted failure: the band-centred / MG-764 selection keeps the current song)
+    ArchiveSelector withoutGuard;
+    std::string reasonOff;
+    const int pickOff = withoutGuard.select(current, {*novel}, reasonOff);
+    const ArchiveReport& roff = withoutGuard.lastReport();
+    std::printf("guard off: pick=%d reason=%s\n", pickOff, reasonOff.c_str());
+    CHECK(pickOff == -1 && reasonOff == "not_better");
+    const bool plantedDetected = !stagedWithNovelty(pickOff, reasonOff, roff) && !hasNoveltyKeys(roff);
+    CHECK(plantedDetected);
+    std::printf("planted failure detected: guard-off run has no novelty-decided selection\n");
+
+    // checks first: one more satisfied check beats a higher novelty
+    auto third = realise(songs[2], 1, 6, 6);
+    CHECK(third);
+    auto better = loopingExploit(*third, 6);
+    CHECK(better);
+    setChecks(better->evaluation, 6, 6);
+    ArchiveSelector checksFirst(on);
+    std::string reasonBetter;
+    const int pickBetter = checksFirst.select(current, {*novel, *better}, reasonBetter);
+    std::printf("checks first: pick=%d reason=%s\n", pickBetter, reasonBetter.c_str());
+    CHECK(pickBetter == 1 && reasonBetter == "better");
+
+    std::printf("r8_auto_novelty_guard_check: OK\n");
+    return 0;
+}

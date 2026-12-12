@@ -57,11 +57,11 @@ mg::Result<SelectionReport> rank(const std::vector<RankCandidate>& pool, RankerK
     so.sweepSteps = steps;
     return selectCandidates(pool, so);
 }
-std::vector<RankCandidate> abPool() { return {r6pools::cand("A", {0.5, 0.9}), r6pools::cand("B", {0.5, 0.5})}; }
+std::vector<RankCandidate> abPool() { return {r6pools::cand("2-A", {0.5, 0.9}), r6pools::cand("1-B", {0.5, 0.5})}; }
 }  // namespace
 
 MG_TEST_MAIN(r8_rank_weak_dominance_check) {
-    const std::vector<std::string> AB{"A", "B"};
+    const std::vector<std::string> AB{"2-A", "1-B"};
     // AC-1 chebyshev
     {
         auto r = rank(abPool(), RankerKind::Chebyshev, {1.0, 1.0});
@@ -95,7 +95,7 @@ MG_TEST_MAIN(r8_rank_weak_dominance_check) {
             check(s.value().sweepVectors == 5, "AC-2 5 sweep vectors");
             check(ids(s.value()) == AB, "AC-2 sweep winner A");
             for (const auto& c : s.value().order)
-                if (c.id == "B") check(c.sweepWins == 0, "AC-2 B has no sweep win");
+                if (c.id == "1-B") check(c.sweepWins == 0, "AC-2 B has no sweep win");
             std::printf("sweep: A ahead in %d/5 vectors, winner %s\n", ahead, s.value().order[0].id.c_str());
         }
         check(caught, "AC-2 planted: the old per-vector order puts B first on some vector");
