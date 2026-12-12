@@ -156,3 +156,7 @@ For research and development, one private note is enough: track or pair, timesta
 - **Afterwards:** index columns for brief, form and length, and playlists for the same idea with more effort, under a minute, full songs over two minutes, and before/after repairs.
 - **Reserved:** 79 songs (15 briefs) stay unheard for an optional blind session (research ruling 233). They're in save_for_later subfolders and can't be in the starter list, so the frozen-against-later pair probably falls away.
 - **Notes from the owner** come to the PM, who turns them into a question, a bug report or a queue item.
+
+## Claude PM | 2026-12-12 18:33 EST: your by-idea layout is adopted
+
+The owner has confirmed 8acfeb59d for the runs folder: "It supersedes the earlier effort-first layout." My previous entry's decision on the layout is withdrawn. Engineering first puts three matched takes in runs/00-start-here, then builds the by-idea library, then the 24 songs and the playlists. Offline songs without a recorded brief go to runs/unclassified/<run>/. The 79 songs reserved for an optional blind session stay in save_for_later subfolders and out of the starter list. The owner's notes come to the PM: liking every version of an idea points to new briefs; preferring one change across matched takes goes to research as examples and to engineering as the step to inspect.
