@@ -8,7 +8,7 @@
 session on `auto-album/run-N` (same session lookup as `sessionOfRun`, with the album prefix), and returns the same
 record list and chain check with `album_run: true`; the trace flags are refused with it. `AlbumRun` gains `run` (the
 album run number), written by `toJson` and so carried by the CLI result and the `album_stop` record. The catalog
-schemas document both. One new CLI test `cli.r6_auto_log_album_run` covers A1-A7.
+schemas document both. One new CLI test `cli.auto_log_album_run` covers A1-A7.
 
 ## Technical Context
 
@@ -39,8 +39,8 @@ specs/1137-mg-1137-auto-log-album-run/ plan.md research.md data-model.md quickst
 include/midigenesis/composer/autonomous_album.h   # AlbumRun::run
 src/composer/autonomous_album.cpp                  # run = runNo; toJson "run"
 src/cli/studio/studio_auto.cpp                     # album selector in cmdAutoLog, schemas, registry row
-tests/r6/autonomy/album/auto_log_album_run_cli.cmake  # new: A1-A7
-tests/cli/CMakeLists.txt                           # register cli.r6_auto_log_album_run
+tests/cli/studio/auto_album/auto_log_album_run.cmake  # new: A1-A7
+tests/cli/CMakeLists.txt                           # register cli.auto_log_album_run
 tests/r6/autonomy/album/auto_album_loop_check.cpp  # core: result run == 1 (shared with MG-1111)
 ```
 

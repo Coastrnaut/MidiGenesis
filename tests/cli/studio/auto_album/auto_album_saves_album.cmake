@@ -1,4 +1,4 @@
-# MG-1111 cli.r6_auto_album_saves_album: `studio auto album` stores its album (owner 2026-12-10, "Auto album saves an
+# MG-1111 cli.auto_album_saves_album: `studio auto album` stores its album (owner 2026-12-10, "Auto album saves an
 # album"), checked against the real studio binary midigenesis_ws (cmake -P, offline and mock only, 0 USD):
 #  - clean-4 on a fresh project: result.album {revision a1-<sha256>, number 1}; `album check` and `album duplicates`
 #    read that revision with no option; `album export` lists 4 track sources whose branch ids are the ids of
@@ -131,6 +131,6 @@ expect_json("${o}" "auto-album/run-1/t2/p1" "seam-1-2 t2 branch" result track_br
 expect_sources("${_p}" "${o}" "seam")
 
 if(_failures GREATER 0)
-    message(FATAL_ERROR "r6_auto_album_saves_album: ${_failures} failure(s)")
+    message(FATAL_ERROR "auto_album_saves_album: ${_failures} failure(s)")
 endif()
-message(STATUS "r6_auto_album_saves_album: OK")
+message(STATUS "auto_album_saves_album: OK")

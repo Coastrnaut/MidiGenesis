@@ -3,7 +3,7 @@
 From the slot root, after the Release build (token wrapper):
 
 1. `ctest --preset agent-ninja-release -R "^(cli\.r6_auto_album_saves_album|cli\.r6_auto_album|core\.r6_auto_album_(loop|locality)|cli\.r6_studio_c57_e32_routes)$"`
-   Expect all pass; the new test prints `r6_auto_album_saves_album: OK`.
+   Expect all pass; the new test prints `auto_album_saves_album: OK`.
 2. `ctest --preset agent-ninja-release -R "^(evidence\..*|research\.r(6|7_equiv)_e32)"` (E32 replay with and without the
    album step; the research tests report Not Run when their pinned interpreter is absent).
 3. Manual: `midigenesis_ws import tests/fixtures/r6/main/songs/main-01.mgl --into P --json`, then

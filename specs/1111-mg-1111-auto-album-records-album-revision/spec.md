@@ -139,7 +139,7 @@ without it (older recordings), and grades both the same.
 ### Measurable Outcomes
 
 - **SC-001**: After a clean-4 run, the stored album has 4 tracks and 4 of 4 name the branch ids of the run's
-  `track_branches`, and `album duplicates` and `album check` exit 0 on the project (test `cli.r6_auto_album_saves_album`
+  `track_branches`, and `album duplicates` and `album check` exit 0 on the project (test `cli.auto_album_saves_album`
   against midigenesis_ws).
 - **SC-002**: After the seam-1-2 scripted run, t2's album branch is the accepted repair branch.
 - **SC-003**: The existing album-loop tests (`core.r6_auto_album_loop`, `core.r6_auto_album_locality`,

@@ -1,4 +1,4 @@
-# MG-1137 cli.r6_auto_log_album_run: `studio auto log --album-run N` reads the decision log of album run N
+# MG-1137 cli.auto_log_album_run: `studio auto log --album-run N` reads the decision log of album run N
 # (branch auto-album/run-N), checked against the real studio binary midigenesis_ws (cmake -P, offline only, 0 USD):
 #  A1 clean-4 `auto album` then `auto log --album-run <result.run>`: exit 0, album_run true, chain intact, album records.
 #  A2 `auto log --run <album run>` on a project with no song run: exit 5 orch.auto.run_unknown (the selectors differ).
@@ -159,6 +159,6 @@ if(NOT _seen_log OR NOT _seen_album)
 endif()
 
 if(_failures GREATER 0)
-    message(FATAL_ERROR "r6_auto_log_album_run: ${_failures} failure(s)")
+    message(FATAL_ERROR "auto_log_album_run: ${_failures} failure(s)")
 endif()
-message(STATUS "r6_auto_log_album_run: OK")
+message(STATUS "auto_log_album_run: OK")

@@ -9,8 +9,8 @@ contracts/auto-log-album-run.md, quickstart.md). **Tests**: requested (SC-001..S
 
 ## Phase 2: User Story 1 - read the decision log of an album run (P1)
 
-- [X] T002 [US1] Write tests/r6/autonomy/album/auto_log_album_run_cli.cmake (cmake -P, midigenesis_ws, offline): A1 clean-4 `auto album` then `auto log --album-run <result.run>` exit 0, `run` = N, `album_run` true, `chain.intact` true, a record with `step.kind` `album_check`; A2 `auto log --run <result.run>` exit 5 `orch.auto.run_unknown`; A3 `--album-run 99` exit 5 naming `auto-album/run-99`; A6 one `auto run` (offline, plan tests/fixtures/r6/main/songs/main-01.mgl, seed 1) and the album run, both 1: the song route has a `run_end` record and no `album_stop`, the album route the reverse; prints `r6_auto_log_album_run: OK`
-- [X] T003 [US1] Register `cli.r6_auto_log_album_run` in tests/cli/CMakeLists.txt beside cli.r6_auto_album_saves_album (same arguments, PASS_REGULAR_EXPRESSION `r6_auto_log_album_run: OK`, TIMEOUT 900); reconfigure; see it fail before T004
+- [X] T002 [US1] Write tests/cli/studio/auto_album/auto_log_album_run.cmake (cmake -P, midigenesis_ws, offline): A1 clean-4 `auto album` then `auto log --album-run <result.run>` exit 0, `run` = N, `album_run` true, `chain.intact` true, a record with `step.kind` `album_check`; A2 `auto log --run <result.run>` exit 5 `orch.auto.run_unknown`; A3 `--album-run 99` exit 5 naming `auto-album/run-99`; A6 one `auto run` (offline, plan tests/fixtures/r6/main/songs/main-01.mgl, seed 1) and the album run, both 1: the song route has a `run_end` record and no `album_stop`, the album route the reverse; prints `auto_log_album_run: OK`
+- [X] T003 [US1] Register `cli.auto_log_album_run` in tests/cli/CMakeLists.txt beside cli.auto_album_saves_album (same arguments, PASS_REGULAR_EXPRESSION `auto_log_album_run: OK`, TIMEOUT 900); reconfigure; see it fail before T004
 - [X] T004 [US1] In src/cli/studio/studio_auto.cpp: a selector helper reading `run` / `album_run` (exactly one, each a whole number >= 1, else `studio.usage.run`); `sessionOfAlbumRun` resolving `composer::kAlbumBranchPrefix + N` like `sessionOfRun` (unknown: `orch.auto.run_unknown` "no autonomous album run N (auto-album/run-N) in this workspace"); `cmdAutoLog` uses it, adds `album_run: true` for album runs only, and refuses `trace`, `trace_budget`, `census_runs` with `album_run` (`studio.usage.trace`); song-run output unchanged
 
 ## Phase 3: User Story 2 - clear selectors and an album run number (P2)
@@ -34,6 +34,6 @@ MVP = US1 (the album log can be read). US2 hardens the selectors and adds the ru
 
 ## Notes
 - Implement 2026-12-12: `--album-run` needed its option mapping in src/cli/studio/studio_core.cpp (the auto option
-  list) besides the handler; found by the first run of cli.r6_auto_log_album_run (all selector cases failed).
+  list) besides the handler; found by the first run of cli.auto_log_album_run (all selector cases failed).
 - Catalog docs (docs/lab/reference/cli/command-catalog.md, docs/cli/README.md, scripts/experiments/studio.py client
   block) are generated files: left to the lead's regen on main (cmake/regen_generated.cmake, generated-staleness).

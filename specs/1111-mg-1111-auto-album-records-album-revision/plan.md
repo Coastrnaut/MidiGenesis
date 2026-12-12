@@ -11,7 +11,7 @@ album, with each track's `branch` set to the id of the branch in `track_branches
 the existing album store (`ws::AlbumService::commit`, base = current head token or ""), authored as the person. The run
 result gains `album {revision, number}` and the `album_stop` record carries it. The CLI command needs no new flag; its
 catalog output schema documents `album`. The E32 step list calls `album check` after a successful `auto album`; the C++
-replay consumes that call when present. Tests: a new real-studio CLI test `cli.r6_auto_album_saves_album`, extra
+replay consumes that call when present. Tests: a new real-studio CLI test `cli.auto_album_saves_album`, extra
 checks in `core.r6_auto_album_loop`, an E32 replay case, and the E32 simulator/equivalence tests taught the new call.
 
 ## Technical Context
@@ -68,8 +68,8 @@ include/midigenesis/composer/autonomous_album.h   # AlbumRun::album (token, numb
 src/composer/autonomous_album.cpp                  # commit the album before album_stop; toJson album member
 src/cli/studio/studio_auto.cpp                     # kAlbumOutput documents album
 tests/r6/autonomy/album/auto_album_loop_check.cpp  # core: stored album names track branch ids; rerun equal; no_tracks none
-tests/r6/autonomy/album/auto_album_saves_album_cli.cmake  # new real-studio CLI test
-tests/cli/CMakeLists.txt                           # register cli.r6_auto_album_saves_album
+tests/cli/studio/auto_album/auto_album_saves_album.cmake  # new real-studio CLI test
+tests/cli/CMakeLists.txt                           # register cli.auto_album_saves_album
 scripts/experiments/e32/analysis.py                # album step after auto album
 tools/evidence/entries/e32.cpp                     # replay consumes the optional album step
 tests/r6/e32/test_e32.py, test_e32_entry.py        # simulator answers album check; argv comparison
