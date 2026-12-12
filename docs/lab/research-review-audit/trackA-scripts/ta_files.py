@@ -5,6 +5,7 @@
   ta_files.py eol LSFILES.txt              `git ls-files --eol` output: lines whose index and work-tree EOL differ
   ta_files.py pack BASE LIST OUT.tar       tar of the folders named in LIST (one path per line, relative to BASE)
   ta_files.py unpack TAR SHA256 DEST       check the tar's sha256, extract regular files, check the inner index
+  ta_files.py index DEST                   check an unpacked folder against its inner index again (H-5, after a leg)
   ta_files.py songs A B [--smf SMF.py]     two songs folders: index.csv rows, every listed file, note-level check
   ta_files.py nowire DIR...                count wire*.jsonl files below each DIR (must be 0)
   ta_files.py call --out FILE [--params-file F] [--prompt TUNING PID] -- EXE ARG...
@@ -131,6 +132,10 @@ def unpack(tar, digest, dest):
             os.makedirs(os.path.dirname(target), exist_ok=True)
             with t.extractfile(m) as src, open(target, "wb") as f:
                 f.write(src.read())
+    return check_index(dest)
+
+
+def check_index(dest):
     want = {}
     for line in open(os.path.join(dest, INDEX), encoding="utf-8"):
         digest_, _size, path = line.rstrip("\n").split("  ", 2)
@@ -245,6 +250,8 @@ def main(argv):
         return pack(*args)
     if cmd == "unpack" and len(args) == 3:
         return unpack(*args)
+    if cmd == "index" and len(args) == 1:
+        return check_index(*args)
     if cmd == "songs" and len(args) in (2, 4):
         return songs(args[0], args[1], args[3] if len(args) == 4 and args[2] == "--smf" else None)
     if cmd == "nowire" and args:

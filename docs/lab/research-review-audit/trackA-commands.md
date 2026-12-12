@@ -67,10 +67,10 @@ Three short standard-library Python files in `docs/lab/research-review-audit/tra
 fallback of rev 1 (P-1, P-2, P-12, A3-3) and add the checks the red team asked for. Their text is committed with this
 file. Each prints its usage when run with no argument.
 
-| File | sha256 (committed LF bytes, draft rev 2) | Used for |
+| File | sha256 (committed LF bytes, draft rev 3) | Used for |
 |---|---|---|
-| `ta_json.py` | `745b7006f833817dc7ee4ff4b602a81b134fb3a21d17978d4b9b2e2693ad0eab` | B2 extraction (`record`, `analyze`), B1 strip (`strip`), full diff (`diff`) |
-| `ta_files.py` | `bcf522bcb307e79685e9d0aa886a452a532c26542044f55f2a642db197d1217e` | bin-root check, manifest checks, EOL check, transport tar (`pack`, `unpack`), song check with smf, wire-log check, `call` |
+| `ta_json.py` | `7b3d92ee5f59f4cf40191c96cfc14d9854238a51f2d2128bfd5430f1251a8af1` | B2 extraction (`record`, `analyze`, `analyze --stop`), scratch root (`root`), B1 strip (`strip`), full diff (`diff`) |
+| `ta_files.py` | `36fe8cfe5d1170a7b22e57d6b4dfa0b05becb9ef0bc2eb151648bc29a7b50324` | bin-root check, EOL check, transport tar (`pack`, `unpack`) and its repeat check (`index`), song check with smf, wire-log check, `call` |
 | `ta_paid.py` | `93c662bb6bf2a38ee68a849d3d2e2036e1bf1f81cd97aaeba619f9cb08351b21` | P-1 totals, P-2 provenance, share-file check, P-12 room rule |
 
 ```
@@ -312,6 +312,7 @@ reference = the record result.json less the same 13 keys. Both are written in on
 
 ```
 W-1  cmake -E copy_directory {REC}/E-NN {REPRO}/W/E-NN/scratch
+W-1a set the scratch's root (section 1.1a)
 W-2  take, in {REC}/E-NN/attempts.jsonl, the LAST line with kind "analysis" whose args start "entry", "analyze" and
      whose exit is 0. Run the same args with the run folder replaced by the scratch and the root by {SRC}:
      {PY} {TS}/ta_files.py call --out {REPRO}/W/E-NN/analyze.json -- {EV} entry analyze --entry Exx --run {REPRO}/W/E-NN/scratch
@@ -327,15 +328,62 @@ W-5  raw.json: if the envelope's `.result.written` names raw.json, the record mu
      cmake -E compare_files {REC}/E-NN/raw.json {REPRO}/W/E-NN/scratch/raw.json must be equal.
      If only one side has raw.json, that is a W finding.
 W-6  {EV} result check --entry Exx --result {REC}/E-NN/result.json --root {SRC}
-W-7  E26 only: {EV} bundle verify <bundle> for every bundle that E26's steps.json names
+W-7  dropped (rev 3): E26 was never run, so no bundle is named
 ```
 
 - W-4 proves rule B2 on the record. If W-4 is not byte-equal for an entry, rule B2 is not proven for it: that entry
   is a W finding, and its A-L2 and M-L2 compare waits for research's ruling.
-- An entry with no `entry analyze` line of exit 0 ended on an early stop (an `entry step` answer or a fixed Python
-  result: for example E04, E32, E50, E56, E58 `stop`, E50 with no binaries). It cannot be recomputed by W-2. It is
-  listed by name. Research rules on each such entry before W starts (open item O1).
 - `entry analyze` writes raw.json into its run folder, so it only ever gets the scratch copy.
+- Which entries follow W-2 to W-5 unchanged, and what is done for the others, is fixed in the next section.
+
+### 1.1a Extraction rule per entry (closes O1; the same in W, A-L2 and M-L2)
+
+Read on 2026-12-12 in every `scripts/experiments/eNN/analysis.py` and in the runner (`tools/evidence/run.cpp:655-760`,
+`run_render.cpp` finish()) at 3190b5597, and compared with the last analysis line of each recorded attempts.jsonl.
+
+**What the runner does with an analysis result.** It sets the 13 keys of section 1.1 and changes nothing else, or it
+replaces the whole result with `{"outcome": "not_run", "reason": ...}`. It replaces it in five cases: a refused check before the
+run, an exception in the analysis, a technical failure, too few clusters for a checked method, and an invalid result. In a replaced
+result the analysis output is not in the record, so W-4's comparison does not apply.
+
+| Rule | Entries | What is compared |
+|---|---|---|
+| **Default** | E01 E02 E03 E04 E05 E06 E07 E08 E09 E10 E11 E13 E14 E17 E29 E31 E34 E35 E36 E41 E42 E46 E47 E48 E49 E50 E51 E57 E59 E60 E64 E65 (32) | analysis.py returns the full `entry analyze` result unchanged. W-1 to W-5 as written. E04 and E50 also have earlier lines with `--stage` or `entry step`; only the last line counts. E13, E14, E29, E31, E35, E46, E51 and E57 are not_estimable in the record; they are compared in full like the others |
+| **Staged root** | E39 | as default, but with `--root {STAGE39}` instead of `{SRC}` (below). The scratch's `frozen-beside.json` is also compared with the record's |
+| **Stop object** | E56 E58 | analysis.py returned the `stop` object of `--stage plan`. Run that recorded line, then `ta_json.py analyze <analyze.json> <out> --stop`, and compare as in W-4. The reason text names 14 recorded sources absent from the checkout: `{SRC}` must not hold them either |
+| **Same failure** | E32 | record: not_run, `analysis_error: RuntimeError`. The last line has exit 1. Run it and expect exit 1 and error code `evidence.internal.canon`. No value exists to compare. The later analysis E32-r3 used a corrected build and is not part of this reproduction |
+| **Withheld result** | E52 | record: not_run, `method_not_validated: cluster_bootstrap_ci below 12 clusters`. Run the line and print only the cluster counts (command below): every count is 10, as in the record's `cluster_count` check. The withheld estimate in that file is never opened, printed, compared or reported |
+| **Nothing to reproduce** | E15 E26 E44 | no command. E15: both attempts ended without a result.json (the bundle could not be written). E26: never run. E44: the analysis ended at the runner's 900 s limit twice, so the record holds no result; a recompute that finished would be a new output, not a reproduction |
+
+E43 and E63 stay as in section 0.10.
+
+**Run before W-2 and A2-2, for every entry: set the root in the scratch copy.** 14 recorded steps.json files hold the path of the
+Windows worktree the record ran in (E05 E06 E10 E13 E14 E17 E34 E41 E42 E47 E48 E51 E60; E15 is not run), and the analysis of 11
+of them reads repository files through that path, not through `--root`. On Linux and the Mac these would fail with a missing file. On
+Windows they would read the old worktree, not `{SRC}`, and fail once it is removed. Only the scratch copy is changed:
+
+```
+W-1a  {PY} {TS}/ta_json.py root {REPRO}/W/E-NN/scratch/steps.json {SRC}     (prints the old and new value, or "unchanged")
+```
+
+The record's steps.json is never changed. No result.json holds an absolute path, so the change cannot appear in a compared value.
+The envelope hash of W-3 covers the result and the list of files read, so W-3 can differ for this reason alone.
+
+**`{STAGE39}`.** E39 reads the results of 16 other entries under `--root`. The run of record had them staged there
+(`rc1/offline/E39-r3-staging.log`); a plain `{SRC}` would give "no recorded run" for all of them. `{STAGE39}` is a fresh clone of
+3190b5597 (I-S2 to I-S4) plus, in `docs/lab/engineering/rounds/round6/results/E-NN/`, the record's result.json, manifest.json and,
+where it exists, raw.json of E02 E03 E04 E05 E06 E08 E10 E17 E29 E31 E32 E47 E50 E52 E57 E59: 38 files, copied from `{REC}` and each
+equal to the sha256 in the staging log. The family table must be absent, as in the record. `{RESROOT}` holds it, so it cannot be used here.
+
+**E52, cluster counts only:**
+
+```
+{PY} -c "import json,sys; print(json.load(open(sys.argv[1],'rb'))['result']['cluster_bootstraps'])" {REPRO}/<leg>/E-52/analyze.json
+```
+
+**raw.json** is in the record for E02, E10, E17, E29, E47 and E50 only. For every other entry W-5 expects none on either side.
+
+`{REPRO}` must never lie inside `{SRC}`: E50 records item paths relative to the root when they are under it.
 
 ### 1.2 Round-level numbers
 
@@ -385,18 +433,21 @@ research's last evidence line is recorded.
 
 ```
 A2-1  cp -a {REC}/E-NN {REPRO}/A-L2/E-NN/scratch
+A2-1a {PY} {TS}/ta_json.py root {REPRO}/A-L2/E-NN/scratch/steps.json {SRC}      (section 1.1a)
 A2-2  {PY} {TS}/ta_files.py call --out {REPRO}/A-L2/E-NN/analyze.json -- {LBIN}/mg_evidence entry analyze --entry Exx
         --run {REPRO}/A-L2/E-NN/scratch --mode registered --root {SRC} [recorded --stage/--code] --json
-      (same args as W-2)
+      (the args are chosen as in W-2; E39 uses --root {STAGE39}; E15, E26 and E44 have no command; E32, E52, E56 and
+      E58 follow section 1.1a)
 A2-3  {PY} {TS}/ta_json.py analyze {REPRO}/A-L2/E-NN/analyze.json {REPRO}/A-L2/E-NN/cand/result.json
       {PY} {TS}/ta_json.py record  {REC}/E-NN/result.json         {REPRO}/A-L2/E-NN/ref/result.json
-      (raw.json: copy the record's and the scratch's raw.json into ref/ and cand/ when W-5 found raw.json)
+      (E56 and E58: `analyze ... --stop`. raw.json: copy the record's and the scratch's raw.json into ref/ and cand/ for
+      the six entries of section 1.1a; raw.json on one side only is a failure)
 A2-4  {LBIN}/mg_evidence equiv compare {REPRO}/A-L2/E-NN/ref {REPRO}/A-L2/E-NN/cand --class D
         --out {REPRO}/A-L2/E-NN/compare.json --root {SRC}
       (first pass only. `fields_compared` of result.json must be > 0; 0 is a failure, never "identical")
 A2-5  {PY} {TS}/ta_json.py diff {REPRO}/A-L2/E-NN/ref/result.json {REPRO}/A-L2/E-NN/cand/result.json > {REPRO}/A-L2/E-NN/diff-result.tsv
       (and the same for raw.json; every difference is judged under section 7.1 by research)
-A2-6  E26 only: {LBIN}/mg_evidence bundle verify <bundle>
+A2-6  dropped (rev 3): E26 was never run, so no bundle is named
 A2-7  {RESROOT} as W-8 and W-9 (second fresh clone from the bundle, then the record folders from {DATA})
 A2-8  {LBIN}/mg_evidence claims holm  --root {RESROOT} --out {REPRO}/A-L2/release
 A2-9  {LBIN}/mg_evidence claims table --root {RESROOT} --out {REPRO}/A-L2/release
@@ -647,7 +698,7 @@ data, never the holdout), show the result to research, and record the outcome he
 
 | Id | Item | How it closes |
 |---|---|---|
-| O1 | B2 rule per entry: field names are confirmed from the source (section 1.1). Not yet confirmed: that each entry's analysis.py returns the `entry analyze` result unchanged, and which entries end on an early stop | to confirm on a dev fixture before freeze: on Windows, `mg_evidence run --entry Exx --dev-bin {WBIN}` on dev inputs for each of ALL40, then W-2..W-4 on that dev run folder; byte-equal for every entry that has an `entry analyze` line. Research rules on each early-stop entry |
+| O1 | B2 rule per entry: field names are confirmed from the source (section 1.1). Rev 2 left open whether each analysis.py returns the `entry analyze` result unchanged, and which entries end early | **closed by reading the source (2026-12-12)**, as rulings §185 allows: section 1.1a gives the rule per entry. No program was run, so the dev-fixture run of rev 2 is replaced, not done |
 | O2 | N-L1 runs as uid 0 inside the namespace (`--map-root-user`); a test that checks an unwritable folder may fail only for that reason | to confirm on a dev fixture before freeze: A1-0b once under N-L1. If a test fails only for uid 0, use `unshare --net --map-root-user -- sh -c 'ip link set lo up && exec unshare --user --map-user=<outer uid> --map-group=<outer gid> -- env -i ...'` (util-linux 2.39 or later) and log the form used |
 | O3 | Mac sandbox profile with localhost allowed | to confirm on a dev fixture before freeze: M-L1 once under the profile; the loopback probe passes |
 | O4 | E15 expected endpoint set under N-L1 and the Mac profile | to confirm on a dev fixture before freeze: E15's dev-fixture test under N-L1; research writes the set into this file |
@@ -802,6 +853,9 @@ with the recomputed value. Nothing is rerun.
 
 ## 12. Change log
 
+- 2026-12-12, draft rev 3, item 1 (O1): section 1.1a added with the extraction rule per entry, the scratch root (W-1a, A2-1a),
+  the staged root of E39 and the raw.json list. W-7 and A2-6 dropped, because E26 was never run. `ta_json.py` gained `analyze --stop`
+  and `root`; `ta_files.py` gained `index`. New sha256 values in section 0.2. The new options were tested on made-up files only.
 - 2026-12-09, draft rev 2 (still DRAFT, not frozen): O5, O7 and O8 closed in writing in the new section 10.1. O5: the
   run-notes operator-log line and the token check for `--timeout 600`. O7: the `{LIST}` line table and record layout,
   with values unknown before the runs marked "filled from the run notes". O8: the stage 2 n formula, with the
