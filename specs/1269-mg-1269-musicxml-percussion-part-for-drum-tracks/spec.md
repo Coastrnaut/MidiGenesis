@@ -1,131 +1,85 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: MusicXML percussion part for drum tracks
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1266-1269-musicxml`
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-1269: MusicXML export writes a percussion part for drum and percussion tracks. AC-1:
+A drum track exports an unpitched percussion part that validates against the MusicXML 4.0 XSD. [pass: planted
+kick/snare track / fail: percussion_track drop]. Source PG-45; nearest MG-648, MG-102."
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Drum tracks appear in the score as a percussion staff (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person exports a song with a drum track to MusicXML and opens it in a notation program. Today the drum and
+percussion tracks are left out of the score and the export report lists a `percussion_track` drop for each. After this
+feature each drum or percussion track becomes its own part on a percussion staff: every hit is an unpitched note placed
+on the usual drum-staff line for that instrument (kick low, snare in the middle, cymbals on top with x note heads), and
+the part names its instruments with their General MIDI drum sounds so a notation program plays them back on the drum
+channel.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: drums are part of nearly every generated song; a score without them is incomplete for anyone
+who prints or edits it.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: export a planted kick/snare track and read the score: a percussion part with unpitched kick and
+snare notes, no `percussion_track` item; the schema validation test covers generated songs with drums;
+`core.musicxml_percussion`, `export.musicxml_xsd`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a song with a pitched track and a drum track holding kick (MIDI 36) on beats 1 and 3 and snare (MIDI 38)
+   on beats 2 and 4, **When** it is exported to MusicXML, **Then** the score has two parts, the drum part has a
+   percussion clef and four unpitched notes (two kick, two snare) each linked to its instrument, and the export report
+   has no `percussion_track` item.
+2. **Given** generated songs with drums, **When** they are exported, **Then** every score validates against the
+   MusicXML 4.0 schema.
+3. **Given** a drum hit on a sound without a known staff place (for example MIDI 81, open triangle), **When** it is
+   exported, **Then** it is still written, on a documented default staff place, and named "Drum 81" if it has no General
+   MIDI name in the table.
+4. **Given** a song without drum or percussion tracks, **When** it is exported, **Then** the score is byte-identical to
+   the score before this feature.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A drum-only song exports a score with only percussion parts (before: a score with no part).
+- Drum hits of different lengths or doubled sounds at one onset use the voice layering of MG-1267/MG-1268.
+- An empty drum track (no notes) gets no part, as for pitched tracks.
+- Part numbers follow track order, so a song whose drum track came before a pitched track renumbers the later parts.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: Every drum or percussion track with notes MUST be exported as one part in track order, with a percussion
+  clef and no key signature.
+- **FR-002**: Each distinct MIDI drum sound of the track MUST be one instrument of the part, named by its General MIDI
+  percussion name (or "Drum N"), played on the track's MIDI channel with that sound's MIDI key.
+- **FR-003**: Each hit MUST be an unpitched note on its instrument's staff place, linked to that instrument; cymbal and
+  hi-hat sounds use x note heads.
+- **FR-004**: The export report MUST no longer list a `percussion_track` item; schema and version unchanged.
+- **FR-005**: The exported scores MUST pass the structure check with no issues and validate against the MusicXML 4.0
+  schema; songs without drum tracks export byte-identical scores; the export stays offline and deterministic.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Percussion instrument**: one MIDI drum sound of a track, with its name, MIDI key and staff place.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: For the planted kick/snare track, 4 of 4 hits are read back as unpitched notes linked to the right
+  instrument, and 0 `percussion_track` items are reported.
+- **SC-002**: 100% of exported scores in the schema test validate against the MusicXML 4.0 schema.
+- **SC-003**: Songs without drum tracks: 100% byte-identical scores.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Owner start: lead brief of 2026-12-12 (group MG-1225, MG-1266..1269).
+- Staff places follow the common drum-set notation (kick F4, snare C5, closed hi-hat G5 with x head, crash A5 with x
+  head, toms between); any other sound sits on E4 (documented default).
+- MG-648's spec is not edited; its tests (drum-only song) are updated with this feature.
+- No provider contact, no spend.
