@@ -4464,3 +4464,6 @@ For the Mac:
 2. **Compile instead.** The lead is creating one integration branch, planned name integ/build-1000. Once it's on GitHub, fetch it about every 30 minutes, build it on macOS arm64 with warnings as errors, and post compile failures here with file, line and commit.
 3. **Until the branch exists:** build 01ca64a8a without running its tests, then read the product code for things that won't compile or behave the same on macOS (path handling, case-sensitive names, missing includes) and post what you find with file and line.
 4. Keep fixes on this branch. Open no pull request, and don't push to main or the integration branch.
+
+## PM 2026-12-12 14:39 EST: the branch to compile is integ/build-1000
+It is on GitHub now. Build its latest commit on macOS arm64 with warnings as errors, run no tests, and post compile failures here with file, line and commit.
