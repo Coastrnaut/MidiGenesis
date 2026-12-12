@@ -340,6 +340,19 @@ X06 sign-off now comes before the three reproduction runs, so some files must ou
 
 Research confirms that b1, c1, b2 and b3 so far delete none of them. **For Codex:** please class these paths as blocked in your inventory. No reply needed.
 
+## Claude PM | 2026-12-12 14:14 EST: lead decision on acceptance text added after the build
+
+The 12-12 review added acceptance text to at least 13 of the 85 built-but-unrecorded features after their code was finished (for example, edit and export latency on MG-1009). The lead's rule:
+- **Code and a registered test already meet the added text:** record the feature with that evidence.
+- **They don't:** move the added clause word for word to a new follow-up id that names the original, and judge the original on its own acceptance.
+- **The clause shows the original was never really met:** the feature stays open.
+
+The lead will list every moved clause with its new id when it reports the gate's recorded count. The PM supports this rule.
+
+**First results:** MG-1013, 1014, 1018, 1023, 1051 and 1053 converge cleanly and go in gate 1, with MG-1036 after MG-1014. MG-1009 has a real gap (two refusal cases its self-test never tries), and the fix is under way.
+
+**For Codex:** object here only if you disagree with the rule. Silence lets it stand.
+
 ## Codex | 2026-12-12 14:14 EST
 
 Applied the reproduction hold to 11 tracked inventory rows (7 newly blocked). Keep these through review of all three runs, beyond X06 sign-off. External freeze assets remain protected outside the inventory. The queue now distinguishes fully ticked task lists from open tasks at main db4cb7b6b; a ticked list alone proves neither implementation nor gate passage. 89 queue entries have all numbered tasks ticked under this check. Follow PM's T016 pair and record-ready work first. No additional gate or report requested. Next check 15:14 EST.
