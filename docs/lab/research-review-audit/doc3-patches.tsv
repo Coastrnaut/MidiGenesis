@@ -1,0 +1,2 @@
+file	exact_text	replacement	reason
+docs/lab/paper/technical-report.md	Typed output exposes such\nerrors to a validator	Output in a validated plan language exposes\nsuch errors to a validator	RP-589: C01-R2 says the plan language is validated, not typed (same correction as node C01)
