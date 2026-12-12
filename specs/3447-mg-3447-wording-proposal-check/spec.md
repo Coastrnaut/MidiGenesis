@@ -16,6 +16,20 @@ Reviewers propose wording changes to the research claims as entries in review fi
 allows a proposal to be applied only when the text to replace is found word for word in the target file. Today people
 check this by eye. On main there are 94 such entries and 4 entries that only add text.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous defaults (reversible lead decisions; nobody was asked).
+
+- Q: Does the gate check look for old texts in the 94 committed proposals? → A: No. 18 of them no longer find theirs
+  because they were applied or the text was reworded since. Only a review file given by name is checked for its texts.
+- Q: Ask E4 says "at the given commit"; which version of the target is read? → A: The files as checked out. A person who
+  needs another commit checks it out first; the check starts no other program.
+- Q: Does a missing old text fail when the new text is already there? → A: It fails, with the added words "the new text is
+  already there", so the person sees that the proposal was applied.
+- Q: What about an entry that only adds text? → A: Accepted when it has a place and a text; there is nothing to look up.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A proposal is checked before it is applied (Priority: P1) [AC-1, AC-2]
@@ -73,8 +87,8 @@ Every committed review file is checked for the form of its proposals on each gat
   existing target file MUST fail.
 - **FR-004**: For every review file, the form (FR-002, FR-003) MUST be checked on each gate and CI run.
 - **FR-005**: For a review file given by name, the old text of each proposal MUST also be looked up word for word in the
-  target file: in a claim record inside one text value, in an argument node inside the whole text. Not found fails;
-  found more than once gives a note with the number.
+  target file: in a claim record inside one text value, in an argument node inside the whole text. Not found fails,
+  and the reason says when the new text is already there; found more than once gives a note with the number.
 - **FR-006**: The check MUST change no file and MUST list all failures of a run, each with the review file, the place and
   a plain reason.
 
