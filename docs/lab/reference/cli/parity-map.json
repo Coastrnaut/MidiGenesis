@@ -593,6 +593,7 @@
             "analysis::registryReport(",
             "analysis::leadRepetition(",
             "analysis::themeCheck(",
+            "analysis::grooveBaseline(",
             "analysis::chooseCompositeProfile(",
             "analysis::compositeScore("
           ]
