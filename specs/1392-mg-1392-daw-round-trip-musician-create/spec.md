@@ -12,6 +12,21 @@ exact comparator accepts: every exported track is its own REAPER track with its 
 the song, whose provenance records the source file name, its SHA-256 and the actor "import", and the previous revision stays
 reachable.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: AC-1 needs a report made by REAPER, but no test may need REAPER; what is built? â†’ A: Preparing a whole export folder, and the exact comparison of a fresh
+  export against a hand-written report. The report of a real run stays open and is written down as open (Assumptions).
+- Q: Is the new version made by the existing import command or a new one? â†’ A: A new command. The existing import always makes a new song, and its behaviour must not
+  change (FR-007).
+- Q: What happens to the locks of a song when a MIDI file is imported? â†’ A: The import is refused when any lock exists. A MIDI file cannot show that locked
+  notes were kept, so the safe answer is to keep the song as it is.
+- Q: May the import override locks with an explicit option? â†’ A: No. The person removes the locks first, which is its own recorded step.
+- Q: What does the recorded file name contain? â†’ A: Only the last part of the path, never a folder, so no home folder enters the history.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Bring a DAW edit back as a new version (Priority: P1)
