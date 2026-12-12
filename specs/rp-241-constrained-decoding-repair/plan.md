@@ -1,113 +1,74 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Constrained decoding, validation feedback and repair loops (RP-241 -> RP-336..339)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Feature Directory**: `specs/rp-241-constrained-decoding-repair` | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A research-only record. Each of the 43 rows of `docs/lab/paper/findings/RP-241.tsv` gets one outcome with evidence,
+tagged with the child item it now belongs to (RP-336, RP-337, RP-338, RP-339, or `-` for rows the split dropped). The
+analysis re-reads recorded RC1 offline results, product files and the manuscript; it runs nothing. The rows are then
+distilled into a rules file, and status.md plus the converge report give each child's outcome against its acceptance.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: none (documents only: TSV and Markdown)
+**Primary Dependencies**: read-only sources: the findings table, `docs/lab/paper/manuscript.md`, product files under
+`src/` and `include/` (read only), `docs/mgl/mgl-1.schema.json`, and recorded results in
+`C:/GIT/MidiGenesis-out/rc1/offline/E*-r2` (read only)
+**Storage**: three outputs: `docs/lab/paper/findings/RP-241-outcomes.tsv` (stays off main),
+`docs/lab/paper/rules/RP-241-constrained-decoding-repair.md` (goes to main), `specs/rp-241-.../status.md`
+**Testing**: manual checks in quickstart.md (row-key match, outcome vocabulary, counts, rules size); no ctest
+**Target Platform**: the research/rp-241 worktree
+**Project Type**: research record
+**Performance Goals**: not applicable
+**Constraints**: holdout never opened (every search prunes "holdout"); steer.md, codex-wave and codex-exchange tables,
+docs/lab/owner and `.specify/feature.json` never opened; no builds, tests, product binaries, tokens, paid or network
+calls; no ledger edits; no AI attribution
+**Scale/Scope**: 43 rows, 4 children
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I (native toolchains): not touched; no build. Pass.
+- II (offline, deterministic core): no provider call is made. Pass.
+- V (evidence-backed delivery): every outcome cites a file:line, blob or recorded result. Pass.
+- VI (honest, measurable quality, no unsupported claims): not-estimable results are reported as such; no effect is
+  implied where a result has no estimate. Pass.
+- VII (provenance, privacy): holdout never read; quotes under 15 words. Pass.
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, pass.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/rp-241-constrained-decoding-repair/
+├── spec.md
+├── plan.md            # this file
+├── research.md        # evidence notes (Phase 0)
+├── data-model.md      # outcome line, rule, child status (Phase 1)
+├── quickstart.md      # validation steps (Phase 1)
+├── checklists/
+├── tasks.md
+└── status.md          # implement output
+docs/lab/paper/findings/RP-241-outcomes.tsv          # implement output (off main)
+docs/lab/paper/rules/RP-241-constrained-decoding-repair.md   # implement output (to main)
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+None. No source file is changed. Product asks, if any, go to engineering as proposals with file:line and an acceptance
+test.
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+**Structure Decision**: documents only, in the three output paths above.
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+## Phases
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+- Phase 0 (research.md): evidence per question, done.
+- Phase 1 (data-model.md, quickstart.md): the outcome line, rule and child-status shapes and the checks.
+- Implement: rows in table order, commit every 25 rows or fewer; then the rules file, status.md.
+- Converge: each child's acceptance line against the outcomes.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No violations.

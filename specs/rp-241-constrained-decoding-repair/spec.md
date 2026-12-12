@@ -26,6 +26,23 @@ test: the analysis is a re-read of recorded results, repair logs, literature not
 - **Equal cost**: the same number of model calls (or tokens) and the same evaluation budget per arm.
 - **Paid arm**: any comparison that needs a provider call that costs money; it needs an owner ruling.
 
+## Scope after the split (2026-12-12)
+
+The research lead (12-12 ~12:30 EST) reports that main's research ledger split RP-241 into four child items (field
+parent "RP-241"); RP-241 itself is "superseded". This record now serves those children. Each FR and task names the child
+it serves, and the converge report states each child's outcome against its acceptance line. The ledger is not edited
+here; the proposed child statuses go to the research lead.
+
+| Child | Title | Acceptance (from the ledger on main) |
+|---|---|---|
+| RP-336 | Constrained decoding vs validate-after-generation | Provider schema-subset fit checked; a constrained arm on the local model reports prevented failures and cost per accepted plan against post-hoc validation. |
+| RP-337 | Repair vs resample and the kind of feedback | Matched-budget arms report regressions per cycle and accepted outcomes for located repair, resampling, verdict-only, itemised, self-critique and LLM-critic text. |
+| RP-338 | Candidate selection and search honesty | X7 rerun redesigned with negatively correlated objectives and expected front size; E11 (MG-782) reported; guided vs random search tested with significance. |
+| RP-339 | MGL diagnostics and failed-cell tallies | Each result is cited with its denominator and locator in the paper's MGL section. |
+
+Rows of the RP-241 table that the split dropped as information-only (the argument-node rows and three archived review
+rows) keep a line in the outcomes file with child "-" and outcome `closed`.
+
 ## Clarifications
 
 ### Session 2026-12-12
@@ -107,8 +124,12 @@ A paper writer reads a short answer to the research question, based on the recor
 
 ### Functional Requirements
 
-- **FR-001**: The outcomes file `docs/lab/paper/findings/RP-241-outcomes.tsv` MUST have the header `row_key	outcome	evidence	note` and one line per findings row, in table
+- **FR-001** (RP-336..339): The outcomes file `docs/lab/paper/findings/RP-241-outcomes.tsv` MUST have the header `row_key	outcome	evidence	note` and one line per findings row, in table
   order, with the same row_key.
+- **FR-012** (RP-336..339): Each outcome line's note MUST start with the child id it serves (`RP-336`..`RP-339`, or
+  `-` for a dropped row).
+- **FR-013** (RP-336..339): The converge report MUST state, per child, whether its acceptance line is met, partly met
+  or open, and the status research proposes for it.
 - **FR-002**: Each outcome MUST be one of `closed`, `proposed`, `reopened`, `owner`.
 - **FR-003**: Each `closed` row MUST cite the file:line, blob or recorded result that settles it.
 - **FR-004**: Each `proposed` row MUST name a file:line, the change and an acceptance test.
