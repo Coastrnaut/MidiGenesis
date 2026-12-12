@@ -12,6 +12,19 @@ AC-1: an 8-bar lead where every bar copies the previous reports bar-copy share 7
 lead / fail: interval repeat only]. AC-2: a through-composed lead reports no looping finding [pass: planted lead / fail:
 finding on any repeat].
 
+## Clarifications
+
+### Session 2026-12-12
+
+The run is autonomous: each question was answered with the recommended, reversible default.
+
+- Q: Where is the report shown, in the analysis or in the critic's output? → A: In `studio analyze --all --json`; the
+  critic's records are compared byte for byte and stay unchanged.
+- Q: From how many copies on is a lead called looping? → A: Three consecutive copies, so a bar heard four times in a row.
+  Three times in a row is common phrase repetition.
+- Q: Is a two-bar loop a looping finding? → A: No, not in this feature; it is visible in the longest exact repeat.
+- Q: Do small differences of loudness break a copy? → A: No, loudness is ignored; start, duration and pitch decide.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The user is a person or agent who analyses a song and wants to know whether the lead melody is stuck on one bar.
