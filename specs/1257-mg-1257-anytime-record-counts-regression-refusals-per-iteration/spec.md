@@ -1,131 +1,67 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Anytime record counts regression refusals per iteration
 
-**Feature Branch**: `[###-feature-name]`
-
-**Created**: [DATE]
-
+**Feature Branch**: `feat/mg-1230-1257-ranking-auto`
+**Created**: 2026-12-12
 **Status**: Draft
-
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-1257: The anytime record counts per iteration the candidates refused for regressing a previously satisfied constraint. Source group PG-33 (product, autonomy loop); source key G-11. Nearest: MG-761, MG-758 (pass)."
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - The curve shows how many repairs were refused for regressing (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person (or an agent through the studio CLI) reads the anytime-quality curve of an autonomous run (`studio auto curve`).
+Today a flat curve does not say whether the loop found nothing or refused repairs that broke a constraint the song
+already met (the MG-758 re-check, code `orch.recheck.broken`). Each curve point now carries `regressions_refused`: how
+many candidates of that iteration the re-check refused for regressing a previously satisfied constraint.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: it is the whole feature; it makes a flat curve explainable.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: `core.r8_auto_regressions_refused` and `cli.r8_auto_regressions_refused`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the mock provider script whose repair breaks the plan's tempo (a satisfied brief constraint), **When** the
+   loop runs two iterations, **Then** the anytime record of each iteration with a re-check refusal has
+   `regressions_refused` equal to the number of `recheck` steps of that iteration with code `orch.recheck.broken`
+   (1 each), and iteration 0 has 0 (`core.r8_auto_regressions_refused`).
+2. **Given** that run, **When** the person runs `studio auto curve --run N --json`, **Then** every point has an integer
+   `regressions_refused`, and the point of an iteration where a regressing repair was refused shows 1
+   (`cli.r8_auto_regressions_refused`). Planted failure: a curve whose points lack the key (the MG-761 curve) fails the
+   check; the check evaluates its "count present and equal to the refusals" assertion on a copy of the points with the
+   key removed and requires it to be false.
+3. **Given** the mock script whose repair regresses the score without breaking a satisfied constraint (refused by
+   selection, `not_better`), **When** the loop runs, **Then** every point has `regressions_refused` 0 (a refusal by
+   selection is not a regression refusal) (`core.r8_auto_regressions_refused`).
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A candidate refused by the recurrence guard (`orch.loop.recurrence`) is not counted.
+- An iteration that stops before a re-check (budget, patience, satisfied) records 0.
+- The count is per iteration, not cumulative.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: Each anytime record MUST carry `regressions_refused`: the number of re-check steps of its iteration whose
+  code is `orch.recheck.broken`.
+- **FR-002**: Iteration 0 MUST record 0.
+- **FR-003**: `studio auto curve` points and the run-end summary curve MUST include `regressions_refused` (integer >= 0).
+- **FR-004**: Refusals for other reasons (recurrence guard, not better in selection) MUST NOT be counted.
+- **FR-005**: The loop's behaviour (selection, staging, stop) MUST be unchanged; only the record gains a field.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Anytime record**: one point of the anytime-quality curve per iteration (MG-761), now with `regressions_refused`.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: On the planted regressing-repair run, 100% of iterations with a regression refusal show the count 1 on the curve.
+- **SC-002**: On the not-better run, every point shows 0.
+- **SC-003**: Existing MG-761/767 curve checks still pass.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The MG-758 re-check and its code `orch.recheck.broken` are unchanged; one candidate per iteration today, so a count
+  above 1 needs a future multi-candidate pool and is already supported by counting steps.
+- Offline and mock only; no provider contact; 0 USD.
