@@ -10,7 +10,8 @@
   records written before stay.
 
 ## Decision log
-- `album_stop` evaluation = result minus `checks` (as before), now including `album`. Record count unchanged.
+- `album_stop` evaluation = result minus `checks` (as before), now including `album` without `revision` (`{number}`;
+  the token hashes per-workspace branch ids). Record count unchanged.
 
 ## E32 step list
 - Part 2, per unit after a successful `auto_album`: `album check --project P` (unit `<unit>|album`, step `album`),

@@ -429,6 +429,9 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
         }
         Json ev = run.toJson();
         ev.mutObject().erase("checks");
+        // MG-1111: the record keeps the album number only; the revision token hashes the workspace's branch ids, which
+        // differ between workspaces, so the decision log stays byte-identical across reruns (as before MG-1111)
+        if (ev.contains("album")) ev["album"].mutObject().erase("revision");
         if (auto a = record("album_stop", run.passes, ev, outcome, {}, run.finalRevision); !a.ok()) return R(a.error());
         return run;
     };

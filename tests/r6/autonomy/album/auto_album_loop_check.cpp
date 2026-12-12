@@ -99,11 +99,17 @@ MG_TEST_MAIN_ARGS(r6_auto_album_loop_check, int argc, char** argv) {
                 }
             }
         }
+        // the stored album's revision token hashes this workspace's branch ids (different per workspace): compared
+        // above against the stored head, left out of the rerun comparison
+        Json rj = r.toJson();
+        if (rj.contains("album")) rj["album"].mutObject().erase("revision");
+        CHECK(!recs.back().step["evaluation"]["album"].contains("revision"));
         if (rep == 0) {
-            firstJson = r.toJson().dump();
+            firstJson = rj.dump();
             firstSteps = stepsDump(recs);
         } else {
-            CHECK(r.toJson().dump() == firstJson);
+            if (rj.dump() != firstJson) std::fprintf(stderr, "rerun result differs:\n%s\n%s\n", firstJson.c_str(), rj.dump().c_str());
+            CHECK(rj.dump() == firstJson);
             CHECK(stepsDump(recs) == firstSteps);
         }
     }

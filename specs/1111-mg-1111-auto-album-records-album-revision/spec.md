@@ -29,6 +29,10 @@ Answered by the agent with reversible defaults (autonomous run; owner standing r
 - Q: Does the album write get its own decision-log record kind? → A: No new record kind; the `album` member travels in
   the existing `album_stop` record (which already holds the run result), so the record count per run is unchanged
   (core.r6_auto_album_loop counts 7 records for clean-4).
+- Q: Does the `album_stop` record keep the revision token? → A: No, only `album.number`. Found in implement: the
+  token hashes the album including the track branch ids, which are new random ids in every workspace, so keeping it
+  would make the decision log of a rerun in a fresh workspace differ (core.r6_auto_album_loop compares reruns). The
+  run result keeps both; `album check` reads the token from the stored head. Reversible agent default.
 - Q: Is the stored album's revision token expected to be equal across reruns on fresh projects? → A: Only where branch
   ids are equal (the core test's deterministic id generator); the CLI test compares the revision number, the track
   count and the name-to-id mapping instead, because the workspace's branch ids are not part of the determinism
@@ -109,7 +113,9 @@ without it (older recordings), and grades both the same.
   album head ("" when none), authored by the person running the command, with the reason
   `studio auto album run N`.
 - **FR-002**: The album is stored before the run's `album_stop` decision record, and the run result (mg.auto.album_run/1)
-  gains an `album` object `{"revision": token, "number": n}`; the stop record carries it as part of the result.
+  gains an `album` object `{"revision": token, "number": n}`; the stop record carries it as part of the result,
+  without `revision` (the token hashes the workspace's own branch ids, so the decision log stays byte-identical
+  across reruns in fresh workspaces; see Clarifications).
   No other member of the result or of any other decision record changes.
 - **FR-003**: A run with no tracks stores nothing and has no `album` member.
 - **FR-004**: Main, the track branches' contents, the MG-746 guard (`albumDuplicates`), its intended-reuse exemption and
