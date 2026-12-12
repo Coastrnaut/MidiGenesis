@@ -9,6 +9,21 @@
 **Input**: User description: "MG-1600 (CAP-0220). ABC files and JSON note lists import into an editable song by going
 through MGL validation, and invalid input is refused with the MGL diagnostic."
 
+## Clarifications
+
+### Session 2026-12-12
+
+Resolved with reversible defaults under the standing autonomy rule, no owner question.
+
+- Q: Which JSON note list is read? → A: `mg.theory.notes/1`, the list the product already exports; tempo, velocity,
+  program, role and channel are optional additions.
+- Q: What happens with ABC content the plan cannot hold? → A: Lyrics, decorations, grace notes, slurs and chord names are
+  left out and counted in a message; anything that would change bars or pitches and is not supported is refused.
+- Q: What if an ABC bar does not add up to the metre? → A: It is refused with the place of the bar line; only a short first
+  bar and bars split by a repeat or a double bar may be short.
+- Q: Where does a musician start the import? → A: On the command line as `midigenesis mgl import`; the plan and project
+  then open in the workspace. A menu entry is not part of this feature.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Bring in an ABC tune (Priority: P1)
