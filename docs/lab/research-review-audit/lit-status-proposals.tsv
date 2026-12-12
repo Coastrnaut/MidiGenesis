@@ -1,0 +1,2 @@
+item	proposed_status	outcome	missing
+RP-276	pending	22 duplicate pairs listed with exact key changes and a tested rebuild (392 links unchanged, 317 works becomes 313); 5 repeated contrary scopes and 20 entries without authors have exact fixes	Validator check in integrate.py/build_sources.py (engineering), then apply the fixes after the closeout and update 317 to 313 in the manuscript and technical report
