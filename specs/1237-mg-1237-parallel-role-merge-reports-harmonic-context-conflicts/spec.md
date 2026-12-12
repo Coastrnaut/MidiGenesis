@@ -12,6 +12,16 @@ Ledger acceptance (verbatim):
 - AC-1: Two parallel tasks: one rewrites chords in bars 5-8, the other writes a melody for bars 5-8 against the old chords: the run report lists a context-stale conflict naming bars 5-8. [pass: planted two-task run with a mock provider / fail: footprint-only merge (today)]
 - AC-2: Two parallel tasks on disjoint bars and unrelated harmony merge with no conflict. [pass: planted disjoint run / fail: flagging every pair]
 
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: Which side of a harmony/melody pair is reported when both are in one batch? → A: The later one in plan order (the merge order); the earlier merged one stays merged. Recorded in US1 scenario 2 and FR-003.
+- Q: Should a stale result be dropped, merged with a warning, or kept as its own candidate? → A: Kept as its own candidate and not merged (the MG-373 conflict rule; nothing is lost). FR-004.
+- Q: Which roles change harmonic context by default? → A: `harmony_specialist` and `form_specialist`; any job may override with an explicit declaration (yes or no). FR-001.
+- Q: Does unpitched percussion depend on harmony? → A: No: a dependent side touching only percussion-channel tracks is never stale. FR-003, US2 scenario 2.
+- Q: Is the check on by default for every caller, including the full-song workflow? → A: Yes, on by default; a per-batch switch exists for the planted failure; the full-song workflow's single-role stages on disjoint bars are unaffected. FR-007, Assumptions.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A melody written against old chords is not merged silently (Priority: P1)
