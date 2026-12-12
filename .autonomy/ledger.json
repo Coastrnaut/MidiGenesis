@@ -97128,68 +97128,8 @@
       "attempts": 2,
       "source_revision": "280442f82205e9a03d2c0e1e5ad5ff2babd1d645",
       "started_utc": "2026-12-09T23:20:02+00:00",
-      "updated_utc": "2026-12-12T03:42:36+00:00",
+      "updated_utc": "2026-12-12T06:13:00+00:00",
       "checks": [
-        {
-          "name": "configure",
-          "command": "cmake --preset windows-msvc",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/configure.log",
-          "log_sha256": "3a4f9bc5db4c63942b099ca8cec004f9c1623719bbcef17ef827c846f8aeb106",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "build-release",
-          "command": "cmake --build --preset windows-msvc-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/build-release.log",
-          "log_sha256": "ca540059b1a823b864928e93fad57c23102a4185076db73cc346dd1f0054235b",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "test-release",
-          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/test-release.log",
-          "log_sha256": "b93f4a6fdc512439f7394f484f76c41b5d43e39744b6a61adf93667daabadcc3",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-configure",
-          "command": "cmake --preset windows-msvc-core",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-configure.log",
-          "log_sha256": "e257a29f5ff823501875e602e5698a649e92323265053cc8517cce6b9daf71e0",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-build-release",
-          "command": "cmake --build --preset windows-msvc-core-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-build-release.log",
-          "log_sha256": "abef026aadc5685404517d3e243da1117095acca8a6d5aced0403625e2a19708",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-test-release",
-          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-test-release.log",
-          "log_sha256": "1b5d172a38abba813636a3614310586b72982a0a2f2fdeb7bc43373c202c2191",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
         {
           "name": "configure",
           "command": "cmake --preset windows-msvc",
@@ -97252,14 +97192,14 @@
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json",
         ".autonomy/evidence/MG-1000/20261212T030308Z/manifest.json"
       ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "owner reopen 2026-12-12T02:19:48+00:00 (pass -> in_progress): lead correction under the owner's standing rule of 2026-12-06: G-R8-7 manifest 20261211T204803Z logs build.tiers/build.tier_gate Skipped (VS MSBuild probe bug, fixed in e66ac7cf5); re-recorded from G-R8-10",
-        "G-R8-10 (280442f82, manifest 20261212T030308Z): core step used the caller checkout's gate.cmake filter (main-merge e31cd372e, amendment-001 filter: one extra keep, cli.r6_version_json); candidate's own filter is amendment 002; follow-up id allocated"
+        "G-R8-10 (280442f82, manifest 20261212T030308Z): core step used the caller checkout's gate.cmake filter (main-merge e31cd372e, amendment-001 filter: one extra keep, cli.r6_version_json); candidate's own filter is amendment 002; follow-up id allocated",
+        "lead record correction under the owner's standing rule of 2026-12-06: the G-R8-10 record (a83bbcbd9) kept the superseded G-R8-7 manifest 20261211T204803Z (revision 69bdf1c16) and its six checks beside the passing manifest 20261212T030308Z (revision 280442f82), so ledger validate failed at gate G-R8-11; the stale evidence entry and checks were removed (the effect of record --replace); evidence folders untouched"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -97279,68 +97219,8 @@
       "attempts": 2,
       "source_revision": "280442f82205e9a03d2c0e1e5ad5ff2babd1d645",
       "started_utc": "2026-12-09T23:28:14+00:00",
-      "updated_utc": "2026-12-12T03:42:39+00:00",
+      "updated_utc": "2026-12-12T06:13:03+00:00",
       "checks": [
-        {
-          "name": "configure",
-          "command": "cmake --preset windows-msvc",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/configure.log",
-          "log_sha256": "3a4f9bc5db4c63942b099ca8cec004f9c1623719bbcef17ef827c846f8aeb106",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "build-release",
-          "command": "cmake --build --preset windows-msvc-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/build-release.log",
-          "log_sha256": "ca540059b1a823b864928e93fad57c23102a4185076db73cc346dd1f0054235b",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "test-release",
-          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/test-release.log",
-          "log_sha256": "b93f4a6fdc512439f7394f484f76c41b5d43e39744b6a61adf93667daabadcc3",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-configure",
-          "command": "cmake --preset windows-msvc-core",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-configure.log",
-          "log_sha256": "e257a29f5ff823501875e602e5698a649e92323265053cc8517cce6b9daf71e0",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-build-release",
-          "command": "cmake --build --preset windows-msvc-core-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-build-release.log",
-          "log_sha256": "abef026aadc5685404517d3e243da1117095acca8a6d5aced0403625e2a19708",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-test-release",
-          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-test-release.log",
-          "log_sha256": "1b5d172a38abba813636a3614310586b72982a0a2f2fdeb7bc43373c202c2191",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
         {
           "name": "configure",
           "command": "cmake --preset windows-msvc",
@@ -97403,13 +97283,13 @@
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json",
         ".autonomy/evidence/MG-1000/20261212T030308Z/manifest.json"
       ],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "owner reopen 2026-12-12T02:19:47+00:00 (pass -> in_progress): lead correction under the owner's standing rule of 2026-12-06: G-R8-7 manifest 20261211T204803Z logs build.tiers/build.tier_gate Skipped (VS MSBuild probe bug, fixed in e66ac7cf5); re-recorded from G-R8-10"
+        "owner reopen 2026-12-12T02:19:47+00:00 (pass -> in_progress): lead correction under the owner's standing rule of 2026-12-06: G-R8-7 manifest 20261211T204803Z logs build.tiers/build.tier_gate Skipped (VS MSBuild probe bug, fixed in e66ac7cf5); re-recorded from G-R8-10",
+        "lead record correction under the owner's standing rule of 2026-12-06: the G-R8-10 record (a83bbcbd9) kept the superseded G-R8-7 manifest 20261211T204803Z (revision 69bdf1c16) and its six checks beside the passing manifest 20261212T030308Z (revision 280442f82), so ledger validate failed at gate G-R8-11; the stale evidence entry and checks were removed (the effect of record --replace); evidence folders untouched"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -97429,68 +97309,8 @@
       "attempts": 2,
       "source_revision": "280442f82205e9a03d2c0e1e5ad5ff2babd1d645",
       "started_utc": "2026-12-09T23:40:20+00:00",
-      "updated_utc": "2026-12-12T03:42:41+00:00",
+      "updated_utc": "2026-12-12T06:13:05+00:00",
       "checks": [
-        {
-          "name": "configure",
-          "command": "cmake --preset windows-msvc",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/configure.log",
-          "log_sha256": "3a4f9bc5db4c63942b099ca8cec004f9c1623719bbcef17ef827c846f8aeb106",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "build-release",
-          "command": "cmake --build --preset windows-msvc-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/build-release.log",
-          "log_sha256": "ca540059b1a823b864928e93fad57c23102a4185076db73cc346dd1f0054235b",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "test-release",
-          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/test-release.log",
-          "log_sha256": "b93f4a6fdc512439f7394f484f76c41b5d43e39744b6a61adf93667daabadcc3",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-configure",
-          "command": "cmake --preset windows-msvc-core",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-configure.log",
-          "log_sha256": "e257a29f5ff823501875e602e5698a649e92323265053cc8517cce6b9daf71e0",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-build-release",
-          "command": "cmake --build --preset windows-msvc-core-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-build-release.log",
-          "log_sha256": "abef026aadc5685404517d3e243da1117095acca8a6d5aced0403625e2a19708",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-test-release",
-          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-test-release.log",
-          "log_sha256": "1b5d172a38abba813636a3614310586b72982a0a2f2fdeb7bc43373c202c2191",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
         {
           "name": "configure",
           "command": "cmake --preset windows-msvc",
@@ -97553,13 +97373,13 @@
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json",
         ".autonomy/evidence/MG-1000/20261212T030308Z/manifest.json"
       ],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "owner reopen 2026-12-12T02:19:46+00:00 (pass -> in_progress): lead correction under the owner's standing rule of 2026-12-06: G-R8-7 manifest 20261211T204803Z logs build.tiers/build.tier_gate Skipped (VS MSBuild probe bug, fixed in e66ac7cf5); re-recorded from G-R8-10"
+        "owner reopen 2026-12-12T02:19:46+00:00 (pass -> in_progress): lead correction under the owner's standing rule of 2026-12-06: G-R8-7 manifest 20261211T204803Z logs build.tiers/build.tier_gate Skipped (VS MSBuild probe bug, fixed in e66ac7cf5); re-recorded from G-R8-10",
+        "lead record correction under the owner's standing rule of 2026-12-06: the G-R8-10 record (a83bbcbd9) kept the superseded G-R8-7 manifest 20261211T204803Z (revision 69bdf1c16) and its six checks beside the passing manifest 20261212T030308Z (revision 280442f82), so ledger validate failed at gate G-R8-11; the stale evidence entry and checks were removed (the effect of record --replace); evidence folders untouched"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -97631,68 +97451,8 @@
       "attempts": 2,
       "source_revision": "280442f82205e9a03d2c0e1e5ad5ff2babd1d645",
       "started_utc": "2026-12-09T23:51:33+00:00",
-      "updated_utc": "2026-12-12T03:42:43+00:00",
+      "updated_utc": "2026-12-12T06:13:08+00:00",
       "checks": [
-        {
-          "name": "configure",
-          "command": "cmake --preset windows-msvc",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/configure.log",
-          "log_sha256": "3a4f9bc5db4c63942b099ca8cec004f9c1623719bbcef17ef827c846f8aeb106",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "build-release",
-          "command": "cmake --build --preset windows-msvc-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/build-release.log",
-          "log_sha256": "ca540059b1a823b864928e93fad57c23102a4185076db73cc346dd1f0054235b",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "test-release",
-          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/test-release.log",
-          "log_sha256": "b93f4a6fdc512439f7394f484f76c41b5d43e39744b6a61adf93667daabadcc3",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-configure",
-          "command": "cmake --preset windows-msvc-core",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-configure.log",
-          "log_sha256": "e257a29f5ff823501875e602e5698a649e92323265053cc8517cce6b9daf71e0",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-build-release",
-          "command": "cmake --build --preset windows-msvc-core-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-build-release.log",
-          "log_sha256": "abef026aadc5685404517d3e243da1117095acca8a6d5aced0403625e2a19708",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-test-release",
-          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-test-release.log",
-          "log_sha256": "1b5d172a38abba813636a3614310586b72982a0a2f2fdeb7bc43373c202c2191",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
         {
           "name": "configure",
           "command": "cmake --preset windows-msvc",
@@ -97755,13 +97515,13 @@
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json",
         ".autonomy/evidence/MG-1000/20261212T030308Z/manifest.json"
       ],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "owner reopen 2026-12-12T02:19:44+00:00 (pass -> in_progress): lead correction under the owner's standing rule of 2026-12-06: G-R8-7 manifest 20261211T204803Z logs build.tiers/build.tier_gate Skipped (VS MSBuild probe bug, fixed in e66ac7cf5); re-recorded from G-R8-10"
+        "owner reopen 2026-12-12T02:19:44+00:00 (pass -> in_progress): lead correction under the owner's standing rule of 2026-12-06: G-R8-7 manifest 20261211T204803Z logs build.tiers/build.tier_gate Skipped (VS MSBuild probe bug, fixed in e66ac7cf5); re-recorded from G-R8-10",
+        "lead record correction under the owner's standing rule of 2026-12-06: the G-R8-10 record (a83bbcbd9) kept the superseded G-R8-7 manifest 20261211T204803Z (revision 69bdf1c16) and its six checks beside the passing manifest 20261212T030308Z (revision 280442f82), so ledger validate failed at gate G-R8-11; the stale evidence entry and checks were removed (the effect of record --replace); evidence folders untouched"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -97912,68 +97672,8 @@
       "attempts": 2,
       "source_revision": "280442f82205e9a03d2c0e1e5ad5ff2babd1d645",
       "started_utc": "2026-12-10T00:37:09+00:00",
-      "updated_utc": "2026-12-12T03:42:44+00:00",
+      "updated_utc": "2026-12-12T06:13:11+00:00",
       "checks": [
-        {
-          "name": "configure",
-          "command": "cmake --preset windows-msvc",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/configure.log",
-          "log_sha256": "3a4f9bc5db4c63942b099ca8cec004f9c1623719bbcef17ef827c846f8aeb106",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "build-release",
-          "command": "cmake --build --preset windows-msvc-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/build-release.log",
-          "log_sha256": "ca540059b1a823b864928e93fad57c23102a4185076db73cc346dd1f0054235b",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "test-release",
-          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/test-release.log",
-          "log_sha256": "b93f4a6fdc512439f7394f484f76c41b5d43e39744b6a61adf93667daabadcc3",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-configure",
-          "command": "cmake --preset windows-msvc-core",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-configure.log",
-          "log_sha256": "e257a29f5ff823501875e602e5698a649e92323265053cc8517cce6b9daf71e0",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-build-release",
-          "command": "cmake --build --preset windows-msvc-core-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-build-release.log",
-          "log_sha256": "abef026aadc5685404517d3e243da1117095acca8a6d5aced0403625e2a19708",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-test-release",
-          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-test-release.log",
-          "log_sha256": "1b5d172a38abba813636a3614310586b72982a0a2f2fdeb7bc43373c202c2191",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
         {
           "name": "configure",
           "command": "cmake --preset windows-msvc",
@@ -98036,13 +97736,13 @@
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json",
         ".autonomy/evidence/MG-1000/20261212T030308Z/manifest.json"
       ],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "owner reopen 2026-12-12T02:19:43+00:00 (pass -> in_progress): lead correction under the owner's standing rule of 2026-12-06: G-R8-7 manifest 20261211T204803Z logs build.tiers/build.tier_gate Skipped (VS MSBuild probe bug, fixed in e66ac7cf5); re-recorded from G-R8-10"
+        "owner reopen 2026-12-12T02:19:43+00:00 (pass -> in_progress): lead correction under the owner's standing rule of 2026-12-06: G-R8-7 manifest 20261211T204803Z logs build.tiers/build.tier_gate Skipped (VS MSBuild probe bug, fixed in e66ac7cf5); re-recorded from G-R8-10",
+        "lead record correction under the owner's standing rule of 2026-12-06: the G-R8-10 record (a83bbcbd9) kept the superseded G-R8-7 manifest 20261211T204803Z (revision 69bdf1c16) and its six checks beside the passing manifest 20261212T030308Z (revision 280442f82), so ledger validate failed at gate G-R8-11; the stale evidence entry and checks were removed (the effect of record --replace); evidence folders untouched"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -98140,68 +97840,8 @@
       "attempts": 2,
       "source_revision": "280442f82205e9a03d2c0e1e5ad5ff2babd1d645",
       "started_utc": "2026-12-10T00:37:11+00:00",
-      "updated_utc": "2026-12-12T03:42:46+00:00",
+      "updated_utc": "2026-12-12T06:13:13+00:00",
       "checks": [
-        {
-          "name": "configure",
-          "command": "cmake --preset windows-msvc",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/configure.log",
-          "log_sha256": "3a4f9bc5db4c63942b099ca8cec004f9c1623719bbcef17ef827c846f8aeb106",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "build-release",
-          "command": "cmake --build --preset windows-msvc-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/build-release.log",
-          "log_sha256": "ca540059b1a823b864928e93fad57c23102a4185076db73cc346dd1f0054235b",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "test-release",
-          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/test-release.log",
-          "log_sha256": "b93f4a6fdc512439f7394f484f76c41b5d43e39744b6a61adf93667daabadcc3",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-configure",
-          "command": "cmake --preset windows-msvc-core",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-configure.log",
-          "log_sha256": "e257a29f5ff823501875e602e5698a649e92323265053cc8517cce6b9daf71e0",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-build-release",
-          "command": "cmake --build --preset windows-msvc-core-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-build-release.log",
-          "log_sha256": "abef026aadc5685404517d3e243da1117095acca8a6d5aced0403625e2a19708",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-test-release",
-          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-test-release.log",
-          "log_sha256": "1b5d172a38abba813636a3614310586b72982a0a2f2fdeb7bc43373c202c2191",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
         {
           "name": "configure",
           "command": "cmake --preset windows-msvc",
@@ -98264,13 +97904,13 @@
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json",
         ".autonomy/evidence/MG-1000/20261212T030308Z/manifest.json"
       ],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "owner reopen 2026-12-12T02:19:42+00:00 (pass -> in_progress): lead correction under the owner's standing rule of 2026-12-06: G-R8-7 manifest 20261211T204803Z logs build.tiers/build.tier_gate Skipped (VS MSBuild probe bug, fixed in e66ac7cf5); re-recorded from G-R8-10"
+        "owner reopen 2026-12-12T02:19:42+00:00 (pass -> in_progress): lead correction under the owner's standing rule of 2026-12-06: G-R8-7 manifest 20261211T204803Z logs build.tiers/build.tier_gate Skipped (VS MSBuild probe bug, fixed in e66ac7cf5); re-recorded from G-R8-10",
+        "lead record correction under the owner's standing rule of 2026-12-06: the G-R8-10 record (a83bbcbd9) kept the superseded G-R8-7 manifest 20261211T204803Z (revision 69bdf1c16) and its six checks beside the passing manifest 20261212T030308Z (revision 280442f82), so ledger validate failed at gate G-R8-11; the stale evidence entry and checks were removed (the effect of record --replace); evidence folders untouched"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100963,68 +100603,8 @@
       "attempts": 2,
       "source_revision": "280442f82205e9a03d2c0e1e5ad5ff2babd1d645",
       "started_utc": "2026-12-10T02:29:11+00:00",
-      "updated_utc": "2026-12-12T03:42:49+00:00",
+      "updated_utc": "2026-12-12T06:13:16+00:00",
       "checks": [
-        {
-          "name": "configure",
-          "command": "cmake --preset windows-msvc",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/configure.log",
-          "log_sha256": "3a4f9bc5db4c63942b099ca8cec004f9c1623719bbcef17ef827c846f8aeb106",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "build-release",
-          "command": "cmake --build --preset windows-msvc-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/build-release.log",
-          "log_sha256": "ca540059b1a823b864928e93fad57c23102a4185076db73cc346dd1f0054235b",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "test-release",
-          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/test-release.log",
-          "log_sha256": "b93f4a6fdc512439f7394f484f76c41b5d43e39744b6a61adf93667daabadcc3",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-configure",
-          "command": "cmake --preset windows-msvc-core",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-configure.log",
-          "log_sha256": "e257a29f5ff823501875e602e5698a649e92323265053cc8517cce6b9daf71e0",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-build-release",
-          "command": "cmake --build --preset windows-msvc-core-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-build-release.log",
-          "log_sha256": "abef026aadc5685404517d3e243da1117095acca8a6d5aced0403625e2a19708",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-test-release",
-          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-test-release.log",
-          "log_sha256": "1b5d172a38abba813636a3614310586b72982a0a2f2fdeb7bc43373c202c2191",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
         {
           "name": "configure",
           "command": "cmake --preset windows-msvc",
@@ -101087,13 +100667,13 @@
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json",
         ".autonomy/evidence/MG-1000/20261212T030308Z/manifest.json"
       ],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "owner reopen 2026-12-12T02:19:40+00:00 (pass -> in_progress): lead correction under the owner's standing rule of 2026-12-06: G-R8-7 manifest 20261211T204803Z logs build.tiers/build.tier_gate Skipped (VS MSBuild probe bug, fixed in e66ac7cf5); re-recorded from G-R8-10"
+        "owner reopen 2026-12-12T02:19:40+00:00 (pass -> in_progress): lead correction under the owner's standing rule of 2026-12-06: G-R8-7 manifest 20261211T204803Z logs build.tiers/build.tier_gate Skipped (VS MSBuild probe bug, fixed in e66ac7cf5); re-recorded from G-R8-10",
+        "lead record correction under the owner's standing rule of 2026-12-06: the G-R8-10 record (a83bbcbd9) kept the superseded G-R8-7 manifest 20261211T204803Z (revision 69bdf1c16) and its six checks beside the passing manifest 20261212T030308Z (revision 280442f82), so ledger validate failed at gate G-R8-11; the stale evidence entry and checks were removed (the effect of record --replace); evidence folders untouched"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -102105,68 +101685,8 @@
       "attempts": 2,
       "source_revision": "280442f82205e9a03d2c0e1e5ad5ff2babd1d645",
       "started_utc": "2026-12-11T01:26:42+00:00",
-      "updated_utc": "2026-12-12T03:42:51+00:00",
+      "updated_utc": "2026-12-12T06:13:19+00:00",
       "checks": [
-        {
-          "name": "configure",
-          "command": "cmake --preset windows-msvc",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/configure.log",
-          "log_sha256": "3a4f9bc5db4c63942b099ca8cec004f9c1623719bbcef17ef827c846f8aeb106",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "build-release",
-          "command": "cmake --build --preset windows-msvc-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/build-release.log",
-          "log_sha256": "ca540059b1a823b864928e93fad57c23102a4185076db73cc346dd1f0054235b",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "test-release",
-          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/test-release.log",
-          "log_sha256": "b93f4a6fdc512439f7394f484f76c41b5d43e39744b6a61adf93667daabadcc3",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-configure",
-          "command": "cmake --preset windows-msvc-core",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-configure.log",
-          "log_sha256": "e257a29f5ff823501875e602e5698a649e92323265053cc8517cce6b9daf71e0",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-build-release",
-          "command": "cmake --build --preset windows-msvc-core-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-build-release.log",
-          "log_sha256": "abef026aadc5685404517d3e243da1117095acca8a6d5aced0403625e2a19708",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-test-release",
-          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-test-release.log",
-          "log_sha256": "1b5d172a38abba813636a3614310586b72982a0a2f2fdeb7bc43373c202c2191",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
         {
           "name": "configure",
           "command": "cmake --preset windows-msvc",
@@ -102229,14 +101749,14 @@
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json",
         ".autonomy/evidence/MG-1000/20261212T030308Z/manifest.json"
       ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Allocated from the engineering allocation draft alloc-eng.md (steer.md 844e3741f + a6314cbee) for the owner, PM session 18:48 EST: 'both research and engineering needs to put all these features on the ledger'. Priority P1. Kind: new. Research table -. Predecessors as drafted: CR-19 backlog view merged (chore/cr19-living-backlog)",
-        "owner reopen 2026-12-12T02:19:39+00:00 (pass -> in_progress): lead correction under the owner's standing rule of 2026-12-06: G-R8-7 manifest 20261211T204803Z logs build.tiers/build.tier_gate Skipped (VS MSBuild probe bug, fixed in e66ac7cf5); re-recorded from G-R8-10"
+        "owner reopen 2026-12-12T02:19:39+00:00 (pass -> in_progress): lead correction under the owner's standing rule of 2026-12-06: G-R8-7 manifest 20261211T204803Z logs build.tiers/build.tier_gate Skipped (VS MSBuild probe bug, fixed in e66ac7cf5); re-recorded from G-R8-10",
+        "lead record correction under the owner's standing rule of 2026-12-06: the G-R8-10 record (a83bbcbd9) kept the superseded G-R8-7 manifest 20261211T204803Z (revision 69bdf1c16) and its six checks beside the passing manifest 20261212T030308Z (revision 280442f82), so ledger validate failed at gate G-R8-11; the stale evidence entry and checks were removed (the effect of record --replace); evidence folders untouched"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -103725,68 +103245,8 @@
       "attempts": 2,
       "source_revision": "280442f82205e9a03d2c0e1e5ad5ff2babd1d645",
       "started_utc": "2026-12-11T03:04:14+00:00",
-      "updated_utc": "2026-12-12T03:42:52+00:00",
+      "updated_utc": "2026-12-12T06:13:22+00:00",
       "checks": [
-        {
-          "name": "configure",
-          "command": "cmake --preset windows-msvc",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/configure.log",
-          "log_sha256": "3a4f9bc5db4c63942b099ca8cec004f9c1623719bbcef17ef827c846f8aeb106",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "build-release",
-          "command": "cmake --build --preset windows-msvc-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/build-release.log",
-          "log_sha256": "ca540059b1a823b864928e93fad57c23102a4185076db73cc346dd1f0054235b",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "test-release",
-          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/test-release.log",
-          "log_sha256": "b93f4a6fdc512439f7394f484f76c41b5d43e39744b6a61adf93667daabadcc3",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-configure",
-          "command": "cmake --preset windows-msvc-core",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-configure.log",
-          "log_sha256": "e257a29f5ff823501875e602e5698a649e92323265053cc8517cce6b9daf71e0",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-build-release",
-          "command": "cmake --build --preset windows-msvc-core-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-build-release.log",
-          "log_sha256": "abef026aadc5685404517d3e243da1117095acca8a6d5aced0403625e2a19708",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
-        {
-          "name": "core-test-release",
-          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-test-release.log",
-          "log_sha256": "1b5d172a38abba813636a3614310586b72982a0a2f2fdeb7bc43373c202c2191",
-          "kind": "native-windows",
-          "run_id": "20261211T204803Z",
-          "tests": null
-        },
         {
           "name": "configure",
           "command": "cmake --preset windows-msvc",
@@ -103849,14 +103309,14 @@
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json",
         ".autonomy/evidence/MG-1000/20261212T030308Z/manifest.json"
       ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Allocated from the engineering allocation draft alloc-eng.md (steer.md 844e3741f + a6314cbee) for the owner, PM session 18:48 EST: 'both research and engineering needs to put all these features on the ledger'. Priority P1. Kind: new. Predecessors as drafted: G-R8-1 recorded ; RP-233",
-        "owner reopen 2026-12-12T02:19:35+00:00 (pass -> in_progress): lead correction under the owner's standing rule of 2026-12-06: G-R8-7 manifest 20261211T204803Z logs build.tiers/build.tier_gate Skipped (VS MSBuild probe bug, fixed in e66ac7cf5); re-recorded from G-R8-10"
+        "owner reopen 2026-12-12T02:19:35+00:00 (pass -> in_progress): lead correction under the owner's standing rule of 2026-12-06: G-R8-7 manifest 20261211T204803Z logs build.tiers/build.tier_gate Skipped (VS MSBuild probe bug, fixed in e66ac7cf5); re-recorded from G-R8-10",
+        "lead record correction under the owner's standing rule of 2026-12-06: the G-R8-10 record (a83bbcbd9) kept the superseded G-R8-7 manifest 20261211T204803Z (revision 69bdf1c16) and its six checks beside the passing manifest 20261212T030308Z (revision 280442f82), so ledger validate failed at gate G-R8-11; the stale evidence entry and checks were removed (the effect of record --replace); evidence folders untouched"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -108120,7 +107580,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-12T04:15:03+00:00",
+  "updated_utc": "2026-12-12T06:13:24+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
