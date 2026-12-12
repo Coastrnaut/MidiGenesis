@@ -2246,6 +2246,10 @@ governance checks (20261209T225056Z, fixed by the reopen; 20261209T233207Z, fixe
 reached origin's tip. It changed no frozen input, binary or registration. The full sequence is in the RC1 disclosure
 register's addendum and in MG-769 amendment 002.
 
+Every RC1 result was traced to its source commit, program, command and settings (`research-review-audit/record-trace.md`; tables
+`record-trace.tsv` and `record-trace-rp031.tsv`). All 35 offline entries with a result and all 15,982 scoring files of RP-031 match
+their hash lists. Not recorded per call for RP-031's 71 paid lines: program hash, key label and the 600 s limit.
+
 Planned RC1 reproduction (order set by the owner on 2026-12-09: Windows, then Linux, then macOS; changed by the owner on 2026-12-12 at about 14:25 EST, so that the Linux step comes first; deviation item 70, rulings §185). Each step is
 reviewed by research before the next one starts. Step W, "same-host recomputation (Windows, same frozen binaries)",
 recomputes every reported RC1 number from the stored outputs with the frozen bin-root binaries (manifest `cddd8b152`).

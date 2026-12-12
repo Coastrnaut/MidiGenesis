@@ -1036,7 +1036,7 @@ Question: Under what conditions, if any, does the following hold? Hierarchical m
 
 Test: Flat vs hierarchical plan with matched brief and resources. Define null, alternative, unit, primary endpoint, comparator, expected confounds, effect size and stopping rule before running.
 
-Node scope (2026-12-03; the question above is unchanged): Evidence is from trained symbolic generators (association, few unreplicated studies); no study tests LLM-written form plans. <!-- node: C02 -->
+Node scope (2026-12-03; the question above is unchanged): Evidence is from trained symbolic generators (association, few unreplicated studies); no study tests LLM-written form plans. Update 2026-12-12: RC1 E02 (exploratory) compared 24 full plans, written in an agent session, with the same plans without sections; the flat arm could only score 0, and 14 of 24 full plans scored above it. A flat arm that can score, draft-then-encode and staged briefs are untested. <!-- node: C02 -->
 
 #### RQ03 / C03 — Procedural engines
 Question: Under what conditions, if any, does the following hold? Procedural generators complement general-purpose LLMs without requiring specialized model training.

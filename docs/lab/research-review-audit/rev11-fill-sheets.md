@@ -1950,7 +1950,8 @@ variance), not a computed tail.
 
 RP-031 stage 1 and the paid supplement stage 2 (section 4) and the supplement R-1 to R-6 (section 6.5) are filled
 from the closing records on main (c1101c723), experiments.md sections 6.3 and 6.5, rp031-report-v2.md and the stored
-tables folder. One part stays open: no adherence table exists for R-2 to R-6.
+tables folder. The adherence table for R-1 to R-6 was added
+on 2026-12-12 (rp-paid-items.md section 2; descriptive, no test).
 
 ### 7.7 Values that differ from an earlier text (reported, not corrected here)
 
