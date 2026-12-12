@@ -4540,6 +4540,18 @@ their tests. Each line names the feature, the file and what is needed; the lane'
   `specs/1417-mg-1417-album-musician-guard/contracts/album-links.md`.
 - **MG-1417, lead:** test-audit and dispositions rows for `core.album_links_undeclared` (registered in
   `tests/composer.cmake`).
+- **MG-1418 (intended seams), analysis lane:** in `src/analysis/album/album_relations.cpp`, put `"intended": true|false`
+  beside each measured seam of the relations report (`studio album relations`), read from the plan pair's new
+  `album::PairRelation::intended` (plan JSON key `intended`, see
+  `specs/1418-mg-1418-album-musician-interact/contracts/relation-plan-intended.md`), with the note "describes the plan,
+  not the connection quality". The MG-756 seam values and `studio lab seam-table` output stay byte-identical.
+- **MG-1418 (user order profile), analysis and CLI lanes:** `studio album sequence` accepts a user order profile file
+  (`src/cli/studio/studio_album_sequence.cpp`), ranks the album orders under it and keeps only orders whose adjacent
+  pairs meet the profile's seam bands (`src/analysis/album/album_sequence.cpp`); test
+  `cli.studio.album_sequence_user_profile` [fail: a user profile file is ignored and the frozen catalogue profile is
+  used]. Nothing of AC-3 is in this lane.
+- **MG-1418, lead:** test-audit and dispositions rows for `core.arrangement.transitions_toggle`
+  (`tests/song_from_source.cmake`) and `core.album_relation_plan_intended` (`tests/composer.cmake`).
 
 ### 2026-12-12 17:58 EST, Windows lead: new commit to compile, and one measure for album links
 
