@@ -1,12 +1,13 @@
 # mg_add_repo_check: register a repository check of the mg_repo_check program under a CTest name (MG-836).
 #
 #   mg_add_repo_check(NAME <ctest name> CHECK <subcommand> [ARGS <arg> ...] [WILL_FAIL] [FIXTURE <dir>]
-#                     [PASS_REGULAR_EXPRESSION <regex>])
+#                     [PASS_REGULAR_EXPRESSION <regex>] [SKIP_RETURN_CODE <n>])
 #
 # The test runs cmake/RepoCheckDriver.cmake in script mode. Without FIXTURE the driver writes the repository file
 # list with `git ls-files` (when git was found) and runs `mg_repo_check <subcommand> --root <source dir> --files
 # <list> <args>`; with FIXTURE the check runs on that folder as its root without a file list. A non-zero exit of the
-# program fails the test. Every registration is also written to <build>/repo_check/registrations.txt
+# program fails the test; with SKIP_RETURN_CODE <n> (MG-1142: 77, passed through by the driver) that exit is a CTest
+# skip (Not Run), never a pass. Every registration is also written to <build>/repo_check/registrations.txt
 # (`<name>\t<subcommand>` per line) at the end of configure, for governance.r6_repo_check_batch_parity.
 # Portable: no cmd, powershell or Windows-only CMake commands.
 include_guard(GLOBAL)
@@ -14,7 +15,7 @@ include_guard(GLOBAL)
 find_package(Git QUIET)
 
 function(mg_add_repo_check)
-    cmake_parse_arguments(RC "WILL_FAIL" "NAME;CHECK;FIXTURE;PASS_REGULAR_EXPRESSION" "ARGS" ${ARGN})
+    cmake_parse_arguments(RC "WILL_FAIL" "NAME;CHECK;FIXTURE;PASS_REGULAR_EXPRESSION;SKIP_RETURN_CODE" "ARGS" ${ARGN})
     if(NOT RC_NAME OR NOT RC_CHECK)
         message(FATAL_ERROR "mg_add_repo_check: NAME and CHECK are required")
     endif()
@@ -58,6 +59,9 @@ function(mg_add_repo_check)
     endif()
     if(DEFINED RC_PASS_REGULAR_EXPRESSION AND NOT RC_PASS_REGULAR_EXPRESSION STREQUAL "")
         set_tests_properties(${RC_NAME} PROPERTIES PASS_REGULAR_EXPRESSION "${RC_PASS_REGULAR_EXPRESSION}")
+    endif()
+    if(DEFINED RC_SKIP_RETURN_CODE AND NOT RC_SKIP_RETURN_CODE STREQUAL "")
+        set_tests_properties(${RC_NAME} PROPERTIES SKIP_RETURN_CODE "${RC_SKIP_RETURN_CODE}")
     endif()
     set_property(GLOBAL APPEND PROPERTY MG_REPO_CHECK_REGISTRATIONS "${RC_NAME}\t${RC_CHECK}")
 endfunction()

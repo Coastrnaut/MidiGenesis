@@ -4441,6 +4441,17 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.repo_check_skip",
+      "invariant": "MG-1142: a repo-check test whose local evidence is absent reports not_run through CTest's skip code 77 (RepoCheckDriver passes 77 through, mg_add_repo_check sets SKIP_RETURN_CODE); the DAW report tests carry the skip code and exit 77 with NOT RUN instead of passing",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.repo_check_skip",
+      "disposition": "keep",
+      "reason": "protects a gate and test-honesty invariant (a missing evidence folder is never a pass); kept by default until a review under MG-1021/MG-1087 says otherwise; its own planted listing without the skip code (D2) and the planted exit-1 case (D3) prove it can fail"
+    },
+    {
       "test": "governance.research_register",
       "invariant": "research source register structure (MG-140) (planted self-test cases of the check)",
       "consumers": [
