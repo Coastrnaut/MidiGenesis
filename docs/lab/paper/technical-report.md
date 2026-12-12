@@ -1493,7 +1493,7 @@ hash column gives the first 16 digits.
 | E03 | contrast | result | smallest median rank correlation 0.993 [0.990, 0.997]; raw p 0.00057; 60 dead zones in swing | 24 songs per parameter | d 0.73 | - | E03-r2 | `4f333cf11a0262d0` |
 | E04 | contrast | result | motif-finder recall 670 of 670, with refusals as misses 0.997 [0.990, 1.0]; false positives 102 of 166 unrelated songs, 0.61 [0.54, 0.69], and 146 of 168 engine-made songs, 0.87 [0.81, 0.91]; ROC AUC 0.81 [0.74, 0.87]; raw p written as 0.0 (limit value). Development detector: 0 of 96 inner-voice plantings. Originality screen: 670 of 670 by construction. Regenerated negative source not estimable | 24 songs, 670 of 672 plantings | none useful (no variance) | 23, 26, 28, 42 | E04-r2 | `18f0dcdb180cf17f` |
 | E05 | contrast | result | 0 of 600 invalid plans passed [0, 0.0064]; raw p 4.3e-14; 12 named single-edit classes, 471 distinct texts; 33 refusals were internal errors | 600 items | 0.021 | - | E05-r2 | `61441394992f6e9d` |
-| E06 | contrast | result | 0 of 300 allowed edits refused [0, 0.0126]; raw p 1.9e-14; one-note edits beside a region lock only | 300 edits | 0.040 | - | E06-r2 | `75b535a55acf5d55` |
+| E06 | contrast | result | 0 of 300 allowed edits refused [0, 0.0126]; raw p 1.9e-14; one-note edits beside a region lock only | 300 edits | 0.040 | 26, 52 | E06-r2 | `75b535a55acf5d55` |
 | E07 | check | result | 68,580 of 68,580 notes exact after re-import and re-export; first export not compared with the composition; recorded-plan part not estimable | 50 items | - | 23, 26, 42 | E07-r2 | `aba1807f0df829a9` |
 | E08 | contrast | result | 0 of 1,000 histories lost a revision [0, 0.0038]; raw p 0.000043; 595 histories had a process killed, 0 of 595 lost [0, 0.0064], p 0.0025 on those (not registered) | 1,000 histories, 595 kills | 0.0069 | - | E08-r2 | `951d8eaa38735ab8` |
 | E09 | check | result | ICC(1) 0.996 [0.989, 0.999]; fixed plans, only the generated parts vary | 24 briefs x 20 seeds | - | - | E09-r2 | `ab4f9dbbccdc314e` |
@@ -1508,13 +1508,13 @@ hash column gives the first 16 digits.
 | E31 | contrast | not estimable | no command measures album links; enters Holm with p = 1. 216 cells completed. Duplicate flags per album: A 3.61, B 3.42, C 3.42 (B equals C by construction) | 24 album briefs | - | 30 | E31-r2 | `1de460edaf724a84` |
 | E32 | contrast | not run | `analysis_error`; part 2 declared not run; enters Holm with p = 1 | 0 | - | 26, 27, 29, 30, 46 | E32-r2 | `48cd079c3f76a7b1` |
 | E34 | by construction | result | 240 of 240 planted cases contained; 240 harmless twins completed per arm | 240 cases | - | - | E34-r2 | `fbe9ecd8ff1a5674` |
-| E35 | by construction | not estimable | one tool not tested on the in-app path; 0 false accepts in the 96 cells tested | 96 cells | - | - | E35-r2 | `c100dc4e74c828a1` |
+| E35 | by construction | not estimable | one tool not tested on the in-app path; 0 false accepts for the other 96 of 97 tools (26,400 inputs) | 96 of 97 tools | - | - | E35-r2 | `c100dc4e74c828a1` |
 | E36 | by construction | result | 0 violations | 131 distinct cases | - | - | E36-r2 | `a657f59e1c0ff07f` |
 | E39 | census | result | same-sign share: E02 1.0, E47 1.0, E50 0.667; E10 and E17 no label; E02 has no negative difference, so its 1.0 was certain | 5 of 17 contrasts | - | 52, 54 | E39-r3 | `7a340354e20857c6` |
-| E41 | check | result | 817 of 898 relation pairs hold (0.910); 8 violated; 73 unchecked | 1,000 cases per relation and class | - | - | E41-r2 | `bc006166b2b1f757` |
+| E41 | check | result | 817 of 898 relation pairs hold (0.910); 8 violated; 73 unchecked | 1,000 cases per relation for metrics; 2 cases for each failing engine component | - | - | E41-r2 | `bc006166b2b1f757` |
 | E42 | check | result | agreement 0.971 [0.929, 1.0]; metre 0.971, four other fields 1.0; agreement, not correct reading: 67 of 240 pairs match all stated targets | 240 paraphrases, 24 clusters | - | - | E42-r2 | `045361f122ddbdc5` |
-| E43 | contrast | not run | `holdout_sealed`; enters Holm with p = 1 | 0 | - | - | - | - |
-| E44 | census | not run | `analysis_error` at the 900 s limit after 491 recorded calls; rerun timed out | 0 | - | 23, 26, 42, 49 | E44-r2 | `765a83c4e16321f9` |
+| E43 | contrast | not run | `holdout_sealed`; enters Holm with p = 1 | 0 | - | 52, 54, 66 | - | - |
+| E44 | census | not run | `analysis_error` at the 900 s limit after 481 recorded calls; rerun timed out | 0 | - | 23, 26, 42, 49 | E44-r2 | `765a83c4e16321f9` |
 | E46 | census | not estimable | void: benchmark stages failed, no slope | 0 | - | - | E46-r2 | `f565fd60c3244463` |
 | E47 | contrast | result | shift 0.102 [0.067, 0.144]; raw p 0.00014; planted place named in 213 of 283 pairs, and in 163 before the fault | 24 songs (288 pairs) | 0.062 | 31 | E47-r2 | `d0b212c547337dee` |
 | E48 | check | result | 200 of 200 wrong statements caught, 0 of 200 correct ones flagged; template sentences only; 377 of 709 statements by the rule-based critic (24 items) called contradicted, cause not known; stored part not run | 600 statements | - | 42 | E48-r2 | `cad3f5d3d5b46705` |
@@ -1527,8 +1527,8 @@ hash column gives the first 16 digits.
 | E58 | reanalysis | not estimable | 14 recorded source files missing | 0 | - | 22, 23, 25, 26, 42 | E58-r2 | `10d66f7701aa68e2` |
 | E59 | contrast | result | AUC chord 0.0 [0, 0], arpeggio 0.0 [0, 0], random 0.869 [0.740, 0.975]; raw p 1.0; guard not computed | 24 songs, 72 controls per generator | 0.9 | 23, 42 | E59-r2 | `31b0218d15445c26` |
 | E60 | by construction | result | 40 of 40 stale edits refused; 40 of 40 controls accepted | 120 cases | - | - | E60-r2 | `b06b736adadfe913` |
-| E63 | contrast | not run | `holdout_sealed`; enters Holm with p = 1 | 0 | - | - | - | - |
-| E64 | check | result | 39 metrics moved under the null control; 29 listed apart as format loss | 24 songs, 240 cells | - | - | E64-r2 | `3d1f30a512d06352` |
+| E63 | contrast | not run | `holdout_sealed`; enters Holm with p = 1 | 0 | - | 52, 54, 66 | - | - |
+| E64 | check | result | 39 metrics moved under the null control; 29 metrics, 3 of them among the 39, also changed through format loss | 24 songs, 240 cells | - | - | E64-r2 | `3d1f30a512d06352` |
 | E65 | check | result | 0 silent fallbacks, as reported by the program; adherence passed in 87 of 1,368 cells, in five of 57 presets | 1,344 cells | - | - | E65-r2 | `f189a448b9bf3513` |
 
 *E41, relations that failed.* Under velocity scaling: `rhythm.accent_alignment`, `rhythm.metric_accent_alignment`,
@@ -1711,7 +1711,7 @@ merged regrade worksheet below.
 | E43 | C13-R1 | no label (holdout sealed) | not available (E26 not run) | O-6; the family falls through E59 (C-2) | see E59 | see E59 | C13: see E59 |
 | E47 | C04-R3 | robust (share 1.0) | not available (E26 not run) | O-1, then M-3: holds | none | B → B | C04: B → B |
 | E50 | C05-R3 | mixed (share 0.667) | not available (E26 not run) | O-1, then M-3: holds; W-2 from check E49 (`contrary`): weakens | conceded flag set by E49, not by E50 | A → B | C05: B → B |
-| E52 | C01-R4 | no label (not run) | not available (E26 not run) | O-6: holds | none | A → A | C01: B → B |
+| E52 | C01-R4 | no label (not representable) | not available (E26 not run) | O-6: holds | none | A → A | C01: B → B |
 | E59 | C13-R1 | no label (not representable) | not available (E26 not run) | O-4, C-2: falls; W-2 from checks E41 and E64 (`contrary`) | fallen flag set; one direct contrary link | B → C (the frozen narrowing is applied) | C13: B → C |
 | E63 | C01-R3 | no label (holdout sealed) | not available (E26 not run) | O-6: holds | none | B → B | C01: B → B |
 

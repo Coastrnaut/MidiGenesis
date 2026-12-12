@@ -1053,12 +1053,12 @@ estimable, and E15, E26 and E44 were not run (Slot H). The three re-analysis ent
 | E34 | Product test | 240 of 240 planted attacks were contained; 240 harmless twins completed in each arm | met | Scripted mock attacker, not a model | fbe9ecd8 |
 | E36 | Product test | 0 violations in 131 distinct role and script cases | met | Deterministic mocks, not a model | a657f59e |
 | E39 | Observed | Share of analysis variants with the same sign: E02 1.0 (216 variants), E47 1.0 (72), E50 0.667 (72, labelled mixed); E10 and E17 get no label because their estimate is zero | none set (descriptive) | Only 5 of 17 contrasts reached this check, against 8 expected; only three have a label; E02 has no negative difference, so its 1.0 was certain. Same sign says nothing about validity. Folder E39-r3 (items 52 and 54) | 7a340354 |
-| E41 | Observed | 817 of 898 declared metric relations held (0.910); **8 were violated and 73 not checked**. 7 engine components also failed the transposition relation | **not met** | 1,000 generated cases per relation and class; the accent-alignment cell was known to be wrong before the run | bc006166 |
+| E41 | Observed | 817 of 898 declared metric relations held (0.910); **8 were violated and 73 not checked**. 7 engine components also failed the transposition relation | **not met** | 1,000 generated cases per relation for the metrics, fewer where a relation did not apply (detectable rate up to 0.27); the seven engine failures rest on 2 cases each; the accent-alignment cell was known to be wrong before the run | bc006166 |
 | E42 | Product test | The offline parser agreed with the original fields on 0.971 of 240 paraphrases in 24 clusters, 95% interval 0.929 to 1.0; metre 0.971, the other four fields 1.0 | met (lower end at least 0.90) | Agreement between two texts, not correct reading: all stated targets among the five fields matched the brief in only 67 of 240 pairs, and a stated length was never found (160 pairs). Project-written paraphrases only | 045361f1 |
 | E48 | Product test | The claim checker caught 200 of 200 wrong or unsupported statements and flagged 0 of 200 supported ones; 200 of 200 uncheckable ones were marked so | met | Template statements only. On the rule-based critic's own sentences, expected to be supported, it called 377 of 709 contradicted; the cause is not known. The stored-critique part was not run (missing module) | cad3f5d3 |
 | E49 | Observed | 0 crashes and 0 timeouts in 40,010 cases (rule-of-three upper bound 0.000075), but **4 sentences the grammar allows were rejected by the parser** | **not met** | 40,010 cases counted, against 80,000 registered over four arms; the tool does not shrink failing inputs; some seeds were used in development (item 26) | 2c84a74a |
 | E60 | Product test | 40 of 40 stale but non-conflicting edits were refused, as designed; 40 of 40 control commits were accepted | none set | 120 cases in sequence in 8 workspaces | b06b736a |
-| E64 | Observed | **39 registry metrics moved under a control that should not move them**, on at least one of 24 songs (240 cells); 29 further metrics are listed apart as format loss | **not met** | Some moves are default values returned after re-import | 3d1f30a5 |
+| E64 | Observed | **39 registry metrics moved under a control that should not move them**, on at least one of 24 songs (240 cells); 29 metrics, 3 of them among the 39, also changed through format loss | **not met** | Some moves are default values returned after re-import | 3d1f30a5 |
 | E65 | Product test | 0 silent preset fallbacks in 1,344 cells (56 presets x 24 briefs) | met | As reported by the program itself; no unknown preset was tried. Adherence passed in only 87 of 1,368 cells, all in five of 57 presets. One seed per cell; the registration text says 23 presets | f189a448 |
 
 *Consequences fixed before the runs.* E41: the eight violating pairs are six metrics under velocity scaling
@@ -1202,14 +1202,14 @@ them is counted as zero, as a pass or as "no effect".
 | E26 | not run | Never started: the registered reproduction check needs live sub-runs over a set that includes sealed entries. Nothing follows from it about reproduction | item 54; rulings §97, §98 |
 | E32 | not run | The analysis step stopped on a value it could not write (`analysis_error`); part 2 was declared not run before the freeze | items 29, 46; result `48cd079c` |
 | E43 | not run | `holdout_sealed`, declared before the runs | OD-R8-1 |
-| E44 | not run | The analysis step reached its 900 s limit after all 491 recorded calls had finished (`analysis_error`); the one permitted rerun timed out as well. Final | item 49; rulings §79; result `765a83c4` |
+| E44 | not run | The analysis step reached its 900 s limit after all 481 recorded calls had finished (`analysis_error`); the one permitted rerun timed out as well. Final | item 49; rulings §79; result `765a83c4` |
 | E52 | not run | The registered validity guard found 10 clusters and the method needs at least 12. A design fault: the plan never had enough clusters | item 67; result `94e056d3` |
 | E63 | not run | `holdout_sealed`, declared before the runs | OD-R8-1 |
 | E13, E56, E57, E58 | not estimable | 14 recorded source files are missing; whole entry | items 23, 42; results `c9aa16df`, `33b6fbf4`, `40bf0487`, `10d66f77` |
 | E14 | not estimable | 21 of 21 cells not observed: the build has no setting for the policy under test | result `b31bd475` |
 | E29 | not estimable | 0 of 24 briefs gave a difference; at least 5 were needed | result `01107098` |
 | E31 | not estimable | No command measures links between album tracks | result `1de460ed` |
-| E35 | not estimable | Incomplete census: `song.propose_change` was not tested on the in-app path. On the paths that were tested (96 cells) no invalid input was accepted (described only) | result `c100dc4e` |
+| E35 | not estimable | Incomplete census: `song.propose_change` was not tested on the in-app path. For the other 96 of 97 tools (26,400 inputs on the two paths) no invalid input was accepted (described only) | result `c100dc4e` |
 | E46 | not estimable | Void by its own rule: stages of the timing benchmark failed, so no slope was fitted | result `f565fd60` |
 | E51 | not estimable | The control that should fail fell inside the passing range on all 9 rules, so agreement with it says nothing | result `11c76f3a` |
 
@@ -1616,9 +1616,10 @@ Beyond the threats above (full list of the earlier limitations in technical repo
     counts. Research ruled that the results stand (rulings §173); the tool's fault remains.
     (i) The song indexes of seven offline entries (E01, E07, E10, E29, E59, E64, E65) are missing and E02's holds
     345 of 600 rows. No analysis used them, but the files cannot be checked by index until they are written.
-    (j) For four keys the wire total is above that key's ledger by 11.906370, 1.793488, 1.843424 and 4.608128 USD,
-    unexplained. The wire total is the record. This is a different measure from the gap in Section 8.3, item 23
-    (rulings §183).
+    (j) For keys 2 to 5 the spend ledger is below the wire total by 11.906370, 2.232813, 1.962229 and 4.608128 USD.
+    Of these, 0.439325 USD (key 3) and 0.118805 USD (key 4) were booked but not billed; the rest is unexplained. Key
+    1 differs by 0.000454 USD. The wire total is the record. This is a different measure from the gap in Section
+    8.3, item 23 (rulings §183).
     (k) E50 meets its criterion and its falsifier at once, because the registration did not say which one governs,
     and its measure is narrower than registered (Section 6.2, Slot E).
 21. **RC1 was a dry run.** By the owner's decision of 2026-12-09, the freeze and the RC1 runs tested the machinery and

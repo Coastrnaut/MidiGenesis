@@ -135,7 +135,7 @@ not evidence, are in section 6.6.
 
 ## 4. Attempt-ledger summary
 
-Every attempt is listed, including attempts that sent nothing. Empty until the runs end.
+Every attempt is listed, including attempts that sent nothing. Filled from the stored outputs on 2026-12-12.
 
 | Column | Definition |
 |---|---|
