@@ -560,3 +560,80 @@ RP-385	own experiment in literature list	docs/lab/paper/sources.json	work_key "p
 RP-385	own experiment in literature list	docs/lab/paper/SOURCES.md	MidiGenesis X7 row	entry	listed with published sources	absent after C14.json is changed and the files are regenerated	the key itself says "not literature"	fix by regeneration
 RP-385	own experiment in literature list	docs/lab/paper/redteam-register.json	C14-R1	entry	one of 540 contrary entries	absent after C14.json is changed and the files are regenerated	the key itself says "not literature"	fix by regeneration
 RP-385	own experiment in literature list	docs/lab/paper/redteam-register.md	C14-R1 row	entry	one of 540 contrary entries	absent after C14.json is changed and the files are regenerated	the key itself says "not literature"	fix by regeneration
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-038 C01-R1	progress.verified / direct	3 / 1	5 / 3	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-039 C01-R2	progress.verified / direct	3 / 1	5 / 2	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-040 C01-R3	progress.verified / direct	3 / 0	5 / 1	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-041 C01-R4	progress.verified / direct	4 / 1	4 / 3	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale (shown under target)	docs/lab/paper/ledger.json	RP-042 C02-R1	progress.verified / direct	2 / 0	5 / 5	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-043 C02-R2	progress.verified / direct	3 / 2	3 / 3	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-044 C02-R3	progress.verified / direct	3 / 1	5 / 4	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-045 C02-R4	progress.verified / direct	3 / 0	7 / 5	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-046 C03-R1	progress.verified / direct	3 / 3	7 / 4	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-047 C03-R2	progress.verified / direct	3 / 1	4 / 4	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-048 C03-R3	progress.verified / direct	3 / 1	4 / 1	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-049 C03-R4	progress.verified / direct	4 / 0	6 / 0	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-050 C04-R1	progress.verified / direct	4 / 1	7 / 2	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-051 C04-R2	progress.verified / direct	3 / 0	8 / 3	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-052 C04-R3	progress.verified / direct	3 / 1	4 / 2	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-054 C05-R1	progress.verified / direct	3 / 1	4 / 1	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale (shown under target)	docs/lab/paper/ledger.json	RP-055 C05-R2	progress.verified / direct	2 / 1	3 / 2	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-056 C05-R3	progress.verified / direct	3 / 2	5 / 4	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-057 C05-R4	progress.verified / direct	3 / 2	4 / 3	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-058 C06-R1	progress.verified / direct	3 / 2	3 / 3	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-059 C06-R2	progress.verified / direct	3 / 0	6 / 3	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-060 C06-R3	progress.verified / direct	3 / 3	8 / 5	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-061 C06-R4	progress.verified / direct	3 / 1	5 / 4	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-063 C07-R2	progress.verified / direct	4 / 1	5 / 1	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-064 C07-R3	progress.verified / direct	5 / 2	3 / 0	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-066 C08-R1	progress.verified / direct	3 / 3	3 / 1	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-067 C08-R2	progress.verified / direct	3 / 1	4 / 1	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-068 C08-R3	progress.verified / direct	3 / 2	4 / 1	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-069 C08-R4	progress.verified / direct	3 / 3	4 / 4	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-071 C09-R2	progress.verified / direct	5 / 3	5 / 2	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-072 C09-R3	progress.verified / direct	4 / 2	4 / 1	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale (shown under target)	docs/lab/paper/ledger.json	RP-073 C09-R4	progress.verified / direct	2 / 0	3 / 0	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-074 C10-R1	progress.verified / direct	4 / 1	6 / 2	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-075 C10-R2	progress.verified / direct	4 / 1	6 / 2	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-076 C10-R3	progress.verified / direct	4 / 1	8 / 4	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-077 C10-R4	progress.verified / direct	3 / 1	4 / 1	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-078 C11-R1	progress.verified / direct	3 / 3	6 / 4	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-079 C11-R2	progress.verified / direct	3 / 1	5 / 4	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-080 C11-R3	progress.verified / direct	3 / 2	4 / 2	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-081 C11-R4	progress.verified / direct	3 / 1	4 / 4	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-082 C12-R1	progress.verified / direct	4 / 1	10 / 5	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale (shown under target)	docs/lab/paper/ledger.json	RP-083 C12-R2	progress.verified / direct	2 / 0	6 / 0	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-084 C12-R3	progress.verified / direct	4 / 0	6 / 0	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-085 C12-R4	progress.verified / direct	4 / 2	7 / 5	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-086 C13-R1	progress.verified / direct	3 / 2	8 / 1	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-087 C13-R2	progress.verified / direct	3 / 2	7 / 4	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-088 C13-R3	progress.verified / direct	3 / 1	5 / 2	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-089 C13-R4	progress.verified / direct	3 / 1	9 / 2	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale (shown under target)	docs/lab/paper/ledger.json	RP-090 C14-R1	progress.verified / direct	2 / 0	2 / 2	evidence-register.json, counted links	fix by the ledger writer; still under the 3-link target
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-091 C14-R2	progress.verified / direct	3 / 1	5 / 4	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-092 C14-R3	progress.verified / direct	3 / 0	4 / 2	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-093 C14-R4	progress.verified / direct	3 / 0	4 / 3	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-094 C15-R1	progress.verified / direct	3 / 2	5 / 3	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-095 C15-R2	progress.verified / direct	3 / 3	4 / 3	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-096 C15-R3	progress.verified / direct	3 / 3	5 / 3	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-097 C15-R4	progress.verified / direct	3 / 1	3 / 2	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-098 C16-R1	progress.verified / direct	3 / 3	4 / 4	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale (shown under target)	docs/lab/paper/ledger.json	RP-099 C16-R2	progress.verified / direct	2 / 0	4 / 3	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-100 C16-R3	progress.verified / direct	3 / 2	4 / 2	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-101 C16-R4	progress.verified / direct	3 / 1	6 / 2	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-102 C17-R1	progress.verified / direct	3 / 0	5 / 3	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale (shown under target)	docs/lab/paper/ledger.json	RP-103 C17-R2	progress.verified / direct	2 / 1	3 / 1	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-104 C17-R3	progress.verified / direct	3 / 1	7 / 5	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-106 C18-R1	progress.verified / direct	4 / 2	4 / 3	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-107 C18-R2	progress.verified / direct	3 / 1	4 / 2	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-108 C18-R3	progress.verified / direct	3 / 1	4 / 0	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-109 C18-R4	progress.verified / direct	3 / 3	5 / 4	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale (shown under target)	docs/lab/paper/ledger.json	RP-110 C19-R1	progress.verified / direct	2 / 0	3 / 0	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-112 C19-R3	progress.verified / direct	3 / 1	4 / 1	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-113 C19-R4	progress.verified / direct	3 / 2	7 / 2	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-114 C20-R1	progress.verified / direct	3 / 3	8 / 3	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale (shown under target)	docs/lab/paper/ledger.json	RP-115 C20-R2	progress.verified / direct	2 / 2	4 / 3	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-116 C20-R3	progress.verified / direct	3 / 3	4 / 4	evidence-register.json, counted links	fix by the ledger writer
+RP-391	ledger link tally stale	docs/lab/paper/ledger.json	RP-117 C20-R4	progress.verified / direct	3 / 1	7 / 2	evidence-register.json, counted links	fix by the ledger writer
+RP-391	reason under target not named	docs/lab/paper/manuscript.md	Limitation 15	text	states the 2-work minimum and the 8 reasons with no direct work, names no reason under 3 links	add: "One reason, C14-R1, has two counted links (both direct), below the planned three."	evidence-register.json	fix: proposed wording
+RP-391	claim note stale	docs/lab/paper/evidence/literature/C14.json	C14-R1	note	Counted 2, direct 1, unchanged	Counted 2, direct 2	claim-evidence-matrix.csv	fix
+RP-391	report tally stale	docs/lab/paper/technical-report.md	line 2697 (dated update note of 2026-12-03)	text	76 have at least 3	79 have at least 3 (392 of 501 links)	evidence-register.json	keep: dated note; add the current figure if the passage is used

@@ -61,3 +61,27 @@ The counts become 714 works and 539 contrary entries. Any text that gives 715 or
 result as its own evidence, with the same wording.
 
 Remains: apply it.
+
+## RP-391: reasons under the 3-link target
+
+The register now counts 392 of 501 links. One reason of 80 is under three counted links: **C14-R1, with 2 (both direct)**.
+
+| Reason | Ledger tally (counted / direct) | Register now |
+|---|---|---|
+| C02-R1 | 2 / 0 | 5 / 5 |
+| C05-R2 | 2 / 1 | 3 / 2 |
+| C09-R4 | 2 / 0 | 3 / 0 |
+| C12-R2 | 2 / 0 | 6 / 0 |
+| C14-R1 | 2 / 0 | 2 / 2 |
+| C16-R2 | 2 / 0 | 4 / 3 |
+| C17-R2 | 2 / 1 | 3 / 1 |
+| C19-R1 | 2 / 0 | 3 / 0 |
+| C20-R2 | 2 / 2 | 4 / 3 |
+
+- The ledger's tally differs from the register for 74 reason items in all (rows in the defects file).
+- Eight reasons have no direct work: C03-R4, C07-R3, C09-R1, C09-R4, C12-R2, C12-R3, C18-R3 and C19-R1. Manuscript
+  limitation 15 already names them, but not C14-R1. Proposed sentence: "One reason, C14-R1, has two counted links (both
+  direct), below the planned three."
+- The note in `C14.json` says C14-R1 has one direct link; the register has two.
+
+Remains: add the sentence, correct the note, refresh the ledger tallies.
