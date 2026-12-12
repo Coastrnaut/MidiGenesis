@@ -40,3 +40,13 @@ T001 → T002..T005; T006 → T007, T008. US2 and US1 are independent after T001
 ## Phase 6: Convergence
 
 - [X] T011 Reconcile the install path requirement with the test: tests/r8/install/install_tree.cmake installs into a prefix with spaces only, while FR-005 and US2 require spaces and non-ASCII characters; amend FR-005/US2/SC-002 wording to the spaces-only prefix with the non-ASCII part handed to the lead as finding F-1020-1 (Qt attribution step, `mg_repo_check qt-attribution generate`, fails on a non-ASCII prefix; R8F07-AC05 unicode part open), in specs/1020-mg-1020-move-lua-ableton-host-scripts/spec.md per FR-005 (contradicts)
+
+## Phase 7: Convergence
+
+- [X] T012 Fix finding F-1020-1 in cmake/qt_attribution.cmake: start `mg_repo_check qt-attribution generate` inside the install prefix and pass the prefix as `--package .`, so a prefix with characters outside the Windows ANSI code page never goes through the program's narrow command line; same page bytes as before, every refusal kept, per US2 and R8F07-AC05 (partial)
+- [X] T013 Extend tests/r8/install/install_tree.cmake and its registration in tests/cli/CMakeLists.txt: keep the spaces-only install `<WORK>/mg install tree` and add a second install into a prefix with spaces and non-ASCII characters on Windows; both installs hold the same files and both run generate, midi-export and the planted docs run, per FR-005 and SC-002 (partial)
+- [X] T014 Restore the spaces and non-ASCII wording that T011 narrowed (Clarifications, US2, FR-005, SC-002, SC-003) in spec.md, contracts/install-tree-test.md and plan.md, per FR-005 (contradicts)
+  Check (2026-12-12, no build, no ctest): install_tree.cmake run with plain `cmake -P` against a copied install script and
+  programs built on 2026-12-08, with the real Qt deployment step: OK line with 84 files, 2/2 prefixes, 2/2 equal, 4/4
+  docs-free, 2/2 planted. The same run with the old qt_attribution.cmake installs the spaces prefix and fails on the
+  non-ASCII prefix. The registered test cli.r8_install_tree_offline runs in the gate.

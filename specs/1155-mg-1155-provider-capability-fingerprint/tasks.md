@@ -32,9 +32,10 @@ below-normal; mocks only, no key read, 0 USD; stop only processes you started.
   reordered-keys and extra-whitespace copy of `base.json`
 - [X] T005 [US1] In tests/ai/capability/capability_fingerprint_check.cpp: equal facts twice -> equal; each variant ->
   different; reordered copy -> equal; print one line per case
-- [ ] T006 [US1] Add `capability_fingerprint` to `kAuditRecordFields` in include/midigenesis/ai/audit.h, write it in the
+- [X] T006 [US1] Add `capability_fingerprint` to `kAuditRecordFields` in include/midigenesis/ai/audit.h, write it in the
   audit writer (value `none` for the offline provider), add `capability_fingerprints` to the run `result.json` writer,
   and add the field to the "Recorded fields" list of docs/guides/privacy-security.md
+  (the `result.json` part is T015: written, not yet compiled or run)
 - [X] T007 [US1] Update the historical audit fixtures that change (tests/ai/audit/export.golden.jsonl and any other the
   `docs.audit_fields`/`core.provider_ops` runs name) and list each old and new sha256 in
   specs/1155-mg-1155-provider-capability-fingerprint/evidence/fixture-versions.md (FR-010)
@@ -73,6 +74,7 @@ refused with the named code and spy 0.
   `^(governance|docs)\.`, the ai, cli and mcp suites; save logs in the evidence folder
 - [ ] T014 At the recording gate: switch to MG-1078's spy, delete the stand-in, run T012 if MG-1145 has landed, rerun
   T013
+  (open, run deferred to the final test run; not swapped, see "Note on T014")
 
 ## Dependencies
 
@@ -88,4 +90,15 @@ MVP is US1 (the fingerprint in records). US2 adds the safety value (refusal befo
 
 ## Phase 7: Convergence
 
-- [ ] T015 Add `capability_fingerprints` (one per provider and model used) to the run `result.json` records written by tests/tools/real_validation.cpp, coordinated with the slot-1/slot-2 edits of that file (their branches merge first); the audit document already carries the list per FR-003 (partial)
+- [X] T015 Add `capability_fingerprints` (one per provider and model used) to the run `result.json` records written by tests/tools/real_validation.cpp, coordinated with the slot-1/slot-2 edits of that file (their branches merge first); the audit document already carries the list per FR-003 (partial)
+  (written, not yet compiled or run: `stampRecords` adds the list from the session audit of every chain the command
+  built; covered by `fsa_route` mockRoute. Run deferred to the final test run)
+
+### Note on T014
+
+MG-1078's spy counts inside the real-run tool (`tests/tools/real_validation.cpp`), which links Qt and counts only chains
+that tool builds. `ai.capability_fingerprint` is a Qt-free `mg_core_tests` program that puts `RecordingProvider` directly
+on a counting adapter. Reading MG-1078's counters there would need Qt in that program and would always give 0, also when
+a refusal fails to stop the request, so the swap would weaken the test. Proposed instead: keep the counting adapter as
+this test's own spy and reword T014, spec Assumptions and plan Testing; a lead decision. MG-1145 has landed, so the
+T012 comparison (census digests with and without this feature) is part of the deferred run.

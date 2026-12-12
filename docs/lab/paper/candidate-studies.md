@@ -28,7 +28,7 @@ their pins (research/paper):
   in design-gap-routes.md; it is still not merged here; see design-gap-routes.md section 6);
 - [continuity-oracle-proposal.md](../research-review-audit/continuity-oracle-proposal.md) 0815eefd1 (summary and
   pointer only; its goldens go to the study kit);
-- [r08-novelty-prep.md](../research-review-audit/r08-novelty-prep.md) 584b7a542 and
+- `r08-novelty-prep.md` (git history) 584b7a542 and
   [r08-full-reads.md](../research-review-audit/r08-full-reads.md) 5afa9a1eb (bounded novelty, with the full-reads
   section 5 wording changes applied);
 - [study400-readiness.md](../research-review-audit/study400-readiness.md) 33805182e (prerequisites summary);

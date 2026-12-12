@@ -1,0 +1,176 @@
+{
+  "entry": "E03",
+  "entry_sha256": "af5c7f5c92d806ceb0d8f7f033147dfd9f18c5c483f91d9f88ad538deec1a14b",
+  "exclusions": 0,
+  "family": "C16-R1",
+  "margin": null,
+  "mode": "registered",
+  "moves": [
+    "C16-R1"
+  ],
+  "of_record": true,
+  "outcome": "null",
+  "paper_consequence": "Parameters whose rho is not distinguished above 0.9 are listed as weakly controlled; claim limited.",
+  "primary": {
+    "by_param": {
+      "density": {
+        "dead_zone_share": 0.0,
+        "dead_zones": 0,
+        "interval": [
+          0.996733249,
+          0.997484273
+        ],
+        "median_rho": 0.9969000075000001,
+        "n": 24,
+        "probe_songs": 0,
+        "undefined_rho": []
+      },
+      "energy": {
+        "dead_zone_share": 0.0,
+        "dead_zones": 0,
+        "interval": [
+          0.996316746,
+          0.996316746
+        ],
+        "median_rho": 0.996316746,
+        "n": 24,
+        "probe_songs": 0,
+        "undefined_rho": []
+      },
+      "swing": {
+        "dead_zone_share": 0.083333,
+        "dead_zones": 60,
+        "interval": [
+          1.0,
+          1.0
+        ],
+        "median_rho": 1.0,
+        "n": 24,
+        "probe_songs": 24,
+        "undefined_rho": [
+          "main-11",
+          "main-12"
+        ]
+      },
+      "tension": {
+        "dead_zone_share": 0.0,
+        "dead_zones": 0,
+        "interval": [
+          0.990443992,
+          0.996566585
+        ],
+        "median_rho": 0.9930018885,
+        "n": 24,
+        "probe_songs": 0,
+        "undefined_rho": []
+      },
+      "velocity": {
+        "dead_zone_share": 0.0,
+        "dead_zones": 0,
+        "interval": [
+          0.996316746,
+          0.996316746
+        ],
+        "median_rho": 0.996316746,
+        "n": 24,
+        "probe_songs": 7,
+        "undefined_rho": []
+      }
+    },
+    "estimate": 0.9930018885,
+    "estimate_param": "tension",
+    "interval": [
+      0.990443992,
+      0.996566585
+    ],
+    "interval_method": "percentile bootstrap of the median over songs",
+    "mde": 0.7275390625,
+    "mde_unit": "d (standardised shift of rho - 0.9 per parameter, power 0.8 jointly)",
+    "metric": "per-song Spearman rho between set and measured parameter value; smallest per-parameter median",
+    "n": 24,
+    "p_raw": 0.000573277473449707,
+    "sided": "one-sided (greater)",
+    "test": "exact Wilcoxon signed-rank of rho - 0.9, largest of 5 (intersection-union)"
+  },
+  "reason": "dead zones remain: swing 60",
+  "schema": "midigenesis.r6.result.v1",
+  "secondaries": [
+    {
+      "id": "E03.wilcoxon.density",
+      "p_raw": 5.960464477539063e-08,
+      "role": "intersection-union component of the primary (one-sided, H1 rho above 0.9)"
+    },
+    {
+      "id": "E03.permutation.density",
+      "p_raw": 0.0001,
+      "role": "secondary: sign-flip permutation test of rho = 0 over songs"
+    },
+    {
+      "id": "E03.wilcoxon.energy",
+      "p_raw": 5.960464477539063e-08,
+      "role": "intersection-union component of the primary (one-sided, H1 rho above 0.9)"
+    },
+    {
+      "id": "E03.permutation.energy",
+      "p_raw": 0.0001,
+      "role": "secondary: sign-flip permutation test of rho = 0 over songs"
+    },
+    {
+      "id": "E03.wilcoxon.swing",
+      "p_raw": 0.000573277473449707,
+      "role": "intersection-union component of the primary (one-sided, H1 rho above 0.9)"
+    },
+    {
+      "id": "E03.permutation.swing",
+      "p_raw": 0.0001,
+      "role": "secondary: sign-flip permutation test of rho = 0 over songs"
+    },
+    {
+      "id": "E03.wilcoxon.velocity",
+      "p_raw": 5.960464477539063e-08,
+      "role": "intersection-union component of the primary (one-sided, H1 rho above 0.9)"
+    },
+    {
+      "id": "E03.permutation.velocity",
+      "p_raw": 0.0001,
+      "role": "secondary: sign-flip permutation test of rho = 0 over songs"
+    },
+    {
+      "id": "E03.wilcoxon.tension",
+      "p_raw": 5.960464477539063e-08,
+      "role": "intersection-union component of the primary (one-sided, H1 rho above 0.9)"
+    },
+    {
+      "id": "E03.permutation.tension",
+      "p_raw": 0.0001,
+      "role": "secondary: sign-flip permutation test of rho = 0 over songs"
+    }
+  ],
+  "secondary": {
+    "interaction": {
+      "estimate": 1.6187884684550253,
+      "interval": [
+        1.4062331975086035,
+        1.9282606356086287
+      ],
+      "metric": "TENSION x ENERGY product coefficient on mean note velocity (coded units, median over songs)",
+      "songs": 24
+    },
+    "no_effect_share": {
+      "density": 0.0,
+      "energy": 0.0,
+      "swing": 0.083333,
+      "tension": 0.0,
+      "velocity": 0.0
+    },
+    "rt_c16_2": {
+      "density": "not upheld",
+      "energy": "not upheld",
+      "swing": "not upheld",
+      "tension": "not upheld",
+      "velocity": "not upheld"
+    }
+  },
+  "support_rule": "holm_p < 0.05 and median_rho > 0.9 for every parameter (intersection-union p)",
+  "weight": "contrast"
+}
