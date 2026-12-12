@@ -8,8 +8,8 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add `std::string rawUnits; double rawScale = 0;` to `LabTarget` and `std::vector<std::optional<double>> rawValues;` to `LabCandidate` in include/midigenesis/generators/discovery_lab.h
-- [ ] T003 In `parseLabBrief` (src/generators/discovery_lab.cpp) fill rawUnits/rawScale from the metric registry: units containing "semitone" and a formula containing `min(1, raw / N)`; no match leaves rawScale 0 (no raw print)
+- [ ] T002 Add `std::string units; double rawScale = 0;` to `LabTarget` and `std::vector<std::optional<double>> rawValues;` to `LabCandidate` in include/midigenesis/generators/discovery_lab.h
+- [ ] T003 When the cycle runs (`runLabCycle`, src/generators/discovery_lab.cpp) fill units/rawScale from the metric registry: units containing "semitone" and a formula containing `min(1, raw / N)`; no match leaves rawScale 0 (no raw print)
 
 ## Phase 3: User Story 1 - raw semitones in the report (P1)
 

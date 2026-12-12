@@ -8,7 +8,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Declare `bool shortlistAdmits(const SemanticDescriptor& d, const std::vector<SemanticDescriptor>& kept, double threshold, double* nearest)` in include/midigenesis/generators/discovery_lab.h (drops a member strictly closer than the threshold to any kept item; nearest = 1.0 when nothing is kept)
+- [ ] T002 Declare `bool shortlistAdmits(const SemanticDescriptor& d, const std::vector<SemanticDescriptor>& kept, double threshold, double* nearest)` in include/midigenesis/generators/discovery_lab.h (drops a member strictly closer than the threshold to any kept item; the first member is always admitted; nearest = 1.0 when nothing is kept)
 - [ ] T003 Implement it in src/generators/discovery_lab.cpp and call it from `runLabCycle`'s shortlist loop with `kNearDuplicateDistance` (same decisions as before, FR-001, FR-007)
 
 ## Phase 3: User Story 1 - per-class counts (P1)
@@ -24,7 +24,7 @@
 **Independent test**: `catalog.lab_shortlist_classes_planted` (threshold 1.01) must fail with the inversion verdict.
 
 - [ ] T007 [US2] Print `inversion pair kept: yes|no (FAIL)`, `transposed near-copies dropped: all` or one `filter miss: <member> kept at distance <d>` line per kept transposed copy; exit 1 when the inversion pair is not kept or no near-copy is dropped, 2 on a bad threshold (not a number in 0..2) in tests/tools/lab_tool.cpp
-- [ ] T008 [US2] Register CTest `catalog.lab_shortlist_classes_planted` running `--threshold 1.01`, expecting exit 1 and `inversion pair kept: no (FAIL)` (WILL_FAIL plus a FAIL_REGULAR_EXPRESSION guard so a crash does not pass) in tests/catalog/CMakeLists.txt
+- [ ] T008 [US2] Register CTest `catalog.lab_shortlist_classes_planted` running `--threshold 1.01`, expecting exit 1 and `inversion pair kept: no (FAIL)` (PASS_REGULAR_EXPRESSION on the FAIL text, so a crash or a silent exit 1 does not pass) in tests/catalog/CMakeLists.txt
 
 ## Phase 5: Polish
 
