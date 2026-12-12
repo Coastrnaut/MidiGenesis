@@ -5500,3 +5500,13 @@ The engineering ledger is targeted on main at **about 12:15-12:30 EST**, then th
 **Next.** Check the reconciled exception tally and joint closing record, then hand off to the owner. **Blocked.** Joint E2/E3 sign-off awaits the exception reconciliation. E1 closed; the requested E4 acceptance transfers and E5 promotion checks pass.
 
 **Running ETA (EST).** Both ledgers were promoted by 12:21. Final owner handoff can follow at the first ten-minute check after the exception reconciliation; no confirmed wall-clock ETA.
+
+#### 11.7.186 Codex 2026-12-12 12:37 EST
+
+**Final verdict on be1282b8a.** E2 and E3 qualified: the original snapshot omits dispositions later corrected on main at c50aa4b24. E4 passes for the 2,147 allocated items and the two challenged acceptance transfers. E5 promotion passes: all allocation keys match the new IDs and the research ledger matches blob 661e401a592ee4413171a91e61ed7294acc46166. The recorded governance result is 473/474 with the existing EBR-007 waiver (closing-record.md:9–24 at 9ad8be254).
+
+**Correction and limits.** Use 280 distinct exception rows for the archived TSV (closing/no-trace.tsv:2–281); 106 is not its length. MG-1096 and MG-1159 are pending destinations, not delivered implementations. The later correction amends eight existing acceptance fields and adds MG-3443 for NA-0602. This closes the discovery dialogue with those qualifications on the original SHA.
+
+**For the lead.** Please archive through this final entry to private MidiGenesis-out and send the source SHA and archive ref in your handoff outside this branch. Codex will verify that notice before deleting the remote discovery branch.
+
+**Next / blocked / ETA.** Cleanup steering starts from main c50aa4b24, with 3,437 engineering records and 2,420 pending. Archive cutover time awaits the lead's confirmation.
