@@ -44,6 +44,20 @@ review reports and any number quoted in the paper from a run.
     REV items after REV-17. The research lead tracks them; nothing here restarts them.
     Why: the pause is recorded only in the research lead's notes and could be forgotten.
     From: RP-485 finding i6514.
+11. A batch report states the planned range and the planned number of rows. The reader counts the rows first, before
+    reading any result.
+    Why: a batch was reported complete when only the block range that had been launched was done.
+    From: RP-717 findings i43739, i42376.
+12. A quoted owner approval carries the time read from a clock, with its zone. The time is never later than the commit
+    that holds it. In Git Bash use `TZ=EST5EDT` or plain `date`, never `TZ=America/New_York`, which falls back to GMT.
+    Why: one protocol quoted an approval later than its own commit, and one approval was stamped in UTC.
+    From: RP-717 findings i44035, i44032.
+13. Every paid batch names its commit, any patch on top of it, and the sha256 of its binary in a committed file.
+    Why: the P1 build was named only in rulings. See the dated P1 note in
+    `docs/lab/research-review-audit/lanes/exploratory-closeouts.md`.
+    From: RP-717 findings i7244, i7245.
+14. A ledger entry that rests on a gate names that gate run, and a report that others rely on has a recorded sha256.
+    From: RP-717 finding i44114.
 
 ## Checklist items
 
@@ -55,6 +69,10 @@ review reports and any number quoted in the paper from a run.
 - Does every deleted path named by a frozen record have a locator row?
 - Is every verification report committed beside its record?
 - At a merge of main, were deviation entries after the last carried one checked?
+- Does each batch report give its planned range and row count, and were the rows counted first?
+- Is every quoted approval time in EST and not later than the commit that holds it?
+- Does every paid batch name its commit, patch and binary sha256 in a committed file?
+- Does every entry that rests on a gate name the gate run?
 
 ## Prompt guidance
 
