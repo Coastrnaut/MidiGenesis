@@ -586,23 +586,6 @@ std::set<std::string> pythonImports(const std::string& source) {
     return out;
 }
 
-void residualStep(Checks& c, const Args& args, const std::string& entryFolder, const std::string& id,
-                  const std::vector<std::pair<std::string, std::string>>& env) {
-    mgh::RunSpec spec;
-    spec.program = args.python.string();
-    spec.args = {"-I", (args.src / "tests/r6" / entryFolder / ("residual_" + entryFolder + ".py")).string(),
-                 "--evidence", args.evidence.string()};
-    spec.env = env;
-    spec.workingDir = args.src.string();
-    spec.timeoutSeconds = 300.0;
-    const auto r = mgh::run(spec);
-    std::fwrite(r.out.data(), 1, r.out.size(), stdout);
-    std::fflush(stdout);
-    const std::string ok = "r6_" + entryFolder + "_residual: OK";
-    c.expect(r.exitCode == 0 && contains(r.out, ok), id,
-             "residual step " + entryFolder + ": exit " + std::to_string(r.exitCode) + " " + r.err.substr(0, 400));
-}
-
 }  // namespace he
 
 namespace he {
