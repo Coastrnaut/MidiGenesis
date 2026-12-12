@@ -128,7 +128,7 @@ Every rule of `docs/architecture/dependency-rules.json`, with the ADR that decid
 | `toolservice-no-studio` | include | ADR 0005 | the tool service including studio or widget headers |
 | `cli-core-only` | include | ADR 0006 | the command line including Qt, service, studio or tool-server headers |
 | `storage-no-gui-network` | include | ADR 0008 | the storage adapter including widget, GUI, network, service, studio or tool-server headers |
-| `wscli-no-gui-network` | include | ADR 0008 | the workspace command line including widget, GUI, network or studio headers, or any service header except the provider factory and provider settings |
+| `wscli-no-gui-network` | include | ADR 0008 | the workspace command line including widget, GUI, network or studio headers, or any service header; only `src/cli_ws/studio_host.cpp` may include the provider factory and provider settings |
 | `visualhost-no-studio` | include | ADR 0004 | the visualiser host including studio, tool-server, storage or widget headers |
 | `core-links-no-qt` | link | ADR 0001 | `mg_core` linking Qt, the service or the studio, transitively |
 | `cli-links-core-only` | link | ADR 0006 | `midigenesis` linking Qt, the service or the studio |

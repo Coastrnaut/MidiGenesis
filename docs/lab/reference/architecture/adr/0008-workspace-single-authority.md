@@ -27,11 +27,14 @@ run in every gate are a form of fitness function: an automated, objective test o
   `mg_repo_check edit-paths` (tools/repo_check/checks/edit_paths.cpp, CTest governance.edit_paths; ported from
   scripts/edit_paths_check.py by MG-836).
 
-### Amendment 2026-12-12 (MG-1196 T011, owner decision option A, "Link studio to network")
-`mg_ws_cli` and `midigenesis_ws` may link the service layer (`mg_qtsupport`) and include its provider factory and
-provider settings headers, for one call: `studio critique s5a` to `local:qwen`. Consent is checked first, the network
+### Amendment 2026-12-12 (MG-1196 T011, owner decision option A)
+Owner, PM session 2026-12-12 10:16 EST, on the MG-1196 question (A: link the studio command line to the network, B: a
+separate local host, C: a narrower scope): "Link studio to network".
+
+`mg_ws_cli` and `midigenesis_ws` may link the service layer (`mg_qtsupport`), and one file, `src/cli_ws/studio_host.cpp`,
+may include its provider factory and provider settings headers (rule `wscli-no-gui-network`, `allow_includes`), for one call: `studio critique s5a` to `local:qwen`. Consent is checked first, the network
 mode is local-only (loopback), redirects are refused, and there is one request with no retry and no other provider.
-Network headers, other service headers, Widgets and Gui stay forbidden in the layer, and `midigenesis_ws_mcp` still links no
+Every other service header, and network, Widgets and Gui headers, stay forbidden in the whole layer, and `midigenesis_ws_mcp` still links no
 network or service code.
 
 ## Consequences

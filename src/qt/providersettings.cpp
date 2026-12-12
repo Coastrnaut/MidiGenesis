@@ -311,7 +311,11 @@ ConsentRequest consentRequestFor(const ProviderSettings& p) {
     const QString base = claude ? claudeBase(p) : p.localEndpoint.trimmed();
     r.providerName = (claude ? QStringLiteral("claude@") : QStringLiteral("openai-compatible@")) + QUrl(base).authority();
     r.destination = origin(base);
-    r.dataCategories = defaultDataCategories();
+    // MG-1196: a server on this computer may also get the whole plan from `studio critique s5a`; its text says so and a
+    // grant given under the earlier text is asked for again. Claude and approved remote servers keep their text.
+    const bool onThisComputer = !claude && hostIsLoopback(base);
+    r.dataCategories = onThisComputer ? localServerDataCategories() : defaultDataCategories();
+    if (onThisComputer) r.textVersion = mg::ws::kLocalConsentTextVersion;
     r.model = claude ? modelOrEmpty(p.claudeModel) : modelOrEmpty(p.localModel);
     r.maxOutputTokensPerRequest = p.limits.maxOutputTokens;
     r.maxRequestsPerSession = p.limits.maxRequestsPerSession;

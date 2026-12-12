@@ -5,7 +5,7 @@
 // measurement and the line format come from the prompt kit, the runner's own source (core.s5a_reference).
 // `critique s5a --song PLAN.mgl --out DIR` sends the runner's S5a system text, the plan and the facts to local:qwen on a
 // loopback server, once. Order: the song and its facts, consent (a provider grant recorded in the one consent store,
-// MG-896; the command line never asks), the loopback check, prompt.json written, one request through the host
+// MG-896, given under the consent text that names the whole plan; the command line never asks), the loopback check, prompt.json written, one request through the host
 // (Host::localModel), then reply.txt and hashes.json. Only local:qwen is accepted; 0 USD; no retry, no resend, no
 // switch to another provider, no remote fallback. A run on a build with MG-1196 is a new segment: hashes.json names the
 // build and such runs are never pooled with runs of record made on the frozen binaries. Qt-free, network-free: the
@@ -19,6 +19,7 @@
 
 #include "studio_core.h"
 
+#include "midigenesis/ai/privacy_summary.h"
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
@@ -37,6 +38,9 @@ constexpr const char* kS5aProvider = "local:qwen";
 constexpr const char* kS5aDefaultModel = "qwen/qwen3.8-27b";  // the runner's local model
 constexpr const char* kS5aDefaultEndpoint = "http://127.0.0.1:1234";
 constexpr int kS5aDefaultTimeoutSeconds = 300;
+// The consent text names these limits (ai/privacy_summary.h), so they must be the ones used here.
+static_assert(ai::kLocalCriticPlanChars == orch::kS5aPlanBound && ai::kLocalCriticMaxFacts == orch::kS5aMaxFacts &&
+              ai::kLocalCriticMessageChars == orch::kS5aUserTextBound);
 constexpr int kS5aMaxTimeoutSeconds = 900;  // the local provider's 15 minute maximum
 constexpr const char* kSegmentNote =
     "a run on a build containing MG-1196 is a new segment: never pooled with runs of record made on the frozen binaries";
@@ -158,11 +162,13 @@ R cmdCritiqueS5a(Invocation& inv) {
     if (!ep.ok()) return ep.error();
     {
         ws::ConsentStoreFile store(ws::resolveConsentStorePath());
-        auto g = store.findProvider("openai-compatible@" + ep->authority, ep->origin, model);
+        // A grant given under the earlier consent text (a short summary of the song) does not cover the whole plan.
+        auto g = store.findProvider("openai-compatible@" + ep->authority, ep->origin, model, ws::kLocalConsentTextVersion);
         if (!g.ok() || !g.value())
             return failJ("studio.consent.required",
                          "no consent is recorded for " + ep->origin + " and model " + model +
-                             " (the studio window's network consent for this local server and model); the command line never asks; nothing was sent");
+                             " that covers sending the whole plan (allow this local server and model in the studio window; a consent given "
+                             "before its text named the plan does not count); the command line never asks; nothing was sent");
     }
     if (!loopbackName(ep->host))
         return failJ("studio.provider.not_loopback", "critique s5a reaches only a loopback server (127.0.0.1, ::1 or localhost); '" + ep->host +
@@ -209,10 +215,15 @@ R cmdCritiqueS5a(Invocation& inv) {
     auto wp = inv.writeOutput(file("prompt.json"), promptBytes, "json");
     if (!wp.ok()) return wp.error();
 
+    LocalModelOutcome answer{LocalModelReply{}, false, false, {}};
     auto writeHashes = [&](const std::optional<std::string>& reply, bool truncated, bool parsed) -> R {
         Json h = Json::object();
         h["prompt.json"] = sha256Hex(promptBytes);
         h["reply.txt"] = reply ? Json(sha256Hex(*reply)) : Json();
+        // prompt.json holds the plan's own text; these say whether it was sent and whether the sent text differed.
+        h["sent"] = answer.requestSent;
+        h["redacted"] = answer.textRedacted;
+        h["request_body"] = answer.requestSha256.empty() ? Json() : Json(answer.requestSha256);
         h["truncated"] = truncated;
         h["parsed"] = parsed;
         Json build = Json::object();
@@ -226,7 +237,11 @@ R cmdCritiqueS5a(Invocation& inv) {
     };
 
     // ---- one request (the host refuses a non-loopback resolution or a redirect before connecting) ----
-    auto reply = inv.host->localModel(call);
+    answer = inv.host->localModel(call);
+    const auto& reply = answer.reply;
+    if (answer.textRedacted)
+        inv.warnings.push_back("the privacy filter replaced part of the text before sending: prompt.json holds the plan as written, not the "
+                               "text that was sent (request_sha256 is the hash of the request sent)");
     Json out = Json::object();
     out["provider"] = kS5aProvider;
     out["model"] = model;
@@ -235,9 +250,11 @@ R cmdCritiqueS5a(Invocation& inv) {
     out["prompt_sha256"] = sha256Hex(promptBytes);
     out["cost_usd"] = Json(0);
     out["segment"] = kSegmentNote;
+    out["sent"] = answer.requestSent;
+    out["redacted"] = answer.textRedacted;
+    out["request_sha256"] = answer.requestSha256.empty() ? Json() : Json(answer.requestSha256);
     if (!reply.ok()) {
         if (auto w = writeHashes(std::nullopt, false, false); !w.ok()) inv.warnings.push_back("hashes.json was not written: " + w.error().code);
-        out["sent"] = reply.error().code != "studio.provider.not_loopback";
         out["reply_sha256"] = Json();
         inv.errorResult = out;
         std::string code = reply.error().code;
@@ -253,7 +270,6 @@ R cmdCritiqueS5a(Invocation& inv) {
     const bool parsed = !trimmed.empty() && parsedJson.ok() && parsedJson.value().isObject();
     auto wh = writeHashes(reply->text, reply->truncated, parsed);
     if (!wh.ok()) return wh.error();
-    out["sent"] = true;
     out["reply_sha256"] = sha256Hex(reply->text);
     out["truncated"] = reply->truncated;
     out["parsed"] = parsed;
@@ -300,7 +316,9 @@ void addCritiqueS5aCommands(Registry& r) {
     CommandRow s5a;
     s5a.name = "critique s5a";
     s5a.summary = "the S5a first-pass critic on one MGL plan with local:qwen on a loopback server only (consent recorded first, 0 USD, one "
-                  "request, never resent or switched); writes prompt.json before sending, then reply.txt and hashes.json to --out; " +
+                  "request, never resent or switched); sends the whole plan as written (title, comments and track names included, up to 48000 "
+                  "characters) and up to 12 measured facts, after replacing your user and computer name, file paths, e-mail addresses and "
+                  "key-like secrets; writes prompt.json before sending, then reply.txt and hashes.json to --out; " +
                   std::string(kSegmentNote);
     s5a.exitCodes = {0, 1, 2, 3, 7, 8, 10};
     s5a.handler = cmdCritiqueS5a;
@@ -317,8 +335,8 @@ void addCritiqueS5aCommands(Registry& r) {
             "target_seconds": {"type": "number", "minimum": 1, "maximum": 3600},
             "overwrite": {"type": "boolean"}}})J");
     s5a.catalog.output = schemaOf(
-        R"J({"type": "object", "description": "reply_sha256 (string, null when nothing was received) is present after a send besides the typed fields", "required": ["sent", "prompt_sha256", "facts", "segment"], "properties": {
-            "sent": {"type": "boolean"}, "provider": {"type": "string"}, "model": {"type": "string"}, "endpoint": {"type": "string"},
+        R"J({"type": "object", "description": "besides the typed fields, request_sha256 (the request body sent) and reply_sha256 are strings, null when nothing was sent or received; redacted true means the text sent differs from prompt.json", "required": ["sent", "prompt_sha256", "facts", "segment"], "properties": {
+            "sent": {"type": "boolean"}, "redacted": {"type": "boolean"}, "provider": {"type": "string"}, "model": {"type": "string"}, "endpoint": {"type": "string"},
             "facts": {"type": "integer"}, "prompt_sha256": {"type": "string"},
             "truncated": {"type": "boolean"}, "parsed": {"type": "boolean"}, "findings": {"type": "integer"},
             "cost_usd": {"type": "number"}, "segment": {"type": "string"}}})J");

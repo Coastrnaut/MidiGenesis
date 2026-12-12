@@ -636,9 +636,15 @@ Result<studio::ListenRenderer> openListenFluidSynth(const studio::ListenRenderer
 // full-song runner builds its local provider (src/qt providersettings localConfigFrom, local-only network mode, base URL
 // <origin>/v1). The command has already checked the recorded consent and that the endpoint names a loopback host; the
 // guarded transport checks again before any network object exists: a name resolving to any non-loopback address and a
-// redirect are refused (studio.provider.not_loopback). Sent at most once; never retried, never another provider.
-Result<studio::LocalModelReply> callLocalModel(const studio::LocalModelCall& c) {
+// redirect are refused (studio.provider.not_loopback). Sent at most once; never retried, never another provider. The outcome
+// says whether the request left this program and whether the privacy filter changed its text, from the exact body sent.
+studio::LocalModelOutcome callLocalModel(const studio::LocalModelCall& c) {
     using R = Result<studio::LocalModelReply>;
+    studio::LocalModelOutcome out{R(studio::LocalModelReply{}), false, false, {}};
+    const auto fail = [&out](const char* code, const std::string& message) {
+        out.reply = R::fail(code, message + (out.requestSent ? "; the request had been sent" : "; nothing was sent"));
+        return out;
+    };
     qt::ProviderSettings ps;
     ps.provider = qt::ProviderChoice::LocalCompatible;
     ps.localModel = QString::fromStdString(c.request.model);
@@ -653,26 +659,35 @@ Result<studio::LocalModelReply> callLocalModel(const studio::LocalModelCall& c) 
     o.retryOwner = qt::RetryOwner::DurablePolicy;  // exactly one call per send, no automatic retry of any kind
     // The consent was checked by the command against the studio window's recorded grant before this call.
     o.local = qt::localConfigFrom(ps, net, [] { return true; });
+    o.local->onTransport = [&out, &c](const QByteArray& body, bool sent) {
+        if (!sent) return;
+        const std::string bytes = body.toStdString();
+        out.requestSent = true;
+        out.requestSha256 = sha256Hex(bytes);
+        // Compare what was sent with what prompt.json records. An unreadable body counts as changed.
+        const auto j = Json::parse(bytes);
+        out.textRedacted = !j.ok() || j.value()["messages"].size() != 2 ||
+                           j.value()["messages"].asArray()[0]["content"].asString() != c.request.system ||
+                           j.value()["messages"].asArray()[1]["content"].asString() != c.request.turns.front().text;
+    };
     // The default privacy layer cuts a turn at 20000 characters, which would drop the end of a long plan and the facts
-    // behind it. The command already bounds the plan (kS5aPlanBound) and prompt.json records the whole text, so the cap is
-    // raised above that bound; the redaction of names, paths and e-mail addresses stays on.
+    // behind it. The cap here is the longest text this command builds: the plan limit plus the facts limit, as the consent
+    // text says; the redaction of names, paths and e-mail addresses stays on.
     ai::PrivacyPolicy privacy = qt::defaultPrivacyPolicy();
-    privacy.maxTurnChars = 2 * orch::kS5aPlanBound;
+    privacy.maxTurnChars = orch::kS5aUserTextBound;
     o.privacy = privacy;
     auto chain = qt::ProviderFactory().build(std::move(o));
-    if (!chain.ok()) return R::fail("studio.provider.failed", "the local client was not built (" + chain.error().code + ": " + chain.error().message + "); nothing was sent");
+    if (!chain.ok()) return fail("studio.provider.failed", "the local client was not built (" + chain.error().code + ": " + chain.error().message + ")");
     const auto r = chain.value()->send(c.request);
     if (!r.ok) {
         const std::string code = r.failure.code;
         const std::string why = code + ": " + r.failure.message;
         if (code == "net.local_only" || code == "net.resolved_private" || code == "net.redirect")
-            return R::fail("studio.provider.not_loopback", "the local server was refused (" + why + ")");
-        if (r.failure.kind == ai::FailureKind::Timeout) return R::fail("studio.provider.timeout", "the local server did not answer in time (" + why + ")");
-        return R::fail("studio.provider.failed", "the local server request failed (" + why + ")");
+            return fail("studio.provider.not_loopback", "the local server was refused (" + why + ")");
+        if (r.failure.kind == ai::FailureKind::Timeout) return fail("studio.provider.timeout", "the local server did not answer in time (" + why + ")");
+        return fail("studio.provider.failed", "the local server request failed (" + why + ")");
     }
-    studio::LocalModelReply out;
-    out.text = r.text;
-    out.truncated = r.stopReason == ai::StopReason::MaxTokens;
+    out.reply = studio::LocalModelReply{r.text, r.stopReason == ai::StopReason::MaxTokens};
     return out;
 }
 

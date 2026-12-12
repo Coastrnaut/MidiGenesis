@@ -6,7 +6,9 @@
 //   studio_critique_s5a_ws_check <midigenesis_ws> <dev fixture songs dir> <scratch dir>
 // Cases: (1) no recorded consent: refused, zero connections; (2) a non-loopback host for local:qwen: refused before
 // any connection; (3) success: one request, the three files, the S5a system text; (4) a redirect: refused, not
-// followed, one request only; (5) a server error: never retried; (6) a truncated reply: marked. Prints "studio_critique_s5a_ws_check: OK" on success.
+// followed, one request only, reported as sent; (5) a server error: never retried; (6) a truncated reply: marked; (7) a
+// server that is not running: reported as not sent; (8) a plan with an e-mail address: replaced in the request, and the
+// result says the sent text differs from prompt.json; (9) a grant given under the earlier consent text: asked for again. Prints "studio_critique_s5a_ws_check: OK" on success.
 #include "mg_test_main.h"
 
 #include <QCoreApplication>
@@ -88,6 +90,13 @@ Run runWs(const QString& exe, const QStringList& args, const fs::path& store) {
 std::string errCode(const Run& r) { return r.env["error"]["code"].isString() ? r.env["error"]["code"].asString() : std::string(); }
 std::string describe(const Run& r) { return "exit " + std::to_string(r.code) + " " + r.out.substr(0, 400); }
 
+// The grant the studio window records for a local server under the current consent text.
+bool grantLocal(const fs::path& storePath, const std::string& authority) {
+    ws::ConsentStoreFile cs(storePath);
+    return cs.recordProvider("openai-compatible@" + authority, "http://" + authority, kModel, "studio", ws::utcNow(), "recorded", {},
+                             ws::kLocalConsentTextVersion).ok();
+}
+
 bool emptyDir(const fs::path& d) {
     std::error_code ec;
     return fs::is_directory(d, ec) && fs::is_empty(d, ec);
@@ -152,10 +161,7 @@ MG_TEST_MAIN_ARGS(studio_critique_s5a_ws_check, int argc, char** argv) {
 
     // (2) A non-loopback host for local:qwen (TEST-NET-1, never routed): refused before any connection, even with a grant.
     {
-        ws::ConsentStoreFile cs(store);
-        EXPECT(cs.recordProvider("openai-compatible@192.0.2.1:" + std::to_string(port), "http://192.0.2.1:" + std::to_string(port), kModel,
-                                 "studio", ws::utcNow()).ok(),
-               "grant for the non-loopback host");
+        EXPECT(grantLocal(store, "192.0.2.1:" + std::to_string(port)), "grant for the non-loopback host");
         const fs::path out = scratch / "not-loopback";
         fs::create_directories(out);
         const auto r = runWs(exe, args("http://192.0.2.1:" + std::to_string(port), out), store);
@@ -163,11 +169,21 @@ MG_TEST_MAIN_ARGS(studio_critique_s5a_ws_check, int argc, char** argv) {
         EXPECT(server.connections == 0 && emptyDir(out), "non-loopback: zero connections, nothing written");
     }
 
-    // (3) Consent recorded for the stand-in: one request, the three files, the S5a system text byte for byte.
+    // (9) A grant given under the earlier consent text does not cover the plan: refused before any connection.
     {
         ws::ConsentStoreFile cs(store);
         EXPECT(cs.recordProvider("openai-compatible@127.0.0.1:" + std::to_string(port), origin, kModel, "studio", ws::utcNow()).ok(),
-               "grant for the stand-in");
+               "grant under the earlier text");
+        const fs::path out = scratch / "old-consent";
+        fs::create_directories(out);
+        const auto r = runWs(exe, args(origin, out), store);
+        EXPECT(r.code == 8 && errCode(r) == "studio.consent.required", "old consent text: exit 8 " + describe(r));
+        EXPECT(server.connections == 0 && emptyDir(out), "old consent text: zero connections, nothing written");
+    }
+
+    // (3) Consent recorded for the stand-in: one request, the three files, the S5a system text byte for byte.
+    {
+        EXPECT(grantLocal(store, "127.0.0.1:" + std::to_string(port)), "grant for the stand-in");
         const fs::path out = scratch / "ok";
         fs::create_directories(out);
         const auto r = runWs(exe, args(origin, out), store);
@@ -188,6 +204,11 @@ MG_TEST_MAIN_ARGS(studio_critique_s5a_ws_check, int argc, char** argv) {
         EXPECT(hashes.ok() && hashes.value()["reply.txt"].asString() == mg::sha256Hex(readFile(out / "reply.txt")) &&
                    hashes.value()["parsed"].asBool() && !hashes.value()["truncated"].asBool() && hashes.value()["build"].isObject(),
                "hashes.json matches the files and names the build");
+        const std::string sentSha = mg::sha256Hex(server.lastBody().toStdString());
+        EXPECT(r.env["result"]["sent"].asBool() && !r.env["result"]["redacted"].asBool() && r.env["result"]["request_sha256"].asString() == sentSha,
+               "stand-in: sent unchanged, with the hash of the body the server got");
+        EXPECT(hashes.ok() && hashes.value()["sent"].asBool() && !hashes.value()["redacted"].asBool() && hashes.value()["request_body"].asString() == sentSha,
+               "hashes.json says the same");
     }
 
     // (4) A redirect is refused and never followed: still exactly one request in total for this run.
@@ -202,6 +223,8 @@ MG_TEST_MAIN_ARGS(studio_critique_s5a_ws_check, int argc, char** argv) {
         EXPECT(r.code == 7 && errCode(r) == "studio.provider.not_loopback", "redirect: exit 7 studio.provider.not_loopback " + describe(r));
         EXPECT(static_cast<int>(server.requests.size()) == before + 1, "redirect: one request, not followed or resent");
         EXPECT(fs::exists(out / "prompt.json") && !fs::exists(out / "reply.txt"), "redirect: prompt written, no reply");
+        const auto h = Json::parse(readFile(out / "hashes.json"));
+        EXPECT(r.env["result"]["sent"].asBool() && h.ok() && h.value()["sent"].asBool(), "redirect: the plan had been sent, and the result says so");
     }
 
     // (5) A server error: one request, no retry, the prompt and hashes stay, no reply.
@@ -229,6 +252,41 @@ MG_TEST_MAIN_ARGS(studio_critique_s5a_ws_check, int argc, char** argv) {
         EXPECT(r.code == 10 && errCode(r) == "studio.critique.reply_not_json", "truncated: reply_not_json " + describe(r));
         const auto h = Json::parse(readFile(out / "hashes.json"));
         EXPECT(h.ok() && h.value()["truncated"].asBool() && readFile(out / "reply.txt") == "{\"findings\":[", "truncated: marked, reply as received");
+    }
+
+    // (7) No server on the port: nothing left this program, and the result says so.
+    {
+        int closedPort = 0;
+        for (quint16 p = 20000; p < 32000 && closedPort == 0; ++p) {  // below the range the OS hands to parallel tests
+            QTcpServer probe;
+            if (probe.listen(QHostAddress::LocalHost, p)) closedPort = p;
+        }
+        const std::string authority = "127.0.0.1:" + std::to_string(closedPort);
+        EXPECT(grantLocal(store, authority), "grant for the closed port");
+        const fs::path out = scratch / "no-server";
+        fs::create_directories(out);
+        const auto r = runWs(exe, args("http://" + authority, out), store);
+        EXPECT(r.code == 10 && errCode(r) == "studio.provider.failed", "no server: studio.provider.failed " + describe(r));
+        const auto h = Json::parse(readFile(out / "hashes.json"));
+        EXPECT(r.env["result"]["sent"].isBool() && !r.env["result"]["sent"].asBool() && r.env["result"]["request_sha256"].isNull(), "no server: not sent");
+        EXPECT(h.ok() && h.value()["sent"].isBool() && !h.value()["sent"].asBool(), "no server: hashes.json says not sent");
+    }
+
+    // (8) An e-mail address in a comment is replaced before sending; prompt.json keeps the plan's own text.
+    {
+        server.status = 200;
+        server.body = R"({"model":"qwen/qwen3.8-27b","choices":[{"index":0,"message":{"role":"assistant","content":"{\"findings\":[]}"},"finish_reason":"stop"}]})";
+        const std::string address = "stand.in@example.org";
+        std::ofstream(song, std::ios::binary | std::ios::app) << "// questions to " << address << "\n";
+        const fs::path out = scratch / "redacted";
+        fs::create_directories(out);
+        const auto r = runWs(exe, args(origin, out), store);
+        const std::string body = server.lastBody().toStdString();
+        EXPECT(r.code == 0 && body.find(address) == std::string::npos, "redacted: the address is not in the request " + describe(r));
+        EXPECT(readFile(out / "prompt.json").find(address) != std::string::npos, "redacted: prompt.json keeps the plan's own text");
+        const auto h = Json::parse(readFile(out / "hashes.json"));
+        EXPECT(r.env["result"]["redacted"].asBool() && h.ok() && h.value()["redacted"].asBool() && h.value()["request_body"].asString() == mg::sha256Hex(body),
+               "redacted: recorded with the hash of the body sent");
     }
 
     if (g_failures) {

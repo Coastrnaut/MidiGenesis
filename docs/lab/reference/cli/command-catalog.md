@@ -3953,7 +3953,7 @@ Output schema (`result`):
 
 ## studio critique s5a
 
-the S5a first-pass critic on one MGL plan with local:qwen on a loopback server only (consent recorded first, 0 USD, one request, never resent or switched); writes prompt.json before sending, then reply.txt and hashes.json to --out; a run on a build containing MG-1196 is a new segment: never pooled with runs of record made on the frozen binaries
+the S5a first-pass critic on one MGL plan with local:qwen on a loopback server only (consent recorded first, 0 USD, one request, never resent or switched); sends the whole plan as written (title, comments and track names included, up to 48000 characters) and up to 12 measured facts, after replacing your user and computer name, file paths, e-mail addresses and key-like secrets; writes prompt.json before sending, then reply.txt and hashes.json to --out; a run on a build containing MG-1196 is a new segment: never pooled with runs of record made on the frozen binaries
 
 - Side effect: write
 - Needs: consent yes, budget no, base revision none, persistent project no
@@ -4034,7 +4034,7 @@ Output schema (`result`):
 
 ```json
 {
-  "description": "reply_sha256 (string, null when nothing was received) is present after a send besides the typed fields",
+  "description": "besides the typed fields, request_sha256 (the request body sent) and reply_sha256 are strings, null when nothing was sent or received; redacted true means the text sent differs from prompt.json",
   "properties": {
     "cost_usd": {
       "type": "number"
@@ -4059,6 +4059,9 @@ Output schema (`result`):
     },
     "provider": {
       "type": "string"
+    },
+    "redacted": {
+      "type": "boolean"
     },
     "segment": {
       "type": "string"
