@@ -708,6 +708,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 params["compile_seeds"] = seeds;
             }
             if (p.has("key-report")) params["key_report"] = true;  // MG-889: lab arm, opt-in
+            if (p.has("reference-policy")) params["reference_policy"] = p.get("reference-policy");  // MG-1245: lab qd
             for (const char* k : {"rules", "mode", "profile"})  // MG-757: theory commands
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("bass-weight")) params["bass_weight"] = p.get("bass-weight");
