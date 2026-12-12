@@ -1,0 +1,20 @@
+MG-1202 targeted tests (cycle-time rule 2), slot-2, build windows-msvc-ninja Release (agent-ninja-release), after
+merging origin/main a83bbcbd9 into the branch.
+
+1. Feature tests: governance.gate_family_parity (19 checks: 3 positives, 12 planted negatives, temp-folder check),
+   governance.gate_preset_family_manifest (20 checks), mg_repo_check gate-evidence self-test (29 planted defects plus
+   the Ninja-family positive) through governance.gate_evidence and governance.gate_evidence_negative: passed.
+2. ^(governance|docs)\. (470 tests, -j 8): 469 passed. Failed: governance.r6_evidence_build_record (EBR-007
+   build_input_after_freeze, the known waived check on main; not this feature).
+   First run found: governance.no_round_wording (new test files under a round-named folder and run id "r1": moved to
+   tests/governance, ratchet unchanged), governance.r6_test_honesty (reason entry added),
+   governance.test_audit_complete (tests/test-audit.tsv rows written with test-audit --write); all three pass now.
+3. Touched areas: cmake/gate.cmake (gate workflow tests governance.r6_gate_workflow_manifest_equal, _resume,
+   governance.gate_unknown_option, governance.gate_waiver, governance.r6_gate_known_flaky,
+   governance.cmake_scripts_portable), tools/repo_check (governance.*): all in run 2, passed.
+
+Smoke on real evidence: cmake/gate_family_parity.cmake over the G-R8-10 VS run folder (280442f82) and a copy of it
+labelled windows-msvc-ninja: PASS, test-release 2279/2279 and core-test-release 641/641 with 0 differences, 1581
+pinned files with 0 differences against the committed files, 31 required tests (30 passed in both, research.r6_e48 in
+neither gate), about 11-14 s. A pins-digest.txt made from this slot's checkout matched the committed files after line
+ends were read as LF (tests/fixtures/mg1133/README.md is LF on disk but CRLF in git archive under core.autocrlf).

@@ -16,7 +16,7 @@ Then edit the listed engineering docs and READMEs until the check passes.
 
 **Language/Version**: C++20 in `mg_repo_check` (standard library only, no regex)
 
-**Primary Dependencies**: existing `mg_repo_check` dispatch and its subcommand list `tests/governance/r8/repo_check_subcommands.txt`
+**Primary Dependencies**: existing `mg_repo_check` dispatch and its subcommand list `tests/governance/repo_structure/repo_check_subcommands.txt`
 
 **Storage**: `docs/glossary.md`; `tests/docs/jargon/maintained-docs.txt`, `allowed-words.txt`; planted fixtures `tests/docs/jargon/planted/`
 
@@ -52,8 +52,8 @@ specs/1169-mg-1169-glossary-and-jargon-check-for-maintained-docs/
 docs/glossary.md
 tools/repo_check/checks/jargon.cpp
 tests/docs/jargon/{maintained-docs.txt, allowed-words.txt, jargon.cmake, planted/}
-tests/CMakeLists.txt (one include line)
-tests/governance/r8/repo_check_subcommands.txt (adds `jargon`)
+tests/repo_check/CMakeLists.txt (one include line at its end, so no other registration line moves; implement-time change from tests/CMakeLists.txt)
+tests/governance/repo_structure/repo_check_subcommands.txt (adds `jargon`)
 ```
 
 **Structure Decision**: one subcommand file and one test folder; the glossary is public under docs/.

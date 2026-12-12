@@ -1,0 +1,23 @@
+{
+ "command": "aisong",
+ "generation": {
+  "all_roles_model_written": true,
+  "roles_fallback": 1,
+  "role_outcomes": [
+   {
+    "role": "lead_composer",
+    "stage": "plan",
+    "source": "model",
+    "calls": 1,
+    "fallback": false
+   },
+   {
+    "role": "music_theorist",
+    "stage": "review",
+    "source": "model",
+    "calls": 1,
+    "fallback": false
+   }
+  ]
+ }
+}

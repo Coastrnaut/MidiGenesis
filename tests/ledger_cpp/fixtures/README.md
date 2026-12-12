@@ -1,5 +1,8 @@
 # mg_ledger writer corpus (MG-837, R6-261)
 
+What this is: the writer corpus and other fixtures of the `mg_ledger` tests.
+How to run it: nothing to run here; the ledger tests read them (run with `ctest --preset windows-msvc-release`).
+
 `writer-corpus.json` holds the value shapes the real ledger lacks: non-canonical spacing, floats in fixed and
 exponent form, overflow to infinity, NaN/Infinity, negative zero, a 30-digit integer, control characters, raw and
 escaped non-ASCII text, an astral character as raw UTF-8 and as a surrogate pair, lone surrogates, quotes and
@@ -16,7 +19,7 @@ python -I -c "import json; t=open('writer-corpus.json',encoding='utf-8').read();
 the negative input of `governance.r6_ledger_cpp_negative`: it is not in the writer's form, so a round trip must
 change it.
 
-`utf8-bom.bin` (MG-838) is the three bytes of the UTF-8 byte order mark (EF BB BF); record case 05 prefixes a gate
+`utf8-bom.bin` (MG-838) is the three bytes of the UTF-8 byte order mark (`EF BB BF`); record case 05 prefixes a gate
 manifest with it (CMake cannot write those bytes from a string literal).
 
 `gate-manifest-MG-828.json` and `gate-manifest-MG-137.json` (owner 2026-12-05) are byte copies of the recorded gate

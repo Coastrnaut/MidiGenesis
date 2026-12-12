@@ -5,6 +5,11 @@
 ![C++](https://img.shields.io/badge/C%2B%2B-20-blue)
 ![Qt](https://img.shields.io/badge/GUI-Qt%206-green)
 
+What this is: the main page of MidiGenesis, an offline song and album studio that writes MIDI files, with optional
+help from a language model.
+How to run it: build it as described under Quick start below (or in docs/guides/build.md), then start the studio app or the
+`midigenesis` command line; the quick start in docs/guides/quickstart.md walks through a first song.
+
 An open-source, local-first music composition engine for generating original, editable multitrack MIDI
 using music theory, procedural algorithms, optional language models and evolutionary refinement.
 

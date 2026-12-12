@@ -205,6 +205,38 @@ void bEqualsCBlock(mgh::Report& r, const r7e::Entry& e) {
             "no not_estimable record: " + rr(res, "outcome") + " n=" + std::to_string(n));
 }
 
+// MG-1136 (research rulings section 46, b63 C1): the support run with every arm-A `auto log` reply refused (exit 5, as
+// RC1 recorded) leaves no A order percentile; the summary writes A_chosen null and lists it in secondary.no_source with
+// n 0, never 0. The unplanted support run has every field measured, so it carries no no_source key (byte identity).
+void emptyArmBlock(mgh::Report& r, const r7e::Entry& e) {
+    Envelope res = e.run("support", "support-mg1136");
+    r.check(res.exit == 0 && !res.has("/result/result/secondary/no_source") &&
+                rn(res, "secondary/order_percentile/A_chosen") == rn(res, "secondary/order_percentile/A_chosen"),
+            "E31-M1136-1", "support: every summary field measured, no no_source key: " + res.brief());
+    const r7e::fs::path run = e.build("support", "no-a-log");
+    int refused = 0;
+    for (const auto& row : r7e::Entry::listing(run)) {
+        const auto* argv = row.find("argv");
+        if (!(argv && argv->items.size() > 3 && argv->items[2].text == "auto" && argv->items[3].text == "log")) continue;
+        const int call = static_cast<int>(std::stoll(r7e::text(row.find("call"))));
+        r7e::Entry::setCall(run, call,
+                            "{\"ok\": false, \"error\": {\"code\": \"orch.auto.run_unknown\", \"message\": "
+                            "\"no autonomous run 1 in this workspace\"}}",
+                            5);
+        ++refused;
+    }
+    res = e.analyzeCase("support", run);
+    bool listed = false;
+    if (const auto* ns = res.at("/result/result/secondary/no_source"))
+        for (const auto& x : ns->items)
+            listed = listed || (r7e::text(x.find("field")) == "order_percentile.A_chosen" && r7e::text(x.find("n")) == "0" &&
+                                r7e::text(x.find("reason")) == "no values for this arm");
+    r.check(refused > 0 && res.exit == 0 && res.isNull("/result/result/secondary/order_percentile/A_chosen") && listed &&
+                rn(res, "secondary/order_percentile/B_classic_v1") == 40.0,
+            "E31-M1136-2",
+            "b63 C1: every A auto log refused -> A_chosen null, listed as no source (n 0), B unchanged: " + res.brief());
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_e31, int argc, char** argv) {
@@ -220,6 +252,7 @@ MG_TEST_MAIN_ARGS(r6_e31, int argc, char** argv) {
     e.o10(r, "support", "E31-O10", 9);  // call 9: an `album links` reply the analysis reads (the last calls are exports)
     conditionBlocks(r, e);
     bEqualsCBlock(r, e);
+    emptyArmBlock(r, e);
     std::printf("retired old sites (fake studio removed): %zu\n", sizeof kRetired / sizeof kRetired[0]);
     // ---- block 8 (T027): the registration pin. scripts/experiments/frozen.json is byte-unchanged (sha256 of its LF
     // form, so a CRLF checkout gives the same hash); a registration change fails here before any run of record.

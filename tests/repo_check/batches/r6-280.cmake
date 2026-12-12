@@ -20,12 +20,14 @@ add_test(NAME core.role_toolsets_doc
 set_tests_properties(core.role_toolsets_doc PROPERTIES PASS_REGULAR_EXPRESSION "role toolsets doc: OK" TIMEOUT 300)
 set_property(GLOBAL APPEND PROPERTY MG_REPO_CHECK_REGISTRATIONS "core.role_toolsets_doc\trole-toolsets-doc")
 # MG-104/MG-295/MG-526: committed REAPER import reports vs the independent SMF reader of the file-format oracles (no
-# REAPER needed; was scripts/daw/reaper_report_compare.py).
+# REAPER needed; was scripts/daw/reaper_report_compare.py). MG-1142: without the local evidence it prints NOT RUN and exits
+# 77, a CTest skip (Not Run), never a pass.
 mg_add_repo_check(NAME governance.daw_reaper_reports CHECK daw-reaper-reports
     ARGS "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-104"
-    PASS_REGULAR_EXPRESSION "daw_reaper_reports: OK")
+    PASS_REGULAR_EXPRESSION "daw_reaper_reports: OK" SKIP_RETURN_CODE 77)
 # MG-295/MG-104/MG-526: committed Ableton Live import reports vs the independent SMF reader (no Live needed; runs
-# without reports are reported as pending, never as agreement; was scripts/daw/ableton_report_compare.py).
+# without reports are reported as pending, never as agreement; was scripts/daw/ableton_report_compare.py). MG-1142: a
+# missing evidence folder, or no run with Live reports, prints NOT RUN and exits 77 (Not Run), never OK.
 mg_add_repo_check(NAME governance.daw_ableton_reports CHECK daw-ableton-reports
     ARGS "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-295"
-    PASS_REGULAR_EXPRESSION "daw_ableton_reports: OK")
+    PASS_REGULAR_EXPRESSION "daw_ableton_reports: OK" SKIP_RETURN_CODE 77)

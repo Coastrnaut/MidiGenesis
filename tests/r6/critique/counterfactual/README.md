@@ -1,5 +1,9 @@
 # MG-748 counterfactual critique fixtures
 
+What this is: the frozen fault-to-metric mapping and fixtures of the counterfactual critique tests.
+How to run it: nothing to run here; the counterfactual critique tests read them (run with `ctest --preset
+windows-msvc-release`).
+
 - `mapping.json`: the frozen fault-to-metric mapping table (fault list version 1). Its sha256 over these LF bytes is
   frozen in `src/orchestration/critique_counterfactual.cpp`; the harness refuses any other table. Changing it needs a
   new MG id and a new fault list version.

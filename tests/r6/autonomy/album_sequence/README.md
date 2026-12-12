@@ -1,5 +1,9 @@
 # MG-765 album sequencing tests (R6-101)
 
+What this is: the album sequencing tests.
+How to run it: build the Release preset and run `ctest --preset windows-msvc-release`; the three tests are listed
+below.
+
 Three tests, offline, 0 USD:
 
 - `core.r6_album_sequence` (`album_sequence_check.cpp`): constructed albums whose best order is known by construction.

@@ -1,5 +1,9 @@
 # Planted-transform set (MG-675, R6-018)
 
+What this is: the golden planted-transform set of the one planting library.
+How to run it: nothing to run here; the transform suite test compares against it (run with `ctest --preset
+windows-msvc-release`).
+
 Golden planted set of the one planting library of Round 6 (`include/midigenesis/analysis/transform_suite.h`,
 `src/analysis/transform_suite.cpp`): for each of the 24 frozen R6-004 songs (`tests/fixtures/r6/main/songs`, compiled
 with seed 20261203, LLM-written plans per the MG-659 fixture README), the 7 transforms x 4 size levels with the frozen

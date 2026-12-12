@@ -1,5 +1,10 @@
 # Architecture overview
 
+What this is: the architecture overview for contributors: layers, dependency rules and the one service that changes a
+song.
+How to run it: nothing to run; the dependency rules are checked by the normal Release test suite (`ctest --preset
+windows-msvc-release`).
+
 This page is for contributors. It shows how MidiGenesis is put together: the layers, which way dependencies may
 point, the one authority that changes a song, and how the rules are checked. Every rule here comes from a design
 record (ADR) in [the ADR folder](../lab/reference/architecture/adr/) and from the machine-readable rule file
