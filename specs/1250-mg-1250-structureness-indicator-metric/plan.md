@@ -1,113 +1,89 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Structureness indicator metric
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-1248-1252-metrics` | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1250-mg-1250-structureness-indicator-metric/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add `form.structureness_short|mid|long`: maximum segment fitness (harmonic mean of repetition score and coverage, Muller et al.) over a bar-level pitch-class self-similarity matrix, at 2-4, 5-8 and 9-16 bar scales (Wu and Yang 2020, arXiv:2008.01307 Sec 5.4).
+
+The five features MG-1248..MG-1252 share one new metric family `literature` in one new Qt-free source file
+`src/analysis/metric_literature.cpp` (specs and computation, appended after the seam family in the registry). Each
+feature owns its own spec entries and compute block in that file, its own test mode in one test program, and its own
+relation-declaration rows.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, CMake presets; Linux/macOS CI builds the same sources)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core only (analysis unit); no Qt, no network
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: N/A (values computed on demand; committed docs regenerated from the registry)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `core.literature_structureness` (mg_core_tests `literature_metrics_check structureness`), CTest `mcp.literature_metrics`
+(mg_mcp: `metrics.catalog` lists the ids, `evaluate.metrics` returns them), existing `core.metric_baseline` (catalog
+golden freshness), `core.r6_metric_relation_declarations`, `core.r6_metric_validity`, `core.r6_metric_cards`
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (runs of record), Linux and macOS development builds
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: desktop studio with a Qt-free core library
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: metric computation linear in notes (MG-1250: cubic in bars, capped at 256 bars)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: mg_core never links Qt; existing metric values, ids and order unchanged; no round wording in tests
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 3 new registry id(s): `form.structureness_short`, `form.structureness_mid`, `form.structureness_long`
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Principle I (platforms): Windows primary; code is portable C++ with no platform seams. PASS.
+- Qt-free core: the computation lives in src/analysis (mg_core); guarded by the configure-time link check and
+  `governance.qt_free_core`. PASS.
+- Offline default: no provider, no network. PASS.
+- Metrics are diagnostics, not quality (registry note, card interpretation "diagnostic, not quality"). PASS.
+- Research provenance: the literature source is the registered style-bands source record; no copied music. PASS.
+- Historical fixtures preserved: baseline snapshot and existing family values unchanged; registry grows by appending.
+  PASS.
 
-[Gates determined based on constitution file]
+Post-design re-check: no violation introduced by the design below. PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1250-mg-1250-structureness-indicator-metric/
+├── spec.md
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/metric.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+src/analysis/metric_literature.cpp     # family `literature`: specs + compute (new, shared by the group)
+src/analysis/metric_families.h         # literatureSpecs(), computeLiteratureMetrics() declarations
+src/analysis/metric_registry.cpp       # append family to buildRegistry, computeExtendedMetrics, computeFamilyMetrics
+src/analysis/metric_relations_data.cpp # relation rows for the new ids
+tests/core_standalone/literature_metrics_check.cpp      # planted fixtures, one mode per feature
+tests/core_standalone/literature_metrics_mcp_check.cpp  # metrics.catalog + evaluate.metrics through mg_mcp
+tests/core/CMakeLists.txt              # CTest registrations
+docs/metrics/metric-registry.json, docs/lab/reference/metrics/metric-catalog.md  # regenerated catalog golden
+docs/lab/engineering/rounds/round6/metric-relations.md, metric-validity.md, metric card pages  # regenerated
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: one family file for the group (one subsystem); each feature's block is self-contained.
+
+## Algorithm
+
+1. Bars: starts barToTick(b) for b = 0.. while start < song end (last pitched note end), capped at 256 bars. 2. Profile[b][pc] = overlap ticks of pitched non-drum notes in bar b. 3. S[i][j] = cosine (0 when a norm is 0). 4. For each scale (lo, hi): if N < 2*lo unknown. For l in lo..min(hi, N/2), s in 0..N-l: candidates t (t+l <= N, |t-s| >= l) with sim = mean_i S[s+i][t+i]; sort by sim desc, t asc; accept sim >= 0.75 when not overlapping s-block or accepted ones. k accepted: score = mean sim, cov = k*l/N, fit = 2*score*cov/(score+cov). SI = max fit (ties: first found); raw = normalized = SI; confidence = min(1, N/32).
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violations.
