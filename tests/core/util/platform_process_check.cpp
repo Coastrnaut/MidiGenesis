@@ -55,6 +55,13 @@ std::thread startBeat(const std::string& child, const fs::path& file, Started& s
 // The start gate: `beat` creates its file as its first step, so the file is absent while the callback holds the child and
 // present once the callback has returned. The other options work the same way with a callback set.
 void caseGate(const std::string& child, const fs::path& work) {
+    const long long whole = sizeof(int);
+    check(gatedStartResult(0, 0) == 0, "no start record: started");
+    check(gatedStartResult(whole, 2) == 2, "a whole start record: failed with its error number");
+    check(gatedStartResult(-1, 0) == kStartUnknown, "a read error is a failed start");
+    check(gatedStartResult(whole - 1, 2) == kStartUnknown, "a short start record is a failed start");
+    check(gatedStartResult(whole, 0) == kStartUnknown, "a whole record without an error number is a failed start");
+
     const fs::path file = work / "gate.beat";
     std::atomic<bool> early{false};
     std::atomic<long long> pid{0};

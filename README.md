@@ -29,7 +29,7 @@ AI generation and choose an explicitly allowlisted HTTPS provider such as the Cl
   ([engines guide](docs/guides/engines.md)).
 - **MGL.** A plan language with validator, formatter, compiler and decompiler ([MGL reference](docs/mgl/README.md));
   MGL 1 has <!--count:mgl-constructs-->129 constructs.
-- **Evaluation.** <!--count:metrics-->132 explained metrics, ranking and evolutionary refinement.
+- **Evaluation.** <!--count:metrics-->133 explained metrics, ranking and evolutionary refinement.
 - **Studio.** Song workspaces with versions, branches and crash recovery, a multi-track piano roll, and an AI composer
   with guided, collaborative and autonomous modes that asks before any change to the accepted song
   ([professional guide](docs/guides/professional.md), [AI composer](docs/guides/ai-composer.md)).
@@ -43,7 +43,7 @@ AI generation and choose an explicitly allowlisted HTTPS provider such as the Cl
 **Research preview**, version 0.1.0, native Windows x64. **No release has been published: distribution is on hold**;
 nothing is tagged or uploaded. Development is tracked in [`.autonomy/ledger.json`](.autonomy/ledger.json): the latest
 round is <!--status:round-->Round 8 and the ledger holds <!--status:records-->3452 records (136 Round 1, 165 Round 2,
-280 Round 3, 30 Round 4, 32 Round 5, 350 Round 6 with the Round 7 amendment and 2459 Round 8). Package and readiness records:
+280 Round 3, 30 Round 4, 32 Round 5, 350 Round 6 with the Round 7 amendment, 287 Round 8 and 2172 backlog). Package and readiness records:
 [release and packaging](docs/lab/engineering/release/packaging.md),
 [release readiness](tests/resources/generated/engineering/release/release-readiness.md). Metrics are explained estimates, not
 judgements of quality; no listening study was run. What is not done or not verified is listed in the

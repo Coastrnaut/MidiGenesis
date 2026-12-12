@@ -73,4 +73,27 @@ struct SemanticFinding {
 std::vector<SemanticFinding> semanticFindings(const StagedMerge& staged);
 Json semanticFindingJson(const SemanticFinding& f);
 
+// MG-1240 harmonic interference (contract specs/1240-.../contracts/promotion-interference.md). A bar whose chord
+// symbols (the chord events whose span intersects the bar on the song's meter map, in start order) differ between the
+// common ancestor `base` and the target `current`, while the incoming draft still has the base's chords there, changed
+// under the draft. A draft-written note is a note of a non-percussion-channel incoming track that is new or changed
+// (pitch, start or length) against `base`. One finding per draft track with written notes sounding in such a bar.
+// Advisory, for review; pure and never fails.
+struct HarmonicInterference {
+    std::string kind = "harmonic_interference";
+    StableId track = 0;
+    std::string trackName;
+    std::vector<int> bars;                               // 1-based, ascending
+    std::vector<std::vector<std::string>> draftChords;   // per bar (same order as bars)
+    std::vector<std::vector<std::string>> mainChords;    // per bar
+    std::string key;                                     // harmonic_interference:<track id>
+};
+// Sorted by track id.
+std::vector<HarmonicInterference> harmonicInterference(const Composition& base, const Composition& current, const Composition& incoming);
+Json harmonicInterferenceJson(const HarmonicInterference& f);
+// Ascending bar numbers as ranges: {3, 4, 7} -> "3-4", "7".
+std::vector<std::string> barRanges(const std::vector<int>& bars);
+// Where to look, on one line: "Bass (bars 3-4, 7); Keys (bar 5)". Empty for no findings.
+std::string harmonicInterferencePlaces(const std::vector<HarmonicInterference>& findings);
+
 }  // namespace mg::ws
