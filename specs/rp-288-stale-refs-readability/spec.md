@@ -7,6 +7,24 @@
 RP-291, RP-225, RP-325, RP-326, RP-226, RP-708, RP-330 of `docs/lab/paper/ledger.json` (findings decoded through the
 ledger's `split.src` legend).
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous lane: each answer is the recommended default, recorded as a reversible research decision.
+
+- Q: How is RP-291's "then the id map deleted" closed when the RP-187 map lived outside the repository? → A: Verify that
+  every commit-like id in the research frozen files resolves; deleting the external map is an engineering ask, not a
+  research edit.
+- Q: Which research scripts may be edited now, given RP-225's blockers for b56, b95 and b104? → A: Only scripts that
+  are eligible in the RP-225 census, need no binary or network, and whose before and after outputs can be compared on
+  their own committed inputs; any blocked by a running study stay listed with the blocker.
+- Q: Where do RP-708's song folders live, given `out/` is not tracked? → A: The proposal reads the tracked record
+  `b23-song-keeping-check.md` and the layout rule; it lists folders and readers from tracked files only and opens no
+  path containing "holdout".
+- Q: Is `citations.py` (RP-325 finding) edited here? → A: Only if it is under a research path and not on the C++ port
+  list; otherwise it becomes an engineering ask.
+
 ## Item acceptance (verbatim from the ledger)
 
 - **RP-288**: "Every such line is classified; run-instructions point to successors; records unchanged, verified
