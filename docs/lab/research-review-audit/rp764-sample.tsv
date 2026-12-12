@@ -1,153 +1,153 @@
-reason	link_index	work_key	short_title
-C02-R1	30	arxiv:2510.05881	Segment-Factorized Full-Song Generation on Symbolic Piano Music
-C02-R1	28	doi:10.1109/icassp49357.2023.10095098	Compose & Embellish: Well-Structured Piano Performance Generation via A Two-Stage Approach
-C02-R2	35	doi:10.1007/978-3-031-90167-6_1	Yin-Yang: Developing Motifs with Long-Term Structure and Controllability
-C02-R2	34	doi:10.1109/taffc.2017.2737984	MorpheuS: Generating Structured Music with Constrained Patterns and Tension
-C02-R3	39	arxiv:2209.00182	What is missing in deep music generation? A study of repetition and structure in popular m
-C02-R3	40	doi:10.5281/zenodo.4245421	Rule mining for local boundary detection in melodies
-C02-R4	45	doi:10.1162/tacl_a_00713	When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of
-C02-R4	50	doi:10.31224/7995	Executable but Wrong: Verifier-Grounded Contracts and Counterexamples for LLM-Generated Mu
-C03-R1	51	doi:10.1613/jair.3908	AI Methods in Algorithmic Composition: A Comprehensive Survey
-C03-R1	55	doi:10.5281/zenodo.849479	A Grammatical Approach to Automatic Improvisation
-C03-R2	59	doi:10.1109/taffc.2017.2737984	MorpheuS: Generating Structured Music with Constrained Patterns and Tension
-C03-R2	62	doi:10.5281/zenodo.851176	Form-Aware, Real-Time Adaptive Music Generation For Interactive Experiences
-C03-R3	65	doi:10.1145/3830435.3830954	Prismriver: Formalization of Music Theory and Algorithmic Composition in Lean 4
-C03-R3	64	doi:10.48550/arxiv.2609.23665	Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symboli
-C03-R4	71	arxiv:2606.20536	The FID Lottery: Quantifying Hidden Randomness in Generative-Model Evaluation
-C03-R4	68	doi:10.1609/aaai.v32i1.11694	Deep Reinforcement Learning That Matters
-C04-R1	80	doi:10.1145/3313831.3376739	Novice-AI Music Co-Creation via AI-Steering Tools for Deep Generative Models
-C04-R1	77	doi:10.18653/v1/2024.naacl-long.15	Unleashing the Emergent Cognitive Synergy in Large Language Models: A Task-Solving Agent t
-C04-R2	82	doi:10.1145/3672459	Self-collaboration Code Generation via ChatGPT
-C04-R2	84	doi:10.18653/v1/2024.acl-long.269	MapCoder: Multi-Agent Code Generation for Competitive Problem Solving
-C04-R3	89	arxiv:2306.09896	Is Self-Repair a Silver Bullet for Code Generation?
-C04-R3	91	arxiv:2407.00215	LLM Critics Help Catch LLM Bugs
-C04-R4	99	arxiv:2601.13295	CooperBench: Why Coding Agents Cannot be Your Teammates Yet
-C04-R4	96	doi:10.1109/tse.2013.28	Early Detection of Collaboration Conflicts and Risks
-C05-R1	101	arxiv:2305.11738	CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing
-C05-R1	104	doi:10.1145/3689728	Statically Contextualizing Large Language Models with Typed Holes
-C05-R2	105	arxiv:2405.15793	SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering
-C05-R2	108	arxiv:2609.38257	How Should Diffusion Language Models Edit Code?
-C05-R3	115	arxiv:2611.10063	Done Is Not Correct: Measuring Silent Failures and Self-Verification Calibration When LLM 
-C05-R3	114	doi:10.31224/7995	Executable but Wrong: Verifier-Grounded Contracts and Counterexamples for LLM-Generated Mu
-C05-R4	121	arxiv:2608.25920	Repair or Resample? Rethinking Failure Debugging in LLM Multi-Agent Systems
-C05-R4	119	doi:10.1145/3491102.3517582	AI Chains: Transparent and Controllable Human-AI Interaction by Chaining Large Language Mo
-C06-R1	124	arxiv:2304.05128	Teaching Large Language Models to Self-Debug
-C06-R1	125	doi:10.31224/7995	Executable but Wrong: Verifier-Grounded Contracts and Counterexamples for LLM-Generated Mu
-C06-R2	133	doi:10.18653/v1/2023.acl-long.910	RARR: Researching and Revising What Language Models Say, Using Language Models
-C06-R2	127	doi:10.18653/v1/2024.findings-acl.826	LLMs cannot find reasoning errors, but can correct them given the error location
-C06-R3	138	arxiv:2303.17651	Self-Refine: Iterative Refinement with Self-Feedback
-C06-R3	137	arxiv:2305.11738	CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing
-C06-R4	154	arxiv:2510.20270	ImpossibleBench: Measuring LLMs' Propensity of Exploiting Test Cases
-C06-R4	147	doi:10.1162/tacl_a_00713	When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of
-C07-R1	158	doi:10.1016/j.softx.2026.103158	SeraEdit: Scoped and validated language-guided MusicXML editing
-C07-R1	156	doi:10.1145/223784.223785	A critique of ANSI SQL isolation levels
-C07-R2	161	doi:10.1145/289.291	Principles of transaction-oriented database recovery
-C07-R2	160	url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf	The Transaction Concept: Virtues and Limitations
-C07-R3	167	doi:10.1145/192844.193011	Real time groupware as a distributed system: concurrency control and its effect on the int
-C07-R3	166	url:cs.purdue.edu/homes/bb/cs542-20spr/readings/cc/granularity-locks.pdf	(no work record in the register)
-C07-R4	174	arxiv:1612.01010	DeepBach: a Steerable Model for Bach Chorales Generation
-C07-R4	173	doi:10.5281/zenodo.10265291	Composer's Assistant: An Interactive Transformer for Multi-Track MIDI Infilling
-C08-R1	179	arxiv:2008.01951	MusPy: A Toolkit for Symbolic Music Generation
-C08-R1	180	arxiv:2206.01071	Partitura: A Python Package for Symbolic Music Processing
-C08-R2	183	doi:10.1145/3394171.3413671	Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Composit
-C08-R2	182	url:colinraffel.com/publications/ismir2016extracting.pdf	Extracting Ground Truth Information from MIDI Files: A MIDIfesto
-C08-R3	190	doi:10.48550/arxiv.2410.00210	End-to-End Piano Performance-MIDI to Score Conversion with Transformers
-C08-R3	189	url:ismir2010.ismir.net/proceedings/ismir2010-108.pdf	music21: A Toolkit for Computer-Aided Musicology and Symbolic Music Data
-C08-R4	191	doi:10.1145/3358664.3358671	A diff procedure for music score files
-C08-R4	194	doi:10.5281/zenodo.1418160	Further Steps Towards a Standard Testbed for Optical Music Recognition
-C09-R1	201	doi:10.1145/2517349.2522726	Optimistic crash consistency
-C09-R1	200	url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf	The Transaction Concept: Virtues and Limitations
-C09-R2	207	doi:10.1145/3635636.3656195	SHARP: Exploring Version Control Systems in Live Coding Music
-C09-R2	206	doi:10.1145/568513.568515	Cooperative visual manipulation of music notation
-C09-R3	212	doi:10.1145/3635636.3656195	SHARP: Exploring Version Control Systems in Live Coding Music
-C09-R3	209	doi:10.14778/2947618.2947619	Decibel: The Relational Dataset Branching System
-C09-R4	213	doi:10.3233/ds-210053	(no work record in the register)
-C09-R4	215	url:usenix.org/legacy/event/atc11/tech/final_files/guoengler.pdf	(no work record in the register)
-C10-R1	219	doi:10.1145/3359591.3359737	Local-first software: you own your data, in spite of the cloud
-C10-R1	224	doi:10.56553/popets-2026-0015	Personal Data Flows and Privacy Policy Traceability in Third-party LLM Apps in the GPT Eco
-C10-R2	231	arxiv:2610.41045	Measuring Personal Information Exposure in Mental Health-Related Conversations with LLMs
-C10-R2	228	doi:10.18653/v1/2025.findings-acl.1343	Protecting Users From Themselves: Safeguarding Contextual Privacy in Interactions with Con
-C10-R3	236	doi:10.1109/eit68936.2026.11670372	Silent Egress: When Implicit Prompt Injection Makes LLM Agents Leak without a Trace
-C10-R3	232	doi:10.1109/proc.1975.9939	(no work record in the register)
-C10-R4	240	arxiv:2407.11438	Trust No Bot: Discovering Personal Disclosures in Human-LLM Conversations in the Wild
-C10-R4	243	doi:10.18653/v1/2025.acl-long.1227	Unveiling Privacy Risks in LLM Agent Memory
-C11-R1	250	arxiv:2510.11977	Holistic Agent Leaderboard: The Missing Infrastructure for AI Agent Evaluation
-C11-R1	252	doi:10.48550/arxiv.2506.09501	Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference (v1 titl
-C11-R2	258	arxiv:2610.33949	Why Does Structured Output Fail? An Empirical Study of Prompt-Enforced Pydantic Schemas Ac
-C11-R2	259	openalex:w7202357543	(no work record in the register)
-C11-R3	262	arxiv:2404.14618	Hybrid LLM: Cost-Efficient and Quality-Aware Query Routing
-C11-R3	263	arxiv:2601.06007	Don't Break the Cache: An Evaluation of Prompt Caching for Long-Horizon Agentic Tasks
-C11-R4	266	doi:10.1162/99608f92.5317da47	How is ChatGPT's behavior changing over time?
-C11-R4	269	openalex:w7242542998	(no work record in the register)
-C12-R1	273	arxiv:2503.04697	L1: Controlling How Long A Reasoning Model Thinks With Reinforcement Learning
-C12-R1	277	doi:10.18653/2026.findings-emnlp.363	CoIn: Counting the Invisible Reasoning Tokens in Commercial Opaque LLM APIs
-C12-R2	283	arxiv:2411.15997	Ensuring Fair LLM Serving Amid Diverse Applications
-C12-R2	282	openalex:w2111087562	(no work record in the register)
-C12-R3	291	arxiv:2609.29095	Where Does Exactly-Once Live? Model, Harness, and Tool-Contract Effects on Duplicate Side 
-C12-R3	289	doi:10.1145/2429069.2429100	Fault tolerance via idempotence
-C12-R4	299	arxiv:2308.03688	AgentBench: Evaluating LLMs as Agents
-C12-R4	303	arxiv:2609.38699	Budget Boundary Effects in Test-Time Mathematical Reasoning
-C13-R1	309	doi:10.1007/s10844-013-0249-4	Evaluation in Music Information Retrieval
-C13-R1	308	doi:10.1007/s10994-023-06309-w	Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music 
-C13-R2	318	arxiv:2304.08953	From Words to Music: A Study of Subword Tokenization Techniques in Symbolic Music Generati
-C13-R2	320	arxiv:2311.01616	Adapting Frechet Audio Distance for Generative Music Evaluation
-C13-R3	322	arxiv:2210.10760	Scaling Laws for Reward Model Overoptimization
-C13-R3	326	arxiv:2406.03460	The PESQetarian: On the Relevance of Goodhart's Law for Speech Enhancement
-C13-R4	331	doi:10.1007/s10994-023-06309-w	Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music 
-C13-R4	329	ismir:2011-000023	Audio Music Similarity and Retrieval: Evaluation Power and Stability
-C14-R1	337	arxiv:1611.02796	Sequence Tutor: Conservative Fine-Tuning of Sequence Generation Models with KL-control
-C14-R1	336	doi:10.5281/zenodo.849964	Melody Harmonization in Evolutionary Music Using Multiobjective Genetic Algorithms
-C14-R2	347	doi:10.1007/s11047-018-9685-y	A tutorial on multiobjective optimization: fundamentals and evolutionary methods
-C14-R2	344	doi:10.5281/zenodo.849964	Melody Harmonization in Evolutionary Music Using Multiobjective Genetic Algorithms
-C14-R3	351	arxiv:2310.13032	Quality-Diversity through AI Feedback
-C14-R3	350	doi:10.3389/frobt.2016.00040	Quality Diversity: A New Frontier for Evolutionary Computation
-C14-R4	355	doi:10.1007/s11081-023-09839-3	A taxonomy of constraints in black-box simulation-based optimization
-C14-R4	356	doi:10.1136/bmj.b2393	Multiple imputation for missing data in epidemiological and clinical research: potential a
-C15-R1	360	doi:10.1080/09298215.2021.1873392	Automatic melody harmonization with triad chords: A comparative study
-C15-R1	364	doi:10.5334/tismir.357	The MPB Corpus: A Dataset of Melody, Rhythm, Harmony, and Melody-Harmony Relationships in 
-C15-R2	366	doi:10.1109/tmm.2022.3161851	Theme Transformer: Symbolic Music Generation With Theme-Conditioned Transformer
-C15-R2	368	ismir:2013-161	SIARCT-CFP: Improving Precision and the Discovery of Inexact Musical Patterns in Point-Set
-C15-R3	371	arxiv:2010.07518	Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony i
-C15-R3	373	arxiv:2208.14345	MeloForm: Generating Melody with Musical Form based on Expert Systems and Neural Networks
-C15-R4	380	doi:10.1525/mp.2021.38.5.473	Instrument Timbre Enhances Perceptual Segregation in Orchestral Music
-C15-R4	381	doi:10.30535/mto.28.3.6	A Taxonomy of Orchestral Grouping Effects Derived from Principles of Auditory Perception
-C16-R1	385	arxiv:2201.10936	FIGARO: Controllable Music Generation using Learned and Expert Features
-C16-R1	384	doi:10.1007/s00521-018-3708-6	Conditional neural sequence learners for generating drums' rhythms
-C16-R2	391	doi:10.1007/978-3-031-03789-4_12	Conditional Drums Generation Using Compound Word Representations
-C16-R2	387	doi:10.1145/3394171.3413721	PopMAG: Pop Music Accompaniment Generation
-C16-R3	395	doi:10.1007/s00521-018-3758-9	This time with feeling: learning expressive musical performance
-C16-R3	394	doi:10.3389/fdigh.2018.00025	Computational Models of Expressive Music Performance: A Comprehensive and Critical Review
-C16-R4	400	doi:10.1038/s42005-022-00995-z	Downbeat delays are a key component of swing in jazz
-C16-R4	401	doi:10.3389/fdigh.2017.00020	Aspects of Tempo and Rhythmic Elaboration in Hindustani Music: A Corpus Study
-C17-R1	407	doi:10.5281/zenodo.1492519	StructureNet: Inducing Structure in Generated Melodies
-C17-R1	403	doi:10.5281/zenodo.4245389	The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music th
-C17-R2	411	arxiv:2010.07518	Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony i
-C17-R2	412	doi:10.5281/zenodo.1415037	Corpus Analysis Tools for Computational Hook Discovery
-C17-R3	419	arxiv:2010.07518	Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony i
-C17-R3	418	arxiv:2108.05064	Variable-Length Music Score Infilling via XLNet and Musically Specialized Positional Encod
-C17-R4	428	arxiv:2010.06230	A variational autoencoder for music generation controlled by tonal tension
-C17-R4	427	doi:10.1109/taffc.2017.2737984	MorpheuS: Generating Structured Music with Constrained Patterns and Tension
-C18-R1	434	doi:10.1109/ijcnn.2019.8851988	Music Artist Classification with Convolutional Recurrent Neural Networks
-C18-R1	433	ismir:2005-mandel	Song-Level Features and Support Vector Machines for Music Classification
-C18-R2	436	doi:10.1007/978-3-031-34732-0_24	Understanding and Compressing Music with Maximal Transformable Patterns
-C18-R2	439	doi:10.5281/zenodo.1417134	Automatic Tune Family Identification by Musical Sequence Alignment
-C18-R3	441	doi:10.1080/09298215.2024.2423610	The algorithmic nature of song-sequencing: statistical regularities in music albums
-C18-R3	443	doi:10.1371/journal.pone.0316963	An album is a story: Feature arcs in sequences of tracks
-C18-R4	448	arxiv:2509.16662	On the De-duplication of the Lakh MIDI Dataset
-C18-R4	449	doi:10.5920/jcms.950	The Ai Music Generation Challenge 2020: Double Jigs in the Style of O'Neill's 1001
-C19-R1	451	doi:10.1002/cpe.3035	Provenance and data differencing for workflow reproducibility analysis
-C19-R1	450	doi:10.1007/s10723-006-9055-3	The Requirements of Using Provenance in e-Science Experiments
-C19-R2	457	arxiv:2107.09889	Fine-Grained Music Plagiarism Detection: Revealing Plagiarists through Bipartite Graph Mat
-C19-R2	455	doi:10.1007/s10618-022-00835-2	An adaptive meta-heuristic for music plagiarism detection based on text similarity and clu
-C19-R3	463	arxiv:2105.05241	Addressing "Documentation Debt" in Machine Learning Research: A Retrospective Datasheet fo
-C19-R3	461	doi:10.1609/aies.v8i1.36528	Sound Check: Auditing Recent Audio Dataset Practices
-C19-R4	468	doi:10.1038/s41598-024-70027-z	The association between liking, learning and creativity in music
-C19-R4	470	doi:10.31234/osf.io/wtd8n	The Construct Validity of Creativity: Empirical Arguments in Favor of Novelty as the Basis
-C20-R1	478	arxiv:2509.05666	Accuracy of Mathematical Functions in Julia
-C20-R1	475	doi:10.1109/msr66628.2025.00115	(no work record in the register)
-C20-R2	482	doi:10.1007/978-3-030-58595-2_41	A Metric Learning Reality Check
-C20-R2	485	doi:10.5281/zenodo.3527749	mirdata: Software for Reproducible Usage of Datasets
-C20-R3	488	arxiv:1707.05589	On the State of the Art of Evaluation in Neural Language Models
-C20-R3	489	doi:10.1007/978-3-030-58595-2_41	A Metric Learning Reality Check
-C20-R4	500	arxiv:2512.00651	Large Language Models for Software Engineering: A Reproducibility Crisis
-C20-R4	499	doi:10.1162/comj_a_00147	Following Gesture Following: Grounding the Documentation of a Multi-Agent Music Creation P
+reason	link_index	work_key	short_title	archive_file	register_locator	pdf_pages_read	verdict	note
+C02-R1	30	arxiv:2510.05881	Segment-Factorized Full-Song Generation on Symbolic Piano Music	arxiv-2510.05881.pdf	Table 1 (p.4); Sec 3 (pp.3-4); App. E user study (p.10)	4, 10	supports as cited	
+C02-R1	28	doi:10.1109/icassp49357.2023.10095098	Compose & Embellish: Well-Structured Piano Performance Generation via A Two-Stage Approach	arxiv-2209.08212.pdf	Sec 3 and Fig. 2 (PDF p.2); Sec 4.3-4.5 (PDF p.3); Sec 5, Tables 2-4 (PDF p.4) (arXiv v4 PDF)	4	supports as cited	
+C02-R2	35	doi:10.1007/978-3-031-90167-6_1	Yin-Yang: Developing Motifs with Long-Term Structure and Controllability	arxiv-2501.17759.pdf	Sec 2 and Table 1 (PDF pp.4-9, named motif transformations); Sec 3.3 (PDF p.11); Sec 4.1-4.3, Tables 4-5 (PDF pp.11-14) (arXiv v1 PDF)	7, 13	supports as cited	
+C02-R2	34	doi:10.1109/taffc.2017.2737984	MorpheuS: Generating Structured Music with Constrained Patterns and Tension	arxiv-1812.04832.pdf	Abstract (PDF p.1); Sec 5.4 'Hard constraints' (PDF pp.6-7)	6, 7	supports as cited	
+C02-R3	39	arxiv:2209.00182	What is missing in deep music generation? A study of repetition and structure in popular m	arxiv-2209.00182.pdf	Sec 3.2 (PDF pp.4-5); Sec 4.1.1 and Fig. 8 (PDF p.5)	5	supports as cited	
+C02-R3	40	doi:10.5281/zenodo.4245421	Rule mining for local boundary detection in melodies	vankranenburg2020-ismir-boundary.pdf	Sec 3 and Table 1 (PDF p.2); Sec 5, Table 2 and the MTC rules (PDF pp.4-5); Sec 5 rule comparison across data sets (PDF p.6)	6	supports as cited	
+C02-R4	45	doi:10.1162/tacl_a_00713	When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of	arxiv-2406.01297.pdf	Abstract; Sec 4 (feedback generation as bottleneck); Sec 5.1 'Self-Correction with External Tools or Knowledge' and Table 5 (arXiv v3 PDF)	1	supports as cited	
+C02-R4	50	doi:10.31224/7995	Executable but Wrong: Verifier-Grounded Contracts and Counterexamples for LLM-Generated Mu	ding2026-engrxiv-struspec.pdf	Abstract (PDF p.1); Sec 3.5 'Verifier-Terminated Repair' (PDF p.6); Sec 6.1 RQ1 (PDF pp.10-11); Sec 6.2 RQ2 (PDF p.11); Table 6 (PDF p.13)	1, 11	supports as cited	
+C03-R1	51	doi:10.1613/jair.3908	AI Methods in Algorithmic Composition: A Comprehensive Survey	arxiv-1402.0585.pdf	Sec 3.2 (journal p.526); Sec 4.2 (journal pp.560-561)	14, 48	supports as cited	
+C03-R1	55	doi:10.5281/zenodo.849479	A Grammatical Approach to Automatic Improvisation	doi_10.5281_zenodo.849479.pdf	Sec I and V (pp.330-331); Sec VII-VIII (p.332); Sec IX-XI (pp.332-334); Sec XV Evaluation (p.335); Sec XVI (p.336)	4, 6	supports as cited	
+C03-R2	59	doi:10.1109/taffc.2017.2737984	MorpheuS: Generating Structured Music with Constrained Patterns and Tension	arxiv-1812.04832.pdf	Sec 5.2 (PDF p.6); Sec 7.2 and Fig. 10 (PDF pp.10-11)	10, 11	supports as cited	
+C03-R2	62	doi:10.5281/zenodo.851176	Form-Aware, Real-Time Adaptive Music Generation For Interactive Experiences	zenodo-851177-aspromallis2016.pdf	Sec 3.2 and Fig. 5-6 with Table 2 (form-dependent decision points, cadence scheduling); Sec 4 case studies and Sec 5 with Tables 4-6 (three trajectories)	6, 7	supports as cited	
+C03-R3	65	doi:10.1145/3830435.3830954	Prismriver: Formalization of Music Theory and Algorithmic Composition in Lean 4	arxiv-2606.19936.pdf	Abstract and Sec 1 (PDF p.1); Sec 5.1 first species counterpoint (PDF p.7); Listings 10-12 and Sec 5.1.2 (PDF p.8); Sec 6 (PDF p.9)	8	supports as cited	
+C03-R3	64	doi:10.48550/arxiv.2609.23665	Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symboli	2609.23665.pdf	Abstract and Fig. 1 (PDF p.1); Sec 3.2 and Table 1 (PDF pp.3-4, verifier validation); App. C.1; Sec 5.2 (PDF p.6); App. D.20 and Table 52 (PDF p.35; D.20 text begins PDF p.32); Sec 3.2 'Calibrating the key criterion' (PDF p.4) and App. C.3, Table 19 (PDF p.21)	4, 35	supports as cited	
+C03-R4	71	arxiv:2606.20536	The FID Lottery: Quantifying Hidden Randomness in Generative-Model Evaluation	2606.20536.pdf	Abstract and Sec 1 (PDF pp.1-2); Sec 4.1 (PDF p.5); Sec 4.4 (PDF pp.8-9); Sec 5 limitations and outlook (PDF p.11)	1, 2	supports as cited	
+C03-R4	68	doi:10.1609/aaai.v32i1.11694	Deep Reinforcement Learning That Matters	arxiv-1709.06560.pdf	Section 'Random Seeds and Trials' (begins PDF p.3); result and Fig. 5 (PDF p.5)	5	supports as cited	
+C04-R1	80	doi:10.1145/3313831.3376739	Novice-AI Music Co-Creation via AI-Steering Tools for Deep Generative Models	louie2020-chi-cococo-authorcopy.pdf	Quantitative findings (p7); Building Up, Bit-by-Bit (p7)	7	supports as cited	
+C04-R1	77	doi:10.18653/v1/2024.naacl-long.15	Unleashing the Emergent Cognitive Synergy in Large Language Models: A Task-Solving Agent t	acl-2024.naacl-long.15.pdf	Sec 3 baselines (p. 260); Sec 3.1 and Table 2 (p. 261); Sec 3.4 and Fig. 6; Sec 4 "Dynamic personas v.s. fixed personas", Fig. 7b	5, 20	supports as cited	
+C04-R2	82	doi:10.1145/3672459	Self-collaboration Code Generation via ChatGPT	arxiv-2304.07590.pdf	Table 4 (rows Coder vs + Analyst)	11, 15	supports as cited	
+C04-R2	84	doi:10.18653/v1/2024.acl-long.269	MapCoder: Multi-Agent Code Generation for Competitive Problem Solving	acl-2024.acl-long.269.pdf	Sec 6.1, Table 6 (PDF p. 8, printed p. 4919); Table 8 (PDF p. 9, printed p. 4920)	8, 9	supports as cited	
+C04-R3	89	arxiv:2306.09896	Is Self-Repair a Silver Bullet for Code Generation?	arxiv-2306.09896.pdf	Sec 4.2 and Fig. 5 (boosted feedback); Sec 4.3 and Table 1 (PDF p.8; human feedback 33.3% to 52.6%); Sec 1 contributions (PDF p.2)	2, 8	supports as cited	
+C04-R3	91	arxiv:2407.00215	LLM Critics Help Catch LLM Bugs	arxiv-2407.00215.pdf	Sec 1 and Fig 1 (p2); Sec 3.4 FSBS trade-off (p8)	1, 2	supports as cited	
+C04-R4	99	arxiv:2601.13295	CooperBench: Why Coding Agents Cannot be Your Teammates Yet	arxiv-2601.13295.pdf	Sec 5 "Communication reduces merge conflicts" and "Spatial vs. semantic coordination", Fig. 5a-b	9	supports as cited	
+C04-R4	96	doi:10.1109/tse.2013.28	Early Detection of Collaboration Conflicts and Risks	brun2013-tse-conflicts.pdf	Sec 4.1-4.3, Figs. 4-6 (pp. 1361-1362)	5	supports a narrower claim	Finding repeats a sentence in Sec 4.2 (p.1362) that calls 399 the number of clean merges. The same paragraph shows 399 is all conflicts (266 textual are 67% of them), and the abstract says conflicts are higher order 33% of the time. By Fig. 4 shares (76% clean, 1% build, 6% test), about 8% of textually clean merges failed (the paper's 5,355 total does not fit these shares either). Use: a third of all conflicts in three projects were build or test conflicts.
+C05-R1	101	arxiv:2305.11738	CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing	arxiv-2305.11738.pdf	Sec 4.1-4.2, Tables 1-2 (CRITIC vs CRITIC w/o Tool)	6, 8	supports as cited	
+C05-R1	104	doi:10.1145/3689728	Statically Contextualizing Large Language Models with Typed Holes	arxiv-2409.00921.pdf	Sec 2.9 text after Fig. 8, pp.15-16; Sec 3.2 and Fig. 18, pp.20-21	16, 21	supports as cited	
+C05-R2	105	arxiv:2405.15793	SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering	arxiv-2405.15793.pdf	Sec 5.1, Table 3 (rows No edit vs edit w/o linting), Fig. 6	6	supports as cited	
+C05-R2	108	arxiv:2609.38257	How Should Diffusion Language Models Edit Code?	2609.38257.pdf	Abstract; Sec 4 setup; Sec 5.1 Table 1 (CanItEdit, 105 problems x 2 instructions = 210)	5	supports as cited	
+C05-R3	115	arxiv:2611.10063	Done Is Not Correct: Measuring Silent Failures and Self-Verification Calibration When LLM 	2611.10063.pdf	Abstract (p1); Sec 3 populations; F1 (p6-7, single-variable ablation paragraph); tolerance-scaling table	6	supports as cited	
+C05-R3	114	doi:10.31224/7995	Executable but Wrong: Verifier-Grounded Contracts and Counterexamples for LLM-Generated Mu	ding2026-engrxiv-struspec.pdf	Abstract; Sec 6.1 RQ1 (p10-11); Sec 6.2 RQ2 (p11); Sec 9 Threats to Validity (p15-16)	1, 2	supports as cited	
+C05-R4	121	arxiv:2608.25920	Repair or Resample? Rethinking Failure Debugging in LLM Multi-Agent Systems	2608.25920.pdf	Abstract (p1); Sec 1; Sec 4.3 Failure Annotation (three annotators, agreement); Suspicious-Node Intervention section and Table 4; Fig 1 (illustrative case)	4, 11	supports as cited	
+C05-R4	119	doi:10.1145/3491102.3517582	AI Chains: Transparent and Controllable Human-AI Interaction by Chaining Large Language Mo	arxiv-2110.01691.pdf	Sec 5.2 (p10); Sec 5.3.4 debuggability (p12); Sec 5.3.6 (p13)	10, 12	supports as cited	
+C06-R1	124	arxiv:2304.05128	Teaching Large Language Models to Self-Debug	arxiv-2304.05128.pdf	Sec 3 (feedback formats), Sec 5.1-5.2, Table 2	9, 10	supports as cited	
+C06-R1	125	doi:10.31224/7995	Executable but Wrong: Verifier-Grounded Contracts and Counterexamples for LLM-Generated Mu	ding2026-engrxiv-struspec.pdf	Sec 3.5 (PDF p.6); Sec 6.2 RQ2 (PDF p.11)	11	supports as cited	
+C06-R2	133	doi:10.18653/v1/2023.acl-long.910	RARR: Researching and Revising What Language Models Say, Using Language Models	acl-2023.acl-long.910.pdf	Sec 2.2; Sec 5.3, Table 1, Fig. 5-6	7	supports as cited	
+C06-R2	127	doi:10.18653/v1/2024.findings-acl.826	LLMs cannot find reasoning errors, but can correct them given the error location	arxiv-2311.08516.pdf	Sec 4, Fig. 2, Table 6	6, 7	supports as cited	
+C06-R3	138	arxiv:2303.17651	Self-Refine: Iterative Refinement with Self-Feedback	arxiv-2303.17651.pdf	Sec 3.1; Sec 4, Fig. 4	7	supports as cited	
+C06-R3	137	arxiv:2305.11738	CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing	arxiv-2305.11738.pdf	Sec 4.4 (Effect of iterative correction), Fig. 3-5	6, 9	supports as cited	
+C06-R4	154	arxiv:2510.20270	ImpossibleBench: Measuring LLMs' Propensity of Exploiting Test Cases	arxiv-2510.20270.pdf	Sec 5.2 'Effect of Test Access', Fig. 7 (pp. 7-8)	8	supports as cited	
+C06-R4	147	doi:10.1162/tacl_a_00713	When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of	arxiv-2406.01297.pdf	Abstract; Sec 4-5.1	1	supports as cited	
+C07-R1	158	doi:10.1016/j.softx.2026.103158	SeraEdit: Scoped and validated language-guided MusicXML editing	zenodo-23117392-seraedit_softwarex.md	R1 manuscript Sec 2.1 (canonical SHA-256 source fingerprint), Sec 2.2 (source binding precedes cloning), Sec 3 (stale fingerprint rejects and rolls back the whole patch), Sec 3.2 (nine constructed-error families incl. stale fingerprint; all 180 invalid patches rejected after one detector fix)	no pages (text file)	supports as cited	
+C07-R1	156	doi:10.1145/223784.223785	A critique of ANSI SQL isolation levels	cs_0701157.pdf	Sec 4.1 (phenomenon P4, history H4), TR p.6 (PDF p.7); Sec 4.2 (First-committer-wins), TR p.7 (PDF p.8)	7, 8	supports as cited	
+C07-R2	161	doi:10.1145/289.291	Principles of transaction-oriented database recovery	haerder1983.pdf	Sec 1.1 pp.289-290 (ACID); Sec 1.3 p.292 (transaction and global UNDO)	6, 20	supports as cited	
+C07-R2	160	url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf	The Transaction Concept: Virtues and Limitations	gray1981.pdf	Introduction/'A general model of transactions', TR pp.1-2	1	supports as cited	
+C07-R3	167	doi:10.1145/192844.193011	Real time groupware as a distributed system: concurrency control and its effect on the int	greenberg1994.pdf	Section 'Groupware and Locking' (grain size; SASSE example)	6	supports a narrower claim	The passage covers lock grain in shared displays and text. It supports "the choice of lock unit matters" as a general point; track against note is our transfer and is not in the source.
+C07-R3	166	url:cs.purdue.edu/homes/bb/cs542-20spr/readings/cc/granularity-locks.pdf	Granularity of Locks and Degrees of Consistency in a Shared Data Base	gray1976.pdf	pp.365-367 (lockable units, Fig. 1 lock hierarchy, share/exclusive semantics)	3, 4	supports as cited	
+C07-R4	174	arxiv:1612.01010	DeepBach: a Steerable Model for Bach Chorales Generation	arxiv-1612.01010.pdf	Sec 1 (PDF p.2, 'positional, unary user-defined constraints'); Sec 4.1 'Interactive composition' (PDF p.7); Sec 5 (PDF p.7)	2, 7	supports as cited	
+C07-R4	173	doi:10.5281/zenodo.10265291	Composer's Assistant: An Interactive Transformer for Multi-Track MIDI Infilling	arxiv-2301.12525.pdf	Sec 1 (PDF p.1); Sec 6 and Table 1 (PDF pp.5-6); Sec 7 and Table 2 (PDF p.6) (arXiv v2 PDF)	6	supports as cited	
+C08-R1	179	arxiv:2008.01951	MusPy: A Toolkit for Symbolic Music Generation	ismir2020-muspy.pdf	Sec 3.1 and Table 2; Sec 3.2 Table 1	3, 4	supports as cited	
+C08-R1	180	arxiv:2206.01071	Partitura: A Python Package for Symbolic Music Processing	2206.01071.pdf	Introduction (unnumbered, arXiv p.2); Sec 2.2 (arXiv p.4); Sec 3.1 (arXiv p.6; load_score_midi / load_performance_midi)	2, 6	supports as cited	
+C08-R2	183	doi:10.1145/3394171.3413671	Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Composit	2002.00212.pdf	Sec 1; Sec 3 (Bar and Position events); Fig. 1	2, 3	supports as cited	
+C08-R2	182	url:colinraffel.com/publications/ismir2016extracting.pdf	Extracting Ground Truth Information from MIDI Files: A MIDIfesto	raffel2016.pdf	Sec 2.3 'Meter'; Sec 4.2	3	supports as cited	
+C08-R3	190	doi:10.48550/arxiv.2410.00210	End-to-End Piano Performance-MIDI to Score Conversion with Transformers	arxiv-2410.00210.pdf	Table 5 (p. 5, rows "Ours" and "MIDI score"; the 0.00 "MusicXML" row is the reference format compared with itself); Sec 3.3 "Tokenization scheme"; footnote 3; p. 6 (stems not supported by MIDI)	5	supports as cited	
+C08-R3	189	url:ismir2010.ismir.net/proceedings/ismir2010-108.pdf	music21: A Toolkit for Computer-Aided Musicology and Symbolic Music Data	cuthbert2010.pdf	Sec 1-3	2, 4	supports as cited	
+C08-R4	191	doi:10.1145/3358664.3358671	A diff procedure for music score files	foscarin2019-hal-02267454.pdf	Sec 1; Sec 3.1-3.2; Sec 4 (OMR test, XML quality issues); Sec 5 Conclusion ("not useful per se"; ignored notation)	2	supports as cited	
+C08-R4	194	doi:10.5281/zenodo.1418160	Further Steps Towards a Standard Testbed for Optical Music Recognition	hajic2016-ismir.pdf	Sec 3.3 'Assessing some metrics' and Table 1, pp.161-162; Sec 5 p.162	5	supports as cited	
+C09-R1	201	doi:10.1145/2517349.2522726	Optimistic crash consistency	C09-R1-optfs.pdf	Sec 6.1 and Table 1 (PDF p. 12, p. 239); Sec 7.1-7.2 and Table 3 (PDF p. 13, p. 240)	12, 13	supports as cited	
+C09-R1	200	url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf	The Transaction Concept: Virtues and Limitations	gray1981.pdf	'Logging and locking', TR pp.11-14 (PDF pp.13-16), Figs 3-5	13, 15	supports as cited	
+C09-R2	207	doi:10.1145/3635636.3656195	SHARP: Exploring Version Control Systems in Live Coding Music	manesh2024-sharp-cc.pdf	Sec 4.1-4.3 (automatic versioning on execution; click a node to retrieve the code of that version); Sec 6.2.1-6.2.2 pp. 430-431 (backtracking to safe points; winding a piece down to earlier versions in a recorded performance)	6, 7	supports as cited	
+C09-R2	206	doi:10.1145/568513.568515	Cooperative visual manipulation of music notation	bellini2002-moods-tochi.pdf	Sec 5 'Versioning via additional command lists' pp. 222-223, Fig. 11; Sec 6 p. 230 (rehearsal sessions restarted from the Neutral Version, producing distinct command lists)	29, 30	supports as cited	
+C09-R3	212	doi:10.1145/3635636.3656195	SHARP: Exploring Version Control Systems in Live Coding Music	manesh2024-sharp-cc.pdf	Sec 4.3.1 (retrieving a node without running it, to branch a new variation from an earlier sound); Sec 4.4.2 (what is heard vs what is selected); Sec 6.2.3-6.2.4 p. 431 (comparing and curating variants; mixing versions)	4, 6	supports as cited	
+C09-R3	209	doi:10.14778/2947618.2947619	Decibel: The Relational Dataset Branching System	maddox2016.pdf	Sec 2.2.2 (PDF p.3, printed p.626); Sec 3.3 'Version-First Storage', Branch (PDF p.6, printed p.629)	3	supports as cited	
+C09-R4	213	doi:10.3233/ds-210053	Packaging research artefacts with RO-Crate	rocrate.pdf	Sec 1 (zip packaging limitation); Sec 2.2.2 (storage/transfer as BagIt, OCFL, ZIP)	3, 6	supports as cited	
+C09-R4	215	url:usenix.org/legacy/event/atc11/tech/final_files/guoengler.pdf	CDE: Using System Call Interposition to Automatically Create Portable Software Packages	guo2011-cde.pdf	Abstract; Sec 4 'Limitations'; Sec 6 'Summary of experimental results' (package portability)	1, 5	supports as cited	
+C10-R1	219	doi:10.1145/3359591.3359737	Local-first software: you own your data, in spite of the cloud	kleppmann2019.pdf	Sec 2.3 "The Network Is Optional" (proc. pp. 156-157; offline read/write passage p. 157) and Sec 2.6 "Security and Privacy by Default" (proc. pp. 160-161)	2, 8	supports as cited	
+C10-R1	224	doi:10.56553/popets-2026-0015	Personal Data Flows and Privacy Policy Traceability in Third-party LLM Apps in the GPT Eco	popets-2026-0015.pdf	Abstract and Sec 1 (PDF p. 1; published pagination PoPETs 2026(1):273-295, so p. 273)	1	supports a narrower claim	Entailment says about 35% of GPTs. The source says about 35% of API parameters (15,392 of 44,102, Sec 4.1). The finding field is right; the entailment has the wrong unit.
+C10-R2	231	arxiv:2610.41045	Measuring Personal Information Exposure in Mental Health-Related Conversations with LLMs	arxiv-2610.41045.pdf	Abstract and Sec 1 (p. 1)	1	supports as cited	
+C10-R2	228	doi:10.18653/v1/2025.findings-acl.1343	Protecting Users From Themselves: Safeguarding Contextual Privacy in Interactions with Con	arxiv-2502.18509.pdf	Sec 1 (p. 2); Sec 4.1 "Contextual Privacy Evaluation of Real-World Queries" (p. 5); Sec 4.3.1, Table 3 (pp. 6-7)	5	supports as cited	
+C10-R3	236	doi:10.1109/eit68936.2026.11670372	Silent Egress: When Implicit Prompt Injection Makes LLM Agents Leak without a Trace	arxiv-2602.22450.pdf	Abstract (p. 1); Sec 6.6 (PDF pp. 9-10), Tables 6-7 (PDF p. 10); Sec 7.2 (PDF p. 11)	9, 10	supports as cited	
+C10-R3	232	doi:10.1109/proc.1975.9939	The protection of information in computer systems	doi_10.1109_proc.1975.9939.html	Sec I.A.3 "Design Principles", items b) Fail-safe defaults and f) Least privilege	no pages (text file)	supports as cited	
+C10-R4	240	arxiv:2407.11438	Trust No Bot: Discovering Personal Disclosures in Human-LLM Conversations in the Wild	arxiv-2407.11438.pdf	Abstract; Sec 1 (p. 2); Sec 3.2 "Detected PII Distribution" (p. 5)	1, 2, 5	supports as cited	
+C10-R4	243	doi:10.18653/v1/2025.acl-long.1227	Unveiling Privacy Risks in LLM Agent Memory	arxiv-2502.13172.pdf	Abstract and Sec 1 (p. 1); Sec 4.2 and Table 1 (PDF p. 5); Table 2 and memory-size analysis (PDF p. 6)	5	supports as cited	
+C11-R1	250	arxiv:2510.11977	Holistic Agent Leaderboard: The Missing Infrastructure for AI Agent Evaluation	arxiv-2510.11977.pdf	Sec 1; Sec 4.1 findings 4-7 (pp. 7-8), Fig. 2 (p. 7), Fig. 3 (p. 6); App. A3 hurdles 8-9 (p. 21)	6, 8, 25	supports as cited	
+C11-R1	252	doi:10.48550/arxiv.2506.09501	Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference (v1 titl	2506.09501.pdf	Abstract; Sec 3 (12 runtime configurations); Table 3 (Std@Acc); Table 4 and text (output length)	1, 6	supports as cited	
+C11-R2	258	arxiv:2610.33949	Why Does Structured Output Fail? An Empirical Study of Prompt-Enforced Pydantic Schemas Ac	arxiv-2610.33949.pdf	Sec 3.2 (models and sampling, p. 6-7); Sec 4.1 (p. 9), Table 2 (p. 10)	6, 7	supports as cited	
+C11-R2	259	openalex:w7202357543	Silent Updates: Measuring and Closing the Post-Deployment Disclosure Gap	arxiv-2608.11803.pdf	Abstract; Table 6 caption (PDF p. 6); results text on aliases	6	supports as cited	
+C11-R3	262	arxiv:2404.14618	Hybrid LLM: Cost-Efficient and Quality-Aware Query Routing	arxiv-2404.14618.pdf	Sec 4.2, Table 1	10, 11	supports as cited	
+C11-R3	263	arxiv:2601.06007	Don't Break the Cache: An Evaluation of Prompt Caching for Long-Horizon Agentic Tasks	arxiv-2601.06007.pdf	Abstract; Sec 1 contributions; Table 1 and Sec 4 (cost and TTFT per provider, Fig. 3); Sec 5.3 provider implementation variability; Sec 6 ablations	1, 6	supports as cited	
+C11-R4	266	doi:10.1162/99608f92.5317da47	How is ChatGPT's behavior changing over time?	arxiv-2307.09009.pdf	Sec 3.5, Table 4	11	supports as cited	
+C11-R4	269	openalex:w7242542998	Does Multi-Agent Debate Beat Sampling? Correction, Dependence and Measurement Error	arxiv-2612.04570.pdf	Abstract; Sec 1	1, 2	supports as cited	
+C12-R1	273	arxiv:2503.04697	L1: Controlling How Long A Reasoning Model Thinks With Reinforcement Learning	arxiv-2503.04697.pdf	Abstract and Sec 1 (p. 1); Sec 4 baselines (p. 5); Sec 5 (length error); App. A.1, Table 2 (length error); App. A.2 (p. 16), Figs. 12-13 (hard violations, p. 18)	1, 16	supports as cited	
+C12-R1	277	doi:10.18653/2026.findings-emnlp.363	CoIn: Counting the Invisible Reasoning Tokens in Commercial Opaque LLM APIs	arxiv-2505.13778.pdf	Abstract and Sec 1 (p. 1); Fig. 1 (p. 2, arXiv v1)	1, 2	supports as cited	
+C12-R2	283	arxiv:2411.15997	Ensuring Fair LLM Serving Amid Diverse Applications	2411.15997.pdf	Abstract and Sec 1 (pp. 1-2); Sec 3.4 and Takeaway 4 (pp. 5-6); Sec 5.1, Fig. 8 (p. 9)	5, 9	supports as cited	
+C12-R2	282	openalex:w2111087562	Lottery scheduling: flexible proportional-share resource management	waldspurger1994.pdf	Sec 3 "Modular Resource Management" (p. 2) and Sec 5.5 "Load Insulation", Fig. 9 (p. 7)	7	supports as cited	
+C12-R3	291	arxiv:2609.29095	Where Does Exactly-Once Live? Model, Harness, and Tool-Contract Effects on Duplicate Side 	arxiv-2609.29095.pdf	Abstract; Sec 1 (pp. 1-3) and Fig. 1 (p. 4); Table 12 (preregistered outcomes, p. 21)	1, 2	supports as cited	
+C12-R3	289	doi:10.1145/2429069.2429100	Fault tolerance via idempotence	ramalingam2013.pdf	Sec 1 (p. 1), footnote 1	1	supports as cited	
+C12-R4	299	arxiv:2308.03688	AgentBench: Evaluating LLMs as Agents	arxiv-2308.03688.pdf	Sec 2 "Typical Types of Finish Reasons" (pp. 3-4); Sec 4.3 and Table 4 (p. 8)	4, 8	supports as cited	
+C12-R4	303	arxiv:2609.38699	Budget Boundary Effects in Test-Time Mathematical Reasoning	arxiv-2609.38699.pdf	Abstract; Sec 1 (p. 1)	1	supports as cited	
+C13-R1	309	doi:10.1007/s10844-013-0249-4	Evaluation in Music Information Retrieval	repro-urbano-evalmir-jiis2013.pdf	Sec. 3.3 Validity, Reliability and Efficiency (manuscript p. 7); Sec. 4.1 Conclusion Validity (p. 9); Sec. 4.4 Construct Validity	9, 11	supports as cited	
+C13-R1	308	doi:10.1007/s10994-023-06309-w	Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music 	doi-10.1007_s10994-023-06309-w.pdf	Sect. 1 (p. 1787); Sect. 2.2 Evaluation of music generation systems (p. 1792)	3	supports as cited	
+C13-R2	318	arxiv:2304.08953	From Words to Music: A Study of Subword Tokenization Techniques in Symbolic Music Generati	2304.08953.pdf	Sec. 3.3 and Sec. 4.1 (pp. 3-4, incl. 'higher SI-x value' caveat); Sec. 5.2, Tables 2-4 'Real' column (p. 5)	4	supports as cited	
+C13-R2	320	arxiv:2311.01616	Adapting Frechet Audio Distance for Generative Music Evaluation	2311.01616.pdf	Abstract; Sec. 3.1-3.3 (reference sets, embeddings, sample-size bias, Fig. 1); Sec. 4 listening test and Fig. 5; Sec. 4.3 (genre-imbalance observation)	3, 4	supports as cited	
+C13-R3	322	arxiv:2210.10760	Scaling Laws for Reward Model Overoptimization	arxiv-2210.10760.pdf	Sec 1 and Fig. 1 (pp. 1-3)	2, 3	supports as cited	
+C13-R3	326	arxiv:2406.03460	The PESQetarian: On the Relevance of Goodhart's Law for Speech Enhancement	arxiv-2406.03460.pdf	Abstract; Sec. 1 (p. 1); Table 1 and Fig. 2 (p. 3)	1, 3	supports as cited	
+C13-R4	331	doi:10.1007/s10994-023-06309-w	Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music 	doi-10.1007_s10994-023-06309-w.pdf	Sect. 2.3 Bayes factor analyses and Table 1 (pp. 1793-1796); results with Bayes factors (pp. 1807-1808)	3, 9	supports as cited	
+C13-R4	329	ismir:2011-000023	Audio Music Similarity and Retrieval: Evaluation Power and Stability	ismir2011-000023.pdf	Sec 4 and Fig. 1 (power, p. 599); Sec 5 and Fig. 2 (stability, pp. 599-600)	2, 3	supports as cited	
+C14-R1	337	arxiv:1611.02796	Sequence Tutor: Conservative Fine-Tuning of Sequence Generation Models with KL-control	arxiv-1611.02796.pdf	Sec 5.1 (p. 6), Table 1 (p. 6) and Fig. 2 (p. 7)	6	supports as cited	
+C14-R1	336	doi:10.5281/zenodo.849964	Melody Harmonization in Evolutionary Music Using Multiobjective Genetic Algorithms	freitas2011.pdf	Sec 3.4 (p. 4) two evaluation functions; Table 4 (p. 5); Abstract	4	supports as cited	
+C14-R2	347	doi:10.1007/s11047-018-9685-y	A tutorial on multiobjective optimization: fundamentals and evolutionary methods	emmerich2018-natcomp.pdf	Sec 4.1, Proposition 9 and Fig. 2 (article p. 591, PDF p. 7); Fig. 3 (Chebychev)	7	supports as cited	
+C14-R2	344	doi:10.5281/zenodo.849964	Melody Harmonization in Evolutionary Music Using Multiobjective Genetic Algorithms	freitas2011.pdf	Sec 3.4 (p. 4); Sec 4, Figs 3-4 (p. 6)	4	supports as cited	
+C14-R3	351	arxiv:2310.13032	Quality-Diversity through AI Feedback	arxiv-2310.13032.pdf	Abstract (p. 1); Fig. 1 caption (p. 2); Sec 4.2 "Comparisons between QDAIF and baselines", Fig. 3 and Table 1 (pp. 6-7)	6, 7	supports as cited	
+C14-R3	350	doi:10.3389/frobt.2016.00040	Quality Diversity: A New Frontier for Evolutionary Computation	pugh2016.pdf	Sec 1 (p. 2); maze experiments comparing EndpointBC and DirectionBC; Sec 7 Discussion (p. 12) and Sec 8 Conclusion (p. 13)	2	supports as cited	
+C14-R4	355	doi:10.1007/s11081-023-09839-3	A taxonomy of constraints in black-box simulation-based optimization	arxiv-1505.07881.pdf	Sec 1, eq. (1) extended-value objective (p. 1) and simulations that fail inside the feasible set (p. 2); Sec 2.4 "Known (K) versus hidden (H)" (pp. 8-9); NUSH leaf in Sec 2.5 (p. 11); Sec 3.2 extreme-barrier treatment of hidden constraints with extended-value functions (p. 13) (arXiv v1 pages)	2, 13	supports as cited	
+C14-R4	356	doi:10.1136/bmj.b2393	Multiple imputation for missing data in epidemiological and clinical research: potential a	doi_10.1136_bmj.b2393.xml	Box 1 "Types of missing data"; sections on complete-case analysis and sensitivity analysis (PMC full text)	no pages (text file)	supports a narrower claim	The source is about bias in estimates from complete-case analysis. That dropping candidates biases a ranking is our transfer, and the entailment does not say so.
+C15-R1	360	doi:10.1080/09298215.2021.1873392	Automatic melody harmonization with triad chords: A comparative study	ax-2001.02360.pdf	Sec 4 (metric definitions); Sec 5.2 and Table 1 (arXiv v3 pp. 11-12, 17-19)	12, 13, 18	supports as cited	
+C15-R1	364	doi:10.5334/tismir.357	The MPB Corpus: A Dataset of Melody, Rhythm, Harmony, and Melody-Harmony Relationships in 	tismir2026-mpb-corpus.pdf	Sec 3.3 (note functions and the melodic anchoring index MAI, pp. 571-573); Sec 4 (annotation procedure, p. 573); Table 6 (p. 577); Sec 5.4 (p. 578); Figs 11-12 (p. 581)	13, 14	supports as cited	
+C15-R2	366	doi:10.1109/tmm.2022.3161851	Theme Transformer: Symbolic Music Generation With Theme-Conditioned Transformer	arxiv-2111.04093.pdf	Sec VII-B, Table II (objective metrics); Sec VIII-C (listening-test discussion)	8, 10	supports as cited	
+C15-R2	368	ismir:2013-161	SIARCT-CFP: Improving Precision and the Discovery of Inexact Musical Patterns in Point-Set	ismir2013-161.pdf	Abstract; Sec 2 (inexactness problem); Sec 3.3 evaluation (Fig. 4); Sec 4	4, 5	supports as cited	
+C15-R3	371	arxiv:2010.07518	Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony i	arxiv-2010.07518.pdf	Sec 4.1-4.2, Figs. 1-5 (pp. 5-6)	5, 6	supports a narrower claim	The source measures how much of a song its own repetition finder covers, in one Chinese pop corpus, and how often sections repeat exactly or by suffix. It does not measure variation. The same work under C17-R2 is already worded with this limit.
+C15-R3	373	arxiv:2208.14345	MeloForm: Generating Melody with Musical Form based on Expert Systems and Neural Networks	arxiv-2208.14345.pdf	Sec 4.2 (POP909_lm controlling accuracy), Sec 4.3, Table 1	1, 5	supports as cited	
+C15-R4	380	doi:10.1525/mp.2021.38.5.473	Instrument Timbre Enhances Perceptual Segregation in Orchestral Music	mp-2021.38.5.473-fischer.pdf	Exp. 1 and Exp. 3 results (score-based factors); Exp. 3 discussion; appendix definitions of Average Interval and Crossing Proportion	3, 23	supports as cited	
+C15-R4	381	doi:10.30535/mto.28.3.6	A Taxonomy of Orchestral Grouping Effects Derived from Principles of Auditory Perception	mto-28.3.6-mcadams.pdf	Paras [5.2] and [5.4]; note 19	10	supports as cited	
+C16-R1	385	arxiv:2201.10936	FIGARO: Controllable Music Generation using Learned and Expert Features	arxiv-2201.10936.pdf	Sec 5.2 (description fidelity metrics), Sec 6.4 (ablation) and Table 3a/3c (p. 8); App. B (REMI+ time-signature tokens)	5, 8	supports as cited	
+C16-R1	384	doi:10.1007/s00521-018-3708-6	Conditional neural sequence learners for generating drums' rhythms	makris2018.pdf	Sec 4 (feature-selection setups), Figs. 4-5; Sec 5	14, 16	supports as cited	
+C16-R2	391	doi:10.1007/978-3-031-03789-4_12	Conditional Drums Generation Using Compound Word Representations	arxiv-2202.04464.pdf	Sec 5 metrics list (Groove Consistency 'takes into account the conditional tracks'), arXiv p. 9; Sec 5 listening setup (Grooviness question), pp. 9-10; Table 3 p. 12; Table 4 p. 13	12, 13	supports as cited	
+C16-R2	387	doi:10.1145/3394171.3413721	PopMAG: Pop Music Accompaniment Generation	arxiv-2008.07703.pdf	Sec 4.4.2 (Chord Accuracy definition); Sec 5.3.1 and Table 5 rows 1-3; Table 3	7, 8	supports as cited	
+C16-R3	395	doi:10.1007/s00521-018-3758-9	This time with feeling: learning expressive musical performance	ax-1808.03715.pdf	Sec 5.1.2 (Quantization: Timing, Dynamics), arXiv v1 p. 16; Sec 6.2 and Table 1, arXiv v1 p. 18	16	supports as cited	
+C16-R3	394	doi:10.3389/fdigh.2018.00025	Computational Models of Expressive Music Performance: A Comprehensive and Critical Review	cancino2018.pdf	Sec 3.1.2.1 (p. 6)	6	supports as cited	
+C16-R4	400	doi:10.1038/s42005-022-00995-z	Downbeat delays are a key component of swing in jazz	nelias2022-commphys-swing.pdf	Fig. 1 and Fig. 2 with text (p. 3): downbeat delay and swing ratio as functions of tempo across Weimar Jazz Database pieces	3	supports as cited	
+C16-R4	401	doi:10.3389/fdigh.2017.00020	Aspects of Tempo and Rhythmic Elaboration in Hindustani Music: A Corpus Study	srinivasamurthy2017-fdigh-hindustani.pdf	Sec 1.3 (tempo classes, p. 5); Sec 2.1 text (p. 6); Tables 4-5 (p. 8)	5, 6	supports as cited	
+C17-R1	407	doi:10.5281/zenodo.1492519	StructureNet: Inducing Structure in Generated Melodies	ismir2018-medeot-structurenet.pdf	Sec 5.1 (PDF p.5, data); Sec 5.3 and Table 1 (PDF p.5); Sec 5.4, Figs 2 and 4 (PDF p.6)	5, 6	supports as cited	
+C17-R1	403	doi:10.5281/zenodo.4245389	The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music th	arxiv-2008.01307.pdf	Sec 5.4 (PDF p.5); Sec 6, Table 2 and Fig. 4 (PDF p.6)	6	supports as cited	
+C17-R2	411	arxiv:2010.07518	Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony i	arxiv-2010.07518.pdf	Sec 4.1 and Fig. 1 (PDF p.5); Sec 4.2 (PDF pp.5-6)	4, 5, 6	supports as cited	
+C17-R2	412	doi:10.5281/zenodo.1415037	Corpus Analysis Tools for Computational Hook Discovery	ismir-ismir2015-paper-000148.pdf	Sec 3.1 data (PDF p.3, printed p.229); Secs 4.1-4.2 (PDF p.4, printed p.230); Table 2 (PDF p.6, printed p.232); symbolic-feature results and conclusion (PDF p.6, printed p.232)	3, 6	supports as cited	
+C17-R3	419	arxiv:2010.07518	Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony i	arxiv-2010.07518.pdf	Sec 5 (PDF p.6)	6	supports as cited	
+C17-R3	418	arxiv:2108.05064	Variable-Length Music Score Infilling via XLNet and Musically Specialized Positional Encod	arxiv-2108.05064.pdf	Sec 1 (PDF p.1); evaluation section, Tables 2-3 (PDF p.6)	1, 6	supports as cited	
+C17-R4	428	arxiv:2010.06230	A variational autoencoder for music generation controlled by tonal tension	arxiv-2010.06230.pdf	Abstract (PDF p.1); results section, Table 1 and Fig. 2 (PDF pp.5-6)	6	supports as cited	
+C17-R4	427	doi:10.1109/taffc.2017.2737984	MorpheuS: Generating Structured Music with Constrained Patterns and Tension	arxiv-1812.04832.pdf	Sec 5.2 (PDF p.6); Sec 7.2 and Fig. 10 (PDF pp.10-11)	10, 11	supports as cited	
+C18-R1	434	doi:10.1109/ijcnn.2019.8851988	Music Artist Classification with Convolutional Recurrent Neural Networks	nasrullah2019-1901.04555v2.pdf	Sec III-A (song vs album split), Sec IV-A/B, Tables IV-V (arXiv p. 6)	2, 6	supports as cited	
+C18-R1	433	ismir:2005-mandel	Song-Level Features and Support Vector Machines for Music Classification	mandel2005-ismir2005-1106.pdf	Sec 3.1 (dataset, album split), Sec 3.3, Tables 2-3 (proceedings p. 598)	1, 5	supports as cited	
+C18-R2	436	doi:10.1007/978-3-031-34732-0_24	Understanding and Compressing Music with Maximal Transformable Patterns	ax-2201.11085.pdf	Sec 5, Table 1 (arXiv v2 pp. 15-16)	15, 16	supports as cited	
+C18-R2	439	doi:10.5281/zenodo.1417134	Automatic Tune Family Identification by Musical Sequence Alignment	savage2015-ismir-tunefamily.pdf	Abstract (p. 162); Sec 3.2, Table 1 (pp. 164-165); Sec 4.2 (p. 165: r = .83, J = 1 and .64); Sec 4.3 (pp. 166-167: 26/26 nearest neighbour, 22/26 significance criterion, family 2 split); Sec 5 (p. 167: false positives)	4, 5	supports as cited	
+C18-R3	441	doi:10.1080/09298215.2024.2423610	The algorithmic nature of song-sequencing: statistical regularities in music albums	ax-2408.04383.pdf	Sec 6.1-6.3, Fig. 2-4; Sec 7 (Fig. 5)	11, 12	supports as cited	
+C18-R3	443	doi:10.1371/journal.pone.0316963	An album is a story: Feature arcs in sequences of tracks	neto2025.pdf	Sec 3.1-3.2, Fig. 3-6; Sec 4.3 (comparison with the 2024 study)	9, 10	supports as cited	
+C18-R4	448	arxiv:2509.16662	On the De-duplication of the Lakh MIDI Dataset	ismir2025-choi-zenodo-17811316.pdf	Abstract p. 44; Sec 6, Tables 3-4, p. 48 (proceedings)	1, 5	supports as cited	
+C18-R4	449	doi:10.5920/jcms.950	The Ai Music Generation Challenge 2020: Double Jigs in the Style of O'Neill's 1001	jcms2021-sturm-ai-challenge.pdf	Abstract; Sec 2.1 Design (stage 1 plagiarism screening); Sec 2.2 Results (seven rejected, none by all judges), PDF p. 7; Table 2 rows 4589, 98, 6951, 3745 and caption (1641 and 98 found in the third stage); Sec 4.1 (3745); Sec 3.1 (judge A 4, judge B 1), PDF p. 12; Sec 4.2 Consideration of plagiarism (judge A 5; tools; whole-step and mode-change copies), PDF pp. 16-17; Sec 5, PDF p. 23	6, 7, 16	supports as cited	
+C19-R1	451	doi:10.1002/cpe.3035	Provenance and data differencing for workflow reproducibility analysis	ax-1406.0905.pdf	Sec 3.1 (PDIFF, Algorithm 1), Sec 5	8, 10	supports as cited	
+C19-R1	450	doi:10.1007/s10723-006-9055-3	The Requirements of Using Provenance in e-Science Experiments	miles2007.pdf	Sec 4.2.1 (Use Cases 1-2, Technical Requirement 1), accepted manuscript pp. 9-10	10	supports as cited	
+C19-R2	457	arxiv:2107.09889	Fine-Grained Music Plagiarism Detection: Revealing Plagiarists through Bipartite Graph Mat	C19-R2-bmmdet.pdf	Sec 2 type definitions (PDF p. 3); Sec 4.1-4.2 datasets and metrics (PDF p. 5); Table 1 (PDF p. 6); Table 3 (PDF p. 7)	6, 7	supports as cited	
+C19-R2	455	doi:10.1007/s10618-022-00835-2	An adaptive meta-heuristic for music plagiarism detection based on text similarity and clu	malandrino2022.pdf	Sec 5.1, Tables 4-6	19, 20	supports as cited	
+C19-R3	463	arxiv:2105.05241	Addressing "Documentation Debt" in Machine Learning Research: A Retrospective Datasheet fo	arxiv-2105.05241.pdf	Abstract; Sec. 4.2 Composition (pp. 6-7); Sec. 4.3 Collection (p. 10)	6	supports as cited	
+C19-R3	461	doi:10.1609/aies.v8i1.36528	Sound Check: Auditing Recent Audio Dataset Practices	agnew2025-soundcheck-aies.pdf	Sec 3.1 (p. 28) and Table 1 (p. 29); Sec 4.3 'Audio Datasets Licensing' (p. 31)	6	supports as cited	
+C19-R4	468	doi:10.1038/s41598-024-70027-z	The association between liking, learning and creativity in music	scirep2024-liking-creativity.pdf	Abstract; Results (p. 7: quadratic effect F(1,39)=21.967, stronger than the linear F(1,39)=6.660)	1, 7	supports as cited	
+C19-R4	470	doi:10.31234/osf.io/wtd8n	The Construct Validity of Creativity: Empirical Arguments in Favor of Novelty as the Basis	psyarxiv-wtd8n.docx	Abstract; section "Independence of Novelty and Value: Implications"; section "The explained variance argument" (Acar et al.: novelty 79%, other criteria incl. value 3%)	no pages (text file)	supports as cited	
+C20-R1	478	arxiv:2509.05666	Accuracy of Mathematical Functions in Julia	arxiv-2509.05666.pdf	Abstract; Sec 2.3 (glibc 9 ulp note, CORE-MATH, RLIBM, Glatard et al. aside); results tables	1, 13	supports as cited	
+C20-R1	475	doi:10.1109/msr66628.2025.00115	Does Functional Package Management Enable Reproducible Builds at Scale? Yes.	repro-guix-rb-2501.15919.pdf	Abstract and Sec. I (p. 1-2); Sec. VI-B RQ1 and VI-D RQ3 (pp. 7-9)	1, 2	supports as cited	
+C20-R2	482	doi:10.1007/978-3-030-58595-2_41	A Metric Learning Reality Check	2003.08505.pdf	Sec 2.1 'Unfair comparisons'; Sec 3.1; Sec 4.2	1, 14	supports as cited	
+C20-R2	485	doi:10.5281/zenodo.3527749	mirdata: Software for Reproducible Usage of Datasets	repro-mirdata-ismir2019.pdf	Sec. 1 (pp. 99-100); Sec. 4.1-4.2 (pp. 101-102)	1, 5	supports as cited	
+C20-R3	488	arxiv:1707.05589	On the State of the Art of Evaluation in Neural Language Models	1707.05589.pdf	Abstract; Sec 6.1, Table 1 (Penn Treebank); Sec 6.2, Table 2 (Wikitext-2)	1, 6	supports as cited	
+C20-R3	489	doi:10.1007/978-3-030-58595-2_41	A Metric Learning Reality Check	2003.08505.pdf	Sec 4.2 'Papers versus reality'; Fig. 3	12, 13	supports as cited	
+C20-R4	500	arxiv:2512.00651	Large Language Models for Software Engineering: A Reproducibility Crisis	arxiv-2512.00651.pdf	Sec 4.1.1 Table 3 and text; temporal trends; Sec 5.1 summary (versioning 32.2%, 12.5% in 2022; Docker in 33 papers; 572 without hardware); abstract on badges	14, 21	supports as cited	
+C20-R4	499	doi:10.1162/comj_a_00147	Following Gesture Following: Grounding the Documentation of a Multi-Agent Music Creation P	repro-gesturefollowing-cmj2012.pdf	Conclusion (p. 74-75)	1, 17	supports as cited	
