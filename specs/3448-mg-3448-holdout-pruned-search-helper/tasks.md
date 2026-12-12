@@ -19,7 +19,7 @@
 
 **Goal**: "no match" always names the number of files searched. **Independent Test**: the same self-test.
 
-- [ ] T004 [US2] Add planted cases: `src/sub/h.txt` is found from start folders `src`, `src/sub` and `SRC/sub`; a text that occurs nowhere gives `0 matches in <n> files` with n above 0 and exit 0; a missing start folder and an empty one give `nothing searched` and exit 2; a binary file is counted as skipped but found by name; an ignored-case match. Implement what is missing (FR-009).
+- [ ] T004 [US2] Add planted cases: `src/sub/h.txt` is found from start folders `src`, `src/sub` and `SRC/sub`; a text that occurs nowhere gives `0 matches in <n> files` with n above 0 and exit 0; a missing start folder and an empty one give `nothing searched` and exit 2; a binary file is counted as skipped but found by name; a file whose opening fails (the test's replaced open function says so) gives a warning and the search goes on; a link to a folder is not followed (case left out with a note where the system does not let the test create a link); an ignored-case match. Implement what is missing (FR-009).
 
 ## Phase 4: Registration and evidence
 

@@ -44,7 +44,8 @@ Post-design re-check: unchanged (pass).
    top-level folders `build`, `out`, `.claude` and `.git` unless the start folder is inside them. `.git`, `node_modules`
    and `__pycache__` are left out at every level, as in the tool's existing file list.
 4. Files: the first 8 KiB decide whether it is binary (a zero byte); text files are searched line by line.
-5. Listing and opening go through two small functions with an optional recorder that only the self-test sets.
+5. Listing and opening go through two small functions that the self-test can replace, to record every call and to
+   play a file that cannot be opened.
 
 ## Project Structure
 
