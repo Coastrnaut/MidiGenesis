@@ -39,7 +39,7 @@ Independent test: quickstart step 3.
 - [X] T008 [US3] Replace the four regex calls that have a plain equivalent in
   docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py (whitespace collapse, owner word test, two table-row tests)
 - [X] T009 [US3] Capture the after output, compare byte for byte, restore the committed TSV
-- [ ] T010 [US3] Write the script findings, regex dispositions (all 16 research sites and the one research doc
+- [X] T010 [US3] Write the script findings, regex dispositions (all 16 research sites and the one research doc
   pattern) and the equivalence result in docs/lab/research-review-audit/lane-d/python-readability.md
 
 ## Phase 6: User Story 4 - engineering asks (P2)
