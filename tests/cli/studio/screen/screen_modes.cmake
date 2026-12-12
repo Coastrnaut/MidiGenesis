@@ -6,6 +6,9 @@
 #   weighted  - MG-1242: refs_background.json (two background scale runs): identical reruns, weighting.status weighted
 #               with pieces 2, every match carries weighted_overlap; without the background the status is absent with
 #               its reason and no weighted_overlap; refs_background_bad.json (provenance scraped) exits 5 with no report.
+#   shared_run - MG-1243: quote_song.mgl (bars 9-10 of the 64-bar long_ref.mgl, transposed) against refs_long.json:
+#               identical reruns, run_rule present (6 notes, 8 beats), the match has overlap below 0.35 and hit false
+#               (share-only rule) but shared_run of at least 8 notes and 8 beats and run_hit true, outcome hit.
 # Inputs: -DWS=<midigenesis_ws> -DFIXTURES=<tests/fixtures/r6_screen> -DWORK=<dir> -DCASE=<case>
 cmake_minimum_required(VERSION 3.25)
 
@@ -117,6 +120,28 @@ elseif(CASE STREQUAL "weighted")
     string(JSON _ok ERROR_VARIABLE _e GET "${b}" ok)
     if(NOT rcb EQUAL 5 OR NOT _ok STREQUAL "OFF" OR b MATCHES "\"weighting\"")
         fail("bad background provenance: exit ${rcb} ok '${_ok}'")
+    endif()
+elseif(CASE STREQUAL "shared_run")
+    set(_lr "${FIXTURES}/refs_long.json")
+    set(_qs "${FIXTURES}/quote_song.mgl")
+    run_screen(o1 rc1 --references "${_lr}" --score "${_qs}")
+    run_screen(o2 rc2 --references "${_lr}" --score "${_qs}")
+    if(NOT rc1 EQUAL 0 OR NOT o1 STREQUAL o2)
+        fail("shared_run runs: exit ${rc1}/${rc2} or output differs: ${o1}")
+    endif()
+    string(JSON _mn ERROR_VARIABLE _e GET "${o1}" result run_rule min_notes)
+    string(JSON _mb ERROR_VARIABLE _e GET "${o1}" result run_rule min_beats)
+    string(JSON _out ERROR_VARIABLE _e GET "${o1}" result outcome)
+    string(JSON _ov ERROR_VARIABLE _e GET "${o1}" result matches 0 overlap)
+    string(JSON _hit ERROR_VARIABLE _e GET "${o1}" result matches 0 hit)
+    string(JSON _rn ERROR_VARIABLE _e GET "${o1}" result matches 0 shared_run notes)
+    string(JSON _rb ERROR_VARIABLE _e GET "${o1}" result matches 0 shared_run beats)
+    string(JSON _rh ERROR_VARIABLE _e GET "${o1}" result matches 0 run_hit)
+    if(NOT _mn EQUAL 6 OR NOT _mb EQUAL 8 OR NOT _out STREQUAL "hit" OR NOT _hit STREQUAL "OFF" OR NOT _rh STREQUAL "ON")
+        fail("shared_run: rule ${_mn}/${_mb} outcome '${_out}' hit '${_hit}' run_hit '${_rh}'")
+    endif()
+    if(_ov GREATER_EQUAL 0.35 OR _rn LESS 8 OR _rb LESS 8)
+        fail("shared_run: overlap ${_ov} run ${_rn} notes ${_rb} beats")
     endif()
 else()
     fail("unknown case '${CASE}'")

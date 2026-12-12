@@ -155,7 +155,8 @@ CatalogInfo screenCatalog() {
         "mode": {"type": "string", "minLength": 1, "maxLength": 16,
                  "description": "top (default: the top-line screen) or all_voice (also interval and contour over every voice line)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "kind", "statement", "disclaimer", "detector", "threshold",
-        "outcome", "max_overlap", "song_lines", "sources", "matches", "inputs", "mode", "weighting"], "properties": {
+        "outcome", "max_overlap", "song_lines", "sources", "matches", "inputs", "mode", "weighting", "run_rule"], "properties": {
+        "run_rule": {"type": "object", "description": "absolute shared-run rule: min_notes, min_beats, exact, rule, version; every match carries shared_run {notes, beats} and run_hit"},
         "weighting": {"type": "object", "description": "status (weighted | absent), rule, pieces, background, or reason when absent"},
         "mode": {"type": "string", "enum": ["top", "all_voice"]},
         "representations": {"type": "array", "items": {"type": "object", "description": "all_voice: source, representation, rhythm, transposition, n, version, voices, known, reference_size, shared, containment, hit"}},

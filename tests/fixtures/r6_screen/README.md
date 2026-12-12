@@ -8,3 +8,7 @@ common. `refs.json` is the references manifest for `studio screen`; `golden_scre
 Screen modes (MG-1241..MG-1245), also original material: `bg_scale_a.mgl` and `bg_scale_b.mgl` are background pieces
 (scale runs in steady quarters) for the commonness-weighted overlap; `refs_background.json` adds them as the declared
 background corpus; `refs_background_bad.json` declares a background piece with a refused provenance.
+
+`long_ref.mgl`, `quote_song.mgl` and `refs_long.json` (MG-1243) are original material written for the absolute
+shared-run rule: a 64-bar reference from a fixed pseudo-random sequence, and a song that holds its bars 9-10 three
+semitones higher between low quarter notes, so the share of the reference is small but the shared run is two bars.

@@ -73,6 +73,57 @@ Composition referenceSong(const ScreenSource& s) {
 
 const char* rhythmOf(SimRepr r) { return r == SimRepr::Interval ? "sensitive" : "invariant"; }
 
+// MG-1243: exact steps on a 480-per-quarter grid and the longest run two lines share exactly.
+constexpr int kGridPpq = 480;
+
+Tick toGrid(Tick t, int ppq) {
+    if (ppq <= 0 || ppq == kGridPpq) return t;
+    return static_cast<Tick>(std::llround(static_cast<double>(t) * kGridPpq / ppq));
+}
+
+using Step = std::tuple<int, Tick, Tick, Tick>;  // pitch interval, onset distance, previous length, length
+
+std::vector<Step> stepsOf(const std::vector<Note>& line, int ppq) {
+    std::vector<Step> out;
+    for (std::size_t i = 1; i < line.size(); ++i)
+        out.emplace_back(line[i].pitch - line[i - 1].pitch, toGrid(line[i].start, ppq) - toGrid(line[i - 1].start, ppq),
+                         toGrid(line[i - 1].duration, ppq), toGrid(line[i].duration, ppq));
+    return out;
+}
+
+struct ExactRun {
+    int notes = 0;      // 0 when no step is shared
+    double beats = 0.0;  // on the reference line, first onset to last end, in quarters
+    std::size_t songFirst = 0, refFirst = 0;  // index of the first note of the run in each line
+    bool hit() const { return notes >= kScreenRunMinNotes && beats >= kScreenRunMinBeats; }
+};
+
+// Longest common run of equal consecutive steps; ties keep the earliest song position, then the earliest reference one.
+ExactRun longestExactRun(const std::vector<Note>& song, int songPpq, const std::vector<Note>& ref, int refPpq) {
+    const auto a = stepsOf(song, songPpq), b = stepsOf(ref, refPpq);
+    ExactRun best;
+    std::size_t bestLen = 0, bestEndA = 0, bestEndB = 0;
+    std::vector<std::size_t> prev(b.size() + 1, 0), cur(b.size() + 1, 0);
+    for (std::size_t i = 1; i <= a.size(); ++i) {
+        for (std::size_t j = 1; j <= b.size(); ++j) {
+            cur[j] = a[i - 1] == b[j - 1] ? prev[j - 1] + 1 : 0;
+            if (cur[j] > bestLen) bestLen = cur[j], bestEndA = i, bestEndB = j;
+        }
+        std::swap(prev, cur);
+    }
+    if (bestLen == 0) return best;
+    best.notes = static_cast<int>(bestLen + 1);
+    best.songFirst = bestEndA - bestLen;
+    best.refFirst = bestEndB - bestLen;
+    const Note& first = ref[best.refFirst];
+    const Note& last = ref[best.refFirst + bestLen];
+    const Tick span = toGrid(last.start, refPpq) + toGrid(last.duration, refPpq) - toGrid(first.start, refPpq);
+    best.beats = round6(static_cast<double>(span) / kGridPpq);
+    return best;
+}
+
+int sourcePpq(const ScreenSource& s) { return s.score ? s.score->timeMap.ppq() : kGridPpq; }
+
 }  // namespace
 
 const char* screenModeName(ScreenMode m) { return m == ScreenMode::AllVoice ? "all_voice" : "top"; }
@@ -190,8 +241,38 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
     }
     r["sources"] = std::move(src);
 
-    struct Row { double overlap; std::string source, refTrack, track; std::string provenance; double weighted = 0.0; };
+    struct Row {
+        double overlap;
+        std::string source, refTrack, track;
+        std::string provenance;
+        double weighted = 0.0;
+        ExactRun run;  // MG-1243
+    };
+    auto weightedOverlap = [&](const ScreenSource& s, std::size_t line, const std::string& track) {
+        // MG-1242: summed weights of the shared n-grams over those of the reference line
+        const auto refGrams = fingerprint(s.lines[line].melody, kScreenNgram).grams;
+        const auto& cand = candidateGrams[track];
+        double shared = 0.0, total = 0.0;
+        for (auto g : refGrams) {
+            const double w = weightOf(g);
+            total += w;
+            if (std::binary_search(cand.begin(), cand.end(), g)) shared += w;
+        }
+        return total > 0.0 ? round6(shared / total) : 0.0;
+    };
+    // MG-1243: the longest exact run of every (source line, song track) pair, over the song lines of that track.
+    const auto candLines = screenLinesOf(candidate);
+    const int songPpq = candidate.timeMap.ppq();
+    std::map<std::tuple<std::size_t, std::size_t, std::string>, ExactRun> runs;
+    for (std::size_t i = 0; i < sources.size(); ++i)
+        for (std::size_t j = 0; j < sources[i].lines.size(); ++j)
+            for (const auto& cl : candLines) {
+                const ExactRun run = longestExactRun(cl.melody, songPpq, sources[i].lines[j].melody, sourcePpq(sources[i]));
+                auto& slot = runs[{i, j, cl.track}];
+                if (run.notes > slot.notes) slot = run;
+            }
     std::vector<Row> rows;
+    std::set<std::tuple<std::size_t, std::size_t, std::string>> rowKeys;
     double maxOverlap = 0.0;
     for (const auto& m : rep.matches) {
         auto it = keyOf.find(m.source);
@@ -199,19 +280,23 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
         const auto& s = sources[it->second.first];
         const double ov = round6(m.overlap);
         Row row{ov, s.label, s.lines[it->second.second].track, m.track, s.provenance};
-        if (weighted) {  // MG-1242: summed weights of the shared n-grams over those of the reference line
-            const auto refGrams = fingerprint(s.lines[it->second.second].melody, kScreenNgram).grams;
-            const auto& cand = candidateGrams[m.track];
-            double shared = 0.0, total = 0.0;
-            for (auto g : refGrams) {
-                const double w = weightOf(g);
-                total += w;
-                if (std::binary_search(cand.begin(), cand.end(), g)) shared += w;
-            }
-            row.weighted = total > 0.0 ? round6(shared / total) : 0.0;
-        }
+        if (weighted) row.weighted = weightedOverlap(s, it->second.second, m.track);
+        const auto key = std::make_tuple(it->second.first, it->second.second, m.track);
+        if (auto r2 = runs.find(key); r2 != runs.end()) row.run = r2->second;
+        rowKeys.insert(key);
         rows.push_back(std::move(row));
         maxOverlap = std::max(maxOverlap, ov);
+    }
+    bool runHit = false;
+    for (const auto& [key, run] : runs) {
+        if (!run.hit()) continue;
+        runHit = true;
+        if (rowKeys.count(key)) continue;  // a run that hits with no shared n-gram still gets its row (overlap 0)
+        const auto& s = sources[std::get<0>(key)];
+        Row row{0.0, s.label, s.lines[std::get<1>(key)].track, std::get<2>(key), s.provenance};
+        if (weighted) row.weighted = weightedOverlap(s, std::get<1>(key), std::get<2>(key));
+        row.run = run;
+        rows.push_back(std::move(row));
     }
     std::sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) {
         if (a.overlap != b.overlap) return a.overlap > b.overlap;
@@ -227,6 +312,11 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
         m["overlap"] = row.overlap;
         m["hit"] = row.overlap >= threshold;
         if (weighted) m["weighted_overlap"] = row.weighted;
+        Json run = Json::object();  // MG-1243
+        run["notes"] = static_cast<std::int64_t>(row.run.notes);
+        run["beats"] = row.run.beats;
+        m["shared_run"] = std::move(run);
+        m["run_hit"] = row.run.hit();
         matches.push(std::move(m));
     }
     r["matches"] = std::move(matches);
@@ -253,7 +343,16 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
         weighting["reason"] = "no background corpus declared";
     }
     r["weighting"] = std::move(weighting);
-    bool hit = maxOverlap >= threshold;  // rounded, as each match.hit
+    Json runRule = Json::object();  // MG-1243
+    runRule["min_notes"] = static_cast<std::int64_t>(kScreenRunMinNotes);
+    runRule["min_beats"] = static_cast<std::int64_t>(kScreenRunMinBeats);
+    runRule["exact"] =
+        "a step is the pitch interval, the onset distance and the two note lengths between neighbouring notes, on a "
+        "480-per-quarter grid; a shared run of k notes is k-1 equal consecutive steps, at any pitch level and start time";
+    runRule["rule"] = "run_hit when a shared run has at least min_notes notes and lasts at least min_beats quarter notes";
+    runRule["version"] = kScreenRunVersion;
+    r["run_rule"] = std::move(runRule);
+    bool hit = maxOverlap >= threshold || runHit;  // overlap rounded, as each match.hit; or an absolute run hit
 
     if (options.mode == ScreenMode::AllVoice) {
         // MG-1241: one entry per source and representation from the shared MG-743 library over every voice line.

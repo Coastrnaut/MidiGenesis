@@ -568,7 +568,7 @@ endif()
 
 # MG-1241..MG-1245: screen modes through the real executable, one case per feature.
 if(TARGET midigenesis_ws)
-    foreach(_case all_voice weighted)
+    foreach(_case all_voice weighted shared_run)
         add_test(NAME cli.screen_${_case}
             COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}/r6_screen"
                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/screen_${_case}" -DCASE=${_case}

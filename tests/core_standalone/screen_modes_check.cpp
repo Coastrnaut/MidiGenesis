@@ -9,9 +9,16 @@
 //               song quoting only its distinctive phrase gets weighted_overlap > overlap (planted failure: inverted
 //               weights); without a corpus no match carries a weighted value and the report says why; the outcome and
 //               match order do not change; bad background provenance and duplicate labels are refused.
+//   shared_run - MG-1243: two exact bars (transposed) of a synthetic 64-bar reference have an overlap far below the
+//               threshold (the planted failure: a share-only rule leaves them clear) but a shared run of at least 8
+//               notes and 8 beats, so run_hit and the outcome are hit; a one-beat overlap, a run one beat short, a run
+//               one note short and an 8-note run of 4 beats (it shares an n-gram: the planted failure "flag any shared
+//               n-gram") are all clear; a song stored at 960 per quarter measures the same run; reruns are identical.
 // Usage: screen_modes_check <case>.
 #include "mg_test_main.h"
 
+#include <cstddef>
+#include <cstdint>
 #include <cstdio>
 #include <optional>
 #include <string>
@@ -295,6 +302,117 @@ int caseWeighted() {
     return 0;
 }
 
+// A synthetic 64-bar reference: one note per rhythm value, pitches from a fixed linear congruential sequence in 55..79.
+// Bars 9-10 (1-based) are {8th, 8th, quarter, quarter, quarter}, bars 20-22 are half notes and bar 30 is eight 8ths.
+struct LongRef {
+    std::vector<Note> notes;
+    std::vector<std::size_t> barFirst;  // index of the first note of each bar
+};
+
+LongRef longReference() {
+    const std::vector<std::vector<Tick>> patterns = {
+        {480, 480, 480, 480}, {240, 240, 480, 480, 480}, {480, 240, 240, 960}, {720, 240, 480, 480}, {240, 240, 240, 240, 960}};
+    LongRef out;
+    std::uint32_t lcg = 12345;
+    auto next = [&lcg]() { return lcg = lcg * 1103515245u + 12345u, (lcg >> 16) & 0x7fff; };
+    StableId id = 1;
+    for (int bar = 1; bar <= 64; ++bar) {
+        std::vector<Tick> rhythm = patterns[next() % patterns.size()];
+        if (bar == 9 || bar == 10) rhythm = patterns[1];
+        if (bar >= 20 && bar <= 22) rhythm = {960, 960};
+        if (bar == 30) rhythm = std::vector<Tick>(8, 240);
+        out.barFirst.push_back(out.notes.size());
+        Tick at = static_cast<Tick>(bar - 1) * 1920;
+        for (Tick d : rhythm) {
+            out.notes.push_back(makeNote(id++, at, d, 55 + static_cast<int>(next() % 25)));
+            at += d;
+        }
+    }
+    return out;
+}
+
+// A song line: low unrelated quarter notes, then the given reference notes moved to start at bar 3 and transposed,
+// then low unrelated quarter notes again. The jumps into and out of the copy (over two octaves) never occur in the
+// reference, so the shared run is exactly the copy.
+Composition songWith(const std::vector<Note>& copied, int transpose, int ppqScale = 1) {
+    std::vector<Note> out;
+    StableId id = 1;
+    Tick at = 0;
+    for (int i = 0; i < 8; ++i, at += 480) out.push_back(makeNote(id++, at, 480, 24 + (i * 5) % 4));
+    if (!copied.empty()) {
+        const Tick shift = at - copied.front().start;
+        for (const auto& n : copied) out.push_back(makeNote(id++, n.start + shift, n.duration, n.pitch + transpose));
+        at = copied.back().start + shift + copied.back().duration;
+    }
+    for (int i = 0; i < 8; ++i, at += 480) out.push_back(makeNote(id++, at, 480, 26 + (i * 3) % 4));
+    for (auto& n : out) n.start *= ppqScale, n.duration *= ppqScale;
+    Composition c = oneTrack("SONG", out);
+    if (ppqScale != 1) c.timeMap = TimeMap(480 * ppqScale);
+    return c;
+}
+
+std::vector<Note> slice(const std::vector<Note>& notes, std::size_t first, std::size_t count) {
+    return {notes.begin() + static_cast<std::ptrdiff_t>(first), notes.begin() + static_cast<std::ptrdiff_t>(first + count)};
+}
+
+const Json* onlyMatch(const Json& report) {
+    const auto& ms = report["matches"].asArray();
+    return ms.size() == 1 ? &ms[0] : nullptr;
+}
+
+int caseSharedRun() {
+    const LongRef ref = longReference();
+    const std::vector<analysis::ScreenSource> refs = {sourceOf("long", oneTrack("REF", ref.notes))};
+    auto screen = [&](const Composition& song) {
+        return analysis::originalityScreenJson(song, refs, analysis::kScreenDefaultThreshold, false, analysis::ScreenOptions{});
+    };
+    const std::size_t b9 = ref.barFirst[8], b11 = ref.barFirst[10];
+    const std::vector<Note> twoBars = slice(ref.notes, b9, b11 - b9);
+    CHECK(twoBars.size() == 10);
+
+    // AC-1: two exact bars, transposed, inside unrelated material.
+    auto a = screen(songWith(twoBars, 3));
+    CHECK(a.ok());
+    const Json& ra = a.value();
+    CHECK(ra["run_rule"]["min_notes"].asInt() == 6 && ra["run_rule"]["min_beats"].asInt() == 8);
+    CHECK(ra["run_rule"]["version"].asString() == "mg-1243/1" && !ra["run_rule"]["exact"].asString().empty());
+    const Json* ma = onlyMatch(ra);
+    CHECK(ma != nullptr);
+    CHECK((*ma)["overlap"].asDouble() < analysis::kScreenDefaultThreshold && !(*ma)["hit"].asBool());  // share-only: clear
+    CHECK((*ma)["shared_run"]["notes"].asInt() == 10 && (*ma)["shared_run"]["beats"].asDouble() == 8.0);
+    CHECK((*ma)["run_hit"].asBool());
+    CHECK(ra["outcome"].asString() == "hit");
+    CHECK(ra.dump() == screen(songWith(twoBars, 3)).value().dump());  // SC-003
+    // The same song stored at 960 per quarter measures the same run.
+    auto a960 = screen(songWith(twoBars, 3, 2));
+    CHECK(a960.ok() && onlyMatch(a960.value()) != nullptr);
+    CHECK((*onlyMatch(a960.value()))["shared_run"]["notes"].asInt() == 10 && a960.value()["outcome"].asString() == "hit");
+
+    // AC-2: a one-beat overlap (two 8ths) is clear and gets no row.
+    auto b = screen(songWith(slice(ref.notes, b9, 2), 0));
+    CHECK(b.ok() && b.value()["outcome"].asString() == "clear");
+    for (const auto& m : b.value()["matches"].asArray()) CHECK(!m["run_hit"].asBool());
+    // One beat short: bars 9-10 without the last quarter (9 notes, 7 beats).
+    auto c = screen(songWith(slice(ref.notes, b9, 9), 0));
+    CHECK(c.ok() && c.value()["outcome"].asString() == "clear");
+    for (const auto& m : c.value()["matches"].asArray()) {
+        CHECK(!m["run_hit"].asBool());
+        CHECK(m["shared_run"]["notes"].asInt() <= 9 && m["shared_run"]["beats"].asDouble() <= 7.0);
+    }
+    // One note short: five half notes of bars 20-22 (10 beats, 5 notes).
+    auto d = screen(songWith(slice(ref.notes, ref.barFirst[19], 5), 0));
+    CHECK(d.ok() && d.value()["outcome"].asString() == "clear");
+    for (const auto& m : d.value()["matches"].asArray()) CHECK(!m["run_hit"].asBool());
+    // Eight 8ths of bar 30: a shared n-gram (overlap > 0, the row exists) but only 4 beats, so no run hit.
+    auto e = screen(songWith(slice(ref.notes, ref.barFirst[29], 8), 0));
+    CHECK(e.ok() && e.value()["outcome"].asString() == "clear");
+    const Json* me = onlyMatch(e.value());
+    CHECK(me != nullptr && (*me)["overlap"].asDouble() > 0.0);
+    CHECK((*me)["shared_run"]["notes"].asInt() == 8 && (*me)["shared_run"]["beats"].asDouble() == 4.0);
+    CHECK(!(*me)["run_hit"].asBool());
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(screen_modes_check, int argc, char** argv) {
@@ -306,6 +424,7 @@ MG_TEST_MAIN_ARGS(screen_modes_check, int argc, char** argv) {
     int rc = 2;
     if (which == "all_voice") rc = caseAllVoice();
     else if (which == "weighted") rc = caseWeighted();
+    else if (which == "shared_run") rc = caseSharedRun();
     else std::fprintf(stderr, "unknown case %s\n", which.c_str());
     if (rc == 0) std::printf("screen_modes_check %s: OK\n", which.c_str());
     return rc;

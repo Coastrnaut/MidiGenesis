@@ -24,6 +24,11 @@ inline constexpr const char* kScreenDetectorVersion = "mg-085/1";  // bump with 
 inline constexpr int kScreenNgram = 6;
 inline constexpr double kScreenDefaultThreshold = 0.35;
 inline constexpr std::size_t kMaxScreenSources = 64;
+// MG-1243 absolute shared-run rule: a run of exactly shared notes is flagged when it has at least this many notes and
+// lasts at least this many quarter-note beats (two 4/4 bars), whatever share of the reference it is.
+inline constexpr int kScreenRunMinNotes = 6;
+inline constexpr int kScreenRunMinBeats = 8;
+inline constexpr const char* kScreenRunVersion = "mg-1243/1";
 inline constexpr std::size_t kMaxScreenLabelBytes = 128;
 inline constexpr const char* kScreenStatement =
     "Near-literal screen: it finds melodic n-grams that the song shares with the given reference sources only. It is "
