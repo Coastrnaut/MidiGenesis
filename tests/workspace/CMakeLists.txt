@@ -283,3 +283,11 @@ target_link_libraries(parallel_context_check PRIVATE mg_core)
 mg_apply_flags(parallel_context_check)
 add_test(NAME core.parallel_role_context_stale COMMAND mg_core_tests parallel_context_check)
 set_tests_properties(core.parallel_role_context_stale PROPERTIES PASS_REGULAR_EXPRESSION "context_stale_check: OK" TIMEOUT 300)
+
+# MG-1240: draft promotion lists harmonic interference (ac1 bars 3-4 with both chord lists, planted check-off, ac2 no
+# false flags). Qt-free.
+mg_test_program(mg_core_tests promotion_interference_check promotion_interference/promotion_interference_check.cpp)
+target_link_libraries(promotion_interference_check PRIVATE mg_core)
+mg_apply_flags(promotion_interference_check)
+add_test(NAME core.promotion_harmonic_interference COMMAND mg_core_tests promotion_interference_check)
+set_tests_properties(core.promotion_harmonic_interference PROPERTIES PASS_REGULAR_EXPRESSION "promotion_interference_check: OK" TIMEOUT 300)
