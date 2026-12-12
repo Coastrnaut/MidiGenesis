@@ -22,7 +22,7 @@
 //       appends one plan entry for the next free id to docs/lab/engineering/backlog/plan.md (created on first use; read
 //       by the plan parser and `mg_ledger bind` after the earlier plans; an MG_PLAN_PATH plan instead), its pending
 //       ledger record (the note kept in its notes) and raises the ledger's "backlog" block count (MG-3434: one
-//       consolidated backlog; created at the first id when absent). No round block and no round manifest is written;
+//       consolidated backlog; created at the first id when absent). No append declaration and no append manifest is written;
 //       --manifest is a usage error. Refused, with nothing written, when the backlog block is malformed or the result
 //       adds a validator violation.
 //       Without --apply the same arguments print the plan entry that would be written.

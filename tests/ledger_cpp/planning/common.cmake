@@ -17,6 +17,13 @@ file(SHA256 "${REPO}/.autonomy/ledger.json" _lg_repo_before)
 # The folder of the four-digit plan and its append manifest, named once here for every driver.
 set(LEDGER_PLAN_DIR "${REPO}/docs/lab/engineering/rounds/round8")
 set(LEDGER_PLAN_FILE "${LEDGER_PLAN_DIR}/round8-plan.md")
+# MG-3434: the ledger key of the four-digit append declaration and every append manifest (the historical ones and the
+# four-digit one), which allocate must never write
+set(LEDGER_APPEND_KEY round8)
+set(LEDGER_APPEND_MANIFESTS)
+foreach(_n 4 5 6 8)
+    list(APPEND LEDGER_APPEND_MANIFESTS "${REPO}/docs/lab/engineering/rounds/round${_n}/ledger-append.json")
+endforeach()
 
 function(_lg_eval out cond)
     cmake_language(EVAL CODE "if(${cond})\nset(${out} ON PARENT_SCOPE)\nelse()\nset(${out} OFF PARENT_SCOPE)\nendif()")

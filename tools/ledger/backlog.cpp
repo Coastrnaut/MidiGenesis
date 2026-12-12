@@ -28,8 +28,7 @@ const std::string kEmDash = "\xE2\x80\x94";  // U+2014, the plan heading separat
 const char* const kBacklogPlanRel = "docs/lab/engineering/backlog/plan.md";
 const char* const kBacklogNote =
     "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from "
-    "first_id on are backlog records allocated by `mg_ledger allocate`; they are not round records and no round "
-    "manifest lists them.";
+    "first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them.";
 const char* const kBacklogPlanHeader =
     "# Backlog plan entries\n\n"
     "Plan entries of the features allocated with `mg_ledger allocate --apply`, one per id, in id order. The ledger "
@@ -618,8 +617,8 @@ std::string backlogBlockProblem(const Value& doc) {
 }
 
 // MG-3434: writes the plan text, appends one pending record per (id, note) built from its plan entry, raises the
-// backlog block's count (creating the block at the first id) and saves the ledger. No round block and no round
-// manifest is touched. On any refusal the plan is restored and nothing else is written. Returns the exit code.
+// backlog block's count (creating the block at the first id) and saves the ledger. No append declaration and no
+// append manifest is touched. On any refusal the plan is restored and nothing else is written. Returns the exit code.
 int writeBacklogEntries(const Paths& P, const LoadedLedger& L, const fs::path& planFile, bool planExisted,
                         const std::string& planBytes, const std::string& newPlan,
                         const std::vector<std::pair<std::string, std::string>>& idNotes, std::string& countOut) {
@@ -853,7 +852,7 @@ int cmdAllocate(const Paths& P, const std::vector<std::string>& rest) {
                        {"--count", "--name", "--slug", "--deps", "--scope", "--acceptance", "--note", "--phase",
                         "--from-tsv"},
                        {"--apply", "--dry-run"}, why);
-    if (!a) return usageError("allocate", why);  // MG-3434: --manifest is gone (allocate writes no round manifest)
+    if (!a) return usageError("allocate", why);  // MG-3434: --manifest is gone (allocate writes no append manifest)
     if (a->opts.count("--from-tsv")) {  // chore ledger-batch-amend: many entries, one load and one write
         for (const char* k : {"--count", "--name", "--slug", "--deps", "--scope", "--acceptance", "--note", "--phase"})
             if (a->opts.count(k)) return usageError("allocate", std::string("--from-tsv excludes ") + k);
@@ -941,7 +940,7 @@ int cmdAllocate(const Paths& P, const std::vector<std::string>& rest) {
         return 0;
     }
 
-    // ---- apply: plan entry and record (MG-3434: no round block, no round manifest); restored on any refusal
+    // ---- apply: plan entry and record (MG-3434: no append declaration, no append manifest); restored on any refusal
     std::string blCount;
     if (int rc = writeBacklogEntries(P, L, planFile, planExisted, *planBytes, *planBytes + appendText(*planBytes, entry, crlf),
                                      {{id, trimmed(*opt("--note"))}}, blCount);

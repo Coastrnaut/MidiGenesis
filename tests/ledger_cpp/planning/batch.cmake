@@ -1,7 +1,7 @@
 # The ledger batch test (tooling chore ledger-batch-amend, docs/lab/engineering/chores/ledger-batch-amend.md):
 # `mg_ledger allocate --from-tsv` gives a ledger and plan byte-identical to the same rows given one by one to
-# `allocate --apply`; a dry run and a batch with one bad row write nothing. MG-3434: neither writes a round manifest
-# (the manifest copies and the Round 4, 5, 6 and 8 manifests keep their SHA-256), the backlog count rises by the row
+# `allocate --apply`; a dry run and a batch with one bad row write nothing. MG-3434: neither writes an append manifest
+# (the manifest copies and the four append manifests keep their SHA-256), the backlog count rises by the row
 # count, and --manifest is a usage error. `mg_ledger amend-acceptance
 # --from-tsv` refuses a passed, a gate-recorded and an unknown id, writes nothing when one row is bad, and changes only
 # the acceptance and notes of the amended records. `mg_ledger note --from-tsv` gives the ledger that repeated `set ID
@@ -18,11 +18,9 @@ set(_live_man "${LEDGER_PLAN_DIR}/ledger-append.json")
 set(_live_backlog "${REPO}/docs/lab/engineering/backlog/plan.md")
 file(SHA256 "${_live_plan}" _plan_before)
 file(SHA256 "${_live_man}" _man_before)
-set(_round_mans "${REPO}/docs/lab/engineering/rounds/round4/ledger-append.json"
-    "${REPO}/docs/lab/engineering/rounds/round5/ledger-append.json"
-    "${REPO}/docs/lab/engineering/rounds/round6/ledger-append.json" "${_live_man}")
+set(_hist_mans ${LEDGER_APPEND_MANIFESTS})
 set(_mans_before "")
-foreach(_rm IN LISTS _round_mans)
+foreach(_rm IN LISTS _hist_mans)
     file(SHA256 "${_rm}" _h)
     string(APPEND _mans_before "${_h};")
 endforeach()
@@ -120,9 +118,9 @@ file(READ "${L_batch}" _jb1)
 string(JSON _bc1 GET "${_jb1}" backlog count)
 math(EXPR _bc0p "${_bc0} + 5")
 _lg_check("batch raises the backlog count by 5" "_bc1 EQUAL _bc0p")
-string(JSON _r80 GET "${_jb0}" round8)
-string(JSON _r81 GET "${_jb1}" round8)
-_lg_check("batch leaves the round block alone" "\"${_r80}\" STREQUAL \"${_r81}\"")
+string(JSON _r80 GET "${_jb0}" ${LEDGER_APPEND_KEY})
+string(JSON _r81 GET "${_jb1}" ${LEDGER_APPEND_KEY})
+_lg_check("batch leaves the append declaration alone" "\"${_r80}\" STREQUAL \"${_r81}\"")
 file(SHA256 "${_live_man}" _mlive)
 file(SHA256 "${M_batch}" _mb)
 file(SHA256 "${M_single}" _ms1)
@@ -271,11 +269,11 @@ if(EXISTS "${_live_backlog}")
     file(SHA256 "${_live_backlog}" _backlog_after)
 endif()
 set(_mans_after "")
-foreach(_rm IN LISTS _round_mans)
+foreach(_rm IN LISTS _hist_mans)
     file(SHA256 "${_rm}" _h)
     string(APPEND _mans_after "${_h};")
 endforeach()
-_lg_check("round manifests 4, 5, 6 and 8 unchanged by allocate (MG-3434)" "\"${_mans_after}\" STREQUAL \"${_mans_before}\"")
+_lg_check("the four append manifests unchanged by allocate (MG-3434)" "\"${_mans_after}\" STREQUAL \"${_mans_before}\"")
 _lg_check("repository plans and manifest untouched"
     "\"${_plan_after}${_man_after}${_backlog_after}\" STREQUAL \"${_plan_before}${_man_before}${_backlog_before}\"")
 _lg_finish()

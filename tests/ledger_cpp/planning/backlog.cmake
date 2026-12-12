@@ -3,7 +3,7 @@
 # allocate` gives the next free id as a dry run by default (nothing written), prints the plan entry it would write,
 # refuses bad arguments with nothing written, and with --apply appends the plan entry and the pending record (note
 # kept) and raises the backlog block's count so that the copy still validates. MG-3434 (one consolidated backlog):
-# allocate writes no round manifest (the Round 4, 5, 6 and 8 manifests keep their SHA-256), changes no round block,
+# allocate writes no append manifest (the four append manifests keep their SHA-256), changes no append declaration,
 # refuses --manifest (exit 2) and refuses a malformed backlog block with nothing written. Every case runs on COPIES
 # under SCRATCH (ledger, plan); the repository ledger, plan and manifests are never written (SHA-256 before and after).
 #   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir>
@@ -17,13 +17,11 @@ set(_live_plan "${LEDGER_PLAN_FILE}")
 set(_live_man "${LEDGER_PLAN_DIR}/ledger-append.json")
 file(SHA256 "${_live_plan}" _plan_before)
 file(SHA256 "${_live_man}" _man_before)
-# MG-3434: every round manifest, hashed before and after the allocations
-set(_round_mans "${REPO}/docs/lab/engineering/rounds/round4/ledger-append.json"
-    "${REPO}/docs/lab/engineering/rounds/round5/ledger-append.json"
-    "${REPO}/docs/lab/engineering/rounds/round6/ledger-append.json" "${_live_man}")
+# MG-3434: every append manifest, hashed before and after the allocations
+set(_hist_mans ${LEDGER_APPEND_MANIFESTS})
 set(_mans_before "")
-foreach(_rm IN LISTS _round_mans)
-    _lg_check("round manifest present: ${_rm}" "EXISTS \"${_rm}\"")
+foreach(_rm IN LISTS _hist_mans)
+    _lg_check("append manifest present: ${_rm}" "EXISTS \"${_rm}\"")
     if(EXISTS "${_rm}")
         file(SHA256 "${_rm}" _h)
         string(APPEND _mans_before "${_h};")
@@ -206,9 +204,9 @@ string(JSON c1 GET "${J2}" backlog count)
 math(EXPR c0p "${c0} + 1")
 _lg_check("backlog count + 1" "c1 EQUAL c0p")
 _lg_has("apply reports the backlog count" "backlog count ${c1}")
-string(JSON r0 GET "${J}" round8)
-string(JSON r1 GET "${J2}" round8)
-_lg_check("round block unchanged" "\"${r0}\" STREQUAL \"${r1}\"")
+string(JSON r0 GET "${J}" ${LEDGER_APPEND_KEY})
+string(JSON r1 GET "${J2}" ${LEDGER_APPEND_KEY})
+_lg_check("append declaration unchanged" "\"${r0}\" STREQUAL \"${r1}\"")
 file(SHA256 "${M}" _m2)
 _lg_check("manifest copy unchanged by allocate" "\"${_m2}\" STREQUAL \"${_m0}\"")
 file(READ "${P}" PT)
@@ -225,11 +223,11 @@ file(SHA256 "${_live_man}" _man_after)
 _lg_check("repository plan and manifest untouched"
     "\"${_plan_after}${_man_after}\" STREQUAL \"${_plan_before}${_man_before}\"")
 set(_mans_after "")
-foreach(_rm IN LISTS _round_mans)
+foreach(_rm IN LISTS _hist_mans)
     if(EXISTS "${_rm}")
         file(SHA256 "${_rm}" _h)
         string(APPEND _mans_after "${_h};")
     endif()
 endforeach()
-_lg_check("round manifests 4, 5, 6 and 8 unchanged by allocate (MG-3434)" "\"${_mans_after}\" STREQUAL \"${_mans_before}\"")
+_lg_check("the four append manifests unchanged by allocate (MG-3434)" "\"${_mans_after}\" STREQUAL \"${_mans_before}\"")
 _lg_finish()

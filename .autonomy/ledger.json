@@ -169897,6 +169897,6 @@
     "first_id": "MG-1287",
     "count": 2157,
     "plan": "docs/lab/engineering/backlog/plan.md",
-    "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; they are not round records and no round manifest lists them."
+    "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
 }

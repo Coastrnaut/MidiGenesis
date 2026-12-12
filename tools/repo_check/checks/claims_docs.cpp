@@ -149,19 +149,19 @@ Expectation ledgerExpectation(const py::Value& ledger) {
     if (!rounds.empty()) e.latest = *std::max_element(rounds.begin(), rounds.end());
     const py::Value features = ledger.get("features", py::Value::array());
     e.records = static_cast<long long>(features.size());
-    // MG-3434 (one consolidated backlog): the backlog's records are counted apart from the last round
-    long long roundRecords = e.records;
+    // MG-3434 (one consolidated backlog): the backlog's records are counted apart from the last declared block
+    long long declaredRecords = e.records;
     if (const py::Value* bl = ledger.find("backlog")) {
         const py::Value* c = bl->isObj() ? bl->find("count") : nullptr;
         if (!c || !c->isInt()) {
-            e.errs.push_back("ERROR RS5: ledger backlog has no integer count; the per-round breakdown cannot be derived");
+            e.errs.push_back("ERROR RS5: ledger backlog has no integer count; the breakdown cannot be derived");
             return e;
         }
         e.backlog = c->integer();
-        roundRecords -= e.backlog;
+        declaredRecords -= e.backlog;
     }
     if (e.latest == 1) {
-        e.breakdown[1] = roundRecords;
+        e.breakdown[1] = declaredRecords;
         return e;
     }
     // Round 8 allocation 2026-12-09: a round with no ledger block (Round 7 ran as the Round 6 amendment round7pre1206)
@@ -189,7 +189,7 @@ Expectation ledgerExpectation(const py::Value& ledger) {
     e.breakdown[1] = base.begin()->second;
     for (auto it = base.begin(); it != base.end(); ++it) {
         auto next = std::next(it);
-        e.breakdown[it->first] = (next == base.end() ? roundRecords : next->second) - it->second;
+        e.breakdown[it->first] = (next == base.end() ? declaredRecords : next->second) - it->second;
     }
     return e;
 }
@@ -581,7 +581,7 @@ std::vector<Planted> plantedReadmeStatus(const fs::path& root, const fs::path& t
                           std::to_string(n->second - 1) + " Round " + std::to_string(e.latest))
             : readme;
     cases.push_back({"RS5 breakdown count wrong", "RS5", {{"readme", put("rs5.md", r)}, {"ledger", realLedger}}});
-    if (e.backlog > 0) {  // MG-3434: the backlog count is stated apart from the last round
+    if (e.backlog > 0) {  // MG-3434: the backlog count is stated on its own
         r = replaceOnce(readme, std::to_string(e.backlog) + " backlog", std::to_string(e.backlog - 1) + " backlog");
         cases.push_back({"RS5 backlog count wrong", "RS5", {{"readme", put("rs5b.md", r)}, {"ledger", realLedger}}});
     }
