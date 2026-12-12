@@ -1,0 +1,18 @@
+{
+  "entry": "E32",
+  "entry_sha256": "f6124d8e94f0c3a6060eba1d1850085d1fdfbb2033e629604cbca6957b239119",
+  "exclusions": 0,
+  "family": "C18-R4",
+  "margin": null,
+  "mode": "registered",
+  "moves": [
+    "C18-R4"
+  ],
+  "of_record": true,
+  "outcome": "not_run",
+  "paper_consequence": null,
+  "reason": "analysis_error: RuntimeError",
+  "schema": "midigenesis.r6.result.v1",
+  "support_rule": "holm_p < 0.05 and mean_song_recall > 0.8 and false_flag_upper <= 0.1",
+  "weight": "contrast"
+}

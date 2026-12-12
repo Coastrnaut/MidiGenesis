@@ -7,7 +7,7 @@
 
 # MG-297: offline probe self-test: a seeded loopback child is detected, a quiet control is clean and the proxy sink
 # counts an attempt (was scripts/offline_probe.py selftest). The observer reads the Windows connection tables
-# (tools/repo_check/checks/offline_probe_os.cpp); elsewhere it reports "observer unavailable" (exit 2).
+# (tools/repo_check/checks/offline_probe_os_windows.cpp); elsewhere it reports "observer unavailable" (exit 2).
 mg_add_repo_check(NAME governance.offline_probe_selftest CHECK offline-probe ARGS selftest
     PASS_REGULAR_EXPRESSION "offline_probe selftest: OK")
 set_tests_properties(governance.offline_probe_selftest PROPERTIES TIMEOUT 120)

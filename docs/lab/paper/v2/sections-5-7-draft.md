@@ -1,12 +1,12 @@
 # Paper v2 sections 5-7 draft (RP-184, 2026-12-05)
 
-Drafted before any Round 6 result. Every number is a double-brace placeholder defined in `placeholders.md`. For each
+Drafted before any experiment result. Every number is a double-brace placeholder defined in `placeholders.md`. For each
 entry keep exactly one branch, the one whose condition matches the evidence pack, and delete the others; the
 branch labels name the rule of `decision-rules.md` that decides the grade. Do not add wording beyond a branch
 without a row in `deviation-log.md`. Section numbers are provisional and follow the manuscript's results and
 discussion order (5 results, 6 claim regrade, 7 discussion).
 
-## 5 Results of the Round 6 preregistered experiments
+## 5 Results of the preregistered experiments
 
 ### 5.0 Evidence build, reproduction and multiplicity
 
@@ -424,7 +424,7 @@ Common text: {{E65.result.primary.name}} = {{E65.result.primary.estimate}} over 
 
 ## 6 Claim regrade
 
-Grades follow `decision-rules.md` mechanically (G-1, G-2, C-1). "Before" is the round 2 grade of
+Grades follow `decision-rules.md` mechanically (G-1, G-2, C-1). "Before" is the cycle 2 grade of
 claim-strength.md; "after" is read from the filled worksheet. Deviations, if any, are listed with both grades.
 
 | Claim | Before | After | Reasons strengthened | Reasons weakened | Reasons fallen |
@@ -450,7 +450,7 @@ claim-strength.md; "after" is read from the filled worksheet. Deviations, if any
 | C19 | B | {{regrade.C19.after}} | {{regrade.C19.strengthened}} | {{regrade.C19.weakened}} | {{regrade.C19.fallen}} |
 | C20 | B | {{regrade.C20.after}} | {{regrade.C20.strengthened}} | {{regrade.C20.weakened}} | {{regrade.C20.fallen}} |
 
-Family reasons (the only reasons Round 6 can strengthen):
+Family reasons (the only reasons the experiments can strengthen):
 
 | Reason | Entries | Claim-table status | Effect (C-3) | Reason grade before | Reason grade after |
 |---|---|---|---|---|---|
@@ -473,18 +473,18 @@ Family reasons (the only reasons Round 6 can strengthen):
 
 Totals after: A {{regrade.totals.A}}, B {{regrade.totals.B}}, C {{regrade.totals.C}}, D {{regrade.totals.D}} (before: A 0, B 15, C 5, D 0). Deviations from the rules: {{regrade.deviation_count}}.
 
-Fifteen reasons are mapped by no entry and carry their round 2 grade unchanged (unmoved by Round 6): C02-R2,
+Fifteen reasons are mapped by no entry and carry their cycle 2 grade unchanged (unmoved by the experiments): C02-R2,
 C04-R1, C04-R2, C05-R4, C06-R2, C07-R4, C08-R3, C09-R3, C09-R4, C10-R2, C16-R2, C16-R4, C19-R1, C19-R3, C19-R4.
 
 ## 7 Discussion
 
-### 7.1 What Round 6 could and could not change
+### 7.1 What the experiments could and could not change
 
 The rules were fixed before any result (sha256 in the RP-184 status record). Only contrast entries with a claim
-family can strengthen a reason, and no Round 6 outcome lifts a concession, a design-property status or a claim-level
+family can strengthen a reason, and no experiment outcome lifts a concession, a design-property status or a claim-level
 cap. Under these rules the only claim that could rise is C04 (B to A, through E47 on C04-R3 with a robust,
 reproduced support); C07-R3 and C09-R1 could rise from C to B as reasons while C07 and C09 stay C. Every other
-change is a narrowing or a weakening. This asymmetry is deliberate: the round measures the mechanism offline on
+change is a narrowing or a weakening. This asymmetry is deliberate: the experiment work measures the mechanism offline on
 frozen fixtures and recorded LLM output and cannot widen claims that rest on design or on outside literature.
 
 - [C04 rises] C04 reaches A because C04-R3 gained a direct link from E47; the claim keeps its scope (an
@@ -498,9 +498,9 @@ frozen fixtures and recorded LLM output and cannot widen claims that rest on des
 - [nulls] {{regrade.null_reasons}} were narrowed (O-3); each null is reported with its minimum detectable effect, so a null states the size of effect the study could have seen.
 - [not run or not estimable] {{regrade.missing_reasons}} keep their grade; these tests remain open and are named as such, never as nulls.
 
-### 7.3 Limits that Round 6 does not remove
+### 7.3 Limits that the experiments do not remove
 
-Model evidence in Round 6 comes only from recorded data (the recorded model versions, prompts and dates); offline
+Model evidence in the experiments comes only from recorded data (the recorded model versions, prompts and dates); offline
 engine results are mechanism results, not model results; no listening judgement or human participant is involved;
 metrics are diagnostics, not quality judgements; all runs are on one machine and one evidence build
 ({{evidence_build.source_commit}}).

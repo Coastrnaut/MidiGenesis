@@ -8,3 +8,7 @@ tests/test-audit.tsv: six new rows (five core.literature_* tests and mcp.literat
   changed rows only follow line numbers that moved in tests/cli/CMakeLists.txt and tests/core/CMakeLists.txt.
   Written by `mg_repo_check test-audit --write`; checked by governance.test_audit_complete. This change is in commit
   dfdda1bba (saved by the lead as work in progress). It was intended, not a test side effect, so it is kept.
+
+Merge of integ/build-1000, 2026-12-12: both branches had given AUDIT-02492 to a new test. governance.r8_oracle_contamination
+  keeps it and the six rows above moved to AUDIT-02493..AUDIT-02498. Line numbers and fingerprints were not regenerated
+  (that needs a CTest listing). No test ran after this merge: run deferred to the final test run.

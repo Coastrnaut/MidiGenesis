@@ -76,7 +76,7 @@ guarded LLM transport.
   Only 401/403 (unusable key) switch to the next account automatically, with a visible notice; usage
   limits (429, spend limits, 529) never do. The file is plaintext at rest (threat T25): keep it out of
   git (the hygiene test `policy.repo_hygiene` fails on a tracked key file or a real-looking key) and on
-  your own machine. Guide: `docs/guides/provider-operations.md`.
+  your own machine. Guide: `docs/lab/reference/guides/provider-operations.md`.
 - **Network consent (MG-171).** A provider that contacts another computer (Claude, an approved
   compatible HTTPS host) is wrapped in a consent gate: nothing is sent until the user chose *Allow* in
   the consent prompt, which shows the destination, provider, model, the data that would be sent (request
