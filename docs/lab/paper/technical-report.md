@@ -14,7 +14,7 @@ only copy of that moved text. The REV-16 split map (`docs/lab/research-review-au
 from the manuscript at commit 51932a979. It carries the fix-pass edits of commit 738e97a45. The split commit febaab8dd
 removed the moved text from `manuscript.md`.
 
-**Numbering.** Unprefixed section and table numbers refer to this report. Its tables carry a T prefix (Tables T1-T15).
+**Numbering.** Unprefixed section and table numbers refer to this report. Its tables carry a T prefix (Tables T1-T16), except Tables 7.2a and 7.2b.
 Tables T13-T15 were added after the first numbering and keep their numbers, so they do not follow the order of
 appearance (T13 in Section 2.1, T14 and T15 in Section 6.8).
 "Manuscript Section N", "manuscript Table N" and "manuscript limitation N" refer to `manuscript.md` as numbered after
@@ -33,7 +33,7 @@ first; this report holds the detail.
 **Glossary of internal identifiers.**
 - MG-NNN: an engineering feature id in the project ledger; RP-NNN and R6-NNN: research ids (R6-242 is the Paper v2
   claim-table item, built as MG-821); EP-NN: an engineering proposal of the P1 pilot record (`docs/lab/p1/RESULTS.md`).
-- REV-N: item N of the research review of 2026-12-09; files `docs/lab/research-review-audit/revNN-*.md`, status in
+- REV-N: item N of the advisory research review of 2026-12-07 (`docs/lab/research-review.md`); files `docs/lab/research-review-audit/revNN-*.md`, status in
   `rev-status-2026-12-09.md` there.
 - 10A.N-M: item M of section 10A.N of the steering document's full-text audit list (status in
   `rev-status-2026-12-09.md`, Section 9).
@@ -196,8 +196,8 @@ rejected (after one detector fix), including 20 of 20 stale-source and 20 of 20 
 valid controls were also rejected. The R1 manuscript also reports a run with one live model on development tasks.
 None of the 73 scores the full SeraEdit pipeline produced had a measured non-target change. But the pipeline
 erroneously refused 34 of 110 executable tasks. These numbers are from the R1 manuscript and have not been checked
-against the version of record. SeraEdit therefore measures the trade-off between protection and completion. We have no
-false-refusal or completion measure (manuscript Section 8.2, limitation 5). SeraEdit's protected scopes are declared
+against the version of record. SeraEdit therefore measures the trade-off between protection and completion. X4 has no
+false-refusal or completion measure (manuscript Section 8.2, limitation 5). RC1 entry E06 later measured one narrow case: 0 of 300 allowed one-note edits beside a region lock were refused (Section 7.1). SeraEdit's protected scopes are declared
 per patch; we found no persistent lock state in its code. Like X4, its stale check has no stale-but-non-conflicting
 case. StruSpec's repair loop has a related guard: a repair is accepted only if every previously satisfied obligation
 stays satisfied.
@@ -618,7 +618,7 @@ and Git. Locks on hierarchical units, such as a track over its notes, keep other
 unit. Lock granularity trades concurrency against locking overhead (Gray et al. 1976). By analogy, a coarser lock also
 refuses more permitted edits. A refused proposal is never applied to the committed store. So rejection leaves accepted
 state unchanged. This follows from the previous mechanisms and is not independent evidence of benefit. It holds only
-at the checked granularity. It costs refused valid proposals, which we did not measure. Logged transactions with crash
+at the checked granularity. It costs refused valid proposals, which X4 did not measure (RC1 entry E06 measured one narrow case, Section 7.1). Logged transactions with crash
 recovery are designed to return storage to the last transaction-consistent state. This holds provided the device, file
 system, fsync handling and transaction scope behave as assumed (Haerder and Reuter 1983). Never-overwriting revision
 history keeps earlier committed states addressable (Maddox et al. 2016). The history records workspace changes, not
@@ -695,10 +695,10 @@ paired tests. X3 uses the strategy as its unit, a deviation from the brief unit 
 - **Missing data:** a failed generation, refused input or unknown metric value counts as a failure in the primary
   analysis and is excluded in a sensitivity analysis. All counts are reported.
 
-### 5.2 Deviations (entries 1-22 of 54)
+### 5.2 Deviations (entries 1-22 of 72)
 
-This section copies the first 22 entries of the deviations file (`docs/lab/paper/deviations.md`). As of 2026-12-10 the
-file on the main branch has 54 entries. Entries 23-54 were added from 2026-12-07 to 2026-12-10. They concern the regenerated X38 corpus,
+This section copies the first 22 entries of the deviations file (`docs/lab/paper/deviations.md`). As of 2026-12-12 the
+file on the main branch has 72 entries. Entries 23-72 were added from 2026-12-07 to 2026-12-12. They concern the regenerated X38 corpus,
 the RC1 runs, their reproduction and the later exploratory studies, not X1-X7. They are not copied here; Section 6.8
 cites deviation 23, Section 7.2 item 46 and Section 11 items 38-40. Entries 1-7 were written during the runs. Entries 8-16 were added after the
 adversarial review; they disclose departures the first draft had missed. Entries 17-21 were added later the same day
@@ -1467,8 +1467,8 @@ without a result; not billed spend); the P1a Claude arm added 1.21 USD.
 ## 7. RC1 entry detail
 
 The RC1 runs ended on 2026-12-12 at about 13:20 EST, by the owner's declaration, with nothing in flight (deviation
-item 66). This section holds the detail behind manuscript Section 6.2. All results are exploratory. Every number in
-Section 7.1 comes from the entry's `result.json` in the private results repository, at commit 2dcf0545b, under `rc1/offline/<folder>/`.
+item 66). This section holds the detail behind manuscript Section 6.2. All results are exploratory. The numbers in
+Section 7.1 come from the entry's `result.json` in the private results repository, at commit 2dcf0545b, under `rc1/offline/<folder>/`. Some intervals and exact tests were recomputed by research from the same stored outputs, for example those of E04's false positives and E50 (`research-review-audit/stats-check.md`; rulings §189, §190).
 The Holm-adjusted values come from the frozen claim table (Section 7.2). No reproduction step has run: not step W on
 Windows, not the Linux leg and not the macOS leg.
 
@@ -1561,13 +1561,13 @@ E07, E11, E34, E36, E41, E48, E49, E60, E64, E65) carry the runner outcome "self
 an interval on plain counts; research ruled that their results stand (rulings §173).
 
 Full hashes, manifests, dates and paid-line detail are in `paper/experiments.md` Sections 5.3, 6.3 and 6.5. Rulings
-are in `research-review-audit/rulings-2026-12-10.md` at c91524be5 (branch `research/paper`).
+are in `research-review-audit/rulings-2026-12-10.md` at 3d217dd64 (branch `research/paper`).
 
 ### 7.2 Historical grades under v2/decision-rules.md
 
 **Scope.** This subsection is the only place for the registered outcome categories and the historical grades of the
-17 registered contrasts. Manuscript Section 6.1 and manuscript slot E point here; the manuscript's main text carries
-neither. Outcome categories are quoted as registered names: `support`, `null`, `contrary`, `not_estimable` and
+17 registered contrasts and of the other reasons that a contrary entry lists. Manuscript Section 6.1 and manuscript slot E point here; the manuscript's main text gives no
+grade and uses the category name only to count the 18 entries recorded as support. Outcome categories are quoted as registered names: `support`, `null`, `contrary`, `not_estimable` and
 `not_run`. Grades follow the frozen rules of `v2/decision-rules.md` (read only; any departure is a row in
 `v2/deviation-log.md`, rule D-1).
 
@@ -1632,7 +1632,7 @@ reason state change; historical grade (G-1, G-2).
 **Status of this fill: matches the frozen claim table (XC-12).** The Holm values and claim-table statuses below are
 those of the frozen tool's unedited output: `family-table.json` (sha256
 7b0847ada0d80a703258cf45f02c958fa7cf6e22a3d5a29438f54ffbaf34bbf9) and `claim-table.json` (sha256
-8265714363c223f1c15fd60ee33d06e9e30cc149a2c9a08feae7e69c06f8bdbe). Their permanent path will follow. Research had
+8265714363c223f1c15fd60ee33d06e9e30cc149a2c9a08feae7e69c06f8bdbe). They are stored in the results repository under `rc1/round-level/xc12/run-20261212T143352`. Research had
 worked out the same values before from the 15 result files and the frozen rules
 (`docs/lab/research-review-audit/xc15-holm-recompute.md`). The grades are research's, by the frozen rules. Every raw
 p below is a raw p (exploratory, unadjusted). Every family value is a Holm-adjusted p (family as named, m as named,
@@ -1721,6 +1721,21 @@ merged regrade worksheet below.
 | E52 | C01-R4 | no label (not representable) | not available (E26 not run) | O-6: holds | none | A → A | C01: B → B |
 | E59 | C13-R1 | no label (not representable) | not available (E26 not run) | O-4, C-2: falls; W-2 from checks E41 and E64 (`contrary`) | fallen flag set; one direct contrary link | B → C (the frozen narrowing is applied) | C13: B → C |
 | E63 | C01-R3 | no label (holdout sealed) | not available (E26 not run) | O-6: holds | none | B → B | C01: B → B |
+
+**Reasons outside the 17 rows that a contrary entry lists.** Four entries ended contrary: E41, E49, E59 and E64. Frozen rules W-2 and L-2
+set the conceded flag on every reason such an entry lists, also outside its own row above. Added on 2026-12-12 after the paper review found the gap.
+
+| Reason | Contrary entry | Rule | Reason grade | Claim grade |
+|---|---|---|---|---|
+| C01-R2 | E49 | W-2 | A → B | C01: B → B |
+| C02-R4 | E59 | L-2 | A → B | C02: B → B |
+| C13-R2 | E59 | L-2 | A → B | C13: see E59 |
+| C13-R4 | E64 | W-2 | A → B | C13: see E59 |
+| C15-R4 | E41 | W-2 | A → B | C15: B → B |
+| C20-R2 | E41 | W-2 | A → B | C20: B → B |
+| C03-R1 | E41 | W-2 | B → B | C03: B → B |
+| C03-R4 | E49 | W-2 | B → B | C03: B → B |
+| C20-R3 | E41, E49 | W-2 | B → B | C20: B → B |
 
 The narrowing that decides E59's row is frozen: the composite is removed from quality wording in the paper, and for the
 E41 check C13-R1 is narrowed to the components that hold. The manuscript carries both (Section 6.2, Slot E, and Sections
@@ -2222,7 +2237,7 @@ governance checks (20261209T225056Z, fixed by the reopen; 20261209T233207Z, fixe
 reached origin's tip. It changed no frozen input, binary or registration. The full sequence is in the RC1 disclosure
 register's addendum and in MG-769 amendment 002.
 
-Planned RC1 reproduction (order set by the owner on 2026-12-09: Windows, then Linux, then macOS). Each step is
+Planned RC1 reproduction (order set by the owner on 2026-12-09: Windows, then Linux, then macOS; changed by the owner on 2026-12-12 at about 14:25 EST, so that the Linux step comes first; deviation item 70, rulings §185). Each step is
 reviewed by research before the next one starts. Step W, "same-host recomputation (Windows, same frozen binaries)",
 recomputes every reported RC1 number from the stored outputs with the frozen bin-root binaries (manifest `cddd8b152`).
 It makes no paid calls and requires exact equality (deviation item 40). It is a repeatability check, not an
@@ -2240,7 +2255,7 @@ dropped. No step has run yet, so this report states no reproduction outcome. No 
 run (rulings §98; manuscript Section 10.2, item 6). A call that hits an analysis timeout the record did not hit counts
 as a mismatch and is not rerun. The frozen build stores no field for the 600 s request timeout. Plan:
 `docs/lab/research-review-audit/rev13-reproduction-plan.md` (REV-13). Commands:
-`docs/lab/research-review-audit/trackA-commands.md` (draft rev 2, not frozen).
+`docs/lab/research-review-audit/trackA-commands.md` (revision 4, frozen on 2026-12-12 at commit 4f56a80b1; rulings §194).
 
 **Hash scope (10A.4-6).** The record names four kinds of hash. Each covers a different object, so a match on one says
 nothing about another. Table T12 gives the scope of each. Paths are relative to `docs/lab/` unless they start with

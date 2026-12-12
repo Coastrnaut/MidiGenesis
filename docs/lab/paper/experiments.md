@@ -296,8 +296,8 @@ number is in section 4.4. The metric registry and its tests cite "experiments.md
 - **Scope:** this is determinism for a fixed build, input and seed on one machine. It says nothing about cross-machine,
   cross-compiler or LLM-dependent outputs. No environment perturbation was tried. LLM results are recorded, not
   reproducible, and repetition on one machine is not replication, robustness or correctness. <!-- node: C20 -->
-- **Planned RC1 reproduction:** the order is Windows (step W), then Linux (Track A), then macOS (A-ind); see section
-  5.4. Only the macOS step uses an independent host. None has run. The macOS step reruns RC1 offline entries, not X1
+- **Planned RC1 reproduction:** the order is Linux (Track A), then Windows (step W), then macOS (A-ind), as changed by the owner on
+  2026-12-12 (deviation item 70); see section 5.4. Only the macOS step uses an independent host. None has run. The macOS step reruns RC1 offline entries, not X1
   or X8, on another build and CPU architecture, under tolerances, not byte identity, so it would not test this
   single-machine scope.
 
@@ -635,7 +635,7 @@ of `operator-binary.log`; its 51st line is the 21:08:37 `--dry-run` into the tem
 run line, including the 2026-12-09 21:09 first pass that refused itself as wrong_build with nothing executed (op.log:10).
 "XC-14" cells are unit counts that the fill sheets take from each result file; the Holm-adjusted p column gives
 two values, within the entry's family and across all 17, from the frozen tool's unedited `family-table.json` (sha256
-7b0847ad...; its permanent path will follow). "n/r" means the result file reports no primary unit count. Checks:
+7b0847ad...; stored under `rc1/round-level/xc12/run-20261212T143352`). "n/r" means the result file reports no primary unit count. Checks:
 [../research-review-audit/xc08-10-checks.md](../research-review-audit/xc08-10-checks.md).
 
 #### 5.3.1 Why these entries have no result
@@ -701,7 +701,7 @@ sections (research rulings of 2026-12-09 evening), and the hand-over record in
   - *Research in the window.* No record was found of the "research quiet" message that checklist step XC-01 asks for, so
     this file does not claim that one was sent.
 - **Planned reproduction (after the runs; no outcome yet).** Order set by the owner on 2026-12-09: Windows, then
-  Linux, then macOS. Each step is reviewed by research before the next one starts. Step W, "same-host recomputation
+  Linux, then macOS; on 2026-12-12 the owner put Linux first (deviation item 70). Each step is reviewed by research before the next one starts. Step W, "same-host recomputation
   (Windows, same frozen binaries)", recomputes every reported RC1 number from the stored outputs with the frozen
   bin-root binaries (manifest `cddd8b152`). It makes no paid calls and requires exact equality (deviation item 40,
   `eaaf3d76d`). It is a repeatability check, not an independent reproduction. Linux Track A is "same host, same
