@@ -171,3 +171,12 @@ add_test(NAME governance.r6_mgl_grammar_fresh COMMAND mg_core_tests r6_mgl_gramm
 set_tests_properties(core.r6_mgl_grammar_export PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_grammar_export: OK" TIMEOUT 300)
 set_tests_properties(core.r6_mgl_grammar_conformance PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_grammar_conformance: OK" TIMEOUT 300)
 set_tests_properties(governance.r6_mgl_grammar_fresh PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_grammar_fresh: OK" TIMEOUT 300)
+
+# MG-1258: core.mgl_validate_engine_preconditions. Validation and MCP mgl.lint run the strict compile's engine stage:
+# a bass register under an octave and a patch-overlap plan are refused with the compile's code; a widened register and
+# every guide example stay ok and compile strictly. Development plans only; Qt-free, offline, every preset.
+mg_test_program(mg_core_tests mgl_validate_engine_preconditions_check "${CMAKE_CURRENT_SOURCE_DIR}/mgl/engine_preconditions_check.cpp")
+target_link_libraries(mgl_validate_engine_preconditions_check PRIVATE mg_mcp mg_core)
+mg_apply_flags(mgl_validate_engine_preconditions_check)
+add_test(NAME core.mgl_validate_engine_preconditions COMMAND mg_core_tests mgl_validate_engine_preconditions_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.mgl_validate_engine_preconditions PROPERTIES PASS_REGULAR_EXPRESSION "mgl_validate_engine_preconditions_check: OK" TIMEOUT 300)
