@@ -1,0 +1,6 @@
+draft_id	ac_no	field	superseding_finding	pinned_evidence
+R8-340	2	draft_discriminates	yes for per-file count omission: v2 shortens a same-key overlap but no count appears. v1 remains a separate named control. The dedicated ac_acceptance cell is blank.	c-allocation-draft.tsv:2718@201f05e57
+R8-343	3	coverage_attribution	partial for named MG-653 alone; coded section MGL regression covered on frozen build by later MG-894. MG-653 covers engine PARAM energy and opt-in velocity.	src/generators/song.cpp:418-422; tests/core_standalone/r6_energy_response_check.cpp:176-190 (assertion at 189); src/generators/rhythm_arrangement.cpp:108
+R8-348	8	test_ref	Both positive pinned and unpinned control assertions.	tests/core_standalone/r6_pin_model_check.cpp:173-177; dated pin survives newer catalog item at 174
+R8-351	7	test_ref	Actual transport caller for persisted leak rejection.	src/ai/consent/privacy.cpp:381; tests/core_standalone/r6_tool_result_redaction_check.cpp:132-144
+R8-378	4	test_ref	Direct all-song detector caller and report serialization distinguish planted transposition.	src/analysis/motif_search.cpp:67; src/analysis/metric_development.cpp:443; tests/core_standalone/r6_development_detector_check.cpp:166
