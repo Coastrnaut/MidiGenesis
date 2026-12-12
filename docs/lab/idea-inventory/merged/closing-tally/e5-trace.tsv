@@ -10129,3 +10129,945 @@ eng	CX015-0450	r pending	RP-254	docs/lab/research-review-audit/experiments-inven
 eng	CX015-0474	r pending	RP-252	docs/lab/paper/bibliography.bib:1-3205:codex:CX015-0474	added	Bibliographic metadata points to inpainting, chord-conditioned generation, steerable chorale generation, melody form, fi	research	from e5-eng-already-confirmed
 eng	SB-10	r	RP-201-addenda	docs/lab/engineering/steer.md:820:eng:eng-steer-baseline:SB-10	added	lead direct read (steer.md baseline); research blinded, row written by the lead	research	from lead 40b5405ac
 eng	SB-18	r	RP-213-addenda	docs/lab/engineering/steer.md:1023-1026:eng:eng-steer-baseline:SB-18	added	lead direct read (steer.md baseline); research blinded, row written by the lead	research	from lead 40b5405ac
+research	NA-0001	a(i+ii)	MG-634	docs/lab/ai-songwriting-agenda.md:11:e1-gap:NA-0001	dup	Unmatched prompts must not fall back to a default preset silently; announce the fallback	main	dup of R-IDEA-6235
+research	NA-0002	a(i+ii)	MG-640	docs/lab/ai-songwriting-agenda.md:20:e1-gap:NA-0002	dup	Brief -> MGL -> compile -> analyze -> revise loop as the song workflow	main	dup of R-IDEA-31464
+research	NA-0003	r	RP-256	docs/lab/ai-songwriting-agenda.md:26:e1-gap:NA-0003	added	Engine cookbook: sweep every engine per role and genre and rank them	research	dup of R-IDEA-6631
+research	NA-0004	a(i+ii)	MG-627	docs/lab/ai-songwriting-agenda.md:33:e1-gap:NA-0004	dup	Section polish: run evolve_search/evolve_refine on the weakest section	main	dup of -
+research	NA-0005	a(i+ii)	MG-628	docs/lab/ai-songwriting-agenda.md:36:e1-gap:NA-0005	dup	A teachable MidiGenesis songwriter skill / system prompt	main	dup of -
+research	NA-0006	a(i+ii)	MG-634	docs/lab/ai-songwriting-agenda.md:43:e1-gap:NA-0006	dup	Alias/synonym table mapping prompt words to presets	main	dup of R-IDEA-6235
+research	NA-0007	a(i+ii)	MG-634	docs/lab/ai-songwriting-agenda.md:44:e1-gap:NA-0007	dup	--explain output showing the prompt-to-preset mapping, with announced fallback	main	dup of R-IDEA-6235
+research	NA-0008	a(i+ii)	MG-634	docs/lab/ai-songwriting-agenda.md:45:e1-gap:NA-0008	dup	Pick the analysis profile from the project/preset by default	main	dup of R-IDEA-6240
+research	NA-0009	a(i+ii)	MG-635	docs/lab/ai-songwriting-agenda.md:46:e1-gap:NA-0009	dup	Presets and calibrated metric bands for lofi/hip-hop, pop, rock, R&B and trap	main	dup of -
+research	NA-0010	a(i+ii)	MG-626	docs/lab/ai-songwriting-agenda.md:48:e1-gap:NA-0010	dup	mgl.compile from MGL text into a candidate and candidate export to .mid	main	dup of -
+research	NA-0011	a(i+ii)	MG-623	docs/lab/ai-songwriting-agenda.md:50:e1-gap:NA-0011	dup	Chorus/hook recurrence, motif reuse across sections, per-beat melody-harmony fit metrics	main	dup of -
+research	NA-0012	a(i+ii)	MG-623	docs/lab/ai-songwriting-agenda.md:51:e1-gap:NA-0012	dup	Section contrast with real confidence and an energy curve matched to the plan	main	dup of -
+research	NA-0013	a(i+ii)	MG-632	docs/lab/ai-songwriting-agenda.md:52:e1-gap:NA-0013	dup	Render A/B pairs and capture the owner's ratings	main	dup of R-IDEA-6619
+research	NA-0014	b:new	CC-028	docs/lab/ai-songwriting-agenda.md:54:e1-gap:NA-0014	dup	Syllable/prosody-aware melody for lyric briefs (plus genre grooves, MIDI 2.0)	main (C feature, MG on allocation)	dup of R-IDEA-42217
+research	NA-0015	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round8a/missing.md:55:e1-gap:NA-0015	open	Import policy for a missing note-off (close note, report midi.open_note_closed)	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0016	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round8a/missing.md:56:e1-gap:NA-0016	open	Per-export 'no program changes' option for producers	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0017	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round8a/missing.md:58:e1-gap:NA-0017	open	Studio shows widened regeneration scope and strategy substitutions	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0018	b:id	MG-1070	docs/lab/engineering/idea-inventory/parts/round8a/missing.md:59:e1-gap:NA-0018	dup	Add a Sequence motif relation to motif development	main	dup of -
+research	NA-0019	b:id	MG-1071	docs/lab/engineering/idea-inventory/parts/round8a/missing.md:60:e1-gap:NA-0019	dup	Report silent octave folds in the generator path, not only in MGL	main	dup of -
+research	NA-0020	b:id	MG-1063	docs/lab/engineering/idea-inventory/parts/round8a/missing.md:61:e1-gap:NA-0020	dup	Rhythm guide supports kick mappings beyond GM 35/36	main	dup of -
+research	NA-0021	b:id	MG-1068	docs/lab/engineering/idea-inventory/parts/round8a/missing.md:62:e1-gap:NA-0021	dup	generate --recipe, strategies --status column and compose_draft recipe field	main	dup of -
+research	NA-0022	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round8a/missing.md:64:e1-gap:NA-0022	open	Visible 'try another seed' action for duplicate takes	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0023	not-a-feature	RP-257	docs/lab/engineering/idea-inventory/parts/round8a/missing.md:81:e1-gap:NA-0023	added	Decide whether the classic window and the Studio 2.0 shell both stay	research	dup of -
+research	NA-0024	a(i+ii)	MG-661	docs/lab/engineering/idea-inventory/parts/round2-5/missing.md:27:e1-gap:NA-0024	dup	Guard, song-metric and genre-preset bands need a real reference corpus	main	dup of R-IDEA-12029
+research	NA-0025	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round2-5/missing.md:33:e1-gap:NA-0025	open	Provider hand-off dialog exists but nothing opens it; add a reachability check	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0026	b:id	MG-293	docs/lab/engineering/idea-inventory/parts/round2-5/missing.md:35:e1-gap:NA-0026	dup	Retire one of the two AI composing paths (Composer session vs song session)	main	dup of R-IDEA-6128
+research	NA-0027	r	RP-252	docs/lab/engineering/idea-inventory/parts/round2-5/missing.md:37:e1-gap:NA-0027	added	Count tokens locally before sending a provider request	research	dup of R-IDEA-22107
+research	NA-0028	b:id	MG-598	docs/lab/engineering/idea-inventory/parts/round2-5/missing.md:38:e1-gap:NA-0028	dup	Command palette ranks recent and by-use commands	main	dup of -
+research	NA-0029	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round2-5/missing.md:39:e1-gap:NA-0029	open	Guard against degenerate pad and bass lines	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0030	b:new	CD-011	docs/lab/engineering/idea-inventory/parts/round2-5/missing.md:39:e1-gap:NA-0030	dup	Infer sections for imported MIDI	main (C feature, MG on allocation)	dup of R-IDEA-32042
+research	NA-0031	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round2-5/missing.md:40:e1-gap:NA-0031	open	MGL version migration path (only version 1 today, refuses to migrate)	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0032	b:new	CE-016	docs/lab/engineering/idea-inventory/parts/round2-5/missing.md:42:e1-gap:NA-0032	dup	Encrypt the portable archive and transcripts	main (C feature, MG on allocation)	dup of R-IDEA-6352
+research	NA-0033	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round2-5/missing.md:46:e1-gap:NA-0033	open	Measure text contrast on custom-drawn canvases and stylesheet colours	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0034	b:new	CE-005	docs/lab/engineering/idea-inventory/parts/round7/missing.md:13:e1-gap:NA-0034	dup	Minimal conflict sets for infeasible constraints	main (C feature, MG on allocation)	dup of R-IDEA-30304
+research	NA-0035	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round7/missing.md:14:e1-gap:NA-0035	open	Harmony-relative abstract theme melody	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0036	b:id	MG-1070	docs/lab/engineering/idea-inventory/parts/round7/missing.md:15:e1-gap:NA-0036	dup	Motif development plans with similarity bands across sections and album tracks	main	dup of -
+research	NA-0037	b:new	CE-006	docs/lab/engineering/idea-inventory/parts/round7/missing.md:16:e1-gap:NA-0037	dup	Measure-then-claim contract for role results and critic diffs	main (C feature, MG on allocation)	dup of R-IDEA-30303
+research	NA-0038	r	RP-252	docs/lab/engineering/idea-inventory/parts/round7/missing.md:17:e1-gap:NA-0038	added	Keep held-out audit metrics out of optimising loops	research	dup of R-IDEA-21523
+research	NA-0039	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round7/missing.md:18:e1-gap:NA-0039	open	Phrase and section structure by minimum description length	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0040	b:id	MG-834	docs/lab/engineering/idea-inventory/parts/round7/missing.md:20:e1-gap:NA-0040	dup	Note-level authorship ledger in the export	main	dup of R-IDEA-7479:res2
+research	NA-0041	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round7/missing.md:21:e1-gap:NA-0041	open	Verifier-gated Qwen-to-Claude cascade	main	dup of R-IDEA-11916; new capability: needs a C feature and MG id
+research	NA-0042	b:new	CE-027	docs/lab/engineering/idea-inventory/parts/round7/missing.md:22:e1-gap:NA-0042	dup	Declared and measured effect for every steering control	main (C feature, MG on allocation)	dup of R-IDEA-10942
+research	NA-0043	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round7/missing.md:66:e1-gap:NA-0043	open	Add a studio album links command (cross-track motif links)	main	dup of R-IDEA-11614:res1; new capability: needs a C feature and MG id
+research	NA-0044	b:id	MG-896	docs/lab/engineering/idea-inventory/parts/round8b/missing.md:50:e1-gap:NA-0044	dup	A failed consent revoke must not be silent	main	dup of -
+research	NA-0045	r	RP-254	docs/lab/engineering/idea-inventory/parts/round8b/missing.md:68:e1-gap:NA-0045	added	Tests for SMF refusals tick_overflow, meta_too_large, sysex_too_large	research	dup of -
+research	NA-0046	r	RP-256	docs/lab/engineering/idea-inventory/parts/round8b/missing.md:74:e1-gap:NA-0046	added	Measure the fsync cost on autosave	research	dup of -
+research	NA-0047	a(i only)	MG-1141	docs/lab/engineering/idea-inventory/parts/round8b/missing.md:75:e1-gap:NA-0047	dup	max_tokens stops count as failed attempts, no silent offline fallback	main	dup of R-IDEA-31202
+research	NA-0048	b:id	MG-1135	docs/lab/engineering/idea-inventory/parts/round8b/missing.md:102:e1-gap:NA-0048	dup	In-app versus stdio MCP parity	main	dup of R-IDEA-10976
+research	NA-0049	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round8b/missing.md:103:e1-gap:NA-0049	open	Safe 'Open in REAPER' mode (new tab, never saves), after owner approval	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0050	b:id	MG-633	docs/lab/production-strategy.md:16:e1-gap:NA-0050	dup	LLM plans in layers: form, section attributes, harmony, then hook	main	dup of R-IDEA-31332
+research	NA-0051	b:id	MG-625	docs/lab/production-strategy.md:19:e1-gap:NA-0051	dup	Critique delivered as MGL changes, not prose	main	dup of R-IDEA-31343
+research	NA-0052	b:id	MG-633	docs/lab/production-strategy.md:23:e1-gap:NA-0052	dup	Hook as long as its harmony loop, repeated exactly	main	dup of R-IDEA-31340
+research	NA-0053	a(i+ii)	MG-631	docs/lab/production-strategy.md:29:e1-gap:NA-0053	dup	LLM pairwise judge in both orders, disagreement counts as a tie	main	dup of R-IDEA-6617
+research	NA-0054	b:id	MG-629	docs/lab/production-strategy.md:82:e1-gap:NA-0054	dup	Album has 2-3 motifs as THEMEs; each track reuses at least one	main	dup of R-IDEA-31328
+research	NA-0055	b:id	MG-629	docs/lab/production-strategy.md:88:e1-gap:NA-0055	dup	Album arc: opener has most energy, energy alternates	main	dup of R-IDEA-30105
+research	NA-0056	a(i+ii)	MG-630	docs/lab/production-strategy.md:101:e1-gap:NA-0056	dup	Cross-track motif metric for albums	main	dup of -
+research	NA-0057	r	RP-256	docs/lab/production-strategy.md:102:e1-gap:NA-0057	added	No two neighbouring album tracks share key, tempo and form	research	dup of R-IDEA-6641
+research	NA-0058	b:id	MG-619	docs/lab/production-strategy.md:135:e1-gap:NA-0058	dup	Offline lint (S1.5) before any compile	main	dup of R-IDEA-44318
+research	NA-0059	record	RP-250	docs/lab/production-strategy.md:144:e1-gap:NA-0059	added	Melody guards measured over all lead tracks merged	research	dup of R-IDEA-44316
+research	NA-0060	b:new	new-cap	docs/lab/production-strategy.md:146:e1-gap:NA-0060	open	Spend variants on hook and engine options, not seeds	main	dup of R-IDEA-44325:res1; new capability: needs a C feature and MG id
+research	NA-0061	b:id	MG-1070	docs/lab/production-strategy.md:150:e1-gap:NA-0061	dup	Per-key transform table (TRANSPOSE amounts, in-key INVERT axes)	main	dup of R-IDEA-44323:res1
+research	NA-0062	b:id	MG-629	docs/lab/production-strategy.md:154:e1-gap:NA-0062	dup	Album energy = bar-weighted plan ENERGY plus notes per second	main	dup of R-IDEA-44320
+research	NA-0063	b:id	MG-630	docs/lab/production-strategy.md:157:e1-gap:NA-0063	dup	Transposition- and rhythm-invariant interval-sequence motif search	main	dup of R-IDEA-44322
+research	NA-0064	r	RP-256	docs/lab/engine-cookbook.md:23:e1-gap:NA-0064	added	Metric rankings need a listening check before becoming advice	research	dup of R-IDEA-30129
+research	NA-0065	a(i+ii)	MG-623	docs/lab/engine-cookbook.md:24:e1-gap:NA-0065	dup	Song-level metrics and calibrated melody bands	main	dup of -
+research	NA-0066	r	RP-258	docs/lab/engine-cookbook.md:27:e1-gap:NA-0066	added	Finding: a phrase- or motif-structured lead engine is the cheapest improvement	research	dup of -
+research	NA-0067	a(i+ii)	MG-636	docs/lab/engine-cookbook.md:32:e1-gap:NA-0067	dup	Fall back per section with an announced note instead of failing the song	main	dup of -
+research	NA-0068	b:new	CB-022	docs/lab/engine-cookbook.md:35:e1-gap:NA-0068	dup	Current metrics do not separate drum grooves well	main (C feature, MG on allocation)	dup of R-IDEA-43752
+research	NA-0069	b:id	MG-1102	docs/lab/research-review.md:138:e1-gap:NA-0069	dup	Inventory per-engine hard constraints and test them with an external oracle	main	dup of R-IDEA-6547:copy2
+research	NA-0070	b:id	MG-1088	docs/lab/research-review.md:193:e1-gap:NA-0070	dup	Automated import check with independent parser readback and named app/version	main	dup of R-IDEA-11720
+research	NA-0071	a(i+ii)	MG-645	docs/lab/research-review.md:205:e1-gap:NA-0071	dup	Record per-revision application/engine version and dependency provenance	main	dup of R-IDEA-3002
+research	NA-0072	b:id	new-cap	docs/lab/research-review.md:416:e1-gap:NA-0072	open	Hybrid causal contrast: plan+procedural vs direct symbolic notation	main	dup of R-IDEA-7662; new capability: needs a C feature and MG id
+research	NA-0073	b:id	MG-783	docs/lab/research-review.md:417:e1-gap:NA-0073	dup	Factorial plan x seed x engine/preset contribution study	main	dup of R-IDEA-7137
+research	NA-0074	a(i only)	MG-1275	docs/lab/research-review.md:418:e1-gap:NA-0074	dup	Same role decomposition run by one agent vs multiple agents	main	dup of -
+research	NA-0075	a(i only)	MG-787	docs/lab/research-review.md:419:e1-gap:NA-0075	dup	Generic vs localized repair vs resampling with a hidden oracle	main	dup of R-IDEA-7114
+research	NA-0076	b:new	CA-030	docs/lab/research-review.md:650:e1-gap:NA-0076	dup	Add empty/trivial valid plans and completion (content) checks	main (C feature, MG on allocation)	dup of R-IDEA-22704
+research	NA-0077	not-a-feature	RP-249	docs/lab/eng-support/redteam-verification.md:332:e1-gap:NA-0077	added	Secondary no-network check: scan studio CLI import table for ws2_32, winhttp etc.	research	dup of -
+research	NA-0078	b:id	MG-777	docs/lab/eng-support/redteam-verification.md:380:e1-gap:NA-0078	dup	Count an automatic resend as more than one call in any cell	main	dup of R-IDEA-7178
+research	NA-0079	b:new	new-cap	docs/lab/eng-support/redteam-verification.md:568:e1-gap:NA-0079	open	realisationOf should recognise an MGL plan not only by the .mgl extension	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0080	record	RP-250	docs/lab/eng-support/redteam-verification.md:683:e1-gap:NA-0080	added	Voice separation in the realised-notes cadence checker	research	dup of R-IDEA-7191
+research	NA-0081	a(i only)	MG-1108	docs/lab/eng-support/redteam-verification.md:867:e1-gap:NA-0081	dup	Plan-to-MGL realisation keeps declared minor mode (deferred past freeze)	main	dup of R-IDEA-7071
+research	NA-0082	r	RP-252	docs/lab/paper/evidence/literature/C01.json:342:e1-gap:NA-0082	added	CS-3 direct-notes arm gets the same check-and-repair allowance	research	dup of R-IDEA-30703
+research	NA-0083	r	RP-252	docs/lab/paper/evidence/literature/C01.json:375:e1-gap:NA-0083	added	CS-3 fixes the representation and any decoding constraint in advance	research	dup of R-IDEA-30703
+research	NA-0084	a(i+ii)	MG-668	docs/lab/paper/evidence/literature/C01.json:1851:e1-gap:NA-0084	dup	Measure plan-field accuracy against brief labels	main	dup of R-IDEA-7747
+research	NA-0085	b:id	MG-674	docs/lab/paper/evidence/literature/C01.json:2381:e1-gap:NA-0085	dup	Accepted LLM plan TEMPO/METER must not silently replace the brief's values	main	dup of R-IDEA-7405
+research	NA-0086	b:id	MG-674	docs/lab/paper/evidence/literature/C01.json:2649:e1-gap:NA-0086	dup	Product should measure brief-to-plan fidelity and plan adherence	main	dup of R-IDEA-7404:res1
+research	NA-0087	r	RP-252	docs/lab/paper/evidence/literature/C01.json:2977:e1-gap:NA-0087	added	Report repeatability across several seeds, not one	research	dup of R-IDEA-20109
+research	NA-0088	a(i only)	MG-1079	docs/lab/research-review-audit/agents-1210b/b102/part-1-methods.md:76:e1-gap:NA-0088	dup	Zero-send driver fixtures: premium every request, concurrent/restart, partial and uncertain dispatch	main	dup of -
+research	NA-0089	a(i only)	MG-1144	docs/lab/research-review-audit/agents-1210b/b102/part-1-methods.md:77:e1-gap:NA-0089	dup	Ordinary validation runs as an identical harness step after every draft answer	main	dup of R-IDEA-10218
+research	NA-0090	a(i only)	MG-1150	docs/lab/research-review-audit/agents-1210b/b102/part-1-methods.md:80:e1-gap:NA-0090	dup	Start-rule fixture refuses a pair when headroom is one micro-USD short	main	dup of -
+research	NA-0091	a(i only)	MG-1150	docs/lab/research-review-audit/agents-1210b/b102/part-1-methods.md:84:e1-gap:NA-0091	dup	Each study cell runs in a fresh isolated workspace with a scoped cache	main	dup of R-IDEA-42713
+research	NA-0092	b:id	MG-1145	docs/lab/research-review-audit/agents-1210b/b102/part-1-methods.md:88:e1-gap:NA-0092	dup	Census rejects a planted GEN helper that enforces a hidden range	main	dup of -
+research	NA-0093	r	RP-252	docs/lab/research-review-audit/agents-1210b/b102/part-1-methods.md:106:e1-gap:NA-0093	added	Worst-case input bound proven on the exact serialized provider input	research	dup of R-IDEA-21003
+research	NA-0094	b:id	MG-1079	docs/lab/research-review-audit/agents-1210b/b102/part-1-methods.md:111:e1-gap:NA-0094	dup	Start-rule fixture stops on a planted price rise	main	dup of -
+research	NA-0095	a(i only)	MG-1144	docs/lab/research-review-audit/agents-1210b/b102/part-1-methods.md:120:e1-gap:NA-0095	dup	At most 3 validations per attempt in both arms, counts reported per arm	main	dup of -
+research	NA-0096	b:new	CB-005	docs/lab/research-review-audit/agents-1210b/b102/part-1-methods.md:132:e1-gap:NA-0096	dup	Repair request includes the previous answer verbatim, same in both arms	main (C feature, MG on allocation)	dup of R-IDEA-10226
+research	NA-0097	b:id	MG-825	docs/lab/research-review-audit/agents-1210b/b102/part-2-coverage-receipts-funds.md:129-L130:e1-gap:NA-0097	dup	Round 8 profiling of mg_evidence entry analyze as an offline health proposal	main	dup of R-IDEA-7352
+research	NA-0098	b:new	CC-035	docs/lab/research-review-audit/agents-1210b/b102/part-2-coverage-receipts-funds.md:150-L151:e1-gap:NA-0098	dup	Claim-matrix note written by the generator into validation-report.md, not by hand	main (C feature, MG on allocation)	dup of R-IDEA-10215
+research	NA-0099	b:new	CF-002	docs/lab/research-review-audit/agents-1210b/b102/part-2-coverage-receipts-funds.md:167:e1-gap:NA-0099	dup	Fence key 4 off the frozen ledger by one logged command; one writer per ledger	main (C feature, MG on allocation)	dup of R-IDEA-7046
+research	NA-0100	not-a-feature	RP-249	docs/lab/research-review-audit/agents-1210b/b102/part-2-coverage-receipts-funds.md:174:e1-gap:NA-0100	added	Driver config encodes the section 86 key map, not the generic chain	research	dup of -
+research	NA-0101	not-a-feature	RP-249	docs/lab/research-review-audit/agents-1210b/b102/part-2-coverage-receipts-funds.md:174:e1-gap:NA-0101	added	Planted driver test should include a key-3 refusal	research	dup of -
+research	NA-0102	a(i only)	new-cap	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md:23:e1-gap:NA-0102	open	Copy-guard reference set excludes material frozen GEN tools can emit	main	dup of R-IDEA-10219; new capability: needs a C feature and MG id
+research	NA-0103	a(i only)	MG-1150	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md:35:e1-gap:NA-0103	dup	One fresh workspace per cell with hashed empty directory listing before start	main	dup of R-IDEA-42713
+research	NA-0104	not-a-feature	RP-249	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md:37:e1-gap:NA-0104	added	Driver check refuses an id mismatch (planted case)	research	dup of -
+research	NA-0105	not-a-feature	RP-249	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md:38:e1-gap:NA-0105	added	Driver re-checks the dated price file against the protocol	research	dup of -
+research	NA-0106	b:id	MG-1146	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md:47:e1-gap:NA-0106	dup	Planted D-minor window yields D-minor output; tempo and seed bound	main	dup of R-IDEA-10235
+research	NA-0107	b:id	MG-1101	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md:49:e1-gap:NA-0107	dup	never_ends mock gives exactly 3 sends, refusal at last capacity, no N+1 send	main	dup of -
+research	NA-0108	r	RP-209-addenda	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md:81-L82:e1-gap:NA-0108	added	One engineering-owned coverage-index.tsv on round8/integ	research	dup of -
+research	NA-0109	r	RP-254	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md:93:e1-gap:NA-0109	added	Validator counts per source set against R9 totals	research	dup of -
+research	NA-0110	a(i only)	MG-1162	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md:135:e1-gap:NA-0110	dup	Define the reproduction label set used in R19-11 and the manuscript	main	dup of R-IDEA-10241
+research	NA-0111	b:new	CF-036	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md:138:e1-gap:NA-0111	dup	Lawful FluidSynth packaging: licence check, no bundle, no automatic install	main (C feature, MG on allocation)	dup of R-IDEA-10243
+research	NA-0112	a(i only)	MG-1154	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md:140:e1-gap:NA-0112	dup	Planted cases: model or tool text that reads as instructions	main	dup of R-IDEA-10244
+research	NA-0113	b:id	MG-1145	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.1.md:66:e1-gap:NA-0113	dup	GEN: curated per-role generation-assistance tool set (harmony, melody, rhythm)	main	dup of R-IDEA-42427
+research	NA-0114	b:id	MG-1147	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.1.md:58:e1-gap:NA-0114	dup	Fixed study song form: 4 roles, 4/4, 32 bars in 2-3 sections of 8 or 16 bars	main	dup of R-IDEA-42801
+research	NA-0115	a(i only)	MG-1150	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.1.md:39:e1-gap:NA-0115	dup	Fresh isolated workspace per cell (scoped cache, hashed clean listing)	main	dup of R-IDEA-42713
+research	NA-0116	b:id	MG-1134	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.1.md:84:e1-gap:NA-0116	dup	Product note-lineage sidecar keyed by stable note id	main	dup of R-IDEA-42425
+research	NA-0117	a(i only)	MG-1079	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.1.md:309:e1-gap:NA-0117	dup	MG-1079 spend journal: per-song ceiling, reserve before request, single authority, replay-identical	main	dup of -
+research	NA-0118	b:id	MG-1101	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.1.md:131:e1-gap:NA-0118	dup	MG-1101 terminal request with tool history blocked until provider-contract proof	main	dup of R-IDEA-42513
+research	NA-0119	b:new	CA-013	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.5.md:84:e1-gap:NA-0119	dup	Each aligned 8-bar span (1-8,9-16,17-24,25-32) has at least one note-on	main (C feature, MG on allocation)	dup of R-IDEA-10970
+research	NA-0120	b:id	MG-1145	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.5.md:95:e1-gap:NA-0120	dup	GEN curated per-role generation helpers (harmony, melody, rhythm)	main	dup of R-IDEA-10852
+research	NA-0121	b:id	MG-1134	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.5.md:130:e1-gap:NA-0121	dup	Product note-lineage sidecar keyed by stable note id	main	dup of R-IDEA-42425
+research	NA-0122	b:new	CF-020	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.5.md:230:e1-gap:NA-0122	dup	Pre-dispatch pacing: driver waits on rate-limit headers before each request	main (C feature, MG on allocation)	dup of R-IDEA-42707
+research	NA-0123	a(i only)	MG-1079	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.5.md:475:e1-gap:NA-0123	dup	MG-1079 journal: per-song ceiling, reserve before request, replay-identical	main	dup of NA-0117
+research	NA-0124	b:new	CB-006	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.5.md:480:e1-gap:NA-0124	dup	Outage counter k=3, pacing from rate-limit headers, refusal-signal classifier	main (C feature, MG on allocation)	dup of R-IDEA-10312
+research	NA-0125	b:id	new-cap	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.5.md:481:e1-gap:NA-0125	open	Sealed Q values until the last end record; arm-blind m13 reconciler	main	dup of R-IDEA-10321; new capability: needs a C feature and MG id
+research	NA-0126	b:new	CA-013	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.9.md:84:e1-gap:NA-0126	dup	Each aligned 8-bar span has at least one note-on	main (C feature, MG on allocation)	dup of R-IDEA-10970
+research	NA-0127	b:id	MG-1134	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.9.md:140:e1-gap:NA-0127	dup	Product note-lineage sidecar keyed by stable note id	main	dup of R-IDEA-42425
+research	NA-0128	not-a-feature	RP-249	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.9.md:146:e1-gap:NA-0128	added	Exporter defect counted model-caused with a product-defect flag	research	dup of -
+research	NA-0129	b:id	new-cap	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.9.md:163:e1-gap:NA-0129	open	Effort medium set explicitly in every request of both arms	main	dup of R-IDEA-10439; new capability: needs a C feature and MG id
+research	NA-0130	b:new	CB-006	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.9.md:247:e1-gap:NA-0130	dup	Outage restart rule: next block only after 24 h and no open incident	main (C feature, MG on allocation)	dup of R-IDEA-10312
+research	NA-0131	b:id	MG-1151	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.9.md:336:e1-gap:NA-0131	dup	Journal lock on process death: one writer per journal path	main	dup of R-IDEA-42709
+research	NA-0132	b:new	CF-029	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.9.md:983:e1-gap:NA-0132	dup	Add .gitattributes eol=lf rule for b105 design .md files	main (C feature, MG on allocation)	dup of R-IDEA-42724:res1
+research	NA-0133	b:id	new-cap	docs/lab/research-review-audit/agents-1210b/b108-q9-q11-receipt-plans.md:25:e1-gap:NA-0133	open	q9-reference-list.json: one row per reference with producing build and generator	main	dup of R-IDEA-10412; new capability: needs a C feature and MG id
+research	NA-0134	b:id	new-cap	docs/lab/research-review-audit/agents-1210b/b108-q9-q11-receipt-plans.md:37:e1-gap:NA-0134	open	q9-emittability-report.json for every frozen note-producing tool	main	dup of R-IDEA-10412; new capability: needs a C feature and MG id
+research	NA-0135	a(i only)	new-cap	docs/lab/research-review-audit/agents-1210b/b108-q9-q11-receipt-plans.md:41:e1-gap:NA-0135	open	Run each GEN tool over its full declared parameter space against R	main	dup of R-IDEA-10219; new capability: needs a C feature and MG id
+research	NA-0136	b:id	MG-1149	docs/lab/research-review-audit/agents-1210b/b108-q9-q11-receipt-plans.md:98:e1-gap:NA-0136	dup	q10-classifier-report.json: NE5' plus classifier verdicts on fixtures	main	dup of R-IDEA-10806
+research	NA-0137	b:id	new-cap	docs/lab/research-review-audit/agents-1210b/b108-q9-q11-receipt-plans.md:129:e1-gap:NA-0137	open	q11-wire-linkage-report.json on the candidate build, per-window linkage verdict	main	dup of R-IDEA-10414; new capability: needs a C feature and MG id
+research	NA-0138	b:id	MG-1054	docs/lab/research-review-audit/agents-1210b/b12-o-stated-form-table.md:23:e1-gap:NA-0138	dup	No code implements a stated-form guard by that name	main	dup of R-IDEA-43746
+research	NA-0139	not-a-feature	RP-249	docs/lab/research-review-audit/agents-1210b/b12-o-stated-form-table.md:94:e1-gap:NA-0139	added	State that the length part of the guard uses --duration 180 seconds	research	dup of -
+research	NA-0140	r	RP-215-addenda	docs/lab/research-review-audit/agents-1210b/b12-o-stated-form-table.md:96:e1-gap:NA-0140	added	Name how realised section labels are matched to the brief's names	research	dup of R-IDEA-10430
+research	NA-0141	b:new	CA-013	docs/lab/research-review-audit/agents-1210b/b121-v6.2-owner-packet.md:58:e1-gap:NA-0141	dup	Must every 8-bar span of a song contain at least one note start	main (C feature, MG on allocation)	dup of R-IDEA-10970
+research	NA-0142	b:id	MG-1150	docs/lab/research-review-audit/agents-1210b/b121-v6.2-owner-packet.md:85:e1-gap:NA-0142	dup	Study lane treats a spend refusal as a stop, not a rerun	main	dup of R-IDEA-10821
+research	NA-0143	b:id	MG-1133	docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md:255:e1-gap:NA-0143	dup	real_validation fullsong takes --brief, --brief-id, --seed and --rung	main	dup of -
+research	NA-0144	b:id	MG-1133	docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md:259:e1-gap:NA-0144	dup	Offline no-send brief validator refusing unknown preset, role or form label	main	dup of -
+research	NA-0145	b:id	MG-1133	docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md:262:e1-gap:NA-0145	dup	Fullsong defaults stay byte-identical when --brief is absent	main	dup of -
+research	NA-0146	a(i only)	MG-1110	docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md:220:e1-gap:NA-0146	dup	MG-1110 overlap-audit tool in C++ mg_evidence, Qt-free, deterministic, offline	main	dup of R-IDEA-7081
+research	NA-0147	b:id	MG-1110	docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md:221:e1-gap:NA-0147	dup	Two new goldens for overlap rule A1 (tempo 4 vs 6 BPM apart)	main	dup of -
+research	NA-0148	b:id	MG-1133	docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md:228:e1-gap:NA-0148	dup	Canonical brief record mg.study400t.brief/1 mapped onto ComposeRequest	main	dup of -
+research	NA-0149	b:id	MG-1133	docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md:269:e1-gap:NA-0149	dup	Rung 2: keep opening, peak and ending sections, scaled to 64 bars	main	dup of -
+research	NA-0150	b:id	MG-1133	docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md:273:e1-gap:NA-0150	dup	Rung 3: keep roles by priority until 4 remain (drums, bass, harmony, melody)	main	dup of -
+research	NA-0151	a(i only)	MG-1188	docs/lab/research-review-audit/agents-1210b/b148-alloc-cross-review.md:23:e1-gap:NA-0151	dup	Folder renames tests/r6, tests/r7 and frozen-fixture allow-list had no id	main	dup of -
+research	NA-0152	a(i only)	MG-1185	docs/lab/research-review-audit/agents-1210b/b148-alloc-cross-review.md:25:e1-gap:NA-0152	dup	No 'no live rounds' check anywhere in the draft	main	dup of -
+research	NA-0153	b:id	MG-1134	docs/lab/research-review-audit/agents-1210b/b148-alloc-cross-review.md:41:e1-gap:NA-0153	dup	fullsong.window_outcomes CTest lists the H1-H5 cases	main	dup of -
+research	NA-0154	a(i only)	MG-1162	docs/lab/research-review-audit/agents-1210b/b148-alloc-cross-review.md:50:e1-gap:NA-0154	dup	Each reproduction leg carries exactly one of exact / tolerance / unavailable	main	dup of R-IDEA-10514
+research	NA-0155	a(i only)	MG-1164	docs/lab/research-review-audit/agents-1210b/b148-alloc-cross-review.md:53:e1-gap:NA-0155	dup	Same test set selected before and after a change (list diff = 0)	main	dup of -
+research	NA-0156	b:id	MG-907	docs/lab/research-review-audit/agents-1210b/b148-alloc-cross-review.md:54:e1-gap:NA-0156	dup	Byte-identical outputs on dev, synthetic and planted inputs for each migration	main	dup of R-IDEA-0022
+research	NA-0157	b:id	MG-1166	docs/lab/research-review-audit/agents-1210b/b148-alloc-cross-review.md:56:e1-gap:NA-0157	dup	Every check that reads docs/lab documented in plain English	main	dup of -
+research	NA-0158	not-a-feature	RP-257	docs/lab/research-review-audit/agents-1210b/b16-research-ledger-speckit-design.md:134:e1-gap:NA-0158	added	Move the research ledger out of docs/ to .autonomy/research-ledger.json	research	dup of -
+research	NA-0159	b:id	MG-1175	docs/lab/research-review-audit/agents-1210b/b16-research-ledger-speckit-design.md:141:e1-gap:NA-0159	dup	Engineering adds one read-only check: mg_ledger research-validate	main	dup of R-IDEA-10517:res1
+research	NA-0160	b:id	MG-1175	docs/lab/research-review-audit/agents-1210b/b16-research-ledger-speckit-design.md:271:e1-gap:NA-0160	dup	Read-only check of research ledger ids, links, spec_commit and sha256	main	dup of R-IDEA-10517:res1
+research	NA-0161	b:new	CF-046	docs/lab/research-review-audit/agents-1210b/b16-research-ledger-speckit-design.md:275:e1-gap:NA-0161	dup	Fixed 'source: RP-NNN' note form checked by mg_ledger lint	main (C feature, MG on allocation)	dup of R-IDEA-10518:res1
+research	NA-0162	b:id	new-cap	docs/lab/research-review-audit/agents-1210b/b178/q9r-calibration-prep-v2.md:12;39:e1-gap:NA-0162	open	Engineering writes q9-reference-list.json for the Q9 copy guard	main	dup of R-IDEA-10412; new capability: needs a C feature and MG id
+research	NA-0163	a(i only)	MG-1144	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md:61:e1-gap:NA-0163	dup	P+ plan_feedback variant: no tools, harness returns validator issue lines	main	dup of R-IDEA-42806
+research	NA-0164	b:id	MG-1147	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md:99:e1-gap:NA-0164	dup	New ladder rung F16: 4 tracks, 32 bars, 16 eight-bar windows	main	dup of R-IDEA-42801
+research	NA-0165	b:id	MG-1133	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md:147:e1-gap:NA-0165	dup	Remove hard-coded literals (five-minute, trance, D minor, 128 BPM) from systemFor	main	dup of R-IDEA-10921
+research	NA-0166	b:id	MG-1127	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md:36:e1-gap:NA-0166	dup	fullsong --song-cap-usd per-song spend cap flag (FS-A)	main	dup of R-IDEA-10910
+research	NA-0167	a(i only)	MG-1133	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md:218:e1-gap:NA-0167	dup	fullsong --tool-turns flag and brief input (FS-B)	main	dup of R-IDEA-42417
+research	NA-0168	a(i only)	MG-1144	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md:220:e1-gap:NA-0168	dup	window_check_draft metric part switched off by a strict flag (FS-D)	main	dup of -
+research	NA-0169	b:id	MG-1134	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md:38:e1-gap:NA-0169	dup	Cache read and write tokens recorded per song in result.json	main	dup of -
+research	NA-0170	b:id	MG-1144	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md:88:e1-gap:NA-0170	dup	Extend the C7 hash test to the P+ variant	main	dup of -
+research	NA-0171	b:id	MG-1149	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md:112:e1-gap:NA-0171	dup	Frozen classifier reads the wire log: provider-side vs model-side stops	main	dup of R-IDEA-10806
+research	NA-0172	a(i only)	MG-1150	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md:222:e1-gap:NA-0172	dup	Order file with Latin rotation, triple driver and rerun-once rule (NE6')	main	dup of -
+research	NA-0173	a(i only)	MG-1129	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md:224:e1-gap:NA-0173	dup	ST-M10: method-10 function with the rulings' 36 goldens	main	dup of R-IDEA-42434
+research	NA-0174	b:id	MG-1133	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md:139:e1-gap:NA-0174	dup	Brief grid: preset family, tonic, mode, tempo band, section pattern	main	dup of R-IDEA-10732
+research	NA-0175	not-a-feature	RP-249	docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md:14:e1-gap:NA-0175	added	Owner: prove that the tools actually improve full MIDI song results	research	dup of -
+research	NA-0176	a(i only)	MG-1127	docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md:137:e1-gap:NA-0176	dup	NE1: fullsong on the key ring with shares and credit gate	main	dup of R-IDEA-11958
+research	NA-0177	record	RP-250	docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md:138:e1-gap:NA-0177	added	NE2: dry-run worst case W per song for both variants, no send	research	dup of R-IDEA-10972
+research	NA-0178	a(i only)	MG-1133	docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md:140:e1-gap:NA-0178	dup	NE3: brief and seed input for fullsong with --brief-id	main	dup of R-IDEA-42417
+research	NA-0179	a(i only)	MG-1127	docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md:141:e1-gap:NA-0179	dup	NE4 no-send tests: unknown variant refused; T options refused with plan_only	main	dup of -
+research	NA-0180	a(i only)	MG-1148	docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md:143:e1-gap:NA-0180	dup	NE5: song-level acceptability oracle with goldens and planted failures	main	dup of -
+research	NA-0181	a(i only)	MG-1150	docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md:144:e1-gap:NA-0181	dup	NE6: the order file and pair driver	main	dup of -
+research	NA-0182	a(i only)	MG-1147	docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md:145:e1-gap:NA-0182	dup	NE7: qualification on mock and local Qwen including loop-limit fix	main	dup of -
+research	NA-0183	b:id	MG-1129	docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md:76:e1-gap:NA-0183	dup	newcombe_paired_score tested at 0.95 with method 8/10 goldens	main	dup of R-IDEA-44133
+research	NA-0184	a(i only)	MG-1140	docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md:260:e1-gap:NA-0184	dup	Record a time stamp per trial in the listening session	main	dup of R-IDEA-10613
+research	NA-0185	a(i only)	MG-1140	docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md:263:e1-gap:NA-0185	dup	Add a short fade-in (about 10-20 ms) to every listening excerpt	main	dup of R-IDEA-11271
+research	NA-0186	a(i only)	MG-1140	docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md:266:e1-gap:NA-0186	dup	Log BS.1770 integrated loudness (LUFS) of each excerpt after RMS matching	main	dup of -
+research	NA-0187	b:id	MG-1140	docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md:267:e1-gap:NA-0187	dup	Flag listening pairs that differ by more than about 1 LU	main	dup of -
+research	NA-0188	b:id	MG-1140	docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md:268:e1-gap:NA-0188	dup	Switching loudness target to LUFS needs a new loudness routine	main	dup of -
+research	NA-0189	b:id	MG-1140	docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md:269:e1-gap:NA-0189	dup	Record where the 30% excerpt start lands (start bar, section name)	main	dup of -
+research	NA-0190	b:id	MG-1140	docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md:276:e1-gap:NA-0190	dup	Repeat 2 of the 20 part-A pairs later with sides swapped	main	dup of R-IDEA-10614
+research	NA-0191	b:id	MG-1140	docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md:279:e1-gap:NA-0191	dup	Optional part-B anchor: one deliberately broken excerpt	main	dup of R-IDEA-10614
+research	NA-0192	a(i only)	MG-1129	docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md:47:e1-gap:NA-0192	dup	MG-1129: keep old numbers, relabel method 8, add method 10 with goldens	main	dup of R-IDEA-42434
+research	NA-0193	a(i only)	MG-1133	docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md:49:e1-gap:NA-0193	dup	FS-A to FS-C are needed (safe spend path, brief/form/tool-turn inputs, records)	main	dup of -
+research	NA-0194	a(i only)	MG-1128	docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md:54:e1-gap:NA-0194	dup	MG-1128 plan-limit fix together with the T2 observability fields	main	dup of R-IDEA-42416
+research	NA-0195	b:id	MG-1135	docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md:131:e1-gap:NA-0195	dup	Adapter-vs-stdio MCP parity goes to the backlog	main	dup of R-IDEA-44127
+research	NA-0196	a(i only)	MG-1150	docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md:134:e1-gap:NA-0196	dup	NE6' order file, triple driver and rerun-once rule (new)	main	dup of NA-0172
+research	NA-0197	b:id	MG-1175	docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md:137:e1-gap:NA-0197	dup	b16 E1 read-only RP ledger check and E2 source: RP-NNN lint	main	dup of R-IDEA-44130:res1
+research	NA-0198	b:id	MG-1090	docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md:136:e1-gap:NA-0198	dup	REAPER DAW features MG-1088..1091 with no manual DAW step	main	dup of R-IDEA-11921
+research	NA-0199	not-a-feature	RP-257	docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md:206:e1-gap:NA-0199	added	Research ledger location .autonomy/research-ledger.json if engineering hosts it	research	dup of NA-0158
+research	NA-0200	b:new	new-cap	docs/lab/research-review-audit/agents-1210b/b33-e31-notes-rulings-draft.md:118:e1-gap:NA-0200	open	New cross-track link command (studio album links) as a product feature	main	dup of R-IDEA-11614:res1; new capability: needs a C feature and MG id
+research	NA-0201	a(i+ii)	MG-703	docs/lab/research-review-audit/agents-1210b/b33-e31-notes-rulings-draft.md:119:e1-gap:NA-0201	dup	All-voice links between album tracks with the R6-099 chance baseline	main	dup of R-IDEA-5059
+research	NA-0202	record	RP-250	docs/lab/research-review-audit/agents-1210b/b33-e31-notes-rulings-draft.md:145:e1-gap:NA-0202	added	auto album run log where auto log looks, or a product bug	research	dup of R-IDEA-43307
+research	NA-0203	record	RP-250	docs/lab/research-review-audit/agents-1210b/b33-e31-notes-rulings-draft.md:95:e1-gap:NA-0203	added	Former E12 shared-bible question carried to the 400 USD design or backlog	research	dup of R-IDEA-5274
+research	NA-0204	a(i only)	MG-1111	docs/lab/research-review-audit/agents-1210b/b35-e32-exploratory-rerun-protocol-draft.md:32:e1-gap:NA-0204	dup	auto album stores an mg.album/1 revision naming every track branch	main	dup of R-IDEA-10934
+research	NA-0205	a(i only)	MG-1111	docs/lab/research-review-audit/agents-1210b/b35-e32-exploratory-rerun-protocol-draft.md:33:e1-gap:NA-0205	dup	Add the album step to E32's step list	main	dup of -
+research	NA-0206	a(i only)	MG-1111	docs/lab/research-review-audit/agents-1210b/b35-e32-exploratory-rerun-protocol-draft.md:151:e1-gap:NA-0206	dup	Owner: auto album saves an album	main	dup of R-IDEA-10934
+research	NA-0207	b:id	MG-1024	docs/lab/research-review-audit/agents-1210b/b35-e32-exploratory-rerun-protocol-draft.md:35:e1-gap:NA-0207	dup	Non-finite JSON writer fix (round8/e32-nonfinite) cited	main	dup of R-IDEA-43304:res1
+research	NA-0208	b:new	CB-028	docs/lab/research-review-audit/agents-1210b/b4-analysis-prep-t1b-t2-rr-o.md:103:e1-gap:NA-0208	dup	Lead gives the result.json field map from the code (file:line)	main (C feature, MG on allocation)	dup of R-IDEA-44026
+research	NA-0209	not-a-feature	RP-249	docs/lab/research-review-audit/agents-1210b/b4-analysis-prep-t1b-t2-rr-o.md:148:e1-gap:NA-0209	added	Lead lists 0-token billing refusals from M3-run.log for the analysis	research	dup of -
+research	NA-0210	b:id	MG-1140	docs/lab/research-review-audit/agents-1210b/b43-bs1770-primary-check.md:118:e1-gap:NA-0210	dup	Log lufs_integrated per excerpt, flag part-A pairs >1.0 LU apart, never re-match	main	dup of NA-0187
+research	NA-0211	b:id	MG-1140	docs/lab/research-review-audit/agents-1210b/b43-bs1770-primary-check.md:130:e1-gap:NA-0211	dup	Listening tool computes filter coefficients at the render rate from constants	main	dup of -
+research	NA-0212	b:id	MG-1140	docs/lab/research-review-audit/agents-1210b/b43-bs1770-primary-check.md:127:e1-gap:NA-0212	dup	Pin both 48 kHz reproduction and 44.1 kHz loudness values in a test	main	dup of -
+research	NA-0213	r	RP-247	docs/lab/research-review-audit/agents-1210b/b43-bs1770-primary-check.md:107:e1-gap:NA-0213	added	Add BS.1770 register upgrade and libebur128 entry when the listening tool gets an id	research	dup of R-IDEA-10718
+research	NA-0214	r	RP-246	docs/lab/research-review-audit/agents-1210b/b43-bs1770-primary-check.md:47:e1-gap:NA-0214	added	One-sentence pure-tone caveat for BS.1770 in the listening spec	research	dup of R-IDEA-10719
+research	NA-0215	b:id	MG-1141	docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md:294;301:e1-gap:NA-0215	dup	Specialist falls back to offline generator without announcing it	main	dup of R-IDEA-42378
+research	NA-0216	b:id	MG-1141	docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md:295:e1-gap:NA-0216	dup	Result file records no role provenance and no fallback reason	main	dup of R-IDEA-7345
+research	NA-0217	record	RP-250	docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md:131:e1-gap:NA-0217	added	Turns per role loop, role per send and budget-token counter missing from run records	research	dup of R-IDEA-30927
+research	NA-0218	a(i only)	MG-1101	docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md:311:e1-gap:NA-0218	dup	Tool bound and final turn need a new design for the next study	main	dup of R-IDEA-6375
+research	NA-0219	a(i only)	MG-1148	docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md:281:e1-gap:NA-0219	dup	400 USD endpoint: complete song passing an independent oracle on exported MIDI	main	dup of -
+research	NA-0220	a(i only)	MG-1045	docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md:255:e1-gap:NA-0220	dup	Listening packet tool (render, blinding, loudness) as a new id	main	dup of R-IDEA-30925
+research	NA-0221	b:new	CB-003	docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md:146:e1-gap:NA-0221	dup	No check compared each method's minimum n with the planned n before sealing	main (C feature, MG on allocation)	dup of R-IDEA-42819:res1
+research	NA-0222	a(i only)	MG-1140	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md:437:e1-gap:NA-0222	dup	studio listen packet --config --packet --key-dir command	main	dup of -
+research	NA-0223	a(i only)	MG-1140	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md:440:e1-gap:NA-0223	dup	studio listen unblind with --locked-sha256	main	dup of -
+research	NA-0224	a(i only)	MG-1140	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md:461:e1-gap:NA-0224	dup	mg_evidence listening-check --packet --key-dir read-only checker	main	dup of -
+research	NA-0225	a(i only)	MG-1140	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md:130:e1-gap:NA-0225	dup	Listening excerpt: 45 s from the first bar line at or after 30%	main	dup of -
+research	NA-0226	a(i only)	MG-1140	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md:147:e1-gap:NA-0226	dup	Excerpt fade-in over the first N_in = 662 frames	main	dup of NA-0185
+research	NA-0227	b:id	MG-1140	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md:185:e1-gap:NA-0227	dup	Silent excerpts kept and flagged silent / no_notes	main	dup of -
+research	NA-0228	b:id	MG-1140	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md:271:e1-gap:NA-0228	dup	Pure Qt-free integratedLoudnessBs1770 in mg_core	main	dup of -
+research	NA-0229	b:id	MG-1140	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md:196:e1-gap:NA-0229	dup	Listening pair flagged when lufs_diff_lu > 1.0	main	dup of NA-0187
+research	NA-0230	b:id	MG-1140	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md:450:e1-gap:NA-0230	dup	blind_listening excerpt start offset, pad flag and keep-silence option	main	dup of -
+research	NA-0231	b:id	MG-1140	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md:453:e1-gap:NA-0231	dup	Section-at-start-bar lookup over Composition::sections	main	dup of -
+research	NA-0232	b:id	MG-1140	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md:454:e1-gap:NA-0232	dup	Pure excerptStart(Composition) helper	main	dup of -
+research	NA-0233	b:id	MG-1140	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md:455:e1-gap:NA-0233	dup	Two-part listening draw as a pure function over two RandomStreams	main	dup of -
+research	NA-0234	b:id	MG-1140	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md:281:e1-gap:NA-0234	dup	Oscillator renderer for the whole packet by a dated line; no silent fallback	main	dup of -
+research	NA-0235	b:id	MG-1140	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md:443:e1-gap:NA-0235	dup	Renderer seam: mg_studio_cli gets a SynthBackend from its host	main	dup of -
+research	NA-0236	b:id	MG-1140	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md:411:e1-gap:NA-0236	dup	Every garbage-rated excerpt becomes a process-defect line	main	dup of R-IDEA-42853:res1
+research	NA-0237	b:id	MG-790	docs/lab/research-review-audit/agents-1210b/b60-discussion-draft.md:106:e1-gap:NA-0237	dup	Readiness must run every arm on the exact build	main	dup of R-IDEA-7347:res1
+research	NA-0238	b:new	CB-003	docs/lab/research-review-audit/agents-1210b/b60-discussion-draft.md:110:e1-gap:NA-0238	dup	Check each statistical method's limits before sealing	main (C feature, MG on allocation)	dup of R-IDEA-42819:res1
+research	NA-0239	record	RP-250	docs/lab/research-review-audit/agents-1210b/b60-discussion-draft.md:116:e1-gap:NA-0239	added	Route and spend safety need tests, not trust (dry run sent, mock built real adapter)	research	dup of R-IDEA-44229
+research	NA-0240	a(i only)	MG-1151	docs/lab/research-review-audit/agents-1210b/b60-discussion-draft.md:158:e1-gap:NA-0240	dup	Operator log prints process fields only, guarded by a grep test	main	dup of R-IDEA-10805
+research	NA-0241	b:id	MG-1081	docs/lab/research-review-audit/agents-1210b/b60-discussion-draft.md:156:e1-gap:NA-0241	dup	Every driver and script pinned by hash	main	dup of R-IDEA-10702:res1
+research	NA-0242	b:new	CB-003	docs/lab/research-review-audit/agents-1210b/b60-discussion-draft.md:151:e1-gap:NA-0242	dup	Hash test shows arms' requests differ only where the design says	main (C feature, MG on allocation)	dup of R-IDEA-10804
+research	NA-0243	a(i only)	MG-1140	docs/lab/research-review-audit/agents-1210b/b64/runbook.md:342:e1-gap:NA-0243	dup	Listening packet tool does not exist yet; needs an id	main	dup of NA-0222
+research	NA-0244	b:id	MG-1140	docs/lab/research-review-audit/agents-1210b/b64/runbook.md:358:e1-gap:NA-0244	dup	Listening tool also prints mapping_sha256	main	dup of -
+research	NA-0245	b:id	MG-1140	docs/lab/research-review-audit/agents-1210b/b64/runbook.md:360:e1-gap:NA-0245	dup	Listening tool accepts pool.csv too	main	dup of -
+research	NA-0246	b:id	MG-1140	docs/lab/research-review-audit/agents-1210b/b64/runbook.md:363:e1-gap:NA-0246	dup	Listening session timer and hard stop; unanswered items not rated	main	dup of -
+research	NA-0247	a(i only)	MG-1140	docs/lab/research-review-audit/agents-1210b/b64/runbook.md:355:e1-gap:NA-0247	dup	Adopt draw details (partial Fisher-Yates, code redraw) as b5 Revision 3	main	dup of R-IDEA-10813
+research	NA-0248	not-a-feature	RP-249	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md:155:e1-gap:NA-0248	added	E10: independent key check before any reuse	research	dup of -
+research	NA-0249	r	RP-249	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md:156:e1-gap:NA-0249	added	E11: pools from independent plans for any reuse	research	dup of R-IDEA-10706
+research	NA-0250	b:new	CD-038	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md:161:e1-gap:NA-0250	dup	E26: bundles over 100 MB need a split route	main (C feature, MG on allocation)	dup of R-IDEA-10501:res1
+research	NA-0251	a(i only)	MG-1138	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md:163:e1-gap:NA-0251	dup	E31: two ids (album-aware auto log, new E31 entry version) plus meanOr0 fix	main	dup of -
+research	NA-0252	b:id	MG-1138	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md:163:e1-gap:NA-0252	dup	New album study design	main	dup of R-IDEA-10727
+research	NA-0253	r	RP-248	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md:168:e1-gap:NA-0253	added	E39: representability in the multiverse spec (unallocated)	research	dup of -
+research	NA-0254	r	RP-248	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md:169:e1-gap:NA-0254	added	E41: correct the velocity relation before reuse	research	dup of -
+research	NA-0255	r	RP-248	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md:174:e1-gap:NA-0255	added	E47: fresh pairs for any reuse	research	dup of R-IDEA-10707
+research	NA-0256	r	RP-248	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md:179:e1-gap:NA-0256	added	E52: redesigned entry with enough clusters (post-run backlog)	research	dup of R-IDEA-43734
+research	NA-0257	b:id	MG-1104	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md:183:e1-gap:NA-0257	dup	E59: composite redesign before any reuse	main	dup of R-IDEA-10939
+research	NA-0258	b:new	CB-002	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md:185:e1-gap:NA-0258	dup	E63: exact Hodges-Lehmann in tost_paired (PB-39)	main (C feature, MG on allocation)	dup of R-IDEA-10958
+research	NA-0259	b:id	MG-1079	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md:196:e1-gap:NA-0259	dup	PB-36 per-request reservation journal	main	dup of R-IDEA-10948
+research	NA-0260	b:id	MG-1150	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md:199:e1-gap:NA-0260	dup	R-2: interleave effort levels by rotation in a paid block	main	dup of R-IDEA-10833
+research	NA-0261	b:new	CB-016	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md:202;25:e1-gap:NA-0261	dup	One folder per attempt, never overwritten	main (C feature, MG on allocation)	dup of R-IDEA-42362:res1
+research	NA-0262	r	RP-248	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md:149:e1-gap:NA-0262	added	E04: name the corpus source (PB-44, unallocated)	research	dup of R-IDEA-10705
+research	NA-0263	a(i only)	MG-1141	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md:210:e1-gap:NA-0263	dup	MG-1141: no silent offline fallback after a truncated role answer	main	dup of R-IDEA-7390
+research	NA-0264	not-a-feature	RP-249	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md:51:e1-gap:NA-0264	added	Primary endpoint: binary independently qualified complete song	research	dup of -
+research	NA-0265	not-a-feature	RP-249	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md:70:e1-gap:NA-0265	added	Strong baseline: recommend chords or a summary inline for all arms	research	dup of -
+research	NA-0266	b:id	MG-1133	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md:97:e1-gap:NA-0266	dup	Start from an empty song built only from the brief's structured fields	main	dup of R-IDEA-42811
+research	NA-0267	a(i only)	MG-1149	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md:98:e1-gap:NA-0267	dup	Every exported note must come from an accepted model answer	main	dup of R-IDEA-10855
+research	NA-0268	b:id	MG-1135	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md:122:e1-gap:NA-0268	dup	MG-1135 adapter vs stdio MCP parity with pinned digests and transport label	main	dup of R-IDEA-10976
+research	NA-0269	b:id	MG-1148	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md:135:e1-gap:NA-0269	dup	Q1-Q10 oracle independent of the product validator	main	dup of R-IDEA-10900
+research	NA-0270	a(i only)	MG-1148	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md:139:e1-gap:NA-0270	dup	Q3 parsed by the MG-1037/1038 SMF oracle, not the product reader	main	dup of -
+research	NA-0271	b:id	new-cap	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md:145:e1-gap:NA-0271	open	Q9: n-gram overlap with the MG-060 reference below a fixed threshold	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0272	b:id	MG-1141	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md:146:e1-gap:NA-0272	dup	Q10: no offline fallback part (MG-1141 flag)	main	dup of R-IDEA-43912
+research	NA-0273	b:id	MG-1133	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md:196:e1-gap:NA-0273	dup	Strict removal of metrics_catalog and evaluate_* (fixed-subset flag)	main	dup of R-IDEA-10819
+research	NA-0274	a(i only)	MG-1145	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md:211:e1-gap:NA-0274	dup	Census on a 0 USD mock run printing the tool list actually offered	main	dup of -
+research	NA-0275	b:id	MG-1145	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md:203:e1-gap:NA-0275	dup	Per-tool schema sha256, handler digest and side-effect class	main	dup of R-IDEA-10918
+research	NA-0276	not-a-feature	RP-249	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md:52:e1-gap:NA-0276	added	Secondary: qualified songs per booked USD	research	dup of -
+research	NA-0277	a(i only)	MG-1142	docs/lab/research-review-audit/agents-1210b/b74-b70-critique.md:110:e1-gap:NA-0277	dup	MG-1142 vacuous-pass fix: exit 77 skip, same defect in daw_ableton_reports	main	dup of R-IDEA-10847
+research	NA-0278	a(i only)	MG-1140	docs/lab/research-review-audit/agents-1210b/b74-b70-critique.md:92:e1-gap:NA-0278	dup	MG-1140 listening packet built on MG-1045 and the MG-294/284 render path	main	dup of -
+research	NA-0279	b:id	MG-1133	docs/lab/research-review-audit/agents-1210b/b74-b70-critique.md:121:e1-gap:NA-0279	dup	Unallocated FS-D strict removal of metrics_catalog and evaluate_*	main	dup of R-IDEA-10819
+research	NA-0280	b:new	CB-015	docs/lab/research-review-audit/agents-1210b/b74-b70-critique.md:166:e1-gap:NA-0280	dup	Repair count: study says at most one repair; product limit is 1 (open)	main (C feature, MG on allocation)	dup of R-IDEA-30808
+research	NA-0281	b:id	MG-1149	docs/lab/research-review-audit/agents-1210b/b76/r19-07-primary-rubric-cases.md:60:e1-gap:NA-0281	dup	Q10 origin classes: model_direct, model_selected_tool, deterministic_compile, fallback	main	dup of R-IDEA-42914
+research	NA-0282	a(i only)	new-cap	docs/lab/research-review-audit/agents-1210b/b76/r19-07-primary-rubric-cases.md:61:e1-gap:NA-0282	open	Q11: all parts model-written from wire facts per accepted answer	main	dup of R-IDEA-42915; new capability: needs a C feature and MG id
+research	NA-0283	b:id	MG-1148	docs/lab/research-review-audit/agents-1210b/b76/r19-07-primary-rubric-cases.md:56:e1-gap:NA-0283	dup	Q6: role mapping independent of track names	main	dup of R-IDEA-10251
+research	NA-0284	b:id	MG-1055	docs/lab/research-review-audit/agents-1210b/b76/r19-07-primary-rubric-cases.md:58:e1-gap:NA-0284	dup	Q8: overlap is not the same as stuck notes (separate checks)	main	dup of R-IDEA-42918
+research	NA-0285	b:id	new-cap	docs/lab/research-review-audit/agents-1210b/b76/r19-07-primary-rubric-cases.md:59:e1-gap:NA-0285	open	Q9 scoped leakage check rule (n-gram, transposition, rhythm, FP control)	main	dup of R-IDEA-42429; new capability: needs a C feature and MG id
+research	NA-0286	a(i only)	MG-1148	docs/lab/research-review-audit/agents-1210b/b76/r19-07-primary-rubric-cases.md:107:e1-gap:NA-0286	dup	Building the oracle and its fixtures is engineering work (NE5'')	main	dup of -
+research	NA-0287	r	RP-256	docs/lab/research-review-audit/agents-1210b/b76/r19-07-primary-rubric-cases.md:79:e1-gap:NA-0287	added	Engineering confirms the product's tempo rounding	research	dup of -
+research	NA-0288	b:id	MG-1127	docs/lab/research-review-audit/agents-1210b/b76/r19-28-preregistration-coverage.md:317:e1-gap:NA-0288	dup	Per-song ceiling layer with a stated stop rule	main	dup of R-IDEA-10910
+research	NA-0289	b:new	CF-003	docs/lab/research-review-audit/agents-1210b/b76/r19-28-preregistration-coverage.md:318:e1-gap:NA-0289	dup	An uncached-equivalent booked counter	main (C feature, MG on allocation)	dup of R-IDEA-10911
+research	NA-0290	b:id	MG-1134	docs/lab/research-review-audit/agents-1210b/b76/r19-28-preregistration-coverage.md:318:e1-gap:NA-0290	dup	Raw answer and tool-result logs per request	main	dup of R-IDEA-10913
+research	NA-0291	a(i only)	MG-1101	docs/lab/research-review-audit/agents-1210b/b76/r19-28-preregistration-coverage.md:91:e1-gap:NA-0291	dup	Reserve a final no-tool turn (MG-1101)	main	dup of R-IDEA-6375
+research	NA-0292	not-a-feature	RP-249	docs/lab/research-review-audit/agents-1210b/b76/r19-28-preregistration-coverage.md:308:e1-gap:NA-0292	added	Rewrite the tool-set section with names GEN and RDR instead of letters	research	dup of -
+research	NA-0293	b:id	MG-1079	docs/lab/research-review-audit/agents-1210b/b8-disclosure-addendum-merged.md:149:e1-gap:NA-0293	dup	Per-request reservation journal in the backlog	main	dup of R-IDEA-10948
+research	NA-0294	b:new	CF-002	docs/lab/research-review-audit/agents-1210b/b8-disclosure-addendum-merged.md:405-406:e1-gap:NA-0294	dup	A run of consecutive 0-token rc 3 results stops the driver	main (C feature, MG on allocation)	dup of R-IDEA-10950
+research	NA-0295	b:new	CF-002	docs/lab/research-review-audit/agents-1210b/b8-disclosure-addendum-merged.md:420:e1-gap:NA-0295	dup	Driver-level mocked-400 test in the post-run sweep	main (C feature, MG on allocation)	dup of R-IDEA-10608
+research	NA-0296	b:new	CB-016	docs/lab/research-review-audit/agents-1210b/b8-disclosure-addendum-merged.md:234-235:e1-gap:NA-0296	dup	Later rank runs: each attempt writes to its own folder	main (C feature, MG on allocation)	dup of R-IDEA-43740:res1
+research	NA-0297	a(i only)	MG-1129	docs/lab/research-review-audit/agents-1210b/b8-disclosure-addendum-merged.md:507-508:e1-gap:NA-0297	dup	Relabel method 8 and add separate method-10 function with goldens (MG-1129)	main	dup of R-IDEA-10959
+research	NA-0298	b:id	MG-1111	docs/lab/research-review-audit/agents-1210b/b8-disclosure-addendum-merged.md:343-344:e1-gap:NA-0298	dup	E32 rerun on a Round 8 build after the album-route fix (MG-1111)	main	dup of R-IDEA-7337
+research	NA-0299	b:id	MG-1079	docs/lab/research-review-audit/agents-1210b/b8-disclosure-addendum-merged.md:127-128:e1-gap:NA-0299	dup	Key-credit gate uses share spent, not ring spent alone	main	dup of -
+research	NA-0300	b:id	MG-1128	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md:32:e1-gap:NA-0300	dup	Plan continuation opt-in, off by default, reserved before send, zero sends on refusal	main	dup of R-IDEA-42933
+research	NA-0301	b:id	MG-1134	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md:36:e1-gap:NA-0301	dup	Fifth window state not_attempted for windows after a halt	main	dup of -
+research	NA-0302	b:new	CC-016	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md:37:e1-gap:NA-0302	dup	Native repair: ties refused, option off in both arms	main (C feature, MG on allocation)	dup of R-IDEA-10931
+research	NA-0303	b:id	MG-1133	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md:38:e1-gap:NA-0303	dup	FS-D strict removal of metrics_catalog/evaluate_* is unallocated	main	dup of R-IDEA-10819
+research	NA-0304	b:id	MG-1054	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md:44:e1-gap:NA-0304	dup	Declared-versus-realised mismatch finding (advisory) for out-of-scale notes	main	dup of R-IDEA-42921
+research	NA-0305	b:new	CA-016	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md:50:e1-gap:NA-0305	dup	Advisory recurrence audit from actual notes for same-label sections	main (C feature, MG on allocation)	dup of R-IDEA-42924:res1
+research	NA-0306	b:id	MG-1102	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md:49:e1-gap:NA-0306	dup	Export transformations (overlap resolution, clamping) added to lock tests	main	dup of R-IDEA-42920
+research	NA-0307	b:id	MG-1102	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md:54:e1-gap:NA-0307	dup	Verify a locked-note loss is refused without the authorising flag	main	dup of -
+research	NA-0308	a(i only)	MG-1142	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md:55:e1-gap:NA-0308	dup	daw_ableton_reports vacuous pass: fold into MG-1142 or own id	main	dup of R-IDEA-10847
+research	NA-0309	a(i only)	MG-1162	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md:56:e1-gap:NA-0309	dup	Reproduction labels: same_host_recompute, independent_host, patched, not_run	main	dup of R-IDEA-10241
+research	NA-0310	b:id	MG-1149	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md:57:e1-gap:NA-0310	dup	Hash the executing image at launch	main	dup of R-IDEA-10927
+research	NA-0311	b:id	MG-1140	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md:84:e1-gap:NA-0311	dup	Listening tool takes the study's arm labels (T, P+) as configuration	main	dup of -
+research	NA-0312	b:id	MG-1140	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md:104:e1-gap:NA-0312	dup	Listening cue flags computed from the SMF and the render log	main	dup of R-IDEA-10944
+research	NA-0313	b:new	CF-003	docs/lab/research-review-audit/agents-1210b/b85r6/part-7-8.md:26:e1-gap:NA-0313	dup	Uncached-equivalent allowance is a design counter the route must add	main (C feature, MG on allocation)	dup of R-IDEA-10911
+research	NA-0314	b:new	CF-003	docs/lab/research-review-audit/agents-1210b/b85r6/part-7-8.md:38-39:e1-gap:NA-0314	dup	Study logs cache-write tokens per request	main (C feature, MG on allocation)	dup of R-IDEA-10911
+research	NA-0315	b:id	MG-1152	docs/lab/research-review-audit/agents-1210b/b85r6/part-7-8.md:277-281:e1-gap:NA-0315	dup	0 USD feasibility phase first (local Qwen and mock on the study route)	main	dup of R-IDEA-10962
+research	NA-0316	a(i only)	MG-1079	docs/lab/research-review-audit/agents-1210b/b85r6/part-7-8.md:292-293:e1-gap:NA-0316	dup	Reservation-before-request stop, uncached counter, held-reservation accounting tested	main	dup of NA-0117
+research	NA-0317	not-a-feature	RP-249	docs/lab/research-review-audit/agents-1210b/b85r6/part-7-8.md:127:e1-gap:NA-0317	added	Cost-only extension in blocks of 10 up to 150	research	dup of -
+research	NA-0318	b:new	CB-005	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:154;976:e1-gap:NA-0318	dup	Accept on check: harness takes the checked draft byte for byte as the answer	main (C feature, MG on allocation)	dup of R-IDEA-10917
+research	NA-0319	b:id	MG-1144	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:153:e1-gap:NA-0319	dup	P+ arm: harness check after each draft returning the full issue text	main	dup of R-IDEA-10915
+research	NA-0320	b:id	MG-1133	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:216-228:e1-gap:NA-0320	dup	Inlined song-facts block (score_summary, score_sections) identical in both arms	main	dup of R-IDEA-10920
+research	NA-0321	b:id	MG-1133	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:255-256:e1-gap:NA-0321	dup	New fixed-subset strict flag removing metrics_catalog/evaluate_*	main	dup of R-IDEA-10819
+research	NA-0322	b:id	MG-1133	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:280:e1-gap:NA-0322	dup	Start from an empty song built only from the brief's structured fields	main	dup of R-IDEA-42811
+research	NA-0323	b:new	CB-020	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:281:e1-gap:NA-0323	dup	No reference notes or facts in any snapshot, request or system text	main (C feature, MG on allocation)	dup of R-IDEA-43005
+research	NA-0324	b:id	MG-1127	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:337-338:e1-gap:NA-0324	dup	Route stops a song at the first ceiling reached and records which one	main	dup of R-IDEA-10850
+research	NA-0325	b:id	MG-1134	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:978:e1-gap:NA-0325	dup	Per-request call start and end times in the wire log	main	dup of R-IDEA-42421
+research	NA-0326	b:id	MG-1079	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:972:e1-gap:NA-0326	dup	Reservation per request and tokens in the result file (E16)	main	dup of R-IDEA-10948
+research	NA-0327	b:id	MG-1134	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:979:e1-gap:NA-0327	dup	Wire result events carry id, ok, raw stop_reason, failure_code, window label	main	dup of R-IDEA-42421
+research	NA-0328	b:id	MG-1135	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:134-135:e1-gap:NA-0328	dup	MG-1135 in-app adapter vs stdio MCP parity with pinned digests	main	dup of R-IDEA-10976
+research	NA-0329	b:id	MG-1133	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:421-427:e1-gap:NA-0329	dup	Brief grid axes: preset, tonic, mode, tempo, section pattern	main	dup of R-IDEA-10732
+research	NA-0330	a(i only)	MG-1129	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:950:e1-gap:NA-0330	dup	MG-1129 / ST-M10: true method 10 with the goldens	main	dup of R-IDEA-10959
+research	NA-0331	b:id	MG-668	docs/lab/research-review-audit/agents-1210b/b98-r8-research-input.md:60:e1-gap:NA-0331	dup	Score songs from realised notes: strip native chords/motifs/notes and declare brief-derived metadata	main	dup of R-IDEA-30936
+research	NA-0332	b:id	MG-1145	docs/lab/research-review-audit/agents-1210b/b98-r8-research-input.md:61:e1-gap:NA-0332	dup	Count GEN tool caps on the serialized request including optional and union parameters	main	dup of R-IDEA-42506
+research	NA-0333	not-a-feature	RP-257	docs/lab/research-review-audit/agents-1210b/b98-r8-research-input.md:63:e1-gap:NA-0333	added	Reach the MG-1096 pop milestone before any paid pilot	research	dup of -
+research	NA-0334	b:id	MG-1134	docs/lab/research-review-audit/agents-1210b/b98-r8-research-input.md:119-120:e1-gap:NA-0334	dup	Q10 per-note lineage sidecar keyed by stable note id, outside the Note type	main	dup of R-IDEA-42425
+research	NA-0335	b:new	CA-007	docs/lab/research-review-audit/agents-1210b/b98-r8-research-input.md:106-109:e1-gap:NA-0335	dup	Q9 per-track onset-group overlap detector with sliding mismatch rule	main (C feature, MG on allocation)	dup of R-IDEA-43001
+research	NA-0336	b:new	CC-021	docs/lab/research-review-audit/agents-1210b/b98-r8-research-input.md:143-144:e1-gap:NA-0336	dup	Halt the song when a required window exhausts its repairs	main (C feature, MG on allocation)	dup of R-IDEA-10857
+research	NA-0337	b:id	MG-1144	docs/lab/research-review-audit/agents-1210b/b98-r8-research-input.md:142:e1-gap:NA-0337	dup	Answer defects consume repairs alike in both arms; transport and budget errors are stops	main	dup of R-IDEA-42423
+research	NA-0338	b:new	CF-003	docs/lab/research-review-audit/agents-1210b/b98-r8-research-input.md:51:e1-gap:NA-0338	dup	Uncached-equivalent cost counter as an engineering prerequisite	main (C feature, MG on allocation)	dup of R-IDEA-10911
+research	NA-0339	record	RP-250	docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md:10:e1-gap:NA-0339	added	One authoritative budget layer, reserve before dispatch on every dimension, hard deadline with cancel	research	dup of R-IDEA-42940
+research	NA-0340	b:id	MG-1152	docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md:13:e1-gap:NA-0340	dup	Sentinel ceiling values never appear in any request, tool description or tool result	main	dup of R-IDEA-42939
+research	NA-0341	b:id	MG-1152	docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md:15:e1-gap:NA-0341	dup	Never trim max_tokens, tool turns, timing or retries by remaining budget	main	dup of R-IDEA-42939
+research	NA-0342	b:id	MG-1218	docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md:12:e1-gap:NA-0342	dup	Per-request log keeps stable request and attempt ids across resume	main	dup of -
+research	NA-0343	b:id	MG-1079	docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md:16:e1-gap:NA-0343	dup	Pair reservation survives child process death	main	dup of R-IDEA-10948
+research	NA-0344	a(i+ii)	MG-1218	docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md:25-30:e1-gap:NA-0344	dup	No-send fixtures: resume never re-dispatches an uncertain request or resets counts	main	dup of -
+research	NA-0345	b:id	MG-1101	docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md:33-35:e1-gap:NA-0345	dup	MG-1101 offline serialized-payload test shows valid tool_use/tool_result pairing	main	dup of R-IDEA-42513
+research	NA-0346	b:id	MG-1101	docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md:36-37:e1-gap:NA-0346	dup	A terminal answer that requests a tool is an invalid final and never dispatched	main	dup of R-IDEA-42513
+research	NA-0347	b:id	MG-1141	docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md:52:e1-gap:NA-0347	dup	Product recovery (continue, regenerate, announce) as a separate contract MG-1141	main	dup of R-IDEA-43912
+research	NA-0348	not-a-feature	RP-249	docs/lab/research-review-audit/agents-1210b/h1-staging/dry-run-checklist-v3.md:24:e1-gap:NA-0348	added	H1 manifest script exits 2 on a bad argument	research	dup of -
+research	NA-0349	r	RP-256	docs/lab/research-review-audit/agents-1210b/h1-staging/dry-run-checklist-v3.md:26:e1-gap:NA-0349	added	Extraction treats a no-offset line as unreadable, not a crash (pending eng sha)	research	dup of -
+research	NA-0350	b:new	CD-040	docs/lab/research-review-audit/agents-1210b/h1-staging/dry-run-checklist-v3.md:26:e1-gap:NA-0350	dup	A CRLF checkout gives the same manifest sha256	main (C feature, MG on allocation)	dup of R-IDEA-43336:res1
+research	NA-0351	b:new	CD-040	docs/lab/research-review-audit/agents-1210b/h1-staging/dry-run-checklist-v3.md:30:e1-gap:NA-0351	dup	Study scripts carry eol=lf gitattributes once the P8 line lands	main (C feature, MG on allocation)	dup of R-IDEA-43336:res1
+research	NA-0352	b:id	MG-1133	docs/lab/research-review-audit/agents-1210b/h1-staging/f16-table-v2.md:61:e1-gap:NA-0352	dup	F16 form: 32 bars in 2-3 sections of 8 or 16 bars	main	dup of R-IDEA-42603
+research	NA-0353	r	RP-256	docs/lab/research-review-audit/agents-1210b/h1-staging/f16-table-v2.md:62:e1-gap:NA-0353	added	Required roles drums, bass, piano, lead in every section	research	dup of R-IDEA-11110
+research	NA-0354	r	RP-256	docs/lab/research-review-audit/agents-1210b/h1-staging/f16-table-v2.md:57-60:e1-gap:NA-0354	added	Role table with track, channel and pitch range per role	research	dup of R-IDEA-11110
+research	NA-0355	b:new	CA-013	docs/lab/research-review-audit/agents-1210b/h1-staging/f16-table-v2.md:63:e1-gap:NA-0355	dup	Every aligned 8-bar span has at least one note onset	main (C feature, MG on allocation)	dup of R-IDEA-10970
+research	NA-0356	not-a-feature	RP-249	docs/lab/research-review-audit/agents-1210b/h1-staging/grammar-v3.md:66-74:e1-gap:NA-0356	added	H1 brief grammar fields: meter, length, roles, plan, sections, tempo, key, character, notes	research	dup of -
+research	NA-0357	not-a-feature	RP-249	docs/lab/research-review-audit/agents-1210b/h1-staging/grammar-v3.md:109:e1-gap:NA-0357	added	Fixed character word list for study briefs	research	dup of -
+research	NA-0358	not-a-feature	RP-249	docs/lab/research-review-audit/agents-1210b/h1-staging/grammar-v3.md:149-151:e1-gap:NA-0358	added	Brief description of mood and section differences in plain musical words	research	dup of NA-0357
+research	NA-0359	not-a-feature	RP-249	docs/lab/research-review-audit/agents-1210b/h1-staging/grammar-v3.md:154:e1-gap:NA-0359	added	Study briefs name no person, group, song, work or genre	research	dup of NA-0357
+research	NA-0360	not-a-feature	RP-249	docs/lab/research-review-audit/agents-1210b/h1-staging/grammar-v3.md:157:e1-gap:NA-0360	added	Study briefs give no melody, chords or rhythm as notes	research	dup of NA-0357
+research	NA-0361	not-a-feature	RP-249	docs/lab/research-review-audit/agents-1210b/h1-staging/grammar-v3.md:94-99:e1-gap:NA-0361	added	Section plans P1-P4 for the 32-bar study form	research	dup of NA-0357
+research	NA-0362	r	RP-256	docs/lab/research-review-audit/agents-1210b/h1-staging/rt-command-pack.md:114-115:e1-gap:NA-0362	added	Move study scripts' hashing into mg_evidence sha256 and lane-files commands	research	dup of R-IDEA-11105
+research	NA-0363	r	RP-256	docs/lab/research-review-audit/agents-1210b/h1-staging/rt-command-pack.md:123:e1-gap:NA-0363	added	Assumed mg_evidence lane-files --repo --rev --folder interface	research	dup of R-IDEA-11013
+research	NA-0364	not-a-feature	RP-249	docs/lab/research-review-audit/agents-1210b/h1-staging/rt-command-pack.md:754-756:e1-gap:NA-0364	added	Script record should state which scripts write which files (late-file flag)	research	dup of -
+research	NA-0365	a(i only)	new-cap	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-cases-v3.md:3:e1-gap:NA-0365	open	Research input file for the Q9 oracle fixtures	main	dup of R-IDEA-11115; new capability: needs a C feature and MG id
+research	NA-0366	a(i only)	new-cap	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-cases-v3.md:45:e1-gap:NA-0366	open	Q9 52 planted song cases incl. common-progression negative	main	dup of R-IDEA-11115; new capability: needs a C feature and MG id
+research	NA-0367	a(i only)	new-cap	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-cases-v3.md:56:e1-gap:NA-0367	open	Q9 case: whole reference transposed +5 must fail the near-copy check	main	dup of R-IDEA-11115; new capability: needs a C feature and MG id
+research	NA-0368	r	RP-252	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-cases-v3.md:62-64:e1-gap:NA-0368	added	Q9 known limits: retrograde, augmentation and new rhythm not caught	research	dup of R-IDEA-22534
+research	NA-0369	a(i only)	new-cap	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-cases-v3.md:47:e1-gap:NA-0369	open	Q9 case: identical four-on-the-floor drums excluded from copy check	main	dup of R-IDEA-11115; new capability: needs a C feature and MG id
+research	NA-0370	b:id	new-cap	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule-v3.md:39-42:e1-gap:NA-0370	open	Engineering writes q9-reference-list.json with defined row fields	main	dup of R-IDEA-10412; new capability: needs a C feature and MG id
+research	NA-0371	b:id	new-cap	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule-v3.md:59-60:e1-gap:NA-0371	open	Q9 overlap detector quantises onset ticks to the sixteenth grid with integer arithmetic	main	dup of R-IDEA-11114; new capability: needs a C feature and MG id
+research	NA-0372	b:id	new-cap	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule-v3.md:91-96:e1-gap:NA-0372	open	Q9 9c fails on exact run >=16, near run >=24 or 50% coverage	main	dup of R-IDEA-11114; new capability: needs a C feature and MG id
+research	NA-0373	b:new	CB-020	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule-v3.md:106:e1-gap:NA-0373	dup	Q9 9a: rebuild the initial state from brief fields alone with zero notes	main (C feature, MG on allocation)	dup of R-IDEA-43004
+research	NA-0374	b:new	CB-020	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule-v3.md:113-119:e1-gap:NA-0374	dup	Q9 9b: no reference material in system text, tool descriptions or tool results	main (C feature, MG on allocation)	dup of R-IDEA-43005
+research	NA-0375	b:new	CB-020	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule-v3.md:128-129:e1-gap:NA-0375	dup	Q9 9d: run every note-producing tool over its declared parameter domain	main (C feature, MG on allocation)	dup of R-IDEA-43006
+research	NA-0376	b:id	new-cap	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule-v3.md:21-22:e1-gap:NA-0376	open	Q9 results never claim a song is original or copyright-cleared	main	dup of R-IDEA-42608; new capability: needs a C feature and MG id
+research	NA-0377	r	RP-256	docs/lab/keep_songs.py:1:e1-gap:NA-0377	added	Keep every research-script song as a DAW-importable .mid	research	dup of R-IDEA-6511
+research	NA-0378	r	RP-256	docs/lab/keep_songs.py:9:e1-gap:NA-0378	added	keep_songs never overwrites or deletes a file	research	dup of R-IDEA-6511
+research	NA-0379	r	RP-256	docs/lab/keep_songs.py:6:e1-gap:NA-0379	added	Song index.csv columns file,kind,experiment,arm,unit,seed,model,sha256,command	research	dup of R-IDEA-6511
+research	NA-0380	a(i only)	new-cap	docs/lab/research-review-audit/after-t6/rp217-n1-n3-n5.md:65-66:e1-gap:NA-0380	open	N1 defect loop: each defect class gets a fixture and an engineering ticket draft	main	dup of R-IDEA-11900; new capability: needs a C feature and MG id
+research	NA-0381	a(i only)	new-cap	docs/lab/research-review-audit/after-t6/rp217-n1-n3-n5.md:49:e1-gap:NA-0381	open	N1 defect stage rule plan < compile < arrange < export	main	dup of R-IDEA-10104; new capability: needs a C feature and MG id
+research	NA-0382	a(i only)	new-cap	docs/lab/research-review-audit/after-t6/rp217-n1-n3-n5.md:95-96:e1-gap:NA-0382	open	N3: one fixture per failure class as regression input for MG-1078..1081 and MG-1101	main	dup of R-IDEA-41751; new capability: needs a C feature and MG id
+research	NA-0383	a(i+ii)	MG-180	docs/lab/research-review-audit/after-t6/rp217-n1-n3-n5.md:82-83:e1-gap:NA-0383	dup	Replay provider never re-sends on divergence	main	dup of R-IDEA-6265
+research	NA-0384	a(i only)	new-cap	docs/lab/research-review-audit/after-t6/rp217-n1-n3-n5.md:102-103:e1-gap:NA-0384	open	N5: share accepted with at most one repair turn (product limit)	main	dup of R-IDEA-41751; new capability: needs a C feature and MG id
+research	NA-0385	b:new	CB-002	docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md:70:e1-gap:NA-0385	dup	Change product stats and stats.py together; add the Wilson 0/1 boundary branches	main (C feature, MG on allocation)	dup of R-IDEA-10611
+research	NA-0386	b:id	MG-1048	docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md:146:e1-gap:NA-0386	dup	Product --export-indices FILE written from the same bootstrap draws	main	dup of R-IDEA-11317
+research	NA-0387	b:id	MG-1048	docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md:158:e1-gap:NA-0387	dup	Bootstrap index file header key data_sha256 of the canonical units JSON	main	dup of NA-0386
+research	NA-0388	b:id	MG-708	docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md:257:e1-gap:NA-0388	dup	Paired TOST records a criteria_disagree flag	main	dup of -
+research	NA-0389	r	RP-256	docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md:349:e1-gap:NA-0389	added	Each kit diagnostic row names its unit (note, onset, artifact) and attempts	research	dup of R-IDEA-10140
+research	NA-0390	r	RP-256	docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md:351:e1-gap:NA-0390	added	Each kit diagnostic row also carries attempts_affected	research	dup of R-IDEA-10140
+research	NA-0391	b:new	CB-002	docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md:386:e1-gap:NA-0391	dup	rank_biserial plus zeros in mg.stats.paired/1	main (C feature, MG on allocation)	dup of R-IDEA-10141
+research	NA-0392	b:new	CB-002	docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md:412:e1-gap:NA-0392	dup	rank_biserial null with reason when no non-zero differences	main (C feature, MG on allocation)	dup of R-IDEA-10141
+research	NA-0393	b:new	CD-011	docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md:26:e1-gap:NA-0393	dup	Keep an import map so a hanging note can be located to its source track	main (C feature, MG on allocation)	dup of R-IDEA-10149
+research	NA-0394	b:new	CE-010	docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md:39:e1-gap:NA-0394	dup	Make --brief/--prompt refuse repeated options too	main (C feature, MG on allocation)	dup of R-IDEA-10150
+research	NA-0395	r	RP-256	docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md:67:e1-gap:NA-0395	added	Add a hand fixture such as [2,2,2] that separates the two hook-repetition readings	research	dup of R-IDEA-10151
+research	NA-0396	b:id	MG-1059	docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md:105:e1-gap:NA-0396	dup	Allow the role default for the import and pipeline engine sentinels only	main	dup of R-IDEA-43323
+research	NA-0397	a(i only)	MG-1059	docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md:107:e1-gap:NA-0397	dup	Report origin as role default (track origin: import) on regeneration	main	dup of R-IDEA-10152
+research	NA-0398	b:new	new-cap	docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md:119:e1-gap:NA-0398	open	Kit operations always pass an explicit strategy and record it in the manifest	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0399	b:new	new-cap	docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md:125:e1-gap:NA-0399	open	GUI regenerate and variant generator offer a strategy choice before running	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0400	b:new	CC-031	docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md:157:e1-gap:NA-0400	dup	Recipe text says where it differs from its preset (role pairing)	main (C feature, MG on allocation)	dup of R-IDEA-10153
+research	NA-0401	r	RP-256	docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md:160:e1-gap:NA-0401	added	Log the registry role list vs preset consistency gap as a follow-up	research	dup of -
+research	NA-0402	b:id	MG-1092	docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md:52:e1-gap:NA-0402	dup	Fault test bounds the UI wait on a stalled store and shows progress	main	dup of R-IDEA-11938
+research	NA-0403	b:id	MG-608	docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md:53:e1-gap:NA-0403	dup	Automate keyboard-only checks with Qt offscreen, not a person	main	dup of -
+research	NA-0404	b:id	MG-1092	docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md:54:e1-gap:NA-0404	dup	Saved/pending/error label checked against the store result	main	dup of R-IDEA-11938
+research	NA-0405	b:new	new-cap	docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md:65:e1-gap:NA-0405	open	One real-backend audio smoke test reusing the audio.* metrics	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0406	b:id	MG-1084	docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md:76:e1-gap:NA-0406	dup	One amendment to MG-1084 exception list (docs Python, ReaScript Lua)	main	dup of R-IDEA-11939
+research	NA-0407	b:id	MG-1073	docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md:87:e1-gap:NA-0407	dup	Test all-notes-off for live MIDI out stuck notes	main	dup of -
+research	NA-0408	b:id	MG-1096	docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md:88:e1-gap:NA-0408	dup	Fold warm/cold p50 preview latency into MG-1096	main	dup of R-IDEA-11940
+research	NA-0409	b:id	MG-1094	docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md:107:e1-gap:NA-0409	dup	Fold the clean-install launch check into MG-1094	main	dup of R-IDEA-11941
+research	NA-0410	b:id	MG-1079	docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md:116:e1-gap:NA-0410	dup	Use provider output limit for album-bible stage; refuse on stop_reason max_tokens	main	dup of R-IDEA-11936
+research	NA-0411	b:id	new-cap	docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md:126:e1-gap:NA-0411	open	Run only constraint contrasts not covered by E09/E41/E59	main	dup of R-IDEA-11942; new capability: needs a C feature and MG id
+research	NA-0412	not-a-feature	RP-249	docs/lab/research-review-audit/study400-brief-source-options-redteam.md:59:e1-gap:NA-0412	added	Commit the brief generator spec sha256 with amendment 005	research	dup of -
+research	NA-0413	not-a-feature	RP-249	docs/lab/research-review-audit/study400-brief-source-options-redteam.md:105:e1-gap:NA-0413	added	Brief generator at a dev seed reports how many of 210 slots pass	research	dup of -
+research	NA-0414	r	RP-256	docs/lab/research-review-audit/study400-brief-source-options-redteam.md:131:e1-gap:NA-0414	added	Fix every free weight in the brief grammar by a mechanical rule	research	dup of R-IDEA-11946
+research	NA-0415	not-a-feature	RP-249	docs/lab/research-review-audit/study400-brief-source-options-redteam.md:134:e1-gap:NA-0415	added	Pre-register descriptive S-W results per scope kind and check kind	research	dup of -
+research	NA-0416	r	RP-256	docs/lab/research-review-audit/study400-brief-source-options-redteam.md:184:e1-gap:NA-0416	added	mg_evidence verifies the drand signature offline against the pinned key	research	dup of R-IDEA-11946
+research	NA-0417	r	RP-256	docs/lab/research-review-audit/study400-brief-source-options-redteam.md:237:e1-gap:NA-0417	added	Dev seed = sha256 of a fixed label and the grammar hash	research	dup of R-IDEA-11946
+research	NA-0418	b:id	MG-1047	docs/lab/research-review-audit/study400-exploratory-design-redteam.md:160:e1-gap:NA-0418	dup	Report BCa only when at least 20 differences are non-zero (percentile fallback)	main	dup of R-IDEA-11616
+research	NA-0419	not-a-feature	RP-249	docs/lab/research-review-audit/study400-exploratory-design-redteam.md:177:e1-gap:NA-0419	added	Drop invalid_export from the main-block pause rule	research	dup of -
+research	NA-0420	b:id	MG-1110	docs/lab/research-review-audit/study400-exploratory-design-redteam.md:232:e1-gap:NA-0420	dup	MG-1110 fold: per-brief report, no HMAC, no holdout class, timing before A5	main	dup of R-IDEA-8044
+research	NA-0421	b:id	MG-1109	docs/lab/research-review-audit/study400-exploratory-design-redteam.md:233:e1-gap:NA-0421	dup	MG-1109 fold: manifest hash check and funding-link wording	main	dup of -
+research	NA-0422	b:new	CB-003	docs/lab/research-review-audit/study400-exploratory-design-redteam.md:233:e1-gap:NA-0422	dup	Name an owner for the brief inclusion script with a READY row	main (C feature, MG on allocation)	dup of R-IDEA-11952
+research	NA-0423	r	RP-256	docs/lab/research-review-audit/study400-funding-triggers.md:105:e1-gap:NA-0423	added	T3 scoring script reports only the discordant count and n_pairs	research	dup of R-IDEA-7083
+research	NA-0424	b:id	new-cap	docs/lab/research-review-audit/study400-funding-triggers.md:104:e1-gap:NA-0424	open	Acceptable export E scored by the MG-1102 oracle	main	dup of R-IDEA-8098; new capability: needs a C feature and MG id
+research	NA-0425	b:id	MG-1062	docs/lab/research-review-audit/study400-funding-triggers.md:140:e1-gap:NA-0425	dup	Continuity oracle (proposed MG-1111) with goldens CO-1..CO-8 passing	main	dup of R-IDEA-7119:res1
+research	NA-0426	r	RP-256	docs/lab/research-review-audit/study400-owner-packet-1.md:74:e1-gap:NA-0426	added	Add a free local-Qwen aisong exploratory stratum	research	dup of R-IDEA-43623
+research	NA-0427	r	RP-256	docs/lab/research-review-audit/study400-owner-packet-1.md:131:e1-gap:NA-0427	added	Add a chord-only edit kind as a fourth quarter	research	dup of R-IDEA-11956
+research	NA-0428	r	RP-256	docs/lab/research-review-audit/study400-owner-packet-1.md:134:e1-gap:NA-0428	added	Chord-only kind needs an independent chord labeller from notes	research	dup of R-IDEA-11956
+research	NA-0429	r	RP-256	docs/lab/research-review-audit/study400-owner-packet-1.md:155:e1-gap:NA-0429	added	Ask for the chord labeller as a new Round 8 row or amendment	research	dup of R-IDEA-11956
+research	NA-0430	not-a-feature	RP-257	docs/lab/research-review-audit/study400-owner-packet-1.md:101:e1-gap:NA-0430	added	MG-1109 W mode (whole scope, base plan included) stands	research	dup of -
+research	NA-0431	b:id	MG-1110	docs/lab/research-review-audit/study400-owner-packet-1.md:260:e1-gap:NA-0431	dup	Overlap-audit flag on a holdout prompt is settled by replacing the brief	main	dup of -
+research	NA-0432	b:id	MG-1101	docs/lab/research-review-audit/t1-report.md:60:e1-gap:NA-0432	dup	Backlog item for a configurable tool-iteration limit	main	dup of R-IDEA-31203
+research	NA-0433	b:new	CB-004	docs/lab/research-review-audit/t1-report.md:63:e1-gap:NA-0433	dup	Narrow the bench/lab tool-iteration setting to a preset value set	main (C feature, MG on allocation)	dup of R-IDEA-44262
+research	NA-0434	b:id	MG-1134	docs/lab/research-review-audit/t1-report.md:64:e1-gap:NA-0434	dup	Name the tool-iteration setting in the run record	main	dup of R-IDEA-42303
+research	NA-0435	b:new	CB-004	docs/lab/research-review-audit/t1-report.md:67:e1-gap:NA-0435	dup	Tool-iteration value set {6, 9, 12}	main (C feature, MG on allocation)	dup of R-IDEA-44262
+research	NA-0436	b:id	new-cap	docs/lab/research-review-audit/t1-report.md:74:e1-gap:NA-0436	open	Change the tool-iteration default to 12 only if all three rules hold	main	dup of R-IDEA-7248; new capability: needs a C feature and MG id
+research	NA-0437	b:new	CB-026	docs/lab/research-review-audit/trackA-commands-redteam.md:16:e1-gap:NA-0437	dup	equiv compare --exclude drops a name at every depth (scope it)	main (C feature, MG on allocation)	dup of R-IDEA-11961
+research	NA-0438	b:new	new-cap	docs/lab/research-review-audit/trackA-commands-redteam.md:44:e1-gap:NA-0438	open	Treat an equiv verdict with 0 fields compared as failure	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0439	b:new	CB-026	docs/lab/research-review-audit/trackA-commands-redteam.md:61;64:e1-gap:NA-0439	dup	equiv compare lists every differing leaf with path, both values, ULP	main (C feature, MG on allocation)	dup of R-IDEA-13000
+research	NA-0440	b:new	CB-011	docs/lab/research-review-audit/trackA-commands-redteam.md:116:e1-gap:NA-0440	dup	mg_evidence --version --json reports source commit and build identity	main (C feature, MG on allocation)	dup of R-IDEA-11962
+research	NA-0441	b:new	CB-016	docs/lab/research-review-audit/trackA-commands-redteam.md:129:e1-gap:NA-0441	dup	equiv compare must not skip a file absent on both sides silently	main (C feature, MG on allocation)	dup of R-IDEA-11963
+research	NA-0442	b:new	new-cap	docs/lab/research-review-audit/trackA-commands-redteam.md:134:e1-gap:NA-0442	open	Require fields_compared > 0 for result.json in every compare	main	dup of NA-0438; new capability: needs a C feature and MG id
+research	NA-0443	b:new	CB-024	docs/lab/research-review-audit/trackA-commands-redteam.md:152:e1-gap:NA-0443	dup	Offline-proof leg harness: bring loopback up in the network namespace	main (C feature, MG on allocation)	dup of R-IDEA-13011
+research	NA-0444	b:new	new-cap	docs/lab/macos.md:93:e1-gap:NA-0444	open	Darwin seam in sqlite_store.cpp on the later backlog	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0445	b:id	MG-990	docs/lab/macos.md:107:e1-gap:NA-0445	dup	projectM Qt desktop host on macOS needs a build with ENABLE_GLES=OFF	main	dup of -
+research	NA-0446	b:id	MG-992	docs/lab/macos.md:218:e1-gap:NA-0446	dup	Tests call QStandardPaths::setTestModeEnabled(true)	main	dup of -
+research	NA-0447	b:id	MG-986	docs/lab/macos.md:238:e1-gap:NA-0447	dup	Give macOS bodies to the platform seam (host_statistics, task_info, sysctl, flock)	main	dup of -
+research	NA-0448	b:id	MG-198	docs/lab/macos.md:242:e1-gap:NA-0448	dup	MCP host config off _WIN32 accepts a path starting with one /	main	dup of -
+research	NA-0449	b:id	MG-983	docs/lab/macos.md:243:e1-gap:NA-0449	dup	CMAKE_OSX_DEPLOYMENT_TARGET in the macos-base preset	main	dup of -
+research	NA-0450	b:id	MG-989	docs/lab/macos.md:358:e1-gap:NA-0450	dup	Signed macOS build with a shared keychain access group for credentials	main	dup of -
+research	NA-0451	b:id	MG-993	docs/lab/macos.md:374:e1-gap:NA-0451	dup	Separate macos-ci.yml workflow	main	dup of -
+research	NA-0452	b:id	MG-135	docs/lab/macos.md:403:e1-gap:NA-0452	dup	macOS .app bundle with MACOSX_BUNDLE, macdeployqt and Qt licence files	main	dup of R-IDEA-6501
+research	NA-0453	b:id	MG-1083	docs/lab/macos.md:555:e1-gap:NA-0453	dup	Move old r6_e*/r7_equiv_* comparisons to an extended tier	main	dup of R-IDEA-43329
+research	NA-0454	a(i only)	MG-1164	docs/lab/macos.md:556:e1-gap:NA-0454	dup	MG-1164 plain named test groups instead of -R regex	main	dup of -
+research	NA-0455	b:new	new-cap	docs/lab/macos.md:654:e1-gap:NA-0455	open	No Alt-mnemonic replacement on macOS	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0456	r	RP-254	docs/lab/macos.md:712:e1-gap:NA-0456	added	Test the remaining Enter-gap views (instrument browser, panels, start, settings)	research	dup of -
+research	NA-0457	b:id	MG-990	docs/lab/macos.md:714:e1-gap:NA-0457	dup	projectM-on-macOS loader test plan	main	dup of NA-0445
+research	NA-0458	r	RP-256	docs/lab/macos.md:1001:e1-gap:NA-0458	added	Batch metrics calls: one studio metrics call per entry with all seeds	research	dup of -
+research	NA-0459	b:id	MG-528	docs/lab/macos.md:1012:e1-gap:NA-0459	dup	Re-run ensureWidgetVisible for the focus widget	main	dup of -
+research	NA-0460	b:id	MG-337	docs/lab/macos.md:1039:e1-gap:NA-0460	dup	Set SQLite journal_mode and PERSIST_WAL off explicitly	main	dup of -
+research	NA-0461	b:id	MG-596	docs/lab/macos.md:1094:e1-gap:NA-0461	dup	Give non-current workspace pages QSizePolicy::Ignored	main	dup of -
+research	NA-0462	b:id	MG-528	docs/lab/macos.md:1152:e1-gap:NA-0462	dup	Do nothing when focus has already moved to a usable widget	main	dup of NA-0459
+research	NA-0463	r	RP-256	docs/lab/macos.md:1162:e1-gap:NA-0463	added	Add export.io to the io branch of the catalogue	research	dup of -
+research	NA-0464	b:id	MG-1004	docs/lab/macos.md:1181:e1-gap:NA-0464	dup	Dispositions check treats Windows-only tests as known	main	dup of -
+research	NA-0465	b:id	MG-135	docs/lab/macos.md:1486:e1-gap:NA-0465	dup	macOS package as a drag-and-drop .dmg (owner request)	main	dup of R-IDEA-6501
+research	NA-0466	b:id	MG-135	docs/lab/macos.md:1508:e1-gap:NA-0466	dup	Put dependencies inside the app and deploy once with macdeployqt	main	dup of R-IDEA-6501
+research	NA-0467	b:id	MG-135	docs/lab/macos.md:1509:e1-gap:NA-0467	dup	Build the macOS package from the official Qt kit, not Homebrew Qt	main	dup of R-IDEA-6501
+research	NA-0468	b:id	MG-135	docs/lab/macos.md:1512:e1-gap:NA-0468	dup	Gatekeeper (Open Anyway) wording in the release notes	main	dup of R-IDEA-6501
+research	NA-0469	b:id	MG-135	docs/lab/macos.md:1514:e1-gap:NA-0469	dup	No Python in the macOS bundle	main	dup of R-IDEA-6501
+research	NA-0470	b:id	MG-1027	docs/lab/macos.md:1520:e1-gap:NA-0470	dup	Port the lsof poller into mg_evidence_poll off Windows	main	dup of -
+research	NA-0471	b:id	MG-589	docs/lab/macos.md:1601:e1-gap:NA-0471	dup	"A user with no local server sees ""timed out""; improve message"	main	dup of -
+research	NA-0472	b:new	new-cap	docs/lab/macos.md:1654:e1-gap:NA-0472	open	Absolute paths in evidence may be a privacy leak	main	dup of R-IDEA-8104; new capability: needs a C feature and MG id
+research	NA-0473	b:id	MG-564	docs/lab/macos.md:1783:e1-gap:NA-0473	dup	Revision-row byte flips go unreported (silent corruption gap)	main	dup of -
+research	NA-0474	b:id	MG-986	docs/lab/macos.md:2008:e1-gap:NA-0474	dup	noFollowOpenText (or seam) returns :memory: unchanged	main	dup of -
+research	NA-0475	b:id	MG-989	docs/lab/macos.md:2084:e1-gap:NA-0475	dup	Audit encrypt refuses cleanly off Windows, no crash	main	dup of -
+research	NA-0476	b:id	MG-352	docs/lab/macos.md:2086:e1-gap:NA-0476	dup	Migration refuses invalid meter numerators/denominators and out-of-range bars	main	dup of -
+research	NA-0477	b:id	MG-344	docs/lab/macos.md:2088:e1-gap:NA-0477	dup	Checkpoint and remove -wal/-shm on close; fall back to read-only open	main	dup of -
+research	NA-0478	b:id	MG-989	docs/lab/macos.md:2180:e1-gap:NA-0478	dup	Keychain transcript cipher needs a new scheme value and migration	main	dup of -
+research	NA-0479	b:id	MG-990	docs/lab/macos.md:2184:e1-gap:NA-0479	dup	No MIDI devices off Windows (no CoreMIDI)	main	dup of -
+research	NA-0480	b:new	new-cap	docs/lab/macos.md:2343:e1-gap:NA-0480	open	Product mnemonic replacement on macOS	main	dup of NA-0455; new capability: needs a C feature and MG id
+research	NA-0481	b:id	MG-991	docs/lab/macos.md:2354:e1-gap:NA-0481	dup	GUI tests use a fixed font; cap composer dock preferred width	main	dup of -
+research	NA-0482	b:id	MG-986	docs/lab/macos.md:2355:e1-gap:NA-0482	dup	Quickstart accepts an absolute POSIX path off Windows	main	dup of -
+research	NA-0483	b:id	MG-608	docs/lab/macos.md:2371:e1-gap:NA-0483	dup	Return/Enter with no cell editor activates the current index	main	dup of -
+research	NA-0484	b:id	MG-598	docs/lab/macos.md:2388:e1-gap:NA-0484	dup	Command palette cannot open two panels on any platform	main	dup of -
+research	NA-0485	b:id	MG-608	docs/lab/macos.md:2416:e1-gap:NA-0485	dup	Accessibility scanner takes combo name from accessibleName or buddy	main	dup of -
+research	NA-0486	not-a-feature	RP-257	docs/lab/macos.md:2420:e1-gap:NA-0486	added	VoiceOver announcement is a human-only check	research	dup of -
+research	NA-0487	b:id	MG-856	docs/lab/macos.md:2456:e1-gap:NA-0487	dup	Attribution generator reads Homebrew SPDX SBOM	main	dup of -
+research	NA-0488	b:id	MG-990	docs/lab/macos.md:2473:e1-gap:NA-0488	dup	Visualizer stays optional, loaded at run time from a chosen path	main	dup of -
+research	NA-0489	b:id	MG-322	docs/lab/macos.md:2511:e1-gap:NA-0489	dup	Open the database through the canonical form of its parent folder	main	dup of -
+research	NA-0490	b:id	MG-322	docs/lab/macos.md:2515:e1-gap:NA-0490	dup	Users with projects under /tmp are affected too	main	dup of NA-0489
+research	NA-0491	r	RP-256	docs/lab/macos.md:2602:e1-gap:NA-0491	added	Add per-runtime pins for erfc	research	dup of R-IDEA-7290
+research	NA-0492	b:id	MG-1094	docs/lab/macos.md:3050:e1-gap:NA-0492	dup	Every package must open the main studio window on all platforms	main	dup of R-IDEA-11941
+research	NA-0493	b:id	MG-135	docs/lab/macos.md:3094:e1-gap:NA-0493	dup	macOS package goes into v0.1.0-rc.1 before the freeze	main	dup of R-IDEA-6501
+research	NA-0494	b:id	MG-590	docs/lab/macos.md:3156:e1-gap:NA-0494	dup	A refused GET maps to Network at first refusal, no retry or resend	main	dup of -
+research	NA-0495	b:new	new-cap	docs/lab/macos.md:3169:e1-gap:NA-0495	open	No absolute or home path in published run outputs	main	dup of NA-0472; new capability: needs a C feature and MG id
+research	NA-0496	b:id	MG-993	docs/lab/macos.md:3235:e1-gap:NA-0496	dup	Move the CI Qt pin to a release without AGL (backlog)	main	dup of -
+research	NA-0497	b:id	MG-1031	docs/lab/macos.md:3243:e1-gap:NA-0497	dup	libstdc++ regex stack overflow in privacy.cpp redactText	main	dup of -
+research	NA-0498	b:id	MG-608	docs/lab/macos.md:3246:e1-gap:NA-0498	dup	Cancel button contrast is 1.49:1	main	dup of -
+research	NA-0499	b:id	MG-989	docs/lab/macos.md:3416:e1-gap:NA-0499	dup	Keychain cipher, CoreMIDI/sandbox and Darwin FluidSynth message on backlog	main	dup of NA-0478
+research	NA-0500	not-a-feature	RP-257	docs/lab/macos.md:3662:e1-gap:NA-0500	added	Accepting symlinked parents would be a separate owner decision	research	dup of -
+research	NA-0501	not-a-feature	RP-257	docs/lab/macos.md:3817:e1-gap:NA-0501	added	Owner: keep CI working for Windows, macOS and Linux	research	dup of -
+research	NA-0502	b:id	MG-989	docs/lab/macos.md:3829:e1-gap:NA-0502	dup	Keychain test skips with a clear reason, never fails open	main	dup of -
+research	NA-0503	b:new	new-cap	docs/lab/macos.md:93:e1-gap:NA-0503	open	Darwin seam in sqlite_store.cpp on the later backlog	main	dup of NA-0444; new capability: needs a C feature and MG id
+research	NA-0504	b:id	MG-990	docs/lab/macos.md:107:e1-gap:NA-0504	dup	projectM Qt desktop host on macOS needs a build with ENABLE_GLES=OFF	main	dup of NA-0445
+research	NA-0505	b:id	MG-992	docs/lab/macos.md:218:e1-gap:NA-0505	dup	Tests call QStandardPaths::setTestModeEnabled(true)	main	dup of NA-0446
+research	NA-0506	b:id	MG-986	docs/lab/macos.md:238:e1-gap:NA-0506	dup	Give macOS bodies to the platform seam (host_statistics, task_info, sysctl, flock)	main	dup of NA-0447
+research	NA-0507	b:id	MG-198	docs/lab/macos.md:242:e1-gap:NA-0507	dup	MCP host config off _WIN32 accepts a path starting with one /	main	dup of NA-0448
+research	NA-0508	b:id	MG-983	docs/lab/macos.md:243:e1-gap:NA-0508	dup	CMAKE_OSX_DEPLOYMENT_TARGET in the macos-base preset	main	dup of NA-0449
+research	NA-0509	b:id	MG-989	docs/lab/macos.md:358:e1-gap:NA-0509	dup	Signed macOS build with a shared keychain access group for credentials	main	dup of NA-0450
+research	NA-0510	b:id	MG-993	docs/lab/macos.md:374:e1-gap:NA-0510	dup	Separate macos-ci.yml workflow	main	dup of NA-0451
+research	NA-0511	b:id	MG-135	docs/lab/macos.md:403:e1-gap:NA-0511	dup	macOS .app bundle with MACOSX_BUNDLE, macdeployqt and Qt licence files	main	dup of NA-0452
+research	NA-0512	b:id	MG-1083	docs/lab/macos.md:555:e1-gap:NA-0512	dup	Move old r6_e*/r7_equiv_* comparisons to an extended tier	main	dup of NA-0453
+research	NA-0513	a(i only)	MG-1164	docs/lab/macos.md:556:e1-gap:NA-0513	dup	MG-1164 plain named test groups instead of -R regex	main	dup of NA-0454
+research	NA-0514	b:new	new-cap	docs/lab/macos.md:654:e1-gap:NA-0514	open	No Alt-mnemonic replacement on macOS	main	dup of NA-0455; new capability: needs a C feature and MG id
+research	NA-0515	r	RP-254	docs/lab/macos.md:712:e1-gap:NA-0515	added	Test the remaining Enter-gap views (instrument browser, panels, start, settings)	research	dup of NA-0456
+research	NA-0516	b:id	MG-990	docs/lab/macos.md:714:e1-gap:NA-0516	dup	projectM-on-macOS loader test plan	main	dup of NA-0457
+research	NA-0517	r	RP-256	docs/lab/macos.md:1001:e1-gap:NA-0517	added	Batch metrics calls: one studio metrics call per entry with all seeds	research	dup of NA-0458
+research	NA-0518	b:id	MG-528	docs/lab/macos.md:1012:e1-gap:NA-0518	dup	Re-run ensureWidgetVisible for the focus widget	main	dup of NA-0459
+research	NA-0519	b:id	MG-337	docs/lab/macos.md:1039:e1-gap:NA-0519	dup	Set SQLite journal_mode and PERSIST_WAL off explicitly	main	dup of NA-0460
+research	NA-0520	b:id	MG-596	docs/lab/macos.md:1094:e1-gap:NA-0520	dup	Give non-current workspace pages QSizePolicy::Ignored	main	dup of NA-0461
+research	NA-0521	b:id	MG-528	docs/lab/macos.md:1152:e1-gap:NA-0521	dup	Do nothing when focus has already moved to a usable widget	main	dup of NA-0462
+research	NA-0522	r	RP-256	docs/lab/macos.md:1162:e1-gap:NA-0522	added	Add export.io to the io branch of the catalogue	research	dup of NA-0463
+research	NA-0523	b:id	MG-1004	docs/lab/macos.md:1181:e1-gap:NA-0523	dup	Dispositions check treats Windows-only tests as known	main	dup of NA-0464
+research	NA-0524	b:id	MG-135	docs/lab/macos.md:1486:e1-gap:NA-0524	dup	macOS package as a drag-and-drop .dmg (owner request)	main	dup of NA-0465
+research	NA-0525	b:id	MG-135	docs/lab/macos.md:1508:e1-gap:NA-0525	dup	Put dependencies inside the app and deploy once with macdeployqt	main	dup of NA-0466
+research	NA-0526	b:id	MG-135	docs/lab/macos.md:1509:e1-gap:NA-0526	dup	Build the macOS package from the official Qt kit, not Homebrew Qt	main	dup of NA-0467
+research	NA-0527	b:id	MG-135	docs/lab/macos.md:1512:e1-gap:NA-0527	dup	Gatekeeper (Open Anyway) wording in the release notes	main	dup of NA-0468
+research	NA-0528	b:id	MG-135	docs/lab/macos.md:1514:e1-gap:NA-0528	dup	No Python in the macOS bundle	main	dup of NA-0469
+research	NA-0529	b:id	MG-1027	docs/lab/macos.md:1520:e1-gap:NA-0529	dup	Port the lsof poller into mg_evidence_poll off Windows	main	dup of NA-0470
+research	NA-0530	b:id	MG-589	docs/lab/macos.md:1601:e1-gap:NA-0530	dup	"A user with no local server sees ""timed out""; improve message"	main	dup of NA-0471
+research	NA-0531	b:new	new-cap	docs/lab/macos.md:1654:e1-gap:NA-0531	open	Absolute paths in evidence may be a privacy leak	main	dup of NA-0472; new capability: needs a C feature and MG id
+research	NA-0532	b:id	MG-564	docs/lab/macos.md:1783:e1-gap:NA-0532	dup	Revision-row byte flips go unreported (silent corruption gap)	main	dup of NA-0473
+research	NA-0533	b:id	MG-986	docs/lab/macos.md:2008:e1-gap:NA-0533	dup	noFollowOpenText (or seam) returns :memory: unchanged	main	dup of NA-0474
+research	NA-0534	b:id	MG-989	docs/lab/macos.md:2084:e1-gap:NA-0534	dup	Audit encrypt refuses cleanly off Windows, no crash	main	dup of NA-0475
+research	NA-0535	b:id	MG-352	docs/lab/macos.md:2086:e1-gap:NA-0535	dup	Migration refuses invalid meter numerators/denominators and out-of-range bars	main	dup of NA-0476
+research	NA-0536	b:id	MG-344	docs/lab/macos.md:2088:e1-gap:NA-0536	dup	Checkpoint and remove -wal/-shm on close; fall back to read-only open	main	dup of NA-0477
+research	NA-0537	b:id	MG-989	docs/lab/macos.md:2180:e1-gap:NA-0537	dup	Keychain transcript cipher needs a new scheme value and migration	main	dup of NA-0478
+research	NA-0538	b:id	MG-990	docs/lab/macos.md:2184:e1-gap:NA-0538	dup	No MIDI devices off Windows (no CoreMIDI)	main	dup of NA-0479
+research	NA-0539	b:new	new-cap	docs/lab/macos.md:2343:e1-gap:NA-0539	open	Product mnemonic replacement on macOS	main	dup of NA-0480; new capability: needs a C feature and MG id
+research	NA-0540	b:id	MG-991	docs/lab/macos.md:2354:e1-gap:NA-0540	dup	GUI tests use a fixed font; cap composer dock preferred width	main	dup of NA-0481
+research	NA-0541	b:id	MG-986	docs/lab/macos.md:2355:e1-gap:NA-0541	dup	Quickstart accepts an absolute POSIX path off Windows	main	dup of NA-0482
+research	NA-0542	b:id	MG-608	docs/lab/macos.md:2371:e1-gap:NA-0542	dup	Return/Enter with no cell editor activates the current index	main	dup of NA-0483
+research	NA-0543	b:id	MG-598	docs/lab/macos.md:2388:e1-gap:NA-0543	dup	Command palette cannot open two panels on any platform	main	dup of NA-0484
+research	NA-0544	b:id	MG-608	docs/lab/macos.md:2416:e1-gap:NA-0544	dup	Accessibility scanner takes combo name from accessibleName or buddy	main	dup of NA-0485
+research	NA-0545	not-a-feature	RP-257	docs/lab/macos.md:2420:e1-gap:NA-0545	added	VoiceOver announcement is a human-only check	research	dup of NA-0486
+research	NA-0546	b:id	MG-856	docs/lab/macos.md:2456:e1-gap:NA-0546	dup	Attribution generator reads Homebrew SPDX SBOM	main	dup of NA-0487
+research	NA-0547	b:id	MG-990	docs/lab/macos.md:2473:e1-gap:NA-0547	dup	Visualizer stays optional, loaded at run time from a chosen path	main	dup of NA-0488
+research	NA-0548	b:id	MG-322	docs/lab/macos.md:2511:e1-gap:NA-0548	dup	Open the database through the canonical form of its parent folder	main	dup of NA-0489
+research	NA-0549	b:id	MG-322	docs/lab/macos.md:2515:e1-gap:NA-0549	dup	Users with projects under /tmp are affected too	main	dup of NA-0490
+research	NA-0550	r	RP-256	docs/lab/macos.md:2602:e1-gap:NA-0550	added	Add per-runtime pins for erfc	research	dup of NA-0491
+research	NA-0551	b:id	MG-1094	docs/lab/macos.md:3050:e1-gap:NA-0551	dup	Every package must open the main studio window on all platforms	main	dup of NA-0492
+research	NA-0552	b:id	MG-135	docs/lab/macos.md:3094:e1-gap:NA-0552	dup	macOS package goes into v0.1.0-rc.1 before the freeze	main	dup of NA-0493
+research	NA-0553	b:id	MG-590	docs/lab/macos.md:3156:e1-gap:NA-0553	dup	A refused GET maps to Network at first refusal, no retry or resend	main	dup of NA-0494
+research	NA-0554	b:new	new-cap	docs/lab/macos.md:3169:e1-gap:NA-0554	open	No absolute or home path in published run outputs	main	dup of NA-0495; new capability: needs a C feature and MG id
+research	NA-0555	b:id	MG-993	docs/lab/macos.md:3235:e1-gap:NA-0555	dup	Move the CI Qt pin to a release without AGL (backlog)	main	dup of NA-0496
+research	NA-0556	b:id	MG-1031	docs/lab/macos.md:3243:e1-gap:NA-0556	dup	libstdc++ regex stack overflow in privacy.cpp redactText	main	dup of NA-0497
+research	NA-0557	b:id	MG-608	docs/lab/macos.md:3246:e1-gap:NA-0557	dup	Cancel button contrast is 1.49:1	main	dup of NA-0498
+research	NA-0558	b:id	MG-989	docs/lab/macos.md:3416:e1-gap:NA-0558	dup	Keychain cipher, CoreMIDI/sandbox and Darwin FluidSynth message on backlog	main	dup of NA-0499
+research	NA-0559	not-a-feature	RP-257	docs/lab/macos.md:3662:e1-gap:NA-0559	added	Accepting symlinked parents would be a separate owner decision	research	dup of NA-0500
+research	NA-0560	not-a-feature	RP-257	docs/lab/macos.md:3817:e1-gap:NA-0560	added	Owner: keep CI working for Windows, macOS and Linux	research	dup of NA-0501
+research	NA-0561	b:id	MG-989	docs/lab/macos.md:3829:e1-gap:NA-0561	dup	Keychain test skips with a clear reason, never fails open	main	dup of NA-0502
+research	NA-0562	r	RP-252	docs/lab/paper/evidence/literature/C10.json:299:e1-gap:NA-0562	added	Check the local model server binds to 127.0.0.1 only; state it in the threat model	research	dup of R-IDEA-21520
+research	NA-0563	b:id	MG-779	docs/lab/paper/evidence/literature/C10.json:537:e1-gap:NA-0563	dup	OS-level egress capture of one offline and one declined-consent run	main	dup of R-IDEA-30359
+research	NA-0564	b:id	MG-660	docs/lab/paper/evidence/literature/C10.json:2367:e1-gap:NA-0564	dup	Apply the privacy policy to tool results (or role-and-number names in song tools)	main	dup of R-IDEA-22507
+research	NA-0565	b:new	new-cap	docs/lab/paper/evidence/literature/C10.json:2358:e1-gap:NA-0565	open	Label the manifest field as declared (artifact item)	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0566	r	RP-252	docs/lab/paper/evidence/literature/C07.json:4;854;1144:e1-gap:NA-0566	added	Locks bind only in-app and MCP agents; fix planned after the pin	research	dup of R-IDEA-20704
+research	NA-0567	b:id	MG-745	docs/lab/paper/evidence/literature/C07.json:9;361:e1-gap:NA-0567	dup	Finer stale check over declared dependencies	main	dup of R-IDEA-7432:res1
+research	NA-0568	not-a-feature	RP-249	docs/lab/paper/evidence/literature/C07.json:840:e1-gap:NA-0568	added	Proposal for a preregistered crash experiment left to the lead	research	dup of -
+research	NA-0569	r	RP-252	docs/lab/paper/evidence/literature/C07.json:639:e1-gap:NA-0569	added	Very long creative edits need MidiGenesis-style small commits	research	dup of -
+research	NA-0570	b:new	new-cap	docs/lab/paper/evidence/literature/C11.json:4:e1-gap:NA-0570	open	Record sampling params, weights checksum and runtime version per call	main	dup of R-IDEA-41421:res1; new capability: needs a C feature and MG id
+research	NA-0571	record	RP-250	docs/lab/paper/evidence/literature/C11.json:4:e1-gap:NA-0571	added	Record the served model version for comparisons over time	research	dup of R-IDEA-7445
+research	NA-0572	b:id	MG-716	docs/lab/paper/evidence/literature/C11.json:263:e1-gap:NA-0572	dup	Vary prompt wording rather than rely on one template	main	dup of R-IDEA-7449
+research	NA-0573	r	RP-252	docs/lab/paper/evidence/literature/C11.json:592:e1-gap:NA-0573	added	Per-model functional probes before comparing local Qwen with Claude	research	dup of R-IDEA-21521
+research	NA-0574	r	RP-252	docs/lab/paper/evidence/literature/C11.json:592:e1-gap:NA-0574	added	Report capability-limited failures as their own category	research	dup of R-IDEA-20903
+research	NA-0575	r	RP-252	docs/lab/paper/evidence/literature/C11.json:630:e1-gap:NA-0575	added	Record requested and returned model ids with dates	research	dup of R-IDEA-21521
+research	NA-0576	record	RP-250	docs/lab/paper/evidence/literature/C11.json:805:e1-gap:NA-0576	added	Record per-call latency beside cost and cache counts	research	dup of R-IDEA-7446
+research	NA-0577	b:new	CF-004	docs/lab/paper/evidence/literature/C11.json:973:e1-gap:NA-0577	dup	Normalise usage per task rather than per token in cost records	main (C feature, MG on allocation)	dup of R-IDEA-30731
+research	NA-0578	r	RP-252	docs/lab/paper/evidence/literature/C11.json:1087:e1-gap:NA-0578	added	Compare latency between configs only over interleaved repeated runs	research	dup of R-IDEA-22343
+research	NA-0579	b:id	MG-1128	docs/lab/paper/evidence/literature/C11.json:1149:e1-gap:NA-0579	dup	Type empty replies at the output limit as output-limit failures, not parse failures	main	dup of R-IDEA-7450
+research	NA-0580	a(i only)	MG-1228	docs/lab/paper/evidence/literature/C11.json:1510:e1-gap:NA-0580	dup	Add temperature, top_p, top_k, GGUF checksum and runtime version to the dispatch record	main	dup of -
+research	NA-0581	a(i only)	MG-1228	docs/lab/paper/evidence/literature/C11.json:1769;1510:e1-gap:NA-0581	dup	Add sampling/runtime fields to the dispatch record (repeat)	main	dup of NA-0580
+research	NA-0582	b:new	CF-033	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:142:e1-gap:NA-0582	dup	Future portability to macOS, Linux and a mobile version	main (C feature, MG on allocation)	dup of R-IDEA-6112
+research	NA-0583	a(i+ii)	MG-131	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:143:e1-gap:NA-0583	dup	Optional audiovisual export and projectM/VisualCore interchange incl. fractal animation	main	dup of -
+research	NA-0584	a(i+ii)	MG-286	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:159:e1-gap:NA-0584	dup	Quality campaign comparing rule-only, hybrid, neural and evolution on same prompts/seeds	main	dup of -
+research	NA-0585	b:id	MG-1091	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:174:e1-gap:NA-0585	dup	Automated import checks for every named DAW	main	dup of R-IDEA-6168
+research	NA-0586	a(i+ii)	MG-727	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:347:e1-gap:NA-0586	dup	Versioned MGL migrations between language versions	main	dup of R-IDEA-2024
+research	NA-0587	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:365:e1-gap:NA-0587	open	Networked HTTP MCP transport as a deferred option	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0588	a(i+ii)	MG-289	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:379:e1-gap:NA-0588	dup	Profile optional local inference and provider orchestration with p50/p95	main	dup of -
+research	NA-0589	b:id	MG-296	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:380:e1-gap:NA-0589	dup	Observe a real projectM integration	main	dup of -
+research	NA-0590	b:new	CE-016	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:668:e1-gap:NA-0590	dup	Optional encryption of the portable project archive	main (C feature, MG on allocation)	dup of R-IDEA-6352
+research	NA-0591	a(i+ii)	MG-534	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:699:e1-gap:NA-0591	dup	DPI 100/150/200% layout screenshots on the real Windows host	main	dup of -
+research	NA-0592	a(i+ii)	MG-865	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:704:e1-gap:NA-0592	dup	Validate MIDI input and external MIDI output on an actual device	main	dup of R-IDEA-6624
+research	NA-0593	a(i+ii)	MG-567	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:705:e1-gap:NA-0593	dup	Move a workspace archive to a clean machine and verify restore	main	dup of -
+research	NA-0594	b:id	MG-540	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:770:e1-gap:NA-0594	dup	Narrator, high contrast and Axe.Windows checks over new surfaces	main	dup of -
+research	NA-0595	not-a-feature	RP-249	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:771:e1-gap:NA-0595	added	Run the defined plan-quality prompt A/Bs before claiming any prompt benefit	research	dup of -
+research	NA-0596	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:785:e1-gap:NA-0596	open	Give the Provider hand-off dialog a real entry point	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0597	r	RP-256	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:786:e1-gap:NA-0597	added	Back the UI claim that turning on musical tools costs about 2x	research	dup of -
+research	NA-0598	b:id	MG-293	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:787:e1-gap:NA-0598	dup	Retire or fold the older in-memory Composer session surface	main	dup of R-IDEA-6128
+research	NA-0599	b:id	MG-573	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:788:e1-gap:NA-0599	dup	Remove duplicate classic surfaces	main	dup of R-IDEA-6322
+research	NA-0600	b:new	CD-001	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:808:e1-gap:NA-0600	dup	Put production MIDI and bundle exports in Guided export	main (C feature, MG on allocation)	dup of R-IDEA-6382
+research	NA-0601	b:id	MG-541	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:812:e1-gap:NA-0601	dup	Measure text contrast on custom-drawn canvases	main	dup of -
+research	NA-0602	b:id	MG-609	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:813:e1-gap:NA-0602	dup	Capture the screenshot run under a Windows contrast theme too	main	dup of -
+research	NA-0603	b:id	MG-541	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:814:e1-gap:NA-0603	dup	Extend the accessibility reading-order rule from dialogs to panels	main	dup of -
+research	NA-0604	b:id	MG-370	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:833:e1-gap:NA-0604	dup	Resume must not resend single provider requests made outside a tool loop	main	dup of -
+research	NA-0605	r	RP-256	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:834:e1-gap:NA-0605	added	Evaluate how the provider effort level affects musical quality	research	dup of R-IDEA-21609
+research	NA-0606	a(i only)	MG-1153	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:835:e1-gap:NA-0606	dup	Count input tokens before sending and refuse over-long requests locally	main	dup of R-IDEA-41020:res1
+research	NA-0607	b:id	MG-1155	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:836:e1-gap:NA-0607	dup	Announce when the selected Claude model is deprecated or retired	main	dup of R-IDEA-23803
+research	NA-0608	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:837:e1-gap:NA-0608	open	Pull-style first-use tips: rare, short, dismissible	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0609	b:id	MG-598	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:840:e1-gap:NA-0609	dup	Command palette remembers recent commands and ranks by use	main	dup of R-IDEA-6233
+research	NA-0610	b:id	MG-541	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:863:e1-gap:NA-0610	dup	Fix Axe.Windows rule errors from the Qt UIA bridge	main	dup of -
+research	NA-0611	not-a-feature	RP-249	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:864:e1-gap:NA-0611	added	Owner blind A/B listening of Round 5 songs	research	dup of -
+research	NA-0612	a(i+ii)	MG-661	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:868:e1-gap:NA-0612	dup	Calibrate melody guard bands on a real corpus	main	dup of R-IDEA-12029
+research	NA-0613	r	RP-258	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:869:e1-gap:NA-0613	added	Guard degenerate pad and bass lines too	research	dup of R-IDEA-43803
+research	NA-0614	r	RP-252	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:870:e1-gap:NA-0614	added	Peer-reviewed trap beat analysis and tempo bands for pop, rock, R&B	research	dup of -
+research	NA-0615	b:id	MG-634	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:871:e1-gap:NA-0615	dup	Prompt aliases with fuzzy matching, spelling correction and other languages	main	dup of -
+research	NA-0616	b:new	CE-002	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:872:e1-gap:NA-0616	dup	Name the requested genre in the fallback notice	main (C feature, MG on allocation)	dup of R-IDEA-42329:res1
+research	NA-0617	b:id	MG-634	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:873:e1-gap:NA-0617	dup	Calibrate the derived and neutral analysis weights per preset	main	dup of -
+research	NA-0618	b:new	CD-011	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:874:e1-gap:NA-0618	dup	Infer sections for imported MIDI without sections	main (C feature, MG on allocation)	dup of R-IDEA-32042
+research	NA-0619	a(i only)	MG-1234	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:875:e1-gap:NA-0619	dup	Cross-track album motif recurrence and single-listener rating reliability	main	dup of -
+research	NA-0620	not-a-feature	RP-249	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:876:e1-gap:NA-0620	added	Measure whether specialist roles in the AI song flow add benefit	research	dup of -
+research	NA-0621	r	RP-256	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:877:e1-gap:NA-0621	added	Verify Qwen thinking control (off or lowered per request) in LM Studio	research	dup of -
+research	NA-0622	b:id	MG-406	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:878:e1-gap:NA-0622	dup	Fix duplicate File-menu access keys in the Studio 2.0 shell	main	dup of -
+research	NA-0623	b:id	MG-694	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:879:e1-gap:NA-0623	dup	Reachability check that every catalogued dialog has a live opener	main	dup of -
+research	NA-0624	b:new	CE-005	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:9:e1-gap:NA-0624	dup	Minimal conflict sets (QuickXplain) for infeasible constraint requests	main (C feature, MG on allocation)	dup of R-IDEA-30304
+research	NA-0625	b:id	MG-620	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:10:e1-gap:NA-0625	dup	Harmony-relative abstract theme melody	main	dup of -
+research	NA-0626	b:id	MG-746	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:11:e1-gap:NA-0626	dup	Similarity-banded motif development plans across sections and album tracks	main	dup of R-IDEA-7477
+research	NA-0627	b:new	CE-006	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:12:e1-gap:NA-0627	dup	Measure-then-claim contract for role results and critic diffs	main (C feature, MG on allocation)	dup of R-IDEA-30303
+research	NA-0628	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:13:e1-gap:NA-0628	open	Held-out audit metrics withheld from optimising loops, with a gap report	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0629	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:14:e1-gap:NA-0629	open	Phrase and section structure by minimum description length	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0630	b:new	CC-035	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:15:e1-gap:NA-0630	dup	Set-versus-set comparison in the product that states its n	main (C feature, MG on allocation)	dup of R-IDEA-30307
+research	NA-0631	b:id	MG-834	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:16:e1-gap:NA-0631	dup	Note-level authorship ledger per track and section carried into export	main	dup of R-IDEA-7479:res2
+research	NA-0632	b:id	new-cap	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:17:e1-gap:NA-0632	open	Verifier-gated local-first Qwen to Claude cascade	main	dup of R-IDEA-43926; new capability: needs a C feature and MG id
+research	NA-0633	b:id	MG-108	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:18:e1-gap:NA-0633	dup	Wizard Complexity and Creativity sliders have no effect	main	dup of -
+research	NA-0634	b:new	CE-027	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:22:e1-gap:NA-0634	dup	Declared and measured effect for every steering control	main (C feature, MG on allocation)	dup of R-IDEA-10942
+research	NA-0635	b:id	MG-989	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:41:e1-gap:NA-0635	dup	Workspace CLI has no key store off Windows	main	dup of -
+research	NA-0636	r	RP-256	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:89:e1-gap:NA-0636	added	paired_test should print its method choice	research	dup of R-IDEA-10404
+research	NA-0637	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:142:e1-gap:NA-0637	open	Add a studio album links command	main	dup of R-IDEA-11614:res1; new capability: needs a C feature and MG id
+research	NA-0638	a(i only)	MG-1111	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:144:e1-gap:NA-0638	dup	Auto album must record an mg.album/1 album revision	main	dup of R-IDEA-10934
+research	NA-0639	b:id	MG-1009	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:159:e1-gap:NA-0639	dup	New C++ runner 2.5-2.7x slower; optimise in Round 8	main	dup of R-IDEA-32262
+research	NA-0640	record	RP-250	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:361:e1-gap:NA-0640	added	Keep key-estimate as profile refused until MG-876 delivers verified values	research	dup of R-IDEA-6358
+research	NA-0641	a(i only)	MG-1254	docs/lab/paper/archive/review-wave1/agents.json:30:e1-gap:NA-0641	dup	Was constrained decoding considered for the LM Studio path	main	dup of -
+research	NA-0642	b:id	MG-1079	docs/lab/paper/archive/review-wave1/agents.json:33:e1-gap:NA-0642	dup	Worst-case cost should use the cache-write price	main	dup of R-IDEA-41020:res2
+research	NA-0643	b:id	MG-657	docs/lab/paper/archive/review-wave1/agents.json:34:e1-gap:NA-0643	dup	Use a pinned dated snapshot rather than newest Opus	main	dup of R-IDEA-41021
+research	NA-0644	b:id	MG-813	docs/lab/paper/archive/review-wave1/agents.json:67:e1-gap:NA-0644	dup	Classify failed cells from recorded diagnostics with no spend	main	dup of R-IDEA-41019
+research	NA-0645	r	RP-252	docs/lab/paper/archive/review-wave1/agents.json:82:e1-gap:NA-0645	added	Specify the blocked roles arm with a declared resource vector	research	dup of R-IDEA-7836
+research	NA-0646	a(i only)	MG-1153	docs/lab/paper/archive/review-wave1/agents.json:126:e1-gap:NA-0646	dup	Report ratio of provider-reported input tokens to the preflight estimate	main	dup of R-IDEA-41020:res1
+research	NA-0647	b:id	MG-787	docs/lab/paper/archive/review-wave1/agents.json:154:e1-gap:NA-0647	dup	List a convergence-triggered stop beside the fixed bound in the revision arm	main	dup of R-IDEA-7837
+research	NA-0648	b:id	MG-817	docs/lab/paper/archive/review-wave1/agents.json:168:e1-gap:NA-0648	dup	Planned reruns use a held-out prompt set written before the fix	main	dup of R-IDEA-41025
+research	NA-0649	b:new	new-cap	docs/lab/paper/archive/review-wave1/hci.json:34:e1-gap:NA-0649	open	Is clearing a lock itself a guarded, attributed commit	main	dup of R-IDEA-30355; new capability: needs a C feature and MG id
+research	NA-0650	record	RP-250	docs/lab/paper/archive/review-wave1/hci.json:35:e1-gap:NA-0650	added	Region-scoped workspace operations (track, bar range, note)	research	dup of R-IDEA-41035
+research	NA-0651	b:id	MG-1091	docs/lab/paper/archive/review-wave1/hci.json:36:e1-gap:NA-0651	dup	Has any export been opened in a DAW	main	dup of R-IDEA-11713
+research	NA-0652	b:id	MG-688	docs/lab/paper/archive/review-wave1/hci.json:37:e1-gap:NA-0652	dup	Let users recover refused content (rebase, copy, keep as draft)	main	dup of R-IDEA-41037
+research	NA-0653	b:id	MG-702	docs/lab/paper/archive/review-wave1/hci.json:38:e1-gap:NA-0653	dup	Let the user turn off or choose another album order profile	main	dup of R-IDEA-41038
+research	NA-0654	b:new	CC-031	docs/lab/paper/archive/review-wave1/hci.json:141:e1-gap:NA-0654	dup	Report the single album arc template as advisory	main (C feature, MG on allocation)	dup of R-IDEA-41127:res1
+research	NA-0655	b:id	MG-770	docs/lab/paper/archive/review-wave1/hci.json:148:e1-gap:NA-0655	dup	No GUI, CLI or MCP path runs the reference screen	main	dup of R-IDEA-31011
+research	NA-0656	r	RP-252	docs/lab/paper/archive/review-wave1/hci.json:182:e1-gap:NA-0656	added	Add MusiChat to Table 1 and Appendix D	research	dup of R-IDEA-22014
+research	NA-0657	b:new	CA-010	docs/lab/literature-llm-composition.md:181:e1-gap:NA-0657	dup	Melody-chord fit checker style-parameterised and section-aware	main (C feature, MG on allocation)	dup of R-IDEA-42315:res1
+research	NA-0658	a(i+ii)	MG-065	docs/lab/literature-llm-composition.md:286:e1-gap:NA-0658	dup	Hierarchical plan before notes with an explicit attribute layer	main	dup of -
+research	NA-0659	b:id	MG-374	docs/lab/literature-llm-composition.md:291:e1-gap:NA-0659	dup	Ground every critique in tool measurements, not LLM reading of raw notes	main	dup of R-IDEA-41626
+research	NA-0660	b:new	CC-018	docs/lab/literature-llm-composition.md:296:e1-gap:NA-0660	dup	Revise only on detected failures with a bounded loop	main (C feature, MG on allocation)	dup of R-IDEA-44257
+research	NA-0661	a(i+ii)	MG-067	docs/lab/literature-llm-composition.md:301:e1-gap:NA-0661	dup	Express critique as executable proposals, not prose	main	dup of -
+research	NA-0662	a(i+ii)	MG-623	docs/lab/literature-llm-composition.md:306:e1-gap:NA-0662	dup	Hook defined as repeated and distinctive	main	dup of -
+research	NA-0663	b:new	CC-023	docs/lab/literature-llm-composition.md:308:e1-gap:NA-0663	dup	Fix theme_recurrence = 0 reading for MGL songs	main (C feature, MG on allocation)	dup of R-IDEA-11642:res1
+research	NA-0664	r	RP-252	docs/lab/literature-llm-composition.md:312:e1-gap:NA-0664	added	Prefer exact repetition for the hook, varied repetition for verses	research	dup of R-IDEA-21913
+research	NA-0665	b:new	new-cap	docs/lab/literature-llm-composition.md:315:e1-gap:NA-0665	open	Register-centred melody constraints instead of explicit gap-fill rules	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0666	b:new	new-cap	docs/lab/literature-llm-composition.md:320:e1-gap:NA-0666	open	Style- and section-aware melody-chord fit	main	dup of NA-0657; new capability: needs a C feature and MG id
+research	NA-0667	a(i+ii)	MG-631	docs/lab/literature-llm-composition.md:325:e1-gap:NA-0667	dup	Generate several candidates, select by gates plus pairwise comparison	main	dup of -
+research	NA-0668	b:new	CC-031	docs/lab/literature-llm-composition.md:329:e1-gap:NA-0668	dup	Album arc template	main (C feature, MG on allocation)	dup of R-IDEA-41127:res1
+research	NA-0669	b:id	new-cap	docs/lab/literature-llm-composition.md:335:e1-gap:NA-0669	open	Do not over-constrain key flow; constrain local transitions softly	main	dup of R-IDEA-30752; new capability: needs a C feature and MG id
+research	NA-0670	a(i only)	MG-788	docs/lab/literature-llm-composition.md:340:e1-gap:NA-0670	dup	Album identity via shared material, measured	main	dup of R-IDEA-7115
+research	NA-0671	a(i+ii)	MG-631	docs/lab/literature-llm-composition.md:345:e1-gap:NA-0671	dup	Pairwise LLM critique in both orders	main	dup of R-IDEA-6203
+research	NA-0672	not-a-feature	RP-249	docs/lab/literature-llm-composition.md:350:e1-gap:NA-0672	added	Single-listener evaluation protocol	research	dup of -
+research	NA-0673	a(i+ii)	MG-671	docs/lab/literature-llm-composition.md:355:e1-gap:NA-0673	dup	Treat metrics as degeneracy alarms against a reference band, not objectives	main	dup of R-IDEA-31670
+research	NA-0674	b:id	MG-799	docs/lab/paper/archive/review-wave1/stats.json:37:e1-gap:NA-0674	dup	Run plan and parser comparisons on prompts not used for tuning	main	dup of R-IDEA-7838
+research	NA-0675	r	RP-256	docs/lab/paper/archive/review-wave1/stats.json:41:e1-gap:NA-0675	added	Can the build be reproduced without Visual Studio 2026	research	dup of -
+research	NA-0676	b:id	MG-782	docs/lab/paper/archive/review-wave1/stats.json:58:e1-gap:NA-0676	dup	Redesign the X7 rerun with 2-3 conflicting objectives	main	dup of R-IDEA-7866
+research	NA-0677	b:id	MG-799	docs/lab/paper/archive/review-wave1/stats.json:88:e1-gap:NA-0677	dup	Report parser key coverage on unseen paraphrases	main	dup of R-IDEA-7838
+research	NA-0678	b:id	MG-818	docs/lab/paper/archive/review-wave1/stats.json:104:e1-gap:NA-0678	dup	Per-metric equivalence bounds from between-piece SD tested with TOST	main	dup of R-IDEA-7867
+research	NA-0679	r	RP-252	docs/lab/paper/archive/review-wave1/stats.json:119:e1-gap:NA-0679	added	Deposit pinned source, executables and outputs with a persistent identifier	research	dup of R-IDEA-7870
+research	NA-0680	b:id	new-cap	docs/lab/paper/archive/review-wave1/stats.json:133:e1-gap:NA-0680	open	State the minimum detectable effect at the planned n	main	dup of R-IDEA-7868; new capability: needs a C feature and MG id
+research	NA-0681	b:id	MG-710	docs/lab/paper/archive/review-wave1/stats.json:147:e1-gap:NA-0681	dup	Optionally report a preset-clustered bootstrap	main	dup of R-IDEA-7869
+research	NA-0682	b:new	new-cap	docs/lab/paper/archive/review-wave1/stats.json:175:e1-gap:NA-0682	open	Run the X8 census on the CI build and report byte identity	main	dup of R-IDEA-41109:res1; new capability: needs a C feature and MG id
+research	NA-0683	b:id	new-cap	docs/lab/songwriter-guide.md:38:e1-gap:NA-0683	open	Plan-only versus tool use is not yet measured	main	dup of R-IDEA-42302; new capability: needs a C feature and MG id
+research	NA-0684	a(i+ii)	MG-622	docs/lab/songwriter-guide.md:81:e1-gap:NA-0684	dup	Check interval entropy (>=0.5) and range together	main	dup of R-IDEA-6616
+research	NA-0685	b:id	MG-636	docs/lab/songwriter-guide.md:165:e1-gap:NA-0685	dup	Split into K3 spec + K4 plan; add 7 plan rules and engine limits	main	dup of R-IDEA-6474:res1
+research	NA-0686	a(i+ii)	MG-625	docs/lab/songwriter-guide.md:166:e1-gap:NA-0686	dup	K4 repair wording: check, where, found, required	main	dup of R-IDEA-6610
+research	NA-0687	r	RP-256	docs/lab/songwriter-guide.md:167:e1-gap:NA-0687	added	K3 form with bars and loop-divisible lengths	research	dup of R-IDEA-6607
+research	NA-0688	b:id	MG-1056	docs/lab/songwriter-guide.md:168:e1-gap:NA-0688	dup	K5 chord-per-beat slots, 7 checked rules, per-theme repair	main	dup of R-IDEA-31341
+research	NA-0689	a(i+ii)	MG-731	docs/lab/songwriter-guide.md:169:e1-gap:NA-0689	dup	Add mgl_validate to the critic set or route the diff to a planning role	main	dup of R-IDEA-6304
+research	NA-0690	b:id	MG-625	docs/lab/songwriter-guide.md:170:e1-gap:NA-0690	dup	K6 facts block for both providers; Claude keeps the tool order	main	dup of R-IDEA-31344
+research	NA-0691	b:id	MG-625	docs/lab/songwriter-guide.md:171:e1-gap:NA-0691	dup	Stage guards from K4-K6 before staging	main	dup of -
+research	NA-0692	b:id	MG-625	docs/lab/songwriter-guide.md:173:e1-gap:NA-0692	dup	No album bible, track list, arc or pairwise judge prompts yet	main	dup of -
+research	NA-0693	a(i+ii)	MG-622	docs/lab/songwriter-guide.md:175:e1-gap:NA-0693	dup	EP-2 theme length warning, EP-4 fit metric, EP-5 anti-gaming guards	main	dup of -
+research	NA-0694	a(i+ii)	MG-628	docs/lab/songwriter-guide.md:176:e1-gap:NA-0694	dup	EP-9 cross-track motifs, EP-10 judge, EP-18 songwriter guide as role prompt	main	dup of -
+research	NA-0695	b:id	MG-631	docs/lab/songwriter-guide.md:218:e1-gap:NA-0695	dup	Stop using a judge whose flip rate exceeds 0.3	main	dup of R-IDEA-6617
+research	NA-0696	b:id	MG-628	docs/lab/songwriter-guide.md:260:e1-gap:NA-0696	dup	Tell an AI writing melodies this rule explicitly	main	dup of -
+research	NA-0697	b:new	new-cap	docs/lab/songwriter-guide.md:270:e1-gap:NA-0697	open	theme_recurrence should read unknown, not 0, for MGL songs	main	dup of NA-0663; new capability: needs a C feature and MG id
+research	NA-0698	r	RP-256	docs/lab/songwriter-guide.md:277:e1-gap:NA-0698	added	Do AI-written melodies sound better than engine melodies or just safer	research	dup of R-IDEA-6633
+research	NA-0699	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round6/missing.md:7:e1-gap:NA-0699	open	Measure from the first onset instead of tick 0 / bar 0	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0700	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round6/missing.md:8:e1-gap:NA-0700	open	Make the octave-band metrics transposition-stable	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0701	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round6/missing.md:9:e1-gap:NA-0701	open	groove.timing_deviation should pair onsets symmetrically	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0702	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round6/missing.md:10:e1-gap:NA-0702	open	Replace fixed phrase grids anchored at bar 0 with detected phrases	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0703	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round6/missing.md:11:e1-gap:NA-0703	open	Make metric beat rules meter-aware	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0704	b:id	MG-1009	docs/lab/engineering/idea-inventory/parts/round6/missing.md:12:e1-gap:NA-0704	dup	Apply rhythm deswing and timing tolerance to baseline exact-grid tests	main	dup of -
+research	NA-0705	b:id	MG-753	docs/lab/engineering/idea-inventory/parts/round6/missing.md:13:e1-gap:NA-0705	dup	Use the key map instead of one Composition.key	main	dup of R-IDEA-42307:res1
+research	NA-0706	b:id	MG-742	docs/lab/engineering/idea-inventory/parts/round6/missing.md:14:e1-gap:NA-0706	dup	Restrict leading-tone rule to keys/modes that have a leading tone	main	dup of -
+research	NA-0707	b:id	MG-1058	docs/lab/engineering/idea-inventory/parts/round6/missing.md:15:e1-gap:NA-0707	dup	Return unknown or a flag instead of a placeholder metric value	main	dup of R-IDEA-40616:res1
+research	NA-0708	r	RP-252	docs/lab/engineering/idea-inventory/parts/round6/missing.md:16:e1-gap:NA-0708	added	Report when a length cap truncates the input	research	dup of R-IDEA-22402
+research	NA-0709	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round6/missing.md:17:e1-gap:NA-0709	open	Compute voice_leading_smoothness with the minimal assignment	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0710	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round6/missing.md:18:e1-gap:NA-0710	open	Give longform.theme_recurrence a tag-free fallback	main	dup of NA-0663; new capability: needs a C feature and MG id
+research	NA-0711	b:new	CA-009	docs/lab/engineering/idea-inventory/parts/round6/missing.md:19:e1-gap:NA-0711	dup	Use the MG-753 realised-notes cadence checker for cadence_strength	main (C feature, MG on allocation)	dup of R-IDEA-11648:res1
+research	NA-0712	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round6/missing.md:20:e1-gap:NA-0712	open	Detect kicks beyond GM pitches 35/36	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0713	r	RP-256	docs/lab/engineering/idea-inventory/parts/round6/missing.md:40:e1-gap:NA-0713	added	Calibrate the chord-fit threshold	research	dup of R-IDEA-40507
+research	NA-0714	a(i only)	MG-1058	docs/lab/engineering/idea-inventory/parts/round6/missing.md:43:e1-gap:NA-0714	dup	Fix accent_alignment's construct	main	dup of R-IDEA-30626
+research	NA-0715	b:new	CF-031	docs/lab/engineering/idea-inventory/parts/round6/missing.md:55:e1-gap:NA-0715	dup	Make studio export --format archive deterministic	main (C feature, MG on allocation)	dup of R-IDEA-41015
+research	NA-0716	b:id	MG-892	docs/lab/engineering/idea-inventory/parts/round6/missing.md:56:e1-gap:NA-0716	dup	Pin the workspace store's wall-clock stamps with --clock	main	dup of -
+research	NA-0717	record	RP-250	docs/lab/engineering/idea-inventory/parts/round6/missing.md:92:e1-gap:NA-0717	added	Add hints to error codes that have none	research	dup of R-IDEA-43508
+research	NA-0718	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round6/missing.md:93:e1-gap:NA-0718	open	Make diagnostic messages name the offending text	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0719	b:id	MG-763	docs/lab/engineering/idea-inventory/parts/round6/missing.md:94:e1-gap:NA-0719	dup	Give a locator to codes whose Q2 is 0	main	dup of -
+research	NA-0720	b:new	CC-009	docs/lab/engineering/idea-inventory/parts/round6/missing.md:95:e1-gap:NA-0720	dup	mgl.compile.no_effect is registered but no code emits it	main (C feature, MG on allocation)	dup of R-IDEA-11841
+research	NA-0721	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round6/missing.md:114:e1-gap:NA-0721	open	Mix preview tracks in an order-independent way	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0722	b:new	CA-014	docs/lab/engineering/idea-inventory/parts/round6/missing.md:115:e1-gap:NA-0722	dup	Separate oscillator aliasing from audio.spectral_centroid_hz	main (C feature, MG on allocation)	dup of R-IDEA-40617
+research	NA-0723	b:id	MG-269	docs/lab/engineering/idea-inventory/parts/round6/missing.md:116:e1-gap:NA-0723	dup	Add a true-peak (oversampled) level next to the sample-peak	main	dup of -
+research	NA-0724	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round6/missing.md:127:e1-gap:NA-0724	open	Save in-loop repair diagnostics of every rejected attempt	main	dup of R-IDEA-41403:res1; new capability: needs a C feature and MG id
+research	NA-0725	b:id	MG-756	docs/lab/engineering/idea-inventory/parts/round6/missing.md:133:e1-gap:NA-0725	dup	Address the stated seam-metric limits	main	dup of -
+research	NA-0726	b:id	MG-756	docs/lab/engineering/idea-inventory/parts/round6/missing.md:135:e1-gap:NA-0726	dup	Source a target band for seam.density_step and seam.pitch_jump	main	dup of -
+research	NA-0727	r	RP-256	docs/lab/engineering/idea-inventory/parts/round6/missing.md:151:e1-gap:NA-0727	added	MusicXML reader for an E07 note-F1 roundtrip secondary	research	dup of R-IDEA-5278
+research	NA-0728	a(i only)	MG-1248	docs/lab/engineering/idea-inventory/parts/round6/missing.md:166:e1-gap:NA-0728	dup	Registry metric: share of melody notes whose pitch class is in the chord	main	dup of -
+research	NA-0729	a(i only)	MG-1249	docs/lab/engineering/idea-inventory/parts/round6/missing.md:167:e1-gap:NA-0729	dup	Melodic anchoring index, structureness indicator and swing ratio metrics	main	dup of -
+research	NA-0730	b:new	CA-008	docs/lab/engineering/idea-inventory/parts/round6/missing.md:176:e1-gap:NA-0730	dup	Modal key estimation (estimator has only major/minor profiles)	main (C feature, MG on allocation)	dup of R-IDEA-10102
+research	NA-0731	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round6/missing.md:177:e1-gap:NA-0731	open	No import-side bass-role inference	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0732	b:new	CB-007	docs/lab/engineering/idea-inventory/parts/round6/missing.md:186:e1-gap:NA-0732	dup	Host-injected live Claude or loopback Qwen through studio provider commands	main (C feature, MG on allocation)	dup of R-IDEA-1131
+research	NA-0733	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round6/missing.md:218:e1-gap:NA-0733	open	Code the 38 uncoded error strings	main	dup of R-IDEA-11520; new capability: needs a C feature and MG id
+research	NA-0734	b:id	MG-282	docs/lab/engineering/idea-inventory/parts/round6/missing.md:222:e1-gap:NA-0734	dup	Guard finalize against a second run on an already finalized folder	main	dup of -
+research	NA-0735	a(i only)	MG-896	docs/lab/engineering/idea-inventory/parts/round6/missing.md:210:e1-gap:NA-0735	dup	One consent store shared by studio CLI and studio window	main	dup of R-IDEA-6380
+research	NA-0736	r	RP-252	docs/lab/engineering/idea-inventory/parts/round6/missing.md:226:e1-gap:NA-0736	added	Handle a non-chord tone at a chord change (appoggiatura_at_tc)	research	dup of R-IDEA-21201
+research	NA-0737	a(i only)	MG-1234	docs/lab/engineering/idea-inventory/parts/round6/missing.md:250:e1-gap:NA-0737	dup	studio album links: cross-track all-voice motif link rate with chance baseline	main	dup of -
+research	NA-0738	b:id	MG-742	docs/lab/engineering/idea-inventory/parts/round6/missing.md:254:e1-gap:NA-0738	dup	Apply the MG-887 A2 inner-voice exception in the v2 tendency branch	main	dup of -
+research	NA-0739	record	RP-250	docs/lab/engineering/idea-inventory/parts/round6/missing.md:266:e1-gap:NA-0739	added	Give distinct names to metrics sharing a short name	research	dup of R-IDEA-30855
+research	NA-0740	b:id	MG-675	docs/lab/engineering/idea-inventory/parts/round6/missing.md:270:e1-gap:NA-0740	dup	section_reorder transform should move key and tempo changes	main	dup of -
+research	NA-0741	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round6/missing.md:274:e1-gap:NA-0741	open	Calibrate the fixed normalisation constants and conventions	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0742	a(i only)	MG-1042	docs/lab/engineering/rounds/round8/planning/F35-python-inventory.tsv:2:e1-gap:NA-0742	dup	Re-express as F46 data-only definitions if research still needs it	main	dup of -
+research	NA-0743	a(i only)	MG-1020	docs/lab/engineering/rounds/round8/planning/F35-python-inventory.tsv:19:e1-gap:NA-0743	dup	Ableton check: keep, move to tools/daw/ableton	main	dup of -
+research	NA-0744	a(i only)	MG-1017	docs/lab/engineering/rounds/round8/planning/F35-python-inventory.tsv:76:e1-gap:NA-0744	dup	citations.py: native minimal offline check, no network	main	dup of -
+research	NA-0745	a(i only)	MG-1170	docs/lab/engineering/rounds/round8/planning/F35-python-inventory.tsv:124:e1-gap:NA-0745	dup	smf.py retire (MG-965 T007 ticked but file still tracked)	main	dup of R-IDEA-11815
+research	NA-0746	a(i only)	MG-1047	docs/lab/engineering/rounds/round8/planning/F35-python-inventory.tsv:125:e1-gap:NA-0746	dup	stats.py: independent native stats oracle, not a translation	main	dup of R-IDEA-0008
+research	NA-0747	a(i only)	MG-1047	docs/lab/engineering/rounds/round8/planning/F35-python-inventory.tsv:265:e1-gap:NA-0747	dup	Port to a separate C++ oracle program not linking product	main	dup of -
+research	NA-0748	r	RP-252	docs/lab/paper/evidence/literature/review-round5-C11.json:49:e1-gap:NA-0748	added	finish_reason length with tokens and empty content is a checkable signal	research	dup of R-IDEA-22510
+research	NA-0749	r	RP-252	docs/lab/paper/evidence/literature/review-round5-C11.json:58:e1-gap:NA-0749	added	Classify empty/truncated output with nonzero tokens as provider failure	research	dup of R-IDEA-22601
+research	NA-0750	b:new	CF-019	docs/lab/paper/evidence/literature/review-round5-C11.json:232:e1-gap:NA-0750	dup	Empty or truncated success replies classified as provider failures	main (C feature, MG on allocation)	dup of R-IDEA-22730
+research	NA-0751	r	RP-252	docs/lab/paper/evidence/literature/review-round5-C19.json:154:e1-gap:NA-0751	added	Paper using the screen must report reference set, detector and threshold	research	dup of R-IDEA-22424
+research	NA-0752	r	RP-252	docs/lab/paper/evidence/literature/review-round5-C19.json:208:e1-gap:NA-0752	added	Short quotations from long references can pass the overlap screen unflagged	research	dup of R-IDEA-22537
+research	NA-0753	r	RP-252	docs/lab/paper/evidence/literature/review-round4-C11.json:137:e1-gap:NA-0753	added	Record latency with provider cache counts; compare over interleaved runs	research	dup of R-IDEA-22342
+research	NA-0754	b:new	CF-004	docs/lab/paper/evidence/literature/review-round4-C11.json:200:e1-gap:NA-0754	dup	Cost records state that token counts come from the provider	main (C feature, MG on allocation)	dup of R-IDEA-30731
+research	NA-0755	r	RP-252	docs/lab/paper/evidence/literature/review-round4-C11.json:201:e1-gap:NA-0755	added	Record latency with the provider-reported cache counts	research	dup of R-IDEA-22342
+research	NA-0756	r	RP-252	docs/lab/paper/evidence/literature/review-round4-C19.json:121:e1-gap:NA-0756	added	Re-rhythmed or ornamented copies and inner voices escape the overlap screen	research	dup of R-IDEA-22425
+research	NA-0757	r	RP-252	docs/lab/paper/evidence/literature/review-round4-C19.json:133:e1-gap:NA-0757	added	Paper using the screen must report reference set, detector and threshold	research	dup of NA-0751
+research	NA-0758	b:id	MG-774	docs/lab/paper/evidence/literature/review-round3-C08.json:99:e1-gap:NA-0758	dup	A MIDI/MusicXML export pair remains untested in roundtrip	main	dup of R-IDEA-7696
+research	NA-0759	b:id	MG-774	docs/lab/paper/evidence/literature/review-round3-C08.json:106:e1-gap:NA-0759	dup	MIDI re-import and tempo/metre comparison not run	main	dup of R-IDEA-7091
+research	NA-0760	b:id	MG-774	docs/lab/paper/evidence/literature/review-round3-C08.json:114:e1-gap:NA-0760	dup	Count roundtrip losses after normalisation for a named tool pair	main	dup of R-IDEA-12018
+research	NA-0761	record	RP-250	docs/lab/engineering/benchmarks/round2-comparative-tuning.md:80;105:e1-gap:NA-0761	added	Planner throws gen.unknown_form on inline form presets (fixed later)	research	dup of -
+research	NA-0762	r	RP-256	docs/lab/engineering/benchmarks/round2-comparative-tuning.md:87:e1-gap:NA-0762	added	O1 unknown until the planner supplies harmony on the MGL path	research	dup of -
+research	NA-0763	b:new	new-cap	docs/lab/engineering/benchmarks/round2-comparative-tuning.md:109:e1-gap:NA-0763	open	MGL compile refuses choir on a chords track (RB-013, needs src/mgl)	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0764	record	RP-250	docs/lab/mcp-trial.md:104:e1-gap:NA-0764	added	evolve_refine should store its best result as a candidate	research	dup of R-IDEA-31042
+research	NA-0765	a(i+ii)	MG-626	docs/lab/mcp-trial.md:105:e1-gap:NA-0765	dup	Export a candidate as a portable MGL/MIDI blob	main	dup of -
+research	NA-0766	a(i+ii)	MG-626	docs/lab/mcp-trial.md:106:e1-gap:NA-0766	dup	Document transaction ops in candidate_create schema or add mgl_ops tool	main	dup of -
+research	NA-0767	a(i+ii)	MG-627	docs/lab/mcp-trial.md:107:e1-gap:NA-0767	dup	Per-track section activity map in score_summary or score_sections	main	dup of -
+research	NA-0768	a(i+ii)	MG-627	docs/lab/mcp-trial.md:108:e1-gap:NA-0768	dup	Name the failing gene and section in mcp.evolve.no_candidate	main	dup of -
+research	NA-0769	a(i+ii)	MG-627	docs/lab/mcp-trial.md:109:e1-gap:NA-0769	dup	Expose a style enum or styles list tool	main	dup of R-IDEA-6417
+research	NA-0770	a(i+ii)	MG-618	docs/lab/mcp-trial.md:110:e1-gap:NA-0770	dup	Gate lists all range errors; consistent track_id base	main	dup of R-IDEA-44138
+research	NA-0771	a(i+ii)	MG-617	docs/lab/mcp-trial.md:111:e1-gap:NA-0771	dup	Scope melody metrics per track and section	main	dup of R-IDEA-6635
+research	NA-0772	b:new	CA-026	docs/lab/mcp-trial.md:111:e1-gap:NA-0772	dup	Diagnose should measure deviation from the style band	main (C feature, MG on allocation)	dup of R-IDEA-4139
+research	NA-0773	a(i+ii)	MG-622	docs/lab/mcp-trial.md:112:e1-gap:NA-0773	dup	evolve_search optionally requires gate pass, plus anti-gaming objectives	main	dup of -
+research	NA-0774	a(i+ii)	MG-627	docs/lab/mcp-trial.md:113:e1-gap:NA-0774	dup	Add compact output modes to MCP tools	main	dup of R-IDEA-6417
+research	NA-0775	a(i+ii)	MG-627	docs/lab/mcp-trial.md:114:e1-gap:NA-0775	dup	Label score fields as score, not value	main	dup of -
+research	NA-0776	a(i+ii)	MG-627	docs/lab/mcp-trial.md:115:e1-gap:NA-0776	dup	Fill roman numerals in score_harmony; review degenerate calibrated bands	main	dup of R-IDEA-6417
+research	NA-0777	b:new	new-cap	docs/lab/mcp-trial.md:82:e1-gap:NA-0777	open	adjust_track applies engine whole-track; score_summary shows only last engine	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0778	a(i+ii)	MG-616	docs/lab/mcp-trial.md:96:e1-gap:NA-0778	dup	jazz_late_set and lofi_rain_study fail the gate as shipped (BASS pitch 26)	main	dup of -
+research	NA-0779	a(i+ii)	MG-616	docs/lab/mcp-trial.md:93:e1-gap:NA-0779	dup	Corpus leads degenerate: 5-octave sweeps, 2-note trills, verbatim copy	main	dup of -
+research	NA-0780	r	RP-252	docs/lab/paper/evidence/literature/review-round3-C01.json:68:e1-gap:NA-0780	added	State whether the product repairs or blindly resamples invalid MGL	research	dup of R-IDEA-22201
+research	NA-0781	b:new	CE-008	docs/lab/reference/cli/parity-report.md:26:e1-gap:NA-0781	dup	Divergent CLI-GUI pairs are known gaps, never counted as parity	main (C feature, MG on allocation)	dup of R-IDEA-6379
+research	NA-0782	b:new	CF-024	docs/lab/reference/cli/parity-report.md:30:e1-gap:NA-0782	dup	CLI key ring vs GUI saving one API key	main (C feature, MG on allocation)	dup of R-IDEA-40608:res1
+research	NA-0783	b:new	CE-007	docs/lab/reference/cli/parity-report.md:31:e1-gap:NA-0783	dup	CLI commits whole candidate while GUI accepts a selection	main (C feature, MG on allocation)	dup of R-IDEA-40603:res1
+research	NA-0784	b:new	CD-017	docs/lab/reference/cli/parity-report.md:42:e1-gap:NA-0784	dup	Export assistant has no CLI counterpart	main (C feature, MG on allocation)	dup of R-IDEA-6381
+research	NA-0785	b:new	CD-001	docs/lab/reference/cli/parity-report.md:43:e1-gap:NA-0785	dup	CLI export has no production-MIDI format	main (C feature, MG on allocation)	dup of R-IDEA-6382
+research	NA-0786	a(i+ii)	MG-685	docs/lab/reference/cli/parity-report.md:75:e1-gap:NA-0786	dup	CLI cannot record remote-provider consent (planned R6-063)	main	dup of R-IDEA-5041
+research	NA-0787	a(i+ii)	MG-614	docs/lab/pipeline-map.md:16:e1-gap:NA-0787	dup	Melody, bass, rhythm specialists never run in the AI song flow	main	dup of -
+research	NA-0788	a(i+ii)	MG-629	docs/lab/pipeline-map.md:54:e1-gap:NA-0788	dup	No album, setlist or collection concept exists	main	dup of -
+research	NA-0789	a(i+ii)	MG-614	docs/lab/pipeline-map.md:72:e1-gap:NA-0789	dup	Generation specialists not run in the main flow	main	dup of NA-0787
+research	NA-0790	a(i+ii)	MG-629	docs/lab/pipeline-map.md:73:e1-gap:NA-0790	dup	No album layer	main	dup of NA-0788
+research	NA-0791	a(i+ii)	MG-637	docs/lab/pipeline-map.md:74:e1-gap:NA-0791	dup	Plan constructs not generated: ENERGY TO, VARIATION, DEVELOPMENT, VOICING, CADENCE	main	dup of -
+research	NA-0792	b:id	MG-621	docs/lab/pipeline-map.md:75:e1-gap:NA-0792	dup	THEMEs loop blindly against the harmony	main	dup of R-IDEA-30905
+research	NA-0793	b:new	new-cap	docs/lab/pipeline-map.md:76:e1-gap:NA-0793	open	Metrics gameable; theme_recurrence reads 0 for MGL songs	main	dup of NA-0663; new capability: needs a C feature and MG id
+research	NA-0794	b:id	new-cap	docs/lab/pipeline-map.md:77:e1-gap:NA-0794	open	Benefit of tool use for song quality is unmeasured	main	dup of NA-0683; new capability: needs a C feature and MG id
+research	NA-0795	a(i+ii)	MG-626	docs/lab/pipeline-map.md:78:e1-gap:NA-0795	dup	No path saves a .mid from MCP	main	dup of -
+research	NA-0796	a(i+ii)	MG-632	docs/lab/pipeline-map.md:79:e1-gap:NA-0796	dup	Feed preferences back into ranking	main	dup of -
+research	NA-0797	a(i+ii)	MG-614	docs/lab/engineering-plan.md:14:e1-gap:NA-0797	dup	EP-1 run the generation specialists in the AI song flow	main	dup of NA-0787
+research	NA-0798	a(i+ii)	MG-620	docs/lab/engineering-plan.md:15:e1-gap:NA-0798	dup	EP-2 harmony-aware themes with optional FOLLOW HARMONY chord-tone snap	main	dup of -
+research	NA-0799	a(i+ii)	MG-615	docs/lab/engineering-plan.md:16:e1-gap:NA-0799	dup	EP-3 fix longform.theme_recurrence for MGL songs	main	dup of -
+research	NA-0800	a(i+ii)	MG-623	docs/lab/engineering-plan.md:17:e1-gap:NA-0800	dup	EP-4 song-level metrics: hook recurrence, chord fit, energy curve vs plan	main	dup of -
+research	NA-0801	a(i+ii)	MG-622	docs/lab/engineering-plan.md:18:e1-gap:NA-0801	dup	EP-5 anti-gaming guards: calibrated bands, gate-pass option	main	dup of -
+research	NA-0802	a(i+ii)	MG-616	docs/lab/engineering-plan.md:19:e1-gap:NA-0802	dup	EP-6 fix the example corpus (leads within 2 octaves)	main	dup of -
+research	NA-0803	a(i+ii)	MG-626	docs/lab/engineering-plan.md:20:e1-gap:NA-0803	dup	EP-7 MCP authoring and keeping work	main	dup of R-IDEA-6416
+research	NA-0804	a(i+ii)	MG-617	docs/lab/engineering-plan.md:21:e1-gap:NA-0804	dup	EP-20 melody metrics over the whole melody (IN SECTION THEME)	main	dup of R-IDEA-6430
+research	NA-0805	a(i+ii)	MG-618	docs/lab/engineering-plan.md:22:e1-gap:NA-0805	dup	EP-21 explain gate failures; honour REGISTER/PROGRAM	main	dup of -
+research	NA-0806	a(i+ii)	MG-621	docs/lab/engineering-plan.md:23:e1-gap:NA-0806	dup	EP-22 chord-aware melody engines: strong-beat snap, 3/4 fix	main	dup of R-IDEA-43511
+research	NA-0807	a(i+ii)	MG-625	docs/lab/engineering-plan.md:24:e1-gap:NA-0807	dup	EP-23 upgrade product prompts to the lab prompt kit	main	dup of -
+research	NA-0808	a(i+ii)	MG-619	docs/lab/engineering-plan.md:25:e1-gap:NA-0808	dup	EP-24 plan lint before compile	main	dup of -
+research	NA-0809	a(i+ii)	MG-629	docs/lab/engineering-plan.md:31:e1-gap:NA-0809	dup	EP-8 album layer: bible, arc sequencing, export	main	dup of -
+research	NA-0810	a(i+ii)	MG-630	docs/lab/engineering-plan.md:32:e1-gap:NA-0810	dup	EP-9 cross-track album motif recurrence metrics	main	dup of -
+research	NA-0811	a(i+ii)	MG-631	docs/lab/engineering-plan.md:33:e1-gap:NA-0811	dup	EP-10 LLM pairwise judge in both orders	main	dup of R-IDEA-6203
+research	NA-0812	a(i+ii)	MG-632	docs/lab/engineering-plan.md:34:e1-gap:NA-0812	dup	EP-11 owner preference loop: Bradley-Terry to ranking weights	main	dup of -
+research	NA-0813	a(i+ii)	MG-633	docs/lab/engineering-plan.md:35:e1-gap:NA-0813	dup	EP-12 batch/campaign with providers	main	dup of -
+research	NA-0814	a(i+ii)	MG-634	docs/lab/engineering-plan.md:41:e1-gap:NA-0814	dup	EP-13 prompt-to-preset aliases with announced fallback	main	dup of R-IDEA-6235
+research	NA-0815	a(i+ii)	MG-635	docs/lab/engineering-plan.md:42:e1-gap:NA-0815	dup	EP-14 genre presets: pop, rock, lofi/hip-hop, R&B, trap	main	dup of -
+research	NA-0816	a(i+ii)	MG-636	docs/lab/engineering-plan.md:43:e1-gap:NA-0816	dup	EP-15 per-section engine fallback with announced note	main	dup of R-IDEA-6473
+research	NA-0817	a(i+ii)	MG-637	docs/lab/engineering-plan.md:44:e1-gap:NA-0817	dup	EP-16 realise or warn about ENERGY TO/VARIATION/DEVELOPMENT/VOICING/CADENCE	main	dup of -
+research	NA-0818	a(i+ii)	MG-638	docs/lab/engineering-plan.md:45:e1-gap:NA-0818	dup	EP-17 whole-mix register planner/check	main	dup of R-IDEA-6428
+research	NA-0819	a(i+ii)	MG-628	docs/lab/engineering-plan.md:46:e1-gap:NA-0819	dup	EP-18 songwriter guide as role prompt text	main	dup of -
+research	NA-0820	a(i+ii)	MG-627	docs/lab/engineering-plan.md:47:e1-gap:NA-0820	dup	EP-19 MCP usability P4-P8, P10-P12	main	dup of -
+research	NA-0821	a(i only)	MG-135	docs/lab/engineering/release/quality-gate.md:33:e1-gap:NA-0821	dup	Owner installs the package on a clean machine and records the result	main	dup of R-IDEA-6457
+research	NA-0822	b:id	MG-1091	docs/lab/engineering/release/quality-gate.md:34:e1-gap:NA-0822	dup	Owner imports reference exports into DAWs and records what opened	main	dup of R-IDEA-11713
+research	NA-0823	a(i+ii)	MG-328	docs/lab/engineering/release/quality-gate.md:-:e1-gap:NA-0823	dup	Lock a track and regenerate, edit and recompile MGL, export MIDI	main	dup of -
+research	NA-0824	b:id	MG-533	docs/guides/images/native-20261201T215711Z/studio2-dock-dockComposer-tab-approvals.png:-:e1-gap:NA-0824	dup	AI composer dock tab bar illegible (faint tabs, none selected); make tab labels legible at contrast targets	main	dup of -
+research	NA-0825	b:id	MG-533	docs/guides/images/native-20261201T215711Z/studio2-dock-dockComposer-tab-brief.png:-:e1-gap:NA-0825	dup	AI composer dock: unselected tabs faint and hard to read	main	dup of NA-0824
+research	NA-0826	b:id	MG-596	docs/guides/images/native-20261201T215711Z/studio2-window-edit-simple-dark.png:-:e1-gap:NA-0826	dup	Edit tab toolbar labels overlap each other; fix toolbar layout	main	dup of -
+research	NA-0827	b:id	MG-599	docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockChords-windows.png:-:e1-gap:NA-0827	dup	Empty docks (Chords) show a bare table with no purpose or next-action guidance	main	dup of -
+research	NA-0828	b:id	MG-599	docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockComposerSession-windows.png:-:e1-gap:NA-0828	dup	Composer session dock empty session/findings tables without guidance	main	dup of NA-0827
+research	NA-0829	b:id	MG-276	docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockEvaluation-windows.png:-:e1-gap:NA-0829	dup	Evaluation dock plots render white in dark theme; theme the plots	main	dup of -
+research	NA-0830	b:id	MG-599	docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockJobs-windows.png:-:e1-gap:NA-0830	dup	Jobs dock empty table without guidance	main	dup of NA-0827
+research	NA-0831	b:id	MG-599	docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockLibrary-windows.png:-:e1-gap:NA-0831	dup	Library dock empty table without guidance	main	dup of NA-0827
+research	NA-0832	b:id	MG-117	docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockModels-windows.png:-:e1-gap:NA-0832	dup	Models dock lists local Qwen as licence blocked though local Qwen is an approved provider; fix entry state	main	dup of -
+research	NA-0833	b:id	MG-596	docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockTracks-windows.png:-:e1-gap:NA-0833	dup	Narrow Tracks dock truncates column header (Mute shown as Mu); fit or elide headers readably	main	dup of -
+research	NA-0834	b:id	MG-599	docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockVariations-windows.png:-:e1-gap:NA-0834	dup	Variations dock empty table without guidance	main	dup of NA-0827
+research	NA-0835	b:id	MG-403	docs/lab/engineering/rounds/round3/ux/screenshots/window-high-contrast-windows.png:-:e1-gap:NA-0835	dup	High-contrast theme shows stray white separator lines in an empty centre strip	main	dup of -
+research	NA-0836	b:id	MG-403	docs/lab/engineering/rounds/round3/ux/screenshots/window-light-windows.png:-:e1-gap:NA-0836	dup	Light theme selected but window renders dark grey; light theme must render light	main	dup of -
+research	NA-0837	b:new	CB-007	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:49:e1-gap:NA-0837	dup	Optional live provider arm: host-injected Claude or loopback Qwen via studio provider commands	main (C feature, MG on allocation)	dup of R-IDEA-1131
+research	NA-0838	b:new	CB-024	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:145:e1-gap:NA-0838	dup	Second toolchain or second machine arm for determinism census	main (C feature, MG on allocation)	dup of R-IDEA-1125
+research	NA-0839	r	RP-256	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:148:e1-gap:NA-0839	added	MusicXML reader for E07 note-F1 roundtrip secondary	research	dup of R-IDEA-5278
+research	NA-0840	b:new	CB-001	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:149:e1-gap:NA-0840	dup	Third-party MIDI reader arm for E07 roundtrip	main (C feature, MG on allocation)	dup of R-IDEA-1127
+research	NA-0841	b:id	MG-779	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:155:e1-gap:NA-0841	dup	OS packet-capture arm to catch short-lived outbound connections	main	dup of R-IDEA-7668
+research	NA-0842	b:id	MG-803	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:181:e1-gap:NA-0842	dup	LLM critic arm for E47 and a paid repairer arm	main	dup of R-IDEA-2117
+research	NA-0843	r	RP-256	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:247:e1-gap:NA-0843	added	Host CPU-load sampling and nvidia-smi GPU probing (rejected)	research	dup of R-IDEA-2125
+research	NA-0844	b:id	MG-905	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:322:e1-gap:NA-0844	dup	Retire stats.py once C++ parity covers every method	main	dup of -
+research	NA-0845	b:id	MG-1082	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:340:e1-gap:NA-0845	dup	Make run_experiment.py, studio.py, evidence.py thin wrappers	main	dup of R-IDEA-0033
+research	NA-0846	a(i+ii)	MG-965	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:341:e1-gap:NA-0846	dup	Delete duplicated experiment Python (smf.py, validity.py parts, freeze.py)	main	dup of -
+research	NA-0847	a(i+ii)	MG-970	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:343;140;151;162;165-L167;171-L172;185;188;192;198-L199;201-L202;204-L205;256;262;294;312-L313;316:e1-gap:NA-0847	dup	Convert tests/scripts Python harnesses to C++ and delete old harnesses	main	dup of -
+research	NA-0848	r	RP-252	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:425:e1-gap:NA-0848	added	Resolve the 125 review entries that name no worker link	research	dup of -
+research	NA-0849	r	RP-252	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:427:e1-gap:NA-0849	added	Close the open link verdicts	research	dup of -
+research	NA-0850	r	RP-225	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:428:e1-gap:NA-0850	added	citations.py still falls back to old docs/pdf folder; remove fallback	research	dup of -
+research	NA-0851	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:463:e1-gap:NA-0851	open	Code the 38 uncoded error strings in recorded attempts	main	dup of R-IDEA-11520; new capability: needs a C feature and MG id
+research	NA-0852	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:464:e1-gap:NA-0852	open	Save in-loop repair diagnostics of every rejected attempt with the cell	main	dup of R-IDEA-41403:res1; new capability: needs a C feature and MG id
+research	NA-0853	a(i only)	MG-1248	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:469:e1-gap:NA-0853	dup	Registry metric: share of melody notes whose pitch class is in the chord	main	dup of -
+research	NA-0854	r	RP-252	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:470:e1-gap:NA-0854	added	Possible further registry metrics for literature measures with no counterpart	research	dup of -
+research	NA-0855	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:474:e1-gap:NA-0855	open	Guard finalize against a second run on an already finalized folder	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0856	r	RP-256	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:483:e1-gap:NA-0856	added	Calibrate the adherence chord-fit threshold	research	dup of R-IDEA-40507
+research	NA-0857	b:new	CA-008	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:484:e1-gap:NA-0857	dup	Modal key estimation: estimator has only major/minor profiles	main (C feature, MG on allocation)	dup of R-IDEA-10102
+research	NA-0858	b:id	MG-756	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:514:e1-gap:NA-0858	dup	Address the stated seam-metric limits	main	dup of -
+research	NA-0859	r	RP-256	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:526:e1-gap:NA-0859	added	Question: should the inner-voice exception cover a voice holding degree 5	research	dup of -
+research	NA-0860	r	RP-254	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:530:e1-gap:NA-0860	added	Turn authoring-time mutation sanity checks into a standing test	research	dup of -
+research	NA-0861	b:id	MG-737	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:544:e1-gap:NA-0861	dup	Anchor the operator transcript hash-chain head outside the transcript	main	dup of -
+research	NA-0862	b:id	MG-959	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:550:e1-gap:NA-0862	dup	Extend reproducibility lint to catch from-random-import names	main	dup of -
+research	NA-0863	b:new	CF-031	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:551:e1-gap:NA-0863	dup	Make studio export --format archive deterministic	main (C feature, MG on allocation)	dup of R-IDEA-41015
+research	NA-0864	b:id	MG-883	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:554:e1-gap:NA-0864	dup	Pin the workspace store wall-clock bookkeeping stamps with --clock	main	dup of -
+research	NA-0865	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:575:e1-gap:NA-0865	open	studio album links: cross-track all-voice motif link rate with chance baseline	main	dup of R-IDEA-11614:res1; new capability: needs a C feature and MG id
+research	NA-0866	b:id	MG-887	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:576:e1-gap:NA-0866	dup	Apply MG-887 A2 inner-voice exception in version 2 tendency branch	main	dup of -
+research	NA-0867	not-a-feature	RP-257	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:585:e1-gap:NA-0867	added	E15 option A choice (consent/budget not recorded)	research	dup of -
+research	NA-0868	b:id	new-cap	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:606:e1-gap:NA-0868	open	Frozen claim-table rules page still names scripts/r6/; clean stale paths	main	dup of R-IDEA-41730; new capability: needs a C feature and MG id
+research	NA-0869	b:id	MG-1058	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:609:e1-gap:NA-0869	dup	Resolve the 190 undeclared metric relation cells	main	dup of -
+research	NA-0870	a(i only)	MG-1058	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:612:e1-gap:NA-0870	dup	Fix rhythm.accent_alignment construct (velocity dependence)	main	dup of R-IDEA-30626
+research	NA-0871	r	RP-254	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:613:e1-gap:NA-0871	added	Find cause of MG-287 known-groups vs X6 disagreement	research	dup of -
+research	NA-0872	r	RP-252	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:615:e1-gap:NA-0872	added	Add audio and seam-boundary sources to engineering source register	research	dup of -
+research	NA-0873	b:id	MG-735	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:617:e1-gap:NA-0873	dup	Add hints to diagnostic codes that have none	main	dup of -
+research	NA-0874	b:id	MG-735	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:618:e1-gap:NA-0874	dup	Make diagnostic messages name the offending text where quality is low	main	dup of -
+research	NA-0875	b:id	MG-735	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:619:e1-gap:NA-0875	dup	Give a locator to diagnostic codes with none	main	dup of -
+research	NA-0876	b:id	MG-735	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:620:e1-gap:NA-0876	dup	mgl.compile.no_effect registered but never emitted; emit or remove	main	dup of -
+research	NA-0877	b:id	MG-735	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:621:e1-gap:NA-0877	dup	Seed the diagnostic census for registered codes it cannot reach	main	dup of -
+research	NA-0878	r	RP-256	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:629:e1-gap:NA-0878	added	Source-register chore kept outside MG-652	research	dup of -
+research	NA-0879	r	RP-252	docs/lab/paper/evidence/literature/C03.json:4:e1-gap:NA-0879	added	Plan-sensitivity analysis on X8 data (future work)	research	dup of R-IDEA-20303
+research	NA-0880	r	RP-252	docs/lab/paper/evidence/literature/C03.json:3023:e1-gap:NA-0880	added	Offline screen against public-domain tune corpora as memorisation lower bound	research	dup of R-IDEA-20304
+research	NA-0881	r	RP-252	docs/lab/paper/evidence/literature/C03.json:341:e1-gap:NA-0881	added	Warn rather than generate for unrepresented genres	research	dup of R-IDEA-20306
+research	NA-0882	r	RP-252	docs/lab/paper/evidence/literature/C03.json:354:e1-gap:NA-0882	added	Make cultural biases and scope explicit	research	dup of R-IDEA-20306
+research	NA-0883	r	RP-252	docs/lab/paper/evidence/literature/C09.json:229:e1-gap:NA-0883	added	Fault-injection tests of save path (failed flush, torn write, rename failure)	research	dup of R-IDEA-20800
+research	NA-0884	r	RP-252	docs/lab/paper/evidence/literature/C09.json:394:e1-gap:NA-0884	added	Archive writer write-then-rename question passed to lead	research	dup of R-IDEA-20802
+research	NA-0885	r	RP-252	docs/lab/paper/evidence/literature/C09.json:1012:e1-gap:NA-0885	added	Keep alternatives accessible side by side	research	dup of R-IDEA-20807
+research	NA-0886	r	RP-252	docs/lab/paper/evidence/literature/C09.json:1114:e1-gap:NA-0886	added	CI export with local import and hash comparison	research	dup of R-IDEA-20808
+research	NA-0887	r	RP-252	docs/lab/paper/evidence/literature/C09.json:1614:e1-gap:NA-0887	added	CI runner as cheap second machine for export-import round trip	research	dup of R-IDEA-20808
+research	NA-0888	r	RP-252	docs/lab/paper/evidence/literature/C09.json:377;1598:e1-gap:NA-0888	added	MG-351 real power-loss and MG-567 second-machine validation pending	research	dup of R-IDEA-20800
+research	NA-0889	r	RP-252	docs/lab/paper/evidence/literature/C08.json:4;1560:e1-gap:NA-0889	added	Bundle MusicXML export writes only first tempo and one key; fix	research	dup of R-IDEA-20711
+research	NA-0890	r	RP-252	docs/lab/paper/evidence/literature/C08.json:945:e1-gap:NA-0890	added	Third-party MusicXML re-import reader fidelity (future work)	research	dup of R-IDEA-20709
+research	NA-0891	r	RP-252	docs/lab/paper/evidence/literature/C08.json:1432:e1-gap:NA-0891	added	Apply canonicalization to export roundtrip comparisons	research	dup of R-IDEA-20709
+research	NA-0892	r	RP-211	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:638:e1-gap:NA-0892	added	Record a validity check for the 119 metrics with unchecked evidence status	research	dup of -
+research	NA-0893	a(i only)	MG-818	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:639:e1-gap:NA-0893	dup	Repeat the X6 construct check on varied material	main	dup of R-IDEA-4050
+research	NA-0894	r	RP-254	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:640:e1-gap:NA-0894	added	Find cause of MG-287 known-groups vs X6 disagreement	research	dup of NA-0871
+research	NA-0895	r	RP-254	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:641:e1-gap:NA-0895	added	Correct the X6 should-drop list	research	dup of -
+research	NA-0896	b:id	MG-646	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:642:e1-gap:NA-0896	dup	Refresh interval.gap_fill failure note and record a validity check	main	dup of -
+research	NA-0897	a(i only)	MG-1058	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:643:e1-gap:NA-0897	dup	Fix rhythm.accent_alignment	main	dup of NA-0870
+research	NA-0898	a(i only)	MG-1107	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:644:e1-gap:NA-0898	dup	One melody-line rule across metric families	main	dup of R-IDEA-7067
+research	NA-0899	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:645:e1-gap:NA-0899	open	Distinct names for metrics sharing a short name across families	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0900	b:id	MG-807	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:646:e1-gap:NA-0900	dup	Test and retire or merge near-duplicate metric pairs	main	dup of -
+research	NA-0901	b:id	MG-1058	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:647:e1-gap:NA-0901	dup	Resolve undeclared sub-beat relation for 18 grid-position metrics	main	dup of -
+research	NA-0902	b:id	MG-1058	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:648:e1-gap:NA-0902	dup	Resolve undeclared sub-beat relation for 15 bar-grouping metrics	main	dup of NA-0901
+research	NA-0903	b:id	MG-1058	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:649:e1-gap:NA-0903	dup	Resolve undeclared sub-beat relation for 18 section-count metrics	main	dup of NA-0901
+research	NA-0904	b:id	MG-1058	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:650:e1-gap:NA-0904	dup	Resolve the beat-sample sub-beat relation	main	dup of NA-0901
+research	NA-0905	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:651:e1-gap:NA-0905	open	Measure metrics from first onset or section instead of tick 0 / bar 0	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0906	b:id	MG-1058	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:652:e1-gap:NA-0906	dup	Resolve section_reorder relation for 46 metrics	main	dup of -
+research	NA-0907	b:id	MG-1058	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:653:e1-gap:NA-0907	dup	Resolve section_reorder relation for 11 metrics	main	dup of NA-0906
+research	NA-0908	b:id	MG-1058	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:654:e1-gap:NA-0908	dup	Declare section_reorder as order-dependent	main	dup of -
+research	NA-0909	b:id	MG-707	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:655:e1-gap:NA-0909	dup	section_reorder transform should move key and tempo changes with sections	main	dup of -
+research	NA-0910	b:id	MG-1058	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:656:e1-gap:NA-0910	dup	Resolve the tempo-map shift relations	main	dup of -
+research	NA-0911	b:id	MG-1058	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:657:e1-gap:NA-0911	dup	Resolve 41 undeclared relations of the 7 audio preview descriptors	main	dup of -
+research	NA-0912	b:id	MG-269	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:658:e1-gap:NA-0912	dup	Mix preview tracks order-independently	main	dup of -
+research	NA-0913	b:id	MG-269	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:659:e1-gap:NA-0913	dup	Remove or separate oscillator aliasing from audio.spectral_centroid_hz	main	dup of -
+research	NA-0914	b:id	MG-269	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:660:e1-gap:NA-0914	dup	Add oversampled true-peak level beside sample-peak audio.peak_dbfs	main	dup of -
+research	NA-0915	b:id	MG-269	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:661:e1-gap:NA-0915	dup	Keep audio preview descriptors out of composition-level summaries	main	dup of -
+research	NA-0916	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:662:e1-gap:NA-0916	open	Make octave-band metrics transposition-stable	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0917	b:id	MG-264	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:663:e1-gap:NA-0917	dup	groove.timing_deviation should pair onsets symmetrically	main	dup of -
+research	NA-0918	b:id	MG-733	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:664:e1-gap:NA-0918	dup	State in formula whether chord-map span counts from bar 0	main	dup of -
+research	NA-0919	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:665:e1-gap:NA-0919	open	Replace fixed bar-0 phrase grids with detected phrases	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0920	b:new	CC-025	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:666:e1-gap:NA-0920	dup	Make metric beat rules meter-aware	main (C feature, MG on allocation)	dup of R-IDEA-40615
+research	NA-0921	r	RP-254	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:667:e1-gap:NA-0921	added	Apply rhythm.ext deswing and timing tolerance to baseline exact-grid tests	research	dup of -
+research	NA-0922	b:id	MG-753	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:668:e1-gap:NA-0922	dup	Use the key map instead of one Composition.key with major fallback	main	dup of R-IDEA-42307:res1
+research	NA-0923	b:id	MG-261	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:669:e1-gap:NA-0923	dup	Restrict unresolved_tendency leading-tone rule to applicable keys and modes	main	dup of -
+research	NA-0924	r	RP-211	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:670:e1-gap:NA-0924	added	Calibrate the fixed metric normalisation constants	research	dup of -
+research	NA-0925	b:id	MG-1058	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:671:e1-gap:NA-0925	dup	Return unknown or flag instead of placeholder metric values	main	dup of R-IDEA-40616:res1
+research	NA-0926	b:id	MG-807	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:672:e1-gap:NA-0926	dup	Cite MG-287 invariance results as verdicts on relation rows	main	dup of -
+research	NA-0927	a(i only)	MG-807	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:673:e1-gap:NA-0927	dup	Reflect X6 known-groups pass in Results table of five checked cards	main	dup of R-IDEA-5163
+research	NA-0928	a(i+ii)	MG-733	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:674:e1-gap:NA-0928	dup	One generated card per registered metric plus index (implemented)	main	dup of -
+research	NA-0929	a(i+ii)	MG-730	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:675:e1-gap:NA-0929	dup	Label every metric value diagnostic, not quality (implemented)	main	dup of -
+research	NA-0930	b:new	new-cap	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:676:e1-gap:NA-0930	open	Report when a metric length cap truncates the input	main	dup of -; new capability: needs a C feature and MG id
+research	NA-0931	b:new	CA-013	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:677:e1-gap:NA-0931	dup	Replace sorted-index voice pairing of harmony.voice_leading_smoothness	main (C feature, MG on allocation)	dup of R-IDEA-11643:res1
+research	NA-0932	b:id	MG-261	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:678:e1-gap:NA-0932	dup	Check voice.parallel_perfect_rate for octave/unison doubling false positives	main	dup of -
+research	NA-0933	b:id	MG-615	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:679:e1-gap:NA-0933	dup	Give longform.theme_recurrence a tag-free fallback	main	dup of -
+research	NA-0934	b:id	MG-623	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:680:e1-gap:NA-0934	dup	Broaden the hook definition	main	dup of -
+research	NA-0935	not-a-feature	RP-249	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:681:e1-gap:NA-0935	added	Exclude seam closing_long_note/closing_tonic from arm comparisons	research	dup of -
+research	NA-0936	r	RP-252	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:682:e1-gap:NA-0936	added	Source a target band for seam.density_step and seam.pitch_jump	research	dup of -
+research	NA-0937	b:id	MG-753	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:683:e1-gap:NA-0937	dup	Use MG-753 realised-notes cadence checker for three cadence metrics	main	dup of -
+research	NA-0938	r	RP-252	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:684:e1-gap:NA-0938	added	Validate tension proxies and groove descriptors on published annotated material	research	dup of -
+research	NA-0939	b:id	MG-264	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:685:e1-gap:NA-0939	dup	Detect kicks beyond GM pitches 35/36	main	dup of -
+research	NA-0940	b:id	MG-1058	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:686:e1-gap:NA-0940	dup	Resolve velocity_scale relation of song.energy_curve_fit	main	dup of -
+research	NA-0941	b:id	MG-733	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:687:e1-gap:NA-0941	dup	Trim the song.melody_chord_tone_time formula text	main	dup of -
+research	NA-0942	b:id	new-cap	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:688:e1-gap:NA-0942	open	Record known failure modes for the 116 metrics	main	dup of R-IDEA-7599; new capability: needs a C feature and MG id

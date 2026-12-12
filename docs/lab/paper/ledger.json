@@ -3930,7 +3930,7 @@
     "docs/lab/paper/findings/RP-201.tsv",
     "docs/lab/paper/findings/RP-201-addenda.tsv"
    ],
-   "findings_rows": 3
+   "findings_rows": 4
   },
   {
    "id": "RP-202",
@@ -4071,7 +4071,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-209-addenda.tsv"
    ],
-   "findings_rows": 1
+   "findings_rows": 2
   },
   {
    "id": "RP-210",
@@ -4109,7 +4109,7 @@
     "docs/lab/paper/findings/RP-211.tsv",
     "docs/lab/paper/findings/RP-211-addenda.tsv"
    ],
-   "findings_rows": 4
+   "findings_rows": 6
   },
   {
    "id": "RP-212",
@@ -4145,7 +4145,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-213-addenda.tsv"
    ],
-   "findings_rows": 2
+   "findings_rows": 3
   },
   {
    "id": "RP-214",
@@ -4181,7 +4181,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-215-addenda.tsv"
    ],
-   "findings_rows": 2
+   "findings_rows": 3
   },
   {
    "id": "RP-216",
@@ -4356,7 +4356,7 @@
     "docs/lab/paper/findings/RP-225.tsv",
     "docs/lab/paper/findings/RP-225-addenda.tsv"
    ],
-   "findings_rows": 3
+   "findings_rows": 4
   },
   {
    "id": "RP-226",
@@ -4688,7 +4688,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-246.tsv"
    ],
-   "findings_rows": 143
+   "findings_rows": 144
   },
   {
    "id": "RP-247",
@@ -4704,7 +4704,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-247.tsv"
    ],
-   "findings_rows": 312
+   "findings_rows": 313
   },
   {
    "id": "RP-248",
@@ -4720,7 +4720,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-248.tsv"
    ],
-   "findings_rows": 81
+   "findings_rows": 86
   },
   {
    "id": "RP-249",
@@ -4736,7 +4736,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-249.tsv"
    ],
-   "findings_rows": 327
+   "findings_rows": 361
   },
   {
    "id": "RP-250",
@@ -4752,7 +4752,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-250.tsv"
    ],
-   "findings_rows": 583
+   "findings_rows": 599
   },
   {
    "id": "RP-251",
@@ -4784,7 +4784,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-252.tsv"
    ],
-   "findings_rows": 1651
+   "findings_rows": 1702
   },
   {
    "id": "RP-253",
@@ -4816,7 +4816,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-254.tsv"
    ],
-   "findings_rows": 293
+   "findings_rows": 302
   },
   {
    "id": "RP-255",
@@ -4848,7 +4848,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-256.tsv"
    ],
-   "findings_rows": 159
+   "findings_rows": 205
   },
   {
    "id": "RP-257",
@@ -4864,7 +4864,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-257.tsv"
    ],
-   "findings_rows": 746
+   "findings_rows": 758
   },
   {
    "id": "RP-258",
@@ -4880,7 +4880,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-258.tsv"
    ],
-   "findings_rows": 191
+   "findings_rows": 193
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main f30c9b8d (previous value 5367ddd1 did not match docs/research.md, which names c1506e00; changes since c1506e00 are listed in baseline.md).",

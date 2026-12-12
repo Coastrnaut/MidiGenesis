@@ -1,0 +1,943 @@
+ask_id	receipt_file	source_path	source_lines	ask	class	item_id	dup_of	note
+NA-0001	receipt-shard-1.tsv	docs/lab/ai-songwriting-agenda.md	11	Unmatched prompts must not fall back to a default preset silently; announce the fallback	a(i+ii)	MG-634	R-IDEA-6235	alias table with announced default fallback
+NA-0002	receipt-shard-1.tsv	docs/lab/ai-songwriting-agenda.md	20	Brief -> MGL -> compile -> analyze -> revise loop as the song workflow	a(i+ii)	MG-640	R-IDEA-31464	S0-S8 workflow
+NA-0003	receipt-shard-1.tsv	docs/lab/ai-songwriting-agenda.md	26	Engine cookbook: sweep every engine per role and genre and rank them	r	RP-256	R-IDEA-6631	umbrella RP by source (unit had no item)
+NA-0004	receipt-shard-1.tsv	docs/lab/ai-songwriting-agenda.md	33	Section polish: run evolve_search/evolve_refine on the weakest section	a(i+ii)	MG-627	-	section activity map + scripted agent improves a song; MG-626 keeps result
+NA-0005	receipt-shard-1.tsv	docs/lab/ai-songwriting-agenda.md	36	A teachable MidiGenesis songwriter skill / system prompt	a(i+ii)	MG-628	-	songwriter guide in role prompts
+NA-0006	receipt-shard-1.tsv	docs/lab/ai-songwriting-agenda.md	43	Alias/synonym table mapping prompt words to presets	a(i+ii)	MG-634	R-IDEA-6235	-
+NA-0007	receipt-shard-1.tsv	docs/lab/ai-songwriting-agenda.md	44	--explain output showing the prompt-to-preset mapping, with announced fallback	a(i+ii)	MG-634	R-IDEA-6235	aliases --resolve inspector
+NA-0008	receipt-shard-1.tsv	docs/lab/ai-songwriting-agenda.md	45	Pick the analysis profile from the project/preset by default	a(i+ii)	MG-634	R-IDEA-6240	-
+NA-0009	receipt-shard-1.tsv	docs/lab/ai-songwriting-agenda.md	46	Presets and calibrated metric bands for lofi/hip-hop, pop, rock, R&B and trap	a(i+ii)	MG-635	-	-
+NA-0010	receipt-shard-1.tsv	docs/lab/ai-songwriting-agenda.md	48	mgl.compile from MGL text into a candidate and candidate export to .mid	a(i+ii)	MG-626	-	-
+NA-0011	receipt-shard-1.tsv	docs/lab/ai-songwriting-agenda.md	50	Chorus/hook recurrence, motif reuse across sections, per-beat melody-harmony fit metrics	a(i+ii)	MG-623	-	per-section motif recurrence split is R-IDEA-30107 b:new
+NA-0012	receipt-shard-1.tsv	docs/lab/ai-songwriting-agenda.md	51	Section contrast with real confidence and an energy curve matched to the plan	a(i+ii)	MG-623	-	-
+NA-0013	receipt-shard-1.tsv	docs/lab/ai-songwriting-agenda.md	52	Render A/B pairs and capture the owner's ratings	a(i+ii)	MG-632	R-IDEA-6619	-
+NA-0014	receipt-shard-1.tsv	docs/lab/ai-songwriting-agenda.md	54	Syllable/prosody-aware melody for lyric briefs (plus genre grooves, MIDI 2.0)	b:new	CC-028	R-IDEA-42217	grooves MG-039 pass; MIDI 2.0 is b:id MG-1064
+NA-0015	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round8a/missing.md	55	Import policy for a missing note-off (close note, report midi.open_note_closed)	b:new	new-cap	-	eng IDEA-0224 (F11) missing, no id; near MG-1038
+NA-0016	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round8a/missing.md	56	Per-export 'no program changes' option for producers	b:new	new-cap	-	eng IDEA-0226 (F11) missing, no id
+NA-0017	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round8a/missing.md	58	Studio shows widened regeneration scope and strategy substitutions	b:new	new-cap	-	eng IDEA-0230 (F14); MG-1075 covers accept/undo scope only
+NA-0018	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round8a/missing.md	59	Add a Sequence motif relation to motif development	b:id	MG-1070	-	eng IDEA-0231 partly done (F16)
+NA-0019	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round8a/missing.md	60	Report silent octave folds in the generator path, not only in MGL	b:id	MG-1071	-	eng IDEA-0232; MG-1071 has MGL fold diagnostic only
+NA-0020	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round8a/missing.md	61	Rhythm guide supports kick mappings beyond GM 35/36	b:id	MG-1063	-	eng IDEA-0233 (F18 Q5)
+NA-0021	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round8a/missing.md	62	generate --recipe, strategies --status column and compose_draft recipe field	b:id	MG-1068	-	eng IDEA-0234 partly done (F19)
+NA-0022	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round8a/missing.md	64	Visible 'try another seed' action for duplicate takes	b:new	new-cap	-	eng IDEA-0236 (F20) missing
+NA-0023	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round8a/missing.md	81	Decide whether the classic window and the Studio 2.0 shell both stay	not-a-feature	RP-257	-	owner decision (eng IDEA-0240)
+NA-0024	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/missing.md	27	Guard, song-metric and genre-preset bands need a real reference corpus	a(i+ii)	MG-661	R-IDEA-12029	-
+NA-0025	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/missing.md	33	Provider hand-off dialog exists but nothing opens it; add a reachability check	b:new	new-cap	-	eng IDEA-4872/4990
+NA-0026	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/missing.md	35	Retire one of the two AI composing paths (Composer session vs song session)	b:id	MG-293	R-IDEA-6128	-
+NA-0027	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/missing.md	37	Count tokens locally before sending a provider request	r	RP-252	R-IDEA-22107	product side near CF-006 preflight estimate
+NA-0028	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/missing.md	38	Command palette ranks recent and by-use commands	b:id	MG-598	-	eng IDEA-4933
+NA-0029	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/missing.md	39	Guard against degenerate pad and bass lines	b:new	new-cap	-	eng IDEA-4966; near CA-030 degeneracy
+NA-0030	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/missing.md	39	Infer sections for imported MIDI	b:new	CD-011	R-IDEA-32042	-
+NA-0031	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/missing.md	40	MGL version migration path (only version 1 today, refuses to migrate)	b:new	new-cap	-	eng IDEA-4375
+NA-0032	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/missing.md	42	Encrypt the portable archive and transcripts	b:new	CE-016	R-IDEA-6352	-
+NA-0033	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/missing.md	46	Measure text contrast on custom-drawn canvases and stylesheet colours	b:new	new-cap	-	eng IDEA-4901 accessibility
+NA-0034	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round7/missing.md	13	Minimal conflict sets for infeasible constraints	b:new	CE-005	R-IDEA-30304	OPP-01; MG-1062 has conflict provenance only
+NA-0035	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round7/missing.md	14	Harmony-relative abstract theme melody	b:new	new-cap	-	OPP-02, no id
+NA-0036	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round7/missing.md	15	Motif development plans with similarity bands across sections and album tracks	b:id	MG-1070	-	OPP-03/A-06; MG-1062/1070/1071 lack planned bands
+NA-0037	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round7/missing.md	16	Measure-then-claim contract for role results and critic diffs	b:new	CE-006	R-IDEA-30303	-
+NA-0038	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round7/missing.md	17	Keep held-out audit metrics out of optimising loops	r	RP-252	R-IDEA-21523	OPP-05 product rule
+NA-0039	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round7/missing.md	18	Phrase and section structure by minimum description length	b:new	new-cap	-	OPP-06
+NA-0040	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round7/missing.md	20	Note-level authorship ledger in the export	b:id	MG-834	R-IDEA-7479:res2	-
+NA-0041	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round7/missing.md	21	Verifier-gated Qwen-to-Claude cascade	b:new	new-cap	R-IDEA-11916	needs owner decision (no-silent-switch)
+NA-0042	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round7/missing.md	22	Declared and measured effect for every steering control	b:new	CE-027	R-IDEA-10942	-
+NA-0043	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round7/missing.md	66	Add a studio album links command (cross-track motif links)	b:new	new-cap	R-IDEA-11614:res1	MG-1234 (pending) now covers it
+NA-0044	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round8b/missing.md	50	A failed consent revoke must not be silent	b:id	MG-896	-	eng IDEA-1116 review finding, consent.cpp:95-105
+NA-0045	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round8b/missing.md	68	Tests for SMF refusals tick_overflow, meta_too_large, sysex_too_large	r	RP-254	-	eng IDEA-1068; MG-1092 malformed-SMF corpus
+NA-0046	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round8b/missing.md	74	Measure the fsync cost on autosave	r	RP-256	-	eng IDEA-1074
+NA-0047	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round8b/missing.md	75	max_tokens stops count as failed attempts, no silent offline fallback	a(i only)	MG-1141	R-IDEA-31202	MG-1128 related
+NA-0048	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round8b/missing.md	102	In-app versus stdio MCP parity	b:id	MG-1135	R-IDEA-10976	-
+NA-0049	receipt-shard-1.tsv	docs/lab/engineering/idea-inventory/parts/round8b/missing.md	103	Safe 'Open in REAPER' mode (new tab, never saves), after owner approval	b:new	new-cap	-	eng IDEA-1235/0237; owner approval first
+NA-0050	receipt-shard-1.tsv	docs/lab/production-strategy.md	16	LLM plans in layers: form, section attributes, harmony, then hook	b:id	MG-633	R-IDEA-31332	-
+NA-0051	receipt-shard-1.tsv	docs/lab/production-strategy.md	19	Critique delivered as MGL changes, not prose	b:id	MG-625	R-IDEA-31343	-
+NA-0052	receipt-shard-1.tsv	docs/lab/production-strategy.md	23	Hook as long as its harmony loop, repeated exactly	b:id	MG-633	R-IDEA-31340	-
+NA-0053	receipt-shard-1.tsv	docs/lab/production-strategy.md	29	LLM pairwise judge in both orders, disagreement counts as a tie	a(i+ii)	MG-631	R-IDEA-6617	-
+NA-0054	receipt-shard-1.tsv	docs/lab/production-strategy.md	82	Album has 2-3 motifs as THEMEs; each track reuses at least one	b:id	MG-629	R-IDEA-31328	-
+NA-0055	receipt-shard-1.tsv	docs/lab/production-strategy.md	88	Album arc: opener has most energy, energy alternates	b:id	MG-629	R-IDEA-30105	-
+NA-0056	receipt-shard-1.tsv	docs/lab/production-strategy.md	101	Cross-track motif metric for albums	a(i+ii)	MG-630	-	-
+NA-0057	receipt-shard-1.tsv	docs/lab/production-strategy.md	102	No two neighbouring album tracks share key, tempo and form	r	RP-256	R-IDEA-6641	umbrella RP by source (unit had no item)
+NA-0058	receipt-shard-1.tsv	docs/lab/production-strategy.md	135	Offline lint (S1.5) before any compile	b:id	MG-619	R-IDEA-44318	-
+NA-0059	receipt-shard-1.tsv	docs/lab/production-strategy.md	144	Melody guards measured over all lead tracks merged	record	MG-617	R-IDEA-44316	-
+NA-0060	receipt-shard-1.tsv	docs/lab/production-strategy.md	146	Spend variants on hook and engine options, not seeds	b:new	new-cap	R-IDEA-44325:res1	-
+NA-0061	receipt-shard-1.tsv	docs/lab/production-strategy.md	150	Per-key transform table (TRANSPOSE amounts, in-key INVERT axes)	b:id	MG-1070	R-IDEA-44323:res1	-
+NA-0062	receipt-shard-1.tsv	docs/lab/production-strategy.md	154	Album energy = bar-weighted plan ENERGY plus notes per second	b:id	MG-629	R-IDEA-44320	-
+NA-0063	receipt-shard-1.tsv	docs/lab/production-strategy.md	157	Transposition- and rhythm-invariant interval-sequence motif search	b:id	MG-630	R-IDEA-44322	-
+NA-0064	receipt-shard-1.tsv	docs/lab/engine-cookbook.md	23	Metric rankings need a listening check before becoming advice	r	RP-256	R-IDEA-30129	umbrella RP by source (unit had no item)
+NA-0065	receipt-shard-1.tsv	docs/lab/engine-cookbook.md	24	Song-level metrics and calibrated melody bands	a(i+ii)	MG-623	-	bands MG-622
+NA-0066	receipt-shard-1.tsv	docs/lab/engine-cookbook.md	27	Finding: a phrase- or motif-structured lead engine is the cheapest improvement	r	RP-258	-	engine-cookbook finding
+NA-0067	receipt-shard-1.tsv	docs/lab/engine-cookbook.md	32	Fall back per section with an announced note instead of failing the song	a(i+ii)	MG-636	-	-
+NA-0068	receipt-shard-1.tsv	docs/lab/engine-cookbook.md	35	Current metrics do not separate drum grooves well	b:new	CB-022	R-IDEA-43752	-
+NA-0069	receipt-shard-1.tsv	docs/lab/research-review.md	138	Inventory per-engine hard constraints and test them with an external oracle	b:id	MG-1102	R-IDEA-6547:copy2	-
+NA-0070	receipt-shard-1.tsv	docs/lab/research-review.md	193	Automated import check with independent parser readback and named app/version	b:id	MG-1088	R-IDEA-11720	-
+NA-0071	receipt-shard-1.tsv	docs/lab/research-review.md	205	Record per-revision application/engine version and dependency provenance	a(i+ii)	MG-645	R-IDEA-3002	-
+NA-0072	receipt-shard-1.tsv	docs/lab/research-review.md	416	Hybrid causal contrast: plan+procedural vs direct symbolic notation	b:id	RP-031	R-IDEA-7662	-
+NA-0073	receipt-shard-1.tsv	docs/lab/research-review.md	417	Factorial plan x seed x engine/preset contribution study	b:id	MG-783	R-IDEA-7137	-
+NA-0074	receipt-shard-1.tsv	docs/lab/research-review.md	418	Same role decomposition run by one agent vs multiple agents	a(i only)	MG-1275	-	single-agent same-partition arm
+NA-0075	receipt-shard-1.tsv	docs/lab/research-review.md	419	Generic vs localized repair vs resampling with a hidden oracle	a(i only)	MG-787	R-IDEA-7114	-
+NA-0076	receipt-shard-1.tsv	docs/lab/research-review.md	650	Add empty/trivial valid plans and completion (content) checks	b:new	CA-030	R-IDEA-22704	FA-112 / CA-030
+NA-0077	receipt-shard-1.tsv	docs/lab/eng-support/redteam-verification.md	332	Secondary no-network check: scan studio CLI import table for ws2_32, winhttp etc.	not-a-feature	RP-249	-	study secondary check, not in predicate
+NA-0078	receipt-shard-1.tsv	docs/lab/eng-support/redteam-verification.md	380	Count an automatic resend as more than one call in any cell	b:id	MG-777	R-IDEA-7178	-
+NA-0079	receipt-shard-1.tsv	docs/lab/eng-support/redteam-verification.md	568	realisationOf should recognise an MGL plan not only by the .mgl extension	b:new	new-cap	-	.json MGL plan labelled recorded; non-blocking note
+NA-0080	receipt-shard-1.tsv	docs/lab/eng-support/redteam-verification.md	683	Voice separation in the realised-notes cadence checker	record	MG-890	R-IDEA-7191	-
+NA-0081	receipt-shard-1.tsv	docs/lab/eng-support/redteam-verification.md	867	Plan-to-MGL realisation keeps declared minor mode (deferred past freeze)	a(i only)	MG-1108	R-IDEA-7071	-
+NA-0082	receipt-shard-1b.tsv	docs/lab/paper/evidence/literature/C01.json	342	CS-3 direct-notes arm gets the same check-and-repair allowance	r	RP-252	R-IDEA-30703	no earlier C01.json ask in shard-1; umbrella RP by source (unit had no item)
+NA-0083	receipt-shard-1b.tsv	docs/lab/paper/evidence/literature/C01.json	375	CS-3 fixes the representation and any decoding constraint in advance	r	RP-252	R-IDEA-30703	no earlier C01.json ask in shard-1; umbrella RP by source (unit had no item)
+NA-0084	receipt-shard-1b.tsv	docs/lab/paper/evidence/literature/C01.json	1851	Measure plan-field accuracy against brief labels	a(i+ii)	MG-668	R-IDEA-7747	no earlier C01.json ask in shard-1
+NA-0085	receipt-shard-1b.tsv	docs/lab/paper/evidence/literature/C01.json	2381	Accepted LLM plan TEMPO/METER must not silently replace the brief's values	b:id	MG-674	R-IDEA-7405	paper-code mismatch 11
+NA-0086	receipt-shard-1b.tsv	docs/lab/paper/evidence/literature/C01.json	2649	Product should measure brief-to-plan fidelity and plan adherence	b:id	MG-674	R-IDEA-7404:res1	MG-668 adherence instrument now exists
+NA-0087	receipt-shard-1b.tsv	docs/lab/paper/evidence/literature/C01.json	2977	Report repeatability across several seeds, not one	r	RP-252	R-IDEA-20109	no earlier C01.json ask in shard-1
+NA-0088	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b102/part-1-methods.md	76	Zero-send driver fixtures: premium every request, concurrent/restart, partial and uncertain dispatch	a(i only)	MG-1079	-	no-resend/durable reserve fixtures
+NA-0089	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b102/part-1-methods.md	77	Ordinary validation runs as an identical harness step after every draft answer	a(i only)	MG-1144	R-IDEA-10218	-
+NA-0090	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b102/part-1-methods.md	80	Start-rule fixture refuses a pair when headroom is one micro-USD short	a(i only)	MG-1150	-	N2 pair/block reservation planted case
+NA-0091	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b102/part-1-methods.md	84	Each study cell runs in a fresh isolated workspace with a scoped cache	a(i only)	MG-1150	R-IDEA-42713	-
+NA-0092	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b102/part-1-methods.md	88	Census rejects a planted GEN helper that enforces a hidden range	b:id	MG-1145	-	planted negative for G1 census
+NA-0093	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b102/part-1-methods.md	106	Worst-case input bound proven on the exact serialized provider input	r	RP-252	R-IDEA-21003	-
+NA-0094	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b102/part-1-methods.md	111	Start-rule fixture stops on a planted price rise	b:id	MG-1079	-	planted price-change stop
+NA-0095	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b102/part-1-methods.md	120	At most 3 validations per attempt in both arms, counts reported per arm	a(i only)	MG-1144	-	validation cap in window loop
+NA-0096	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b102/part-1-methods.md	132	Repair request includes the previous answer verbatim, same in both arms	b:new	CB-005	R-IDEA-10226	-
+NA-0097	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b102/part-2-coverage-receipts-funds.md	129-L130	Round 8 profiling of mg_evidence entry analyze as an offline health proposal	b:id	MG-825	R-IDEA-7352	-
+NA-0098	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b102/part-2-coverage-receipts-funds.md	150-L151	Claim-matrix note written by the generator into validation-report.md, not by hand	b:new	CC-035	R-IDEA-10215	-
+NA-0099	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b102/part-2-coverage-receipts-funds.md	167	Fence key 4 off the frozen ledger by one logged command; one writer per ledger	b:new	CF-002	R-IDEA-7046	-
+NA-0100	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b102/part-2-coverage-receipts-funds.md	174	Driver config encodes the section 86 key map, not the generic chain	not-a-feature	RP-249	-	paid driver config for study
+NA-0101	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b102/part-2-coverage-receipts-funds.md	174	Planted driver test should include a key-3 refusal	not-a-feature	RP-249	-	paid driver fixture
+NA-0102	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md	23	Copy-guard reference set excludes material frozen GEN tools can emit	a(i only)	RP-197	R-IDEA-10219	-
+NA-0103	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md	35	One fresh workspace per cell with hashed empty directory listing before start	a(i only)	MG-1150	R-IDEA-42713	-
+NA-0104	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md	37	Driver check refuses an id mismatch (planted case)	not-a-feature	RP-249	-	paid driver check
+NA-0105	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md	38	Driver re-checks the dated price file against the protocol	not-a-feature	RP-249	-	paid driver check
+NA-0106	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md	47	Planted D-minor window yields D-minor output; tempo and seed bound	b:id	MG-1146	R-IDEA-10235	-
+NA-0107	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md	49	never_ends mock gives exactly 3 sends, refusal at last capacity, no N+1 send	b:id	MG-1101	-	tool-loop limit planted mock
+NA-0108	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md	81-L82	One engineering-owned coverage-index.tsv on round8/integ	r	RP-209	-	coverage index rows
+NA-0109	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md	93	Validator counts per source set against R9 totals	r	RP-254	-	census count check
+NA-0110	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md	135	Define the reproduction label set used in R19-11 and the manuscript	a(i only)	MG-1162	R-IDEA-10241	-
+NA-0111	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md	138	Lawful FluidSynth packaging: licence check, no bundle, no automatic install	b:new	CF-036	R-IDEA-10243	-
+NA-0112	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md	140	Planted cases: model or tool text that reads as instructions	a(i only)	MG-1154	R-IDEA-10244	-
+NA-0113	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.1.md	66	GEN: curated per-role generation-assistance tool set (harmony, melody, rhythm)	b:id	MG-1145	R-IDEA-42427	-
+NA-0114	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.1.md	58	Fixed study song form: 4 roles, 4/4, 32 bars in 2-3 sections of 8 or 16 bars	b:id	MG-1147	R-IDEA-42801	-
+NA-0115	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.1.md	39	Fresh isolated workspace per cell (scoped cache, hashed clean listing)	a(i only)	MG-1150	R-IDEA-42713	-
+NA-0116	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.1.md	84	Product note-lineage sidecar keyed by stable note id	b:id	MG-1134	R-IDEA-42425	-
+NA-0117	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.1.md	309	MG-1079 spend journal: per-song ceiling, reserve before request, single authority, replay-identical	a(i only)	MG-1079	-	-
+NA-0118	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.1.md	131	MG-1101 terminal request with tool history blocked until provider-contract proof	b:id	MG-1101	R-IDEA-42513	-
+NA-0119	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.5.md	84	Each aligned 8-bar span (1-8,9-16,17-24,25-32) has at least one note-on	b:new	CA-013	R-IDEA-10970	-
+NA-0120	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.5.md	95	GEN curated per-role generation helpers (harmony, melody, rhythm)	b:id	MG-1145	R-IDEA-10852	-
+NA-0121	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.5.md	130	Product note-lineage sidecar keyed by stable note id	b:id	MG-1134	R-IDEA-42425	-
+NA-0122	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.5.md	230	Pre-dispatch pacing: driver waits on rate-limit headers before each request	b:new	CF-020	R-IDEA-42707	nearest cap CF-021
+NA-0123	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.5.md	475	MG-1079 journal: per-song ceiling, reserve before request, replay-identical	a(i only)	MG-1079	NA-0117	-
+NA-0124	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.5.md	480	Outage counter k=3, pacing from rate-limit headers, refusal-signal classifier	b:new	CB-006	R-IDEA-10312	bundle; outage rule part
+NA-0125	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.5.md	481	Sealed Q values until the last end record; arm-blind m13 reconciler	b:id	RP-190	R-IDEA-10321	-
+NA-0126	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.9.md	84	Each aligned 8-bar span has at least one note-on	b:new	CA-013	R-IDEA-10970	-
+NA-0127	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.9.md	140	Product note-lineage sidecar keyed by stable note id	b:id	MG-1134	R-IDEA-42425	-
+NA-0128	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.9.md	146	Exporter defect counted model-caused with a product-defect flag	not-a-feature	RP-249	-	study scoring rule
+NA-0129	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.9.md	163	Effort medium set explicitly in every request of both arms	b:id	RP-190	R-IDEA-10439	-
+NA-0130	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.9.md	247	Outage restart rule: next block only after 24 h and no open incident	b:new	CB-006	R-IDEA-10312	-
+NA-0131	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.9.md	336	Journal lock on process death: one writer per journal path	b:id	MG-1151	R-IDEA-42709	-
+NA-0132	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.9.md	983	Add .gitattributes eol=lf rule for b105 design .md files	b:new	CF-029	R-IDEA-42724:res1	-
+NA-0133	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b108-q9-q11-receipt-plans.md	25	q9-reference-list.json: one row per reference with producing build and generator	b:id	RP-197	R-IDEA-10412	-
+NA-0134	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b108-q9-q11-receipt-plans.md	37	q9-emittability-report.json for every frozen note-producing tool	b:id	RP-197	R-IDEA-10412	-
+NA-0135	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b108-q9-q11-receipt-plans.md	41	Run each GEN tool over its full declared parameter space against R	a(i only)	RP-197	R-IDEA-10219	-
+NA-0136	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b108-q9-q11-receipt-plans.md	98	q10-classifier-report.json: NE5' plus classifier verdicts on fixtures	b:id	MG-1149	R-IDEA-10806	-
+NA-0137	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b108-q9-q11-receipt-plans.md	129	q11-wire-linkage-report.json on the candidate build, per-window linkage verdict	b:id	RP-199	R-IDEA-10414	-
+NA-0138	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b12-o-stated-form-table.md	23	No code implements a stated-form guard by that name	b:id	MG-1054	R-IDEA-43746	-
+NA-0139	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b12-o-stated-form-table.md	94	State that the length part of the guard uses --duration 180 seconds	not-a-feature	RP-249	-	protocol wording
+NA-0140	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b12-o-stated-form-table.md	96	Name how realised section labels are matched to the brief's names	r	RP-215	R-IDEA-10430	RC item blank; RP-215 nearest
+NA-0141	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b121-v6.2-owner-packet.md	58	Must every 8-bar span of a song contain at least one note start	b:new	CA-013	R-IDEA-10970	-
+NA-0142	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b121-v6.2-owner-packet.md	85	Study lane treats a spend refusal as a stop, not a rerun	b:id	MG-1150	R-IDEA-10821	-
+NA-0143	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md	255	real_validation fullsong takes --brief, --brief-id, --seed and --rung	b:id	MG-1133	-	rung option beyond FS-B
+NA-0144	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md	259	Offline no-send brief validator refusing unknown preset, role or form label	b:id	MG-1133	-	-
+NA-0145	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md	262	Fullsong defaults stay byte-identical when --brief is absent	b:id	MG-1133	-	-
+NA-0146	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md	220	MG-1110 overlap-audit tool in C++ mg_evidence, Qt-free, deterministic, offline	a(i only)	MG-1110	R-IDEA-7081	ledger now pass
+NA-0147	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md	221	Two new goldens for overlap rule A1 (tempo 4 vs 6 BPM apart)	b:id	MG-1110	-	-
+NA-0148	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md	228	Canonical brief record mg.study400t.brief/1 mapped onto ComposeRequest	b:id	MG-1133	-	-
+NA-0149	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md	269	Rung 2: keep opening, peak and ending sections, scaled to 64 bars	b:id	MG-1133	-	-
+NA-0150	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md	273	Rung 3: keep roles by priority until 4 remain (drums, bass, harmony, melody)	b:id	MG-1133	-	-
+NA-0151	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b148-alloc-cross-review.md	23	Folder renames tests/r6, tests/r7 and frozen-fixture allow-list had no id	a(i only)	MG-1188	-	also MG-1187
+NA-0152	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b148-alloc-cross-review.md	25	No 'no live rounds' check anywhere in the draft	a(i only)	MG-1185	-	-
+NA-0153	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b148-alloc-cross-review.md	41	fullsong.window_outcomes CTest lists the H1-H5 cases	b:id	MG-1134	-	-
+NA-0154	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b148-alloc-cross-review.md	50	Each reproduction leg carries exactly one of exact / tolerance / unavailable	a(i only)	MG-1162	R-IDEA-10514	-
+NA-0155	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b148-alloc-cross-review.md	53	Same test set selected before and after a change (list diff = 0)	a(i only)	MG-1164	-	-
+NA-0156	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b148-alloc-cross-review.md	54	Byte-identical outputs on dev, synthetic and planted inputs for each migration	b:id	MG-907	R-IDEA-0022	-
+NA-0157	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b148-alloc-cross-review.md	56	Every check that reads docs/lab documented in plain English	b:id	MG-1166	-	-
+NA-0158	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b16-research-ledger-speckit-design.md	134	Move the research ledger out of docs/ to .autonomy/research-ledger.json	not-a-feature	RP-257	-	file-location process decision
+NA-0159	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b16-research-ledger-speckit-design.md	141	Engineering adds one read-only check: mg_ledger research-validate	b:id	MG-1175	R-IDEA-10517:res1	-
+NA-0160	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b16-research-ledger-speckit-design.md	271	Read-only check of research ledger ids, links, spec_commit and sha256	b:id	MG-1175	R-IDEA-10517:res1	-
+NA-0161	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b16-research-ledger-speckit-design.md	275	Fixed 'source: RP-NNN' note form checked by mg_ledger lint	b:new	CF-046	R-IDEA-10518:res1	-
+NA-0162	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b178/q9r-calibration-prep-v2.md	12;39	Engineering writes q9-reference-list.json for the Q9 copy guard	b:id	RP-197	R-IDEA-10412	-
+NA-0163	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md	61	P+ plan_feedback variant: no tools, harness returns validator issue lines	a(i only)	MG-1144	R-IDEA-42806	-
+NA-0164	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md	99	New ladder rung F16: 4 tracks, 32 bars, 16 eight-bar windows	b:id	MG-1147	R-IDEA-42801	-
+NA-0165	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md	147	Remove hard-coded literals (five-minute, trance, D minor, 128 BPM) from systemFor	b:id	MG-1133	R-IDEA-10921	-
+NA-0166	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md	36	fullsong --song-cap-usd per-song spend cap flag (FS-A)	b:id	MG-1127	R-IDEA-10910	-
+NA-0167	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md	218	fullsong --tool-turns flag and brief input (FS-B)	a(i only)	MG-1133	R-IDEA-42417	-
+NA-0168	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md	220	window_check_draft metric part switched off by a strict flag (FS-D)	a(i only)	MG-1144	-	D2 strict flag
+NA-0169	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md	38	Cache read and write tokens recorded per song in result.json	b:id	MG-1134	-	result.json fields
+NA-0170	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md	88	Extend the C7 hash test to the P+ variant	b:id	MG-1144	-	uncertain host id
+NA-0171	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md	112	Frozen classifier reads the wire log: provider-side vs model-side stops	b:id	MG-1149	R-IDEA-10806	-
+NA-0172	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md	222	Order file with Latin rotation, triple driver and rerun-once rule (NE6')	a(i only)	MG-1150	-	-
+NA-0173	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md	224	ST-M10: method-10 function with the rulings' 36 goldens	a(i only)	MG-1129	R-IDEA-42434	-
+NA-0174	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md	139	Brief grid: preset family, tonic, mode, tempo band, section pattern	b:id	MG-1133	R-IDEA-10732	-
+NA-0175	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md	14	Owner: prove that the tools actually improve full MIDI song results	not-a-feature	RP-249	-	owner study goal
+NA-0176	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md	137	NE1: fullsong on the key ring with shares and credit gate	a(i only)	MG-1127	R-IDEA-11958	-
+NA-0177	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md	138	NE2: dry-run worst case W per song for both variants, no send	record	MG-1127	R-IDEA-10972	-
+NA-0178	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md	140	NE3: brief and seed input for fullsong with --brief-id	a(i only)	MG-1133	R-IDEA-42417	-
+NA-0179	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md	141	NE4 no-send tests: unknown variant refused; T options refused with plan_only	a(i only)	MG-1127	-	-
+NA-0180	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md	143	NE5: song-level acceptability oracle with goldens and planted failures	a(i only)	MG-1148	-	-
+NA-0181	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md	144	NE6: the order file and pair driver	a(i only)	MG-1150	-	-
+NA-0182	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md	145	NE7: qualification on mock and local Qwen including loop-limit fix	a(i only)	MG-1147	-	G6 mock; loop limit MG-1101
+NA-0183	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md	76	newcombe_paired_score tested at 0.95 with method 8/10 goldens	b:id	MG-1129	R-IDEA-44133	-
+NA-0184	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md	260	Record a time stamp per trial in the listening session	a(i only)	MG-1140	R-IDEA-10613	-
+NA-0185	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md	263	Add a short fade-in (about 10-20 ms) to every listening excerpt	a(i only)	MG-1140	R-IDEA-11271	-
+NA-0186	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md	266	Log BS.1770 integrated loudness (LUFS) of each excerpt after RMS matching	a(i only)	MG-1140	-	also R-IDEA-43747 (record)
+NA-0187	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md	267	Flag listening pairs that differ by more than about 1 LU	b:id	MG-1140	-	-
+NA-0188	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md	268	Switching loudness target to LUFS needs a new loudness routine	b:id	MG-1140	-	-
+NA-0189	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md	269	Record where the 30% excerpt start lands (start bar, section name)	b:id	MG-1140	-	-
+NA-0190	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md	276	Repeat 2 of the 20 part-A pairs later with sides swapped	b:id	MG-1140	R-IDEA-10614	-
+NA-0191	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md	279	Optional part-B anchor: one deliberately broken excerpt	b:id	MG-1140	R-IDEA-10614	-
+NA-0192	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md	47	MG-1129: keep old numbers, relabel method 8, add method 10 with goldens	a(i only)	MG-1129	R-IDEA-42434	-
+NA-0193	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md	49	FS-A to FS-C are needed (safe spend path, brief/form/tool-turn inputs, records)	a(i only)	MG-1133	-	also MG-1127, MG-1134
+NA-0194	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md	54	MG-1128 plan-limit fix together with the T2 observability fields	a(i only)	MG-1128	R-IDEA-42416	-
+NA-0195	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md	131	Adapter-vs-stdio MCP parity goes to the backlog	b:id	MG-1135	R-IDEA-44127	-
+NA-0196	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md	134	NE6' order file, triple driver and rerun-once rule (new)	a(i only)	MG-1150	NA-0172	-
+NA-0197	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md	137	b16 E1 read-only RP ledger check and E2 source: RP-NNN lint	b:id	MG-1175	R-IDEA-44130:res1	-
+NA-0198	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md	136	REAPER DAW features MG-1088..1091 with no manual DAW step	b:id	MG-1090	R-IDEA-11921	-
+NA-0199	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md	206	Research ledger location .autonomy/research-ledger.json if engineering hosts it	not-a-feature	RP-257	NA-0158	-
+NA-0200	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b33-e31-notes-rulings-draft.md	118	New cross-track link command (studio album links) as a product feature	b:new	new-cap	R-IDEA-11614:res1	MG-1234 now pending covers rate
+NA-0201	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b33-e31-notes-rulings-draft.md	119	All-voice links between album tracks with the R6-099 chance baseline	a(i+ii)	MG-703	R-IDEA-5059	-
+NA-0202	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b33-e31-notes-rulings-draft.md	145	auto album run log where auto log looks, or a product bug	record	MG-1137	R-IDEA-43307	-
+NA-0203	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b33-e31-notes-rulings-draft.md	95	Former E12 shared-bible question carried to the 400 USD design or backlog	record	MG-788	R-IDEA-5274	-
+NA-0204	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b35-e32-exploratory-rerun-protocol-draft.md	32	auto album stores an mg.album/1 revision naming every track branch	a(i only)	MG-1111	R-IDEA-10934	-
+NA-0205	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b35-e32-exploratory-rerun-protocol-draft.md	33	Add the album step to E32's step list	a(i only)	MG-1111	-	-
+NA-0206	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b35-e32-exploratory-rerun-protocol-draft.md	151	Owner: auto album saves an album	a(i only)	MG-1111	R-IDEA-10934	-
+NA-0207	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b35-e32-exploratory-rerun-protocol-draft.md	35	Non-finite JSON writer fix (round8/e32-nonfinite) cited	b:id	MG-1024	R-IDEA-43304:res1	existing fix cited
+NA-0208	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b4-analysis-prep-t1b-t2-rr-o.md	103	Lead gives the result.json field map from the code (file:line)	b:new	CB-028	R-IDEA-44026	-
+NA-0209	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b4-analysis-prep-t1b-t2-rr-o.md	148	Lead lists 0-token billing refusals from M3-run.log for the analysis	not-a-feature	RP-249	-	analysis planning
+NA-0210	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b43-bs1770-primary-check.md	118	Log lufs_integrated per excerpt, flag part-A pairs >1.0 LU apart, never re-match	b:id	MG-1140	NA-0187	-
+NA-0211	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b43-bs1770-primary-check.md	130	Listening tool computes filter coefficients at the render rate from constants	b:id	MG-1140	-	-
+NA-0212	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b43-bs1770-primary-check.md	127	Pin both 48 kHz reproduction and 44.1 kHz loudness values in a test	b:id	MG-1140	-	-
+NA-0213	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b43-bs1770-primary-check.md	107	Add BS.1770 register upgrade and libebur128 entry when the listening tool gets an id	r	RP-247	R-IDEA-10718	RC item blank
+NA-0214	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b43-bs1770-primary-check.md	47	One-sentence pure-tone caveat for BS.1770 in the listening spec	r	RP-246	R-IDEA-10719	RC item blank
+NA-0215	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md	294;301	Specialist falls back to offline generator without announcing it	b:id	MG-1141	R-IDEA-42378	-
+NA-0216	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md	295	Result file records no role provenance and no fallback reason	b:id	MG-1141	R-IDEA-7345	-
+NA-0217	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md	131	Turns per role loop, role per send and budget-token counter missing from run records	record	MG-1128	R-IDEA-30927	-
+NA-0218	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md	311	Tool bound and final turn need a new design for the next study	a(i only)	MG-1101	R-IDEA-6375	-
+NA-0219	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md	281	400 USD endpoint: complete song passing an independent oracle on exported MIDI	a(i only)	MG-1148	-	-
+NA-0220	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md	255	Listening packet tool (render, blinding, loudness) as a new id	a(i only)	MG-1045	R-IDEA-30925	MG-1140 is the packet id
+NA-0221	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md	146	No check compared each method's minimum n with the planned n before sealing	b:new	CB-003	R-IDEA-42819:res1	-
+NA-0222	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md	437	studio listen packet --config --packet --key-dir command	a(i only)	MG-1140	-	-
+NA-0223	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md	440	studio listen unblind with --locked-sha256	a(i only)	MG-1140	-	-
+NA-0224	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md	461	mg_evidence listening-check --packet --key-dir read-only checker	a(i only)	MG-1140	-	-
+NA-0225	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md	130	Listening excerpt: 45 s from the first bar line at or after 30%	a(i only)	MG-1140	-	-
+NA-0226	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md	147	Excerpt fade-in over the first N_in = 662 frames	a(i only)	MG-1140	NA-0185	-
+NA-0227	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md	185	Silent excerpts kept and flagged silent / no_notes	b:id	MG-1140	-	-
+NA-0228	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md	271	Pure Qt-free integratedLoudnessBs1770 in mg_core	b:id	MG-1140	-	-
+NA-0229	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md	196	Listening pair flagged when lufs_diff_lu > 1.0	b:id	MG-1140	NA-0187	-
+NA-0230	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md	450	blind_listening excerpt start offset, pad flag and keep-silence option	b:id	MG-1140	-	-
+NA-0231	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md	453	Section-at-start-bar lookup over Composition::sections	b:id	MG-1140	-	-
+NA-0232	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md	454	Pure excerptStart(Composition) helper	b:id	MG-1140	-	-
+NA-0233	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md	455	Two-part listening draw as a pure function over two RandomStreams	b:id	MG-1140	-	-
+NA-0234	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md	281	Oscillator renderer for the whole packet by a dated line; no silent fallback	b:id	MG-1140	-	-
+NA-0235	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md	443	Renderer seam: mg_studio_cli gets a SynthBackend from its host	b:id	MG-1140	-	-
+NA-0236	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md	411	Every garbage-rated excerpt becomes a process-defect line	b:id	MG-1140	R-IDEA-42853:res1	-
+NA-0237	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b60-discussion-draft.md	106	Readiness must run every arm on the exact build	b:id	MG-790	R-IDEA-7347:res1	-
+NA-0238	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b60-discussion-draft.md	110	Check each statistical method's limits before sealing	b:new	CB-003	R-IDEA-42819:res1	-
+NA-0239	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b60-discussion-draft.md	116	Route and spend safety need tests, not trust (dry run sent, mock built real adapter)	record	MG-1127	R-IDEA-44229	-
+NA-0240	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b60-discussion-draft.md	158	Operator log prints process fields only, guarded by a grep test	a(i only)	MG-1151	R-IDEA-10805	-
+NA-0241	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b60-discussion-draft.md	156	Every driver and script pinned by hash	b:id	MG-1081	R-IDEA-10702:res1	-
+NA-0242	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b60-discussion-draft.md	151	Hash test shows arms' requests differ only where the design says	b:new	CB-003	R-IDEA-10804	-
+NA-0243	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b64/runbook.md	342	Listening packet tool does not exist yet; needs an id	a(i only)	MG-1140	NA-0222	-
+NA-0244	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b64/runbook.md	358	Listening tool also prints mapping_sha256	b:id	MG-1140	-	-
+NA-0245	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b64/runbook.md	360	Listening tool accepts pool.csv too	b:id	MG-1140	-	-
+NA-0246	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b64/runbook.md	363	Listening session timer and hard stop; unanswered items not rated	b:id	MG-1140	-	-
+NA-0247	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b64/runbook.md	355	Adopt draw details (partial Fisher-Yates, code redraw) as b5 Revision 3	a(i only)	MG-1140	R-IDEA-10813	-
+NA-0248	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md	155	E10: independent key check before any reuse	not-a-feature	RP-249	-	entry reuse precondition
+NA-0249	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md	156	E11: pools from independent plans for any reuse	r	RP-249	R-IDEA-10706	RC item blank
+NA-0250	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md	161	E26: bundles over 100 MB need a split route	b:new	CD-038	R-IDEA-10501:res1	-
+NA-0251	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md	163	E31: two ids (album-aware auto log, new E31 entry version) plus meanOr0 fix	a(i only)	MG-1138	-	also MG-1137, MG-1136
+NA-0252	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md	163	New album study design	b:id	MG-1138	R-IDEA-10727	-
+NA-0253	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md	168	E39: representability in the multiverse spec (unallocated)	r	RP-248	-	entry redesign before reuse
+NA-0254	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md	169	E41: correct the velocity relation before reuse	r	RP-248	-	entry redesign before reuse
+NA-0255	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md	174	E47: fresh pairs for any reuse	r	RP-248	R-IDEA-10707	RC item blank
+NA-0256	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md	179	E52: redesigned entry with enough clusters (post-run backlog)	r	RP-248	R-IDEA-43734	RC item blank
+NA-0257	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md	183	E59: composite redesign before any reuse	b:id	MG-1104	R-IDEA-10939	-
+NA-0258	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md	185	E63: exact Hodges-Lehmann in tost_paired (PB-39)	b:new	CB-002	R-IDEA-10958	-
+NA-0259	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md	196	PB-36 per-request reservation journal	b:id	MG-1079	R-IDEA-10948	-
+NA-0260	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md	199	R-2: interleave effort levels by rotation in a paid block	b:id	MG-1150	R-IDEA-10833	-
+NA-0261	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md	202;25	One folder per attempt, never overwritten	b:new	CB-016	R-IDEA-42362:res1	-
+NA-0262	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md	149	E04: name the corpus source (PB-44, unallocated)	r	RP-248	R-IDEA-10705	RC item blank
+NA-0263	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md	210	MG-1141: no silent offline fallback after a truncated role answer	a(i only)	MG-1141	R-IDEA-7390	-
+NA-0264	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md	51	Primary endpoint: binary independently qualified complete song	not-a-feature	RP-249	-	study primary definition
+NA-0265	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md	70	Strong baseline: recommend chords or a summary inline for all arms	not-a-feature	RP-249	-	study arm design
+NA-0266	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md	97	Start from an empty song built only from the brief's structured fields	b:id	MG-1133	R-IDEA-42811	-
+NA-0267	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md	98	Every exported note must come from an accepted model answer	a(i only)	MG-1149	R-IDEA-10855	-
+NA-0268	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md	122	MG-1135 adapter vs stdio MCP parity with pinned digests and transport label	b:id	MG-1135	R-IDEA-10976	-
+NA-0269	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md	135	Q1-Q10 oracle independent of the product validator	b:id	MG-1148	R-IDEA-10900	-
+NA-0270	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md	139	Q3 parsed by the MG-1037/1038 SMF oracle, not the product reader	a(i only)	MG-1148	-	E2 independent parser
+NA-0271	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md	145	Q9: n-gram overlap with the MG-060 reference below a fixed threshold	b:id	RP-197	-	-
+NA-0272	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md	146	Q10: no offline fallback part (MG-1141 flag)	b:id	MG-1141	R-IDEA-43912	-
+NA-0273	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md	196	Strict removal of metrics_catalog and evaluate_* (fixed-subset flag)	b:id	MG-1133	R-IDEA-10819	-
+NA-0274	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md	211	Census on a 0 USD mock run printing the tool list actually offered	a(i only)	MG-1145	-	G1 census
+NA-0275	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md	203	Per-tool schema sha256, handler digest and side-effect class	b:id	MG-1145	R-IDEA-10918	-
+NA-0276	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md	52	Secondary: qualified songs per booked USD	not-a-feature	RP-249	-	study secondary
+NA-0277	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b74-b70-critique.md	110	MG-1142 vacuous-pass fix: exit 77 skip, same defect in daw_ableton_reports	a(i only)	MG-1142	R-IDEA-10847	-
+NA-0278	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b74-b70-critique.md	92	MG-1140 listening packet built on MG-1045 and the MG-294/284 render path	a(i only)	MG-1140	-	-
+NA-0279	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b74-b70-critique.md	121	Unallocated FS-D strict removal of metrics_catalog and evaluate_*	b:id	MG-1133	R-IDEA-10819	-
+NA-0280	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b74-b70-critique.md	166	Repair count: study says at most one repair; product limit is 1 (open)	b:new	CB-015	R-IDEA-30808	-
+NA-0281	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b76/r19-07-primary-rubric-cases.md	60	Q10 origin classes: model_direct, model_selected_tool, deterministic_compile, fallback	b:id	MG-1149	R-IDEA-42914	-
+NA-0282	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b76/r19-07-primary-rubric-cases.md	61	Q11: all parts model-written from wire facts per accepted answer	a(i only)	RP-199	R-IDEA-42915	-
+NA-0283	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b76/r19-07-primary-rubric-cases.md	56	Q6: role mapping independent of track names	b:id	MG-1148	R-IDEA-10251	-
+NA-0284	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b76/r19-07-primary-rubric-cases.md	58	Q8: overlap is not the same as stuck notes (separate checks)	b:id	MG-1055	R-IDEA-42918	-
+NA-0285	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b76/r19-07-primary-rubric-cases.md	59	Q9 scoped leakage check rule (n-gram, transposition, rhythm, FP control)	b:id	RP-197	R-IDEA-42429	-
+NA-0286	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b76/r19-07-primary-rubric-cases.md	107	Building the oracle and its fixtures is engineering work (NE5'')	a(i only)	MG-1148	-	-
+NA-0287	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b76/r19-07-primary-rubric-cases.md	79	Engineering confirms the product's tempo rounding	r	RP-256	-	engineering-support fact
+NA-0288	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b76/r19-28-preregistration-coverage.md	317	Per-song ceiling layer with a stated stop rule	b:id	MG-1127	R-IDEA-10910	-
+NA-0289	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b76/r19-28-preregistration-coverage.md	318	An uncached-equivalent booked counter	b:new	CF-003	R-IDEA-10911	-
+NA-0290	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b76/r19-28-preregistration-coverage.md	318	Raw answer and tool-result logs per request	b:id	MG-1134	R-IDEA-10913	-
+NA-0291	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b76/r19-28-preregistration-coverage.md	91	Reserve a final no-tool turn (MG-1101)	a(i only)	MG-1101	R-IDEA-6375	-
+NA-0292	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b76/r19-28-preregistration-coverage.md	308	Rewrite the tool-set section with names GEN and RDR instead of letters	not-a-feature	RP-249	-	study design text wording
+NA-0293	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b8-disclosure-addendum-merged.md	149	Per-request reservation journal in the backlog	b:id	MG-1079	R-IDEA-10948	-
+NA-0294	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b8-disclosure-addendum-merged.md	405-406	A run of consecutive 0-token rc 3 results stops the driver	b:new	CF-002	R-IDEA-10950	-
+NA-0295	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b8-disclosure-addendum-merged.md	420	Driver-level mocked-400 test in the post-run sweep	b:new	CF-002	R-IDEA-10608	-
+NA-0296	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b8-disclosure-addendum-merged.md	234-235	Later rank runs: each attempt writes to its own folder	b:new	CB-016	R-IDEA-43740:res1	-
+NA-0297	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b8-disclosure-addendum-merged.md	507-508	Relabel method 8 and add separate method-10 function with goldens (MG-1129)	a(i only)	MG-1129	R-IDEA-10959	-
+NA-0298	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b8-disclosure-addendum-merged.md	343-344	E32 rerun on a Round 8 build after the album-route fix (MG-1111)	b:id	MG-1111	R-IDEA-7337	-
+NA-0299	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b8-disclosure-addendum-merged.md	127-128	Key-credit gate uses share spent, not ring spent alone	b:id	MG-1079	-	share cap vs ring
+NA-0300	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md	32	Plan continuation opt-in, off by default, reserved before send, zero sends on refusal	b:id	MG-1128	R-IDEA-42933	-
+NA-0301	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md	36	Fifth window state not_attempted for windows after a halt	b:id	MG-1134	-	result.json window states
+NA-0302	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md	37	Native repair: ties refused, option off in both arms	b:new	CC-016	R-IDEA-10931	-
+NA-0303	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md	38	FS-D strict removal of metrics_catalog/evaluate_* is unallocated	b:id	MG-1133	R-IDEA-10819	-
+NA-0304	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md	44	Declared-versus-realised mismatch finding (advisory) for out-of-scale notes	b:id	MG-1054	R-IDEA-42921	-
+NA-0305	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md	50	Advisory recurrence audit from actual notes for same-label sections	b:new	CA-016	R-IDEA-42924:res1	-
+NA-0306	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md	49	Export transformations (overlap resolution, clamping) added to lock tests	b:id	MG-1102	R-IDEA-42920	-
+NA-0307	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md	54	Verify a locked-note loss is refused without the authorising flag	b:id	MG-1102	-	-
+NA-0308	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md	55	daw_ableton_reports vacuous pass: fold into MG-1142 or own id	a(i only)	MG-1142	R-IDEA-10847	-
+NA-0309	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md	56	Reproduction labels: same_host_recompute, independent_host, patched, not_run	a(i only)	MG-1162	R-IDEA-10241	-
+NA-0310	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md	57	Hash the executing image at launch	b:id	MG-1149	R-IDEA-10927	-
+NA-0311	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md	84	Listening tool takes the study's arm labels (T, P+) as configuration	b:id	MG-1140	-	-
+NA-0312	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md	104	Listening cue flags computed from the SMF and the render log	b:id	MG-1140	R-IDEA-10944	-
+NA-0313	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b85r6/part-7-8.md	26	Uncached-equivalent allowance is a design counter the route must add	b:new	CF-003	R-IDEA-10911	-
+NA-0314	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b85r6/part-7-8.md	38-39	Study logs cache-write tokens per request	b:new	CF-003	R-IDEA-10911	-
+NA-0315	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b85r6/part-7-8.md	277-281	0 USD feasibility phase first (local Qwen and mock on the study route)	b:id	MG-1152	R-IDEA-10962	-
+NA-0316	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b85r6/part-7-8.md	292-293	Reservation-before-request stop, uncached counter, held-reservation accounting tested	a(i only)	MG-1079	NA-0117	-
+NA-0317	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b85r6/part-7-8.md	127	Cost-only extension in blocks of 10 up to 150	not-a-feature	RP-249	-	study sample-size design
+NA-0318	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md	154;976	Accept on check: harness takes the checked draft byte for byte as the answer	b:new	CB-005	R-IDEA-10917	-
+NA-0319	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md	153	P+ arm: harness check after each draft returning the full issue text	b:id	MG-1144	R-IDEA-10915	-
+NA-0320	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md	216-228	Inlined song-facts block (score_summary, score_sections) identical in both arms	b:id	MG-1133	R-IDEA-10920	-
+NA-0321	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md	255-256	New fixed-subset strict flag removing metrics_catalog/evaluate_*	b:id	MG-1133	R-IDEA-10819	-
+NA-0322	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md	280	Start from an empty song built only from the brief's structured fields	b:id	MG-1133	R-IDEA-42811	-
+NA-0323	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md	281	No reference notes or facts in any snapshot, request or system text	b:new	CB-020	R-IDEA-43005	-
+NA-0324	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md	337-338	Route stops a song at the first ceiling reached and records which one	b:id	MG-1127	R-IDEA-10850	-
+NA-0325	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md	978	Per-request call start and end times in the wire log	b:id	MG-1134	R-IDEA-42421	-
+NA-0326	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md	972	Reservation per request and tokens in the result file (E16)	b:id	MG-1079	R-IDEA-10948	-
+NA-0327	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md	979	Wire result events carry id, ok, raw stop_reason, failure_code, window label	b:id	MG-1134	R-IDEA-42421	-
+NA-0328	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md	134-135	MG-1135 in-app adapter vs stdio MCP parity with pinned digests	b:id	MG-1135	R-IDEA-10976	-
+NA-0329	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md	421-427	Brief grid axes: preset, tonic, mode, tempo, section pattern	b:id	MG-1133	R-IDEA-10732	-
+NA-0330	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md	950	MG-1129 / ST-M10: true method 10 with the goldens	a(i only)	MG-1129	R-IDEA-10959	-
+NA-0331	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b98-r8-research-input.md	60	Score songs from realised notes: strip native chords/motifs/notes and declare brief-derived metadata	b:id	MG-668	R-IDEA-30936	-
+NA-0332	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b98-r8-research-input.md	61	Count GEN tool caps on the serialized request including optional and union parameters	b:id	MG-1145	R-IDEA-42506	-
+NA-0333	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b98-r8-research-input.md	63	Reach the MG-1096 pop milestone before any paid pilot	not-a-feature	RP-257	-	sequencing decision
+NA-0334	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b98-r8-research-input.md	119-120	Q10 per-note lineage sidecar keyed by stable note id, outside the Note type	b:id	MG-1134	R-IDEA-42425	-
+NA-0335	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b98-r8-research-input.md	106-109	Q9 per-track onset-group overlap detector with sliding mismatch rule	b:new	CA-007	R-IDEA-43001	-
+NA-0336	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b98-r8-research-input.md	143-144	Halt the song when a required window exhausts its repairs	b:new	CC-021	R-IDEA-10857	near CC-021
+NA-0337	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b98-r8-research-input.md	142	Answer defects consume repairs alike in both arms; transport and budget errors are stops	b:id	MG-1144	R-IDEA-42423	-
+NA-0338	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b98-r8-research-input.md	51	Uncached-equivalent cost counter as an engineering prerequisite	b:new	CF-003	R-IDEA-10911	-
+NA-0339	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md	10	One authoritative budget layer, reserve before dispatch on every dimension, hard deadline with cancel	record	MG-1127	R-IDEA-42940	-
+NA-0340	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md	13	Sentinel ceiling values never appear in any request, tool description or tool result	b:id	MG-1152	R-IDEA-42939	-
+NA-0341	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md	15	Never trim max_tokens, tool turns, timing or retries by remaining budget	b:id	MG-1152	R-IDEA-42939	-
+NA-0342	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md	12	Per-request log keeps stable request and attempt ids across resume	b:id	MG-1218	-	extends CLI resume; MG-340 journal
+NA-0343	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md	16	Pair reservation survives child process death	b:id	MG-1079	R-IDEA-10948	-
+NA-0344	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md	25-30	No-send fixtures: resume never re-dispatches an uncertain request or resets counts	a(i+ii)	MG-1218	-	MG-341 uncertainty also pass
+NA-0345	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md	33-35	MG-1101 offline serialized-payload test shows valid tool_use/tool_result pairing	b:id	MG-1101	R-IDEA-42513	-
+NA-0346	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md	36-37	A terminal answer that requests a tool is an invalid final and never dispatched	b:id	MG-1101	R-IDEA-42513	-
+NA-0347	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md	52	Product recovery (continue, regenerate, announce) as a separate contract MG-1141	b:id	MG-1141	R-IDEA-43912	-
+NA-0348	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/h1-staging/dry-run-checklist-v3.md	24	H1 manifest script exits 2 on a bad argument	not-a-feature	RP-249	-	study script dry-run check
+NA-0349	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/h1-staging/dry-run-checklist-v3.md	26	Extraction treats a no-offset line as unreadable, not a crash (pending eng sha)	r	RP-256	-	eng-support robustness finding
+NA-0350	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/h1-staging/dry-run-checklist-v3.md	26	A CRLF checkout gives the same manifest sha256	b:new	CD-040	R-IDEA-43336:res1	-
+NA-0351	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/h1-staging/dry-run-checklist-v3.md	30	Study scripts carry eol=lf gitattributes once the P8 line lands	b:new	CD-040	R-IDEA-43336:res1	-
+NA-0352	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/h1-staging/f16-table-v2.md	61	F16 form: 32 bars in 2-3 sections of 8 or 16 bars	b:id	MG-1133	R-IDEA-42603	-
+NA-0353	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/h1-staging/f16-table-v2.md	62	Required roles drums, bass, piano, lead in every section	r	RP-256	R-IDEA-11110	four-role study table; umbrella RP by source (unit had no item)
+NA-0354	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/h1-staging/f16-table-v2.md	57-60	Role table with track, channel and pitch range per role	r	RP-256	R-IDEA-11110	umbrella RP by source (unit had no item)
+NA-0355	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/h1-staging/f16-table-v2.md	63	Every aligned 8-bar span has at least one note onset	b:new	CA-013	R-IDEA-10970	-
+NA-0356	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/h1-staging/grammar-v3.md	66-74	H1 brief grammar fields: meter, length, roles, plan, sections, tempo, key, character, notes	not-a-feature	RP-249	-	study brief grammar
+NA-0357	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/h1-staging/grammar-v3.md	109	Fixed character word list for study briefs	not-a-feature	RP-249	-	study brief grammar
+NA-0358	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/h1-staging/grammar-v3.md	149-151	Brief description of mood and section differences in plain musical words	not-a-feature	RP-249	NA-0357	-
+NA-0359	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/h1-staging/grammar-v3.md	154	Study briefs name no person, group, song, work or genre	not-a-feature	RP-249	NA-0357	product guard MG-215 exists
+NA-0360	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/h1-staging/grammar-v3.md	157	Study briefs give no melody, chords or rhythm as notes	not-a-feature	RP-249	NA-0357	-
+NA-0361	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/h1-staging/grammar-v3.md	94-99	Section plans P1-P4 for the 32-bar study form	not-a-feature	RP-249	NA-0357	-
+NA-0362	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/h1-staging/rt-command-pack.md	114-115	Move study scripts' hashing into mg_evidence sha256 and lane-files commands	r	RP-256	R-IDEA-11105	umbrella RP by source (unit had no item)
+NA-0363	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/h1-staging/rt-command-pack.md	123	Assumed mg_evidence lane-files --repo --rev --folder interface	r	RP-256	R-IDEA-11013	umbrella RP by source (unit had no item)
+NA-0364	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/h1-staging/rt-command-pack.md	754-756	Script record should state which scripts write which files (late-file flag)	not-a-feature	RP-249	-	study record wording
+NA-0365	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-cases-v3.md	3	Research input file for the Q9 oracle fixtures	a(i only)	RP-197	R-IDEA-11115	-
+NA-0366	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-cases-v3.md	45	Q9 52 planted song cases incl. common-progression negative	a(i only)	RP-197	R-IDEA-11115	-
+NA-0367	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-cases-v3.md	56	Q9 case: whole reference transposed +5 must fail the near-copy check	a(i only)	RP-197	R-IDEA-11115	-
+NA-0368	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-cases-v3.md	62-64	Q9 known limits: retrograde, augmentation and new rhythm not caught	r	RP-252	R-IDEA-22534	-
+NA-0369	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-cases-v3.md	47	Q9 case: identical four-on-the-floor drums excluded from copy check	a(i only)	RP-197	R-IDEA-11115	-
+NA-0370	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule-v3.md	39-42	Engineering writes q9-reference-list.json with defined row fields	b:id	RP-197	R-IDEA-10412	-
+NA-0371	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule-v3.md	59-60	Q9 overlap detector quantises onset ticks to the sixteenth grid with integer arithmetic	b:id	RP-197	R-IDEA-11114	-
+NA-0372	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule-v3.md	91-96	Q9 9c fails on exact run >=16, near run >=24 or 50% coverage	b:id	RP-197	R-IDEA-11114	-
+NA-0373	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule-v3.md	106	Q9 9a: rebuild the initial state from brief fields alone with zero notes	b:new	CB-020	R-IDEA-43004	-
+NA-0374	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule-v3.md	113-119	Q9 9b: no reference material in system text, tool descriptions or tool results	b:new	CB-020	R-IDEA-43005	-
+NA-0375	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule-v3.md	128-129	Q9 9d: run every note-producing tool over its declared parameter domain	b:new	CB-020	R-IDEA-43006	-
+NA-0376	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule-v3.md	21-22	Q9 results never claim a song is original or copyright-cleared	b:id	RP-197	R-IDEA-42608	claim wording
+NA-0377	receipt-shard-2.tsv	docs/lab/keep_songs.py	1	Keep every research-script song as a DAW-importable .mid	r	RP-256	R-IDEA-6511	RP-185 done; umbrella RP by source (unit had no item)
+NA-0378	receipt-shard-2.tsv	docs/lab/keep_songs.py	9	keep_songs never overwrites or deletes a file	r	RP-256	R-IDEA-6511	umbrella RP by source (unit had no item)
+NA-0379	receipt-shard-2.tsv	docs/lab/keep_songs.py	6	Song index.csv columns file,kind,experiment,arm,unit,seed,model,sha256,command	r	RP-256	R-IDEA-6511	umbrella RP by source (unit had no item)
+NA-0380	receipt-shard-2.tsv	docs/lab/research-review-audit/after-t6/rp217-n1-n3-n5.md	65-66	N1 defect loop: each defect class gets a fixture and an engineering ticket draft	a(i only)	RP-217	R-IDEA-11900	-
+NA-0381	receipt-shard-2.tsv	docs/lab/research-review-audit/after-t6/rp217-n1-n3-n5.md	49	N1 defect stage rule plan < compile < arrange < export	a(i only)	RP-217	R-IDEA-10104	-
+NA-0382	receipt-shard-2.tsv	docs/lab/research-review-audit/after-t6/rp217-n1-n3-n5.md	95-96	N3: one fixture per failure class as regression input for MG-1078..1081 and MG-1101	a(i only)	RP-217	R-IDEA-41751	N3 replay
+NA-0383	receipt-shard-2.tsv	docs/lab/research-review-audit/after-t6/rp217-n1-n3-n5.md	82-83	Replay provider never re-sends on divergence	a(i+ii)	MG-180	R-IDEA-6265	-
+NA-0384	receipt-shard-2.tsv	docs/lab/research-review-audit/after-t6/rp217-n1-n3-n5.md	102-103	N5: share accepted with at most one repair turn (product limit)	a(i only)	RP-217	R-IDEA-41751	-
+NA-0385	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md	70	Change product stats and stats.py together; add the Wilson 0/1 boundary branches	b:new	CB-002	R-IDEA-10611	-
+NA-0386	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md	146	Product --export-indices FILE written from the same bootstrap draws	b:id	MG-1048	R-IDEA-11317	-
+NA-0387	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md	158	Bootstrap index file header key data_sha256 of the canonical units JSON	b:id	MG-1048	NA-0386	-
+NA-0388	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md	257	Paired TOST records a criteria_disagree flag	b:id	MG-708	-	extends TOST output
+NA-0389	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md	349	Each kit diagnostic row names its unit (note, onset, artifact) and attempts	r	RP-256	R-IDEA-10140	umbrella RP by source (unit had no item)
+NA-0390	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md	351	Each kit diagnostic row also carries attempts_affected	r	RP-256	R-IDEA-10140	umbrella RP by source (unit had no item)
+NA-0391	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md	386	rank_biserial plus zeros in mg.stats.paired/1	b:new	CB-002	R-IDEA-10141	-
+NA-0392	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md	412	rank_biserial null with reason when no non-zero differences	b:new	CB-002	R-IDEA-10141	-
+NA-0393	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md	26	Keep an import map so a hanging note can be located to its source track	b:new	CD-011	R-IDEA-10149	near CD-011
+NA-0394	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md	39	Make --brief/--prompt refuse repeated options too	b:new	CE-010	R-IDEA-10150	-
+NA-0395	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md	67	Add a hand fixture such as [2,2,2] that separates the two hook-repetition readings	r	RP-256	R-IDEA-10151	umbrella RP by source (unit had no item)
+NA-0396	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md	105	Allow the role default for the import and pipeline engine sentinels only	b:id	MG-1059	R-IDEA-43323	-
+NA-0397	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md	107	Report origin as role default (track origin: import) on regeneration	a(i only)	MG-1059	R-IDEA-10152	-
+NA-0398	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md	119	Kit operations always pass an explicit strategy and record it in the manifest	b:new	new-cap	-	near MG-252 catalog
+NA-0399	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md	125	GUI regenerate and variant generator offer a strategy choice before running	b:new	new-cap	-	-
+NA-0400	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md	157	Recipe text says where it differs from its preset (role pairing)	b:new	CC-031	R-IDEA-10153	-
+NA-0401	receipt-shard-2.tsv	docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md	160	Log the registry role list vs preset consistency gap as a follow-up	r	RP-256	-	eng-support finding
+NA-0402	receipt-shard-2.tsv	docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md	52	Fault test bounds the UI wait on a stalled store and shows progress	b:id	MG-1092	R-IDEA-11938	-
+NA-0403	receipt-shard-2.tsv	docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md	53	Automate keyboard-only checks with Qt offscreen, not a person	b:id	MG-608	-	accessibility gate
+NA-0404	receipt-shard-2.tsv	docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md	54	Saved/pending/error label checked against the store result	b:id	MG-1092	R-IDEA-11938	-
+NA-0405	receipt-shard-2.tsv	docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md	65	One real-backend audio smoke test reusing the audio.* metrics	b:new	new-cap	-	-
+NA-0406	receipt-shard-2.tsv	docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md	76	One amendment to MG-1084 exception list (docs Python, ReaScript Lua)	b:id	MG-1084	R-IDEA-11939	-
+NA-0407	receipt-shard-2.tsv	docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md	87	Test all-notes-off for live MIDI out stuck notes	b:id	MG-1073	-	-
+NA-0408	receipt-shard-2.tsv	docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md	88	Fold warm/cold p50 preview latency into MG-1096	b:id	MG-1096	R-IDEA-11940	-
+NA-0409	receipt-shard-2.tsv	docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md	107	Fold the clean-install launch check into MG-1094	b:id	MG-1094	R-IDEA-11941	-
+NA-0410	receipt-shard-2.tsv	docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md	116	Use provider output limit for album-bible stage; refuse on stop_reason max_tokens	b:id	MG-1079	R-IDEA-11936	-
+NA-0411	receipt-shard-2.tsv	docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md	126	Run only constraint contrasts not covered by E09/E41/E59	b:id	RP-214	R-IDEA-11942	-
+NA-0412	receipt-shard-2.tsv	docs/lab/research-review-audit/study400-brief-source-options-redteam.md	59	Commit the brief generator spec sha256 with amendment 005	not-a-feature	RP-249	-	400 USD study design
+NA-0413	receipt-shard-2.tsv	docs/lab/research-review-audit/study400-brief-source-options-redteam.md	105	Brief generator at a dev seed reports how many of 210 slots pass	not-a-feature	RP-249	-	400 USD study design
+NA-0414	receipt-shard-2.tsv	docs/lab/research-review-audit/study400-brief-source-options-redteam.md	131	Fix every free weight in the brief grammar by a mechanical rule	r	RP-256	R-IDEA-11946	umbrella RP by source (unit had no item)
+NA-0415	receipt-shard-2.tsv	docs/lab/research-review-audit/study400-brief-source-options-redteam.md	134	Pre-register descriptive S-W results per scope kind and check kind	not-a-feature	RP-249	-	400 USD study design
+NA-0416	receipt-shard-2.tsv	docs/lab/research-review-audit/study400-brief-source-options-redteam.md	184	mg_evidence verifies the drand signature offline against the pinned key	r	RP-256	R-IDEA-11946	umbrella RP by source (unit had no item)
+NA-0417	receipt-shard-2.tsv	docs/lab/research-review-audit/study400-brief-source-options-redteam.md	237	Dev seed = sha256 of a fixed label and the grammar hash	r	RP-256	R-IDEA-11946	umbrella RP by source (unit had no item)
+NA-0418	receipt-shard-2.tsv	docs/lab/research-review-audit/study400-exploratory-design-redteam.md	160	Report BCa only when at least 20 differences are non-zero (percentile fallback)	b:id	MG-1047	R-IDEA-11616	-
+NA-0419	receipt-shard-2.tsv	docs/lab/research-review-audit/study400-exploratory-design-redteam.md	177	Drop invalid_export from the main-block pause rule	not-a-feature	RP-249	-	paid-run driver rule
+NA-0420	receipt-shard-2.tsv	docs/lab/research-review-audit/study400-exploratory-design-redteam.md	232	MG-1110 fold: per-brief report, no HMAC, no holdout class, timing before A5	b:id	MG-1110	R-IDEA-8044	-
+NA-0421	receipt-shard-2.tsv	docs/lab/research-review-audit/study400-exploratory-design-redteam.md	233	MG-1109 fold: manifest hash check and funding-link wording	b:id	MG-1109	-	-
+NA-0422	receipt-shard-2.tsv	docs/lab/research-review-audit/study400-exploratory-design-redteam.md	233	Name an owner for the brief inclusion script with a READY row	b:new	CB-003	R-IDEA-11952	-
+NA-0423	receipt-shard-2.tsv	docs/lab/research-review-audit/study400-funding-triggers.md	105	T3 scoring script reports only the discordant count and n_pairs	r	RP-256	R-IDEA-7083	umbrella RP by source (unit had no item)
+NA-0424	receipt-shard-2.tsv	docs/lab/research-review-audit/study400-funding-triggers.md	104	Acceptable export E scored by the MG-1102 oracle	b:id	RP-190	R-IDEA-8098	study design
+NA-0425	receipt-shard-2.tsv	docs/lab/research-review-audit/study400-funding-triggers.md	140	Continuity oracle (proposed MG-1111) with goldens CO-1..CO-8 passing	b:id	MG-1062	R-IDEA-7119:res1	-
+NA-0426	receipt-shard-2.tsv	docs/lab/research-review-audit/study400-owner-packet-1.md	74	Add a free local-Qwen aisong exploratory stratum	r	RP-256	R-IDEA-43623	umbrella RP by source (unit had no item)
+NA-0427	receipt-shard-2.tsv	docs/lab/research-review-audit/study400-owner-packet-1.md	131	Add a chord-only edit kind as a fourth quarter	r	RP-256	R-IDEA-11956	umbrella RP by source (unit had no item)
+NA-0428	receipt-shard-2.tsv	docs/lab/research-review-audit/study400-owner-packet-1.md	134	Chord-only kind needs an independent chord labeller from notes	r	RP-256	R-IDEA-11956	umbrella RP by source (unit had no item)
+NA-0429	receipt-shard-2.tsv	docs/lab/research-review-audit/study400-owner-packet-1.md	155	Ask for the chord labeller as a new Round 8 row or amendment	r	RP-256	R-IDEA-11956	umbrella RP by source (unit had no item)
+NA-0430	receipt-shard-2.tsv	docs/lab/research-review-audit/study400-owner-packet-1.md	101	MG-1109 W mode (whole scope, base plan included) stands	not-a-feature	RP-257	-	ruling
+NA-0431	receipt-shard-2.tsv	docs/lab/research-review-audit/study400-owner-packet-1.md	260	Overlap-audit flag on a holdout prompt is settled by replacing the brief	b:id	MG-1110	-	audit tool rule
+NA-0432	receipt-shard-2.tsv	docs/lab/research-review-audit/t1-report.md	60	Backlog item for a configurable tool-iteration limit	b:id	MG-1101	R-IDEA-31203	-
+NA-0433	receipt-shard-2.tsv	docs/lab/research-review-audit/t1-report.md	63	Narrow the bench/lab tool-iteration setting to a preset value set	b:new	CB-004	R-IDEA-44262	-
+NA-0434	receipt-shard-2.tsv	docs/lab/research-review-audit/t1-report.md	64	Name the tool-iteration setting in the run record	b:id	MG-1134	R-IDEA-42303	-
+NA-0435	receipt-shard-2.tsv	docs/lab/research-review-audit/t1-report.md	67	Tool-iteration value set {6, 9, 12}	b:new	CB-004	R-IDEA-44262	-
+NA-0436	receipt-shard-2.tsv	docs/lab/research-review-audit/t1-report.md	74	Change the tool-iteration default to 12 only if all three rules hold	b:id	RP-207	R-IDEA-7248	-
+NA-0437	receipt-shard-2.tsv	docs/lab/research-review-audit/trackA-commands-redteam.md	16	equiv compare --exclude drops a name at every depth (scope it)	b:new	CB-026	R-IDEA-11961	-
+NA-0438	receipt-shard-2.tsv	docs/lab/research-review-audit/trackA-commands-redteam.md	44	Treat an equiv verdict with 0 fields compared as failure	b:new	new-cap	-	near CB-026
+NA-0439	receipt-shard-2.tsv	docs/lab/research-review-audit/trackA-commands-redteam.md	61;64	equiv compare lists every differing leaf with path, both values, ULP	b:new	CB-026	R-IDEA-13000	same as CB-026
+NA-0440	receipt-shard-2.tsv	docs/lab/research-review-audit/trackA-commands-redteam.md	116	mg_evidence --version --json reports source commit and build identity	b:new	CB-011	R-IDEA-11962	-
+NA-0441	receipt-shard-2.tsv	docs/lab/research-review-audit/trackA-commands-redteam.md	129	equiv compare must not skip a file absent on both sides silently	b:new	CB-016	R-IDEA-11963	-
+NA-0442	receipt-shard-2.tsv	docs/lab/research-review-audit/trackA-commands-redteam.md	134	Require fields_compared > 0 for result.json in every compare	b:new	new-cap	NA-0438	-
+NA-0443	receipt-shard-2.tsv	docs/lab/research-review-audit/trackA-commands-redteam.md	152	Offline-proof leg harness: bring loopback up in the network namespace	b:new	CB-024	R-IDEA-13011	-
+NA-0444	receipt-shard-2.tsv	docs/lab/macos.md	93	Darwin seam in sqlite_store.cpp on the later backlog	b:new	new-cap	-	macOS platform seam
+NA-0445	receipt-shard-2.tsv	docs/lab/macos.md	107	projectM Qt desktop host on macOS needs a build with ENABLE_GLES=OFF	b:id	MG-990	-	macOS twin of Linux loaders
+NA-0446	receipt-shard-2.tsv	docs/lab/macos.md	218	Tests call QStandardPaths::setTestModeEnabled(true)	b:id	MG-992	-	portable tests
+NA-0447	receipt-shard-2.tsv	docs/lab/macos.md	238	Give macOS bodies to the platform seam (host_statistics, task_info, sysctl, flock)	b:id	MG-986	-	macOS seam
+NA-0448	receipt-shard-2.tsv	docs/lab/macos.md	242	MCP host config off _WIN32 accepts a path starting with one /	b:id	MG-198	-	-
+NA-0449	receipt-shard-2.tsv	docs/lab/macos.md	243	CMAKE_OSX_DEPLOYMENT_TARGET in the macos-base preset	b:id	MG-983	-	macOS presets
+NA-0450	receipt-shard-2.tsv	docs/lab/macos.md	358	Signed macOS build with a shared keychain access group for credentials	b:id	MG-989	-	macOS credential store
+NA-0451	receipt-shard-2.tsv	docs/lab/macos.md	374	Separate macos-ci.yml workflow	b:id	MG-993	-	macOS CI
+NA-0452	receipt-shard-2.tsv	docs/lab/macos.md	403	macOS .app bundle with MACOSX_BUNDLE, macdeployqt and Qt licence files	b:id	MG-135	R-IDEA-6501	-
+NA-0453	receipt-shard-2.tsv	docs/lab/macos.md	555	Move old r6_e*/r7_equiv_* comparisons to an extended tier	b:id	MG-1083	R-IDEA-43329	-
+NA-0454	receipt-shard-2.tsv	docs/lab/macos.md	556	MG-1164 plain named test groups instead of -R regex	a(i only)	MG-1164	-	-
+NA-0455	receipt-shard-2.tsv	docs/lab/macos.md	654	No Alt-mnemonic replacement on macOS	b:new	new-cap	-	macOS UI gap
+NA-0456	receipt-shard-2.tsv	docs/lab/macos.md	712	Test the remaining Enter-gap views (instrument browser, panels, start, settings)	r	RP-254	-	test gap
+NA-0457	receipt-shard-2.tsv	docs/lab/macos.md	714	projectM-on-macOS loader test plan	b:id	MG-990	NA-0445	-
+NA-0458	receipt-shard-2.tsv	docs/lab/macos.md	1001	Batch metrics calls: one studio metrics call per entry with all seeds	r	RP-256	-	eng-support efficiency
+NA-0459	receipt-shard-2.tsv	docs/lab/macos.md	1012	Re-run ensureWidgetVisible for the focus widget	b:id	MG-528	-	-
+NA-0460	receipt-shard-2.tsv	docs/lab/macos.md	1039	Set SQLite journal_mode and PERSIST_WAL off explicitly	b:id	MG-337	-	-
+NA-0461	receipt-shard-2.tsv	docs/lab/macos.md	1094	Give non-current workspace pages QSizePolicy::Ignored	b:id	MG-596	-	-
+NA-0462	receipt-shard-2.tsv	docs/lab/macos.md	1152	Do nothing when focus has already moved to a usable widget	b:id	MG-528	NA-0459	-
+NA-0463	receipt-shard-2.tsv	docs/lab/macos.md	1162	Add export.io to the io branch of the catalogue	r	RP-256	-	unclear catalogue
+NA-0464	receipt-shard-2.tsv	docs/lab/macos.md	1181	Dispositions check treats Windows-only tests as known	b:id	MG-1004	-	-
+NA-0465	receipt-shard-2.tsv	docs/lab/macos.md	1486	macOS package as a drag-and-drop .dmg (owner request)	b:id	MG-135	R-IDEA-6501	-
+NA-0466	receipt-shard-2.tsv	docs/lab/macos.md	1508	Put dependencies inside the app and deploy once with macdeployqt	b:id	MG-135	R-IDEA-6501	-
+NA-0467	receipt-shard-2.tsv	docs/lab/macos.md	1509	Build the macOS package from the official Qt kit, not Homebrew Qt	b:id	MG-135	R-IDEA-6501	-
+NA-0468	receipt-shard-2.tsv	docs/lab/macos.md	1512	Gatekeeper (Open Anyway) wording in the release notes	b:id	MG-135	R-IDEA-6501	-
+NA-0469	receipt-shard-2.tsv	docs/lab/macos.md	1514	No Python in the macOS bundle	b:id	MG-135	R-IDEA-6501	-
+NA-0470	receipt-shard-2.tsv	docs/lab/macos.md	1520	Port the lsof poller into mg_evidence_poll off Windows	b:id	MG-1027	-	platform seam tooling
+NA-0471	receipt-shard-2.tsv	docs/lab/macos.md	1601	A user with no local server sees "timed out"; improve message	b:id	MG-589	-	local model detect
+NA-0472	receipt-shard-2.tsv	docs/lab/macos.md	1654	Absolute paths in evidence may be a privacy leak	b:new	new-cap	R-IDEA-8104	-
+NA-0473	receipt-shard-2.tsv	docs/lab/macos.md	1783	Revision-row byte flips go unreported (silent corruption gap)	b:id	MG-564	-	-
+NA-0474	receipt-shard-2.tsv	docs/lab/macos.md	2008	noFollowOpenText (or seam) returns :memory: unchanged	b:id	MG-986	-	-
+NA-0475	receipt-shard-2.tsv	docs/lab/macos.md	2084	Audit encrypt refuses cleanly off Windows, no crash	b:id	MG-989	-	-
+NA-0476	receipt-shard-2.tsv	docs/lab/macos.md	2086	Migration refuses invalid meter numerators/denominators and out-of-range bars	b:id	MG-352	-	-
+NA-0477	receipt-shard-2.tsv	docs/lab/macos.md	2088	Checkpoint and remove -wal/-shm on close; fall back to read-only open	b:id	MG-344	-	-
+NA-0478	receipt-shard-2.tsv	docs/lab/macos.md	2180	Keychain transcript cipher needs a new scheme value and migration	b:id	MG-989	-	-
+NA-0479	receipt-shard-2.tsv	docs/lab/macos.md	2184	No MIDI devices off Windows (no CoreMIDI)	b:id	MG-990	-	-
+NA-0480	receipt-shard-2.tsv	docs/lab/macos.md	2343	Product mnemonic replacement on macOS	b:new	new-cap	NA-0455	-
+NA-0481	receipt-shard-2.tsv	docs/lab/macos.md	2354	GUI tests use a fixed font; cap composer dock preferred width	b:id	MG-991	-	-
+NA-0482	receipt-shard-2.tsv	docs/lab/macos.md	2355	Quickstart accepts an absolute POSIX path off Windows	b:id	MG-986	-	-
+NA-0483	receipt-shard-2.tsv	docs/lab/macos.md	2371	Return/Enter with no cell editor activates the current index	b:id	MG-608	-	keyboard access
+NA-0484	receipt-shard-2.tsv	docs/lab/macos.md	2388	Command palette cannot open two panels on any platform	b:id	MG-598	-	-
+NA-0485	receipt-shard-2.tsv	docs/lab/macos.md	2416	Accessibility scanner takes combo name from accessibleName or buddy	b:id	MG-608	-	-
+NA-0486	receipt-shard-2.tsv	docs/lab/macos.md	2420	VoiceOver announcement is a human-only check	not-a-feature	RP-257	-	human-only validation
+NA-0487	receipt-shard-2.tsv	docs/lab/macos.md	2456	Attribution generator reads Homebrew SPDX SBOM	b:id	MG-856	-	-
+NA-0488	receipt-shard-2.tsv	docs/lab/macos.md	2473	Visualizer stays optional, loaded at run time from a chosen path	b:id	MG-990	-	-
+NA-0489	receipt-shard-2.tsv	docs/lab/macos.md	2511	Open the database through the canonical form of its parent folder	b:id	MG-322	-	symlinked /tmp
+NA-0490	receipt-shard-2.tsv	docs/lab/macos.md	2515	Users with projects under /tmp are affected too	b:id	MG-322	NA-0489	-
+NA-0491	receipt-shard-2.tsv	docs/lab/macos.md	2602	Add per-runtime pins for erfc	r	RP-256	R-IDEA-7290	umbrella RP by source (unit had no item)
+NA-0492	receipt-shard-2.tsv	docs/lab/macos.md	3050	Every package must open the main studio window on all platforms	b:id	MG-1094	R-IDEA-11941	-
+NA-0493	receipt-shard-2.tsv	docs/lab/macos.md	3094	macOS package goes into v0.1.0-rc.1 before the freeze	b:id	MG-135	R-IDEA-6501	-
+NA-0494	receipt-shard-2.tsv	docs/lab/macos.md	3156	A refused GET maps to Network at first refusal, no retry or resend	b:id	MG-590	-	-
+NA-0495	receipt-shard-2.tsv	docs/lab/macos.md	3169	No absolute or home path in published run outputs	b:new	new-cap	NA-0472	-
+NA-0496	receipt-shard-2.tsv	docs/lab/macos.md	3235	Move the CI Qt pin to a release without AGL (backlog)	b:id	MG-993	-	-
+NA-0497	receipt-shard-2.tsv	docs/lab/macos.md	3243	libstdc++ regex stack overflow in privacy.cpp redactText	b:id	MG-1031	-	product bug
+NA-0498	receipt-shard-2.tsv	docs/lab/macos.md	3246	Cancel button contrast is 1.49:1	b:id	MG-608	-	-
+NA-0499	receipt-shard-2.tsv	docs/lab/macos.md	3416	Keychain cipher, CoreMIDI/sandbox and Darwin FluidSynth message on backlog	b:id	MG-989	NA-0478	also MG-990
+NA-0500	receipt-shard-2.tsv	docs/lab/macos.md	3662	Accepting symlinked parents would be a separate owner decision	not-a-feature	RP-257	-	-
+NA-0501	receipt-shard-2.tsv	docs/lab/macos.md	3817	Owner: keep CI working for Windows, macOS and Linux	not-a-feature	RP-257	-	-
+NA-0502	receipt-shard-2.tsv	docs/lab/macos.md	3829	Keychain test skips with a clear reason, never fails open	b:id	MG-989	-	-
+NA-0503	receipt-shard-2.tsv	docs/lab/macos.md	93	Darwin seam in sqlite_store.cpp on the later backlog	b:new	new-cap	NA-0444	repeat receipt of macos.md
+NA-0504	receipt-shard-2.tsv	docs/lab/macos.md	107	projectM Qt desktop host on macOS needs a build with ENABLE_GLES=OFF	b:id	MG-990	NA-0445	repeat receipt of macos.md
+NA-0505	receipt-shard-2.tsv	docs/lab/macos.md	218	Tests call QStandardPaths::setTestModeEnabled(true)	b:id	MG-992	NA-0446	repeat receipt of macos.md
+NA-0506	receipt-shard-2.tsv	docs/lab/macos.md	238	Give macOS bodies to the platform seam (host_statistics, task_info, sysctl, flock)	b:id	MG-986	NA-0447	repeat receipt of macos.md
+NA-0507	receipt-shard-2.tsv	docs/lab/macos.md	242	MCP host config off _WIN32 accepts a path starting with one /	b:id	MG-198	NA-0448	repeat receipt of macos.md
+NA-0508	receipt-shard-2.tsv	docs/lab/macos.md	243	CMAKE_OSX_DEPLOYMENT_TARGET in the macos-base preset	b:id	MG-983	NA-0449	repeat receipt of macos.md
+NA-0509	receipt-shard-2.tsv	docs/lab/macos.md	358	Signed macOS build with a shared keychain access group for credentials	b:id	MG-989	NA-0450	repeat receipt of macos.md
+NA-0510	receipt-shard-2.tsv	docs/lab/macos.md	374	Separate macos-ci.yml workflow	b:id	MG-993	NA-0451	repeat receipt of macos.md
+NA-0511	receipt-shard-2.tsv	docs/lab/macos.md	403	macOS .app bundle with MACOSX_BUNDLE, macdeployqt and Qt licence files	b:id	MG-135	NA-0452	repeat receipt of macos.md
+NA-0512	receipt-shard-2.tsv	docs/lab/macos.md	555	Move old r6_e*/r7_equiv_* comparisons to an extended tier	b:id	MG-1083	NA-0453	repeat receipt of macos.md
+NA-0513	receipt-shard-2.tsv	docs/lab/macos.md	556	MG-1164 plain named test groups instead of -R regex	a(i only)	MG-1164	NA-0454	repeat receipt of macos.md
+NA-0514	receipt-shard-2.tsv	docs/lab/macos.md	654	No Alt-mnemonic replacement on macOS	b:new	new-cap	NA-0455	repeat receipt of macos.md
+NA-0515	receipt-shard-2.tsv	docs/lab/macos.md	712	Test the remaining Enter-gap views (instrument browser, panels, start, settings)	r	RP-254	NA-0456	repeat receipt of macos.md
+NA-0516	receipt-shard-2.tsv	docs/lab/macos.md	714	projectM-on-macOS loader test plan	b:id	MG-990	NA-0457	repeat receipt of macos.md
+NA-0517	receipt-shard-2.tsv	docs/lab/macos.md	1001	Batch metrics calls: one studio metrics call per entry with all seeds	r	RP-256	NA-0458	repeat receipt of macos.md
+NA-0518	receipt-shard-2.tsv	docs/lab/macos.md	1012	Re-run ensureWidgetVisible for the focus widget	b:id	MG-528	NA-0459	repeat receipt of macos.md
+NA-0519	receipt-shard-2.tsv	docs/lab/macos.md	1039	Set SQLite journal_mode and PERSIST_WAL off explicitly	b:id	MG-337	NA-0460	repeat receipt of macos.md
+NA-0520	receipt-shard-2.tsv	docs/lab/macos.md	1094	Give non-current workspace pages QSizePolicy::Ignored	b:id	MG-596	NA-0461	repeat receipt of macos.md
+NA-0521	receipt-shard-2.tsv	docs/lab/macos.md	1152	Do nothing when focus has already moved to a usable widget	b:id	MG-528	NA-0462	repeat receipt of macos.md
+NA-0522	receipt-shard-2.tsv	docs/lab/macos.md	1162	Add export.io to the io branch of the catalogue	r	RP-256	NA-0463	repeat receipt of macos.md
+NA-0523	receipt-shard-2.tsv	docs/lab/macos.md	1181	Dispositions check treats Windows-only tests as known	b:id	MG-1004	NA-0464	repeat receipt of macos.md
+NA-0524	receipt-shard-2.tsv	docs/lab/macos.md	1486	macOS package as a drag-and-drop .dmg (owner request)	b:id	MG-135	NA-0465	repeat receipt of macos.md
+NA-0525	receipt-shard-2.tsv	docs/lab/macos.md	1508	Put dependencies inside the app and deploy once with macdeployqt	b:id	MG-135	NA-0466	repeat receipt of macos.md
+NA-0526	receipt-shard-2.tsv	docs/lab/macos.md	1509	Build the macOS package from the official Qt kit, not Homebrew Qt	b:id	MG-135	NA-0467	repeat receipt of macos.md
+NA-0527	receipt-shard-2.tsv	docs/lab/macos.md	1512	Gatekeeper (Open Anyway) wording in the release notes	b:id	MG-135	NA-0468	repeat receipt of macos.md
+NA-0528	receipt-shard-2.tsv	docs/lab/macos.md	1514	No Python in the macOS bundle	b:id	MG-135	NA-0469	repeat receipt of macos.md
+NA-0529	receipt-shard-2.tsv	docs/lab/macos.md	1520	Port the lsof poller into mg_evidence_poll off Windows	b:id	MG-1027	NA-0470	repeat receipt of macos.md
+NA-0530	receipt-shard-2.tsv	docs/lab/macos.md	1601	A user with no local server sees "timed out"; improve message	b:id	MG-589	NA-0471	repeat receipt of macos.md
+NA-0531	receipt-shard-2.tsv	docs/lab/macos.md	1654	Absolute paths in evidence may be a privacy leak	b:new	new-cap	NA-0472	repeat receipt of macos.md
+NA-0532	receipt-shard-2.tsv	docs/lab/macos.md	1783	Revision-row byte flips go unreported (silent corruption gap)	b:id	MG-564	NA-0473	repeat receipt of macos.md
+NA-0533	receipt-shard-2.tsv	docs/lab/macos.md	2008	noFollowOpenText (or seam) returns :memory: unchanged	b:id	MG-986	NA-0474	repeat receipt of macos.md
+NA-0534	receipt-shard-2.tsv	docs/lab/macos.md	2084	Audit encrypt refuses cleanly off Windows, no crash	b:id	MG-989	NA-0475	repeat receipt of macos.md
+NA-0535	receipt-shard-2.tsv	docs/lab/macos.md	2086	Migration refuses invalid meter numerators/denominators and out-of-range bars	b:id	MG-352	NA-0476	repeat receipt of macos.md
+NA-0536	receipt-shard-2.tsv	docs/lab/macos.md	2088	Checkpoint and remove -wal/-shm on close; fall back to read-only open	b:id	MG-344	NA-0477	repeat receipt of macos.md
+NA-0537	receipt-shard-2.tsv	docs/lab/macos.md	2180	Keychain transcript cipher needs a new scheme value and migration	b:id	MG-989	NA-0478	repeat receipt of macos.md
+NA-0538	receipt-shard-2.tsv	docs/lab/macos.md	2184	No MIDI devices off Windows (no CoreMIDI)	b:id	MG-990	NA-0479	repeat receipt of macos.md
+NA-0539	receipt-shard-2.tsv	docs/lab/macos.md	2343	Product mnemonic replacement on macOS	b:new	new-cap	NA-0480	repeat receipt of macos.md
+NA-0540	receipt-shard-2.tsv	docs/lab/macos.md	2354	GUI tests use a fixed font; cap composer dock preferred width	b:id	MG-991	NA-0481	repeat receipt of macos.md
+NA-0541	receipt-shard-2.tsv	docs/lab/macos.md	2355	Quickstart accepts an absolute POSIX path off Windows	b:id	MG-986	NA-0482	repeat receipt of macos.md
+NA-0542	receipt-shard-2.tsv	docs/lab/macos.md	2371	Return/Enter with no cell editor activates the current index	b:id	MG-608	NA-0483	repeat receipt of macos.md
+NA-0543	receipt-shard-2.tsv	docs/lab/macos.md	2388	Command palette cannot open two panels on any platform	b:id	MG-598	NA-0484	repeat receipt of macos.md
+NA-0544	receipt-shard-2.tsv	docs/lab/macos.md	2416	Accessibility scanner takes combo name from accessibleName or buddy	b:id	MG-608	NA-0485	repeat receipt of macos.md
+NA-0545	receipt-shard-2.tsv	docs/lab/macos.md	2420	VoiceOver announcement is a human-only check	not-a-feature	RP-257	NA-0486	repeat receipt of macos.md
+NA-0546	receipt-shard-2.tsv	docs/lab/macos.md	2456	Attribution generator reads Homebrew SPDX SBOM	b:id	MG-856	NA-0487	repeat receipt of macos.md
+NA-0547	receipt-shard-2.tsv	docs/lab/macos.md	2473	Visualizer stays optional, loaded at run time from a chosen path	b:id	MG-990	NA-0488	repeat receipt of macos.md
+NA-0548	receipt-shard-2.tsv	docs/lab/macos.md	2511	Open the database through the canonical form of its parent folder	b:id	MG-322	NA-0489	repeat receipt of macos.md
+NA-0549	receipt-shard-2.tsv	docs/lab/macos.md	2515	Users with projects under /tmp are affected too	b:id	MG-322	NA-0490	repeat receipt of macos.md
+NA-0550	receipt-shard-2.tsv	docs/lab/macos.md	2602	Add per-runtime pins for erfc	r	RP-256	NA-0491	repeat receipt of macos.md; umbrella RP by source (unit had no item)
+NA-0551	receipt-shard-2.tsv	docs/lab/macos.md	3050	Every package must open the main studio window on all platforms	b:id	MG-1094	NA-0492	repeat receipt of macos.md
+NA-0552	receipt-shard-2.tsv	docs/lab/macos.md	3094	macOS package goes into v0.1.0-rc.1 before the freeze	b:id	MG-135	NA-0493	repeat receipt of macos.md
+NA-0553	receipt-shard-2.tsv	docs/lab/macos.md	3156	A refused GET maps to Network at first refusal, no retry or resend	b:id	MG-590	NA-0494	repeat receipt of macos.md
+NA-0554	receipt-shard-2.tsv	docs/lab/macos.md	3169	No absolute or home path in published run outputs	b:new	new-cap	NA-0495	repeat receipt of macos.md
+NA-0555	receipt-shard-2.tsv	docs/lab/macos.md	3235	Move the CI Qt pin to a release without AGL (backlog)	b:id	MG-993	NA-0496	repeat receipt of macos.md
+NA-0556	receipt-shard-2.tsv	docs/lab/macos.md	3243	libstdc++ regex stack overflow in privacy.cpp redactText	b:id	MG-1031	NA-0497	repeat receipt of macos.md
+NA-0557	receipt-shard-2.tsv	docs/lab/macos.md	3246	Cancel button contrast is 1.49:1	b:id	MG-608	NA-0498	repeat receipt of macos.md
+NA-0558	receipt-shard-2.tsv	docs/lab/macos.md	3416	Keychain cipher, CoreMIDI/sandbox and Darwin FluidSynth message on backlog	b:id	MG-989	NA-0499	repeat receipt of macos.md
+NA-0559	receipt-shard-2.tsv	docs/lab/macos.md	3662	Accepting symlinked parents would be a separate owner decision	not-a-feature	RP-257	NA-0500	repeat receipt of macos.md
+NA-0560	receipt-shard-2.tsv	docs/lab/macos.md	3817	Owner: keep CI working for Windows, macOS and Linux	not-a-feature	RP-257	NA-0501	repeat receipt of macos.md
+NA-0561	receipt-shard-2.tsv	docs/lab/macos.md	3829	Keychain test skips with a clear reason, never fails open	b:id	MG-989	NA-0502	repeat receipt of macos.md
+NA-0562	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/C10.json	299	Check the local model server binds to 127.0.0.1 only; state it in the threat model	r	RP-252	R-IDEA-21520	-
+NA-0563	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/C10.json	537	OS-level egress capture of one offline and one declined-consent run	b:id	MG-779	R-IDEA-30359	-
+NA-0564	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/C10.json	2367	Apply the privacy policy to tool results (or role-and-number names in song tools)	b:id	MG-660	R-IDEA-22507	-
+NA-0565	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/C10.json	2358	Label the manifest field as declared (artifact item)	b:new	new-cap	-	near CD-043
+NA-0566	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/C07.json	4;854;1144	Locks bind only in-app and MCP agents; fix planned after the pin	r	RP-252	R-IDEA-20704	-
+NA-0567	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/C07.json	9;361	Finer stale check over declared dependencies	b:id	MG-745	R-IDEA-7432:res1	-
+NA-0568	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/C07.json	840	Proposal for a preregistered crash experiment left to the lead	not-a-feature	RP-249	-	study proposal
+NA-0569	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/C07.json	639	Very long creative edits need MidiGenesis-style small commits	r	RP-252	-	literature claim
+NA-0570	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/C11.json	4	Record sampling params, weights checksum and runtime version per call	b:new	new-cap	R-IDEA-41421:res1	MG-1228 pending covers
+NA-0571	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/C11.json	4	Record the served model version for comparisons over time	record	MG-657	R-IDEA-7445	-
+NA-0572	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/C11.json	263	Vary prompt wording rather than rely on one template	b:id	MG-716	R-IDEA-7449	-
+NA-0573	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/C11.json	592	Per-model functional probes before comparing local Qwen with Claude	r	RP-252	R-IDEA-21521	-
+NA-0574	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/C11.json	592	Report capability-limited failures as their own category	r	RP-252	R-IDEA-20903	-
+NA-0575	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/C11.json	630	Record requested and returned model ids with dates	r	RP-252	R-IDEA-21521	-
+NA-0576	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/C11.json	805	Record per-call latency beside cost and cache counts	record	MG-677	R-IDEA-7446	-
+NA-0577	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/C11.json	973	Normalise usage per task rather than per token in cost records	b:new	CF-004	R-IDEA-30731	-
+NA-0578	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/C11.json	1087	Compare latency between configs only over interleaved repeated runs	r	RP-252	R-IDEA-22343	-
+NA-0579	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/C11.json	1149	Type empty replies at the output limit as output-limit failures, not parse failures	b:id	MG-1128	R-IDEA-7450	-
+NA-0580	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/C11.json	1510	Add temperature, top_p, top_k, GGUF checksum and runtime version to the dispatch record	a(i only)	MG-1228	-	MG-1228 persists sampler values and runtime identity per call
+NA-0581	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/C11.json	1769;1510	Add sampling/runtime fields to the dispatch record (repeat)	a(i only)	MG-1228	NA-0580	repeat of L1510
+NA-0582	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	142	Future portability to macOS, Linux and a mobile version	b:new	CF-033	R-IDEA-6112	Linux/macOS port unit; mobile part has no unit
+NA-0583	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	143	Optional audiovisual export and projectM/VisualCore interchange incl. fractal animation	a(i+ii)	MG-131	-	MG-130/MG-131 pass
+NA-0584	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	159	Quality campaign comparing rule-only, hybrid, neural and evolution on same prompts/seeds	a(i+ii)	MG-286	-	comparative benchmark; neural arm out of scope (MG-138)
+NA-0585	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	174	Automated import checks for every named DAW	b:id	MG-1091	R-IDEA-6168	-
+NA-0586	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	347	Versioned MGL migrations between language versions	a(i+ii)	MG-727	R-IDEA-2024	MGL semver contract and migration corpus
+NA-0587	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	365	Networked HTTP MCP transport as a deferred option	b:new	new-cap	-	MCP stdio only today (MG-184); deferred option
+NA-0588	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	379	Profile optional local inference and provider orchestration with p50/p95	a(i+ii)	MG-289	-	performance profiling
+NA-0589	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	380	Observe a real projectM integration	b:id	MG-296	-	projectM host exists; real observation not recorded
+NA-0590	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	668	Optional encryption of the portable project archive	b:new	CE-016	R-IDEA-6352	-
+NA-0591	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	699	DPI 100/150/200% layout screenshots on the real Windows host	a(i+ii)	MG-534	-	-
+NA-0592	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	704	Validate MIDI input and external MIDI output on an actual device	a(i+ii)	MG-865	R-IDEA-6624	MIDI device check
+NA-0593	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	705	Move a workspace archive to a clean machine and verify restore	a(i+ii)	MG-567	-	-
+NA-0594	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	770	Narrator, high contrast and Axe.Windows checks over new surfaces	b:id	MG-540	-	extend manual accessibility review to new surfaces
+NA-0595	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	771	Run the defined plan-quality prompt A/Bs before claiming any prompt benefit	not-a-feature	RP-249	-	study before claim
+NA-0596	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	785	Give the Provider hand-off dialog a real entry point	b:new	new-cap	-	-
+NA-0597	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	786	Back the UI claim that turning on musical tools costs about 2x	r	RP-256	-	measure before UI claim
+NA-0598	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	787	Retire or fold the older in-memory Composer session surface	b:id	MG-293	R-IDEA-6128	-
+NA-0599	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	788	Remove duplicate classic surfaces	b:id	MG-573	R-IDEA-6322	classic layout behind --shell=classic
+NA-0600	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	808	Put production MIDI and bundle exports in Guided export	b:new	CD-001	R-IDEA-6382	-
+NA-0601	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	812	Measure text contrast on custom-drawn canvases	b:id	MG-541	-	accessibility gate extension
+NA-0602	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	813	Capture the screenshot run under a Windows contrast theme too	b:id	MG-609	-	-
+NA-0603	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	814	Extend the accessibility reading-order rule from dialogs to panels	b:id	MG-541	-	-
+NA-0604	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	833	Resume must not resend single provider requests made outside a tool loop	b:id	MG-370	-	no-resend on resume
+NA-0605	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	834	Evaluate how the provider effort level affects musical quality	r	RP-256	R-IDEA-21609	effort as factor; umbrella RP by source (unit had no item)
+NA-0606	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	835	Count input tokens before sending and refuse over-long requests locally	a(i only)	MG-1153	R-IDEA-41020:res1	-
+NA-0607	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	836	Announce when the selected Claude model is deprecated or retired	b:id	MG-1155	R-IDEA-23803	-
+NA-0608	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	837	Pull-style first-use tips: rare, short, dismissible	b:new	new-cap	-	-
+NA-0609	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	840	Command palette remembers recent commands and ranks by use	b:id	MG-598	R-IDEA-6233	-
+NA-0610	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	863	Fix Axe.Windows rule errors from the Qt UIA bridge	b:id	MG-541	-	-
+NA-0611	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	864	Owner blind A/B listening of Round 5 songs	not-a-feature	RP-249	-	listening study; MG-632 package exists
+NA-0612	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	868	Calibrate melody guard bands on a real corpus	a(i+ii)	MG-661	R-IDEA-12029	-
+NA-0613	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	869	Guard degenerate pad and bass lines too	r	RP-258	R-IDEA-43803	-
+NA-0614	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	870	Peer-reviewed trap beat analysis and tempo bands for pop, rock, R&B	r	RP-252	-	literature for genre presets
+NA-0615	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	871	Prompt aliases with fuzzy matching, spelling correction and other languages	b:id	MG-634	-	-
+NA-0616	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	872	Name the requested genre in the fallback notice	b:new	CE-002	R-IDEA-42329:res1	-
+NA-0617	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	873	Calibrate the derived and neutral analysis weights per preset	b:id	MG-634	-	-
+NA-0618	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	874	Infer sections for imported MIDI without sections	b:new	CD-011	R-IDEA-32042	-
+NA-0619	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	875	Cross-track album motif recurrence and single-listener rating reliability	a(i only)	MG-1234	-	motif link rate; reliability part is research
+NA-0620	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	876	Measure whether specialist roles in the AI song flow add benefit	not-a-feature	RP-249	-	study
+NA-0621	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	877	Verify Qwen thinking control (off or lowered per request) in LM Studio	r	RP-256	-	engineering-support check of local runtime
+NA-0622	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	878	Fix duplicate File-menu access keys in the Studio 2.0 shell	b:id	MG-406	-	shell menus/shortcuts
+NA-0623	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv	879	Reachability check that every catalogued dialog has a live opener	b:id	MG-694	-	studio action audit extension
+NA-0624	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv	9	Minimal conflict sets (QuickXplain) for infeasible constraint requests	b:new	CE-005	R-IDEA-30304	-
+NA-0625	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv	10	Harmony-relative abstract theme melody	b:id	MG-620	-	harmony-aware themes extension
+NA-0626	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv	11	Similarity-banded motif development plans across sections and album tracks	b:id	MG-746	R-IDEA-7477	-
+NA-0627	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv	12	Measure-then-claim contract for role results and critic diffs	b:new	CE-006	R-IDEA-30303	-
+NA-0628	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv	13	Held-out audit metrics withheld from optimising loops, with a gap report	b:new	new-cap	-	-
+NA-0629	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv	14	Phrase and section structure by minimum description length	b:new	new-cap	-	-
+NA-0630	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv	15	Set-versus-set comparison in the product that states its n	b:new	CC-035	R-IDEA-30307	-
+NA-0631	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv	16	Note-level authorship ledger per track and section carried into export	b:id	MG-834	R-IDEA-7479:res2	-
+NA-0632	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv	17	Verifier-gated local-first Qwen to Claude cascade	b:id	RP-219	R-IDEA-43926	-
+NA-0633	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv	18	Wizard Complexity and Creativity sliders have no effect	b:id	MG-108	-	composition wizard controls inert
+NA-0634	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv	22	Declared and measured effect for every steering control	b:new	CE-027	R-IDEA-10942	-
+NA-0635	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv	41	Workspace CLI has no key store off Windows	b:id	MG-989	-	Linux credential store; ws CLI not covered
+NA-0636	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv	89	paired_test should print its method choice	r	RP-256	R-IDEA-10404	report interval method; umbrella RP by source (unit had no item)
+NA-0637	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv	142	Add a studio album links command	b:new	new-cap	R-IDEA-11614:res1	-
+NA-0638	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv	144	Auto album must record an mg.album/1 album revision	a(i only)	MG-1111	R-IDEA-10934	-
+NA-0639	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv	159	New C++ runner 2.5-2.7x slower; optimise in Round 8	b:id	MG-1009	R-IDEA-32262	-
+NA-0640	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv	361	Keep key-estimate as profile refused until MG-876 delivers verified values	record	MG-876	R-IDEA-6358	-
+NA-0641	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/agents.json	30	Was constrained decoding considered for the LM Studio path	a(i only)	MG-1254	-	optional grammar-constrained MGL decoding
+NA-0642	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/agents.json	33	Worst-case cost should use the cache-write price	b:id	MG-1079	R-IDEA-41020:res2	-
+NA-0643	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/agents.json	34	Use a pinned dated snapshot rather than newest Opus	b:id	MG-657	R-IDEA-41021	-
+NA-0644	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/agents.json	67	Classify failed cells from recorded diagnostics with no spend	b:id	MG-813	R-IDEA-41019	-
+NA-0645	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/agents.json	82	Specify the blocked roles arm with a declared resource vector	r	RP-252	R-IDEA-7836	umbrella RP by source (unit had no item)
+NA-0646	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/agents.json	126	Report ratio of provider-reported input tokens to the preflight estimate	a(i only)	MG-1153	R-IDEA-41020:res1	-
+NA-0647	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/agents.json	154	List a convergence-triggered stop beside the fixed bound in the revision arm	b:id	MG-787	R-IDEA-7837	-
+NA-0648	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/agents.json	168	Planned reruns use a held-out prompt set written before the fix	b:id	MG-817	R-IDEA-41025	-
+NA-0649	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/hci.json	34	Is clearing a lock itself a guarded, attributed commit	b:new	new-cap	R-IDEA-30355	-
+NA-0650	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/hci.json	35	Region-scoped workspace operations (track, bar range, note)	record	MG-655	R-IDEA-41035	-
+NA-0651	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/hci.json	36	Has any export been opened in a DAW	b:id	MG-1091	R-IDEA-11713	-
+NA-0652	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/hci.json	37	Let users recover refused content (rebase, copy, keep as draft)	b:id	MG-688	R-IDEA-41037	-
+NA-0653	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/hci.json	38	Let the user turn off or choose another album order profile	b:id	MG-702	R-IDEA-41038	-
+NA-0654	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/hci.json	141	Report the single album arc template as advisory	b:new	CC-031	R-IDEA-41127:res1	-
+NA-0655	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/hci.json	148	No GUI, CLI or MCP path runs the reference screen	b:id	MG-770	R-IDEA-31011	-
+NA-0656	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/hci.json	182	Add MusiChat to Table 1 and Appendix D	r	RP-252	R-IDEA-22014	paper citation; umbrella RP by source (unit had no item)
+NA-0657	receipt-shard-2.tsv	docs/lab/literature-llm-composition.md	181	Melody-chord fit checker style-parameterised and section-aware	b:new	CA-010	R-IDEA-42315:res1	chord-fit check refinement
+NA-0658	receipt-shard-2.tsv	docs/lab/literature-llm-composition.md	286	Hierarchical plan before notes with an explicit attribute layer	a(i+ii)	MG-065	-	hierarchical planner
+NA-0659	receipt-shard-2.tsv	docs/lab/literature-llm-composition.md	291	Ground every critique in tool measurements, not LLM reading of raw notes	b:id	MG-374	R-IDEA-41626	-
+NA-0660	receipt-shard-2.tsv	docs/lab/literature-llm-composition.md	296	Revise only on detected failures with a bounded loop	b:new	CC-018	R-IDEA-44257	plan step repair loop
+NA-0661	receipt-shard-2.tsv	docs/lab/literature-llm-composition.md	301	Express critique as executable proposals, not prose	a(i+ii)	MG-067	-	critic gives localized revision proposals
+NA-0662	receipt-shard-2.tsv	docs/lab/literature-llm-composition.md	306	Hook defined as repeated and distinctive	a(i+ii)	MG-623	-	chorus hook recurrence and distinctiveness
+NA-0663	receipt-shard-2.tsv	docs/lab/literature-llm-composition.md	308	Fix theme_recurrence = 0 reading for MGL songs	b:new	CC-023	R-IDEA-11642:res1	-
+NA-0664	receipt-shard-2.tsv	docs/lab/literature-llm-composition.md	312	Prefer exact repetition for the hook, varied repetition for verses	r	RP-252	R-IDEA-21913	songwriting guidance from literature
+NA-0665	receipt-shard-2.tsv	docs/lab/literature-llm-composition.md	315	Register-centred melody constraints instead of explicit gap-fill rules	b:new	new-cap	-	-
+NA-0666	receipt-shard-2.tsv	docs/lab/literature-llm-composition.md	320	Style- and section-aware melody-chord fit	b:new	new-cap	NA-0657	-
+NA-0667	receipt-shard-2.tsv	docs/lab/literature-llm-composition.md	325	Generate several candidates, select by gates plus pairwise comparison	a(i+ii)	MG-631	-	batch candidates MG-087 + two-order judge
+NA-0668	receipt-shard-2.tsv	docs/lab/literature-llm-composition.md	329	Album arc template	b:new	CC-031	R-IDEA-41127:res1	source or relabel arc template
+NA-0669	receipt-shard-2.tsv	docs/lab/literature-llm-composition.md	335	Do not over-constrain key flow; constrain local transitions softly	b:id	RP-220	R-IDEA-30752	key flow as soft setting
+NA-0670	receipt-shard-2.tsv	docs/lab/literature-llm-composition.md	340	Album identity via shared material, measured	a(i only)	MG-788	R-IDEA-7115	-
+NA-0671	receipt-shard-2.tsv	docs/lab/literature-llm-composition.md	345	Pairwise LLM critique in both orders	a(i+ii)	MG-631	R-IDEA-6203	-
+NA-0672	receipt-shard-2.tsv	docs/lab/literature-llm-composition.md	350	Single-listener evaluation protocol	not-a-feature	RP-249	-	study protocol
+NA-0673	receipt-shard-2.tsv	docs/lab/literature-llm-composition.md	355	Treat metrics as degeneracy alarms against a reference band, not objectives	a(i+ii)	MG-671	R-IDEA-31670	-
+NA-0674	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/stats.json	37	Run plan and parser comparisons on prompts not used for tuning	b:id	MG-799	R-IDEA-7838	-
+NA-0675	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/stats.json	41	Can the build be reproduced without Visual Studio 2026	r	RP-256	-	toolchain reproducibility finding
+NA-0676	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/stats.json	58	Redesign the X7 rerun with 2-3 conflicting objectives	b:id	MG-782	R-IDEA-7866	-
+NA-0677	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/stats.json	88	Report parser key coverage on unseen paraphrases	b:id	MG-799	R-IDEA-7838	-
+NA-0678	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/stats.json	104	Per-metric equivalence bounds from between-piece SD tested with TOST	b:id	MG-818	R-IDEA-7867	-
+NA-0679	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/stats.json	119	Deposit pinned source, executables and outputs with a persistent identifier	r	RP-252	R-IDEA-7870	umbrella RP by source (unit had no item)
+NA-0680	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/stats.json	133	State the minimum detectable effect at the planned n	b:id	RP-203	R-IDEA-7868	-
+NA-0681	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/stats.json	147	Optionally report a preset-clustered bootstrap	b:id	MG-710	R-IDEA-7869	-
+NA-0682	receipt-shard-2.tsv	docs/lab/paper/archive/review-wave1/stats.json	175	Run the X8 census on the CI build and report byte identity	b:new	new-cap	R-IDEA-41109:res1	-
+NA-0683	receipt-shard-2.tsv	docs/lab/songwriter-guide.md	38	Plan-only versus tool use is not yet measured	b:id	RP-190	R-IDEA-42302	-
+NA-0684	receipt-shard-2.tsv	docs/lab/songwriter-guide.md	81	Check interval entropy (>=0.5) and range together	a(i+ii)	MG-622	R-IDEA-6616	-
+NA-0685	receipt-shard-2.tsv	docs/lab/songwriter-guide.md	165	Split into K3 spec + K4 plan; add 7 plan rules and engine limits	b:id	MG-636	R-IDEA-6474:res1	-
+NA-0686	receipt-shard-2.tsv	docs/lab/songwriter-guide.md	166	K4 repair wording: check, where, found, required	a(i+ii)	MG-625	R-IDEA-6610	-
+NA-0687	receipt-shard-2.tsv	docs/lab/songwriter-guide.md	167	K3 form with bars and loop-divisible lengths	r	RP-256	R-IDEA-6607	umbrella RP by source (unit had no item)
+NA-0688	receipt-shard-2.tsv	docs/lab/songwriter-guide.md	168	K5 chord-per-beat slots, 7 checked rules, per-theme repair	b:id	MG-1056	R-IDEA-31341	-
+NA-0689	receipt-shard-2.tsv	docs/lab/songwriter-guide.md	169	Add mgl_validate to the critic set or route the diff to a planning role	a(i+ii)	MG-731	R-IDEA-6304	-
+NA-0690	receipt-shard-2.tsv	docs/lab/songwriter-guide.md	170	K6 facts block for both providers; Claude keeps the tool order	b:id	MG-625	R-IDEA-31344	-
+NA-0691	receipt-shard-2.tsv	docs/lab/songwriter-guide.md	171	Stage guards from K4-K6 before staging	b:id	MG-625	-	prompt-kit guards before staging
+NA-0692	receipt-shard-2.tsv	docs/lab/songwriter-guide.md	173	No album bible, track list, arc or pairwise judge prompts yet	b:id	MG-625	-	album prompts missing from prompt kit
+NA-0693	receipt-shard-2.tsv	docs/lab/songwriter-guide.md	175	EP-2 theme length warning, EP-4 fit metric, EP-5 anti-gaming guards	a(i+ii)	MG-622	-	MG-620/MG-622 pass
+NA-0694	receipt-shard-2.tsv	docs/lab/songwriter-guide.md	176	EP-9 cross-track motifs, EP-10 judge, EP-18 songwriter guide as role prompt	a(i+ii)	MG-628	-	MG-630/MG-631/MG-628 pass
+NA-0695	receipt-shard-2.tsv	docs/lab/songwriter-guide.md	218	Stop using a judge whose flip rate exceeds 0.3	b:id	MG-631	R-IDEA-6617	-
+NA-0696	receipt-shard-2.tsv	docs/lab/songwriter-guide.md	260	Tell an AI writing melodies this rule explicitly	b:id	MG-628	-	songwriter guide rule
+NA-0697	receipt-shard-2.tsv	docs/lab/songwriter-guide.md	270	theme_recurrence should read unknown, not 0, for MGL songs	b:new	new-cap	NA-0663	-
+NA-0698	receipt-shard-2.tsv	docs/lab/songwriter-guide.md	277	Do AI-written melodies sound better than engine melodies or just safer	r	RP-256	R-IDEA-6633	umbrella RP by source (unit had no item)
+NA-0699	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	7	Measure from the first onset instead of tick 0 / bar 0	b:new	new-cap	-	metric anchoring
+NA-0700	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	8	Make the octave-band metrics transposition-stable	b:new	new-cap	-	-
+NA-0701	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	9	groove.timing_deviation should pair onsets symmetrically	b:new	new-cap	-	-
+NA-0702	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	10	Replace fixed phrase grids anchored at bar 0 with detected phrases	b:new	new-cap	-	-
+NA-0703	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	11	Make metric beat rules meter-aware	b:new	new-cap	-	-
+NA-0704	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	12	Apply rhythm deswing and timing tolerance to baseline exact-grid tests	b:id	MG-1009	-	timing hygiene
+NA-0705	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	13	Use the key map instead of one Composition.key	b:id	MG-753	R-IDEA-42307:res1	-
+NA-0706	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	14	Restrict leading-tone rule to keys/modes that have a leading tone	b:id	MG-742	-	located voice-leading checkers
+NA-0707	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	15	Return unknown or a flag instead of a placeholder metric value	b:id	MG-1058	R-IDEA-40616:res1	-
+NA-0708	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	16	Report when a length cap truncates the input	r	RP-252	R-IDEA-22402	-
+NA-0709	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	17	Compute voice_leading_smoothness with the minimal assignment	b:new	new-cap	-	metric construct fix
+NA-0710	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	18	Give longform.theme_recurrence a tag-free fallback	b:new	new-cap	NA-0663	-
+NA-0711	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	19	Use the MG-753 realised-notes cadence checker for cadence_strength	b:new	CA-009	R-IDEA-11648:res1	-
+NA-0712	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	20	Detect kicks beyond GM pitches 35/36	b:new	new-cap	-	drum metric fix
+NA-0713	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	40	Calibrate the chord-fit threshold	r	RP-256	R-IDEA-40507	umbrella RP by source (unit had no item)
+NA-0714	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	43	Fix accent_alignment's construct	a(i only)	MG-1058	R-IDEA-30626	-
+NA-0715	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	55	Make studio export --format archive deterministic	b:new	CF-031	R-IDEA-41015	no wall-clock dates in exports
+NA-0716	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	56	Pin the workspace store's wall-clock stamps with --clock	b:id	MG-892	-	extend --clock to the workspace store
+NA-0717	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	92	Add hints to error codes that have none	record	MG-625	R-IDEA-43508	-
+NA-0718	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	93	Make diagnostic messages name the offending text	b:new	new-cap	-	-
+NA-0719	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	94	Give a locator to codes whose Q2 is 0	b:id	MG-763	-	fault locator extension
+NA-0720	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	95	mgl.compile.no_effect is registered but no code emits it	b:new	CC-009	R-IDEA-11841	-
+NA-0721	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	114	Mix preview tracks in an order-independent way	b:new	new-cap	-	-
+NA-0722	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	115	Separate oscillator aliasing from audio.spectral_centroid_hz	b:new	CA-014	R-IDEA-40617	c-theme unit; measure on heard render
+NA-0723	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	116	Add a true-peak (oversampled) level next to the sample-peak	b:id	MG-269	-	audio descriptors extension
+NA-0724	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	127	Save in-loop repair diagnostics of every rejected attempt	b:new	new-cap	R-IDEA-41403:res1	-
+NA-0725	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	133	Address the stated seam-metric limits	b:id	MG-756	-	-
+NA-0726	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	135	Source a target band for seam.density_step and seam.pitch_jump	b:id	MG-756	-	-
+NA-0727	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	151	MusicXML reader for an E07 note-F1 roundtrip secondary	r	RP-256	R-IDEA-5278	umbrella RP by source (unit had no item)
+NA-0728	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	166	Registry metric: share of melody notes whose pitch class is in the chord	a(i only)	MG-1248	-	onset-count chord-tone ratio metric
+NA-0729	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	167	Melodic anchoring index, structureness indicator and swing ratio metrics	a(i only)	MG-1249	-	MG-1249/MG-1250/MG-1252 pending
+NA-0730	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	176	Modal key estimation (estimator has only major/minor profiles)	b:new	CA-008	R-IDEA-10102	-
+NA-0731	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	177	No import-side bass-role inference	b:new	new-cap	-	-
+NA-0732	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	186	Host-injected live Claude or loopback Qwen through studio provider commands	b:new	CB-007	R-IDEA-1131	-
+NA-0733	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	218	Code the 38 uncoded error strings	b:new	new-cap	R-IDEA-11520	c-theme unit: plan attempts carry code
+NA-0734	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	222	Guard finalize against a second run on an already finalized folder	b:id	MG-282	-	staged resumable campaigns
+NA-0735	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	210	One consent store shared by studio CLI and studio window	a(i only)	MG-896	R-IDEA-6380	-
+NA-0736	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	226	Handle a non-chord tone at a chord change (appoggiatura_at_tc)	r	RP-252	R-IDEA-21201	-
+NA-0737	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	250	studio album links: cross-track all-voice motif link rate with chance baseline	a(i only)	MG-1234	-	-
+NA-0738	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	254	Apply the MG-887 A2 inner-voice exception in the v2 tendency branch	b:id	MG-742	-	tendency-tone checker fix
+NA-0739	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	266	Give distinct names to metrics sharing a short name	record	MG-1104	R-IDEA-30855	-
+NA-0740	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	270	section_reorder transform should move key and tempo changes	b:id	MG-675	-	planted-transform suite
+NA-0741	receipt-shard-2.tsv	docs/lab/engineering/idea-inventory/parts/round6/missing.md	274	Calibrate the fixed normalisation constants and conventions	b:new	new-cap	-	-
+NA-0742	receipt-shard-2.tsv	docs/lab/engineering/rounds/round8/planning/F35-python-inventory.tsv	2	Re-express as F46 data-only definitions if research still needs it	a(i only)	MG-1042	-	-
+NA-0743	receipt-shard-2.tsv	docs/lab/engineering/rounds/round8/planning/F35-python-inventory.tsv	19	Ableton check: keep, move to tools/daw/ableton	a(i only)	MG-1020	-	-
+NA-0744	receipt-shard-2.tsv	docs/lab/engineering/rounds/round8/planning/F35-python-inventory.tsv	76	citations.py: native minimal offline check, no network	a(i only)	MG-1017	-	-
+NA-0745	receipt-shard-2.tsv	docs/lab/engineering/rounds/round8/planning/F35-python-inventory.tsv	124	smf.py retire (MG-965 T007 ticked but file still tracked)	a(i only)	MG-1170	R-IDEA-11815	-
+NA-0746	receipt-shard-2.tsv	docs/lab/engineering/rounds/round8/planning/F35-python-inventory.tsv	125	stats.py: independent native stats oracle, not a translation	a(i only)	MG-1047	R-IDEA-0008	-
+NA-0747	receipt-shard-2.tsv	docs/lab/engineering/rounds/round8/planning/F35-python-inventory.tsv	265	Port to a separate C++ oracle program not linking product	a(i only)	MG-1047	-	oracle independence
+NA-0748	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/review-round5-C11.json	49	finish_reason length with tokens and empty content is a checkable signal	r	RP-252	R-IDEA-22510	umbrella RP by source (unit had no item)
+NA-0749	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/review-round5-C11.json	58	Classify empty/truncated output with nonzero tokens as provider failure	r	RP-252	R-IDEA-22601	umbrella RP by source (unit had no item)
+NA-0750	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/review-round5-C11.json	232	Empty or truncated success replies classified as provider failures	b:new	CF-019	R-IDEA-22730	-
+NA-0751	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/review-round5-C19.json	154	Paper using the screen must report reference set, detector and threshold	r	RP-252	R-IDEA-22424	-
+NA-0752	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/review-round5-C19.json	208	Short quotations from long references can pass the overlap screen unflagged	r	RP-252	R-IDEA-22537	-
+NA-0753	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/review-round4-C11.json	137	Record latency with provider cache counts; compare over interleaved runs	r	RP-252	R-IDEA-22342	-
+NA-0754	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/review-round4-C11.json	200	Cost records state that token counts come from the provider	b:new	CF-004	R-IDEA-30731	-
+NA-0755	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/review-round4-C11.json	201	Record latency with the provider-reported cache counts	r	RP-252	R-IDEA-22342	-
+NA-0756	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/review-round4-C19.json	121	Re-rhythmed or ornamented copies and inner voices escape the overlap screen	r	RP-252	R-IDEA-22425	-
+NA-0757	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/review-round4-C19.json	133	Paper using the screen must report reference set, detector and threshold	r	RP-252	NA-0751	-
+NA-0758	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/review-round3-C08.json	99	A MIDI/MusicXML export pair remains untested in roundtrip	b:id	MG-774	R-IDEA-7696	-
+NA-0759	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/review-round3-C08.json	106	MIDI re-import and tempo/metre comparison not run	b:id	MG-774	R-IDEA-7091	-
+NA-0760	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/review-round3-C08.json	114	Count roundtrip losses after normalisation for a named tool pair	b:id	MG-774	R-IDEA-12018	-
+NA-0761	receipt-shard-2.tsv	docs/lab/engineering/benchmarks/round2-comparative-tuning.md	80;105	Planner throws gen.unknown_form on inline form presets (fixed later)	record	RP-250	-	fixed per the same note (L105)
+NA-0762	receipt-shard-2.tsv	docs/lab/engineering/benchmarks/round2-comparative-tuning.md	87	O1 unknown until the planner supplies harmony on the MGL path	r	RP-256	-	chord map missing on MGL path
+NA-0763	receipt-shard-2.tsv	docs/lab/engineering/benchmarks/round2-comparative-tuning.md	109	MGL compile refuses choir on a chords track (RB-013, needs src/mgl)	b:new	new-cap	-	-
+NA-0764	receipt-shard-2.tsv	docs/lab/mcp-trial.md	104	evolve_refine should store its best result as a candidate	record	MG-626	R-IDEA-31042	-
+NA-0765	receipt-shard-2.tsv	docs/lab/mcp-trial.md	105	Export a candidate as a portable MGL/MIDI blob	a(i+ii)	MG-626	-	-
+NA-0766	receipt-shard-2.tsv	docs/lab/mcp-trial.md	106	Document transaction ops in candidate_create schema or add mgl_ops tool	a(i+ii)	MG-626	-	-
+NA-0767	receipt-shard-2.tsv	docs/lab/mcp-trial.md	107	Per-track section activity map in score_summary or score_sections	a(i+ii)	MG-627	-	-
+NA-0768	receipt-shard-2.tsv	docs/lab/mcp-trial.md	108	Name the failing gene and section in mcp.evolve.no_candidate	a(i+ii)	MG-627	-	-
+NA-0769	receipt-shard-2.tsv	docs/lab/mcp-trial.md	109	Expose a style enum or styles list tool	a(i+ii)	MG-627	R-IDEA-6417	-
+NA-0770	receipt-shard-2.tsv	docs/lab/mcp-trial.md	110	Gate lists all range errors; consistent track_id base	a(i+ii)	MG-618	R-IDEA-44138	MG-627 has track ids
+NA-0771	receipt-shard-2.tsv	docs/lab/mcp-trial.md	111	Scope melody metrics per track and section	a(i+ii)	MG-617	R-IDEA-6635	MG-627 per-track scope
+NA-0772	receipt-shard-2.tsv	docs/lab/mcp-trial.md	111	Diagnose should measure deviation from the style band	b:new	CA-026	R-IDEA-4139	MG-661 partly covers
+NA-0773	receipt-shard-2.tsv	docs/lab/mcp-trial.md	112	evolve_search optionally requires gate pass, plus anti-gaming objectives	a(i+ii)	MG-622	-	-
+NA-0774	receipt-shard-2.tsv	docs/lab/mcp-trial.md	113	Add compact output modes to MCP tools	a(i+ii)	MG-627	R-IDEA-6417	-
+NA-0775	receipt-shard-2.tsv	docs/lab/mcp-trial.md	114	Label score fields as score, not value	a(i+ii)	MG-627	-	-
+NA-0776	receipt-shard-2.tsv	docs/lab/mcp-trial.md	115	Fill roman numerals in score_harmony; review degenerate calibrated bands	a(i+ii)	MG-627	R-IDEA-6417	-
+NA-0777	receipt-shard-2.tsv	docs/lab/mcp-trial.md	82	adjust_track applies engine whole-track; score_summary shows only last engine	b:new	new-cap	-	-
+NA-0778	receipt-shard-2.tsv	docs/lab/mcp-trial.md	96	jazz_late_set and lofi_rain_study fail the gate as shipped (BASS pitch 26)	a(i+ii)	MG-616	-	example corpus repair
+NA-0779	receipt-shard-2.tsv	docs/lab/mcp-trial.md	93	Corpus leads degenerate: 5-octave sweeps, 2-note trills, verbatim copy	a(i+ii)	MG-616	-	-
+NA-0780	receipt-shard-2.tsv	docs/lab/paper/evidence/literature/review-round3-C01.json	68	State whether the product repairs or blindly resamples invalid MGL	r	RP-252	R-IDEA-22201	-
+NA-0781	receipt-shard-2.tsv	docs/lab/reference/cli/parity-report.md	26	Divergent CLI-GUI pairs are known gaps, never counted as parity	b:new	CE-008	R-IDEA-6379	-
+NA-0782	receipt-shard-2.tsv	docs/lab/reference/cli/parity-report.md	30	CLI key ring vs GUI saving one API key	b:new	CF-024	R-IDEA-40608:res1	-
+NA-0783	receipt-shard-2.tsv	docs/lab/reference/cli/parity-report.md	31	CLI commits whole candidate while GUI accepts a selection	b:new	CE-007	R-IDEA-40603:res1	-
+NA-0784	receipt-shard-2.tsv	docs/lab/reference/cli/parity-report.md	42	Export assistant has no CLI counterpart	b:new	CD-017	R-IDEA-6381	-
+NA-0785	receipt-shard-2.tsv	docs/lab/reference/cli/parity-report.md	43	CLI export has no production-MIDI format	b:new	CD-001	R-IDEA-6382	-
+NA-0786	receipt-shard-2.tsv	docs/lab/reference/cli/parity-report.md	75	CLI cannot record remote-provider consent (planned R6-063)	a(i+ii)	MG-685	R-IDEA-5041	-
+NA-0787	receipt-shard-2.tsv	docs/lab/pipeline-map.md	16	Melody, bass, rhythm specialists never run in the AI song flow	a(i+ii)	MG-614	-	rest: R-IDEA-41314:res1
+NA-0788	receipt-shard-2.tsv	docs/lab/pipeline-map.md	54	No album, setlist or collection concept exists	a(i+ii)	MG-629	-	album layer
+NA-0789	receipt-shard-2.tsv	docs/lab/pipeline-map.md	72	Generation specialists not run in the main flow	a(i+ii)	MG-614	NA-0787	-
+NA-0790	receipt-shard-2.tsv	docs/lab/pipeline-map.md	73	No album layer	a(i+ii)	MG-629	NA-0788	-
+NA-0791	receipt-shard-2.tsv	docs/lab/pipeline-map.md	74	Plan constructs not generated: ENERGY TO, VARIATION, DEVELOPMENT, VOICING, CADENCE	a(i+ii)	MG-637	-	VOICING still recorded-only (R-IDEA-6611)
+NA-0792	receipt-shard-2.tsv	docs/lab/pipeline-map.md	75	THEMEs loop blindly against the harmony	b:id	MG-621	R-IDEA-30905	MG-620 warns
+NA-0793	receipt-shard-2.tsv	docs/lab/pipeline-map.md	76	Metrics gameable; theme_recurrence reads 0 for MGL songs	b:new	new-cap	NA-0663	gaming part: MG-622
+NA-0794	receipt-shard-2.tsv	docs/lab/pipeline-map.md	77	Benefit of tool use for song quality is unmeasured	b:id	RP-190	NA-0683	-
+NA-0795	receipt-shard-2.tsv	docs/lab/pipeline-map.md	78	No path saves a .mid from MCP	a(i+ii)	MG-626	-	export candidate after approval
+NA-0796	receipt-shard-2.tsv	docs/lab/pipeline-map.md	79	Feed preferences back into ranking	a(i+ii)	MG-632	-	owner preference loop to ranking weights
+NA-0797	receipt-shard-2.tsv	docs/lab/engineering-plan.md	14	EP-1 run the generation specialists in the AI song flow	a(i+ii)	MG-614	NA-0787	-
+NA-0798	receipt-shard-2.tsv	docs/lab/engineering-plan.md	15	EP-2 harmony-aware themes with optional FOLLOW HARMONY chord-tone snap	a(i+ii)	MG-620	-	snap in MG-621
+NA-0799	receipt-shard-2.tsv	docs/lab/engineering-plan.md	16	EP-3 fix longform.theme_recurrence for MGL songs	a(i+ii)	MG-615	-	-
+NA-0800	receipt-shard-2.tsv	docs/lab/engineering-plan.md	17	EP-4 song-level metrics: hook recurrence, chord fit, energy curve vs plan	a(i+ii)	MG-623	-	-
+NA-0801	receipt-shard-2.tsv	docs/lab/engineering-plan.md	18	EP-5 anti-gaming guards: calibrated bands, gate-pass option	a(i+ii)	MG-622	-	-
+NA-0802	receipt-shard-2.tsv	docs/lab/engineering-plan.md	19	EP-6 fix the example corpus (leads within 2 octaves)	a(i+ii)	MG-616	-	-
+NA-0803	receipt-shard-2.tsv	docs/lab/engineering-plan.md	20	EP-7 MCP authoring and keeping work	a(i+ii)	MG-626	R-IDEA-6416	-
+NA-0804	receipt-shard-2.tsv	docs/lab/engineering-plan.md	21	EP-20 melody metrics over the whole melody (IN SECTION THEME)	a(i+ii)	MG-617	R-IDEA-6430	-
+NA-0805	receipt-shard-2.tsv	docs/lab/engineering-plan.md	22	EP-21 explain gate failures; honour REGISTER/PROGRAM	a(i+ii)	MG-618	-	-
+NA-0806	receipt-shard-2.tsv	docs/lab/engineering-plan.md	23	EP-22 chord-aware melody engines: strong-beat snap, 3/4 fix	a(i+ii)	MG-621	R-IDEA-43511	-
+NA-0807	receipt-shard-2.tsv	docs/lab/engineering-plan.md	24	EP-23 upgrade product prompts to the lab prompt kit	a(i+ii)	MG-625	-	-
+NA-0808	receipt-shard-2.tsv	docs/lab/engineering-plan.md	25	EP-24 plan lint before compile	a(i+ii)	MG-619	-	-
+NA-0809	receipt-shard-2.tsv	docs/lab/engineering-plan.md	31	EP-8 album layer: bible, arc sequencing, export	a(i+ii)	MG-629	-	-
+NA-0810	receipt-shard-2.tsv	docs/lab/engineering-plan.md	32	EP-9 cross-track album motif recurrence metrics	a(i+ii)	MG-630	-	-
+NA-0811	receipt-shard-2.tsv	docs/lab/engineering-plan.md	33	EP-10 LLM pairwise judge in both orders	a(i+ii)	MG-631	R-IDEA-6203	-
+NA-0812	receipt-shard-2.tsv	docs/lab/engineering-plan.md	34	EP-11 owner preference loop: Bradley-Terry to ranking weights	a(i+ii)	MG-632	-	-
+NA-0813	receipt-shard-2.tsv	docs/lab/engineering-plan.md	35	EP-12 batch/campaign with providers	a(i+ii)	MG-633	-	provider batch campaigns
+NA-0814	receipt-shard-2.tsv	docs/lab/engineering-plan.md	41	EP-13 prompt-to-preset aliases with announced fallback	a(i+ii)	MG-634	R-IDEA-6235	-
+NA-0815	receipt-shard-2.tsv	docs/lab/engineering-plan.md	42	EP-14 genre presets: pop, rock, lofi/hip-hop, R&B, trap	a(i+ii)	MG-635	-	-
+NA-0816	receipt-shard-2.tsv	docs/lab/engineering-plan.md	43	EP-15 per-section engine fallback with announced note	a(i+ii)	MG-636	R-IDEA-6473	-
+NA-0817	receipt-shard-2.tsv	docs/lab/engineering-plan.md	44	EP-16 realise or warn about ENERGY TO/VARIATION/DEVELOPMENT/VOICING/CADENCE	a(i+ii)	MG-637	-	VOICING realisation still open (R-IDEA-6611)
+NA-0818	receipt-shard-2.tsv	docs/lab/engineering-plan.md	45	EP-17 whole-mix register planner/check	a(i+ii)	MG-638	R-IDEA-6428	-
+NA-0819	receipt-shard-2.tsv	docs/lab/engineering-plan.md	46	EP-18 songwriter guide as role prompt text	a(i+ii)	MG-628	-	-
+NA-0820	receipt-shard-2.tsv	docs/lab/engineering-plan.md	47	EP-19 MCP usability P4-P8, P10-P12	a(i+ii)	MG-627	-	-
+NA-0821	receipt-shard-2.tsv	docs/lab/engineering/release/quality-gate.md	33	Owner installs the package on a clean machine and records the result	a(i only)	MG-135	R-IDEA-6457	-
+NA-0822	receipt-shard-2.tsv	docs/lab/engineering/release/quality-gate.md	34	Owner imports reference exports into DAWs and records what opened	b:id	MG-1091	R-IDEA-11713	-
+NA-0823	receipt-shard-2.tsv	docs/lab/engineering/release/quality-gate.md	-	Lock a track and regenerate, edit and recompile MGL, export MIDI	a(i+ii)	MG-328	-	journey across existing MG features
+NA-0824	receipt-media.tsv	docs/guides/images/native-20261201T215711Z/studio2-dock-dockComposer-tab-approvals.png	-	AI composer dock tab bar illegible (faint tabs, none selected); make tab labels legible at contrast targets	b:id	MG-533	-	contrast defect; also MG-403 theme tokens
+NA-0825	receipt-media.tsv	docs/guides/images/native-20261201T215711Z/studio2-dock-dockComposer-tab-brief.png	-	AI composer dock: unselected tabs faint and hard to read	b:id	MG-533	NA-0824	same tab contrast defect
+NA-0826	receipt-media.tsv	docs/guides/images/native-20261201T215711Z/studio2-window-edit-simple-dark.png	-	Edit tab toolbar labels overlap each other; fix toolbar layout	b:id	MG-596	-	main window layout defect
+NA-0827	receipt-media.tsv	docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockChords-windows.png	-	Empty docks (Chords) show a bare table with no purpose or next-action guidance	b:id	MG-599	-	panel help and empty states
+NA-0828	receipt-media.tsv	docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockComposerSession-windows.png	-	Composer session dock empty session/findings tables without guidance	b:id	MG-599	NA-0827	empty state guidance
+NA-0829	receipt-media.tsv	docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockEvaluation-windows.png	-	Evaluation dock plots render white in dark theme; theme the plots	b:id	MG-276	-	also MG-403 theme tokens
+NA-0830	receipt-media.tsv	docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockJobs-windows.png	-	Jobs dock empty table without guidance	b:id	MG-599	NA-0827	empty state guidance
+NA-0831	receipt-media.tsv	docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockLibrary-windows.png	-	Library dock empty table without guidance	b:id	MG-599	NA-0827	empty state guidance
+NA-0832	receipt-media.tsv	docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockModels-windows.png	-	Models dock lists local Qwen as licence blocked though local Qwen is an approved provider; fix entry state	b:id	MG-117	-	model manager licence warnings
+NA-0833	receipt-media.tsv	docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockTracks-windows.png	-	Narrow Tracks dock truncates column header (Mute shown as Mu); fit or elide headers readably	b:id	MG-596	-	layout defect; cf MG-535 text sizing
+NA-0834	receipt-media.tsv	docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockVariations-windows.png	-	Variations dock empty table without guidance	b:id	MG-599	NA-0827	empty state guidance
+NA-0835	receipt-media.tsv	docs/lab/engineering/rounds/round3/ux/screenshots/window-high-contrast-windows.png	-	High-contrast theme shows stray white separator lines in an empty centre strip	b:id	MG-403	-	theme rendering defect (marginal)
+NA-0836	receipt-media.tsv	docs/lab/engineering/rounds/round3/ux/screenshots/window-light-windows.png	-	Light theme selected but window renders dark grey; light theme must render light	b:id	MG-403	-	theme tokens defect
+NA-0837	receipt-1c-job1.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	49	Optional live provider arm: host-injected Claude or loopback Qwen via studio provider commands	b:new	CB-007	R-IDEA-1131	-
+NA-0838	receipt-1c-job1.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	145	Second toolchain or second machine arm for determinism census	b:new	CB-024	R-IDEA-1125	also FB-012
+NA-0839	receipt-1c-job1.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	148	MusicXML reader for E07 note-F1 roundtrip secondary	r	RP-256	R-IDEA-5278	umbrella RP by source (unit had no item)
+NA-0840	receipt-1c-job1.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	149	Third-party MIDI reader arm for E07 roundtrip	b:new	CB-001	R-IDEA-1127	-
+NA-0841	receipt-1c-job1.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	155	OS packet-capture arm to catch short-lived outbound connections	b:id	MG-779	R-IDEA-7668	-
+NA-0842	receipt-1c-job1.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	181	LLM critic arm for E47 and a paid repairer arm	b:id	MG-803	R-IDEA-2117	-
+NA-0843	receipt-1c-job1.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	247	Host CPU-load sampling and nvidia-smi GPU probing (rejected)	r	RP-256	R-IDEA-2125	rejected idea; umbrella RP by source (unit had no item)
+NA-0844	receipt-1c-job1.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	322	Retire stats.py once C++ parity covers every method	b:id	MG-905	-	extends parity rule; oracle independence MG-1047
+NA-0845	receipt-1c-job1.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	340	Make run_experiment.py, studio.py, evidence.py thin wrappers	b:id	MG-1082	R-IDEA-0033	MG-963/964 pass; MG-1082 reconciliation
+NA-0846	receipt-1c-job1.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	341	Delete duplicated experiment Python (smf.py, validity.py parts, freeze.py)	a(i+ii)	MG-965	-	-
+NA-0847	receipt-1c-job1.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	343;140;151;162;165-L167;171-L172;185;188;192;198-L199;201-L202;204-L205;256;262;294;312-L313;316	Convert tests/scripts Python harnesses to C++ and delete old harnesses	a(i+ii)	MG-970	-	also MG-971/972; partly-done rows
+NA-0848	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	425	Resolve the 125 review entries that name no worker link	r	RP-252	-	paper evidence review audit
+NA-0849	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	427	Close the open link verdicts	r	RP-252	-	paper evidence links
+NA-0850	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	428	citations.py still falls back to old docs/pdf folder; remove fallback	r	RP-225	-	research Python tooling
+NA-0851	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	463	Code the 38 uncoded error strings in recorded attempts	b:new	new-cap	R-IDEA-11520	unit class c-theme
+NA-0852	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	464	Save in-loop repair diagnostics of every rejected attempt with the cell	b:new	new-cap	R-IDEA-41403:res1	MG-1255 pending now covers
+NA-0853	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	469	Registry metric: share of melody notes whose pitch class is in the chord	a(i only)	MG-1248	-	MG-623 covers strong-beat variant
+NA-0854	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	470	Possible further registry metrics for literature measures with no counterpart	r	RP-252	-	vague; literature-to-metric gap
+NA-0855	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	474	Guard finalize against a second run on an already finalized folder	b:new	new-cap	-	finalize target unclear (runner or campaign)
+NA-0856	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	483	Calibrate the adherence chord-fit threshold	r	RP-256	R-IDEA-40507	umbrella RP by source (unit had no item)
+NA-0857	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	484	Modal key estimation: estimator has only major/minor profiles	b:new	CA-008	R-IDEA-10102	also FA-054
+NA-0858	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	514	Address the stated seam-metric limits	b:id	MG-756	-	-
+NA-0859	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	526	Question: should the inner-voice exception cover a voice holding degree 5	r	RP-256	-	open theory question on MG-887 exception
+NA-0860	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	530	Turn authoring-time mutation sanity checks into a standing test	r	RP-254	-	test ask
+NA-0861	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	544	Anchor the operator transcript hash-chain head outside the transcript	b:id	MG-737	-	-
+NA-0862	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	550	Extend reproducibility lint to catch from-random-import names	b:id	MG-959	-	-
+NA-0863	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	551	Make studio export --format archive deterministic	b:new	CF-031	R-IDEA-41015	no build or wall-clock dates in exports
+NA-0864	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	554	Pin the workspace store wall-clock bookkeeping stamps with --clock	b:id	MG-883	-	cf MG-892 --clock on op
+NA-0865	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	575	studio album links: cross-track all-voice motif link rate with chance baseline	b:new	new-cap	R-IDEA-11614:res1	MG-1234 pending now covers
+NA-0866	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	576	Apply MG-887 A2 inner-voice exception in version 2 tendency branch	b:id	MG-887	-	-
+NA-0867	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	585	E15 option A choice (consent/budget not recorded)	not-a-feature	RP-257	-	owner decision on E15 route
+NA-0868	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	606	Frozen claim-table rules page still names scripts/r6/; clean stale paths	b:id	RP-182	R-IDEA-41730	-
+NA-0869	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	609	Resolve the 190 undeclared metric relation cells	b:id	MG-1058	-	relation declaration check
+NA-0870	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	612	Fix rhythm.accent_alignment construct (velocity dependence)	a(i only)	MG-1058	R-IDEA-30626	-
+NA-0871	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	613	Find cause of MG-287 known-groups vs X6 disagreement	r	RP-254	-	test/census investigation
+NA-0872	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	615	Add audio and seam-boundary sources to engineering source register	r	RP-252	-	source register
+NA-0873	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	617	Add hints to diagnostic codes that have none	b:id	MG-735	-	diagnostic quality census
+NA-0874	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	618	Make diagnostic messages name the offending text where quality is low	b:id	MG-735	-	-
+NA-0875	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	619	Give a locator to diagnostic codes with none	b:id	MG-735	-	-
+NA-0876	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	620	mgl.compile.no_effect registered but never emitted; emit or remove	b:id	MG-735	-	registry hygiene; cf R-IDEA-11841
+NA-0877	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	621	Seed the diagnostic census for registered codes it cannot reach	b:id	MG-735	-	-
+NA-0878	receipt-1c-job2.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	629	Source-register chore kept outside MG-652	r	RP-256	-	engineering-support chore
+NA-0879	receipt-1c-job3.tsv	docs/lab/paper/evidence/literature/C03.json	4	Plan-sensitivity analysis on X8 data (future work)	r	RP-252	R-IDEA-20303	-
+NA-0880	receipt-1c-job3.tsv	docs/lab/paper/evidence/literature/C03.json	3023	Offline screen against public-domain tune corpora as memorisation lower bound	r	RP-252	R-IDEA-20304	-
+NA-0881	receipt-1c-job3.tsv	docs/lab/paper/evidence/literature/C03.json	341	Warn rather than generate for unrepresented genres	r	RP-252	R-IDEA-20306	-
+NA-0882	receipt-1c-job3.tsv	docs/lab/paper/evidence/literature/C03.json	354	Make cultural biases and scope explicit	r	RP-252	R-IDEA-20306	same unit as n:926
+NA-0883	receipt-1c-job4.tsv	docs/lab/paper/evidence/literature/C09.json	229	Fault-injection tests of save path (failed flush, torn write, rename failure)	r	RP-252	R-IDEA-20800	-
+NA-0884	receipt-1c-job4.tsv	docs/lab/paper/evidence/literature/C09.json	394	Archive writer write-then-rename question passed to lead	r	RP-252	R-IDEA-20802	umbrella RP by source (unit had no item)
+NA-0885	receipt-1c-job4.tsv	docs/lab/paper/evidence/literature/C09.json	1012	Keep alternatives accessible side by side	r	RP-252	R-IDEA-20807	-
+NA-0886	receipt-1c-job4.tsv	docs/lab/paper/evidence/literature/C09.json	1114	CI export with local import and hash comparison	r	RP-252	R-IDEA-20808	-
+NA-0887	receipt-1c-job4.tsv	docs/lab/paper/evidence/literature/C09.json	1614	CI runner as cheap second machine for export-import round trip	r	RP-252	R-IDEA-20808	same as n:934
+NA-0888	receipt-1c-job4.tsv	docs/lab/paper/evidence/literature/C09.json	377;1598	MG-351 real power-loss and MG-567 second-machine validation pending	r	RP-252	R-IDEA-20800	real power cut / second machine
+NA-0889	receipt-1c-job5.tsv	docs/lab/paper/evidence/literature/C08.json	4;1560	Bundle MusicXML export writes only first tempo and one key; fix	r	RP-252	R-IDEA-20711	-
+NA-0890	receipt-1c-job5.tsv	docs/lab/paper/evidence/literature/C08.json	945	Third-party MusicXML re-import reader fidelity (future work)	r	RP-252	R-IDEA-20709	-
+NA-0891	receipt-1c-job5.tsv	docs/lab/paper/evidence/literature/C08.json	1432	Apply canonicalization to export roundtrip comparisons	r	RP-252	R-IDEA-20709	-
+NA-0892	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	638	Record a validity check for the 119 metrics with unchecked evidence status	r	RP-211	-	metric validity residue; MG-807 folds results
+NA-0893	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	639	Repeat the X6 construct check on varied material	a(i only)	MG-818	R-IDEA-4050	-
+NA-0894	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	640	Find cause of MG-287 known-groups vs X6 disagreement	r	RP-254	NA-0871	-
+NA-0895	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	641	Correct the X6 should-drop list	r	RP-254	-	cf MG-818
+NA-0896	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	642	Refresh interval.gap_fill failure note and record a validity check	b:id	MG-646	-	card text; cf MG-1106
+NA-0897	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	643	Fix rhythm.accent_alignment	a(i only)	MG-1058	NA-0870	-
+NA-0898	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	644	One melody-line rule across metric families	a(i only)	MG-1107	R-IDEA-7067	-
+NA-0899	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	645	Distinct names for metrics sharing a short name across families	b:new	new-cap	-	MG-1104 covers composites only
+NA-0900	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	646	Test and retire or merge near-duplicate metric pairs	b:id	MG-807	-	redundancy clusters from E44
+NA-0901	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	647	Resolve undeclared sub-beat relation for 18 grid-position metrics	b:id	MG-1058	-	-
+NA-0902	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	648	Resolve undeclared sub-beat relation for 15 bar-grouping metrics	b:id	MG-1058	NA-0901	-
+NA-0903	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	649	Resolve undeclared sub-beat relation for 18 section-count metrics	b:id	MG-1058	NA-0901	-
+NA-0904	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	650	Resolve the beat-sample sub-beat relation	b:id	MG-1058	NA-0901	-
+NA-0905	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	651	Measure metrics from first onset or section instead of tick 0 / bar 0	b:new	new-cap	-	-
+NA-0906	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	652	Resolve section_reorder relation for 46 metrics	b:id	MG-1058	-	-
+NA-0907	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	653	Resolve section_reorder relation for 11 metrics	b:id	MG-1058	NA-0906	-
+NA-0908	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	654	Declare section_reorder as order-dependent	b:id	MG-1058	-	-
+NA-0909	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	655	section_reorder transform should move key and tempo changes with sections	b:id	MG-707	-	metamorphic transform library
+NA-0910	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	656	Resolve the tempo-map shift relations	b:id	MG-1058	-	-
+NA-0911	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	657	Resolve 41 undeclared relations of the 7 audio preview descriptors	b:id	MG-1058	-	-
+NA-0912	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	658	Mix preview tracks order-independently	b:id	MG-269	-	-
+NA-0913	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	659	Remove or separate oscillator aliasing from audio.spectral_centroid_hz	b:id	MG-269	-	-
+NA-0914	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	660	Add oversampled true-peak level beside sample-peak audio.peak_dbfs	b:id	MG-269	-	-
+NA-0915	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	661	Keep audio preview descriptors out of composition-level summaries	b:id	MG-269	-	-
+NA-0916	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	662	Make octave-band metrics transposition-stable	b:new	new-cap	-	-
+NA-0917	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	663	groove.timing_deviation should pair onsets symmetrically	b:id	MG-264	-	-
+NA-0918	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	664	State in formula whether chord-map span counts from bar 0	b:id	MG-733	-	metric card formula text
+NA-0919	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	665	Replace fixed bar-0 phrase grids with detected phrases	b:new	new-cap	-	-
+NA-0920	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	666	Make metric beat rules meter-aware	b:new	CC-025	R-IDEA-40615	-
+NA-0921	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	667	Apply rhythm.ext deswing and timing tolerance to baseline exact-grid tests	r	RP-254	-	test ask
+NA-0922	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	668	Use the key map instead of one Composition.key with major fallback	b:id	MG-753	R-IDEA-42307:res1	-
+NA-0923	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	669	Restrict unresolved_tendency leading-tone rule to applicable keys and modes	b:id	MG-261	-	-
+NA-0924	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	670	Calibrate the fixed metric normalisation constants	r	RP-211	-	metric calibration
+NA-0925	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	671	Return unknown or flag instead of placeholder metric values	b:id	MG-1058	R-IDEA-40616:res1	-
+NA-0926	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	672	Cite MG-287 invariance results as verdicts on relation rows	b:id	MG-807	-	-
+NA-0927	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	673	Reflect X6 known-groups pass in Results table of five checked cards	a(i only)	MG-807	R-IDEA-5163	-
+NA-0928	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	674	One generated card per registered metric plus index (implemented)	a(i+ii)	MG-733	-	-
+NA-0929	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	675	Label every metric value diagnostic, not quality (implemented)	a(i+ii)	MG-730	-	-
+NA-0930	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	676	Report when a metric length cap truncates the input	b:new	new-cap	-	-
+NA-0931	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	677	Replace sorted-index voice pairing of harmony.voice_leading_smoothness	b:new	CA-013	R-IDEA-11643:res1	also FA-089
+NA-0932	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	678	Check voice.parallel_perfect_rate for octave/unison doubling false positives	b:id	MG-261	-	-
+NA-0933	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	679	Give longform.theme_recurrence a tag-free fallback	b:id	MG-615	-	cf R-IDEA-11642
+NA-0934	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	680	Broaden the hook definition	b:id	MG-623	-	cf R-IDEA-11649
+NA-0935	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	681	Exclude seam closing_long_note/closing_tonic from arm comparisons	not-a-feature	RP-249	-	study design
+NA-0936	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	682	Source a target band for seam.density_step and seam.pitch_jump	r	RP-252	-	literature band
+NA-0937	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	683	Use MG-753 realised-notes cadence checker for three cadence metrics	b:id	MG-753	-	-
+NA-0938	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	684	Validate tension proxies and groove descriptors on published annotated material	r	RP-252	-	-
+NA-0939	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	685	Detect kicks beyond GM pitches 35/36	b:id	MG-264	-	-
+NA-0940	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	686	Resolve velocity_scale relation of song.energy_curve_fit	b:id	MG-1058	-	-
+NA-0941	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	687	Trim the song.melody_chord_tone_time formula text	b:id	MG-733	-	-
+NA-0942	receipt-1c-job13.tsv	docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv	688	Record known failure modes for the 116 metrics	b:id	RP-211	R-IDEA-7599	-
