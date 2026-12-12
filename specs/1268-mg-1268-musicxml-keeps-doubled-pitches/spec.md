@@ -1,131 +1,83 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: MusicXML keeps doubled pitches
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1266-1269-musicxml`
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-1268: MusicXML export keeps doubled pitches (two parts or voices) instead of dropping
+the second note. AC-1: Two tracks doubling C4 export both notes. [pass: planted doubling / fail: duplicate dropped].
+Source PG-44; nearest MG-648."
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A doubled note is written twice, not merged (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person exports a song to MusicXML. The song doubles a pitch: two tracks both play C4 at the same time, or one track
+holds two notes of the same pitch starting together (for example a layered pad or a unison line written into one
+track). Today two tracks are already two parts, but inside one track the second note of the same pitch at one onset is
+merged into the first and the export report lists a `duplicate_pitch` drop. After this feature every doubled note is
+written: two tracks give two parts that both hold the note, and inside one track the repeated note goes to a further
+voice of the same part, so nothing is merged and no `duplicate_pitch` item is reported.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: it is the whole feature; a merged note silently changes the note count of the score.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: export planted doublings (two tracks on C4; one track with C4 twice at one onset) and count the
+C4 notes read back from the score; `core.musicxml_voices`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** two pitched tracks that both play C4 on beat 1 of bar 1, **When** the song is exported to MusicXML,
+   **Then** the score has two parts and each part holds that C4 (2 C4 notes in the score) and no `duplicate_pitch` item
+   is reported.
+2. **Given** one track with two C4 notes of the same length starting together, **When** it is exported, **Then** the
+   part holds C4 in voice 1 and C4 in voice 2 at that onset (2 C4 notes) and no `duplicate_pitch` item is reported.
+3. **Given** one track with C4 three times at one onset, **When** it is exported, **Then** the three notes are written
+   in voices 1, 2 and 3.
+4. **Given** a song without doubled pitches, **When** it is exported, **Then** the score is byte-identical to the score
+   written before this feature.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A doubled pitch whose two notes have different lengths is already split by length (MG-1267); no further voice is
+  needed for it.
+- A doubled pitch is detected after the existing onset quantization to 1/32 notes, so two notes a few ticks apart that
+  quantize to one onset count as a doubling.
+- The full MIDI file of the package is unchanged by this feature (its same-pitch overlap fix of MG-648 stays as it is).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: Every note of a pitched track MUST appear in the exported score; the export MUST NOT merge two notes of
+  the same pitch at one onset.
+- **FR-002**: Within one onset and one length, the first note of each pitch MUST stay in that length's voice; each
+  repeat of a pitch MUST go to the next voice of the part, after all voices of longer lengths (the voice layering of
+  MG-1267).
+- **FR-003**: Doubled pitches on two different tracks MUST stay as one note in each track's part.
+- **FR-004**: The export report MUST no longer list a `duplicate_pitch` item; schema and version unchanged.
+- **FR-005**: A song without doubled pitches MUST export a byte-identical score to the score before this feature.
+- **FR-006**: The exported score MUST pass the structure check with no issues and validate against the MusicXML 4.0
+  schema where the schema test runs; the export stays offline and deterministic.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Doubling**: two or more notes of one track with the same pitch at one quantized onset.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: For each planted doubling, the number of C4 notes read back from the score equals the number planted
+  (2 of 2 across two tracks; 2 of 2 and 3 of 3 inside one track).
+- **SC-002**: 0 `duplicate_pitch` items are reported for any of the planted songs.
+- **SC-003**: Songs without doublings: 100% byte-identical scores; 0 structure-check issues.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Owner start: lead brief of 2026-12-12 (group MG-1225, MG-1266..1269).
+- AC-1 names two tracks; two tracks were already two parts, so this feature also covers the one-track case named in
+  the scope ("two parts or voices"), which is where the drop happened.
+- Shares the voice layering of MG-1267; the MG-648 spec is not edited, its tests are updated.
+- No provider contact, no spend.
