@@ -1,0 +1,85 @@
+id	disposition	evidence or reason	size	files
+RP-031	doc-only, worth doing	Runs are over and the report is checked (rulings §187). Slot G and the adherence numbers still wait for the XC-13 scoring output (rulings §182, §188)	medium	docs/lab/paper/v2/rp031-report-v2.md; docs/lab/paper/manuscript.md
+RP-188	answered	docs/lab/research-review-audit/agents-1210b/rp188-disposition-register.md: 17 of 17 and 15 of 15 rows closed; rp188-recheck.md: 32 supported, 0 contradicted		
+RP-189	doc-only, worth doing	Inventory has a disposition per file, but it lists 22 living docs against the 19 in the count note; one list must win	medium	docs/lab/idea-inventory/lab-dispositions.md; docs/lab/research-review-audit/doc-count-40.md
+RP-190	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study		
+RP-191	answered	docs/lab/research-review-audit/study400-floor-trigger-record.md line 99 records "owner-approved"; 16 of 16 literals and 6 of 6 blobs match		
+RP-192	doc-only, worth doing	Closeout record exists as a shell; it needs the final statuses and the XC-29 reading list	medium	docs/lab/research-review-audit/agents-1210b/ (rp192 closeout file); docs/lab/paper/README.md
+RP-193	doc-only, worth doing	Report is still the unfilled shell, while the values exist in rc1-supplement-block-checks.md lines 460-465 and xc13-tables.md	medium	docs/lab/research-review-audit/agents-1210b/rp193-supplement-report.md
+RP-194	doc-only, worth doing	Cut list is written; deletion waits for X06 and the MG-1099 amendment	medium	docs/lab/research-review-audit/after-t6/rp194-document-cut.md
+RP-195	duplicate of RP-235			
+RP-196	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study; the red-team record stands at 0 of 50 PASS and must not be read as passed		
+RP-197	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study; rule text stays as input to MG-1149		
+RP-198	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study; rule text stays as input to MG-1134 and MG-1149		
+RP-199	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study; variant record kept in agents-1210b/q9-q11		
+RP-200	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study		
+RP-201	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study		
+RP-202	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study; money-safety product parts are MG-1127 and MG-1133		
+RP-203	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study; nothing was registered and no H1 was signed		
+RP-204	closed by decision	The P5 lane ended and the probe never ran (rulings §174, §175). The probe's product part is MG-1101		
+RP-205	closed by decision	Lane closed and key 5 release facts recorded (rulings §169, §175)		
+RP-206	low value	The quiet windows are over, so readiness can no longer be met. The record never says READY		
+RP-207	answered	docs/lab/research-review-audit/lanes/exploratory-closeouts.md, checked in closeout-nonwriter-check.md (R-01 to R-16; R-02 fixed in 06a04906e)		
+RP-208	answered	docs/lab/research-review-audit/rp208-method10-table3-check.md §3.2: 17 of 18 rows agree and the one difference is a printed-value slip; MG-1129 passed		
+RP-209	answered	origin/main docs/lab/engineering/backlog/coverage-index.tsv has 424 rows, checked by tests/governance/coverage_index.cmake		
+RP-210	doc-only, worth doing	T1 report exists; the combined T1/T2 report is still a shell. T2 ran 6 of 24 blocks (rulings §175 item 1)	medium	docs/lab/research-review-audit/lanes/t1-t2-reports.md; docs/lab/research-review-audit/t1-report.md
+RP-211	closed by decision	needs a new experiment; the owner ended experiments on 2026-12-12 (rulings §174); the part that was done is rp211-metric-falsification-residue.md		
+RP-212	closed by decision	needs a new experiment; the owner ended experiments on 2026-12-12 (rulings §174); partial record in rp212-qwen-critique-calibration.md		
+RP-213	closed by decision	needs a new experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-214	closed by decision	needs a new experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-215	closed by decision	needs a new experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-216	closed by decision	needs a new experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-217	closed by decision	needs a new experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-218	closed by decision	needs a new experiment; the owner ended experiments on 2026-12-12 (rulings §174); REAPER checks in the product are MG-1156		
+RP-219	closed by decision	needs a new experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-220	closed by decision	needs a new experiment; the owner ended experiments on 2026-12-12 (rulings §174); the album contract is MG-1161		
+RP-221	closed by decision	needs a new experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-222	doc-only, worth doing	Linux comes first (rulings §185, §188). The legs themselves need engineering; research owes the rules, labels and the results text	medium	docs/lab/research-review-audit/trackA-commands.md; docs/lab/research-review-audit/trackA-layout-and-mismatches.md; docs/lab/paper/manuscript.md
+RP-223	doc-only, worth doing	Merge waves not started; needs the list from RP-189 first	medium	docs/lab/research-review-audit/rp-223/; docs/lab/idea-inventory/lab-dispositions.md
+RP-224	doc-only, worth doing	The glossary it waited for passed (MG-1169), so the plain-English pass can start on the live papers	medium	docs/lab/paper/manuscript.md; docs/lab/paper/technical-report.md; docs/lab/paper/README.md
+RP-225	doc-only, worth doing	Two batches left (b56 and b95 fixture scripts)	small	docs/lab/research-review-audit/rp-225/
+RP-226	answered	docs/lab/research-review-audit/rp-226-scripts-readability.md and lane-d/experiments-readability.tsv; fixes are MG-1170		
+RP-227	doc-only, worth doing	Audit is written; the regexes it lists in living docs are not all replaced	small	docs/lab/research-review-audit/rp-227/
+RP-228	doc-only, worth doing	Parked by the owner until after the next release candidate. Not to be done now and not to be deleted	medium	future docs pilot (owner 2026-12-10)
+RP-229	doc-only, worth doing	Parked by the owner until after the next release candidate. Not to be done now and not to be deleted	medium	future mapping file (owner 2026-12-10)
+RP-230	doc-only, worth doing	Parked by the owner until after the next release candidate. Not to be done now and not to be deleted	medium	future requirements trace (owner 2026-12-10)
+RP-231	doc-only, worth doing	Parked by the owner until after the next release candidate. Not to be done now and not to be deleted	medium	future curated manual view (owner 2026-12-10)
+RP-232	doc-only, worth doing	Parked by the owner until after the next release candidate. Not to be done now and not to be deleted	medium	future Spec Kit retirement input; see MG-1086
+RP-233	doc-only, worth doing	Inventory done; 3 files are missing from the frozen allow-list	small	docs/lab/research-review-audit/rp-233/
+RP-234	doc-only, worth doing	Rename proposal written, not applied; goes with MG-1165 and MG-1184..1191	medium	docs/lab/research-review-audit/agents-1210b/; live research file names
+RP-235	doc-only, worth doing	Rewording of live text partly done	medium	docs/lab/research-review-audit/rp-235/; living docs under docs/lab
+RP-237	doc-only, worth doing	Proposal for one labelled history area written, not applied	medium	docs/lab/research-review-audit/rp-237/; docs/lab history files
+RP-238	doc-only, worth doing	After X06: write the cost receipt from the closing record (wire total 938.731478 USD)	small	docs/lab/research-review-audit/after-t6/rp238-rc1-cost-receipt.md
+RP-259	closed by decision	needs the PDF audit the owner declined (RP-393); the source (S085) is an owner-held PDF. The paper does not cite the sentence as confirmed		
+RP-260	low value	The closest systems are compared in docs/lab/paper/manuscript.md Section 2 and novelty-matrix.md; line 27 there already says model licences were not checked		
+RP-261	doc-only, worth doing	Patches P13 to P23 (author lists) are written and still not applied, checked by exact text; then rerun integrate.py	small	docs/lab/paper/evidence/literature/C03.json, C05.json, C06.json, C11.json, C12.json, C16.json, C20.json; docs/lab/paper/bibliography.bib; docs/lab/research-review-audit/manuscript-patches.tsv
+RP-262	answered	docs/lab/paper/exp/briefs.json has sha256 3b1a61af, equal to artifact-manifest.json line 16; docs/lab/paper/experiments.md line 132: 24 briefs, seed 20261203, frozen before the first run		
+RP-263	answered	docs/lab/paper/manuscript.md Section 6.2 tables and experiments.md Section 5 give a recorded outcome for each process entry, or say why none exists		
+RP-264	answered	docs/lab/paper/manuscript.md Section 6.2 tables and experiments.md Section 5 give a recorded outcome for each measurement entry; E43 and E63 are not_run, holdout_sealed		
+RP-265	answered	docs/lab/paper/manuscript.md Section 10.1 lists the arms that did not run and why		
+RP-266	closed by decision	The mock dry run on the frozen build was not found in the records. It can no longer come before the paid run (rulings §174, §175). The report does use 0 for failed cells beside complete cases		
+RP-268	answered	docs/lab/paper/manuscript.md Sections 6.2 and 6.3 state exclusions, null results and run problems for each entry		
+RP-269	duplicate of RP-293			
+RP-270	closed by decision	needs a new experiment; the owner ended experiments on 2026-12-12 (rulings §174); the reason was already narrowed (docs/lab/paper/evidence/literature/C17.json, C17-R3), and E17 found no difference in 24 of 24 songs		
+RP-271	answered	CSyMR is a context source in docs/lab/paper/evidence/literature/C05.json (lines 502-503); ScoreSpeak is left out by owner decision RP-757		
+RP-272	answered	docs/lab/research-review-audit/lit-status-proposals.tsv, row RP-272: done; contrary sources carry findings		
+RP-273	answered	docs/lab/paper/manuscript.md Section 5.8 (X8) and Section 6.2; the held-out part (E63) is not_run, holdout_sealed		
+RP-274	doc-only, worth doing	docs/lab/round6/paper-code-mismatches.md still shows open rows (lines 90, 126, 210) whose later status is not filled in	small	docs/lab/round6/paper-code-mismatches.md; docs/lab/paper/technical-report.md Section 11
+RP-275	engineering	MG-740 and MG-958 (both passed) reach most instruments; adherence and screen commands exist (studio adherence, MG-669)		
+RP-276	doc-only, worth doing	22 duplicate works are listed with the merge to make (317 to 313 works in the affected set); the check is MG-3446	small	docs/lab/paper/sources.json; docs/lab/research-review-audit/lit-status-proposals.tsv; docs/lab/research-review-audit/lit-register-fixes.tsv
+RP-277	answered	docs/lab/round6/power-recheck.md: table per entry, E63 margin check and the Holm worst case		
+RP-278	doc-only, worth doing	7 links are still unreviewed; say so in the register and the paper's method text	small	docs/lab/paper/evidence-register.json notes; docs/lab/paper/manuscript.md Section 8.2 item 18
+RP-279	doc-only, worth doing	music_domain is a true/false value on 936 of 936 links, but the text_method field is absent everywhere: add it or drop the rule	small	docs/lab/paper/search-design.md; docs/lab/paper/evidence/literature/
+RP-280	answered	docs/lab/paper/archive/reread-audit/fixes-C01.md to fixes-C08.md name and settle the listed corrections		
+RP-281	answered	docs/lab/paper/archive/reread-audit/fixes-C09.md to fixes-C16.md; three names of the C14 finding (Audet, Kokkolaras, Gelbart) were not found there		
+RP-282	answered	docs/lab/eng-support/opportunities.md lines 12-22: 60 re-read notes, 1 promoted, 22 merged, 37 rejected		
+RP-283	engineering	no MG item [workspace and recovery]: name the test for each end-user failure, cancel and recovery path; MG-828..835 fixed the known ones		
+RP-284	answered	docs/lab/paper/manuscript.md: Ethical considerations, Statement on AI assistance, tonal limit in Section 8.2 item 9; planning frameworks in docs/lab/paper/technical-report.md Section 2		
+RP-285	doc-only, worth doing	Version, retraction and identity checks need an online lookup (doi and retraction pages); until then the limit line must say they were not checked	small	docs/lab/paper/bibliography.bib; docs/lab/paper/manuscript.md Section 8.2 item 18
+RP-287	answered	.gitattributes on research/paper pins the lab songs, briefs.json and the plan to LF; CTest regression.x1_census reads the copies in tests/fixtures/x1_census		
+RP-288	answered	docs/lab/research-review-audit/lane-d/stale-refs.tsv lists every stale reference to a deleted script		
+RP-289	doc-only, worth doing	Nothing ties a number in the paper to its result file automatically: "no markers found, so no number was checked" (rulings §185)	medium	docs/lab/paper/manuscript.md; scripts/experiments lineage inputs (engineering)
+RP-291	answered	docs/lab/research-review-audit/lane-d/commit-ids.md; deleting the old map is MG-3457		
+RP-292	answered	docs/lab/paper/manuscript.md title, abstract and Section 9 (claims not made) describe an internal exploratory report		
+RP-293	doc-only, worth doing	Patches P25 to P31 are written and still not applied, checked by exact text; then rerun integrate.py. Includes the unchecked Dai 2021 DOI (RP-269)	small	docs/lab/paper/evidence/literature/C06.json, C08.json, C19.json; docs/lab/research-review-audit/rev18-reconciliation.md; docs/lab/research-review-audit/manuscript-patches.tsv
+RP-294	answered	docs/lab/research-review-audit/nonwriter-review-2026-12-12.md (941 of 941 report cells match; rulings §187) and referee-2.md (rulings §189); the package list is paper-package-manifest.md		
