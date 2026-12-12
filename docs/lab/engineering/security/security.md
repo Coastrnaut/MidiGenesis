@@ -3,7 +3,7 @@
 MidiGenesis is a local desktop tool. This page lists what it trusts, what it does not, and which
 tests enforce each rule.
 
-The full threat model (MG-144) is [security/threat-model.md](threat-model.md), generated from
+The full threat model (MG-144) is [security/threat-model.md](../../../../tests/resources/generated/engineering/security/threat-model.md), generated from
 the machine-readable [security/threat-register.json](threat-register.json). Every mitigation
 it calls implemented cites a registered test, and open risks name the feature that closes them. CTest
 `governance.threat_model` checks the register and the tool-surface policy: no command shells, and

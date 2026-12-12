@@ -5,9 +5,9 @@
 // git repository cases run in tests/repo_check/r6-278/merge_driver.cmake (this program starts no process).
 //   mg_repo_check source-register [--register PATH] [--markdown PATH] [--format text|json] [--strict] [--root DIR]
 //   mg_repo_check source-register --self-test | --plant DIR
-//   --register PATH  register/ folder (default docs/lab/engineering/research/register), or one file: a legacy
+//   --register PATH  register/ folder (default tools/repo_check/data/research/register), or one file: a legacy
 //                    sources.json or a JSON Lines sources.jsonl (told apart by content)
-//   --markdown PATH  source-register.md (default docs/lab/engineering/research/source-register.md; union-merged view)
+//   --markdown PATH  source-register.md (default tools/repo_check/data/research/source-register.md; union-merged view)
 // Output: one line per finding "<SEVERITY> <rule>: <detail>", then "source register: <E> errors, <W> warnings".
 // Exit 0 no errors (warnings allowed unless --strict), 1 findings, 2 usage or I/O error ("ERROR usage: ..." or
 // "ERROR io: ..." on stderr). Markdown-versus-JSON id drift is research-register's rule.
@@ -26,9 +26,9 @@ namespace {
 
 using notetext::startsWith;
 
-const char* kRegisterRel = "docs/lab/engineering/research/register";
-const char* kMarkdownRel = "docs/lab/engineering/research/source-register.md";
-const char* kResearchRel = "docs/lab/engineering/research";
+const char* kRegisterRel = "tools/repo_check/data/research/register";
+const char* kMarkdownRel = "tools/repo_check/data/research/source-register.md";
+const char* kResearchRel = "tools/repo_check/data/research";
 
 // ---------------------------------------------------------------- report
 struct Item {

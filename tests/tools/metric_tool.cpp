@@ -3,7 +3,7 @@
 //   metric_tool freeze <file>            write the snapshot (refuses to overwrite: baseline changes need a schema bump)
 //   metric_tool write-docs <dir> [<catalog dir>]  write metric-registry.json to <dir> and metric-catalog.md to
 //                                        <catalog dir> (default <dir>); the repository keeps the registry in
-//                                        docs/metrics and the catalog page in docs/lab/reference/metrics
+//                                        docs/metrics and the catalog page in tests/resources/generated/reference/metrics
 //   metric_tool check <repo root>        compare snapshot with tests/fixtures/metrics/baseline_v1.txt and docs with
 //                                        regenerated text; exit 1 on any difference
 //   metric_tool audio-describe <wav>     MG-269: the seven audio descriptors of a 16-bit PCM WAV file, as JSON
@@ -483,12 +483,12 @@ MG_TEST_MAIN_ARGS(metric_tool, int argc, char** argv) {
         for (const auto& d : diffSnapshots(frozen, baselineSnapshot(mg::testfx::metricReferenceFixtures()))) { std::fprintf(stderr, "baseline: %s\n", d.c_str()); ++failures; }
         // The registry export stays in docs/metrics; the generated catalog page lives in the lab reference (RP-186).
         const std::tuple<const char*, const char*, std::string> docs[] = {
-            {"docs/lab/reference/metrics", "metric-catalog.md", registryMarkdown()}, {"docs/metrics", "metric-registry.json", registryJson()}};
+            {"tests/resources/generated/reference/metrics", "metric-catalog.md", registryMarkdown()}, {"docs/metrics", "metric-registry.json", registryJson()}};
         for (const auto& [dir, name, expect] : docs) {
             std::string have;
             if (!readFile(root / dir / name, have)) { std::fprintf(stderr, "docs: missing %s/%s\n", dir, name); ++failures; continue; }
             if (lf(have) != lf(expect)) {
-                std::fprintf(stderr, "docs: %s/%s is stale; run metric_tool write-docs docs/metrics docs/lab/reference/metrics\n", dir, name);
+                std::fprintf(stderr, "docs: %s/%s is stale; run metric_tool write-docs docs/metrics tests/resources/generated/reference/metrics\n", dir, name);
                 ++failures;
             }
         }

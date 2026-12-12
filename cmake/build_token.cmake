@@ -243,11 +243,16 @@ elseif(NOT JOB_RUNNER STREQUAL "OFF")
             list(APPEND _roots "${_mainroot}")
         endif()
         foreach(_root IN LISTS _roots)
-            foreach(_tree windows-msvc-ninja/Release windows-msvc/Release)
-                if(_runner STREQUAL "" AND EXISTS "${_root}/build/${_tree}/mg_job_run.exe")
-                    set(_runner "${_root}/build/${_tree}/mg_job_run.exe")
-                endif()
-            endforeach()
+            if(_runner STREQUAL "")
+                # The newest of the checkout's two builds: on 2026-12-12 the main checkout's Ninja copy was six days
+                # old and lacked the compiler cache server start and the private desktop (chores C23, C26).
+                foreach(_tree windows-msvc-ninja/Release windows-msvc/Release)
+                    set(_built "${_root}/build/${_tree}/mg_job_run.exe")
+                    if(EXISTS "${_built}" AND (_runner STREQUAL "" OR "${_built}" IS_NEWER_THAN "${_runner}"))
+                        set(_runner "${_built}")
+                    endif()
+                endforeach()
+            endif()
         endforeach()
     endif()
     if(NOT _runner STREQUAL "" AND EXISTS "${_runner}")
@@ -264,6 +269,49 @@ elseif(NOT JOB_RUNNER STREQUAL "OFF")
         # mg_job_run, set JOB_RUNNER / MG_JOB_RUNNER, or pass -DJOB_RUNNER=OFF to run unwrapped on purpose.
         message(FATAL_ERROR "build_token: no mg_job_run found; refusing to run without it (see chore C17). "
                             "Build target mg_job_run, set JOB_RUNNER or MG_JOB_RUNNER, or pass -DJOB_RUNNER=OFF.")
+    endif()
+endif()
+
+# Shared compiler cache (cmake/MidiGenesisSharedCache.cmake): its server must run outside every job, or stopping one
+# build would end it for all. mg_job_run already starts a missing sccache server outside its job, for the cache folder
+# and port in its environment. So it runs once here with the second server's settings and a command that does nothing.
+# Only for the build pool, and only when a build tree of this checkout switched the sharing on.
+cmake_path(GET TOKEN_DIR PARENT_PATH _shared_main)   # <main>/.claude/worktrees
+cmake_path(GET _shared_main PARENT_PATH _shared_main)
+cmake_path(GET _shared_main PARENT_PATH _shared_main)
+set(_sharing "")
+if("${_crc}" STREQUAL "0" AND POOL STREQUAL "build" AND EXISTS "${_shared_main}/.sccache-shared")
+    file(GLOB _caches "${CMAKE_CURRENT_LIST_DIR}/../build/*/CMakeCache.txt")
+    foreach(_cache IN LISTS _caches)
+        file(STRINGS "${_cache}" _on REGEX "^MIDIGENESIS_SCCACHE_SHARED:" LIMIT_COUNT 1)
+        string(REGEX REPLACE "^[^=]*=" "" _on "${_on}")
+        if(_on)  # every spelling CMake accepts: ON, yes, Y, true, 1
+            cmake_path(NORMAL_PATH _cache)
+            list(APPEND _sharing "${_cache}")
+        endif()
+    endforeach()
+endif()
+if(NOT _sharing STREQUAL "")
+    include("${CMAKE_CURRENT_LIST_DIR}/shared_cache_settings.cmake")
+    mg_shared_cache_environment("${_shared_main}" _shared_environment)
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E env --unset=SCCACHE_BASEDIRS --unset=SCCACHE_CONF
+                            ${_shared_environment} "${_copy}" "${CMAKE_COMMAND}" -E true
+                    TIMEOUT 60)
+    # The job runner does not report a failed start, so ask the server itself. Only the port is given here: without a
+    # server, sccache would otherwise print the settings from this environment as if they were a server's. The limit is
+    # for a program on that port that never answers; without it the wrapper would keep its token forever.
+    list(FILTER _shared_environment INCLUDE REGEX "^SCCACHE_SERVER_PORT=")
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E env --unset=SCCACHE_DIR --unset=SCCACHE_DIRECT --unset=SCCACHE_CONF
+                            ${_shared_environment} sccache --show-stats
+                    TIMEOUT 30 RESULT_VARIABLE _stats_rc OUTPUT_VARIABLE _stats ERROR_VARIABLE _stats_error)
+    string(REPLACE "\\\\" "/" _stats "${_stats}")
+    string(FIND "${_stats}" "${_shared_main}/.sccache-shared" _right_folder)
+    if(_right_folder EQUAL -1 OR NOT _stats MATCHES "preprocessor mode\\?  *no")
+        message(STATUS "build_token: ${_noun} ${_token}/${SLOTS} released (exit 1)")
+        message(FATAL_ERROR "build_token: the shared compiler cache server is not running with the right settings "
+                            "(${_shared_environment}, answer: ${_stats_rc}). Nothing was built. The sharing is on in: "
+                            "${_sharing}. To build without it, configure that tree with "
+                            "-DMIDIGENESIS_SCCACHE_SHARED=OFF.\n${_stats}${_stats_error}")
     endif()
 endif()
 

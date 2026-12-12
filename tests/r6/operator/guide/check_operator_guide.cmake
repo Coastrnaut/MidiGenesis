@@ -6,7 +6,7 @@
 #
 # Contract: specs/693-mg-693-operator-guide-for-research-sessions-written-con/contracts/guide-command-table.md.
 # Sources: op.py verbs in docs/lab/engineering/rounds/round6/operator/op-cli.md (MG-729), studio commands as
-# `## studio <name>` headings of the generated R6-062 catalog page docs/lab/reference/cli/command-catalog.md,
+# `## studio <name>` headings of the generated R6-062 catalog page tests/resources/generated/reference/cli/command-catalog.md,
 # skills as .claude/skills/<name>/SKILL.md, files as repository paths.
 cmake_minimum_required(VERSION 3.20)
 
@@ -17,7 +17,7 @@ if(NOT GUIDE)
     set(GUIDE "${REPO}/docs/lab/engineering/rounds/round6/operator/operator-contract.md")
 endif()
 set(_op_cli "${REPO}/docs/lab/engineering/rounds/round6/operator/op-cli.md")
-set(_catalog "${REPO}/docs/lab/reference/cli/command-catalog.md")
+set(_catalog "${REPO}/tests/resources/generated/reference/cli/command-catalog.md")
 set(_table_heading "## Commands this guide names")
 set(_topics
     "## 1. Offline providers only"

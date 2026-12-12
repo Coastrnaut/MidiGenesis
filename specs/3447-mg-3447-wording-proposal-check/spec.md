@@ -65,12 +65,16 @@ Every committed review file is checked for the form of its proposals on each gat
    proposals.
 2. **Given** a planted proposal with an empty new text, the same old and new text, no place, or a place that names no
    existing target file, **When** the check runs, **Then** each fails with its own reason.
+3. **Given** a planted proposal with `repalce` instead of `replace`, **When** the check runs, **Then** it fails with
+   `unknown field "repalce"`.
+4. **Given** planted review files without any proposal, **When** the check runs, **Then** it stops with an error and says
+   that nothing was checked.
 
 ### Edge Cases
 
 - A proposal that only adds text has no text to replace: its form is checked, there is nothing to look up.
-- A review file without proposals: fine on the gate; an error when that file was given by name, because nothing was
-  checked.
+- A review file without proposals: fine on the gate as long as another one has some; an error when that file was given
+  by name, because nothing was checked.
 - A review file that is not readable JSON: an error.
 - A proposal that was applied long ago: its old text is gone, which is right; the gate check therefore does not look for
   old texts in committed files.
@@ -79,14 +83,16 @@ Every committed review file is checked for the form of its proposals on each gat
 
 ### Functional Requirements
 
-- **FR-001**: The check MUST find proposals at any depth of a review file: an entry with `replace`, or with `with` and a
-  place, where the place is the field `field` or `path`.
+- **FR-001**: The check MUST find proposals at any depth of a review file: every entry with `replace` or `with`. The place
+  of a proposal is its field `field` or `path`.
 - **FR-002**: A proposal MUST have a place and a non-empty new text (`with`); an entry that has `replace` MUST have
-  non-empty text there, different from the new text.
+  non-empty text there, different from the new text. Other fields than `field`, `path`, `id`, `issue`, `also`, `replace`
+  and `with` MUST fail, because an unknown field may be a misspelled `replace` whose old text would go unchecked.
 - **FR-003**: The target file MUST be taken from the place: `argument-nodes/Cnn.md` when it is named, otherwise the claim
   record of the first claim id in the place, otherwise of the claim id in the review file's name. A proposal without an
   existing target file MUST fail.
-- **FR-004**: For every review file, the form (FR-002, FR-003) MUST be checked on each gate and CI run.
+- **FR-004**: For every review file, the form (FR-002, FR-003) MUST be checked on each gate and CI run. A folder that
+  cannot be listed, and review files that hold no proposal at all, MUST be an error: then nothing was checked.
 - **FR-005**: For a review file given by name, the old text of each proposal MUST also be looked up word for word in the
   target file: in a claim record inside one text value, in an argument node inside the whole text. Not found fails,
   and the reason says when the new text is already there; found more than once gives a note with the number.
@@ -109,5 +115,6 @@ Every committed review file is checked for the form of its proposals on each gat
 
 - MG-3444 is implemented first; this is another part of its command.
 - Recounting numbers in a new wording stays a written rule for people (RP-388 section 9, ask E4).
-- Proposals written as free text in a review cannot be recognised and are not checked.
+- Proposals written as free text in a review cannot be recognised and are not checked. The same holds for an entry in
+  which both `replace` and `with` are misspelled or have other names (`old`/`new`, `from`/`to`, `proposed`).
 - Applying a proposal stays manual.

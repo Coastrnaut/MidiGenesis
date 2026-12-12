@@ -3,7 +3,7 @@
 // cites nothing; no card states a quality reading (a planted one is reported, the registry's negation is allowed);
 // two renderings are byte-identical (JSON and Markdown); a planted result file is cited on its metric only and the
 // refusals of parseCardResults name the problem; the committed pages under
-// docs/lab/engineering/rounds/round6/metric-cards/ equal a fresh rendering with the card-results files that the MG-807
+// tests/resources/generated/engineering/rounds/round6/metric-cards/ equal a fresh rendering with the card-results files that the MG-807
 // validity fold index (results/validity/index.json) lists, none before any result of record.
 // `--write <repo root>` regenerates the pages. Qt-free, offline.
 #include "mg_test_main.h"

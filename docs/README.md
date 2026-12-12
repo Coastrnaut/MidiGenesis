@@ -16,7 +16,7 @@ Pages for people who use MidiGenesis and for developers who build it. New here? 
 | [Privacy and security](guides/privacy-security.md) | What is sent, stored and recorded |
 | [Troubleshooting](guides/troubleshooting.md) | Qt problems, crash recovery, library database |
 | [Command line](cli/README.md) | `midigenesis`, `midigenesis_ws` and the studio command family, exit codes |
-| [MCP server](mcp/README.md) | Setup in Claude Code or Claude Desktop, grants, limits; [tool catalog](mcp/tool-catalog.md) |
+| [MCP server](mcp/README.md) | Setup in Claude Code or Claude Desktop, grants, limits; [tool catalog](../tests/resources/generated/mcp/tool-catalog.md) |
 | [MGL](mgl/README.md) | The plan language; [grammar](mgl/grammar.md) |
 | [Architecture](architecture/README.md) | Layers, dependency rules, workspace authority |
 | [Samples](samples/README.md) | Short sample pieces, reproducible by hash |

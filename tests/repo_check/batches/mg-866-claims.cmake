@@ -20,3 +20,11 @@ set_tests_properties(docs.r6_spec215_soft_tempo PROPERTIES TIMEOUT 60
 mg_add_repo_check(NAME governance.r6_style_band_sources CHECK style-band-sources
     PASS_REGULAR_EXPRESSION "style band sources: OK")
 set_tests_properties(governance.r6_style_band_sources PROPERTIES LABELS governance TIMEOUT 120)
+# MG-1117 (F43-D3): the literature records come from pinned copies (tests/fixtures/style-bands/literature/); the output
+# equals the base output on the repository and on a copy root without docs/lab/paper; a changed copy exits 2.
+add_test(NAME governance.r8_style_band_pinned
+    COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" "-DROOT=${PROJECT_SOURCE_DIR}"
+            "-DWORK=${CMAKE_BINARY_DIR}/r8_style_band_pinned"
+            -P "${PROJECT_SOURCE_DIR}/tests/repo_check/r8/style_band_pinned.cmake")
+set_tests_properties(governance.r8_style_band_pinned PROPERTIES LABELS governance TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "style_band_pinned: OK")

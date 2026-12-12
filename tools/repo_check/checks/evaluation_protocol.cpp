@@ -27,7 +27,7 @@ namespace {
 constexpr const char* kFeature = "MG-315";
 constexpr const char* kProto = "docs/lab/engineering/rounds/round3/evaluation/protocol.md";
 constexpr const char* kRecDir = "docs/lab/engineering/rounds/round3/evaluation/records";
-constexpr const char* kReg = "docs/lab/engineering/research/register";
+constexpr const char* kReg = "tools/repo_check/data/research/register";
 constexpr std::size_t kMinWalkthroughs = 6, kMinA11y = 6;
 const char* const kRequiredSources[] = {"S410", "S411", "S412", "S413"};
 const std::set<std::string> kA11ySources = {"S410", "S411", "S412"};
@@ -419,7 +419,7 @@ void makeRoot(const fs::path& dst, const fs::path& repo) {
     py::Value doc = py::Value::object();
     py::Value list = py::Value::array();
     try {
-        for (const auto& s : sreg::loadSources(repo / "docs" / "lab" / "engineering" / "research")) {
+        for (const auto& s : sreg::loadSources(repo / "tools" / "repo_check" / "data" / "research")) {
             if (!s.isObj()) continue;
             py::Value e = py::Value::object();
             if (const auto* id = s.find("id")) e.set("id", *id);
@@ -429,7 +429,7 @@ void makeRoot(const fs::path& dst, const fs::path& repo) {
     } catch (const std::exception&) {
     }
     doc.set("sources", list);
-    py::writeText(dst / "docs" / "lab" / "engineering" / "research" / "sources.json", py::dumps(doc, 2, false));
+    py::writeText(dst / "tools" / "repo_check" / "data" / "research" / "sources.json", py::dumps(doc, 2, false));
     std::error_code ec;
     fs::create_directories(dst / pathFromUtf8(kRecDir), ec);
 }
@@ -592,7 +592,7 @@ int run(const Context& ctx) {
     }
     Register reg;
     try {
-        for (const auto& s : sreg::loadSources(ctx.root / "docs" / "lab" / "engineering" / "research")) {
+        for (const auto& s : sreg::loadSources(ctx.root / "tools" / "repo_check" / "data" / "research")) {
             if (!s.isObj()) continue;
             const py::Value* id = s.find("id");
             reg[id && id->isStr() ? id->str() : std::string("\x01None")] = s;

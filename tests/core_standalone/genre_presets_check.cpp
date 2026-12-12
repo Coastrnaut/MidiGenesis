@@ -121,8 +121,8 @@ MG_TEST_MAIN_ARGS(genre_presets_check, int argc, char** argv) {
 
     const auto& all = gen::genreProfiles();
     // RP-174: the research register keeps one file per source (register/sources/S<id>.json).
-    const std::string registerDir = std::string(MG_DOCS_DIR) + "/lab/engineering/research/register";
-    check(!readText(registerDir + "/header.json").empty(), "docs/lab/engineering/research/register/header.json readable");
+    const std::string registerDir = std::string(MG_DOCS_DIR) + "/../tools/repo_check/data/research/register";
+    check(!readText(registerDir + "/header.json").empty(), "tools/repo_check/data/research/register/header.json readable");
     std::set<std::string> catalogue;
     for (const auto& m : analysis::metricCatalog()) catalogue.insert(m.id);
     const auto& registry = gen::GeneratorRegistry::builtin();
@@ -157,7 +157,7 @@ MG_TEST_MAIN_ARGS(genre_presets_check, int argc, char** argv) {
         bool round5 = false;
         for (const auto& s : ids) {
             const std::string entry = readText(registerDir + "/sources/" + s + ".json");
-            check(entry.find("\"id\": \"" + s + "\"") != std::string::npos, id + ": source " + s + " is in docs/lab/engineering/research/register/sources/");
+            check(entry.find("\"id\": \"" + s + "\"") != std::string::npos, id + ": source " + s + " is in tools/repo_check/data/research/register/sources/");
             int n = std::stoi(s.substr(1));
             round5 = round5 || (n >= 1250 && n <= 1279) || n == 1120 || n == 1121;
         }

@@ -4,7 +4,7 @@
 > holdout was not read and no human data exists or was used. Every number below is a registered conformance metric
 > on generated pieces; none is a measure of musical quality or of what listeners hear. Results are exploratory.
 
-Backlog and measurements: [round2-backlog.json](round2-backlog.json), checked by `python -I
+Backlog and measurements: [round2-backlog.json](../../../../tools/repo_check/data/research/round2-backlog.json), checked by `python -I
 scripts/research_backlog.py check` (CTest `governance.research_backlog`; negative cases
 `governance.research_backlog_negative`). The checker recomputes every "after" number below from the committed
 reports and every "before" number from the same reports at revision `db37450` (the pre-fix state recorded by MG-286
