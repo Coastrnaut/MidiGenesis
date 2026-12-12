@@ -15,6 +15,18 @@ kick-bass alignment reused]. Literature: "SyncTrack: Rhythmic Stability and Sync
 Generation", 2026, arXiv:2603.01101, Sec 4 (CBS and CBD definitions) and Table 5 (recorded in
 `docs/lab/engineering/rounds/round6/style-bands-sources.json`; real Slakh2100 tracks reach CBS 0.57).
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run: each answer is the recommended reversible default (no blocking questions), recorded as a lead-reviewable decision.
+
+- Q: Do drum tracks take part in cross-track synchronisation? → A: Yes; the published measure covers every track of the mix; FR-002.
+- Q: How close to the beat must an onset be to count as a beat onset? → A: Within one eighth of a beat on either side (60 ticks at 480 per beat); FR-002.
+- Q: How are pairs combined into one CBS value? → A: Unweighted mean of per-pair Jaccard ratios over all unordered pairs of taking-part tracks; FR-003.
+- Q: In what unit is CBD reported? → A: Fractions of a beat (tempo-independent), normalized by dividing by 0.125 beats and clamping; FR-004.
+- Q: Are both metrics descriptors? → A: Yes; neither is a quality score; FR-001.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a person or agent reading the metric vector through `evaluate.metrics`, and a researcher comparing
