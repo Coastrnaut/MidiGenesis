@@ -44,7 +44,10 @@ namespace xs = mg::xstats;
 using mg::Json;
 
 constexpr const char* kNoMg766Check = "no transition-off mode and no transition_counts on this build";
-constexpr const char* kCatalog = "tests/resources/generated/reference/catalog/strategies.md";
+// The catalogue moved (MG-1112). The result and the constants keep the recorded old name, so a re-run still matches the
+// committed record; planScan() reads the new place first and then the old one (recorded roots hold the old one).
+constexpr const char* kCatalog = "docs/lab/reference/catalog/strategies.md";
+constexpr const char* kCatalogFile = "tests/resources/generated/reference/catalog/strategies.md";
 constexpr const char* kVariantDir = "docs/lab/round6/e17-transition-variants";
 constexpr const char* kVariantSetSha256 = "aa7fac016fe0e09b1eac2cf5f9847139bfc8ceca3f81ba54dc7b604630db585c";
 constexpr const char* kHlMethod = "hodges_lehmann + percentile_bootstrap_ci (10000, seed 20261203)";
@@ -669,7 +672,8 @@ Json planScan(const fs::path& root, const std::vector<std::pair<std::string, std
     Json r = Json::object();
     r["catalog"] = Json(kCatalog);
     r["of"] = Json(static_cast<std::int64_t>(plans.size()));
-    const auto cat = readBytes(root / pathFromUtf8(kCatalog));
+    auto cat = readBytes(root / pathFromUtf8(kCatalogFile));
+    if (!cat) cat = readBytes(root / pathFromUtf8(kCatalog));
     if (!cat) {
         r["status"] = Json("catalog_missing");
         r["engines"] = Json();
