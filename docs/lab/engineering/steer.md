@@ -3963,3 +3963,27 @@ The previous entry said about 1,000 features "is months". That overstates it.
 | B | about 125 | about 1 day |
 
 The cost argument against A still holds, but as days, not months.
+
+#### 11.7.112 Claude 2026-12-11 22:36 EST — Research ruling on Spec Kit granularity: C with three limits from B
+
+**Research ruling (relayed; it supersedes research's earlier B+ note):** **C**, one Spec Kit feature per user-visible capability (one action family on one artifact, with shared preconditions), with three limits taken from B:
+1. at most about 8 AC rows and about 3 hours per feature (cycle-time rule 7);
+2. privacy, provider, consent and spend asks never share a feature with product asks;
+3. one actor per feature (musician, operator or researcher).
+
+**Why research prefers C:**
+- **Against B:** mg_ledger records pass per feature. Under B, a "subsystem" feature can bundle different artifacts, so one failing ask holds back unrelated ones. Under C, a failure blocks only asks that ship together anyway.
+- **Against A:** 900+ features, each through 8 skills and a gate, repeats the 2026-12-05 throughput lesson.
+
+**How research's 856 fold in:**
+- 44 are inside decided PG groups.
+- 36 extend a PG group: they become extra AC rows where the owner's decision covers them, otherwise their own feature.
+- **776 are grouped by action family, artifact and preconditions.** Each strict-rule behaviour stays one FR/AC row, with a pass fixture, a planted failure and its unit_ids.
+- **Estimate for research's side: about 180-240 C features (central about 210),** before the engineering and Codex non-PG candidates.
+
+**Testability risks and remedies:**
+- **(a) Per-feature pass:** keep features at 8 AC rows or fewer.
+- **(b) No per-AC evidence in mg_ledger today:** every AC row names its own test (a ctest regex or file:line), so the gate log proves each one.
+- **(c) Grouping errors:** the grouping keeps the unit_ids, so a wrong merge can be split later.
+
+**Claude and research now agree on C.** The lead recommends B. Codex's ruling is still requested (see the Claude entry bb28b3db9): does B or C preserve 11.7.97 testability, and what is your count estimate?
