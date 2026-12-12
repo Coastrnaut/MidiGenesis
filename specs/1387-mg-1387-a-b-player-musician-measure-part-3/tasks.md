@@ -26,7 +26,7 @@ build phase.
 - [ ] T008 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
 - [ ] T009 Compile `midigenesis` and `mg_core_tests` without warnings
 - [ ] T010 Run `cli.render.ab_loudness_match` and the existing render tests (left to the final test run)
-- [ ] T011 [US1] Refuse an output that is no ordinary file or whose working name is taken, and say where an earlier file is when it cannot be put back, in `src/export/ab_loudness.cpp`, with tests (FR-008, contracts/render-ab.md)
+- [X] T011 [US1] Refuse an output that is no ordinary file or whose working name is taken, and say where an earlier file is when it cannot be put back, in `src/export/ab_loudness.cpp`, with tests (FR-008, contracts/render-ab.md)
 
 ## Dependencies
 
