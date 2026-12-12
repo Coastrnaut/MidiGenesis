@@ -12,7 +12,7 @@
 
 **Goal**: parts and the files inside are checked, nothing is written. **Independent Test**: `evidence.r8_kit_rec_bundle_parts`.
 
-- [ ] T002 [US1] Write `tests/evidence/kit/records/plant_bundle.cpp` (one folder per planted fault) and the mode `bundle_parts` in `tests/evidence/kit/records.cmake`: clean folder, changed part, missing part, part not listed, no list, unreadable list line, wrong inner file, wrong root, bytes that are no bundle, wrong records beside the bundle, only the hash file, missing folder, and the same files before and after.
+- [ ] T002 [US1] Write `tests/evidence/kit/records/plant_bundle.cpp` (one folder per planted fault) and the mode `bundle_parts` in `tests/evidence/kit/records.cmake`: clean folder, changed part, missing part, part not listed, no list, unreadable list line, wrong inner file, wrong root, bytes that are no bundle, wrong records beside the bundle, only the hash file, missing folder, and the same files before and after; and a stray file beside the parts that is not reported.
 - [ ] T003 [US1] Write `tools/evidence/kit/records/bundle_parts.h` and `bundle_parts.cpp` and the option `--bundle` in `tools/evidence/kit/records/integrity.cpp` (FR-001, FR-004..FR-006, FR-008).
 
 ## Phase 3: User Story 3 - Sealed folders stay sealed (P1)

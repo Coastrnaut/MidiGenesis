@@ -15,7 +15,7 @@
 
 **Goal**: new notes and chords are in the key at their place. **Independent Test**: `test_mutation_meter_key`, cases for key.
 
-- [ ] T003 [US2] Write the key cases in `tests/unit/test_mutation_meter_key.cpp`: scale operators after a change, a region across it, chord name and numeral, the pedal, two changes at one bar.
+- [ ] T003 [US2] Write the key cases in `tests/unit/test_mutation_meter_key.cpp`: scale operators after a change, a region across it, chord name and numeral, the pedal, two changes at one bar, a key without seven steps, a copied phrase and a moved chord across the change.
 - [ ] T004 [US2] Add `keyAt` to `src/evolution/mutation_catalog.cpp` and use it in every scale and chord operator (FR-004, FR-005, FR-009).
 
 ## Phase 3: User Story 3 - Old songs vary as before (P1)

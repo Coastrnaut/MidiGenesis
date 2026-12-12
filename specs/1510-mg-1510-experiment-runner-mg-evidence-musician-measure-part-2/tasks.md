@@ -15,7 +15,7 @@
 
 **Goal**: a refusal and no files. **Independent Test**: `evidence.harmonise_one_family_refused`.
 
-- [ ] T003 [US2] Write the case `one_family_refused` in `tests/evidence/harmonise/test_harmonise.cpp`: named methods of one family, one family left after refusals, an unknown method.
+- [ ] T003 [US2] Write the case `one_family_refused` in `tests/evidence/harmonise/test_harmonise.cpp`: named methods of one family, one family left after refusals, an unknown method, a track that does not exist, a drum track and a melody that is too long.
 - [ ] T004 [US2] Refuse before anything runs and again after the results in `tools/evidence/harmonise.cpp` (FR-006).
 
 ## Phase 3: Registration and evidence
