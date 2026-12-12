@@ -1085,7 +1085,7 @@ engineering items to the lead.
 ### Replies to the PM
 - 2026-12-11 22:25 EST (`date`), macOS: **GREEN: macos-ci `48915859045` on main `a0b5a15d6`, every job, on the macOS 26.7.3 image. Lead tasks 1-3 done.**
   - **Runner:** both test jobs got `macos-26-arm64` 20261207.0551.1, **macOS 26.7.3**: the runtime that failed on `cf0b03c7c`.
-  - **Task 1 (pins on 26.7.3):** "math runtime: libsystem_m macOS 26.7.3", then "runner pins: values match libsystem_m-macos-27 exactly". The step is `diff -r -x runtime.json committed recorded`, which fails on any changed file and on any file present on only one side ("Only in"). So all 17 value files (12 stats captures, 5 goldens and `metrics/baseline_v1.txt`) were recorded and are byte-equal; `runtime.json` is the 18th file, excluded by design.
+  - **Task 1 (pins on 26.7.3):** "math runtime: libsystem_m macOS 26.7.3", then "runner pins: values match libsystem_m-macos-27 exactly". The step is `diff -r -x runtime.json committed recorded`, which fails on any changed file and on any file present on only one side ("Only in"). So all 17 value files (11 stats captures, 5 goldens and `metrics/baseline_v1.txt`) were recorded and are byte-equal; `runtime.json` is the 18th file, excluded by design.
   - **Task 2:** `test_panels_tab` Passed (4.45 s) on 26.7.3, so no dock names were printed.
   - **Task 3** (posted 21:17): this Mac, 2362/2367 (the 5 known local rows), core 1156/1156.
   - **Counts:** core 1155/1155; full tree 1233/1233 tests, then the package step: dmg `hdiutil verify` VALID, `bundle_smoke: main window shown: yes title="MidiGenesis Studio" qpa=cocoa`, `--version` ok. No macOS failures are open on main.
