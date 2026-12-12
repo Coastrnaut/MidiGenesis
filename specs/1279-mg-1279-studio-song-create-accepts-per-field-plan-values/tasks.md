@@ -32,7 +32,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T012 Build Release; run `core.studio_song_accept_plan_value`, `core.r6_studio_song_flow`, `cli.r6_studio_song`, the MG-674 checks and the studio catalog tests (build token, QUIET check)
+- [X] T012 Build Release; run `core.studio_song_accept_plan_value`, `core.r6_studio_song_flow`, `cli.r6_studio_song`, the MG-674 checks and the studio catalog tests (build token, QUIET check)
 
 ## Dependencies
 

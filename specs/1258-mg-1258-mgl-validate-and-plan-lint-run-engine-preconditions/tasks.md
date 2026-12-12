@@ -30,7 +30,7 @@
 ## Phase 6: Polish
 
 - [X] T009 Keep `core.mgl_validate_engine_preconditions` in the core step (a core.* test; no core-step-dropped-tests.tsv entry)
-- [ ] T010 Build Release and run `core.mgl_validate_engine_preconditions`, the `mgl` tests, `unit.r6_mcp_validate_matches_cli` and the studio plan tests (build token, QUIET check)
+- [X] T010 Build Release and run `core.mgl_validate_engine_preconditions`, the `mgl` tests, `unit.r6_mcp_validate_matches_cli` and the studio plan tests (build token, QUIET check)
 
 ## Dependencies
 

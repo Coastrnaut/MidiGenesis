@@ -30,7 +30,7 @@
 ## Phase 6: Polish
 
 - [X] T009 Add `test_plan_value_choice` to docs/lab/engineering/gates/core-step-dropped-tests.tsv in sorted order ("same test, same sources, runs in test-release", "yes") — not applicable: the list holds only tests of the Qt-free core build that the core filter drops; GUI tests are not built there, so an entry would make the core-mode list check fail (no entry added)
-- [ ] T010 Build Release; run `test_plan_value_choice`, `test_ai_song_flow`, `core.ai_song_flow` (build token, QUIET check)
+- [X] T010 Build Release; run `test_plan_value_choice`, `test_ai_song_flow`, `core.ai_song_flow` (build token, QUIET check)
 
 ## Dependencies
 

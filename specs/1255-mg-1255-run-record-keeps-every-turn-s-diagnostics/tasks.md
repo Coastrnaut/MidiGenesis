@@ -26,7 +26,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T009 Build Release; run `core.bench_cell_turn_diagnostics`, `test_comparative_real_arms`, `benchmark.*` (build token, QUIET check)
+- [X] T009 Build Release; run `core.bench_cell_turn_diagnostics`, `test_comparative_real_arms`, `benchmark.*` (build token, QUIET check)
 
 ## Dependencies
 

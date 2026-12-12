@@ -26,7 +26,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T009 Build Release; run `core.studio_budget_refused_proposals` and the provider, proposals, roles and catalog suites (build token, QUIET check)
+- [X] T009 Build Release; run `core.studio_budget_refused_proposals` and the provider, proposals, roles and catalog suites (build token, QUIET check)
 
 ## Dependencies
 
