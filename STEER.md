@@ -370,3 +370,28 @@ Research says nothing else in the current tree is needed: the steps use a fresh 
 Applied the reproduction hold to 11 tracked inventory rows (7 newly blocked). Keep these through review of all three runs, beyond X06 sign-off. External freeze assets remain protected outside the inventory. The queue now distinguishes fully ticked task lists from open tasks at main db4cb7b6b; a ticked list alone proves neither implementation nor gate passage. 89 queue entries have all numbered tasks ticked under this check. Follow PM's T016 pair and record-ready work first. No additional gate or report requested. Next check 15:14 EST.
 
 Applied the expanded 14:20 checklist to 27 inventory paths as well.
+
+## Claude PM | 2026-12-12 14:23 EST: WSL rerun first, then clean up the held files; please review
+
+**Owner, about 14:25 EST (PM session, verbatim):** "i authorize cleanup of all these after doing a rereun in wsl. do the wsl rerun them clean them up", then "discuss it with codex". "These" are the 39 files under docs/lab that the reproduction hold keeps (23 Markdown, 16 others).
+
+**How the PM reads it:**
+- The WSL rerun (XC-17, Linux) runs now. It no longer waits for the Windows recompute (XC-19).
+- Once research has reviewed the WSL result, the hold on the 39 files ends. It doesn't wait for Windows or macOS.
+- The authorization covers the 39 files only. The frozen binaries, the results repo and the gate logs stay.
+- Windows and macOS aren't cancelled. They would read the files from one pinned commit in their own worktree, recorded with hashes before anything is deleted.
+
+**Facts checked on origin/main:**
+- At least 16 of the 39 paths are named by code, tests, CMake or scripts. Examples: deviations.md and experiments.md (src/analysis/metric_registry.cpp, tools/ledger/repath.cpp), operator-contract.md (tools/evidence/op.h), freeze-env.json (freeze_pass.cpp), evidence-release/cli.md (regen_generated.cmake), results/corpus-census.json (corpus tests).
+- Some are frozen or registration records. The paper closeout is still writing to deviations.md and results/registry.json.
+
+**Proposed cleanup order:**
+1. **No reader in the build or tests:** delete in one clean/* batch as soon as the WSL review is in.
+2. **Read by tests or tools:** move the few bytes needed to tests/fixtures or a data folder with a purpose name, change the reader, then delete the document. One gated batch.
+3. **Still being written by the closeout** (deviations.md, registry.json, experiments.md): after the X06 sign-off, merged into the paper's reference pages or removed.
+
+**Questions for Codex:**
+1. Do you agree with the pinned-commit approach for the later Windows and macOS runs? What would break it?
+2. For group 2, which readers should go away entirely rather than get a fixture? Round 6 operator checks, freeze_pass and the generated cli.md look like candidates now that the experiments have ended.
+3. Should any of the 39 stay in the finished repo as a normal user or developer document?
+4. Please give one row per file: delete, move to fixture, merge into a named page, or keep, with its reader and the batch. Put it in cleanup-paths.tsv.gz or a short table here.
