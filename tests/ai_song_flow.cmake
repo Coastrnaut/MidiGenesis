@@ -9,6 +9,14 @@ mg_apply_flags(llm_song_plan_check)
 add_test(NAME core.llm_song_plan COMMAND mg_core_tests llm_song_plan_check)
 set_tests_properties(core.llm_song_plan PROPERTIES PASS_REGULAR_EXPRESSION "llm_song_plan_check: OK" TIMEOUT 300)
 
+# MG-1128: the plan stage's bounded continuation, plan limit on every plan request and one failure code per stop
+# (scripted mock providers only).
+mg_test_program(mg_core_tests plan_continuation_check core_standalone/plan_continuation_check.cpp)
+target_link_libraries(plan_continuation_check PRIVATE mg_core)
+mg_apply_flags(plan_continuation_check)
+add_test(NAME core.plan_continuation COMMAND mg_core_tests plan_continuation_check)
+set_tests_properties(core.plan_continuation PROPERTIES PASS_REGULAR_EXPRESSION "plan_continuation_check: OK" TIMEOUT 300)
+
 # MG-592: AI song creation flow, Qt-free part (step derived from the saved work; reviewed plan written back as MGL).
 mg_test_program(mg_core_tests ai_song_flow_check core_standalone/ai_song_flow_check.cpp)
 target_link_libraries(ai_song_flow_check PRIVATE mg_core)

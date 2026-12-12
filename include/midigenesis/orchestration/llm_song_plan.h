@@ -61,6 +61,17 @@ inline constexpr std::size_t kMaxLlmPlanReasons = 20;
 inline constexpr std::size_t kMaxLlmPlanReasonBytes = 300;
 inline constexpr int kMaxLlmPlanRepairTurns = 1;
 inline constexpr int kDefaultLlmPlanMaxTokens = 4096;
+// MG-1128: one bounded continuation turn when a first plan reply stops at the output limit with text (opt-in per
+// planner, PlanContinuationOptions); a repair request never gets one. The continuation sends the conversation so far
+// (the cut-off reply as the model's turn) plus this one user turn, nothing else.
+inline constexpr int kMaxLlmPlanContinuationTurns = 1;
+inline constexpr const char* kPlanContinueText = "Continue the plan exactly where it stopped; do not repeat any text.";
+// MG-1128: the single failure code of each plan stop (plan calls only; role calls keep their codes, MG-1141).
+inline constexpr const char* kPlanStopMaxTokens = "provider.max_tokens";
+inline constexpr const char* kPlanStopRefusal = "provider.refusal";
+inline constexpr const char* kPlanStopPauseTurn = "provider.pause_turn";
+inline constexpr const char* kPlanStopContextWindow = "provider.context_window_exceeded";
+inline constexpr const char* kPlanStopReserve = "budget.tokens";
 inline constexpr const char* kPlanSourceModel = "model";
 inline constexpr const char* kPlanSourceOffline = "offline_fallback";
 
@@ -200,6 +211,7 @@ struct PlanProvenance {
     std::vector<std::string> requestDigests;
     std::string replyHash, mglHash, draftHash, briefHash;
     std::string fallbackReason;
+    int continuationTurns = 0;  // MG-1128: 0 or 1 (serialized only when 1, so earlier records hash the same)
     bool personRepaired = false;  // MG-624: the person repaired a refused plan locally (serialized only when true)
     // Set by provenanceOf for an adopted plan.
     std::string attempt, plan, revisionHash;
@@ -210,7 +222,11 @@ struct PlanProvenance {
 
 struct PlanAsk {
     std::string attempt;  // id of the first request event
-    int turn = 1;         // 2 = repair
+    int turn = 1;         // request number in the attempt (2 = repair, or the continuation when one was sent)
+    int repairTurns = 0;        // MG-1128: repairs sent (0..kMaxLlmPlanRepairTurns)
+    int continuationTurns = 0;  // MG-1128: continuations sent (0..kMaxLlmPlanContinuationTurns)
+    bool continuation = false;  // MG-1128: the next request is a continuation; joined text below
+    std::string cutText;        // MG-1128: the cut-off reply text the continuation completes
     ai::StructuredRequest request;
     std::string digest;
     PlanDraft base;
@@ -268,6 +284,18 @@ struct PlanAdoption {
     std::vector<ws::TaskId> readied;  // tasks moved queued -> ready
 };
 
+// MG-1128: the continuation setting of a planner. `reserve` is asked before a continuation is recorded and handed out:
+// it reserves (or checks) the continuation's worst-case cost and returns a refusal text when it cannot; the attempt
+// then ends as provider_failed with budget.tokens and nothing is sent.
+struct PlanContinuationOptions {
+    bool enabled = false;
+    std::function<std::optional<std::string>(const ai::StructuredRequest&)> reserve;
+};
+
+// MG-1128: the single plan failure code of a reply (empty when the reply is not a stop: an accepted end_turn reply
+// or a provider failure without a stop reason, which keeps its own code).
+std::string planStopCode(const ai::StructuredResponse& reply);
+
 class SongSessionPlanner {
 public:
     using Clock = std::function<ws::UtcTime()>;
@@ -306,6 +334,8 @@ public:
     // MG-625: prompt version, kit enforcement and local reasoning of the requests this planner builds.
     void setPromptOptions(PlanPromptOptions options) { options_ = std::move(options); }
     const PlanPromptOptions& promptOptions() const { return options_; }
+    // MG-1128: the bounded continuation (default off: the studio and the GUI flow keep their behaviour).
+    void setContinuation(PlanContinuationOptions options) { continuation_ = std::move(options); }
 
 private:
     ws::UtcTime now() const;
@@ -314,6 +344,7 @@ private:
     ws::IdGenerator* ids_;
     Clock clock_;
     PlanPromptOptions options_;
+    PlanContinuationOptions continuation_;
     std::optional<std::vector<PlanValueDecision>> pendingDecisions_;  // MG-674: recorded by the next adoption
 };
 
