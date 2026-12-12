@@ -64,3 +64,6 @@ Every research-ledger item must be actionable, so `act:"archive"` is no longer a
   - The target may be in another lane.
 - **INFO**, for an actionable row (research or theme-residual) that has truly nothing left to do. Add it to `{"id":"INFO","f":[[refs, reason], ...]}`. These rows are kept apart for a ruling and are never dropped. Use INFO sparingly, and say why in at most 80 characters.
 - **Information-only rows** (subtype none) keep the four routes: research item, P-REJ, measured, DROP.
+
+## Amendment 2 (12-12 speed-up): lanes are halved
+`lanerows.py <LANE>` now lists only the first half of the lane, and `<LANE>b` lists the second half. A new agent takes each `b` half and writes `work/auth-<LANE>b.json`, with item ids `<LANE>b-NNN` and `<LANE>b-M01`. If you already wrote items for rows in the other half, keep them and tell the research lead; the other agent will skip those rows. FOLD targets may point into any lane.

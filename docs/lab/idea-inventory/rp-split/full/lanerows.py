@@ -31,6 +31,11 @@ def pilot_keys():
     p = os.path.join(os.path.dirname(__file__), "..", "pilot", "pilot-map.tsv")
     return {l.split("\t")[0] for l in open(p, encoding="utf-8").read().splitlines()[1:] if l}
 def lane_rows(lane, rows=None):
+    # 12-12 speed-up: each lane is halved; "<LANE>" is the first half, "<LANE>b" the second half
+    if lane.endswith("b"):
+        full = _lane_rows(lane[:-1], rows); return full[(len(full) + 1) // 2:]
+    full = _lane_rows(lane, rows); return full[:(len(full) + 1) // 2]
+def _lane_rows(lane, rows=None):
     rows = rows or all_rows(); pk = pilot_keys()
     named = {t for v in LANES.values() if v != "rest" for t, _, _ in v}
     def inl(r):
