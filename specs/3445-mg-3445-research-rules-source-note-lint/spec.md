@@ -16,6 +16,21 @@ item it comes from. A wrong or badly written item number breaks that trail. On 2
 `research/paper` only. Seven give the sources of each rule in a line that starts with `From:`, for example
 `From: RP-331 (16 rows), R-IDEA-4131`; the ledger criterion names the form `source: RP-NNN`.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous defaults (reversible lead decisions; nobody was asked).
+
+- Q: The criterion names `source: RP-NNN`, but the files use `From:` lines. Which is checked? → A: Both. Asking research
+  to rewrite about 100 lines would change rules that engineering already cites.
+- Q: Must every rules file have a source note? → A: No. Two of the nine describe conventions; the file name already names
+  the research item.
+- Q: Does the test fail while main has no rules files? → A: No, it passes and says `0 rules files`. The planted cases
+  prove the check itself, and the first merge of rules files is checked without a further change.
+- Q: Where does a research id end? → A: At the first character that is not a digit; a letter directly after the digits
+  makes it malformed (`RP-33l`), a dot, colon or comma does not (`RP-372:i41684`, `RP-240.tsv`).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A broken source note is caught (Priority: P1) [AC-1, AC-2]
@@ -59,7 +74,7 @@ named check with the file and line.
   the form `source: RP-NNN`; letter case of the word, list marks and spaces before it do not matter.
 - **FR-004**: A line that starts with `From:` MUST have text after the colon.
 - **FR-005**: Every research id in a source note (`source:` or `From:` line) MUST be `RP-` followed by at least three
-  digits and MUST exist in the research ledger.
+  digits, with no letter directly after them, and MUST exist in the research ledger.
 - **FR-006**: Text in backquotes and in code blocks MUST be ignored.
 - **FR-007**: Every failure MUST name the file, the line and the reason; all failures of one run are listed.
 - **FR-008**: The result line MUST give the number of files and source notes read, also when it is 0.
