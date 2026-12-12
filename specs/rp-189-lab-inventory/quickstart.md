@@ -3,7 +3,7 @@
 From the cl-b worktree:
 
 1. Row count: `tail -n +2 docs/lab/idea-inventory/lab-dispositions.tsv | wc -l` equals the union of
-   `git ls-tree -r --name-only origin/main docs/lab` and `git ls-files docs/lab`, filtered by `grep -vi holdout` and
+   `git ls-tree -r --name-only 6ffe60140 docs/lab` and `git ls-tree -r --name-only 130dbf97c docs/lab` (the commits the table was read at), filtered by `grep -vi holdout` and
    `grep -v '^docs/lab/engineering/'`, then `sort -u`.
 2. Holdout: `grep -ci holdout docs/lab/idea-inventory/lab-dispositions.tsv` prints 0.
 3. Protected rows: every row whose reason starts with "frozen", "read by code", "evidence" or "research ledger" has
