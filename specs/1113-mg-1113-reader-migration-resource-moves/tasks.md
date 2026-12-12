@@ -59,6 +59,10 @@ MVP: T003 plus the first W1 sub-wave through its gate; then the remaining W1 sub
   they need retirement or a merge into the manual (MG-1100, MG-1125), not a move. The other 37 (SVG, PNG and JSON, mainly
   round3/ux) are not documents. They are interlinked with the round3 pages and the generated UX inventory, so W2 should be
   its own feature. round6/results, round6/evidence-release and the other recorded files are not moved.
+- W2 pages (2026-12-12, branch feat/b1000-docs-w2, lead instruction): `w2-pages.tsv` lists the 85 Markdown pages (the 84
+  above plus one found on the merged tree) with contents, readers, action and where each fact goes. 7 pages are merged into
+  2 existing pages, 3 are retired, 75 stay with a reason. This is FR-003 treatment by owner aim (fewer pages), not a
+  resource move, so there is no wave table and T006 stays open for the 37 non-document files and the open rows.
 
 - Second reader fix (2026-12-12): in `waves/W1.tsv` the 474 feature-map files and excluded.json are `resource` rows again
   (their bytes never changed); `living` stays for the sources, header.json and source-register.md. The rows of S883.json

@@ -13,7 +13,7 @@ The moves are made by the Round 4 features named in the catalogue (MG-586..MG-60
 descriptions, not screenshots, and no usability study was run (owner decision: no participant study); step counts are
 design targets.
 
-Single source: [ia-catalogue.json](ia-catalogue.json), rendered as [ia-catalogue.md](../../../../../../tests/resources/generated/engineering/rounds/round4/ux/ia-catalogue.md). It has one item
+Single source: [ia-catalogue.json](../../../../../../resources/ux/ia-catalogue.json), rendered as [ia-catalogue.md](../../../../../../tests/resources/generated/engineering/rounds/round4/ux/ia-catalogue.md). It has one item
 for every dock, dock tab, page, window area, dialog, menu and menu command of both shells (215 items covering all 245
 ids of the inventories) with purpose, users, frequency, task, Round 4 home, Panels group, keyboard path, help text and
 the feature that moves it. CTest `governance.ia_catalogue` (`mg_repo_check ia-catalogue`) fails on a missing item, a
@@ -259,3 +259,227 @@ Space, period, F1, F6, Ctrl+1..5, Ctrl+Shift+L, Ctrl+F7..F11); offline default w
 2. **Review replaces Analyze and History**: is merging the two workspaces into one Review page acceptable, keeping
    Ctrl+5 as Review > History?
 3. **Switch key**: is Ctrl+0 acceptable for Studio/Panels (it is "reset zoom" in browsers), or prefer F12?
+
+## 9. How the built parts behave
+
+This section replaces six separate design pages (MG-403, MG-404, MG-405, MG-532, MG-598 and MG-599). It describes the
+studio as built. Each part was checked by automated tests on the offscreen platform only, with no usability study.
+The old pages can be read with `git show 2900b4bb7:<old path>`; the paths are listed in
+`specs/1113-mg-1113-reader-migration-resource-moves/w2-pages.tsv`.
+
+### 9.1 Themes, icons and track colours (MG-403)
+
+**Themes.** View offers Follow system theme (the default), Light theme, Dark theme and High contrast. Only one is
+active and it is checked in the menu. The choice is stored per user in the setting `ui/theme` (`system`, `light`,
+`dark` or `high-contrast`; any other value counts as `system`) and is applied when the studio opens. Follow system theme
+uses High contrast while Windows high contrast is on, otherwise Dark while the Windows colour scheme is dark, otherwise
+Light, and it follows later changes of the system setting. An explicit choice ignores the system.
+
+Every theme takes its colours from the MG-312 design tokens (MG-533 palettes). The palette is set on the window and for
+the whole application, so menus, popups and dialogs opened later match. In Studio 2.0 the layered roll and its lanes,
+both arrangement timelines and the track manager use the same theme. Custom track colours chosen in the track manager
+reach the layered roll, with the MG-410 contrast fallback. The classic single-track roll keeps its own colours.
+
+Before MG-403 no theme was applied at start: on a Windows host in dark mode the menus and header were dark while the
+canvases stayed light. Window renders from the host after the change are in `.autonomy/evidence/MG-403/screenshots/`
+(`mg-403-dark-host-*.png`, 1280x720; 0 inaccessible controls). They were renamed from the MG-402 capture names listed in
+`capture-scale1.txt`.
+
+**Icons.** The only icons are the 16 original MG-312 drawings (`resources/design/icons/`). They
+are embedded at build time and drawn as vectors in the text colour of their control, at the display's pixel ratio. An
+icon never stands alone:
+
+| Control | Icon | Text kept |
+|---|---|---|
+| `transportPlay` | play | "Play" / "Pause" |
+| `transportStop` | stop | "Stop" |
+| `transportLoop` | loop | "Loop" |
+| `headerSaveIcon` beside `headerSaveState` | saved (saved, saved to file), saving, not-saved, save-failed, lock (read-only); none for "No changes" | the save-state word, which is also the icon's spoken name |
+
+Icons inherit the audited text contrast (MG-533 design target: at least 4.5:1). `test_theme_tokens` measures at least 3:1
+against the button background in all three themes and checks that every fully drawn icon pixel has the text colour.
+These are design targets; no conformance claim is made. CTest `docs.artwork` fails on any image, icon, cursor, font or Qt resource
+file under `src/` and `include/`, and on any icon file that is not named in the tokens or not titled as a MidiGenesis
+original.
+
+**Track colours.** A track's colour, pattern and number follow its stable id (MG-410 rule), never its position.
+`test_theme_tokens` reorders, adds and removes tracks 200 times (1,536 comparisons) and compares the roll's colour of
+every track with the rule, in the light and dark themes.
+
+Tests: `core.shell_icons`, `core.shell_theme`, `docs.artwork`, `test_theme_tokens` and `test_theme_tokens_200` (scale 2).
+Logs: `.autonomy/evidence/MG-403/`. Limits: Windows high-contrast themes map to the studio's own high-contrast theme;
+using the system's own high-contrast colours, and Narrator or real-monitor checks, are pending with the owner.
+
+### 9.2 Cues that do not depend on colour (MG-532)
+
+Every state shown for locks, proposals and layers has an outline, a fill pattern or a short text badge as well as a
+colour. `mg::tl::cueCatalog` lists the cues using the same functions the views draw with (the roll's `roll::cuesFor`,
+the timeline's lane badges, clip and marker outlines), so the list cannot drift from what is painted.
+
+| Surface | Category | State | Outline | Pattern | Text |
+|---|---|---|---|---|---|
+| Piano-roll note | lock | unlocked | none | track pattern | track number |
+| Piano-roll note | lock | locked | dashed | track pattern | `L` + number |
+| Piano-roll note | lock | locked and selected | thick | track pattern | `L` + number |
+| Piano-roll note | proposal | not proposed | none | track pattern | number |
+| Piano-roll note | proposal | proposed addition | dashed | track pattern | `+` + number |
+| Piano-roll note | proposal | proposed removal | dashed | cross-hatch | `x` + number |
+| Piano-roll layer | layer | active track | none | track pattern | number |
+| Piano-roll layer | layer | context (ghost) track | thin | track pattern | number in parentheses |
+| Piano-roll layer | layer | selected note | thick | track pattern | number |
+| Piano-roll layer | layer | locked context note | dashed | track pattern | `L` + number in parentheses |
+| Timeline lane header | lock | unlocked / locked | none | solid | name / name + `L` |
+| Timeline lane header | layer | audible / muted / solo | none | solid | name / + `M` / + `S` |
+| Timeline clip | lock | unlocked / locked | none / dashed | track pattern | none |
+| Timeline section marker | lock | unlocked / locked | thin / dashed | solid | section label |
+| Timeline lane selection | layer | unselected / selected / active | none / thin / thick | solid | none |
+| AI overlay status | proposal | queued, running, waiting review, staged, approved, rejected, interrupted, uncertain, candidate, stale | none | solid | the stored status word |
+
+The audit found one gap: the clips of a locked track looked exactly like unlocked ones. Locked clips (lane locked, or
+holding locked notes) are now drawn with a dashed outline, and the lane header keeps its `L` badge.
+
+`core.noncolor_cues` fails when two states of one surface differ only by colour. `test_noncolor_cues` paints one tile per
+state, all tiles of a surface in the same track colour, and checks that every pair still differs after simulated
+protan, deutan and tritan vision (Machado et al. 2009, severity 1.0) and in greyscale (CIE L*), in the light, dark and
+high-contrast themes. A pixel counts as different at ΔE >= 10 (greyscale: |ΔL*| >= 10). The threshold, 0.5% of a tile's
+pixels (about 10 pixels), is a design choice: the first run used 1%, and a one-letter badge covers 0.99% of a tile. The
+lowest pair per view is in `.autonomy/evidence/MG-532/test_noncolor_cues.txt`.
+
+Limits: this is simulation, not observation of people with colour-vision deficiencies (review pending with the owner).
+The piano-roll cues were audited, not changed. No bitmap icons are used; badges and patterns serve as icons.
+
+### 9.3 What the studio remembers about a song's view (MG-404)
+
+Studio 2.0 opens a song the way it was left:
+
+| Kept | Notes |
+|---|---|
+| Workspace and level | Overrides the per-user last workspace (MG-393) for this song |
+| Piano-roll time zoom, row height and scroll | Scroll stays within the roll's bounds in a window of another size |
+| Hidden tracks and the active track | Tracks that no longer exist are dropped; a view never hides every track |
+| Context inspector open or closed | |
+
+- **Song workspace**: the view is kept in the workspace's view preferences, one entry per branch (`branch:<id>`, key
+  `shell.view`). Saving it writes that entry only: no version, no history entry, no change to the save state. A window
+  that opened the song read-only, because another window holds it, restores the view but never writes it.
+- **.mgproj file**: the view is kept in the per-user settings under a key made from a hash of the file's path; the path
+  itself is not stored. Each file keeps its own view, and an untitled song keeps none.
+
+The view is saved about one second after the last change and when the window closes. A saved view that cannot be read
+(damaged, too large or from a newer version) is ignored with a status message, and the current view stays.
+
+Tests: `core.shell_view_session` (200 views written and read back, 13 damaged texts refused, per-branch preferences, 50
+saves without a revision, event or head change, read-only refusal) and `test_session_view_restore` (reopening from disk,
+unchanged head sequence and history length, file projects, damaged view, read-only second window, missing tracks).
+Logs: `.autonomy/evidence/MG-404/`.
+
+### 9.4 Extra windows (MG-405)
+
+View > Undocked views opens another view of the open song in its own window, for example on a second monitor:
+
+- **Editor window**: a layered piano roll with its keyboard. It edits the same song as the main window, with the same
+  lock and stale-revision checks, and every gesture is one undo step. It shares the selection and the transport, and
+  starts with the main roll's track layers and the current theme. Zoom and scroll are its own.
+- **Analysis window**: a summary of the current revision (tracks, notes, bars) that follows every change.
+
+At most two windows of each kind can be open; a third is refused with a status message. They close with the main window
+and come back at their last place. A place on a monitor that is no longer connected is moved to the monitor it
+overlapped most, or else to the primary one, keeping its size where it fits.
+
+Closing an extra window closes that view only. Playback, running AI work, pending saves, the song, its revision and its
+undo history stay as they were, and edits made in the window are already part of the song.
+
+Keyboard: Alt+V, U, E opens an editor window and Alt+V, U, A an analysis window; the command palette opens them too.
+Alt+Tab moves between windows and Alt+F4 closes one.
+
+Tests: `core.shell_aux_windows` (window limits, a 10-row placement table) and `test_aux_windows` (one undo step seen by
+the main window and a second editor window; analysis follows 5 revisions; 10 open, edit and close cycles during logical
+playback keep the transport, a running job, the save state, revision, notes and undo; views are detached on close; limit
+message; placement restored; windows close with the main window; a read-only workspace refuses edits).
+Logs: `.autonomy/evidence/MG-405/`. Placement on real multiple monitors is pending with the owner.
+
+### 9.5 Command palette (MG-598)
+
+Ctrl+K (Tools > Command palette) in both shells finds every command, panel and setting by name, music word, description
+word or category. It is built when it opens, from two sources only:
+
+- the live window commands (the MG-527 keyboard action map plus menu commands outside it), with their current
+  availability and keyboard path;
+- the catalogue [ia-catalogue.json](../../../../../../resources/ux/ia-catalogue.json), embedded at build time, for the description (the item's help text,
+  word for word), the category, and the panels and settings.
+
+Nothing else holds a list of commands, panels, settings or descriptions. CTest `test_palette_catalogue` fails when the
+two sources disagree.
+
+| Kind | Category prefix | Comes from | Runs |
+|---|---|---|---|
+| Command | its menu ("Edit: Undo") | a live command whose catalogue owner is not a panel and not homed in Settings | the same command as the menu item |
+| Open panel | "Open panel: Approvals" | each catalogued dock, dock tab and panel of the shell; includes the View > Panels or View > Roles command that shows it | the panel route |
+| Settings | "Settings: Dark theme" | commands, panels and dialogs the catalogue homes in a Settings section (short confirmations and file pickers excluded) | the settings route |
+
+Each row shows the category and name, the description, the keyboard path and, when the entry cannot run now,
+"Unavailable: <reason>". Screen readers hear the same text. An unavailable entry never runs; Enter repeats the reason. A
+live command with no catalogue item is still listed, without a description; `governance.ia_catalogue` owns catalogue
+coverage. Nothing is stored: no recent commands and no ranking by use.
+
+Other code can set where entries lead:
+
+```cpp
+CommandPalette* p = window->commandPalette();
+p->setPanelRoute([](const QString& catalogueId) { /* e.g. open it in the Panels tab */ return true; });
+p->setSettingsRoute([](const QString& section, const QString& catalogueId) { /* open that Settings section */ return true; });
+p->resetRoutes();  // back to the defaults
+```
+
+Defaults are in `src/gui/palette_routes.h`. A panel opens through the command it covers, its dock, its tab inside its
+dock (page property `mgTab` or `roleView`), a covered dock or a placed widget of its class; otherwise it is listed as
+"This panel is not placed in this window yet." A setting runs its command, opens its panel, runs the command with the
+same keyboard path as its dialog, or opens the section's place (AI: AI setup panel; Audio and MIDI: Sound panel;
+Keyboard: keyboard shortcuts; Advanced: storage and cleanup). When MG-598 was written, region locks, arrangement
+templates, timeline comparison and the AI work overlay were not placed and so were listed as unavailable.
+
+### 9.6 Panel help and empty states (MG-599)
+
+Every panel of both shells starts with one line, "<panel name>: <what it is for and when you need it>", taken word for
+word from the `help` text in [ia-catalogue.json](../../../../../../resources/ux/ia-catalogue.json), with a help button beside it. Tabbed panels (AI
+composer, Compare candidates, AI providers, Roles) add a second line for the current tab. A panel with nothing to show
+says why and offers at most one primary action, which runs an existing command. No help text is written in code. CTest
+`test_panel_help` fails when a panel has no help, when its text differs from the catalogue file, or when a catalogued
+panel has no empty-state rule.
+
+Other features use this component:
+
+```cpp
+#include "panel_help.h"
+auto* help = new mg::gui::PanelHelpHeader(QStringLiteral("tab:dockComposer/approvals"), parent);
+help->helpText();   // catalogue help, word for word; help->known() is false for an unknown id (no text shown)
+help->setTabId(QStringLiteral("tab:dockComposer/brief"));   // optional current-tab line ("" clears it)
+connect(help, &mg::gui::PanelHelpHeader::helpRequested, this, [](const QString& catalogueId) { /* open its reference entry */ });
+```
+
+Child object names: `panelHelpText`, `panelHelpTabText`, `panelHelpButton`, `panelHelpEmpty`, `panelHelpEmptyReason`,
+`panelHelpPrimary`. The help button can be reached by keyboard and is named "Help: <panel>". As built by MG-599, before
+the MG-605 panel reference, it showed the help as a What's-this popup and emitted `helpRequested` with the catalogue id
+(the current tab's id when a tab is shown).
+
+Docks hold a `PanelScrollArea`, still a `QScrollArea` whose `widget()` is the panel, so object names, saved layouts and the
+MG-402/MG-534 structure are unchanged. The header sits above the scrolled panel and stays visible while it scrolls.
+`installPanelHelp(MainWindow&)` adds a header to every dock whose catalogue owner is known (the `dock:<name>` item, or the
+item that covers it, for example AI setup for the classic Models dock). Placeholder docks left by MG-399 are skipped.
+`panelHelpHeader(QDockWidget*)` returns a dock's header.
+
+| Condition | Panels (catalogue ids in `emptyRules()`) | Reason shown | Primary action |
+|---|---|---|---|
+| No song workspace open | AI activity, Compare tabs, Roles views (except the catalogue), workspace-hosted AI composer tabs (approvals, plan editor, run controls, ...), prompt history, offline fallback, cost and tokens | No song workspace is open, so there is nothing to show yet. | New song... (else Open...) |
+| The song has no notes | Tracks, Chords, Quality, Variations, Evaluation, Track mixer, lanes, Context inspector, Section inspector, Track manager, Region locks | The song has no notes yet. | Compose... |
+| No stored songs | Library | No songs are stored on this computer yet. | New song... |
+| Never empty (reason recorded) | Generators, Sound, Instrument browser, MGL plan, AI setup and Provider studio, Brief, Templates, Plan card, Composer session and workbench, Compose with AI steps, Jobs and Notifications (an empty list is normal), Role catalogue, Arrangement templates, the AI composer container | - | - |
+
+The action button follows its command: when the command is disabled the button is too, and its tooltip and spoken
+description give the reason. Empty states update when the song changes, when a song workspace opens and when the tab
+changes. Nothing is stored and nothing is contacted.
+
+Limits: Roles views other than the catalogue exist only while a song session is open. Their help is found the same way (by
+the `roleView` page property), but `test_panel_help` checks only the tabs of a fresh window (29 tabs in Studio 2.0). When
+MG-599 was written, region locks, arrangement templates, timeline comparison and the AI work overlay were not in a dock
+yet: their rules exist, and the feature that places them must give them a `PanelHelpHeader`.
