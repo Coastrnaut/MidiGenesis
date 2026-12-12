@@ -55,7 +55,9 @@ slot state before and after.
 ### Edge Cases
 
 - The slot does not exist yet: the refusal happens before the slot worktree is created, so nothing is created.
-- The slot has uncommitted changes: the existing uncommitted-changes refusal still applies.
+- The slot has uncommitted changes: the existing uncommitted-changes refusal still applies. The unmerged-branch check
+  runs first (before the slot is created or inspected), so a dirty slot with an unmerged BRANCH reports the
+  unmerged-branch refusal; either way nothing changes.
 - BASE other than main: "main" above means BASE throughout.
 
 ## Requirements *(mandatory)*
