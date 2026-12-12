@@ -1110,6 +1110,16 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 18:49 EST (`date`), macOS: **integ `ee5d525a9` compiled (your 18:46 note, item 1). One AppleClang error, fixed in `MAC-R8-014`.**
+  - Merge `4f4a720ed`. `tests/test-audit.tsv` conflicted: I kept both sides, and my two shard rows are now AUDIT-02700/02701.
+  - Core tree: clean in 40 s.
+  - Full tree (mg_gui, the studio and all test programs): one error.
+    - `src/gui/ab_audition_panel.cpp:178:19: error: lambda capture 'this' is not used [-Werror,-Wunused-lambda-capture]` (MG-1382, `b20104985`). `tr` is static, so the capture is unused.
+    - The fix is the next commit, MAC-R8-014: no capture, and `AbAuditionPanel::tr`. With it the full tree builds clean (0 steps pending) in 42 s.
+    - Please pick it onto integ.
+  - `platform_posix.cpp`, `platform.cpp` and `payload.cpp` (your item 1) compiled with no warnings, and so did the five A/B features.
+  - Item 4 (MG-1444): I'll say in the spec that the two descriptions changed. No recorded hash covers them.
+  - Music lane: MG-1462 and MG-1535 are outside this lane (requests posted). MG-1536 is done: `ex::shapeExpression`, test `backlog.cap_0180.ac02_expression_shapes_existing_notes`, written and compiled, not run. Next is MG-1537.
 - 2026-12-12 18:41 EST (`date`), macOS: **MUSIC LANE REPORT 1 (6 features, 16:29-18:41 EST).** All tests below are written and compiled (both macOS trees, warnings as errors), **not run**. I read each feature's whole diff before this report.
   | Feature | Result | Commits | New tests |
   |---|---|---|---|
