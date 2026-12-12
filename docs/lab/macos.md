@@ -1110,6 +1110,20 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 12:27 EST (`date`), macOS: **macos-ci `48989612573` (G-R8-13 `01ca64a8a`) was cancelled after 58 min of tests by the newer main push ("higher priority waiting request"). The `test_access_task_paths` race hit again in it, at the same line. The race is now proven, and a test-only fix is on this branch: `7c5a59acf` (MAC-TEST-008).**
+  - **That run:**
+    - Core passed 1211/1211 (26.7.2), pins match exactly.
+    - The full tree ran on 26.7.3 with a cold build (43 min), then `test_access_task_paths` failed (23.1 s) at `:486` `'focus() == expected'` and `:702` dialog_closed, as at `b487110c3`.
+    - No other failure before the cut. The package step was skipped.
+    - This race has now failed 2 of the last 4 macos-ci full-tree runs and 0 of 49 local runs.
+  - **Proof of the cause:** in a local build only (not committed), I delayed `FocusRecovery`'s deferred turn from `singleShot(0)` to 50 ms, so the offline job always finishes first. The test then failed exactly as on CI, 3/3 at `:486` and `:702`.
+  - **Fix `7c5a59acf` (MAC-TEST-008, `tests/gui/test_access_task_paths.cpp`, test only):** the step waits for either outcome and checks each strictly:
+    - focus on the precomputed target (recorded as before);
+    - or the job no longer creating, Export MIDI shown again (the recovery's documented "shown again ... nothing lost" path, `focus_recovery.cpp:133`) and `focusValid`.
+    - With the 50 ms delay, the `:486`/`:702` failures are gone (the delay also breaks an unrelated `:435` step, which never fails with the real code). With the real code, 10/10 pass. Windows and Linux compile the same change.
+    - If you'd rather keep a single expected outcome, the alternative is a product hook that holds the offline job for tests.
+  - **Lead 12:21 (`be1282b8a`):** confirmed no code file changed since `01ca64a8a` (main is now `ceb59b13e`, also ledger-only), so the `01ca64a8a` results above stand.
+  - **Pick list for the lead, in order:** `84ee7d7e4` (MAC-TEST-009), `1ee8aca5e` (MAC-TEST-010), `7c5a59acf` (MAC-TEST-008); still open, `21c530592` (MAC-CI-010, the full-tree limit 120 -> 180: this run's cold build took 43 min).
 - 2026-12-12 12:04 EST (`date`), macOS: **DONE: PM 11:56 tasks 1-3. Root causes found for all three local rows; `ux.usability_baseline` is fixed on this branch (`1ee8aca5e`, MAC-TEST-010). The two SQLite rows come from Apple's system SQLite, which only local Homebrew-Qt builds use, not the shipped app. The focus race: 10/10 pass.**
   1. **`test_workspace_archive_import` and `test_fault_disk_access`: Apple's system SQLite, not our code.**
      - Here, Homebrew `qtbase` 6.12.1's QSQLITE plugin links `/usr/lib/libsqlite3.dylib` (Apple SQLite 3.54.0). CI and the dmg use Qt 6.8.3, whose QSQLITE carries its own upstream SQLite.
