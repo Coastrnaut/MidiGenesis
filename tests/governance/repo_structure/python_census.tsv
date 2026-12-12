@@ -35,7 +35,6 @@ docs/lab/keep_songs.py	historical	-	research-owned one-off study or lab tool; no
 docs/lab/mg621-sentence/reference_recurrence.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/mg621-sentence/sentence_lab.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/p1/extract.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/paper/archive/review-wave1/decisions.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/paper/exp/briefs.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
 docs/lab/paper/exp/common.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
 docs/lab/paper/exp/posthoc_genre.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
@@ -56,7 +55,6 @@ docs/lab/paper/tools/downloads.py	historical	-	research-owned one-off study or l
 docs/lab/paper/tools/integrate.py	historical	MG-1017	research tool; its counting rule is read as data by evidence.r8_sources_equivalence (mg_evidence sources check), never executed by a build or test
 docs/lab/paper/tools/oa.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/paper/tools/reread_audit.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/paper/tools/test_integrate_redteam.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/params/refine.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/params/sweep.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/params/tables.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller

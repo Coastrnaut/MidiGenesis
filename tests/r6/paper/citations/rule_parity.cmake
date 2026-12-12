@@ -1,11 +1,11 @@
 # MG-1116 (Round 8 F43-D2, governance.r8_citations_rule_parity): the C++ counting rule (`mg_evidence sources check`,
-# MG-1017) gives the same recount as the paper's Python rule on the real paper folder: counted links per reason and in
-# total, the provenance-gated count, the verdicts and the summary agreement. Planted roots are covered by
-# evidence.r8_sources_equivalence. Both sides only read; the 10 paper files integrate.py's main() would write are hashed
-# before and after. Offline; nothing under out/ is read.
+# MG-1017) gives the same recount as the paper's Python rule on the planted paper folder: counted links per reason and
+# in total, the provenance-gated count, the verdicts and the summary agreement. The literature records of the real paper
+# are on branch research/paper, where research recounts them. Both sides only read; the 10 paper files integrate.py's
+# main() would write are hashed before and after. Offline; nothing under out/ is read.
 #   cmake -DEVIDENCE=<mg_evidence> -DPYTHON=<python> -DREPO=<source root> -DWORK=<scratch> -P rule_parity.cmake
 cmake_minimum_required(VERSION 3.21)
-set(paper "${REPO}/docs/lab/paper")
+set(paper "${CMAKE_CURRENT_LIST_DIR}/fixtures/paper")
 set(written redteam-register.md redteam-register.json evidence-register.json claim-evidence-matrix.csv bibliography.bib
     search-log.jsonl screening.csv counterarguments.md assertionoutline.md validation-report.md)
 function(hash_written out)
