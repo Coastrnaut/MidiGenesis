@@ -2,23 +2,23 @@
 
 Status: DRAFT for the REV-16 consolidation. Research lead, 2026-12-09. This is file 9 of the 11 final research
 documents planned in
-[../research-review-audit/rev06-16-internal-paper-plan.md](../research-review-audit/rev06-16-internal-paper-plan.md)
+`docs/lab/research-review-audit/rev06-16-internal-paper-plan.md` (research/paper, d00de4d27)
 (section 6.1, row 9). It is a question register, not a protocol. Nothing in it is registered, approved or funded.
 
 Merged from:
-- [rev14-candidate-studies.md](../research-review-audit/rev14-candidate-studies.md) (candidates, ranking, rejected
+- `docs/lab/research-review-audit/rev14-candidate-studies.md` (research/paper, d00de4d27) (candidates, ranking, rejected
   designs);
-- [rev14-new-study-protocol-draft.md](../research-review-audit/rev14-new-study-protocol-draft.md) (the CS-1 design
+- `docs/lab/research-review-audit/rev14-new-study-protocol-draft.md` (research/paper, d00de4d27) (the CS-1 design
   and the owner's 11 questions);
-- [rev10-fidelity-and-oracles.md](../research-review-audit/rev10-fidelity-and-oracles.md) and
+- `docs/lab/research-review-audit/rev10-fidelity-and-oracles.md` (research/paper, d00de4d27) and
   [rev10-round8-handoff.md](../research-review-audit/rev10-round8-handoff.md) (oracles, fidelity, controls,
   S-1..S-12, the pre-pilot list);
-- [rev12-metric-validity.md](../research-review-audit/rev12-metric-validity.md) (metric gaps, section 7).
+- `docs/lab/research-review-audit/rev12-metric-validity.md` (research/paper, d00de4d27) (metric gaps, section 7).
 
 Updated 2026-12-09 evening with the study-design work of that day, following
-[consolidation-map-addendum.md](../research-review-audit/consolidation-map-addendum.md) (ffb6df472). Merged inputs and
+`docs/lab/research-review-audit/consolidation-map-addendum.md` (research/paper, d00de4d27) (ffb6df472). Merged inputs and
 their pins (research/paper):
-- [r05-design-memo.md](../research-review-audit/r05-design-memo.md) 394183433 (the two designs, RC1 cost per cell,
+- `docs/lab/research-review-audit/r05-design-memo.md` (research/paper, d00de4d27) 394183433 (the two designs, RC1 cost per cell,
   instruments, pilots, mechanism map, recommendation, owner question O13);
 - [option3-400-proposal.md](../research-review-audit/option3-400-proposal.md) f0037281d (option 3 at 400 USD: split,
   final-n rule, cap-stop rule, exact McNemar power);
@@ -26,13 +26,13 @@ their pins (research/paper):
   planner path, S-nolock route). A section 6 "Route C: W whole-song" is being added in the working tree; it was not
   committed when this update was written and is not merged here (superseded 2026-12-09: section 6 is now committed
   in design-gap-routes.md; it is still not merged here; see design-gap-routes.md section 6);
-- [continuity-oracle-proposal.md](../research-review-audit/continuity-oracle-proposal.md) 0815eefd1 (summary and
+- `docs/lab/research-review-audit/continuity-oracle-proposal.md` (research/paper, d00de4d27) 0815eefd1 (summary and
   pointer only; its goldens go to the study kit);
 - `r08-novelty-prep.md` (git history) 584b7a542 and
   [r08-full-reads.md](../research-review-audit/r08-full-reads.md) 5afa9a1eb (bounded novelty, with the full-reads
   section 5 wording changes applied);
-- [study400-readiness.md](../research-review-audit/study400-readiness.md) 33805182e (prerequisites summary);
-- [s9-s11-protocol-clauses.md](../research-review-audit/s9-s11-protocol-clauses.md) 297361a3a (mechanism map summary).
+- `docs/lab/research-review-audit/study400-readiness.md` (research/paper, d00de4d27) 33805182e (prerequisites summary);
+- `docs/lab/research-review-audit/s9-s11-protocol-clauses.md` (research/paper, d00de4d27) 297361a3a (mechanism map summary).
 
 Pending: `discordance-yield.md` and `option3-400-redteam.md` were not committed when this update was written. Their
 content is not in this file (section 11). (superseded 2026-12-09: both are now committed, discordance-yield.md at
