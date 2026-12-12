@@ -42,6 +42,10 @@ Resolved autonomously with reversible documented defaults (owner standing rule: 
 - Q: The ledger names a dispatch-mock fixture "AM-1155-DISPATCH" from drafts-007, which is not in the repository. → A:
   An in-repository recording spy provider with the same role (counts sends, records the order of write and send)
   stands in (lead decision; noted for the reviewer).
+- Q: Does the record keep the weights file's path? → A: No. Only the hash and its source (`file` | `server`) are
+  stored; a path can be personal (privacy rule: no personal paths in records).
+- Q: How are numbers stored? → A: As the exact value sent (JSON number, shortest round-trip form), so a stored 0.7
+  reads back as 0.7.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -114,6 +118,7 @@ text, system text or credential; the spy counts 0 real sends (it is a mock); a f
 - **FR-007**: The log MUST be append-only (one JSON line per record) and readable back in order; a torn last line is
   reported, never silently dropped.
 - **FR-008**: A weights hash from a file MUST equal the SHA-256 of the file's bytes.
+- **FR-010**: The record MUST NOT contain the weights file path or any other file path.
 - **FR-009**: The core part stays free of Qt and network code; tests use mock providers only.
 
 ### Key Entities
