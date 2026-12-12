@@ -10,6 +10,16 @@
 fails the catalog check. Pairs below 0.40 [...] are listed for review and differentiated, not deleted: strategy ids, fixture
 hashes and the 250-strategy floor stay."
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Does "differentiated" mean changing the strategies? â†’ A: No; hashes must stay. The report shows both descriptions side by side.
+- Q: Are pairs below 0.20 also in the review list? â†’ A: Yes; they fail the check and are listed.
+- Q: Is 0.40 itself listed? â†’ A: No; only distances below it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See which strategies are close (Priority: P1)
