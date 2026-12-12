@@ -142,9 +142,15 @@ bool isNoteEventTool(std::string_view tool) {
     return false;
 }
 
+bool isWithheldTool(std::string_view tool) {
+    for (const char* t : kFullScoreTools)
+        if (tool == t) return true;
+    return isNoteEventTool(tool);
+}
+
 std::optional<RoleToolEntry> entryUnderScope(const RoleToolEntry& e, ContentScope scope) {
     if (scope == ContentScope::LiteralNotes) return e;
-    if (isNoteEventTool(e.tool)) return std::nullopt;
+    if (isWithheldTool(e.tool)) return std::nullopt;
     RoleToolEntry out = e;
     for (const auto& [tool, param] : kNoteEventParams)
         if (out.tool == tool) out.optional.erase(std::remove(out.optional.begin(), out.optional.end(), std::string(param)), out.optional.end());

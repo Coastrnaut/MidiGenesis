@@ -223,6 +223,8 @@ R cmdRoleRun(Invocation& inv) {
     ai::StructuredRequest req;
     req.model = kDefaultRequestModel;
     req.system = systemText(profile);
+    if (scope == orch::ContentScope::StatisticsOnly)  // MG-1227: no change can be stored without the full score
+        req.system += " " + orch::statisticsOnlyGuidance(false, profile.proposesChanges);
     req.turns = {{"user", task, {}, {}}};
     req.maxTokens = kDefaultMaxTokens;
     req.role = profile.id;
@@ -377,7 +379,7 @@ void addRoleCommands(Registry& r) {
                    "events": {"type": "boolean", "description": "print each tool-loop event as one JSON line on standard error"},
                    "max_turns": {"type": "integer", "minimum": 2, "maximum": 8, "description": "provider calls in the tool loop (default 4)"},
                    "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session to charge every provider call to (it must exist, else exit 9)"},
-                   "content_scope": {"type": "string", "enum": ["literal-notes", "statistics-only"], "description": "what the role's tools may share: literal-notes (default) or statistics-only (song.notes, song.plan, song.motifs and song.read's include_score are not offered)"})J",
+                   "content_scope": {"type": "string", "enum": ["literal-notes", "statistics-only"], "description": "what the role's tools may share: literal-notes (default) or statistics-only (song.notes, song.plan, song.motifs, song.propose and song.read's include_score are not offered, so no change is staged)"})J",
                "\"args\", \"task\""),
         R"J({"type": "object", "required": ["role", "task", "provider_class", "is_mock", "provider_calls", "tool_calls", "proposals", "main_head", "outcome"],
             "properties": {"role": {"type": "string"}, "task": {"type": "string"}, "provider_class": {"type": "string"}, "provider": {"type": "string"},

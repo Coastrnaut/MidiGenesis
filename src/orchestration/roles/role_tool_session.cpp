@@ -30,6 +30,7 @@ std::vector<ai::ClientTool> RoleToolSession::clientTools(const std::optional<Jso
             t.snapshot = snapshot_;
             t.role = role_;
             t.answerSchema = answerSchema;
+            t.scope = policy_->contentScope;
             if (e.cls == ToolClass::Propose) t.propose = [this](const ProposedChange& c) { return stage(c); };
             out.push_back(songClientTool(*spec, std::move(t)));
         } else if (policy_->registryTool) {
@@ -79,16 +80,28 @@ std::size_t RoleToolSession::proposalCount() const {
     return proposals_.size();
 }
 
-std::string roleToolGuidance(std::string_view role, const std::vector<std::string>& names) {
+std::string statisticsOnlyGuidance(bool canPropose, bool proposes) {
+    std::string s = "This task shares statistics only: the song's notes, its plan text, its motifs and the metrics of a draft are not given to "
+                    "you. Do not guess at them.";
+    if (proposes && !canPropose)
+        s += " No change can be stored here, because that needs the complete score; describe the change you suggest in your answer.";
+    return s;
+}
+
+std::string roleToolGuidance(std::string_view role, const std::vector<std::string>& names, ContentScope scope) {
     const auto kind = roleToolKind(role).value_or(RoleToolKind::Offline);
     auto has = [&](const char* n) { return std::find(names.begin(), names.end(), n) != names.end(); };
     std::string list;
     for (const auto& n : names) list += (list.empty() ? "" : ", ") + n;
-    std::string g = "\n\nTools you can call: " + list + ".\nWork in this order:\n";
+    const bool statisticsOnly = scope == ContentScope::StatisticsOnly;
+    std::string g = "\n\nTools you can call: " + list + ".\n";
+    if (statisticsOnly)
+        g += statisticsOnlyGuidance(has("song_propose_change"), kind == RoleToolKind::Planning || kind == RoleToolKind::Generation) + "\n";
+    g += "Work in this order:\n";
     g += "1. Inspect the current song with the song_ read tools before you write anything; never guess bars, tracks or chords.\n";
     if (kind == RoleToolKind::Analysis) {
-        g += "2. Measure before you claim: back every finding with song_metrics or the notes and chords you read; cite bars and "
-             "tracks that exist.\n";
+        g += std::string("2. Measure before you claim: back every finding with song_metrics or the ") + (statisticsOnly ? "chords" : "notes and chords") +
+             " you read; cite bars and tracks that exist.\n";
         if (has("song_check_draft"))
             g += "3. Check your final JSON answer with song_check_draft (kind answer) and fix every issue it reports before you answer.\n";
         g += "4. Then give the JSON answer required above. You do not change the song.";
@@ -102,7 +115,8 @@ std::string roleToolGuidance(std::string_view role, const std::vector<std::strin
         g += "2. Draft material with your generation tools (their results are only material), then write the change as an MGL patch "
              "{\"ops\":[...]} with replace_motif, revise_chord, regenerate_phrase or adjust_track, or as a revised MGL plan.\n";
     if (has("song_check_draft"))
-        g += "3. Check your draft with song_check_draft (and a metric family) and fix every issue it reports before you continue.\n";
+        g += std::string("3. Check your draft with song_check_draft") + (statisticsOnly ? "" : " (and a metric family)") +
+             " and fix every issue it reports before you continue.\n";
     if (has("song_propose_change"))
         g += "4. Stage the checked change with song_propose_change; it waits for the person's approval and changes nothing by itself. "
              "Never touch locked tracks, notes, chords or sections.\n";

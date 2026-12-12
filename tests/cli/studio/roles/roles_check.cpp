@@ -320,14 +320,14 @@ int modeRoleRun(const fs::path& dir) {
                    "--dry-run"},
                   song.host);
     EXPECT(r.code == 0 && r.result()["outcome"].asString() == "would_run" && r.result()["provider_calls"].asInt() == 0, "dry run sends nothing");
-    // MG-1227: --content-scope (default literal-notes); statistics-only offers two tools less for this role (song.notes, song.plan); a bad value exits 2.
+    // MG-1227: --content-scope (default literal-notes); statistics-only offers three tools less for this role (song.notes, song.plan, song.propose); a bad value exits 2.
     EXPECT(r.result()["content_scope"].asString() == "literal_notes", "default content scope " + describe(r));
     const std::int64_t literalTools = r.result()["tools_offered"].asInt();
     r = runStudio({"studio", "role", "run", "bass_specialist", "--task", "x", "--provider", "mock:" + script.generic_string(), "--project", "p",
                    "--dry-run", "--content-scope", "statistics-only"},
                   song.host);
-    EXPECT(r.code == 0 && r.result()["content_scope"].asString() == "statistics_only" && r.result()["tools_offered"].asInt() == literalTools - 2,
-           "statistics-only offers the tools minus song.notes and song.plan " + describe(r));
+    EXPECT(r.code == 0 && r.result()["content_scope"].asString() == "statistics_only" && r.result()["tools_offered"].asInt() == literalTools - 3,
+           "statistics-only offers the tools minus song.notes, song.plan and song.propose " + describe(r));
     r = runStudio({"studio", "role", "run", "bass_specialist", "--task", "x", "--provider", "mock:" + script.generic_string(), "--project", "p",
                    "--content-scope", "notes"},
                   song.host);

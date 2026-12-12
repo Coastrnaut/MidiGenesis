@@ -33,6 +33,7 @@
 - [X] T012 [US1] readAll returns the good records and the list of bad lines; a damaged line is kept; recovery check written (review finding 2; not run)
 - [X] T013 [US1] Thread-safe log with a process lock; numbering continues from the file; checks written (review finding 3; not run)
 - [X] T014 [US4] Layer `call_identity` in the shared provider factory, set by the studio window; factory and entry-point checks written (review finding 4; not run)
+- [X] T015 [US4] No provider name or address in a record, names without typed user name and password, the refusal names the file and says what to do, the largest call number is refused; checks in call_identity_check.cpp and test_provider_factory.cpp (second review; written, not run)
 - [ ] T011 Build; run `ai.call_identity` and `^(governance|docs)\.` (run deferred to the final test run)
 
 ## Dependencies

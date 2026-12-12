@@ -4,7 +4,7 @@
 | value | name | meaning |
 |---|---|---|
 | LiteralNotes (default) | `literal_notes` | every tool of the role's set is offered (today) |
-| StatisticsOnly | `statistics_only` | tools in `kNoteEventTools` (`song.notes`) are not offered |
+| StatisticsOnly | `statistics_only` | the withheld tools (`song.notes`, `song.plan`, `song.motifs`, `song.propose`) are not offered; drafts are checked without the notes |
 
 CLI spelling: `literal-notes` | `statistics-only` (hyphens map to underscores). Unknown name: no value.
 

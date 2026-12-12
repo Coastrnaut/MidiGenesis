@@ -62,7 +62,9 @@ struct RoleToolSet {
 // MG-1227: the content scope of a tool-using role task. LiteralNotes (default) offers the role's whole set as before;
 // StatisticsOnly leaves out every tool that returns the song's note material (kNoteEventTools) and the optional parameters that make
 // a tool return the score (kNoteEventParams), where the tool list is built (session and workspace binding). A model call
-// to a tool that was not offered is refused by the strict tool loop (tool.unknown). Contract:
+// to a tool that was not offered is refused by the strict tool loop (tool.unknown). The tools that stay never let a model
+// work out a note by asking again with other input: the draft check and the propose tool look at a copy of the song
+// without its notes (song_tools.h), and version reasons and content hashes are left out (mcp/role_tools.h). Contract:
 // specs/1227-mg-1227-statistics-only-content-scope-for-remote-role-tools/contracts/content-scope.md.
 enum class ContentScope { LiteralNotes, StatisticsOnly };
 std::string_view contentScopeName(ContentScope s);  // literal_notes | statistics_only
@@ -74,6 +76,11 @@ inline constexpr const char* kNoteEventTools[] = {"song.notes", "song.plan", "so
 // {tool, optional parameter}: song.read's include_score returns the canonical score with every note.
 inline constexpr std::pair<const char*, const char*> kNoteEventParams[] = {{"song.read", "include_score"}};
 bool isNoteEventTool(std::string_view tool);
+// song.propose takes the complete changed score, which a model without the notes cannot write; its answer would also
+// confirm a guessed score by its content hash.
+inline constexpr const char* kFullScoreTools[] = {"song.propose"};
+// True when statistics_only leaves the tool out (kNoteEventTools and kFullScoreTools).
+bool isWithheldTool(std::string_view tool);
 // The entry as offered under `scope`: nullopt when the tool is withheld; otherwise the entry with withheld optional
 // parameters removed (LiteralNotes: the entry unchanged).
 std::optional<RoleToolEntry> entryUnderScope(const RoleToolEntry& e, ContentScope scope);

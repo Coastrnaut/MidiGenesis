@@ -3,6 +3,7 @@
 // contact anything). Protocol evidence only, never a real model run. Fake keys contain FAKE; account labels are not
 // e-mail addresses.
 #include "mg_test_main.h"
+#include <QFile>
 #include <QTemporaryDir>
 #include <QtTest>
 #include <algorithm>
@@ -496,6 +497,28 @@ private slots:
         QCOMPARE(q.call, std::int64_t{3});
         QVERIFY(q.temperature == SamplerField::providerDefault() && q.topP == SamplerField::providerDefault());
         QCOMPARE(QString::fromStdString(q.runtimeName.reason), QString::fromLatin1(kCloudRuntimeReason));
+    }
+
+    // MG-1228: an address typed with a user name and password. The real adapter refuses it (networking is offline here) only
+    // after the record is written, so the record must not hold the address.
+    void callIdentityLogHoldsNoTypedCredentials() {
+        QTemporaryDir dir;
+        auto log = std::make_shared<CallIdentityLog>(std::filesystem::path(dir.filePath("calls.jsonl").toStdU16String()));
+        ProviderFactory f;  // no adapter seam: the real adapter, which refuses before any connection
+        f.setCallIdentityLog(log);
+        ProviderChainOptions o;
+        o.local = loopbackConfig();
+        o.local->baseUrl = "http://planted-user:planted-pass@127.0.0.1:9/v1";
+        auto chain = f.build(std::move(o));
+        QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
+        QVERIFY(!chain.value()->send(simpleRequest()).ok);
+        QFile file(dir.filePath("calls.jsonl"));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QByteArray text = file.readAll();
+        QVERIFY(text.contains("\"provider_kind\":\"local-compatible\"") && text.contains("mock-model"));  // the record exists
+        QVERIFY2(!text.contains("planted-user") && !text.contains("planted-pass") && !text.contains("127.0.0.1"), text.constData());
+        // The provider's name, which audit records and messages show, has no user name or password either.
+        QCOMPARE(QString::fromStdString(chain.value()->name()), QString("openai-compatible@127.0.0.1:9"));
     }
 
     // MG-490: the workspace audit layer records every exchange (with its MG-485 attempt) and never the text.
