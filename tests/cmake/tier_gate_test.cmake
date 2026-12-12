@@ -15,10 +15,19 @@ foreach(v SOURCE WORK)
 endforeach()
 file(TO_CMAKE_PATH "${SOURCE}" SOURCE)
 file(TO_CMAKE_PATH "${WORK}" WORK)
+# MAKE_PROGRAM selects Ninja only when it is a ninja program: under a Visual Studio build CMAKE_MAKE_PROGRAM is
+# MSBuild.exe, and `-G Ninja` with MSBuild failed the probe, so every Visual Studio gate skipped this test (G-R8-10).
+# Any other host uses CMake's default generator; planted ctest runs pass `-C Debug` (tests are configure-only, and a
+# multi-config generator lists them only for a named configuration; a single-config one ignores it).
 set(gen_args "")
 if(MAKE_PROGRAM AND EXISTS "${MAKE_PROGRAM}")
-    set(gen_args -G Ninja "-DCMAKE_MAKE_PROGRAM=${MAKE_PROGRAM}")
+    get_filename_component(_mp_name "${MAKE_PROGRAM}" NAME_WE)
+    string(TOLOWER "${_mp_name}" _mp_name)
+    if(_mp_name STREQUAL "ninja")
+        set(gen_args -G Ninja "-DCMAKE_MAKE_PROGRAM=${MAKE_PROGRAM}")
+    endif()
 endif()
+set(planted_cfg -C Debug)
 file(REMOVE_RECURSE "${WORK}")
 set(fails 0)
 # No compiler is needed (planted projects are LANGUAGES NONE, so -DCXX/-DGENERATOR are not used); a host where no
@@ -64,7 +73,7 @@ if(NOT rc EQUAL 0)
 endif()
 
 # AC05 (1): the fast tier passes and does not run the unrelated critical test
-execute_process(COMMAND "${CMAKE_CTEST_COMMAND}" -L "^tier_fast$" WORKING_DIRECTORY "${bld}"
+execute_process(COMMAND "${CMAKE_CTEST_COMMAND}" ${planted_cfg} -L "^tier_fast$" WORKING_DIRECTORY "${bld}"
                 RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e)
 if(NOT rc EQUAL 0 OR "${o}" MATCHES "core[.]critical" OR NOT "${o}" MATCHES "governance[.]fast_ok")
     _tg_fail("fast tier (${rc}): ${o}${e}")
@@ -73,7 +82,7 @@ else()
 endif()
 
 # AC05 (2, 3): the full gate tier with the gate's single rerun fails on core.critical; core.flaky is a rerun-only pass
-execute_process(COMMAND "${CMAKE_CTEST_COMMAND}" -L "^tier_gate$" --repeat until-pass:2 WORKING_DIRECTORY "${bld}"
+execute_process(COMMAND "${CMAKE_CTEST_COMMAND}" ${planted_cfg} -L "^tier_gate$" --repeat until-pass:2 WORKING_DIRECTORY "${bld}"
                 RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e)
 set(run "${WORK}/run")
 file(MAKE_DIRECTORY "${run}")
@@ -106,7 +115,7 @@ else()
 endif()
 
 # AC06: the unavailable extended check is not run, not passed, and its reason and follow-up are recorded
-execute_process(COMMAND "${CMAKE_CTEST_COMMAND}" -L "^tier_extended$" WORKING_DIRECTORY "${bld}"
+execute_process(COMMAND "${CMAKE_CTEST_COMMAND}" ${planted_cfg} -L "^tier_extended$" WORKING_DIRECTORY "${bld}"
                 RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e)
 if(NOT "${o}" MATCHES "sanitizer[.]asan[^\n]*Not Run" OR "${o}" MATCHES "sanitizer[.]asan[^\n]*  Passed")
     _tg_fail("extended tier did not report sanitizer.asan as not run (${rc}): ${o}${e}")
