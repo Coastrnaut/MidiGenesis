@@ -8,6 +8,15 @@
 
 **Input**: User description: "E31 summary writes null for an empty arm. The E31 analysis (`mg_evidence entry analyze --entry E31`) writes 0 for an arm with no values (A's order percentile, any arm's relations_pass, duplicate_flags_per_album, evaluations_used); it must write null ("no source") instead. Acceptance: an empty arm's summary fields are null, never 0, asserted by an empty-arm test; arms with values are byte-identical to today; frozen records untouched; the spec names the tests. Source: research rulings section 46, proposal b63 P3 (C1-C6)."
 
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: Should every summary mean carry an `n` count beside it, as b63 P3 suggests? → A: No; the count appears only in `secondary.no_source` entries (n 0), so outputs with no empty field stay byte-identical (acceptance rule wins; reversible lead default).
+- Q: Should a missing `evaluations` field on an ok A cell be skipped instead of counted as 0? → A: Not in this feature; it changes arms with values and ships with the new E31 entry version MG-1138.
+- Q: Where does the null rule apply when the outcome is `not_estimable`? → A: The same `secondary` object is written for both outcomes, so the null rule and `no_source` apply to both.
+- Q: Which reason text does a no-source entry carry? → A: The fixed text "no values for this arm".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - No false zero for an arm without data (Priority: P1)
