@@ -7,7 +7,19 @@ exchange rows and docs/lab/owner were not opened; those cards say "source not op
 
 ## Summary
 
-(Filled in when all 30 cards are written.)
+- 30 cards. By recommended route: 11 need the owner's words, 14 research can close, 4 the lead or engineering can
+  rule, 1 closes as a duplicate (RP-350 into RP-754).
+- Owner's words needed (most urgent first): RP-701 (Qwen stratum, chord-only kind), RP-393 (literature scope, X06),
+  RP-487 (publication and deposit), RP-376 (does the one-hour listening count as evidence), RP-723 (ledger design,
+  D-10), RP-743 (licence table, rights prompt), RP-754 (two quick human checks), RP-711 (REAPER Lua wording),
+  RP-758 (classic window vs Studio 2.0), RP-757 (empty neto2026.pdf), RP-323 (b42 item 15).
+- Research can close: RP-267, 416, 380, 381, 382 (owner confirms the list in one line), 488, 603, 712, 645, 389, 442,
+  329, 651, 776.
+- Lead or engineering rules: RP-724, 761, 694, 773.
+- Already ruled in part, so those findings close now: RP-701 (exploratory, dev briefs), RP-487 (OD-4 hold; bin-root
+  copy rule), RP-376 (one-hour cap), RP-761 (Mac branch), RP-757 (evidence backup), RP-442 (lead decision D4),
+  RP-488 (no second paid study).
+- Rejected ideas (RP-777): see [rejected.md](rejected.md): 119 rows, 108 confirm, 7 ask the owner, 4 reopen.
 
 ## How to answer
 
