@@ -24,6 +24,19 @@
 //       ledger record (the note kept in its notes) and the
 //       regenerated append manifest; refused, with nothing written, when the result adds a validator violation.
 //       Without --apply the same arguments print the plan entry that would be written.
+//   mg_ledger [--root DIR] allocate --from-tsv FILE [--apply] [--manifest P]
+//       chore ledger-batch-amend: many entries with one ledger load and one write. FILE has one tab-separated row per
+//       entry: key, name, slug, deps, scope, acceptance, note[, phase] (phase defaults to Backlog; blank lines and
+//       lines starting with '#' are skipped). The ids, plan entries, records and manifest are the ones the rows given
+//       in order to single `allocate --apply` calls would give (deps may name an id allocated by an earlier row).
+//       Prints "key<TAB>id" per row. All or nothing: any bad row refuses the batch with nothing written. Without
+//       --apply it is a dry run that prints the ids.
+//   mg_ledger [--root DIR] amend-acceptance --from-tsv FILE [--apply]
+//       chore ledger-batch-amend: FILE rows are mg_id, mode (add|replace), ac_text, note. add appends " | ac_text" to
+//       the record's acceptance, replace sets it; the note is appended to the record's notes. Only those two fields of
+//       the ledger record change (never the state, the plan entry or the manifest). Refused, with nothing written, for
+//       an unknown id, a passed id or a gate-recorded id (evidence or source_revision set; cycle-time rule 8), a bad
+//       mode or text, or a new validator violation. One ledger load and one write. Without --apply a dry run.
 //
 // Exit codes: 0 ok, 1 refused or internal error, 2 usage error.
 #pragma once
@@ -37,5 +50,6 @@ namespace mgledger {
 
 int cmdBacklog(const Paths& paths, const std::vector<std::string>& rest);
 int cmdAllocate(const Paths& paths, const std::vector<std::string>& rest);
+int cmdAmendAcceptance(const Paths& paths, const std::vector<std::string>& rest);
 
 }  // namespace mgledger
