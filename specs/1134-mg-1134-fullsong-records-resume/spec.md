@@ -368,7 +368,8 @@ file no longer has the recorded hash.
   as passed. No qualification run reads a key file or sends to a paid provider.
 - **FR-008a**: The test-only kill hook (`--kill-send N --kill-ms M`) MUST be accepted by fullsong only with `--mock yes`
   and `--checkpoint` (exit 2 with `real.option_conflict` otherwise); with `--kill-ms 0` it stops the process right after
-  answer N is saved, with M > 0 it stops it M milliseconds after dispatch N is recorded and before any answer; qualification runs are two windows (`--windows keys:` with the reference form's first two keys),
+  answer N is saved, with M > 0 it stops it M milliseconds after dispatch N is recorded and before any answer; a local
+  qualification, which is not a mock run, uses a pause file (FR-015) created during the first window as its planted stop; qualification runs are two windows (`--windows keys:` with the reference form's first two keys),
   `--repairs 1`, `--critique 0`, per variant, and a local qualification passes on FR-001..FR-007 alone, whatever
   `generation.status` the local model reaches.
 - **FR-010**: Every tool call of a provider window (delivered or refused) MUST write one row to the run's

@@ -37,7 +37,7 @@ tests/core_standalone/fullsong_records_check.cpp. Builds only through the build 
 ## Phase 5: User Story 4 - qualification (P2)
 
 - [ ] T011 [US4] Write slot `qualify_mock` in `t`: per variant, a 2-window run (`--windows keys:` first two reference keys, `--repairs 1 --critique 0`), a planted kill and resume, then US1-US3 checks and 0 non-loopback transport attempts
-- [ ] T012 [US4] Write slot `qualify_local` in `t`: exit 77 with a reason unless `MG1134_LOCAL_QUALIFY=1` and `GET http://127.0.0.1:<port>/v1/models` answers; otherwise the same flow as T011 with `--provider local`, every request to 127.0.0.1, pass on FR-001..FR-007 whatever `generation.status` the model reaches
+- [ ] T012 [US4] Write slot `qualify_local` in `t`: exit 77 with a reason unless `MG1134_LOCAL_QUALIFY=1` and `GET http://127.0.0.1:<port>/v1/models` answers; otherwise the same flow as T011 with `--provider local` and a pause file as the planted stop, every request to 127.0.0.1, pass on FR-001..FR-007 whatever `generation.status` the model reaches
 
 ## Phase 6: Polish
 

@@ -15,7 +15,7 @@
 | loop_turn_budget, cell_time_cap | string or null | as given |
 | brief_id, seed | string or null | as given (MG-1133) |
 | guard_families_sha256 | string or null | 64 lower-case hex |
-| effort | string | as given, `null` when absent |
+| effort | string or null | the setting sent (`low` for Claude when the option is absent), `null` for the provider default |
 | check_draft, rich_tools, no_think, mock | string | `yes` or `no` |
 | song_cap_usd | string or null | 6 fraction digits |
 | share | string or null | share name |
