@@ -5,6 +5,7 @@ set(MG_DAW_TESTS "${CMAKE_CURRENT_SOURCE_DIR}/daw")
 add_test(NAME daw.reaper_schema2_exact COMMAND "${CMAKE_COMMAND}"
     "-DRC=$<TARGET_FILE:mg_repo_check>" "-DFIXTURES=${MG_DAW_TESTS}/fixtures" "-DPLANTED=${MG_DAW_TESTS}/planted.txt"
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/daw_reaper_schema2_exact" -DMODE=schema2
+    "-DCLI=$<TARGET_FILE:midigenesis>" "-DPREPARE=${CMAKE_CURRENT_SOURCE_DIR}/../cmake/owner/reaper_import.cmake"
     -P "${MG_DAW_TESTS}/ReaperSchema2Exact.cmake")
 add_test(NAME daw.reaper_schema1_unchanged COMMAND "${CMAKE_COMMAND}"
     "-DRC=$<TARGET_FILE:mg_repo_check>" "-DFIXTURES=${MG_DAW_TESTS}/fixtures"

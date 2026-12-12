@@ -131,6 +131,7 @@ unchanged.
 | `merge DIR --from SOURCE --into BRANCH [--base TOKEN --apply]` | Merges a branch, revision or named version into the branch you name | only with `--apply` |
 | `promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply]` | Promotes an assistant's candidate into the branch you name | only with `--apply` |
 | `import [SOURCE] --into DIR ...` | Imports a `.mgproj`, MIDI file or MGL plan into a new workspace | creates it |
+| `reimport DIR FILE.mid [--branch B]` | Brings a MIDI file you changed in a DAW back as a new version of this song | yes, one new version |
 | `library rebuild\|list\|resolve\|opened\|forget ...` | Maintains the song library index | no (index only) |
 | `health DIR [--min-free-mb N]` | Whether the data is intact and new changes can be saved | no |
 | `album show\|set\|add-track\|sequence\|check\|metrics\|history\|export ...` | One album per workspace | some subcommands |
@@ -142,6 +143,20 @@ midigenesis_ws create out/song1 --title "Song 1"
 midigenesis_ws compose out/song1 --preset pop --form intro:4,verse:8,chorus:8,outro:4 --seed 7 --rounds 2
 midigenesis_ws export out/song1 --branch BRANCH --out song.mid
 ```
+
+### From the DAW back into the song
+
+```text
+midigenesis_ws export out/song1 --out song.mid
+(change song.mid in your DAW and save it outside the song's folder)
+midigenesis_ws reimport out/song1 song.mid
+```
+
+The new version's author is `import`; its record holds the file's name and SHA-256, never a folder. The version before it stays in
+the history: `history` lists it, `export --revision ID` writes it out, and Undo in the studio goes back to it. Title and
+constraints stay. A MIDI file cannot hold track roles, articulations, sections or chord names, so the new version has only what
+the file says. Refused with exit 7 and nothing stored: a song with locked material (`ws.reimport.locked`) and a file with the
+same music as the current version (`ws.reimport.unchanged`).
 
 ### Safety rules
 
