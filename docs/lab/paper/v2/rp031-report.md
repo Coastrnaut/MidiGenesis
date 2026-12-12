@@ -113,6 +113,23 @@ How each row was checked:
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | all 184 paid lines | out path | see TSV | see TSV | 4,600 in all | `claude-opus-5-5` only | `claude-opus-5-5` only | 184 pass, 0 provenance_mismatch | see TSV | see TSV | none on aisong lines | see TSV | see TSV | see TSV | XC-10 (custody) | see TSV |
 
+Committed disclosure line for stages 1 and 2 (XC-23; text id in
+[../../research-review-audit/xc23-24-checks.md](../../research-review-audit/xc23-24-checks.md)):
+
+- **RP1** (runner provenance addendum; covers RP-031 stage 1 and stage 2): "Stages 1 and 2 recorded no per-invocation
+  binary hash. Binary provenance rests on the runner's fixed bin-root path (rv.sh, sha256
+  db1bc9f538e372259a40b2132ebb3d34a15fd0b379ad84ce267199d6285c3633) and on bin-root checks against manifest cddd8b152:
+  the window manifest at 17:32:11 EST (equal to cddd8b152), the executable check at 20:11:17, the whole-bin-root
+  re-hash at 21:03:40 (46/46) and the re-hash at stage 2 close. Stage 1's paid lines (17:32:42-18:14:51) are bracketed
+  by the 17:32:11 manifest and the 20:11:17 check. The no-send records before 17:32 spent nothing."
+  - *Note, 2026-12-12.* The window manifest file is stamped 17:32:11 EST, and stage2/room.log:100 logs the 20:11:17
+    check. No run log in the results repository shows the 21:03:40 re-hash or a re-hash at the close of stage 2
+    (22:18:02 EST). The first logged checks after that close are the binary hash at 22:18:26 and 46/46 at 22:37:14
+    EST.
+
+The disclosure lines for the supplement blocks are in `../experiments.md` section 6.5. Those for the MIDI lane, which is
+not evidence, are in section 6.6.
+
 ## 4. Attempt-ledger summary
 
 Every attempt is listed, including attempts that sent nothing. Empty until the runs end.
@@ -326,6 +343,16 @@ Differences are C minus the other arm, per brief. Holm applies to the ITT rows o
 
 Cells hold ITT adherence; a failed cell shows 0 and its class in notes. The truncated columns count role results with
 ok=false or stop_reason max_tokens (ruling fcb838c67). They are descriptive and change no cell value.
+
+Committed disclosure line for truncated role answers (XC-23):
+
+- **I56b** (register item 56, update of 2026-12-11; covers arms C and C2 here, and R-3, R-4 and R-6): "When a role
+  answer was cut at the token limit, that role's model contribution (commentary, critique or proposal) was silently
+  discarded and the role fell back to its offline behaviour; the notes, compiled from the plan, were not replaced."
+  - *Note, 2026-12-12.* The count depends on the reading. The wire logs hold role or plan results that stopped at
+    max_tokens as follows, with those the route also marked failed (`response.truncated`) in brackets: C 90 (3), C2 85
+    (3), R-3 88 (5), R-4 low 2 (1), R-4 high 149 (26), R-6 48 (1). The T7 columns use the wider reading (ruling
+    fcb838c67). XC-13 fills them per brief.
 
 ### T8. Qwen stratum
 
