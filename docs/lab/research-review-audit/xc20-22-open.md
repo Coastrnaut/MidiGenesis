@@ -35,7 +35,7 @@ Date: 2026-12-12 (EST). Covers `docs/lab/paper/manuscript.md` and `technical-rep
 | Arm R | Item 68: "Arm R never ran", with a not-run reason for research to confirm | Context only, counted nowhere (rulings §177) |
 | E15 reason | Operator log lines 19 and 133: "runner timeout" | Bundle could not be written (items 65 and 69) |
 | E39 record line | `experiments.md` Section 5.3: "record line owed by the lead" | Recorded in the operator log on 2026-12-12 at 13:29:06 EST |
-| What depends on E04 | Rulings §176, last sentence | Rulings §178: the values across the 17 and the count of reasons do |
+| What depends on E04 | Rulings §176, last sentence | Rulings §184 (replaces §176 and the E04 part of §178): E04 carries evidence; the count is six |
 
 ## 4. Registered against reached (disclosed in the manuscript)
 

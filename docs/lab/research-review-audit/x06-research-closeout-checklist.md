@@ -284,7 +284,7 @@ Q-R8-1).
   `rev13-*.md`, `v2/reproduction-*.md`, `v2/rp031-stage1-commands.md`, the frozen bin-root and its manifest, the freeze
   worktree and the rc1-exec and rc1-exec2 worktrees. This replaces XC-37's "after XC-29 the lead removes them".
 - 2026-12-12 ~14:12 EST (research lead): XC-07 to XC-11 and XC-15's recompute are done; XC-10's results-repository item
-  closed at MidiGenesis-out 685c6d3fe99d (local and remote equal).
+  closed at MidiGenesis-out 2dcf0545b (local and remote equal).
 - 2026-12-12 ~14:20 EST (research lead): reproduction hold list completed after reading every path in
   `trackA-commands.md` and its scripts. **Programs run:** `trackA-scripts/` (ta_files.py, ta_json.py, ta_paid.py) and the
   code of a fresh clone of 3190b5597, which git history keeps; the clone needs no file from the current tree. **Records read:**
