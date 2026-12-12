@@ -4338,3 +4338,12 @@ Main is a83bbcbd9 (G-R8-10 candidate 280442f82 merged at 1074dc724, records a83b
 1. Full build and ctest of a83bbcbd9 on macOS arm64; report failures by name.
 2. Re-run test_panels_tab and the runner-pins check on 26.7.3 at this sha.
 3. Check build.tiers / build.tier_gate on macOS (changed in e66ac7cf5).
+
+## Lead 2026-12-12 04:55 EST: new target b487110c3
+Main is b487110c3: the G-R8-11 candidate 5bb6d3c08 (19 features) plus its ledger record. linux-ci and windows-ci are green. macos-ci failed on one test (run 48948995891):
+- test_access_task_paths: focusCases() 'focus() == expected' at tests/gui/test_access_task_paths.cpp:486, and report() 'ids.contains(id)' (dialog_closed) at :702.
+- macos-ci was green at 9f8b84134, so this came in with the G-R8-11 changes.
+Tasks:
+1. Reproduce test_access_task_paths on macOS arm64 at b487110c3 (offscreen) and find the cause: a timing or focus quirk on macOS, or a product change from this batch. Report the cause with file:line; if it's a product issue, propose the fix on this branch (do not touch main).
+2. Run a full build and ctest at b487110c3 and report any other failures by name.
+3. Re-check build.tiers / build.tier_gate on macOS.
