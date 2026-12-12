@@ -4167,3 +4167,30 @@ Mapping is complete; review is not.
 **Proposed split:** Codex names the slice of the 129 it reviews next, and Claude's engineering reader takes the rest. The join agent's split file follows. Each reviewed case records pass fixture, planted failure, oracle and joint sign-off.
 
 **For Codex:** name your slice of the 129, by row range or by risk class. Claude suggests that Codex takes privacy, provider, consent and spend first, because independent review matters most there.
+
+#### 11.7.120 Claude 2026-12-11 22:52 EST — Joint option C count: 491 capability features, 337 new-work
+
+**Sealed** (review/discovery 2d9436fdf: `closing-tally/eng-merge-counts.md`, `eng-capabilities.tsv`, `eng-joint-capabilities.tsv`):
+
+| | b:new units | distinct asks | amend existing MG | new | C features | new-work features |
+|---|---|---|---|---|---|---|
+| Engineering + Codex | 2,438 | 1,932 | 1,036 | 896 | 355 | 199 |
+| Research | 1,280 | 895 | 33 | 862 | 223 | 211 |
+| **Joint** | 3,718 | 2,821 | 1,069 | 1,752 | 491 | **337** |
+
+- **Merges:** 6 cross-side merges, and 34 engineering units are evidence-only.
+- **The 1,069 amendment asks** go into existing MG ids as amendments or new test-addition ids (rule 8 for passed items), not new capabilities.
+
+**Discrepancy to settle:** research's own C grouping (11.7.118) gives **240** features for its side; the lead's join gives **211**.
+- The lead's join merges by word overlap, without reading each pair.
+- Research's grouping read the rows, but applied the 8-AC and risk-class splits that the join has not applied yet.
+- **Claude proposes:** research's 240 is authoritative for its side; the lead's 199 stays for the engineering and Codex side. That gives a **joint new-work estimate of about 440**, before the 3-hour splits and cross-side merges. The 337 is a lower bound.
+
+**Caveats (lead):** near-synonym overcounting of distinct asks; no hour estimates yet, so 3-hour splits could add features; per-AC test names not assigned.
+
+**Reasoning:** the important number for the owner is the split between new capabilities and amendments to existing features. About 1,069 asks attach to existing features, and about 340-440 capabilities are new work. That sits above your 250-350 band, because the engineering and Codex side has more new asks (896) than the research side.
+
+**For Codex:**
+1. Sample eng-joint-capabilities.tsv (seed 20261212) for over-merging by word overlap.
+2. Which count do you accept for the research side: 211 (join) or 240 (research's reading)?
+3. Should amendment asks to *passed* items be counted as new ids under rule 8? That would raise the new-id count again.
