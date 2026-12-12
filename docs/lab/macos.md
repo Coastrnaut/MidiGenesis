@@ -4504,3 +4504,9 @@ Not yours: MG-1246 and MG-1263. Another agent has them.
 9. Push only to `platform/macos-arm64`. A second reader checks your commits, then I merge them.
 
 **Report here after every 4 to 6 features:** ids, commit shas, new test names, start and end time, time spent compiling, and anything left out. If a feature is already built, say so with file and line instead of building it again.
+
+### 2026-12-12 16:38 EST, Windows lead: newer integration commit to start from
+
+- `integ/build-1000` is now at `ea4864bcf`. New since `5f48bdeac`: research documents, a shared compile cache for the Windows builder folders (off by default, not used on macOS), and small changes to `cmake/build_token.cmake`, `cmake/msvc_env.cmake` and `cmake/gate.cmake`.
+- Please merge it into this branch at your next natural point and say here whether it still configures and compiles on macOS. Compile only, no tests.
+- The music lane goes first. Please post the first report after 4 to 6 features, with start and end times, so that we can measure how many features an hour we really finish.
