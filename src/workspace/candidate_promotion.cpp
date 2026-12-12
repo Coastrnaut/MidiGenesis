@@ -38,12 +38,18 @@ Result<Snapshot> verifyCandidate(WorkspaceService& service, std::string_view can
 }
 
 Result<StagedPromotion> stagePromotion(WorkspaceService& service, std::string_view target, std::string_view candidate,
-                                       std::string_view candidateHash, const MergeScope& scope) {
+                                       std::string_view candidateHash, const MergeScope& scope,
+                                       const PromotionStageOptions& options) {
     auto snap = verifyCandidate(service, candidate, candidateHash);
     if (!snap.ok()) return snap.error();
     auto merge = stageMerge(service, target, snap->revision.id.str(), scope);
     if (!merge.ok()) return merge.error();
     StagedPromotion out{snap->revision.id, snap->revision.envelopeHash, snap->revision.author, std::nullopt, std::move(merge).take()};
+    if (options.checkHarmony) {  // MG-1240: read the merge base; its errors are staging errors (nothing partial)
+        auto base = service.snapshotAt(out.merge.baseRevision.str());
+        if (!base.ok()) return base.error();
+        out.interference = harmonicInterference(base->envelope.score, out.merge.current.score, snap->envelope.score);
+    }
     if (auto meta = service.revisionMetadata(snap->revision.id.str()); meta.ok()) out.provider = meta->provider;
     return out;
 }
