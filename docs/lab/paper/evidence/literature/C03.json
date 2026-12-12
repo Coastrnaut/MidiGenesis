@@ -347,7 +347,8 @@
      "music_domain": true,
      "cache_file": "out/rp179/verify/ethics/mehta-missing.pdf",
      "cache_sha256": "1be52d4846d0c19b7299ec616a8fd19b1285cbb824a9450339f5d5f2ad59f9ba",
-     "openalex": "W4405095107"
+     "openalex": "W4405095107",
+     "version": "read as arXiv v3; version of record AIES 2026"
     },
     {
      "work_key": "doi:10.5334/tismir.13",
@@ -363,7 +364,8 @@
      "music_domain": true,
      "cache_file": "out/rp179/verify/ethics/holzapfel2018.pdf",
      "cache_sha256": "29deda3468c22880a965982b7787dd8d0a0667095de02c6be0148020c7ca4366",
-     "openalex": "W2890376498"
+     "openalex": "W2890376498",
+     "version": "abstract only read; no edition opened"
     },
     {
      "work_key": "doi:10.5334/tismir.256",
@@ -379,11 +381,12 @@
      "music_domain": true,
      "cache_file": "out/rp179/verify/ethics/morreale2025.pdf",
      "cache_sha256": "2bc0a8687eb76fefcedd9afd32022d249d57f7897dcedeb7698aa6f944f9b623",
-     "openalex": "W4413998965"
+     "openalex": "W4413998965",
+     "version": "abstract only read; no edition opened"
     }
    ],
    "note": "Revision 3 (RP-046): the two surveys relabelled indirect (a narrative survey tests no mechanism; strict definition, round-2 review), MorpheuS stays the one direct link; Yeh et al. 2021 merged as contrary from scout-contra (unreviewed). Red-team reconciliation (RP-140, verdict narrow): reason narrowed to constraints holding by construction at a knowledge-engineering cost; Anticipation-RNN, rule-guided diffusion and MUS-ROVER merged as contrary (revision 3, merged_from redteam-RP-140). Round 4 (review-round4-C03.json): MorpheuS indirect for R1 (now 3 countable, 0 direct); its Sec 7.1 counter added; rule-guided diffusion finding fixed; MUS-ROVER locator fixed. Round 11 (review-round11-C03.json): three pre-LLM works added, all supports and indirect: Anders 2007 (Strasheela thesis; CSP solutions satisfy every written rule, at a full-formalisation cost), Pachet and Roy 2001 (rules hold in every solution, compliance is syntactic, entering rules is hard) and Keller and Morrison 2007 (hand-weighted grammar realiser; written structure holds, quality judged informally). R1 now 6 countable, 0 direct.",
-   "argument_note": "The surveys by Fernandez and Vico and Herremans et al. describe rule and constraint systems encoding musical knowledge explicitly, and MorpheuS describes pattern constraints held by its data structure (a design description, not a measured case). Jointly they entail only that a procedural engine guarantees the constraints someone wrote down, without training, and Fernandez and Vico add that this is very labor-intensive, so the cost moves from training to knowledge engineering. Conceded: learned generators also enforce constraints (Anticipation-RNN, 10,000 of 10,000 sequences) or learn rules from data (MUS-ROVER), rule guidance of a trained model traded compliance against fidelity (Huang et al. 2024, lower OA), dense constraints nearly replicated MorpheuS's template (Sec 7.1), and compliance does not give quality (DeepBach on Ebcioglu; Fernandez and Vico; Yeh et al. 2021). 2026-12-04: the one direct study (Herremans and Sorensen 2013) supports the narrowed R1 (round 13): rules encoded as hard constraints hold by construction, rules encoded as weighted soft objectives are minimised but never all met; R1 7 countable / 1 direct.",
+   "argument_note": "The surveys by Fernandez and Vico and Herremans et al. describe rule and constraint systems encoding musical knowledge explicitly, and MorpheuS describes pattern constraints held by its data structure (a design description, not a measured case). Jointly they entail only that a procedural engine guarantees the constraints someone wrote down, without training, and Fernandez and Vico add that this is very labor-intensive, so the cost moves from training to knowledge engineering. Conceded: learned generators also enforce constraints (Anticipation-RNN, 10,000 of 10,000 sequences) or learn rules from data (MUS-ROVER), rule guidance of a trained model traded compliance against fidelity (Huang et al. 2024, lower OA), dense constraints nearly replicated MorpheuS's template (Sec 7.1), and compliance does not give quality (DeepBach on Ebcioglu; Fernandez and Vico; Yeh et al. 2021). 2026-12-04: the one direct study (Herremans and Sorensen 2013) supports the narrowed R1 (round 13): rules encoded as hard constraints hold by construction, rules encoded as weighted soft objectives are minimised but never all met; R1 then 7 countable / 1 direct; after the source audit of 2026-12-07 7 / 4.",
    "no_direct_search": {
     "scope": "a training-free rule-based, constraint-based or procedural generator on symbolic music whose output was measured for whether the rules or constraints written into it hold (rule-violation or constraint-satisfaction rates), as opposed to a design description",
     "queries": [
@@ -2680,7 +2683,9 @@
   "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C03-R2] doi:10.24963/ijcai.2025/1116 directness was: 'indirect'; now: 'direct'",
   "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C03-R3].contrary[3] arxiv:2307.03544 venue: was 'ISMIR 2023 (per arXiv comment); read as arXiv 2307.03544v2'; reasons[C03-R3].contrary[6] arxiv:2409.03055 venue: was 'ISMIR 2024 (per arXiv comment); read as arXiv 2409.03055v2'",
   "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): doi:10.1609/aies.v9i3.43269 openalex: was None; doi:10.52202/085713-5653 title: was 'Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference (Yuan et al., NeurIPS 2025)'; doi:10.52202/085713-5653 version: was None; doi:10.5281/zenodo.849479 openalex: was ''; doi:10.5334/tismir.13 openalex: was None; doi:10.5334/tismir.256 openalex: was None; doi:10.1613/jair.3908 source_url: was None; doi:10.1109/taffc.2017.2737984 source_url: was None; arxiv:2208.14345 source_url: was None; doi:10.1109/taffc.2017.2737984 source_url: was None; doi:10.1609/aaai.v32i1.11694 source_url: was None; arxiv:2103.03098 source_url: was None; arxiv:2002.06305 source_url: was None",
-  "2026-12-12 directness vocabulary (direct, indirect): reasons[C03-R3] contrary arxiv:2409.03055 directness was: 'mixed'; directness_note kept"
+  "2026-12-12 directness vocabulary (direct, indirect): reasons[C03-R3] contrary arxiv:2409.03055 directness was: 'mixed'; directness_note kept",
+  "2026-12-12 RP-589 C03-R1 argument_note count was: 'R1 7 countable / 1 direct.' (matrix: 7 counted, 4 direct)",
+  "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[6] doi:10.1609/aies.v9i3.43269 version: was null; now 'read as arXiv v3; version of record AIES 2026' (venue field of the C03 entry); reasons[0].contrary[7] doi:10.5334/tismir.13 version: was null; now 'abstract only read; no edition opened' (access field abstract_only); reasons[0].contrary[8] doi:10.5334/tismir.256 version: was null; now 'abstract only read; no edition opened' (access field abstract_only)"
  ],
  "claim_contrary": [
   {

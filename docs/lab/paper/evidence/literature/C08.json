@@ -870,7 +870,7 @@
      "title": "Detecting Notational Errors in Digital Music Scores",
      "authors": "Léo Géré; Nicolas Audebert; Florent Jacquemard",
      "year": 2025,
-     "venue": "arXiv preprint 2510.02746 (cs.MM), Oct 2025",
+     "venue": "arXiv preprint 2510.02746 (cs.MM), Oct 2025; also TENOR 2025, Beijing (from the arXiv record; that version not read)",
      "doi": "10.48550/arxiv.2510.02746",
      "arxiv": "2510.02746",
      "openalex": "W4416369344",
@@ -1240,7 +1240,7 @@
      "title": "Sheet Music Benchmark: Standardized Optical Music Recognition Evaluation",
      "authors": "Juan C. Martinez-Sevilla; Joan Cerveto-Serrano; Noelia Luna; Greg Chapman; Craig Sapp; David Rizo; Jorge Calvo-Zaragoza",
      "year": 2025,
-     "venue": "arXiv (v3 2026) (DataCite 10.48550/arxiv.2506.10488)",
+     "venue": "arXiv (v3 2026) (DataCite 10.48550/arxiv.2506.10488); published version doi:10.5281/zenodo.17811446 (DOI from the arXiv record; not read)",
      "doi": "10.48550/arxiv.2506.10488",
      "arxiv": "2506.10488",
      "openalex": "W4417351608",
@@ -1331,7 +1331,8 @@
      "authors": "J. Nathan Foster; Alexandre Pilkiewicz; Benjamin C. Pierce",
      "year": 2008,
      "cache_file": "out/rp180/verify/pl/quotient-lenses.pdf",
-     "cache_sha256": "e53f28262719a72e9f2e6f687988c45686db4f9d2b76a80e019c9d150c1ff2d9"
+     "cache_sha256": "e53f28262719a72e9f2e6f687988c45686db4f9d2b76a80e019c9d150c1ff2d9",
+     "version": "abstract only read; no edition opened"
     }
    ],
    "note": "Original: 'Because canonicalization makes losses measurable.' Review counted only Foscarin (McLeod/MV2H and mir_eval are weak analogies). Two OMR-evaluation works were added that canonize MusicXML before comparison and measure differences (Hajic jr. et al. 2016; Mayer et al. 2024). Narrowed to state that counts track human judgement only moderately and require well-formed files. The paper's own roundtrip experiment, labelled as such, remains the main evidence for MidiGenesis exports.",
@@ -1551,7 +1552,8 @@
   "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md; C08-R3: padded: one direct work, the minimum met by background items): reasons[C08-R3] revised_text was: 'Because MusicXML can encode notated structure (measures, voices, spelling, notation markings) that MIDI lacks, and a MusicXML-derived encoding reconstructed scores with far fewer duration and staff errors than MIDI exported by MuseScore 4.0 in one measurement, with the authors' own tokenizer rather than a third-party MusicXML reader (Beyer and Dai 2024); MusPy's qualitative comparison finds it weaker on playback data, which MIDI carries. Whether a given file carries that structure, and whether a given reader or converter keeps it, depends on the encoder and the tool: encoders differ, standard converters lost repeat signs and tremolos, MusPy does not parse most expression text, and one editor's own MusicXML export and re-import changed 3 of 20 valid edits.'; now: 'Because MusicXML can encode notated structure (measures, voices, spelling, notation markings) that MIDI lacks, and a MusicXML-derived encoding reconstructed scores with far fewer duration and staff errors than MIDI exported by MuseScore 4.0 in one measurement, with the authors' own tokenizer rather than a third-party MusicXML reader (Beyer and Dai 2024); MusPy's qualitative comparison finds it weaker on playback data, which MIDI carries. Whether a given file carries that structure, and whether a given reader or converter keeps it, depends on the encoder and the tool: encoders differ, standard converters lost repeat signs and tremolos, MusPy does not parse most expression text, and one editor's own MusicXML export and re-import changed 3 of 20 valid edits. The evidence is thin: one counted link is direct (Beyer and Dai, one measurement), and the other three are toolkit design statements counted as background.'",
   "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md): argument-nodes/C08.md was: 'Meta-events defaulted;'; now: 'R1 and R3 have one direct link each; their other links are toolkit design statements (background). Meta-events defaulted;'",
   "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C08-R4].contrary[6] doi:10.1145/1411204.1411257 authors: was '(missing)'; reasons[C08-R4].contrary[6] doi:10.1145/1411204.1411257 year: was '(missing)'",
-  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): doi:10.1109/icassp49660.2025.10890217 version: was None; doi:10.1109/icassp49660.2025.10890217 version: was None; doi:10.48550/arxiv.2506.10488 version: was None; doi:10.48550/arxiv.2608.04511 version: was None; doi:10.48550/arxiv.2608.04511 version: was None; arxiv:2608.21678 version: was None; arxiv:2608.21678 version: was None; doi:10.48550/arxiv.2610.38545 version: was None; doi:10.5334/tismir.333 version: was None; doi:10.5334/tismir.333 version: was None; arxiv:2206.01071 source_url: was None; arxiv:2206.01071 source_url: was None; doi:10.1007/978-3-031-70552-6_4 source_url: was None"
+  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): doi:10.1109/icassp49660.2025.10890217 version: was None; doi:10.1109/icassp49660.2025.10890217 version: was None; doi:10.48550/arxiv.2506.10488 version: was None; doi:10.48550/arxiv.2608.04511 version: was None; doi:10.48550/arxiv.2608.04511 version: was None; arxiv:2608.21678 version: was None; arxiv:2608.21678 version: was None; doi:10.48550/arxiv.2610.38545 version: was None; doi:10.5334/tismir.333 version: was None; doi:10.5334/tismir.333 version: was None; arxiv:2206.01071 source_url: was None; arxiv:2206.01071 source_url: was None; doi:10.1007/978-3-031-70552-6_4 source_url: was None",
+  "2026-12-12 RP-384 metadata from records on disk: reasons[2].contrary[6] gere2025-notationerrors venue: was \"arXiv preprint 2510.02746 (cs.MM), Oct 2025\"; now 'arXiv preprint 2510.02746 (cs.MM), Oct 2025; also TENOR 2025, Beijing (from the arXiv record; that version not read)' (litlint-defects.tsv); reasons[3].contrary[3] doi:10.48550/arxiv.2506.10488 venue: was \"arXiv (v3 2026) (DataCite 10.48550/arxiv.2506.10488)\"; now 'arXiv (v3 2026) (DataCite 10.48550/arxiv.2506.10488); published version doi:10.5281/zenodo.17811446 (DOI from the arXiv record; not read)' (litlint-defects.tsv); reasons[3].contrary[6] doi:10.1145/1411204.1411257 version: was null; now 'abstract only read; no edition opened' (access field abstract_only)"
  ],
  "redteam_response": [
   {

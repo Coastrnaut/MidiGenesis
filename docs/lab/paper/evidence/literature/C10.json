@@ -971,7 +971,8 @@
      "music_domain": true,
      "authors": "Jonathan Herington; Raffaella Borasi; Benjamin J. Guerrero; David E. Miller; Blaire Koerner; Yu Jung Han; Zenon Borys; Rachel Roberts",
      "year": 2026,
-     "openalex": "W4414259901"
+     "openalex": "W4414259901",
+     "version": "abstract only read; no edition opened"
     }
    ],
    "note": "Narrowed to what the works show: minimization principle plus evidence that LLM payloads leak more than needed. Revision 2 caveat (reviewer): the 'more than the task needs' half rests on one anecdote in Zhang et al. (two phone numbers in code); Staab et al. support only 'free text leaks'. Evidence round 2: Ngong et al. add a prevalence figure (25.2% of screened ShareGPT prompts) for task-unnecessary sensitive detail, so the 'more than the task needs' half no longer rests on one anecdote; still LLM-judged. Revision 4 (RP-075): IMC GPT Actions study and Rescriber merged as direct links, Wang et al. (synthetic conversations) as indirect, LLM-Redactor as contrary; all awaiting re-review. Round 3 (RP-075): per review-round3-C10.json, IMC entailment no longer reads 46.5% as excess; Rescriber partial, context only (not counted); Zhang et al. relabelled direct under the C10 rule; LLM-Redactor contrary corrected to 95.0% and 94.1% (43.6% includes local routing). Red team RP-147 (RP-075): verdict concede accepted; revised_text concedes minimization does not bound inference; Ganesh et al. and Xin et al. merged as contrary (awaiting re-review); redteam_response recorded; argument_note rev 6. Round 4 (RP-075): per review-round4-C10.json, Ganesh et al. corrected (per-record removal reconstructed from dataset statistics; 'may'; Sec 5.1/Fig. 4), Xin et al. indirect for the stated reason with 45-74% cited, RT2-02 reworked (b); Zhang et al. settled indirect to match the counting reviewer (6 countable, 2 direct); argument_note rev 7. Round 5 (RP-075, review-round5-C10.json): argument_note (rev 8) names the tool-result path (song.summary/song.notes return track names unredacted; a paper statement, reported to engineering); Xin page corrected to PDF p. 11 and \"non-DP\" added; Ganesh finding adds that risk fell but not in proportion and Fig. 3(c) pp. 6-7; RT2-03 stale status removed; counts unchanged 6/2.",
@@ -1889,7 +1890,7 @@
      "title": "Prevalence of Security and Privacy Risk-Inducing Usage of AI-based Conversational Agents",
      "authors": "Kathrin Grosse; Nico Ebert",
      "year": 2025,
-     "venue": "arXiv preprint",
+     "venue": "arXiv preprint; published version doi:10.1109/ACCESS.2026.3714993 (DOI from the arXiv record; not read)",
      "doi": "10.48550/arxiv.2510.27275",
      "arxiv": "2510.27275",
      "url": "https://arxiv.org/abs/2510.27275",
@@ -2325,7 +2326,8 @@
   "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C10-R2].contrary[7] doi:10.1007/s00146-025-02601-6 authors: was '(missing)'; reasons[C10-R2].contrary[7] doi:10.1007/s00146-025-02601-6 year: was '(missing)'; reasons[C10-R2].contrary[7] doi:10.1007/s00146-025-02601-6 title: was \"Musicians' ethical concerns about AI: an interview study (Herington, Borasi, Guerrero, Miller, Koerner, Han, Borys, Roberts; AI & Society 41:1075-1088, online 2025)\"",
   "2026-12-12 RP-764 link recheck (research-review-audit/counts-check.md; unit is parameters, 15,392 of 44,102, Sec 4.1, not GPTs): reasons[C10-R1].links[work_key=doi:10.56553/popets-2026-0015].entailment was: 'Shows that in the GPT ecosystem about 35% of GPTs declare Action parameters that enable sharing sensitive or identifying data with third-party operators; this supports only the clause that networked LLM apps route user data to operators, and no traffic is observed.'",
   "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2310.07298 openalex: was ''; arxiv:2503.18813 openalex: was None; arxiv:2503.18813 openalex: was ''; arxiv:2510.27275 openalex: was None; doi:10.1007/s00146-025-02601-6 openalex: was None; doi:10.1007/978-3-642-55415-5_38 source_url: was None; doi:10.1007/978-3-642-55415-5_38 source_url: was None; arxiv:2310.07298 source_url: was None; doi:10.1145/3613904.3642385 source_url: was None; doi:10.1145/3605764.3623985 source_url: was None; arxiv:2503.18813 source_url: was None; arxiv:2407.11438 source_url: was None; doi:10.1145/3613904.3642385 source_url: was None",
-  "2026-12-12 C10-R4 contrary doi:10.33621/jdsr.v3i1.54 authors (page 1 of the read copy): was 'Paul Grassl'"
+  "2026-12-12 C10-R4 contrary doi:10.33621/jdsr.v3i1.54 authors (page 1 of the read copy): was 'Paul Grassl'",
+  "2026-12-12 RP-384 metadata from records on disk: reasons[1].contrary[7] doi:10.1007/s00146-025-02601-6 version: was null; now 'abstract only read; no edition opened' (access field abstract_only); reasons[3].contrary[2] arxiv:2510.27275 venue: was \"arXiv preprint\"; now 'arXiv preprint; published version doi:10.1109/ACCESS.2026.3714993 (DOI from the arXiv record; not read)' (litlint-defects.tsv)"
  ],
  "redteam_response": {
   "source": "lit/redteam-C10.json (RP-147), claim level",

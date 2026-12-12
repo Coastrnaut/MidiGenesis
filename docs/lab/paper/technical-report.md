@@ -548,8 +548,8 @@ validity, and bar-duration and bar-count bookkeeping (Section 1.1). A plan-free 
 and time signature as well. Checking or verifier training can raise adherence without a plan. The plan's fidelity to
 the brief is lossy and unmeasured. The compiler's advantage over direct writing is untested. So is the compiler's own
 correctness beyond repository tests. Direct LLM symbolic output contains malformed content that a grammar or parse
-check detects: unparseable, unresolved or out-of-range content, though not semantic errors. Typed output exposes such
-errors to a validator (Yuan et al. 2024; Poesia et al. 2022; Scholak et al. 2021). But see Tam et al. (2024), where
+check detects: unparseable, unresolved or out-of-range content, though not semantic errors. Output in a validated plan language exposes
+such errors to a validator (Yuan et al. 2024; Poesia et al. 2022; Scholak et al. 2021). But see Tam et al. (2024), where
 strict output formats lowered LLM accuracy on reasoning tasks.
 
 Hierarchy (sections, named motifs, timelines) is meant to expose form and recurrence. Some trained symbolic generators

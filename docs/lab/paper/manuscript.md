@@ -787,7 +787,8 @@ precondition after validation and a patch overlap). The 37 / 9 split is in the c
 derived from that taxonomy and the results of the earlier pilot P1 (`docs/lab/p1`, before RC1; `docs/lab/p1/RESULTS.md` at 78cd3859a; REV-04 section 3a, at
 5a561c6e2 and 6b2069231). Failed cells keep an error string with code and position, not the rejected text, and repair-turn
 diagnostics were not recorded. Grammar-constrained decoding could have prevented at most the 4 syntax failures, or
-7 with the engine, parameter and instrument names enumerated in the grammar. Of the 183, 48 were accepted without a repair
+7 with the engine, parameter and instrument names enumerated in the grammar. No run compared
+constrained decoding with repair. Of the 183, 48 were accepted without a repair
 turn (0, 14, 6 and 28 by arm; all 28 Qwen-tools plans and 6 of the 14 Claude-tools plans had made tool calls (`mgl_check` or `mgl_engines`) inside the loop), 77 after one and 58 after two (42 Claude direct, 16 Qwen direct). These repair-turn counts and the tool-call counts
 were read from the raw MG-286 cell file on 2026-12-03 (EST; 2026-12-04 UTC). The raw MG-286 record was found missing from disk on
 2026-12-07 (deviation 23). No committed result file holds these counts, so they can no longer be re-verified. The

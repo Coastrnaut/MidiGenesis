@@ -130,7 +130,8 @@
      "finding": "Perceived syncopation depended on time signature and component position and was not predicted by summing note-wise syncopation values.",
      "bearing": "Meter-relative timing measures are approximations; they should be reported as control metrics, not perceptual ones.",
      "cache_file": "doi_10.1371_journal.pone.0074692.pdf",
-     "cache_sha256": "102abba6f35d45e72741c82a405806313c41e10b2a93319836fb3fa6291984fa"
+     "cache_sha256": "102abba6f35d45e72741c82a405806313c41e10b2a93319836fb3fa6291984fa",
+     "version": "published (open-access journal)"
     },
     {
      "work_key": "doi:10.1109/tmm.2022.3161851",
@@ -707,7 +708,8 @@
      },
      "merged_from": "redteam-RP-153-R2",
      "revision": 3,
-     "review_status": "reviewed (review-round7-C16)"
+     "review_status": "reviewed (review-round7-C16)",
+     "version": "published (Europe PMC full text)"
     },
     {
      "work_key": "arxiv:2503.06346",
@@ -1167,7 +1169,8 @@
       "date": "2026-12-03",
       "by": "RP-100"
      },
-     "lead_fix": "round-3 review: naturalness OR 0.98 added; same group and paradigm as Nelias 2022"
+     "lead_fix": "round-3 review: naturalness OR 0.98 added; same group and paradigm as Nelias 2022",
+     "version": "published (open-access journal)"
     },
     {
      "work_key": "doi:10.3389/fpsyg.2016.01487",
@@ -1573,7 +1576,8 @@
      "finding": "Moderate syncopation gave higher groove ratings than none or maximum, with no simple monotonic relation.",
      "bearing": "Supports non-universal targets, but also means even within a style optimal values are not monotone; based on listener ratings.",
      "cache_file": "doi_10.3389_fpsyg.2014.01036.pdf",
-     "cache_sha256": "21cc2a9b72de41f2ed709de68ef0c5acd427c5e4101b94b2f398cbea3f4d1fe7"
+     "cache_sha256": "21cc2a9b72de41f2ed709de68ef0c5acd427c5e4101b94b2f398cbea3f4d1fe7",
+     "version": "published (open-access journal)"
     },
     {
      "work_key": "ismir:2004-151",
@@ -1593,7 +1597,7 @@
      "title": "The GTZAN dataset: Its contents, its faults, their effects on evaluation, and its future use",
      "authors": "Bob L. Sturm",
      "year": 2013,
-     "venue": "arXiv 1306.1461v2 (2013 preprint)",
+     "venue": "arXiv 1306.1461v2 (2013 preprint); published version doi:10.1080/09298215.2014.894533 (DOI from the arXiv record; not read)",
      "doi": "10.48550/arXiv.1306.1461",
      "arxiv": "1306.1461",
      "openalex": "W3102568015",
@@ -1680,7 +1684,8 @@
      "revision": 3,
      "review_status": "reviewed (review rounds 4-5)",
      "source_url": "https://www.jcms.org.uk/article/521/galley/44/download/",
-     "byline_note": "Crossref and OpenAlex list O'Neill first; the PDF byline is Loughran and O'Neill (kept)."
+     "byline_note": "Crossref and OpenAlex list O'Neill first; the PDF byline is Loughran and O'Neill (kept).",
+     "version": "published (open-access journal)"
     }
    ],
    "note": "Revision 2: Gouyon & Dixon accuracy given as 67.6%; the 15.9% baseline is in this paper's abstract (checked in the PDF, contrary to the review note). The two ballroom papers share corpus and authors and count as one line of evidence, so this reason has two independent lines (ballroom; Yang & Lerch). Revision 4 (review round 4): 6 links in 5 independent lines (the two ballroom papers are one), 2 direct (Yang and Lerch; Nelias, tempo half only).",
@@ -1859,7 +1864,8 @@
   "2026-12-09 register identity fix (research-review-audit/register-identity-fixes.md): reasons[id=C16-R1].links[work_key=arxiv:2201.10936].version was: 'published (arXiv v4 read; PDF header 'Published as a conference paper at ICLR 2023'; arXiv metadata carries an earlier title)'; now: edition note (identity checked against arXiv, OpenReview, DataCite and OpenAlex; title and DOI unchanged)",
   "2026-12-09 register identity fix (research-review-audit/register-identity-fixes.md): reasons[id=C16-R1].links[work_key=arxiv:2201.10936].openalex was: ''; now: 'W4221148975'",
   "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C16-R1].contrary[3] doi:10.1145/3394171.3413671 locator: was 'Sec 5.3 and Table 3 (Baselines 1-3 and REMI rows), arXiv v3 p. 6'; reasons[C16-R1].contrary[3] doi:10.1145/3394171.3413671 finding: was 'On beat/downbeat STD the same-grid Baseline 3 (16th-note time-shift, no Bar/Position) scored 0.0396/0.1383, equal to the first REMI row (0.0386/0.1376); the authors call Baseline 3 a strong baseline and credit Note Duration for the STD drop.'; reasons[C16-R1].contrary[3] doi:10.1145/3394171.3413671 bearing: was 'In this table the 16th grid contributes nothing to beat/downbeat STD (Baseline 2, 10 ms time-shift, 0.0394/0.1372 = Baseline 3, 16th grid, 0.0396/0.1383); only duration tokens lower it, and Bar/Position adds downbeat salience only. The most ablated REMI row over-regularises (0.0199/0.0595 vs training 0.0607/0.2163). R1 is narrowed accordingly.'; reasons[C16-R2].contrary[3] doi:10.1609/aaai.v32i1.11312 locator: was \"'Objective Metrics for Evaluation' (TD definition and shuffled-training check) and Table 2\"; reasons[C16-R2].contrary[3] doi:10.1609/aaai.v32i1.11312 finding: was 'The authors validate inter-track tonal distance (TD) by randomly re-pairing training bars between tracks: real vs shuffled TD were 1.57 vs 1.59 (B-G), 1.58 vs 1.59 (B-S), 1.51 vs 1.56 (B-P), 1.10 vs 1.14, 1.02 vs 1.12 and 1.04 vs 1.13.'; reasons[C16-R2].contrary[3] doi:10.1609/aaai.v32i1.11312 bearing: was \"The symbolic cross-part harmonic metric separates real from random pairings by only 0.01-0.10; the composer and hybrid models differ from the training value by more than that (composer 1.37 vs train 1.57 for B-G), while the jamming model sits at it (1.56), so TD does not separate every system from data, and 'measurable cross-part relations' needs a per-metric baseline. The authors read smaller TD as better; the overshoot reading (generated below human) is the reviewers' and red team's.\"; reasons[C16-R3].contrary[5] doi:10.3389/fdigh.2018.00025 locator: was 'Sec 2 (p. 4, definition and most common descriptors); Sec 3.1.2.1 (p. 6, MIDI velocity); Sec 4.1.2 (articulation and pedalling)'; reasons[C16-R3].contrary[5] doi:10.3389/fdigh.2018.00025 finding: was 'The most common expressive descriptors relate to loudness, expressive tempo and timing, and articulation (p. 4); most models encode dynamics as note-wise MIDI velocity (Sec 3.1.2.1); not all generative models model articulation, and no data-driven generative system had modelled pedalling (Sec 4.1.2).'; reasons[C16-R3].contrary[5] doi:10.3389/fdigh.2018.00025 bearing: was \"Contradicts the wording 'the standard measurable parameters' (verifier: contradicts, direct): velocity and timing are standard, but articulation is listed with them, so C16-R3 is narrowed to 'among the most common', not reversed. Same review as the C16-R3 link (Sec 3.1.2.1) and the earlier contrary entries (Secs 3.1.1, 4.1.3).\"; reasons[C16-R2].contrary[8] arxiv:2503.06346 venue: was 'arXiv 2503.06346v2'; reasons[C16-R2].links[1] arxiv:2210.06007 venue: was 'Proc. 23rd ISMIR Conference 2022 (per arXiv comment)'; reasons[C16-R3].contrary[3] doi:10.3389/fdigh.2018.00025: entry removed, its locator, finding and bearing are kept in the other entry of the same scope; reasons[C16-R3].contrary[0] doi:10.3389/fdigh.2018.00025: entry removed, its locator, finding and bearing are kept in the other entry of the same scope; reasons[C16-R2].contrary[0] doi:10.1609/aaai.v32i1.11312: entry removed, its locator, finding and bearing are kept in the other entry of the same scope; reasons[C16-R1].contrary[2] doi:10.1145/3394171.3413671: entry removed, its locator, finding and bearing are kept in the other entry of the same scope; C16-R1 doi:10.1007/s00521-018-3758-9 year: was 2018",
-  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2207.06983 version: was None; arxiv:2207.06983 version: was None; arxiv:2404.16969 version: was None; arxiv:2503.06346 version: was None; arxiv:2511.08755 version: was None; arxiv:2608.21678 version: was None; doi:10.1609/aaai.v32i1.11312 version: was None"
+  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2207.06983 version: was None; arxiv:2207.06983 version: was None; arxiv:2404.16969 version: was None; arxiv:2503.06346 version: was None; arxiv:2511.08755 version: was None; arxiv:2608.21678 version: was None; doi:10.1609/aaai.v32i1.11312 version: was None",
+  "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[0] doi:10.1371/journal.pone.0074692 version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition); reasons[1].contrary[6] doi:10.1098/rstb.2020.0331 version: was null; now 'published (Europe PMC full text)' (cache file name); reasons[2].contrary[0] doi:10.1038/s41598-019-55981-3 version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition); reasons[3].contrary[0] doi:10.3389/fpsyg.2014.01036 version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition); reasons[3].contrary[2] arxiv:1306.1461 venue: was \"arXiv 1306.1461v2 (2013 preprint)\"; now 'arXiv 1306.1461v2 (2013 preprint); published version doi:10.1080/09298215.2014.894533 (DOI from the arXiv record; not read)' (litlint-defects.tsv); reasons[3].contrary[4] doi:10.5920/jcms.2017.12 version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition)"
  ],
  "redteam_response": [
   {

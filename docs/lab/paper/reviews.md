@@ -561,8 +561,8 @@ Limitations that block nothing (for example REV-04's six raw-only numbers) are n
 | 18 | Independent-host reproduction and a byte-reproducible build (F27 notes, no MG id) | REV-13 | 400 USD study reproduction claims | Feature backlog (current engineering work) | Engineering |
 | 19 | Licence items 1-4, 7, 8 (missing licence fields, MIDI Association documents, provider terms per key) | REV-15 | 400 USD study artifact release | None | Research; provider terms PM |
 | 20 | Disposition of the 56 sweep works, first the partial contradiction of C05 | Literature sweep | Neither for X06; study design input | Research-lead read | Research |
-| 21 | Read RP-001 (source S085) and confirm the SMF analysis of REV-17 leftover fixes, section 1 | REV-17 (`rev17-leftover-fixes.md`) | Neither | Owner adds the PDF | Research |
-| 22 | Placement of inputs outside the split map (`novelty-matrix.md`, `baseline.md`, `exp/x8-results.md`, `v2/*` and others) | REV-16 (`technical-report-assembly.md`, choice 12) | The merges into the 11 files | None | Research |
+| 21 | Read RP-001 (source S085) and confirm the SMF analysis of REV-17 leftover fixes, section 1 | REV-17 (`rev17-leftover-fixes.md`) | Neither; carried (RP-189, 2026-12-12) | Owner adds the PDF | Research |
+| 22 | Placement of inputs outside the split map (`novelty-matrix.md`, `baseline.md`, `exp/x8-results.md`, `v2/*` and others) | REV-16 (`technical-report-assembly.md`, choice 12) | Closed 2026-12-12 (RP-189): each file has a disposition in `docs/lab/idea-inventory/lab-dispositions.tsv` | None | Research |
 
 Added by the 2026-12-09 merge: items 21 and 22. Limits that block nothing are kept in their sections, not here:
 the MG-769 gate logs and counts rest on the ledger (4.3); the three borderline directness calls (4.2); the two names
