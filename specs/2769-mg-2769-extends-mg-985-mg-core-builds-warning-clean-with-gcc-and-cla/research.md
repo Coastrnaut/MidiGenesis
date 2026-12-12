@@ -19,14 +19,14 @@ Source: tracked files at db4cb7b6b and the log of linux-ci run 49010571320 (GCC,
 - **R5 Receipts.** linux-ci already runs `core.r7_note_identity` and uploads its log. Rejected: a job that waits for the
   two other workflows (slower, and it needs extra token rights).
 - **R6 New test names.** `governance.round_wording_inventory` counts round words, so new names carry none.
-- **R7 Review result (T006, T007).** 197 sites were found. Five became `std::stable_sort`: chords in `evolution.cpp` and
+- **R7 Review result (T006, T007).** 199 sites were found. Five became `std::stable_sort`: chords in `evolution.cpp` and
   `theory/harmony.cpp`, key changes in `theory/harmony.cpp`, completion items in `mgl/editor.cpp`, fix edits in
   `mgl/fixits.cpp`. Why the Windows pins stay equal: without equal elements both sorts give the one sorted list. With equal
   elements, MSVC's `std::sort` is an order-keeping insertion sort up to 32 elements (`_ISORT_MAX` in its `<algorithm>`), the same
   result as `std::stable_sort`. Generated songs and compiled MGL write one chord per start and one key change per bar, and
   a scan of the 21 chord, key and section lists in the tracked JSON fixtures found no equal starts. A fix made by the
   library has one edit; equal completion texts need a theme and a phrase of one name. This is reasoning, not a test run.
-  The other 192 sites (182 rows) are listed: 138 `values`, 30 `total`, 7 `not-output`, 7 `open-tie`.
+  The other 194 sites (184 rows) are listed: 140 `values`, 30 `total`, 7 `not-output`, 7 `open-tie`.
 - **R8 Open ties.** Seven real ties can change a result and equal output cannot be shown for more than 32 elements, so the
   code is unchanged: reversed album motifs (`album_motif_map.cpp`), originality rows (`originality_screen.cpp`), suite label
   notes (`transform_suite.cpp`), the lab's top voice (`lab_commands.cpp`), semantic descriptors (`semantic_diversity.cpp`),

@@ -8,6 +8,7 @@
 
 #include "midigenesis/generators/generators.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/core/portable_math.h"  // MG-1246
 
 namespace mg::gen {
 
@@ -44,7 +45,7 @@ double shape(Contour c, double x, double climax) {
         case Contour::Descending: return 1.0 - x;
         case Contour::Arch: return x <= climax ? x / climax : (1.0 - x) / (1.0 - climax);
         case Contour::InvertedArch: return 1.0 - (x <= climax ? x / climax : (1.0 - x) / (1.0 - climax));
-        case Contour::Wave: return 0.5 + 0.5 * std::sin(6.283185307179586 * 2.0 * x);
+        case Contour::Wave: return 0.5 + 0.5 * pmath::sin(6.283185307179586 * 2.0 * x);
         case Contour::Flat: return 0.5;
     }
     return 0.5;
@@ -173,12 +174,33 @@ Result<std::vector<Note>> generatePhrase(const PhraseSpec& s, const Context& ctx
             cand = std::vector<int>(cand.begin() + static_cast<std::ptrdiff_t>(first), cand.begin() + static_cast<std::ptrdiff_t>(first + w));
         }
     }
-    Tick step = ctx.beatTicks(s.startBar) / s.notesPerBeat;
+    if (!(s.densityLevel >= 0.0 && s.densityLevel <= 1.0)) return R::fail("gen.bad_spec", "densityLevel 0..1 required");
+    const Tick beat = ctx.beatTicks(s.startBar);
+    Tick step = beat / s.notesPerBeat;
     Tick t0 = ctx.barTick(s.startBar), t1 = ctx.barTick(s.startBar + s.bars);
+    // Grid: start tick and length of every position. Without a density level the grid is uniform (notesPerBeat per
+    // beat, unchanged); with one (MG-1263) beat j gets k or k + 1 steps (see PhraseSpec::densityLevel).
+    std::vector<std::pair<Tick, Tick>> grid;
+    if (s.densityLevel > 0.0) {
+        const double n = 1.0 + 3.0 * s.densityLevel;
+        const int whole = static_cast<int>(std::floor(n));
+        const double frac = n - whole;
+        const int beats = static_cast<int>((t1 - t0) / beat);
+        for (int j = 0; j < beats; ++j) {
+            const bool extra = std::floor((j + 1) * frac) > std::floor(j * frac);
+            const int steps = std::min(4, whole + (extra ? 1 : 0));
+            const Tick len = beat / steps;
+            for (int q = 0; q < steps; ++q) grid.push_back({t0 + j * beat + q * len, len});
+        }
+    } else {
+        const int count = static_cast<int>((t1 - t0) / step);
+        for (int k = 0; k < count; ++k) grid.push_back({t0 + k * step, step});
+    }
     std::vector<Note> out;
-    int positions = static_cast<int>((t1 - t0) / step);
+    int positions = static_cast<int>(grid.size());
     for (int k = 0; k < positions; ++k) {
-        Tick t = t0 + k * step;
+        Tick t = grid[static_cast<std::size_t>(k)].first;
+        step = grid[static_cast<std::size_t>(k)].second;
         bool edge = k == 0 || k == positions - 1;
         if (!edge && rng.chance(s.restProbability)) continue;
         double x = positions > 1 ? double(k) / double(positions - 1) : 0.0;
@@ -194,7 +216,7 @@ Result<std::vector<Note>> generatePhrase(const PhraseSpec& s, const Context& ctx
             }
         }
         Tick dur = step;
-        if (!edge && k + 1 < positions - 1 && rng.chance(0.2)) { dur = 2 * step; ++k; }
+        if (!edge && k + 1 < positions - 1 && rng.chance(0.2)) { dur = step + grid[static_cast<std::size_t>(k + 1)].second; ++k; }
         dur = std::min(dur, t1 - t);
         out.push_back({0, t, dur, cand[static_cast<std::size_t>(idx)], 70 + rng.range(0, 30)});
     }
@@ -210,7 +232,7 @@ double contourCorrelation(const std::vector<Note>& notes) {
     }
     double cov = sxy - sx * sy / n, vx = sxx - sx * sx / n, vy = syy - sy * sy / n;
     if (vx <= 0 || vy <= 0) return 0.0;
-    return cov / std::sqrt(vx * vy);
+    return cov / pmath::sqrt(vx * vy);
 }
 
 // ---------------- MG-032 / MG-033 ----------------

@@ -50,6 +50,8 @@ src/analysis/metamorphic_relations.cpp	1	values	names of one enumeration	std::so
 src/analysis/metric_development.cpp	1	total	kept occurrences never overlap, so no two start together	std::sort(rep.occurrences.begin(), rep.occurrences.end(), [](const DevelopmentOccurrence& a, const DevelopmentOccurrence& b) {
 src/analysis/metric_harmonic.cpp	1	values	whole numbers	std::sort(s.tensions.begin(), s.tensions.end());
 src/analysis/metric_harmonic.cpp	1	values	whole numbers	std::sort(v.begin(), v.end());
+src/analysis/metric_literature.cpp	1	values	compares both members of the pair	std::sort(cand.begin(), cand.end(), [](const auto& a, const auto& b) { return a.first != b.first ? a.first > b.first : a.second < b.second; });
+src/analysis/metric_literature.cpp	1	values	numbers; 0.0 and -0.0 count as one value	std::sort(ratios.begin(), ratios.end());
 src/analysis/metric_rhythm.cpp	1	values	whole numbers	std::sort(iv.begin(), iv.end());
 src/analysis/metric_seam.cpp	1	values	whole numbers	std::sort(ticks.begin(), ticks.end());
 src/analysis/metric_style.cpp	1	total	a second band for one style and metric is refused	std::sort(bands.begin(), bands.end(), [](const StyleBand* a, const StyleBand* b) { return a->metricId < b->metricId; });

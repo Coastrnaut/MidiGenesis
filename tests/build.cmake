@@ -86,6 +86,12 @@ add_test(NAME build.tier_gate
                  "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/tier_gate_test.cmake")
 set_tests_properties(build.tiers PROPERTIES PASS_REGULAR_EXPRESSION "tiers_test: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)
 set_tests_properties(build.tier_gate PROPERTIES PASS_REGULAR_EXPRESSION "tier_gate: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)
+# MG-3456: song index tool (cmake/song_index.cmake) on planted folders
+# (specs/3456-mg-3456-offline-song-indexes/contracts/song-index.md). Never reads the results repository.
+add_test(NAME build.song_index
+         COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_song_index"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/song_index_test.cmake")
+set_tests_properties(build.song_index PROPERTIES TIMEOUT 120) # judged by its exit code
 # MG-2769: a warning in the core library stops a GCC or Clang build when MIDIGENESIS_CORE_WARNINGS_AS_ERRORS is ON (the Linux
 # presets), shown on a planted project with the real flag functions.
 add_test(NAME build.core_warnings_fatal

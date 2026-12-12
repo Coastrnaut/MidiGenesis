@@ -13,6 +13,7 @@
 #include <sstream>
 
 #include "metric_families.h"
+#include "metric_literature.h"
 
 namespace mg::analysis {
 
@@ -214,6 +215,7 @@ std::string familySource(const std::string& family) {
         {"expressive", "Friberg et al. 2006 S026, Todd 1992 S027 (MG-268); original implementation"},
         {"song", "Hooked S1114, Van Balen et al. S1115, Margulis S1116, Temperley S1120, Temperley and de Clercq S1121, lab prototype docs/lab/songs/fit.py (MG-623); original implementation; descriptors and guards, not quality scores"},
         {"seam", "boundary conventions cited for paper reason C02-R3 (docs/lab/paper/assertionoutline.md: Dai, Zhang and Dannenberg 2020; Dai, Yu and Dannenberg 2022; van Kranenburg and Karsdorp 2020; not in the engineering register); cadence from the MG-753 realised-notes checker (frozen theory definitions section 11); original implementation (MG-756); descriptors, not quality scores"},
+        {"literature", "published symbolic-music measures, one source per metric (MG-1248..MG-1252); original implementations"},
         {"audio", "Foote 2000 S028 and Muller 2021 S029 (register map for MG-269); Timbre Toolbox (Peeters et al. 2011) and onset-detection tutorial (Bello et al. 2005) cited in the MG-269 research, not in the shared register; original implementation"},
     };
     auto it = table.find(family);
@@ -288,6 +290,7 @@ std::vector<MetricSpec> buildRegistry() {
     for (auto& s : detail::audioSpecs()) r.push_back(std::move(s));        // MG-269
     for (auto& s : detail::songSpecs()) r.push_back(std::move(s));         // MG-623
     for (auto& s : detail::seamSpecs()) r.push_back(std::move(s));         // MG-756
+    for (auto& s : detail::literatureSpecs()) r.push_back(std::move(s));   // MG-1248..MG-1252
     for (auto& s : r) if (s.source.empty()) s.source = familySource(s.family);  // MG-275
     for (auto& s : r) fillMetricCard(s);  // MG-646
     for (auto& s : r) s.card.relations = detail::metricRelationsFor(s.id);  // MG-712
@@ -350,6 +353,7 @@ std::vector<MetricValue> computeFamilyMetrics(const Composition& c, const std::s
     if (family == "expressive") return computeExpressiveMetrics(c);
     if (family == "song") return computeSongMetrics(c);  // MG-623
     if (family == "seam") return computeSeamMetrics(c);  // MG-756
+    if (family == "literature") return computeLiteratureMetrics(c);  // MG-1248..MG-1252
     return {};
 }
 }  // namespace detail
@@ -377,6 +381,7 @@ std::vector<MetricValue> computeExtendedMetrics(const Composition& c) {
     for (auto& v : detail::computeSongMetrics(c)) out.push_back(std::move(v));   // MG-623
     if (!deniedInGenCall("seam"))
         for (auto& v : detail::computeSeamMetrics(c)) out.push_back(std::move(v));   // MG-756
+    for (auto& v : detail::computeLiteratureMetrics(c)) out.push_back(std::move(v));  // MG-1248..MG-1252
     return out;
 }
 
