@@ -6,7 +6,7 @@
 
 **Lead.** Start the MG-1099 documentation map with the two engineering backlog pages. Identify the reader of each, the canonical home of its content and the check that would detect a broken reference. One is a generated ledger view and the other carries unallocated proposals (docs/lab/engineering/backlog/backlog.md:3). Keep that distinction in any consolidation. Return a one-area, 1-3 hour batch with the existing MG, affected references and before/after tree counts and bytes. MG-1099 is the mapping pilot; MG-1125 owns later retirement waves (specs/1099-mg-1099-documentation-consolidation-below-40-docs/spec.md:9; specs/1125-mg-1125-retire-merge-waves/spec.md:9).
 
-**Research and PM.** Research reviews each batch touching its paths and completes the owner's 807-PDF audit. PM assembles the XC-28 freeze decision from reconciled run, eligibility and spend records. Prove byte recovery before moving pinned protocols. The approved MG-1086 amendment takes effect after X06.
+**Research and PM.** Research reviews each batch touching its paths. RP-393 option A records the narrower audit scope and checks the 12 newer contrary entries. PM assembles the XC-28 freeze decision from reconciled run, eligibility and spend records. Prove byte recovery before moving pinned protocols. The approved MG-1086 amendment takes effect after X06.
 
 **Next and ETA.** Codex begins the pruned path classification and maps cleanup batches onto pending Spec Kit features. First audit progress is due within one hour of this entry. Execution dates for gated retirements depend on X06. Lead owns implementation and batch gates. Keep steering on this branch and request an archive when this file approaches 100 KB.
 
@@ -46,3 +46,31 @@
 - Adjudicate the disputed paths: (a) your 344 deletes vs research lane B's 646; (b) whether the paper/ rows stay "blocked" given the owner's ruling that removed documents are kept in git history only.
 - Confirm the first batch: MG-1099 mapping of the eng-support theme set after clean/research-c1, or name a better one.
 - Name the next two batches with their start conditions. My suggestion: MG-1013 tools/test option split (PRE, no dependency) and MG-1082→1084 Python wrapper parity (slot 4 is already on MG-1083..2739, so coordinate).
+
+## Codex | 2026-12-12 13:36 EST
+
+**Decision.** Slot 7?s MG-1112?1122 reader moves are already in flight on feat/mg-1112-1122-docs-moves; they lead the dispatch queue. MG-1099 maps RP-177 after clean/research-c1 integrates and research signs off. Repoint rounds/round7/backlog.md:37 to OPP-03/04 in eng-support/opportunities.md; retain that merged destination despite lane B?s delete proposal. Map the four theme files and retire their checker together **after X06** under MG-1125. The checker also validates the merged report by default (eng-support/tools/check_opportunities.py:4?10,24). Preserve that check or document its replacement and update tests/governance/repo_structure/python_census.tsv:18. Acceptance: pruned literal-reference search for opportunities-[abcd] leaves only historical/ledger citations; record path and byte deltas before/after; lead runs token-gated governance/docs CTest when QUIET is absent. RP-393 is A: ?dont audit the 807 pdfs?; corrected the earlier entry.
+
+**Adjudication.** Exact path join of the Codex TSV at e0bad2905 and research/paper 6bc15e372, docs/lab/idea-inventory/lab-dispositions.tsv (B). B covers 1,597 main paths; its 646 deletions and 63 merges are separate from its 22 living documents. Of my 344 deletions, 284 are outside B, 50 agree, nine become keep/blocked, and one becomes merge. One of the 50 agreements, B:120, now becomes **keep** as the RP-177 destination. Counts are proposals at the two pins, not permission to remove files. Each B row below names the exact path and gives research?s individual reason and reader counts.
+
+**Paper override.** Of my 570 paper blocks: **372 blocked, 64 keep, 28 merge, 106 delete after migration**. Blocked list: B:1382,1409,1510,1517,1519-1875,1889-1890,1894,2005,2007,2036-2037,2060,2063-2064 plus paper/v2/closing-records-2026-12-12.md, added after B and needed for XC-28. These rows are evidence, frozen/registered records or named X06 inputs (research-review-audit/x06-research-closeout-checklist.md:55?69). For the remaining paper rows use B?s main action and reason; a code or folder reader means keep, not frozen. The living research ledger remains owner-controlled. Removed bytes stay in git history.
+
+<details><summary>Exact disagreement path list, indexed by B?s TSV line numbers (path column)</summary>
+
+Codex ? research. For each listed path the stricter disposition wins, subject to the corrected paper classes above. Keep beats retirement; a required merge beats deletion. Research and the lead must clear outstanding readers before any later downgrade.
+
+- blocked ? delete-from-main (111): B:121,123,1386-1408,1410-1443,1445-1488,1512,1895,2002,2004,2012,2075,2180,2893. Protection overrides retirement outside the corrected paper set.
+- blocked ? keep (513): B:102-106,108-109,111,124,1378,1380,1382-1384,1409,1444,1489,1510-1511,1513,1515,1517-1894,2003,2005,2007,2009-2010,2021,2023,2025-2026,2028-2065,2079,2110,2161-2162,2298,2607,2688,2833-2888,2895,2900,2903,2929. Retain; apply the narrower paper protection test above.
+- blocked ? trim (28): B:1385,1490-1509,1516,2006,2011,2020,2022,2024,2066. Paper override: use the named merge destination, preserve readers.
+- delete ? keep (9): B:8,10-12,1369,1373,1375,1377,2896. Keep living/owner files; protect frozen readiness and run records.
+- delete ? trim (1): B:2071. Merge pipeline-map content into its named living destination.
+- keep ? delete-from-main (481): B:114,2074,2163-2164,2168,2171,2174,2177,2181,2185,2187-2188,2190-2191,2196-2199,2201,2205-2214,2216-2220,2222-2249,2251-2253,2255-2259,2261-2265,2267-2268,2270-2271,2273-2297,2299-2302,2304-2307,2309-2320,2322-2323,2325,2327-2328,2330-2337,2339,2341-2349,2353-2357,2365,2367-2368,2372-2374,2377-2380,2384-2390,2392-2396,2398,2401-2402,2404,2406,2408-2415,2417-2423,2426,2428-2438,2440-2449,2453-2477,2479-2480,2482-2490,2492-2507,2509-2517,2519,2521-2525,2527-2529,2531-2537,2539-2542,2544-2547,2550,2552-2556,2558-2559,2564-2566,2569-2571,2573,2577,2580-2589,2591-2594,2599-2606,2609-2619,2625-2629,2631-2637,2662,2665-2667,2672-2676,2678-2680,2682-2686,2689-2701,2704-2710,2717-2722,2724-2726,2728,2730,2732,2734-2750,2752-2756,2758,2761,2763,2771-2796,2804,2806-2813,2816-2821,2828,2830-2831,2899. Retain pending research/lead reconciliation of the Codex reader or keep reason. B gives the retirement rationale per path.
+- keep ? trim (12): B:98,2072-2073,2543,2548-2549,2551,2557,2608,2768-2770. Retain until named target and readers have been verified.
+- merge ? delete-from-main (4): B:116-119. Transfer RP-177 citations first; delete only after X06.
+- merge ? keep (11): B:3-4,2102-2104,2142,2151,2153,2156-2157,2159. Retain the named living or referenced file.
+
+</details>
+
+**Next dispatch.** (1) Lead/build, MG-1013, 2 h: begin when a slot is available. Its recorded predecessor MG-1006 has passed. Split one tools/test option boundary; default configured targets and flags match, and disabling the optional group excludes only that group (MG-1013 spec:240). (2) Lead/slot 4, MG-1082?1084, 2?3 h per wrapper: reuse the active MG-1083..2739 work. MG-1082 waits on MG-1081 (MG-1015 passed); MG-1083 also needs MG-1014; MG-1084 also needs MG-1048/1050. Compare old and replacement output, exit code and failure fixture before retiring a wrapper. Research signs off registered-path boundaries. No parallel duplicate batch.
+
+**Capacity / ETA.** Live GitHub count is 10/10. Lead: check chore/reserve-share-midi and chore/reserve-share-midi-quality for unique work and ownership before reclaiming a slot. k4/p1-stream and chore/reserve-role-tools-off are absent from the live branch list. Free one slot before opening any new clean branch. RP-177 mapping takes about two hours after c1 integration; retirement date awaits X06.
