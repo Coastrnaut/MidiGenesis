@@ -107,17 +107,17 @@ void TestRealValidationCli::dryPlansNameTheBackend() {
 
 void TestRealValidationCli::optionRefusals() {
     const QStringList base = {"--provider", "claude", "--mock", "yes", "--dry-run", "yes"};
-    QCOMPARE(run("fullsong", base + QStringList{"--backend", "cloud", "--out", path("r1")}), 2);  // real.backend_invalid
+    QCOMPARE(run("fullsong", base + QStringList{"--backend", "cloud", "--out", path("refuse-1")}), 2);  // real.backend_invalid
     for (const char* cmd : {"bench", "production", "resume", "resolve", "connect"})
-        QCOMPARE(run(cmd, QStringList{"--backend", "cli", "--out", path("r2")}), 2);  // real.backend_unsupported
-    QCOMPARE(run("fullsong", base + fakeSingle() + QStringList{"--backend", "cli", "--share", "research", "--out", path("r3")}), 2);
-    QCOMPARE(run("fullsong", base + fakeSingle() + QStringList{"--backend", "cli", "--key-file", path("nokey"), "--out", path("r3b")}), 2);
-    QCOMPARE(run("fullsong", base + QStringList{"--cli-version", "x", "--out", path("r4")}), 2);  // a CLI option with the API backend
-    QCOMPARE(run("fullsong", base + QStringList{"--backend", "cli", "--cli-program", QStringLiteral(MG_FAKE_CLAUDE), "--out", path("r5")}), 2);
-    QCOMPARE(run("fullsong", base + QStringList{"--backend", "cli", "--cli-version", "x", "--out", path("r6")}), 2);
-    QCOMPARE(run("fullsong", base + QStringList{"--backend", "cli", "--cli-version", "x", "--cli-program", path("missing.exe"), "--out", path("r7")}), 2);
+        QCOMPARE(run(cmd, QStringList{"--backend", "cli", "--out", path("refuse-2")}), 2);  // real.backend_unsupported
+    QCOMPARE(run("fullsong", base + fakeSingle() + QStringList{"--backend", "cli", "--share", "research", "--out", path("refuse-3")}), 2);
+    QCOMPARE(run("fullsong", base + fakeSingle() + QStringList{"--backend", "cli", "--key-file", path("nokey"), "--out", path("refuse-3b")}), 2);
+    QCOMPARE(run("fullsong", base + QStringList{"--cli-version", "x", "--out", path("refuse-4")}), 2);  // a CLI option with the API backend
+    QCOMPARE(run("fullsong", base + QStringList{"--backend", "cli", "--cli-program", QStringLiteral(MG_FAKE_CLAUDE), "--out", path("refuse-5")}), 2);
+    QCOMPARE(run("fullsong", base + QStringList{"--backend", "cli", "--cli-version", "x", "--out", path("refuse-6")}), 2);
+    QCOMPARE(run("fullsong", base + QStringList{"--backend", "cli", "--cli-version", "x", "--cli-program", path("missing.exe"), "--out", path("refuse-7")}), 2);
     // test seams only with --mock yes
-    QCOMPARE(run("fullsong", QStringList{"--provider", "claude", "--dry-run", "yes", "--backend", "cli", "--out", path("r8")} + fakeSingle()), 2);
+    QCOMPARE(run("fullsong", QStringList{"--provider", "claude", "--dry-run", "yes", "--backend", "cli", "--out", path("refuse-8")} + fakeSingle()), 2);
     // CLI needs --provider claude
     QCOMPARE(run("fullsong", QStringList{"--provider", "local", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--out", path("r9")} + fakeSingle()), 2);
     // loop turn budget range
@@ -387,7 +387,7 @@ void TestRealValidationCli::usageStopAndLedger() {
     QCOMPARE(run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--cell-time-cap", "60", "--out", path("usage-r4")}), 2);
     // a real (non-mock) CLI run without the usage options is a usage error before anything starts
     QCOMPARE(run("fullsong", QStringList{"--provider", "claude", "--dry-run", "yes", "--backend", "cli", "--cli-program", QStringLiteral(MG_FAKE_CLAUDE),
-                              "--cli-version", "0.0.0-fake (test)", "--out", path("usage-r5")}),
+                              "--cli-version", "0.0.0-fake (test)", "--out", path("usage-refuse-5")}),
              2);
     // 6. the dry plan shows the stop and the time cap
     const QString dry = path("usage-dry");

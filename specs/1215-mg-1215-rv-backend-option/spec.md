@@ -137,8 +137,9 @@ CLI. The result record holds `loop_turn_budget` and `turns_counted_by`; a loop w
 - **FR-007**: `--loop-turn-budget N` (1..32) sets the tool loop limit on both backends; result records carry
   `loop_turn_budget` and `turns_counted_by`; each CLI loop record carries `loop_budget_pair` with `comparable` and, on a
   mismatch, `flag: loop_turn_budget_mismatch`.
-- **FR-008**: every result record carries `backend`; a `backend: <api|cli>` line is printed on stdout and written to
-  `wire.jsonl` as a `backend` event before the first send.
+- **FR-008**: every result record carries `backend`; a `backend: <api|cli>` line is printed on stdout before the first
+  send; on a CLI run it is also written to `wire.jsonl` as a `backend` event before the first send (an API run's wire
+  log stays unchanged, so its first line is still the key-ring or dispatch line existing readers expect).
 - **FR-009**: every CLI cell (single-turn request or tool loop) appends one record to `<out>/cli-cells.jsonl` with
   `backend: cli`, `mock`, `cli_version`, `binary_sha256`, `auth_mode`, `isolation` (flags and variable names),
   `cli_divergences` and, for loops, the MG-1213 `census`; no prompt, reply or credential text (hashes only, Q7).
@@ -150,8 +151,8 @@ CLI. The result record holds `loop_turn_budget` and `turns_counted_by`; a loop w
   new mode `subscription` (provider `claude-cli`, share `none`, cap 0, the command named); a `paid` record does not
   authorize a CLI run and a `subscription` record does not authorize an API run (`auth.mismatch`). `--consent denied`
   stops a CLI run as it stops an API run.
-- **FR-012**: the API backend's behaviour, records and wire lines are unchanged apart from the added `backend` field,
-  `backend` wire event and the loop budget fields.
+- **FR-012**: the API backend's behaviour, records and wire lines are unchanged apart from the added `backend` field
+  and the loop budget fields (no `backend` wire event on API runs).
 
 ### Key Entities
 

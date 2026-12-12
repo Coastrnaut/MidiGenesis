@@ -1955,11 +1955,12 @@ int parseBackend(const Args& a, const std::string& cmd) {
     return 0;
 }
 
-// FR-008: the backend line on stdout and as a wire event, once per run before the first send.
+// FR-008: the backend line on stdout, once per run before the first send; a CLI run also writes it as a wire event (an
+// API run's wire log is unchanged, FR-012).
 void announceBackend(const QString& wireLog) {
     std::printf("backend: %s\n", g_backend.c_str());
     std::fflush(stdout);
-    if (wireLog.isEmpty()) return;
+    if (wireLog.isEmpty() || !g_cli) return;
     Json e = Json::object();
     e["event"] = "backend";
     e["backend"] = g_backend;

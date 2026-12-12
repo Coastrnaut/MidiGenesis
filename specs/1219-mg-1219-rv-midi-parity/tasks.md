@@ -21,7 +21,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T006 Record divergence D-1219-1 (no index column) in the header comment of tests/tools/real_validation.cpp; run test_real_validation_cli and the governance/docs tests
+- [x] T006 Record divergence D-1219-1 (no index column) in the header comment of tests/tools/real_validation.cpp; run test_real_validation_cli and the governance/docs tests
 
 ## Dependencies
 

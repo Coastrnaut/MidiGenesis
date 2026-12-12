@@ -40,3 +40,7 @@ Tests are requested by the spec (acceptance runs on fakes).
 
 T001-T004 before stories; US1 -> US2 -> US3 (same file, sequential). No [P] tasks: one shared file.
 MVP: US1 + US2.
+
+## Phase 6: Convergence
+
+- [x] T016 Write the `backend` wire event on CLI runs only, so an API run's wire log keeps its first line (test_real_validation_connect keyRingRolloverIsAnnouncedBeforeTheNextCall) per FR-008/FR-012 (contradicts)
