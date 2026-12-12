@@ -52,7 +52,7 @@ description: "Tasks for RP-723 ledger hygiene (RP-723, RP-591, RP-388, RP-485, R
 
 ## Phase 7: Polish
 
-- [ ] T020 Run quickstart steps 1-5 and the forbidden-path check; record results in specs/rp-723-ledger-hygiene/status.md (all items)
+- [X] T020 Run quickstart steps 1-5 and the forbidden-path check; record results in specs/rp-723-ledger-hygiene/status.md (all items)
 
 ## Dependencies
 

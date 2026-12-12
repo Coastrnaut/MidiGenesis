@@ -135,5 +135,7 @@ Each fix keeps the item's status. Old text stays in history through Git.
    (0 undefined).
 2. Finding map: 32 findings, 0 without an answer place.
 3. Rules file: 10 `Why:` and 10 `From:` lines; "Dated corrections" present; 5.1 KB.
-4. Changed paths since 130dbf97c: see the converge report.
+4. Changed paths since 130dbf97c: the three new documents (ledger-schema.md, register-conventions.md,
+   rules/RP-485-record-correction.md) and this spec folder only; 0 forbidden paths. No holdout path opened; no paid
+   call; no outcome file read (FR-016).
 5. Unticked checklist items: 0.
