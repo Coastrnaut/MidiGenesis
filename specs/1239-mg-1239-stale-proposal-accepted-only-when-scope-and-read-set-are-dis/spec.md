@@ -93,6 +93,8 @@ the semantic check it passed.
 - **FR-005**: Otherwise the placed version MUST be committed against the head (the service's single commit path, the
   declared scope and lock checks apply), and the result MUST carry `semantic_check`: status (`passed` or
   `not_needed`), findings count, rule set name, base revision and head revision.
+- **FR-007**: The commit MUST be prepared against the head token that was checked; if the head moves again before the
+  commit, the service refuses with `ws.service.stale` and nothing is stored (no retry, no second placement).
 - **FR-006**: Note ids of placed notes keep the proposal's ids unless the head already uses them, then new ids are
   allocated.
 
