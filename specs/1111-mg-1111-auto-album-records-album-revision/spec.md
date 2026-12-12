@@ -16,6 +16,26 @@ a development brief, the workspace holds an mg.album/1 revision naming every tra
 `album duplicates` and the other album commands read it; the E32 step list includes the album step; a test against the
 real studio binary (not the simulated studio) proves both; no provider call.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered by the agent with reversible defaults (autonomous run; owner standing rule 2026-12-04).
+
+- Q: When the project already holds an album, does the run replace it, refuse, or skip saving? → A: It commits the
+  run's album as the next revision on top of the head; earlier revisions stay in the album history and can be
+  re-read by token (append-only; nothing is overwritten). Refusing would leave E32 reruns on one project without an
+  album, which is the defect being fixed.
+- Q: Does the album write get its own decision-log record kind? → A: No new record kind; the `album` member travels in
+  the existing `album_stop` record (which already holds the run result), so the record count per run is unchanged
+  (core.r6_auto_album_loop counts 7 records for clean-4).
+- Q: Is the stored album's revision token expected to be equal across reruns on fresh projects? → A: Only where branch
+  ids are equal (the core test's deterministic id generator); the CLI test compares the revision number, the track
+  count and the name-to-id mapping instead, because the workspace's branch ids are not part of the determinism
+  contract.
+- Q: Which actor writes the album? → A: The person running the command (`Actor::user()`, the same actor the run uses
+  for its branches and sessions); assistants still cannot change the album.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The album an auto album run made is the workspace album (Priority: P1)
