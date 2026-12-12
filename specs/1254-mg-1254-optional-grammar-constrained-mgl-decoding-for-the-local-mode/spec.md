@@ -1,131 +1,125 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Optional grammar-constrained MGL decoding for the local model
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `1254-mg-1254-optional-grammar-constrained-mgl-decoding-for-the-local-mode` (spec directory; work
+happens on the group branch `feat/mg-1227-1254-provider-audit`)
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger MG-1254 (owner 2026-12-11 22:07 EST via PM, "Allocate as backlog now (Recommended)"; started in group
+G-D on 2026-12-12): "Optional grammar-constrained decoding of MGL for the local model where the backend supports it
+(grammar generated from MG-724), announced and off by default; the run record states on/off." Source group PG-30.
+Nearest: MG-173 (local model), MG-724 (machine-readable MGL grammar).
+
+## Context
+
+A local model sometimes writes MGL that does not parse; each repair costs time. Some local inference servers can
+restrict what the model writes to a grammar. MG-724 already generates the MGL text grammar from one production table.
+This feature lets a person switch on grammar-constrained decoding for a local model run: when the server says it can
+use a grammar, the request carries the generated MGL grammar and the run record says `constrained: on`; when it cannot,
+nothing is added and the run says so. The option is off by default, and with it off nothing about requests changes.
+
+## Clarifications
+
+### Session 2026-12-12
+
+Resolved autonomously with reversible documented defaults (owner standing rule: work autonomously; no questions held).
+
+- Q: Which backends support it today? → A: None of the shipped routes advertise grammar support; only a mock backend
+  does (the ledger names "mock backend only"). The live local route's request body is therefore not changed by this
+  feature; a later feature can let a real server advertise support after its format is verified.
+- Q: Which grammar is sent? → A: The MG-724 grammar, id `midigenesis.mgl.grammar.v1`, as its ISO 14977 EBNF text,
+  together with its SHA-256 so the run record can name exactly which grammar was used.
+- Q: What does the run record hold? → A: `constrained` = `on` (grammar sent), `off` (option off) or `unsupported` (option
+  on, backend without support: no grammar sent), plus the grammar id and SHA-256 when on, and the announcement text when
+  unsupported.
+- Q: How is "no silent switch" met? → A: With the option on and no backend support the run continues unconstrained
+  only after announcing it (the announcement is part of the run record and the run's messages); it never switches to
+  another provider to find one that supports grammars.
+- Q: Does the grammar change the request fingerprint? → A: Only when sent: the audit request digest includes the
+  grammar's SHA-256 only when a grammar is attached, so every digest of a request without a grammar is unchanged.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Constrain a local run to MGL (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person runs the local model with grammar-constrained decoding switched on and a backend that supports it. The request
+carries the MGL grammar and the run record says `constrained: on` with the grammar id and hash.
 
-### User Story 1 - [Brief Title] (Priority: P1)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: A mock backend advertising grammar support records the request: it carries the grammar text equal
+to the generated MGL grammar, and the run record says on (AC-1).
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the option on and a backend that advertises grammar support, **When** the request is prepared, **Then** it
+   carries grammar id `midigenesis.mgl.grammar.v1` with the generated text and SHA-256, and the record says `on`.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Off by default, nothing changes (Priority: P1)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: With the option off (default) the prepared request is byte-for-byte the request without this
+feature: its audit digest equals the digest of the same request built without the option, and the existing request
+body goldens still pass (AC-2).
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the default option, **When** the request is prepared for any backend, **Then** no grammar is attached, the
+   record says `off` and the request digest is unchanged.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Unsupported backend is announced (Priority: P2)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+**Independent Test**: The option on with a mock backend without support: no grammar in the request, the record says
+`unsupported` with the announcement "Grammar-constrained decoding is not available on this model server; this run is not
+constrained.", and the request went to the same backend (AC-3).
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Option on and a cloud provider (Claude): treated as a backend without support (announced, no grammar).
+- The grammar text is large (the full EBNF); it is attached once per request, never to an offline route.
+- A request that already carries a grammar is not given a second one (the option replaces nothing it did not set).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The option MUST default to off.
+- **FR-002**: With the option on and a backend that advertises grammar support, the request MUST carry the generated
+  MGL grammar (id, ISO 14977 EBNF text equal to the MG-724 export, SHA-256 of that text).
+- **FR-003**: With the option off, the request MUST be identical to the request without this feature (no grammar, same
+  audit digest, same body bytes).
+- **FR-004**: With the option on and a backend without support, the request MUST carry no grammar and the run MUST
+  announce it; it MUST NOT switch provider.
+- **FR-005**: The run record MUST state `constrained` = `on` | `off` | `unsupported`, with grammar id and SHA-256 when on
+  and the announcement when unsupported.
+- **FR-006**: The audit request digest MUST include the grammar's SHA-256 only when a grammar is attached.
+- **FR-007**: No shipped route advertises grammar support in this feature; the live request body builders stay unchanged.
+- **FR-008**: The core part stays free of Qt and network code; tests use mock backends only.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Grammar option**: on/off per run, default off.
+- **Attached grammar**: id, format (`iso-14977-ebnf`), text, SHA-256.
+- **Constrained-decoding record**: constrained state, grammar id and SHA-256 (on), announcement (unsupported).
+- **Backend grammar support**: a capability the backend advertises (default not supported).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: With support and the option on, 1 of 1 requests carries the grammar whose text equals the generated MGL
+  grammar, and the record says on (AC-1).
+- **SC-002**: With the option off, 100% of prepared requests have the unchanged digest and the existing body goldens
+  pass (AC-2).
+- **SC-003**: With the option on and no support, 0 requests carry a grammar, 1 announcement is recorded, 0 provider
+  switches occur (AC-3).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The person-facing control (a checkbox in the local model settings and a CLI option) is a follow-up; the option and the
+  record are the seam they will use.
+- Real local servers' grammar formats (for example GBNF) differ from ISO EBNF; translating to one is out of scope until a
+  real backend is verified.
