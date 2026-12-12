@@ -1,131 +1,95 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Compiled revision stores the plan model label and audit id
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1226-1239-workspace`
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-1236. A revision compiled from an MGL plan whose provider audit row names a model
+stores that model label and the plan's audit id. AC-1: a mock-Claude-written plan compiles to a revision whose
+history JSON shows the model label and audit id. AC-2: a plan typed by the person compiles to a revision with no
+model label."
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A compiled version names the model that wrote its plan (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person asks a model (Claude, or a local model) to write an MGL plan, then compiles it into the song. Today the
+new version records only "user" and "mgl_compile"; nothing tells the person which model wrote the plan or which
+audit row holds the exchange. The person wants the version history to show the model label and the audit id.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: provenance of AI-written music is a core promise (history must not hide which model wrote the
+plan behind a compile).
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: record a provider audit row from a mock Claude exchange that returned a plan, compile that plan
+naming the audit row, and read the version in the history JSON.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** an audit row (completed, model `mock-claude`) for the exchange that produced a plan, **When** the person
+   compiles the plan naming that audit id, **Then** the new version's history entry and revision details show
+   `plan_model` = `mock-claude` and `plan_audit_id` = the row's id.
+2. **Given** an audit id that does not exist, is not completed, or names no model, **When** the person compiles naming
+   it, **Then** the compile is refused with `ws.plan.audit` and nothing is stored.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - A plan the person typed carries no model label (Priority: P1)
 
-[Describe this user journey in plain language]
+**Why this priority**: the planted failure copies the last provider's label onto every compile.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: after a provider-written compile, compile a plan typed by the person (no audit id) and read
+its history entry.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a workspace where an earlier compile carried a model label, **When** the person compiles a plan with no
+   audit id, **Then** the new version has no `plan_model` and no `plan_audit_id`.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A plan origin on a change that is not an MGL compile is refused (`ws.service.plan_origin`).
+- Versions written before this feature read with no plan origin.
+- The model label never contains a key-like value (starts with `sk-`) or spaces; such a label is refused.
+- A tampered stored plan origin (bad label or non-positive id) is reported as damaged metadata, not read past.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: An MGL compile MAY name the audit id of the provider exchange that wrote its plan; the compile then
+  stores, with the new version in the same transaction, the plan origin: the model label of that audit row and the
+  audit id.
+- **FR-002**: The named audit row MUST exist, have outcome completed and name a model; otherwise the compile is
+  refused with `ws.plan.audit` and nothing is stored.
+- **FR-003**: A compile that names no audit id MUST store no plan origin, whatever earlier versions recorded.
+- **FR-004**: A plan origin MUST be accepted only on changes of kind `mgl_compile`; any other kind is refused with
+  `ws.service.plan_origin`.
+- **FR-005**: The model label follows the existing provider label rules (1..128 printable characters, no spaces,
+  never starting with `sk-`); the audit id is a positive whole number.
+- **FR-006**: The version metadata, the studio revision details and the studio history list MUST show
+  `plan_model` and `plan_audit_id` when present and omit them otherwise.
+- **FR-007**: `studio plan apply` MUST accept `--plan-audit-id N` to name the audit row.
+- **FR-008**: Only the label and the id are stored: no prompt, answer, request id or credential.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Plan origin**: the model label and the audit id of the exchange that wrote a compiled plan.
+- **Provider audit row**: the existing transcript-free record of one provider exchange (MG-490).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The mock-provider compile shows both fields in the history JSON; a recorder that stores only actor and
+  change kind fails.
+- **SC-002**: The person-typed compile after it shows neither field; copying the last label fails.
+- **SC-003**: 100% of invalid audit references are refused with the version count unchanged.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The person (or the studio on the person's behalf) names the audit id; the compile never guesses it from the most
+  recent exchange.
+- No schema migration: the plan origin lives in the version's commit record, like the MG-378 provider label.
+- Linking the audit row to the revision (the one-time MG-490 link) stays a separate step.
