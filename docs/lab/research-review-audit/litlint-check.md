@@ -130,3 +130,41 @@ So the order of the plans hardly depends on M, but the times in seconds do. Prop
 change by up to about half with the M rule; the order of the plans is stable. No timing with people was done."
 
 Remains: engineering owns these files, so it must apply the edits and decide whether to add a role field.
+
+## RP-387: links named in the item
+
+606 rows in `litlint-links.tsv`: 10 links without a reviewer, 540 contrary entries and 56 sweep works.
+
+| Set | Reviewed | Candidate, not judged | Other |
+|---|---|---|---|
+| Links without a reviewer (10) | 3: all partial, indirect | 7 (6 works, none in the archive) | 0 |
+| Contrary entries (540) | 464 accurate, 15 overstated, 2 inaccurate | 58 (not in the archive) | 1 own experiment (RP-385) |
+| Sweep works (56) | 0 | 41 | 15 already in the register, with their verdict there |
+
+**Read for this check** (cached PDF, hash checked)
+
+- **RoCo, C04-R3: partial, and it presses against the claim.** Both of its arms keep the validation signal, and only the
+  detailed failure reasons differ. Success was higher with the reasons on 5 of 6 tasks and equal on one (0.80 against
+  0.35 at best), although the arm without them had twice the episodes (Sec 5.1, Table 2). C04-R3 says the gain comes from
+  the signal and resampling "rather than critique content". RoCo is not cited as contrary. Proposed: cite it as a
+  qualifier and limit the clause to the studies that show it.
+- **Epperson et al., C05-R4: partial.** Numbers confirmed. The six participants were four graduate students and two
+  research scientists, so "developers" should go.
+- **Laban et al., C07-R4: partial.** About 25% content loss confirmed; no arm with enforced scope. The record still says
+  the paper is unread and uncached. It also opposes C05 in part and is already contrary there (C05-R1).
+
+**Contrary entries.** Verdicts come from the REV-08 source check (2026-12-07) and the RP-393 check (2026-12-12). They were
+joined by reason and work, and all 539 literature entries have a row. The 55 "awaiting re-review" entries all have a REV-08
+verdict. Three with no other review file were read again here and hold: C06-R1 (arXiv 2206.05802), C09-R3 (Sterman et al.)
+and C14-R4 (Shadbahr et al.). The 17 overstated or inaccurate findings were compared with the current records: each
+has been corrected since.
+
+**Stale wording.** 133 screening rows still say a review is awaited or pending. 54 now have a link verdict and 77 a
+contrary check. The other 2 are cross-claim notes: C17-R1 (10.1109/icassp49357.2023.10095098) and C19-R1 (arXiv 2510.08062).
+
+**Candidates.** None of the 41 sweep candidates was judged; only abstracts were read. Two are in the archive and can be read
+now: arXiv 2511.03942 and 2610.34247. The two uncounted scoped-edit supports of C07-R4 are ARRANGE and Composer's Assistant 2,
+neither cached.
+
+Remains: obtain the candidates' PDFs (needs the owner or a download step), set the review status in the records from the
+links file, and decide the C04-R3 wording.
