@@ -1,0 +1,130 @@
+item	slice	reason
+DRAFT-03a	eng	no privacy, provider, consent or spend element in the item or its ACs
+DRAFT-03b	eng	no privacy, provider, consent or spend element in the item or its ACs
+DRAFT-03c	eng	no privacy, provider, consent or spend element in the item or its ACs
+DRAFT-03d	eng	no privacy, provider, consent or spend element in the item or its ACs
+DRAFT-03e	eng	no privacy, provider, consent or spend element in the item or its ACs
+DRAFT-W2	eng	no privacy, provider, consent or spend element in the item or its ACs
+DRAFT-W3	eng	no privacy, provider, consent or spend element in the item or its ACs
+DRAFT-W4	eng	no privacy, provider, consent or spend element in the item or its ACs
+DRAFT-W5	eng	no privacy, provider, consent or spend element in the item or its ACs
+DRAFT-T2	codex	provider: truncated provider tool-call response classification
+DRAFT-669F	eng	no privacy, provider, consent or spend element in the item or its ACs
+DRAFT-671F	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-1155-DISPATCH	codex	provider: resolved dispatch values per provider call
+DRAFT-APV-CLI	eng	no privacy, provider, consent or spend element in the item or its ACs
+DRAFT-APV-GUI	eng	no privacy, provider, consent or spend element in the item or its ACs
+DRAFT-E15-EMIT	codex	privacy: payload categories of provider dispatch
+DRAFT-CRIT-LOCAL-REPAIR	eng	no privacy, provider, consent or spend element in the item or its ACs
+DRAFT-GUI-SCREEN-SOURCES	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-01b	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-02b	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-03	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-04	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-05	codex	consent: consent store survives reopen across surfaces (MG-896)
+AM-06	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-07	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-08	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-09	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-10	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-11	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-12	codex	privacy: secret and path redaction parity (MG-1031)
+AM-13	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-14	codex	spend: diagnostics name the provider key label of resumed paid runs (MG-1044)
+AM-15	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-16	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-17	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-18	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-19	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-20	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-21	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-22	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-23	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-24	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-25	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-26	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-27	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-28	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-29	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-30	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-31	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-32	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-33	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-34	codex	provider: final provider turn without tools (MG-1101)
+AM-35	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-36	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-37	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-38	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-39	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-40	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-41	codex	provider: model snapshot id in fullsong record (MG-1133)
+AM-42	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-43	codex	provider/spend: retry sends one request for one role (MG-1141)
+AM-44	codex	provider: truncated role reply and fallback (MG-1141)
+AM-45	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-46	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-47	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-48	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-49	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-50	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-51	eng	no privacy, provider, consent or spend element in the item or its ACs
+AM-52	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-01	mixed	mixed: both review; export behaviour (eng) plus provenance disclosure of models used in shared files (privacy, opt-in)
+PG-02	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-03	codex	privacy: content scope for remote role tasks
+PG-04	codex	provider: sampler values sent per provider call
+PG-05	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-06	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-07	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-08	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-09	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-10	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-11	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-12	codex	provider: model label and plan audit id on revisions
+PG-13	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-16	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-17	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-18	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-19	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-20	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-21	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-22	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-23	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-24	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-25	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-26	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-27	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-28	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-29	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-30	codex	provider: grammar-constrained decoding for the local model
+PG-31	mixed	mixed: both review; diagnostic retention (eng) plus redacted provider run records (privacy)
+PG-32	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-33	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-34	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-35	mixed	mixed: both review; role scope assignment (workspace) plus refusal before any provider call (provider/spend)
+PG-36	codex	spend: billed tokens of refused proposals in budget show
+PG-37	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-38	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-39	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-40	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-41	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-42	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-43	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-44	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-45	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-46	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-47	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-48	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-49	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-50	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-51	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-52	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-53	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-54	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-55	mixed	mixed: both review; probe analysis (eng test) plus which tools are offered to provider roles (provider tool loop)
+PG-56	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-57	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-58	codex	privacy: payload categories of mock dispatch (E15)
+PG-59	eng	no privacy, provider, consent or spend element in the item or its ACs
+PG-60	eng	no privacy, provider, consent or spend element in the item or its ACs
+controls-001:5 MG-699	mixed	mixed: both review; probe option (eng test) plus provider role tool exposure (provider tool loop)
