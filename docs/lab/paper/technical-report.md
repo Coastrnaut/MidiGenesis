@@ -2107,8 +2107,8 @@ was 4, 11, 5 and 0. One claim fell from A to B (the spend bound).
 
 **Citation health.** Every work in the source register with an identifier (644 of 665; 21 without one or not indexed)
 was looked up in a scholarly index for retraction, type, date and a version of record. None was retracted. None of the
-works we label as preprints has a version of record we could match by first author and title. For the 302 works
-then behind counted links (317 now; `paper/validation-report.md:7`), the newest citing works seeded the second wave.
+works we label as preprints has a version of record we could match by first author and title. For 302 of the 310 works
+then behind counted links (313 now; `paper/validation-report.md:7`), the newest citing works seeded the second wave; the other 8 had no citing page. Works added to the register since then have not been looked up.
 
 **Counting rule, link count and unreviewed links** (added 2026-12-09 from
 `docs/lab/research-review-audit/rev09-evidence-separation.md`, sections 8-10). Counts are those of the literature
@@ -2131,15 +2131,15 @@ register, not of the works cited in this report.
   count passed 300 with the revision-3 merges (commit 3b955a8bb, 351 links) and reached 392 at commit 53d7ed127
   (rev09 section 9 table). Capped at 3 works per reason, the 392 would be 239. The other 153 are works beyond the
   third, added to answer review and red-team findings. So 392 counts verified links, not independent support. The
-  figures that matter are 196 direct links, 317 distinct works and 59 of 80 reasons with two direct works (rev09
+  figures that matter are 196 direct links, 313 distinct works and 59 of 80 reasons with two direct works (rev09
   Summary and section 9).
 - *Unreviewed links.* The "Links without any review: 2" of the validation report (commits 3dc20cd66 to a6f090f39) are
   RoCo (doi:10.1109/icra57147.2024.10610855) under C04-R3 and AGDebugger (doi:10.1145/3706598.3713581) under
   C05-R4. Both are outside the 392 and uncounted (`paper/claim-evidence-matrix.csv:96, 122`). Neither got a link
   review under its current reason. Neither would count as read: RoCo was rated partial under C04-R4, and
-  AGDebugger's finding was accurate only in part. Neither is cited as evidence in this report or the manuscript
+  AGDebugger's finding was accurate only in part. RoCo now qualifies C04-R3 (ruling 187). Neither is cited as evidence in this report or the manuscript
   (rev09 section 10). The register now lists 10 links without any
-  review (`paper/validation-report.md:8`), all uncounted. The counted totals are unchanged: 392 links, 317 works, 196
+  review (`paper/validation-report.md:8`), all uncounted. The counted totals are 392 links, 313 works (317 before repeated keys were merged on 2026-12-12), 196
   indirect (`paper/validation-report.md:6-9`).
 
 **Fact audit.** Five agents checked 586 statements of the manuscript: every number, every finding attributed to a

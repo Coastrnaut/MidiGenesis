@@ -1595,12 +1595,12 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    was recorded but did not decide the count, so 196 of the 392 are indirect. Ranked by the number of reasons with at least two direct works, then by distinct
    direct works (REV-09 Section 3), the weakest claims are C07, C09, C08, C19 and C03. C12's direct evidence all comes
    from outside music (general LLM systems and other fields), and C10 and C11 have no direct evidence from music at all. 8 of the 80 reasons have no direct work: C03-R4, C07-R3, C09-R1, C09-R4, C12-R2,
-   C12-R3, C18-R3 and C19-R1; analogous or background sources fill their two-work minimum. The plan aimed at 2-3
+   C12-R3, C18-R3 and C19-R1; analogous or background sources fill their two-work minimum. One reason, C14-R1, has two counted works (both direct), below the planned three. The plan aimed at 2-3
    works per reason (240 links, bounds 120-300), but only the two-work minimum was enforced. Review and red-team
-   rounds added links, so the 392 come from 317 distinct works; capped at three per reason they would be 239. The
+   rounds added links, so the 392 come from 313 distinct works; capped at three per reason they would be 239. The
    link count is therefore not a measure of support. Proposed links with no review for the reason they sit under
    (10 at the last regeneration) are not counted. The literature audit read every counted link at its cited source and
-   checked all 540 contrary entries (58 of them have no copy in the archive); it did not read the other archive PDFs in
+   checked all 535 contrary entries (58 of them have no copy in the archive); it did not read the other archive PDFs in
    full, so unread works may hold contrary evidence.
 16. **Metric validity** (REV-12 audit, `research-review-audit/rev12-metric-validity.md:437` at 3a90162ba: construct
    sensitivity untested for about 116 of 124 metrics). Only 8 of the 124 metrics in the current registry (110 in the unpinned
