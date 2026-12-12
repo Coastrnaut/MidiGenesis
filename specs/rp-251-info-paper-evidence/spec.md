@@ -8,6 +8,14 @@
 
 **Input**: User description: "RP-251 Information-only findings: paper/evidence. Do the 46 information-only rows of docs/lab/paper/findings/RP-251.tsv (evidence register, argument nodes, review-cycle records) still hold against recorded evidence and current main, or does any need an MG ask? Research only, no builds, no paid calls, holdout never touched."
 
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: When a row's feature is only partly present at main, is it proposed or closed? → A: Proposed only when the row's own summary names behaviour that main lacks and no other record or ask already covers it; otherwise closed with the gap in the note (recommended default, autonomous).
+- Q: When a paper statement describes the pinned build and main has changed since, is the row reopened? → A: No; closed when the paper-code mismatch table records the change, reopened only if nothing records it (recommended default, autonomous).
+- Q: Which revision is "current main" for paper text? → A: research/paper HEAD for docs/lab/paper text (newer than main), local main for code (recommended default, autonomous).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every findings row gets one outcome with evidence (Priority: P1)
@@ -74,7 +82,7 @@ keeping paper evidence statements checkable, each with `Why:` and `From:`, plus 
 
 - **FR-001**: The analysis MUST give every one of the 46 rows exactly one outcome: closed, proposed, reopened or owner.
 - **FR-002**: Each outcome MUST carry evidence: a file:line, a commit, or a recorded result.
-- **FR-003**: A `proposed` row MUST name the file:line, the change and an acceptance test.
+- **FR-003**: A `proposed` row MUST name the file:line, the change and an acceptance test; it is used only when the row summary names behaviour main lacks and no other record covers it.
 - **FR-004**: A `reopened` row MUST name the recorded result that contradicts the current text.
 - **FR-005**: An `owner` row MUST give the exact question; research never resolves it.
 - **FR-006**: Outcomes MUST be written to `docs/lab/paper/findings/RP-251-outcomes.tsv` with columns
