@@ -15,6 +15,7 @@ files evidence.py found beside itself); every other line is the old code.
 import importlib.util
 import io
 import os
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -54,8 +55,18 @@ def library() -> Path:
         tar.extractall(part, filter="data")
     try:
         os.replace(part, cache)
-    except OSError:  # another test process placed it first
-        pass
+    except OSError:  # another test process placed it first, or a stale cache is in the way
+        if not (lib / "evidence.py").is_file():
+            # macOS deletes files in the per-user temp folder after about 3 days unused but keeps the folders, so an
+            # old cache can be a tree with no files: move it aside and put the fresh export in its place.
+            stale = Path(tempfile.mkdtemp(prefix=rev[:12] + "-stale-", dir=cache.parent))
+            try:
+                os.replace(cache, stale / "old")
+                os.replace(part, cache)
+            except OSError:  # another test process replaced it first
+                pass
+            shutil.rmtree(stale, ignore_errors=True)
+    shutil.rmtree(part, ignore_errors=True)  # an export that was not moved into place
     if not (lib / "evidence.py").is_file():
         raise RuntimeError(f"oracle evidence.py: no scripts/experiments/evidence.py at {rev}")
     return lib
