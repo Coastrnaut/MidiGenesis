@@ -4612,14 +4612,14 @@
     },
     {
       "test": "governance.repo_search_selftest",
-      "invariant": "MG-3448: mg_repo_check search never lists, opens or names a holdout location, refuses one as start folder or root, and reports an empty result only together with the number of files searched",
+      "invariant": "MG-3448: mg_repo_check search reads only files git tracks, never opens or names a holdout path or an API key file, and tells no match from nothing searched",
       "consumers": [
         "gate",
         "ci"
       ],
       "mutation_group": "governance.repo_search_selftest",
       "disposition": "keep",
-      "reason": "protects the sealed holdout files (a safety invariant); its planted trees and its record of every listed folder and opened file prove it can fail"
+      "reason": "protects the sealed holdout files and the API key files (a safety invariant); its planted trees and its record of every opened file prove it can fail"
     },
     {
       "test": "governance.research_ledger_schema",

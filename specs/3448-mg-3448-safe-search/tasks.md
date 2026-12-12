@@ -28,8 +28,8 @@
 
 ## Phase 5: Code review fixes (replace the behaviour of T002-T004 where they differ)
 
-- [ ] T007 [US1] [US2] Rewrite the planted cases in `tools/repo_check/checks/repo_search.cpp` for spec FR-001..FR-011: untracked file, ignored and force-added key file with made-up content, the `.gitignore` comparison, holdout spellings and copies, the three exceptions, `no match` with exit 1, the `not searched:` line, `--name` with a folder, unresolvable and foreign roots, and one real temporary git repository.
-- [ ] T008 [US1] [US2] Search only git's list of tracked files with the two name rules and the root checks of plan.md design 1-6 in the same file.
+- [X] T007 [US1] [US2] Rewrite the planted cases in `tools/repo_check/checks/repo_search.cpp` for spec FR-001..FR-011: untracked file, ignored and force-added key file with made-up content, the `.gitignore` comparison, holdout spellings and copies, the three exceptions, `no match` with exit 1, the `not searched:` line, `--name` with a folder, unresolvable and foreign roots, and one real temporary git repository. (compiled; written, not run)
+- [X] T008 [US1] [US2] Search only git's list of tracked files with the two name rules and the root checks of plan.md design 1-6 in the same file. (compiled; written, not run)
 
 ## Dependencies
 

@@ -1,7 +1,7 @@
 {
   "batch": "repo-search",
   "mg": "MG-3448",
-  "note": "new subcommand search (repository search that leaves out holdout locations), no old tool replaced",
+  "note": "new subcommand search (search of the tracked files that leaves out holdout paths and key files), no old tool replaced",
   "checks": [
     {
       "check": "search",
