@@ -30,7 +30,7 @@ The figures in 1 to 3 and 6, and the 14 of 24 in 4, were re-derived here. The 58
 
 | Clause | Result | Evidence |
 |---|---|---|
-| Bin-root stored by sha256 | **Partly met** | Manifest f3557d99… lists 46 files; all 46 on disk match. The programs themselves and the two other build folders E01 used are not in the results repository. Those two folders were not re-hashed; the hashes E01 recorded for them match the build record |
+| Bin-root stored by sha256 | **Partly met** | Manifest f3557d99… lists 46 files; all 46 on disk match. Apart from `mg_evidence.exe`, the programs themselves and the two other build folders E01 used are not in the results repository. Those two folders were not re-hashed; the hashes E01 recorded for them match the build record |
 | Build record stored by sha256 | **Met, one copy to add** | 43dd397e… is in the log before every one of the 35 runs and matches. It sits in this repository, not in MidiGenesis-out |
 | Driver script stored by sha256 | **Partly met** | Inner driver `me2.sh` ba8af076… is stored and matches its list; it checked the program hash before all 35 runs. The outer scripts are not stored, see 2.1 |
 | Protocol command file stored by sha256 | **Not met** | Offline: there is no such file; the command is a log line and the registered text matches its frozen hash in all 35. Paid: `rp031-stage1-commands.md` exists, but no recorded hash of it was found |
@@ -51,7 +51,7 @@ request logs match [xc07-provenance.tsv](xc07-provenance.tsv); the rest have no 
 - **Outer scripts**, now only in `C:/GIT/MidiGenesis-tmp`: `offline-run2.sh` 8afefb77…, `offline-run3.sh` b5d44dce…,
   `qw-offline5.sh` bf40c12c…. The quiet-window runs name their script in the log. For the other 29 the script is inferred
   from the form of the log lines. The scripts that ran RP-031 stages 1 and 2 are still not identified.
-- The 46 release files, `evidence-build.json` and `freeze-env.json` (the per-run copies of the last are stored).
+- The release files (45 of 46; `mg_evidence.exe` is already there under `reserve-build/e44-analysis-3190b5597`), `evidence-build.json` and `freeze-env.json` (the per-run copies of the last are stored).
 - `E51-r2` has no bundle file. The result registry on main still shows all 42 entries as not run (rulings §175).
 
 Suggested line if the files are not added: "The record lets the authors re-execute each run; it is not yet enough for an
