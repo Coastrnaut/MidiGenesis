@@ -228,7 +228,7 @@ support or oppose a claim therefore cannot be worked out from them. No record of
 | C12-R3 | 163 | 17 | 9 | 11 |
 | C12-R4 | 168 | 20 | 19 | 7 |
 
-**Unread leads for the budget claim (C12): 11, none in the archive, so none judged.** They are Demers et al. 1989 (fair
+**Unread leads for the budget claim (C12): 11 when this check was made. On 2026-12-12 five were read, four were found as abstracts only and two could not be read (`rp542-c12-leads.md`).** They are Demers et al. 1989 (fair
 queueing), Sun 2026, IdempotencyBench, and eight alert-fatigue or automation-bias works that were screened on the
 title and excluded. `C12.json` already says all of these are unread. Five other C12 leads (progress bar, overclaiming, work
 reports, progress drift, false execution status) were read in full on 2026-12-04 and are recorded.
