@@ -456,6 +456,11 @@
       "why": "RP-180 #7 X1 census: input and SMF bytes of the paper's X1 compile/generate runs (regression.x1_census); a change is a new hashes_v(N+1).tsv with a reason (paper determinism pin)"
     },
     {
+      "glob": "tests/fixtures/x8_census/contour_wave_v*.tsv",
+      "class": "determinism",
+      "why": "MG-1246 X8 census: SMF bytes of the contour_wave lead (regression.x8_contour_wave_census); a change is a new contour_wave_v(N+1).tsv with a reason"
+    },
+    {
       "glob": "tests/fixtures/mgl/corpus/corpus.json",
       "class": "determinism",
       "why": "MGL corpus midi_sha256/text pins; a changed pin keeps previous_midi_sha256 and a reason (paper determinism pin)"
