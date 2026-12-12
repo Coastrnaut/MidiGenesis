@@ -57,4 +57,4 @@ The owner reads the validation guide, reaches the DAW import section and opens t
 ## Assumptions
 
 - The page keeps its current home until a later documentation move, which then updates this line with its other readers.
-- The comment in the owner walkthrough check that says the guide is "pinned by a recorded digest and never edited" describes that check's own feature: no live check records a digest of the guide (searched 2026-12-12; the only hit is a dated inventory).
+- The only recorded digests of the guide are a dated inventory and two ledger entries (MG-299, MG-351); the ledger ones already differ from the file before this change, and no live check compares them.
