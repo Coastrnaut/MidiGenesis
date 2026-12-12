@@ -48,7 +48,9 @@ Autonomous run: each answer is the recommended reversible default.
   before anything is staged, and before the Studio asks its replace question. Without a replace choice the old bundle is
   put back and the export then refuses with `bundle.exists`; both facts are in the message.
 - Q: Which folder counts as a previous bundle of ours, and when is it complete? → A: A real folder (not a link) named
-  `<safe name>.previous-<token>` with a token of the exporter's own form. It is complete when its `manifest.json` is a
+  `<safe name>.previous-<token>` with a token of the exporter's own form:
+  three groups of lower-case hexadecimal digits joined by `-`, no group starting with 0, the second group at least 8
+  digits long (so a date never fits). It is complete when its `manifest.json` is a
   MidiGenesis bundle manifest and every file it lists is present. A file the person edited or added does not make it
   incomplete: putting it back only renames the folder.
 - Q: What happens with several such folders, or with one that is incomplete? → A: Nothing on disk changes, the export is
@@ -192,7 +194,7 @@ identity contract.
   the moves themselves MUST still never mix two bundles or lose one.
 - **FR-012**: Every file of a bundle MUST come from the one revision handed to the export.
 - **FR-013**: The Studio MUST look for an interrupted replace before it asks its replace question, and the question MUST
-  say when the previous bundle was put back.
+  say when the previous bundle was put back. Cancel then writes nothing more and leaves that bundle in place.
 
 ### Key Entities
 

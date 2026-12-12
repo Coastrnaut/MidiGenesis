@@ -46,19 +46,21 @@ Ownership: `[x]` means the reviewer judged the requirement text satisfactory; it
 
 ## Interrupted Replace (amendment 001, 2026-12-12)
 
-- [ ] CHK021 Is the expected state after a stop specified for each point of a replace (before, between and after the moves) and for a first export? [Completeness, Spec §US1-6, §US1-7, §Edge Cases]
-- [ ] CHK022 Is "a previous bundle of ours" defined so that a person's folder cannot be mistaken for one? [Clarity, Spec §Clarifications, §Edge Cases]
-- [ ] CHK023 Is "complete" defined, including a bundle the person edited? [Clarity, Spec §Clarifications]
-- [ ] CHK024 Is the outcome for several or incomplete folders specified, with what the message names? [Completeness, Spec §FR-010]
-- [ ] CHK025 Is putting a bundle back without a replace choice consistent with the refusal rule? [Consistency, Spec §FR-002, §FR-009, §Clarifications]
-- [ ] CHK026 Is the two-exporter case specified, with a stated wait and result? [Coverage, Spec §FR-011, §US1-9]
-- [ ] CHK027 Are the limits of the lock (other user, other computer) and what still holds there stated? [Assumption, Spec §FR-011]
-- [ ] CHK028 Is the surprising case of an older copy put back after a person deleted a bundle by hand stated? [Edge Case, Spec §Edge Cases]
-- [ ] CHK029 Is the Studio order (look, then ask) specified, including what Cancel leaves? [Clarity, Spec §FR-013]
-- [ ] CHK030 Can "restored" and "never a mix" be measured objectively? [Measurability, Spec §SC-005, §SC-006, §FR-012]
-- [ ] CHK031 Is it stated which kinds of stop are tested and which are only assumed? [Assumption, Spec §Assumptions]
+- [x] CHK021 Is the expected state after a stop specified for each point of a replace (before, between and after the moves) and for a first export? [Completeness, Spec §US1-6, §US1-7, §Edge Cases]
+- [x] CHK022 Is "a previous bundle of ours" defined so that a person's folder cannot be mistaken for one? [Clarity, Spec §Clarifications, §Edge Cases]
+- [x] CHK023 Is "complete" defined, including a bundle the person edited? [Clarity, Spec §Clarifications]
+- [x] CHK024 Is the outcome for several or incomplete folders specified, with what the message names? [Completeness, Spec §FR-010]
+- [x] CHK025 Is putting a bundle back without a replace choice consistent with the refusal rule? [Consistency, Spec §FR-002, §FR-009, §Clarifications]
+- [x] CHK026 Is the two-exporter case specified, with a stated wait and result? [Coverage, Spec §FR-011, §US1-9]
+- [x] CHK027 Are the limits of the lock (other user, other computer) and what still holds there stated? [Assumption, Spec §FR-011]
+- [x] CHK028 Is the surprising case of an older copy put back after a person deleted a bundle by hand stated? [Edge Case, Spec §Edge Cases]
+- [x] CHK029 Is the Studio order (look, then ask) specified, including what Cancel leaves? [Clarity, Spec §FR-013]
+- [x] CHK030 Can "restored" and "never a mix" be measured objectively? [Measurability, Spec §SC-005, §SC-006, §FR-012]
+- [x] CHK031 Is it stated which kinds of stop are tested and which are only assumed? [Assumption, Spec §Assumptions]
 
 ## Notes
 
 - `/speckit-implement` reads these markers; it does not change them.
 - Review 2026-12-09: 20/20 met after one fix: CHK001 (FR-008 lists every error code and when it applies).
+- Review 2026-12-12 (amendment 001): 11/11 met after two spec fixes: CHK022 (the token form is now in the spec) and CHK029
+  (Cancel leaves the bundle that was put back).
