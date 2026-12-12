@@ -11,7 +11,6 @@ Resume each agent with SendMessage by id; do not start fresh ones. Each works on
 | a9e2083b75695d3cd | XC-27: paths and rights, first pass | xc-27 | research/xc-27 |
 | a1b312d57e34ced88 | RP-290 page targets; RP-323 byte recovery | xc-ref | research/xc-ref |
 | a10a62d8e4ac0ee25 | 12 literature-register items | xc-lit | research/xc-lit |
-| ad842ed6f3aab8f65 | cleanup batch 3, trims | clb3 | research/clean-b3 |
 
 Research lead on each report: verify, merge into research/paper (not clb2/clb3), remove the worktree, queue ledger rows.
 
@@ -21,3 +20,4 @@ Validity review of the other supports: research/xc-valid, worktree xc-valid (id 
 Ruling §178 corrects §176. Draft owner packet: xc28-owner-disposition-packet.md.
 Added ~14:20 EST (ids in ROSTER.md): research/xc-counts (RP-686, 688, 764), research/xc-wording (patch list only, applied
 after xc-ms merges) and research/xc-litlint (register lint). The RP-031 report is rp031-report-v2.md (rulings §180).
+Batch 3 is finished on local branch research/clean-b3 (clb3), stacked on b2; push it as clean/research-b3 after b2 merges.
