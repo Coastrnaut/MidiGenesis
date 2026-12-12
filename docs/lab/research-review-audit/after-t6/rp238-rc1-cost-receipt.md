@@ -81,15 +81,43 @@ void until it is re-read and re-cited.
 The reviewer is named with the date EST, wrote no part of sections 6 and 7, re-reads every figure from its file,
 re-computes each sha256, and records PASS or the failing rows with reasons. A void figure (changed hash) fails its row.
 
-## 6. Receipt table (filled after X06; empty now)
+## 6. Receipt table (partly filled 2026-12-12)
 
 | Entry | Build id | Attempts | Retries | Successes | Billed per attempt (n, min, median, max) | Billed per success | Booked worst-case | Booked reconciled | Billed minus reconciled | Estimate (labelled) | Sources (path, sha256) | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| RP-031 stage 1 | 3190b5597 | 79 | 1 | 28 | uncertain: no provider export | uncertain | not filled | 9.235848 | uncertain | 0.329852 per success; 0 of the total is worst-case booking | [1], [2] | [2]: 78 planned cells; the retry is C P001 after a usage refusal before dispatch (0 requests) |
+| Supplement stage 2 | 3190b5597 | 432 | 0 | 142 | uncertain: no provider export | uncertain | not filled | 61.840040 | uncertain | 0.435493 per success; 0 of the total is worst-case booking | [1], [2] | [2]: 510 cells and 170 ok less stage 1's 78 and 28, which its tables repeat |
+| R-1 | 3190b5597 | 90 | 0 | 0 | uncertain: no provider export | uncertain | not filled | 8.584376 | uncertain | not defined (0 successes) per success; 0.188600 of the total is worst-case booking | [1], [2] | one refused request (key 1 usage limit) is booked at worst case, not resent, kept as a failed cell |
+| R-2 | 3190b5597 | 60 | 0 | 23 | uncertain: no provider export | uncertain | not filled | 6.619792 | uncertain | 0.287817 per success; 0 of the total is worst-case booking | [1], [2] | 9 earlier answers replayed, none resent |
+| R-3 | 3190b5597 | 30 | 0 | 29 | uncertain: no provider export | uncertain | not filled | 16.867320 | uncertain | 0.581632 per success; 0.021040 of the total is worst-case booking | [1], [2] | one role request got HTTP 503; booked at worst case, not resent |
+| R-4 | 3190b5597 | 60 | 0 | 49 | uncertain: no provider export | uncertain | not filled | 28.353344 | uncertain | 0.578640 per success; 0 of the total is worst-case booking | [1], [2] |  |
+| R-5 | 3190b5597 | 300 | 0 | 43 | uncertain: no provider export | uncertain | not filled | 20.195320 | uncertain | 0.469659 per success; 0 of the total is worst-case booking | [1], [2] | cells are plans; 20 of 30 briefs have a valid plan |
+| R-6 | 3190b5597 | 15 | 0 | 14 | uncertain: no provider export | uncertain | not filled | 8.354504 | uncertain | 0.596750 per success; 0 of the total is worst-case booking | [1], [2] |  |
+| The 40 offline registered entries | 3190b5597 | no paid requests | | | | | | | | | [1] | listed in [2], Section 5.3 |
+| E43, E63 | 3190b5597 | not run, no spend | | | | | | | | | [1] | not_run, holdout_sealed |
+
+Reading the table: "attempts" are cells started, not requests (requests per line: 228, 1650, 179, 112, 676, 1124, 300,
+331 in [2]). "Booked reconciled" is the wire-log total of the line: the price of the reported usage, plus the worst case
+for the two requests with no reported usage. The figure per success in the estimate column is that total divided by the
+successes, rounded to 6 decimals. Lines are never added or averaged here.
+
+Sources (sha256 of the committed bytes, line ends LF):
+
+- [1] `docs/lab/research-review-audit/xc08-10-checks.md` at bc21d1299, table "Per evidence line":
+  4c6927f03a82580c4c85dc0f26c3693869dc8cc57a100855078b9a2619811f52
+- [2] `docs/lab/paper/experiments.md` at d54c942d2, Sections 6.3 and 6.5:
+  ac6e2262b0598af826f50c37f8ced35925e548de1148c1258eae38a36dc8f5e9
 
 ## 7. Review
 
-Not yet reviewed (filled after section 6).
+Not yet reviewed. The reviewer re-reads every figure from [1] and [2] and must not be the writer of Section 6.
 
 ## 8. Deviation notes
 
-None.
+1. 2026-12-12 (EST). The table was filled before RP-192's record is signed, because the owner ended the experiments and
+   XC-08 and XC-09 are recorded. The row list comes from those two records, not from RP-192.
+2. Figures are read from two committed check records, not from the run files. The wire logs are outside this repository
+   and were not opened for this receipt. So three things stay open: the worst-case booking at request time, the cost
+   per attempt (count, minimum, median, maximum), and the sha256 of each run file.
+3. No provider billing export is in the records, so "billed" is uncertain under Section 2. The check record [1] uses
+   the word "billed" for the price of reported usage; here that money is under "booked reconciled".
