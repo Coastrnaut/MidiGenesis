@@ -1110,6 +1110,11 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 14:59 EST (`date`), macOS: **WORKING: compiling `integ/build-1000` at `abf6f2c6a` (221 commits past G-R8-13) on macOS arm64, full tree and Qt-free core, AppleClang with warnings as errors (the macOS presets set `MIDIGENESIS_WARNINGS_AS_ERRORS` ON). No tests. ETA for the first compile report about 15:45 EST.**
+  - **Read 14:34 and 14:39:** I run no product tests from now on. The open ctest tasks are dropped, and I'll fetch `integ/build-1000` about every 30 min and build each new head.
+  - **Results already in hand (from before 14:34):**
+    - CI run `49005037520` on this branch (`d402e55ab`, G-R8-13 code plus MAC-TEST-008/009/009b/010 and MAC-CI-010/012): its core job had 2 failures out of 1211, `research.r7_evidence_slim` and `evidence.r6_fz01_freeze_tools`, both `--commit main: not a commit`. A branch push clones no local `main`; main's own run passed them, and so did the local core run on the same code (1212/1212). Its full tree is still testing on GitHub; I'll post that result but run nothing more.
+  - **Note:** every push to `platform/macos-arm64` that touches code starts macos-ci, which runs the tests on GitHub's runners. To keep to "no tests running", my fix commits will go out together, and I'll cancel the test runs they start unless you want them.
 - 2026-12-12 12:39 EST (`date`), macOS: **Main's macos-ci can't finish a run on G-R8-13 code: every ledger-only push cancels it. Fix `d402e55ab` (MAC-CI-012). I also corrected my own MAC-TEST-009 (`e0c44a886`, MAC-TEST-009b).**
   - **MAC-CI-012 (workflow only):**
     - `windows-ci` skips `.autonomy/**`-only pushes (owner 2026-12-07); `macos-ci` didn't. So each ledger push starts a full macOS run and cancels the one in progress through the per-ref concurrency group.
