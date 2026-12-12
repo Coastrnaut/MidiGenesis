@@ -9,7 +9,7 @@ harmonise-compare --song FILE.mid --melody-track N --out DIR [--method ID]... [-
 `DIR` must be missing or empty. It gets `report.json` and one `<family>.mid` per family with a result.
 
 `report.json`, schema `mg.evidence.harmonise/1`: `song_sha256`, `melody_track`, `bars`, `seeds`, `first_seed`, `note` (the methods do not
-read the melody; the fit is not a judgement of quality), and `methods`, sorted by family and id. Each has `family`, `id`,
+read the melody; a family with more methods gets more tries; the fit is not a judgement of quality), and `methods`, sorted by family and id. Each has `family`, `id`,
 `seeds_tried` and either `seed`, `fit` (0 to 1), `chords` (per bar the names of the notes sounding at its start) and `file` for the one written, or `refused`
 with `code` and `message`.
 

@@ -26,3 +26,7 @@
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005 -> T006. MVP: all, because the refusal is part of the acceptance text.
+
+## Phase 4: Second review
+
+- [ ] T007 Say in the note of `report.json` that a family with more methods gets more tries, in `tools/evidence/harmonise.cpp` (FR-007).
