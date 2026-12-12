@@ -656,6 +656,16 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `abAuditionAccept` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab (Ctrl+Shift+A) | 2 | MG-1382 works out the result, asks, and adds side B to the song as one version |
 | `abAuditionKeys` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-1382 the panel's current keys in words |
 | `abAuditionOutcome` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-1382 what happened to the candidate, in words |
+| `fairPairPanel` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-1384 fair pair controls: two candidates that differ in one setting only |
+| `fairPairOrigin` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-1384 seed, track, bars and method of both sides, and whether the pair is fair |
+| `fairPairTrack` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-1384 track that both sides make again |
+| `fairPairWholeSong` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-1384 the whole song, or only the bars below |
+| `fairPairFrom` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-1384 first bar to make again |
+| `fairPairTo` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-1384 last bar to make again |
+| `fairPairSeed` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-1384 seed used for both sides |
+| `fairPairSetting` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-1384 the one setting that only side B has |
+| `fairPairMake` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-1384 make the pair offline and load it as A and B |
+| `fairPairStatus` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-1384 result of the last request |
 
 | `compareMetricsPanel` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-502 Compare metrics panel |
 | `compareMetricsInputs` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-502 candidates being compared |

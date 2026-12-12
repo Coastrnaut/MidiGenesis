@@ -16,6 +16,7 @@
 // cancel and a new pair, and names the limit that moved a landing; the bar and beat rule stays the first choice.
 // MG-1382: play, switch, stop and accept from the keyboard while the focus is in the panel; No and every refusal leave
 // the number of versions as it was, Yes adds exactly one.
+// MG-1384: the fair pair controls make and load two candidates, and the panel names seed and track for both sides.
 #include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QLabel>
@@ -26,6 +27,7 @@
 #include <algorithm>
 #include <memory>
 
+#include <QCheckBox>
 #include <QComboBox>
 #include <QSpinBox>
 #include <QTabWidget>
@@ -34,6 +36,7 @@
 #include "ab_audition_panel.h"
 #include "accessible_naming.h"
 #include "compare_dock.h"
+#include "fair_pair_panel.h"
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/midi/output_schedule.h"
@@ -654,6 +657,66 @@ private slots:
         QVERIFY(dock.openCandidate(hash));
         QVERIFY(panel->outcomeText().isEmpty());
         for (const auto& d : namingDefects(panel)) QFAIL(qPrintable(d.rule + " " + d.path + " " + d.detail));
+    }
+
+    // MG-1384: request, recorded seeds in words, the loaded pair, an unfair pair and a refusal.
+    void fairPairInPanel() {
+        ws::MemoryWorkspaceStore store;
+        auto s = ws::WorkspaceService::create(store, "fair").take();
+        auto person = ws::DocumentBridge::attach(s).take();
+        Composition base = longSong();
+        base.tracks[0].role = TrackRole::Bass;
+        base.tracks[1].role = TrackRole::Lead;
+        QVERIFY(person.edit(base, "seed").ok());
+        qt::TransportService t(false);
+        CompareDock dock([&s] { return &s; }, &t, nullptr);
+        dock.setPersonBridge([&person] { return &person; });
+        auto* panel = dock.fairPanel();
+        dock.tabs()->setCurrentWidget(dock.abPanel());
+        dock.show();
+        dock.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&dock));
+        auto* track = panel->findChild<QComboBox*>("fairPairTrack");
+        auto* whole = panel->findChild<QCheckBox*>("fairPairWholeSong");
+        auto* from = panel->findChild<QSpinBox*>("fairPairFrom");
+        auto* to = panel->findChild<QSpinBox*>("fairPairTo");
+        auto* seed = panel->findChild<QSpinBox*>("fairPairSeed");
+        auto* make = panel->findChild<QPushButton*>("fairPairMake");
+        QVERIFY(track && whole && from && to && seed && make);
+        QCOMPARE(track->count(), 2);
+        QCOMPARE(seed->value(), 1);
+        for (const auto& d : namingDefects(dock.abPanel())) QFAIL(qPrintable(d.rule + " " + d.path + " " + d.detail));
+
+        const std::string head = s.snapshot("main").value().revision.id.str();
+        track->setCurrentIndex(track->findText("Lead"));
+        whole->setChecked(false);
+        from->setValue(3);
+        to->setValue(6);
+        seed->setValue(7);
+        make->setFocus();
+        QTest::keyClick(make, Qt::Key_Space);
+        QVERIFY2(panel->statusText().contains("both with seed 7"), qPrintable(panel->statusText()));
+        QVERIFY(make->isEnabled() && make->hasFocus());
+        QCOMPARE(seed->value(), 7);  // the last used seed stays
+        const QStringList lines = panel->originText().split(QLatin1Char('\n'));
+        QCOMPARE(lines.size(), 3);
+        QCOMPARE(lines[0], QString("A: seed 7, track Lead, bars 3-6, plain generation"));
+        QCOMPARE(lines[1], QString("B: seed 7, track Lead, bars 3-6, fits the other tracks"));
+        QCOMPARE(lines[2], QString("Fair pair: same seed, track, bars and starting version."));
+        QVERIFY(dock.abController()->loaded() && !dock.sideA().isEmpty() && dock.sideA() != dock.currentCandidate());
+        QCOMPARE(s.snapshot("main").value().revision.id.str(), head);
+        // Against the base version the claim is withdrawn.
+        QVERIFY(dock.setSideA(QString()));
+        QVERIFY2(panel->originText().contains("A: no seed recorded") && panel->originText().contains("Not a fair pair"),
+                 qPrintable(panel->originText()));
+        // A refused request says why and keeps the loaded pair.
+        const QString opened = dock.currentCandidate();
+        from->setValue(6);
+        to->setValue(3);
+        make->click();
+        QVERIFY2(panel->statusText().contains("No pair was made") && panel->statusText().contains("not changed"), qPrintable(panel->statusText()));
+        QCOMPARE(dock.currentCandidate(), opened);
+        QCOMPARE(s.snapshot("main").value().revision.id.str(), head);
     }
 
     // MG-1073 compare dock: side A = the base version or another candidate of the same task; labels say which.

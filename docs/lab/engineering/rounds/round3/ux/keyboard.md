@@ -150,6 +150,7 @@ Edit (Alt+I); Ranking Variety (Alt+I). Candidate decisions... (Alt+D) opens the 
 | Alt+M, Alt+R, Alt+I, Alt+O, Alt+L, Alt+C | A/B: Loop from bar, Loop to bar, Lead-in, Lead-out, Loop these bars, Clear loop | A/B |
 | Alt+U, Alt+S, Alt+Q (or Escape) | A/B: Start at bar number, Stop (all notes off, back to the start bar), Quit preview (cancel: stop and unload) | A/B |
 | Alt+K | A/B: Keep when switching (the same bar and beat, or the same elapsed time) | A/B |
+| Tab, then Space or the arrow keys | A/B: Track, Whole song, First bar, Last bar, Seed, What side B does differently, Make a fair pair | A/B |
 | Alt+B, Alt+R, Alt+M | Metrics: Base version as reference, Changed rows only, Compare | Metrics |
 | Alt+N, Alt+O, Alt+A, Alt+S, Alt+L, Alt+Y | Notes: Note, Favourite, Tags, Save, Clear, Favourites only | Notes |
 | Alt+I, Alt+S, Alt+R, Alt+P, Alt+O, Alt+N, Alt+C | Preferences: First, Second, Reason, Prefer first, Prefer second, No preference, Reset choices | Preferences |

@@ -22,8 +22,10 @@
 #include "candidate_diff_panel.h"
 #include "compare_metrics_panel.h"
 #include "composer_tabs.h"
+#include "fair_pair_panel.h"
 #include "midigenesis/export/mixer.h"
 #include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/orchestration/fair_ab.h"
 #include "midigenesis/orchestration/selective_acceptance.h"
 #include "preference_feedback_panel.h"
 #include "revision_request_panel.h"
@@ -71,6 +73,10 @@ CompareDock::CompareDock(WorkspaceSource workspace, qt::TransportService* transp
     auto* abPage = new AbAuditionPanel(ab_, tabs_);
     abPanel_ = abPage;
     abPage->setAcceptHandler([this] { return acceptOpened(); });
+    fair_ = new FairPairPanel(abPage);
+    abPage->layout()->addWidget(fair_);
+    connect(fair_, &FairPairPanel::makeRequested, this, [this] { (void)makeFairPair(); });
+    connect(fair_, &FairPairPanel::shown, this, &CompareDock::refreshFairInputs);
     confirm_ = [this](const QString& question) {
         return QMessageBox::question(this, tr("Accept the candidate"), question, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;
     };
@@ -172,6 +178,8 @@ bool CompareDock::openCandidate(const QString& recordHash) {
     if (st.ok()) shown << tr("A/B (A = base, B = candidate)");
     fillSideAChoices();
     updateAcceptState();
+    refreshFairInputs();
+    showOrigins();
     // MG-1073: a duplicate of an earlier candidate of the same task and base version is named.
     QString same;
     if (auto earlier = earlierSameNotes(*song, c.value().record, recordHash.toStdString()))
@@ -246,6 +254,7 @@ bool CompareDock::setSideA(const QString& recordHashOrEmpty) {
     sideA_ = recordHashOrEmpty;
     fillSideAChoices();
     updateAcceptState();
+    showOrigins();
     setStatus(tr("A/B loaded: %1. Nothing was changed.").arg(sideLabelText()));
     return true;
 }
@@ -253,6 +262,71 @@ bool CompareDock::setSideA(const QString& recordHashOrEmpty) {
 void CompareDock::setPersonBridge(PersonBridge bridge) {
     bridge_ = std::move(bridge);
     updateAcceptState();
+    refreshFairInputs();
+}
+
+// The branch the person works on (main when the dock has no bridge).
+QString CompareDock::branchName() const {
+    ws::DocumentBridge* person = bridge_ ? bridge_() : nullptr;
+    return person ? q(person->head().branch.name) : QStringLiteral("main");
+}
+
+void CompareDock::refreshFairInputs() {
+    ws::WorkspaceService* song = workspace_ ? workspace_() : nullptr;
+    const QString why = tr("Open a song workspace first.");
+    if (!song) {
+        fair_->setSong(nullptr, why);
+        return;
+    }
+    auto head = song->snapshot(branchName().toStdString());
+    if (!head.ok()) fair_->setSong(nullptr, tr("The song could not be read: %1").arg(q(head.error().message)));
+    else fair_->setSong(&head.value().envelope.score, {});
+}
+
+void CompareDock::showOrigins() {
+    ComposerServices* services = provider_->services();
+    if (!services || current_.isEmpty()) {
+        fair_->setOrigins(std::nullopt, std::nullopt);
+        return;
+    }
+    auto originOf = [&](const QString& hash) {
+        if (hash.isEmpty()) return orch::CandidateOrigin{};  // the base version was not generated here
+        auto o = orch::candidateOrigin(services->song, services->sessions, hash.toStdString());
+        return o.ok() ? o.value() : orch::CandidateOrigin{};
+    };
+    fair_->setOrigins(originOf(sideA_), originOf(current_));
+}
+
+bool CompareDock::makeFairPair() {
+    ComposerServices* services = provider_->services();
+    if (!services) {
+        fair_->setStatus(tr("Open a song workspace first. Nothing was changed."));
+        return false;
+    }
+    // The pair starts from what the person sees.
+    if (const QString why = beforeWrite_ ? beforeWrite_() : QString(); !why.isEmpty()) {
+        fair_->setStatus(why + tr(" No pair was made."));
+        return false;
+    }
+    const orch::FairPairRequest request = fair_->request();
+    QPointer<QWidget> focus = QApplication::focusWidget();
+    fair_->setBusy(true);
+    fair_->repaint();
+    auto pair = orch::makeFairPair(services->song, services->sessions, branchName().toStdString(), request, orch::TaskActor::user());
+    fair_->setBusy(false);
+    if (focus && abPanel_->isAncestorOf(focus)) focus->setFocus();  // the button was off while the pair was made
+    if (!pair.ok()) {
+        fair_->setStatus(tr("No pair was made (%1): %2. Your song was not changed.").arg(q(pair.error().code), q(pair.error().message)));
+        refreshCandidates();
+        return false;
+    }
+    refreshCandidates();
+    const bool loaded = openCandidate(q(pair->b)) && setSideA(q(pair->a));
+    QString text = loaded ? tr("The pair is ready and loaded as A and B, both with seed %1. Your song was not changed.").arg(qulonglong(pair->seed))
+                          : tr("The pair was made, but it could not be loaded: %1").arg(statusText());
+    if (pair->sameNotes) text += tr(" With this seed the setting changed nothing: both sides have the same notes.");
+    fair_->setStatus(text);
+    return loaded;
 }
 
 void CompareDock::updateAcceptState() {

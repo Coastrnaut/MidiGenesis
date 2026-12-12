@@ -603,7 +603,7 @@ if(MIDIGENESIS_BUILD_QT)
         target_link_libraries(test_cloud_regression PRIVATE mg_mcp)
     endif()
     # A/B player acceptance tests (MG-1381, MG-1382, MG-1384): one ctest per QTest slot of the same program.
-    foreach(_ab "alignment_mode_kept_on_return;alignmentModeKeptOnReturn" "keyboard_accept;keyboardAccept")
+    foreach(_ab "alignment_mode_kept_on_return;alignmentModeKeptOnReturn" "keyboard_accept;keyboardAccept" "fair_pair;fairPairInPanel")
         list(GET _ab 0 _ab_name)
         list(GET _ab 1 _ab_slot)
         add_test(NAME gui.ab_audition.${_ab_name} COMMAND mg_studio_tests test_ab_audition ${_ab_slot})

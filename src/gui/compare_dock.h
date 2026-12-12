@@ -12,6 +12,8 @@
 // MG-1382: the A/B tab can accept side B by keyboard: the exact result is worked out first (MG-508 preview of the whole
 // candidate), one question names the candidate, the branch and the changes ("No" is the first choice), and only Yes
 // adds one version through the person's bridge. Every other answer or refusal writes nothing.
+// MG-1384: the A/B tab also makes a fair pair (two offline candidates with the same recorded seed, track, bars and
+// starting version that differ in one setting) and says for every loaded pair how each side was made.
 // MG-1073: "Side A" chooses the base version (default) or another stored candidate of the same task as side A; both
 // side labels state which version each side is. The status adds "same notes as candidate <short hash>" when the opened
 // candidate has the same notes as an earlier candidate of its task and base version (MG-1072 key).
@@ -39,6 +41,7 @@ namespace mg::gui {
 class AbAuditionController;
 class AbAuditionPanel;
 class ComposerServicesProvider;
+class FairPairPanel;
 class WorkspacePanelHost;
 
 class CompareDock : public QWidget {
@@ -70,6 +73,10 @@ public:
     // Accepts the opened candidate (side B) after the question; returns the outcome sentence.
     QString acceptOpened();
     AbAuditionPanel* abPanel() const { return abPanel_; }
+    // MG-1384: makes the pair that the fair pair controls ask for and loads it as A and B. False with the reason in the
+    // controls' status; the song is never changed.
+    bool makeFairPair();
+    FairPairPanel* fairPanel() const { return fair_; }
     QString sideLabelText() const;  // "A = base version, B = candidate <hash>" (also on the A/B page)
     QString statusText() const;
 
@@ -93,6 +100,10 @@ private:
     void fillSideAChoices();
     void updateAcceptState();  // MG-1382
     AbAuditionPanel* abPanel_ = nullptr;
+    void refreshFairInputs();  // MG-1384
+    void showOrigins();
+    QString branchName() const;
+    FairPairPanel* fair_ = nullptr;
     PersonBridge bridge_;
     std::function<QString()> beforeWrite_;
     Confirmer confirm_;
