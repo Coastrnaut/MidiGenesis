@@ -6317,7 +6317,6 @@ private:
 };
 
 std::vector<orch::CriticFact> factsFromS4(const Json& s4) { return orch::criticFactsFromJson(s4); }  // MG-1196 shared
-std::string factsText(const std::vector<orch::CriticFact>& facts) { return orch::criticFactsText(facts); }
 // The plan of a candidate id ("claude/s1", "qwen/s2", "revised/s1"): its plan text from the stage outputs.
 std::string planOf(const std::map<std::string, std::string>& outputs, const std::string& plan) {
     auto get = [&](const char* k) {

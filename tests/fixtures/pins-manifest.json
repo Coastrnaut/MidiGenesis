@@ -3829,6 +3829,20 @@
       "why": "MG-1035 (Round 8 F25) native fixture data: the exact bytes of the recorded entry files written by the native fixture writer, generated from the recorded archive; the sha256 literals are the recorded manifest and case-file hashes (provenance of the test input, checked by research.r8_e07_native against tests/r6/e07/recorded/manifest.json), not an output pin"
     },
     {
+      "path": "tests/fixtures/orchestration/s5a/reference-3190b5597.tsv",
+      "class": "determinism",
+      "count": 6,
+      "values": [
+        "6126033b3cb00a5933c58e52257fed2f9938fd0799830ad9c3d61d762dcc720a",
+        "620d94efd2673ae94cdd780f1a74982a92d3032b49a55931e02e526a4b2c5b1b",
+        "158eae704754ffddc741217da4a34c54927a80bffa76a0f475a4077e761c1a47",
+        "8fffeda3dc3738f796659192193f019d4dca2599aad477d14b808e8ef85054cb",
+        "c3a01a86e85b0df32a78b51ebe859a969f5b37b71c3c42078a41a8b0e1c5cf56",
+        "960066c94f02b67ce481faf6940e573bd7851dbf9aa99518391b55df91e9894b"
+      ],
+      "why": "MG-1196 research ruling 165 part 2a: sha256 of the S5a system text and of the S5a facts on the dev fixture songs at commit 3190b5597 (core.s5a_reference, core.studio_critique_facts, cli.studio_critique_facts); never change"
+    },
+    {
       "path": "tests/fixtures/perf/baseline_bad_stats.json",
       "class": "input",
       "count": 6,

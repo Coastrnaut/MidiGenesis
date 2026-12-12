@@ -1,0 +1,9 @@
+PASS   : TestS5aRequestBody::initTestCase()
+s5a request body lofi_hiphop.mgl sha256 b24ba9da842044cd01ec79433e4d402a86b525ad094178cd422f322c51d2b76a (2279 bytes)
+s5a request body pop.mgl sha256 9e13f2d3c1d2ebd1d8790aa2455c2cab89f81f2bef5315a5339c1be74eaeb272 (2744 bytes)
+s5a request body rnb.mgl sha256 465afb8cdc36405cc5f2e7afea5299642842fc16377b9ba1297200be88ccf0ac (2669 bytes)
+s5a request body rock.mgl sha256 3a164be654513737760898a5800627f60ba1753c7b0c3c81df009d1c1d1eebd8 (2453 bytes)
+s5a request body trap.mgl sha256 b936793261d7abe5f12da887c2fc0d48f610e361049d47f8f959df1ef7479ab1 (2260 bytes)
+PASS   : TestS5aRequestBody::bodiesByteIdentical()
+PASS   : TestS5aRequestBody::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 80ms
