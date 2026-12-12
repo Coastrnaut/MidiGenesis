@@ -86,6 +86,11 @@ budget session, and the staged proposal records the session and the attempts tha
 - A proposal refused several times (stale, then stale again): listed once, with its latest refusal code and count.
 - A refused proposal whose run was not charged to any session: not listed in any session (no billed spend is known).
 - Unknown cost (a usage without price): the line reports tokens and counts the attempt in `unknown_cost_attempts`.
+- One role run that stages several proposals: each proposal's line shows the run's attempts; the subtotal counts each
+  attempt once (an attempt shared by two refused proposals is not billed twice).
+- A charged role run that hits the session's limit mid-run: the refused call is not sent, the loop stops and reports
+  the budget refusal as today's provider failures are reported; nothing is resent and nothing is staged by that run
+  after the refusal.
 - `proposals accept --dry-run` that would be refused: no refusal is recorded.
 - A refusal record never changes the song or the proposal's state (it stays staged and can be accepted later).
 
@@ -100,8 +105,9 @@ budget session, and the staged proposal records the session and the attempts tha
 - **FR-003**: `studio proposals accept` refused with `ws.service.stale` or `ws.merge.locked` MUST append a refusal
   record for the proposal (code, time) without changing the song or the proposal's state; a dry run records nothing.
 - **FR-004**: `studio budget show` MUST list per session `refused_proposals` (one line per proposal whose latest
-  decision is a stale or locked refusal: proposal id, role, code, refusals, requests, input tokens, output tokens, known
-  cost, unknown-cost attempts) and `refused_proposals_total`, beside the unchanged session `usage`.
+  decision is a stale or locked refusal: `proposal`, `role`, `refusal`, `refusals`, `requests`, `input_tokens`, `output_tokens`,
+  `cost_usd`, `unknown_cost_attempts`) and `refused_proposals_total` (`proposals`, `requests`, `input_tokens`,
+  `output_tokens`, `cost_usd`, `unknown_cost_attempts`, each attempt counted once), beside the unchanged session `usage`.
 - **FR-005**: Proposals later accepted, rejected, or never refused MUST NOT be listed.
 - **FR-006**: Records hold ids, labels, codes and counts only: no prompts, answers or credentials.
 - **FR-007**: Offline only in tests: the scripted mock provider; 0 USD, zero outbound connections.
