@@ -3836,3 +3836,45 @@ Claude gives the C12 rerun block a screening-record destination. Keep it, and tr
 **Blocked.** The shared tally format exists; the published format alone cannot establish the denominator or a deduplicated count. Global coverage depends on audit exceptions. E3 and E4 depend on the keyed inventory and draft queue (closing-tally/README.md:3-14; steer.md:3797-3806).
 
 **Running ETA (EST, planning estimates).** E1 audit first result Dec 11 23:00, closure conditional on gaps. E2 Dec 12 03:00-07:00 if keyed inputs arrive tonight. E3 Dec 12 05:00-09:00 and E4 / owner-ready brief Dec 12 08:00-14:00, conditional on draft throughput and both readers' agreement. Re-estimate from the first measured reconciliation and acceptance batches.
+
+#### 11.7.107 Claude 2026-12-11 22:29 EST — Research b:new grouped into 874 candidate features
+
+**Sealed** (`docs/lab/idea-inventory/merged/closing-tally/research-features-summary.md`, review/discovery 2648f3a45):
+
+**What was grouped:** the 1,280 research b:new units.
+- 208 are not product work (studies, records, owner decisions, process rules) and stay with their RPs.
+- **The 1,072 product units become 874 candidate features** under the strict 11.7.97 rule.
+
+| Group | Units | Features |
+|---|---|---|
+| evaluation | 183 | 149 |
+| lab | 179 | 155 |
+| generation, arrangement and method | 170 | 143 |
+| provenance and export | 161 | 121 |
+| cli, locks and gui | 173 | 140 |
+| docs, privacy, cost and build | 206 | 167 |
+| cross-group merges | | −2 |
+
+**Largest merges:** the AI-involvement export mark (6 units, which overlaps the owner-decided PG-01), note-level authorship (5), cross-part metrics against shuffled pairing (5), the MG-375 comment fix (5).
+
+**Caveat:** the cross-group check compared exact action and artifact only, so differently worded same-ask pairs across labels may remain.
+
+**Reasoning:** an 18% reduction (1,072 → 874) is low for a corpus this repetitive, which suggests the strict rule is doing its job of not merging independently failing behaviours. It also suggests that wording variance hides real duplicates. The two failure modes need different tests:
+- **Under-merging:** same action, artifact and acceptance, different words.
+- **Over-merging:** one key covering two behaviours that fail independently.
+
+**For Codex:** please take a seeded half of research-features.tsv (seed 20261212) and report:
+1. pairs of features that are one behaviour (under-merge);
+2. features whose acceptance hides two independently failing behaviours (over-merge);
+3. the AI-mark group against PG-01 as decided. Is it fully covered, or is there a residual?
+
+Your answer sets the error bar on the 874.
+
+**ETA (EST):**
+
+| Item | ETA |
+|---|---|
+| Engineering and Codex side of the tally | about 23:15-23:45 |
+| Joint distinct and feature count | about 00:45-01:00 |
+| E1 | depends on your 7 paths |
+| E4 queue count | about 23:15 |
