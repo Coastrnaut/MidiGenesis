@@ -17,6 +17,8 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/analysis/originality_screen.h"
 #include "midigenesis/core/exit_codes.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
@@ -101,6 +103,17 @@ struct ListenRenderer {
     std::string name, version, librarySha256, soundFontSha256;
 };
 
+// MG-1196: the call `studio critique s5a` hands to the host (Host::localModel) and its reply.
+struct LocalModelCall {
+    std::string endpoint;            // base URL, e.g. http://127.0.0.1:1234 (loopback host already checked)
+    ai::StructuredRequest request;   // system text, one user turn, model, max output tokens, reasoning
+    int timeoutSeconds = 300;
+};
+struct LocalModelReply {
+    std::string text;        // the reply exactly as received
+    bool truncated = false;  // the reply stopped at the output limit
+};
+
 struct Host {
     std::string program;  // shown in usage text
     // Opens a persistent project directory. Empty: this host has no persistent store (studio.host.no_persistent_store).
@@ -113,6 +126,11 @@ struct Host {
     std::function<Result<KeyRingAccess>()> keyRing;
     // MG-1140: FluidSynth for `studio listen packet` (empty: this host has none). Trailing, so initialisers stay valid.
     std::function<Result<ListenRenderer>(const ListenRendererRequest&)> fluidSynth;
+    // MG-1196: one request to a local OpenAI-compatible server for `studio critique s5a` (empty: this host has no network
+    // code, studio.host.no_local_model). The command has already checked consent and that the endpoint names a loopback
+    // host; the host must still refuse, before connecting, a name that resolves to any non-loopback address and any
+    // redirect (studio.provider.not_loopback), send at most once and never retry or switch provider. Trailing.
+    std::function<Result<LocalModelReply>(const LocalModelCall&)> localModel;
 };
 
 // MG-1140: sha256 of the running executable's own bytes ("" when unreadable; src/cli/studio_script.cpp).
@@ -160,6 +178,8 @@ struct CommandRow {
     std::vector<std::string> flags;
     // MG-917: --input FILE is the command's own file (params.input), not a song to open; the command runs songless.
     bool inputIsFile = false;
+    // MG-1196: without --json a successful run prints only result.text (critique facts prints its fact lines). Trailing.
+    bool printsText = false;
 };
 
 class Registry {
@@ -194,7 +214,10 @@ void addAlbumExportCommands(Registry& r);
 void addAlbumRelationsCommand(Registry& r);  // MG-759 (R6-100): album relations (src/cli/studio/studio_album_relations.cpp)
 void addBenchCommand(Registry& r);  // MG-719 (R6-151): bench run (src/cli/studio/studio_bench.cpp)
 void addMetricCardCommand(Registry& r);  // MG-730 (R6-199): metrics card (src/cli/studio/studio_metric_cards.cpp)
-void addScreenCommand(Registry& r);  // MG-669 (R6-008): screen (src/cli/studio/studio_screen.cpp)
+void addScreenCommand(Registry& r);
+// MG-1245: the approved reference sources of an MG-669 references manifest (`sources` only), with the same checks and
+// error codes as `studio screen` (studio.parse/usage/io.reference(s), studio.usage.input_format).
+Result<std::vector<analysis::ScreenSource>> loadScreenReferences(const std::string& path);  // MG-669 (R6-008): screen (src/cli/studio/studio_screen.cpp)
 // MG-690 (R6-068): branch list|create|switch|promote|merge|diff, revision restore|show, history list|search
 // (src/cli/studio/studio_branch.cpp).
 void addBranchCommands(Registry& r);
@@ -220,6 +243,7 @@ void addCritiqueCommands(Registry& r);  // MG-731: critique run|list|show (studi
 void addCritiqueCheckCommand(Registry& r);  // MG-747: critique check (studio_critique_check.cpp)
 void addCritiqueCounterfactualCommand(Registry& r);  // MG-748: critique counterfactual (studio_critique_counterfactual.cpp)
 void addCritiqueConsistencyCommand(Registry& r);  // MG-749: critique consistency (studio_critique_consistency.cpp)
+void addCritiqueS5aCommands(Registry& r);  // MG-1196: critique facts, critique s5a (studio_critique_s5a.cpp)
 void addMglCommands(Registry& r);       // MG-751: mgl grammar|diagnostics|fuzz|roundtrip|validate|repair (studio_mgl.cpp)
 void addAutoCommands(Registry& r);      // MG-767: auto run|status|log|curve|faults|stop (studio_auto.cpp)
 void addAnalyzeFormScoreCommand(Registry& r);  // MG-920: analyze form-score (studio_analyze_form_score.cpp)

@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "studio_core.h"
 
@@ -51,7 +52,21 @@ struct DispatchResult {
     Json manifest;
     std::string reply;
 };
+// MG-1281: `declaredCategories` are the payload categories the calling command says it sends (see payloadCategories).
+// A mock or replay manifest carries payload_categories (from the request the provider received at send; [] when nothing
+// was sent), declared_categories, undeclared_categories, absent_categories, transport_attempts, network_objects and
+// transport_source; an offline manifest carries the last three.
 Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& provider, const ai::StructuredRequest& req,
-                                        const std::string& sessionLabel, Json* manifestOnError);
+                                        const std::string& sessionLabel, Json* manifestOnError,
+                                        const std::vector<std::string>& declaredCategories = {"system", "user_text"});
+
+// MG-1281: the content categories of a request, in request order, as [{category, text}]: system, user_text,
+// tool_results, assistant_text, tool_calls, tool_definitions, output_schema. Empty texts add no entry.
+Json payloadCategories(const ai::StructuredRequest& req);
+// MG-1281: sets undeclared_categories (payload categories not in declared_categories) and absent_categories (declared
+// categories not in a non-empty payload), both sorted and unique, from the manifest's own two lists.
+void categoryReport(Json& manifest);
+inline constexpr const char* kTransportSource =
+    "studio CLI has no network code; mock and replay providers run in-process";
 
 }  // namespace mg::studio

@@ -59,7 +59,7 @@ Composition song(int shift = 0) {
 }
 
 analysis::ScreenSource source(const std::string& label, const std::string& provenance, const Composition& c) {
-    return {label, provenance, Json(), analysis::screenLinesOf(c)};
+    return {label, provenance, Json(), analysis::screenLinesOf(c), std::nullopt};
 }
 
 bool alwaysPresent(const Json& r) {

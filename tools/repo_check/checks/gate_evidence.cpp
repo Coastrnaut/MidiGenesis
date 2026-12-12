@@ -148,9 +148,12 @@ std::string strOf(const Value& v) { return py::str(v); }
 // Lead decision 2026-12-05 (reversible): after the history rewrite .autonomy/evidence is local only, so the two
 // recorded-corpus checks skip (SKIP_REGULAR_EXPRESSION "SKIPPED (local evidence not available") in a gate worktree
 // that has no local copy; their PASS_REGULAR_EXPRESSION still requires the OK line, so a skip is never a pass.
+// Owner decision 2026-12-12 ("Allow both skips"): since MG-1142 the two DAW report checks exit 77 (NOT RUN) when
+// the local-only REAPER (MG-104) or Ableton (MG-295) evidence folder is absent on the host; a skip is never a pass.
 const std::set<std::string>& hostSkipAllowed() {
     static const std::set<std::string> s = {"export.musicxml_xsd", "mcp.export_musicxml_xsd",
-                                            "governance.r6_corpus_census", "governance.r6_critique_stored_corpus"};
+                                            "governance.r6_corpus_census", "governance.r6_critique_stored_corpus",
+                                            "governance.daw_reaper_reports", "governance.daw_ableton_reports"};
     return s;
 }
 bool isAllowedHostSkip(const std::string& name, const std::string& result) {

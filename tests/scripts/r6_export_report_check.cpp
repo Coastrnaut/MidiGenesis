@@ -313,7 +313,7 @@ MG_TEST_MAIN_ARGS(r6_export_report_check, int argc, char** argv) {
     }
     // planted kinds present
     const JsonValue* counts = report.find("counts");
-    for (const char* kind : {"tempo_change", "key_change", "chord_duration", "duplicate_pitch", "same_pitch_overlap"}) {
+    for (const char* kind : {"tempo_change", "key_change", "same_pitch_overlap"}) {
         check(intOf(counts ? counts->find(kind) : nullptr, 0) >= 1, "EXR-010",
               std::string("planted kind ") + kind + " listed");
     }

@@ -258,6 +258,8 @@ namespace {
 CompileResult compileImpl(const Document& doc, const CompileOptions& options);
 }  // namespace
 
+const char* cellSeedKeysName(CellSeedKeys k) { return k == CellSeedKeys::Position ? "position" : "name"; }
+
 // MG-166: every compile result carries bounded, sanitized diagnostics.
 CompileResult compile(const Document& doc, const CompileOptions& options) {
     CompileResult r = compileImpl(doc, options);
@@ -347,6 +349,21 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     // MG-673 (R6-013): per cadence point, the check of every pitched ENGINE cell that plays it (track name, result).
     std::vector<std::vector<std::pair<std::string, CadenceCheck>>> cadenceChecks(cadences.size());
     std::size_t total = 0, clipped = 0;
+    // MG-1271: the key of a cell's random streams. Name (default) keeps today's "mgl/<track>/<section>" so every output
+    // stays byte-identical; Position uses the track index and the index of the first section entry with that name, so
+    // renaming a track or a section leaves its notes unchanged.
+    auto cellKey = [&](const auto& cl) -> std::string {
+        const ArrangementTrack& kt = a.tracks[cl.track];
+        const ArrangementSection& ks = a.sections[cl.section];
+        if (options.cellSeedKeys == CellSeedKeys::Name) return "mgl/" + kt.name + "/" + ks.name;
+        std::size_t first = cl.section;
+        for (std::size_t i = 0; i < a.sections.size(); ++i)
+            if (a.sections[i].name == ks.name) {
+                first = i;
+                break;
+            }
+        return "mgl/t" + std::to_string(cl.track) + "/s" + std::to_string(first);
+    };
     for (const auto& cell : a.cells) {
         const ArrangementTrack& at = a.tracks[cell.track];
         const ArrangementSection& sec = a.sections[cell.section];
@@ -412,7 +429,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                         if (declares && !in.params.count("energy_velocity")) in.params["energy_velocity"] = 0.0;
                     }
             // MG-636: a failing engine is replaced for this section only by the role's fallback engine, always announced.
-            const RandomStream cellStream = root.substream("mgl/" + at.name + "/" + sec.name);
+            const RandomStream cellStream = root.substream(cellKey(cell));
             gen::SectionRun run;
             if (options.engineFallback) run = gen::runWithFallback(reg, cellEngine, in, cellStream);
             else {
@@ -455,15 +472,15 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
             // MG-637: VARIATION moves a seeded share of the engine notes to neighbouring chord tones (drums: velocity spread).
             if (cell.variation && *cell.variation > 0.0)
                 applyVariation(out1.notes, *cell.variation, at.role == TrackRole::Drums || at.role == TrackRole::Percussion, c.chords, c.key, in.low, in.high,
-                               root.substream("mgl/" + at.name + "/" + sec.name + "/variation"));
+                               root.substream(cellKey(cell) + "/variation"));
             // Section TENSION (0.5 neutral) shapes dynamics and the tension-tone share; CADENCE goals shape the cadence chord
             // (research mismatch item 14). A section without TENSION and a plan without CADENCE are unchanged.
             if (sec.tension)
-                applyTension(out1.notes, *sec.tension, at.role, c.chords, c.key, in.low, in.high, root.substream("mgl/" + at.name + "/" + sec.name + "/tension"));
+                applyTension(out1.notes, *sec.tension, at.role, c.chords, c.key, in.low, in.high, root.substream(cellKey(cell) + "/tension"));
             // MG-673 (R6-013): the tension curve in density and register as well (pitched roles; own substream, so the
             // MG-637 step above draws exactly as before).
             if (sec.tension)
-                gen::applyTensionShape(out1.notes, *sec.tension, at.role, ctx, in.low, in.high, root.substream("mgl/" + at.name + "/" + sec.name + "/tension_shape"));
+                gen::applyTensionShape(out1.notes, *sec.tension, at.role, ctx, in.low, in.high, root.substream(cellKey(cell) + "/tension_shape"));
             const bool pitchedRole = at.role != TrackRole::Drums && at.role != TrackRole::Percussion;
             for (std::size_t ci = 0; ci < cadences.size(); ++ci) {
                 const CadencePoint& cp = cadences[ci];

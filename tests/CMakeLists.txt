@@ -55,7 +55,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/catalog/CMakeLists.txt")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/CMakeLists.txt")
 # MG-684 (R6-062): machine-readable studio command catalog (core, cli and governance checks of one program).
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/catalog/catalog.cmake")
-# MG-685 (R6-063): provider, consent and budget studio commands.
+# MG-685: provider, consent and budget studio commands.
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/provider.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/consent/consent.cmake")  # MG-896
 # MG-692 (R6-113): tool contract audit.
@@ -229,6 +229,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/mock_provider_faults.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/registry_report.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/adherence.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/originality_screen.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/screen_modes_core.cmake")  # MG-1241..1245
 include("${CMAKE_CURRENT_SOURCE_DIR}/campaign_guards.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/qt_headless.cmake")
 # Platform and tooling G4 (MG-920..MG-923): analysis-output commands (form score, seam table, lock cases, auto trace, attributes).

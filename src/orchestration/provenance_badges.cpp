@@ -5,6 +5,7 @@
 #include <cctype>
 
 #include "midigenesis/orchestration/agent_viz.h"
+#include "midigenesis/workspace/service.h"
 
 namespace mg::orch {
 
@@ -123,8 +124,12 @@ ProvenanceBadge badgeForCandidate(const ProposalDetail& d) {
 ProvenanceBadge badgeForRevisionAuthor(std::string_view author) {
     ProvenanceBadge b;
     b.evidence = "version author '" + std::string(author) + "'";
-    if (author == "user" || author == "user:lock-override") {  // RP-179 C07-R3: the person, with the CLI lock override
+    if (author == "user" || author == ws::kLockOverrideAuthor) {  // RP-179 C07-R3: the person, with the CLI lock override
         b.kind = AuthorKind::Person;
+    } else if (author == ws::kLockOverrideScriptAuthor) {  // MG-1226: a script cleared the lock with the override
+        b.kind = AuthorKind::System;
+    } else if (author == ws::kLockOverrideAgentSessionAuthor) {  // MG-1226: an agent session (model unknown to the record)
+        b.kind = AuthorKind::UnknownProvider;
     } else if (author == "system") {
         b.kind = AuthorKind::System;
     } else {

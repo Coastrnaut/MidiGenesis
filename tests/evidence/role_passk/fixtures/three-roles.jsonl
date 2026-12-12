@@ -1,0 +1,16 @@
+{"schema": "mg.role_passk.record/1", "role": "bass", "brief": "b1", "seed": 1, "repeat": 1, "proposals": 4, "rejected": 1, "success": true}
+{"schema": "mg.role_passk.record/1", "role": "bass", "brief": "b1", "seed": 1, "repeat": 2, "proposals": 4, "rejected": 1, "success": true}
+{"schema": "mg.role_passk.record/1", "role": "bass", "brief": "b1", "seed": 1, "repeat": 3, "proposals": 4, "rejected": 1, "success": true}
+{"schema": "mg.role_passk.record/1", "role": "bass", "brief": "b2", "seed": 2, "repeat": 1, "proposals": 4, "rejected": 1, "success": true}
+{"schema": "mg.role_passk.record/1", "role": "bass", "brief": "b2", "seed": 2, "repeat": 2, "proposals": 4, "rejected": 1, "success": true}
+{"schema": "mg.role_passk.record/1", "role": "bass", "brief": "b2", "seed": 2, "repeat": 3, "proposals": 4, "rejected": 1, "success": false}
+
+{"schema": "mg.role_passk.record/1", "role": "drums", "brief": "d1", "seed": 7, "repeat": 1, "proposals": 2, "rejected": 1, "success": true}
+{"schema": "mg.role_passk.record/1", "role": "drums", "brief": "d1", "seed": 7, "repeat": 2, "proposals": 2, "rejected": 1, "success": true}
+{"schema": "mg.role_passk.record/1", "role": "drums", "brief": "d1", "seed": 7, "repeat": 3, "proposals": 2, "rejected": 0, "success": true}
+{"schema": "mg.role_passk.record/1", "role": "drums", "brief": "d1", "seed": 7, "repeat": 4, "proposals": 2, "rejected": 0, "success": false}
+{"schema": "mg.role_passk.record/1", "role": "drums", "brief": "d2", "seed": 8, "repeat": 1, "proposals": 2, "rejected": 2, "success": true}
+{"schema": "mg.role_passk.record/1", "role": "drums", "brief": "d2", "seed": 8, "repeat": 2, "proposals": 2, "rejected": 0, "success": true}
+{"schema": "mg.role_passk.record/1", "role": "critic", "brief": "c1", "seed": 1, "repeat": 1, "proposals": 0, "rejected": 0, "success": true}
+{"schema": "mg.role_passk.record/1", "role": "critic", "brief": "c1", "seed": 1, "repeat": 2, "proposals": 0, "rejected": 0, "success": true}
+{"schema": "mg.role_passk.record/1", "role": "critic", "brief": "c1", "seed": 1, "repeat": 3, "proposals": 0, "rejected": 0, "success": true}

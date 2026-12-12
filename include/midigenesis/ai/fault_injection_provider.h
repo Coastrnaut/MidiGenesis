@@ -57,6 +57,8 @@ Result<FaultSchedule> parseFaultSchedule(std::string_view text);
 
 // Authored reply fixture {"format":"mg.authored_replies","version":1,"replies":[{"text","stop_reason","tool_calls"}]}
 // into StructuredResponse values for a ScriptedModelProvider (data loading only). Error code: replies.format.
+// MG-1260: a reply may carry "usage": {"input_tokens": N, "output_tokens": N} (whole numbers >= 0), read as reported
+// usage; without it the reply reports no usage, as before.
 Result<std::vector<StructuredResponse>> authoredRepliesFromJson(const Json& j);
 
 enum class DeliveryOutcome { Delivered, Failed, Uncertain };

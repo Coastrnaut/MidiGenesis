@@ -80,6 +80,19 @@ struct BenchConfig {
 };
 Status validateConfig(const BenchConfig& c);          // bench.bad_config
 
+// MG-1255: one plan answer of a model-arm cell checked by the strict compile (the first answer, then each repair answer;
+// tool calls inside one answer are not turns). Errors only: formatted lines as in Cell::error, at most
+// kMaxTurnDiagnostics, plus the count before that cap. Never the prompt, the plan text or the answer.
+inline constexpr std::size_t kMaxTurnDiagnostics = 100;
+struct TurnRecord {
+    int turn = 0;                          // 1-based
+    std::string kind;                      // "first" | "repair"
+    bool accepted = false;
+    std::vector<std::string> diagnostics;  // <= kMaxTurnDiagnostics
+    int diagnosticCount = 0;
+    bool operator==(const TurnRecord&) const = default;
+};
+
 struct Cell {
     std::string arm, promptId;
     std::uint64_t seed = 0;
@@ -101,6 +114,7 @@ struct Cell {
     double usd = 0.0;                                  // computed by the caller from the official price (0 for local)
     std::string mglSha256;                             // the accepted plan text
     std::vector<std::string> stopReasons;              // per request
+    std::vector<TurnRecord> turns;                     // MG-1255: per checked plan answer (report key "turns")
 };
 
 struct ComparisonResult {

@@ -931,4 +931,11 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
     applySeedPolicies(r);                              // MG-253 (metadata only; outputs unchanged)
 }
 
+std::optional<bool> measureSeedSensitivity(const GeneratorRegistry& reg, const std::string& id, const StrategyInput& input) {
+    auto a = reg.run(id, input, RandomStream(1));
+    auto b = reg.run(id, input, RandomStream(2));
+    if (!a || !b) return std::nullopt;
+    return catalogFingerprint(a.value()) != catalogFingerprint(b.value());
+}
+
 }  // namespace mg::gen

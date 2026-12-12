@@ -2,6 +2,8 @@
 // specs/322-mg-322-workspace-service-api/contracts/service-api.md.
 #include "midigenesis/workspace/commands.h"
 
+#include "midigenesis/workspace/cli_driver.h"
+
 #include <functional>
 #include <map>
 
@@ -230,7 +232,8 @@ std::string_view hostName(Host h) {
 
 Actor hostActor(Host h, std::string agentRole) {
     if (h == Host::Mcp) return Actor::agent(std::move(agentRole));
-    if (h == Host::Cli) return Actor::cli();  // RP-179 C07-R3: clears a lock only with --allow-lock-override
+    // RP-179 C07-R3: clears a lock only with --allow-lock-override; MG-1226: the real driver of this process.
+    if (h == Host::Cli) return Actor::cli(false, detectedCliDriver());
     return Actor::user();
 }
 

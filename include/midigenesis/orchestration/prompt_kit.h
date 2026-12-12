@@ -10,13 +10,16 @@
 #include <array>
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/core/score.h"
 
 namespace mg::orch {
 
@@ -106,6 +109,55 @@ ai::StructuredRequest criticDiffRequest(std::string_view planMgl, std::string_vi
 // flagged) and locks (no change to a locked statement or name). Never applies anything.
 CriticDiffCheck checkCriticDiff(const Json& reply, std::string_view planMgl, std::string_view revision, const std::vector<CriticFact>& facts,
                                 const std::vector<std::string>& locks);
+
+// ---------------- S5a first-pass critic (MG-1196) ----------------
+// One source for the S5a stage of the full-song runner (tests/tools/real_validation.cpp) and the released commands
+// `studio critique facts` and `studio critique s5a`. The texts, bounds and rules below were moved from the runner byte
+// for byte (research ruling 165 part 2a: sha256-equal to commit 3190b5597 on the dev fixtures, test core.s5a_reference).
+// Implemented in src/orchestration/prompt_kit_s5a.cpp; no Qt, no I/O, no network.
+inline constexpr const char* kS5aSystem =
+    "You are the first-pass critic of one original song in MidiGenesis. You get its MGL plan and measured facts (guards, not "
+    "quality judgements); facts marked ! are outside their band. Name at most 3 problems, each citing fact ids, with a "
+    "concrete change to the plan. Never claim to have listened. Reply with one JSON object only: "
+    "{\"findings\":[{\"facts\":[\"F1\"],\"problem\":string,\"change\":string}]}";
+inline constexpr std::size_t kS5aPlanBound = 48000;  // canonical plan text inside a prompt
+inline constexpr std::size_t kS5aFactBound = 300;    // one guard fact
+inline constexpr std::size_t kS5aMaxFacts = 12;
+inline constexpr int kS5aMaxOutputTokens = 4096;     // the S5a row of the runner's default song stages
+inline constexpr double kS5aDefaultTargetSeconds = 200.0;  // the runner's default song length
+
+// The first `n` bytes of `s` (the runner's bound rule).
+std::string boundedText(std::string s, std::size_t n);
+
+// An MGL plan compiled with one seed: the score, or up to 5 error lines "code: message" (each at most 200 bytes).
+struct CompiledPlan {
+    std::optional<Composition> score;
+    std::vector<std::string> errors;
+};
+CompiledPlan compilePlanText(const std::string& text, std::uint64_t seed);
+
+// The guard measurement of one compiled song (alarms, not quality judgements): the hard gate, the length against the
+// target and six banded metrics; `facts` holds (text, outside its band) in measurement order.
+struct GuardMeasure {
+    Json values = Json::object();
+    std::vector<std::pair<std::string, bool>> facts;
+    int flags = 0;
+    double score = 0;
+};
+GuardMeasure measureGuards(const Composition& c, double targetSeconds);
+
+// The facts array of a stage record ([{text, flagged}]) and the critic facts read back from it: F1.. in order, at most
+// kS5aMaxFacts, each text bounded to kS5aFactBound.
+Json guardFactsJson(const GuardMeasure& g);
+std::vector<CriticFact> criticFactsFromJson(const Json& stageRecord);  // reads stageRecord["facts"]
+// One line per fact: id, " ! " when outside its band else three spaces, the text, a newline.
+std::string criticFactsText(const std::vector<CriticFact>& facts);
+// The S5a user turn: "Plan:\n" + plan + "\nFacts:\n" + facts text (the plan is bounded to kS5aPlanBound by the caller).
+std::string s5aUserText(std::string_view plan, const std::vector<CriticFact>& facts);
+
+// The S5a facts of one MGL plan file's text compiled with `seed`: compile, measure against `targetSeconds`, facts.
+// Empty when the plan does not compile (nothing measurable).
+std::vector<CriticFact> s5aFactsOfPlan(const std::string& planText, std::uint64_t seed, double targetSeconds = kS5aDefaultTargetSeconds);
 
 // ---------------- album and judge (K1, K2, K7) ----------------
 inline constexpr const char* kAlbumBibleSchema = "mg.album.bible/1";

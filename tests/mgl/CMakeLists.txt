@@ -16,7 +16,9 @@ mg_mgl_cli(validate_json_ok 0 "mgl|validate|${MG_MGL_FX}/valid/reference_plan.js
 mg_mgl_cli(lint_p0_round0 5 "mgl|validate|${MG_MGL_FX}/lint/p0/r0_01_ignition.mgl|--lint" "-DREGEX=lint.range.role_gate.*fix: ")
 mg_mgl_cli(lint_p0_final 0 "mgl|validate|${MG_MGL_FX}/lint/p0/final_01_ignition.mgl|--lint" "-DREGEX=lint .* errors=0 warnings=0")
 mg_mgl_cli(lint_warnings_only 0 "mgl|validate|${MG_MGL_FX}/lint/p1a/no_register_leads.mgl|--lint" "-DREGEX=lint.register.missing")
-mg_mgl_cli(lint_json 5 "mgl|validate|${MG_MGL_FX}/lint/p0/r0_02_long_watch.mgl|--lint|--json" "-DREGEX=lint.register.engine_minimum.*rulesRun")
+# MG-1258: this plan's KEYS register (B2..E4) is narrower than gv_ghost_variation needs, so validation's engine stage now
+# refuses it (mgl.compile.engine_failed); the worst exit class wins: 6 (generation). The lint finding is still reported.
+mg_mgl_cli(lint_json 6 "mgl|validate|${MG_MGL_FX}/lint/p0/r0_02_long_watch.mgl|--lint|--json" "-DREGEX=lint.register.engine_minimum.*rulesRun")
 mg_mgl_cli(lint_invalid_plan 5 "mgl|validate|${MG_MGL_FX}/lint/p1a/duplicate_names.mgl|--lint" "-DREGEX=lint.names.duplicate")
 mg_mgl_cli(lint_off_unchanged 0 "mgl|validate|${MG_MGL_FX}/lint/p0/r0_01_ignition.mgl" "-DREGEX=ok .*warnings=")
 # MG-637: no-effect directives warn in `mgl validate` (exit 0) and in `mgl validate --lint` (lint.directive.no_effect).
@@ -171,3 +173,12 @@ add_test(NAME governance.r6_mgl_grammar_fresh COMMAND mg_core_tests r6_mgl_gramm
 set_tests_properties(core.r6_mgl_grammar_export PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_grammar_export: OK" TIMEOUT 300)
 set_tests_properties(core.r6_mgl_grammar_conformance PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_grammar_conformance: OK" TIMEOUT 300)
 set_tests_properties(governance.r6_mgl_grammar_fresh PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_grammar_fresh: OK" TIMEOUT 300)
+
+# MG-1258: core.mgl_validate_engine_preconditions. Validation and MCP mgl.lint run the strict compile's engine stage:
+# a bass register under an octave and a patch-overlap plan are refused with the compile's code; a widened register and
+# every guide example stay ok and compile strictly. Development plans only; Qt-free, offline, every preset.
+mg_test_program(mg_core_tests mgl_validate_engine_preconditions_check "${CMAKE_CURRENT_SOURCE_DIR}/mgl/engine_preconditions_check.cpp")
+target_link_libraries(mgl_validate_engine_preconditions_check PRIVATE mg_mcp mg_core)
+mg_apply_flags(mgl_validate_engine_preconditions_check)
+add_test(NAME core.mgl_validate_engine_preconditions COMMAND mg_core_tests mgl_validate_engine_preconditions_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.mgl_validate_engine_preconditions PROPERTIES PASS_REGULAR_EXPRESSION "mgl_validate_engine_preconditions_check: OK" TIMEOUT 300)

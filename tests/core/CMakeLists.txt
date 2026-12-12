@@ -285,6 +285,30 @@ target_link_libraries(r6_export_drop_report_check PRIVATE mg_core)
 mg_apply_flags(r6_export_drop_report_check)
 add_test(NAME core.r6_export_drop_report COMMAND mg_core_tests r6_export_drop_report_check)
 set_tests_properties(core.r6_export_drop_report PROPERTIES PASS_REGULAR_EXPRESSION "r6_export_drop_report_check: OK")
+# MG-1267/MG-1268: MusicXML keeps each chord member's own length and doubled pitches as further voices (Qt-free).
+mg_test_program(mg_core_tests musicxml_voices_check core_standalone/musicxml_voices_check.cpp)
+target_link_libraries(musicxml_voices_check PRIVATE mg_core)
+mg_apply_flags(musicxml_voices_check)
+add_test(NAME core.musicxml_voices COMMAND mg_core_tests musicxml_voices_check)
+set_tests_properties(core.musicxml_voices PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_voices_check: OK")
+# MG-1269: MusicXML percussion part for drum tracks (unpitched notes, drum staff places, instruments; Qt-free).
+mg_test_program(mg_core_tests musicxml_percussion_check core_standalone/musicxml_percussion_check.cpp)
+target_link_libraries(musicxml_percussion_check PRIVATE mg_core)
+mg_apply_flags(musicxml_percussion_check)
+add_test(NAME core.musicxml_percussion COMMAND mg_core_tests musicxml_percussion_check)
+set_tests_properties(core.musicxml_percussion PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_percussion_check: OK")
+# MG-1266: MusicXML dynamics marks from note velocities (levels, first mark, changes only; Qt-free).
+mg_test_program(mg_core_tests musicxml_dynamics_check core_standalone/musicxml_dynamics_check.cpp)
+target_link_libraries(musicxml_dynamics_check PRIVATE mg_core)
+mg_apply_flags(musicxml_dynamics_check)
+add_test(NAME core.musicxml_dynamics COMMAND mg_core_tests musicxml_dynamics_check)
+set_tests_properties(core.musicxml_dynamics PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_dynamics_check: OK")
+# MG-1225: opt-in AI provenance mark in MIDI and MusicXML exports (model-written history only; Qt-free).
+mg_test_program(mg_core_tests ai_provenance_mark_check core_standalone/ai_provenance_mark_check.cpp)
+target_link_libraries(ai_provenance_mark_check PRIVATE mg_core)
+mg_apply_flags(ai_provenance_mark_check)
+add_test(NAME core.ai_provenance_mark COMMAND mg_core_tests ai_provenance_mark_check)
+set_tests_properties(core.ai_provenance_mark PROPERTIES PASS_REGULAR_EXPRESSION "ai_provenance_mark_check: OK")
 # MG-830 (R6-254, RP-178 F3-01/F3-02): MIDI import keeps markers as sections and keys of any track as key changes, or
 # reports what it cannot use (Qt-free).
 mg_test_program(mg_core_tests r6_smf_import_markers_check r6/midi_fidelity/smf_import_markers_check.cpp)
@@ -377,6 +401,18 @@ foreach(_r6 IN ITEMS objective_conflict chebyshev unknown_policy)
     add_test(NAME core.r6_${_r6} COMMAND mg_core_tests r6_${_r6}_check)
     set_tests_properties(core.r6_${_r6} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_r6}_check: OK")
 endforeach()
+# MG-1230: the Chebyshev and sweep rankers respect weak dominance among tied scores (planted pools, planted failures).
+mg_test_program(mg_core_tests rank_weak_dominance_check core_standalone/rank_weak_dominance_check.cpp)
+target_link_libraries(rank_weak_dominance_check PRIVATE mg_core)
+mg_apply_flags(rank_weak_dominance_check)
+add_test(NAME core.rank_weak_dominance COMMAND mg_core_tests rank_weak_dominance_check)
+set_tests_properties(core.rank_weak_dominance PROPERTIES PASS_REGULAR_EXPRESSION "rank_weak_dominance_check: OK")
+# MG-1231: the ranking diversity archive on planted near-copies (merge reasons, per-class keep/drop rates).
+mg_test_program(mg_core_tests archive_near_copies_check core_standalone/archive_near_copies_check.cpp)
+target_link_libraries(archive_near_copies_check PRIVATE mg_core)
+mg_apply_flags(archive_near_copies_check)
+add_test(NAME core.archive_near_copies COMMAND mg_core_tests archive_near_copies_check)
+set_tests_properties(core.archive_near_copies PROPERTIES PASS_REGULAR_EXPRESSION "archive_near_copies_check: OK")
 # MG-653 (R6-015): Qt-free drum energy response (no dead zone on the energy grid, default fingerprints pinned, opt-in
 # velocity parameter; every preset incl. core-only).
 mg_test_program(mg_core_tests r6_energy_response_check core_standalone/r6_energy_response_check.cpp)
@@ -661,12 +697,21 @@ target_link_libraries(r6_auto_stop_rules_check PRIVATE mg_core)
 mg_apply_flags(r6_auto_stop_rules_check)
 add_test(NAME core.r6_auto_stop_rules COMMAND mg_core_tests r6_auto_stop_rules_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_auto_stop_rules PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_stop_rules_check: OK" TIMEOUT 600)
+# MG-1257: anytime records count the re-check refusals of their iteration (breaking/regressing mock scripts).
+# MG_AUTONOMY_TEST_DIR: the MG-758/MG-764 loop and selection fixtures, shared with tests/cli (MG-1256/MG-1257 checks).
+set(MG_AUTONOMY_TEST_DIR "${PROJECT_SOURCE_DIR}/tests/r6/autonomy")
+mg_test_program(mg_core_tests auto_regressions_refused_check ${PROJECT_SOURCE_DIR}/tests/core_standalone/auto_regressions_refused_check.cpp)
+target_link_libraries(auto_regressions_refused_check PRIVATE mg_core)
+target_include_directories(auto_regressions_refused_check PRIVATE "${MG_AUTONOMY_TEST_DIR}/loop")
+mg_apply_flags(auto_regressions_refused_check)
+add_test(NAME core.auto_regressions_refused COMMAND mg_core_tests auto_regressions_refused_check "${MG_AUTONOMY_TEST_DIR}/scripts")
+set_tests_properties(core.auto_regressions_refused PROPERTIES PASS_REGULAR_EXPRESSION "auto_regressions_refused_check: OK" TIMEOUT 600)
 mg_test_program(mg_core_tests r6_auto_anytime_curve_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/stop/auto_anytime_curve_check.cpp)
 target_link_libraries(r6_auto_anytime_curve_check PRIVATE mg_core)
 mg_apply_flags(r6_auto_anytime_curve_check)
 add_test(NAME core.r6_auto_anytime_curve COMMAND mg_core_tests r6_auto_anytime_curve_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_auto_anytime_curve PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_anytime_curve_check: OK" TIMEOUT 600)
-# MG-762 (R6-093): decision log (one hash-chained mg.auto.decision/1 record per loop step in the workspace), replay and the
+# MG-762: decision log (one hash-chained mg.auto.decision/1 record per loop step in the workspace), replay and the
 # promotion guard (the loop never promotes). Offline; mock provider only; every preset.
 mg_test_program(mg_core_tests r6_auto_decision_log_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/log/decision_log_check.cpp)
 target_link_libraries(r6_auto_decision_log_check PRIVATE mg_core)
@@ -696,6 +741,13 @@ target_link_libraries(r6_auto_select_archive_check PRIVATE mg_core)
 mg_apply_flags(r6_auto_select_archive_check)
 add_test(NAME core.r6_auto_select_archive COMMAND mg_core_tests r6_auto_select_archive_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_auto_select_archive PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_select_archive_check: OK" TIMEOUT 600)
+# MG-1256: optional novelty guard in the archive selector (planted pool, guard-off planted failure).
+mg_test_program(mg_core_tests auto_novelty_guard_check ${PROJECT_SOURCE_DIR}/tests/core_standalone/auto_novelty_guard_check.cpp)
+target_link_libraries(auto_novelty_guard_check PRIVATE mg_core)
+target_include_directories(auto_novelty_guard_check PRIVATE "${MG_AUTONOMY_TEST_DIR}/select")
+mg_apply_flags(auto_novelty_guard_check)
+add_test(NAME core.auto_novelty_guard COMMAND mg_core_tests auto_novelty_guard_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.auto_novelty_guard PROPERTIES PASS_REGULAR_EXPRESSION "auto_novelty_guard_check: OK" TIMEOUT 600)
 mg_test_program(mg_core_tests r6_auto_select_guard_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/select/select_guard_check.cpp)
 target_link_libraries(r6_auto_select_guard_check PRIVATE mg_core)
 mg_apply_flags(r6_auto_select_guard_check)
@@ -799,6 +851,14 @@ set_tests_properties(core.r6_studio_song_flow PROPERTIES PASS_REGULAR_EXPRESSION
 add_test(NAME core.r6_studio_song_fallback_announced COMMAND mg_core_tests r6_studio_song_flow_check fallback "${PROJECT_SOURCE_DIR}"
          "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_song")
 set_tests_properties(core.r6_studio_song_fallback_announced PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_song_flow_check: OK" TIMEOUT 600)
+# MG-1279: core.studio_song_accept_plan_value. `studio song create --accept-plan-value FIELD` takes the plan value for the
+# named conflict field only, records the decisions (adoption record, flow record, song status) and refuses an unknown
+# field (exit 2) before anything is saved or sent. Scripted mock provider; Qt-free, every preset.
+mg_test_program(mg_core_tests studio_song_accept_plan_value_check cli/studio/song/accept_plan_value_check.cpp)
+target_link_libraries(studio_song_accept_plan_value_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(studio_song_accept_plan_value_check)
+add_test(NAME core.studio_song_accept_plan_value COMMAND mg_core_tests studio_song_accept_plan_value_check "${CMAKE_CURRENT_BINARY_DIR}/studio_song_accept_plan_value")
+set_tests_properties(core.studio_song_accept_plan_value PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_accept_plan_value_check: OK" TIMEOUT 600)
 # MG-697 (R6-070): studio run / replay on in-memory workspaces: atomic all-or-nothing, planted failing lines, per-line
 # baseline, stale target, pre-checks, transcript records, replay identity, and $ref resolution (Qt-free; every preset).
 mg_test_program(mg_core_tests r6_studio_script_check cli/studio/script/studio_script_core_check.cpp)

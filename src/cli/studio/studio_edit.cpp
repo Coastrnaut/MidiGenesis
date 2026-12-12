@@ -17,6 +17,7 @@
 
 #include "studio_core.h"
 
+#include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/ai/structured.h"
 
 #include "midigenesis/arrange/region_locks.h"
@@ -268,7 +269,7 @@ Result<Json> commitScore(Invocation& inv, const ws::Snapshot& head, Composition 
     req.proposed = std::move(env).take();
     req.kind = k;
     req.reason = label;
-    auto c = inv.service.commit(req, ws::Actor::cli(inv.allowLockOverride));
+    auto c = inv.service.commit(req, ws::Actor::cli(inv.allowLockOverride, ws::detectedCliDriver()));
     if (!c.ok()) return Result<Json>(c.error());
     auto snap = inv.service.snapshotAt(c->revision.str());
     if (!snap.ok()) return Result<Json>(snap.error());

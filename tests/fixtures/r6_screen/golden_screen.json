@@ -24,22 +24,79 @@
     {
       "hit" : true,
       "overlap" : 1.0,
+      "passage" : 
+      {
+        "located" : true,
+        "reference" : 
+        {
+          "bars" : [ 1, 2 ],
+          "end_tick" : 3840,
+          "start_tick" : 0,
+          "track" : "LEAD"
+        },
+        "song" : 
+        {
+          "bars" : [ 1, 2 ],
+          "end_tick" : 3840,
+          "start_tick" : 0,
+          "track" : "LEAD"
+        }
+      },
       "provenance" : "original",
       "reference_track" : "LEAD",
+      "run_hit" : true,
+      "shared_run" : 
+      {
+        "beats" : 8.0,
+        "notes" : 12
+      },
       "source" : "self",
       "track" : "LEAD"
     },
     {
       "hit" : true,
       "overlap" : 1.0,
+      "passage" : 
+      {
+        "located" : true,
+        "reference" : 
+        {
+          "bars" : [ 1, 2 ],
+          "end_tick" : 3840,
+          "start_tick" : 0,
+          "track" : "LEAD"
+        },
+        "song" : 
+        {
+          "bars" : [ 1, 2 ],
+          "end_tick" : 3840,
+          "start_tick" : 0,
+          "track" : "LEAD"
+        }
+      },
       "provenance" : "approved:r6-screen-fixture",
       "reference_track" : "LEAD",
+      "run_hit" : true,
+      "shared_run" : 
+      {
+        "beats" : 8.0,
+        "notes" : 12
+      },
       "source" : "transposed",
       "track" : "LEAD"
     }
   ],
   "max_overlap" : 1.0,
+  "mode" : "top",
   "outcome" : "hit",
+  "run_rule" : 
+  {
+    "exact" : "a step is the pitch interval, the onset distance and the two note lengths between neighbouring notes, on a 480-per-quarter grid; a shared run of k notes is k-1 equal consecutive steps, at any pitch level and start time",
+    "min_beats" : 8,
+    "min_notes" : 6,
+    "rule" : "run_hit when a shared run has at least min_notes notes and lasts at least min_beats quarter notes",
+    "version" : "mg-1243/1"
+  },
   "schema" : "midigenesis.originality_screen/1",
   "song_lines" : 
   [
@@ -101,5 +158,10 @@
     "rule" : "hit when an overlap is at least the threshold; overlap = shared n-grams / n-grams of the reference line",
     "status" : "uncalibrated",
     "value" : 0.34999999999999998
+  },
+  "weighting" : 
+  {
+    "reason" : "no background corpus declared",
+    "status" : "absent"
   }
 }

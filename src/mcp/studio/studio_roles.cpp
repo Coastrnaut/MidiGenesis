@@ -22,6 +22,7 @@
 #include "midigenesis/mcp/role_tools.h"
 #include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/role_tools.h"
+#include "midigenesis/workspace/provider_budget.h"
 
 namespace mg::studio {
 
@@ -106,6 +107,45 @@ std::string systemText(const orch::RoleProfile& p) {
     return s;
 }
 
+// MG-1260: a charged role run. Mock and replay answers are priced at the request's model (0 USD) and every ledger
+// attempt of the run is collected for the proposals it stages.
+class RequestModelLabel final : public ai::ModelProvider {
+public:
+    explicit RequestModelLabel(ai::ModelProvider& inner) : inner_(inner) {}
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return inner_.isMock(); }
+    ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    void cancel() override { inner_.cancel(); }
+    void resetCancel() override { inner_.resetCancel(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        ai::StructuredResponse r = inner_.send(req);
+        r.model = req.model;
+        return r;
+    }
+
+private:
+    ai::ModelProvider& inner_;
+};
+
+class AttemptCollector final : public ai::ModelProvider {
+public:
+    explicit AttemptCollector(ws::PersistentBudgetProvider& inner) : inner_(inner) {}
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return inner_.isMock(); }
+    ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    void cancel() override { inner_.cancel(); }
+    void resetCancel() override { inner_.resetCancel(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        ai::StructuredResponse r = inner_.send(req);
+        if (const auto& a = inner_.lastAttempt(); a && (attempts.empty() || attempts.back() != a->str())) attempts.push_back(a->str());
+        return r;
+    }
+    std::vector<std::string> attempts;
+
+private:
+    ws::PersistentBudgetProvider& inner_;
+};
+
 R cmdRoleRun(Invocation& inv) {
     auto p = roleOf(inv.params);
     if (!p.ok()) return p.error();
@@ -122,6 +162,15 @@ R cmdRoleRun(Invocation& inv) {
     if (!resolved.ok()) return resolved.error();
     ResolvedProvider& provider = resolved.value();
     if (!provider.provider) return R::fail("studio.role.provider_required", "the offline provider cannot run a role task; nothing was sent or staged");
+    // MG-1260: --session charges every provider call of the run to that budget session (it must exist).
+    const std::string session = inv.params["session"].isString() ? inv.params["session"].asString() : std::string();
+    if (!session.empty()) {
+        ws::ProviderBudgetLedger ledger(inv.service.store());
+        auto b = ledger.sessionBudget(session);
+        if (!b.ok()) return b.error();
+        if (!b.value())
+            return R::fail("studio.budget.no_session", "no budget session '" + session + "'; open one with studio budget set. Nothing was sent or staged");
+    }
 
     int maxTurns = kDefaultMaxTurns;
     if (inv.params.contains("max_turns")) {
@@ -168,7 +217,26 @@ R cmdRoleRun(Invocation& inv) {
     opts.maxIterations = maxTurns;
     opts.correlationId = "studio-role-run";
     opts.finalTurnWithoutTools = true;  // MG-1101 (lead decision): studio role tasks answer once without tools at the limit
-    const ai::ToolLoopResult loop = ai::runToolLoop(*provider.provider, req, tools.value(), opts);  // one loop, never re-run
+    std::vector<std::string> attempts;
+    ai::ToolLoopResult loop;
+    if (session.empty()) {
+        loop = ai::runToolLoop(*provider.provider, req, tools.value(), opts);  // one loop, never re-run
+    } else {
+        ws::IdGenerator fallbackIds;
+        ws::DirectBudgetPort port(inv.service.store(), inv.ids ? *inv.ids : fallbackIds);
+        ai::PriceTable prices;
+        (void)prices.set(ai::ModelPrice{kDefaultRequestModel, 0.0, 0.0, 0.0, 0.0, "USD"});  // mock and replay: 0 USD
+        RequestModelLabel labelled(*provider.provider);
+        ws::PersistentBudgetProvider charged(labelled, port, ws::BudgetBinding{session, profile.id, "cli-" + provider.providerClass, kDefaultRequestModel},
+                                             prices);
+        AttemptCollector collected(charged);
+        loop = ai::runToolLoop(collected, req, tools.value(), opts);  // one loop, never re-run
+        attempts = collected.attempts;
+        out["session"] = session;
+        Json ids = Json::array();
+        for (const auto& a : attempts) ids.push(Json(a));
+        out["provider_attempts"] = ids;
+    }
 
     if (inv.params["events"].asBool(false) && inv.err)
         for (const auto& e : loop.log) {
@@ -202,6 +270,8 @@ R cmdRoleRun(Invocation& inv) {
         r.candidateBranch = s.candidateBranch;
         r.candidateHash = s.candidateHash;
         r.tool = s.tool;
+        r.budgetSession = session;  // MG-1260
+        r.providerAttempts = attempts;
         if (auto st = appendProposalEvent(inv, kProposalStagedEvent, r); !st.ok())
             inv.warnings.push_back("proposal " + r.id + " is staged on its draft branch but its record could not be written: " + st.error().code);
         auto listed = loadProposals(inv.service);
@@ -287,19 +357,21 @@ void addRoleCommands(Registry& r) {
     auto run = row(
         "role run",
         "run one role task (--task TEXT) on the in-process mock or replay provider (--provider); every change is a staged proposal, main never changes",
-        {0, 1, 2, 3, 4, 5, 7, 10}, cmdRoleRun,
+        {0, 1, 2, 3, 4, 5, 7, 9, 10}, cmdRoleRun,
         closed(std::string(kRoleArgs) +
                    R"J(, "task": {"type": "string", "minLength": 1, "maxLength": 2000, "description": "the role's task text"},
                    "provider": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "mock:<mock script> or replay:<session audit>; required (offline is the default)"},
                    "events": {"type": "boolean", "description": "print each tool-loop event as one JSON line on standard error"},
-                   "max_turns": {"type": "integer", "minimum": 2, "maximum": 8, "description": "provider calls in the tool loop (default 4)"})J",
+                   "max_turns": {"type": "integer", "minimum": 2, "maximum": 8, "description": "provider calls in the tool loop (default 4)"},
+                   "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session to charge every provider call to (it must exist, else exit 9)"})J",
                "\"args\", \"task\""),
         R"J({"type": "object", "required": ["role", "task", "provider_class", "is_mock", "provider_calls", "tool_calls", "proposals", "main_head", "outcome"],
             "properties": {"role": {"type": "string"}, "task": {"type": "string"}, "provider_class": {"type": "string"}, "provider": {"type": "string"},
             "is_mock": {"type": "boolean"}, "live": {"type": "boolean"}, "cost_usd": {"type": "number"}, "max_turns": {"type": "integer"},
             "tools_offered": {"type": "integer"}, "provider_calls": {"type": "integer"}, "tool_calls": {"type": "integer"}, "iterations": {"type": "integer"},
             "proposals": {"type": "array", "items": {"type": "object"}}, "main_head": {"type": "string"}, "main_unchanged": {"type": "boolean"},
-            "outcome": {"type": "string", "enum": ["staged", "no_proposal", "would_run", "failed"]}, "failure": {"type": "string"}}})J",
+            "outcome": {"type": "string", "enum": ["staged", "no_proposal", "would_run", "failed"]}, "failure": {"type": "string"},
+            "session": {"type": "string"}, "provider_attempts": {"type": "array", "items": {"type": "string"}}}})J",
         "propose", {"staged", "no_proposal", "would_run"},
         {{{"studio", "role", "run", "bass_specialist", "--task", "tighten the bass", "--input", "{song}", "--json"}, 7,
           "without --provider the run is refused (offline default, studio.role.provider_required); nothing is sent or staged"}});

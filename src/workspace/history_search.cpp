@@ -212,6 +212,7 @@ HistoryEntry historyFacts(const RevisionMetadata& meta, const RevisionEnvelope* 
     e.author = meta.author;
     e.operation = meta.operation;
     e.provider = meta.provider;
+    e.planOrigin = meta.planOrigin;  // MG-1236
     e.createdAt = meta.createdAt;
     e.recorded = meta.recorded;
     RevisionEnvelope empty;

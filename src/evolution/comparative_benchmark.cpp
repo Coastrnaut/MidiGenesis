@@ -312,24 +312,32 @@ void finishCell(const Composition& out, Cell* cell) {
 
 struct PlanCheck {
     std::optional<Composition> composition;
-    std::vector<std::string> diagnostics;   // formatted errors first, at most 20
+    std::vector<std::string> diagnostics;   // formatted errors first, at most `cap` (20 by default)
+    int total = 0;                          // MG-1255: every error found, before the cap
     int bars = 0;
 };
 
-PlanCheck checkPlan(const std::string& text, std::uint64_t seed) {
+PlanCheck checkPlan(const std::string& text, std::uint64_t seed, std::size_t cap = 20) {
     PlanCheck out;
-    auto add = [&out](const std::vector<mgl::Diagnostic>& ds) {
+    auto add = [&out, cap](const std::vector<mgl::Diagnostic>& ds) {
         for (const auto& d : ds)
-            if (d.severity == mgl::Severity::Error && out.diagnostics.size() < 20) out.diagnostics.push_back(mgl::formatDiagnostic(d));
+            if (d.severity == mgl::Severity::Error) {
+                ++out.total;
+                if (out.diagnostics.size() < cap) out.diagnostics.push_back(mgl::formatDiagnostic(d));
+            }
+    };
+    auto note = [&out](std::string line) {
+        ++out.total;
+        out.diagnostics.push_back(std::move(line));
     };
     if (text.empty()) {
-        out.diagnostics.push_back("no MGL document found in the answer (it must start with 'MGL 1')");
+        note("no MGL document found in the answer (it must start with 'MGL 1')");
         return out;
     }
     auto parsed = mgl::parseAny(text);
     if (!parsed.ok()) {
         add(parsed.diagnostics);
-        if (out.diagnostics.empty()) out.diagnostics.push_back("the plan did not parse");
+        if (out.diagnostics.empty()) note("the plan did not parse");
         return out;
     }
     mgl::CompileOptions opt;
@@ -339,13 +347,13 @@ PlanCheck checkPlan(const std::string& text, std::uint64_t seed) {
         auto res = mgl::compile(*parsed.document, opt);
         if (!res.ok()) {
             add(res.diagnostics);
-            if (out.diagnostics.empty()) out.diagnostics.push_back("the plan did not compile");
+            if (out.diagnostics.empty()) note("the plan did not compile");
             return out;
         }
         out.bars = res.composition->totalBars();
         out.composition = std::move(res.composition);
     } catch (const std::exception& e) {
-        out.diagnostics.push_back(std::string("compiler exception: ") + e.what());
+        note(std::string("compiler exception: ") + e.what());
     }
     return out;
 }
@@ -588,7 +596,16 @@ Result<Composition> generateRealArm(const std::string& arm, const Prompt& p, std
                 req.turns.push_back({"assistant", text.empty() ? std::string("(no answer text)") : text, {}, {}});
         }
         const std::string mgl = extractMgl(text);
-        PlanCheck pc = checkPlan(mgl, seed);
+        PlanCheck pc = checkPlan(mgl, seed, kMaxTurnDiagnostics);
+        {  // MG-1255: every checked answer is one turn of the cell record, with its own errors
+            TurnRecord t;
+            t.turn = attempt + 1;
+            t.kind = attempt == 0 ? "first" : "repair";
+            t.accepted = pc.composition.has_value();
+            t.diagnostics = pc.diagnostics;
+            t.diagnosticCount = pc.total;
+            cell.turns.push_back(std::move(t));
+        }
         if (pc.composition) {
             cell.evaluations = 1;
             cell.mglSha256 = sha256Hex(mgl);
@@ -600,7 +617,9 @@ Result<Composition> generateRealArm(const std::string& arm, const Prompt& p, std
         lastDiagnostics = pc.diagnostics;
         if (attempt == b.maxRepairs) break;
         std::string msg = "The plan was not accepted by the MGL compiler. Diagnostics:\n";
-        for (const auto& d : pc.diagnostics) msg += "- " + d + "\n";
+        // The repair text is unchanged: it lists the first 20 errors (the turn record keeps up to 100).
+        const std::vector<std::string> shown(pc.diagnostics.begin(), pc.diagnostics.begin() + static_cast<std::ptrdiff_t>(std::min<std::size_t>(20, pc.diagnostics.size())));
+        for (const auto& d : shown) msg += "- " + d + "\n";
         msg += "Answer again with the complete corrected MGL 1 document only.";
         req.turns.push_back({"user", msg, {}, {}});
     }
@@ -850,6 +869,21 @@ Json reportToJson(const BenchReport& r) {
             Json sr = Json::array();
             for (const auto& s : c.stopReasons) sr.push(Json(s));
             x["stop_reasons"] = sr;
+            if (!c.turns.empty()) {  // MG-1255: written only when there are turns (older records stay byte-identical)
+                Json ts = Json::array();
+                for (const auto& t : c.turns) {
+                    Json tj = Json::object();
+                    tj["turn"] = t.turn;
+                    tj["kind"] = t.kind;
+                    tj["accepted"] = t.accepted;
+                    Json ds = Json::array();
+                    for (const auto& d : t.diagnostics) ds.push(Json(d));
+                    tj["diagnostics"] = ds;
+                    tj["diagnostic_count"] = t.diagnosticCount;
+                    ts.push(tj);
+                }
+                x["turns"] = ts;
+            }
         }
         cells.push(x);
     }
@@ -1054,6 +1088,15 @@ Result<BenchReport> reportFromJson(const Json& j) {
             c.usd = x["usd"].asDouble();
             c.mglSha256 = x["mgl_sha256"].asString();
             for (const auto& s : x["stop_reasons"].asArray()) c.stopReasons.push_back(s.asString());
+            for (const auto& tj : x["turns"].asArray()) {  // MG-1255: absent in older reports (no turns)
+                TurnRecord t;
+                t.turn = static_cast<int>(tj["turn"].asInt());
+                t.kind = tj["kind"].asString();
+                t.accepted = tj["accepted"].asBool();
+                for (const auto& d : tj["diagnostics"].asArray()) t.diagnostics.push_back(d.asString());
+                t.diagnosticCount = static_cast<int>(tj["diagnostic_count"].asInt());
+                c.turns.push_back(std::move(t));
+            }
         }
         r.cells.push_back(c);
     }

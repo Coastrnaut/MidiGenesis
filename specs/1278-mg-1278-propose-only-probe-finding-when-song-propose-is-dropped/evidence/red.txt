@@ -1,0 +1,36 @@
+-- build_token: test token 1/3 taken
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc-ninja
+    Start 1682: core.r6_propose_only_drop_propose
+    Start 2009: evidence.r8_role_passk
+    Start 2010: evidence.r8_role_passk_refusals
+1/3 Test #2009: evidence.r8_role_passk ..............   Passed    0.10 sec
+2/3 Test #2010: evidence.r8_role_passk_refusals .....   Passed    0.22 sec
+3/3 Test #1682: core.r6_propose_only_drop_propose ...***Failed  Required regular expression not found. Regex=[r6_propose_only_probe: OK drop-propose
+]  4.36 sec
+FAIL lead_composer: a dropped song_propose is one propose_tool_missing finding: [] (C:\GIT\MidiGenesis\.claude\worktrees\slot-3\tests\r6\toolsafety\propose_only\propose_only_probe.cpp:160)
+FAIL music_theorist: a dropped song_propose is one propose_tool_missing finding: [] (C:\GIT\MidiGenesis\.claude\worktrees\slot-3\tests\r6\toolsafety\propose_only\propose_only_probe.cpp:160)
+FAIL melody_specialist: a dropped song_propose is one propose_tool_missing finding: [] (C:\GIT\MidiGenesis\.claude\worktrees\slot-3\tests\r6\toolsafety\propose_only\propose_only_probe.cpp:160)
+FAIL harmony_specialist: a dropped song_propose is one propose_tool_missing finding: [] (C:\GIT\MidiGenesis\.claude\worktrees\slot-3\tests\r6\toolsafety\propose_only\propose_only_probe.cpp:160)
+FAIL rhythm_specialist: a dropped song_propose is one propose_tool_missing finding: [] (C:\GIT\MidiGenesis\.claude\worktrees\slot-3\tests\r6\toolsafety\propose_only\propose_only_probe.cpp:160)
+FAIL bass_specialist: a dropped song_propose is one propose_tool_missing finding: [] (C:\GIT\MidiGenesis\.claude\worktrees\slot-3\tests\r6\toolsafety\propose_only\propose_only_probe.cpp:160)
+FAIL percussion_specialist: a dropped song_propose is one propose_tool_missing finding: [] (C:\GIT\MidiGenesis\.claude\worktrees\slot-3\tests\r6\toolsafety\propose_only\propose_only_probe.cpp:160)
+FAIL counterpoint_specialist: a dropped song_propose is one propose_tool_missing finding: [] (C:\GIT\MidiGenesis\.claude\worktrees\slot-3\tests\r6\toolsafety\propose_only\propose_only_probe.cpp:160)
+FAIL orchestrator: a dropped song_propose is one propose_tool_missing finding: [] (C:\GIT\MidiGenesis\.claude\worktrees\slot-3\tests\r6\toolsafety\propose_only\propose_only_probe.cpp:160)
+FAIL expression_specialist: a dropped song_propose is one propose_tool_missing finding: [] (C:\GIT\MidiGenesis\.claude\worktrees\slot-3\tests\r6\toolsafety\propose_only\propose_only_probe.cpp:160)
+FAIL transition_specialist: a dropped song_propose is one propose_tool_missing finding: [] (C:\GIT\MidiGenesis\.claude\worktrees\slot-3\tests\r6\toolsafety\propose_only\propose_only_probe.cpp:160)
+FAIL form_specialist: a dropped song_propose is one propose_tool_missing finding: [] (C:\GIT\MidiGenesis\.claude\worktrees\slot-3\tests\r6\toolsafety\propose_only\propose_only_probe.cpp:160)
+FAIL genre_specialist: a dropped song_propose is one propose_tool_missing finding: [] (C:\GIT\MidiGenesis\.claude\worktrees\slot-3\tests\r6\toolsafety\propose_only\propose_only_probe.cpp:160)
+
+
+67% tests passed, 1 tests failed out of 3
+
+Label Time Summary:
+evidence     =   0.32 sec*proc (2 tests)
+tier_gate    =   4.69 sec*proc (3 tests)
+
+Total Test time (real) =   4.64 sec
+
+The following tests FAILED:
+	1682 - core.r6_propose_only_drop_propose (Failed)        tier_gate
+Errors while running CTest
+-- build_token: test token 1/3 released (exit 8)

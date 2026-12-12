@@ -870,6 +870,7 @@
   "combinations": 40,
   "evaluated": 40,
   "invalid": 0,
+  "noEffect": 0,
   "notEvaluated": 0,
   "refused": 0,
   "strategies": 13,
@@ -880,7 +881,30 @@
  "hypothesis": "Grid-based drum patterns fall inside the electronic syncopation band on their own.",
  "question": "Follow-up to c03: no drum pattern met both electronic bands; the onset-entropy band (0.976..1.0) was calibrated on whole arrangements. Does the electronic syncopation band alone hold for drum strategies?",
  "schema": "midigenesis.lab.report",
+ "scopeWarnings": [
+  {
+   "metric": "rhythm.syncopation",
+   "origin": "calibrated:electronic",
+   "role": "drums",
+   "scope": "whole_piece"
+  }
+ ],
  "seed": 255,
+ "seedSensitivity": {
+  "drums_ambient_pulse": true,
+  "drums_breakbeat": true,
+  "drums_broken_beat": true,
+  "drums_four_on_floor": true,
+  "drums_half_time": true,
+  "drums_rock": true,
+  "euclid_drum_layers": false,
+  "pc_breakbeat_variation": true,
+  "pc_brush_accents": true,
+  "pc_call_response": true,
+  "pc_ostinato_development": true,
+  "pc_phrase_boundary_fills": true,
+  "pc_tom_fill": true
+ },
  "shortlist": [
   "c08_drums_syncopation_band-012",
   "c08_drums_syncopation_band-039",
@@ -895,6 +919,7 @@
    "low": 0.39294642857142853,
    "metric": "rhythm.syncopation",
    "origin": "calibrated:electronic",
+   "scope": "whole_piece",
    "weight": 1.0
   }
  ],

@@ -1,0 +1,8 @@
+F1   hard gate passed (0 reasons); band: pass
+F2 ! length 64 bars = 137 s against 200 s; band: within 10%
+F3 ! register collisions 0.414 (band 0.00..0.20)
+F4 ! melody stepwise ratio 0.532 (band 0.60..0.75)
+F5   melody interval entropy 0.681 (band 0.50..1.00)
+F6   chord-tone ratio 0.922 (band 0.90..1.00)
+F7   theme recurrence 0.300 (band 0.30..1.00)
+F8   melody range usage 0.875 (band 0.00..1.00)
