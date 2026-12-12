@@ -165,6 +165,7 @@ Json AlbumRun::toJson() const {
     j["repairs"] = rp;
     j["branch"] = branch;
     j["final_revision"] = finalRevision;
+    j["run"] = run;  // MG-1137: the N of auto-album/run-N (`auto log --album-run N`)
     j["log_run"] = logRun;
     j["evaluations"] = evaluations;
     j["provider_requests"] = providerRequests;
@@ -328,6 +329,7 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
     };
 
     AlbumRun run;
+    run.run = runNo;  // MG-1137
     run.branch = base;
     run.duplicateGuard = o.duplicateGuard;
     const orch::AutonomyLimits albumLimits{o.budget.requests, o.budget.seconds, 0};
@@ -406,8 +408,8 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
         ws::AlbumService albums(*song_);
         auto head = albums.head();
         if (!head.ok()) return Result<AlbumStored>(head.error());
-        const std::string base = head.value() ? head.value()->token() : std::string();
-        auto rev = albums.commit(next, base, "studio auto album run " + std::to_string(runNo), ws::Actor::user());
+        const std::string headToken = head.value() ? head.value()->token() : std::string();
+        auto rev = albums.commit(next, headToken, "studio auto album run " + std::to_string(runNo), ws::Actor::user());
         if (!rev.ok()) return Result<AlbumStored>(rev.error());
         return AlbumStored{rev.value().token(), rev.value().number};
     };

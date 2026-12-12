@@ -101,9 +101,10 @@ struct AlbumRun {
     Json checks;                         // album check results per check round (0 = after pass 0)
     std::vector<std::string> held;       // check ids satisfied after the first album check (sorted)
     std::vector<AlbumRepair> repairs;
+    int run = 0;                         // MG-1137: album run number (the N of auto-album/run-N)
     std::string branch;                  // the album session's draft branch
     std::string finalRevision;           // sha256 over the tracks' final song revisions (album order)
-    int logRun = 0;
+    int logRun = 0;                      // decision-log index inside the album session, not a run number
     int evaluations = 0;
     int providerRequests = 0;
     std::optional<bool> duplicateGuard;  // chore C57: the options' setting when given ("guard": "on"|"off"), else omitted
