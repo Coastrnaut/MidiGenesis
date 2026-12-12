@@ -15,7 +15,24 @@ The checkpoint file is byte-unchanged on every refusal.
 | code | when |
 |---|---|
 | `real.record_write` | a record could not be written. Before a send: nothing was sent. After an answer: the other files were still tried and no further request was sent. The message names each file |
-| `budget.records_disagree` | at the start, the spend file and its budget journal give different sums; the message gives both, nothing is changed |
+| `budget.records_disagree` | at the start, the spend file and its budget journal differ, or the spend file is missing while the journal holds an amount; the message gives both sums, the differing requests and the command below; nothing is changed |
+| `budget.reconcile_no_match` | the request given to `--reconcile-spend` does not differ, or the files cannot be compared; nothing is changed |
+
+`real_validation spend-total --spend-file FILE --reconcile-spend REQUEST` books the higher of the two amounts of one request
+in both files and exits 0 (2: no `--spend-file`; 3: no such difference, another key-ring run is active, or a write failed).
+It sends nothing. REQUEST is the name from the message; `unlinked` is the sum of the lines without a name. Lines added:
+
+| file | line |
+|---|---|
+| budget journal | `opening` with `pot`, `amount_micros` (the missing part), `request`, `utc` |
+| spend file | `result` with `id`, `charged_usd` (the higher amount), `reconciled` = true, `utc`; before it a `dispatch` with `id`, `worst_usd`, `reconciled` = true, `utc` when the file has none for this request |
+
+The journal's `reserve` line has the optional field `request`: the id of the spend file's dispatch line. When the spend file
+is missing, first look for it (a moved or renamed folder); put it back if you can. When the journal itself cannot be read,
+the message gives its error code. A journal that is moved away is made again from the spend file's sum at the next start.
+
+`real.prompt_over_price_limit`: the upper estimate of a prompt is above the size the model's price holds for; nothing was
+sent.
 
 A paid run (Claude API, not mock) without `--checkpoint` is refused with exit 2. An unreadable checkpoint line counts as a
 request that may have been sent (`real.uncertain`).
@@ -69,6 +86,9 @@ well as the folder's own copy.
 | `fullsong.fsc_summary` | summary | US9, FR-016..FR-018 |
 | `fullsong.fsc_write_failures` | write_failures | FR-019, FR-020, FR-023: planted write failures per file, renamed result |
 | `fullsong.fsc_start_check` | start_check | FR-019 cut-off checkpoint lines, FR-021 the start check |
+| `fullsong.fsc_reconcile` | reconcile | FR-021, FR-024: each planted difference, the command, the next start |
+| `core.budget_journal_faults` | case `request_names` | FR-021, FR-024: the request name and the added amount in the journal |
+| `test_real_validation_budget`, `test_streaming_claude`, `test_claude_messages`, `test_stream`, `test_budget`, `core.provider_budget_standalone` | named in tasks.md Phase 16 | FR-026, FR-027, FR-028 |
 | `fullsong.fsc_qualify_mock` | qualify_mock | US4 mock, FR-008 |
 | `fullsong.fsc_qualify_local` | qualify_local | US4 local, FR-008 (skip 77 unless `MG1134_LOCAL_QUALIFY=1` and a loopback server answers) |
 

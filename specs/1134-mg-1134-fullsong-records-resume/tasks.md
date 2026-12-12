@@ -110,3 +110,12 @@ unblock MG-1147 and MG-1149, then US7 (MG-1153), US8, US9 and qualification.
 - [x] T037 In `core` and `rv`: records after a workflow error (FR-011), the request id of a cut-off answer, usage rows from the request log, the renamed earlier `result.json` (FR-023)
 - [x] T038 Write slot `write_failures` in `t` and the core check of the cut-off answer (planted failures through the durable-append fault switch; written, not run)
 - [x] T039 One line in docs/guides/privacy-security.md: `snapshot.jsonl` and `supersede.jsonl` are always empty on this route
+
+## Phase 16: second reader's findings on the money records (2026-12-12)
+
+- [ ] T040 In the budget journal: the request name on the reservation line, the added amount of a correction, the settlement written through to the disk; case `request_names` (FR-021, FR-024, FR-025)
+- [ ] T041 In `rv`: compare request by request, also with a missing spend file; `spend-total --reconcile-spend`; slot `reconcile` in `t` (FR-021, FR-024)
+- [ ] T042 In the stream reader, the two budget layers and `rv`: an error inside a started answer is charged and not sent again, reported usage comes first (FR-026); one planted test from the stream to the budget
+- [ ] T043 In the two answer readers: usage is reported only with both token counts (FR-027)
+- [ ] T044 In `rv`: the prompt size limit of a price (FR-028)
+- [ ] T045 docs/guides/privacy-security.md names the command; rows for the new tests in tests/test-audit.tsv

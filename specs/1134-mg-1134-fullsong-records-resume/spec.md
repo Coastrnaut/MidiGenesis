@@ -430,11 +430,30 @@ file no longer has the recorded hash.
   run exits 3 with `real.record_write` and the message names every file that could not be written. The same exit and message
   apply to every other record line of the tool (notes, cells, usage and CLI logs); a failed write is never silent. This
   covers every command of the tool, not only fullsong.
-- **FR-021**: At the start of a run that can send to the Claude API (also a resume), when the spend file and its budget
-  journal both exist, the run MUST compare their sums. If they disagree it exits 3 with `budget.records_disagree`, gives
-  both sums and changes nothing. A difference of at most 1 micro-USD per answered request is rounding. A request the
-  provider refused for its rate or its credit counts 0 in the journal and its worst case in the spend file; the sums agree
-  when they match with or without those requests.
+- **FR-021**: At the start of a run that can send to the Claude API (also a resume), when the budget journal exists, the run
+  MUST compare it with the spend file, request by request. If they disagree it exits 3 with `budget.records_disagree`,
+  gives both sums and changes nothing. A difference of at most 1 micro-USD per answered request is rounding. A request the
+  provider refused for its rate or its credit counts 0 in the journal and its worst case in the spend file; that is not a
+  difference. A missing spend file counts as 0, so a journal that holds any amount is then refused too: the caps never
+  start again from 0. The journal's reservation line names the request as the spend file does. Lines written before this
+  rule have no such name; they are compared as one sum, named `unlinked`.
+- **FR-024**: A disagreement MUST NOT lock a person out. The message names the differing requests with both amounts, and
+  the one command that settles them: `spend-total --spend-file FILE --reconcile-spend REQUEST`. It books the higher of the
+  two amounts in both files, by lines added at the end that are marked as a correction; no line is rewritten or removed.
+  It handles only the request that is named, contacts nobody, and changes nothing when that request does not differ (exit
+  3). A run never corrects anything by itself. After a write failure the same command can be repeated.
+- **FR-025**: The settlement line of the budget journal MUST be written through to the disk, like the reservation line, so
+  that a power cut does not make the two files differ when the answer was already recorded.
+- **FR-026**: A failure after the answer has started MUST NOT count as "not sent". An error event inside a started stream
+  that names an invalid request is such a failure: it is charged at its worst case and never sent again. In every ledger
+  (the spend file, the budget journal, the run's budget and the workspace's budget), reported usage is looked at before
+  the question whether the request was sent. A rate or credit refusal costs 0 only when the provider answered with an
+  HTTP error (400 or above).
+- **FR-027**: Usage counts as reported only when the answer holds both the input and the output token count as integers of
+  0 or more. Otherwise the cost is unknown and the worst case is charged.
+- **FR-028**: The price of a model may hold only up to a prompt size (Claude Haiku 5.5: 100,000 tokens). A request whose
+  upper estimate of the input is above that size MUST be refused before the send with `real.prompt_over_price_limit` and a
+  message that gives both numbers.
 - **FR-022**: A paid fullsong run (Claude API, not mock, not a dry run) MUST be refused without `--checkpoint` (exit 2,
   nothing done), because only the checkpoint keeps a paid request from being sent twice.
 - **FR-023**: An answer cut off at the output limit MUST keep its request id in the records. An answered request whose
@@ -481,6 +500,9 @@ file no longer has the recorded hash.
 - **SC-012**: With a planted write failure before the send, 0 requests are sent; with one after an answer, 0 further requests
   are sent, the run exits 3 and the message names the file. This holds for each of the checkpoint, the request log, the
   spend file, `usage.tsv`, the kept song and `result.json`.
+- **SC-013**: With each planted difference (a lost result line, a reservation without a dispatch line, a missing spend file,
+  an older unnamed line) the start is refused with 0 sends and unchanged files; after the named command both files hold the
+  higher amount, every earlier byte is still there, and the next start is accepted.
 - **SC-011**: The summary lists 100% of the planned cells and finds the planted changed byte (US9).
 
 ## Assumptions
