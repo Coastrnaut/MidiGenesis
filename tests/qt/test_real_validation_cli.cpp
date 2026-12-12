@@ -4,6 +4,7 @@
 // Code; every record of such a run is mock: true and never evidence. No key file, share or key ring is used.
 #include "mg_test_main.h"
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QTemporaryDir>
@@ -69,6 +70,7 @@ private slots:
     void dryRunListsTheCliPlan();
     void usageStopAndLedger();
     void resumeWithoutResending();
+    void midiParityAcrossBackends();
 
 private:
     QTemporaryDir dir_;
@@ -469,6 +471,95 @@ void TestRealValidationCli::resumeWithoutResending() {
     // 5. attempt range
     for (const char* n : {"0", "100", "x"})
         QCOMPARE(run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--attempt", n, "--out", path("resume-r")}), 2);
+}
+
+// MG-1219: the songs index of one run (<out>/experiments/<experiment>/<utc>/songs/index.csv under a mock run).
+static QString findSongsIndex(const QString& out) {
+    QDirIterator it(QDir(out).filePath("experiments"), QStringList{"index.csv"}, QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QString f = it.next();
+        if (QFileInfo(f).dir().dirName() == "songs") return f;
+    }
+    return {};
+}
+
+// MG-1219 acceptance: the same scripted answers give the same song files and window outcomes on both backends; CLI songs
+// are kept in their own arm; keep-copy verifies CLI songs.
+void TestRealValidationCli::midiParityAcrossBackends() {
+    // The API mock needs a key file (fixture values only, in the temporary folder) and its own spend file.
+    const QString keys = path("par-keys.txt");
+    {
+        QFile f(keys);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write((QStringLiteral("acct-mg1219") + QChar('@') + QStringLiteral("fixture.invalid\n") + QStringLiteral("sk-ant-fake-mg1219-") + QString(32, QChar('0')) +
+                 "\n")
+                    .toUtf8());
+    }
+    const QStringList apiKey = {"--key-file", keys, "--spend-file", path("par-spend.jsonl")};
+    // 1. aisong: API mock against the CLI fakes
+    const QString apiOut = path("par-api"), cliOut = path("par-cli");
+    int code = run("aisong", QStringList{"--provider", "claude", "--mock", "yes", "--loop-turn-budget", "3", "--out", apiOut, "--work", path("par-api-work")} + apiKey);
+    QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
+    code = run("aisong", QStringList{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--loop-turn-budget", "3", "--keep-copy", path("par-copy"),
+                                     "--out", cliOut, "--work", path("par-cli-work")} +
+                             fakeSingle() + fakeLoop());
+    QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
+    const Json ra = readJson(QDir(apiOut).filePath("result.json")), rc = readJson(QDir(cliOut).filePath("result.json"));
+    QVERIFY(ra["final"]["song_kept"].asBool());
+    QVERIFY(rc["final"]["song_kept"].asBool());
+    QCOMPARE(ra["final"]["song_sha256"].asString().size(), std::size_t(64));
+    QCOMPARE(rc["final"]["song_sha256"].asString(), ra["final"]["song_sha256"].asString());
+    QCOMPARE(rc["final"]["plan_sha256"].asString(), ra["final"]["plan_sha256"].asString());
+    // the index rows: same file bytes (sha256 per extension), arm and command per backend, nine columns each
+    auto rows = [](const QString& index) {
+        std::map<QString, QStringList> byExt;
+        QFile f(index);
+        if (!f.open(QIODevice::ReadOnly)) return byExt;
+        const QList<QByteArray> lines = f.readAll().split('\n');
+        for (int i = 1; i < lines.size(); ++i) {
+            const QString l = QString::fromUtf8(lines[i]).trimmed();
+            if (l.isEmpty()) continue;
+            const QStringList c = l.split(',');
+            byExt[QFileInfo(c[0]).suffix()] = c;
+        }
+        return byExt;
+    };
+    const QString ia = findSongsIndex(apiOut), ic = findSongsIndex(cliOut);
+    QVERIFY(!ia.isEmpty() && !ic.isEmpty());
+    const auto a = rows(ia), c = rows(ic);
+    for (const char* ext : {"mid", "mgl", "mgproj"}) {
+        QVERIFY2(a.count(ext) && c.count(ext), ext);
+        QCOMPARE(a.at(ext).size(), 9);
+        QCOMPARE(c.at(ext).size(), 9);
+        QCOMPARE(c.at(ext)[7], a.at(ext)[7]);  // sha256
+        QCOMPARE(a.at(ext)[3], QString("claude"));
+        QCOMPARE(c.at(ext)[3], QString("claude-cli"));
+        QVERIFY(c.at(ext)[0].startsWith("claude-cli/"));
+        QVERIFY(c.at(ext)[8].endsWith(" --backend cli"));
+        QVERIFY(!a.at(ext)[8].contains("--backend"));
+    }
+    // keep-copy of the CLI song verifies
+    const Json kc = readJson(QDir(cliOut).filePath("keep-copy.json"));
+    QVERIFY(kc["verify"]["verified"].asBool());
+    QCOMPARE(kc["verify"]["checked"].asInt(), std::int64_t(1));
+    // 2. fullsong tool_use: the same window outcome on both backends
+    const QStringList fs = {"--provider", "claude", "--mock", "yes", "--variant", "tool_use", "--windows", "first-window-per-track", "--repairs", "0", "--critique", "0",
+                            "--loop-turn-budget", "3"};
+    code = run("fullsong", fs + apiKey + QStringList{"--out", path("pfs-api"), "--work", path("pfs-api-work")});
+    QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
+    code = run("fullsong", fs + fakeSingle() + fakeLoop() + QStringList{"--backend", "cli", "--out", path("pfs-cli"), "--work", path("pfs-cli-work")});
+    QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
+    const Json fa = readJson(QDir(path("pfs-api")).filePath("result.json"))["report"], fc = readJson(QDir(path("pfs-cli")).filePath("result.json"))["report"];
+    QVERIFY(fa.isObject() && fc.isObject());
+    QVERIFY(!fa["final"]["hash"].asString().empty());
+    QCOMPARE(fc["final"]["hash"].asString(), fa["final"]["hash"].asString());
+    QCOMPARE(fc["notes"].dump(), fa["notes"].dump());
+    QCOMPARE(fc["tracks"].dump(), fa["tracks"].dump());
+    const auto& sa = fa["stages"].asArray();
+    const auto& sc = fc["stages"].asArray();
+    QCOMPARE(sc.size(), sa.size());
+    for (std::size_t i = 0; i < sa.size(); ++i)
+        for (const char* k : {"name", "draft_hash", "merged", "failed", "quarantined"}) QCOMPARE(sc[i][k].dump(), sa[i][k].dump());
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_cli, TestRealValidationCli)

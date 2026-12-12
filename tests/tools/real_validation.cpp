@@ -9,6 +9,10 @@
 // aisong 2..8). Records: backend on every result record, the `backend` wire event, <out>/cli-cells.jsonl
 // (mg.rv.cli_cell/1) and the result's `cli` block; the CLI books nothing to spend files or the key ring. Mock seams
 // (--mock yes only): --cli-program-args, --cli-loop-program[-args], --cli-bridge-program/--cli-bridge-args.
+// MG-1219: both backends keep songs through the same SongKeeper; CLI songs use the arm `<provider>-cli` (owner Q5, never
+// pooled) and the songs index command column ends with ` --backend cli`; the nine index columns are unchanged (lead
+// divergence D-1219-1 from the gap analysis' backend column: research readers keep the fixed columns). The aisong final
+// block names song_sha256 and plan_sha256 on both backends.
 // MG-1078 (Round 8): a real (non-mock, non-dry-run) run of resume, resolve --retry yes, fullsong, bench, connect, aisong
 // or production needs --authorization <mg.auth/1 file> matching provider, model, share and command (mock runs only with
 // --require-authorization yes); --consent denied stops a Claude run (consent.denied); fullsong --dry-run yes prices every
@@ -1143,6 +1147,7 @@ struct SongKeeper {
         if (root.isEmpty())
             root = a.get("mock") == "yes" ? QDir(a.get("out", ".")).filePath("experiments") : QDir(a.get("repo", ".")).filePath("out/experiments");
         command = "real_validation " + cmd + " --provider " + a.get("provider", "local") + (a.get("model").isEmpty() ? "" : " --model " + a.get("model"));
+        if (a.get("backend") == "cli") command += " --backend cli";  // MG-1219: the API text is unchanged
         runUtc = QDateTime::currentDateTimeUtc().toString("yyyyMMddTHHmmssZ");
         dir.clear();
     }
@@ -5422,8 +5427,14 @@ int cmdAiSong(const Args& a) {
     }
     fj["metrics"] = metricsSummary(finalScore);
     SongKeeper::Kept kept;
-    const bool songKept = g_songs.keep(provider, opt.briefId.empty() ? std::string("aisong") : opt.briefId, opt.seed, model, finalScore, planText.value(), &kept);
+    // MG-1219: CLI songs in their own arm (owner Q5, never pooled with the API arm)
+    const std::string songArm = g_cli && !(provider.size() >= 4 && provider.compare(provider.size() - 4, 4, "-cli") == 0) ? provider + "-cli" : provider;
+    const bool songKept = g_songs.keep(songArm, opt.briefId.empty() ? std::string("aisong") : opt.briefId, opt.seed, model, finalScore, planText.value(), &kept);
     fj["song_kept"] = songKept;
+    if (songKept) {  // MG-1219: the kept files' hashes on both backends (absent when nothing was kept)
+        fj["song_sha256"] = kept.midSha;
+        if (!kept.mglSha.empty()) fj["plan_sha256"] = kept.mglSha;
+    }
     fj["songs_folder"] = QDir(g_songs.root).relativeFilePath(g_songs.songsDir()).toStdString();  // relative: no home path
     out["final"] = fj;
     const bool ok = status != orch::SessionStatus::Failed && !cb.wire->halted;
