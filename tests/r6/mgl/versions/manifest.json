@@ -398,7 +398,7 @@
     },
     {
       "classification": "additive",
-      "commit": "989954143",
+      "commit": "eb4189ad7",
       "language": "MGL 1",
       "revision": 2,
       "snapshot": "grammar/mgl-1.r2.grammar.json",

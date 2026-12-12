@@ -316,7 +316,7 @@
       "form": "text",
       "id": "r4-example-pressure",
       "origin": {
-        "commit": "989954143",
+        "commit": "eb4189ad7",
         "kind": "example",
         "path": "docs/lab/reference/mgl/README.md"
       },
@@ -337,7 +337,7 @@
       "form": "text",
       "id": "r4-example-genre-theme-meter",
       "origin": {
-        "commit": "989954143",
+        "commit": "eb4189ad7",
         "kind": "example",
         "path": "docs/lab/reference/mgl/README.md"
       },
@@ -440,7 +440,7 @@
     },
     {
       "classification": "additive",
-      "commit": "989954143",
+      "commit": "eb4189ad7",
       "language": "MGL 1",
       "revision": 2,
       "snapshot": "../versions/grammar/mgl-1.r2.grammar.json",
