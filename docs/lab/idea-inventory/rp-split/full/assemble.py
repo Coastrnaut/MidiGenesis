@@ -123,17 +123,17 @@ bad_drop = sorted(k for k in dropped if fsub.get(k) != "c-none")
 den = re.compile(r"\b\d+\s*(/|of|out of)\s*\d+|\bn\s*=\s*\d+|\b\d+(\.\d+)?\s*%|\b\d+\s+([\w-]+\s+){0,2}(rows|songs|runs|cells|items|entries|files|pairs|prompts|seeds|tests|arms|cases|keys|features|units|failures|outputs|subjects|validations|trials|edits|notes|tracks|bars|samples|participants|sources|papers|claims)\b", re.I)
 nometer = [f"{it['id']}#{fi}" for it in items if it["meas"] for fi, f in enumerate(it["f"], 1) if not den.search(f[1])]
 # 5. output: compact form, source dictionary by frequency
-pth = lambda r: r["source_path"].split("@")[0] if r["source_path"].startswith("blob:") else r["source_path"]
+BLOB = dict(l.split("\t") for l in open(os.path.join(H, "blob-paths.tsv"), encoding="utf-8").read().splitlines()[1:] if l)
+def pth(r):  # blob sources resolve to their path at the pinned rev (blob-paths.tsv); no source -> "(no file)"
+    s = r["source_path"]
+    if s.startswith("blob:"): return BLOB.get(s.split("@")[0][5:], s.split("@")[0])
+    return s or "(no file)"
 cnt = collections.Counter(pth(r) for it in items for hs in it["_hits"] for r in hs)
 skey = {p: f"s{i}" for i, (p, _) in enumerate(cnt.most_common(), 1)}
-def loc(hs):
-    s = []
-    for r in hs:
-        l = skey[pth(r)] + ":" + r["lines"]
-        if l not in s: s.append(l)
-    return ";".join(s)
-def alias(f, hs):  # lane refs become pilot-style codes so the ledger alone can be traced back
-    return f[0] if re.match(r"^[a-z]", f[0]) and "#" not in f[0] else "|".join(dict.fromkeys(r["code"] for r in hs))
+def pairs(hs):  # one alias per source row, aligned with one locator per row (Codex 11.7.177 blind-read finding)
+    return list(dict.fromkeys((r["code"], skey[pth(r)] + (":" + r["lines"] if r["lines"] else "")) for r in hs))
+def loc(hs): return "|".join(l for _, l in pairs(hs))
+def alias(f, hs): return "|".join(a for a, _ in pairs(hs))
 out = []
 for it in items:
     o = {"id": it["id"], "parent": it["parent"], "t": it["t"]}
@@ -142,7 +142,14 @@ for it in items:
     o["rev"] = REV
     o["f"] = [[alias(f, hs), loc(hs), len(hs)] if it["act"] == "archive" else [alias(f, hs), loc(hs), f[1]] for f, hs in zip(it["f"], it["_hits"])]
     out.append(o)
-src = {"@a": "i=research:R-IDEA-;c=CS-;x9|x13|x24|x25..=claude-ledger-crosswalk-codex-NNN.tsv:;xc=..-codex.tsv:;xe=..-eng.tsv:;xr=..-eng-e1-remainder.tsv:;w19..=codex-wave-NNN:;e1=eng-e1-remainder-receipts:;.rN=:resN;A-B=range"}
+src = {"@a": ("Each finding is [aliases, locators, claim]; aliases and locators are '|'-separated and aligned (the n-th alias is at the n-th locator). "
+    "Locator = <src key>:<lines> in the file named by src at the item's rev; '(no file)' means the row had no file location. "
+    "Alias forms: iN = research idea R-IDEA-N; iN.rK = its residual K; cN = crosswalk claim CS-N; "
+    "xN:K = row K of the crosswalk file whose name starts claude-ledger-crosswalk-codex-NNN (N zero-padded to 3; one file each: 009-010, 011-012, 013-014, 015, 016-017, 021, 022, 024..027); xc:K, xe:K, xr:K = row K of "
+    "claude-ledger-crosswalk-codex.tsv, -eng.tsv, -eng-e1-remainder.tsv; wN:K and codex-wave-NNN:K = row K of Codex review wave N; "
+    "e1:K = row K of eng-e1-remainder-receipts; CXnnn-mmmm = Codex exchange nnn, item mmmm; e1-gap:NA-nnnn = new ask nnnn of the E1 gap list; "
+    "eng:/research: prefixes name the reader that recorded the id (#e5 = its fifth evidence entry, :child/:copyN = derived rows); "
+    "any other alias is the row's own path:lines key.")}
 src.update({k: p for p, k in skey.items()})
 J = lambda x: json.dumps(x, separators=(",", ":"), ensure_ascii=False)
 data = J({"src": src, "items": out}).encode("utf-8"); open(os.path.join(H, "split.json"), "wb").write(data)
