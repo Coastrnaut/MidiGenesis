@@ -1,5 +1,8 @@
 # Document count against the owner's "fewer than 40 docs" target
 
+**Replaced on 2026-12-12** for the research share: the current list is in
+[lab-dispositions.md](../idea-inventory/lab-dispositions.md) (22 living documents, records counted apart).
+
 Research, 2026-12-09 (EST). Measurement only. This note decides nothing and moves, merges or deletes nothing.
 
 Owner target (2026-12-09): fewer than 40 docs in total after RC1. Files are deleted, not archived. History stays in

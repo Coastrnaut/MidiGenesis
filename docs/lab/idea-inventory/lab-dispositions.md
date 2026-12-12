@@ -107,6 +107,39 @@ the index), process-friction, python-check-profile, r5-traceability, source-regi
 rp173-data.json, theory-definitions/ (README, definitions, fixture-cases). eng-support/bug-audit and eng-support/tools
 are read by code and stay.
 
+## This list wins: 22, not 19 or 17
+
+Three lists of research's living documents exist. This one, of 2026-12-12, is the newest and replaces the others.
+
+| List | Count | What it counts |
+|---|---|---|
+| doc-count-40.md (2026-12-09) | 17 | 11 topic files, 5 registered records, 1 new study protocol |
+| rp-189/merge-map.md (2026-12-10) | 19 | 11 topic files (one, `deviations.md`, is also a record) and 8 records |
+| this file (2026-12-12) | 22 | living documents only; records counted apart |
+
+How 19 becomes 22:
+
+- **Nine are in both:** the paper README, manuscript, technical report, experiments, SOURCES, reviews, candidate studies, findings
+  backlog, and the songwriter guide.
+- **Ten leave the count, not the repository:** `deviations.md` and the eight records are records, and `assertionoutline.md` is
+  generated. All ten are `keep-main` in the table.
+- **Seven the 19-list wanted to merge or retire stay for now:** engine cookbook, production strategy, literature review, research
+  review, argument map, protocol and the X06 checklist.
+- **Six were not research's to count in the 19-list, or are new:** the lab README, the Mac channel, the agents README, the
+  Spec Kit note, orchestration (new) and the history-words README (new).
+
+**Against the goal of fewer than 40.** With the planning figures of doc-count-40.md (9 engineering volumes, 6 root documents) the
+living documents come to 22 + 9 + 6 = 37. If the nine records and the generated outline were counted too, the sum would be 47. So the
+goal is met only because records and generated files are counted apart, and that must be said wherever the count is quoted. The
+X06 checklist leaves after X06 (21 and 36).
+
+**Pinned files in batch 3.** `rp-189/inventory.tsv` classes the 20 files `paper/archive/reread-audit/reread-C01..C20.json` as hash-pinned:
+they retire only after X06 and an explicit amendment. The table here says `delete-from-main`. Batch 3 must leave them out until
+that is settled.
+
+**Rows added later.** 93 rows were added on 2026-12-12 for files tracked since the table was built. Their readers were not counted. The
+counts and sizes above do not include them.
+
 ## Owner questions
 
 1. Deleting from main before X06: the owner's rule was "no deletion before X06". The PM's reading (2026-12-12) is

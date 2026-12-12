@@ -93,3 +93,24 @@ overlap audit needs them. The outcomes file of RP-245 records that nothing has b
 
 **GM percussion table:** not checked. The General MIDI 1 document is a member download that nobody has fetched. The "not
 document-verified" mark stays. It is an owner question in `findings/RP-245-outcomes.tsv`.
+
+## RP-189: one list of living documents
+
+**The list of 22 in [lab-dispositions.md](../idea-inventory/lab-dispositions.md) wins.** It is the newest. A new section there shows how the
+19 of the merge map becomes 22: nine shared, ten records or generated files counted apart, seven not merged yet, six shared
+or new. The two older notes now point to it. The brief placed the 19 in `doc-count-40.md`; that note says 17, and the 19 is in
+`rp-189/merge-map.md`.
+
+**The count depends on what is counted.** 37 living documents with the planning figures for engineering and the root. 47 if records and
+the generated outline are counted as well.
+
+**Checked against the tables:**
+
+- Every tracked file in the paper, audit and idea-inventory folders now has a row (93 added, readers not counted).
+- No registration path is in a merge, trim or delete row.
+- The parked documentation-system record is `keep-main`.
+- 20 hash-pinned reread files are marked for deletion from main, against the older inventory. Flagged in the list; rows unchanged.
+- `reviews.md` item 22 is closed (each file has a disposition) and item 21 is carried (the owner adds the PDF).
+
+**Not checked:** files of `docs/lab` outside the three folders, code readers, the spec folders, and the engineering and root figures,
+which are planning numbers of 2026-12-09. The acceptance text still says "research target = 19"; the lead has to change it to 22.

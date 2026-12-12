@@ -1,5 +1,8 @@
 # RP-189: docs/lab inventory and merge plan toward fewer than 40 documents
 
+**Section 3 was replaced on 2026-12-12:** the current list of living documents is in
+[lab-dispositions.md](../../idea-inventory/lab-dispositions.md) (22, records counted apart). The rest stands as a dated plan.
+
 Research draft, 2026-12-10 (EST). A plan only: no file was moved, renamed, deleted or edited. Walk commit
 `23c675bff2ca2ea24a11fde3973211ce7db58757` (research/paper). File list:
 `git ls-files -- docs/lab ':(exclude)docs/lab/engineering/**' ':(exclude,icase)*holdout*'` (tracked files only; the
