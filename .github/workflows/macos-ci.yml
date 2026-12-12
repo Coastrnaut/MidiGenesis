@@ -32,12 +32,14 @@ on:
       - 'docs/lab/**'
       - 'specs/rp-*/**'
       - '*.md'
+      - '.autonomy/**'  # MAC-CI-012: ledger/record-only pushes, as windows-ci (owner 2026-12-07, build speed-up item 3)
   pull_request:
     branches: [main]
     paths-ignore:
       - 'docs/lab/**'
       - 'specs/rp-*/**'
       - '*.md'
+      - '.autonomy/**'  # MAC-CI-012: ledger/record-only pushes, as windows-ci (owner 2026-12-07, build speed-up item 3)
   workflow_dispatch:
 
 permissions:
