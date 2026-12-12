@@ -51,7 +51,7 @@ P-E-0159; RR19-0010	eng	MG-674	separate	R8-368		enforce brief constraint engine 
 R-IDEA-6218	res	MG-150	separate	R8-065		implement mitigation threat t01 t20 @ threat-model-register
 RR20-0008	eng	MG-139	separate	R8-061		connect only checked address @ provider-call
 CX014-0009	eng	MG-341	separate	R8-178		match persisted child request before retry @ provider-call-result
-CX014-0184; R-IDEA-7530:copy2; R-IDEA-20900; R-IDEA-22063:child; R-IDEA-22731	eng	MG-106	bundled	CAP-0081	shares actor, action family, product artifact, preconditions and risk class with CAP-0081	record model configuration provider call @ audit.jsonl
+CX014-0184; R-IDEA-7530:copy2; R-IDEA-20900; R-IDEA-22063:child; R-IDEA-22731	eng	MG-106	bundled	CAP-0596	shares actor, action family, product artifact, preconditions and risk class with CAP-0081	record model configuration provider call @ audit.jsonl
 codex-wave-010:221	eng	MG-625	separate	R8-323		record whether local runtime accepted reasoning setting @ provider-call-record
 R-IDEA-21960:child	res	MG-176	separate	R8-080		refuse cost capped provider call without max_token @ provider-request
 R-IDEA-22514:child; R-IDEA-22603:child	res	MG-559	separate	R8-297		refuse automatic resend after uncertain provider call @ provider-call-result
@@ -68,7 +68,7 @@ codex-wave-009:420; codex-wave-009:423	eng	MG-397	bundled	CAP-0249	shares actor,
 CX015-0280; CX015-0281	eng	MG-302	separate	R8-154		check accessibility native font @ accessibility-report
 RR03-0012	eng	MG-401	bundled	CAP-0234	shares actor, action family, product artifact, preconditions and risk class with CAP-0234	detect command music term palette @ command-palette-screen
 CX014-0159	eng	MG-447	separate	R8-237		dispatch keyboard command focus context @ command-palette
-codex-wave-009:118; codex-wave-009:259	eng	MG-527	bundled	CAP-0245	shares actor, action family, product artifact, preconditions and risk class with CAP-0245	keep shortcut command id across layout @ shortcut-map
+codex-wave-009:118; codex-wave-009:259	eng	MG-527	bundled	CAP-0619	shares actor, action family, product artifact, preconditions and risk class with CAP-0245	keep shortcut command id across layout @ shortcut-map
 CX015-0104	eng	MG-401	bundled	CAP-0234	shares actor, action family, product artifact, preconditions and risk class with CAP-0234	match music synonym command palette @ command-palette
 codex-wave-009:264	eng	MG-529	bundled	CAP-0250	shares actor, action family, product artifact, preconditions and risk class with CAP-0250	raise accessibility event status change @ accessibility-tree
 CX012-0134	eng	MG-371	separate	R8-196		refuse command search edit stale revision @ command-palette
@@ -102,11 +102,11 @@ CX008-0070	eng	MG-759	bundled	CAP-0116	shares actor, action family, product arti
 RR12-0011	eng	MG-695	bundled	CAP-0117	shares actor, action family, product artifact, preconditions and risk class with CAP-0117	mark album track breaking palette @ album-screen
 CX016-0028	eng	MG-695	bundled	CAP-0116	shares actor, action family, product artifact, preconditions and risk class with CAP-0116	rank album order tie control @ album-order-report
 CX014-0247	eng	MG-695	bundled	CAP-0117	shares actor, action family, product artifact, preconditions and risk class with CAP-0117	show adjacent pair deciding album order @ album-order-report
-CX015-0136	eng	MG-629	bundled	CAP-0117	shares actor, action family, product artifact, preconditions and risk class with CAP-0117	show album motif link rate chance baseline @ cli-album-output
-CX016-0279	eng	MG-641	bundled	CAP-0117	shares actor, action family, product artifact, preconditions and risk class with CAP-0117	show missing source reason sequencing diagnostics @ album-order-report
-CX015-0192	eng	MG-630	bundled	CAP-0117	shares actor, action family, product artifact, preconditions and risk class with CAP-0117	show planned measured energy album view @ album-screen
-RR08-0011	eng	MG-702	bundled	CAP-0117	shares actor, action family, product artifact, preconditions and risk class with CAP-0117	suggest album order matching profile @ album-screen
-R-B-0011	eng	MG-702	bundled	CAP-0117	shares actor, action family, product artifact, preconditions and risk class with CAP-0117	suggest album order tempo arc @ album-screen
+CX015-0136	eng	MG-629	bundled	CAP-0599	shares actor, action family, product artifact, preconditions and risk class with CAP-0117	show album motif link rate chance baseline @ cli-album-output
+CX016-0279	eng	MG-641	bundled	CAP-0599	shares actor, action family, product artifact, preconditions and risk class with CAP-0117	show missing source reason sequencing diagnostics @ album-order-report
+CX015-0192	eng	MG-630	bundled	CAP-0599	shares actor, action family, product artifact, preconditions and risk class with CAP-0117	show planned measured energy album view @ album-screen
+RR08-0011	eng	MG-702	bundled	CAP-0599	shares actor, action family, product artifact, preconditions and risk class with CAP-0117	suggest album order matching profile @ album-screen
+R-B-0011	eng	MG-702	bundled	CAP-0599	shares actor, action family, product artifact, preconditions and risk class with CAP-0117	suggest album order tempo arc @ album-screen
 codex-wave-009:15	eng	MG-638	separate	R8-334		warn infeasible album bible band before compile @ cli-album-output
 CX015-0278	eng	MG-205	bundled	CAP-0151	shares actor, action family, product artifact, preconditions and risk class with CAP-0151	audition hook contrast candidate @ hook-chooser
 RR04-0002	eng	MG-500	separate	R8-272		audition current candidate region start @ candidate-chooser
@@ -115,7 +115,7 @@ CX007-0040; CX008-0030	eng	MG-259	separate	R8-132		explain how alternative diffe
 codex-wave-010:124	eng	MG-497	separate	R8-269		filter candidate tag @ candidate-chooser
 CX008-0045	eng	MG-039	separate	R8-017		group audition choice family @ candidate-chooser
 CX008-0012; CX008-0013; CX008-0021	eng	MG-042	separate	R8-018		keep out band candidate selectable @ candidate-chooser
-RR13-0009	eng	MG-919	bundled	CAP-0137	shares actor, action family, product artifact, preconditions and risk class with CAP-0137	mark trivial control score candidate list @ candidate-chooser
+RR13-0009	eng	MG-919	bundled	CAP-0601	shares actor, action family, product artifact, preconditions and risk class with CAP-0137	mark trivial control score candidate list @ candidate-chooser
 CX016-0115	eng	MG-188	separate	R8-089		preview cadence change against section harmony @ candidate-preview
 CX014-0008	eng	MG-504	separate	R8-273		record section level preference between take @ preference-record
 CX014-0192	eng	MG-499	separate	R8-271		retrieve passage version section @ variation-palette
@@ -123,7 +123,7 @@ CX012-0189	eng	MG-267	separate	R8-140		separate melodic rhythmic novelty @ varia
 CX016-0077	eng	MG-094	separate	R8-042		show confidence before preference ranking @ preference-ranking
 CX007-0043	eng	MG-267	separate	R8-140		show metric change seed sensitivity take @ candidate-chooser
 CX002-0016	eng	MG-653	separate	R8-343		show effective control value engine @ preview-chooser
-CX008-0100	eng	MG-114	bundled	CAP-0137	shares actor, action family, product artifact, preconditions and risk class with CAP-0137	show planned propertie changing across seed @ variant-browser
+CX008-0100	eng	MG-114	bundled	CAP-0601	shares actor, action family, product artifact, preconditions and risk class with CAP-0137	show planned propertie changing across seed @ variant-browser
 CX008-0189	eng	MG-632	separate	R8-328		show rating uncertainty candidate chooser @ candidate-chooser
 CX008-0023	eng	MG-622	separate	R8-320		suggest contrasting band take @ candidate-chooser
 CX008-0214	eng	MG-246	separate	R8-123		allow intentional same register blend @ cli-diagnose-output
@@ -132,7 +132,7 @@ CX007-0070	eng	MG-035	separate	R8-013		exempt requested variation generic diagno
 CX008-0075	eng	MG-188	separate	R8-089		judge cadence combined ensemble voicing @ cli-diagnose-output
 CX008-0088	eng	MG-209	separate	R8-100		mark fill intent apart playability filter @ cli-diagnose-output
 CX015-0256	eng	MG-220	separate	R8-108		search score conjunctive musical criteria @ cli-score-search-output
-CX008-0068	eng	MG-735	bundled	CAP-0235	shares actor, action family, product artifact, preconditions and risk class with CAP-0235	show failing stage recoverable note @ cli-song-create-output
+CX008-0068	eng	MG-735	bundled	CAP-0615	shares actor, action family, product artifact, preconditions and risk class with CAP-0235	show failing stage recoverable note @ cli-song-create-output
 CX007-0185	eng	MG-637	separate	R8-333		show ignored directive fallback @ cli-song-create-output
 CX007-0166	eng	MG-440	separate	R8-229		show checked skipped derived theme @ cli-diagnose-output
 CX007-0041	eng	MG-374	separate	R8-199		show missing context unmapped cadence @ cli-diagnose-output
@@ -140,7 +140,7 @@ CX007-0129	eng	MG-619	separate	R8-318		show realised register collision section 
 RR05-0009	eng	MG-654	separate	R8-345		promote autonomous session run control @ run-controls-screen
 CX015-0181	eng	MG-088	separate	R8-038		show distinct output across seed @ cli-analyze-seeds-output
 codex-wave-009:20	eng	MG-625	separate	R8-325		apply critique diff citing fact id @ critique-round-record
-RR13-0002	eng	MG-731	bundled	CAP-0141	shares actor, action family, product artifact, preconditions and risk class with CAP-0141	badge critique claim checked against score @ critique-screen
+RR13-0002	eng	MG-731	bundled	CAP-0602	shares actor, action family, product artifact, preconditions and risk class with CAP-0141	badge critique claim checked against score @ critique-screen
 CX008-0062	eng	MG-261	separate	R8-134		critique selected voice strand @ critique-screen
 CX007-0017	eng	MG-749	separate	R8-434		explain reclassified finding unchanged bar @ critique-round-record
 RR13-0005	eng	MG-890	separate	R8-472		explain skipped voice check @ critique-findings
@@ -153,7 +153,7 @@ codex-wave-010:107	eng	MG-444	separate	R8-234		navigate finding after edit @ cri
 CX013-0222	eng	MG-472	separate	R8-253		open cited revision missing note finding @ finding-screen
 CX007-0018	eng	MG-682	separate	R8-381		show failed comparison persisting critique @ critique-round-record
 CX007-0015	eng	MG-747	separate	R8-432		show source fact bar critique @ critique-screen
-RR13-0003	eng	MG-272	bundled	CAP-0141	shares actor, action family, product artifact, preconditions and risk class with CAP-0141	show whole song finding without bar jump @ findings-screen
+RR13-0003	eng	MG-272	bundled	CAP-0602	shares actor, action family, product artifact, preconditions and risk class with CAP-0141	show whole song finding without bar jump @ findings-screen
 CX015-0376	eng	MG-101	separate	R8-045		warn when tempo map outlast note @ daw-export-warnings
 RR16-0002	eng	MG-521	separate	R8-281		check midi loopback delivery @ midi-check-report
 RR17-0008	eng	MG-521	separate	R8-281		check midi loopback delivery @ midi-check-report#2
@@ -207,9 +207,9 @@ CX016-0016; CX016-0041	eng	MG-384	separate	R8-204		keep lock duplicate named tra
 codex-wave-009:33	eng	MG-256	separate	R8-129		mark feasible engine role metre @ cli-engines-search-output
 CX015-0467	eng	MG-445	bundled	CAP-0180	shares actor, action family, product artifact, preconditions and risk class with CAP-0180	render one plan alternative generator @ engine-comparison
 CX008-0193	eng	MG-187	separate	R8-088		search generator method family @ cli-engines-search-output
-CX015-0187	eng	MG-498	bundled	CAP-0183	shares actor, action family, product artifact, preconditions and risk class with CAP-0183	show effective engine parameter section @ engine-report
-CX016-0185; CX016-0221; CX016-0330	eng	MG-028	bundled	CAP-0183	shares actor, action family, product artifact, preconditions and risk class with CAP-0183	show constraint status kind @ constraint-report
-CX016-0120	eng	MG-228	bundled	CAP-0183	shares actor, action family, product artifact, preconditions and risk class with CAP-0183	show technique survival section @ engine-limits-report
+CX015-0187	eng	MG-498	bundled	CAP-0606	shares actor, action family, product artifact, preconditions and risk class with CAP-0183	show effective engine parameter section @ engine-report
+CX016-0185; CX016-0221; CX016-0330	eng	MG-028	bundled	CAP-0606	shares actor, action family, product artifact, preconditions and risk class with CAP-0183	show constraint status kind @ constraint-report
+CX016-0120	eng	MG-228	bundled	CAP-0606	shares actor, action family, product artifact, preconditions and risk class with CAP-0183	show technique survival section @ engine-limits-report
 CX014-0149	eng	MG-311	separate	R8-159		show solo control compact width @ track-header
 CX013-0305	eng	MG-374	separate	R8-199		choose constraint superseded new intent @ goal-snapshot
 CX015-0260	eng	MG-028	separate	R8-009		apply genre specific cadence profile @ cadence-report
@@ -242,16 +242,16 @@ CX008-0067	eng	MG-061	separate	R8-025		separate unsupported converter malformed 
 RR01-0002	eng	MG-017	bundled	CAP-0222	shares actor, action family, product artifact, preconditions and risk class with CAP-0222	show dropped midi item import @ import-report
 CX016-0167	eng	MG-011	separate	R8-001		show tick rounding import @ import-report
 CX014-0010	eng	MG-506	separate	R8-275		audition near duplicate before diversity ranking @ ranking-report
-CX008-0008	eng	MG-661	bundled	CAP-0187	shares actor, action family, product artifact, preconditions and risk class with CAP-0187	explain rank failed goal reference @ cli-lab-rank-output
+CX008-0008	eng	MG-661	bundled	CAP-0607	shares actor, action family, product artifact, preconditions and risk class with CAP-0187	explain rank failed goal reference @ cli-lab-rank-output
 CX013-0049	eng	MG-615	separate	R8-316		mark hook manually hook metrics @ hook-ranking
 CX016-0271; CX016-0327	eng	MG-274	separate	R8-145		mark imputed unknown value ranking @ cli-lab-rank-output
 CX008-0009	eng	MG-555	separate	R8-296		record rejection reason scope mismatch @ cli-lab-rank-output
-RR14-0004	eng	MG-668	bundled	CAP-0187	shares actor, action family, product artifact, preconditions and risk class with CAP-0187	show brief key adherence next song @ cli-lab-attributes-output
-codex-wave-010:5	eng	MG-274	bundled	CAP-0187	shares actor, action family, product artifact, preconditions and risk class with CAP-0187	show collapsed pareto front @ cli-lab-rank-output
+RR14-0004	eng	MG-668	bundled	CAP-0607	shares actor, action family, product artifact, preconditions and risk class with CAP-0187	show brief key adherence next song @ cli-lab-attributes-output
+codex-wave-010:5	eng	MG-274	bundled	CAP-0607	shares actor, action family, product artifact, preconditions and risk class with CAP-0187	show collapsed pareto front @ cli-lab-rank-output
 CX015-0094	eng	MG-441	separate	R8-231		show metric failure mode beside ranking advice @ cli-lab-rank-output
 CX008-0019; CX008-0036	eng	MG-080	separate	R8-032		show near miss distance musical unit @ cli-lab-rank-output
-CX007-0234	eng	MG-647	bundled	CAP-0187	shares actor, action family, product artifact, preconditions and risk class with CAP-0187	show rank sensitivity exclusion @ cli-lab-rank-output
-CX015-0129	eng	MG-077	bundled	CAP-0187	shares actor, action family, product artifact, preconditions and risk class with CAP-0187	show ranking change when criterion removed @ cli-lab-rank-output
+CX007-0234	eng	MG-647	bundled	CAP-0607	shares actor, action family, product artifact, preconditions and risk class with CAP-0187	show rank sensitivity exclusion @ cli-lab-rank-output
+CX015-0129	eng	MG-077	bundled	CAP-0607	shares actor, action family, product artifact, preconditions and risk class with CAP-0187	show ranking change when criterion removed @ cli-lab-rank-output
 CX007-0100	eng	MG-647	separate	R8-338		show take omitted missing objective @ cli-lab-rank-output
 CX016-0094	eng	MG-274	separate	R8-145		show weight front membership ranking @ cli-lab-rank-output
 CX006-0009	eng	MG-086	separate	R8-037		warn genre profile mismatch rank view @ cli-lab-rank-output
@@ -259,15 +259,15 @@ CX008-0234	eng	MG-400	separate	R8-215		reply invalid field structured error @ mc
 codex-wave-009:237	eng	MG-196	separate	R8-093		send only listed resource read only grant @ mcp-tool-reply
 P-E-0144; RR19-0003	eng	MG-036	separate	R8-014		explain infeasible request minimal conflict set @ conflict-report
 CX008-0053	eng	MG-365	separate	R8-194		keep both proposal same bar cell @ merge-report
-CX016-0033	eng	MG-749	bundled	CAP-0230	shares actor, action family, product artifact, preconditions and risk class with CAP-0230	mark rule break created merge @ merge-report
-RR05-0036	eng	MG-385	bundled	CAP-0230	shares actor, action family, product artifact, preconditions and risk class with CAP-0230	show play both side merge conflict @ merge-screen
+CX016-0033	eng	MG-749	bundled	CAP-0613	shares actor, action family, product artifact, preconditions and risk class with CAP-0230	mark rule break created merge @ merge-report
+RR05-0036	eng	MG-385	bundled	CAP-0613	shares actor, action family, product artifact, preconditions and risk class with CAP-0230	show play both side merge conflict @ merge-screen
 CX015-0021	eng	MG-830	separate	R8-449		show unresolved note matche musician @ merge-report
 CX015-0219	eng	MG-264	separate	R8-137		attribute arrangement difference alignment content @ metric-delta-report
 RR11-0022	eng	MG-028	separate	R8-009		chart planned against measured tension @ metrics.curve-correlation
 CX008-0148; CX008-0149	eng	MG-037	separate	R8-015		compare baseline project model motif @ cli-evaluate-output
 CX016-0085	eng	MG-617	bundled	CAP-0234	shares actor, action family, product artifact, preconditions and risk class with CAP-0234	compare section subdivision phrasing @ cli-evaluate-output
 CX016-0076	eng	MG-213	separate	R8-102		cover whole song evaluation view @ cli-evaluate-output
-CX013-0019	eng	MG-267	bundled	CAP-0160	shares actor, action family, product artifact, preconditions and risk class with CAP-0160	disclose confidence phrase development suggestion @ metric-details
+CX013-0019	eng	MG-267	bundled	CAP-0604	shares actor, action family, product artifact, preconditions and risk class with CAP-0160	disclose confidence phrase development suggestion @ metric-details
 CX015-0440	eng	MG-445	separate	R8-235		inspect analysis selected passage @ analysis-screen
 CX015-0439	eng	MG-441	separate	R8-231		intervene section during generation @ generation-screen
 CX008-0147	eng	MG-259	separate	R8-132		judge leap phrase position @ cli-evaluate-output
@@ -277,22 +277,22 @@ CX014-0108	eng	MG-272	separate	R8-143		navigate curve difference region @ analys
 CX002-0015	eng	MG-661	separate	R8-352		separate exact repetition transformed recurrence @ cli-evaluate-output
 CX015-0453	eng	MG-013	separate	R8-002		separate serialisation loss measurement insensitivity @ metric-delta-report
 CX008-0158	eng	MG-262	separate	R8-135		show change beat resolution @ cli-evaluate-output
-CX015-0394	eng	MG-260	bundled	CAP-0235	shares actor, action family, product artifact, preconditions and risk class with CAP-0235	show chord fit role @ cli-evaluate-output
-CX013-0025	eng	MG-258	bundled	CAP-0159	shares actor, action family, product artifact, preconditions and risk class with CAP-0159	show extreme event location range @ range-metric
+CX015-0394	eng	MG-260	bundled	CAP-0615	shares actor, action family, product artifact, preconditions and risk class with CAP-0235	show chord fit role @ cli-evaluate-output
+CX013-0025	eng	MG-258	bundled	CAP-0603	shares actor, action family, product artifact, preconditions and risk class with CAP-0159	show extreme event location range @ range-metric
 CX007-0028	eng	MG-753	separate	R8-437		show import normalisation behind theory finding @ cli-evaluate-output
 CX008-0033	eng	MG-259	separate	R8-132		show metric scope eligible count @ cli-evaluate-output
-CX012-0190	eng	MG-267	bundled	CAP-0159	shares actor, action family, product artifact, preconditions and risk class with CAP-0159	show repetition fraction source bars @ metric-details
+CX012-0190	eng	MG-267	bundled	CAP-0603	shares actor, action family, product artifact, preconditions and risk class with CAP-0159	show repetition fraction source bars @ metric-details
 CX008-0121	eng	MG-260	separate	R8-133		show role pool denominator chord tone feedback @ cli-evaluate-output
 RR10-0047	eng	MG-646	separate	R8-337		show role separation n/a one track @ metrics.role-separation
 CX008-0152	eng	MG-245	separate	R8-122		show source energy change @ cli-evaluate-output
-CX017-0002	eng	MG-257	bundled	CAP-0235	shares actor, action family, product artifact, preconditions and risk class with CAP-0235	show timing direction part @ cli-evaluate-output
-CX008-0150; CX008-0151; CX008-0153	eng	MG-028	bundled	CAP-0235	shares actor, action family, product artifact, preconditions and risk class with CAP-0235	show tonal spread movement tonic distance @ cli-evaluate-output
-RR11-0001	eng	MG-646	bundled	CAP-0235	shares actor, action family, product artifact, preconditions and risk class with CAP-0235	show unchecked weight share profile @ cli-evaluate-output
-RR13-0004	eng	MG-162	bundled	CAP-0105	shares actor, action family, product artifact, preconditions and risk class with CAP-0105	apply suggested fix mgl diagnostic @ mgl-editor-screen#3
+CX017-0002	eng	MG-257	bundled	CAP-0615	shares actor, action family, product artifact, preconditions and risk class with CAP-0235	show timing direction part @ cli-evaluate-output
+CX008-0150; CX008-0151; CX008-0153	eng	MG-028	bundled	CAP-0615	shares actor, action family, product artifact, preconditions and risk class with CAP-0235	show tonal spread movement tonic distance @ cli-evaluate-output
+RR11-0001	eng	MG-646	bundled	CAP-0615	shares actor, action family, product artifact, preconditions and risk class with CAP-0235	show unchecked weight share profile @ cli-evaluate-output
+RR13-0004	eng	MG-162	bundled	CAP-0597	shares actor, action family, product artifact, preconditions and risk class with CAP-0105	apply suggested fix mgl diagnostic @ mgl-editor-screen#3
 RR27-0007	eng	MG-162	separate	R8-074		apply suggested fix mgl diagnostic @ mgl-editor-screen#4
 CX015-0402	eng	MG-121	separate	R8-054		attribute diagnostic producing layer @ diagnostic
 CX015-0149; R-IDEA-12004	eng	MG-156	separate	R8-068		compare mgl document semantically @ cli-mgl-diff-output
-	eng	MG-033	bundled	CAP-0110	shares actor, action family, product artifact, preconditions and risk class with CAP-0110	keep transposed theme key @ cli-mgl-validate-output
+	eng	MG-033	bundled	CAP-0598	shares actor, action family, product artifact, preconditions and risk class with CAP-0110	keep transposed theme key @ cli-mgl-validate-output
 codex-wave-009:244	eng	MG-323	separate	R8-163		keep unicode title after migration @ song.mgl
 CX016-0014	eng	MG-716	bundled	CAP-0109	shares actor, action family, product artifact, preconditions and risk class with CAP-0109	locate warning bar tick @ cli-mgl-validate-output
 CX016-0326	eng	MG-018	bundled	CAP-0107	shares actor, action family, product artifact, preconditions and risk class with CAP-0107	preflight identifier collision midi channel @ cli-mgl-validate-output
@@ -311,8 +311,8 @@ CX007-0131; CX008-0039	eng	MG-039	separate	R8-017		track motif across transform 
 CX008-0085	eng	MG-205	separate	R8-097		vary theme one section without fork @ plan.themes
 CX008-0113	eng	MG-101	separate	R8-045		include ai disclosure standalone midi @ disclosure-sidecar
 CX008-0050	eng	MG-331	separate	R8-171		require approval mcp branch merge @ revision.actor
-CX015-0097	eng	MG-562	bundled	CAP-0241	shares actor, action family, product artifact, preconditions and risk class with CAP-0241	separate pending approval active generation @ ai-activity-screen
-RR12-0022	eng	MG-378	bundled	CAP-0247	shares actor, action family, product artifact, preconditions and risk class with CAP-0247	show note authorship person agent @ authorship-screen
+CX015-0097	eng	MG-562	bundled	CAP-0617	shares actor, action family, product artifact, preconditions and risk class with CAP-0241	separate pending approval active generation @ ai-activity-screen
+RR12-0022	eng	MG-378	bundled	CAP-0620	shares actor, action family, product artifact, preconditions and risk class with CAP-0247	show note authorship person agent @ authorship-screen
 CX015-0249	eng	MG-307	separate	R8-156		group version one piece similarity result @ originality_screen.json
 CX016-0338	eng	MG-273	separate	R8-144		record reference set threshold screen @ originality_screen.json
 CX015-0265	eng	MG-079	separate	R8-031		restrict similarity chosen instrument feature @ originality_screen.json
@@ -320,27 +320,27 @@ RR12-0001	eng	MG-669	bundled	CAP-0188	shares actor, action family, product artif
 CX012-0004	eng	MG-687	separate	R8-387		show identical passage shared between section @ section-similarity-report
 CX002-0019	eng	MG-669	bundled	CAP-0189	shares actor, action family, product artifact, preconditions and risk class with CAP-0189	show screen coverage apart clear @ originality_screen.json
 RR28-0003	eng	MG-293	separate	R8-150		derive plan composed song workbench @ workbench-screen
-R-G-0004; R-G-0012; codex-wave-009:265	eng	MG-412	bundled	CAP-0196	shares actor, action family, product artifact, preconditions and risk class with CAP-0196	activate track double clicking ghost note @ piano-roll-screen#2
+R-G-0004; R-G-0012; codex-wave-009:265	eng	MG-412	bundled	CAP-0608	shares actor, action family, product artifact, preconditions and risk class with CAP-0196	activate track double clicking ghost note @ piano-roll-screen#2
 CX015-0106	eng	MG-431	separate	R8-228		announce piano roll edit screen reader @ piano-roll-screen
 CX008-0174	eng	MG-212	bundled	CAP-0194	shares actor, action family, product artifact, preconditions and risk class with CAP-0194	apply weighted phrasing timing locked performance @ humanise-preview
 CX011-0055	eng	MG-123	separate	R8-056		apply software piano roll without gl @ piano-roll-screen
 CX013-0098	eng	MG-312	separate	R8-160		detect overlapping track label ghost mix @ piano-roll-screen
-codex-wave-009:211; codex-wave-009:404	eng	MG-408	bundled	CAP-0197	shares actor, action family, product artifact, preconditions and risk class with CAP-0197	end cross monitor drag pointer tick @ piano-roll-screen
+codex-wave-009:211; codex-wave-009:404	eng	MG-408	bundled	CAP-0609	shares actor, action family, product artifact, preconditions and risk class with CAP-0197	end cross monitor drag pointer tick @ piano-roll-screen
 codex-wave-009:266	eng	MG-409	bundled	CAP-0195	shares actor, action family, product artifact, preconditions and risk class with CAP-0195	isolate one region restore view @ piano-roll-screen
 CX014-0062	eng	MG-411	bundled	CAP-0195	shares actor, action family, product artifact, preconditions and risk class with CAP-0195	isolate selected layer temporarily @ piano-roll-screen
 codex-wave-009:457	eng	MG-406	separate	R8-219		keep controller mapping reconnect @ controller-map
 codex-wave-009:210	eng	MG-410	bundled	CAP-0202	shares actor, action family, product artifact, preconditions and risk class with CAP-0202	keep note identity cue minimum zoom @ piano-roll-screen
 codex-wave-010:175	eng	MG-554	separate	R8-295		keep roll shortcut switching tabs @ piano-roll-screen
 RR05-0007	eng	MG-403	separate	R8-217		meet note contrast velocitie @ piano-roll-screen
-RR05-0011	eng	MG-422	bundled	CAP-0196	shares actor, action family, product artifact, preconditions and risk class with CAP-0196	paste note playhead bar @ piano-roll-screen
+RR05-0011	eng	MG-422	bundled	CAP-0608	shares actor, action family, product artifact, preconditions and risk class with CAP-0196	paste note playhead bar @ piano-roll-screen
 codex-wave-009:131	eng	MG-409	separate	R8-220		paste note target track guide snap @ piano-roll-screen
-CX013-0094	eng	MG-422	bundled	CAP-0198	shares actor, action family, product artifact, preconditions and risk class with CAP-0198	preview paste playhead across metre change @ paste-preview
-R-C-0009	eng	MG-423	bundled	CAP-0197	shares actor, action family, product artifact, preconditions and risk class with CAP-0197	preview pitch when moving note @ piano-roll-screen
+CX013-0094	eng	MG-422	bundled	CAP-0610	shares actor, action family, product artifact, preconditions and risk class with CAP-0198	preview paste playhead across metre change @ paste-preview
+R-C-0009	eng	MG-423	bundled	CAP-0609	shares actor, action family, product artifact, preconditions and risk class with CAP-0197	preview pitch when moving note @ piano-roll-screen
 CX015-0194	eng	MG-707	bundled	CAP-0199	shares actor, action family, product artifact, preconditions and risk class with CAP-0199	preview note moved transform @ transform-preview
 CX015-0109	eng	MG-534	separate	R8-285		render dense arrangement without clipping @ piano-roll-screen
 codex-wave-009:141	eng	MG-421	separate	R8-222		resize note click only @ piano-roll-screen
-CX014-0096	eng	MG-410	bundled	CAP-0197	shares actor, action family, product artifact, preconditions and risk class with CAP-0197	separate overlapping note without colour @ piano-roll-screen
-codex-wave-009:149	eng	MG-403	bundled	CAP-0197	shares actor, action family, product artifact, preconditions and risk class with CAP-0197	separate selected disabled note theme @ piano-roll-screen
+CX014-0096	eng	MG-410	bundled	CAP-0609	shares actor, action family, product artifact, preconditions and risk class with CAP-0197	separate overlapping note without colour @ piano-roll-screen
+codex-wave-009:149	eng	MG-403	bundled	CAP-0609	shares actor, action family, product artifact, preconditions and risk class with CAP-0197	separate selected disabled note theme @ piano-roll-screen
 codex-wave-009:271	eng	MG-418	separate	R8-221		show fitted view after zoom @ piano-roll-screen
 CX013-0086	eng	MG-403	separate	R8-217		show velocity lock state ghost note @ piano-roll-screen
 codex-wave-009:138	eng	MG-444	separate	R8-234		show source changed note @ piano-roll-screen
@@ -351,7 +351,7 @@ RR04-0029	eng	MG-430	bundled	CAP-0010	shares actor, action family, product artif
 RR16-0007	eng	MG-429	bundled	CAP-0010	shares actor, action family, product artifact, preconditions and risk class with CAP-0010	zoom whole song within frame budget @ piano-roll-screen#2
 CX008-0138	eng	MG-220	separate	R8-108		align lyric word note @ plan.lyrics
 CX008-0145	eng	MG-211	separate	R8-101		choose texture style voiced pair @ plan.texture
-CX008-0087	eng	MG-211	bundled	CAP-0110	shares actor, action family, product artifact, preconditions and risk class with CAP-0110	keep intentional doubling selected instrument @ plan.tracks
+CX008-0087	eng	MG-211	bundled	CAP-0598	shares actor, action family, product artifact, preconditions and risk class with CAP-0110	keep intentional doubling selected instrument @ plan.tracks
 CX011-0050	eng	MG-716	separate	R8-411		keep regional tempo request brief @ plan.tempo
 CX014-0107	eng	MG-293	separate	R8-150		link plan load existing song revision @ plan-screen
 CX016-0027	eng	MG-681	separate	R8-380		mark plan missing final section @ plan-completeness
@@ -364,7 +364,7 @@ CX015-0183	eng	MG-266	separate	R8-139		explain archive exclusion candidate @ arc
 CX014-0052	eng	MG-514	separate	R8-278		mark missing soundfont when opening archive @ portable-archive
 CX011-0052	eng	MG-334	separate	R8-173		open song folder outside recent @ open-project-dialog
 codex-wave-009:460; codex-wave-010:123	eng	MG-353	separate	R8-188		show missing render asset archive open @ archive-open-report
-CX014-0089	eng	MG-547	bundled	CAP-0231	shares actor, action family, product artifact, preconditions and risk class with CAP-0231	show archive import progress cancel @ portable-archive
+CX014-0089	eng	MG-547	bundled	CAP-0614	shares actor, action family, product artifact, preconditions and risk class with CAP-0231	show archive import progress cancel @ portable-archive
 R-C-0022	eng	MG-444	separate	R8-234		accept proposal change individually @ proposal-screen
 codex-wave-010:80	eng	MG-451	separate	R8-239		ask about plan constraint before start @ plan-review-screen
 CX007-0026	eng	MG-471	separate	R8-252		attribute staged note track id request @ proposal-screen
@@ -385,7 +385,7 @@ RR16-0001; RR20-0001	eng	MG-099	separate	R8-044		check audio device record answe
 CX015-0277	eng	MG-296	separate	R8-153		check visualiser render before reporting ready @ visualiser-setup
 RR17-0004	eng	MG-429	separate	R8-226		choose gpu path measured probe @ render-mode-report#2
 RR20-0005	eng	MG-429	separate	R8-226		choose gpu path measured probe @ render-mode-report#3
-CX016-0118	eng	MG-130	bundled	CAP-0119	shares actor, action family, product artifact, preconditions and risk class with CAP-0119	drive visual sounding envelope @ visual-bridge
+CX016-0118	eng	MG-130	bundled	CAP-0600	shares actor, action family, product artifact, preconditions and risk class with CAP-0119	drive visual sounding envelope @ visual-bridge
 CX016-0067; CX016-0072	eng	MG-143	separate	R8-063		follow playback standalone visualiser @ visualiser
 CX016-0090	eng	MG-269	bundled	CAP-0121	shares actor, action family, product artifact, preconditions and risk class with CAP-0121	preview first sounding excerpt track @ instrument-preview
 RR07-0009; RR07-0010	eng	MG-596	separate	R8-311		set instrument instrument browser @ instrument-browser-screen
@@ -406,22 +406,22 @@ RR07-0003	eng	MG-256	separate	R8-129		apply strategy edit page @ edit-screen
 CX013-0308	eng	MG-386	separate	R8-206		browse history while playback continue @ revision-history
 E-IDEA-0009	eng	MG-102	separate	R8-046		import edited studio musicxml song @ song-revision
 CX012-0019	eng	MG-441	separate	R8-230		keep deliberate section outlier revision @ localized-revision
-RR06-0016	eng	MG-311	bundled	CAP-0244	shares actor, action family, product artifact, preconditions and risk class with CAP-0244	keep solo control left region @ edit-screen
+RR06-0016	eng	MG-311	bundled	CAP-0618	shares actor, action family, product artifact, preconditions and risk class with CAP-0244	keep solo control left region @ edit-screen
 CX013-0081	eng	MG-391	separate	R8-209		keep audition decision saved history @ revision-history
 codex-wave-009:277	eng	MG-327	separate	R8-167		keep discarded redo revision history @ revision-history
 CX008-0224	eng	MG-175	separate	R8-079		keep original interrupted edit stream @ revision-history
-CX017-0012	eng	MG-194	bundled	CAP-0229	shares actor, action family, product artifact, preconditions and risk class with CAP-0229	keep previous revision after invalid edit @ revision-history
+CX017-0012	eng	MG-194	bundled	CAP-0612	shares actor, action family, product artifact, preconditions and risk class with CAP-0229	keep previous revision after invalid edit @ revision-history
 CX012-0126	eng	MG-396	separate	R8-213		land multi edit only selected destination @ revision-record
 RR04-0019	eng	MG-540	separate	R8-287		meet text contrast theme @ edit-screen
 CX014-0153	eng	MG-386	separate	R8-206		preview prior revision through transport @ revision-history
 CX014-0223	eng	MG-106	separate	R8-050		reopen accepted realisation without regeneration @ revision-record
 codex-wave-009:136	eng	MG-374	separate	R8-199		reopen rejected motif history @ revision-history
-CX016-0223	eng	MG-194	bundled	CAP-0229	shares actor, action family, product artifact, preconditions and risk class with CAP-0229	replay revision preserved constraint @ revision-history
-R-B-0019	eng	MG-349	bundled	CAP-0229	shares actor, action family, product artifact, preconditions and risk class with CAP-0229	restore backup new revision @ revision.parent
+CX016-0223	eng	MG-194	bundled	CAP-0612	shares actor, action family, product artifact, preconditions and risk class with CAP-0229	replay revision preserved constraint @ revision-history
+R-B-0019	eng	MG-349	bundled	CAP-0612	shares actor, action family, product artifact, preconditions and risk class with CAP-0229	restore backup new revision @ revision.parent
 CX008-0105	eng	MG-345	separate	R8-182		restore creative work stable id @ revision-history
 CX008-0055	eng	MG-548	separate	R8-291		restore locked phrase intended time @ revision-history
 codex-wave-009:154	eng	MG-348	separate	R8-185		restore snapshot keeping live edit @ revision-history
-CX014-0154	eng	MG-379	bundled	CAP-0231	shares actor, action family, product artifact, preconditions and risk class with CAP-0231	show history action distinctly @ revision-history
+CX014-0154	eng	MG-379	bundled	CAP-0614	shares actor, action family, product artifact, preconditions and risk class with CAP-0231	show history action distinctly @ revision-history
 CX007-0002	eng	MG-388	separate	R8-208		show saved promoted sounding change state @ revision-status
 CX012-0241	eng	MG-339	separate	R8-175		show whether timed out edit landed @ revision-record
 CX008-0140	eng	MG-629	separate	R8-326		keep user metre plan @ plan.metre-source
@@ -445,7 +445,7 @@ CX016-0129	eng	MG-244	separate	R8-121		preview template feature kept preset @ te
 CX015-0189	eng	MG-160	separate	R8-072		preview engine substitution fix before apply @ fix-preview
 CX015-0150	eng	MG-750	separate	R8-435		preview mgl fix rendered before after @ fix-preview
 CX008-0207	eng	MG-054	separate	R8-022		preview deterministic pattern across rule seed @ pattern-preview
-CX014-0060	eng	MG-328	bundled	CAP-0209	shares actor, action family, product artifact, preconditions and risk class with CAP-0209	preview hand edited bars recompile replace @ scope-preview
+CX014-0060	eng	MG-328	bundled	CAP-0611	shares actor, action family, product artifact, preconditions and risk class with CAP-0209	preview hand edited bars recompile replace @ scope-preview
 CX014-0160	eng	MG-453	separate	R8-241		preview scope after clearing track filter @ scope-preview
 CX008-0166; CX008-0209	eng	MG-038	separate	R8-016		rotate rhythm keeping density @ rhythm-preview
 CX008-0064	eng	MG-155	separate	R8-067		shape velocitie around locked note @ scope-preview
@@ -454,20 +454,20 @@ CX015-0005	eng	MG-441	separate	R8-230		check section arrival harmony note @ sect
 CX013-0014	eng	MG-266	separate	R8-138		mark requested transition before smoothing advice @ seam-report
 CX008-0109	eng	MG-398	separate	R8-214		preview replacement both selection edge @ join-screen
 CX008-0092	eng	MG-213	separate	R8-102		request ensemble pause rise transition @ plan.transitions
-RR21-0005	eng	MG-756	bundled	CAP-0117	shares actor, action family, product artifact, preconditions and risk class with CAP-0117	show cadence type section ends @ cli-lab-seam-table-output
+RR21-0005	eng	MG-756	bundled	CAP-0599	shares actor, action family, product artifact, preconditions and risk class with CAP-0117	show cadence type section ends @ cli-lab-seam-table-output
 CX015-0195	eng	MG-756	separate	R8-438		show local key seam @ cli-lab-seam-table-output
 CX012-0225	eng	MG-078	separate	R8-030		show observed chord transition progression @ harmony-transition-report
-CX016-0170	eng	MG-526	bundled	CAP-0117	shares actor, action family, product artifact, preconditions and risk class with CAP-0117	show scope type seam continuity @ cli-lab-seam-table-output
+CX016-0170	eng	MG-526	bundled	CAP-0599	shares actor, action family, product artifact, preconditions and risk class with CAP-0117	show scope type seam continuity @ cli-lab-seam-table-output
 RR05-0055	eng	MG-345	separate	R8-182		keep offering recovery after not now @ recovery-screen
 RR28-0001	eng	MG-020	separate	R8-005		keep recovery journal when declining recovery @ recovery-screen
-codex-wave-019:32	eng	MG-351	bundled	CAP-0229	shares actor, action family, product artifact, preconditions and risk class with CAP-0229	promote selected track operation draft @ draft-promotion
+codex-wave-019:32	eng	MG-351	bundled	CAP-0612	shares actor, action family, product artifact, preconditions and risk class with CAP-0229	promote selected track operation draft @ draft-promotion
 CX015-0044	eng	MG-322	separate	R8-162		restore checkpoint after later edit @ session-checkpoint
 RR28-0004	eng	MG-122	separate	R8-055		resume offline session after reopen @ session-screen
 CX017-0011	eng	MG-341	separate	R8-179		separate auth refusal pause accepted draft @ session-status
 CX013-0089	eng	MG-654	separate	R8-345		separate intent result when resuming draft @ draft-resume-screen
-RR10-0069	eng	MG-287	bundled	CAP-0159	shares actor, action family, product artifact, preconditions and risk class with CAP-0159	show conflicting validity result tooltip @ metrics.leap-recovery
+RR10-0069	eng	MG-287	bundled	CAP-0603	shares actor, action family, product artifact, preconditions and risk class with CAP-0159	show conflicting validity result tooltip @ metrics.leap-recovery
 codex-wave-009:358; codex-wave-009:359	eng	MG-343	separate	R8-181		show checkpoint time restored item @ session-checkpoint
-CX014-0046	eng	MG-498	bundled	CAP-0231	shares actor, action family, product artifact, preconditions and risk class with CAP-0231	show last approved take delta recovery @ recovery-screen
+CX014-0046	eng	MG-498	bundled	CAP-0614	shares actor, action family, product artifact, preconditions and risk class with CAP-0231	show last approved take delta recovery @ recovery-screen
 CX015-0274	eng	MG-350	separate	R8-186		show last committed revision after write failure @ session-status
 CX013-0142	eng	MG-343	separate	R8-181		show recovered draft age apart saved score @ recovery-screen
 RR06-0013	eng	MG-330	separate	R8-169		show staged session change after reopen @ session-screen
@@ -479,49 +479,49 @@ RR04-0001	eng	MG-552	separate	R8-293		keep first song within three action @ star
 P-E-0138	eng	MG-586	separate	R8-302		reopen workspace no longer recent list @ start-screen
 codex-wave-009:239	eng	MG-832	separate	R8-452		acknowledge mute during generation @ studio-screen
 codex-wave-009:193	eng	MG-527	separate	R8-282		complete arrangement edit keyboard @ studio-screen
-R-D-0001	eng	MG-293	bundled	CAP-0244	shares actor, action family, product artifact, preconditions and risk class with CAP-0244	complete core journey keyboard only @ studio-screen
-RR03-0002	eng	MG-448	bundled	CAP-0244	shares actor, action family, product artifact, preconditions and risk class with CAP-0244	complete core journey keyboard only @ studio-screen#2
-CX016-0124	eng	MG-110	bundled	CAP-0244	shares actor, action family, product artifact, preconditions and risk class with CAP-0244	complete edit version naming keyboard @ studio-screen
+R-D-0001	eng	MG-293	bundled	CAP-0618	shares actor, action family, product artifact, preconditions and risk class with CAP-0244	complete core journey keyboard only @ studio-screen
+RR03-0002	eng	MG-448	bundled	CAP-0618	shares actor, action family, product artifact, preconditions and risk class with CAP-0244	complete core journey keyboard only @ studio-screen#2
+CX016-0124	eng	MG-110	bundled	CAP-0618	shares actor, action family, product artifact, preconditions and risk class with CAP-0244	complete edit version naming keyboard @ studio-screen
 CX008-0099	eng	MG-292	separate	R8-149		complete offline journey keyboard screen reader @ studio-screen
 CX014-0119	eng	MG-402	separate	R8-216		detect compose expand editor cold start @ studio-screen
 CX015-0026	eng	MG-424	separate	R8-223		edit energy curve keyboard screen reader @ studio-screen
-CX007-0201	eng	MG-261	bundled	CAP-0240	shares actor, action family, product artifact, preconditions and risk class with CAP-0240	end playback next form boundary cue @ studio-screen
+CX007-0201	eng	MG-261	bundled	CAP-0616	shares actor, action family, product artifact, preconditions and risk class with CAP-0240	end playback next form boundary cue @ studio-screen
 CX008-0049	eng	MG-326	separate	R8-166		explain discarded audition after revision change @ studio-screen
 CX013-0122	eng	MG-325	separate	R8-165		follow writer read only view @ read-only-screen
-RR04-0017	eng	MG-596	bundled	CAP-0244	shares actor, action family, product artifact, preconditions and risk class with CAP-0244	keep create panel visible default layout @ studio-screen
+RR04-0017	eng	MG-596	bundled	CAP-0618	shares actor, action family, product artifact, preconditions and risk class with CAP-0244	keep create panel visible default layout @ studio-screen
 codex-wave-010:176	eng	MG-590	separate	R8-308		keep error visible after tip dismissal @ studio-screen
 CX015-0271	eng	MG-528	separate	R8-283		keep focused control visible resize @ studio-screen
 CX014-0129	eng	MG-406	separate	R8-219		keep old quick route resolving @ studio-screen
 CX015-0276	eng	MG-302	separate	R8-154		keep promoted action reachable when dock fold @ studio-screen
 CX015-0115	eng	MG-584	separate	R8-300		keep selection transport across panel switch @ studio-screen
 codex-wave-009:393	eng	MG-396	separate	R8-213		keep space typing prompt @ studio-screen
-CX013-0187	eng	MG-402	bundled	CAP-0245	shares actor, action family, product artifact, preconditions and risk class with CAP-0245	keep visible panel across monitor move @ studio-screen
+CX013-0187	eng	MG-402	bundled	CAP-0619	shares actor, action family, product artifact, preconditions and risk class with CAP-0245	keep visible panel across monitor move @ studio-screen
 RR17-0007	eng	MG-533	separate	R8-284		meet painted colour contrast page @ studio-screen
-CX013-0099	eng	MG-399	bundled	CAP-0245	shares actor, action family, product artifact, preconditions and risk class with CAP-0245	migrate old custom layout new tabs @ studio-screen
-codex-wave-010:170	eng	MG-596	bundled	CAP-0244	shares actor, action family, product artifact, preconditions and risk class with CAP-0244	move maximise reset editor panel keyboard @ studio-screen
+CX013-0099	eng	MG-399	bundled	CAP-0619	shares actor, action family, product artifact, preconditions and risk class with CAP-0245	migrate old custom layout new tabs @ studio-screen
+codex-wave-010:170	eng	MG-596	bundled	CAP-0618	shares actor, action family, product artifact, preconditions and risk class with CAP-0244	move maximise reset editor panel keyboard @ studio-screen
 CX014-0133	eng	MG-309	separate	R8-158		navigate playhead inspector during playback @ inspector-screen
 P-E-0205	eng	MG-322	separate	R8-162		open copied song folder studio @ studio-screen
-P-E-0110	eng	MG-322	bundled	CAP-0241	shares actor, action family, product artifact, preconditions and risk class with CAP-0241	open existing workspace folder studio @ studio-screen
-CX008-0102	eng	MG-470	bundled	CAP-0247	shares actor, action family, product artifact, preconditions and risk class with CAP-0247	overlay declared bars detected change energy @ timeline-screen
-RR20-0006	eng	MG-608	bundled	CAP-0241	shares actor, action family, product artifact, preconditions and risk class with CAP-0241	pass accessibility scan shell @ studio-screen
+P-E-0110	eng	MG-322	bundled	CAP-0617	shares actor, action family, product artifact, preconditions and risk class with CAP-0241	open existing workspace folder studio @ studio-screen
+CX008-0102	eng	MG-470	bundled	CAP-0620	shares actor, action family, product artifact, preconditions and risk class with CAP-0247	overlay declared bars detected change energy @ timeline-screen
+RR20-0006	eng	MG-608	bundled	CAP-0617	shares actor, action family, product artifact, preconditions and risk class with CAP-0241	pass accessibility scan shell @ studio-screen
 CX014-0074	eng	MG-395	separate	R8-212		restore pane after saved state version change @ studio-screen
 CX013-0113	eng	MG-309	separate	R8-158		restore previous song after new song entry @ studio-screen
-codex-wave-009:172	eng	MG-597	bundled	CAP-0245	shares actor, action family, product artifact, preconditions and risk class with CAP-0245	restore renamed dock area @ studio-screen
+codex-wave-009:172	eng	MG-597	bundled	CAP-0619	shares actor, action family, product artifact, preconditions and risk class with CAP-0245	restore renamed dock area @ studio-screen
 codex-wave-009:125	eng	MG-404	separate	R8-218		restore selection after view switch @ studio-screen
 codex-wave-009:395	eng	MG-367	separate	R8-195		run analysis automatically guided mode @ studio-screen
-CX015-0089; CX016-0114; CX016-0158	eng	MG-183	bundled	CAP-0247	shares actor, action family, product artifact, preconditions and risk class with CAP-0247	show note change count command envelope @ studio-envelope
-RR13-0007	eng	MG-668	bundled	CAP-0247	shares actor, action family, product artifact, preconditions and risk class with CAP-0247	show brief key adherence next song @ song-card-screen
+CX015-0089; CX016-0114; CX016-0158	eng	MG-183	bundled	CAP-0620	shares actor, action family, product artifact, preconditions and risk class with CAP-0247	show note change count command envelope @ studio-envelope
+RR13-0007	eng	MG-668	bundled	CAP-0620	shares actor, action family, product artifact, preconditions and risk class with CAP-0247	show brief key adherence next song @ song-card-screen
 RR13-0006	eng	MG-736	separate	R8-423		show tied key estimate @ song-card-screen
 CX007-0045	eng	MG-062	separate	R8-027		show active audio renderer fallback reason @ studio-screen
 CX015-0113	eng	MG-538	separate	R8-286		show editing context after setup retry @ studio-screen
 codex-wave-009:392	eng	MG-396	separate	R8-213		show meter playing view switch @ studio-screen
-RR05-0054	eng	MG-547	bundled	CAP-0247	shares actor, action family, product artifact, preconditions and risk class with CAP-0247	show progress cancel while opening large song @ studio-screen
+RR05-0054	eng	MG-547	bundled	CAP-0620	shares actor, action family, product artifact, preconditions and risk class with CAP-0247	show progress cancel while opening large song @ studio-screen
 CX007-0183	eng	MG-398	separate	R8-214		show revision selected score midi @ studio-screen
-CX007-0039	eng	MG-092	bundled	CAP-0247	shares actor, action family, product artifact, preconditions and risk class with CAP-0247	show symbolic diagnostics before audio analysis @ studio-screen
-RR17-0005	eng	MG-608	bundled	CAP-0247	shares actor, action family, product artifact, preconditions and risk class with CAP-0247	show table corner button accessibility @ studio-screen
-CX015-0117	eng	MG-302	bundled	CAP-0247	shares actor, action family, product artifact, preconditions and risk class with CAP-0247	show unique menu accelerator @ studio-menu
+CX007-0039	eng	MG-092	bundled	CAP-0620	shares actor, action family, product artifact, preconditions and risk class with CAP-0247	show symbolic diagnostics before audio analysis @ studio-screen
+RR17-0005	eng	MG-608	bundled	CAP-0621	shares actor, action family, product artifact, preconditions and risk class with CAP-0247	show table corner button accessibility @ studio-screen
+CX015-0117	eng	MG-302	bundled	CAP-0621	shares actor, action family, product artifact, preconditions and risk class with CAP-0247	show unique menu accelerator @ studio-menu
 CX013-0123	eng	MG-324	separate	R8-164		show committed snapshot during pending write @ read-only-screen
-RR05-0002	eng	MG-354	bundled	CAP-0247	shares actor, action family, product artifact, preconditions and risk class with CAP-0247	show progress while importing archive @ studio-screen
+RR05-0002	eng	MG-354	bundled	CAP-0621	shares actor, action family, product artifact, preconditions and risk class with CAP-0247	show progress while importing archive @ studio-screen
 CX014-0103	eng	MG-393	separate	R8-210		show safely corrupt workspace id @ studio-screen
 CX015-0296; CX015-0297; CX015-0298	eng	MG-105	separate	R8-048		keep origin identical export @ take-index
 CX013-0175	eng	MG-380	separate	R8-202		recall named take after locale change @ take-history
@@ -554,7 +554,7 @@ codex-wave-009:175; codex-wave-009:176; codex-wave-009:403	eng	MG-533	separate	R
 CX005-0013	eng	MG-175	separate	R8-079		record request tool end end time separately @ run-record
 CX015-0085	eng	MG-698	separate	R8-397		refuse selfcheck pass missing expected check @ cli-evidence-selfcheck-output
 CX017-0020	eng	MG-457	bundled	CAP-0293	shares actor, action family, product artifact, preconditions and risk class with CAP-0293	separate injected fault unexpected failure @ run-record
-	eng	MG-951	bundled	CAP-0338	shares actor, action family, product artifact, preconditions and risk class with CAP-0338	show message line non finite threshold @ cli-evidence-output
+	eng	MG-951	bundled	CAP-0623	shares actor, action family, product artifact, preconditions and risk class with CAP-0338	show message line non finite threshold @ cli-evidence-output
 CX007-0225	eng	MG-362	separate	R8-192		show unreadable event unresolved model aliase @ run-record
 RR14-0001	eng	MG-498	bundled	CAP-0301	shares actor, action family, product artifact, preconditions and risk class with CAP-0301	compare song revision note note @ cli-smf-diff-output
 CX007-0049	eng	MG-551	separate	R8-292		measure playback edit stall end end @ performance-report
@@ -597,10 +597,10 @@ RR21-0006	eng	MG-762	separate	R8-443		show autonomous run stop reason best so fa
 CX008-0084	eng	MG-116	separate	R8-052		show job silence child liveness @ job-status
 P-E-0173; RR19-0008	eng	MG-637	bundled	CAP-0341	shares actor, action family, product artifact, preconditions and risk class with CAP-0341	check guide not generated keyword against mgl @ songwriter-guide
 R-IDEA-6140	res	MG-342	bundled	CAP-0346	shares actor, action family, product artifact, preconditions and risk class with CAP-0346	document edit undo ai composer guide @ ai-composer.md
-R-IDEA-31520	res	MG-637	bundled	CAP-0344	shares actor, action family, product artifact, preconditions and risk class with CAP-0344	fix stale mgl readme variation statement @ readme.md
-R-IDEA-6029	res	MG-609	bundled	CAP-0344	shares actor, action family, product artifact, preconditions and risk class with CAP-0344	fix stale statement kept docs @ kept-documentation
-R-IDEA-31302	res	MG-008	bundled	CAP-0344	shares actor, action family, product artifact, preconditions and risk class with CAP-0344	fix stale statement user docs @ user-documentation
-CX015-0072	eng	MG-684	bundled	CAP-0344	shares actor, action family, product artifact, preconditions and risk class with CAP-0344	keep help usage sync accepted parameter @ cli-help-output
+R-IDEA-31520	res	MG-637	bundled	CAP-0624	shares actor, action family, product artifact, preconditions and risk class with CAP-0344	fix stale mgl readme variation statement @ readme.md
+R-IDEA-6029	res	MG-609	bundled	CAP-0624	shares actor, action family, product artifact, preconditions and risk class with CAP-0344	fix stale statement kept docs @ kept-documentation
+R-IDEA-31302	res	MG-008	bundled	CAP-0624	shares actor, action family, product artifact, preconditions and risk class with CAP-0344	fix stale statement user docs @ user-documentation
+CX015-0072	eng	MG-684	bundled	CAP-0624	shares actor, action family, product artifact, preconditions and risk class with CAP-0344	keep help usage sync accepted parameter @ cli-help-output
 CX008-0132	eng	MG-553	separate	R8-294		locate new user one start page @ readme.md
 RR06-0001	eng	MG-605	bundled	CAP-0343	shares actor, action family, product artifact, preconditions and risk class with CAP-0343	map panel workspace @ ux-capability-map
 CX015-0354	eng	MG-632	separate	R8-328		bind comparison take order position @ order-file
@@ -616,11 +616,11 @@ R-B-0033	eng	MG-287	bundled	CAP-0369	shares actor, action family, product artifa
 R-B-0036	eng	MG-287	bundled	CAP-0369	shares actor, action family, product artifact, preconditions and risk class with CAP-0369	check section order metric against permutation @ validity-report
 CX015-0118	eng	MG-221	separate	R8-109		compare tool tool off region event diff @ experiment-report
 RR11-0011	eng	MG-666	separate	R8-356		mark construction metrics arm comparison @ cli-compare-output
-CX015-0135	eng	MG-682	bundled	CAP-0373	shares actor, action family, product artifact, preconditions and risk class with CAP-0373	mark padded point apart measured revision @ experiment-chart
+CX015-0135	eng	MG-682	bundled	CAP-0625	shares actor, action family, product artifact, preconditions and risk class with CAP-0373	mark padded point apart measured revision @ experiment-chart
 CX007-0236	eng	MG-084	separate	R8-035		separate delivery failure constraint miss @ comparison-report
 CX007-0133	eng	MG-687	separate	R8-387		separate absent seed fallback seed @ experiment-report
-CX016-0019	eng	MG-714	bundled	CAP-0373	shares actor, action family, product artifact, preconditions and risk class with CAP-0373	show exact difference multiverse report @ multiverse-report
-CX016-0288	eng	MG-494	bundled	CAP-0373	shares actor, action family, product artifact, preconditions and risk class with CAP-0373	show interruption rate mode length @ experiment-report
+CX016-0019	eng	MG-714	bundled	CAP-0625	shares actor, action family, product artifact, preconditions and risk class with CAP-0373	show exact difference multiverse report @ multiverse-report
+CX016-0288	eng	MG-494	bundled	CAP-0625	shares actor, action family, product artifact, preconditions and risk class with CAP-0373	show interruption rate mode length @ experiment-report
 P-E-0148; RR19-0019	eng	MG-764	bundled	CAP-0369	shares actor, action family, product artifact, preconditions and risk class with CAP-0369	withhold audit metrics optimising loop @ audit-gap-report
 CX008-0163	eng	MG-215	separate	R8-104		check style profile change ranking @ cli-lab-rank-output
 CX007-0240	eng	MG-648	separate	R8-340		check metric invariance under transposition tempo shuffle @ metric-sensitivity-report
@@ -713,8 +713,8 @@ R-IDEA-21204:child	res	MG-615	separate	R8-316		measure theme recurrence realised
 CX014-0193	eng	MG-266	separate	R8-138		separate repeat notation copied phrase @ motif-recurrence-report
 CX015-0006	eng	MG-079	bundled	CAP-0464	shares actor, action family, product artifact, preconditions and risk class with CAP-0464	show infeasible motif development band @ motif-development-report
 CX015-0024	eng	MG-505	separate	R8-274		keep model credit through merge promotion @ revision.lineage
-P-E-0151; RR19-0026	eng	MG-378	bundled	CAP-0547	shares actor, action family, product artifact, preconditions and risk class with CAP-0547	record authorship note @ authorship-ledger
-R-IDEA-11609:res1; R-IDEA-21403:child	res	MG-645	bundled	CAP-0547	shares actor, action family, product artifact, preconditions and risk class with CAP-0547	record model app version revision @ revision.app-version
+P-E-0151; RR19-0026	eng	MG-378	bundled	CAP-0631	shares actor, action family, product artifact, preconditions and risk class with CAP-0547	record authorship note @ authorship-ledger
+R-IDEA-11609:res1; R-IDEA-21403:child	res	MG-645	bundled	CAP-0631	shares actor, action family, product artifact, preconditions and risk class with CAP-0547	record model app version revision @ revision.app-version
 CX012-0050	eng	MG-1110	separate	R8-501		version extraction policy beside fingerprint index @ fingerprint-index-manifest
 CX013-0114	eng	MG-379	separate	R8-201		keep cancelled drag undoing earlier gesture @ undo-stack
 CX014-0150	eng	MG-311	separate	R8-159		keep gesture state across view update @ piano-roll-screen
@@ -734,7 +734,7 @@ codex-wave-010:204	eng	MG-374	separate	R8-199		show fixed new fault repair @ rep
 CX016-0062	eng	MG-015	separate	R8-003		check mutation leave other event stream unchanged @ revision-diff
 E-IDEA-0032	eng	MG-267	separate	R8-140		keep original above shuffled copy refine @ refine-change-report
 P-E-0166; RR19-0009	eng	MG-340	separate	R8-177		apply mutating tool once idempotency key @ revision
-R-IDEA-22444:child	res	MG-655	bundled	CAP-0544	shares actor, action family, product artifact, preconditions and risk class with CAP-0544	enforce section lock envelope proposal @ revision-record
+R-IDEA-22444:child	res	MG-655	bundled	CAP-0630	shares actor, action family, product artifact, preconditions and risk class with CAP-0544	enforce section lock envelope proposal @ revision-record
 CX008-0127	eng	MG-670	separate	R8-362		keep transform trace after compile @ revision-history
 CX016-0128	eng	MG-194	bundled	CAP-0545	shares actor, action family, product artifact, preconditions and risk class with CAP-0545	leave no artifact after refused command @ workspace-folder
 R-IDEA-7433:copy2; R-IDEA-11603:res1; R-IDEA-20702:child	res	MG-654	separate	R8-345		merge draft promotion under interleaved edit @ revision-record
@@ -760,10 +760,10 @@ CX008-0114	eng	MG-830	separate	R8-449		match lock guard event identity @ lock-ch
 R-IDEA-43915; R-IDEA-11846	res	MG-375	bundled	CAP-0561	shares actor, action family, product artifact, preconditions and risk class with CAP-0561	correct mg 375 benefit code comment @ source-comment
 RR16-0018	eng	MG-144	bundled	CAP-0561	shares actor, action family, product artifact, preconditions and risk class with CAP-0561	roll back patch when last directive fail @ threat_model.md
 RR20-0007	eng	MG-144	bundled	CAP-0561	shares actor, action family, product artifact, preconditions and risk class with CAP-0561	roll back patch when last directive fail @ threat_model.md#2
-lead:eng-steer-baseline SB-22	eng	MG-594	bundled	CAP-0241	shares actor, action family, product artifact, preconditions and risk class with CAP-0241	bind explicit session not latest open @ studio-screen
+lead:eng-steer-baseline SB-22	eng	MG-594	bundled	CAP-0617	shares actor, action family, product artifact, preconditions and risk class with CAP-0241	bind explicit session not latest open @ studio-screen
 lead:lead GUI-1	eng	MG-533	separate	R8-284	lead-verified on origin/main: lead GUI-1: test_contrast_audit.cpp:79 has no QTabBar case (MG-403, MG-533 pass)	meet tab bar label contrast theme @ studio-screen
-lead:lead GUI-3	eng	MG-112	bundled	CAP-0247	shares actor, action family, product artifact, preconditions and risk class with CAP-0247	show full tracks column headers @ studio-screen
-lead:lead GUI-2	eng	MG-276	bundled	CAP-0247	shares actor, action family, product artifact, preconditions and risk class with CAP-0247	show themed evaluation plot empty state @ studio-screen
+lead:lead GUI-3	eng	MG-112	bundled	CAP-0621	shares actor, action family, product artifact, preconditions and risk class with CAP-0247	show full tracks column headers @ studio-screen
+lead:lead GUI-2	eng	MG-276	bundled	CAP-0621	shares actor, action family, product artifact, preconditions and risk class with CAP-0247	show themed evaluation plot empty state @ studio-screen
 lead:eng-steer-baseline SB-24	eng	MG-599	bundled	CAP-0252	shares actor, action family, product artifact, preconditions and risk class with CAP-0252	check panel help with song session open @ panel-help
 CX008-0007/b1	eng	MG-255	separate	R8-128	b:id on passed item (reader)	The report flags candidates 055 and 058 as one fingerprint, saying the control change had no effect; fails if: Both are listed and ranked as distinct candidates and each consumes an evaluation
 CX008-0011/b1	eng	MG-255	separate	R8-128	b:id on passed item (reader)	The report groups 000/001, 002/003 and 006/007 and states that the seed leaves note content fixed for these strategies; fails if: Seed-only duplicates each consume budget and rank as separate takes
@@ -1452,3 +1452,176 @@ R-IDEA-23200	res	MG-660	separate	R8-351		Test redaction and payload minimisation
 R-IDEA-23202	res	MG-660	separate	R8-350		Check that the provider host allowlist cannot be bypassed through an allowed host: the included CSP study shows most hos
 R-IDEA-23407	res	MG-647	separate	R8-338		Use one declared rule for missing metric values in every comparison and ranking, since the screened missing-data works s
 R-IDEA-23500	res	MG-647	separate	R8-338		Rank candidates by Pareto fronts and also report scalarised rankings and their agreement, since the included works split
+NA-0026	res	MG-293	separate	R8-150	source docs/lab/engineering/idea-inventory/parts/round2-5/missing.md:35	Retire one of the two AI composing paths (Composer session vs song session)
+NA-0028	res	MG-598	covered	covered by passed MG-598	83% of the ask's content words are in the passed spec; nearest line specs/598-mg-598-command-palette/specmd:9 (lexical triage)	Command palette ranks recent and by-use commands
+NA-0040	res	MG-834	separate	R8-455	source docs/lab/engineering/idea-inventory/parts/round7/missing.md:20	Note-level authorship ledger in the export
+NA-0050	res	MG-633	separate	R8-329	source docs/lab/production-strategy.md:16	LLM plans in layers: form, section attributes, harmony, then hook
+NA-0051	res	MG-625	covered	covered by passed MG-625	80% of the ask's content words are in the passed spec; nearest line specs/625-mg-625-prompt-kit-in-the-product/specmd:132 (lexical triage)	Critique delivered as MGL changes, not prose
+NA-0052	res	MG-633	separate	R8-329	source docs/lab/production-strategy.md:23	Hook as long as its harmony loop, repeated exactly
+NA-0054	res	MG-629	separate	R8-326	source docs/lab/production-strategy.md:82	Album has 2-3 motifs as THEMEs; each track reuses at least one
+NA-0055	res	MG-629	covered	covered by passed MG-629	100% of the ask's content words are in the passed spec; nearest line specs/629-mg-629-album-layer/specmd:19 (lexical triage)	Album arc: opener has most energy, energy alternates
+NA-0058	res	MG-619	covered	covered by passed MG-619	100% of the ask's content words are in the passed spec; nearest line specs/619-mg-619-mgl-plan-lint/specmd:9 (lexical triage)	Offline lint (S1.5) before any compile
+NA-0062	res	MG-629	covered	covered by passed MG-629	100% of the ask's content words are in the passed spec; nearest line specs/629-mg-629-album-layer/specmd:13 (lexical triage)	Album energy = bar-weighted plan ENERGY plus notes per second
+NA-0063	res	MG-630	covered	covered by passed MG-630	100% of the ask's content words are in the passed spec; nearest line specs/630-mg-630-cross-track-album-metrics/specmd:21 (lexical triage)	Transposition- and rhythm-invariant interval-sequence motif search
+NA-0085	res	MG-674	separate	R8-369	source docs/lab/paper/evidence/literature/C01.json:2381	Accepted LLM plan TEMPO/METER must not silently replace the brief's values
+NA-0086	res	MG-674	separate	R8-369	source docs/lab/paper/evidence/literature/C01.json:2649	Product should measure brief-to-plan fidelity and plan adherence
+NA-0147	res	MG-1110	separate	R8-501	source docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md:221	Two new goldens for overlap rule A1 (tempo 4 vs 6 BPM apart)
+NA-0156	res	MG-907	covered	covered by passed MG-907	100% of the ask's content words are in the passed spec; nearest line specs/907-mg-907-mg-evidence-equiv-comparator/specmd:168 (lexical triage)	Byte-identical outputs on dev, synthetic and planted inputs for each migration
+NA-0331	res	MG-668	separate	R8-359	source docs/lab/research-review-audit/agents-1210b/b98-r8-research-input.md:60	Score songs from realised notes: strip native chords/motifs/notes and declare brief-derived metadata
+NA-0342	res	MG-1218	separate	R8-502	source docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md:12	Per-request log keeps stable request and attempt ids across resume
+NA-0388	res	MG-708	separate	R8-406	source docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md:257	Paired TOST records a criteria_disagree flag
+NA-0403	res	MG-608	covered	covered by passed MG-608	80% of the ask's content words are in the passed spec; nearest line specs/608-mg-608-round-4-accessibility-gate/specmd:18 (lexical triage)	Automate keyboard-only checks with Qt offscreen, not a person
+NA-0420	res	MG-1110	separate	R8-501	source docs/lab/research-review-audit/study400-exploratory-design-redteam.md:232	MG-1110 fold: per-brief report, no HMAC, no holdout class, timing before A5
+NA-0431	res	MG-1110	separate	R8-501	source docs/lab/research-review-audit/study400-owner-packet-1.md:260	Overlap-audit flag on a holdout prompt is settled by replacing the brief
+NA-0445	res	MG-990	separate	R8-503	source docs/lab/macos.md:107	projectM Qt desktop host on macOS needs a build with ENABLE_GLES=OFF
+NA-0446	res	MG-992	separate	R8-498	source docs/lab/macos.md:218	Tests call QStandardPaths::setTestModeEnabled(true)
+NA-0447	res	MG-986	separate	R8-504	source docs/lab/macos.md:238	Give macOS bodies to the platform seam (host_statistics, task_info, sysctl, flock)
+NA-0448	res	MG-198	separate	R8-095	source docs/lab/macos.md:242	MCP host config off _WIN32 accepts a path starting with one /
+NA-0449	res	MG-983	separate	R8-505	source docs/lab/macos.md:243	CMAKE_OSX_DEPLOYMENT_TARGET in the macos-base preset
+NA-0450	res	MG-989	separate	R8-506	source docs/lab/macos.md:358	Signed macOS build with a shared keychain access group for credentials
+NA-0451	res	MG-993	separate	R8-507	source docs/lab/macos.md:374	Separate macos-ci.yml workflow
+NA-0457	res	MG-990	covered	covered by passed MG-990	80% of the ask's content words are in the passed spec; nearest line specs/990-mg-990-linux-qt-services/specmd:1 (lexical triage)	projectM-on-macOS loader test plan
+NA-0459	res	MG-528	separate	R8-283	source docs/lab/macos.md:1012	Re-run ensureWidgetVisible for the focus widget
+NA-0460	res	MG-337	separate	R8-508	source docs/lab/macos.md:1039	Set SQLite journal_mode and PERSIST_WAL off explicitly
+NA-0461	res	MG-596	separate	R8-311	source docs/lab/macos.md:1094	Give non-current workspace pages QSizePolicy::Ignored
+NA-0462	res	MG-528	covered	covered by passed MG-528	83% of the ask's content words are in the passed spec; nearest line specs/528-mg-528-focus-traversal/specmd:99 (lexical triage)	Do nothing when focus has already moved to a usable widget
+NA-0471	res	MG-589	unversioned	-	cites an observation with no commit or blob: unversioned evidence, not an extension	A user with no local server sees "timed out"; improve message
+NA-0473	res	MG-564	separate	R8-509	source docs/lab/macos.md:1783	Revision-row byte flips go unreported (silent corruption gap)
+NA-0474	res	MG-986	separate	R8-504	source docs/lab/macos.md:2008	noFollowOpenText (or seam) returns :memory: unchanged
+NA-0475	res	MG-989	separate	R8-506	source docs/lab/macos.md:2084	Audit encrypt refuses cleanly off Windows, no crash
+NA-0476	res	MG-352	separate	R8-510	source docs/lab/macos.md:2086	Migration refuses invalid meter numerators/denominators and out-of-range bars
+NA-0477	res	MG-344	separate	R8-511	source docs/lab/macos.md:2088	Checkpoint and remove -wal/-shm on close; fall back to read-only open
+NA-0478	res	MG-989	covered	covered by passed MG-989	86% of the ask's content words are in the passed spec; nearest line specs/989-mg-989-linux-credential-store/specmd:208 (lexical triage)	Keychain transcript cipher needs a new scheme value and migration
+NA-0479	res	MG-990	covered	covered by passed MG-990	80% of the ask's content words are in the passed spec; nearest line specs/990-mg-990-linux-qt-services/specmd:1 (lexical triage)	No MIDI devices off Windows (no CoreMIDI)
+NA-0481	res	MG-991	separate	R8-512	source docs/lab/macos.md:2354	GUI tests use a fixed font; cap composer dock preferred width
+NA-0482	res	MG-986	separate	R8-504	source docs/lab/macos.md:2355	Quickstart accepts an absolute POSIX path off Windows
+NA-0483	res	MG-608	separate	R8-314	source docs/lab/macos.md:2371	Return/Enter with no cell editor activates the current index
+NA-0484	res	MG-598	covered	covered by passed MG-598	83% of the ask's content words are in the passed spec; nearest line specs/598-mg-598-command-palette/specmd:9 (lexical triage)	Command palette cannot open two panels on any platform
+NA-0485	res	MG-608	separate	R8-314	source docs/lab/macos.md:2416	Accessibility scanner takes combo name from accessibleName or buddy
+NA-0487	res	MG-856	covered	covered by passed MG-856	83% of the ask's content words are in the passed spec; nearest line specs/856-mg-856-release-tools-qt-attribution-at-install-package/specmd:1 (lexical triage)	Attribution generator reads Homebrew SPDX SBOM
+NA-0488	res	MG-990	separate	R8-503	source docs/lab/macos.md:2473	Visualizer stays optional, loaded at run time from a chosen path
+NA-0489	res	MG-322	separate	R8-162	source docs/lab/macos.md:2511	Open the database through the canonical form of its parent folder
+NA-0490	res	MG-322	separate	R8-162	source docs/lab/macos.md:2515	Users with projects under /tmp are affected too
+NA-0494	res	MG-590	covered	covered by passed MG-590	88% of the ask's content words are in the passed spec; nearest line specs/590-mg-590-connection-status-and-fallback/specmd:24 (lexical triage)	A refused GET maps to Network at first refusal, no retry or resend
+NA-0496	res	MG-993	separate	R8-507	source docs/lab/macos.md:3235	Move the CI Qt pin to a release without AGL (backlog)
+NA-0498	res	MG-608	separate	R8-314	source docs/lab/macos.md:3246	Cancel button contrast is 1.49:1
+NA-0499	res	MG-989	separate	R8-506	source docs/lab/macos.md:3416	Keychain cipher, CoreMIDI/sandbox and Darwin FluidSynth message on backlog
+NA-0502	res	MG-989	separate	R8-506	source docs/lab/macos.md:3829	Keychain test skips with a clear reason, never fails open
+NA-0504	res	MG-990	separate	R8-503	source docs/lab/macos.md:107	projectM Qt desktop host on macOS needs a build with ENABLE_GLES=OFF
+NA-0505	res	MG-992	separate	R8-498	source docs/lab/macos.md:218	Tests call QStandardPaths::setTestModeEnabled(true)
+NA-0506	res	MG-986	separate	R8-504	source docs/lab/macos.md:238	Give macOS bodies to the platform seam (host_statistics, task_info, sysctl, flock)
+NA-0507	res	MG-198	separate	R8-095	source docs/lab/macos.md:242	MCP host config off _WIN32 accepts a path starting with one /
+NA-0508	res	MG-983	separate	R8-505	source docs/lab/macos.md:243	CMAKE_OSX_DEPLOYMENT_TARGET in the macos-base preset
+NA-0509	res	MG-989	separate	R8-506	source docs/lab/macos.md:358	Signed macOS build with a shared keychain access group for credentials
+NA-0510	res	MG-993	separate	R8-507	source docs/lab/macos.md:374	Separate macos-ci.yml workflow
+NA-0516	res	MG-990	covered	covered by passed MG-990	80% of the ask's content words are in the passed spec; nearest line specs/990-mg-990-linux-qt-services/specmd:1 (lexical triage)	projectM-on-macOS loader test plan
+NA-0518	res	MG-528	separate	R8-283	source docs/lab/macos.md:1012	Re-run ensureWidgetVisible for the focus widget
+NA-0519	res	MG-337	separate	R8-508	source docs/lab/macos.md:1039	Set SQLite journal_mode and PERSIST_WAL off explicitly
+NA-0520	res	MG-596	separate	R8-311	source docs/lab/macos.md:1094	Give non-current workspace pages QSizePolicy::Ignored
+NA-0521	res	MG-528	covered	covered by passed MG-528	83% of the ask's content words are in the passed spec; nearest line specs/528-mg-528-focus-traversal/specmd:99 (lexical triage)	Do nothing when focus has already moved to a usable widget
+NA-0530	res	MG-589	unversioned	-	cites an observation with no commit or blob: unversioned evidence, not an extension	A user with no local server sees "timed out"; improve message
+NA-0532	res	MG-564	separate	R8-509	source docs/lab/macos.md:1783	Revision-row byte flips go unreported (silent corruption gap)
+NA-0533	res	MG-986	separate	R8-504	source docs/lab/macos.md:2008	noFollowOpenText (or seam) returns :memory: unchanged
+NA-0534	res	MG-989	separate	R8-506	source docs/lab/macos.md:2084	Audit encrypt refuses cleanly off Windows, no crash
+NA-0535	res	MG-352	separate	R8-510	source docs/lab/macos.md:2086	Migration refuses invalid meter numerators/denominators and out-of-range bars
+NA-0536	res	MG-344	separate	R8-511	source docs/lab/macos.md:2088	Checkpoint and remove -wal/-shm on close; fall back to read-only open
+NA-0537	res	MG-989	covered	covered by passed MG-989	86% of the ask's content words are in the passed spec; nearest line specs/989-mg-989-linux-credential-store/specmd:208 (lexical triage)	Keychain transcript cipher needs a new scheme value and migration
+NA-0538	res	MG-990	covered	covered by passed MG-990	80% of the ask's content words are in the passed spec; nearest line specs/990-mg-990-linux-qt-services/specmd:1 (lexical triage)	No MIDI devices off Windows (no CoreMIDI)
+NA-0540	res	MG-991	separate	R8-512	source docs/lab/macos.md:2354	GUI tests use a fixed font; cap composer dock preferred width
+NA-0541	res	MG-986	separate	R8-504	source docs/lab/macos.md:2355	Quickstart accepts an absolute POSIX path off Windows
+NA-0542	res	MG-608	separate	R8-314	source docs/lab/macos.md:2371	Return/Enter with no cell editor activates the current index
+NA-0543	res	MG-598	covered	covered by passed MG-598	83% of the ask's content words are in the passed spec; nearest line specs/598-mg-598-command-palette/specmd:9 (lexical triage)	Command palette cannot open two panels on any platform
+NA-0544	res	MG-608	separate	R8-314	source docs/lab/macos.md:2416	Accessibility scanner takes combo name from accessibleName or buddy
+NA-0546	res	MG-856	covered	covered by passed MG-856	83% of the ask's content words are in the passed spec; nearest line specs/856-mg-856-release-tools-qt-attribution-at-install-package/specmd:1 (lexical triage)	Attribution generator reads Homebrew SPDX SBOM
+NA-0547	res	MG-990	separate	R8-503	source docs/lab/macos.md:2473	Visualizer stays optional, loaded at run time from a chosen path
+NA-0548	res	MG-322	separate	R8-162	source docs/lab/macos.md:2511	Open the database through the canonical form of its parent folder
+NA-0549	res	MG-322	separate	R8-162	source docs/lab/macos.md:2515	Users with projects under /tmp are affected too
+NA-0553	res	MG-590	covered	covered by passed MG-590	88% of the ask's content words are in the passed spec; nearest line specs/590-mg-590-connection-status-and-fallback/specmd:24 (lexical triage)	A refused GET maps to Network at first refusal, no retry or resend
+NA-0555	res	MG-993	separate	R8-507	source docs/lab/macos.md:3235	Move the CI Qt pin to a release without AGL (backlog)
+NA-0557	res	MG-608	separate	R8-314	source docs/lab/macos.md:3246	Cancel button contrast is 1.49:1
+NA-0558	res	MG-989	separate	R8-506	source docs/lab/macos.md:3416	Keychain cipher, CoreMIDI/sandbox and Darwin FluidSynth message on backlog
+NA-0561	res	MG-989	separate	R8-506	source docs/lab/macos.md:3829	Keychain test skips with a clear reason, never fails open
+NA-0564	res	MG-660	separate	R8-351	source docs/lab/paper/evidence/literature/C10.json:2367	Apply the privacy policy to tool results (or role-and-number names in song tools)
+NA-0567	res	MG-745	separate	R8-430	source docs/lab/paper/evidence/literature/C07.json:9;361	Finer stale check over declared dependencies
+NA-0572	res	MG-716	separate	R8-411	source docs/lab/paper/evidence/literature/C11.json:263	Vary prompt wording rather than rely on one template
+NA-0589	res	MG-296	separate	R8-153	source docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:380	Observe a real projectM integration
+NA-0594	res	MG-540	separate	R8-287	source docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:770	Narrator, high contrast and Axe.Windows checks over new surfaces
+NA-0598	res	MG-293	separate	R8-150	source docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:787	Retire or fold the older in-memory Composer session surface
+NA-0599	res	MG-573	separate	R8-513	source docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:788	Remove duplicate classic surfaces
+NA-0601	res	MG-541	separate	R8-514	source docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:812	Measure text contrast on custom-drawn canvases
+NA-0602	res	MG-609	covered	covered by passed MG-609	100% of the ask's content words are in the passed spec; nearest line specs/609-mg-609-native-screenshot-re-capture/specmd:18 (lexical triage)	Capture the screenshot run under a Windows contrast theme too
+NA-0603	res	MG-541	separate	R8-514	source docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:814	Extend the accessibility reading-order rule from dialogs to panels
+NA-0604	res	MG-370	separate	R8-515	source docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:833	Resume must not resend single provider requests made outside a tool loop
+NA-0609	res	MG-598	separate	R8-516	source docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:840	Command palette remembers recent commands and ranks by use
+NA-0610	res	MG-541	separate	R8-514	source docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:863	Fix Axe.Windows rule errors from the Qt UIA bridge
+NA-0615	res	MG-634	covered	covered by passed MG-634	88% of the ask's content words are in the passed spec; nearest line specs/634-mg-634-prompt-aliases-and-analysis-profiles/specmd:204 (lexical triage)	Prompt aliases with fuzzy matching, spelling correction and other languages
+NA-0617	res	MG-634	covered	covered by passed MG-634	83% of the ask's content words are in the passed spec; nearest line specs/634-mg-634-prompt-aliases-and-analysis-profiles/specmd:187 (lexical triage)	Calibrate the derived and neutral analysis weights per preset
+NA-0622	res	MG-406	separate	R8-219	source docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:878	Fix duplicate File-menu access keys in the Studio 2.0 shell
+NA-0623	res	MG-694	separate	R8-517	source docs/lab/engineering/idea-inventory/parts/round2-5/ideas.tsv:879	Reachability check that every catalogued dialog has a live opener
+NA-0625	res	MG-620	separate	R8-319	source docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:10	Harmony-relative abstract theme melody
+NA-0626	res	MG-746	separate	R8-431	source docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:11	Similarity-banded motif development plans across sections and album tracks
+NA-0631	res	MG-834	separate	R8-455	source docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:16	Note-level authorship ledger per track and section carried into export
+NA-0633	res	MG-108	separate	R8-518	source docs/lab/engineering/idea-inventory/parts/round7/ideas.tsv:18	Wizard Complexity and Creativity sliders have no effect
+NA-0635	res	MG-989	covered	covered by passed MG-989	83% of the ask's content words are in the passed spec; nearest line specs/989-mg-989-linux-credential-store/specmd:158 (lexical triage)	Workspace CLI has no key store off Windows
+NA-0643	res	MG-657	separate	R8-348	source docs/lab/paper/archive/review-wave1/agents.json:34	Use a pinned dated snapshot rather than newest Opus
+NA-0652	res	MG-688	separate	R8-388	source docs/lab/paper/archive/review-wave1/hci.json:37	Let users recover refused content (rebase, copy, keep as draft)
+NA-0653	res	MG-702	separate	R8-400	source docs/lab/paper/archive/review-wave1/hci.json:38	Let the user turn off or choose another album order profile
+NA-0659	res	MG-374	separate	R8-519	source docs/lab/literature-llm-composition.md:291	Ground every critique in tool measurements, not LLM reading of raw notes
+NA-0681	res	MG-710	separate	R8-407	source docs/lab/paper/archive/review-wave1/stats.json:147	Optionally report a preset-clustered bootstrap
+NA-0685	res	MG-636	separate	R8-332	source docs/lab/songwriter-guide.md:165	Split into K3 spec + K4 plan; add 7 plan rules and engine limits
+NA-0690	res	MG-625	covered	covered by passed MG-625	86% of the ask's content words are in the passed spec; nearest line specs/625-mg-625-prompt-kit-in-the-product/specmd:9 (lexical triage)	K6 facts block for both providers; Claude keeps the tool order
+NA-0691	res	MG-625	separate	R8-324	source docs/lab/songwriter-guide.md:171	Stage guards from K4-K6 before staging
+NA-0692	res	MG-625	covered	covered by passed MG-625	100% of the ask's content words are in the passed spec; nearest line specs/625-mg-625-prompt-kit-in-the-product/specmd:9 (lexical triage)	No album bible, track list, arc or pairwise judge prompts yet
+NA-0695	res	MG-631	separate	R8-327	source docs/lab/songwriter-guide.md:218	Stop using a judge whose flip rate exceeds 0.3
+NA-0696	res	MG-628	separate	R8-520	source docs/lab/songwriter-guide.md:260	Tell an AI writing melodies this rule explicitly
+NA-0705	res	MG-753	covered	covered by passed MG-753	100% of the ask's content words are in the passed spec; nearest line specs/753-mg-753-located-harmony-and-cadence-checkers/specmd:82 (lexical triage)	Use the key map instead of one Composition.key
+NA-0706	res	MG-742	separate	R8-427	source docs/lab/engineering/idea-inventory/parts/round6/missing.md:14	Restrict leading-tone rule to keys/modes that have a leading tone
+NA-0716	res	MG-892	separate	R8-521	source docs/lab/engineering/idea-inventory/parts/round6/missing.md:56	Pin the workspace store's wall-clock stamps with --clock
+NA-0719	res	MG-763	separate	R8-444	source docs/lab/engineering/idea-inventory/parts/round6/missing.md:94	Give a locator to codes whose Q2 is 0
+NA-0723	res	MG-269	separate	R8-141	source docs/lab/engineering/idea-inventory/parts/round6/missing.md:116	Add a true-peak (oversampled) level next to the sample-peak
+NA-0725	res	MG-756	covered	covered by passed MG-756	80% of the ask's content words are in the passed spec; nearest line specs/756-mg-756-seam-metrics-frozen-before-any-boundary-aware-en/specmd:34 (lexical triage)	Address the stated seam-metric limits
+NA-0726	res	MG-756	covered	covered by passed MG-756	100% of the ask's content words are in the passed spec; nearest line specs/756-mg-756-seam-metrics-frozen-before-any-boundary-aware-en/specmd:183 (lexical triage)	Source a target band for seam.density_step and seam.pitch_jump
+NA-0734	res	MG-282	separate	R8-522	source docs/lab/engineering/idea-inventory/parts/round6/missing.md:222	Guard finalize against a second run on an already finalized folder
+NA-0738	res	MG-742	covered	covered by passed MG-742	100% of the ask's content words are in the passed spec; nearest line specs/742-mg-742-located-voice-leading-checkers/specmd:239 (lexical triage)	Apply the MG-887 A2 inner-voice exception in the v2 tendency branch
+NA-0740	res	MG-675	separate	R8-371	source docs/lab/engineering/idea-inventory/parts/round6/missing.md:270	section_reorder transform should move key and tempo changes
+NA-0792	res	MG-621	separate	R8-523	source docs/lab/pipeline-map.md:75	THEMEs loop blindly against the harmony
+NA-0824	res	MG-533	separate	R8-284	source docs/guides/images/native-20261201T215711Z/studio2-dock-dockComposer-tab-approvals.png:-	AI composer dock tab bar illegible (faint tabs, none selected); make tab labels legible at contrast targets
+NA-0825	res	MG-533	separate	R8-284	source docs/guides/images/native-20261201T215711Z/studio2-dock-dockComposer-tab-brief.png:-	AI composer dock: unselected tabs faint and hard to read
+NA-0826	res	MG-596	separate	R8-311	source docs/guides/images/native-20261201T215711Z/studio2-window-edit-simple-dark.png:-	Edit tab toolbar labels overlap each other; fix toolbar layout
+NA-0827	res	MG-599	separate	R8-312	source docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockChords-windows.png:-	Empty docks (Chords) show a bare table with no purpose or next-action guidance
+NA-0828	res	MG-599	separate	R8-312	source docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockComposerSession-windows.png:-	Composer session dock empty session/findings tables without guidance
+NA-0829	res	MG-276	separate	R8-524	source docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockEvaluation-windows.png:-	Evaluation dock plots render white in dark theme; theme the plots
+NA-0830	res	MG-599	covered	covered by passed MG-599	83% of the ask's content words are in the passed spec; nearest line specs/599-mg-599-panel-help-and-empty-states/specmd:9 (lexical triage)	Jobs dock empty table without guidance
+NA-0831	res	MG-599	covered	covered by passed MG-599	83% of the ask's content words are in the passed spec; nearest line specs/599-mg-599-panel-help-and-empty-states/specmd:9 (lexical triage)	Library dock empty table without guidance
+NA-0832	res	MG-117	separate	R8-525	source docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockModels-windows.png:-	Models dock lists local Qwen as licence blocked though local Qwen is an approved provider; fix entry state
+NA-0833	res	MG-596	separate	R8-311	source docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockTracks-windows.png:-	Narrow Tracks dock truncates column header (Mute shown as Mu); fit or elide headers readably
+NA-0834	res	MG-599	separate	R8-312	source docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockVariations-windows.png:-	Variations dock empty table without guidance
+NA-0835	res	MG-403	separate	R8-217	source docs/lab/engineering/rounds/round3/ux/screenshots/window-high-contrast-windows.png:-	High-contrast theme shows stray white separator lines in an empty centre strip
+NA-0836	res	MG-403	separate	R8-217	source docs/lab/engineering/rounds/round3/ux/screenshots/window-light-windows.png:-	Light theme selected but window renders dark grey; light theme must render light
+NA-0844	res	MG-905	separate	R8-526	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:322	Retire stats.py once C++ parity covers every method
+NA-0858	res	MG-756	covered	covered by passed MG-756	80% of the ask's content words are in the passed spec; nearest line specs/756-mg-756-seam-metrics-frozen-before-any-boundary-aware-en/specmd:34 (lexical triage)	Address the stated seam-metric limits
+NA-0861	res	MG-737	separate	R8-424	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:544	Anchor the operator transcript hash-chain head outside the transcript
+NA-0862	res	MG-959	separate	R8-527	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:550	Extend reproducibility lint to catch from-random-import names
+NA-0864	res	MG-883	separate	R8-528	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:554	Pin the workspace store wall-clock bookkeeping stamps with --clock
+NA-0866	res	MG-887	covered	covered by passed MG-887	86% of the ask's content words are in the passed spec; nearest line specs/887-mg-887-td-9-step-4-inner-voice-exception-on-two/specmd:1 (lexical triage)	Apply MG-887 A2 inner-voice exception in version 2 tendency branch
+NA-0873	res	MG-735	covered	covered by passed MG-735	100% of the ask's content words are in the passed spec; nearest line specs/735-mg-735-diagnostic-code-registry-and-diagnostic-quality/specmd:9 (lexical triage)	Add hints to diagnostic codes that have none
+NA-0874	res	MG-735	separate	R8-422	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:618	Make diagnostic messages name the offending text where quality is low
+NA-0875	res	MG-735	covered	covered by passed MG-735	80% of the ask's content words are in the passed spec; nearest line specs/735-mg-735-diagnostic-code-registry-and-diagnostic-quality/specmd:11 (lexical triage)	Give a locator to diagnostic codes with none
+NA-0876	res	MG-735	separate	R8-422	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:620	mgl.compile.no_effect registered but never emitted; emit or remove
+NA-0877	res	MG-735	covered	covered by passed MG-735	100% of the ask's content words are in the passed spec; nearest line specs/735-mg-735-diagnostic-code-registry-and-diagnostic-quality/specmd:11 (lexical triage)	Seed the diagnostic census for registered codes it cannot reach
+NA-0896	res	MG-646	separate	R8-337	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:642	Refresh interval.gap_fill failure note and record a validity check
+NA-0909	res	MG-707	covered	covered by passed MG-707	86% of the ask's content words are in the passed spec; nearest line specs/707-mg-707-metamorphic-relation-library/specmd:9 (lexical triage)	section_reorder transform should move key and tempo changes with sections
+NA-0912	res	MG-269	separate	R8-141	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:658	Mix preview tracks order-independently
+NA-0913	res	MG-269	separate	R8-141	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:659	Remove or separate oscillator aliasing from audio.spectral_centroid_hz
+NA-0914	res	MG-269	separate	R8-141	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:660	Add oversampled true-peak level beside sample-peak audio.peak_dbfs
+NA-0915	res	MG-269	separate	R8-141	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:661	Keep audio preview descriptors out of composition-level summaries
+NA-0917	res	MG-264	covered	covered by passed MG-264	80% of the ask's content words are in the passed spec; nearest line specs/264-mg-264-cross-track-groove-descriptors/specmd:19 (lexical triage)	groove.timing_deviation should pair onsets symmetrically
+NA-0918	res	MG-733	separate	R8-421	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:664	State in formula whether chord-map span counts from bar 0
+NA-0922	res	MG-753	covered	covered by passed MG-753	100% of the ask's content words are in the passed spec; nearest line specs/753-mg-753-located-harmony-and-cadence-checkers/specmd:82 (lexical triage)	Use the key map instead of one Composition.key with major fallback
+NA-0923	res	MG-261	separate	R8-134	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:669	Restrict unresolved_tendency leading-tone rule to applicable keys and modes
+NA-0932	res	MG-261	separate	R8-134	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:678	Check voice.parallel_perfect_rate for octave/unison doubling false positives
+NA-0933	res	MG-615	covered	covered by passed MG-615	83% of the ask's content words are in the passed spec; nearest line specs/615-mg-615-theme-recurrence-for-mgl-songs/specmd:9 (lexical triage)	Give longform.theme_recurrence a tag-free fallback
+NA-0934	res	MG-623	separate	R8-321	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:680	Broaden the hook definition
+NA-0937	res	MG-753	covered	covered by passed MG-753	100% of the ask's content words are in the passed spec; nearest line specs/753-mg-753-located-harmony-and-cadence-checkers/specmd:43 (lexical triage)	Use MG-753 realised-notes cadence checker for three cadence metrics
+NA-0939	res	MG-264	separate	R8-137	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:685	Detect kicks beyond GM pitches 35/36
+NA-0941	res	MG-733	separate	R8-421	source docs/lab/engineering/idea-inventory/parts/round6/ideas.tsv:687	Trim the song.melody_chord_tone_time formula text

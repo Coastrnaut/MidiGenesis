@@ -40,7 +40,7 @@ R-B-0007	a(i+ii)	existing-MG	MG-594	pass
 R-B-0008	a(i+ii)	existing-MG	MG-595	pass
 R-B-0009	a(i+ii)	existing-MG	MG-374	pass
 R-B-0010	b:new	rule8-new	R8-106	passed MG-219;MG-682 (extension)
-R-B-0011	b:new	C-draft	CAP-0117	rule-8 extension of passed MG-702 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0117)
+R-B-0011	b:new	C-draft	CAP-0599	rule-8 extension of passed MG-702 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0117)
 R-B-0012	b:new	C-draft	CAP-0552	
 R-B-0013	a(i+ii)	existing-MG	MG-631	pass
 R-B-0014	b:new	rule8-new	R8-321	passed MG-623 (extension)
@@ -48,7 +48,7 @@ R-B-0015	b:new	rule8-new	R8-255	passed MG-484;MG-588 (extension)
 R-B-0016	a(i+ii)	existing-MG	MG-340	pass
 R-B-0017	a(i only)	existing-MG	MG-876	blocked
 R-B-0018	b:id	existing-MG	MG-1091	amendment to pending MG-1091
-R-B-0019	b:new	C-draft	CAP-0229	rule-8 extension of passed MG-349 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0229)
+R-B-0019	b:new	C-draft	CAP-0612	rule-8 extension of passed MG-349 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0229)
 R-B-0020	c	existing-MG	MG-413	c -> a
 R-B-0021	b:new	C-draft	CAP-0195	
 R-B-0022	b:new	C-draft	CAP-0238	
@@ -77,12 +77,12 @@ R-C-0005	b:new	C-draft	CAP-0195
 R-C-0006	b:new	C-draft	CAP-0199	
 R-C-0007	b:new	C-draft	CAP-0424	
 R-C-0008	c	C-draft	CAP-0569	c -> b:new
-R-C-0009	b:new	C-draft	CAP-0197	rule-8 extension of passed MG-423 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0197)
+R-C-0009	b:new	C-draft	CAP-0609	rule-8 extension of passed MG-423 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0197)
 R-C-0010	b:new	C-draft	CAP-0203	
 R-C-0011	b:new	C-draft	CAP-0193	
 R-C-0012	b:new	C-draft	CAP-0193	
 R-C-0013	b:id	existing-MG	MG-1160	amendment to pending MG-1160
-R-C-0014	b:new	C-draft	CAP-0172	
+R-C-0014	b:new	C-draft	CAP-0605	
 R-C-0015	b:new	C-draft	CAP-0464	
 R-C-0016	b:new	C-draft	CAP-0201	
 R-C-0017	b:new	C-draft	CAP-0201	
@@ -96,12 +96,12 @@ R-C-0024	b:new	C-draft	CAP-0542
 R-C-0025	b:new	C-draft	CAP-0197	
 R-C-0026	b:new	C-draft	CAP-0097	
 R-C-0027	b:new	C-draft	CAP-0238	
-R-D-0001	b:new	C-draft	CAP-0244	rule-8 extension of passed MG-293 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0244)
+R-D-0001	b:new	C-draft	CAP-0618	rule-8 extension of passed MG-293 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0244)
 R-D-0002	b:new	C-draft	CAP-0223	
 R-G-0001	b:new	C-draft	CAP-0121	
 R-G-0002	b:new	C-draft	CAP-0237	
 R-G-0003	c	C-draft	CAP-0570	c -> b:new
-R-G-0004	b:new	C-draft	CAP-0196	rule-8 extension of passed MG-412 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0196)
+R-G-0004	b:new	C-draft	CAP-0608	rule-8 extension of passed MG-412 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0196)
 R-G-0005	b:new	C-draft	CAP-0162	
 R-G-0006	b:new	rule8-new	R8-122	passed MG-245;MG-441 (extension)
 R-G-0007	c	existing-MG	MG-1054	amend pending MG-1054; c -> b:id
@@ -109,7 +109,7 @@ R-G-0008	b:new	C-draft	CAP-0199	rule-8 extension of passed MG-418 bundled (share
 R-G-0009	b:id	existing-MG	MG-1160	amendment to pending MG-1160
 R-G-0010	b:new	C-draft	CAP-0203	
 R-G-0011	b:new	C-draft	CAP-0193	
-R-G-0012	b:new	C-draft	CAP-0196	rule-8 extension of passed MG-412 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0196)
+R-G-0012	b:new	C-draft	CAP-0608	rule-8 extension of passed MG-412 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0196)
 R-G-0013	b:new	C-draft	CAP-0201	
 R-G-0014	b:new	C-draft	CAP-0201	
 R-G-0015	b:new	C-draft	CAP-0201	
@@ -216,11 +216,11 @@ P-E-0104	a(i+ii)	existing-MG	MG-835	pass
 P-E-0105	a(i+ii)	existing-MG	MG-835	pass
 P-E-0106	a(i+ii)	existing-MG	MG-835	pass
 P-E-0107	b:new	C-draft	CAP-0240	
-P-E-0110	b:new	C-draft	CAP-0241	rule-8 extension of passed MG-322 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0241)
+P-E-0110	b:new	C-draft	CAP-0617	rule-8 extension of passed MG-322 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0241)
 P-E-0111	b:new	existing-MG	MG-1160	amendment to pending MG-1160
 P-E-0112	b:new	C-draft	CAP-0255	
 P-E-0113	b:new	C-draft	CAP-0250	
-P-E-0114	b:new	C-draft	CAP-0241	
+P-E-0114	b:new	C-draft	CAP-0617	
 P-E-0115	b:new	C-draft	CAP-0238	
 P-E-0116	b:new	C-draft	CAP-0270	
 P-E-0117	b:new	C-draft	CAP-0124	
@@ -237,11 +237,11 @@ P-E-0128	b:id	existing-MG	MG-1100	amendment to pending MG-1100
 P-E-0129	b:id	existing-MG	MG-1100	amendment to pending MG-1100
 P-E-0130	b:id	existing-MG	MG-1100	amendment to pending MG-1100
 P-E-0131	b:id	existing-MG	MG-1100	amendment to pending MG-1100
-P-E-0132	b:new	C-draft	CAP-0338	
+P-E-0132	b:new	C-draft	CAP-0623	
 P-E-0133	b:id	existing-MG	MG-1100	amendment to pending MG-1100
 P-E-0134	b:new	C-draft	CAP-0346	
 P-E-0135	b:new	C-draft	CAP-0264	
-P-E-0136	b:new	C-draft	CAP-0338	
+P-E-0136	b:new	C-draft	CAP-0623	
 P-E-0137	b:id	existing-MG	MG-1100	amendment to pending MG-1100
 P-E-0138	b:new	rule8-new	R8-302	passed MG-586 (extension)
 P-E-0139	b:new	rule8-new	R8-303	passed MG-587 (extension)
@@ -255,7 +255,7 @@ P-E-0147	c	C-draft	CAP-0575	c -> b:new
 P-E-0148	b:new	C-draft	CAP-0369	rule-8 extension of passed MG-764 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0369)
 P-E-0149	b:new	C-draft	CAP-0450	
 P-E-0150	b:new	existing-MG	MG-1045	amendment to pending MG-1045
-P-E-0151	b:new	C-draft	CAP-0547	rule-8 extension of passed MG-378 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0547)
+P-E-0151	b:new	C-draft	CAP-0631	rule-8 extension of passed MG-378 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0547)
 P-E-0152	b:new	existing-MG	MG-1080	amendment to pending MG-1080
 P-E-0153	b:new	rule8-new	R8-014	passed MG-036;MG-222 (test-addition)
 P-E-0154	b:new	rule8-new	R8-103	passed MG-214;MG-245 (extension)
@@ -322,7 +322,7 @@ RR02-0007	b:new	C-draft	CAP-0133
 RR02-0008	b:new	C-draft	CAP-0222	
 RR02-0009	b:new	existing-MG	MG-1157	amendment to pending MG-1157
 RR03-0001	b:new	C-draft	CAP-0029	
-RR03-0002	b:new	C-draft	CAP-0244	rule-8 extension of passed MG-448 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0244)
+RR03-0002	b:new	C-draft	CAP-0618	rule-8 extension of passed MG-448 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0244)
 RR03-0003	a(i+ii)	existing-MG	MG-325	pass
 RR03-0004	a(i+ii)	existing-MG	MG-346	pass
 RR03-0005	a(i+ii)	existing-MG	MG-348	pass
@@ -384,10 +384,10 @@ RR04-0013	b:id	existing-MG	MG-1079	amendment to pending MG-1079
 RR04-0014	a(i only)	existing-MG	MG-1080	pending
 RR04-0015	b:new	C-draft	CAP-0123	
 RR04-0016	b:new	C-draft	CAP-0058	
-RR04-0017	b:new	C-draft	CAP-0244	rule-8 extension of passed MG-596 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0244)
+RR04-0017	b:new	C-draft	CAP-0618	rule-8 extension of passed MG-596 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0244)
 RR04-0018	b:new	C-draft	CAP-0120	
 RR04-0019	b:new	rule8-new	R8-287	passed MG-540;MG-608 (extension)
-RR04-0021	b:new	C-draft	CAP-0119	
+RR04-0021	b:new	C-draft	CAP-0600	
 RR04-0022	b:new	C-draft	CAP-0241	
 RR04-0023	b:new	C-draft	CAP-0192	
 RR04-0024	b:new	C-draft	CAP-0173	
@@ -397,7 +397,7 @@ RR04-0027	b:new	C-draft	CAP-0136
 RR04-0028	b:new	C-draft	CAP-0250	
 RR04-0029	b:new	C-draft	CAP-0010	rule-8 extension of passed MG-430 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0010)
 RR05-0001	b:new	C-draft	CAP-0313	
-RR05-0002	b:new	C-draft	CAP-0247	rule-8 extension of passed MG-354 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0247)
+RR05-0002	b:new	C-draft	CAP-0621	rule-8 extension of passed MG-354 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0247)
 RR05-0003	b:new	C-draft	CAP-0339	
 RR05-0004	b:new	C-draft	CAP-0009	
 RR05-0005	b:new	C-draft	CAP-0010	
@@ -405,8 +405,8 @@ RR05-0006	b:new	C-draft	CAP-0120
 RR05-0007	b:new	rule8-new	R8-217	passed MG-403 (test-addition)
 RR05-0008	b:new	C-draft	CAP-0185	
 RR05-0009	b:new	rule8-new	R8-345	passed MG-654;MG-690 (extension)
-RR05-0010	b:new	C-draft	CAP-0245	
-RR05-0011	b:new	C-draft	CAP-0196	rule-8 extension of passed MG-422 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0196)
+RR05-0010	b:new	C-draft	CAP-0619	
+RR05-0011	b:new	C-draft	CAP-0608	rule-8 extension of passed MG-422 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0196)
 RR05-0012	b:new	C-draft	CAP-0198	
 RR05-0013	b:new	rule8-new	R8-001	passed MG-011 (extension)
 RR05-0014	c	C-draft	CAP-0570	c -> b:new
@@ -426,21 +426,21 @@ RR05-0028	b:new	C-draft	CAP-0231
 RR05-0029	b:new	C-draft	CAP-0224	
 RR05-0030	b:new	C-draft	CAP-0438	
 RR05-0031	b:new	C-draft	CAP-0498	
-RR05-0054	b:new	C-draft	CAP-0247	rule-8 extension of passed MG-547 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0247)
+RR05-0054	b:new	C-draft	CAP-0620	rule-8 extension of passed MG-547 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0247)
 RR05-0055	b:new	rule8-new	R8-182	passed MG-345;MG-346 (extension)
 RR05-0056	b:new	rule8-new	R8-052	passed MG-116;MG-469 (extension)
 RR05-0032	b:new	C-draft	CAP-0204	
 RR05-0033	b:new	C-draft	CAP-0250	
 RR05-0034	b:new	C-draft	CAP-0246	
 RR05-0035	b:new	C-draft	CAP-0546	
-RR05-0036	b:new	C-draft	CAP-0230	rule-8 extension of passed MG-385 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0230)
+RR05-0036	b:new	C-draft	CAP-0613	rule-8 extension of passed MG-385 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0230)
 RR05-0037	b:new	C-draft	CAP-0547	
 RR05-0038	b:new	C-draft	CAP-0192	
 RR05-0039	b:id	existing-MG	MG-1160	amendment to pending MG-1160
-RR05-0040	b:new	C-draft	CAP-0172	
+RR05-0040	b:new	C-draft	CAP-0605	
 RR05-0041	b:new	C-draft	CAP-0464	
 RR05-0042	b:new	C-draft	CAP-0501	
-RR05-0043	b:new	C-draft	CAP-0544	
+RR05-0043	b:new	C-draft	CAP-0630	
 RR05-0044	b:new	C-draft	CAP-0242	
 RR05-0045	b:new	rule8-new	R8-250	passed MG-468;MG-483 (extension)
 RR05-0046	b:new	C-draft	CAP-0445	
@@ -453,7 +453,7 @@ RR05-0052	b:new	C-draft	CAP-0241
 RR05-0053	b:new	rule8-new	R8-266	passed MG-495 (extension)
 RR06-0001	b:new	C-draft	CAP-0343	rule-8 extension of passed MG-605 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0343)
 RR06-0002	b:new	C-draft	CAP-0341	
-RR06-0003	b:new	C-draft	CAP-0231	
+RR06-0003	b:new	C-draft	CAP-0614	
 RR06-0004	b:id	existing-MG	MG-1169	amendment to pending MG-1169
 RR06-0005	b:new	C-draft	CAP-0032	
 RR06-0006	b:id	existing-MG	MG-1076	amendment to pending MG-1076
@@ -464,7 +464,7 @@ RR06-0011	b:new	rule8-new	R8-301	passed MG-585;MG-590 (extension)
 RR06-0012	b:new	C-draft	CAP-0215	
 RR06-0013	b:new	rule8-new	R8-169	passed MG-330;MG-459 (extension)
 RR06-0015	b:new	C-draft	CAP-0197	
-RR06-0016	b:new	C-draft	CAP-0244	rule-8 extension of passed MG-311 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0244)
+RR06-0016	b:new	C-draft	CAP-0618	rule-8 extension of passed MG-311 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0244)
 RR07-0001	b:new	C-draft	CAP-0003	
 RR07-0002	b:new	C-draft	CAP-0341	
 RR07-0003	b:new	rule8-new	R8-129	passed MG-256;MG-596 (extension)
@@ -487,14 +487,14 @@ RR07-0019	b:new	C-draft	CAP-0249
 RR08-0001	b:new	rule8-new	R8-358	passed MG-667 (extension)
 RR08-0002	b:new	C-draft	CAP-0218	
 RR08-0003	b:new	C-draft	CAP-0135	
-RR08-0004	b:new	C-draft	CAP-0197	
+RR08-0004	b:new	C-draft	CAP-0609	
 RR08-0005	b:new	C-draft	CAP-0149	
 RR08-0006	b:new	C-draft	CAP-0133	
 RR08-0007	b:new	C-draft	CAP-0222	
 RR08-0008	b:new	C-draft	CAP-0247	
 RR08-0009	b:new	C-draft	CAP-0133	
 RR08-0010	b:new	C-draft	CAP-0105	
-RR08-0011	b:new	C-draft	CAP-0117	rule-8 extension of passed MG-702 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0117)
+RR08-0011	b:new	C-draft	CAP-0599	rule-8 extension of passed MG-702 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0117)
 RR08-0012	b:new	C-draft	CAP-0118	
 RR08-0013	b:new	C-draft	CAP-0552	
 RR08-0014	b:new	C-draft	CAP-0198	
@@ -612,12 +612,12 @@ RR10-0065	b:new	C-draft	CAP-0470
 RR10-0066	b:new	C-draft	CAP-0468	
 RR10-0067	b:new	C-draft	CAP-0160	
 RR10-0068	b:new	C-draft	CAP-0154	rule-8 extension of passed MG-646 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0154)
-RR10-0069	b:new	C-draft	CAP-0159	rule-8 extension of passed MG-287 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0159)
+RR10-0069	b:new	C-draft	CAP-0603	rule-8 extension of passed MG-287 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0159)
 RR10-0070	b:new	C-draft	CAP-0466	
 RR10-0071	b:new	C-draft	CAP-0470	
 RR10-0072	b:new	C-draft	CAP-0467	
-RR11-0001	b:new	C-draft	CAP-0235	rule-8 extension of passed MG-646 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0235)
-RR11-0002	b:new	C-draft	CAP-0159	
+RR11-0001	b:new	C-draft	CAP-0615	rule-8 extension of passed MG-646 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0235)
+RR11-0002	b:new	C-draft	CAP-0603	
 RR11-0003	b:new	C-draft	CAP-0478	
 RR11-0004	b:new	C-draft	CAP-0160	
 RR11-0005	b:new	rule8-new	R8-032	passed MG-080;MG-263 (extension)
@@ -629,7 +629,7 @@ RR11-0010	b:new	C-draft	CAP-0117
 RR11-0011	b:new	rule8-new	R8-356	passed MG-666;MG-760 (extension)
 RR11-0012	b:new	C-draft	CAP-0472	
 RR11-0013	b:new	rule8-new	R8-231	passed MG-441;MG-756 (extension)
-RR11-0014	b:new	C-draft	CAP-0160	
+RR11-0014	b:new	C-draft	CAP-0604	
 RR11-0015	b:new	rule8-new	R8-231	passed MG-441;MG-623 (extension)
 RR11-0016	b:new	rule8-new	R8-316	passed MG-615;MG-623 (extension)
 RR11-0017	b:new	C-draft	CAP-0154	rule-8 extension of passed MG-623 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0154)
@@ -649,9 +649,9 @@ RR11-0030	b:id	existing-MG	MG-1058	amendment to pending MG-1058
 RR11-0031	b:new	C-draft	CAP-0361	rule-8 extension of passed MG-287 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0361)
 RR11-0032	b:new	C-draft	CAP-0470	rule-8 extension of passed MG-263 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0470)
 RR11-0034	b:new	C-draft	CAP-0378	
-RR11-0035	b:new	C-draft	CAP-0378	
+RR11-0035	b:new	C-draft	CAP-0626	
 RR11-0036	b:new	rule8-new	R8-422	passed MG-735;MG-881 (extension)
-RR11-0037	b:new	C-draft	CAP-0378	
+RR11-0037	b:new	C-draft	CAP-0626	
 RR11-0038	b:new	C-draft	CAP-0380	
 RR11-0039	b:new	C-draft	CAP-0380	
 RR11-0040	b:new	C-draft	CAP-0351	
@@ -677,13 +677,13 @@ RR12-0011	b:new	C-draft	CAP-0117	rule-8 extension of passed MG-695 bundled (shar
 RR12-0012	b:new	C-draft	CAP-0437	
 RR12-0013	b:new	C-draft	CAP-0021	
 RR12-0015/b1	b:id	existing-MG	MG-1063	amendment to pending MG-1063
-RR12-0016	b:new	C-draft	CAP-0141	
+RR12-0016	b:new	C-draft	CAP-0602	
 RR12-0017	b:new	rule8-new	R8-304	passed MG-588;MG-589 (extension)
 RR12-0018	b:new	C-draft	CAP-0013	
 RR12-0019	b:new	C-draft	CAP-0293	
 RR12-0020	b:new	C-draft	CAP-0021	
 RR12-0021	b:new	rule8-new	R8-014	passed MG-036;MG-222 (extension)
-RR12-0022	b:new	C-draft	CAP-0247	rule-8 extension of passed MG-378 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0247)
+RR12-0022	b:new	C-draft	CAP-0620	rule-8 extension of passed MG-378 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0247)
 RR12-0023	b:new	rule8-new	R8-359	passed MG-668;MG-920 (extension)
 RR12-0024	b:new	C-draft	CAP-0121	
 RR12-0025	b:new	rule8-new	R8-345	passed MG-654;MG-745 (extension)
@@ -691,20 +691,20 @@ RR12-0026	b:new	existing-MG	MG-1037	amendment to pending MG-1037
 RR12-0027	b:new	rule8-new	R8-075	passed MG-166;MG-698 (extension)
 RR12-0028	b:new	C-draft	CAP-0539	
 RR13-0001	b:new	PG-allocated	DRAFT-02a	also in DRAFT-02a; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
-RR13-0002	b:new	C-draft	CAP-0141	rule-8 extension of passed MG-731 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0141)
-RR13-0003	b:new	C-draft	CAP-0141	rule-8 extension of passed MG-272 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0141)
-RR13-0004	b:new	C-draft	CAP-0105	rule-8 extension of passed MG-162 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0105)
+RR13-0002	b:new	C-draft	CAP-0602	rule-8 extension of passed MG-731 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0141)
+RR13-0003	b:new	C-draft	CAP-0602	rule-8 extension of passed MG-272 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0141)
+RR13-0004	b:new	C-draft	CAP-0597	rule-8 extension of passed MG-162 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0105)
 RR13-0005	b:new	rule8-new	R8-472	passed MG-890 (extension)
 RR13-0006	b:new	rule8-new	R8-423	passed MG-736 (extension)
-RR13-0007	b:new	C-draft	CAP-0247	rule-8 extension of passed MG-668 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0247)
+RR13-0007	b:new	C-draft	CAP-0620	rule-8 extension of passed MG-668 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0247)
 RR13-0008	b:new	PG-allocated	DRAFT-09b	also in DRAFT-09b; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
-RR13-0009	b:new	C-draft	CAP-0137	rule-8 extension of passed MG-919 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0137)
+RR13-0009	b:new	C-draft	CAP-0601	rule-8 extension of passed MG-919 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0137)
 RR13-0010	b:new	rule8-new	R8-497	passed MG-989 (extension)
 RR13-0011	b:new	rule8-new	R8-483	passed MG-920 (extension)
 RR14-0001	b:new	C-draft	CAP-0301	rule-8 extension of passed MG-498 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0301)
 RR14-0002	b:new	C-draft	CAP-0261	
 RR14-0003	b:new	C-draft	CAP-0145	
-RR14-0004	b:new	C-draft	CAP-0187	rule-8 extension of passed MG-668 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0187)
+RR14-0004	b:new	C-draft	CAP-0607	rule-8 extension of passed MG-668 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0187)
 RR14-0005	b:new	C-draft	CAP-0014	
 RR14-0006	b:new	C-draft	CAP-0122	
 RR14-0008	a(i only)	existing-MG	MG-1090	pending
@@ -765,7 +765,7 @@ RR16-0019	b:new	existing-MG	MG-1091	pending-a amendment row
 RR17-0002	b:new	rule8-new	R8-040	passed MG-092 (extension)
 RR17-0003	b:new	rule8-new	R8-044	passed MG-099 (extension)
 RR17-0004	b:new	rule8-new	R8-226	passed MG-429;MG-549 (extension)
-RR17-0005	b:new	C-draft	CAP-0247	rule-8 extension of passed MG-608 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0247)
+RR17-0005	b:new	C-draft	CAP-0621	rule-8 extension of passed MG-608 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0247)
 RR17-0006	b:new	existing-MG	MG-1076	amendment to pending MG-1076
 RR17-0007	b:new	rule8-new	R8-284	passed MG-533;MG-608 (test-addition)
 RR17-0008	b:new	rule8-new	R8-281	passed MG-521;MG-523 (extension)
@@ -825,7 +825,7 @@ RR19-0022	b:new	rule8-new	R8-360	passed MG-669 (extension)
 RR19-0023	b:new	existing-MG	MG-1090	amendment to pending MG-1090
 RR19-0024	b:new	C-draft	CAP-0137	
 RR19-0025	b:new	PG-allocated	DRAFT-05b	also in DRAFT-05b; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
-RR19-0026	b:new	C-draft	CAP-0547	rule-8 extension of passed MG-378 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0547)
+RR19-0026	b:new	C-draft	CAP-0631	rule-8 extension of passed MG-378 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0547)
 RR19-0027	b:new	existing-MG	MG-1080	amendment to pending MG-1080
 RR19-0028	c	C-draft	CAP-0577	c -> b:new
 RR19-0030	b:new	PG-allocated	DRAFT-04a	also in DRAFT-04a; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
@@ -836,14 +836,14 @@ RR20-0002	b:new	rule8-new	R8-281	passed MG-521;MG-523 (extension)
 RR20-0003	b:id	existing-MG	MG-1140	amendment to pending MG-1140
 RR20-0004	b:new	C-draft	CAP-0297	
 RR20-0005	b:new	rule8-new	R8-226	passed MG-429;MG-549 (test-addition)
-RR20-0006	b:new	C-draft	CAP-0241	rule-8 extension of passed MG-608 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0241)
+RR20-0006	b:new	C-draft	CAP-0617	rule-8 extension of passed MG-608 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0241)
 RR20-0007	b:new	C-draft	CAP-0561	rule-8 extension of passed MG-144 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0561)
 RR20-0008	b:new	rule8-new	R8-061	passed MG-139;MG-660 (extension)
 RR21-0001	b:new	PG-allocated	DRAFT-04a	also in DRAFT-04a; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 RR21-0002	b:new	C-draft	CAP-0261	
 RR21-0003	b:new	C-draft	CAP-0145	
 RR21-0004	b:new	C-draft	CAP-0187	
-RR21-0005	b:new	C-draft	CAP-0117	rule-8 extension of passed MG-756 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0117)
+RR21-0005	b:new	C-draft	CAP-0599	rule-8 extension of passed MG-756 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0117)
 RR21-0006	b:new	rule8-new	R8-443	passed MG-762;MG-922 (extension)
 RR21-0007	b:new	PG-allocated	DRAFT-03b	also in DRAFT-03b; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 RR21-0008	b:new	C-draft	CAP-0016	
@@ -1188,7 +1188,7 @@ CX002-0024	b:id	existing-MG	MG-1107	amendment to pending MG-1107
 CX002-0026	a(i only)	existing-MG	MG-1141	pending
 CX002-0027	a(i only)	existing-MG	MG-1090	pending
 CX002-0028	b:new	PG-allocated	DRAFT-10a	also in DRAFT-10a; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
-CX002-0029	b:new	C-draft	CAP-0295	
+CX002-0029	b:new	C-draft	CAP-0622	
 CX002-0030	b:new	existing-MG	MG-1141	amendment to pending MG-1141
 CX002-0031	a(i only)	existing-MG	MG-1101	pending
 CX002-0033	b:new	PG-allocated	DRAFT-03a	also in DRAFT-03a; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
@@ -1238,7 +1238,7 @@ CX007-0031	b:new	existing-MG	MG-1088	amendment to pending MG-1088
 CX007-0032	b:new	PG-allocated	DRAFT-W2	DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX007-0033	b:new	PG-allocated	DRAFT-07a	also in DRAFT-07a; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX007-0034	b:new	rule8-new	R8-426	passed MG-740;MG-958 (test-addition)
-CX007-0039	b:new	C-draft	CAP-0247	rule-8 extension of passed MG-092 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0247)
+CX007-0039	b:new	C-draft	CAP-0620	rule-8 extension of passed MG-092 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0247)
 CX007-0040	b:new	rule8-new	R8-132	passed MG-259;MG-497;MG-764 (extension)
 CX007-0041	b:new	rule8-new	R8-199	passed MG-374;MG-423 (extension)
 CX007-0042	b:new	PG-allocated	DRAFT-06a	DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
@@ -1314,7 +1314,7 @@ CX007-0185	b:new	rule8-new	R8-333	passed MG-637;MG-665 (test-addition)
 CX007-0186	b:new	rule8-new	R8-333	passed MG-637;MG-665 (extension)
 CX007-0199	b:new	PG-allocated	DRAFT-08a	also in DRAFT-08a; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX007-0200	b:new	rule8-new	R8-031	passed MG-079 (extension)
-CX007-0201	b:new	C-draft	CAP-0240	rule-8 extension of passed MG-261 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0240)
+CX007-0201	b:new	C-draft	CAP-0616	rule-8 extension of passed MG-261 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0240)
 CX007-0202	b:new	rule8-new	R8-322	passed MG-624;MG-678;MG-682;MG-758 (extension)
 CX007-0203	b:new	PG-allocated	DRAFT-W6	also in DRAFT-W6; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX007-0204	b:new	rule8-new	R8-255	passed MG-484;MG-677 (extension)
@@ -1334,7 +1334,7 @@ CX007-0229	b:new	PG-allocated	DRAFT-02a	also in DRAFT-02a; DRAFT group inside th
 CX007-0230	b:new	rule8-new	R8-003	passed MG-015;MG-513 (extension)
 CX007-0231	b:new	PG-allocated	DRAFT-02b	also in DRAFT-02b; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX007-0232	b:new	PG-allocated	DRAFT-05a	also in DRAFT-05a; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
-CX007-0234	b:new	C-draft	CAP-0187	rule-8 extension of passed MG-647 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0187)
+CX007-0234	b:new	C-draft	CAP-0607	rule-8 extension of passed MG-647 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0187)
 CX007-0235	b:new	PG-allocated	DRAFT-06b	DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX007-0236	b:new	rule8-new	R8-035	passed MG-084;MG-674 (extension)
 CX007-0237	b:new	PG-allocated	DRAFT-02a	also in DRAFT-02a; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
@@ -1356,7 +1356,7 @@ CX008-0001	b:new	rule8-new	R8-279	passed MG-515 (extension)
 CX008-0003	b:new	C-draft	CAP-0395	
 CX008-0006	b:new	rule8-new	R8-136	passed MG-263;MG-635 (extension)
 CX008-0007/b1	b:id	rule8-new	R8-128	passed MG-255 (extension)
-CX008-0008	b:new	C-draft	CAP-0187	rule-8 extension of passed MG-661 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0187)
+CX008-0008	b:new	C-draft	CAP-0607	rule-8 extension of passed MG-661 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0187)
 CX008-0009	b:new	rule8-new	R8-296	passed MG-555 (extension)
 CX008-0010	b:new	PG-allocated	DRAFT-10b	also in DRAFT-10b; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX008-0011/b1	b:id	rule8-new	R8-128	passed MG-255 (extension)
@@ -1400,7 +1400,7 @@ CX008-0063	b:new	rule8-new	R8-143	passed MG-272;MG-374 (extension)
 CX008-0064	b:new	rule8-new	R8-067	passed MG-155;MG-217 (extension)
 CX008-0065	b:new	rule8-new	R8-103	passed MG-214 (extension)
 CX008-0067	b:new	rule8-new	R8-025	passed MG-061;MG-333 (extension)
-CX008-0068	b:new	C-draft	CAP-0235	rule-8 extension of passed MG-735 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0235)
+CX008-0068	b:new	C-draft	CAP-0615	rule-8 extension of passed MG-735 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0235)
 CX008-0070	b:new	C-draft	CAP-0116	rule-8 extension of passed MG-759 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0116)
 CX008-0071	b:new	rule8-new	R8-440	passed MG-759;MG-768 (extension)
 CX008-0072	b:new	rule8-new	R8-440	passed MG-759 (extension)
@@ -1415,7 +1415,7 @@ CX008-0083	b:new	existing-MG	MG-1162	amendment to pending MG-1162
 CX008-0084	b:new	rule8-new	R8-052	passed MG-116 (extension)
 CX008-0085	b:new	rule8-new	R8-097	passed MG-205;MG-214 (extension)
 CX008-0086	b:new	existing-MG	MG-1070	amendment to pending MG-1070
-CX008-0087	b:new	C-draft	CAP-0110	rule-8 extension of passed MG-211 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0110)
+CX008-0087	b:new	C-draft	CAP-0598	rule-8 extension of passed MG-211 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0110)
 CX008-0088	b:new	rule8-new	R8-100	passed MG-209;MG-233 (extension)
 CX008-0090	b:new	rule8-new	R8-106	passed MG-219;MG-272 (extension)
 CX008-0091	b:id	existing-MG	MG-1065	amendment to pending MG-1065
@@ -1425,9 +1425,9 @@ CX008-0094	b:new	C-draft	CAP-0235
 CX008-0095	b:new	rule8-new	R8-131	passed MG-258 (test-addition)
 CX008-0096	b:new	PG-allocated	DRAFT-06b	also in DRAFT-06b; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX008-0099	b:new	rule8-new	R8-149	passed MG-292;MG-828 (test-addition)
-CX008-0100	b:new	C-draft	CAP-0137	rule-8 extension of passed MG-114 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0137)
+CX008-0100	b:new	C-draft	CAP-0601	rule-8 extension of passed MG-114 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0137)
 CX008-0101	b:new	C-draft	CAP-0377	
-CX008-0102	b:new	C-draft	CAP-0247	rule-8 extension of passed MG-470 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0247)
+CX008-0102	b:new	C-draft	CAP-0620	rule-8 extension of passed MG-470 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0247)
 CX008-0103	b:new	rule8-new	R8-230	passed MG-441 (extension)
 CX008-0105	b:new	rule8-new	R8-182	passed MG-345;MG-835 (test-addition)
 CX008-0107	b:new	PG-allocated	DRAFT-04b	also in DRAFT-04b; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
@@ -1458,10 +1458,10 @@ CX008-0146	b:new	C-draft	CAP-0233
 CX008-0147	b:new	rule8-new	R8-132	passed MG-259 (extension)
 CX008-0148	b:new	rule8-new	R8-015	passed MG-037;MG-502 (extension)
 CX008-0149	b:new	rule8-new	R8-015	passed MG-037;MG-502 (extension)
-CX008-0150	b:new	C-draft	CAP-0235	rule-8 extension of passed MG-028 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0235)
-CX008-0151	b:new	C-draft	CAP-0235	rule-8 extension of passed MG-028 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0235)
+CX008-0150	b:new	C-draft	CAP-0615	rule-8 extension of passed MG-028 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0235)
+CX008-0151	b:new	C-draft	CAP-0615	rule-8 extension of passed MG-028 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0235)
 CX008-0152	b:new	rule8-new	R8-122	passed MG-245 (extension)
-CX008-0153	b:new	C-draft	CAP-0235	rule-8 extension of passed MG-028 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0235)
+CX008-0153	b:new	C-draft	CAP-0615	rule-8 extension of passed MG-028 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0235)
 CX008-0155	b:new	C-draft	CAP-0155	
 CX008-0156	b:new	PG-allocated	DRAFT-07c	DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX008-0157	b:new	rule8-new	R8-008	passed MG-027;MG-228 (extension)
@@ -1580,14 +1580,14 @@ codex-wave-009:79	b:new	C-draft	CAP-0183
 codex-wave-009:80	b:new	C-draft	CAP-0504	
 codex-wave-009:81	b:new	C-draft	CAP-0183	
 codex-wave-009:82	b:new	C-draft	CAP-0183	
-codex-wave-009:83	b:new	C-draft	CAP-0183	
+codex-wave-009:83	b:new	C-draft	CAP-0606	
 codex-wave-009:84	a(i+ii)	existing-MG	MG-240	pass
 codex-wave-009:85	a(i+ii)	existing-MG	MG-240	pass
 codex-wave-009:86	b:new	C-draft	CAP-0504	
 codex-wave-009:88	a(i+ii)	existing-MG	MG-240	pass
 codex-wave-009:89	b:new	C-draft	CAP-0509	
 codex-wave-009:90	b:new	rule8-new	R8-022	passed MG-054;MG-241 (test-addition)
-codex-wave-009:91	b:new	C-draft	CAP-0183	
+codex-wave-009:91	b:new	C-draft	CAP-0606	
 codex-wave-009:92	b:new	C-draft	CAP-0552	
 codex-wave-009:94	a(i+ii)	existing-MG	MG-274	pass
 codex-wave-009:96	b:new	C-draft	CAP-0507	
@@ -1607,7 +1607,7 @@ codex-wave-009:109	b:new	C-draft	CAP-0497
 codex-wave-009:110	b:id	existing-MG	MG-1091	amendment to pending MG-1091
 codex-wave-009:116	b:new	rule8-new	R8-285	passed MG-534 (test-addition)
 codex-wave-009:117	b:new	C-draft	CAP-0294	
-codex-wave-009:118	b:new	C-draft	CAP-0245	rule-8 extension of passed MG-527 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0245)
+codex-wave-009:118	b:new	C-draft	CAP-0619	rule-8 extension of passed MG-527 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0245)
 codex-wave-009:120	b:new	C-draft	CAP-0249	
 codex-wave-009:122	b:new	rule8-new	R8-182	passed MG-345;MG-494 (extension)
 codex-wave-009:125	b:new	rule8-new	R8-218	passed MG-404 (extension)
@@ -1631,9 +1631,9 @@ codex-wave-009:144	a(i+ii)	existing-MG	MG-532	pass
 codex-wave-009:145	b:new	C-draft	CAP-0203	
 codex-wave-009:146	b:new	rule8-new	R8-249	passed MG-465;MG-540 (extension)
 codex-wave-009:148	a(i+ii)	existing-MG	MG-410	pass
-codex-wave-009:149	b:new	C-draft	CAP-0197	rule-8 extension of passed MG-403 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0197)
+codex-wave-009:149	b:new	C-draft	CAP-0609	rule-8 extension of passed MG-403 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0197)
 codex-wave-009:151	a(i+ii)	existing-MG	MG-344	pass
-codex-wave-009:152	b:new	C-draft	CAP-0230	
+codex-wave-009:152	b:new	C-draft	CAP-0613	
 codex-wave-009:153	a(i+ii)	existing-MG	MG-319	pass
 codex-wave-009:154	b:new	rule8-new	R8-185	passed MG-348;MG-386 (extension)
 codex-wave-009:156	b:new	C-draft	CAP-0548	
@@ -1649,12 +1649,12 @@ codex-wave-009:166	a(i+ii)	existing-MG	MG-338	pass
 codex-wave-009:167	b:new	C-draft	CAP-0547	
 codex-wave-009:168	b:new	C-draft	CAP-0554	
 codex-wave-009:171	a(i+ii)	existing-MG	MG-396	pass
-codex-wave-009:172	b:new	C-draft	CAP-0245	rule-8 extension of passed MG-597 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0245)
+codex-wave-009:172	b:new	C-draft	CAP-0619	rule-8 extension of passed MG-597 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0245)
 codex-wave-009:174	a(i+ii)	existing-MG	MG-311	pass
 codex-wave-009:175	b:new	rule8-new	R8-284	passed MG-533;MG-534 (test-addition)
 codex-wave-009:176	b:new	rule8-new	R8-284	passed MG-533;MG-534 (test-addition)
 codex-wave-009:179	b:new	C-draft	CAP-0243	
-codex-wave-009:180	b:new	C-draft	CAP-0240	
+codex-wave-009:180	b:new	C-draft	CAP-0616	
 codex-wave-009:181	b:new	C-draft	CAP-0245	
 codex-wave-009:182	b:new	C-draft	CAP-0192	
 codex-wave-009:183	b:id	existing-MG	MG-1077	amendment to pending MG-1077
@@ -1664,7 +1664,7 @@ codex-wave-009:186	a(i+ii)	existing-MG	MG-484	pass
 codex-wave-009:187	a(i+ii)	existing-MG	MG-482	pass
 codex-wave-009:188	b:new	C-draft	CAP-0316	
 codex-wave-009:189	a(i+ii)	existing-MG	MG-657	pass
-codex-wave-009:190	b:new	C-draft	CAP-0295	
+codex-wave-009:190	b:new	C-draft	CAP-0622	
 codex-wave-009:191	a(i+ii)	existing-MG	MG-483	pass
 codex-wave-009:192	a(i+ii)	existing-MG	MG-484	pass
 codex-wave-009:193	b:new	rule8-new	R8-282	passed MG-527;MG-531 (extension)
@@ -1677,12 +1677,12 @@ codex-wave-009:202	a(i+ii)	existing-MG	MG-495	pass
 codex-wave-009:203	a(i+ii)	existing-MG	MG-408	pass
 codex-wave-009:204	a(i+ii)	existing-MG	MG-549	pass
 codex-wave-009:205	a(i+ii)	existing-MG	MG-407	pass
-codex-wave-009:206	b:new	C-draft	CAP-0196	
+codex-wave-009:206	b:new	C-draft	CAP-0608	
 codex-wave-009:207	a(i+ii)	existing-MG	MG-534	pass
 codex-wave-009:208	a(i+ii)	existing-MG	MG-408	pass
 codex-wave-009:209	a(i+ii)	existing-MG	MG-413	pass
 codex-wave-009:210	b:new	C-draft	CAP-0202	rule-8 extension of passed MG-410 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0202)
-codex-wave-009:211	b:new	C-draft	CAP-0197	rule-8 extension of passed MG-408 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0197)
+codex-wave-009:211	b:new	C-draft	CAP-0609	rule-8 extension of passed MG-408 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0197)
 codex-wave-009:216	a(i+ii)	existing-MG	MG-314	pass
 codex-wave-009:217	a(i+ii)	existing-MG	MG-314	pass
 codex-wave-009:218	a(i+ii)	existing-MG	MG-486	pass
@@ -1724,22 +1724,22 @@ codex-wave-009:255	b:new	rule8-new	R8-278	passed MG-514;MG-515 (extension)
 codex-wave-009:256	b:new	C-draft	CAP-0177	
 codex-wave-009:257	b:new	C-draft	CAP-0241	
 codex-wave-009:258	a(i+ii)	existing-MG	MG-527	pass
-codex-wave-009:259	b:new	C-draft	CAP-0245	rule-8 extension of passed MG-527 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0245)
+codex-wave-009:259	b:new	C-draft	CAP-0619	rule-8 extension of passed MG-527 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0245)
 codex-wave-009:260	b:new	C-draft	CAP-0245	
 codex-wave-009:261	a(i+ii)	existing-MG	MG-528	pass
 codex-wave-009:262	a(i+ii)	existing-MG	MG-528	pass
 codex-wave-009:263	b:new	C-draft	CAP-0250	
 codex-wave-009:264	b:new	C-draft	CAP-0250	rule-8 extension of passed MG-529 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0250)
-codex-wave-009:265	b:new	C-draft	CAP-0196	rule-8 extension of passed MG-412 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0196)
+codex-wave-009:265	b:new	C-draft	CAP-0608	rule-8 extension of passed MG-412 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0196)
 codex-wave-009:266	b:new	C-draft	CAP-0195	rule-8 extension of passed MG-409 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0195)
 codex-wave-009:267	a(i+ii)	existing-MG	MG-421	pass
-codex-wave-009:268	b:new	C-draft	CAP-0197	
+codex-wave-009:268	b:new	C-draft	CAP-0609	
 codex-wave-009:269	b:new	C-draft	CAP-0205	
 codex-wave-009:270	a(i+ii)	existing-MG	MG-414	pass
 codex-wave-009:271	b:new	rule8-new	R8-221	passed MG-418;MG-436 (extension)
 codex-wave-009:273	a(i+ii)	existing-MG	MG-404	pass
-codex-wave-009:274	b:new	C-draft	CAP-0196	
-codex-wave-009:275	b:new	C-draft	CAP-0198	
+codex-wave-009:274	b:new	C-draft	CAP-0608	
+codex-wave-009:275	b:new	C-draft	CAP-0610	
 codex-wave-009:276	b:new	rule8-new	R8-167	passed MG-327;MG-366 (extension)
 codex-wave-009:277	b:new	rule8-new	R8-167	passed MG-327;MG-377 (test-addition)
 codex-wave-009:278	b:new	C-draft	CAP-0229	
@@ -1814,7 +1814,7 @@ codex-wave-009:353	b:new	C-draft	CAP-0136
 codex-wave-009:354	b:new	C-draft	CAP-0141	
 codex-wave-009:355	b:new	C-draft	CAP-0208	
 codex-wave-009:356	b:new	C-draft	CAP-0330	
-codex-wave-009:357	b:new	C-draft	CAP-0229	
+codex-wave-009:357	b:new	C-draft	CAP-0612	
 codex-wave-009:358	b:new	rule8-new	R8-181	passed MG-343;MG-346 (extension)
 codex-wave-009:359	b:new	rule8-new	R8-181	passed MG-343;MG-346 (extension)
 codex-wave-009:360	b:new	C-draft	CAP-0298	
@@ -1833,7 +1833,7 @@ codex-wave-009:372	b:new	C-draft	CAP-0206
 codex-wave-009:373	b:new	C-draft	CAP-0556	
 codex-wave-009:374	b:new	C-draft	CAP-0205	
 codex-wave-009:375	b:new	C-draft	CAP-0205	
-codex-wave-009:376	b:new	C-draft	CAP-0198	
+codex-wave-009:376	b:new	C-draft	CAP-0610	
 codex-wave-009:377	b:new	rule8-new	R8-225	passed MG-427;MG-508 (extension)
 codex-wave-009:378	b:new	C-draft	CAP-0195	
 codex-wave-009:379	b:new	C-draft	CAP-0206	
@@ -1859,10 +1859,10 @@ codex-wave-009:400	a(i+ii)	existing-MG	MG-371	pass
 codex-wave-009:401	a(i+ii)	existing-MG	MG-531	pass
 codex-wave-009:402	b:new	C-draft	CAP-0199	
 codex-wave-009:403	b:new	rule8-new	R8-284	passed MG-533;MG-534 (test-addition)
-codex-wave-009:404	b:new	C-draft	CAP-0197	rule-8 extension of passed MG-408 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0197)
+codex-wave-009:404	b:new	C-draft	CAP-0609	rule-8 extension of passed MG-408 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0197)
 codex-wave-009:405	b:new	rule8-new	R8-285	passed MG-534 (test-addition)
 codex-wave-009:406	a(i+ii)	existing-MG	MG-347	pass
-codex-wave-009:407	b:new	C-draft	CAP-0547	
+codex-wave-009:407	b:new	C-draft	CAP-0631	
 codex-wave-009:408	b:new	C-draft	CAP-0547	
 codex-wave-009:409	b:new	C-draft	CAP-0547	
 codex-wave-009:410	a(i+ii)	existing-MG	MG-352	pass
@@ -1916,7 +1916,7 @@ codex-wave-009:462	a(i+ii)	existing-MG	MG-354	pass
 codex-wave-009:480	b:id	PG-allocated	PG-04	PG group not yet allocated on main a83bbcbd9
 codex-wave-010:2	b:new	existing-MG	MG-1102	amendment to pending MG-1102
 codex-wave-010:4	b:new	existing-MG	MG-1059	amendment to pending MG-1059
-codex-wave-010:5	b:new	C-draft	CAP-0187	rule-8 extension of passed MG-274 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0187)
+codex-wave-010:5	b:new	C-draft	CAP-0607	rule-8 extension of passed MG-274 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0187)
 codex-wave-010:8	b:new	C-draft	CAP-0130	
 codex-wave-010:9	b:new	C-draft	CAP-0119	
 codex-wave-010:11	b:new	C-draft	CAP-0371	
@@ -1962,8 +1962,8 @@ codex-wave-010:86	b:new	C-draft	CAP-0096
 codex-wave-010:87	b:new	C-draft	CAP-0244	
 codex-wave-010:88	b:new	C-draft	CAP-0425	
 codex-wave-010:89	a(i+ii)	existing-MG	MG-547	pass
-codex-wave-010:90	b:new	C-draft	CAP-0547	
-codex-wave-010:92	b:new	C-draft	CAP-0137	
+codex-wave-010:90	b:new	C-draft	CAP-0631	
+codex-wave-010:92	b:new	C-draft	CAP-0601	
 codex-wave-010:93	a(i+ii)	existing-MG	MG-459	pass
 codex-wave-010:94	b:new	C-draft	CAP-0218	
 codex-wave-010:95	a(i+ii)	existing-MG	MG-461	pass
@@ -1977,7 +1977,7 @@ codex-wave-010:102	b:new	C-draft	CAP-0206
 codex-wave-010:103	b:new	C-draft	CAP-0247	
 codex-wave-010:104	b:new	C-draft	CAP-0196	
 codex-wave-010:105	b:new	C-draft	CAP-0206	
-codex-wave-010:106	b:new	C-draft	CAP-0141	
+codex-wave-010:106	b:new	C-draft	CAP-0602	
 codex-wave-010:107	b:new	rule8-new	R8-234	passed MG-444;MG-472 (extension)
 codex-wave-010:108	b:new	C-draft	CAP-0227	
 codex-wave-010:109	b:new	C-draft	CAP-0208	
@@ -2025,7 +2025,7 @@ codex-wave-010:166	b:new	C-draft	CAP-0236
 codex-wave-010:167	a(i+ii)	existing-MG	MG-603	pass
 codex-wave-010:168	b:new	C-draft	CAP-0135	
 codex-wave-010:169	a(i+ii)	existing-MG	MG-598	pass
-codex-wave-010:170	b:new	C-draft	CAP-0244	rule-8 extension of passed MG-596 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0244)
+codex-wave-010:170	b:new	C-draft	CAP-0618	rule-8 extension of passed MG-596 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0244)
 codex-wave-010:172	a(i+ii)	existing-MG	MG-586	pass
 codex-wave-010:173	a(i+ii)	existing-MG	MG-590	pass
 codex-wave-010:174	a(i+ii)	existing-MG	MG-585	pass
@@ -2175,7 +2175,7 @@ CX012-0067	b:new	existing-MG	MG-1054	amendment to pending MG-1054
 CX012-0069	b:new	C-draft	CAP-0222	
 CX012-0070	b:new	existing-MG	MG-773	amendment to pending MG-773
 CX012-0071	b:new	C-draft	CAP-0031	
-CX012-0072	b:new	C-draft	CAP-0081	
+CX012-0072	b:new	C-draft	CAP-0596	
 CX012-0073	b:new	existing-MG	MG-1141	amendment to pending MG-1141
 CX012-0074	b:new	C-draft	CAP-0160	
 CX012-0076	b:new	existing-MG	MG-1049	amendment to pending MG-1049
@@ -2279,7 +2279,7 @@ CX012-0186	b:new	C-draft	CAP-0424
 CX012-0187	b:new	C-draft	CAP-0426	
 CX012-0188	b:new	existing-MG	MG-1107	amendment to pending MG-1107
 CX012-0189	b:new	rule8-new	R8-140	passed MG-267;MG-646 (extension)
-CX012-0190	b:new	C-draft	CAP-0159	rule-8 extension of passed MG-267 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0159)
+CX012-0190	b:new	C-draft	CAP-0603	rule-8 extension of passed MG-267 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0159)
 CX012-0191	b:new	C-draft	CAP-0154	rule-8 extension of passed MG-267 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0154)
 CX012-0192	b:new	C-draft	CAP-0154	
 CX012-0193	b:new	existing-MG	MG-807	amendment to pending MG-807
@@ -2293,7 +2293,7 @@ CX012-0200	b:new	existing-MG	MG-807	amendment to pending MG-807
 CX012-0201	b:new	existing-MG	MG-807	amendment to pending MG-807
 CX012-0202	b:new	existing-MG	MG-807	amendment to pending MG-807
 CX012-0203	b:new	existing-MG	MG-807	amendment to pending MG-807
-CX012-0204	b:new	C-draft	CAP-0159	
+CX012-0204	b:new	C-draft	CAP-0603	
 CX012-0205	b:new	existing-MG	MG-807	amendment to pending MG-807
 CX012-0206	b:new	existing-MG	MG-807	amendment to pending MG-807
 CX012-0207	b:new	existing-MG	MG-807	amendment to pending MG-807
@@ -2346,7 +2346,7 @@ CX013-0007	b:new	rule8-new	R8-132	passed MG-259;MG-733 (extension)
 CX013-0008	b:new	C-draft	CAP-0125	
 CX013-0009	b:new	C-draft	CAP-0454	
 CX013-0010	b:new	rule8-new	R8-138	passed MG-266;MG-920 (test-addition)
-CX013-0011	b:new	C-draft	CAP-0160	
+CX013-0011	b:new	C-draft	CAP-0604	
 CX013-0012	b:new	rule8-new	R8-135	passed MG-262;MG-673 (extension)
 CX013-0013	b:new	rule8-new	R8-316	passed MG-615;MG-687 (test-addition)
 CX013-0014	b:new	rule8-new	R8-138	passed MG-266;MG-756 (extension)
@@ -2354,13 +2354,13 @@ CX013-0015	b:new	rule8-new	R8-421	passed MG-733 (extension)
 CX013-0016	b:new	rule8-new	R8-147	passed MG-287;MG-646 (extension)
 CX013-0017	b:new	rule8-new	R8-147	passed MG-287;MG-730 (extension)
 CX013-0018	b:new	existing-MG	MG-818	amendment to pending MG-818
-CX013-0019	b:new	C-draft	CAP-0160	rule-8 extension of passed MG-267 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0160)
+CX013-0019	b:new	C-draft	CAP-0604	rule-8 extension of passed MG-267 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0160)
 CX013-0020	b:new	C-draft	CAP-0472	
 CX013-0021	b:new	existing-MG	MG-1054	amendment to pending MG-1054
 CX013-0022	b:id	existing-MG	MG-1107	amendment to pending MG-1107
 CX013-0023	b:new	rule8-new	R8-131	passed MG-258;MG-730 (test-addition)
 CX013-0024	b:new	C-draft	CAP-0476	
-CX013-0025	b:new	C-draft	CAP-0159	rule-8 extension of passed MG-258 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0159)
+CX013-0025	b:new	C-draft	CAP-0603	rule-8 extension of passed MG-258 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0159)
 CX013-0026	b:new	C-draft	CAP-0476	
 CX013-0027	b:new	C-draft	CAP-0471	
 CX013-0028	b:new	C-draft	CAP-0475	
@@ -2381,7 +2381,7 @@ CX013-0042	b:new	C-draft	CAP-0459	rule-8 extension of passed MG-760 bundled (sha
 CX013-0043	b:new	C-draft	CAP-0115	
 CX013-0044	b:new	PG-allocated	DRAFT-01	also in DRAFT-01; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX013-0045	b:new	C-draft	CAP-0420	
-CX013-0046	b:new	C-draft	CAP-0420	
+CX013-0046	b:new	C-draft	CAP-0628	
 CX013-0047	b:new	rule8-new	R8-230	passed MG-441;MG-623 (test-addition)
 CX013-0048	b:new	rule8-new	R8-143	passed MG-272;MG-623 (test-addition)
 CX013-0049	b:new	rule8-new	R8-316	passed MG-615;MG-623 (test-addition)
@@ -2425,16 +2425,16 @@ CX013-0086	b:new	rule8-new	R8-217	passed MG-403;MG-423 (test-addition)
 CX013-0087	b:new	C-draft	CAP-0124	rule-8 extension of passed MG-529 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0124)
 CX013-0088	b:new	C-draft	CAP-0182	
 CX013-0089	b:new	rule8-new	R8-345	passed MG-654;MG-690 (extension)
-CX013-0090	b:new	C-draft	CAP-0137	
+CX013-0090	b:new	C-draft	CAP-0601	
 CX013-0091	a(i+ii)	existing-MG	MG-401	pass
 CX013-0092	a(i+ii)	existing-MG	MG-465	pass
 CX013-0093	b:new	C-draft	CAP-0212	
-CX013-0094	b:new	C-draft	CAP-0198	rule-8 extension of passed MG-422 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0198)
+CX013-0094	b:new	C-draft	CAP-0610	rule-8 extension of passed MG-422 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0198)
 CX013-0095	a(i+ii)	existing-MG	MG-463	pass
 CX013-0096	b:new	C-draft	CAP-0549	
 CX013-0097	c	C-draft	CAP-0570	c -> b:new
 CX013-0098	b:new	rule8-new	R8-160	passed MG-312;MG-412 (extension)
-CX013-0099	b:new	C-draft	CAP-0245	rule-8 extension of passed MG-399 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0245)
+CX013-0099	b:new	C-draft	CAP-0619	rule-8 extension of passed MG-399 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0245)
 CX013-0100	b:new	C-draft	CAP-0164	
 CX013-0101	b:new	C-draft	CAP-0011	
 CX013-0103	b:new	C-draft	CAP-0544	
@@ -2458,8 +2458,8 @@ CX013-0122	b:new	rule8-new	R8-165	passed MG-325;MG-345 (test-addition)
 CX013-0123	b:new	rule8-new	R8-164	passed MG-324;MG-325 (extension)
 CX013-0124	b:new	C-draft	CAP-0548	
 CX013-0125	a(i+ii)	existing-MG	MG-326	pass
-CX013-0126	b:new	C-draft	CAP-0544	
-CX013-0127	b:new	C-draft	CAP-0209	
+CX013-0126	b:new	C-draft	CAP-0630	
+CX013-0127	b:new	C-draft	CAP-0611	
 CX013-0128	a(i+ii)	existing-MG	MG-329	pass
 CX013-0129	a(i+ii)	existing-MG	MG-346	pass
 CX013-0130	a(i+ii)	existing-MG	MG-331	pass
@@ -2474,7 +2474,7 @@ CX013-0139	a(i+ii)	existing-MG	MG-340	pass
 CX013-0140	a(i+ii)	existing-MG	MG-341	pass
 CX013-0141	b:new	rule8-new	R8-180	passed MG-342;MG-379 (extension)
 CX013-0142	b:new	rule8-new	R8-181	passed MG-343;MG-346 (extension)
-CX013-0143	b:new	C-draft	CAP-0230	
+CX013-0143	b:new	C-draft	CAP-0613	
 CX013-0144	b:new	rule8-new	R8-179	passed MG-341;MG-345 (extension)
 CX013-0145	a(i+ii)	existing-MG	MG-346	pass
 CX013-0146	a(i+ii)	existing-MG	MG-347	pass
@@ -2510,13 +2510,13 @@ CX013-0177	b:new	C-draft	CAP-0231
 CX013-0178	b:new	C-draft	CAP-0549	
 CX013-0179	a(i+ii)	existing-MG	MG-384	pass
 CX013-0180	b:new	PG-allocated	DRAFT-W4	also in DRAFT-W4; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
-CX013-0181	b:new	C-draft	CAP-0209	
+CX013-0181	b:new	C-draft	CAP-0611	
 CX013-0182	b:new	C-draft	CAP-0225	
 CX013-0183	b:new	C-draft	CAP-0241	
-CX013-0184	b:new	C-draft	CAP-0231	
+CX013-0184	b:new	C-draft	CAP-0614	
 CX013-0185	a(i+ii)	existing-MG	MG-390	pass
 CX013-0186	b:new	existing-MG	MG-1076	amendment to pending MG-1076
-CX013-0187	b:new	C-draft	CAP-0245	rule-8 extension of passed MG-402 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0245)
+CX013-0187	b:new	C-draft	CAP-0619	rule-8 extension of passed MG-402 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0245)
 CX013-0188	b:new	C-draft	CAP-0197	
 CX013-0189	a(i+ii)	existing-MG	MG-404	pass
 CX013-0190	b:new	C-draft	CAP-0246	
@@ -2644,7 +2644,7 @@ CX014-0011	a(i+ii)	existing-MG	MG-507	pass
 CX014-0012	b:new	C-draft	CAP-0558	
 CX014-0013	a(i+ii)	existing-MG	MG-509	pass
 CX014-0014	a(i+ii)	existing-MG	MG-510	pass
-CX014-0016	b:new	C-draft	CAP-0119	
+CX014-0016	b:new	C-draft	CAP-0600	
 CX014-0017	b:new	existing-MG	MG-1039	amendment to pending MG-1039
 CX014-0018	b:new	C-draft	CAP-0124	
 CX014-0019	b:new	C-draft	CAP-0124	
@@ -2665,7 +2665,7 @@ CX014-0033	a(i+ii)	existing-MG	MG-532	pass
 CX014-0034	b:new	C-draft	CAP-0197	
 CX014-0035	b:new	C-draft	CAP-0202	
 CX014-0036	b:id	existing-MG	MG-1076	amendment to pending MG-1076
-CX014-0037	b:new	C-draft	CAP-0240	
+CX014-0037	b:new	C-draft	CAP-0616	
 CX014-0038	a(i+ii)	existing-MG	MG-537	pass
 CX014-0039	a(i+ii)	existing-MG	MG-538	pass
 CX014-0040	a(i+ii)	existing-MG	MG-539	pass
@@ -2673,7 +2673,7 @@ CX014-0042	b:new	rule8-new	R8-282	passed MG-527;MG-541 (extension)
 CX014-0043	b:new	rule8-new	R8-247	passed MG-463;MG-558 (extension)
 CX014-0044	a(i+ii)	existing-MG	MG-559	pass
 CX014-0045	b:new	PG-allocated	DRAFT-08d	DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
-CX014-0046	b:new	C-draft	CAP-0231	rule-8 extension of passed MG-498 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0231)
+CX014-0046	b:new	C-draft	CAP-0614	rule-8 extension of passed MG-498 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0231)
 CX014-0047	a(i+ii)	existing-MG	MG-562	pass
 CX014-0048	a(i+ii)	existing-MG	MG-563	pass
 CX014-0049	b:new	C-draft	CAP-0231	
@@ -2683,15 +2683,15 @@ CX014-0052	b:new	rule8-new	R8-278	passed MG-514;MG-567 (extension)
 CX014-0053	b:new	existing-MG	MG-1076	amendment to pending MG-1076
 CX014-0054	b:new	C-draft	CAP-0200	
 CX014-0057	b:new	existing-MG	MG-1052	amendment to pending MG-1052
-CX014-0060	b:new	C-draft	CAP-0209	rule-8 extension of passed MG-328 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0209)
+CX014-0060	b:new	C-draft	CAP-0611	rule-8 extension of passed MG-328 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0209)
 CX014-0061	a(i+ii)	existing-MG	MG-421	pass
 CX014-0062	b:new	C-draft	CAP-0195	rule-8 extension of passed MG-411 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0195)
 CX014-0063	b:new	existing-MG	MG-1074	pending-a amendment row
 CX014-0064	a(i only)	existing-MG	MG-1074	pending
-CX014-0065	b:new	C-draft	CAP-0196	
+CX014-0065	b:new	C-draft	CAP-0608	
 CX014-0066	b:new	C-draft	CAP-0246	
 CX014-0067	a(i+ii)	existing-MG	MG-462	pass
-CX014-0068	b:new	C-draft	CAP-0198	
+CX014-0068	b:new	C-draft	CAP-0610	
 CX014-0069	b:new	C-draft	CAP-0315	
 CX014-0070	b:new	rule8-new	R8-290	passed MG-545;MG-551 (extension)
 CX014-0071	a(i+ii)	existing-MG	MG-416	pass
@@ -2711,13 +2711,13 @@ CX014-0085	b:id	existing-MG	MG-1059	amendment to pending MG-1059
 CX014-0086	a(i+ii)	existing-MG	MG-419	pass
 CX014-0087	b:new	C-draft	CAP-0250	
 CX014-0088	a(i only)	existing-MG	MG-1096	pending
-CX014-0089	b:new	C-draft	CAP-0231	rule-8 extension of passed MG-547 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0231)
+CX014-0089	b:new	C-draft	CAP-0614	rule-8 extension of passed MG-547 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0231)
 CX014-0090	b:id	existing-MG	MG-1088	amendment to pending MG-1088
 CX014-0092	b:new	C-draft	CAP-0245	
 CX014-0093	a(i+ii)	existing-MG	MG-436	pass
 CX014-0094	b:new	C-draft	CAP-0558	
 CX014-0095	a(i+ii)	existing-MG	MG-409	pass
-CX014-0096	b:new	C-draft	CAP-0197	rule-8 extension of passed MG-410 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0197)
+CX014-0096	b:new	C-draft	CAP-0609	rule-8 extension of passed MG-410 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0197)
 CX014-0097	b:new	rule8-new	R8-182	passed MG-345;MG-346 (extension)
 CX014-0099	b:new	C-draft	CAP-0192	
 CX014-0100	b:new	existing-MG	MG-1076	pending-a amendment row
@@ -2765,7 +2765,7 @@ CX014-0150	b:new	rule8-new	R8-159	passed MG-311 (extension)
 CX014-0151	a(i+ii)	existing-MG	MG-397	pass
 CX014-0152	a(i+ii)	existing-MG	MG-585	pass
 CX014-0153	b:new	rule8-new	R8-206	passed MG-386;MG-499 (test-addition)
-CX014-0154	b:new	C-draft	CAP-0231	rule-8 extension of passed MG-379 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0231)
+CX014-0154	b:new	C-draft	CAP-0614	rule-8 extension of passed MG-379 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0231)
 CX014-0155	a(i+ii)	existing-MG	MG-370	pass
 CX014-0156	a(i+ii)	existing-MG	MG-562	pass
 CX014-0157	b:new	C-draft	CAP-0317	
@@ -2785,7 +2785,7 @@ CX014-0179	b:new	PG-allocated	DRAFT-05a	also in DRAFT-05a; DRAFT group inside th
 CX014-0181	b:new	PG-allocated	DRAFT-02b	DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX014-0182	b:new	research-RP	RP-241	evidence-only: research study design, no product behaviour
 CX014-0183	b:new	PG-allocated	DRAFT-04d	also in DRAFT-04d; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
-CX014-0184	b:new	C-draft	CAP-0081	rule-8 extension of passed MG-106 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0081)
+CX014-0184	b:new	C-draft	CAP-0596	rule-8 extension of passed MG-106 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0081)
 CX014-0185	b:new	existing-MG	MG-1062	amendment to pending MG-1062
 CX014-0186	b:id	PG-allocated	DRAFT-02a	also in DRAFT-02a; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX014-0187	b:new	C-draft	CAP-0470	
@@ -2861,21 +2861,21 @@ CX015-0046	b:new	PG-allocated	DRAFT-04b	DRAFT group inside the owner-approved al
 CX015-0051	b:new	rule8-new	R8-019	passed MG-049;MG-214;MG-615 (test-addition)
 CX015-0056	b:new	rule8-new	R8-389	passed MG-689 (extension)
 CX015-0058	b:new	PG-allocated	DRAFT-03b	DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
-CX015-0072	b:new	C-draft	CAP-0344	rule-8 extension of passed MG-684 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0344)
+CX015-0072	b:new	C-draft	CAP-0624	rule-8 extension of passed MG-684 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0344)
 CX015-0073	b:new	PG-allocated	DRAFT-06a	DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX015-0074	b:new	C-draft	CAP-0159	
 CX015-0079	b:new	existing-MG	MG-1157	amendment to pending MG-1157
 CX015-0085	b:new	rule8-new	R8-397	passed MG-698 (test-addition)
 CX015-0088	b:new	rule8-new	R8-315	passed MG-611 (extension)
-CX015-0089	b:new	C-draft	CAP-0247	rule-8 extension of passed MG-183 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0247)
-CX015-0090	b:new	C-draft	CAP-0338	
+CX015-0089	b:new	C-draft	CAP-0620	rule-8 extension of passed MG-183 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0247)
+CX015-0090	b:new	C-draft	CAP-0623	
 CX015-0091	b:new	existing-MG	MG-1158	amendment to pending MG-1158
 CX015-0092	b:new	PG-allocated	DRAFT-W3	also in DRAFT-W3; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX015-0093	b:new	research-RP	RP-252	evidence-only: workflow hypothesis for a study, not a behaviour
 CX015-0094	b:new	rule8-new	R8-231	passed MG-441 (extension)
 CX015-0095	b:new	rule8-new	R8-127	passed MG-253;MG-261 (test-addition)
 CX015-0096	b:new	existing-MG	MG-811	amendment to pending MG-811
-CX015-0097	b:new	C-draft	CAP-0241	rule-8 extension of passed MG-562 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0241)
+CX015-0097	b:new	C-draft	CAP-0617	rule-8 extension of passed MG-562 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0241)
 CX015-0098	b:new	rule8-new	R8-169	passed MG-330 (extension)
 CX015-0099	b:new	C-draft	CAP-0014	rule-8 extension of passed MG-590 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0014)
 CX015-0100	b:new	rule8-new	R8-107	passed MG-220;MG-588 (extension)
@@ -2894,7 +2894,7 @@ CX015-0113	b:new	rule8-new	R8-286	passed MG-538;MG-597;MG-603 (test-addition)
 CX015-0114	b:new	PG-allocated	DRAFT-08d	DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX015-0115	b:new	rule8-new	R8-300	passed MG-584;MG-597 (test-addition)
 CX015-0116	b:new	rule8-new	R8-245	passed MG-461;MG-473 (extension)
-CX015-0117	b:new	C-draft	CAP-0247	rule-8 extension of passed MG-302 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0247)
+CX015-0117	b:new	C-draft	CAP-0621	rule-8 extension of passed MG-302 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0247)
 CX015-0118	b:new	rule8-new	R8-109	passed MG-221;MG-367;MG-555 (extension)
 CX015-0119	b:new	existing-MG	MG-1157	amendment to pending MG-1157
 CX015-0120	b:new	existing-MG	MG-783	amendment to pending MG-783
@@ -2905,13 +2905,13 @@ CX015-0124	b:new	PG-allocated	DRAFT-W1	DRAFT group inside the owner-approved all
 CX015-0125	b:new	PG-allocated	DRAFT-04a	also in DRAFT-04a; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX015-0126	b:new	rule8-new	R8-183	passed MG-346;MG-497;MG-560 (extension)
 CX015-0128	b:new	existing-MG	MG-1045	amendment to pending MG-1045
-CX015-0129	b:new	C-draft	CAP-0187	rule-8 extension of passed MG-077 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0187)
+CX015-0129	b:new	C-draft	CAP-0607	rule-8 extension of passed MG-077 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0187)
 CX015-0130	b:new	rule8-new	R8-039	passed MG-091;MG-280;MG-511;MG-687;MG-703;MG-768 (test-addition)
 CX015-0132	b:new	rule8-new	R8-077	passed MG-171;MG-487 (extension)
 CX015-0133	b:new	PG-allocated	DRAFT-06b	also in DRAFT-06b; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX015-0134	b:new	PG-allocated	DRAFT-04b	DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
-CX015-0135	b:new	C-draft	CAP-0373	rule-8 extension of passed MG-682 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0373)
-CX015-0136	b:new	C-draft	CAP-0117	rule-8 extension of passed MG-629 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0117)
+CX015-0135	b:new	C-draft	CAP-0625	rule-8 extension of passed MG-682 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0373)
+CX015-0136	b:new	C-draft	CAP-0599	rule-8 extension of passed MG-629 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0117)
 CX015-0137	b:id	existing-MG	MG-1111	amendment to pending MG-1111
 CX015-0139	b:new	rule8-new	R8-073	passed MG-161;MG-162;MG-271;MG-326;MG-686;MG-688;MG-699;MG-751 (extension)
 CX015-0140	b:new	rule8-new	R8-388	passed MG-688;MG-699 (extension)
@@ -2952,11 +2952,11 @@ CX015-0183	b:new	rule8-new	R8-139	passed MG-266;MG-764 (extension)
 CX015-0184	b:new	rule8-new	R8-208	passed MG-388;MG-654;MG-762 (extension)
 CX015-0185	b:new	PG-allocated	DRAFT-01	also in DRAFT-01; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX015-0186	b:new	rule8-new	R8-437	passed MG-753;MG-890 (extension)
-CX015-0187	b:new	C-draft	CAP-0183	rule-8 extension of passed MG-498 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0183)
+CX015-0187	b:new	C-draft	CAP-0606	rule-8 extension of passed MG-498 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0183)
 CX015-0188	b:new	existing-MG	MG-1049	amendment to pending MG-1049
 CX015-0189	b:new	rule8-new	R8-072	passed MG-160;MG-750 (extension)
 CX015-0190	b:new	rule8-new	R8-073	passed MG-161;MG-162;MG-271;MG-326;MG-686;MG-688;MG-699;MG-751 (extension)
-CX015-0192	b:new	C-draft	CAP-0117	rule-8 extension of passed MG-630 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0117)
+CX015-0192	b:new	C-draft	CAP-0599	rule-8 extension of passed MG-630 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0117)
 CX015-0193	b:new	existing-MG	MG-822	amendment to pending MG-822
 CX015-0194	b:new	C-draft	CAP-0199	rule-8 extension of passed MG-707 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0199)
 CX015-0195	b:new	rule8-new	R8-438	passed MG-756 (extension)
@@ -3059,7 +3059,7 @@ CX015-0386	b:new	existing-MG	MG-770	amendment to pending MG-770
 CX015-0388	b:new	PG-allocated	DRAFT-09a	also in DRAFT-09a; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX015-0392	b:new	existing-MG	MG-1104	amendment to pending MG-1104
 CX015-0393	b:new	rule8-new	R8-131	passed MG-258;MG-259;MG-260 (test-addition)
-CX015-0394	b:new	C-draft	CAP-0235	rule-8 extension of passed MG-260 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0235)
+CX015-0394	b:new	C-draft	CAP-0615	rule-8 extension of passed MG-260 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0235)
 CX015-0395	b:new	existing-MG	MG-1196	amendment to pending MG-1196
 CX015-0396	b:new	rule8-new	R8-244	passed MG-457;MG-723;MG-741 (extension)
 CX015-0397	b:new	existing-MG	MG-813	amendment to pending MG-813
@@ -3134,7 +3134,7 @@ CX016-0015	b:new	existing-MG	MG-1049	amendment to pending MG-1049
 CX016-0016	b:new	rule8-new	R8-204	passed MG-384;MG-830;MG-831;MG-834 (extension)
 CX016-0017	b:new	C-draft	CAP-0381	
 CX016-0018	b:new	PG-allocated	PG-05	PG group not yet allocated on main a83bbcbd9
-CX016-0019	b:new	C-draft	CAP-0373	rule-8 extension of passed MG-714 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0373)
+CX016-0019	b:new	C-draft	CAP-0625	rule-8 extension of passed MG-714 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0373)
 CX016-0020	b:new	existing-MG	MG-783	amendment to pending MG-783
 CX016-0021	b:new	C-draft	CAP-0369	
 CX016-0022	b:new	existing-MG	MG-813	amendment to pending MG-813
@@ -3148,7 +3148,7 @@ CX016-0029	b:new	existing-MG	MG-813	amendment to pending MG-813
 CX016-0030	b:new	PG-allocated	DRAFT-02a	DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX016-0031	b:new	C-draft	CAP-0141	
 CX016-0032	b:new	PG-allocated	DRAFT-07c	DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
-CX016-0033	b:new	C-draft	CAP-0230	rule-8 extension of passed MG-749 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0230)
+CX016-0033	b:new	C-draft	CAP-0613	rule-8 extension of passed MG-749 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0230)
 CX016-0034	b:new	rule8-new	R8-440	passed MG-759;MG-761 (extension)
 CX016-0035	b:new	PG-allocated	PG-05	PG group not yet allocated on main a83bbcbd9
 CX016-0036	b:new	rule8-new	R8-031	passed MG-079;MG-260;MG-620 (extension)
@@ -3227,16 +3227,16 @@ CX016-0110	b:new	C-draft	CAP-0112
 CX016-0111	b:new	C-draft	CAP-0112	rule-8 extension of passed MG-173 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0112)
 CX016-0112	b:new	PG-allocated	DRAFT-03a	DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX016-0113	b:new	C-draft	CAP-0137	
-CX016-0114	b:new	C-draft	CAP-0247	rule-8 extension of passed MG-183 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0247)
+CX016-0114	b:new	C-draft	CAP-0620	rule-8 extension of passed MG-183 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0247)
 CX016-0115	b:new	rule8-new	R8-089	passed MG-188;MG-200 (extension)
 CX016-0116	b:new	existing-MG	MG-1045	amendment to pending MG-1045
 CX016-0117	b:new	rule8-new	R8-411	passed MG-716;MG-886 (extension)
-CX016-0118	b:new	C-draft	CAP-0119	rule-8 extension of passed MG-130 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0119)
+CX016-0118	b:new	C-draft	CAP-0600	rule-8 extension of passed MG-130 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0119)
 CX016-0119	b:new	existing-MG	MG-1056	amendment to pending MG-1056
-CX016-0120	b:new	C-draft	CAP-0183	rule-8 extension of passed MG-228 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0183)
+CX016-0120	b:new	C-draft	CAP-0606	rule-8 extension of passed MG-228 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0183)
 CX016-0121	b:new	PG-allocated	DRAFT-W1	DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX016-0123	b:new	rule8-new	R8-317	passed MG-617;MG-625;MG-629;MG-630;MG-640 (test-addition)
-CX016-0124	b:new	C-draft	CAP-0244	rule-8 extension of passed MG-110 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0244)
+CX016-0124	b:new	C-draft	CAP-0618	rule-8 extension of passed MG-110 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0244)
 CX016-0125	b:new	rule8-new	R8-184	passed MG-347;MG-386;MG-572;MG-586 (extension)
 CX016-0126	b:new	rule8-new	R8-184	passed MG-347;MG-386;MG-572;MG-586 (extension)
 CX016-0127	b:new	existing-MG	MG-1158	amendment to pending MG-1158
@@ -3258,7 +3258,7 @@ CX016-0150	b:new	existing-MG	MG-1041	amendment to pending MG-1041
 CX016-0154	b:new	existing-MG	MG-1041	amendment to pending MG-1041
 CX016-0156	b:new	rule8-new	R8-094	passed MG-198 (extension)
 CX016-0157	b:new	rule8-new	R8-082	passed MG-178;MG-179 (test-addition)
-CX016-0158	b:new	C-draft	CAP-0247	rule-8 extension of passed MG-183 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0247)
+CX016-0158	b:new	C-draft	CAP-0620	rule-8 extension of passed MG-183 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0247)
 CX016-0162	b:new	existing-MG	MG-1045	amendment to pending MG-1045
 CX016-0164	b:new	research-RP	RP-252	evidence-only: bibliography leads, no behaviour to build
 CX016-0165	b:new	research-RP	RP-252	evidence-only: bibliography leads, no behaviour to build
@@ -3266,7 +3266,7 @@ CX016-0166	b:new	research-RP	RP-252	evidence-only: bibliography leads, no behavi
 CX016-0167	b:new	rule8-new	R8-001	passed MG-011;MG-151 (extension)
 CX016-0168	b:new	C-draft	CAP-0149	rule-8 extension of passed MG-022 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0149)
 CX016-0169	b:new	existing-MG	MG-1057	amendment to pending MG-1057
-CX016-0170	b:new	C-draft	CAP-0117	rule-8 extension of passed MG-526 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0117)
+CX016-0170	b:new	C-draft	CAP-0599	rule-8 extension of passed MG-526 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0117)
 CX016-0172	b:new	existing-MG	MG-1157	amendment to pending MG-1157
 CX016-0173	b:new	existing-MG	MG-1054	amendment to pending MG-1054
 CX016-0175	b:new	existing-MG	MG-813	amendment to pending MG-813
@@ -3277,7 +3277,7 @@ CX016-0181	b:new	PG-allocated	DRAFT-03b	DRAFT group inside the owner-approved al
 CX016-0182	b:new	rule8-new	R8-305	passed MG-588 (extension)
 CX016-0183	b:new	PG-allocated	DRAFT-03f	DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX016-0184	b:new	existing-MG	MG-1157	amendment to pending MG-1157
-CX016-0185	b:new	C-draft	CAP-0183	rule-8 extension of passed MG-028 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0183)
+CX016-0185	b:new	C-draft	CAP-0606	rule-8 extension of passed MG-028 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0183)
 CX016-0186	b:new	PG-allocated	DRAFT-W1	DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX016-0187	b:new	existing-MG	MG-1054	amendment to pending MG-1054
 CX016-0188	b:new	research-RP	RP-240	evidence-only: study protocol control, not a behaviour
@@ -3292,9 +3292,9 @@ CX016-0217	b:new	research-RP	RP-252	evidence-only: historical source pointers, n
 CX016-0218	b:new	existing-MG	MG-1045	amendment to pending MG-1045
 CX016-0219	b:new	rule8-new	R8-262	passed MG-490 (extension)
 CX016-0220	b:new	existing-MG	MG-1045	amendment to pending MG-1045
-CX016-0221	b:new	C-draft	CAP-0183	rule-8 extension of passed MG-028 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0183)
+CX016-0221	b:new	C-draft	CAP-0606	rule-8 extension of passed MG-028 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0183)
 CX016-0222	b:new	PG-allocated	DRAFT-04a	DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
-CX016-0223	b:new	C-draft	CAP-0229	rule-8 extension of passed MG-194 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0229)
+CX016-0223	b:new	C-draft	CAP-0612	rule-8 extension of passed MG-194 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0229)
 CX016-0224	b:new	C-draft	CAP-0347	
 CX016-0225	b:new	existing-MG	MG-1157	amendment to pending MG-1157
 CX016-0226	b:new	existing-MG	MG-1010	amendment to pending MG-1010
@@ -3339,14 +3339,14 @@ CX016-0275	b:new	existing-MG	MG-1196	amendment to pending MG-1196
 CX016-0276	b:new	existing-MG	MG-1157	amendment to pending MG-1157
 CX016-0277	b:new	C-draft	CAP-0372	
 CX016-0278	b:new	existing-MG	MG-1111	amendment to pending MG-1111
-CX016-0279	b:new	C-draft	CAP-0117	rule-8 extension of passed MG-641 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0117)
+CX016-0279	b:new	C-draft	CAP-0599	rule-8 extension of passed MG-641 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0117)
 CX016-0280	b:new	existing-MG	MG-1104	amendment to pending MG-1104
 CX016-0281	b:new	existing-MG	MG-1010	amendment to pending MG-1010
 CX016-0282	b:new	existing-MG	MG-1045	amendment to pending MG-1045
 CX016-0283	b:new	existing-MG	MG-1128	amendment to pending MG-1128
 CX016-0284	b:new	existing-MG	MG-1089	amendment to pending MG-1089
 CX016-0285	b:new	existing-MG	MG-1010	amendment to pending MG-1010
-CX016-0288	b:new	C-draft	CAP-0373	rule-8 extension of passed MG-494 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0373)
+CX016-0288	b:new	C-draft	CAP-0625	rule-8 extension of passed MG-494 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0373)
 CX016-0289	b:new	existing-MG	MG-1066	amendment to pending MG-1066
 CX016-0290	b:new	C-draft	CAP-0293	rule-8 extension of passed MG-340 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0293)
 CX016-0291	b:new	rule8-new	R8-176	passed MG-340;MG-372;MG-468;MG-479 (extension)
@@ -3387,7 +3387,7 @@ CX016-0326	b:new	C-draft	CAP-0107	rule-8 extension of passed MG-018 bundled (sha
 CX016-0327	b:new	rule8-new	R8-145	passed MG-274;MG-287;MG-506;MG-647 (extension)
 CX016-0328	b:new	C-draft	CAP-0183	
 CX016-0329	b:new	PG-allocated	DRAFT-04a	DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
-CX016-0330	b:new	C-draft	CAP-0183	rule-8 extension of passed MG-028 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0183)
+CX016-0330	b:new	C-draft	CAP-0606	rule-8 extension of passed MG-028 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0183)
 CX016-0331	b:new	rule8-new	R8-317	passed MG-617;MG-625;MG-629;MG-630;MG-640 (test-addition)
 CX016-0332	b:new	existing-MG	MG-1148	amendment to pending MG-1148
 CX016-0333	b:new	C-draft	CAP-0374	
@@ -3395,7 +3395,7 @@ CX016-0334	b:new	existing-MG	MG-1094	amendment to pending MG-1094
 CX016-0335	b:new	PG-allocated	DRAFT-07a	DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX016-0338	b:new	rule8-new	R8-144	passed MG-273 (extension)
 CX017-0001	b:new	rule8-new	R8-024	passed MG-060 (extension)
-CX017-0002	b:new	C-draft	CAP-0235	rule-8 extension of passed MG-257 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0235)
+CX017-0002	b:new	C-draft	CAP-0615	rule-8 extension of passed MG-257 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0235)
 CX017-0004	b:new	PG-allocated	DRAFT-W4	also in DRAFT-W4; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX017-0005	b:new	rule8-new	R8-207	passed MG-388;MG-453;MG-488 (test-addition)
 CX017-0006	b:id	existing-MG	MG-1141	amendment to pending MG-1141
@@ -3404,7 +3404,7 @@ CX017-0008	b:new	rule8-new	R8-054	passed MG-121;MG-256;MG-318;MG-322;MG-510;MG-5
 CX017-0009	b:new	rule8-new	R8-054	passed MG-121;MG-256;MG-318;MG-322;MG-510;MG-524;MG-626;MG-670;MG-694 (test-addition)
 CX017-0010	b:new	rule8-new	R8-054	passed MG-121;MG-256;MG-318;MG-322;MG-510;MG-524;MG-626;MG-670;MG-694 (test-addition)
 CX017-0011	b:new	rule8-new	R8-179	passed MG-341;MG-833 (extension)
-CX017-0012	b:new	C-draft	CAP-0229	rule-8 extension of passed MG-194 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0229)
+CX017-0012	b:new	C-draft	CAP-0612	rule-8 extension of passed MG-194 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0229)
 CX017-0013	b:new	rule8-new	R8-207	passed MG-388;MG-453;MG-488 (test-addition)
 CX017-0014	b:new	PG-allocated	DRAFT-W1	also in DRAFT-W1 DRAFT-W2; DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 CX017-0015	b:new	C-draft	CAP-0178	rule-8 extension of passed MG-618 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0178)
@@ -3435,7 +3435,7 @@ codex-wave-019:9	a(i+ii)	existing-MG	MG-653	pass
 codex-wave-019:20	a(i only)	existing-MG	MG-1044	pending
 codex-wave-019:26	a(i only)	existing-MG	MG-1170	pending
 codex-wave-019:31	b:new	PG-allocated	DRAFT-07a	DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
-codex-wave-019:32	b:new	C-draft	CAP-0229	rule-8 extension of passed MG-351 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0229)
+codex-wave-019:32	b:new	C-draft	CAP-0612	rule-8 extension of passed MG-351 bundled (shares actor, action family, product artifact, preconditions and risk class with CAP-0229)
 codex-wave-019:33	b:new	PG-allocated	DRAFT-10b	DRAFT group inside the owner-approved allocations (rule8-ids.md rule 1)
 codex-wave-019:34	b:new	existing-MG	MG-825	amendment to pending MG-825
 codex-wave-019:35	b:new	existing-MG	MG-1039	amendment to pending MG-1039
