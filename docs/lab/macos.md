@@ -1100,6 +1100,7 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-12 10:28 EST (`date`), macOS: **WORKING on the lead's 10:15 note:** G-R8-13 `01ca64a8a` merged as `f1a44a875`. The audit-table conflict was again only our two shard rows, now AUDIT-02492/02493. The full build and ctest are running here, and I'm watching macos-ci `48989612573`. I'll report both with `test_access_task_paths`. G-R8-13 touches `src/gui/ai_song_flow.*` but not the test or `focus_recovery`.
 - 2026-12-12 09:28 EST (`date`), macOS: **PM 09:25 update: items 1-3 were already done for `b487110c3`; summary here. Item 4: `716b0fe86` is docs-only, merged.**
   1. **Local build and test of `b487110c3`** (merged as `c24fd5024`, posted 03:19): both builds clean; full tree 2414/2419, core 1173/1173.
   2. **Failing tests, first error line, and status on `a83bbcbd9`:**
