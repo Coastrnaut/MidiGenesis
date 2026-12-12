@@ -51,6 +51,7 @@
 - [X] T020 Planted cases in tests/core/r6_archive/archive_replace_check.cpp: new manifest in place and folder flush failed, old manifest held open, exported file in place and folder flush failed; the album export in tests/cli/studio/album_export/studio_album_export_check.cpp (written, not run)
 - [X] T021 Audit rows AUDIT-02538 `core.archive_replace_existing` and AUDIT-02539 `core.archive_manifest_not_saved` in tests/test-audit.tsv (fingerprint `unknown` until the next census write)
 - [ ] T022 Runs of `core.util_save_atomic_faults`, `core.r6_studio_album`, `core.archive_replace_existing` and `core.archive_manifest_not_saved` (run deferred to the final test run)
+- [X] T023 `platform::placeNewFile` (hard link, else a rename that never replaces) in include/midigenesis/core/platform.h and src/platform/, used by src/workspace/archive.cpp; cases in `core.archive_replace_existing` with a file planted just before the last step (FR-015) (written, not run; the Linux and macOS code was not compiled here)
 
 ## Dependencies
 

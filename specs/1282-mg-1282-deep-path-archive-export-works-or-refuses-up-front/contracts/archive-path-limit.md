@@ -15,6 +15,9 @@
   file names only (FR-013).
 - `platform::saveAtomic` and `writeTextAtomic`: `io.folder_flush` when the file was replaced and only the folder flush
   failed; `io.rename` now always means that nothing was replaced (FR-011).
+- Without `--overwrite` (FR-015): `platform::placeNewFile` gives the archive its name only when the name is free, in one
+  step (hard link, else a rename that never replaces). A name that was taken meanwhile: `ws.archive.exists`, exit 7, the
+  file there unchanged. A disk that supports neither: `ws.archive.io`, exit 3, nothing left behind.
 - Failed replace: `ws.archive.io`, exit 3, the old archive unchanged, the system's reason in brackets (FR-009).
 - Exit 7 ("refused") includes a path that is too long; its help text says so (FR-010).
 - Otherwise: unchanged behaviour (MG-353/355/624/676/1139).

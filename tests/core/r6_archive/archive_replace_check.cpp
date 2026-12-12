@@ -1,6 +1,7 @@
 // MG-1282 full-build checks of replacing an existing portable archive, on a real SQLite workspace:
 //   archive_replace_check replace  <work>   core.archive_replace_existing: exportArchive with `replace`; a failed replace
-//                                           keeps the old archive and gives the system's reason
+//                                           keeps the old archive and gives the system's reason; without `replace` a
+//                                           file that appears just before the last step is never replaced
 //   archive_replace_check manifest <work>   core.archive_manifest_not_saved: `studio export --overwrite`; when the new
 //                                           manifest is not saved the old one is removed, never before the replace,
 //                                           and a new manifest that is in place always stays
@@ -96,6 +97,33 @@ int replaceCase(const fs::path& work) {
     R6A_CHECK(whole.ok() && whole->first == done->sha256 && whole->second == done->bytes);
     R6A_CHECK(inspectArchive(req.target, mg::pathToUtf8(work / "inspect2"), sqliteStoreOpener()).ok());
     R6A_CHECK(entryCount(out) == 1);
+
+    // Without `replace`: a file that appears just before the new archive gets its name is never replaced, with a hard
+    // link and on a disk without hard links (FR-015).
+    req.replace = false;
+    for (const bool noHardLink : {false, true}) {
+        fs::remove(target);
+        req.replaceOptions = {};
+        req.replaceOptions.noHardLink = noHardLink;
+        req.replaceOptions.beforePublish = [&] { r6a::writeAll(target, kOldArchive); };
+        const auto late = exportArchive(*store, req, sqliteStoreOpener());
+        R6A_CHECK(!late.ok() && late.error().code == "ws.archive.exists");
+        R6A_CHECK(r6a::readAll(target) == kOldArchive && entryCount(out) == 1);
+    }
+
+    // No hard links and no rename that never replaces: refused, also when the name is free, and nothing is left.
+    fs::remove(target);
+    req.replaceOptions = {};
+    req.replaceOptions.noHardLink = true;
+    req.replaceOptions.noExclusiveRename = true;
+    const auto refused = exportArchive(*store, req, sqliteStoreOpener());
+    R6A_CHECK(!refused.ok() && refused.error().code == "ws.archive.io" && has(refused.error().message, "choose a folder on another disk"));
+    R6A_CHECK(entryCount(out) == 0);
+
+    // No hard links, the name is free: the rename gives the archive its name.
+    req.replaceOptions.noExclusiveRename = false;
+    R6A_CHECK(exportArchive(*store, req, sqliteStoreOpener()).ok() && entryCount(out) == 1);
+    R6A_CHECK(inspectArchive(req.target, mg::pathToUtf8(work / "inspect3"), sqliteStoreOpener()).ok());
     return 0;
 }
 

@@ -31,6 +31,9 @@
 #endif
 #include <sys/resource.h>
 #include <sys/stat.h>
+#if defined(__linux__)
+#include <sys/syscall.h>
+#endif
 #include <sys/time.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -339,6 +342,21 @@ int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path
     }
     ::close(fd);
     return 0;
+}
+
+int renameExclusive(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
+#if defined(__APPLE__)
+    if (::renamex_np(tmp.c_str(), target.c_str(), RENAME_EXCL) == 0) return 0;
+#elif defined(SYS_renameat2)
+    constexpr unsigned kNoReplace = 1;  // RENAME_NOREPLACE; older C libraries have neither the name nor the function
+    if (::syscall(SYS_renameat2, AT_FDCWD, tmp.c_str(), AT_FDCWD, target.c_str(), kNoReplace) == 0) return 0;
+#else
+    errno = ENOSYS;
+#endif
+    const int e = errno;
+    if (e == EEXIST) return 1;
+    sys = std::generic_category().message(e);
+    return e == ENOSYS || e == EINVAL || e == ENOTSUP ? 2 : 3;
 }
 
 }  // namespace detail

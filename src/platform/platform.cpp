@@ -180,6 +180,9 @@ int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes
 int flushFileDurably(const std::filesystem::path& path, std::string& sys);
 // Replaces `target` with `tmp`. 0 ok, 1 replace failed (tmp still there), 2 replaced but the folder flush failed.
 int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys);
+// Renames `tmp` to `target` unless that name is taken, in one system step. 0 ok, 1 the name is taken, 2 not supported
+// here, 3 failed (MG-1282).
+int renameExclusive(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys);
 // Appends bytes at the end of `path` (created when missing) and flushes to the device. 0 ok, 1 open failed, 2 write
 // failed or short, 3 flush or close failed, 4 disk full (MG-1079 amendment 003).
 int appendFileDurably(const std::filesystem::path& path, std::string_view bytes, AppendFault failAt, bool flush, std::string& sys);
@@ -268,6 +271,28 @@ mg::Status replaceFile(const std::filesystem::path& tmp, const std::filesystem::
             return mg::Status::fail("io.folder_flush", "replaced, but the folder could not be flushed");
         case 1: return mg::Status::fail("io.rename", withSystem("the file could not be replaced", sys));
         default: return mg::Status::fail("io.folder_flush", withSystem("replaced, but the folder could not be flushed", sys));
+    }
+}
+
+mg::Status placeNewFile(const std::filesystem::path& tmp, const std::filesystem::path& target, const SaveOptions& options) {
+    namespace fs = std::filesystem;
+    const auto taken = [] { return mg::Status::fail("io.exists", "a file with that name exists; it was not changed"); };
+    if (options.beforePublish) options.beforePublish();
+    std::error_code ec;
+    if (!options.noHardLink) {
+        fs::create_hard_link(tmp, target, ec);
+        if (!ec) {
+            fs::remove(tmp, ec);  // the file has both names until here; a leftover is the caller's to clean up
+            return mg::okStatus();
+        }
+        if (ec == std::errc::file_exists) return taken();
+    }
+    std::string sys;
+    switch (options.noExclusiveRename ? 2 : detail::renameExclusive(tmp, target, sys)) {
+        case 0: return mg::okStatus();
+        case 1: return taken();
+        case 2: return mg::Status::fail("io.no_exclusive_rename", withSystem("this disk cannot name a file without the risk of replacing another one", sys));
+        default: return mg::Status::fail("io.rename", withSystem("the file could not be given its name", sys));
     }
 }
 

@@ -463,6 +463,14 @@ int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path
     return 0;
 }
 
+int renameExclusive(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
+    if (MoveFileExW(tmp.c_str(), target.c_str(), MOVEFILE_WRITE_THROUGH)) return 0;  // without REPLACE_EXISTING
+    const DWORD e = GetLastError();
+    if (e == ERROR_ALREADY_EXISTS || e == ERROR_FILE_EXISTS) return 1;
+    sys = std::system_category().message(static_cast<int>(e));
+    return e == ERROR_NOT_SUPPORTED || e == ERROR_INVALID_FUNCTION ? 2 : 3;
+}
+
 }  // namespace detail
 
 // ---- bounded child run (MG-1027) -----------------------------------------------------------------------------------
