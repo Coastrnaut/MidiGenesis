@@ -232,7 +232,7 @@ Result<CrossoverResult> crossover(const Composition& a, const Composition& b, Ra
         for (auto& n : t.notes) n.id = out.child.allocateId();
         t.sortEvents();
     }
-    std::sort(out.child.chords.begin(), out.child.chords.end(), [](const ChordEvent& x, const ChordEvent& y) { return x.start < y.start; });
+    std::stable_sort(out.child.chords.begin(), out.child.chords.end(), [](const ChordEvent& x, const ChordEvent& y) { return x.start < y.start; });
     out.child.metadata["lineage"] = "crossover";
     return out;
 }

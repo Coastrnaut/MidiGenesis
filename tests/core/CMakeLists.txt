@@ -1336,7 +1336,7 @@ set_tests_properties(core.r7_linux_build_part2 PROPERTIES PASS_REGULAR_EXPRESSIO
 mg_test_program(mg_core_tests r7_note_identity_check core_standalone/r7_note_identity_check.cpp)
 target_link_libraries(r7_note_identity_check PRIVATE mg_core)
 mg_apply_flags(r7_note_identity_check)
-add_test(NAME core.r7_note_identity COMMAND mg_core_tests r7_note_identity_check "${MG_FIXTURE_DIR}")
+add_test(NAME core.r7_note_identity COMMAND mg_core_tests r7_note_identity_check "${MG_FIXTURE_DIR}" "${CMAKE_BINARY_DIR}/note_identity/receipt.tsv")
 set_tests_properties(core.r7_note_identity PROPERTIES PASS_REGULAR_EXPRESSION "r7_note_identity_check: OK" TIMEOUT 600)
 # MG-1023 (Round 8 F08-1): error registry, canonical exit-code table and its subsets, ASCII string helpers and (when the
 # evidence tool is built) the helper-error boundary mappings of mg_evidence and mg_repo_check. Every preset.
@@ -1460,3 +1460,12 @@ target_link_libraries(final_turn_check PRIVATE mg_core)
 mg_apply_flags(final_turn_check)
 add_test(NAME core.final_turn COMMAND mg_core_tests final_turn_check all)
 set_tests_properties(core.final_turn PROPERTIES PASS_REGULAR_EXPRESSION "final_turn_check: OK")
+# MG-2769: every use of an ordering function or container whose order the standard leaves open, in the mg_core folders of
+# the two portable-source parts, is listed with a reviewed reason in core_standalone/order_sites.tsv (planted cases first);
+# and the comparison of note-identity receipts of two or more platforms on planted receipts. Every preset.
+add_test(NAME core.unspecified_order COMMAND mg_core_tests r7_linux_build_check order "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.unspecified_order PROPERTIES PASS_REGULAR_EXPRESSION "r7_linux_build_check: OK" TIMEOUT 300)
+add_test(NAME core.note_identity_receipts COMMAND ${CMAKE_COMMAND} -DSELF_TEST=ON
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/note_identity_receipts"
+         -P "${PROJECT_SOURCE_DIR}/tests/core_standalone/note_identity_receipts.cmake")
+set_tests_properties(core.note_identity_receipts PROPERTIES PASS_REGULAR_EXPRESSION "note_identity_receipts self-test: OK" TIMEOUT 300)

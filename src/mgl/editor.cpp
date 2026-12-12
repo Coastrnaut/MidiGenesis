@@ -293,7 +293,7 @@ CompletionResult completeAt(std::string_view text, std::size_t offset, const gen
     const std::string lp = lower(r.prefix);
     for (auto& c : cands)
         if (lower(c.text).rfind(lp, 0) == 0) r.items.push_back(std::move(c));
-    std::sort(r.items.begin(), r.items.end(), [](const CompletionItem& a, const CompletionItem& b) { return a.text < b.text; });
+    std::stable_sort(r.items.begin(), r.items.end(), [](const CompletionItem& a, const CompletionItem& b) { return a.text < b.text; });
     r.items.erase(std::unique(r.items.begin(), r.items.end(), [](const CompletionItem& a, const CompletionItem& b) { return a.text == b.text; }), r.items.end());
     if (r.items.size() > kMaxCompletionItems) r.items.resize(kMaxCompletionItems);
     return r;

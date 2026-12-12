@@ -819,7 +819,7 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
             e["bytes"] = Json();
             ++res.excluded;
         } else {
-            char idx[16];
+            char idx[24];
             std::snprintf(idx, sizeof idx, "%02zu", ti + 1);
             const std::string rel = "stems/" + std::string(idx) + "-" + safeFileName(displayName(t)) + ".mid";
             const auto bytes = midi::writeSmf(stemSmf(p, ti));
@@ -842,7 +842,7 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
             if (!p.stems[ti].excluded.empty()) continue;
             midi::SmfFile f;
             if (!clipSmf(p, ti, r, f)) { r.empty.push_back(ti + 1); continue; }
-            char idx[16];
+            char idx[24];
             std::snprintf(idx, sizeof idx, "%02zu", ti + 1);
             const std::string rel = "clips/" + r.folder + "/" + std::string(idx) + "-" + safeFileName(displayName(c.tracks[ti])) + ".mid";
             if (auto st = write(rel, midi::writeSmf(f)); !st) { cleanup(); return st.error(); }
