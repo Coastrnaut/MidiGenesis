@@ -13,14 +13,14 @@ The moves are made by the Round 4 features named in the catalogue (MG-586..MG-60
 descriptions, not screenshots, and no usability study was run (owner decision: no participant study); step counts are
 design targets.
 
-Single source: [ia-catalogue.json](ia-catalogue.json), rendered as [ia-catalogue.md](ia-catalogue.md). It has one item
+Single source: [ia-catalogue.json](ia-catalogue.json), rendered as [ia-catalogue.md](../../../../../../tests/resources/generated/engineering/rounds/round4/ux/ia-catalogue.md). It has one item
 for every dock, dock tab, page, window area, dialog, menu and menu command of both shells (215 items covering all 245
 ids of the inventories) with purpose, users, frequency, task, Round 4 home, Panels group, keyboard path, help text and
 the feature that moves it. CTest `governance.ia_catalogue` (`mg_repo_check ia-catalogue`) fails on a missing item, a
 missing home or purpose, a primary item homed only in the View menu, the Panels tab or the palette, a duplicate id or an
 unknown feature. The help text there is the source for MG-599 (panel help and empty states) and MG-605 (panel
 reference); MG-598 (command palette) takes its one-line descriptions from the same items.
-The panel reference is generated as [panel-reference.md](../panel-reference.md) (`mg_repo_check panel-reference`, CTest
+The panel reference is generated as [panel-reference.md](../../../../../../tests/resources/generated/engineering/rounds/round4/panel-reference.md) (`mg_repo_check panel-reference`, CTest
 `docs.panel_reference`).
 
 Builds on the Round 3 design: [MG-309 information architecture](../../round3/ux/information-architecture.md) and its

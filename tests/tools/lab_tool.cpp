@@ -1,6 +1,6 @@
 // MG-255 discovery lab tool (Qt-free, links mg_core only; no network, no process launch, no code loading).
 //   lab_tool run BRIEF.json [--out-dir DIR]   run one research cycle, write report.json + report.md
-//   lab_tool promote ROOT                     rebuild docs/lab/promoted.json from every cycle's review
+//   lab_tool promote ROOT                     rebuild tests/fixtures/lab/promoted.json from every cycle's review
 //   lab_tool check ROOT                       CTest catalog.discovery_lab: reproduce every committed cycle exactly
 //   lab_tool selftest                         CTest catalog.discovery_lab_negative: negative table + independent oracle
 //   lab_tool shortlist-classes [--threshold X] CTest catalog.lab_shortlist_classes(_planted): per-class keep/drop (MG-1232)
@@ -55,7 +55,7 @@ std::string reportText(const LabReport& r) { return labReportJson(r).dump(1) + "
 std::vector<fsys::path> cycleDirs(const fsys::path& root) {
     std::vector<fsys::path> out;
     std::error_code ec;
-    const fsys::path dir = root / "docs" / "lab" / "cycles";
+    const fsys::path dir = root / "tests" / "fixtures" / "lab" / "cycles";
     for (const auto& e : fsys::directory_iterator(dir, ec))
         if (e.is_directory() && fsys::exists(e.path() / "brief.json")) out.push_back(e.path());
     std::sort(out.begin(), out.end());
@@ -144,7 +144,7 @@ int cmdPromote(int argc, char** argv) {
     auto all = allPromotions(root, &cycles, &successful, &problems);
     for (const auto& p : problems) std::fprintf(stderr, "%s\n", p.c_str());
     if (!problems.empty()) { std::fprintf(stderr, "promote: %zu problems (write reports with `lab_tool run` first)\n", problems.size()); return 1; }
-    if (!writeFile(root / "docs" / "lab" / "promoted.json", promotedJson(all.value()).dump(1) + "\n")) return 3;
+    if (!writeFile(root / "tests" / "fixtures" / "lab" / "promoted.json", promotedJson(all.value()).dump(1) + "\n")) return 3;
     std::printf("promote: %zu cycles, %zu presets written\n", cycles, all.value().size());
     return 0;
 }
@@ -159,9 +159,9 @@ int cmdCheck(int argc, char** argv) {
     std::vector<std::string> problems;
     auto all = allPromotions(root, &cycles, &successful, &problems);
 
-    // Isolation: promoted presets are data in docs/lab/promoted.json; it must equal the recomputed promotions.
-    auto committed = readFile(root / "docs" / "lab" / "promoted.json");
-    if (!committed) problems.push_back("docs/lab/promoted.json missing");
+    // Isolation: promoted presets are data in tests/fixtures/lab/promoted.json; it must equal the recomputed promotions.
+    auto committed = readFile(root / "tests" / "fixtures" / "lab" / "promoted.json");
+    if (!committed) problems.push_back("tests/fixtures/lab/promoted.json missing");
     else {
         auto j = Json::parse(*committed);
         auto parsed = j ? parsePromoted(j.value()) : Result<std::vector<PromotedPreset>>(j.error());

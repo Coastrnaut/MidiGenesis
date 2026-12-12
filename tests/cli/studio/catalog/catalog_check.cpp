@@ -2,7 +2,7 @@
 // six modes, one named test each:
 //   r6_studio_catalog_check schema      <studio-catalog.schema.json> <fixture-song> <scratch dir>   core.r6_studio_catalog_schema
 //   r6_studio_catalog_check help_json   <midigenesis_ws> <midigenesis_studio_core> <work dir>        cli.r6_studio_help_json
-//   r6_studio_catalog_check docs        <docs/lab/reference/cli/command-catalog.md> [--write]                      governance.r6_studio_catalog_docs
+//   r6_studio_catalog_check docs        <tests/resources/generated/reference/cli/command-catalog.md> [--write]                      governance.r6_studio_catalog_docs
 //   r6_studio_catalog_check covers      <repo root> <planted dir> [--report FILE]                    governance.r6_studio_catalog_covers_entries
 //   r6_studio_catalog_check sufficiency <midigenesis_ws> <midigenesis_studio_core> <song> <work dir> cli.r6_studio_catalog_sufficiency
 //   r6_studio_catalog_check cli_reference <docs/lab/engineering/rounds/round6/evidence-release/cli.md> [--write]
@@ -441,8 +441,8 @@ int modeDocs(const fs::path& page, bool write) {
     }
     std::string why;
     const int d = firstDiff(committed, generated, &why);
-    EXPECT(d == 0, "docs/lab/reference/cli/command-catalog.md is stale at line " + std::to_string(d) + " (" + why +
-                       "); regenerate: mg_core_tests r6_studio_catalog_check docs docs/lab/reference/cli/command-catalog.md --write");
+    EXPECT(d == 0, "tests/resources/generated/reference/cli/command-catalog.md is stale at line " + std::to_string(d) + " (" + why +
+                       "); regenerate: mg_core_tests r6_studio_catalog_check docs tests/resources/generated/reference/cli/command-catalog.md --write");
     // Planted: a command added after the page was generated makes the page stale.
     const st::Registry grown = builtinPlus({completeRow("planted added")});
     EXPECT(firstDiff(generated, st::catalogMarkdown(grown), nullptr) != 0, "planted stale page detected");

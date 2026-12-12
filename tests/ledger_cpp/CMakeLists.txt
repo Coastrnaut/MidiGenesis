@@ -94,7 +94,7 @@ set_tests_properties(governance.r6_ledger_cpp_validate_diff governance.r6_ledger
 add_test(NAME governance.owner_review COMMAND mg_ledger --root "${PROJECT_SOURCE_DIR}" owner-review --check)
 set_tests_properties(governance.owner_review PROPERTIES PASS_REGULAR_EXPRESSION "owner review up to date" TIMEOUT 120
     LABELS "governance;ledger_cpp")
-# CR-19 (living backlog): the generated page docs/lab/engineering/backlog/backlog.md matches the ledger
+# CR-19 (living backlog): the generated page tests/resources/generated/engineering/backlog/backlog.md matches the ledger
 add_test(NAME governance.backlog_view COMMAND mg_ledger --root "${PROJECT_SOURCE_DIR}" backlog --check)
 set_tests_properties(governance.backlog_view PROPERTIES PASS_REGULAR_EXPRESSION "backlog view up to date" TIMEOUT 120
     LABELS "governance;ledger_cpp")

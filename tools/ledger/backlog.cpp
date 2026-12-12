@@ -318,7 +318,7 @@ std::optional<std::vector<std::pair<size_t, std::vector<std::string>>>> readTsv(
 
 namespace {
 
-const char* const kViewRel = "docs/lab/engineering/backlog/backlog.md";
+const char* const kViewRel = "tests/resources/generated/engineering/backlog/backlog.md";
 
 struct Row {
     std::string id, state, preds, open, group, start, name;

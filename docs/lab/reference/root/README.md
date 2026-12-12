@@ -60,7 +60,7 @@ and 226 Round 6 (184 planned plus 8 end-user fixes MG-828..MG-835 from the RP-17
 are blocked (MG-010 withdrawn by the owner, MG-135 the release candidate on hold). Every feature with its tests and
 evidence is listed in [feature evidence](../../engineering/reports/feature-evidence.md), the owner's open decisions in the
 [owner review](../../engineering/rounds/round2/owner-review.md), the per-area engineering verdict in the
-[release readiness report](../../engineering/release/release-readiness.md), and the package, Qt modules and legal holds in
+[release readiness report](../../../../tests/resources/generated/engineering/release/release-readiness.md), and the package, Qt modules and legal holds in
 [release and packaging](../../engineering/release/packaging.md). A hosted Windows CI workflow (GitHub Actions) builds and tests main;
 its latest recorded verdict is in the release readiness report.
 

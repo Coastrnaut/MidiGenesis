@@ -19,8 +19,8 @@ namespace {
 using notetext::contains;
 using notetext::startsWith;
 
-const char* kRegisterRel = "docs/lab/engineering/research/register";
-const char* kRegisterParent = "docs/lab/engineering/research";
+const char* kRegisterRel = "tools/repo_check/data/research/register";
+const char* kRegisterParent = "tools/repo_check/data/research";
 
 struct Spec {
     std::string doc;
@@ -382,7 +382,7 @@ int plant(const Context& ctx, const fs::path& out) {
     auto write = [&](const std::string& name, const std::string* text, const py::Value& r) {
         const fs::path dir = out / notetext::caseDir(name);
         if (text) notetext::writeFile(dir, mg583().doc, *text);
-        notetext::writeFile(dir, "docs/lab/engineering/research/sources.json", sreg::legacyText(r));
+        notetext::writeFile(dir, "tools/repo_check/data/research/sources.json", sreg::legacyText(r));
     };
     write("clean copy", &note, reg);
     int n = 1;
@@ -419,7 +419,7 @@ void selfTest(Cases& cs, const Context& ctx) {
         ++total;
         if (c.missingNote) {
             TempTree t("r4");
-            t.write("docs/lab/engineering/research/sources.json", sreg::legacyText(reg));
+            t.write("tools/repo_check/data/research/sources.json", sreg::legacyText(reg));
             Context m;
             m.root = t.root();
             m.args = {"--feature", "MG-583"};

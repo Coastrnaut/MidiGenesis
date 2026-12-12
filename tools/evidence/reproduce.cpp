@@ -406,8 +406,8 @@ Command reproduceCommand() {
     c.name = "reproduce";
     c.summary = "re-run every registered entry on the evidence build and compare every reported value (evidence.py reproduce)";
     c.schema = kSchema;
-    c.usage = "--build-dir DIR [--root DIR] [--out DIR] [--track A|B|C [--causes FILE]] [--python EXE] [--runner FILE]";
-    c.valueOptions = {"build-dir", "root", "out", "track", "causes", "python", "runner"};
+    c.usage = "--build-dir DIR [--root DIR] [--out DIR] [--track A|B|C [--causes FILE] [--rules-file FILE]] [--python EXE] [--runner FILE]";
+    c.valueOptions = {"build-dir", "root", "out", "track", "causes", "rules-file", "python", "runner"};
     c.run = [](const Args& a) {
         if (!a.value("build-dir"))
             throw EvidenceError(kExitUsage, "evidence.usage.argument", "the following arguments are required: --build-dir");
@@ -417,8 +417,10 @@ Command reproduceCommand() {
             throw EvidenceError(kExitUsage, "evidence.usage.track", "--track takes A, B or C");
         if (a.value("causes") && !a.value("track"))
             throw EvidenceError(kExitUsage, "evidence.usage.causes", "--causes needs --track");
+        if (a.value("rules-file") && !a.value("track"))
+            throw EvidenceError(kExitUsage, "evidence.usage.rules_file", "--rules-file needs --track");
         const fs::path root = fs::absolute(pathFromUtf8(a.value("root").value_or("."))).lexically_normal();
-        for (const char* opt : {"build-dir", "out", "causes"})  // the root itself holds the fixtures (run-all reads it)
+        for (const char* opt : {"build-dir", "out", "causes", "rules-file"})  // the root itself holds the fixtures (run-all reads it)
             if (auto v = a.value(opt))
                 if (auto r = refusedPath(fs::absolute(pathFromUtf8(*v)).lexically_normal(), root, std::string("--") + opt))
                     throw EvidenceError(kExitRefused, r->code, r->message);
@@ -437,6 +439,9 @@ Command reproduceCommand() {
         }
         if (runOfRecord(root, out))
             throw EvidenceError(kExitUsage, "evidence.usage.run_of_record", "reproduce never writes over a run of record");
+        if (!track.empty())  // MG-1115: the pinned rules, checked before the entries run
+            checkReproductionRules(root, a.value("rules-file") ? fs::absolute(pathFromUtf8(*a.value("rules-file"))).lexically_normal()
+                                                               : fs::path());
         // --python and --runner go to the run-all child as they are (evidence.py's child used its own interpreter and
         // the run_experiment.py beside it)
         std::vector<std::string> passThrough;

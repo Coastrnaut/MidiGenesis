@@ -20,7 +20,7 @@ apart. Non-goals: no participant study (owner decision), no product code, no acc
 | S413 | Nielsen, Thinking Aloud: The #1 Usability Tool (NN/g, 2012) | official page | method and limits of the optional consenting session |
 
 Full register entries (claim, locator, method, limitations, decision, alternatives, test) are in
-[source-register.md](../../../research/source-register.md).
+[source-register.md](../../../../../../tools/repo_check/data/research/source-register.md).
 
 ## Method
 

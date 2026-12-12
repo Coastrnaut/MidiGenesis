@@ -2,7 +2,7 @@
 
 The release readiness gate answers one question per area: does the recorded evidence support a "ready" statement?
 It reads evidence; it does not build, test, contact a network service, tag, release or edit the ledger. The generated
-report is [release-readiness.md](release-readiness.md) (and `.json`).
+report is [release-readiness.md](../../../../tests/resources/generated/engineering/release/release-readiness.md) (and `.json`).
 
 **Release decision: HOLD.** Owner decision OD-4 (2026-11-30, reaffirmed 2026-12-01): no tag, no release and no
 publication without the owner's separate, explicit authorization. The tool has no input that can change this; an

@@ -10,6 +10,6 @@ features: 136 Round 1, 165 Round 2, 280 Round 3 (Studio 2.0, [archived plan](doc
 [`.autonomy/ledger.json`](.autonomy/ledger.json). Every feature with its tests and
 evidence is listed in [feature evidence](docs/lab/engineering/reports/feature-evidence.md), the owner's open decisions in the
 [owner review](docs/lab/engineering/rounds/round2/owner-review.md), the per-area engineering verdict in the
-[release readiness report](docs/lab/engineering/release/release-readiness.md), and the package, Qt modules and legal holds in
+[release readiness report](tests/resources/generated/engineering/release/release-readiness.md), and the package, Qt modules and legal holds in
 [release and packaging](docs/lab/engineering/release/packaging.md). A hosted Windows CI workflow (GitHub Actions) builds and tests main;
 its latest recorded verdict is in the release readiness report.
