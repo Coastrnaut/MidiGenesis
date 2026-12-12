@@ -11,3 +11,7 @@ MG-3444	e9a91050f; 5982c6904	governance.research_records_selftest; governance.re
 MG-3445	caf397fed; 5982c6904	governance.research_rules_sources	yes, on the branch	written, not run; T006 open until the rules files arrive	yes
 MG-3446	e09d44af5; 5982c6904	governance.research_registers	yes, on the branch	written, not run	yes
 MG-3447	847987997; 5982c6904	governance.research_proposals	yes, on the branch	written, not run	yes
+MG-1237	392057c21	core.parallel_role_context_stale; core.concurrent_realisation	yes, on the branch	written, not run	no, started before
+MG-1240	392057c21	core.promotion_harmonic_interference	yes, on the branch	written, not run	no, started before
+MG-1259	392057c21	core.role_task_schedule	yes, on the branch	written, not run	no, started before
+MG-1276	392057c21	see specs/1276-*	yes, on the branch	written, not run	no, started before
