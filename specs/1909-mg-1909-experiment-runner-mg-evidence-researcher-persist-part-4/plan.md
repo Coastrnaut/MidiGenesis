@@ -39,7 +39,7 @@ Post-design re-check: unchanged (pass).
 docs/lab/engineering/benchmarks/round2-comparative-tuning.md     # + the statements
 include/midigenesis/evolution/comparative_benchmark.h            # comments
 tests/docs/bench_field_name/bench_field_name.cmake               # new, the check and its planted copies
-tests/repo_check/CMakeLists.txt, tests/governance/dispositions.json, tests/test-audit.tsv   # registration
+tests/repo_check/CMakeLists.txt, tests/test-audit.tsv   # registration
 ```
 
 **Structure Decision**: no contracts/ and no data-model.md: nothing public changes.

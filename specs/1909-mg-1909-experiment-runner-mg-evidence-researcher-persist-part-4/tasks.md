@@ -14,7 +14,7 @@
 
 ## Phase 2: Registration and evidence
 
-- [ ] T004 Register `docs.bench_field_name` in `tests/repo_check/CMakeLists.txt` and add its rows in `tests/governance/dispositions.json` and `tests/test-audit.tsv`.
+- [ ] T004 Register `docs.bench_field_name` in `tests/repo_check/CMakeLists.txt` and add its row in `tests/test-audit.tsv` (the disposition table holds governance tests only).
 - [ ] T005 Run the test `docs.bench_field_name` (quickstart.md).
 
 ## Dependencies
