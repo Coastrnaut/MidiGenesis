@@ -1,8 +1,9 @@
-# RP-031 and the paid evidence supplement: report (SKELETON, no results)
+# RP-031 and the paid evidence supplement: report (PARTLY FILLED 2026-12-12 EST; adherence results pending)
 
-Status: skeleton written by research on 2026-12-09 while the paid runs were in progress. No run output was read to write
-it. Every table is empty. The only run fact stated is the stage 1 arm B fact in section 9, already reported in the command file.
-Results are filled in only after the last paid line and the offline steps have ended.
+Status: partly filled by research on 2026-12-12 EST for X06 step XC-13, from stored outputs only. A cell reading "pending"
+waits for the lead's XC-13 offline step (arm D ranking, arm R, plan checks and realisation at engine seeds 1-5). A count
+marked "recorded" is what the route stored at the cell's own seed and can still change in that step. Trace:
+`docs/lab/research-review-audit/rp-031/fill-record.md` section 4; open definitions: `docs/lab/research-review-audit/xc13-tables.md`.
 
 ## 1. Framing
 
@@ -86,9 +87,82 @@ Every attempt is listed, including attempts that sent nothing. Empty until the r
 
 | # | start EST | stage / block | arm | brief | rc | sent | charged USD | class | ITT | ruling |
 |---|---|---|---|---|---|---|---|---|---|---|
-| | | | | | | | | | | |
+| 1 | about 17:32 | s1 | connect | none | 3 | 0 | 0 | skipped by ruling | no | 17a498cd8 |
+| 2 | 17:34 | s1 | A+B | P001-P006 | 0 | 23 | 1.3343 | ok | yes | 15883d90a |
+| 3 | 17:40 | s1 | D | P001-P006 | 0 | 60 | 4.1539 | ok | yes | none |
+| 4 | 18:02 | s1 | C | P001 | 2 | 0 | 0 | usage refusal, nothing sent (no `--work`) | no | 150c29276 |
+| 5 | 18:03 | s1 | C | P001 | 0 | 24 | 0.6366 | ok | yes | 150c29276 |
+| 6 | 18:06 | s1 | C | P002 | 0 | 25 | 0.6335 | ok | yes | none |
+| 7 | 18:08 | s1 | C | P003 | 0 | 25 | 0.7695 | ok | yes | none |
+| 8 | 18:10 | s1 | C | P004 | 0 | 24 | 0.6000 | ok | yes | none |
+| 9 | 18:11 | s1 | C | P005 | 0 | 23 | 0.5495 | ok | yes | none |
+| 10 | 18:13 | s1 | C | P006 | 0 | 24 | 0.5584 | ok | yes | none |
+| 11 | 18:18 | s2/b2 | A+B | P007-P012 | 0 | 24 | 1.3029 | ok | yes | 15883d90a |
+| 12 | 18:23 | s2/b2 | D | P007-P012 | 0 | 60 | 3.7206 | ok | yes | none |
+| 13 | 18:41 | s2/b2 | C | P007 | 0 | 24 | 0.5982 | ok | yes | none |
+| 14 | 18:43 | s2/b2 | C | P008 | 0 | 24 | 0.5830 | ok | yes | none |
+| 15 | 18:44 | s2/b2 | C | P009 | 0 | 25 | 0.6391 | ok | yes | none |
+| 16 | 18:46 | s2/b2 | C | P010 | 0 | 25 | 0.6524 | ok | yes | none |
+| 17 | 18:48 | s2/b2 | C | P011 | 3 | 2 | 0.1919 | failed brief (model outcome, ITT) | yes | 1386e257b |
+| 18 | 18:51 | s2/b2 | C | P012 | 0 | 23 | 0.5006 | ok | yes | none |
+| 19 | 18:52 | s2/b3 | A+B | P013-P018 | 0 | 24 | 1.2672 | ok | yes | 15883d90a |
+| 20 | 18:57 | s2/b3 | D | P013-P018 | 0 | 60 | 4.3884 | ok | yes | none |
+| 21 | 19:20 | s2/b3 | C | P013 | 0 | 24 | 0.5771 | ok | yes | none |
+| 22 | 19:22 | s2/b3 | C | P014 | 0 | 23 | 0.5817 | ok | yes | none |
+| 23 | 19:23 | s2/b3 | C | P015 | 0 | 22 | 0.5780 | ok | yes | none |
+| 24 | 19:25 | s2/b3 | C | P016 | 0 | 24 | 0.5965 | ok | yes | none |
+| 25 | 19:27 | s2/b3 | C | P017 | 0 | 23 | 0.6379 | ok | yes | none |
+| 26 | 19:29 | s2/b3 | C | P018 | 0 | 25 | 0.6531 | ok | yes | none |
+| 27 | 19:31 | s2/b4 | A+B | P019-P024 | 0 | 23 | 1.3810 | ok | yes | 15883d90a |
+| 28 | 19:36 | s2/b4 | D | P019-P024 | 0 | 60 | 4.4083 | ok | yes | none |
+| 29 | 19:59 | s2/b4 | C | P019 | 0 | 23 | 0.5767 | ok | yes | none |
+| 30 | 20:01 | s2/b4 | C | P020 | 0 | 23 | 0.5635 | ok | yes | none |
+| 31 | 20:02 | s2/b4 | C | P021 | 0 | 24 | 0.5494 | ok | yes | none |
+| 32 | 20:04 | s2/b4 | C | P022 | 0 | 24 | 0.5592 | ok | yes | none |
+| 33 | 20:05 | s2/b4 | C | P023 | 0 | 24 | 0.5413 | ok | yes | none |
+| 34 | 20:07 | s2/b4 | C | P024 | 0 | 25 | 0.6741 | ok | yes | none |
+| 35 | 20:09 | s2/b5 | A+B | P025-P030 | 0 | 23 | 1.3174 | ok | yes | 15883d90a |
+| 36 | 20:14 | s2/b5 | D | P025-P030 | 0 | 60 | 3.9221 | ok | yes | none |
+| 37 | 20:34 | s2/b5 | C | P025 | 3 | 2 | 0.1451 | failed brief (model outcome, ITT) | yes | 1386e257b |
+| 38 | 20:35 | s2/b5 | C | P026 | 0 | 24 | 0.5641 | ok | yes | none |
+| 39 | 20:36 | s2/b5 | C | P027 | 0 | 20 | 0.4832 | ok | yes | none |
+| 40 | 20:38 | s2/b5 | C | P028 | 0 | 24 | 0.6152 | ok | yes | none |
+| 41 | 20:40 | s2/b5 | C | P029 | 0 | 24 | 0.5644 | ok | yes | none |
+| 42 | 20:41 | s2/b5 | C | P030 | 0 | 23 | 0.5809 | ok | yes | none |
+| 43 | 20:43 | s2/c2 | C2 | P001 | 3 | 2 | 0.1358 | failed brief (model outcome, ITT) | yes | 1386e257b |
+| 44 | 20:43 | s2/c2 | C2 | P002 | 0 | 23 | 0.5489 | ok | yes | none |
+| 45 | 20:45 | s2/c2 | C2 | P003 | 0 | 25 | 0.6641 | ok | yes | none |
+| 46 | 20:47 | s2/c2 | C2 | P004 | 0 | 23 | 0.5072 | ok | yes | none |
+| 47 | 20:49 | s2/c2 | C2 | P005 | 0 | 23 | 0.6071 | ok | yes | none |
+| 48 | 20:50 | s2/c2 | C2 | P006 | 0 | 25 | 0.5978 | ok | yes | none |
+| 49 | 20:52 | s2/c2 | C2 | P007 | 0 | 23 | 0.5912 | ok | yes | none |
+| 50 | 20:53 | s2/c2 | C2 | P008 | 0 | 25 | 0.6154 | ok | yes | none |
+| 51 | 20:55 | s2/c2 | C2 | P009 | 3 | 2 | 0.1314 | failed brief (model outcome, ITT) | yes | 1386e257b |
+| 52 | 20:55 | s2/c2 | C2 | P010 | 0 | 24 | 0.6570 | ok | yes | none |
+| 53 | 20:57 | s2/c2 | C2 | P011 | 0 | 26 | 0.7023 | ok | yes | none |
+| 54 | 20:59 | s2/c2 | C2 | P012 | 0 | 25 | 0.5682 | ok | yes | none |
+| 55 | 21:01 | s2/c2 | C2 | P013 | 0 | 23 | 0.5671 | ok | yes | none |
+| 56 | 21:03 | s2/c2 | C2 | P014 | 0 | 25 | 0.6086 | ok | yes | none |
+| 57 | 21:04 | s2/c2 | C2 | P015 | 0 | 23 | 0.5766 | ok | yes | none |
+| 58 | 21:06 | s2/c2 | C2 | P016 | 0 | 24 | 0.6237 | ok | yes | none |
+| 59 | 21:08 | s2/c2 | C2 | P017 | 0 | 25 | 0.7247 | ok | yes | none |
+| 60 | 21:10 | s2/c2 | C2 | P018 | 0 | 22 | 0.5455 | ok | yes | none |
+| 61 | 21:11 | s2/c2 | C2 | P019 | 0 | 23 | 0.6116 | ok | yes | none |
+| 62 | 21:13 | s2/c2 | C2 | P020 | 0 | 26 | 0.6602 | ok | yes | none |
+| 63 | 21:15 | s2/c2 | C2 | P021 | 3 | 2 | 0.1782 | failed brief (model outcome, ITT) | yes | 1386e257b |
+| 64 | 21:16 | s2/c2 | C2 | P022 | 0 | 24 | 0.5466 | ok | yes | none |
+| 65 | 21:17 | s2/c2 | C2 | P023 | 0 | 22 | 0.5479 | ok | yes | none |
+| 66 | 21:19 | s2/c2 | C2 | P024 | 0 | 22 | 0.5802 | ok | yes | none |
+| 67 | 21:20 | s2/c2 | C2 | P025 | 3 | 2 | 0.1625 | failed brief (model outcome, ITT) | yes | 1386e257b |
+| 68 | 21:21 | s2/c2 | C2 | P026 | 0 | 24 | 0.5995 | ok | yes | none |
+| 69 | 21:23 | s2/c2 | C2 | P027 | 0 | 23 | 0.5605 | ok | yes | none |
+| 70 | 21:25 | s2/c2 | C2 | P028 | 0 | 23 | 0.5603 | ok | yes | none |
+| 71 | 21:26 | s2/c2 | C2 | P029 | 0 | 25 | 0.5976 | ok | yes | none |
+| 72 | 21:28 | s2/c2 | C2 | P030 | 0 | 24 | 0.5614 | ok | yes | none |
+| 73 | 21:29 | s2/var | var-A | P001-P030 | 0 | 164 | 10.7867 | ok | yes | c0727899d |
 
-Totals row (filled later): attempts, requests sent, charged USD, research share spent before and after (`RV spend-total`).
+Totals row: 73 attempts; 1878 requests sent; 71.08 USD charged, all billed (booked, not billed: 0.00); research share
+spent 59.320934 before and 130.396822 after (`RV spend-total`). Step 0 (16:27 EST) was no-send checks and is not listed.
 
 ## 5. Analysis steps, in order
 
@@ -179,19 +253,19 @@ rank or realised song was computed or opened. The registered texts are not edite
 16. **Cost for Round 7.** Per arm, cost per cell (median, range) from the wire logs. This is the RP-031 deliverable.
 17. **Write-up.** Fill the tables, then record the report's sha256 in the run notes. No prompt or answer text.
 
-## 6. Result tables (empty)
+## 6. Result tables (partly filled)
 
 ### T1. Cost per arm (descriptive, from the wire logs) (exploratory, owner 2026-12-09; not confirmatory evidence)
 
 | Arm | cells | charged USD median | range | input tokens median | output tokens median | cache tokens median | calls median | repairs median | wall time s median | cells with at least one tool call (share) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| A | | | | | | | | | | |
-| B | | | | | | | | | | |
-| C | | | | | | | | | | |
-| D (per brief, k plans) | | | | | | | | | | |
-| C2 | | | | | | | | | | |
-| var-A | | | | | | | | | | |
-| R | | 0 (design: arm R is offline and sends no request, protocol arm R "0 USD"; not a result) | | | | | | | | |
+| A | 30 | 0.1209 | 0.0361 to 0.1919 | 10273.5 | 4023 | 0 / 0 | 2 | 1 | 31 | n/a |
+| B | 30 | 0.0980 | 0.0505 to 0.2175 | 15569 | 1869.5 | 0 / 0 | 2 | 0 | 17 | 30 of 30 (1.000) |
+| C | 30 | 0.5795 | 0.1451 to 0.7695 | 103730 | 8150.5 | 0 / 0 | 24 | 0 | 95 | 28 of 28 (1.000) |
+| D (per brief, k plans) | 30 | 0.6819 | 0.3990 to 1.0862 | 44110 | 25272 | 0 / 0 | 10 | 0 | 207 | n/a |
+| C2 | 30 | 0.5784 | 0.1314 to 0.7247 | 102164.5 | 8008 | 0 / 0 | 23 | 0 | 90 | 26 of 26 (1.000) |
+| var-A | 90 | 0.1194 | 0.0364 to 0.2912 | 10287 | 3888.5 | 0 / 0 | 2 | 1 | 31 | n/a |
+| R | pending | 0 (design: arm R is offline and sends no request, protocol arm R "0 USD"; not a result) | pending | pending | pending | pending | pending | pending | pending | pending |
 
 Columns: medians over cells; range = min-max; tokens and calls from the wire log; wall time from the first dispatch to
 the last result of the cell. Tool-call column: the supplement sheet field "arm B share of cells with at least one tool
@@ -202,13 +276,13 @@ shows tools offered; otherwise write n/a. It is a description, not a test, and c
 
 | Arm | cells | parses | compiles | realises (all 5 seeds) | failed (model outcome) | uncertain | not started | top failure codes |
 |---|---|---|---|---|---|---|---|---|
-| A | | | | | | | | |
-| B | | | | | | | | |
-| C | | | | | | | | |
-| D (selected plan) | | | | | | | | |
-| C2 | | | | | | | | |
-| var-A | | | | | | | | |
-| R | | | | | | | | |
+| A | 30 | pending | pending | pending | 17 recorded; pending | 0 | 0 | mgl.sem.unknown_reference 14, mgl.arr.unknown_instrument 2, mgl.harm.cadence_mismatch 1 |
+| B | 30 | 0 | 0 | 0 | 30 | 0 | 0 | tool.loop_limit 30 |
+| C | 30 | pending | pending | pending | 2 recorded; pending | 0 | 0 | mgl.parse.unexpected_token 1, lint.range.role_gate 1 |
+| D (selected plan) | 30 | pending | pending | pending | 7 recorded; pending | 0 | 0 | no valid plan among the 10 (7 briefs); over all 241 failed plans: mgl.parse.unexpected_token 121, mgl.sem.unknown_reference 69, mgl.arr.unknown_instrument 19 |
+| C2 | 30 | pending | pending | pending | 4 recorded; pending | 0 | 0 | mgl.parse.unexpected_token 2, mgl.arr.unknown_instrument 2 |
+| var-A | 90 | pending | pending | pending | 46 recorded; pending | 0 | 0 | mgl.sem.unknown_reference 31, mgl.arr.unknown_instrument 6, mgl.harm.cadence_mismatch 3 |
+| R | pending | pending | pending | pending | pending | pending | pending | pending |
 
 Counts out of the arm's cells. A cell realises when all 5 engine seeds give a song.
 
@@ -216,12 +290,12 @@ Counts out of the arm's cells. A cell realises when all 5 engine seeds give a so
 
 | Arm | not run (funds) | not run (cap) | not run (time) | stopped mid-cell | provider-side |
 |---|---|---|---|---|---|
-| A | | | | | |
-| B | | | | | |
-| C | | | | | |
-| D (selected plan) | | | | | |
-| C2 | | | | | |
-| var-A | | | | | |
+| A | 0 | 0 | 0 | 0 | 0 |
+| B | 0 | 0 | 0 | 0 | 0 |
+| C | 0 | 0 | 0 | 0 | 0 |
+| D (selected plan) | 0 | 0 | 0 | 0 | 0 |
+| C2 | 0 | 0 | 0 | 0 | 0 |
+| var-A | 0 | 0 | 0 | 0 | 0 |
 
 Classes 3-7 of the shared class list (`docs/lab/research-review-audit/lanes/exploratory-closeouts-deviation-001.md` §1.2).
 T2's "uncertain" column equals class 6 uncertain cells; its "not started" column equals classes 3, 4 and 5. Under the
@@ -232,27 +306,27 @@ T2b's "stopped mid-cell" column counts every class 6 cell; those that are not un
 
 | Arm | ITT n | ITT median | ITT range | PP n | PP median | PP range |
 |---|---|---|---|---|---|---|
-| A | | | | | | |
-| B | | | | | | |
-| C | | | | | | |
-| D | | | | | | |
-| R (context) | | | | | | |
+| A | 30 | 0.000 | 0.000 to pending | pending | pending | pending |
+| B | 30 | 0.000 | 0.000 to 0.000 | 0 | not estimable (0 cells) | not estimable (0 cells) |
+| C | 30 | pending | 0.000 to pending | pending | pending | pending |
+| D | 30 | pending | 0.000 to pending | pending | pending | pending |
+| R (context) | pending | pending | pending | pending | pending | pending |
 
 ITT: failed, uncertain and not-started cells count as 0. PP: only cells that realised.
 
 | Sensitivity row | ITT n | ITT median | ITT range | PP n | PP median | PP range |
 |---|---|---|---|---|---|---|
-| C (route's own final song; ruling 15883d90a) | | | | | | |
+| C (route's own final song; ruling 15883d90a) | 30 | pending | 0.000 to pending | pending | pending | pending |
 
 ### T3b. Undefined realised key (sensitivity, ruling dd710290c) (exploratory, owner 2026-12-09; not confirmatory evidence)
 
 | Arm | cells with no notes or flat pitch classes (confidence 0) | ITT median, key not met there | ITT range | PP median, key not met there | PP range |
 |---|---|---|---|---|---|
-| A | | | | | |
-| B | | | | | |
-| C | | | | | |
-| D | | | | | |
-| R (context) | | | | | |
+| A | pending | 0.000 | 0.000 to pending | pending | pending |
+| B | 0 | 0.000 | 0.000 to 0.000 | not estimable (0 cells) | not estimable (0 cells) |
+| C | pending | pending | 0.000 to pending | pending | pending |
+| D | pending | pending | 0.000 to pending | pending | pending |
+| R (context) | pending | pending | pending | pending | pending |
 
 Descriptive. The primary rows (T3, T4) keep the registered E63 rule.
 
@@ -260,12 +334,12 @@ Descriptive. The primary rows (T3, T4) keep the registered E63 rule.
 
 | Comparison | analysis set | n pairs | zero differences | HL shift | HL 95% bootstrap interval | W statistic | raw p (one-sided) | Holm-adjusted p | achieved MDE (d) |
 |---|---|---|---|---|---|---|---|---|---|
-| C vs A | ITT | | | | | | | | |
-| C vs B | ITT | | | | | | | | |
-| C vs D | ITT | | | | | | | | |
-| C vs A | PP (sensitivity) | | | | | | | — | |
-| C vs B | PP (sensitivity) | | | | | | | — | |
-| C vs D | PP (sensitivity) | | | | | | | — | |
+| C vs A | ITT | 30 | pending | pending | pending | pending | pending | pending | pending |
+| C vs B | ITT | 30 | pending | pending | pending | pending | pending | pending | pending |
+| C vs D | ITT | 30 | pending | pending | pending | pending | pending | pending | pending |
+| C vs A | PP (sensitivity) | pending | pending | pending | pending | pending | pending | — | pending |
+| C vs B | PP (sensitivity) | 0 | not estimable (0 pairs) | not estimable (0 pairs) | not estimable (0 pairs) | not estimable (0 pairs) | not estimable (0 pairs) | — | not estimable (0 pairs) |
+| C vs D | PP (sensitivity) | pending | pending | pending | pending | pending | pending | — | pending |
 
 Differences are C minus the other arm, per brief. Holm applies to the ITT rows only. These p values are exploratory.
 
@@ -273,9 +347,9 @@ Differences are C minus the other arm, per brief. Holm applies to the ITT rows o
 
 | Comparison | pairs with either arm in classes 3-6 | pairs with either arm in class 7 |
 |---|---|---|
-| C vs A | | |
-| C vs B | | |
-| C vs D | | |
+| C vs A | 0 | 0 |
+| C vs B | 0 | 0 |
+| C vs D | 0 | 0 |
 
 These zeros are counted 0 by the registered ITT rule; they are not observed model failures. The PP rows are the only
 view without them. Blocks ran A+B, D, C, then C2 and the variance block, so stops near the end of the window fall on arm
@@ -285,25 +359,54 @@ C first, which biases the ITT comparisons C vs A, B and D against C.
 
 | Measure | value |
 |---|---|
-| briefs with both samples | |
-| C2 - C adherence, median | |
-| C2 - C adherence, range | |
-| briefs where validity differs | |
+| briefs with both samples | 30 (25 have an accepted plan in both, recorded) |
+| C2 - C adherence, median | pending |
+| C2 - C adherence, range | pending |
+| briefs where validity differs | 4 recorded; pending |
 
 ### T6. Variance block (arm A test-retest, descriptive) (exploratory, owner 2026-12-09; not confirmatory evidence)
 
 | Measure | value |
 |---|---|
-| briefs with 4 samples | |
-| per-brief adherence range, median over briefs | |
-| per-brief adherence SD, median over briefs | |
-| briefs where validity differs across the 4 samples | |
+| briefs with 4 samples | 30 |
+| per-brief adherence range, median over briefs | pending |
+| per-brief adherence SD, median over briefs | pending |
+| briefs where validity differs across the 4 samples | 23 recorded; pending |
 
 ### T7. Per-brief table (exploratory, owner 2026-12-09; not confirmatory evidence)
 
 | Brief | A | B | C | D | R | C2 | var-A (4 samples) | C truncated role answers | C2 truncated role answers | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| P001 ... P030 | | | | | | | | | | |
+| P001 | pending | 0 | pending | pending | pending | 0 | pending, pending, 0, 0 | 2 | 0 | s1 (A, B, C, D); B: tool.loop_limit; C2: mgl.parse.unexpected_token |
+| P002 | pending | 0 | pending | pending | pending | pending | pending, 0, pending, 0 | 1 | 6 | s1 (A, B, C, D); B: tool.loop_limit |
+| P003 | 0 | 0 | pending | pending | pending | pending | 0, pending, pending, 0 | 2 | 3 | s1 (A, B, C, D); B: tool.loop_limit; A: mgl.harm.cadence_mismatch |
+| P004 | pending | 0 | pending | pending | pending | pending | pending, pending, pending, 0 | 4 | 3 | s1 (A, B, C, D); B: tool.loop_limit |
+| P005 | pending | 0 | pending | pending | pending | pending | pending, pending, pending, pending | 5 | 2 | s1 (A, B, C, D); B: tool.loop_limit |
+| P006 | pending | 0 | pending | pending | pending | pending | pending, 0, 0, pending | 3 | 5 | s1 (A, B, C, D); B: tool.loop_limit |
+| P007 | 0 | 0 | pending | pending | pending | pending | 0, 0, 0, pending | 3 | 4 | B: tool.loop_limit; A: mgl.sem.unknown_reference |
+| P008 | pending | 0 | pending | pending | pending | pending | pending, 0, 0, 0 | 3 | 1 | B: tool.loop_limit |
+| P009 | 0 | 0 | pending | pending | pending | 0 | 0, pending, pending, pending | 4 | 0 | B: tool.loop_limit; A: mgl.sem.unknown_reference; C2: mgl.arr.unknown_instrument |
+| P010 | 0 | 0 | pending | pending | pending | pending | 0, 0, pending, pending | 2 | 3 | B: tool.loop_limit; A: mgl.sem.unknown_reference |
+| P011 | pending | 0 | 0 | 0 | pending | pending | pending, 0, 0, pending | 0 | 2 | B: tool.loop_limit; C: mgl.parse.unexpected_token; D: no valid plan of 10 |
+| P012 | 0 | 0 | pending | pending | pending | pending | 0, pending, pending, 0 | 4 | 3 | B: tool.loop_limit; A: mgl.sem.unknown_reference |
+| P013 | 0 | 0 | pending | pending | pending | pending | 0, 0, 0, 0 | 5 | 5 | B: tool.loop_limit; A: mgl.sem.unknown_reference |
+| P014 | 0 | 0 | pending | 0 | pending | pending | 0, 0, pending, pending | 4 | 4 | B: tool.loop_limit; A: mgl.sem.unknown_reference; D: no valid plan of 10 |
+| P015 | pending | 0 | pending | pending | pending | pending | pending, pending, 0, 0 | 6 | 4 | B: tool.loop_limit |
+| P016 | 0 | 0 | pending | pending | pending | pending | 0, 0, pending, pending | 3 | 2 | B: tool.loop_limit; A: mgl.sem.unknown_reference |
+| P017 | 0 | 0 | pending | pending | pending | pending | 0, pending, 0, 0 | 4 | 3 | B: tool.loop_limit; A: mgl.arr.unknown_instrument |
+| P018 | pending | 0 | pending | 0 | pending | pending | pending, pending, pending, 0 | 1 | 2 | B: tool.loop_limit; D: no valid plan of 10 |
+| P019 | 0 | 0 | pending | 0 | pending | pending | 0, 0, 0, 0 | 4 | 2 | B: tool.loop_limit; A: mgl.sem.unknown_reference; D: no valid plan of 10 |
+| P020 | pending | 0 | pending | pending | pending | pending | pending, pending, pending, pending | 3 | 2 | B: tool.loop_limit |
+| P021 | 0 | 0 | pending | pending | pending | 0 | 0, pending, pending, 0 | 3 | 0 | B: tool.loop_limit; A: mgl.sem.unknown_reference; C2: mgl.arr.unknown_instrument |
+| P022 | 0 | 0 | pending | pending | pending | pending | 0, pending, pending, 0 | 3 | 4 | B: tool.loop_limit; A: mgl.sem.unknown_reference |
+| P023 | 0 | 0 | pending | pending | pending | pending | 0, 0, 0, pending | 2 | 3 | B: tool.loop_limit; A: mgl.sem.unknown_reference |
+| P024 | 0 | 0 | pending | pending | pending | pending | 0, 0, 0, 0 | 3 | 6 | B: tool.loop_limit; A: mgl.sem.unknown_reference |
+| P025 | pending | 0 | 0 | pending | pending | 0 | pending, pending, pending, pending | 0 | 0 | B: tool.loop_limit; C: lint.range.role_gate; C2: mgl.parse.unexpected_token |
+| P026 | 0 | 0 | pending | pending | pending | pending | 0, 0, 0, 0 | 2 | 2 | B: tool.loop_limit; A: mgl.arr.unknown_instrument |
+| P027 | pending | 0 | pending | 0 | pending | pending | pending, pending, 0, pending | 6 | 4 | B: tool.loop_limit; D: no valid plan of 10 |
+| P028 | pending | 0 | pending | 0 | pending | pending | pending, pending, 0, 0 | 4 | 4 | B: tool.loop_limit; D: no valid plan of 10 |
+| P029 | 0 | 0 | pending | pending | pending | pending | 0, pending, 0, pending | 2 | 3 | B: tool.loop_limit; A: mgl.sem.unknown_reference |
+| P030 | 0 | 0 | pending | 0 | pending | pending | 0, 0, 0, pending | 2 | 3 | B: tool.loop_limit; A: mgl.sem.unknown_reference; D: no valid plan of 10 |
 
 Cells hold ITT adherence; a failed cell shows 0 and its class in notes. The truncated columns count role results with
 ok=false or stop_reason max_tokens (ruling fcb838c67). They are descriptive and change no cell value.

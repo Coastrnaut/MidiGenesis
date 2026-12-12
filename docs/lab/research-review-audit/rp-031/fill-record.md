@@ -71,7 +71,20 @@ One row per filled number. Only files released at or after T6 count (spec FR-004
 
 | Slot id (table.row.column) | Value | File (repo-relative) | Out-repo commit | sha256 | §5 step |
 |---|---|---|---|---|---|
-| | | | | | |
+| §4 attempts, rows 1-73 | 73 rows | `rp031/stage1/attempts.md`; `rp031/stage2/room.log`; each line's `wire.jsonl` | 685c6d3fe9 | 67dd246e...f45; b219b433...721; wire logs per line in xc07-provenance.tsv | 4 |
+| §4 totals, share before and after | 59.320934; 130.396822 | `rp031/stage1/00-spend-total.txt`; `rp031/stage2/close-spend-total.txt` | 685c6d3fe9 | ae237bb3...2a0; bc1003d8...cf0 | 1 |
+| T1, all rows but R | 6 rows | `wire.jsonl` of every stage 1 and stage 2 line; repairs from `cells.jsonl` and `result.json` | 685c6d3fe9 | per line in xc07-provenance.tsv; cells files below | 10, 16 |
+| T2, T2b, T4b, T5, T6: recorded counts and zeros | as printed | `cells.jsonl` (`status`, `error`): `stage1/02-ab`, `stage1/03-d`, `stage2/b5-ab`, `stage2/b5-d`, `stage2/var-a`; `result.json` (`plan.status`, `plan.reasons`) of the C and C2 folders | 685c6d3fe9 | dcc5c49f...7af; f6172ae2...8e8; f4fc6891...937; 9ddca0b3...3b5; f83082e8...d6d; C and C2 in xc07-provenance.tsv | 5, 8 |
+| T3, T3b: arm A median 0.000, arm B row, range minimum 0.000; T4: n pairs, C vs B PP row | as printed | follows from the failed cells above and the registered rule that a failed cell is 0 | 685c6d3fe9 | as T2 | 9, 12 |
+| T7: zeros, truncated counts, notes | 30 rows | as T2; truncated counts from the role results in each C and C2 `wire.jsonl` | 685c6d3fe9 | as T1 and T2 | 5, 9 |
+
+Partial fill, 2026-12-12 EST (XC-13). Values computed by `docs/lab/research-review-audit/xc13_tables.py`; file paths are
+relative to MidiGenesis-out; hashes shown as first 8 and last 3 characters. Before the first edit the skeleton's LF sha256
+was 9f65d7524fa9ee6be18ab203e6f3832f9577f2d6e7ccddccd5c3ee56e24f5eb7, equal to deviation 003. The method-8 pins of
+section 3 recompute equal for both source files; the exe was not re-hashed. Sections 1-3, 5 and 7-10 of the report are
+byte-identical. Outside the table cells, the title's status words, the status paragraph, the heading of section 6 and the
+totals line of section 4 changed. The values-first-seen line was not written before the files were read; they were read on
+2026-12-12, after the verdict of rulings section 175. Cells reading "pending" get their rows after the lead's offline step.
 
 Fill order: §5 steps 1-17 as registered; then the report status line changes from "SKELETON, no results" to "filled
 <date EST>, trace in docs/lab/research-review-audit/rp-031/fill-record.md" (FR-013). The registered sections (§1, §2,

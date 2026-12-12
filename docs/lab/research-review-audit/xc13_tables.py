@@ -11,6 +11,7 @@ import re
 import sys
 from collections import Counter
 from datetime import datetime
+from decimal import ROUND_HALF_UP, Decimal
 from itertools import product
 from pathlib import Path
 from statistics import median
@@ -34,9 +35,10 @@ def wire_cell(wire):
     when = [datetime.fromisoformat(x["utc"].replace("Z", "+00:00")) for pair in wire for x in pair]
     return {"usd": sum(r["charged_usd"] for r in results), "in": sum(r["input_tokens"] for r in results),
             "out": sum(r["output_tokens"] for r in results),
-            "cache": sum(r["cache_read_tokens"] + r["cache_creation_tokens"] for r in results),
+            "read": sum(r["cache_read_tokens"] for r in results),
+            "write": sum(r["cache_creation_tokens"] for r in results),
             "calls": len(results), "tools": sum(r["tool_calls"] for r in results),
-            "offered": any(d["tools_offered"] for d, _ in wire), "start": min(when), "end": max(when),
+            "offered": any(d["tools_offered"] for d, _ in wire),
             "wall": (max(when) - min(when)).total_seconds()}
 
 
@@ -88,16 +90,17 @@ def ten_plans(cells, seeds):
     out = {}
     for p in BRIEFS:
         ten = [cells[(A, p, s)] for s in seeds]
-        total = {k: sum(c[k] for c in ten) for k in ("usd", "in", "out", "cache", "calls", "tools", "repairs")}
+        total = {k: sum(c[k] for c in ten) for k in ("usd", "in", "out", "read", "write", "calls", "tools", "repairs", "wall")}
         out[p] = {**total, "ok": any(c["ok"] for c in ten), "plans": sum(c["ok"] for c in ten), "offered": False,
-                  "code": "", "wall": (max(c["end"] for c in ten) - min(c["start"] for c in ten)).total_seconds()}
+                  "code": ""}
     return out
 
 
 # ---- tables ----
 
-def spread(values, digits):
-    return f"{median(values):,.{digits}f}", f"{min(values):,.{digits}f}-{max(values):,.{digits}f}"
+def show(value, digits):
+    """Round half away from zero (fill rule X-1), after removing float noise."""
+    return str(Decimal(str(round(value, 9))).quantize(Decimal(1).scaleb(-digits), ROUND_HALF_UP))
 
 
 def row(*cells):
@@ -105,11 +108,14 @@ def row(*cells):
 
 
 def cost_row(name, cells):
-    c = list(cells)
-    mid, rng = spread([x["usd"] for x in c], 6)
-    med = [f"{median(x[k] for x in c):,.1f}".removesuffix(".0") for k in ("in", "out", "cache", "calls", "repairs", "wall")]
-    used = sum(x["tools"] > 0 for x in c)
-    row(name, len(c), mid, rng, *med, f"{used} of {len(c)}" if any(x["offered"] for x in c) else "n/a")
+    c = [x for x in cells if x["in"] + x["out"] > 0]  # cells that reached the model (fill rule m-1)
+    mid = {k: median(x[k] for x in c) for k in ("usd", "in", "out", "read", "write", "calls", "repairs", "wall")}
+    whole = lambda k: show(mid[k], 1).removesuffix(".0")
+    offered, used = sum(x["offered"] for x in c), sum(x["tools"] > 0 for x in c)
+    usd = [x["usd"] for x in c]
+    row(name, len(c), show(mid["usd"], 4), f"{show(min(usd), 4)} to {show(max(usd), 4)}", whole("in"), whole("out"),
+        f"{whole('read')} / {whole('write')}", whole("calls"), whole("repairs"), show(mid["wall"], 0),
+        f"{used} of {offered} ({show(used / offered, 3)})" if offered else "n/a")
 
 
 def codes(cells):
