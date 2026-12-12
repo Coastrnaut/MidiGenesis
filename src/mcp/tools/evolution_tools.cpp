@@ -1123,7 +1123,7 @@ void registerEvolutionTools(ToolRegistry& r) {
         keepOut["properties"]["replay"] = parse(R"({"type":"string","description":"the request that re-creates this candidate"})");
         for (const char* k : {"candidate_id", "candidate_revision", "replay"}) keepOut["required"].push(Json(k));
         addTool(r, "evolve.refine_keep", "Refine and keep the best as a candidate",
-                "Runs exactly the refinement of evolve.refine (same input and operators_version, same deterministic result) and keeps its best state as "
+                "Runs exactly the refinement of evolve.refine (same input, same deterministic result) and keeps its best state as "
                 "a temporary session candidate, so it can be compared, exported or handed to the person. Locked material and "
                 "material outside the region never change; a run that changes nothing or would change locked material stores "
                 "nothing. The project and its file are never changed.",
