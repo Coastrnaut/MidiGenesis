@@ -71,6 +71,12 @@ target_link_libraries(workspace_proposal_context_check PRIVATE mg_core)
 mg_apply_flags(workspace_proposal_context_check)
 add_test(NAME core.workspace_proposal_context COMMAND mg_core_tests workspace_proposal_context_check)
 set_tests_properties(core.workspace_proposal_context PROPERTIES PASS_REGULAR_EXPRESSION "workspace_proposal_context_check: OK")
+# MG-1239: Qt-free check of accepting a moved-head proposal only when its context is unchanged and the semantic check passes.
+mg_test_program(mg_core_tests workspace_stale_accept_check core_standalone/workspace_stale_accept_check.cpp)
+target_link_libraries(workspace_stale_accept_check PRIVATE mg_core)
+mg_apply_flags(workspace_stale_accept_check)
+add_test(NAME core.workspace_stale_accept COMMAND mg_core_tests workspace_stale_accept_check)
+set_tests_properties(core.workspace_stale_accept PROPERTIES PASS_REGULAR_EXPRESSION "workspace_stale_accept_check: OK")
 
 # MG-202 FR-006 (Round 5 fix): a locked section protects the notes, controller events and chords in its bar range on
 # every track at commit (lock invariant, workspace service, cli/gui/mcp command contract, agent patches), every preset.

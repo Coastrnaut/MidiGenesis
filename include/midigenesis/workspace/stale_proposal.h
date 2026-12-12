@@ -51,4 +51,33 @@ Result<std::vector<ContextFinding>> checkProposalContext(WorkspaceService& servi
 Result<CommitResult> acceptWithContext(WorkspaceService& service, const edit::ScopedProposal& proposal,
                                        const ProposalContext& context, std::string_view branch, const Actor& caller);
 
+// ---------------- MG-1239 acceptance when disjoint ----------------
+// An option beside the whole-head refusal: a proposal whose head moved is placed onto the head and committed only when
+// its context is unchanged (above) and the MG-745 semantic check adds no finding on the placed version.
+struct SemanticCheck {
+    std::string status = "not_needed";  // passed | not_needed
+    std::size_t findings = 0;           // findings the placement added (0 when accepted)
+    std::string rules = "merge_semantic";
+    std::string baseRevision, headRevision;
+};
+struct DisjointAccept {
+    CommitResult commit;
+    SemanticCheck check;
+    bool placed = false;
+};
+
+// `head` with the scope tracks' notes starting in [begin, end) replaced by the proposal result's; ids kept unless the
+// head uses them (then allocated). A scope track missing on the head -> ws.proposal.context_stale.
+Result<Composition> placeOnHead(const Composition& head, const edit::ScopedProposal& proposal);
+
+// Context token not the proposal's -> ws.proposal.base; unmoved head -> acceptScopedProposal (check not_needed);
+// context findings -> ws.proposal.context_stale; findings the placement adds -> ws.proposal.semantic; otherwise one
+// manual_edit commit against the checked head token with the proposal's declared scope (a head that moved again stays
+// ws.service.stale). Nothing stored on any refusal.
+Result<DisjointAccept> acceptIfDisjoint(WorkspaceService& service, const edit::ScopedProposal& proposal,
+                                        const ProposalContext& context, std::string_view branch, const Actor& caller);
+
+// {"status", "findings", "rules", "base_revision", "head_revision"}
+Json semanticCheckJson(const SemanticCheck& check);
+
 }  // namespace mg::ws

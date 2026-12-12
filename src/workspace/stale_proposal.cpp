@@ -6,7 +6,10 @@
 #include <set>
 #include <tuple>
 
+#include "midigenesis/orchestration/state.h"
+#include "midigenesis/workspace/merge_conflicts.h"
 #include "midigenesis/workspace/scoped_accept.h"
+#include "midigenesis/workspace/selective_merge.h"
 
 namespace mg::ws {
 namespace {
@@ -207,6 +210,110 @@ Result<CommitResult> acceptWithContext(WorkspaceService& service, const edit::Sc
                                                         describeFindings(findings.value()) +
                                                         "; nothing was changed, regenerate on the current version");
     return acceptScopedProposal(service, proposal, branch, caller);
+}
+
+Result<Composition> placeOnHead(const Composition& head, const edit::ScopedProposal& proposal) {
+    using R = Result<Composition>;
+    const auto& sc = proposal.scope;
+    Composition out = head;
+    std::set<StableId> used;
+    StableId maxId = 0;
+    for (const auto& t : out.tracks) {
+        used.insert(t.id);
+        maxId = std::max(maxId, t.id);
+        for (const auto& n : t.notes) {
+            used.insert(n.id);
+            maxId = std::max(maxId, n.id);
+        }
+    }
+    auto inRange = [&](const Note& n) { return n.start >= sc.begin && n.start < sc.end; };
+    // Ids freed by removing the head's in-range notes may be reused by the proposal's notes.
+    for (StableId id : sc.tracks) {
+        Track* t = out.findTrack(id);
+        if (!t) return R::fail("ws.proposal.context_stale", "scope track T" + std::to_string(id) + " is not on the head");
+        for (const auto& n : t->notes)
+            if (inRange(n)) used.erase(n.id);
+        t->notes.erase(std::remove_if(t->notes.begin(), t->notes.end(), inRange), t->notes.end());
+    }
+    if (out.nextId <= maxId) out.nextId = maxId + 1;
+    for (StableId id : sc.tracks) {
+        const Track* src = nullptr;
+        for (const auto& t : proposal.result.tracks)
+            if (t.id == id) src = &t;
+        Track* dst = out.findTrack(id);
+        if (!src || !dst) continue;
+        for (Note n : src->notes) {
+            if (!inRange(n)) continue;
+            if (n.id == 0 || used.count(n.id)) n.id = out.allocateId();
+            used.insert(n.id);
+            if (out.nextId <= n.id) out.nextId = n.id + 1;
+            dst->notes.push_back(n);
+        }
+        dst->sortEvents();
+    }
+    return out;
+}
+
+Result<DisjointAccept> acceptIfDisjoint(WorkspaceService& service, const edit::ScopedProposal& proposal,
+                                        const ProposalContext& context, std::string_view branch, const Actor& caller) {
+    using R = Result<DisjointAccept>;
+    if (proposal.baseToken != context.baseToken)
+        return R::fail("ws.proposal.base", "the context was not recorded for this proposal's base");
+    auto head = service.snapshot(branch);
+    if (!head) return head.error();
+    DisjointAccept out;
+    out.check.baseRevision = context.baseRevision.str();
+    out.check.headRevision = head->revision.id.str();
+    if (head->token.str() == context.baseToken) {
+        auto res = acceptScopedProposal(service, proposal, branch, caller);
+        if (!res) return res.error();
+        out.commit = res.value();
+        return out;
+    }
+    auto findings = checkProposalContext(service, context, branch);
+    if (!findings) return findings.error();
+    if (!findings->empty())
+        return R::fail("ws.proposal.context_stale", "context changed since " + context.baseRevision.str() + ": " +
+                                                        describeFindings(findings.value()) + "; nothing was changed");
+    auto placed = placeOnHead(head->envelope.score, proposal);
+    if (!placed) return placed.error();
+
+    StagedMerge staged;
+    staged.current = head->envelope;
+    staged.proposed = head->envelope;
+    staged.proposed.score = placed.value();
+    const auto added = semanticFindings(staged);
+    if (!added.empty()) {
+        std::string msg = "placing the proposal on " + out.check.headRevision + " adds ";
+        for (std::size_t i = 0; i < added.size(); ++i) {
+            if (i) msg += "; ";
+            msg += added[i].kind + " bar " + std::to_string(added[i].bar) + " tracks ";
+            for (std::size_t k = 0; k < added[i].trackNames.size(); ++k)
+                msg += (k ? "+" : "") + added[i].trackNames[k];
+        }
+        return R::fail("ws.proposal.semantic", msg + "; nothing was changed");
+    }
+    std::string reason = "scoped regeneration placed from " + out.check.baseRevision + " onto " + out.check.headRevision;
+    auto req = scopedChangeRequest(proposal, std::string(branch), head->envelope, std::move(reason));
+    if (!req) return req.error();
+    req.value().baseToken = head->token.str();
+    req.value().proposed.score = placed.value();
+    req.value().proposed.locks = orch::lockSummaryOf(req.value().proposed.score);
+    auto res = service.commit(req.value(), caller);
+    if (!res) return res.error();
+    out.commit = res.value();
+    out.placed = true;
+    out.check.status = "passed";
+    out.check.findings = 0;
+    return out;
+}
+
+Json semanticCheckJson(const SemanticCheck& c) {
+    return Json(JsonObject{{"status", Json(c.status)},
+                           {"findings", Json(static_cast<std::int64_t>(c.findings))},
+                           {"rules", Json(c.rules)},
+                           {"base_revision", Json(c.baseRevision)},
+                           {"head_revision", Json(c.headRevision)}});
 }
 
 }  // namespace mg::ws
