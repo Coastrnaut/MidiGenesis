@@ -91,7 +91,8 @@ be confused with "nothing was searched".
 - **FR-003**: The helper MUST NOT open or list a file whose name without its extension is `holdout`.
 - **FR-004**: The exclusion MUST be built in: no option switches it off and no pattern has to be typed.
 - **FR-005**: A start folder at or below an excluded folder, outside the repository, or given with a name that is not
-  found exactly in its parent's listing (ignoring letter case) MUST be refused before it is read.
+  found exactly in its parent's listing (ignoring letter case) MUST be refused before it is read. The same holds for a repository root given by hand: no part of its path may have an
+  excluded name.
 - **FR-006**: The search text MUST be plain text, with an option to ignore letter case.
 - **FR-007**: Each text match MUST be printed as `path:line:text`, each name match as `path`, sorted by path.
 - **FR-008**: The last line MUST give matches, files searched, files skipped and holdout folders or files left out (the
@@ -113,7 +114,7 @@ be confused with "nothing was searched".
 - **SC-001**: In the planted trees 0 excluded paths are listed, opened or printed, and 100% of the matches outside them
   are listed.
 - **SC-002**: A search that covered no file never reports "0 matches".
-- **SC-003**: A text search over all tracked-size content of the repository ends in under 60 seconds.
+- **SC-003**: A text search from the repository root (about 25,000 files) ends in under 60 seconds on the development machine.
 
 ## Assumptions
 

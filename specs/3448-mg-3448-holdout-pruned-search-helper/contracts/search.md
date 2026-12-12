@@ -14,7 +14,7 @@ docs/a.txt:3:the matching line
 | ran, matches or none | matches, then the summary (`0 matches in <n> files ...`) | 0 |
 | no file was searched | `nothing searched: <start folder> holds no searchable file` | 2 |
 | start folder not found | `nothing searched: no folder <start folder>` | 2 |
-| start folder at or below a left-out folder, or outside the root | `refused: start folder is in a holdout location` or `refused: start folder is outside the repository` | 2 |
+| root or start folder at or below a left-out folder, or start folder outside the root | `refused: start folder is in a holdout location` or `refused: start folder is outside the repository` | 2 |
 | neither or both of `--text` and `--name`, empty text | usage | 2 |
 
 `mg_repo_check search --self-test`: prints `search self-test: OK` after the planted cases of spec US1 and US2.
