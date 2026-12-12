@@ -13,9 +13,16 @@
 // engine (the panel never queries a provider): when not available Generate and Continue are disabled with the reason,
 // the generator is never called, a running job stops before its next variant; a provider error stops the job (no
 // resend). The only way to the offline engine is the person's "&Use offline engine" action (Alt+U), announced.
+// MG-1614: "Try another seed" for a selected duplicate row asks for one new variant (a job of its own, stored and counted
+// like any other) with a seed no variant of the task has, and says in words whether its notes differ from every stored
+// variant of the task. The offline engine goes on to the next unused seed, at most 3 per duplicate; a provider engine
+// gets at most one request per press.
 #include <QWidget>
 #include <QFutureWatcher>
+#include <map>
 #include <optional>
+#include <string>
+#include <utility>
 
 #include "midigenesis/orchestration/variant_jobs.h"
 
@@ -58,6 +65,7 @@ public:
     bool continueJob();
     void cancel();
     void selectJob(int index);
+    bool tryAnotherSeed();  // for the selected duplicate row; false when nothing was started
 
     bool busy() const { return busy_; }
     QString limitsText() const;
@@ -82,6 +90,19 @@ private:
     void updateLimits();
     bool providerEngine() const;
     QString providerReason() const;  // "" when generation is allowed by the provider state
+    // MG-1614: the duplicate "Try another seed" works on: the job and row it was found in, and its notes.
+    struct Duplicate {
+        mg::ws::EventId job;
+        int row = 0;
+        std::string notesKey;  // VariantResult::distinctKey
+    };
+    std::optional<Duplicate> selectedDuplicate() const;
+    const mg::orch::VariantJobView* findJob(const mg::ws::EventId& id) const;
+    bool sameEngine(const mg::orch::VariantJobSpec& spec) const;
+    std::uint64_t unusedSeed(const mg::orch::VariantJobView& after) const;
+    bool startTry(const Duplicate& duplicate);
+    bool finishTry(const mg::ws::EventId& job);  // true when the next try was started
+    int& sameResults(const Duplicate& duplicate);
 
     mg::orch::VariantJobService& jobs_;
     std::optional<mg::ws::TaskId> task_;
@@ -101,6 +122,8 @@ private:
     std::optional<mg::ws::EventId> running_;
     std::optional<mg::orch::VariantWork> work_;
     qint64 workStartMs_ = 0;
+    std::optional<Duplicate> trying_;
+    std::map<std::pair<std::string, std::string>, int> sameResults_;  // job and notes key -> seeds that gave known notes
     QFutureWatcher<mg::Result<mg::orch::VariantProduct>>* watcher_ = nullptr;
 
     QLabel* taskLabelWidget_ = nullptr;
@@ -117,6 +140,7 @@ private:
     QPushButton* continue_ = nullptr;
     QPushButton* cancel_ = nullptr;
     QPushButton* offline_ = nullptr;
+    QPushButton* trySeed_ = nullptr;
     QLabel* summary_ = nullptr;
     QComboBox* jobsBox_ = nullptr;
     QTableWidget* results_ = nullptr;
