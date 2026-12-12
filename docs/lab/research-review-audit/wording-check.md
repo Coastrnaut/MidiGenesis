@@ -92,3 +92,18 @@ in. No conditional test is quoted as coverage.
 - i6234 (reviews by a person): as i31444: E4.
 - i6243 (redaction by patterns): stated at `docs/lab/reference/guides/provider-privacy-notice.md:27`; missing in `docs/guides`: E3.
 - R-IDEA-6213 (transcripts): the text is in `docs/guides/privacy-security.md` (retention, deletion, limits). **Open:** checking the stored files and their deletion needs a program run on a dev workspace, which was not done.
+
+## RP-261 Citation keys and author lists (2 cases)
+
+- i41312 (duplicate keys): correct. All 122 references of MS were checked; Gao et al. 2023a/b and Yang et al. 2026a/b are separate and no key fits two entries.
+- i41501 (author lists): still fails for 11 works. P13-P16 (commas, 4 works), P17-P19 ("et al.", 3 works), P20-P23 (surnames only, 4 works). The missing names were read from page 1 of the cached PDFs, with no web query. `bibliography.bib` is generated, so `docs/lab/paper/tools/integrate.py` must run afterwards (**open**: a lead step). Contrary entries that are not in `bibliography.bib` also hold short author lists; they are outside this case.
+
+## RP-293 Manuscript wording and citation queue (7 cases)
+
+- i4130 (C18 and the album layer): correct at `C18.json:4`, `argument-nodes/C18.md` and `argument-map.md` pillar P2. RQ18 is in a frozen file; its correction is in `deviations.md:105-111`.
+- i41122, i41128 (typicality; Lattner 2018): Lattner and the creativity literature are in the evidence records (C02-R1, C13-R1). The typicality sentence is missing in MS: P24.
+- i41200 (published editions): correct for every work cited in MS. Three records in the bibliography still say preprint only: P25-P27. The editions come from a stored OpenAlex lookup and were not checked at the publisher.
+- i42351 (X8 disclosure): correct in MS Section 5.8, Table 7 and Section 8.2 item 17. REV-04 is still open in the reconciliation table: P29-P31.
+- i7521, i7534 (reviewers' wording for C12-C20): the edits are in the records and the nodes are closed. **Open:** the run of `integrate.py`.
+- i7649 (key `jr2016further`): still at `bibliography.bib:3197`: P28, then regenerate.
+- i10724 (patch queue): the pre-result rows are applied and the result rows were filled by the manuscript agent. The CS-12 row is missing in MS and in `candidate-studies.md`: P32 and P33.
