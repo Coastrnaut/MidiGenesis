@@ -35,9 +35,9 @@
 
 - [ ] T011 Add the new tests to `tests/governance/dispositions.json` (if it requires their labels) and `tests/test-audit.tsv`
 - [ ] T012 Run quickstart.md step 1 and read the branch's linux-ci build log (step 2); save the counts in `specs/2769-*/evidence/linux-core-warnings.txt`
-- [ ] T013 After the merge, compare the three receipts of one commit (quickstart step 3) and save `specs/2769-*/evidence/note-identity-three-platforms.txt`; without three green build jobs record "pending", never "same"
+- [ ] T013 Before the merge (a gated spec folder is not edited), compare the three receipts of one commit (quickstart step 3) and save `specs/2769-*/evidence/note-identity-three-platforms.txt`; without three green build jobs record "pending", never "same"
 
 ## Dependencies
 
-T001 first. T002 before T003 before T004. T005 before T006 before T007. T009 before T010. T013 needs T008-T010 on main.
+T001 first. T002 before T003 before T004. T005 before T006 before T007. T009 before T010. T013 needs T008-T010 pushed on the feature branch.
 T008 may run beside US1 and US2. MVP: User Story 1.

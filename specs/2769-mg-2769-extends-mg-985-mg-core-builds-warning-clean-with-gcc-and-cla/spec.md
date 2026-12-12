@@ -101,7 +101,7 @@ gave the same 40 hashes, or names the cell that differs.
    and the hash kind.
 3. **Given** two receipts of the same platform, of different commits, or a single receipt, **When** they are compared,
    **Then** the comparison refuses with the reason and never reports "same".
-4. **Given** the CI runs of one commit on main, **When** the three receipts are compared, **Then** the output is kept
+4. **Given** the CI runs of one commit, **When** the three receipts are compared, **Then** the output is kept
    as this feature's evidence.
 
 ### Edge Cases
