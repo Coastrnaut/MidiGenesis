@@ -1,5 +1,9 @@
 # Code-generation scanner fixtures (MG-639)
 
+What this is: input files for the code-generation scanner test; they are never compiled.
+How to run it: nothing to run here; the test `build.autogen_guard` reads them (run with `ctest --preset
+windows-msvc-release`).
+
 Inputs of `build.autogen_guard` (tests/cmake/autogen_guard_test.cmake). They are never compiled: each file only
 exercises `mg_sources_need_autogen` (tests/cmake/MidiGenesisTestRunners.cmake).
 

@@ -14,7 +14,7 @@ recorded only) is in [coverage-matrix.md](../lab/reference/mgl/coverage-matrix.m
   (`mgl.lex.non_ascii`).
 - Comments: `// to the end of the line` and `/* block */` (block comments do not nest).
 - Statements are separated by line breaks or `;`. Inside `{ }` items are separated by `;`.
-- Keywords are reserved words written in UPPERCASE exactly (`TRACK`, not `track`). A word that is not in the keyword
+- Keywords are reserved words written in upper case exactly (`TRACK`, not `track`). A word that is not in the keyword
   list is an identifier. Enumerated values (`VERSE`, `STACCATO`, `DROP2`, `SNAP` ...) are identifiers and may be
   written in either case; they are stored lowercase.
 - Names (sections, harmonies, themes, phrases, tracks, parameters) are identifiers of 1..64 ASCII letters, digits

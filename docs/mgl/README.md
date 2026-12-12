@@ -1,5 +1,10 @@
 # MGL reference
 
+What this is: the reference for MGL, the plain text plan language that describes a piece's form, harmony, themes and
+tracks.
+How to run it: write a plan in a `.mgl` file and check or compile it with the `midigenesis` command line, as shown
+below.
+
 MGL (MidiGenesis Language) is a small, deterministic plan language: a plan states the form, harmony, themes and
 tracks of a piece, and the compiler turns it into notes with the product's own engines. Plans are what language
 models and the MCP tools exchange with MidiGenesis; they never contain URLs, paths or code. MGL 1 has

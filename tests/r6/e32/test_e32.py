@@ -109,6 +109,8 @@ class Sim:
         if args[:2] == ["auto", "album"]:
             self.projects[proj] = ("auto", Path(opt["--album-brief"]).stem, opt["--guard"], int(opt["--seed"]))
             return 0, {"ok": True, "result": {"outcome": "satisfied"}}
+        if args[:2] == ["album", "check"]:  # MG-1111: the step list's album step after `auto album`
+            return 0, {"ok": True, "result": {"outcome": "pass"}}
         assert args[:2] == ["album", "duplicates"], args
         state = self.projects[proj]
         if isinstance(state, tuple):

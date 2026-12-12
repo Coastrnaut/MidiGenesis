@@ -1,0 +1,2 @@
+# Planted allowed words
+README

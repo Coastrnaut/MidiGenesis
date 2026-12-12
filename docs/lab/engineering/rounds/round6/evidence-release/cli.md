@@ -999,7 +999,7 @@ autonomous album run on draft branches auto-album/run-N (offline or mock only; v
 
 - Side effect: write
 - Needs: song folder, base revision optional
-- Answer fields: `branch`, `budget_split`, `checks`, `cost_micros`, `evaluations`, `final_revision`, `guard`, `held`, `log_run`, `main_unchanged`, `outcome`, `passes`, `provider`, `provider_requests`, `repairs`, `schema`, `track_branches`, `track_runs`
+- Answer fields: `album`, `branch`, `budget_split`, `checks`, `cost_micros`, `evaluations`, `final_revision`, `guard`, `held`, `log_run`, `main_unchanged`, `outcome`, `passes`, `provider`, `provider_requests`, `repairs`, `run`, `schema`, `track_branches`, `track_runs`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 9 budget
 
 ### studio auto status
@@ -1013,11 +1013,11 @@ outcome, counters, branch and state check of autonomous run N
 
 ### studio auto log
 
-decision records of autonomous run N with the hash-chain check (--trace: the E29 trace, anytime AUC and stop rule)
+decision records of autonomous run N (--album-run N: album run N) with the hash-chain check (--trace: the E29 trace, anytime AUC and stop rule)
 
 - Side effect: read
 - Needs: song folder, base revision optional
-- Answer fields: `census`, `chain`, `records`, `run`, `trace`
+- Answer fields: `album_run`, `census`, `chain`, `records`, `run`, `trace`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio auto curve

@@ -1,5 +1,9 @@
 # E32 album fixtures (chores C59 and C59b; MG-792, R6-105)
 
+What this is: the generated reuse pairs of experiment E32 and the rules of their generator.
+How to run it: nothing to run here; regenerate them only with `mg_evidence fixtures e32`; the fixture tests compare
+the files with a fresh run.
+
 Owner decision 2026-12-08 (option A): E32's two registered input fixtures, the route items `REUSE_PAIRS` and
 `ALBUM_BRIEFS` of `tools/evidence/entries/e32.cpp`, are made by a documented, deterministic generator before the
 candidate SHA. This folder holds the reuse pairs; `../album-briefs/` holds the part-2 album briefs.
@@ -78,7 +82,7 @@ Pairs, per fold in the order A then B:
    another), then `un = sorted(rng.sample(range(65), 20))`.
 4. Reuse (100 per fold, 200 in total): `reuse-<fold>-000` .. `-099` are `cand[r]` for r in `ru`. Album `bible.json`.
    Each song carries the bible RIFF exactly once.
-5. Unrelated (20 per fold, 40 in total): `unrel-<fold>-000` .. `-019` are `base[r]` for r in `un`, using the ORIGINAL
+5. Unrelated (20 per fold, 40 in total): `unrel-<fold>-000` .. `-019` are `base[r]` for r in `un`, using the original
    songs. Album `none.json`. The count 20 is a construction choice made before any run: the entry names no count,
    and 20 is the research.r6_e32 simulator's count.
 

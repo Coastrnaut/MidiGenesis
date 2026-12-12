@@ -5,6 +5,7 @@
 # MG-1022 (round8/mg-1022-1027): docs-reads added.
 # MG-1184: round-wording added.
 # MG-1223: cli-auth added.
+# MG-1169: jargon added.
 accessibility-claims
 accessibility-review
 active-scope
@@ -43,6 +44,7 @@ handoff
 holdout-sealed
 ia-catalogue
 interaction-latency
+jargon
 journey-record-hygiene
 keyboard-journey
 known-answers

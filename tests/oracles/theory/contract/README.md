@@ -1,5 +1,9 @@
 # mg_oracle_theory contract (MG-1049)
 
+What this is: the contract cases of the independent music theory oracle.
+How to run it: nothing to run here; the test `oracle.theory_contract` reads them (run with `ctest --preset
+windows-msvc-release`).
+
 - `notes/<case>.notes.json`: mg.theory.notes/1 passages, mostly the definitions' worked examples (theory-definitions.md
   sections 3-12), written as data before the oracle code existed.
 - `expected/<case>.json`: the hand expectation: `working` (the worked-example number or the hand working), `findings`

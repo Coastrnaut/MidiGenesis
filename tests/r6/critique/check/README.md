@@ -1,5 +1,9 @@
 # Critique check fixtures (MG-747, R6-159)
 
+What this is: hand-written inputs for the critique check tests; mock data only.
+How to run it: nothing to run here; the critique check tests read them (run with `ctest --preset
+windows-msvc-release`).
+
 Hand-written inputs for `core.r6_commentary_guard`, `cli.r6_critique_check` and `mcp.r6_critique_check`; mock data,
 never a model's output.
 

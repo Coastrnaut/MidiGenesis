@@ -1,5 +1,9 @@
 # MG-835 (R6-259) test-suite honesty and end-user failure paths
 
+What this is: the test-suite honesty checks and end-user failure path tests.
+How to run it: build the Release preset and run `ctest --preset windows-msvc-release`; each check is judged by its
+exit code.
+
 Closes RP-178 F7-01, F7-02 and lead L7-04 (docs/lab/eng-support/bug-audit/area-7-coverage.md). Tests and one repository
 check only; no product change. Every check here is judged by its exit code (no pass pattern).
 
