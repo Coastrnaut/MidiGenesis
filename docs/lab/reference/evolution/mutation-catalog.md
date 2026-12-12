@@ -60,11 +60,20 @@ preservation.
   humanize_velocity, humanize_timing, flatten_velocity, articulation_staccato, articulation_legato,
   articulation_accent_beats, sustain_pedal, swell_cc11
 
+## Metre and key
+
+- **Beats** are those of the bar a note is in, counted from the start of that bar. The beat is the note value below the
+  line: a quarter in x/4, a half in x/2, an eighth in 5/8. In 6/8, 9/8 and 12/8 it is the dotted quarter, so the beats of
+  6/8 are eighths 1 and 4. `articulation_accent_beats`, `ghost_offbeats` and `syncopate` use these beats. `syncopate`
+  moves a note by a third of a three-part beat and by half of any other beat.
+- `swing_eighths` leaves bars with an eighth or a shorter note below the line alone.
+- **Keys** are those at the place an operator writes to, so after a key change the new key holds. A chord that is moved or
+  copied over a key change gets the Roman numeral of its new place.
+- The operators that follow these rules have version 2. In x/4 songs with one key they give the same notes as version 1.
+
 ## Limitations
 
-- Beat and sixteenth grids are measured on the quarter-note grid (ppq), counted from tick 0. That is exact for x/4
-  meters; for compound meters these are grid moves, not metrical accents.
-- Scale operators use the composition's main key (`Composition::key`), not later key changes.
+- Moves by a sixteenth are measured from the start of the song. They are grid moves, not accents.
 - Roman numerals written by harmony operators (other than `substitute`) are informational labels derived from the
   root and quality.
 - Operators are moves for search and editing. They make no claim about musical quality.

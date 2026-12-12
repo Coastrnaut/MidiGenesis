@@ -609,6 +609,16 @@ private slots:
         const auto& cat = mutationCatalog();
         QVERIFY2(cat.size() >= 50, std::to_string(cat.size()).c_str());
         QCOMPARE(mutationCatalogSize(), cat.size());
+        // MG-1507: version 2 follows the metre of the bar or the key at its place.
+        const std::set<std::string> followsMetreOrKey = {
+            "motif.transpose_diatonic", "motif.contour_expand", "motif.contour_compress",
+            "motif.step_one_note", "motif.snap_to_scale", "motif.passing_tone", "motif.neighbor_embellish",
+            "motif.sequence", "rhythm.swing_eighths", "rhythm.syncopate", "harmony.substitute",
+            "harmony.tritone_substitute", "harmony.relative_swap", "harmony.add_seventh",
+            "harmony.reduce_to_triad", "harmony.sus4", "harmony.first_inversion", "harmony.second_inversion",
+            "harmony.swap_adjacent", "harmony.repeat_previous", "arrangement.harmonize_third",
+            "arrangement.pedal_tonic", "expression.ghost_offbeats", "expression.articulation_accent_beats"};
+        QCOMPARE(followsMetreOrKey.size(), std::size_t(24));
         std::set<std::string> ids;
         std::map<MutationFamily, int> fam;
         for (auto& op : cat) {
@@ -616,7 +626,7 @@ private slots:
             QVERIFY(op.id.rfind(mutationFamilyName(op.family) + ".", 0) == 0);
             QVERIFY(!op.description.empty() && !op.changes.empty() && !op.preserves.empty());
             QVERIFY(op.touches != 0);
-            QCOMPARE(op.version, 1);
+            QCOMPARE(op.version, followsMetreOrKey.count(op.id) ? 2 : 1);
             QVERIFY(findMutationOp(op.id) == &op);
             ++fam[op.family];
         }
