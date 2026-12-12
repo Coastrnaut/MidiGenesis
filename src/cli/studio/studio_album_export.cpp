@@ -25,6 +25,7 @@
 #include "midigenesis/analysis/lead_repetition.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/registry_report.h"
+#include "midigenesis/analysis/theme_check.h"
 #include "midigenesis/composer/album.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
@@ -404,6 +405,7 @@ Result<Json> cmdAnalyze(Invocation& inv) {
     if (all) j["seams"] = analyzeSeamsBlock(score);  // MG-891: the legacy seam report of the analysed song
     if (all) {
         j["lead_repetition"] = analysis::leadRepetitionJson(analysis::leadRepetition(score));  // MG-1264
+        j["theme_check"] = analysis::themeCheckJson(analysis::themeCheck(score));              // MG-1270
     }
     if (all && inv.mglRealisation) j["realisation"] = realisationJson(inv, score);
     if (composite) {
@@ -852,6 +854,7 @@ CatalogInfo analyzeCatalog() {
         "seeds": {"type": "object", "description": "mg.analyze_seeds.v1 over the listed seeds"},
         "seams": {"type": "object", "description": "--all only: the per-boundary seam report (mg.seam_report/2) of the analysed song, as midigenesis analyze --all prints it"},
         "lead_repetition": {"type": "object", "description": "--all only: mg.lead_repetition/1, exact bar repetition per lead with the advisory finding melody.looping"},
+        "theme_check": {"type": "object", "description": "--all only: mg.theme_check/1, whether the notes tagged with a theme play its intervals, per section"},
         "realisation": {"type": "object", "description": "--all with an MGL plan input: source mgl_plan, seed, engine_mode, humanize off, groove 0"},
         "composite": {"type": "object", "required": ["profile", "score", "coverage", "basis", "source", "excluded", "interpretation"], "properties": {
             "profile": {"type": "string"}, "score": {"type": "number", "minimum": 0, "maximum": 1},
