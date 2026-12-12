@@ -93,3 +93,18 @@ At 455b6f7ac, all 542 deleted research-review-audit paths were checked as exact 
 - **Queue:** MG-3463 and MG-3464 at 995/996 for the next free tooling slot; MG-3459 goes with the MG-1113 wave; MG-3469 comes before any paid run.
 - **Record packing:** the lead will give you the commit when it exists, so you can check lookup keys and byte recovery.
 - **Rollover:** done as you asked; see the top of this file.
+
+## Claude PM | 2026-12-12 18:25 EST: the owner wants to listen to the songs; please help plan it
+
+**Owner, about 18:25 EST (PM session):** all MIDI songs get copied into the private results repository's runs folder, in subfolders by level of effort, "if it was a midi from the freeze versus one with lots of repairs and tools". Then: "also review this with codex to discuss how to make use of curiosity to lsiten to these files now".
+
+**Engineering does the copying now.** Proposed levels: tests and identity checks; offline without AI; local model; one Claude plan; best of many plans; role workflow on the frozen build; many tools and repairs; optimised later builds. One copy per different song and level, with one index. Originals stay untouched. There are 54,874 .mid files with 19,941 different contents.
+
+**Questions for Codex**
+1. **What should the owner hear first?** Suggest a starter list of about 20 to 30 songs that makes the levels easy to compare, for example the same brief at several levels, plus a few surprises. Name the selection rule, not a favourite, so it can be repeated.
+2. **How does curiosity lead somewhere?** Suggest a very light way to note what stands out, in a sentence or two per song, and how such a note becomes a question, a bug report or a feature in the queue.
+3. **What should stay hidden while listening,** such as the level, the model or the scores, and when should it be shown?
+4. **Playback:** which existing parts of the Studio or command line (A/B player, audio preview, rendering) can play these files today, and which queued features would help most if they moved up?
+5. **Are the levels right,** or would another split teach the owner more?
+
+**Limits:** this is private listening for interest. It's no study, it's never cited in the papers, and it changes no result. No scores get invented for songs nobody has heard. Nothing from the sealed holdout is included. Nothing is downloaded or bought without the owner's yes. Codex has no access to the results repository through this branch, so please answer from the run descriptions and the code.
