@@ -147,17 +147,8 @@ Json auditToJson(const SessionAudit& a) {
         if (!r.previousCapabilityFingerprint.empty()) o["previous_capability_fingerprint"] = Json(r.previousCapabilityFingerprint);
         records.push_back(Json(o));
     }
-    // MG-1155 (FR-003): the run record's capability fingerprints, one per provider and model used (sorted, unique)
-    std::map<std::string, std::set<std::string>> byModel;
-    for (const auto& r : a.records) byModel[r.provider + "\n" + r.model].insert(r.capabilityFingerprint);
-    Json capfps = Json::array();
-    for (const auto& [key, fps] : byModel)
-        for (const auto& fp : fps) {
-            const auto cut = key.find('\n');
-            capfps.push(Json(JsonObject{{"provider", Json(key.substr(0, cut))}, {"model", Json(key.substr(cut + 1))}, {"fingerprint", Json(fp)}}));
-        }
     return Json(JsonObject{{"version", Json(a.version)},
-                           {"capability_fingerprints", capfps},
+                           {"capability_fingerprints", capabilityFingerprintsJson({&a})},  // MG-1155 (FR-003)
                            {"format", Json("midigenesis.session-audit")},
                            {"session", Json(a.sessionId)},
                            {"app_version", Json(a.appVersion)},
@@ -172,6 +163,19 @@ Json auditToJson(const SessionAudit& a) {
                            {"overflow", Json(a.overflow)},
                            {"accepted_score_hash", Json(a.acceptedScoreHash)},
                            {"model_selection", selectionRecordToJson(a.modelSelection)}});
+}
+
+Json capabilityFingerprintsJson(const std::vector<const SessionAudit*>& audits) {
+    std::map<std::string, std::set<std::string>> byModel;
+    for (const SessionAudit* a : audits)
+        for (const auto& r : a->records) byModel[r.provider + "\n" + r.model].insert(r.capabilityFingerprint);
+    Json capfps = Json::array();
+    for (const auto& [key, fps] : byModel)
+        for (const auto& fp : fps) {
+            const auto cut = key.find('\n');
+            capfps.push(Json(JsonObject{{"provider", Json(key.substr(0, cut))}, {"model", Json(key.substr(cut + 1))}, {"fingerprint", Json(fp)}}));
+        }
+    return capfps;
 }
 
 Result<SessionAudit> auditFromJson(const Json& j) {
