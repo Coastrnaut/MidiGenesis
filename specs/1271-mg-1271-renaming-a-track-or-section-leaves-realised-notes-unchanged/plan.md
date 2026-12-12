@@ -27,7 +27,7 @@ byte-identical; mg_core Qt-free · **Scale/Scope**: one option, one helper, one 
 ```text
 include/midigenesis/mgl/compiler.h   CellSeedKeys, CompileOptions::cellSeedKeys, cellSeedKeysName
 src/mgl/compiler.cpp                 cellKey helper used by the four substreams
-tests/core_standalone/mgl_rename_stable_check.cpp, tests/workspace/CMakeLists.txt (core.mgl_rename_stable)
+tests/core_standalone/mgl_rename_stable_check.cpp, tests/generators/CMakeLists.txt (core.mgl_rename_stable)
 ```
 
 ## Complexity Tracking
