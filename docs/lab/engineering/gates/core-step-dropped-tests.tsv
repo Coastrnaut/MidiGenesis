@@ -17,6 +17,7 @@ build.qt_free_core_guard	same test, same sources, runs in test-release	yes
 build.real_run_split	same test, same sources, runs in test-release	yes
 build.repro_manifest	same test, same sources, runs in test-release	yes
 build.sccache_optin	same test, same sources, runs in test-release	yes
+build.song_index	same test, same sources, runs in test-release	yes
 build.tier_gate	same test, same sources, runs in test-release	yes
 build.tiers	same test, same sources, runs in test-release	yes
 catalog.cli_reachability	same test, same sources, runs in test-release	yes

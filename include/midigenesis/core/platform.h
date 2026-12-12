@@ -115,6 +115,13 @@ struct SaveOptions {
 };
 mg::Status saveAtomic(const std::filesystem::path& target, std::string_view bytes, const SaveOptions& options = {});
 
+// MG-1282: puts the finished file `tmp` in place of `target` (same folder; the target may exist or not) in one step:
+// flushes `tmp` to the device, then replaces as saveAtomic does. Until the replace the old target is untouched, also
+// when the process is killed in between. Codes: io.flush (nothing replaced), io.rename (nothing replaced),
+// io.folder_flush (POSIX: replaced, but the folder could not be flushed). `tmp` is left for the caller on a failure.
+// Messages name no path. Of the test switches only Flush, Replace and pauseBeforeReplace apply.
+mg::Status replaceFile(const std::filesystem::path& tmp, const std::filesystem::path& target, const SaveOptions& options = {});
+
 // Reads a whole regular file of at most maxBytes. io.not_found (missing, not a regular file or size unknown),
 // io.too_large (no content read), io.open, io.read (short read). An empty file is an empty success; a failure is never
 // returned as "".

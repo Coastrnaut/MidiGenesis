@@ -155,6 +155,16 @@ double log(double x) {
     return s * (hfsq + rr) + dk * kLn2Lo - hfsq + f + dk * kLn2Hi;
 }
 
+double log2(double x) {
+    if (std::isnan(x) || x <= 0 || std::isinf(x)) return log(x);
+    int e = 0;
+    const double m = std::frexp(x, &e);  // exact: x = m * 2^e, m in [0.5, 1)
+    if (m == 0.5) return static_cast<double>(e - 1);  // a power of two: exact integer
+    return log(x) * 1.4426950408889634;               // 1 / ln 2, correctly rounded
+}
+
+double sqrt(double x) { return std::sqrt(x); }
+
 double boxMuller(double u1, double u2) {
     return std::sqrt(-2.0 * log(u1)) * cos(kTwoPi * u2);
 }
