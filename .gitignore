@@ -99,7 +99,8 @@ claude-api.txt
 *-api-keys.txt
 openalex_key
 
-# Shared sccache compiler cache for local Ninja builds (cmake/msvc_env.cmake sets SCCACHE_DIR here)
+# Shared sccache compiler caches for local Ninja builds (cmake/msvc_env.cmake; cmake/MidiGenesisSharedCache.cmake)
 .sccache/
+.sccache-shared/
 # MG-750 fix-it goldens are compared byte for byte; *.out above would hide them
 !tests/r6/mgl/fixits/golden/*.out
