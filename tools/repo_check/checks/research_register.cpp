@@ -23,8 +23,8 @@ using notetext::startsWith;
 using regutil::Ordered;
 using regutil::pad3;
 
-const char* kResearchRel = "docs/lab/engineering/research";
-const char* kMarkdownRel = "docs/lab/engineering/research/source-register.md";
+const char* kResearchRel = "tools/repo_check/data/research";
+const char* kMarkdownRel = "tools/repo_check/data/research/source-register.md";
 const char* kIdMapRel = "docs/lab/engineering/rounds/round6/id-map.json";
 constexpr int kMinSources = 40;
 constexpr int kRound6ExtendLast = 827;

@@ -21,7 +21,7 @@ using notetext::contains;
 using notetext::startsWith;
 
 const char* kNote = "docs/lab/engineering/rounds/round5/research/song-craft-register.md";
-const char* kRegister = "docs/lab/engineering/research";
+const char* kRegister = "tools/repo_check/data/research";
 constexpr long long kLo = 1100, kHi = 1149;
 constexpr int kMinNew = 20, kMinLab = 10, kMinLimits = 3;
 const std::vector<std::string> kHeadings = {"Scope and method", "No listening or user research", "Lab evidence index",
