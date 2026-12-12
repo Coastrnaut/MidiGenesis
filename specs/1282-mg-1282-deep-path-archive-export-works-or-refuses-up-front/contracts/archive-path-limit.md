@@ -7,8 +7,14 @@
   unchanged (FR-007). The export manifest is written after the archive, as its own atomic save.
 - Manifest not saved after the archive is in place (FR-008): exit 3, the message says the archive was written but its
   manifest was not; an old manifest is removed, or named as still there when it cannot be removed. The other export
-  formats follow the same rule. When only the folder flush failed after the replace (not reported on Windows) the code
-  is `ws.archive.folder_flush`.
+  formats and `studio album export` follow the same rule (FR-014). When only the folder flush failed after the replace
+  (not reported on Windows) the code is `ws.archive.folder_flush` for the archive and `studio.io.folder_flush` for every
+  other file.
+- Which manifest is removed (FR-012): only one whose bytes are those read before the export wrote anything. A new
+  manifest that is in place but whose folder was not flushed stays: `studio.io.folder_flush`, exit 3. The message has
+  file names only (FR-013).
+- `platform::saveAtomic` and `writeTextAtomic`: `io.folder_flush` when the file was replaced and only the folder flush
+  failed; `io.rename` now always means that nothing was replaced (FR-011).
 - Failed replace: `ws.archive.io`, exit 3, the old archive unchanged, the system's reason in brackets (FR-009).
 - Exit 7 ("refused") includes a path that is too long; its help text says so (FR-010).
 - Otherwise: unchanged behaviour (MG-353/355/624/676/1139).

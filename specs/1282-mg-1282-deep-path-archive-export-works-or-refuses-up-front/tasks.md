@@ -44,6 +44,14 @@
 - [ ] T016 Regenerate docs/lab/reference/cli/command-catalog.md and the evidence-release cli.md (needs a test program; run deferred to the final test run, reported to the lead)
 - [ ] T017 Audit rows and runs of `core.archive_manifest_not_saved` and `core.archive_replace_existing` (run deferred to the final test run)
 
+## Phase 8: Review follow-ups 2 (FR-011..FR-014)
+
+- [ ] T018 `io.folder_flush` from saveAtomic (src/platform/platform.cpp, platform.h) and writeTextAtomic (src/core/project.cpp), `studio.io.folder_flush` from `Invocation::writeOutput` (src/cli/studio/studio_core.cpp); a case in tests/core/util/file_io_check.cpp
+- [ ] T019 One manifest rule for every export format and the album export: old bytes compared before the removal, file names only, no "original preserved" (src/cli/studio/studio_album_export.cpp)
+- [ ] T020 Planted cases in tests/core/r6_archive/archive_replace_check.cpp: new manifest in place and folder flush failed, old manifest held open, exported file in place and folder flush failed, album export
+- [ ] T021 Audit rows AUDIT-02538 `core.archive_replace_existing` and AUDIT-02539 `core.archive_manifest_not_saved` in tests/test-audit.tsv
+- [ ] T022 Runs of `core.util_save_atomic_faults`, `core.archive_replace_existing` and `core.archive_manifest_not_saved` (run deferred to the final test run)
+
 ## Dependencies
 
 T002 -> T003/T006 -> T004/T005 -> T001 run -> T007. MVP: Phases 1-3.
