@@ -331,15 +331,16 @@ int modeCli(const std::string& wsExe, const fs::path& dir, const fs::path& tsvFi
     }
     const auto m = mg::platform::runCommand(wsExe, {"studio", "critique", "facts", "--song", mg::pathToUtf8(work / "missing.mgl")}, opt);
     EXPECT(m.exitCode == 3 && m.out.empty(), "released: missing file exit 3, nothing on stdout");
-    // The released host has no network code: after consent, s5a refuses and sends nothing.
+    // MG-1196 T011: the released host now reaches local:qwen (cli.studio_critique_s5a_loopback covers the stand-in server).
+    // Here, with a grant, a non-loopback endpoint is still refused before any connection and nothing is written.
     ws::ConsentStoreFile cs(work / "consent-store.json");
-    EXPECT(cs.recordProvider("openai-compatible@127.0.0.1:1234", "http://127.0.0.1:1234", "qwen/qwen3.8-27b", "studio", ws::utcNow()).ok(), "grant");
+    EXPECT(cs.recordProvider("openai-compatible@192.0.2.1:1234", "http://192.0.2.1:1234", "qwen/qwen3.8-27b", "studio", ws::utcNow()).ok(), "grant");
     fs::create_directories(work / "out");
     const auto s = mg::platform::runCommand(wsExe, {"studio", "critique", "s5a", "--song", mg::pathToUtf8(fixtures(dir).at(0)), "--out",
-                                                    mg::pathToUtf8(work / "out"), "--json"}, opt);
+                                                    mg::pathToUtf8(work / "out"), "--endpoint", "http://192.0.2.1:1234", "--json"}, opt);
     const auto env = Json::parse(s.out);
-    EXPECT(s.exitCode == 7 && env.ok() && env.value()["error"]["code"].asString() == "studio.host.no_local_model" && fs::is_empty(work / "out"),
-           "released host: studio.host.no_local_model, nothing written (exit " + std::to_string(s.exitCode) + ")");
+    EXPECT(s.exitCode == 7 && env.ok() && env.value()["error"]["code"].asString() == "studio.provider.not_loopback" && fs::is_empty(work / "out"),
+           "released host: non-loopback refused, nothing written (exit " + std::to_string(s.exitCode) + ")");
     if (g_failures) return 1;
     std::printf("studio_critique_s5a_check: OK cli\n");
     return 0;

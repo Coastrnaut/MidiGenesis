@@ -9,7 +9,10 @@
 // MG-872: the key ring of `studio keys ...`: a Win32 Credential Manager vault (same targets, blob and persistence as the
 // studio's MG-871 CredentialKeyVault; this target may not link the Qt support library, MG-332), the studio's
 // machine-wide key-ring ledger and a clipboard reader that opens no window.
-// No network, no GUI.
+// MG-1196 T011 (owner decision, option A): `studio critique s5a` reaches local:qwen through the Qt support library's
+// guarded OpenAI-compatible client (Host::localModel below), in local-only network mode: loopback hosts only, every
+// resolved address checked before any connection, redirects refused, one request, no retry, no other provider. Nothing
+// else in this host uses the network. No GUI.
 #include "studio_host.h"
 
 #include <algorithm>
@@ -46,6 +49,9 @@
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/fluidsynth.h"
+#include "midigenesis/qt/llm.h"
+#include "midigenesis/qt/netpolicy.h"
+#include "midigenesis/qt/providersettings.h"
 
 namespace mg::wscli {
 
@@ -626,6 +632,39 @@ Result<studio::ListenRenderer> openListenFluidSynth(const studio::ListenRenderer
     return out;
 }
 
+// MG-1196 T011: one request to the loopback OpenAI-compatible server (LM Studio) for `studio critique s5a`, built as the
+// full-song runner builds its local provider (src/qt providersettings localConfigFrom, local-only network mode, base URL
+// <origin>/v1). The command has already checked the recorded consent and that the endpoint names a loopback host; the
+// guarded transport checks again before any network object exists: a name resolving to any non-loopback address and a
+// redirect are refused (studio.provider.not_loopback). Sent at most once; never retried, never another provider.
+Result<studio::LocalModelReply> callLocalModel(const studio::LocalModelCall& c) {
+    using R = Result<studio::LocalModelReply>;
+    qt::ProviderSettings ps;
+    ps.provider = qt::ProviderChoice::LocalCompatible;
+    ps.localModel = QString::fromStdString(c.request.model);
+    ps.localEndpoint = QString::fromStdString(c.endpoint) + QStringLiteral("/v1");
+    ps.limits.maxOutputTokens = c.request.maxTokens;
+    ps.limits.timeoutSeconds = std::clamp(c.timeoutSeconds, 1, 600);
+    ps.local.timeoutSeconds = std::clamp(c.timeoutSeconds, 1, qt::kMaxLocalTimeoutSeconds);
+    qt::NetworkSettings net;
+    net.mode = qt::NetworkMode::LocalOnly;  // loopback only: no local-network profiles, no allowlisted remote host
+    // The consent was checked by the command against the studio window's recorded grant before this call.
+    qt::OpenAiCompatibleProvider provider(qt::localConfigFrom(ps, net, [] { return true; }));
+    const auto r = provider.send(c.request);
+    if (!r.ok) {
+        const std::string code = r.failure.code;
+        const std::string why = code + ": " + r.failure.message;
+        if (code == "net.local_only" || code == "net.resolved_private" || code == "net.redirect")
+            return R::fail("studio.provider.not_loopback", "the local server was refused (" + why + ")");
+        if (r.failure.kind == ai::FailureKind::Timeout) return R::fail("studio.provider.timeout", "the local server did not answer in time (" + why + ")");
+        return R::fail("studio.provider.failed", "the local server request failed (" + why + ")");
+    }
+    studio::LocalModelReply out;
+    out.text = r.text;
+    out.truncated = r.stopReason == ai::StopReason::MaxTokens;
+    return out;
+}
+
 }  // namespace
 
 const studio::Host& studioHost() {
@@ -636,6 +675,7 @@ const studio::Host& studioHost() {
         h.storeOpener = sqliteStoreOpener();  // MG-691: portable archive of the project
         h.keyRing = openKeyRing;  // MG-872
         h.fluidSynth = openListenFluidSynth;  // MG-1140
+        h.localModel = callLocalModel;  // MG-1196 T011
         return h;
     }();
     return host;

@@ -1,17 +1,21 @@
 # MG-332: workspace-enabled command line (ADR R3-0001: workspace access from the command line and MCP is a separate
 # target because the storage adapter needs Qt Core + Qt Sql). The legacy Qt-free `midigenesis` and `midigenesis_mcp`
-# targets are not changed. No Qt Network, no Widgets, no provider code.
+# targets are not changed. No Widgets.
+# MG-1196 T011 (owner decision, option A, "Link studio to network"): mg_ws_cli links the Qt support library
+# (mg_qtsupport) for one provider call only: `studio critique s5a` reaches local:qwen through the guarded
+# OpenAI-compatible client in local-only network mode (studio_host.cpp callLocalModel). Zero outbound connections until
+# the recorded consent is found, loopback hosts only, no silent fallback. mg_core stays Qt-free and network-free.
 # MG-662: studio_host.cpp injects the SQLite store into the Qt-free studio command family (mg_studio_cli).
 add_library(mg_ws_cli STATIC ws_cli.cpp ws_cli.h studio_host.cpp studio_host.h)
 target_include_directories(mg_ws_cli PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(mg_ws_cli PUBLIC mg_core mg_workspace_qt mg_studio_cli)
+target_link_libraries(mg_ws_cli PUBLIC mg_core mg_workspace_qt mg_studio_cli mg_qtsupport)
 # docs/lab/macos.md MAC-SEC-001: on macOS the key ring talks to the Keychain (Security.framework), as the Windows key ring
 # talks to the Credential Manager (Advapi32, a default MSVC library). The two system frameworks are the only additions
 # to the MG-332 allow-list below, and only on macOS.
-set(_mg_ws_cli_allowed "^(mg_core|mg_workspace_qt|mg_studio_cli)$")
+set(_mg_ws_cli_allowed "^(mg_core|mg_workspace_qt|mg_studio_cli|mg_qtsupport)$")
 if(APPLE)
     target_link_libraries(mg_ws_cli PRIVATE "-framework Security" "-framework CoreFoundation")
-    set(_mg_ws_cli_allowed "^(mg_core|mg_workspace_qt|mg_studio_cli|-framework Security|-framework CoreFoundation)$")
+    set(_mg_ws_cli_allowed "^(mg_core|mg_workspace_qt|mg_studio_cli|mg_qtsupport|-framework Security|-framework CoreFoundation)$")
 endif()
 mg_apply_flags(mg_ws_cli)
 
