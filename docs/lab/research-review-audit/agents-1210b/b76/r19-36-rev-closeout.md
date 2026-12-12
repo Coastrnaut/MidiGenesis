@@ -8,7 +8,7 @@ Keys used below:
 
 - **RVW** = `docs/lab/research-review.md` at 0ec50cbd9, section 8 action register (RVW:432-449).
 - **R18** = `docs/lab/research-review-audit/rev18-reconciliation.md` at 6ebfbb92d, section 3 (R18:49-66).
-- **RSB** = `research/paper:docs/lab/research-review-audit/rev-status-2026-12-09.md` at 7748d0451: rev b table (RSB:73-90) and the
+- **RSB** = `docs/lab/research-review-audit/rev-status-2026-12-09.md` at 7748d0451: rev b table (RSB:73-90) and the
   2026-12-10 status note (RSB:353-377).
 - **B73** = `docs/lab/research-review-audit/agents-1210b/b73-rev-status.md` at ee18fa352 (newest REV status, written
   at research/paper 997eb98e4): REV table B73:43-60, residuals B73:70-86, RP table B73:96-114.

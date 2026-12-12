@@ -10,7 +10,7 @@ Sources checked: [study400-funding-triggers.md](study400-funding-triggers.md) at
 [003](study400-funding-triggers-amendment-003.md) ("A003"), [004](study400-funding-triggers-amendment-004.md)
 ("A004"); [study400-brief-source-options.md](study400-brief-source-options.md) rev d ("OPT") sections 5A and 12, and
 both red teams; [rev14-new-study-protocol-draft.md](rev14-new-study-protocol-draft.md) rev f ("REV-14");
-h2-h3-power-check.md (research/paper:docs/lab/research-review-audit/h2-h3-power-check.md) ("POWER"); [study400-readiness.md](study400-readiness.md) ("READY");
+`h2-h3-power-check.md` (git history) ("POWER"); [study400-readiness.md](study400-readiness.md) ("READY");
 [round8-amendments-study400.md](round8-amendments-study400.md) ("R8A"); [r14-audit-rules.md](r14-audit-rules.md);
 [../paper/candidate-studies.md](../paper/candidate-studies.md) ("CAND"); [../paper/manuscript.md](../paper/manuscript.md)
 ("MS"). Line numbers are those of the files on research/paper at 2a87ec376.

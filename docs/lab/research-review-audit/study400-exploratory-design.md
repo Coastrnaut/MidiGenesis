@@ -26,9 +26,9 @@ Sources (research/paper). Line numbers are those of the files at 2a87ec376; none
   (cee7b2dd0, "A002"), [003](study400-funding-triggers-amendment-003.md) (d85fcbb1f, "A003") and
   [004](study400-funding-triggers-amendment-004.md) (1bda1bbfc, "A004");
 - [study400-brief-source-options.md](study400-brief-source-options.md) rev d (9f33bd536) sections 5A and 12
-  ("OPT"), with its red teams redteam (research/paper:docs/lab/research-review-audit/study400-brief-source-options-redteam.md) and
-  redteam2 (research/paper:docs/lab/research-review-audit/study400-brief-source-options-redteam2.md) (B1 and M1 on the money routes, M9 on the P07 engine);
-- h2-h3-power-check.md (research/paper:docs/lab/research-review-audit/h2-h3-power-check.md) ("POWER"); [../paper/candidate-studies.md](../paper/candidate-studies.md)
+  ("OPT"), with its red teams `study400-brief-source-options-redteam.md` (git history) and
+  `study400-brief-source-options-redteam2.md` (git history) (B1 and M1 on the money routes, M9 on the P07 engine);
+- `h2-h3-power-check.md` (git history) ("POWER"); [../paper/candidate-studies.md](../paper/candidate-studies.md)
   ("CAND"); [../paper/manuscript.md](../paper/manuscript.md) ("MS"); [study400-readiness.md](study400-readiness.md)
   ("READY"); [round8-amendments-study400.md](round8-amendments-study400.md) ("R8A");
   [r14-audit-rules.md](r14-audit-rules.md); [r14-brief-authoring.md](r14-brief-authoring.md) ("KIT");

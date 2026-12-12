@@ -19,7 +19,7 @@ merged here. Into REV-06: `rev06-manuscript-edits.md`. Into REV-09: `rev09-narro
 `uncounted-direct-ratings.md`, `track-c1-record-check.md`, `songwriter-guide-review.md`, `songwriter-guide-edits.md`,
 `c05-c20-manuscript-edits.md`, `manuscript-fix-pass-2026-12-09.md`. Not merged yet: `doc-cut-decision-packet.md`
 (merge last), `consolidation-map-addendum.md` (still in use until the cut). The source files stay until the cut. Log:
-reviews-merge-log.md (research/paper:docs/lab/research-review-audit/reviews-merge-log.md).
+[reviews-merge-log.md](../research-review-audit/reviews-merge-log.md).
 
 ## How to read this record
 

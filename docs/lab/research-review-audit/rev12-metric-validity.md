@@ -8,7 +8,7 @@ No registered entry text was changed. No result of the current exploratory runs 
 Completed 2026-12-09 (second pass): section 8 adds the per-metric register (unit, invariance to transposition, tempo
 and instrument, blind spots, MIDI export loss, guard or quality use) for every metric the manuscript, the RC1
 entries and the CS-1 endpoints name, plus a coverage line (section 8.7). Proposed manuscript wording is in
-rev12-manuscript-proposals.md (research/paper:docs/lab/research-review-audit/rev12-manuscript-proposals.md). Items that need RC1 outputs are marked post-run.
+[rev12-manuscript-proposals.md](rev12-manuscript-proposals.md). Items that need RC1 outputs are marked post-run.
 
 ## 1. Sources read
 

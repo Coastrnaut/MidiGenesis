@@ -17,7 +17,7 @@ The research lead then checked one verdict per claim at the source. The checked 
 
 Files:
 - [rev02-link-verdicts.csv](rev02-link-verdicts.csv): one row per counted link, with the agent's verdicts, the narrower wording the source supports, missed limitations and a note of at most 80 words. Quotes are at most 14 words.
-- rev01-link-ledger.csv (research/paper:docs/lab/research-review-audit/rev01-link-ledger.csv): the `full_text_read` column now records the pages read for every link.
+- [rev01-link-ledger.csv](rev01-link-ledger.csv): the `full_text_read` column now records the pages read for every link.
 
 Limits of this audit:
 - One AI auditor read each link, with one lead spot-check per claim. This is not an independent double reading, and not a human expert review.

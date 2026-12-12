@@ -453,7 +453,7 @@ Columns: path under `docs/lab/`; target; reason; readers (section 0); risk.
 | `research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md` | T10 findings-backlog.md | research positions and proposals for engineering (Round 8 asks, opportunities) | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/agents-1210/a8-study400-plan.md` | T9 candidate-studies.md | plan to finish the 400 USD study | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/agents-1210/a9-paper-merge-map.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/c05-c20-manuscript-edits.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/c05-c20-manuscript-edits.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/consolidation-map-addendum.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 3, other 0 | low |
 | `research-review-audit/continuity-oracle-proposal.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 1, other 0 | low |
 | `research-review-audit/design-gap-routes.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 1, other 0 | low |
@@ -466,37 +466,37 @@ Columns: path under `docs/lab/`; target; reason; readers (section 0); risk.
 | `research-review-audit/experiments-merge-log.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 1, other 0 | low |
 | `research-review-audit/g21d-key-profile.md` | Delete (hand-off: engineering / Round 8 study kit; one row in T10) | Round 8 oracle, golden and fixture inputs; named by round8/integ work inputs (not frozen) | docs: eng 0, research 1, other 0 | low: needs an engineering, PM or tests/ home first |
 | `research-review-audit/goldens-second-pass.md` | Delete (hand-off: engineering / Round 8 study kit; one row in T10) | Round 8 oracle, golden and fixture inputs; named by round8/integ work inputs (not frozen) | docs: eng 0, research 1, other 0 | low: needs an engineering, PM or tests/ home first |
-| `research/paper:docs/lab/research-review-audit/h2-h3-power-check.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/h3-lock-literature.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/h2-h3-power-check.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/h3-lock-literature.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/lab-consolidation-map.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/ledger-audit-2026-12-09.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 1, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/listening-plan-owner-60min-draft.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/listening-plan-owner-60min-draft.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/lit-sweep-2026-12.md` | T7 sources.md | literature method, sweep or register fix | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/lit-sweep-integration.md` | T7 sources.md | literature method, sweep or register fix | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/manuscript-exploratory-study-fixes.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/manuscript-fix-pass-2026-12-09.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/manuscript-exploratory-study-fixes.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/manuscript-fix-pass-2026-12-09.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/manuscript-repro-order-fixes.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/manuscript-study400-consistency.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/manuscript-study400-fixes.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/manuscript-tonight-fixes.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/manuscript-tonight-review.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/manuscript-study400-consistency.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/manuscript-study400-fixes.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/manuscript-tonight-fixes.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/manuscript-tonight-review.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/mg1106-amendment-001.md` | Delete (hand-off: engineering / Round 8 study kit; one row in T10) | Round 8 oracle, golden and fixture inputs; named by round8/integ work inputs (not frozen) | docs: eng 0, research 0, other 0 | low: needs an engineering, PM or tests/ home first |
 | `research-review-audit/mg1106-port-rules-goldens.md` | Delete (hand-off: engineering / Round 8 study kit; one row in T10) | Round 8 oracle, golden and fixture inputs; named by round8/integ work inputs (not frozen) | docs: eng 0, research 1, other 0 | low: needs an engineering, PM or tests/ home first |
 | `research-review-audit/midi-frozen-vs-optimised-draft.md` | T3 technical-report.md | detail behind the manuscript (verification, metric validity, limitations, RC1 entry detail) | docs: eng 0, research 1, other 0 | low |
 | `research-review-audit/midi-lane-studies-protocol.md` | Pin until X06, then delete | sha256 cited by a deviations.md item on main (36, 43, 44, 45); current bytes equal the cited sha256 | docs: eng 0, research 1, other 0 | **high**: byte-for-byte; sha256 cited in deviations.md; delete only after X06 + amendment, locator row |
-| `research/paper:docs/lab/research-review-audit/midi-tooluse-evidence.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/midi-tooluse-literature.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/midi-tooluse-synthesis.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/midi-tooluse-traces.md` | T3 technical-report.md | detail behind the manuscript (verification, metric validity, limitations, RC1 entry detail) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/money-wording-pass.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/midi-tooluse-evidence.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/midi-tooluse-literature.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/midi-tooluse-synthesis.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/midi-tooluse-traces.md` | T3 technical-report.md | detail behind the manuscript (verification, metric validity, limitations, RC1 entry detail) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/money-wording-pass.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/option3-400-proposal.md` | T9 candidate-studies.md | 400 USD study design option 3 (split, final-n rule, cap-stop rule); funding-trigger sources | docs: eng 0, research 1, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/option3-400-redteam.md` | T8 reviews.md | red team; findings and dispositions | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/oracle-independence-criteria.md` | T3 technical-report.md | detail behind the manuscript (verification, metric validity, limitations, RC1 entry detail) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/option3-400-redteam.md` | T8 reviews.md | red team; findings and dispositions | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/oracle-independence-criteria.md` | T3 technical-report.md | detail behind the manuscript (verification, metric validity, limitations, RC1 entry detail) | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/paper-package-manifest.md` | T1 README.md | README body, data and sharing rules, or RC1 closeout record | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/paper-readme-draft.md` | T1 README.md | README body, data and sharing rules, or RC1 closeout record | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/r05-design-memo.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 2, other 0 | low |
 | `research-review-audit/r08-full-reads.md` | T7 sources.md | literature method, sweep or register fix | docs: eng 0, research 1, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/r08-novelty-prep.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 1, other 0 | low |
+| `research-review-audit/r08-novelty-prep.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 1, other 0 | low |
 | `research-review-audit/r08-register-integration.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/r14-audit-rules-redteam.md` | T8 reviews.md | red team; findings and dispositions | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/r14-audit-rules.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 0, other 0 | low |
@@ -504,70 +504,70 @@ Columns: path under `docs/lab/`; target; reason; readers (section 0); risk.
 | `research-review-audit/r14-corpus-licences.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/r14-corpus-procedure.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/r14-example-validation.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/r8-key-profile-sources.md` | Delete (hand-off: engineering / Round 8 study kit; one row in T10) | Round 8 oracle, golden and fixture inputs; named by round8/integ work inputs (not frozen) | docs: eng 0, research 0, other 0 | low: needs an engineering, PM or tests/ home first |
+| `research-review-audit/r8-key-profile-sources.md` | Delete (hand-off: engineering / Round 8 study kit; one row in T10) | Round 8 oracle, golden and fixture inputs; named by round8/integ work inputs (not frozen) | docs: eng 0, research 0, other 0 | low: needs an engineering, PM or tests/ home first |
 | `research-review-audit/r8-oracle-coverage-ruling.md` | T8 reviews.md | research review and ruling on Round 8 oracle protocols | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/r8-oracle-protocol-review-2.md` | T8 reviews.md | research review and ruling on Round 8 oracle protocols | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/r8-oracle-protocol-review.md` | T8 reviews.md | research review and ruling on Round 8 oracle protocols | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/rc1-corpus-entries-ruling-draft.md` | T5 experiments.md | run inventory, per-entry status, spend or run check | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/rc1-disclosure-register.md` | T3 technical-report.md | detail behind the manuscript (verification, metric validity, limitations, RC1 entry detail) | docs: eng 0, research 4, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rc1-fill-crosswalk.md` | T3 technical-report.md | detail behind the manuscript (verification, metric validity, limitations, RC1 entry detail) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rc1-fill-fixes.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rc1-fill-crosswalk.md` | T3 technical-report.md | detail behind the manuscript (verification, metric validity, limitations, RC1 entry detail) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rc1-fill-fixes.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/rc1-supplement-block-checks.md` | T5 experiments.md | run inventory, per-entry status, spend or run check | docs: eng 0, research 2, other 0 | low |
 | `research-review-audit/rc1-supplement-spend-plan.md` | Pin until X06, then delete | sha256 cited by a deviations.md item on main (36, 43, 44, 45); current bytes equal the cited sha256 | docs: eng 0, research 5, other 0 | **high**: byte-for-byte; sha256 cited in deviations.md; delete only after X06 + amendment, locator row |
 | `research-review-audit/register-identity-fixes.md` | T7 sources.md | literature method, sweep or register fix | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/repro-order-wording.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev-integration-log-1.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev-integration-log-2.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev-integration-log-3.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev-redteam-fix-log-b.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev-redteam-fix-log.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev-status-2026-12-09.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 1, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev-tonight-redteam.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 1, other 0 | low |
+| `research-review-audit/rev-integration-log-1.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev-integration-log-2.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev-integration-log-3.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev-redteam-fix-log-b.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev-redteam-fix-log.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev-status-2026-12-09.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 1, other 0 | low |
+| `research-review-audit/rev-tonight-redteam.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 1, other 0 | low |
 | `research-review-audit/rev01-archive-reconciliation.md` | T7 sources.md | literature method, sweep or register fix | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev01-link-ledger.csv` | T7 sources.md | REV-01 link data | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev02-fixes-C01.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev02-fixes-C02.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev02-fixes-C03.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev01-link-ledger.csv` | T7 sources.md | REV-01 link data | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev02-fixes-C01.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev02-fixes-C02.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev02-fixes-C03.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/rev02-fixes-C04.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev02-fixes-C05.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev02-fixes-C06.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev02-fixes-C07.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev02-fixes-C08.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev02-fixes-C09.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev02-fixes-C10.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev02-fixes-C11.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev02-fixes-C12.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev02-fixes-C13.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev02-fixes-C14.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev02-fixes-C15.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev02-fixes-C16.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev02-fixes-C17.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev02-fixes-C18.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev02-fixes-C19.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev02-fixes-C20.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev02-fixes-C05.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev02-fixes-C06.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev02-fixes-C07.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev02-fixes-C08.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev02-fixes-C09.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev02-fixes-C10.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev02-fixes-C11.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev02-fixes-C12.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev02-fixes-C13.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev02-fixes-C14.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev02-fixes-C15.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev02-fixes-C16.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev02-fixes-C17.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev02-fixes-C18.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev02-fixes-C19.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev02-fixes-C20.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/rev02-link-verdicts.csv` | T4 assertionoutline.md | per-link verdict data | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/rev02-source-audit.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 2, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev04-manuscript-proposals.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev04-manuscript-proposals.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/rev04-x8-disclosure.md` | T3 technical-report.md | detail behind the manuscript (verification, metric validity, limitations, RC1 entry detail) | docs: eng 0, research 3, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev05-manuscript-edits.json` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev05-manuscript-edits.json` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/rev06-16-internal-paper-plan.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 7, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev06-leftovers-log.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev06-manuscript-edits.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev07-manuscript-edits.json` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev07-matrix-check.csv` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev08-manuscript-edits.json` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev06-leftovers-log.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev06-manuscript-edits.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev07-manuscript-edits.json` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev07-matrix-check.csv` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev08-manuscript-edits.json` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/rev08-toulmin.json` | T4 assertionoutline.md | Toulmin fields per reason | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev09-evidence-separation.csv` | T4 assertionoutline.md | per-link verdict data | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev09-evidence-separation.csv` | T4 assertionoutline.md | per-link verdict data | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/rev09-evidence-separation.md` | T4 assertionoutline.md | verdict, separation or link change per claim and reason (summary to T8) | docs: eng 0, research 1, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev09-manuscript-proposals.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev09-narrowings.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev09-manuscript-proposals.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev09-narrowings.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/rev10-fidelity-and-oracles.md` | T3 technical-report.md | detail behind the manuscript (verification, metric validity, limitations, RC1 entry detail) | docs: eng 0, research 5, other 0 | low |
 | `research-review-audit/rev10-round8-handoff.md` | Delete (hand-off: engineering / Round 8 study kit; one row in T10) | Round 8 oracle, golden and fixture inputs; named by round8/integ work inputs (not frozen) | docs: eng 0, research 4, other 0 | low: needs an engineering, PM or tests/ home first |
 | `research-review-audit/rev11-fill-sheets.md` | T3 technical-report.md | detail behind the manuscript (verification, metric validity, limitations, RC1 entry detail) | docs: eng 0, research 2, other 0 | low |
 | `research-review-audit/rev11-limitations-register.md` | T3 technical-report.md | detail behind the manuscript (verification, metric validity, limitations, RC1 entry detail) | docs: eng 0, research 2, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev11-manuscript-proposals.md` | T2 manuscript.md | manuscript text, Figure 1 or Table 1 not yet applied | docs: eng 0, research 1, other 0 | low |
+| `research-review-audit/rev11-manuscript-proposals.md` | T2 manuscript.md | manuscript text, Figure 1 or Table 1 not yet applied | docs: eng 0, research 1, other 0 | low |
 | `research-review-audit/rev12-construct-checks.md` | Delete (hand-off: engineering / Round 8 study kit; one row in T10) | Round 8 oracle, golden and fixture inputs; named by round8/integ work inputs (not frozen) | docs: eng 0, research 1, other 0 | low: needs an engineering, PM or tests/ home first |
-| `research/paper:docs/lab/research-review-audit/rev12-manuscript-proposals.md` | T2 manuscript.md | manuscript text, Figure 1 or Table 1 not yet applied | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev12-manuscript-proposals.md` | T2 manuscript.md | manuscript text, Figure 1 or Table 1 not yet applied | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/rev12-metric-validity.md` | T3 technical-report.md | detail behind the manuscript (verification, metric validity, limitations, RC1 entry detail) | docs: eng 0, research 3, other 0 | low |
 | `research-review-audit/rev13-reproduction-plan.md` | Pin until X06, then T9 candidate-studies.md | REV-13; section 4 tolerances fixed before any output (deviations.md item 38); sha256 2d81d5ba.. at 44ec59b40 cited by trackA-commands.md | docs: eng 0, research 6, other 0 | medium: named by a frozen or sealed record; delete leaves a locator row (commit + blob) |
 | `research-review-audit/rev13-status-2026-12-09.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
@@ -575,27 +575,27 @@ Columns: path under `docs/lab/`; target; reason; readers (section 0); risk.
 | `research-review-audit/rev14-new-study-protocol-draft.md` | T9 candidate-studies.md (becomes record 8 when frozen) | 400 USD study protocol draft; takes the 8th record slot once registered (rulings §26 item 1) | docs: eng 0, research 2, other 0 | medium: becomes a frozen record when registered; then no edits |
 | `research-review-audit/rev15-artifact-manifest.md` | T1 README.md | README body, data and sharing rules, or RC1 closeout record | docs: eng 0, research 1, other 0 | low |
 | `research-review-audit/rev15-fixture-scan.md` | Delete (hand-off: engineering / Round 8 study kit; one row in T10) | Round 8 oracle, golden and fixture inputs; named by round8/integ work inputs (not frozen) | docs: eng 0, research 1, other 0 | low: needs an engineering, PM or tests/ home first |
-| `research/paper:docs/lab/research-review-audit/rev16-factcheck-fixes.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev16-factcheck-recheck.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev16-finish-log.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev16-new-text.md` | T2 manuscript.md | manuscript text, Figure 1 or Table 1 not yet applied | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev16-pipeline-diagram.md` | T2 manuscript.md | manuscript text, Figure 1 or Table 1 not yet applied | docs: eng 0, research 1, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev16-placement-extra.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev16-placement-factcheck.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev16-placement-log.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev16-split-log.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev16-split-map.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 1, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev17-delta-check.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev17-doi-check.md` | T7 sources.md | literature method, sweep or register fix | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev17-edits.json` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev16-factcheck-fixes.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev16-factcheck-recheck.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev16-finish-log.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev16-new-text.md` | T2 manuscript.md | manuscript text, Figure 1 or Table 1 not yet applied | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev16-pipeline-diagram.md` | T2 manuscript.md | manuscript text, Figure 1 or Table 1 not yet applied | docs: eng 0, research 1, other 0 | low |
+| `research-review-audit/rev16-placement-extra.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev16-placement-factcheck.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev16-placement-log.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev16-split-log.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev16-split-map.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 1, other 0 | low |
+| `research-review-audit/rev17-delta-check.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev17-doi-check.md` | T7 sources.md | literature method, sweep or register fix | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev17-edits.json` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/rev17-findings.csv` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/rev17-leftover-fixes.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/rev17-leftovers.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/rev17-narrowing-count.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/rev17-narrowing-count.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/rev17-remaining-checks.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/rev17-tonight-recheck.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/rev18-reconciliation.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 2, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/reviews-merge-log.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 1, other 0 | low |
+| `research-review-audit/reviews-merge-log.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 1, other 0 | low |
 | `research-review-audit/round8-amendments-study400.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/rr-replication-protocol.md` | Pin until X06, then delete | sha256 cited by a deviations.md item on main (36, 43, 44, 45); current bytes equal the cited sha256 | docs: eng 0, research 0, other 0 | **high**: byte-for-byte; sha256 cited in deviations.md; delete only after X06 + amendment, locator row |
 | `research-review-audit/rulings-2026-12-10.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 6, other 0 | low |
@@ -606,13 +606,13 @@ Columns: path under `docs/lab/`; target; reason; readers (section 0); risk.
 | `research-review-audit/sources-md-draft.md` | T7 sources.md | literature method, sweep or register fix | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/steer12-6-research-input.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/steer12-new-idea-proposals.md` | T9 candidate-studies.md | study ideas and budget input | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/steer12-new-ideas.md` | T9 candidate-studies.md | study ideas and budget input | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/steer12-opp-01-09.md` | T10 findings-backlog.md | research positions and proposals for engineering (Round 8 asks, opportunities) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/steer12-opp-10-18.md` | T10 findings-backlog.md | research positions and proposals for engineering (Round 8 asks, opportunities) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md` | T10 findings-backlog.md | research positions and proposals for engineering (Round 8 asks, opportunities) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/steer12-reaper-automation.md` | T10 findings-backlog.md | research positions and proposals for engineering (Round 8 asks, opportunities) | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/steer12-research-input.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/steer12-state-backlog-questions.md` | T10 findings-backlog.md | research positions and proposals for engineering (Round 8 asks, opportunities) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/steer12-new-ideas.md` | T9 candidate-studies.md | study ideas and budget input | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/steer12-opp-01-09.md` | T10 findings-backlog.md | research positions and proposals for engineering (Round 8 asks, opportunities) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/steer12-opp-10-18.md` | T10 findings-backlog.md | research positions and proposals for engineering (Round 8 asks, opportunities) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/steer12-opp-19-27-and-sources.md` | T10 findings-backlog.md | research positions and proposals for engineering (Round 8 asks, opportunities) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/steer12-reaper-automation.md` | T10 findings-backlog.md | research positions and proposals for engineering (Round 8 asks, opportunities) | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/steer12-research-input.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/steer12-state-backlog-questions.md` | T10 findings-backlog.md | research positions and proposals for engineering (Round 8 asks, opportunities) | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/steer13/r2-research-answers.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 1, other 0 | low |
 | `research-review-audit/steer13/s0-engineering-input.md` | Delete | engineering's text, quoted in the steering record | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/steer13/s1-rc1-evidence.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
@@ -625,8 +625,8 @@ Columns: path under `docs/lab/`; target; reason; readers (section 0); risk.
 | `research-review-audit/steer13/s7-process-governance.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/steer13/s8-next-studies-budget.md` | T9 candidate-studies.md | study ideas and budget input | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/steer14/chatgpt-prompt-research-plan.md` | Delete | one-shot prompt; the steering outcome is in T8 | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/study400-brief-source-options-redteam.md` | T8 reviews.md | red team; findings and dispositions | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/study400-brief-source-options-redteam2.md` | T8 reviews.md | red team; findings and dispositions | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/study400-brief-source-options-redteam.md` | T8 reviews.md | red team; findings and dispositions | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/study400-brief-source-options-redteam2.md` | T8 reviews.md | red team; findings and dispositions | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/study400-brief-source-options.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/study400-exploratory-design-redteam.md` | T8 reviews.md | red team; findings and dispositions | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/study400-exploratory-design.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 0, other 0 | low |
@@ -638,16 +638,16 @@ Columns: path under `docs/lab/`; target; reason; readers (section 0); risk.
 | `research-review-audit/study400-funding-triggers.md` | Pin until the 400 USD study ends | sealed funding-trigger rule or sealed amendment (owner-approved, sealed by commit before A5); live for the 400 USD study after X06; owner preserve list | docs: eng 0, research 1, other 0 | **high**: sealed; byte-for-byte, no edits; live past X06 |
 | `research-review-audit/study400-owner-packet-1.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/study400-readiness.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 1, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/t1-grid-redteam.md` | T8 reviews.md | red team; findings and dispositions | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/t1-report.md` | T5 experiments.md | run inventory, per-entry status, spend or run check | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/t1-grid-redteam.md` | T8 reviews.md | red team; findings and dispositions | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/t1-report.md` | T5 experiments.md | run inventory, per-entry status, spend or run check | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/t1b-protocol.md` | Pin until X06, then delete | sha256 cited by a deviations.md item on main (36, 43, 44, 45); current bytes equal the cited sha256 | docs: eng 0, research 0, other 0 | **high**: byte-for-byte; sha256 cited in deviations.md; delete only after X06 + amendment, locator row |
 | `research-review-audit/t2-order.txt` | Pin until X06, then delete | sha256 cited by a deviations.md item on main (36, 43, 44, 45); current bytes equal the cited sha256 | docs: eng 0, research 1, other 0 | **high**: byte-for-byte; sha256 cited in deviations.md; delete only after X06 + amendment, locator row |
 | `research-review-audit/t4-refusal-code-check.md` | T5 experiments.md | run inventory, per-entry status, spend or run check | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/technical-report-assembly.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/technical-report-pass.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/tool-use-pilot-feasibility.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/tr-rev-sync-log.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/tr-x2-hashscope-proposals.md` | T2 manuscript.md | manuscript text, Figure 1 or Table 1 not yet applied | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/technical-report-assembly.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/technical-report-pass.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/tool-use-pilot-feasibility.md` | T9 candidate-studies.md | 400 USD study design, kit or rationale | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/tr-rev-sync-log.md` | Delete | log of applied edits; one pointer line (commit) in T8 or the README locator table | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/tr-x2-hashscope-proposals.md` | T2 manuscript.md | manuscript text, Figure 1 or Table 1 not yet applied | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/track-c1-record-check.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 1, other 0 | low |
 | `research-review-audit/trackA-commands-redteam.md` | T8 reviews.md | red team; findings and dispositions | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/trackA-commands.md` | T5 experiments.md | Track A command list and tolerances (draft rev 2); reproduction record after Track A ends | docs: eng 0, research 5, other 0 | low |
@@ -656,8 +656,8 @@ Columns: path under `docs/lab/`; target; reason; readers (section 0); risk.
 | `research-review-audit/trackA-scripts/ta_paid.py` | Pin until Track A ends, then delete | Track A helper scripts; sha256 pinned in trackA-commands.md (TS-2 step); Python under docs | docs: eng 0, research 0, other 0 | **high**: hash-pinned; byte-for-byte until its record closes |
 | `research-review-audit/uncounted-direct-ratings.md` | T8 reviews.md | review, audit, ruling or steering record; summary with dispositions | docs: eng 0, research 0, other 0 | low |
 | `research-review-audit/x06-research-closeout-checklist.md` | T1 README.md | README body, data and sharing rules, or RC1 closeout record | docs: eng 0, research 6, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/x2-x4-x5-alignment.md` | T5 experiments.md | run inventory, per-entry status, spend or run check | docs: eng 0, research 0, other 0 | low |
-| `research/paper:docs/lab/research-review-audit/xc28-literature-scope-question.md` | T7 sources.md | literature method, sweep or register fix | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/x2-x4-x5-alignment.md` | T5 experiments.md | run inventory, per-entry status, spend or run check | docs: eng 0, research 0, other 0 | low |
+| `research-review-audit/xc28-literature-scope-question.md` | T7 sources.md | literature method, sweep or register fix | docs: eng 0, research 0, other 0 | low |
 
 ### `round6/`
 

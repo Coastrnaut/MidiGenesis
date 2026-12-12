@@ -18,7 +18,7 @@ naming the holdout was opened, listed, searched or hashed. This file changes no 
 | BINLOG | C:/GIT/MidiGenesis-out/rc1/offline/operator-binary.log (last line 2026-12-10 01:00:28 EST, E32, binary 07c1b190... = expected, manifest cddd8b152) |
 | DEV42 | main docs/lab/paper/deviations.md item 42 (74acb434b, 2026-12-09 21:47 EST): E02, E04, E07, E13, E29, E44, E48, E56, E57, E58, E59 run as frozen |
 | FROZEN | `git show 3190b5597:scripts/experiments/frozen.json`: 42 entry ids |
-| PROP | research/paper:docs/lab/research-review-audit/rev11-manuscript-proposals.md; rev-integration-log-3.md ("Held for post-run fill") |
+| PROP | docs/lab/research-review-audit/rev11-manuscript-proposals.md; rev-integration-log-3.md ("Held for post-run fill") |
 
 ## 2. Lane state at 08:55 EST
 

@@ -1,0 +1,68 @@
+[
+ {
+  "line": 654,
+  "old": "negative results, and negative findings delimit hypotheses (Dacrema et al. 2019; Melis et al. 2018).",
+  "new": "negative results, and negative findings delimit hypotheses only for the configurations tested (Dacrema et al. 2019; Melis et al. 2018).",
+  "why": "C20-R3 (labelled background by REV-08): single-configuration failures delimit only that configuration; of the four counted negative re-evaluations only two state sensitivity. The sentence stated delimitation unconditionally."
+ },
+ {
+  "line": 2144,
+  "old": "because they are negative, and negative findings delimit hypotheses (Dacrema et al.",
+  "new": "because they are negative, and negative findings delimit hypotheses only for the configurations tested (Dacrema et al.",
+  "why": "C20-R3 (background), same narrowing as Section 5.10; MG-286 and MG-287 are single-protocol studies."
+ },
+ {
+  "line": 670,
+  "old": "but this was shown for search, calculators and interpreters, not note inspection.",
+  "new": "but this was shown for search, a calculator (one fine-tuned model) and, by small or mixed margins, interpreters, not note inspection.",
+  "why": "C05-R1 REV-08 narrowing: 'with calculators and interpreters' -> 'with a calculator (one fine-tuned model) and, by small or mixed margins, with interpreters'."
+ },
+ {
+  "line": 2235,
+  "old": "shown for search, calculators and interpreters, not for note inspection (Yao et al. 2023;",
+  "new": "shown for search, a calculator (one fine-tuned model) and, by small or mixed margins, interpreters, not for note inspection (Yao et al. 2023;",
+  "why": "C05-R1 REV-08 narrowing, Appendix G.11 restatement of the same reason."
+ },
+ {
+  "line": 1174,
+  "old": "and only as a learned tendency in one theme-conditioned architecture",
+  "new": "and only as a learned tendency, without control over when the theme recurs, in one theme-conditioned architecture",
+  "why": "C02-R2 REV-08 narrowing: Theme Transformer 'reuses its theme as a learned tendency without control over when' (link 30, Sec VII-B)."
+ },
+ {
+  "line": 1220,
+  "old": "Never-overwriting revision history keeps earlier stored states addressable",
+  "new": "Never-overwriting revision history keeps earlier committed states addressable",
+  "why": "C09-R2 REV-08 narrowing: 'every earlier stored state' -> 'every earlier committed state' (uncommitted work is not kept by the history)."
+ },
+ {
+  "line": 1983,
+  "old": "2017), though here the correlations were small.",
+  "new": "2017, measured across training variants rather than within a candidate pool), though here the correlations were small.",
+  "why": "C14-R1 REV-08 narrowing: Jaques et al. measured the likelihood/music-theory conflict across training variants, not within a candidate pool."
+ },
+ {
+  "line": 2464,
+  "old": "archiving a complete environment addresses a leading cause of",
+  "new": "archiving a complete environment is expected to address a leading cause of",
+  "why": "C20-R1 REV-08 narrowing: 'removes that failure class' -> 'is expected to remove that failure class (no counted link compares pinned with unpinned environments)'."
+ },
+ {
+  "line": 2465,
+  "old": "nondeterminism failures (Trisovic et al. 2022; Pimentel et al. 2021),",
+  "new": "nondeterminism failures (Trisovic et al. 2022; Pimentel et al. 2021; no cited study compares pinned with unpinned environments),",
+  "why": "C20-R1 REV-08 narrowing, second half: the warrant has no pinned-versus-unpinned comparison."
+ },
+ {
+  "line": 1168,
+  "old": "and the compiler's advantage over direct writing is untested.",
+  "new": "and the compiler's advantage over direct writing is untested, as is the compiler's own correctness beyond repository tests.",
+  "why": "C01-R4 REV-08 narrowing: the design half holds only 'if the compiler itself is correct (not independently checked)'; X1/X8 test repeatability, not correctness."
+ },
+ {
+  "line": 2156,
+  "old": "and with resampling as a competitive baseline;",
+  "new": "and with resampling as a competitive baseline in code and math studies;",
+  "why": "C06-R3 REV-08 narrowing: fresh samples were 'often as well or better' spent 'in the code and math studies'."
+ }
+]

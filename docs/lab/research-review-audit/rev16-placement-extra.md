@@ -1,0 +1,128 @@
+# REV-16: placement of inputs outside the split map
+
+Research, 2026-12-09 (EST). Plan only. Do-now item 6 of [rev-status-2026-12-09.md](rev-status-2026-12-09.md)
+(section 11; RV item 22). Nothing is moved, merged or deleted here, and no other file is edited.
+
+Inputs read: [rev16-split-map.md](rev16-split-map.md) (section 6, last paragraph, names these inputs),
+[rev06-16-internal-paper-plan.md](rev06-16-internal-paper-plan.md) (section 6.2), the doc-cut decision packet
+([doc-cut-decision-packet.md](doc-cut-decision-packet.md), owner answer "Accept all recommended", 2026-12-09),
+[rev16-placement-log.md](rev16-placement-log.md), the headings of `paper/technical-report.md` and the files themselves.
+Readers were found with `git grep` over tracked files in `tests`, `tools`, `scripts`, `src`, `cmake` and
+`docs/lab/paper`. Nothing under `out/` was searched.
+
+## 1. Destinations
+
+The manuscript has no appendices after the split, so "appendix" below means one of the companion files of the
+11-file package (`assertionoutline.md`, `experiments.md`, `sources.md`, `reviews.md`, `candidate-studies.md`,
+`README.md`).
+
+| Code | Destination |
+|---|---|
+| **MS** | Internal paper, `paper/manuscript.md` (main text) |
+| **TR** | Technical report, `paper/technical-report.md` |
+| **APP** | A companion file of the 11-file package (named in each row) |
+| **GIT** | Git history only: delete, cite by commit SHA where a record names the file |
+| **RO** | Stays in place, read-only. Owner decision Q3 option A (doc-cut packet, 2026-12-09) |
+
+General rules for every row:
+- "After readers move" means code or tests read the file by name. Delete only after Round 8 repoints them.
+- Before a delete, check that each number the destination needs is already there. Delete in the X06 cut (XC-31) and
+  take each README locator SHA from the parent of the deletion commit (XC-30).
+- No RC1 result is written now. Rows that name a slot wait for the runs.
+
+## 2. Placement table
+
+### 2.1 `paper/novelty-matrix.md` (RP-025, 348 lines, 16 works compared)
+
+| Part | Destination | Why |
+|---|---|---|
+| §1 sources and how each was read (16-row identity table, access log, DSL search) | APP `sources.md` (literature method) | It is the reading record for the compared systems. `tools/build_sources.py` (line 143) parses this table today and writes the "Compared systems" section of `SOURCES.md`. |
+| §2 MidiGenesis row (status per feature) | GIT | Superseded by the status words in MS §3 and TR §2 (pinned build). |
+| §3a, §3b matrix | TR §1.7 (Table T1) | Table T1 already holds the full comparison (from old D1); MS Table 1 was re-cut from §3a/§3b (placement log, section 2). Merge only cells that T1 lacks, checked against [rev07-matrix-check.csv](rev07-matrix-check.csv). |
+| §4.1, §4.2 what is and is not new among the 16 | TR §1.7 text; MS §2 keeps its one prior-art paragraph | Keeps the "not found among the 16 examined" wording, never "first". |
+| §4.3 claims we must not make | GIT | Already MS §9, items 16 and 17. |
+| §4.4 open items before citing | APP `reviews.md` (dispositions) | Open review items, with their outcome (REV-07). |
+| The file | Delete after readers move | Reader: `tools/build_sources.py` (Round 8 C++ replacement). Other mentions are in review records that are merged too. |
+
+Overall: **TR**, with the reading record in **APP `sources.md`**.
+
+### 2.2 `paper/baseline.md` (RP-001, 248 lines, pin c1506e00)
+
+| Part | Destination | Why |
+|---|---|---|
+| §1 pinned source and commits | GIT | The paper's pin is f30c9b8d (TR §2.1). This earlier pin is history. |
+| §2 counts, reported vs reproduced | TR §2.1, only counts not already there | TR §2.1 is the home for the provenance of counts. |
+| §3 capabilities against C01..C20 | GIT | Superseded by MS §3 status words and `assertionoutline.md`. |
+| §4.1 lab exploratory results | GIT | Superseded by TR §6.9 and the songwriter guide's measured notes. |
+| §4.2 MG-287 metric validity study | TR §6.9 | Earlier negative results live there. `experiments.md` lines 51 and 805 point here; repoint them to TR §6.9. |
+| §4.3 real provider runs | TR §6.11 (Table T10) | Exploratory provider observations live there. `experiments.md` lines 52 and 802 point here; repoint them to TR §6.11. |
+| §4.4 human-study items out of scope | GIT | Already MS §9 and the status box (no participants, no listening). |
+| §4.5 literature state | GIT | Superseded by `sources.md` and REV-01/02. |
+| §5 feasibility of RQ01..RQ20 | APP `candidate-studies.md` (design history, one short paragraph) | It records which questions were testable; the 400 USD study chooses from these. |
+| §6 open items | GIT | Superseded by `findings-backlog.md` and `reviews.md`. |
+| The file | Delete once the four `experiments.md` pointers are repointed | No code reader found. Other mentions are review records that are merged too. |
+
+Overall: **TR** for §2, §4.2 and §4.3; **GIT** for the rest.
+
+### 2.3 `paper/exp/x8-results.md` (RP-164, 135 lines, generated by `x8_analyze.py`)
+
+| Part | Destination | Why |
+|---|---|---|
+| Setup (binary sha256, plan commit, run window, 1,036 commands) | APP `experiments.md` (X8 row), if not already there | The run inventory holds hashes and chronology. |
+| Inputs; measures 1-5; measure 6 | GIT | Already in TR §6.8 (Tables T7-T9; T9 is measure 6), which says its values come from this file and `x8-results.json`. Check number by number before the delete. |
+| Deviations and post hoc additions | GIT | Already in deviation item 22 and TR §6.8. |
+| What X8 supports; caveats | GIT | Already in MS §5.8 and limitation 17. |
+| The file | Delete with `exp/*` (plan section 6.2) | Generated; do not move by hand. Its sha256 is recorded at `experiments.md` line 245. Repoint the link at `experiments.md` line 15 to TR §6.8 and the commit SHA. |
+
+Overall: **GIT** (content already in TR §6.8).
+
+### 2.4 `paper/v2/` (20 tracked files)
+
+| File | Destination | Why |
+|---|---|---|
+| `deviation-log.md` | RO | Owner never-delete list; append-only; named in `tools/ledger/repath.cpp` and read as provenance by `tools/evidence/entries/e04.cpp`, `e31.cpp`, `e59.cpp`. |
+| `decision-rules.md` | RO; quoted by TR §7.2 | Owner list; cited by sha256. TR §7.2 reports historical grades under it. |
+| `rp031-protocol.md` | RO | Owner list; cited by sha256 (deviation items 32-35). |
+| `paid-supplement-draft.md` | RO | Owner list; cited by sha256. |
+| `paid-supplement-row-draft.md` | RO | Q3 option A: owner-approved row text. |
+| `rp031-stage1-commands.md` | RO | Q3 option A: fixed before any paid call; cited by `rp031-report.md`. |
+| `rp031-report.md` | MS §6 SLOT G (summary) and TR §7.1 (tables T1-T7), then GIT after X06 | The RC1 result for RP-031 and the paid supplement. `experiments.md` cites its section 2 pins and section 8 rulings; those resolve by SHA after the cut. Not in plan section 6.2. |
+| `reproduction-C.md` | APP `reviews.md` (Track C1 record) and the README closeout locator table, then GIT after X06 | Record check, not a result. Not in plan section 6.2. |
+| `limitations-prerun.md` | MS §8.2, new items from 19 on | Split map 5.4: keep items 1-18 stable; merge with [rev11-limitations-register.md](rev11-limitations-register.md), deduplicated. Not merged yet. |
+| `narrative-plan.md` | GIT | Its focus claims already shaped MS §7.2 (placement log, section 1). |
+| `sections-5-7-draft.md` | GIT, after a check that no slot is missing | MS §6 slots and TR §7 replace its double-brace tokens. |
+| `placeholders.md` | GIT | Fill aid for the old draft (plan section 6.2). |
+| `regrade-worksheet.md`, `regrade-worksheet.csv` | TR §7.2 (historical grades) | The worksheet becomes the TR §7.2 table once the RC1 grades exist; then delete. |
+| `equivalence-checklist.md` | APP `experiments.md` (methods audit), after readers move | Read by `tests/governance/r7/equivalence_report_test.cmake`, `harness_mutation_driver_test.cmake` and key lists under `tests/evidence/`. |
+| `reproduction-rules.md` | APP `candidate-studies.md` (reproduction principles), after readers move | Read by `tools/evidence/reproduce_track.cpp`, `equiv_compare.h`, runtime-pin fixtures and `tests/r6/r7/reproduce_check.py`. |
+| `reproduction-plan.md` | APP `candidate-studies.md` (reproduction principles) | No code reader found by name in this check; the doc-cut packet says it has test readers. Recheck before the delete. |
+| `factcheck-brief.md`, `redteam-brief.md` | APP `reviews.md` (method) | Briefs for review waves; the method belongs with their results. |
+| `README.md` | APP `paper/README.md` (one history line), then GIT | Describes the RP-184 pre-build, now superseded. |
+
+Overall: **6 RO** (the Q3 A set), **1 MS** (`limitations-prerun.md`), **3 TR** (`rp031-report.md` with MS SLOT G,
+both regrade worksheets), **7 APP**, **3 GIT** directly (`narrative-plan.md`, `sections-5-7-draft.md`,
+`placeholders.md`). Every non-RO file ends in GIT after its merge.
+
+## 3. Other inputs the split map names
+
+The split map (section 6, last paragraph) also names these. `lab-consolidation-map.md` already gives each a file;
+this adds the TR section, which the outline does not yet have.
+
+| Input | Destination | Why |
+|---|---|---|
+| `docs/lab/mcp-trial.md` | TR §6.11 | Exploratory provider observations (plan section 6.2). |
+| `power-recheck.md` | TR §5.1 (units and statistics), one note per entry | Power notes are method detail (MAP line 56). |
+| `oracle-independence.md` | TR §12, new subsection 12.4 (verification rules R1-R7), after the Round 8 oracle work | MAP line 81. |
+| `eng-support/theory-definitions/` (3 files) | TR §2.7 (evaluation layer), a short source note | MAP line 130; the frozen MG-725 spec stays authoritative. |
+| `rev11-limitations-register.md` | MS §8.2 (short, from item 19) and TR §9.2 (full) | MAP line 140; split map 5.4. |
+| `rev12-metric-validity.md` | TR §2.7 (evaluation layer) | MAP line 141; MS limitation 16 already gives the summary. |
+
+## 4. Open points
+
+1. TR has no section yet for `power-recheck.md`, `oracle-independence.md` or the theory definitions. Adding §12.4 is
+   a reversible research choice; the others fit existing sections.
+2. `rp031-report.md` and `reproduction-C.md` were written after plan section 6.2. Their rows above are proposals for
+   the next plan revision.
+3. The status file (section 2, REV-16 row) still lists 6 XC-26 answers as open. The doc-cut packet records the owner's
+   "Accept all recommended" for all six on 2026-12-09. The status row should be updated in its next pass.
+4. Nothing here moves before the RC1 runs end and X06 closes (doc-cut packet, owner decision).

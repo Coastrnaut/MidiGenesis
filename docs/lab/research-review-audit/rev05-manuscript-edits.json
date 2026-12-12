@@ -1,0 +1,242 @@
+[
+ {
+  "line": 38,
+  "old": "grammar or parse checks expose malformed model output\n(Yuan et al. 2024; Scholak et al. 2021),",
+  "new": "grammar or parse checks expose malformed (unparseable, unresolved or out-of-range) model output, though not semantic errors\n(Yuan et al. 2024; Scholak et al. 2021),",
+  "why": "C01-R2 REV-02 reason narrowing (syntax checks detect syntax, not semantics); links 5-7"
+ },
+ {
+  "line": 101,
+  "old": "verifies raised constraint-checked delivery from 13.3% to 48.1% of 480 runs against one-shot LLM writing, with the\ncomponents not isolated",
+  "new": "verifies raised schedule-relaxed constraint-checked delivery from 13.3% to 48.1% of 480 runs against one-shot LLM writing (7.9% to 35.4% on the stricter blueprint check), with the\ncomponents, and many more calls, not isolated",
+  "why": "Link 4 (C01-R1, C. Dai 2026) overstated: drops schedule-relaxed qualifier; numbers from link 4 finding; C01-R1 narrowing (plan bundled with verify-repair and many more calls)"
+ },
+ {
+  "line": 180,
+  "old": "whose written structure holds\nby construction,",
+  "new": "whose length in beats and approach-tone resolution hold\nby construction, while range and interval limits are soft,",
+  "why": "Link 53 (Keller and Morrison) entailment: only length and approach resolution by construction; C03-R1 narrowing"
+ },
+ {
+  "line": 249,
+  "old": "make written constraints hold by construction when they are encoded as hard constraints",
+  "new": "make written constraints hold by design, whenever the engine returns a result, when they are encoded as hard constraints",
+  "why": "C03-R1 REV-02 reason narrowing (by design; an over-constrained solver can return none), links 51, 52, 55"
+ },
+ {
+  "line": 876,
+  "old": "near-literal overlap with stated\n  references (Yin et al. 2022; Malandrino et al. 2022);",
+  "new": "near-literal overlap with stated\n  references (Yin et al. 2022; Malandrino et al. 2022; studies with no copying ground truth or with cutoffs fitted on the authors' own cases);",
+  "why": "C19-R2 REV-02 reason narrowing, links 446, 447"
+ },
+ {
+  "line": 1161,
+  "old": "MuseCoco on 21 unmatched prompts (Lu\net al. 2023), the twelve-tone harness (C. Dai et al. 2026)",
+  "new": "MuseCoco on 21 unmatched prompts with a trained second-stage realiser (Lu\net al. 2023), the twelve-tone harness, which bundles the plan with verify-repair and many more calls (C. Dai et al. 2026)",
+  "why": "C01-R1 REV-02 reason narrowing, links 0 and 4 (Appendix C follows the revised reason wording)"
+ },
+ {
+  "line": 1162,
+  "old": "See also von Rütte et al. (2023)\nfor fine-grained attribute control without an LLM comparison.",
+  "new": "See also von Rütte et al. (2023)\nfor fine-grained attribute control, close for instruments and time signature but partial for chords, from descriptions extracted from existing pieces and without an LLM comparison.",
+  "why": "Link 1 (FIGARO) overstated: weak chord F1; indirect (plans extracted from test pieces); C01-R1 narrowing"
+ },
+ {
+  "line": 1168,
+  "old": "Direct LLM symbolic\noutput contains malformed content that a grammar or parse check detects,",
+  "new": "Direct LLM symbolic\noutput contains malformed content (unparseable, unresolved or out of range, though not semantic errors) that a grammar or parse check detects,",
+  "why": "C01-R2 REV-02 reason narrowing"
+ },
+ {
+  "line": 1173,
+  "old": "(Wang et al. 2024; Zou et al. 2022); form labels alone",
+  "new": "(Wang et al. 2024; Zou et al. 2022, against an unconditioned baseline and with repeated bars copied by construction); form labels alone",
+  "why": "C02-R1 REV-02 reason narrowing (baselines mostly lack the upper-layer information; repeats copied by construction), link 25"
+ },
+ {
+  "line": 1174,
+  "old": "countable by construction (Shih et\nal. 2023; Herremans and Chew 2019)",
+  "new": "countable, by construction in a constraint-based system (Herremans and Chew 2019) and only as a learned tendency in one theme-conditioned architecture, a plainer theme-conditioned model having done worse than an unconditioned baseline (Shih et\nal. 2023)",
+  "why": "C02-R2 REV-02 reason narrowing (only MorpheuS by construction), links 30, 32; C15-R2 narrowing, link 358"
+ },
+ {
+  "line": 1175,
+  "old": "In real pop songs, phrase and section boundaries are marked by cadential harmony and long notes (S. Dai et al. 2020)",
+  "new": "In real pop songs (major mode only), phrase and section ends carry cadential harmony, and long notes mark mainly section ends (S. Dai et al. 2020)",
+  "why": "C02-R3 REV-02 reason narrowing, link 35 (major mode only; long notes rare at mid-section phrase ends)"
+ },
+ {
+  "line": 1176,
+  "old": "less clearly than real songs (Naruse et al.\n2022).",
+  "new": "less clearly than real songs (Naruse et al.\n2022); all three pop results come from one corpus, POP909.",
+  "why": "C02-R3 REV-02 reason narrowing (Dai 2020, Dai 2022 and Naruse all use POP909)"
+ },
+ {
+  "line": 1185,
+  "old": "shifted output as intended (Herremans and Chew 2019; Wallis et al. 2011; Agres\net al. 2023).",
+  "new": "shifted output or ratings in the intended direction (Herremans and Chew 2019, one tension example fitted to a template's own profile; Wallis et al. 2011; Agres\net al. 2023, correlations over pooled trials and regressions on five level means); none tests a freely chosen setting.",
+  "why": "C03-R2 REV-02 reason narrowing, links 57, 58, 59"
+ },
+ {
+  "line": 1193,
+  "old": "Local processing sends no data to a remote operator (Kleppmann et\nal. 2019);",
+  "new": "Work on the offline path issues no provider request, so it sends no data to a remote operator (Kleppmann et\nal. 2019, a design argument about where data is stored; no counted source captures traffic);",
+  "why": "C10-R1 REV-02 reason narrowing (design arguments; no traffic capture), link 213; merged with the task B privacy narrowing (offline path, design argument)"
+ },
+ {
+  "line": 1195,
+  "old": "Default-deny destinations block exfiltration paths that LLM-integrated applications otherwise expose (Greshake et al. 2023),",
+  "new": "Default-deny destinations narrow exfiltration channels that LLM-integrated applications could otherwise expose (Greshake et al. 2023, who present such channels as possible and demonstrate disclosure in single sessions),",
+  "why": "Link 227 (Greshake) overstated: channels 'could be exploited', not each demonstrated; C10-R3 narrowing"
+ },
+ {
+  "line": 1195,
+  "old": "executed (Birrell and Nelson 1984), so",
+  "new": "executed (Birrell and Nelson 1984, for RPC, whose remedy is callee-side duplicate suppression; no counted source studies LLM API calls), so",
+  "why": "C12-R3 REV-02 reason narrowing (no counted source studies LLM API calls), link 281 entailment"
+ },
+ {
+  "line": 1252,
+  "old": "than the two strongest did on key (0.719 and 0.767)",
+  "new": "than the two strongest did on a key check that accepts the relative major or minor (0.719 and 0.767)",
+  "why": "C01-R4 REV-02 reason narrowing, link 23 (key family accepts the relative key)"
+ },
+ {
+  "line": 1255,
+  "old": "verifies raised constraint-checked delivery from 13.3% to\n48.1% of 480 runs against raw one-shot LLM writing; the components are not isolated",
+  "new": "verifies raised schedule-relaxed constraint-checked delivery from 13.3% to\n48.1% of 480 runs against raw one-shot LLM writing (7.9% to 35.4% on the stricter blueprint check); the components, and about 157x the tokens, are not isolated",
+  "why": "Link 4 overstated (schedule-relaxed qualifier); strict figures and token ratio from link 4 finding/entailment; C01-R1 narrowing"
+ },
+ {
+  "line": 1313,
+  "old": "is not budget-matched (Deng et al. 2024; Qian et al. 2024; Dong et al. 2024).",
+  "new": "is not budget-matched: roles come bundled with extra calls, review loops or demonstrations (Deng et al. 2024; Qian et al. 2024; Dong et al. 2024).",
+  "why": "C04-R1 REV-02 reason narrowing, links 72-75"
+ },
+ {
+  "line": 1315,
+  "old": "(Olausson et\nal. 2024; Stechly et al. 2025).",
+  "new": "(Olausson et\nal. 2024; Stechly et al. 2025, where a sound verifier plus resampling, not critique content, carried the gain).",
+  "why": "C04-R3 REV-02 reason narrowing, links 87, 88"
+ },
+ {
+  "line": 1466,
+  "old": "MuseCoco on 21 unmatched prompts (Lu et al. 2023), a twelve-tone plan-and-verify\nharness on 40 briefs (C. Dai et al. 2026)",
+  "new": "MuseCoco on 21 unmatched prompts with a trained second-stage realiser (Lu et al. 2023), a twelve-tone plan-and-verify\nharness on 40 briefs that bundles the plan with repair and many more calls (C. Dai et al. 2026)",
+  "why": "C01-R1 REV-02 reason narrowing, links 0 and 4 (E.2 restates C.1)"
+ },
+ {
+  "line": 1479,
+  "old": "so written constraints hold by construction when encoded as hard constraints",
+  "new": "so written constraints hold by design, whenever the engine returns a result, when encoded as hard constraints",
+  "why": "C03-R1 REV-02 reason narrowing (E.3 restates Section 3.3)"
+ },
+ {
+  "line": 33,
+  "old": "but they are rarely tested apart from listening quality.",
+  "new": "but in the sixteen systems we compared (Section 2) they are rarely tested apart from listening quality.",
+  "why": "Comparative claim about the literature with no stated base; evidence is the sixteen-system comparison only (Section 2, Appendix D)."
+ },
+ {
+  "line": 36,
+  "old": "one revisioned workspace guards every change",
+  "new": "one revisioned workspace is designed to guard every change",
+  "why": "Edit-safety claim stated as fact for every actor; X4 tested one command-line principal, and locks bind roles, not callers (Sections 3.6, 5.4, limitation 11)."
+ },
+ {
+  "line": 73,
+  "old": "all exist. The remaining difference",
+  "new": "all exist. The remaining difference among the sixteen systems compared",
+  "why": "Originality claim; Appendix I.3 limits such statements to the sixteen works examined."
+ },
+ {
+  "line": 119,
+  "old": "translate-then-execute pattern; what is new",
+  "new": "translate-then-execute pattern; what differs among the sixteen systems compared",
+  "why": "Originality ('new') claim; evidence is the sixteen-system comparison, not an exhaustive search (Appendix I.3, D.6)."
+ },
+ {
+  "line": 162,
+  "old": "checker. None reports invariance, known-groups or gaming tests",
+  "new": "checker. None of the sixteen reports invariance, known-groups or gaming tests",
+  "why": "Methodological-difference claim; base is the sixteen compared systems (Appendix D.4), make the scope explicit."
+ },
+ {
+  "line": 168,
+  "old": "Table D1). MidiGenesis is offline by default",
+  "new": "Table D1). MidiGenesis is offline by default by design and in repository tests (no traffic was captured, Section 3.4)",
+  "why": "Privacy claim stated as fact; status is implemented, tested-repo, no traffic capture, RQ10 deferred (Table 2, Section 3.4); C10-R1 is design argument only."
+ },
+ {
+  "line": 183,
+  "old": "composition language, nor is plan-then-realise new. What remains different is narrow:",
+  "new": "composition language, nor is plan-then-realise new. What we found different, among the works read and the sixteen systems of Table 1, is narrow:",
+  "why": "Originality claim against pre-LLM work that was not compared (Section 2.6 end; Appendix D.6: comparison needs a verified reading)."
+ },
+ {
+  "line": 282,
+  "old": "startup recovery and portable archives are covered by at",
+  "new": "startup recovery and portable archives (archive transfer tested on one machine only; Appendix C.4) are covered by at",
+  "why": "Portability claim; Appendix C.4 states archive transfer was tested on one machine, and no paper experiment tests transfer (Appendix E.6); C09-R4 is a reason, not a measurement."
+ },
+ {
+  "line": 737,
+  "old": "that pattern; what is new is",
+  "new": "that pattern; what differs among the sixteen systems compared is",
+  "why": "Same originality wording as Section 2.1; keep the review summary consistent with the narrowed main text (Appendix I.3)."
+ },
+ {
+  "line": 893,
+  "old": "Seven planned experiments add that the engines repeat exactly, that",
+  "new": "Seven planned experiments add that the engines repeated exactly on one machine and build, that",
+  "why": "Determinism stated without scope in the conclusion; X1 is one machine, one build, no perturbation (Section 5.1, limitation 10)."
+ },
+ {
+  "line": 898,
+  "old": "engine stage be re-executed exactly for each plan and seed, so engine output",
+  "new": "engine stage be re-executed exactly for each plan and seed on the same binary and runtime library, so engine output",
+  "why": "Portability of replay: byte identity is expected only for the same binary and runtime library (Section 5.1, limitation 10)."
+ },
+ {
+  "line": 946,
+  "old": "it is offline by default, sends nothing until the person consents, and keeps the person's edits and locks",
+  "new": "by design and in repository tests it is offline by default (no traffic was captured; Section 3.4), sends nothing until the person consents, and keeps the person's edits and locks",
+  "why": "Privacy and authority claims stated as fact; no traffic capture (RQ10 deferred), design rationale only (Sections 3.4, 9)."
+ },
+ {
+  "line": 947,
+  "old": "authoritative over model proposals (Section 3.6)",
+  "new": "authoritative over model proposals, though locks bind roles, not callers (Section 3.6)",
+  "why": "Lock authority overclaim: a script or agent with shell access can unlock and edit (Section 3.6, limitation 11)."
+ },
+ {
+  "line": 1366,
+  "old": "offline by default, can use a local Qwen model through LM Studio",
+  "new": "offline by default by design and in repository tests (no traffic was captured), can use a local Qwen model through LM Studio",
+  "why": "Privacy claim in the closest-work comparison; same basis as Section 2.5 (Table 2: no traffic capture)."
+ },
+ {
+  "line": 1548,
+  "old": "portable archives. These are covered by 13",
+  "new": "archives meant to be portable (transfer tested on one machine; Appendix C.4). These are covered by 13",
+  "why": "Portability claim; archive transfer tested on one machine only (Appendix C.4); no experiment tests transfer (same paragraph)."
+ },
+ {
+  "line": 2447,
+  "old": "X1 found byte-identical reproduction for",
+  "new": "X1 found byte-identical repetition (same machine and build) for",
+  "why": "'Reproduction' contradicts the paper's own definition: repeatability in ACM's terms, not reproduction (Section 1 thesis, Section 7.1 statistics item)."
+ },
+ {
+  "line": 98,
+  "old": "0.044 of four-constraint items\n(Liu and Tang 2026). An 8B model",
+  "new": "0.044 of four-constraint items, slices that pool different item suites, so the drop is not a controlled stacking effect\n(Liu and Tang 2026). An 8B model",
+  "why": "link 3 REV-02 note: Fig. 1 caption, each k slice pools different suites (354/614/512/700 items)"
+ },
+ {
+  "line": 1251,
+  "old": "0.044 of four-constraint items, and it wrote",
+  "new": "0.044 of four-constraint items (each count pools a different item suite, 354 to 700 items, so this is not a controlled stacking effect), and it wrote",
+  "why": "link 3 REV-02 note: Fig. 1 caption"
+ }
+]

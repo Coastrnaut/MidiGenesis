@@ -1,0 +1,62 @@
+[
+ {
+  "line": 73,
+  "old": "The remaining difference among the sixteen systems compared",
+  "new": "The remaining difference among the works read and the sixteen systems compared",
+  "why": "Scope novelty wording as in Section 2.6"
+ },
+ {
+  "line": 109,
+  "old": "is the closest work: an LLM",
+  "new": "is the closest of the sixteen: an LLM",
+  "why": "Unscoped superlative"
+ },
+ {
+  "line": 1269,
+  "old": "M6(GPT)3 (Poćwiardowski et al. 2025) is the closest work on the",
+  "new": "M6(GPT)3 (Poćwiardowski et al. 2025) is the closest of the sixteen on the",
+  "why": "Unscoped superlative"
+ },
+ {
+  "line": 1287,
+  "old": "is the closest work on the tool side",
+  "new": "is the closest of the sixteen on the tool side",
+  "why": "Unscoped superlative"
+ },
+ {
+  "line": 1275,
+  "old": "comparison we found of an LLM plan",
+  "new": "comparison we found, among the works read, of an LLM plan",
+  "why": "Scope 'only' claim"
+ },
+ {
+  "line": 1295,
+  "old": "Its code, but not its paper, also has a small composition path",
+  "new": "Its code also has a small composition path (the R1 manuscript only mentions an LLM-refined high-level plan, §2.2)",
+  "why": "R1 §2.2 does mention an optional LLM refining a high-level plan; 'not its paper' is too strong"
+ },
+ {
+  "line": 1088,
+  "old": "Intrinsically with LLM. Findings",
+  "new": "Intrinsically with LLMs. Findings",
+  "why": "ACL Findings edition title ends 'with LLMs'; 'with LLM' is the arXiv v1 title"
+ },
+ {
+  "line": 1058,
+  "old": "arXiv:2409.12638v3.",
+  "new": "arXiv:2409.12638v3 (the edition read; the IEEE version is not in the archive).",
+  "why": "Edition read: only arXiv v3 is in the archive"
+ },
+ {
+  "line": 992,
+  "old": "doi:10.5281/zenodo.14877425; arXiv:2404.18081.",
+  "new": "doi:10.5281/zenodo.14877425; arXiv:2404.18081v2.",
+  "why": "Version id; the archive holds arXiv v2, and all ComposerX cells verify against it"
+ },
+ {
+  "line": 1036,
+  "old": "MuseCoco: Generating Symbolic Music from Text. arXiv preprint. arXiv:2306.00110.",
+  "new": "MuseCoco: Generating Symbolic Music from Text. arXiv preprint. arXiv:2306.00110v1.",
+  "why": "Version id of the edition read"
+ }
+]
