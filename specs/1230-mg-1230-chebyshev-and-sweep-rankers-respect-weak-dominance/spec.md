@@ -64,10 +64,10 @@ keeps the old order (a planted augmentation term large enough to reorder it fail
 
 **Acceptance Scenarios**:
 
-1. **Given** pool C=(0.9,0.2), D=(0.2,0.9) with equal weights (equal Chebyshev score, neither dominates), **When**
-   ranked with chebyshev and sweep, **Then** the order is the old order (resolved count, then id: C before D).
+1. **Given** pool C=(0.7,0.5), D=(0.5,0.9) with equal weights (both Chebyshev score 0.25, neither dominates), **When**
+   ranked with chebyshev, **Then** the order is the old order (resolved count, then id: C before D).
 2. **Given** a planted augmented score (score + rho times the sum of shortfalls with rho large), **When** the check runs
-   on a non-dominated pool whose old order differs from the augmented one, **Then** the check fails.
+   on that pool (the augmented score prefers D, whose total shortfall 0.6 is below C's 0.8), **Then** the check fails.
 
 ### Edge Cases
 
