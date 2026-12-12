@@ -818,7 +818,7 @@ Update 2 moved the 13 unverified groups to 12 verified and 1 not-applicable (PG-
 - Sources: G-13; CX008-0123
 - Label: research method
 - Nearest: MG-682, MG-625; coverage: research-method note -> r:RP-252
-- Main check (n/a): n/a
+- Main check (not-applicable): research-method note: no product code path to read
 - Notes and dissent: No product child b.
 
 ### PG-51: Per-role report of proposal rejection rate and pass^k success on fixed briefs and seeds.
@@ -826,7 +826,7 @@ Update 2 moved the 13 unverified groups to 12 verified and 1 not-applicable (PG-
 - Sources: G-14; CX008-0123
 - Label: research method
 - Nearest: MG-794, MG-704; coverage: research-method note -> r:RP-252
-- Main check (n/a): n/a
+- Main check (not-applicable): research-method note: no product code path to read
 - Notes and dissent: No product child b.
 
 ### PG-52: Matched-budget comparison adds a single-agent-same-partition arm.
@@ -834,7 +834,7 @@ Update 2 moved the 13 unverified groups to 12 verified and 1 not-applicable (PG-
 - Sources: G-16; CX008-0098
 - Label: research method
 - Nearest: MG-286; coverage: research-method note -> r:RP-252
-- Main check (n/a): n/a
+- Main check (not-applicable): research-method note: no product code path to read
 - Notes and dissent: No product child b.
 
 ### PG-53: Experiment where several roles realise tracks from one MGL plan concurrently, scored per track and with the MG-745 merge check, against one role writing all tracks.
@@ -842,7 +842,7 @@ Update 2 moved the 13 unverified groups to 12 verified and 1 not-applicable (PG-
 - Sources: G-17; CX013-0322
 - Label: research method
 - Nearest: MG-775, MG-668; coverage: research-method note -> r:RP-252
-- Main check (n/a): n/a
+- Main check (not-applicable): research-method note: no product code path to read
 - Notes and dissent: No product child b.
 
 ## 6. Test additions and analysis fixes
