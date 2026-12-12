@@ -2,7 +2,7 @@
 # that has no evidence on this machine must be a visible skip (CTest Not Run), never a pass.
 #   D3 driver pass-through: a hand-written CTest folder (no configure step) runs cmake/RepoCheckDriver.cmake three times
 #      on the real mg_repo_check: a missing REAPER root (exit 77) must be Skipped, an empty root (exit 1) Failed, the
-#      helper self-test (exit 0) Passed.
+#      `list` subcommand (exit 0) Passed.
 #   D2 registration: in this build's `ctest --show-only=json-v1` listing, governance.daw_reaper_reports and
 #      governance.daw_ableton_reports carry SKIP_RETURN_CODE 77 and a pass expression; a planted listing without the
 #      skip code is rejected by the same check.
@@ -36,7 +36,7 @@ endfunction()
 set(tf "")
 planted_test(tf skip77 daw-reaper-reports 1 "missing")
 planted_test(tf fail1 daw-reaper-reports 1 "empty")
-planted_test(tf pass0 self-test 0 "")
+planted_test(tf pass0 list 0 "")
 file(WRITE "${cdir}/CTestTestfile.cmake" "${tf}")
 execute_process(COMMAND "${CTEST}" --test-dir "${cdir}" --timeout 120 RESULT_VARIABLE crc OUTPUT_VARIABLE cout ERROR_VARIABLE cerr)
 string(REPLACE "\r" "" cout "${cout}${cerr}")
@@ -98,7 +98,9 @@ function(skip_problem listing test out)
     endif()
     set(${out} "${problem}" PARENT_SCOPE)
 endfunction()
+# Only the two DAW tests are listed: string(JSON) re-reads the whole document on every call, so a full listing is slow.
 execute_process(COMMAND "${CTEST}" --test-dir "${BUILD_DIR}" -C "${CONFIG}" --show-only=json-v1
+                        -R "^governance\\.daw_(reaper|ableton)_reports$"
                 RESULT_VARIABLE lrc OUTPUT_VARIABLE listing ERROR_VARIABLE lerr)
 if(NOT lrc EQUAL 0)
     fail("D2: ctest --show-only=json-v1 failed (${lrc}): ${lerr}")
