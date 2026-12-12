@@ -417,3 +417,18 @@ lead or PM session with the time, so the answer can be quoted.
   (MG-138)".
 - **Effect and who acts.** Research closes the item. No owner words.
 - **Owner ruled?** Not needed.
+
+## Owner questions from the resumed RP work (12-12 afternoon)
+
+These come from the six resumed RP agents; details are in each `specs/rp-NNN-*/status.md` on research/paper. None spends
+money until the owner names a cap.
+
+| Item | Question | Research recommendation |
+|---|---|---|
+| RP-333/334 | Plan-vs-direct-notes study: local Qwen only, or Claude up to about 253 USD? Add draft-first and staged-brief arms? | Local Qwen first (0 USD); Claude only after the direct-notes arm exists and the Qwen run shows a usable effect |
+| RP-335 | Run a scoped-edit vs whole-rewrite study? | Yes, offline, after `smf diff --target` exists |
+| RP-337 | May the approved A1 experiment (25 USD cap) add an equal-budget resample arm and a verdict-only arm? | Yes, inside the same 25 USD cap |
+| RP-331 | Matched roles-vs-single-agent run: a paid Claude cap, or LM Studio time for local Qwen? | LM Studio time first (0 USD) |
+| RP-341 | A cap for the RQ05 tool-failure diagnosis study | Hold: the 334 recorded failures are already labelled at 0 USD; decide after the independent second labeller reports |
+| RP-341/342 | Tool-loop default after the T1b verdict; a recorded Claude Desktop session; adopt design v4 for the 400 USD tools study | Default iteration limit at least 6 (limit 2: 1 of 227 cells finished; limit 12: 119 of 120); the rest wait on T1b |
+| RP-372..375 | Copy screen: regenerated X8 motifs as the sample; a base-rate run; licence terms per key (RP-001, GM1); GM1 table check; album palette baseline | Fix the screen first (engineering ask 8: it compares planted songs with their whole source), then a 0 USD base-rate run |
