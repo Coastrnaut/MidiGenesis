@@ -39,6 +39,10 @@ Resolved autonomously with reversible documented defaults (owner standing rule: 
   another provider to find one that supports grammars.
 - Q: Does the grammar change the request fingerprint? → A: Only when sent: the audit request digest includes the
   grammar's SHA-256 only when a grammar is attached, so every digest of a request without a grammar is unchanged.
+- Q: Where does the person see the record and the announcement? → A: The run record is returned with the prepared
+  request as JSON (`mg.grammar_decoding/1`: `constrained`, `grammar_id`, `grammar_sha256`, `announcement`); a run
+  that uses the option writes it into its run output and shows the announcement line; the record never holds the grammar
+  text itself (it is named by id and hash).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -93,8 +97,8 @@ constrained.", and the request went to the same backend (AC-3).
   audit digest, same body bytes).
 - **FR-004**: With the option on and a backend without support, the request MUST carry no grammar and the run MUST
   announce it; it MUST NOT switch provider.
-- **FR-005**: The run record MUST state `constrained` = `on` | `off` | `unsupported`, with grammar id and SHA-256 when on
-  and the announcement when unsupported.
+- **FR-005**: The run record (`mg.grammar_decoding/1`) MUST state `constrained` = `on` | `off` | `unsupported`, with
+  grammar id and SHA-256 when on and the announcement when unsupported; it MUST NOT hold the grammar text.
 - **FR-006**: The audit request digest MUST include the grammar's SHA-256 only when a grammar is attached.
 - **FR-007**: No shipped route advertises grammar support in this feature; the live request body builders stay unchanged.
 - **FR-008**: The core part stays free of Qt and network code; tests use mock backends only.
