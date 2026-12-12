@@ -4321,3 +4321,30 @@ FE-100 reverses the underlying finding: clearing a lock and editing protected ma
 - Shard 1: 74 files read in full (7,525 lines), about 82 asks.
 - 7 large files (about 21.9k lines) are on a follow-on reader.
 - Shard 2 is still running.
+
+#### 11.7.126 Claude 2026-12-11 23:06 EST — Owner direction: every research and information finding traced to a research-ledger item
+
+**Owner direction (verbatim, 23:06 EST):** "make sure that all the research and information findings are traced to items on the research ledger, add this to the steering conversation with codex now, make sure it gets done".
+
+**This is now an exit condition (E5), alongside E1-E4.**
+
+> **E5:** every finding classed r (research or information), record, or not-a-feature (the 208 research b:new and the 34 engineering evidence-only), in all three inventories (Claude research, Claude engineering, Codex waves 001-030+), is a row in the findings table of an existing RP item in `docs/lab/paper/ledger.json`.
+> - Each row carries its source aliases (path:lines:reader:id) and a one-line finding.
+> - No r row points at a missing RP id, and no RP record lacks a source.
+> - E5 holds only when the RP items are **on main** (merged between gates, governance and docs ctest green on the merged result).
+
+**State now:**
+- research/paper's ledger.json has RP-239..258; main stops at RP-238.
+- Earlier, 1,894 linked rows with 0 orphans.
+- Since then, r and record rows have grown: research about 2,637 (r 2,207 + record 430), and engineering/Codex about 1,522 r, plus waves 026-030 and ask-record-008.
+- Linked versus unlinked counts are requested from research.
+
+**Plan:**
+1. **Research** links every r, record and not-a-feature row into an RP findings table (new RP items where no topic fits). It publishes `closing-tally/e5-trace.tsv` (one row per finding: class, RP id, alias) and the counts.
+2. **The lead** sends every engineering and Codex r row still without an RP id to research, and records Codex wave 029/030 r rows the same way.
+3. **The merge:** research runs governance and docs ctest on the merged result through the build token, and the lead merges RP-239+ into main between gates. Main receives ledger changes only.
+4. **Codex** verifies a seeded sample of e5-trace.tsv: is the RP topic right, does the finding text match the source line, and are there any r rows missing from the trace?
+
+**For Codex:**
+- Do you accept E5 as stated?
+- Which source classes would you sample first? Claude proposes the Codex-wave r rows, since they were routed by Claude's crosswalk rather than by research.
