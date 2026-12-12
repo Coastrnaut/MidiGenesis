@@ -1,131 +1,97 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Mark seed-insensitive strategies
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1232-1272-lab` (spec folder `specs/1262-mg-1262-mark-seed-insensitive-strategies`)
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1262 (Round 8 backlog, source group PG-38, key G-24; owner-started with Round 8, OD-R8-16). Scope:
+"generator describe and the lab report mark strategies whose output ignores the seed (seed_sensitive=false)." AC-1:
+catalan_contour shows seed_sensitive=false; a seeded strategy shows true [pass: two strategies, seeds 1 and 2 / fail:
+field always true]. Nearest passed: MG-253 (declared seed policy).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+Users are composers and researchers who pick strategies and seeds: re-rolling the seed of a strategy that ignores it
+wastes time, and a lab cycle that lists several seeds of such a strategy is not exploring anything. MG-253 records a
+declared seed policy; this feature adds a measured fact beside it.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Describe shows whether the seed changes the output (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+`midigenesis catalog <id>` (the generator describe command) prints `seed_sensitive=false` when seeds 1 and 2 give the
+same notes on the catalog fixture, and `seed_sensitive=true` otherwise.
 
-[Describe this user journey in plain language]
+**Why this priority**: AC-1, the primary place a person looks up a strategy.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: CTest `cli.catalog_seed_sensitive` runs `midigenesis catalog catalan_contour` (expects
+`seed_sensitive=false`) and `midigenesis catalog contour_arch` (expects `seed_sensitive=true`).
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** `catalan_contour`, **When** it is described, **Then** the output has `seed_sensitive=false`.
+2. **Given** `contour_arch` (a seeded melody strategy), **When** it is described, **Then** the output has
+   `seed_sensitive=true`.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - The lab report marks seed-insensitive strategies (Priority: P1)
 
-[Describe this user journey in plain language]
+A lab cycle report lists each strategy of the cycle with its measured seed sensitivity in the cycle's own context
+(role, bars, default parameters), and names the seed-insensitive ones in the Markdown report.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: the second half of the scope; it explains cycles whose seeds produce identical rows.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: CTest `catalog.lab_seed_sensitive` checks the measurement routine on `catalan_contour` (false)
+and `contour_arch` (true) and on a planted test strategy that ignores its seed (must be false); the planted defect (a
+measurement that always answers true) must be detected by the same check.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the c04 brief (sequence strategies), **When** the cycle runs, **Then** the report's seed-sensitivity table
+   marks `catalan_contour` false if it is in the cycle, and every strategy of the cycle has an entry.
+2. **Given** a planted registry strategy that ignores its seed, **When** its sensitivity is measured, **Then** the
+   result is false; a check that is given an always-true measurement reports the planted strategy as a defect.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A strategy that refuses the fixture input with either seed: sensitivity is `unknown` (printed as
+  `seed_sensitive=unknown`), never true or false.
+- Two seeds only are compared (1 and 2), as AC-1 states; a strategy whose seeds 1 and 2 coincide by chance while others
+  differ is reported false. This is a measured fact on two seeds and is stated as such.
+- The declared MG-253 seed policy is printed unchanged; the measured field may disagree with it (for example a
+  `limited` strategy that happens to give the same output for seeds 1 and 2) and is not reconciled automatically.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The generator catalog MUST provide one routine that runs a strategy twice on a given input with seeds 1
+  and 2 and answers true (fingerprints differ), false (fingerprints equal) or unknown (either run refused).
+- **FR-002**: `midigenesis catalog <id>` MUST print `seed_sensitive=true|false|unknown` measured on the catalog
+  fixture input, after the `seed_policy` lines.
+- **FR-003**: The lab report JSON MUST carry `seedSensitivity`: one entry per strategy of the cycle
+  (`true|false|"unknown"`), measured on the cycle's candidate input with default parameters.
+- **FR-004**: The lab report Markdown MUST have a line "Seed-insensitive strategies (seeds 1 and 2 give the same notes
+  with default parameters): ..." listing them, or "none".
+- **FR-005**: Candidate ranking, shortlist, success and promotion MUST be unchanged; committed cycle reports are
+  regenerated in the same change and still reproduce byte for byte.
+- **FR-006**: A check with a planted seed-ignoring strategy MUST detect a measurement that always answers true.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Seed sensitivity**: strategy id, value (true, false, unknown), context of measurement (catalog fixture or lab
+  cycle input), seeds compared (1, 2).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: `catalan_contour` describes as `seed_sensitive=false` and `contour_arch` as `seed_sensitive=true`.
+- **SC-002**: The planted always-true defect is detected in 100% of runs.
+- **SC-003**: Every lab cycle report lists a sensitivity for 100% of its strategies.
+- **SC-004**: All eight committed cycles reproduce and every promoted preset still reproduces.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- "Generator describe" is the CLI `midigenesis catalog <id>` describe output (MG-252). The MCP `generator.describe`
+  tool output schema is not changed by this feature (a later id may add it); this keeps MCP schema hashes stable.
+- `contour_arch` is the named seeded strategy (open seed policy, melody category).
