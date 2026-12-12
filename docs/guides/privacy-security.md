@@ -134,6 +134,18 @@ fields written, checked against the code.
 | `kWireResultOptionalFields` | `tool_names`, `window`, `failure_code`, `failure_kind`, `failure_message`, `http_status`, `failed_before_sending`, `role` | Wire log result line, only when they apply: tool names (no arguments), the window task label, for a failure its code, kind, a secret-redacted message of at most 400 characters and the HTTP status, and the request's role label (as on the dispatch line). |
 | `kWireNoticeFields` | `event`, `kind`, `text`, `utc` | Wire log, one `key_ring` line when the Round 6 key ring rolls over to the next key or stops, written before the first call on the next key. `text` holds key labels, the reason and amounts only, never key text. |
 
+The developer tool's full-song command (`real_validation fullsong`) also writes these files into its output folder. They
+stay on your computer and hold no key:
+
+| File | Holds |
+|---|---|
+| `records/` | The answers as the model wrote them (also rejected ones), the result of each request, the song, and for every note where it came from; `manifest.json` lists the files with their SHA-256 |
+| `tool-results.jsonl` | One line per musical tool call: its arguments, at most the first 4096 bytes of its result, and the SHA-256 of the whole result |
+| `usage.tsv` | One line per request sent to Claude: the request id, the cost limit reserved before sending and the token counts reported afterwards; no text |
+
+These files contain musical text from the model, so treat the folder like the song itself. Only hashes and paths are
+meant to be shared.
+
 ## Limitations
 
 - MidiGenesis cannot see what a local server forwards or what a provider keeps.

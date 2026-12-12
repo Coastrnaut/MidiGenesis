@@ -349,6 +349,7 @@ std::vector<LineageNote> buildLineage(const RecordsInput& in) {
             const std::pair<int, StableId> id{track, n.id};
             if (auto s = newStart.find(id); s != newStart.end()) {
                 l.note.on = s->second;
+                l.note.off = std::max(l.note.off, l.note.on + 1);
                 l.transforms.push_back("smf_overlap_shift");
             }
             if (auto e = newEnd.find(id); e != newEnd.end()) {

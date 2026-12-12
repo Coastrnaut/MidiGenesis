@@ -75,6 +75,8 @@ bool providerPinRefuses(const std::string& runProvider, const std::string& runMo
 void plantGenTools(std::function<std::vector<mg::ai::ClientTool>(const std::string& role)> tools);
 void setCensusBinaryPath(const QString& path);
 void setBuildTokenDir(std::optional<QString> dir);
+// MG-1134: called by the scripted mock adapter at each request, with its 1-based number, before the answer (empty = none).
+void setMockSendHook(std::function<void(int)> hook);
 // MG-1146: replaces the shared facts the GEN route checks tool constraints against (nullopt = the built-in facts).
 void setGenSharedFacts(std::optional<std::string> facts);
 // MG-1145: one tool loop over a scripted mock that always calls probe_tool (returning resultBytes bytes), behind the GEN

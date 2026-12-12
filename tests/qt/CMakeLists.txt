@@ -306,6 +306,27 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(fullsong.fsb_${_fsb_name} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-1134 FS-C: fullsong records and resume (scripted mock adapters, planted stops in a child process). The local-model
+    # slot is an operator step: it reports skipped (77) unless MG1134_LOCAL_QUALIFY=1 and a loopback server answers.
+    mg_test_program(mg_qt_tests fsc_run_child tools/fsc_run_child.cpp)
+    target_link_libraries(fsc_run_child PRIVATE mg_real_validation mg_core Qt6::Core)
+    mg_apply_flags(fsc_run_child)
+    mg_test_program(mg_qt_tests fsc_records qt/fs/fsc_records.cpp)
+    target_link_libraries(fsc_records PRIVATE mg_real_validation mg_core Qt6::Test Qt6::Core Qt6::Network)
+    target_compile_definitions(fsc_records PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_FSC_CHILD="$<TARGET_FILE:mg_qt_tests>"
+        MG_FSC_CHILD_PROGRAM="fsc_run_child" MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli")
+    set_target_properties(fsc_records PROPERTIES AUTOMOC ON)
+    mg_apply_flags(fsc_records)
+    foreach(_fsc IN ITEMS resume:resume result_fields:resultFields kept_song:keptSong tool_log:toolLog lineage:lineage usage_rows:usageRows
+                          pause:pause summary:summary qualify_mock:qualifyMock qualify_local:qualifyLocal)
+        string(REPLACE ":" ";" _fsc_pair "${_fsc}")
+        list(GET _fsc_pair 0 _fsc_name)
+        list(GET _fsc_pair 1 _fsc_slot)
+        add_test(NAME fullsong.fsc_${_fsc_name} COMMAND mg_qt_tests fsc_records ${_fsc_slot})
+        set_tests_properties(fullsong.fsc_${_fsc_name} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    set_tests_properties(fullsong.fsc_qualify_local PROPERTIES TIMEOUT 900 SKIP_RETURN_CODE 77)
 
     file(GLOB _gui_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/gui/test_*.cpp")
     foreach(src IN LISTS _gui_tests)

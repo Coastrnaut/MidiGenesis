@@ -355,10 +355,10 @@ file no longer has the recorded hash.
   `partial` when a song was committed but at least one window failed or the run halted after a commit, and `failed` when
   no song was committed; `generation.error` MUST be the stop code (`real.song_cap`, `budget.credit_gate`,
   `real.uncertain`, `real.paused`, the wire guard's halt reason, `real.song_not_kept`, or else the first failed window's
-  failure code) and absent on `completed`. A window is accepted when its answer passed the checks and was merged.
+  failure code) and absent on `completed` unless the kept song could not be written (FR-007). A window is accepted when its answer passed the checks and was merged.
 - **FR-006**: Every fullsong run that commits a song MUST keep it through the same song keeper as aisong and the bench:
   the `.mid` (type-1 SMF), the project file and the plan, one row in `songs/index.csv` with the sha256 of the written
-  `.mid`, and a copy of the records manifest (FR-013) beside it; the arm is the variant (`plan_only` or `tool_use`), the unit is the brief id when given and `fullsong`
+  `.mid`, and a copy of the records manifest (FR-013) beside it; the arm is the variant (`plan_only` or `tool_use`; with `-cli` added on the Claude Code CLI backend, so its songs are never pooled), the unit is the brief id when given and `fullsong`
   otherwise, the seed is the study seed or 0; nothing is overwritten (a taken name gets a numbered suffix, a taken run folder `-2`, `-3`).
 - **FR-007**: A failure to write the kept song MUST set `final.song_kept` false, `generation.error` to
   `real.song_not_kept` and exit 3; it never deletes or rewrites another file in the songs folder.
@@ -459,7 +459,7 @@ file no longer has the recorded hash.
 - MG-1149's checker reads its own small answer language from its fixtures. This feature supplies the product records under
   the agreed names; reading the product's answer documents is MG-1149's work, and so is its limit of 64 windows.
 - A Claude Code CLI tool loop keeps its own cell records (MG-1215). Its answers and lineage are in `records/`, but its
-  `wire.jsonl` has no request rows because the CLI does not expose them.
+  `wire.jsonl` has one row per loop, not per request, because the CLI does not expose its requests.
 - The bound check itself is MG-1153's; this feature only writes its rows. The size tier is derived from the reported input
   (more than 200 000 input tokens is `long_context`), and no server-side tool is ever offered, so `fees` is `none`.
 - Cache writes are counted as the 5-minute kind unless the provider reports a 1-hour share.
