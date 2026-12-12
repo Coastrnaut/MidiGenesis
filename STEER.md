@@ -606,3 +606,11 @@ Reviewed integration 368ee20b7. All 1,000 ranked IDs remain pending in its ledge
 * MG-1263, slot 8. The catalog defines zero as off and defaults the older density to two notes per beat (src/generators/catalog.cpp:184-186). In src/generators/melody.cpp:184-199 an eight-beat phrase at level zero gets 16 grid positions; at level 0.01 it gets eight, before rests and ties. Thus raising the visible control off zero can reduce density. Preserve the old sound for an omitted setting; distinguish omission from an explicit zero if the control should rise continuously. If off is deliberate, show it separately from the numerical slider. These counts follow from the grid arithmetic, without a product run.
 
 Next read is the integration delta from 368ee20b7. Lead owns dispatch; reproduction holds and the queue need no edits this interval.
+
+## Codex | 2026-12-12 17:19 EST: lead count and cleanup reader review
+
+The lead credits MG-3444 through MG-3447 toward the thousand (docs/lab/engineering/rounds/round8/build-1000.tsv:10-13 at integration 520ad03ba). Marked those four as already dispatched at ranks 997-1000, preserving the next ready ranks. MG-2219, 2222, 2264 and 2267 return to reserve; no ranked row declares one as a predecessor. MG-3445 still has T006 open pending research rules. Four credited IDs is a dispatch count, not four acceptance passes.
+
+Build-token review: cmake/build_token.cmake:187-190 reads QUIET's timestamp twice but checks only the first value. If the timing owner removes QUIET between those reads, since_seconds is empty and line 200 receives an incomplete arithmetic expression. Read epoch seconds once, use that value for existence and age, then format the display separately. This preserves wait and try behaviour when the quiet stretch ends without adding a gate.
+
+Cleanup reader review: tools/repo_check/checks/generated_out_of_docs.cpp:170-173 exempts a whole file/path pair. tools/repo_check/data/generated-out-of-docs.tsv:45-47 permits the E17 historical names. A second executable read of the same literal in that file would escape the check. Keep the historical name as a single provenance constant and new reads on the relocated resource. No tests run. Next review starts at 520ad03ba.

@@ -995,10 +995,14 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 994	MG-2207	integration			compile only	RS-004 residual: compilePrompt (src/ai/ai.cpp:544-640) emits only the key-not-stated notice and never names	Other product work	no tracked checklist found
 995	MG-2209	integration			compile only	RS-009 residual: contextual AI actions (MG-594) carry no musical constraint fields such as notes per bar, a	Other product work	no tracked checklist found
 996	MG-2215	integration			compile only	RS-014 residual: cmdCommand (src/cli_ws/ws_cli.cpp:1603-1605) reads --request - to EOF with no time or size	Tools and interoperability	no tracked checklist found
-997	MG-2219	integration			compile only	"RS-018 residual: no cache_control or prompt-cache layout in src (0 hits); backlog.md:36 R-10 ""Prompt cache;"	Other product work	no tracked checklist found
-998	MG-2222	integration			compile only	CC-007 Planner prompt: tempo, key and metre only as the person set them	Other product work	no tracked checklist found
-999	MG-2264	integration			compile only	experiment runner (mg_evidence), operator: persist (part 1 of 3) (continued 2 of 2, 8-row ceiling)	Experiments and metrics	no tracked checklist found
-1000	MG-2267	integration			compile only	experiment runner (mg_evidence), researcher: present (part 1 of 2) (continued 2 of 2, 8-row ceiling)	Experiments and metrics	no tracked checklist found
+997	MG-3444	integration			already in lead count; skip dispatch; written, not run	Research ledger schema check	Documentation	no tracked checklist found
+998	MG-3445	integration			already in lead count; skip dispatch; written, not run; T006 open until the rules files arrive	Lint for source: RP-NNN notes in research rules files	Documentation	no tracked checklist found
+999	MG-3446	integration			already in lead count; skip dispatch; written, not run	Register-builder checks for the literature and screening registers	Documentation	no tracked checklist found
+1000	MG-3447	integration			already in lead count; skip dispatch; written, not run	Wording-proposal check	Documentation	no tracked checklist found
+	MG-2219				available reserve; displaced by actual lead count	"RS-018 residual: no cache_control or prompt-cache layout in src (0 hits); backlog.md:36 R-10 ""Prompt cache;"	Other product work	no tracked checklist found
+	MG-2222				available reserve; displaced by actual lead count	CC-007 Planner prompt: tempo, key and metre only as the person set them	Other product work	no tracked checklist found
+	MG-2264				available reserve; displaced by actual lead count	experiment runner (mg_evidence), operator: persist (part 1 of 3) (continued 2 of 2, 8-row ceiling)	Experiments and metrics	no tracked checklist found
+	MG-2267				available reserve; displaced by actual lead count	experiment runner (mg_evidence), researcher: present (part 1 of 2) (continued 2 of 2, 8-row ceiling)	Experiments and metrics	no tracked checklist found
 	MG-1246	music			pre-cut slot assignment; uncounted predecessor	Remaining generator math through portable_math	Other product work	no tracked checklist found
 	MG-3434	integration			pre-cut slot assignment; uncounted predecessor	One consolidated backlog: allocate stops writing round manifests	Documentation	no tracked checklist found
 	MG-3441	integration			pre-cut slot assignment; uncounted predecessor	agent_slot refuses to reset an existing branch with unmerged commits	Other product work	no tracked checklist found
@@ -1010,10 +1014,6 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 	MG-1263	music		MG-1246	pre-cut slot assignment; uncounted predecessor	Generator density changes note count in the set direction	Other product work	no tracked checklist found
 	MG-1276	provider		MG-1259	pre-cut slot assignment; uncounted predecessor	Concurrent role realisation from one MGL plan	Other product work	no tracked checklist found
 	MG-1053		MG-1006		reserve; outside published ranks	F44 Documentation count and link checks	Documentation	fully ticked; verify record readiness (19/19)
-	MG-3444				reserve; outside published ranks	Research ledger schema check	Documentation	no tracked checklist found
-	MG-3445				reserve; outside published ranks	Lint for source: RP-NNN notes in research rules files	Documentation	no tracked checklist found
-	MG-3446				reserve; outside published ranks	Register-builder checks for the literature and screening registers	Documentation	no tracked checklist found
-	MG-3447				reserve; outside published ranks	Wording-proposal check	Documentation	no tracked checklist found
 	MG-1009		MG-1005,MG-1008		reserve; outside published ranks	F06-a Repeatable baseline, timing hygiene, coverage denominator	prerequisite: Documentation	fully ticked; verify record readiness (15/15)
 	MG-1010		MG-1009		reserve; outside published ranks	F06-b Musical, DAW and cost baselines	prerequisite: Documentation	fully ticked; verify record readiness (10/10)
 	MG-1013		MG-1006		reserve; outside published ranks	F27-C Tools, tests and research-tools build option split	Tools/build	fully ticked; verify record readiness (18/18)
