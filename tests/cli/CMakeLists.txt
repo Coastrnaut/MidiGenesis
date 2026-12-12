@@ -682,6 +682,12 @@ target_link_libraries(r6_metrics_catalog_validity_check PRIVATE mg_mcp)
 mg_apply_flags(r6_metrics_catalog_validity_check)
 add_test(NAME mcp.r6_metrics_catalog_validity COMMAND mg_core_tests r6_metrics_catalog_validity_check)
 set_tests_properties(mcp.r6_metrics_catalog_validity PROPERTIES PASS_REGULAR_EXPRESSION "r6_metrics_catalog_validity_check: OK" TIMEOUT 300)
+# MG-1248..MG-1252 mcp.literature_metrics: metrics.catalog lists the literature family; evaluate.metrics returns it.
+mg_test_program(mg_core_tests literature_metrics_mcp_check ${PROJECT_SOURCE_DIR}/tests/core_standalone/literature_metrics_mcp_check.cpp)
+target_link_libraries(literature_metrics_mcp_check PRIVATE mg_mcp)
+mg_apply_flags(literature_metrics_mcp_check)
+add_test(NAME mcp.literature_metrics COMMAND mg_core_tests literature_metrics_mcp_check)
+set_tests_properties(mcp.literature_metrics PROPERTIES PASS_REGULAR_EXPRESSION "literature_metrics_mcp_check: OK" TIMEOUT 300)
 
 # MG-653 (R6-015): fractional, malformed and no-effect parameter values on the legacy CLI (warnings, --strict, the
 # midigenesis.param_record manifest); writes the transcript r6_param_integrity.log next to the test work folder.
