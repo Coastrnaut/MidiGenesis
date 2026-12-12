@@ -90,7 +90,8 @@ the draft was written against (C, F) and the chords now on main (Am, Dm), so the
 - **FR-007**: No provider is contacted; the check reads only stored versions.
 - **FR-008**: Only notes this promotion takes from the draft count: tracks and bars left out of the merge, and changes
   held back by a lock or a conflict, are not listed.
-- **FR-009**: The studio's accept prompt shows one plain line naming the tracks and bars when there are findings.
+- **FR-009**: The studio's accept prompt shows one plain line naming the tracks and bars when there are findings. It
+  names at most 5 tracks and 6 bar ranges per track and counts the rest; its words can be translated.
 
 ### Key Entities
 

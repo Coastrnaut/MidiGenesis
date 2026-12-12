@@ -119,7 +119,9 @@ MG-373 check `core.parallel_roles_standalone`.
   harmony-bearing part made by a harmony or form role; key and form changes made outside role results (plan edits)
   are not part of a parallel batch and already conflict through plan paths or whole-song footprints.
 - Percussion means a track on the GM percussion channel (channel 10).
-- The full-song workflow (MG-375) composes the same song as before. Its foundation stage has harmony and lead windows
-  on the same bars; in one batch every such lead window would be held back as stale. The stage therefore merges the
+- Without tools the full-song workflow (MG-375) composes the same song as before. With tools a lead window now sees
+  the harmony of its own bars (before, it saw those bars empty), so a tool-using model may write a different lead.
+  The saved draft's number also changes, because a song now takes eight merges instead of six.
+  The workflow's foundation stage has harmony and lead windows on the same bars; in one batch every such lead window would be held back as stale. The stage therefore merges the
   harmony windows first and then runs the lead windows on that draft, with the check on. Its other stages hold no
   harmony or form role. `core.full_song_standalone` checks that every part, the lead included, is complete.

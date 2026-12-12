@@ -27,6 +27,9 @@
 - [X] T009 [US2] Guards in src/orchestration/concurrent_realisation.cpp, all before any send: "orch.realise.not_offline" (provider.isMock() false), "orch.realise.plan" (parse/compile errors), "orch.realise.no_tracks" (no non-percussion track); dryPlan returns plannedCalls (tracks count / 1) and calls 0
 - [ ] T010 [US2] Case ac2 in the test file: dry plan 0 calls; a counting provider with isMock false refused with 0 sends (dry and run); an invalid plan refused; a quarantined answer scores 0 notes and the arm still reports its merge check (run deferred to the final test run; core.concurrent_realisation: not rerun after the mock fix)
 
+Note: case ac2 has never run. In the only run so far (2026-12-12) the program stopped in case ac1, so nothing is known
+about ac2 until the final test run.
+
 ## Phase 5: Polish
 
 - [ ] T011 Build Release through the build token and run `core\.concurrent_realisation` (run deferred to the final test run; core.concurrent_realisation: not rerun after the mock fix)
