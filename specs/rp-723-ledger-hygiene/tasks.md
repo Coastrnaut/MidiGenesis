@@ -30,11 +30,11 @@ description: "Tasks for RP-723 ledger hygiene (RP-723, RP-591, RP-388, RP-485, R
 
 **Goal**: one written convention per record finding. **Independent test**: each RP-388/RP-591/RP-385 record finding maps to a section.
 
-- [ ] T009 [P] [US2] Write work keys (one key per work across claims) and duplicate contrary sources per scope in docs/lab/paper/register-conventions.md (RP-591 i22313, RP-388 i41802)
-- [ ] T010 [P] [US2] Write review_status codes ("reviewed", "accepted-as-contrary", "awaiting-re-review", "unreviewed"; no truncation) and answer codes a-d with the two resolved cases in docs/lab/paper/register-conventions.md (RP-388 i7658, RP-591 i22341)
-- [ ] T011 [US2] Write screening supersedes link, directness agreement and validation-report reasons in docs/lab/paper/register-conventions.md (RP-388 i41903, i41904, i42412, c96)
-- [ ] T012 [US2] Write internal evidence for project experiments (X7) in docs/lab/paper/register-conventions.md (RP-385)
-- [ ] T013 [US2] Write what the builder flags (dropped counted links, verdict_proposed) and the wording-proposal check in docs/lab/paper/register-conventions.md (RP-591 i22323, i22513, i22503)
+- [X] T009 [P] [US2] Write work keys (one key per work across claims) and duplicate contrary sources per scope in docs/lab/paper/register-conventions.md (RP-591 i22313, RP-388 i41802)
+- [X] T010 [P] [US2] Write review_status codes ("reviewed", "accepted-as-contrary", "awaiting-re-review", "unreviewed"; no truncation) and answer codes a-d with the two resolved cases in docs/lab/paper/register-conventions.md (RP-388 i7658, RP-591 i22341)
+- [X] T011 [US2] Write screening supersedes link, directness agreement and validation-report reasons in docs/lab/paper/register-conventions.md (RP-388 i41903, i41904, i42412, c96)
+- [X] T012 [US2] Write internal evidence for project experiments (X7) in docs/lab/paper/register-conventions.md (RP-385)
+- [X] T013 [US2] Write what the builder flags (dropped counted links, verdict_proposed) and the wording-proposal check in docs/lab/paper/register-conventions.md (RP-591 i22323, i22513, i22503)
 
 ## Phase 5: User Story 3, correction practice (P2)
 
