@@ -48,3 +48,12 @@ Next: implement only after the lead reports MG-1025 and MG-1040 done (S17 order)
 | SC-005, SC-006 | T027, T032 |
 
 Metrics: 13 FR, 6 SC, 32 tasks, coverage 100%, 0 open ambiguities, 0 duplicates, 0 critical. Constitution: no conflict.
+
+## Amendment 002 (run 2026-12-12)
+
+| ID | Category | Severity | Location | Summary | Disposition |
+|----|----------|----------|----------|---------|-------------|
+| I4 | Inconsistency | LOW | spec US1-5; FR-015 | US1-5 says the Studio asks when the target exists; FR-015 makes it refuse without asking for a folder that is not a bundle. | FR-015 is the narrower rule and names the exception. |
+| C4 | Coverage | LOW | amendment 002 Limits | `--dry-run` does not make the check. | Stated as a limit; nothing is written in a dry run. |
+
+FR-014: T034, T038. FR-015 and SC-007: T039 to T042. Metrics: 15 FR, 7 SC, 43 tasks, coverage 100%, 0 critical.

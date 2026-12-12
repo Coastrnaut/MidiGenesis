@@ -91,6 +91,12 @@ tests/... (callers re-exporting into one folder)  # set replace explicitly where
 Constitution re-check for the amendment: pass (no deletion of a person's data, Qt-free core, hand-typed outcomes first, no
 new dependency, normal export bytes unchanged).
 
+## Design of amendment 002 (only a bundle may be replaced, 2026-12-12)
+
+13. `existingBundle(parentDir, name)` in `bundle_recovery.cpp` answers nothing, bundle, empty folder or other. `exportBundle`
+    refuses "other" at both of its checks; the CLI gives its `--replace` hint, and the Studio its question, only for a bundle
+    or an empty folder. The recovery catalogue gets a wording for "not a bundle".
+
 ## Complexity Tracking
 
 | Item | Why |

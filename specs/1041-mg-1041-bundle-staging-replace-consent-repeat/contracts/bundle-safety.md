@@ -9,3 +9,5 @@
   `bundle.interrupted`, `bundle.busy`, `bundle.swap`. `exportBundle` does the same first, before staging.
 - CLI: one line `bundle_note: <sentence>` per note on success; on an error the sentence is part of the message.
 - `midigenesis studio export --format package --json`: `notes` (list of sentences) only when there is one.
+- `existingBundle(parentDir, name)` (amendment 002): `None`, `Bundle` (manifest schema `midigenesis.bundle`), `EmptyFolder` or
+  `Other`. `exportBundle` gives `bundle.exists` for `Other` whatever `replace` says.

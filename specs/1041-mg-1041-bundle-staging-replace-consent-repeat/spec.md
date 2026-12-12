@@ -157,6 +157,9 @@ identity contract.
 - A person who deletes a bundle by hand while a complete `.previous-` folder from an earlier stop is still there gets that
   older bundle put back, and is told, at the next export to that name.
 - A target that exists as a file (not a folder) is refused with `bundle.exists`.
+- A folder with the bundle's name that is not a bundle (the person's own files, another program's `manifest.json`, a damaged
+  `manifest.json`) is refused with `bundle.exists` even with a replace choice, and is not touched (FR-015). An empty folder
+  may be replaced, with the replace choice.
 - Replacing a bundle whose folder is open in another program may fail to move; the old bundle stays, the error says so.
 
 ## Requirements *(mandatory)*
@@ -202,6 +205,10 @@ identity contract.
   The Studio waits at most 2 s for another export, so its window does not freeze.
 - **FR-014**: When the replaced bundle cannot be fully removed, the export MUST succeed and say "could not be fully removed"
   with the folder that holds what is left.
+- **FR-015**: A replace choice MUST apply only to a folder whose `manifest.json` has the schema `midigenesis.bundle`, or to an
+  empty folder. Any other existing file or folder MUST be refused with `bundle.exists` and left untouched, checked before
+  staging and again right before the first move. No other property of the bundle is checked, so an edited or incomplete
+  bundle can be replaced. The Studio MUST NOT call anything else a bundle and MUST NOT ask to replace it.
 
 ### Key Entities
 
@@ -219,6 +226,7 @@ identity contract.
   either the old bundle or the new one at the target, byte for byte, and never files of both.
 - **SC-006**: 0 folders deleted or renamed in every ambiguous case, and 0 bundles put back while another export holds the
   replace.
+- **SC-007**: 0 files deleted from a folder that is neither a bundle nor empty, with every combination of replace choice and caller.
 
 ## Assumptions
 

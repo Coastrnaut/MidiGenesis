@@ -58,9 +58,17 @@ Ownership: `[x]` means the reviewer judged the requirement text satisfactory; it
 - [x] CHK030 Can "restored" and "never a mix" be measured objectively? [Measurability, Spec §SC-005, §SC-006, §FR-012]
 - [x] CHK031 Is it stated which kinds of stop are tested and which are only assumed? [Assumption, Spec §Assumptions]
 
+## Only a Bundle May Be Replaced (amendment 002, 2026-12-12)
+
+- [x] CHK032 Is "a bundle" defined by one stated property, and is it stated what is not checked? [Clarity, Spec §FR-015]
+- [x] CHK033 Are the empty folder, the damaged manifest and another program's manifest each given an outcome? [Coverage, Spec §Edge Cases]
+- [x] CHK034 Is the rule stated for every caller (command line, studio command, Studio window)? [Completeness, Spec §FR-015, amendment 002]
+- [x] CHK035 Is what stays unprotected (own files kept inside a bundle) stated? [Assumption, amendment 002 Limits]
+
 ## Notes
 
 - `/speckit-implement` reads these markers; it does not change them.
 - Review 2026-12-09: 20/20 met after one fix: CHK001 (FR-008 lists every error code and when it applies).
 - Review 2026-12-12 (amendment 001): 11/11 met after two spec fixes: CHK022 (the token form is now in the spec) and CHK029
   (Cancel leaves the bundle that was put back).
+- Review 2026-12-12 (amendment 002): 4/4 met.
