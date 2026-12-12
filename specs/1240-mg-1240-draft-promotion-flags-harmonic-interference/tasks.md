@@ -5,28 +5,28 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register test program `promotion_interference_check` and CTest `core.promotion_harmonic_interference` (PASS_REGULAR_EXPRESSION "promotion_interference_check: OK") in tests/workspace/CMakeLists.txt
+- [X] T001 Register test program `promotion_interference_check` and CTest `core.promotion_harmonic_interference` (PASS_REGULAR_EXPRESSION "promotion_interference_check: OK") in tests/workspace/CMakeLists.txt
 
 ## Phase 2: Foundational
 
-- [ ] T002 Declare `struct HarmonicInterference` (kind "harmonic_interference", track id, track name, bars sorted 1-based, draftChords and mainChords per bar, key "harmonic_interference:<track id>"), `harmonicInterference(const Composition& base, const Composition& current, const Composition& incoming)` (pure, never fails, sorted by track id) and `harmonicInterferenceJson` in include/midigenesis/workspace/merge_conflicts.h
+- [X] T002 Declare `struct HarmonicInterference` (kind "harmonic_interference", track id, track name, bars sorted 1-based, draftChords and mainChords per bar, key "harmonic_interference:<track id>"), `harmonicInterference(const Composition& base, const Composition& current, const Composition& incoming)` (pure, never fails, sorted by track id) and `harmonicInterferenceJson` in include/midigenesis/workspace/merge_conflicts.h
 
 ## Phase 3: User Story 1 - finding on changed chords (P1)
 
 **Independent test**: `core.promotion_harmonic_interference` case ac1 and planted failure.
 
-- [ ] T003 [US1] Implement the check in src/workspace/merge_conflicts.cpp: per bar 0..last bar of the three songs, symbols(song, bar) = chord symbols whose [start, start+duration) intersects [barToTick(bar), barToTick(bar+1)) in start order; changed bar = symbols(base) != symbols(current) and symbols(incoming) == symbols(base); written notes = notes of incoming tracks with channel != 9 that are absent from base by id or differ in pitch/start/duration; a finding per track whose written notes sound in a changed bar
-- [ ] T004 [US1] Add `PromotionStageOptions { bool checkHarmony = true; }`, `std::vector<HarmonicInterference> interference` on StagedPromotion and an options parameter to stagePromotion in include/midigenesis/workspace/candidate_promotion.h; in src/workspace/candidate_promotion.cpp read the merge base with `service.snapshotAt(merge.baseRevision)` (errors propagate) and fill `interference` when checkHarmony
-- [ ] T005 [US1] tests/workspace/promotion_interference/promotion_interference_check.cpp case ac1: main with chords C (bar 3), F (bar 4) and a Bass track; draft branch (agent candidate) adds bass notes in bars 3-4; main changes bars 3-4 to Am, Dm; stagePromotion is clean (no conflict rows) and has one finding: Bass, bars [3,4], draft chords [[C],[F]], main chords [[Am],[Dm]]; JSON form checked
-- [ ] T006 [US1] Planted failure in the same file: checkHarmony=false gives 0 findings for the AC-1 promotion
+- [X] T003 [US1] Implement the check in src/workspace/merge_conflicts.cpp: per bar 0..last bar of the three songs, symbols(song, bar) = chord symbols whose [start, start+duration) intersects [barToTick(bar), barToTick(bar+1)) in start order; changed bar = symbols(base) != symbols(current) and symbols(incoming) == symbols(base); written notes = notes of incoming tracks with channel != 9 that are absent from base by id or differ in pitch/start/duration; a finding per track whose written notes sound in a changed bar
+- [X] T004 [US1] Add `PromotionStageOptions { bool checkHarmony = true; }`, `std::vector<HarmonicInterference> interference` on StagedPromotion and an options parameter to stagePromotion in include/midigenesis/workspace/candidate_promotion.h; in src/workspace/candidate_promotion.cpp read the merge base with `service.snapshotAt(merge.baseRevision)` (errors propagate) and fill `interference` when checkHarmony
+- [X] T005 [US1] tests/workspace/promotion_interference/promotion_interference_check.cpp case ac1: main with chords C (bar 3), F (bar 4) and a Bass track; draft branch (agent candidate) adds bass notes in bars 3-4; main changes bars 3-4 to Am, Dm; stagePromotion is clean (no conflict rows) and has one finding: Bass, bars [3,4], draft chords [[C],[F]], main chords [[Am],[Dm]]; JSON form checked
+- [X] T006 [US1] Planted failure in the same file: checkHarmony=false gives 0 findings for the AC-1 promotion
 
 ## Phase 4: User Story 2 - no noise (P1)
 
-- [ ] T007 [US2] Case ac2 in tests/workspace/promotion_interference/promotion_interference_check.cpp: draft bass only in bars 1-2 with main changing bars 3-4 -> 0 findings; main unchanged -> 0; draft changed bars 3-4 chords to Am, Dm like main -> 0; drums-only draft on channel 10 -> 0; pure-function cases for a multi-bar note and a removed chord
+- [X] T007 [US2] Case ac2 in tests/workspace/promotion_interference/promotion_interference_check.cpp: draft bass only in bars 1-2 with main changing bars 3-4 -> 0 findings; main unchanged -> 0; draft changed bars 3-4 chords to Am, Dm like main -> 0; drums-only draft on channel 10 -> 0; pure-function cases for a multi-bar note and a removed chord
 
 ## Phase 5: Polish
 
-- [ ] T008 Update the MG-388 header comment in include/midigenesis/workspace/candidate_promotion.h (advisory MG-1240 findings)
+- [X] T008 Update the MG-388 header comment in include/midigenesis/workspace/candidate_promotion.h (advisory MG-1240 findings)
 - [ ] T009 Build Release through the build token and run `core\.promotion_harmonic_interference` plus the existing promotion/merge checks
 
 ## Dependencies
