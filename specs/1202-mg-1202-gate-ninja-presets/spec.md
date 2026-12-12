@@ -143,7 +143,12 @@ differing pins-digest line, or a missing property-check test fails with that dif
 - **FR-011**: The documentation MUST state that a Ninja gate is invoked from a checkout at the candidate commit (the
   gate's steps come from the invoking checkout), give the exact Ninja gate command and the parity command, and cite the
   G-R8-10 precondition.
-- **FR-012**: New CTests MUST cover FR-001..FR-009 with planted inputs (no real build), including a negative case for
+- **FR-013**: The recorded-gate check (`mg_repo_check gate-evidence`, CTest governance.gate_evidence) MUST accept a
+  manifest that records `preset_family` `windows-msvc-ninja` when its required steps ran the matching
+  `windows-msvc-ninja*` presets, matching its test logs against the `ctest -N` lists of the same-named VS presets (the
+  test names are the same), and MUST report a finding for a manifest that records another family or whose Ninja-family
+  steps ran VS presets. Manifests without the key are checked exactly as today.
+- **FR-012**: New CTests MUST cover FR-001..FR-009 and FR-013 with planted inputs (no real build), including a negative case for
   each refusal and difference class.
 
 ### Key Entities
@@ -171,7 +176,8 @@ differing pins-digest line, or a missing property-check test fails with that dif
 - The lead's VS gate G-R8-10 and the Ninja gate are compared on the same revision; when the Ninja gate's candidate is a
   later revision, the lead runs a VS gate on it first or compares revisions with the same tree (out of scope: tree
   equivalence is not proven by this feature, the comparison refuses different revisions).
-- `mg_ledger record` and `mg_repo_check` accept an extra top-level manifest key (they read named keys only).
+- `mg_ledger record` and `mg_ledger validate` read named manifest keys only, so the extra key needs no ledger change;
+  `mg_repo_check gate-evidence` checks the step commands by preset name and needs FR-013.
 - "Golden test" means a CTest whose name contains `golden`; the full per-test parity covers every other golden-file
   comparison test as well.
 - The gate's own self re-run from the pinned commit is a separate backlog id.
