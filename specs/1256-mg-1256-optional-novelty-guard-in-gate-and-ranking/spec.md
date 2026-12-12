@@ -90,7 +90,9 @@ chosen by novelty).
 - **FR-003**: With the guard on, a pool candidate with an equal objective and strictly higher known novelty than the
   current song MUST be staged, with selection reason `better_novelty`.
 - **FR-004**: With the guard on, every kept archive entry MUST report its novelty value (or null) and whether novelty
-  decided its place (`novelty_decided`).
+  decided its place (`novelty_decided`): true exactly when at least one candidate with an equal loop objective was
+  ordered behind the entry and has a different novelty (one of them unknown counts as different), so without the guard
+  their order could differ.
 - **FR-005**: `studio auto run` MUST accept `--novelty-guard on|off` (absent = off) and, when given, add `archive`,
   `novelty_guard` and `selection_decided_by_novelty` to the result; other values exit 2 `studio.usage.novelty_guard`.
 - **FR-006**: With the guard off or absent, the archive order, selection, archive JSON and the studio result MUST be
