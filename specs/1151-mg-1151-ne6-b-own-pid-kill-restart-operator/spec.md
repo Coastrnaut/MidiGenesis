@@ -150,6 +150,8 @@ output finds 0 Q fields; a planted operator line with a Q field makes the scan f
 - **FR-008**: All tests MUST use the mock adapter and the transport spy (0 sends), read no key file, and MUST NOT start
   during a quiet window or touch the frozen bin-root, freeze worktree, reserve-build binaries or MidiGenesis-out run
   folders.
+- **FR-009**: A child whose start cannot be confirmed (a read error or an incomplete start record) MUST count as a failed
+  start with an unknown reason, be ended and be reaped; it MUST NOT count as started.
 
 ### Key Entities
 

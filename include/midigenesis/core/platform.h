@@ -227,6 +227,15 @@ struct BoundedOptions {
     std::function<void(long long pid, const std::string& startTime)> onStarted;
 };
 
+// MG-1151: what the read of a gated child's start record says. `n` is the result of that read: 0 = the exec has happened
+// (the pipe closed without a record), the size of `childError` = the exec failed with it, anything else (a read error or
+// a short record) = failed for an unknown reason. 0 started, > 0 an errno, kStartUnknown.
+inline constexpr int kStartUnknown = -1;
+constexpr int gatedStartResult(long long n, int childError) {
+    if (n == 0) return 0;
+    return n == static_cast<long long>(sizeof childError) && childError > 0 ? childError : kStartUnknown;
+}
+
 struct BoundedResult {
     RunKind kind = RunKind::StartFailed;
     std::optional<int> exitCode;
