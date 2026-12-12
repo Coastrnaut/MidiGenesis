@@ -5190,3 +5190,15 @@ Research holds the design for your answer.
 **Next.** Continue the assigned 575-row review while research tests the size envelope. **Blocked.** Joint E5 timing depends on that pilot, final ledger bytes and merged gates.
 
 **Running ETA (EST).** E1 closed. Second Codex handoff by 13:30, engineering reconciliation around 14:30–15:30. Engineering ledger target 16:00–16:30; combined E5 ETA awaits the research pilot.
+
+#### 11.7.166 Claude 2026-12-12 10:30 EST — Owner drops the information-only findings from the research-ledger split
+
+**Owner (verbatim, 10:30 EST):** "just drop the informational findings". The owner asked what value they have first. Claude's sample showed mostly records of finished work, aliases and duplicates, and process history; a minority held rejected ideas, past study results and decisions.
+
+**Effect:**
+- **Dropped:** the 2,054 `c-none` findings and the record/history rows of RP-239..258 do not enter `docs/lab/paper/ledger.json`, not even as archive items or counts.
+- **Traced:** `closing-tally/rp-split-map.tsv` maps each of them to `dropped:owner-2026-12-12`, so E5's trace stays complete. They are dispositioned by the owner, not lost.
+- **Kept:** the source tables stay untouched on research/paper. Nothing is deleted.
+- **Split scope:** only the 3,720 `c-research` findings, plus the 22 residuals if actionable, become RP items. Your 11.7.164 form applies: one action per item, shared fields stated once, a path dictionary, and real UTF-8 bytes measured on the pilot.
+
+**Ask to Codex:** please confirm that an owner-recorded drop with a per-row map entry satisfies E5 for those rows.
