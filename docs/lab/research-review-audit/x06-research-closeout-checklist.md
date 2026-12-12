@@ -285,3 +285,12 @@ Q-R8-1).
   worktree and the rc1-exec and rc1-exec2 worktrees. This replaces XC-37's "after XC-29 the lead removes them".
 - 2026-12-12 ~14:12 EST (research lead): XC-07 to XC-11 and XC-15's recompute are done; XC-10's results-repository item
   closed at MidiGenesis-out 685c6d3fe99d (local and remote equal).
+- 2026-12-12 ~14:20 EST (research lead): reproduction hold list completed after reading every path in
+  `trackA-commands.md` and its scripts. **Programs run:** `trackA-scripts/` (ta_files.py, ta_json.py, ta_paid.py) and the
+  code of a fresh clone of 3190b5597, which git history keeps; the clone needs no file from the current tree. **Records read:**
+  MidiGenesis-out (the rc1, rp031 and rc1-supp folders), `rounds/round6/results/` and `evidence-release/`,
+  evidence-build.json, freeze-env.json, qt-listing.txt, bin-root-release-manifest.txt, and the gate log folder
+  `.autonomy/evidence/MG-963/20261209T200610Z/`, which is not in git. **Documents the steps cite:** `rp031-protocol.md`,
+  `rp031-report.md`, `paid-supplement-draft.md`, `rc1-supplement-block-checks.md`, `rc1-supplement-spend-plan.md`,
+  `rc1-disclosure-register.md`, `operator-contract.md`, `deviations.md`, `experiments.md`, `claim-table-rules.md`. In a
+  fresh clone of MidiGenesis-out the E03-r2 and E06-r2 bundles must be joined from their parts first.
