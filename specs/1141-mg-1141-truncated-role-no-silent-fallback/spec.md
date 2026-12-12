@@ -141,6 +141,8 @@ skip, a flag/wire disagreement or a missing `role` field fail.
   second-provenance event, no resend), `test_real_validation_role_outcomes` (run record, warnings, wire totals,
   clean-run byte identity), `oracle.q11_planted` (Q11 on planted cells).
 - **FR-010**: No provider is contacted by any test; mocks and fakes only; no network use is added.
+- **FR-011**: The records and announcements carry only role names, codes, counts, stop reasons and the existing
+  fallback reason texts (already bounded and secret-redacted); no prompt, answer or score text is added.
 
 ### Key Entities
 
