@@ -255,6 +255,8 @@ function(_mg_run_cpp root id rc_var out_var err_var)
         WORKING_DIRECTORY "${root}" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 300)
     _mg_norm("${root}" "${out}" out)
     _mg_norm("${root}" "${err}" err)
+    # the fixed time is always announced when it is used; the fixtures hold the other stderr lines
+    string(REGEX REPLACE "mg_ledger: warning: MG_LEDGER_NOW is set[^\n]*\n" "" err "${err}")
     set(${rc_var} "${rc}" PARENT_SCOPE)
     set(${out_var} "${out}" PARENT_SCOPE)
     set(${err_var} "${err}" PARENT_SCOPE)

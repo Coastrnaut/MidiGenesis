@@ -328,6 +328,7 @@ bool NamedProcessLock::acquire(bool wait) {
     // (its holder died) counts as acquired.
     if (impl_->mutex) return true;
     HANDLE h = ::CreateMutexW(nullptr, FALSE, widen("Local\\" + name_).c_str());
+    createFailed_ = h == nullptr;
     if (!h) return false;
     const DWORD w = ::WaitForSingleObject(h, wait ? INFINITE : 0);
     if (w == WAIT_OBJECT_0 || w == WAIT_ABANDONED) {
@@ -461,6 +462,14 @@ int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path
         return 1;
     }
     return 0;
+}
+
+int renameExclusive(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
+    if (MoveFileExW(tmp.c_str(), target.c_str(), MOVEFILE_WRITE_THROUGH)) return 0;  // without REPLACE_EXISTING
+    const DWORD e = GetLastError();
+    if (e == ERROR_ALREADY_EXISTS || e == ERROR_FILE_EXISTS) return 1;
+    sys = std::system_category().message(static_cast<int>(e));
+    return e == ERROR_NOT_SUPPORTED || e == ERROR_INVALID_FUNCTION ? 2 : 3;
 }
 
 }  // namespace detail

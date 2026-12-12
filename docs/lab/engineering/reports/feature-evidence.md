@@ -26,7 +26,7 @@ Ledger updated 2026-12-12T18:26:18+00:00; current feature MG-582.
 | 4 | MG-582..MG-611 | 30 | 30 | pass 30 |
 | 5 | MG-612..MG-643 | 32 | 32 | pass 32 |
 | 6 | MG-644..MG-993 | 350 | 291 | blocked 1, pass 291, pending 58 |
-| 8 | MG-1000..MG-3458 | 2459 | 82 | pass 82, pending 2377 |
+| 8 | MG-1000..MG-1286 | 287 | 82 | pass 82, pending 205 |
 
 Round 6 row: Round 7 ran as the Round 6 amendment round7pre1206 and has no ledger round block; its ids are counted in this row.
 
@@ -3459,14 +3459,14 @@ Round 6 row: Round 7 ran as the Round 6 amendment round7pre1206 and has no ledge
 | MG-3431 | Residual acceptance on MG-824 | pending | - | - | n/a | full review; moved from amend-batch (4 rows; MG-824 keeps its Round 6 manifest acceptance) \|\| [on MG-824] full review 2026-12-12: full review a eng-e1-remainder-receipts:95 (codex-handoff-2-review:257): partial; res... |
 | MG-3432 | Residual acceptance on MG-827 | pending | - | - | n/a | full review; moved from amend-batch (7 rows; MG-827 keeps its Round 6 manifest acceptance) full review traces (amend notes moved from MG-827): full review a eng-e1-remainder-receipts:74: residual on pending MG-827 (no... |
 | MG-3433 | Residual acceptance on MG-876 | pending | - | - | n/a | full review; moved from amend-batch (4 rows; MG-876 keeps its Round 6 manifest acceptance) \|\| [on MG-876] full review 2026-12-12: full review a RR09-0004 (full-review-a:97): partial; residual to cover: 12a/12b/12d E... |
-| MG-3434 | One consolidated backlog: allocate stops writing round manifests | pending | - | - | n/a | Owner decision 2026-12-12 via PM ('Commit now, retire after'): one consolidated backlog, no round copy. |
+| MG-3434 | [One consolidated backlog: allocate stops writing round manifests](../../../../specs/3434-mg-3434-consolidated-backlog-no-round-manifest) | pending | - | - | n/a | Owner decision 2026-12-12 via PM ('Commit now, retire after'): one consolidated backlog, no round copy. |
 | MG-3435 | Comparative benchmark direct-notes arm | pending | - | - | n/a | research ask RP-333 (specs/rp-240-* on research/paper) |
 | MG-3436 | Plan cell edit recompiles other cells byte-identically | pending | - | - | n/a | research ask RP-334 (specs/rp-240-*) |
 | MG-3437 | smf diff --target TRACK:BARS out-of-scope change count | pending | - | - | n/a | research ask RP-335 (specs/rp-240-*) |
 | MG-3438 | MGL schema accepted by the provider schema checker | pending | - | - | n/a | research ask RP-336 (manual reading, unverified) |
 | MG-3439 | Offline critic-guided vs random search with paired test | pending | - | - | n/a | research ask RP-338 (specs/rp-241-*) |
 | MG-3440 | Uncoordinated-roles offline arm | pending | - | - | n/a | research ask RP-331 B (specs/rp-239-roles-vs-single-agent) |
-| MG-3441 | agent_slot refuses to reset an existing branch with unmerged commits | pending | - | - | n/a | Lesson 2026-12-12: agent_slot reset feat/mg-1248-1252-metrics a87843031 to main (restored from reflog); PM ask. |
+| MG-3441 | [agent_slot refuses to reset an existing branch with unmerged commits](../../../../specs/3441-mg-3441-agent-slot-no-branch-reset) | pending | - | - | n/a | Lesson 2026-12-12: agent_slot reset feat/mg-1248-1252-metrics a87843031 to main (restored from reflog); PM ask. |
 | MG-3442 | E04 memorisation screen against the motif excerpt, with a miss rate | pending | - | - | n/a | Research ask RP-372 (specs/rp-245-memorisation-copy-licence on research/paper): measurement defect; in the recorded E04 run all 670 planted copies score 1.0 (analysis.py:83). Priority above RP-333..338. |
 | MG-3443 | Residual on MG-609: observed OS contrast theme vs internal theme list | pending | - | - | n/a | Codex 11.7.185 closing-record correction: NA-0602 verdict partial (misaligned row) |
 | MG-3444 | Research ledger schema check | pending | - | - | n/a | research ask RP-723 E1 (specs/rp-723-ledger-hygiene on research/paper); tech debt (cleanup lane) Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): RP-723... |

@@ -1,0 +1,12 @@
+MGL 1
+// MG-1276 synthetic realisation plan: 8 bars of chords and three empty parts (Bass, Pads, Lead). No copied music.
+COMPOSITION "Concurrent Realisation Plan"
+PPQ 480
+TEMPO 96
+KEY C_MAJOR
+METER 4/4
+SECTION A 8 BARS
+HARMONY { C | Am | F | G | C | Am | F | G }
+TRACK Bass { ROLE bass; CHANNEL 2; PROGRAM 33 }
+TRACK Pads { ROLE pad; CHANNEL 3; PROGRAM 89 }
+TRACK Lead { ROLE lead; CHANNEL 1; PROGRAM 0 }

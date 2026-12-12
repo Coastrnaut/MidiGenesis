@@ -3729,6 +3729,32 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.ledger_batch",
+      "invariant": "governance.ledger_batch (batch ledger edits chore): mg_ledger allocate --from-tsv writes a ledger and plan byte-identical to the same rows given to single allocate --apply calls and never writes an append manifest; mg_ledger note --from-tsv writes the ledger that repeated set ID <same state> --note calls write; amend-acceptance refuses passed, gate-recorded and unknown ids and changes only acceptance and notes; any bad row writes nothing",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance",
+        "label:ledger_cpp"
+      ],
+      "mutation_group": "planted cases in tests/ledger_cpp/planning/batch.cmake",
+      "disposition": "keep",
+      "reason": "protects the ledger write invariant of the batch commands (same bytes as the single commands, nothing written on any bad row); kept until a test review says otherwise"
+    },
+    {
+      "test": "governance.ledger_crash_safety",
+      "invariant": "governance.ledger_crash_safety (MG-3434): several mg_ledger writers at once all land; a process that dies holding the lock does not block the next one; a failed ledger save gives the plan its old bytes back; a crash leaves the old or the new plan, never a part, and a plan id without a ledger record is reported by validate and allocate with the repair; a program that changes the ledger or the plan while the replace is being tried again keeps its change (Windows); a lock that cannot be created is reported at once; the allocate and note dry runs refuse what --apply refuses; test switches are refused outside a folder of test copies",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance",
+        "label:ledger_cpp"
+      ],
+      "mutation_group": "planted cases in tests/ledger_cpp/planning/crash.cmake",
+      "disposition": "keep",
+      "reason": "protects the ledger and the plan against lost records when two runs write at once or a run ends early; kept until a test review says otherwise"
+    },
+    {
       "test": "governance.r8_ledger_four_digit",
       "invariant": "Four-digit MG ids end to end (lead chore 2026-12-09; CTest governance.r8_ledger_four_digit). Planted positive and negative cases on COPIES of this checkout's ledger and plan (MG_LEDGER_PATH, MG_PLAN_PATH; the repository ledger and pages are never written): the Round 8 append path (write/check manifest, dry run with...",
       "consumers": [

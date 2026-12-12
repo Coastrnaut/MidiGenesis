@@ -14,6 +14,8 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
+#include <exception>
 #include <map>
 #include <optional>
 #include <set>
@@ -26,6 +28,9 @@ namespace {
 
 const std::string kEmDash = "\xE2\x80\x94";  // U+2014, the plan heading separator
 const char* const kBacklogPlanRel = "docs/lab/engineering/backlog/plan.md";
+const char* const kBacklogNote =
+    "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from "
+    "first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them.";
 const char* const kBacklogPlanHeader =
     "# Backlog plan entries\n\n"
     "Plan entries of the features allocated with `mg_ledger allocate --apply`, one per id, in id order. The ledger "
@@ -149,6 +154,164 @@ std::string relShown(const Paths& P, const fs::path& p) {
                                                                                              : pathToUtf8(r);
     std::replace(s.begin(), s.end(), '\\', '/');
     return s;
+}
+
+// ---- one allocate entry, shared by `allocate --apply` and `allocate --from-tsv` (chore ledger-batch-amend)
+struct EntryIn {
+    std::string name, slug, deps, scope, acceptance, phase;
+    std::optional<std::string> note;  // checked when set
+};
+
+struct EntryOut {
+    std::string name, scope, acceptance, phase, slug, depLine;
+};
+
+// The argument checks of `allocate` for the entry of `id`; problems go to errs in the order the single command
+// reports them. `have` holds the ids of the ledger records the deps may name.
+EntryOut checkEntry(const std::string& id, const EntryIn& in, const std::set<std::string>& have,
+                    std::vector<std::string>& errs) {
+    auto oneLine = [&](const char* k, const std::string& v) {
+        if (trimmed(v).empty()) errs.push_back(std::string(k) + " is empty");
+        if (v.find('\n') != std::string::npos || v.find('\r') != std::string::npos)
+            errs.push_back(std::string(k) + " must be one line");
+        if (v.find("**") != std::string::npos) errs.push_back(std::string(k) + " must not contain **");
+    };
+    auto noPeriod = [](std::string s) {
+        s = trimmed(s);
+        while (!s.empty() && s.back() == '.') s.pop_back();
+        return trimmed(s);
+    };
+    EntryOut e;
+    e.name = trimmed(in.name);
+    e.scope = noPeriod(in.scope);
+    e.acceptance = noPeriod(in.acceptance);
+    e.phase = trimmed(in.phase);
+    oneLine("--name", e.name);
+    oneLine("--scope", e.scope);
+    oneLine("--acceptance", e.acceptance);
+    oneLine("--phase", e.phase);
+    if (e.name.find(" " + kEmDash + " ") != std::string::npos) errs.push_back("--name must not contain \" \xE2\x80\x94 \"");
+    if (in.note) oneLine("--note", *in.note);
+    // slug: [a-z0-9-]+, prefixed with the id ("mg-1143-") when it is not already
+    e.slug = trimmed(in.slug);
+    std::string lowerId = id;
+    std::transform(lowerId.begin(), lowerId.end(), lowerId.begin(), [](char c) { return c >= 'A' && c <= 'Z' ? char(c - 'A' + 'a') : c; });
+    if (e.slug.rfind(lowerId + "-", 0) != 0) e.slug = lowerId + "-" + e.slug;
+    if (e.slug.size() <= lowerId.size() + 1 ||
+        !std::all_of(e.slug.begin(), e.slug.end(), [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-'; }))
+        errs.push_back("--slug must be lower-case letters, digits and '-' (got " + e.slug + ")");
+    // deps: "none" or ids of existing ledger records, comma separated
+    std::vector<std::string> deps;
+    const std::string depText = trimmed(in.deps);
+    if (depText != "none") {
+        size_t s = 0;
+        for (;;) {
+            const size_t c = depText.find(',', s);
+            const std::string d = trimmed(depText.substr(s, c == std::string::npos ? std::string::npos : c - s));
+            if (!mgid::isCanonical(d)) errs.push_back("--deps: " + (d.empty() ? std::string("empty id") : d) + " is not an MG id");
+            else if (!have.count(d)) errs.push_back("--deps: " + d + " is not in the ledger");
+            else if (std::find(deps.begin(), deps.end(), d) != deps.end()) errs.push_back("--deps: " + d + " named twice");
+            else deps.push_back(d);
+            if (c == std::string::npos) break;
+            s = c + 1;
+        }
+    }
+    for (const auto& d : deps) e.depLine += (e.depLine.empty() ? "" : ", ") + d;
+    if (e.depLine.empty()) e.depLine = "none";
+    return e;
+}
+
+// The last "### Phase — " heading of the plan text ("" when there is none).
+std::string lastPhaseOf(const std::string& plan) {
+    std::string lastPhase;
+    const std::string tag = "### Phase " + kEmDash + " ";
+    for (size_t p = plan.find(tag); p != std::string::npos; p = plan.find(tag, p + 1)) {
+        if (p != 0 && plan[p - 1] != '\n') continue;
+        size_t e = plan.find('\n', p);
+        lastPhase = trimmed(plan.substr(p + tag.size(), e == std::string::npos ? std::string::npos : e - p - tag.size()));
+        if (!lastPhase.empty() && lastPhase.back() == '\r') lastPhase.pop_back();
+    }
+    return lastPhase;
+}
+
+// The plan text of the entry (a phase heading first when the phase changes).
+std::string entryText(const std::string& id, const EntryOut& e, const std::string& lastPhase) {
+    std::string entry;
+    if (lastPhase != e.phase) entry += "### Phase " + kEmDash + " " + e.phase + "\n\n";
+    entry += "#### " + id + " " + kEmDash + " " + e.name + "\n\n**Dependency:** " + e.depLine + ". **Spec slug:** " +
+             e.slug + ". **Scope:** " + e.scope + ". **Acceptance:** " + e.acceptance + ".\n";
+    return entry;
+}
+
+// The bytes appended to the plan for the entry: a blank line before it, in the plan's line ending form.
+std::string appendText(const std::string& planBytes, const std::string& entry, bool crlf) {
+    std::string lead;
+    if (planBytes.empty() || (planBytes.size() >= 2 && planBytes.compare(planBytes.size() - 2, 2, "\n\n") == 0) ||
+        (planBytes.size() >= 4 && planBytes.compare(planBytes.size() - 4, 4, "\r\n\r\n") == 0))
+        lead = "";
+    else if (planBytes.back() == '\n')
+        lead = "\n";
+    else
+        lead = "\n\n";
+    std::string add = lead + entry;
+    if (crlf) {
+        std::string t;
+        for (char c : add) {
+            if (c == '\n') t += "\r\n";
+            else t.push_back(c);
+        }
+        add = t;
+    }
+    return add;
+}
+
+// The validator problems of `after` that `before` did not have (multiset difference), as refusal lines.
+std::vector<std::string> addedViolations(const std::vector<std::string>& before, const std::vector<std::string>& after) {
+    std::multiset<std::string> old(before.begin(), before.end());
+    std::vector<std::string> added;
+    for (const auto& e : after) {
+        auto it = old.find(e);
+        if (it != old.end()) old.erase(it);
+        else added.push_back("validator: " + e);
+    }
+    return added;
+}
+
+// Tab-separated rows of a batch file: blank lines and lines starting with '#' are skipped, a CR before the LF dropped.
+// Each row keeps its 1-based line number. Nothing is returned, with the reason in `why`, when the file cannot be read or
+// is not valid UTF-8 (a Windows-1252 dash would otherwise be stored damaged).
+std::optional<std::vector<std::pair<size_t, std::vector<std::string>>>> readTsv(const fs::path& p, std::string& why) {
+    const auto bytes = readFileBytes(p);
+    if (!bytes) {
+        why = "cannot read " + pathToUtf8(p);
+        return std::nullopt;
+    }
+    std::vector<std::pair<size_t, std::vector<std::string>>> rows;
+    size_t b = 0, lineNo = 0;
+    while (b < bytes->size()) {
+        size_t e = bytes->find('\n', b);
+        if (e == std::string::npos) e = bytes->size();
+        std::string line = bytes->substr(b, e - b);
+        b = e + 1;
+        ++lineNo;
+        if (!decodeUtf8Strict(line)) {
+            why = pathToUtf8(p) + " line " + std::to_string(lineNo) +
+                  " is not valid UTF-8; save the file as UTF-8 and retry; nothing written";
+            return std::nullopt;
+        }
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (trimmed(line).empty() || line[0] == '#') continue;
+        std::vector<std::string> f;
+        size_t s = 0;
+        for (;;) {
+            const size_t t = line.find('\t', s);
+            f.push_back(line.substr(s, t == std::string::npos ? std::string::npos : t - s));
+            if (t == std::string::npos) break;
+            s = t + 1;
+        }
+        rows.emplace_back(lineNo, std::move(f));
+    }
+    return rows;
 }
 
 }  // namespace
@@ -436,13 +599,322 @@ int cmdBacklog(const Paths& P, const std::vector<std::string>& rest) {
     return 0;
 }
 
+namespace {
+
+int refuseRows(const char* cmd, const std::vector<std::string>& errs) {
+    for (const auto& e : errs) out("REFUSED " + e);
+    out(std::string(cmd) + " refused (" + std::to_string(errs.size()) + " problem(s)); nothing written");
+    std::fflush(stdout);
+    return 1;
+}
+
+// MG-3434 (one consolidated backlog): the problem with the ledger's backlog block, "" when it is absent or well formed.
+std::string backlogBlockProblem(const Value& doc) {
+    const Value* bl = doc.find("backlog");
+    if (!bl) return {};
+    const Value* fi = bl->isObject() ? bl->find("first_id") : nullptr;
+    const Value* c = bl->isObject() ? bl->find("count") : nullptr;
+    if (!bl->isObject() || !fi || !fi->isString() || !mgid::isCanonical(fi->text) || !c ||
+        c->kind != Value::Kind::Int || c->text.rfind("-", 0) == 0)
+        return "the ledger's backlog block is malformed (first_id must be an MG id, count an integer >= 0)";
+    return {};
+}
+
+// MG-3434: the ledger with one new pending record per (id, note) and the backlog count raised (the block is created at
+// the first id). `problems` holds every reason to refuse it, the validator's new problems included.
+struct NewRecords {
+    Value doc;
+    std::string count;
+    std::vector<std::string> problems;
+};
+
+// Builds the records from their entries in `newPlan`, the plan text that would be written. Writes nothing, so the dry run
+// and --apply share it.
+NewRecords makeRecords(const Paths& P, const LoadedLedger& L, const std::string& newPlan,
+                       const std::vector<std::pair<std::string, std::string>>& idNotes) {
+    NewRecords r;
+    Paths after = P;
+    after.backlogPlanText = newPlan;
+    std::map<std::string, const PlanFeature*> byId;
+    const std::vector<PlanFeature> plan = parseSpec(after);
+    for (const auto& e : plan) byId.emplace(e.id, &e);
+    r.doc = L.doc;
+    Value& feats = *r.doc.find("features");
+    for (const auto& [id, note] : idNotes) {
+        auto it = byId.find(id);
+        if (it == byId.end() || !it->second->hasPredecessors) {
+            r.problems.push_back("the plan entry for " + id + " did not parse");
+            return r;
+        }
+        Value rec = buildPlanRecord(*it->second);
+        rec.set("updated_utc", Value::str(nowIso()));
+        Value notes;
+        notes.kind = Value::Kind::Array;
+        notes.arr.push_back(Value::str(note));
+        rec.set("notes", std::move(notes));
+        feats.arr.push_back(std::move(rec));
+    }
+    if (!r.doc.find("backlog")) {
+        Value b;
+        b.kind = Value::Kind::Object;
+        b.set("first_id", Value::str(idNotes.front().first));
+        b.set("count", Value::integer(0));
+        b.set("plan", Value::str(kBacklogPlanRel));
+        b.set("note", Value::str(kBacklogNote));
+        r.doc.set("backlog", std::move(b));
+    }
+    Value* b = r.doc.find("backlog");
+    const long long count = std::stoll(b->find("count")->text) + static_cast<long long>(idNotes.size());
+    b->set("count", Value::integer(count));
+    r.count = std::to_string(count);
+    r.problems = addedViolations(validateLedger(L.doc, P), validateLedger(r.doc, after));
+    return r;
+}
+
+// MG-3434: writes the plan, then the ledger; no append declaration and no append manifest. The plan is read again just
+// before every attempt to replace it: when another program changed it since this run read it, nothing is written. When
+// the ledger save fails, the plan gets its old bytes back, but only while it still holds what this run wrote. Test
+// switches (testSwitch): MG_PLAN_TEST_RACE_FROM copies a file over the plan first, standing in for that other program;
+// MG_LEDGER_TEST_FAULT before-plan and after-plan end the process there, standing in for a crash. Returns the exit code.
+int writeBacklogEntries(const Paths& P, const LoadedLedger& L, const fs::path& planFile, bool planExisted,
+                        const std::string& planBytes, const std::string& newPlan, NewRecords& made) {
+    const std::string planShown = relShown(P, planFile);
+    const std::string race = testSwitch("MG_PLAN_TEST_RACE_FROM", planFile);
+    const std::string fault = testSwitch("MG_LEDGER_TEST_FAULT", P.ledger);
+    if (!race.empty()) {
+        const auto b = readFileBytes(pathFromUtf8(race));
+        if (!b || !writeFileBytes(planFile, *b)) throw PythonError("OSError: MG_PLAN_TEST_RACE_FROM copy failed");
+    }
+    std::error_code fec;
+    const std::optional<std::string> planRead = planExisted ? std::optional<std::string>(planBytes) : std::nullopt;
+    try {
+        writeFileAtomic(planFile, newPlan, [&] {
+            if (readIfPresent(planFile) != planRead)
+                throw PythonError("stale plan: " + planShown + " changed since this run read it; reload and retry");
+            if (fault == "before-plan") std::_Exit(3);
+        });
+    } catch (const PythonError& e) {  // this run has not touched the plan
+        return refuseRows("allocate", {e.what()});
+    }
+    if (fault == "after-plan") std::_Exit(3);
+    try {
+        saveLedger(P.ledger, made.doc, L.crlf, nowIso());
+        return 0;
+    } catch (...) {
+        const std::exception_ptr failure = std::current_exception();
+        const auto now = readFileBytes(planFile);
+        if (!now || *now != newPlan) {
+            std::fprintf(stderr, "mg_ledger allocate: %s was changed by another run; left as it is\n", planShown.c_str());
+        } else {
+            try {
+                if (planExisted) {
+                    writeFileAtomic(planFile, planBytes, [&] {
+                        if (readIfPresent(planFile) != newPlan) throw PythonError("another run changed it; left as it is");
+                    });
+                } else {
+                    fs::remove(planFile, fec);
+                }
+            } catch (const PythonError& e) {
+                std::fprintf(stderr, "mg_ledger allocate: %s could not be put back (%s); run mg_ledger validate for the "
+                                     "repair\n", planShown.c_str(), e.what());
+            }
+        }
+        std::rethrow_exception(failure);
+    }
+}
+
+// `allocate --from-tsv FILE [--apply]` (chore ledger-batch-amend): the rows of FILE (key, name, slug, deps, scope,
+// acceptance, note[, phase]) get the ids, plan entries and records that the same rows given one by one to
+// `allocate --apply` would give, with one ledger load and one write. All or nothing.
+int allocateBatch(const Paths& P, const fs::path& tsv, bool apply) {
+    std::string readWhy;
+    const auto rows = readTsv(tsv, readWhy);
+    if (!rows) return usageError("allocate", readWhy);
+    if (rows->empty()) return usageError("allocate", pathToUtf8(tsv) + " has no rows");
+    LoadedLedger L = loadLedger(P.ledger);
+    settlePlanAndLedger(P, L);
+    const Value& feats = featuresOf(L.doc);
+    std::vector<std::string> errs;
+    if (std::string bad = backlogBlockProblem(L.doc); !bad.empty()) errs.push_back(bad);
+    const fs::path planFile = backlogPlanFile(P);
+    std::error_code fec;
+    const bool planExisted = fs::is_regular_file(planFile, fec);
+    const auto planBytes = planExisted ? readFileBytes(planFile) : std::optional<std::string>(std::string(kBacklogPlanHeader));
+    if (!planBytes) throw PythonError("OSError: cannot read " + pathToUtf8(planFile));
+    const bool crlf = planBytes->find("\r\n") != std::string::npos;
+
+    std::set<std::string> have;
+    for (const Value& f : feats.arr) have.insert(str(f.find("id")));
+    const std::vector<PlanFeature> planNow = parseSpec(P);
+    if (std::string bad = planIdsWithoutRecord(L.doc, planNow, P); !bad.empty()) return refuseRows("allocate", {bad});
+    long long next = nextAfter(highestId(feats, planNow));
+    std::string plan = *planBytes, lastPhase = lastPhaseOf(*planBytes);
+    struct Done { std::string key, id, slug, note; };
+    std::vector<Done> done;
+    std::set<std::string> keys;
+    for (const auto& [lineNo, f] : *rows) {
+        const std::string where = "line " + std::to_string(lineNo) + (f.empty() ? "" : " (" + f[0] + ")");
+        if (f.size() != 7 && f.size() != 8) {
+            errs.push_back(where + ": " + std::to_string(f.size()) +
+                           " fields; expected key, name, slug, deps, scope, acceptance, note[, phase]");
+            continue;
+        }
+        if (!keys.insert(f[0]).second) errs.push_back(where + ": key named twice");
+        if (next > mgid::kMaxId) {
+            errs.push_back(where + ": no free four-digit id left");
+            continue;
+        }
+        const std::string id = mgid::format(next);
+        std::vector<std::string> rowErrs;
+        EntryIn in{f[1], f[2], f[3], f[4], f[5], f.size() == 8 ? f[7] : std::string("Backlog"), f[6]};
+        const EntryOut ent = checkEntry(id, in, have, rowErrs);
+        for (const auto& e : rowErrs) errs.push_back(where + ": " + e);
+        const std::string entry = entryText(id, ent, lastPhase);
+        plan += appendText(plan, entry, crlf);
+        lastPhase = ent.phase;
+        have.insert(id);
+        done.push_back({f[0], id, ent.slug, trimmed(f[6])});
+        next = nextAfter(next);
+    }
+    if (!errs.empty()) return refuseRows("allocate", errs);
+    std::vector<std::pair<std::string, std::string>> idNotes;
+    for (const auto& d : done) idNotes.emplace_back(d.id, d.note);
+    NewRecords made = makeRecords(P, L, plan, idNotes);
+    if (!made.problems.empty()) return refuseRows("allocate", made.problems);
+    for (const auto& d : done) out(d.key + "\t" + d.id);
+    const std::string span = done.front().id + ".." + done.back().id;
+    if (!apply) {
+        out("dry run: " + std::to_string(done.size()) + " entries " + span + " would be appended to " +
+            relShown(P, planFile) + "; nothing written; add --apply to write them");
+        std::fflush(stdout);
+        return 0;
+    }
+
+    // ---- apply: plan and records once
+    if (int rc = writeBacklogEntries(P, L, planFile, planExisted, *planBytes, plan, made); rc != 0) return rc;
+    out("allocated " + std::to_string(done.size()) + " entries " + span + ": plan entries in " + relShown(P, planFile) +
+        ", pending records in " + relShown(P, P.ledger) + "; backlog count " + made.count);
+    out("next: mg_ledger validate; mg_ledger evidence; mg_ledger owner-review --write; mg_ledger backlog --write");
+    std::fflush(stdout);
+    return 0;
+}
+
+}  // namespace
+
+// `amend-acceptance --from-tsv FILE [--apply]` (chore ledger-batch-amend); see backlog.h.
+int cmdAmendAcceptance(const Paths& P, const std::vector<std::string>& rest) {
+    std::string why;
+    auto a = parseArgs(rest, {"--from-tsv"}, {"--apply"}, why);
+    if (!a) return usageError("amend-acceptance", why);
+    if (!a->opts.count("--from-tsv")) return usageError("amend-acceptance", "the following arguments are required: --from-tsv");
+    const bool apply = a->flags.count("--apply") > 0;
+    const auto rows = readTsv(pathFromUtf8(a->opts.at("--from-tsv")), why);
+    if (!rows) return usageError("amend-acceptance", why);
+    if (rows->empty()) return usageError("amend-acceptance", a->opts.at("--from-tsv") + " has no rows");
+    LoadedLedger L = loadLedger(P.ledger);
+    Value doc = L.doc;
+    Value* feats = doc.find("features");
+    if (!feats || !feats->isArray()) throw PythonError("TypeError: features is not a list");
+    std::map<std::string, size_t> at;
+    for (size_t i = 0; i < feats->arr.size(); ++i) at.emplace(str(feats->arr[i].find("id")), i);
+    std::vector<std::string> errs;
+    auto oneLine = [](const std::string& v) {
+        return !trimmed(v).empty() && v.find('\n') == std::string::npos && v.find('\r') == std::string::npos &&
+               v.find("**") == std::string::npos;
+    };
+    std::vector<std::string> shown;
+    for (const auto& [lineNo, f] : *rows) {
+        const std::string where = "line " + std::to_string(lineNo) + (f.empty() ? "" : " (" + f[0] + ")");
+        if (f.size() != 4) {
+            errs.push_back(where + ": " + std::to_string(f.size()) + " fields; expected mg_id, mode, ac_text, note");
+            continue;
+        }
+        const std::string id = trimmed(f[0]), mode = trimmed(f[1]);
+        std::string text = trimmed(f[2]);
+        while (!text.empty() && text.back() == '.') text.pop_back();
+        text = trimmed(text);
+        const std::string note = trimmed(f[3]);
+        size_t before = errs.size();
+        auto it = at.find(id);
+        if (it == at.end()) errs.push_back(where + ": " + id + " is not in the ledger");
+        if (mode != "add" && mode != "replace") errs.push_back(where + ": mode must be add or replace (got " + mode + ")");
+        if (!oneLine(text)) errs.push_back(where + ": ac_text must be one non-empty line without **");
+        if (!oneLine(note)) errs.push_back(where + ": note must be one non-empty line without **");
+        if (it == at.end()) continue;
+        Value& rec = feats->arr[it->second];
+        const Value* ev = rec.find("evidence");
+        const Value* sr = rec.find("source_revision");
+        if (str(rec.find("state")) == "pass")
+            errs.push_back(where + ": " + id + " has passed; a change to a passed feature is a new id (cycle-time rule 8)");
+        else if ((ev && ev->isArray() && !ev->arr.empty()) || (sr && !sr->isNull()))
+            errs.push_back(where + ": " + id + " is recorded on a gate; a change to a recorded feature is a new id "
+                           "(cycle-time rule 8)");
+        if (errs.size() != before) continue;
+        const std::string cur = str(rec.find("acceptance"));
+        rec.set("acceptance", Value::str(mode == "replace" || trimmed(cur).empty() ? text : cur + " | " + text));
+        Value* notes = rec.find("notes");
+        if (!notes || !notes->isArray()) {
+            Value n;
+            n.kind = Value::Kind::Array;
+            rec.set("notes", std::move(n));
+            notes = rec.find("notes");
+        }
+        notes->arr.push_back(Value::str(note));
+        shown.push_back(id + "\t" + mode);
+    }
+    if (!errs.empty()) return refuseRows("amend-acceptance", errs);
+    // the same validator for the dry run and --apply, so a dry run reports what --apply would refuse
+    if (auto added = addedViolations(validateLedger(L.doc, P), validateLedger(doc, P)); !added.empty())
+        return refuseRows("amend-acceptance", added);
+    for (const auto& s : shown) out(s);
+    if (!apply) {
+        out("dry run: " + std::to_string(shown.size()) + " row(s) would amend " + relShown(P, P.ledger) +
+            "; nothing written; add --apply to write them");
+        std::fflush(stdout);
+        return 0;
+    }
+    saveLedger(P.ledger, doc, L.crlf, nowIso());
+    out("amended " + std::to_string(shown.size()) + " row(s) in " + relShown(P, P.ledger) +
+        " (acceptance and notes only)");
+    out("next: mg_ledger validate; mg_ledger evidence; mg_ledger owner-review --write; mg_ledger backlog --write");
+    std::fflush(stdout);
+    return 0;
+}
+
+// `note --from-tsv FILE [--apply]` (chore ledger-batch-amend); see backlog.h.
+int cmdNote(const Paths& P, const std::vector<std::string>& rest) {
+    std::string why;
+    auto a = parseArgs(rest, {"--from-tsv"}, {"--apply"}, why);
+    if (!a) return usageError("note", why);
+    if (!a->opts.count("--from-tsv")) return usageError("note", "the following arguments are required: --from-tsv");
+    const auto rows = readTsv(pathFromUtf8(a->opts.at("--from-tsv")), why);
+    if (!rows) return usageError("note", why);
+    if (rows->empty()) return usageError("note", a->opts.at("--from-tsv") + " has no rows");
+    std::vector<std::pair<std::string, std::string>> pairs;
+    std::vector<std::string> errs;
+    for (const auto& [lineNo, f] : *rows) {
+        if (f.size() != 2)
+            errs.push_back("line " + std::to_string(lineNo) + ": " + std::to_string(f.size()) + " fields; expected id, note");
+        else
+            pairs.emplace_back(trimmed(f[0]), f[1]);
+    }
+    if (!errs.empty()) return refuseRows("note", errs);
+    return cmdNoteBatch(P, pairs, a->flags.count("--apply") > 0);
+}
+
 int cmdAllocate(const Paths& P, const std::vector<std::string>& rest) {
     std::string why;
     auto a = parseArgs(rest,
                        {"--count", "--name", "--slug", "--deps", "--scope", "--acceptance", "--note", "--phase",
-                        "--manifest"},
+                        "--from-tsv"},
                        {"--apply", "--dry-run"}, why);
-    if (!a) return usageError("allocate", why);
+    if (!a) return usageError("allocate", why);  // MG-3434: --manifest is gone (allocate writes no append manifest)
+    if (a->opts.count("--from-tsv")) {  // chore ledger-batch-amend: many entries, one load and one write
+        for (const char* k : {"--count", "--name", "--slug", "--deps", "--scope", "--acceptance", "--note", "--phase"})
+            if (a->opts.count(k)) return usageError("allocate", std::string("--from-tsv excludes ") + k);
+        if (a->flags.count("--dry-run")) return usageError("allocate", "--from-tsv is a dry run without --apply");
+        return allocateBatch(P, pathFromUtf8(a->opts.at("--from-tsv")), a->flags.count("--apply") > 0);
+    }
     auto opt = [&](const char* k) -> std::optional<std::string> {
         auto it = a->opts.find(k);
         return it == a->opts.end() ? std::nullopt : std::optional<std::string>(it->second);
@@ -470,8 +942,10 @@ int cmdAllocate(const Paths& P, const std::vector<std::string>& rest) {
     }
 
     LoadedLedger L = loadLedger(P.ledger);
+    settlePlanAndLedger(P, L);
     const Value& feats = featuresOf(L.doc);
     const std::vector<PlanFeature> planBefore = parseSpec(P);
+    if (std::string bad = planIdsWithoutRecord(L.doc, planBefore, P); !bad.empty()) return refuseRows("allocate", {bad});
     const long long first = nextAfter(highestId(feats, planBefore));
     if (first + count - 1 > mgid::kMaxId) {
         out("allocate refused: no free four-digit id left");
@@ -484,187 +958,54 @@ int cmdAllocate(const Paths& P, const std::vector<std::string>& rest) {
                        : "next free ids: " + id + ".." + mgid::format(first + count - 1) + " (" +
                              std::to_string(count) + ")");
         out("dry run: nothing written; `mg_ledger allocate --apply --name T --slug S --deps LIST --scope T "
-            "--acceptance T --note T` appends the plan entry, the pending ledger record and the append manifest "
-            "for " + id);
+            "--acceptance T --note T` appends the plan entry and the pending ledger record for " + id);
         std::fflush(stdout);
         return 0;
     }
 
     // ---- the entry: checked the same way for the dry run and --apply
     std::vector<std::string> errs;
-    auto oneLine = [&](const char* k, const std::string& v) {
-        if (trimmed(v).empty()) errs.push_back(std::string(k) + " is empty");
-        if (v.find('\n') != std::string::npos || v.find('\r') != std::string::npos)
-            errs.push_back(std::string(k) + " must be one line");
-        if (v.find("**") != std::string::npos) errs.push_back(std::string(k) + " must not contain **");
-    };
-    auto noPeriod = [](std::string s) {
-        s = trimmed(s);
-        while (!s.empty() && s.back() == '.') s.pop_back();
-        return trimmed(s);
-    };
-    const std::string name = trimmed(*opt("--name"));
-    const std::string scope = noPeriod(*opt("--scope"));
-    const std::string acceptance = noPeriod(*opt("--acceptance"));
-    const std::string phase = trimmed(opt("--phase").value_or("Backlog"));
-    oneLine("--name", name);
-    oneLine("--scope", scope);
-    oneLine("--acceptance", acceptance);
-    oneLine("--phase", phase);
-    if (name.find(" " + kEmDash + " ") != std::string::npos) errs.push_back("--name must not contain \" \xE2\x80\x94 \"");
-    if (apply) oneLine("--note", *opt("--note"));
-    // slug: [a-z0-9-]+, prefixed with the id ("mg-1143-") when it is not already
-    std::string slug = trimmed(*opt("--slug"));
-    std::string lowerId = id;
-    std::transform(lowerId.begin(), lowerId.end(), lowerId.begin(), [](char c) { return c >= 'A' && c <= 'Z' ? char(c - 'A' + 'a') : c; });
-    if (slug.rfind(lowerId + "-", 0) != 0) slug = lowerId + "-" + slug;
-    if (slug.size() <= lowerId.size() + 1 ||
-        !std::all_of(slug.begin(), slug.end(), [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-'; }))
-        errs.push_back("--slug must be lower-case letters, digits and '-' (got " + slug + ")");
-    // deps: "none" or ids of existing ledger records, comma separated
-    std::vector<std::string> deps;
-    const std::string depText = trimmed(*opt("--deps"));
-    if (depText != "none") {
-        std::set<std::string> have;
-        for (const Value& f : feats.arr) have.insert(str(f.find("id")));
-        size_t s = 0;
-        for (;;) {
-            const size_t c = depText.find(',', s);
-            const std::string d = trimmed(depText.substr(s, c == std::string::npos ? std::string::npos : c - s));
-            if (!mgid::isCanonical(d)) errs.push_back("--deps: " + (d.empty() ? std::string("empty id") : d) + " is not an MG id");
-            else if (!have.count(d)) errs.push_back("--deps: " + d + " is not in the ledger");
-            else if (std::find(deps.begin(), deps.end(), d) != deps.end()) errs.push_back("--deps: " + d + " named twice");
-            else deps.push_back(d);
-            if (c == std::string::npos) break;
-            s = c + 1;
-        }
-    }
-    const Value* blk = L.doc.find("round8");
-    if (!blk || !blk->isObject())
-        errs.push_back("the ledger has no four-digit append declaration (round8); allocate needs it");
+    std::set<std::string> have;
+    for (const Value& f : feats.arr) have.insert(str(f.find("id")));
+    EntryIn in{*opt("--name"), *opt("--slug"), *opt("--deps"), *opt("--scope"), *opt("--acceptance"),
+               opt("--phase").value_or("Backlog"), apply ? opt("--note") : std::nullopt};
+    const EntryOut ent = checkEntry(id, in, have, errs);
+    const std::string& slug = ent.slug;
+    if (std::string bad = backlogBlockProblem(L.doc); !bad.empty()) errs.push_back(bad);
     if (!errs.empty()) {
         for (const auto& e : errs) out("REFUSED " + e);
         out("allocate refused (" + std::to_string(errs.size()) + " problem(s)); nothing written");
         return 1;
     }
-    std::string depLine;
-    for (const auto& d : deps) depLine += (depLine.empty() ? "" : ", ") + d;
-    if (depLine.empty()) depLine = "none";
 
-    const auto cfg0 = extendRoundCfg(8, P);
-    if (!cfg0) throw PythonError("no four-digit append configuration");
-    const fs::path activeDefault = P.root / "docs" / "lab" / "engineering" / "autocreator.md";
-    // the backlog plan (read by parseSpec and bind after the four-digit plan); an MG_PLAN_PATH plan is written in place
-    const fs::path planFile = P.spec.lexically_normal() == activeDefault.lexically_normal()
-                                  ? P.root / pathFromUtf8(kBacklogPlanRel)
-                                  : P.spec;
+    // the backlog plan (read by parseSpec and bind after the four-digit plan), or the MG_PLAN_PATH plan
+    const fs::path planFile = backlogPlanFile(P);
     std::error_code fec;
     const bool planExisted = fs::is_regular_file(planFile, fec);
     const auto planBytes = planExisted ? readFileBytes(planFile) : std::optional<std::string>(std::string(kBacklogPlanHeader));
     if (!planBytes) throw PythonError("OSError: cannot read " + pathToUtf8(planFile));
     const bool crlf = planBytes->find("\r\n") != std::string::npos;
-    std::string lastPhase;
-    {
-        const std::string tag = "### Phase " + kEmDash + " ";
-        for (size_t p = planBytes->find(tag); p != std::string::npos; p = planBytes->find(tag, p + 1)) {
-            if (p != 0 && (*planBytes)[p - 1] != '\n') continue;
-            size_t e = planBytes->find('\n', p);
-            lastPhase = trimmed(planBytes->substr(p + tag.size(), e == std::string::npos ? std::string::npos : e - p - tag.size()));
-            if (!lastPhase.empty() && lastPhase.back() == '\r') lastPhase.pop_back();
-        }
-    }
-    std::string entry;
-    if (lastPhase != phase) entry += "### Phase " + kEmDash + " " + phase + "\n\n";
-    entry += "#### " + id + " " + kEmDash + " " + name + "\n\n**Dependency:** " + depLine + ". **Spec slug:** " + slug +
-             ". **Scope:** " + scope + ". **Acceptance:** " + acceptance + ".\n";
+    const std::string entry = entryText(id, ent, lastPhaseOf(*planBytes));
+    const std::string newPlan = *planBytes + appendText(*planBytes, entry, crlf);
+    NewRecords made = makeRecords(P, L, newPlan, {{id, trimmed(opt("--note").value_or(""))}});
+    if (!made.problems.empty()) return refuseRows("allocate", made.problems);
 
     if (!apply) {
         out("dry run: " + id + " would be appended to " + relShown(P, planFile) + " as:");
         out(entry);
-        out("dry run: nothing written; add --apply (and --note) to append the plan entry, the pending ledger record and "
-            "the append manifest");
+        out("dry run: nothing written; add --apply (and --note) to append the plan entry and the pending ledger record");
         std::fflush(stdout);
         return 0;
     }
 
-    // ---- apply: plan entry, record, manifest; restored on any refusal
-    const std::vector<std::string> before = validateLedger(L.doc, P);
-    std::string lead;
-    if (planBytes->empty() || (planBytes->size() >= 2 && planBytes->compare(planBytes->size() - 2, 2, "\n\n") == 0) ||
-        (planBytes->size() >= 4 && planBytes->compare(planBytes->size() - 4, 4, "\r\n\r\n") == 0))
-        lead = "";
-    else if (planBytes->back() == '\n')
-        lead = "\n";
-    else
-        lead = "\n\n";
-    std::string add = lead + entry;
-    if (crlf) {
-        std::string t;
-        for (char c : add) {
-            if (c == '\n') t += "\r\n";
-            else t.push_back(c);
-        }
-        add = t;
-    }
-    const fs::path manPath = opt("--manifest") ? pathFromUtf8(*opt("--manifest")) : P.root / pathFromUtf8(cfg0->manifest);
-    const auto manBytes = readFileBytes(manPath);
-    auto restore = [&]() {
-        if (planExisted) writeFileBytes(planFile, *planBytes);
-        else fs::remove(planFile, fec);
-        if (manBytes) writeFileBytes(manPath, *manBytes);
-    };
-    auto refuse = [&](const std::vector<std::string>& why) {
-        restore();
-        for (const auto& e : why) out("REFUSED " + e);
-        out("allocate refused (" + std::to_string(why.size()) + " problem(s)); nothing written");
-        std::fflush(stdout);
-        return 1;
-    };
-    if (!writeFileBytes(planFile, *planBytes + add)) return refuse({"cannot write " + relShown(P, planFile)});
-    try {
-        const std::vector<PlanFeature> plan = parseSpec(P);
-        const auto cfg = extendRoundCfg(8, P);
-        std::vector<Value> prior;
-        for (const Value& f : feats.arr)
-            if (auto n = mgid::number(str(f.find("id"))); n && *n < mgid::kFourDigitFirst) prior.push_back(*f.find("id"));
-        auto [records, rerrs] = extendRoundRecords(plan, prior, *cfg, P);
-        if (!rerrs.empty()) return refuse(rerrs);
-        if (records.empty() || str(records.back().find("id")) != id)
-            return refuse({"the plan entry for " + id + " did not parse as the last four-digit entry"});
-        Value rec = records.back();
-        const std::string now = nowIso();
-        rec.set("updated_utc", Value::str(now));
-        Value notes;
-        notes.kind = Value::Kind::Array;
-        notes.arr.push_back(Value::str(trimmed(*opt("--note"))));
-        rec.set("notes", std::move(notes));
-        Value doc = L.doc;
-        doc.find("features")->arr.push_back(std::move(rec));
-        Value* b = doc.find("round8");
-        b->set("new_count", Value::integer(static_cast<long long>(records.size())));
-        b->set("scope_note", Value::str(cfg->scopeNote));
-        const std::string manText = dumpIndent2(extendBuildManifest(records, *cfg)) + "\n";
-        if (!writeFileBytes(manPath, manText)) return refuse({"cannot write " + relShown(P, manPath)});
-        std::multiset<std::string> old(before.begin(), before.end());
-        std::vector<std::string> added;
-        for (const auto& e : validateLedger(doc, P)) {
-            auto it = old.find(e);
-            if (it != old.end()) old.erase(it);
-            else added.push_back("validator: " + e);
-        }
-        if (!added.empty()) return refuse(added);
-        saveLedger(P.ledger, doc, L.crlf, now);
-        out("allocated " + id + " (" + slug + "): plan entry in " + relShown(P, planFile) + ", pending record in " +
-            relShown(P, P.ledger) + "; append manifest updated (" + std::to_string(records.size()) +
-            " four-digit records)");
-        out("next: mg_ledger validate; mg_ledger evidence; mg_ledger owner-review --write; mg_ledger backlog --write; "
-            "mg_ledger bind " + id);
-        std::fflush(stdout);
-        return 0;
-    } catch (...) {
-        restore();
-        throw;
-    }
+    // ---- apply: plan entry and record (MG-3434: no append declaration, no append manifest)
+    if (int rc = writeBacklogEntries(P, L, planFile, planExisted, *planBytes, newPlan, made); rc != 0) return rc;
+    out("allocated " + id + " (" + slug + "): plan entry in " + relShown(P, planFile) + ", pending record in " +
+        relShown(P, P.ledger) + "; backlog count " + made.count);
+    out("next: mg_ledger validate; mg_ledger evidence; mg_ledger owner-review --write; mg_ledger backlog --write; "
+        "mg_ledger bind " + id);
+    std::fflush(stdout);
+    return 0;
 }
 
 }  // namespace mgledger

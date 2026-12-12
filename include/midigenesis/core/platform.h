@@ -101,17 +101,22 @@ std::vector<std::filesystem::path> restoreSqliteSidecarWriteAccess(const std::fi
 // the target's folder, flushes it to the device (Windows: FlushFileBuffers on the handle; POSIX: fsync), optionally
 // copies the old target to `<target>.bak` (overwriting an older one; nothing when the target does not exist), then
 // replaces the target (Windows: MoveFileExW REPLACE_EXISTING | WRITE_THROUGH; POSIX: rename, then fsync of the
-// folder). On every failure the temporary file is removed and the old target is left as it was. Codes: io.open (the
-// temporary file cannot be created), io.write (write or flush failed), io.backup, io.rename (replace failed; POSIX also
-// when the folder flush fails after the replace, message "replaced, but the folder could not be flushed: <path>").
-// Messages name the path; a system message, if any, follows ": ". Never throws.
-enum class SaveStep { None, Create, Write, Flush, Backup, Replace, FolderFlush };  // FolderFlush: replaceFile only
+// folder). On every failure but io.folder_flush the temporary file is removed and the old target is left as it was.
+// Codes: io.open (the temporary file cannot be created), io.write (write or flush failed), io.backup, io.rename (nothing
+// replaced), io.folder_flush (POSIX: the new file is in place, but the folder could not be flushed; MG-1282).
+// Messages name the path, except io.folder_flush; a system message, if any, follows ": ". Never throws.
+enum class SaveStep { None, Create, Write, Flush, Backup, Replace, FolderFlush };  // FolderFlush: replaced, then fails
 struct SaveOptions {
     bool keepBackup = false;
     // Test switches only (no product caller sets them): fail at this step as if the system call had failed, or block
     // forever just before the replace (the kill test's child).
     SaveStep failAt = SaveStep::None;
     bool pauseBeforeReplace = false;
+    // Test switches of placeNewFile only (MG-1282): called just before the file gets its name; act as on a disk without
+    // hard links; act as on a system that cannot rename without replacing.
+    std::function<void()> beforePublish = {};
+    bool noHardLink = false;
+    bool noExclusiveRename = false;
 };
 mg::Status saveAtomic(const std::filesystem::path& target, std::string_view bytes, const SaveOptions& options = {});
 
@@ -122,6 +127,13 @@ mg::Status saveAtomic(const std::filesystem::path& target, std::string_view byte
 // Messages name no path. Of the test switches only Flush, Replace, FolderFlush (replaced,
 // then io.folder_flush) and pauseBeforeReplace apply.
 mg::Status replaceFile(const std::filesystem::path& tmp, const std::filesystem::path& target, const SaveOptions& options = {});
+
+// MG-1282: gives the finished file `tmp` the name `target` (same folder) only if nothing has that name; the check and the
+// naming are one system step (a hard link, else a rename that never replaces: Windows MoveFileExW without
+// REPLACE_EXISTING, Linux renameat2 RENAME_NOREPLACE, macOS renamex_np RENAME_EXCL). Codes: io.exists (the name is
+// taken), io.no_exclusive_rename (this disk can do neither), io.rename. On a failure nothing has changed and `tmp` is
+// left for the caller. Messages name no path; a system message, if any, follows ": ".
+mg::Status placeNewFile(const std::filesystem::path& tmp, const std::filesystem::path& target, const SaveOptions& options = {});
 
 // Reads a whole regular file of at most maxBytes. io.not_found (missing, not a regular file or size unknown),
 // io.too_large (no content read), io.open, io.read (short read). An empty file is an empty success; a failure is never
@@ -214,6 +226,15 @@ struct BoundedOptions {
     // byte-identical to MG-1027.
     std::function<void(long long pid, const std::string& startTime)> onStarted;
 };
+
+// MG-1151: what the read of a gated child's start record says. `n` is the result of that read: 0 = the exec has happened
+// (the pipe closed without a record), the size of `childError` = the exec failed with it, anything else (a read error or
+// a short record) = failed for an unknown reason. 0 started, > 0 an errno, kStartUnknown.
+inline constexpr int kStartUnknown = -1;
+constexpr int gatedStartResult(long long n, int childError) {
+    if (n == 0) return 0;
+    return n == static_cast<long long>(sizeof childError) && childError > 0 ? childError : kStartUnknown;
+}
 
 struct BoundedResult {
     RunKind kind = RunKind::StartFailed;
@@ -321,9 +342,12 @@ public:
     // Also false when the lock cannot be created. Returns true at once when this object already holds it.
     bool acquire(bool wait);
     bool held() const;
+    // True when the last acquire returned false because the system could not create the lock, so no one holds it.
+    bool createFailed() const { return createFailed_; }
 
 private:
     struct Impl;
+    bool createFailed_ = false;
     std::string name_;
     std::unique_ptr<Impl> impl_;
 };

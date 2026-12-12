@@ -347,7 +347,7 @@ bool insideDir(const fs::path& target, const fs::path& dir) { return mg::isInsid
 
 }  // namespace
 
-Result<Json> Invocation::writeOutput(const std::string& path, const std::string& bytes, const std::string& format) {
+Result<Json> Invocation::writeOutput(const std::string& path, const std::string& bytes, const std::string& format, OutputSave* save) {
     const fs::path target = pathFromUtf8(path);
     std::error_code ec;
     if (!projectDir.empty() && insideDir(target, pathFromUtf8(projectDir)))
@@ -359,8 +359,17 @@ Result<Json> Invocation::writeOutput(const std::string& path, const std::string&
     if (!fs::is_directory(parent, ec)) return Result<Json>::fail("studio.io.output", "the output folder does not exist; create it first");
     bool written = false;
     if (!dryRun) {
-        if (auto s = writeTextAtomic(pathToUtf8(target), bytes, false); !s.ok())
-            return Result<Json>::fail("studio.io.output", s.error().message + "; the song was not changed");
+        const platform::SaveStep failAt = save ? save->failAt : platform::SaveStep::None;
+        Status s = failAt == platform::SaveStep::None || failAt == platform::SaveStep::FolderFlush
+                       ? writeTextAtomic(pathToUtf8(target), bytes, false)
+                       : Status::fail("io.write", "write failed; original preserved");
+        if (s.ok() && failAt == platform::SaveStep::FolderFlush)
+            s = Status::fail("io.folder_flush", "replaced, but the folder could not be flushed");
+        if (!s.ok()) {
+            if (save) save->cause = s.error();
+            const bool inPlace = s.error().code == "io.folder_flush";
+            return Result<Json>::fail(inPlace ? "studio.io.folder_flush" : "studio.io.output", s.error().message + "; the song was not changed");
+        }
         written = true;
     }
     Json j = Json::object();
