@@ -20,7 +20,8 @@ no model-written part are never marked as AI. Source PG-01; nearest MG-830, MG-1
 
 ### Session 2026-12-12
 
-- Q: What is the exact text of the mark? → A: One line: `MidiGenesis AI provenance: AI-assisted; models=<m1>,<m2>; roles=<r1>,<r2>; app=MidiGenesis <version>; revision=<token>` (labels and roles sorted, unique, commas inside a label replaced by spaces); reversible lead default, autonomous run.
+- Q: What is the exact text of the mark? → A: One line: `MidiGenesis AI provenance: AI-assisted; models=<m1>,<m2>; roles=<r1>,<r2>; app=MidiGenesis <version>; revision=<token>` (labels and roles sorted, unique, commas inside a label replaced by spaces; `roles=none recorded` when only approvals
+  carried a provider; `unknown model` for an agent version without a label); reversible lead default, autonomous run.
 - Q: What happens for a song opened from a file (`--input`, `--mgl`) rather than a workspace with history? → A: Its history holds only versions by the person or the system, so no mark is written and the result says why (PG-01: never marked as AI without a model-written version).
 - Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; the derivation reads stored version records only.
 
@@ -70,19 +71,21 @@ the setting on and off, then read back; `core.ai_provenance_mark`, `cli.studio_e
 ### Functional Requirements
 
 - **FR-001**: The studio export MUST offer an opt-in setting (`studio export --ai-provenance`), off by default, valid
-  with `--format mid`, `musicxml` and `package`; with any other format it is refused as a usage error before anything is
-  written.
+  with `--format mid`, `musicxml` and `package`; with any other format it is refused as the usage error
+  `studio.usage.ai_provenance` (exit 2) before anything is written.
 - **FR-002**: With the setting on, the mark MUST be written only when the exported revision or any revision it descends
-  from was written by an assistant role; otherwise no mark is written (PG-01: never mark a song as AI without a
-  model-written version).
+  from (through first and merge parents) is model-written: authored by an assistant role, or recorded with a provider
+  model (a person's approval of a model's proposal); otherwise no mark is written (PG-01: never mark a song as AI
+  without a model-written version).
 - **FR-003**: The mark text MUST state AI involvement and list the distinct model labels, the distinct roles, the
   MidiGenesis version and the exported revision token, in the fixed format of the 2026-12-12 clarification.
 - **FR-004**: In a MIDI file the mark MUST be one text meta event (type 0x01) at tick 0 on the first (conductor)
   track; in a package every MIDI file of the bundle carries it.
 - **FR-005**: In a MusicXML score the mark MUST be one miscellaneous field in the identification block, named
   `midigenesis-ai-provenance`.
-- **FR-006**: The export result (JSON and manifest) MUST list whether a mark was written and its text; a package's
-  export report MUST list it too.
+- **FR-006**: With the setting on, the export result (JSON and manifest) MUST list whether a mark was written, its text,
+  and when none was written the reason `no_model_written_version`; a package's export report MUST list the text only
+  when a mark was written (so the default report bytes never change).
 - **FR-007**: With the setting off, every exported byte MUST equal the export without this feature.
 - **FR-008**: MidiGenesis's MIDI reader MUST keep the mark event's bytes on read-back.
 - **FR-009**: The export stays offline (no provider contact), deterministic, and the mark derivation reads only stored
@@ -111,3 +114,6 @@ the setting on and off, then read back; `core.ai_provenance_mark`, `cli.studio_e
   is out of scope for this feature and can reuse the same core option later.
 - A text event (0x01) is chosen rather than copyright (0x02) so the person's own copyright notice is never replaced.
 - No provider contact, no spend.
+- Evidence: the CTest logs of `core.ai_provenance_mark` (AC-1, AC-2, AC-3, AC-4, AC-5 in core) and
+  `cli.studio_export_ai_provenance` (setting, usage error, no-mark reason, default bytes) from the batch gate prove
+  SC-001..SC-003.

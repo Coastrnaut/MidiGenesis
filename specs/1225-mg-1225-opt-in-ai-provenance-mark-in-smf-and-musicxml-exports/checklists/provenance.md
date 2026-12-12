@@ -10,33 +10,33 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is the default state (off) and the way to turn the setting on specified for every export format it applies to? [Completeness, Spec §FR-001, §Clarifications PG-01]
-- [ ] CHK002 - Is the rule deciding whether a song has a model-written version defined, including approved proposals and merged branches? [Completeness, Spec §FR-002, §Edge Cases]
-- [ ] CHK003 - Is the exact mark text format specified, including sorting, de-duplication and the empty-roles case? [Completeness, Spec §Clarifications, §FR-003]
-- [ ] CHK004 - Are both carriers (MIDI event type, track, tick; MusicXML element and field name) specified? [Completeness, Spec §FR-004, §FR-005]
-- [ ] CHK005 - Is how the result, manifest and package report list the mark (and the no-mark reason) specified? [Completeness, Spec §FR-006]
+- [x] CHK001 - Is the default state (off) and the way to turn the setting on specified for every export format it applies to? [Completeness, Spec §FR-001, §Clarifications PG-01]
+- [x] CHK002 - Is the rule deciding whether a song has a model-written version defined, including approved proposals and merged branches? [Completeness, Spec §FR-002, §Edge Cases]
+- [x] CHK003 - Is the exact mark text format specified, including sorting, de-duplication and the empty-roles case? [Completeness, Spec §Clarifications, §FR-003]
+- [x] CHK004 - Are both carriers (MIDI event type, track, tick; MusicXML element and field name) specified? [Completeness, Spec §FR-004, §FR-005]
+- [x] CHK005 - Is how the result, manifest and package report list the mark (and the no-mark reason) specified? [Completeness, Spec §FR-006]
 
 ## Requirement Clarity
 
-- [ ] CHK006 - Is "model label" sourced from a named stored record, with the fallback when absent? [Clarity, Spec §Assumptions, §Edge Cases]
-- [ ] CHK007 - Is the usage-error behaviour for unsupported formats specified with its error code and "nothing written"? [Clarity, Spec §FR-001]
+- [x] CHK006 - Is "model label" sourced from a named stored record, with the fallback when absent? [Clarity, Spec §Assumptions, §Edge Cases]
+- [x] CHK007 - Is the usage-error behaviour for unsupported formats specified with its error code and "nothing written"? [Clarity, Spec §FR-001]
 
 ## Requirement Consistency
 
-- [ ] CHK008 - Is the never-mark rule (PG-01) consistent across the CLI result, the carriers and the package report? [Consistency, Spec §FR-002, §FR-006]
-- [ ] CHK009 - Is "setting off = bytes unchanged" consistent with the package report gaining a field only when a mark is written? [Consistency, Spec §FR-007]
+- [x] CHK008 - Is the never-mark rule (PG-01) consistent across the CLI result, the carriers and the package report? [Consistency, Spec §FR-002, §FR-006]
+- [x] CHK009 - Is "setting off = bytes unchanged" consistent with the package report gaining a field only when a mark is written? [Consistency, Spec §FR-007]
 
 ## Privacy and Non-Functional
 
-- [ ] CHK010 - Is the mark content minimised (no prompts, transcripts, credentials, paths, person names)? [Privacy, Spec §Edge Cases]
-- [ ] CHK011 - Is the absence of any provider contact and of silent behaviour (no-mark always explained) stated? [Non-Functional, Spec §FR-009, §US1 AS4]
-- [ ] CHK012 - Is read-back preservation by MidiGenesis's own reader required and measurable? [Measurability, Spec §FR-008, §SC-003]
+- [x] CHK010 - Is the mark content minimised (no prompts, transcripts, credentials, paths, person names)? [Privacy, Spec §Edge Cases]
+- [x] CHK011 - Is the absence of any provider contact and of silent behaviour (no-mark always explained) stated? [Non-Functional, Spec §FR-009, §US1 AS4]
+- [x] CHK012 - Is read-back preservation by MidiGenesis's own reader required and measurable? [Measurability, Spec §FR-008, §SC-003]
 
 ## Acceptance Criteria and Traceability
 
-- [ ] CHK013 - Do the acceptance scenarios cover all five ledger acceptance rows (AC-1..AC-5) with planted inputs? [Traceability, Spec §US1]
-- [ ] CHK014 - Are the evidence logs proving each SC named? [Traceability, Gap]
-- [ ] CHK015 - Is the out-of-scope surface (window dialog, MCP tool) stated? [Scope, Spec §Assumptions]
+- [x] CHK013 - Do the acceptance scenarios cover all five ledger acceptance rows (AC-1..AC-5) with planted inputs? [Traceability, Spec §US1]
+- [x] CHK014 - Are the evidence logs proving each SC named? [Traceability, Gap]
+- [x] CHK015 - Is the out-of-scope surface (window dialog, MCP tool) stated? [Scope, Spec §Assumptions]
 
 ## Notes
 
