@@ -1,0 +1,4 @@
+# pin f91f77541; reader: claude e1-gap 1c job 12; assignment docs/lab/engineering/rounds/round8/planning/census/test-census.csv lines 1546-2058
+# method: git show f91f77541:<path> printed in consecutive ranges of at most 50 rows (no line in range over 2,000 chars, max 1124), every row read; source-file reading only
+pin	path	blob	bytes	physical_lines	line_ranges_read	credit	ideas
+f91f77541	docs/lab/engineering/rounds/round8/planning/census/test-census.csv	32b00fd043c7d554ad537835b83c5b56ccea6834	1105105	2058	1546-1595;1596-1645;1646-1695;1696-1745;1746-1795;1796-1845;1846-1895;1896-1945;1946-1995;1996-1999;2000-2030;2031-2058	range-full:1546-2058	zero new ideas (test registration census rows: research/studio/test_*/unit/usability/ux/visualhost/workspace; windows_only skip reasons only)
