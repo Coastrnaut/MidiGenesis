@@ -83,7 +83,7 @@ tools improve music or diagnosis; RQ05 stays blocked for want of a paid run.
 
 - `src/orchestration/role_tools.cpp:3-4` (current branch, last change f76c8cf14) says MG-375 "measured a benefit of
   read/analyze tools plus a draft check". The records say "measured only, no quality claim" (technical report MG-375
-  rows; midi-tooluse-evidence.md:24-26, :54-56). Research cannot edit src/; this becomes a proposed comment fix.
+  rows; midi-tooluse-evidence.md:24-26, :54-56). Research cannot edit src/; the fix is already ledgered as MG-2220 (engineering backlog), so no new ask.
 - `docs/lab/reference/guides/ai-composer.md:254-258` reports only the reduced MG-375 run (Claude 0 calls) and omits the
   full medium-effort run (520 calls) and the later bench counts (100% of medium-effort Claude cells called a tool). It
   is current user-facing reference text, so the omission is a reopened item (research-owned doc, but outside this
