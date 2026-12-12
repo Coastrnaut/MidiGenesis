@@ -10,7 +10,7 @@ whole ledger (about 6 MB), checks it twice and writes it again. Run one by one, 
 
 ## What
 
-- `mg_ledger allocate --from-tsv FILE [--apply] [--manifest P]` reads one entry per row (tab-separated: key, name,
+- `mg_ledger allocate --from-tsv FILE [--apply]` reads one entry per row (tab-separated: key, name,
   slug, deps, scope, acceptance, note, and an optional phase that defaults to `Backlog`). It loads the ledger once,
   gives every row its id, checks every row and writes once. It prints `key<TAB>id` for each row.
 - `mg_ledger amend-acceptance --from-tsv FILE [--apply]` reads rows of mg_id, mode (`add` or `replace`), ac_text and
@@ -24,22 +24,23 @@ whole ledger (about 6 MB), checks it twice and writes it again. Run one by one, 
 ## Rules
 
 - **Same result as single calls.** A batch writes exactly what the same rows given one at a time to `allocate
-  --apply` would write: the same ids in order, the same `ledger.json`, `docs/lab/engineering/backlog/plan.md` and
-  `rounds/round8/ledger-append.json`, and no other file. A row may name an id given to an earlier row as a
+  --apply` would write: the same ids in order, the same `ledger.json` and `docs/lab/engineering/backlog/plan.md`,
+  and no other file. Since MG-3434 (one consolidated backlog) allocate raises the ledger's `backlog` count and writes
+  no round manifest; `--manifest` is a usage error. A row may name an id given to an earlier row as a
   dependency. The single command shares the same check and plan-text code and behaves as before.
 - **All or nothing.** Any bad row (wrong field count, bad slug, unknown dependency, unknown id, bad mode, empty note,
   or a new validator problem) refuses the whole batch, and nothing is written.
 - **Passed features stay closed.** `amend-acceptance` refuses a passed id and any id recorded on a gate (evidence or
   source_revision set), because a change to a passed feature is a new id (cycle-time rule 8). It never changes the
-  state. It changes only the record's `acceptance` and `notes`. Allocated plan entries are never edited and the
-  append manifest is not rewritten, so the record's notes say where an acceptance text came from.
+  state. It changes only the record's `acceptance` and `notes`. Allocated plan entries are never edited, so the record's notes say where an acceptance text came from.
 
 ## Tests
 
-CTest `governance.r8_ledger_batch` (`tests/ledger_cpp/planning/batch.cmake`) runs on copies of this checkout's
-ledger, plan and manifest:
+CTest `governance.ledger_batch` (`tests/ledger_cpp/planning/batch.cmake`) runs on copies of this checkout's
+ledger and plan:
 
-- Five rows given to one batch give the same three files, byte for byte, as five single allocates. The rows include
+- Five rows given to one batch give the same files, byte for byte, as five single allocates, raise the backlog count
+  by five and leave the round block and every round manifest (4, 5, 6 and 8) unchanged. The rows include
   a phase change and a dependency on an earlier row.
 - The dry run, a batch with one bad row and a usage error write nothing.
 - Three rows given to `note` (a passed id twice and an open id) give a ledger byte for byte equal to three single
