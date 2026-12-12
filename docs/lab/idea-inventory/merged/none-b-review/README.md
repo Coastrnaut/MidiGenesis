@@ -82,3 +82,12 @@ Current verdicts were taken from merged/ideas.tsv after the result-0*.tsv overri
   - Both are now r:RP-252, recorded in the `changed` column.
 - **Child b count:** 56 in v1.1 plus 6 in v1b, 62 in all.
 - **rebuttal_hint fields:** these suggest a check on the paper's argument, not a product behaviour, so they produce no child (R-IDEA-20601, 20903, 21519).
+
+**Lead disagreements on apply-eng-b (2026-12-11).** Research re-read both sources at feb9b2842 and agrees with the lead on both.
+- **CX007-0165: child b withdrawn.** x8-results.json:195-198 lists P004 and P013 under `bare_tonic_p_text_hits_seed2026`, meaning the key was kept. So the child's counterexample cites the wrong cells.
+  - The cells that defaulted (P007, P011, P017, P018, P024) would support a child only if the record showed a silent default. The cited lines don't show that.
+  - The parent stays r:RP-253.
+- **CX008-0046: child b withdrawn.** The c08 report.json shortlist (lines 884-890) lists only 024 and 026, not 025 or 027. The identical pairs were not offered as separate options, which contradicts the counterexample.
+  - The parent stays r:RP-258.
+- **CX007-0189 and CX013-0317:** the lead's corrected reasons are accepted.
+- **Child b count after this:** 56 in v1.1 plus 4 in v1b.
