@@ -4,19 +4,19 @@
 
 ## Phase 1: User Story 1 - the statement (P1)
 
-- [ ] T001 [US1] Field `genre` in include/midigenesis/mgl/ast.h, read and written in src/mgl/ast_json.cpp, src/mgl/parser.cpp, src/mgl/format.cpp and src/mgl/schema.cpp (FR-001, FR-006)
-- [ ] T002 [US1] Check against the genre profiles in src/mgl/semantic.cpp, code in src/mgl/diagnostic_registry.cpp and its census template in src/mgl/diagnostic_census.cpp (FR-002)
-- [ ] T003 [US1] Record `mgl.genre` in src/mgl/compiler.cpp (FR-003, FR-004)
+- [X] T001 [US1] Field `genre` in include/midigenesis/mgl/ast.h, read and written in src/mgl/ast_json.cpp, src/mgl/parser.cpp, src/mgl/format.cpp and src/mgl/schema.cpp (FR-001, FR-006)
+- [X] T002 [US1] Check against the genre profiles in src/mgl/semantic.cpp, code in src/mgl/diagnostic_registry.cpp; it is not seeded in the quality census, so the recorded sample stays the same (FR-002)
+- [X] T003 [US1] Record `mgl.genre` in src/mgl/compiler.cpp (FR-003, FR-004)
 - [ ] T004 [US1] Grammar, coverage row and revision with MG-1393: src/mgl/grammar_export.cpp, src/mgl/coverage.cpp
 
 ## Phase 2: User Story 2 - the comparison (P1)
 
-- [ ] T005 [US2] `--brief` and the `genre` block of `analyze` in src/cli/main.cpp (FR-005, FR-006)
-- [ ] T006 [US2] Paragraph in docs/lab/reference/mgl/README.md
+- [X] T005 [US2] `--brief` and the `genre` block of `analyze` in src/cli/main.cpp (FR-005, FR-006)
+- [X] T006 [US2] Paragraph in docs/lab/reference/mgl/README.md
 
 ## Phase 3: Test
 
-- [ ] T007 tests/cli/mgl_genre.cmake (`mgl.genre.kept_and_checked`): compile to a project, analyze with a matching, a different and no brief, misspelled genre refused, equal MIDI bytes with and without the statement (SC-001..SC-003)
+- [X] T007 tests/cli/mgl_genre.cmake (`mgl.genre.kept_and_checked`): compile to a project, analyze with a matching, a different and no brief, misspelled genre refused, equal MIDI bytes with and without the statement (SC-001..SC-003)
 - [ ] T008 Run the test (run deferred to the final test run)
 
 ## Dependencies

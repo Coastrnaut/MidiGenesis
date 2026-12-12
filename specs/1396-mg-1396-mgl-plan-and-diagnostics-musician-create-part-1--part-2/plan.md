@@ -18,7 +18,7 @@ keeps the frozen copies and the corpus to one step.
 **Testing**: command-line test `mgl.genre.kept_and_checked` (written, run deferred).
 
 **Files**: include/midigenesis/mgl/ast.h; src/mgl (parser, format, ast_json, schema, semantic, compiler, coverage,
-grammar_export, diagnostic_registry, diagnostic_census); src/cli/main.cpp; tests/cli/mgl_genre.cmake.
+grammar_export, diagnostic_registry); src/cli/main.cpp; tests/cli/mgl_genre.cmake.
 
 ## Constitution Check
 
