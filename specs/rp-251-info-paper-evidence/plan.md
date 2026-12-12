@@ -51,8 +51,8 @@ docs/lab/paper/rules/RP-251-info-paper-evidence.md   (goes to main)
 2. Read the argument node line the child's finding keys point to, and the manuscript or technical report wording.
 3. Read the adversarial review match rows (`docs/lab/paper/adversarial-review.md`) against the hashed result files.
 4. Compare each number and limit with the child acceptance; outcome closed if all are cited, reopened if a recorded
-   result contradicts the text, proposed if a paper text edit is needed (paper edits are research's own, so a
-   wording gap is recorded as a note for the paper pass, not an MG ask).
+   result contradicts the text, a paper wording gap (number cited without denominator or limit) keeps the child open with the gap
+   named; paper edits are research's own, so it is never an MG ask.
 5. Write the outcomes table, the rules file and status.md with the proposed ledger status per child.
 
 ## Complexity Tracking
