@@ -21,7 +21,7 @@
 ## Phase 3: User Story 2 - A table that explains what stays (P2)
 
 - [ ] T007 [US2] Write `evidence/stale-refs.tsv` with the columns of `data-model.md`; "every hit is counted in exactly one row; the sum of `hits` equals the scan's hit count" (FR-003, SC-001)
-- [ ] T008 [US2] Write the scan rules, counts, noted hits for the lead and CTest names to `evidence/README.md` (FR-004)
+- [ ] T008 [US2] Write the scan rules, counts, the living pages under `rounds/`, noted hits for the lead and CTest names to `evidence/README.md` (FR-004)
 
 ## Dependencies
 
