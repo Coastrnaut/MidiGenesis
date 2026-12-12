@@ -445,7 +445,8 @@ file no longer has the recorded hash.
 - **FR-025**: The settlement line of the budget journal MUST be written through to the disk, like the reservation line, so
   that a power cut does not make the two files differ when the answer was already recorded.
 - **FR-026**: A failure after the answer has started MUST NOT count as "not sent". An error event inside a started stream
-  that names an invalid request is such a failure: it is charged at its worst case and never sent again. In every ledger
+  that names an invalid request is such a failure: it is charged at its worst case and never sent again. A rate limit named
+  there is not sent again automatically either. In every ledger
   (the spend file, the budget journal, the run's budget and the workspace's budget), reported usage is looked at before
   the question whether the request was sent. A rate or credit refusal costs 0 only when the provider answered with an
   HTTP error (400 or above).
