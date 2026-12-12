@@ -125,6 +125,37 @@ synthwave, folk waltz) and [songs2/](songs2/) (boom-bap, cinematic, neo-soul, de
   rhythm.accent_alignment, three of them gameable and one read from the plan's own chord map. Say which one you
   use. Neither is a quality judgement.
 
+## How to make the best MIDI files (exploratory)
+
+Every tip below is **exploratory**. It comes from the paid runs of December 2026 and says which settings finish songs
+and what they cost. It does not say which songs sound better: nobody has listened to them. All runs used
+`claude-opus-5-5`. Counts from different runs are never added together. "Finished" means the song was saved or the plan
+was accepted.
+
+| Tip | Run record |
+|---|---|
+| **Use medium or high effort for a full AI song, not low.** Plans accepted on the same 30 briefs: low 19, medium 28, high 30. The medium runs came first, so effort is mixed with time. | RC1 arm C and block R-4: [xc13-tables.md](research-review-audit/xc13-tables.md) Section 4 |
+| **If a song stops at the plan step, change the brief, not the seed.** With an 8,192-token plan limit, 32 of 136 songs stopped because the plan was too long. Five of the 20 briefs caused 26 of the 32 stops. | MIDI batches M0-M4: [b6-plan-token-failures.md](research-review-audit/agents-1210b/b6-plan-token-failures.md) Sections 1-2 |
+| **Declare every name the plan uses, and take instruments from the catalogue.** `mgl.sem.unknown_reference` was the most common reason for refusing a plan written without tools, and `mgl.arr.unknown_instrument` was frequent too. When the model gives ten short plans, plain syntax errors (`mgl.parse.unexpected_token`) come first. | RC1 arms A, D and D2: [a1-rc1-analysis-status.md](research-review-audit/agents-1210/a1-rc1-analysis-status.md) Section 3.3 |
+| **Let the model check its plan with tools, and give it enough turns.** With 6 tool turns, 54 of 60 plans were accepted, against 35 of 60 without tools, at about twice the cost per accepted plan (0.393 against 0.190 USD). With 2 turns none of 30 was accepted. This is a plan test, not a full-song test. | Study T1: [t1-report.md](research-review-audit/t1-report.md); RC1 arm B: [a1-rc1-analysis-status.md](research-review-audit/agents-1210/a1-rc1-analysis-status.md) Section 3.2 |
+| **Do not expect role tools to finish more full songs.** With tools 33 of 40 songs finished, without tools 32 of 40. This says nothing about how the songs sound. | Lane O: [exploratory-closeouts.md](research-review-audit/lanes/exploratory-closeouts.md) Section 2 |
+
+Still open:
+- Whether 12 tool turns are better than 6: study T1b has no reported result here yet.
+- Whether role answers should get 1,500 tokens instead of 400. Study T2 stopped after 6 of 24 blocks on an unfrozen
+  build. Fewer role answers failed at 1,500 (the failed share was 0.45 lower, 90% interval 0.32 to 0.58), but the study's
+  own rule for recommending it was not met ([t2-analysis.md](research-review-audit/agents-1210b/t2-result/t2-analysis.md),
+  tables T2-T2 and T2-T3).
+- Which songs people prefer.
+
+**What it costs.** A finished AI song on the frozen build cost about 0.70 USD (99 songs, 0.55 to 0.91), or about 0.77
+USD counting the failed tries ([b6-plan-token-failures.md](research-review-audit/agents-1210b/b6-plan-token-failures.md)
+Section 5). The staged route was measured once: one song cost 0.93 USD. Scaled from that one song, a 4-track EP would
+cost about 3.7 USD and a 10-track album about 9.3 USD; neither was measured. Plan with these, not with the older
+estimates in the planning notes, which are about 4 to 9 times too low. **Make an EP before an album.** Source:
+[song-and-album.md](reference/guides/song-and-album.md) ("Budget"). The dry run shows a far higher worst case; the cap
+must cover it, and no paid run starts without an approved cap.
+
 ## Merged from docs/lab/prompt-kit/README.md (RP-223 wave 1, 2026-12-10)
 
 This section holds the full text of `docs/lab/prompt-kit/README.md` as it stood before RP-223 wave 1; that file now only points here. Headings are moved two levels down and relative links are rewritten for this folder; nothing else changed.

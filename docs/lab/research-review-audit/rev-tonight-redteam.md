@@ -133,6 +133,8 @@ takes the latest link review from any `review-*.json` (integrate.py:31-39). Inde
 (search-design.md:44-45). Fix: "a link review (by the review process, an independent reviewer) records ...", and in
 P1 "an independent review read it in full" -> "a link review recorded it as read in full (`access = full_text`) and
 supporting".
+**Checked 2026-12-12 (RP-466):** two reviews of one link cannot both count. The tool keeps one review per reason and
+work, the latest (integrate.py line 39), and the register holds each of the 392 counted links once.
 
 **m5. rev09 section 8 cites "section 5, lines 208-209" for 13 and 8 reasons.** Line 208 is the 59, 209 the 13, 210 the
 8. Fix: "lines 208-210".

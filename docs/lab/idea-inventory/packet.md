@@ -28,6 +28,18 @@ Status of the raw ideas: 2,446 ledgered, 2,057 implemented, 1,824 partly done, 1
 - Theme rows (T1-T34) spread over several items are `b` or `c`, not `a`.
 - Line ranges are at the pin; some decision records cite origin/main lines (backlog.md, CLAUDE.md).
 
+## Open points closed on 2026-12-12 (RP-763)
+- **Coverage.** `merged/coverage.tsv` names 1,537 files. 1,517 have a row that says read in full. The other 20 are the
+  binary `.mid` files under `ep-pilot/midi`, `songs/midi` and `songs2/midi`, which hold no text. No text file has an
+  unread range.
+- **R-IDEA-5313 (accept a plan value).** Two parts, both with a destination: the studio screen is MG-1280 and the
+  command line flag is MG-1279 (`docs/lab/engineering/backlog/pg-allocation.tsv`, PG-57 and PG-56). FOLLOW HARMONY is documented and
+  realised (MG-620), so it is not a gap.
+- **R-IDEA-4158 (budget check before multi-call steps).** The status "partly done" stands, but a later code read (RP-763
+  finding w25:46; not repeated here) found the check in `budget.h:204-230` with a test. Missing is a product flow that calls it.
+- **Still open.** 1,879 ideas had no destination when this packet was built. Most went into later RP and MG items, but no
+  single table shows that every one of them has a home, so RP-763 stays open for that part.
+
 ## For the owner (decisions the inventory cannot make)
 1. Budget in prompts: R-IDEA-41655 (tell the model its remaining budget) contradicts R-IDEA-42711 / 42711-family (never tell the model time or budget).
 2. Rounding rule: half-even (b51 and the table writer) vs half away from zero (RP-207 note) (R-IDEA-44245).

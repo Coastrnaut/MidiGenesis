@@ -1,5 +1,8 @@
 # Troubleshooting
 
+> The public guide [docs/guides/troubleshooting.md](../../../guides/troubleshooting.md) is the maintained one. This longer lab copy is kept for its
+> detail and sources; where the two differ, follow the public guide.
+
 ## CLI exit codes
 
 Every failure prints `error: <message>` on stderr. The codes are defined in
