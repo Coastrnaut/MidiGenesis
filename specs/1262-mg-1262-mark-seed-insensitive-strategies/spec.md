@@ -65,7 +65,7 @@ measurement that always answers true) must be detected by the same check.
 **Acceptance Scenarios**:
 
 1. **Given** the c04 brief (sequence strategies), **When** the cycle runs, **Then** the report's seed-sensitivity table
-   marks `catalan_contour` false if it is in the cycle, and every strategy of the cycle has an entry.
+   marks `catalan_contour` (one of the cycle's 24 sequence strategies) false, and every strategy of the cycle has an entry.
 2. **Given** a planted registry strategy that ignores its seed, **When** its sensitivity is measured, **Then** the
    result is false; a check that is given an always-true measurement reports the planted strategy as a defect.
 
@@ -92,7 +92,7 @@ measurement that always answers true) must be detected by the same check.
   with default parameters): ..." listing them, or "none".
 - **FR-005**: Candidate ranking, shortlist, success and promotion MUST be unchanged; committed cycle reports are
   regenerated in the same change and still reproduce byte for byte.
-- **FR-006**: A check with a planted seed-ignoring strategy MUST detect a measurement that always answers true.
+- **FR-006**: A check with a planted seed-ignoring strategy MUST detect a measurement that always answers true; it exits 0 when every expectation holds and 1 otherwise, naming the strategy.
 
 ### Key Entities
 
