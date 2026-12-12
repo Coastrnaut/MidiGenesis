@@ -1,131 +1,113 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Commonness-weighted overlap in the screen report
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1241-1245-screen` (group branch; feature MG-1242)
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1242 (ledger scope): "The screen report adds an optional commonness-weighted overlap (n-gram weights from a
+declared background corpus) beside the unweighted share." Source group PG-18 (product, reference screen); source keys
+P3-06, CX015-0537. Nearest feature: MG-669 (the screen command and report).
+
+## Context
+
+The MG-669 screen reports, for each match, the share of a reference line's melodic n-grams that the song also has.
+Every n-gram counts the same, so a song that shares only a commonplace scale run with a reference scores as high as a
+song that shares a short distinctive phrase of it. A weighted share, where n-grams found in many pieces of a declared
+background corpus count less, lets the reader tell the two apart. It stays a measurement beside the unweighted share,
+never a judgement of overlap risk or merit, and it is only computed when the person declares a background corpus.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A commonplace shared run weighs less (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+An experiment runner screens a song that shares only a scale run with a reference, and declares a background corpus in
+which scale runs are common. The report shows a weighted overlap below the unweighted overlap for that match.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: first acceptance row; it is the reason the weighting exists.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: `core.screen_weighted` on synthetic material.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a reference whose first half is a scale run and second half a distinctive phrase, a declared synthetic
+   background corpus whose pieces contain scale runs but not the phrase, and a song that quotes only the scale run,
+   **When** the screen runs, **Then** the match's `weighted_overlap` is strictly below its `overlap`.
+2. **Given** the same inputs, **When** the weights are read, **Then** they are not all 1 (the planted failure "weights
+   all 1" would make the two values equal, which the check rejects).
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - A short distinctive quote weighs more (Priority: P1)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `core.screen_weighted`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the same reference and corpus and a song that quotes only the distinctive phrase, **When** the screen runs,
+   **Then** the match's `weighted_overlap` is strictly above its `overlap` (the planted failure "weights inverted"
+   would put it below).
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Without a background corpus nothing is invented (Priority: P1)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `core.screen_weighted` and `cli.screen_weighted`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** no background corpus, **When** the screen runs, **Then** no match carries `weighted_overlap`, and the
+   report's `weighting` says `status: absent` with the reason "no background corpus declared".
+2. **Given** a references manifest with a `background` list, **When** `studio screen` runs twice, **Then** the outputs
+   are byte-identical, `weighting.status` is `weighted`, the corpus size and every background label with its
+   provenance are reported, and every match carries `weighted_overlap`.
+3. **Given** a background entry with provenance other than `original` or `approved:<note>`, an empty or duplicate
+   background label, or an unreadable background file, **When** the screen runs, **Then** it fails with the MG-669
+   error class (validation 5, I/O 3, parse 4) and prints no report.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A background piece with no screenable line still counts toward the corpus size N (it simply contains no n-gram).
+- A reference line with no n-grams has no match, so no weighted value is reported for it.
+- An empty `background` list in a manifest is the same as no background corpus (`status: absent`).
+- The weighting never changes the outcome or the match order (both stay on the unweighted overlap).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The screen MUST accept an optional background corpus: a list of labelled pieces with declared provenance
+  (`original` or `approved:<note>`, as for reference sources), at most 64 pieces, labels 1..128 bytes and unique within
+  the corpus. The references manifest MAY carry it as `background: [{label, provenance, file}]`.
+- **FR-002**: The weight of an n-gram MUST be `1 + ln((N + 1) / (df + 1))`, where N is the number of background pieces
+  and df the number of pieces whose screened lines contain that n-gram; n-grams are the MG-669 screen's n-grams.
+- **FR-003**: With a background corpus, every match MUST carry `weighted_overlap` = sum of the weights of the shared
+  n-grams divided by the sum of the weights of the reference line's n-grams, rounded to 6 decimals, beside the
+  unchanged `overlap`.
+- **FR-004**: Every report MUST carry `weighting`: with a corpus, `status: weighted`, the rule text, `pieces` (N) and
+  the background labels with provenance (and file name and sha256 when read from files); without one, `status:
+  absent` and `reason: "no background corpus declared"`, and no match carries `weighted_overlap`.
+- **FR-005**: The outcome, `max_overlap`, hit flags and match order MUST stay on the unweighted overlap.
+- **FR-006**: Read-only, offline (zero outbound connections, 0 USD), deterministic, Qt-free; files named by last path
+  component and sha256 only.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Background corpus**: labelled pieces with provenance; only their n-gram sets are used.
+- **Weighting block**: status, rule, pieces, labels, or the reason it is absent.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: For the scale-run quote, weighted overlap < unweighted overlap.
+- **SC-002**: For the distinctive quote, weighted overlap > unweighted overlap.
+- **SC-003**: With no corpus, 0 matches carry a weighted value and the report states the reason.
+- **SC-004**: Reruns give byte-identical reports; outcome and match order equal those without a corpus.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The weight is a smoothed inverse document frequency (Sparck Jones 1972) over the declared corpus only; nothing is
+  fetched and no built-in corpus exists (reversible lead decision).
+- All fixtures are synthetic or project-owned; no copied songs or corpora.
