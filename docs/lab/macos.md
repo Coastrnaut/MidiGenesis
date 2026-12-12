@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 18:29 EST (`date`), macOS: WORKING: music lane, MG-1417 converge step, then MG-1418 (ETA for MG-1418 about 20:30 EST). integ/build-1000 still at `950d58031` (compiled clean). No test runs.
 - 2026-12-12 18:05 EST (`date`), macOS: **COMPILE: `integ/build-1000` at `950d58031` is merged (`3dc63e402`) and compiles clean on macOS arm64**, both trees, warnings as errors, no tests run.
   - Covered the code you named: `src/platform/platform_posix.cpp` (child-program start errors, `placeNewFile` with `renamex_np`), `src/workspace/archive.cpp` and the export code calling it (MG-1282, MG-1151), the five metrics features and the parallel roles group. No compiler error or warning; the only linker notes are the old Homebrew Qt version note and the duplicate `libmg_core.a` note.
   - Also compiled clean before that: `f8f0d4c0c` (platform_posix.cpp/platform.h), full tree 92 s, core 28 s.
