@@ -4563,6 +4563,28 @@ bool writeFullsongSettings(const Args& a, const FullsongOptions& fo, const std::
     return QFileInfo(path).size() > 0;
 }
 
+// MG-1134 FR-014: a process stopped with a request outstanding left its dispatch line without a usage row. The next run
+// in that folder adds the row: the reserved bound, and no reported usage. false = the file cannot be written.
+bool addOutstandingUsageRows(const WireState& w) {
+    auto linesOf = [](const QString& path) {
+        QFile f(path);
+        return f.open(QIODevice::ReadOnly) ? f.readAll().split('\n') : QList<QByteArray>();
+    };
+    const QString usagePath = QString::fromStdWString(w.usageFile.wstring());
+    std::set<std::string> written;
+    for (const QByteArray& line : linesOf(usagePath)) written.insert(line.left(line.indexOf('\t')).toStdString());
+    std::string rows;
+    for (const QByteArray& line : linesOf(w.wireLog)) {
+        const auto j = Json::parse(line.trimmed().toStdString());
+        if (!j.ok() || j.value()["event"].asString() != "dispatch" || !written.insert(j.value()["id"].asString()).second) continue;
+        rows += orch::usageRow(j.value()["id"].asString(), w.usageLane, worstMicrosOf(j.value()["worst_usd"].asDouble()), ai::TokenUsage{});
+    }
+    if (rows.empty()) return true;
+    const QFileInfo info(usagePath);
+    if (!info.exists() || info.size() == 0) rows = std::string(orch::kUsageHeader) + "\n" + rows;
+    return orch::appendBytes(w.usageFile, rows).ok();
+}
+
 Json metricsSummary(const Composition& c);
 
 // MG-1134: one finished fullsong run, as its record blocks need it.
@@ -5002,6 +5024,10 @@ int cmdFullSong(const Args& a) {
     if (claudeRun && !g_cli) {  // MG-1134 FR-014
         cb.wire->usageFile = runFolder / orch::kUsageFile;
         cb.wire->usageLane = g_songs.experiment.toStdString();
+        if (!addOutstandingUsageRows(*cb.wire)) {
+            std::fprintf(stderr, "real.record_write: the usage rows cannot be written; nothing was sent\n");
+            return 4;
+        }
     }
     // MG-1134: the run's recorder. CLI songs and cells have their own arm (owner Q5: never pooled with API ones).
     const std::string recordArm = gen ? "GEN" : variant == orch::WorkflowVariant::PlanOnly ? "P+" : variantName;

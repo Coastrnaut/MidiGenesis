@@ -23,6 +23,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <map>
 #include <set>
@@ -565,7 +566,7 @@ void TestFscRecords::usageRows() {
     QCOMPARE(rows[0], header);
     std::vector<std::int64_t> worst;
     for (const auto& l : readLines(out + "/wire.jsonl"))
-        if (l["event"].asString() == "dispatch") worst.push_back(qRound64(l["worst_usd"].asDouble() * 1e6));
+        if (l["event"].asString() == "dispatch") worst.push_back(static_cast<std::int64_t>(std::ceil(l["worst_usd"].asDouble() * 1e6 - 1e-6)));
     QCOMPARE(worst.size(), std::size_t(2));
     std::set<QByteArray> ids;
     for (int i = 1; i < 3; ++i) {
@@ -592,6 +593,16 @@ void TestFscRecords::usageRows() {
     QCOMPARE(cells.size(), 14);
     QVERIFY(cells[3].toLongLong() > 0);
     for (int i = 4; i < 14; ++i) QCOMPARE(cells[i], QByteArray("-"));
+    // A process stopped with the request outstanding left only its dispatch line (planted here): the next run in the
+    // folder adds its row with the reserved bound and no reported usage.
+    const QString stopped = fresh("usage-stopped");
+    QVERIFY(QDir().mkpath(stopped));
+    QVERIFY(writeBytes(stopped + "/wire.jsonl", "{\"event\":\"dispatch\",\"id\":\"run#1@planted\",\"worst_usd\":0.012345}\n"));
+    QCOMPARE(run(ringMock(ring(), stopped, "window_ok", oneKey(), "5")), 0);
+    rows = readBytes(stopped + "/usage.tsv").trimmed().split('\n');
+    QCOMPARE(rows.size(), 3);
+    QCOMPARE(rows[0], header);
+    QCOMPARE(rows[1], QByteArray("run#1@planted\tfullsong\twire-worst/1\t12345\t-\t-\t-\t-\t-\t-\t-\t-\t-\t-"));
     // A local run has no price and no usage file.
     const QString local = fresh("usage-local");
     QCOMPARE(run(localMock(local, "plan_only", "window_ok", oneKey())), 0);
