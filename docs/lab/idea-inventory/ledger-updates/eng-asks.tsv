@@ -14,3 +14,7 @@ item	ask	mg_id	main_commit
 RP-331	same-partition single agent (A)	MG-1275 (note added)	dee506633
 item	ask	mg_id	main_commit
 RP-372	E04 screen vs motif excerpt (ask 8)	MG-3442	fa5c5a5de
+RP-723	E1 ledger.json schema check	MG-3444	68a0bd29c
+RP-723	E2 source-note lint	MG-3445	68a0bd29c
+RP-388/385	E3 register-builder checks	MG-3446	68a0bd29c
+RP-591	E4 wording-proposal check	MG-3447	68a0bd29c
