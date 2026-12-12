@@ -1,5 +1,9 @@
 # RP-192: RC1 internal closeout record (CR-28), outcome-blind shell
 
+> **Superseded 2026-12-12 (15:47 EST, research lead).** The filled record is kept in one place each, not copied here: entries and paid lines in `docs/lab/paper/experiments.md` sections 5.3, 5.3.1, 6.3, 6.5 and 6.6; later
+> studies in manuscript Slot K; slots in the manuscript; limitations in `rev11-limitations-register.md`; the short closeout record in `docs/lab/paper/README.md`. Section 6 was checked: Table 11 has every
+> item from 22 to 72 except 24, and the 42 entry sentences, which were in no paper file, are now in `experiments.md` section 5.3.2. Below is the empty form of 2026-12-10, kept as a record.
+
 Doc-only research record for RP-192 (`specs/rp-192-rc1-internal-closeout`), written 2026-12-10 (EST) at research/paper
 28f76ee28. **This record is internal. It is separate from any study, registration or publication.** It closes RC1's
 exploratory runs; it registers nothing and is not a paper.

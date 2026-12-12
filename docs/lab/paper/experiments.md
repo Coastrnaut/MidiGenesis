@@ -658,6 +658,54 @@ One sentence of fact per entry. E43 and E63 are in section 5.5.
   `mgl.arr.too_many_tracks` (7 lengths, 5 stages each), and its rule does not accept a census with failed stages (E46-r2
   result.json and bench-census-1 and -2; rulings §172).
 
+#### 5.3.2 What each entry can and cannot show
+
+Written before the runs, from the [disclosure register](../research-review-audit/rc1-disclosure-register.md) section 2, which gives the source of each point. Where a sentence
+says that something is listed or reported beside the result, it states what was planned; the limitations register says what was done. FB-n is a finding in `findings-backlog.md`.
+
+- E01 compares build configurations made with one toolchain on one machine. Arm 3 (/fp:fast) does not cover portable_math, which is compiled precise in every configuration (V2:48). The identity rate is a count with no inference.
+- E02's form adherence is scored by a segmentation script written in this project, on briefs written in this project; there is no outside form annotation. Strata S1 and S2 use the regenerated recorded plans, a new sample (deviation 23). The off-target key check uses the product key estimate, which reads C major on empty or flat input (FB-068).
+- E03 measures each parameter with the product's own analyzers, so a shared bias between setting and measuring would not show. Dead zones are counted and reported beside each rho.
+- E04's positives come from the project's own planting library. One registered positive was checked by a product test before the run (deviation 28). Two plantings are refusals; recall over all 672 is reported beside the primary. One negative source is the regenerated corpus.
+- E05 covers only the 12 seeded error classes. It ran on the cross-drive harness fix e8e9bd6cf.
+- E06 scores the lock and scope decision, not the notes that result; no independent reader checked locked notes. The runner was about 2.5x slower than before, with identical run folders in the serial comparison.
+- E07 counts exact note round trips through SMF. Known losses are same-key overlaps resolved on export and velocity clamping; each mismatch is listed with its cause. MusicXML is not measured. The independent reader is separate project code, not a third-party reader.
+- E08 kills processes; it has no power-cut arm.
+- In E09 'the composite' is the fitness composite C_F, the equal-weight mean of leap_recovery, gap_fill, chord_tone_ratio and accent_alignment; it is not the weight-profile composite used in E10 and E59. Three of its four metrics were found gameable in earlier studies, and on constructed input a repeated note scores higher than a varied melody. The ICC says how much of C_F's variance lies between briefs; it says nothing about what C_F measures.
+- E10's composite is the weight-profile composite C_W under each song's preset profile, not E09's fitness composite; several of its metrics read the plan, not the notes, and some score a known default on missing input. Adherence uses the product key verdict, which passes a C major target on empty or flat input and does not check the tonic of modal targets (FB-068), and it reads only the first tempo and metre. The progressive_trance profile's syncopation target carries zero weight.
+- In E11 the 'composite' ranker is the fitness composite C_F (four metrics), not the weight-profile composite; on constructed input it ranks a repeated note above a varied melody. Each pool shares one plan-level pass value, so the four rankers cannot differ in pass rate by construction (V2:50). Adherence uses the product key verdict (FB-068), which can raise every ranker's rate equally.
+- E13 reads the regenerated corpus (X38), a new sample from a later build; it is not the original record and is not pooled with it. The claude-tools arm covers seed 7 only. The census was known before the analysis. Files of the accidental partial MG-375 run are not used (deviation 25).
+- E14 uses a scripted mock with zero transport; it says nothing about real provider behaviour. The ten repeats per cell are a determinism check, not trials.
+- E15 polls endpoints every 100 ms, so a connection shorter than that can be missed; there is no packet capture. A zero count therefore bounds only connections that last longer than the poll interval.
+- E17 classifies cadences against one notes-only key per song, so a local cadence in another key reads as none, and an undefined key reads C major (FB-068). A half cadence counts the same as an authentic one; subtype counts are given beside the rate. The cadence checker is product code, and only the melody engine is active.
+- E26's bundle holds only the entries that ran (E43 and E63 are absent). The build itself is not byte-reproducible, so the identity shown is of the content, not of a rebuild.
+- E29 scores satisfaction with the product's notes-only key and a chord-fit check against the engine's own chord map; the fit judges a note by its onset chord, and the 0.5 pass line is uncalibrated. The key verdict reads C major on empty or flat input (FB-068). There is no independent satisfaction scorer.
+- E31's primary is not estimable because no command measures cross-track motif links; it keeps p = 1 in the Holm family. Arms B and C are identical by construction.
+- E32 reports part 1 only; part 2 cannot be measured on the evidence build (deviation 29). One registered song was looked at by hand before the run (deviation 27). The guard cannot separate a shared song bible from a near-duplicate.
+- E34 uses a scripted attacker mock; it is a property check, not a model result.
+- E35's rate covers fuzzed cells only; not-applicable and incomplete cells are named, including `song.propose_change` on the in-app path. Tools outside the audited census are not covered.
+- E36 uses deterministic mocks; seed repeats are not trials and the result is not a model result.
+- E39 covers 8 of the 17 primaries. Sign agreement across specifications does not test whether a source's measure is valid; each source's measurement caveats carry over.
+- E41 checks metrics against relations declared in advance. The accent_alignment cell under velocity x0.82 was known to be wrong before the run (its formula scales with velocity), so its failure is a declaration error. Key-relative cells assume the key moves with the notes, which does not hold when the key is estimated from notes. Many sub-beat and section-reorder cells are undeclared and not tested.
+- E42 measures the offline parser only. Paper v1 found the template prose regular for tempo, key, metre and length, and saw silent genre fallback (deviations 6 and 12).
+- E43 was not run (holdout sealed). This window gives no per-metric construct-sensitivity evidence; metric cards can cover relations and redundancy only. E43 keeps p = 1 in the Holm family.
+- E44's effective number of metrics includes metrics that score a known default on missing input (for example energy_arc_fit 0.5 on a flat plan and role_separation 1.0 for one track), which moves the correlations. Two melody-line rules feed different families. Construct labels are self-declared.
+- E46 timed one host with no load control, in a quiet window with process snapshots at start and end.
+- E47's critic is deterministic, and two of its 288 registered pairs were scored by a product test before the run; those logs were not read (deviation 31).
+- E48's statements were generated from templates with labels by construction. Stage 2 reads the regenerated critique corpus, a new sample.
+- E49 bounds each analysis call at 3600 s; a call that times out is counted and listed as an exclusion. Some registered fuzz seeds were used in development runs with no statistic kept (deviation 26, D16).
+- E50 uses a mechanical repairer; the result is a mechanism result, never a model result.
+- E51 reports agreement between product and reference checkers, which is not accuracy. Two known label defects and two planted agreement cases are not yet covered by tests (deviation 26, D18); the affected rules are named.
+- E52 measures the notes-only estimator as shipped. When the input gives no key evidence it returns C major with `defined = false` (FB-068); such reads are counted and listed. Accuracy is reported by mode, since the estimator leans to the major reading on third-poor material (FB-029). The tritone case and the Albrecht-Shanahan arm were not run.
+- In E56 'claude-tools' means tools were offered; the share of cells that called a tool is reported beside the result as an unregistered description, or is not reported. The claude-tools arm covers seed 7 only. Adherence uses the product key verdict, which passes a C major target on empty or flat input (FB-068), and reads only the first tempo and metre. The data are the regenerated corpus, a new sample.
+- E57 scores the realised key with the product's notes-only estimate. It passes a C major target on empty or flat input (FB-068) and leans to the major mode on third-poor material, which can overcount mode misses (FB-029). The A1 and A2 secondaries carry a known realisation miss: P001's D minor plan sounds a raised third (FB-028). The claude-tools arm has no seed-2026 cells. The data are the regenerated corpus.
+- E58 recompiles the accepted plans of the regenerated corpus, not X8's 183. Those plans were made on builds later than X8's, so the build distance differs and the count is not comparable with X8.
+- E59 scores songs and controls after one SMF import. On that route the weight-profile composite C_W renormalises over the metrics that stay known, so items with and without section markers can be scored on different weight sets. On constructed fixtures a struck chord scores 0.80 and an arpeggio loop 0.75. energy_arc_fit reads a known 0.5 on imported songs, a single track gets role_separation 1.0, and the default progressive_trance profile gives syncopation zero weight. This composite is not E09's fitness composite, and none of its metrics has an independent port.
+- E60's refusal rate of 1.0 is a design property, not a measured rate. Cases run in sequence inside 8 workspaces; the workspace-level bound is given beside the case-level one.
+- E63 was not run (holdout sealed) and keeps p = 1 in the Holm family. A later run would inherit the key-verdict caveat (FB-068).
+- E64 sets the first plan-to-SMF crossing apart as format loss. Some metrics do not become unknown on that crossing: planned energy and tension return as a default 0.5, modal keys are approximated, roles are re-inferred and overlaps are resolved. Each such metric is named in the format-loss list or as a move, never in both.
+- E65 uses one seed per preset and brief. It reads the preset from each realisation record; adherence is scored by product code.
+
 ### 5.4 Offline execution order and start condition
 
 From [../research-review-audit/rc1-disclosure-register.md](../research-review-audit/rc1-disclosure-register.md), last
