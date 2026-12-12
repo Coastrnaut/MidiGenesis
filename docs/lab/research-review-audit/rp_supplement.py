@@ -41,7 +41,7 @@ def first_ranked(folder, hashes):
         if f"{brief}/rank.json" not in hashes:
             continue
         text = read_checked(folder, f"{brief}/rank.json", hashes)
-        result = json.loads(text)["result"] if text.strip() else None
+        result = json.loads(text).get("result")  # a brief without a valid plan holds only an error
         if not result or not result["ranking"]["order"]:
             continue
         seeds = {m["id"]: m["seed"] for m in result["pool"]["members"]}

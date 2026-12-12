@@ -6,7 +6,7 @@ Research, 2026-12-12 EST. Everything here describes exploratory runs. "Out" is t
 | Item | State | Proposed ledger status |
 |---|---|---|
 | RP-339 | done when patches PP01 and PP02 are applied | passed |
-| RP-193 | in work | - |
+| RP-193 | results done; a read by a second person is owed | in_progress until that read, then passed |
 | RP-411 | in work | - |
 | RP-031 | in work | - |
 
@@ -57,3 +57,106 @@ Not defined in any registered text, so not given: the E57 rule, the route's fina
 **Sentence for every row that compares efforts or samples (rulings §190 item 3):** "In RP-031 arm C ran after arms A, B and D in every block, and
 the repeat samples C2 and var-A ran last. In R-2 and R-4 the low and high effort cells ran after the medium cells. A change at the provider
 over those hours cannot be told apart from a difference between arms."
+
+### 2.2 Results
+
+Source of every number: 675 of the 790 score files of these seven groups (in R-5 only the plan ranked first is read) in tmp `xc13/score-e63-20261212T144025/<group>/stdout/`, each checked
+against tmp `xc13/XC13-FILES.sha256`; R-5's ranking from Out `rc1-supp/R5-D2-rank`, checked against `D1-20261210.sha256`; RP-031's cells from
+tmp `xc13-tables-20261212T151907/values.csv`. Computed by [rp_supplement.py](rp_supplement.py); scores first opened at about 15:34 EST, after commit
+46e0cbf78. The first run stopped before reading a score, because a brief without a plan has only an error in its ranking file; one line of the script
+was changed for that. A second count that shares no code gives the same medians, ranges and counts for all seven groups.
+
+| Block | cells | with a value | median, all cells | range | median, cells with a value | range | cells at 1 |
+|---|---|---|---|---|---|---|---|
+| R-1, arm B samples 2 to 4 | 89 | 0 | 0.000 | 0.000 to 0.000 | none | none | 0 |
+| R-2, arm A low effort | 30 | 6 | 0.000 | 0.000 to 1.000 | 1.000 | 0.600 to 1.000 | 5 |
+| R-2, arm A high effort | 30 | 17 | 0.500 | 0.000 to 1.000 | 1.000 | 0.000 to 1.000 | 15 |
+| R-3, arm C sample 3 | 30 | 29 | 1.000 | 0.000 to 1.000 | 1.000 | 0.000 to 1.000 | 24 |
+| R-4, arm C low effort | 30 | 19 | 1.000 | 0.000 to 1.000 | 1.000 | 1.000 to 1.000 | 19 |
+| R-4, arm C high effort | 30 | 30 | 1.000 | 0.000 to 1.000 | 1.000 | 0.000 to 1.000 | 24 |
+| R-5, arm D second draw, plan ranked first | 30 | 20 | 1.000 | 0.000 to 1.000 | 1.000 | 1.000 to 1.000 | 20 |
+| R-6, arm C sample 4, P001 to P015 | 15 | 14 | 1.000 | 0.000 to 1.000 | 1.000 | 0.400 to 1.000 | 13 |
+
+- "All cells" counts a failed cell as 0. Cells with a value hold different briefs in each row, so their medians are not compared.
+- No plan gave songs at only some seeds. No song had key confidence 0 (790 songs).
+- Two rows with a provider failure counted as 0 (§20.6): R-1 with P022 sample 2, 90 cells, median 0.000. R-3 with P010 as 0, 28 cells with a value,
+  median 1.000, 23 cells at 1.
+- A median of 1 means little here: most briefs have one or two scored attributes. It is no measure of musical quality.
+
+**Medium effort, from RP-031, one row per sample (not averaged, not joined with the rows above):**
+
+| Sample | cells | with a value | median, all cells | range | median, cells with a value | range | cells at 1 |
+|---|---|---|---|---|---|---|---|
+| Arm A, sample 1 | 30 | 13 | 0.000 | 0.000 to 1.000 | 1.000 | 0.000 to 1.000 | 11 |
+| Arm A, sample 2 | 30 | 16 | 0.167 | 0.000 to 1.000 | 1.000 | 0.000 to 1.000 | 12 |
+| Arm A, sample 3 | 30 | 14 | 0.000 | 0.000 to 1.000 | 1.000 | 0.000 to 1.000 | 12 |
+| Arm A, sample 4 | 30 | 14 | 0.000 | 0.000 to 1.000 | 1.000 | 0.200 to 1.000 | 13 |
+| Arm C, sample 1 | 30 | 28 | 1.000 | 0.000 to 1.000 | 1.000 | 0.000 to 1.000 | 24 |
+| Arm C, sample 2 | 30 | 26 | 1.000 | 0.000 to 1.000 | 1.000 | 0.800 to 1.000 | 25 |
+
+**P001 to P015 only, beside R-6:** arm C sample 1: 14 cells with a value, 11 at 1; sample 2: 13 and 12; R-3: 15 and 11; R-6: 14 and 13. All four
+medians over the 15 briefs are 1.000.
+
+**Spread between samples of the same brief (failed cells count 0):**
+
+| Arm | samples | briefs | range, median | range, smallest to largest | SD, median | briefs with range 0 | a plan in some samples only |
+|---|---|---|---|---|---|---|---|
+| B: sample 1 and R-1 | 4 (P022: 3) | 30 | 0.000 | 0.000 to 0.000 | 0.000 | 30 | 0 |
+| C: samples 1 and 2 and R-3 | 3 | 30 | 0.000 | 0.000 to 1.000 | 0.000 | 21 | 6 |
+| C, P001 to P015: the same and R-6 | 4 | 15 | 0.200 | 0.000 to 1.000 | 0.100 | 7 | 3 |
+| D: first draw and R-5 | 2 | 30 | 0.000 | 0.000 to 1.000 | 0.000 | 19 | 11 |
+
+The sample counts differ, and a range grows with the number of samples, so the rows are not compared with each other or with arm A's
+(median range 1.000, SD 0.500 over 4 samples, rp031-report-v2.md Table T6).
+
+**For all rows above (rulings §190):** "In RP-031 arm C ran after arms A, B and D in every block, and the repeat samples C2 and var-A ran last. In R-2
+and R-4 the low and high effort cells ran after the medium cells. A change at the provider over those hours cannot be told apart from a difference
+between arms."
+
+Per brief ("0" is a failed cell, "0.000" a song that met no scored attribute):
+
+| Brief | R-2 low | R-2 high | R-3 | R-4 low | R-4 high | R-5 | R-6 |
+|---|---|---|---|---|---|---|---|
+| P001 | 1.000 | 0 | 0.800 | 1.000 | 1.000 | 0 | 0 |
+| P002 | 0 | 1.000 | 1.000 | 0 | 1.000 | 1.000 | 1.000 |
+| P003 | 0 | 0 | 0.600 | 1.000 | 1.000 | 1.000 | 1.000 |
+| P004 | 0 | 0.000 | 1.000 | 0 | 0.000 | 1.000 | 1.000 |
+| P005 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+| P006 | 0 | 0 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+| P007 | 0 | 1.000 | 0.000 | 0 | 1.000 | 1.000 | 1.000 |
+| P008 | 1.000 | 0 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+| P009 | 0 | 0 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+| P010 | 0 | 0 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+| P011 | 0 | 1.000 | 1.000 | 0 | 0.000 | 0 | 1.000 |
+| P012 | 0 | 1.000 | 0.400 | 0 | 1.000 | 1.000 | 1.000 |
+| P013 | 0 | 1.000 | 1.000 | 0 | 1.000 | 1.000 | 1.000 |
+| P014 | 0.600 | 0 | 1.000 | 1.000 | 1.000 | 1.000 | 0.400 |
+| P015 | 0 | 1.000 | 1.000 | 0 | 0.000 | 1.000 | 1.000 |
+| P016 | 0 | 1.000 | 1.000 | 1.000 | 1.000 | 0 | n/a |
+| P017 | 0 | 1.000 | 0 | 1.000 | 1.000 | 1.000 | n/a |
+| P018 | 0 | 1.000 | 1.000 | 1.000 | 1.000 | 0 | n/a |
+| P019 | 0 | 0 | 1.000 | 0 | 1.000 | 0 | n/a |
+| P020 | 1.000 | 1.000 | 1.000 | 1.000 | 0.800 | 1.000 | n/a |
+| P021 | 0 | 0 | 1.000 | 1.000 | 0.333 | 0 | n/a |
+| P022 | 0 | 0 | 1.000 | 0 | 1.000 | 0 | n/a |
+| P023 | 0 | 1.000 | 1.000 | 0 | 1.000 | 0 | n/a |
+| P024 | 0 | 1.000 | 1.000 | 0 | 1.000 | 0 | n/a |
+| P025 | 0 | 0.000 | 0.000 | 1.000 | 0.000 | 0 | n/a |
+| P026 | 0 | 0 | 1.000 | 1.000 | 1.000 | 1.000 | n/a |
+| P027 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | n/a |
+| P028 | 0 | 0 | 1.000 | 1.000 | 1.000 | 1.000 | n/a |
+| P029 | 0 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | n/a |
+| P030 | 0 | 0 | 1.000 | 1.000 | 1.000 | 1.000 | n/a |
+
+### 2.3 Other parts of the acceptance line
+
+- **Checks:** 105 of 105 rows filled, all "pass" as recorded on 2026-12-10, each with its source, in
+  [agents-1210b/rp193-supplement-report.md](agents-1210b/rp193-supplement-report.md) section 5. Notes stand beside R-1 K02, K05, K06 and K15, R-2 K15, R-3 K02, K06, K07
+  and K08, and R-5 K09, K15 and D1. The weakest is R-5 K09: no re-hash at the block's own end was found, only one 5 s later.
+- **Protocol:** sha256 0802454d...4205, unchanged since 943095e2f.
+- **Spend:** 88.765016 USD billed and 88.974656 booked. The 0.209640 between them is two refused or lost requests. Summed again from the wire logs.
+- **Statements:** no test, interval, p value or average over samples.
+- **Open:** a read by someone who did not fill the report (task T012). No registered text defines the E57 row, the route's final songs or a test for these blocks, so none is given.
+
+**Evidence line for the ledger:** "R-1 to R-6 reported descriptively: adherence medians and ranges (rp-paid-items.md section 2.2), 105 of 105 checks
+with source, protocol sha256 unchanged, 88.765016 USD billed and 88.974656 booked; patches PP03 to PP05. Non-writer read owed."
