@@ -18,3 +18,10 @@ RP-723	E1 ledger.json schema check	MG-3444	68a0bd29c
 RP-723	E2 source-note lint	MG-3445	68a0bd29c
 RP-388/385	E3 register-builder checks	MG-3446	68a0bd29c
 RP-591	E4 wording-proposal check	MG-3447	68a0bd29c
+LD-01	RP-325	MG-3453	db4cb7b6b
+LD-03	RP-288	MG-3454	db4cb7b6b
+LD-04	RP-288	MG-3455	db4cb7b6b
+LD-06	RP-708	MG-3456	db4cb7b6b (closes rulings §175 gap 8)
+LD-07	RP-291	MG-3457	db4cb7b6b
+LD-08	RP-330	MG-3458	db4cb7b6b
+LD-02	RP-226	MG-1170 note	db4cb7b6b
