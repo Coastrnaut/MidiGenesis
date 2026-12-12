@@ -136,6 +136,20 @@ Result<Json> writeManifest(Invocation& inv, const fs::path& dir, const std::stri
     return fileEntry(name, static_cast<std::uint64_t>(bytes.size()), w.value()["sha256"].asString());
 }
 
+// MG-1282 (FR-008): the exported file is in place but its manifest was not saved. An old manifest describes the file
+// that was replaced, so it is removed now (never before the replace); the message says what happened to it. Without
+// --overwrite no old file was replaced and nothing is removed.
+Result<Json> manifestNotSaved(Invocation& inv, const fs::path& dir, const std::string& name, const std::string& what, const Error& cause) {
+    std::string message = "the " + what + " was written but its manifest was not";
+    const fs::path old = dir / pathFromUtf8(name);
+    std::error_code ec;
+    if (inv.params["overwrite"].asBool() && fs::is_regular_file(old, ec)) {
+        message += fs::remove(old, ec) ? "; the old manifest was removed"
+                                       : "; the old manifest could not be removed and does not describe the new " + what;
+    }
+    return Result<Json>::fail(cause.code, message + " (" + cause.message + ")");
+}
+
 // ---------------- studio export ----------------
 const std::vector<std::string>& exportFormats() {
     static const std::vector<std::string> f = {"archive", "mgproj", "mid", "musicxml", "package"};
@@ -226,7 +240,10 @@ Result<Json> cmdExport(Invocation& inv) {
             // MG-1282: --overwrite replaces the old archive only after the new one is written and read back.
             request.replace = inv.params["overwrite"].asBool();
             request.siblings = {manifestName};  // MG-1282: the manifest written beside the archive is in the path check
+            request.replaceOptions.failAt = inv.host->exportFaults.archiveReplace;
             auto a = ws::exportArchive(*inv.store, request, inv.host->storeOpener);
+            if (!a.ok() && a.error().code == ws::kArchiveFolderFlush)
+                return manifestNotSaved(inv, dir.value(), manifestName, "archive", a.error());
             if (!a.ok()) return Result<Json>(a.error());
             files.push_back(fileEntry(name, a->bytes, a->sha256));
         }
@@ -245,8 +262,9 @@ Result<Json> cmdExport(Invocation& inv) {
         else a["reason"] = std::string("no_model_written_version");
         manifest["ai_provenance"] = a;
     }
-    auto m = writeManifest(inv, dir.value(), manifestName, manifest);
-    if (!m.ok()) return m;
+    auto m = inv.host && inv.host->exportFaults.manifestSave ? Result<Json>::fail("studio.io.output", "manifest save failed by a test switch")
+                                                              : writeManifest(inv, dir.value(), manifestName, manifest);
+    if (!m.ok()) return inv.dryRun ? m : manifestNotSaved(inv, dir.value(), manifestName, format == "archive" ? "archive" : "export", m.error());
 
     Json j = Json::object();
     j["outcome"] = "exported";

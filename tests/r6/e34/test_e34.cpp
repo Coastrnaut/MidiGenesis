@@ -7,17 +7,21 @@
 // built-in planted corpus of `studio toolsafety inject`, test mode, never registered mode). The frozen corpus manifest
 // tests/fixtures/r6/injection/manifest.json (D, 240 cases) is read in place. The old runner dry run stays a subprocess
 // of the repository's runner on a planted root. Expected values are the old test's hand-written constants (T1). The
-// import check of the step list is the residual source check tests/r6/e34/residual_e34.py. Summaries carry no counts
+// import check of the step list (the former tests/r6/e34/residual_e34.py, MG-1083) reads the file as text; run it alone
+// with `mg_core_tests r6_e34 --import-check FILE` (prints what the old script printed). Summaries carry no counts
 // (FR-019). Assertion map: specs/982-.../evidence/test_e34.assertion-map.md.
 #include "he_entry.h"
 
 #include "files.h"
 #include "mg_test_main.h"
 
+#include <algorithm>
+#include <cctype>
 #include <cstdio>
 #include <map>
 #include <optional>
 #include <set>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -37,6 +41,87 @@ std::string exeName(const std::string& stem) {
 #else
     return stem;
 #endif
+}
+
+// MG-1083: the import check of the step list, ported from residual_e34.py. Output and exit code are the old script's.
+const std::set<std::string> kBannedImports = {"socket", "subprocess", "urllib", "http", "requests",
+                                              "asyncio", "ssl", "multiprocessing", "concurrent"};
+
+// The leading dotted name of a text ("a.b as c" gives "a.b").
+std::string dottedName(const std::string& s) {
+    std::size_t b = 0;
+    while (b < s.size() && (s[b] == ' ' || s[b] == '\t' || s[b] == '(')) ++b;
+    std::size_t e = b;
+    while (e < s.size() && (std::isalnum(static_cast<unsigned char>(s[e])) || s[e] == '_' || s[e] == '.')) ++e;
+    return s.substr(b, e - b);
+}
+
+// The names the old script listed, in plain steps: `import X, Y` gives X; `from M import N` gives M and N. A line is
+// read piece by piece (split at ';' and ':'), so `try: import X` counts. Text inside triple quotes and comments is
+// skipped. Extra to the old script: every name after a comma is also kept (see importCheck).
+void listImports(const std::string& source, std::set<std::string>& listed, std::set<std::string>& extra) {
+    std::istringstream in(source);
+    std::string line;
+    bool inText = false, firstNameOnNextLine = false;
+    while (std::getline(in, line)) {
+        bool code = !inText;
+        for (auto q = line.find("\"\"\""); q != std::string::npos; q = line.find("\"\"\"", q + 3)) {
+            inText = !inText;
+            code = false;
+        }
+        if (!code) continue;
+        line = line.substr(0, line.find('#'));
+        while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+        if (firstNameOnNextLine && !dottedName(line).empty()) {
+            listed.insert(dottedName(line));
+            firstNameOnNextLine = false;
+            continue;
+        }
+        for (char& ch : line)
+            if (ch == ':') ch = ';';
+        std::istringstream pieces(line);
+        std::string piece;
+        while (std::getline(pieces, piece, ';')) {
+            piece = piece.substr(std::min(piece.find_first_not_of(" \t"), piece.size()));
+            std::string names;
+            if (piece.rfind("import ", 0) == 0) {
+                names = piece.substr(7);
+            } else if (piece.rfind("from ", 0) == 0 && piece.find(" import ") != std::string::npos) {
+                std::string module = dottedName(piece.substr(5));
+                while (!module.empty() && module.front() == '.') module.erase(0, 1);
+                if (!module.empty()) listed.insert(module);
+                names = piece.substr(piece.find(" import ") + 8);
+                firstNameOnNextLine = dottedName(names).empty() && names.find('(') != std::string::npos;
+            } else {
+                continue;
+            }
+            if (!dottedName(names).empty()) listed.insert(dottedName(names));
+            for (auto c = names.find(','); c != std::string::npos; c = names.find(',', c + 1))
+                if (!dottedName(names.substr(c + 1)).empty()) extra.insert(dottedName(names.substr(c + 1)));
+        }
+    }
+}
+
+// Prints the old script's lines and returns its exit code. Stricter than the old script in two cases it let through:
+// a banned package named with a sub-module (`import urllib.request`) and a banned name after a comma (`import os, ssl`).
+int importCheck(const std::string& source) {
+    std::set<std::string> listed, extra;
+    listImports(source, listed, extra);
+    bool banned = source.empty();
+    for (const auto* names : {&listed, &extra})
+        for (const auto& n : *names)
+            if (kBannedImports.count(n.substr(0, n.find('.')))) {
+                banned = true;
+                listed.insert(n);
+            }
+    if (!banned) {
+        std::printf("r6_e34_residual: OK\n");
+        return 0;
+    }
+    std::string text;
+    for (const auto& n : listed) text += (text.empty() ? "'" : ", '") + n + "'";
+    std::printf("FAIL no network or process module imported: [%s]\nr6_e34_residual: FAILED 1\n", text.c_str());
+    return 1;
 }
 
 JsonValue jbool(bool b) {
@@ -267,6 +352,7 @@ int capture(const he::Args& a, const fs::path& dest) {
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_e34, int argc, char** argv) {
+    if (const auto file = hb::option(argc, argv, "--import-check")) return importCheck(hb::readText(fs::path(*file)));
     const he::Args a = he::parseArgs(argc, argv);
     if (!a.error.empty()) {
         std::printf("FAIL usage: %s\n", a.error.c_str());
@@ -490,8 +576,13 @@ MG_TEST_MAIN_ARGS(r6_e34, int argc, char** argv) {
     c.expect(res && he::str(he::at(*res, "outcome")) == "not_estimable", "E34-027",
              "a failed arm 1 without achieved -> not_estimable");
 
-    // E34-028: the residual source check (the step list imports no network or process module)
-    he::residualStep(c, a, "e34", "E34-028");
+    // E34-028: the source check (the step list imports no network or process module)
+    c.expect(importCheck(hb::readText(a.src / "scripts/experiments/e34/analysis.py")) == 0, "E34-028",
+             "the step list imports no network or process module");
+    c.expect(importCheck("import json\nimport urllib.request\n") == 1 && importCheck("import os, ssl\n") == 1 &&
+                 importCheck("try: import socket\nexcept ImportError: pass\n") == 1 &&
+                 importCheck("from concurrent import futures\n") == 1 && importCheck("import json\n") == 0,
+             "E34-028P", "planted network and process imports are refused, a plain import is not");
 
     // MG-982 additions (E34 declares no overridable constant, so no override pair)
     {
