@@ -46,7 +46,7 @@ requirement-quality item met; it does not mean the implementation is done.
 ## Dependencies and Assumptions
 
 - [x] CHK019 - Is the assumption that only `song.notes` returns note events documented and justified? [Assumption, Spec §Assumptions, research.md R1]
-- [x] CHK020 - Is the out-of-scope GUI control stated explicitly? [Scope, Spec §Assumptions]
+- [x] CHK020 - Are the studio controls, and the routes without the mode, stated explicitly? [Scope, Spec §FR-015..FR-020, §Assumptions]
 
 ## Notes
 
