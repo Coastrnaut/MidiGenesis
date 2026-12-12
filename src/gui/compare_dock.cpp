@@ -365,7 +365,7 @@ QString CompareDock::acceptOpened() {
     if (focus && abPanel_->isAncestorOf(focus)) focus->setFocus();  // the next shortcut works at once
     if (!yes) return tr("Nothing was changed.");
     if (!bridge_ || bridge_() != person) return tr("Another song or branch was opened meanwhile.") + unchanged;
-    auto accepted = orch::acceptSelection(*person, *preview, preview->previewHash, "accept candidate in the A/B panel");
+    auto accepted = orch::acceptSelection(*person, preview.value(), preview->previewHash, "accept candidate in the A/B panel");
     if (!accepted.ok()) return refused(accepted.error());
     emit workspaceChanged();
     return tr("Candidate %1 accepted as version %2 on %3.").arg(id, q(accepted->revision.str()), branch);
