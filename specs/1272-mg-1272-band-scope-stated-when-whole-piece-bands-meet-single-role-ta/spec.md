@@ -94,12 +94,14 @@ warning) and the c04 replay (explicit bands, no warning); the planted defect "wa
   single role.
 - **FR-002**: The lab report JSON MUST carry `scope` on every target and a `scopeWarnings` list (one entry per warned
   target: metric, origin, scope, role).
-- **FR-003**: The lab report Markdown MUST state each target's scope as `scope=<scope>` and print one line per warning:
+- **FR-003**: The lab report Markdown MUST state each target's scope as `scope=<scope>` in a `Scope` column of the
+  targets table and print one line per warning:
   `Warning: <metric> uses a whole-piece band (<origin>, scope=whole_piece) on single-role material (<role>); the band was
   measured on whole pieces, not on one <role> track.`
 - **FR-004**: The rule MUST treat every role the same (bass, drums, lead and every other single role).
 - **FR-005**: Committed cycle reports MUST be regenerated in the same change and reproduce byte for byte.
-- **FR-006**: A check MUST verify AC-1..AC-4 and detect the planted defects "bass only" and "warn on every run".
+- **FR-006**: A check MUST verify AC-1..AC-4 and detect the planted defects "bass only" and "warn on every run"; it exits 0 when all hold and 1 otherwise, naming
+  the failed expectation.
 
 ### Key Entities
 
