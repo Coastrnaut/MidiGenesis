@@ -169695,9 +169695,113 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3444",
+      "name": "Research ledger schema check",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3444-research-ledger-schema-check",
+      "spec_path": "specs/3444-mg-3444-research-ledger-schema-check",
+      "scope": "tools/evidence or tools/ledger check; docs/lab/paper/ledger.json (read-only)",
+      "acceptance": "AC-1: a read-only check of docs/lab/paper/ledger.json validates schema fields, unique ids, parent links that resolve and statuses in {pending, in_progress, done, superseded}, per docs/lab/paper/rules/RP-723-ledger-schema.md. | AC-2: it passes on the current file and fails with a named reason on planted bad copies (duplicate id, dangling parent, unknown status, missing field); registered as a governance test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:55:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ask RP-723 E1 (specs/rp-723-ledger-hygiene on research/paper); tech debt (cleanup lane)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3445",
+      "name": "Lint for source: RP-NNN notes in research rules files",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3445-research-rules-source-note-lint",
+      "spec_path": "specs/3445-mg-3445-research-rules-source-note-lint",
+      "scope": "docs/lab/paper/rules/*.md check",
+      "acceptance": "AC-1: a check lints the source: RP-NNN note form in docs/lab/paper/rules files (form, and the RP id exists in docs/lab/paper/ledger.json). | AC-2: passes on main; fails on a planted rules file with a malformed or unknown source note",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:55:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ask RP-723 E2 / RP-591; tech debt (cleanup lane)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3446",
+      "name": "Register-builder checks for the literature and screening registers",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3446-register-builder-literature-screening-checks",
+      "spec_path": "specs/3446-mg-3446-register-builder-literature-screening-checks",
+      "scope": "register builder (build_sources) checks and fields",
+      "acceptance": "AC-1: the register builder checks the fields and conventions of the literature and screening registers per docs/lab/paper/rules/RP-388-register-conventions.md (RP-388, RP-385). | AC-2: passes on the current registers; fails on planted rows with a missing field or broken convention, naming the row",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:55:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ask RP-723 E3 (RP-388, RP-385); tech debt (cleanup lane)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3447",
+      "name": "Wording-proposal check",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3447-wording-proposal-check",
+      "spec_path": "specs/3447-mg-3447-wording-proposal-check",
+      "scope": "research wording proposals check",
+      "acceptance": "AC-1: a check validates research wording proposals against their rules (as named in specs/rp-723-ledger-hygiene/status.md on research/paper). | AC-2: passes on current proposals; fails on a planted malformed proposal with a named reason",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:55:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ask RP-723 E4; tech debt (cleanup lane)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-12T17:35:09+00:00",
+  "updated_utc": "2026-12-12T17:55:56+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -169883,13 +169987,13 @@
   "round8": {
     "baseline_revision": "ceb5804e46eb5aff1e2a21d32af81c0daaaf23b0",
     "baseline_count": 993,
-    "new_count": 2444,
+    "new_count": 2448,
     "baseline_records_sha256": "2326fe64d55ce8f862c2b0c7209749c4a9219c7f43cad62dc9bdeaffdc4041a9",
     "plan": "docs/lab/engineering/rounds/round8/round8-plan.md",
     "historical_plan": "docs/lab/engineering/autocreator.md",
     "append_manifest": "docs/lab/engineering/rounds/round8/ledger-append.json",
     "owner_plan": "docs/lab/engineering/rounds/round8/round8-master-plan.md",
-    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 2444 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
+    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 2448 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
     "first_id": "MG-1000",
     "reserved_ids": "MG-994..MG-999"
   }

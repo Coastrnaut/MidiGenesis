@@ -9211,3 +9211,19 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3443 — Residual on MG-609: observed OS contrast theme vs internal theme list
 
 **Dependency:** MG-609. **Spec slug:** mg-3443-residual-mg-609-os-contrast-theme. **Scope:** full review NA-0602 (MG-609, passed). **Acceptance:** AC-1: Internal theme list is distinct from observed Windows contrast theme. (full review NA-0602 on MG-609, Codex handoff-2 row realigned) -- covered by a test assertion that fails when the behaviour is planted out.
+
+#### MG-3444 — Research ledger schema check
+
+**Dependency:** none. **Spec slug:** mg-3444-research-ledger-schema-check. **Scope:** tools/evidence or tools/ledger check; docs/lab/paper/ledger.json (read-only). **Acceptance:** AC-1: a read-only check of docs/lab/paper/ledger.json validates schema fields, unique ids, parent links that resolve and statuses in {pending, in_progress, done, superseded}, per docs/lab/paper/rules/RP-723-ledger-schema.md. | AC-2: it passes on the current file and fails with a named reason on planted bad copies (duplicate id, dangling parent, unknown status, missing field); registered as a governance test.
+
+#### MG-3445 — Lint for source: RP-NNN notes in research rules files
+
+**Dependency:** none. **Spec slug:** mg-3445-research-rules-source-note-lint. **Scope:** docs/lab/paper/rules/*.md check. **Acceptance:** AC-1: a check lints the source: RP-NNN note form in docs/lab/paper/rules files (form, and the RP id exists in docs/lab/paper/ledger.json). | AC-2: passes on main; fails on a planted rules file with a malformed or unknown source note.
+
+#### MG-3446 — Register-builder checks for the literature and screening registers
+
+**Dependency:** none. **Spec slug:** mg-3446-register-builder-literature-screening-checks. **Scope:** register builder (build_sources) checks and fields. **Acceptance:** AC-1: the register builder checks the fields and conventions of the literature and screening registers per docs/lab/paper/rules/RP-388-register-conventions.md (RP-388, RP-385). | AC-2: passes on the current registers; fails on planted rows with a missing field or broken convention, naming the row.
+
+#### MG-3447 — Wording-proposal check
+
+**Dependency:** none. **Spec slug:** mg-3447-wording-proposal-check. **Scope:** research wording proposals check. **Acceptance:** AC-1: a check validates research wording proposals against their rules (as named in specs/rp-723-ledger-hygiene/status.md on research/paper). | AC-2: passes on current proposals; fails on a planted malformed proposal with a named reason.
