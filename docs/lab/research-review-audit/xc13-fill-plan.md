@@ -192,8 +192,8 @@ Written 2026-12-12 after 15:14 EST, before the author had seen any score. None o
 ### 6.5 Variance block (T6)
 
 - **Always:** "Over four samples of arm A, the adherence of one brief varied by a median range of {range} (SD {SD}). In {k} of 30 briefs some samples gave a
-  valid plan and others did not, and a failed sample counts 0. Most of this spread can therefore be spread in whether a plan was
-  accepted. One sample per brief is a noisy measure of an arm."
+  valid plan and others did not, and a failed sample counts 0. So the spread includes whether a plan was accepted
+  at all. One sample per brief is a noisy measure of an arm."
 - **Median range 0:** replace the last sentence by "A median of 0 also includes briefs where all four samples failed, so it does not show that the arm is stable."
 
 ### 6.6 Manuscript Slot I, one sentence per step
