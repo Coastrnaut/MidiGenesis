@@ -61,7 +61,7 @@ Independent test: quickstart step 5.
 
 ## Phase 8: Polish
 
-- [ ] T015 Run quickstart steps 1-6 and write the proposed status of all eight items in
+- [X] T015 Run quickstart steps 1-6 and write the proposed status of all eight items in
   specs/rp-288-stale-refs-readability/status.md
 
 ## Dependencies

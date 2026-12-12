@@ -18,7 +18,7 @@ RP-708, RP-330. No builds, no binaries, no network; nothing moved; no path conta
 
 ## Counts in words
 
-- Stale references (RP-288): the scan found 5,059 references in 1,101 research `.md` files to paths or commit ids
+- Stale references (RP-288): the scan found 5,059 references, across the 1,101 research `.md` files scanned, to paths or commit ids
   not on main. 8 were in living reference pages and now name the current path; 2 in the dated production map now
   have a dated note beside them; 1,534 were not real (protocol method names, placeholders, shortened file families,
   relative paths that resolve, and folders that are gitignored by design); the other 3,515 are in records (audits,
