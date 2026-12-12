@@ -286,3 +286,122 @@ lead or PM session with the time, so the answer can be quoted.
 - **Evidence.** `docs/lab/paper/candidate-studies.md:571-578` "a second paid study is rejected".
 - **Effect and who acts.** Research records the rulings and opens two RP ids. No owner words needed.
 - **Owner ruled?** Yes for the second paid study (2026-12-09).
+
+### 21. RP-603 Genre bands and style scope
+
+- **Question.** Are genre ranges sourced, applied one way, and honest about styles they do not represent?
+- **Options.** A: research marks the 24 "general practice" profiles as engine-derived (or sources them) and states that
+  bands were calibrated on the engine's own output; engineering gets one MG id for a single tempo-range policy that
+  honours a hard user tempo and shows the effective preset and fallback. B: wording only, no product change.
+- **Recommendation.** A. Three components treat tempo three ways (soft note, 10% warning, hard check with a clamp), and
+  a request can map silently to a preset. Labels cost nothing; the policy is a small, testable change.
+- **Evidence.** `docs/lab/paper/evidence/literature/review-round5-C16.json:420` `"general_practice": 24` (of 52
+  profiles).
+- **Effect and who acts.** Research (labels and limitation text), engineering (one MG id with tests). No owner words.
+- **Owner ruled?** Not needed.
+
+### 22. RP-712 MIDI-making lessons for users and the in-app AI
+
+- **Question.** Where do the measured lessons on making good MIDI songs go?
+- **Options.** A: after the MIDI lane ends, research adds a "how to make the best MIDI files" section to the songwriter
+  guide (each tip cites its record, marked exploratory) and proposes role-prompt changes as one MG id. B: guide only.
+- **Recommendation.** A. The register and texture lessons are concrete (floor and width per engine family, stacking,
+  extended chords) and the in-app roles are where they help most. Prompt changes must be tested, so they need an id.
+- **Evidence.** `docs/lab/songs2/NOTES.md:107` "Registers have both a floor and a width."
+- **Effect and who acts.** Research (guide section, proposal), engineering (role prompts with tests). No owner words.
+- **Owner ruled?** Not needed.
+
+### 23. RP-645 Paper study design and register gaps
+
+- **Question.** Which design and register gaps must the paper close before its comparisons are fair?
+- **Options.** A: research rules each gap: CS-3 fairness rules written into CS-3 (scheduled with that study, now
+  rejected for the 400 USD study); blocked-roles resource vector and X8 plan-sensitivity marked future work; the 125
+  orphan reviews and open link verdicts resolved now; MusiChat added to Table 1 after its version of record is
+  checked; audio and seam sources added to the register; trap, pop, rock and R&B tempo sources searched. B: defer all.
+- **Recommendation.** A. The orphan reviews, MusiChat and register rows are 0 USD paper work that a reviewer would
+  catch.
+- **Evidence.** `docs/lab/paper/evidence/literature/C01.json:342` "CS-3 must give its direct-notes arm the same
+  check-and-repair allowance."
+- **Effect and who acts.** Research only. No owner words.
+- **Owner ruled?** Not needed.
+
+### 24. RP-389 Screening candidates left open for the lead
+
+- **Question.** Which open screening candidates count, and which are dropped?
+- **Options.** A: the research lead reads each candidate (VNS counterpoint, TOMI, Compose & Embellish, Libretto,
+  ScorePrompts, C09-R1, C19-R2, C17-R1, C08-R4, C03-R1) and records count, contrary or exclude with a reason.
+  B: exclude all unread candidates with "not read".
+- **Recommendation.** A. Several are possible direct leads; dropping them unread would weaken the literature claim.
+- **Evidence.** `docs/lab/paper/screening.csv:121` "possible direct lead ... full text not read; for the lead".
+- **Effect and who acts.** Research lead only. No owner words.
+- **Owner ruled?** Not needed.
+
+### 25. RP-442 Former experiment entries as their own entries
+
+- **Question.** Should each former or merged Round 6 entry idea get its own registered entry?
+- **Options.** A: close as folded: E40 became a build feature, E53/E55 became acceptance tests, E21/E30 went into E29,
+  E12 into E31, E16 into E02, the X5 rerun into E07; E49 stays planned under R6-174. B: register them anew.
+- **Recommendation.** A. The Round 6 registration is frozen; each fold is recorded in the generator text, and new
+  entries would change frozen hashes.
+- **Evidence.** `docs/lab/round6/tools/blocks/a2_autonomous_production.py:518` "the former E12 entry is removed".
+- **Effect and who acts.** Research records "folded" with each target. No owner words.
+- **Owner ruled?** Lead decision D4 (2026-12-03) already made the folds.
+
+### 26. RP-329 Apply the RP-236 wording to CLAUDE.md
+
+- **Question.** Is the proposed research-section wording applied to CLAUDE.md?
+- **Options.** A: research applies it, redrafted against the current section, in a CLAUDE.md-only commit once RP-233
+  is done. B: drop the proposal.
+- **Recommendation.** A. The section has changed since the draft, so redraft first. RP-233 is still pending, so the
+  item waits; no owner choice is involved.
+- **Evidence.** `docs/lab/research-review-audit/rp-236/proposed-research-section.md:3` "**Proposal only**: CLAUDE.md
+  was not edited".
+- **Effect and who acts.** Research lead; confirmed in the lead session per the CLAUDE.md change rule.
+- **Owner ruled?** Not needed.
+
+### 27. RP-651 Musician features inferred from the red-team register
+
+- **Question.** Which Codex-inferred features does research propose to engineering, and which are already covered?
+- **Options.** A: research re-reads the register for each of the eight inferences and records "stated ask with a
+  proposed MG id", "covered by MG-nnn" or "no ask". B: drop all as inferences.
+- **Recommendation.** A. They are Codex inferences "pending re-read"; one is already MG-170/494/677 territory. A
+  re-read keeps real asks and drops invented ones.
+- **Evidence.** `docs/lab/paper/redteam-register.json:3` "report only; not part of the counting rule". The crosswalk
+  rows (x15:347-354) were not reopened here.
+- **Effect and who acts.** Research only. No owner words.
+- **Owner ruled?** Not needed.
+
+### 28. RP-694 Backlog and CLI-backend asks matched to ids
+
+- **Question.** Is every workflow ask in the backlog and CLI-backend records carried by an id or listed open?
+- **Options.** A: research matches each ask to an MG id or backlog row, lists the rest open with a reason, and
+  rechecks "70 of 73" from its source. B: leave the records as they are.
+- **Recommendation.** A. The figure checks out at its source; the matching is 0 USD and stops asks being lost.
+- **Evidence.** Locators are Codex wave rows: source not open to research. The named file shows the figure:
+  `docs/lab/engineering/backlog.md:107` "70 of 73 stage-2 max_tokens endings cut a tool call".
+- **Effect and who acts.** Research matches; engineering confirms ids. No owner words.
+- **Owner ruled?** Not needed.
+
+### 29. RP-773 Engineering ratchets and governance records
+
+- **Question.** Which gate-time proposals and governance checks are delivered, and which stay open?
+- **Options.** A: the lead marks each one: P3 checker self-tests and P7 CI-parity smoke "not adopted" with a reopen
+  condition; coverage-index count "delivered (governance.coverage_index_counts)"; the ratchet, waiver, allow-list and
+  dropped-tests rows "record only"; uncarried process asks given a home. B: leave all open.
+- **Recommendation.** A. These are engineering records; research cannot verify two of them.
+- **Evidence.** `docs/lab/eng-support/gate-time-profile.md:164` "Run the negative checker self-tests only when checker
+  files change". Rows RR18-0025, RR18-0027 and codex-wave-018:26 cite steer.md: source not open to research.
+- **Effect and who acts.** Engineering lead. No owner words.
+- **Owner ruled?** Not shown in sources research may open.
+
+### 30. RP-776 Findings judged to need nothing further
+
+- **Question.** Is each of the five findings really finished?
+- **Options.** A: confirm all five closed. B: reopen any as its own item.
+- **Recommendation.** A. OMR and passage cueing have no MG and were screened out; the two crosswalk rows are pointers
+  with no content; the no-neural-models scope is enforced (MG-138); deviations.md is a record with owner approvals;
+  the reread index holds each idea as its own row.
+- **Evidence.** `docs/lab/reference/root/README.md:77` "Specialized neural music models were removed in round 2
+  (MG-138)".
+- **Effect and who acts.** Research closes the item. No owner words.
+- **Owner ruled?** Not needed.
