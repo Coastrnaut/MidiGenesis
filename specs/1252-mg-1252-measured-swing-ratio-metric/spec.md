@@ -16,6 +16,18 @@ are a key component of swing in jazz", Communications Physics, doi:10.1038/s4200
 (swing ratio = duration of the first, long eighth over the second, short eighth of a beat; most soloists below 1.5,
 not the textbook 2:1), recorded in `docs/lab/engineering/rounds/round6/style-bands-sources.json`.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run: each answer is the recommended reversible default (no blocking questions), recorded as a lead-reviewable decision.
+
+- Q: Is the swing ratio measured from onsets or from note lengths? → A: From onsets (inter-onset times), as the published measure; release times are ignored; Edge Cases.
+- Q: Which summary statistic combines the eighth pairs? → A: The median, robust to a few odd pairs; FR-003.
+- Q: Which window counts as the off-beat eighth of a pair? → A: An onset between 40% and 80% of the beat, the only onset inside the beat; beat onsets within one twelfth of a beat; Edge Cases.
+- Q: How does the planted test reach "exported" notes? → A: Product swing (ratio 0.66), standard MIDI writer, then the standard MIDI reader; the metric runs on the read-back song; Assumptions.
+- Q: What tolerance is "near 2:1"? → A: 0.1 around 2.0, covering the tick rounding (317/163 = 1.945); SC-001.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a person or agent reading the metric vector through `evaluate.metrics`, and a researcher comparing the
