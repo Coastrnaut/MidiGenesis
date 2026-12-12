@@ -82,7 +82,10 @@ constrained.", and the request went to the same backend (AC-3).
 
 ### Edge Cases
 
-- Option on and a cloud provider (Claude): treated as a backend without support (announced, no grammar).
+- Option on and a cloud provider (Claude) or the offline route: treated as a backend without support (announced, no
+  grammar); the offline route sends nothing anyway.
+- Option on and a mock backend with support: the record's announcement is absent, but a mock never counts as a real
+  model (constitution); any evidence that names the record states the backend was a mock.
 - The grammar text is large (the full EBNF); it is attached once per request, never to an offline route.
 - A request that already carries a grammar is not given a second one (the option replaces nothing it did not set).
 
