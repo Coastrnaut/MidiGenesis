@@ -1,0 +1,1162 @@
+unit_id	class	rp	mapping_file
+E-IDEA-0006	r	RP-254	rp-mapping.tsv
+R-B-0034	r	RP-256	rp-mapping.tsv
+P-E-0016	r	RP-256	rp-mapping.tsv
+P-E-0030	r	RP-256	rp-mapping.tsv
+P-E-0034	r	RP-256	rp-mapping.tsv
+P-E-0082	r	RP-256	rp-mapping-eng-askrec.tsv
+P-E-0083	r	RP-256	rp-mapping.tsv
+P-E-0084	r	RP-256	rp-mapping.tsv
+P-E-0108	r	RP-256	rp-mapping-eng-askrec.tsv
+P-E-0109	r	RP-256	rp-mapping-eng-askrec.tsv
+P-E-0122	r	RP-256	rp-mapping.tsv
+P-E-0141	r	RP-256	rp-mapping-eng-askrec.tsv
+P-E-0157	r	RP-256	rp-mapping.tsv
+P-E-0165	r	RP-249	rp-mapping.tsv
+P-E-0171	r	RP-256	rp-mapping.tsv
+P-E-0176	r	RP-256	rp-mapping-eng-askrec.tsv
+P-E-0179	r	RP-256	rp-mapping-eng-askrec.tsv
+P-E-0191	r	RP-249	rp-mapping-eng-askrec.tsv
+P-E-0192	r	RP-256	rp-mapping-eng-askrec.tsv
+P-E-0208	r	RP-244	rp-mapping-eng-askrec.tsv
+RR04-0020	r	RP-256	rp-mapping-eng-askrec.tsv
+RR04-0030	r	RP-256	rp-mapping-eng-askrec.tsv
+RR05-0026	r	RP-256	rp-mapping-eng-askrec.tsv
+RR06-0008	r	RP-256	rp-mapping-eng-askrec.tsv
+RR06-0014	r	RP-256	rp-mapping-eng-askrec.tsv
+RR06-0017	r	RP-254	rp-mapping.tsv
+RR10-0063	r	RP-244	rp-mapping-eng-askrec.tsv
+RR11-0033	r	RP-244	rp-mapping-eng-askrec.tsv
+RR12-0029	r	RP-254	rp-mapping-eng-askrec.tsv
+RR14-0007	r	RP-254	rp-mapping.tsv
+RR16-0008	r	RP-256	rp-mapping.tsv
+RR17-0012	r	RP-256	rp-mapping-eng-askrec.tsv
+RR17-0013	r	RP-256	rp-mapping-eng-askrec.tsv
+RR18-0018	r	RP-244	rp-mapping.tsv
+RR18-0019	r	RP-201	rp-mapping-eng-askrec.tsv
+RR19-0018	r	RP-249	rp-mapping.tsv
+R-IDEA-8000	r	RP-188	rp-mapping.tsv
+R-IDEA-8001	r	RP-255	rp-mapping-eng-askrec.tsv
+R-IDEA-8002	r	RP-210	rp-mapping.tsv
+R-IDEA-8003	r	RP-255	rp-mapping.tsv
+R-IDEA-8004	r	RP-255	rp-mapping.tsv
+R-IDEA-8005	r	RP-211	rp-mapping.tsv
+R-IDEA-8006	r	RP-222	rp-mapping.tsv
+R-IDEA-8007	r	RP-255	rp-mapping.tsv
+R-IDEA-8008	r	RP-255	rp-mapping.tsv
+R-IDEA-8009	r	RP-255	rp-mapping.tsv
+R-IDEA-8010	r	RP-244	rp-mapping.tsv
+R-IDEA-8011	r	RP-244	rp-mapping.tsv
+R-IDEA-8013	r	RP-250	rp-mapping.tsv
+R-IDEA-8014	r	RP-190	rp-mapping.tsv
+R-IDEA-8015	r	RP-255	rp-mapping-eng-askrec.tsv
+R-IDEA-8018	r	RP-189	rp-mapping.tsv
+R-IDEA-8020	r	RP-246	rp-mapping.tsv
+R-IDEA-8021	r	RP-255	rp-mapping.tsv
+R-IDEA-8022	r	RP-250	rp-mapping.tsv
+R-IDEA-8023	r	RP-255	rp-mapping.tsv
+R-IDEA-8024	r	RP-255	rp-mapping.tsv
+R-IDEA-8025	r	RP-255	rp-mapping.tsv
+R-IDEA-8026	r	RP-255	rp-mapping.tsv
+R-IDEA-8029	r	RP-250	rp-mapping.tsv
+R-IDEA-8030	r	RP-210	rp-mapping.tsv
+R-IDEA-8031	r	RP-210	rp-mapping.tsv
+R-IDEA-8034	r	RP-190	rp-mapping.tsv
+R-IDEA-8035	r	RP-255	rp-mapping.tsv
+R-IDEA-8036	r	RP-255	rp-mapping.tsv
+R-IDEA-8041	r	RP-189	rp-mapping.tsv
+R-IDEA-8042	r	RP-190	rp-mapping.tsv
+R-IDEA-8043	r	RP-190	rp-mapping.tsv
+R-IDEA-8045	r	RP-245	rp-mapping.tsv
+R-IDEA-8046	r	RP-244	rp-mapping.tsv
+R-IDEA-8047	r	RP-244	rp-mapping.tsv
+R-IDEA-8049	evidence-only	RP-192	rp-mapping.tsv
+R-IDEA-8050	r	RP-250	rp-mapping.tsv
+R-IDEA-8051	r	RP-250	rp-mapping.tsv
+R-IDEA-8053	r	RP-249	rp-mapping.tsv
+R-IDEA-8054	r	RP-255	rp-mapping.tsv
+R-IDEA-8055	r	RP-250	rp-mapping.tsv
+R-IDEA-8056	r	RP-255	rp-mapping.tsv
+R-IDEA-8057	r	RP-250	rp-mapping.tsv
+R-IDEA-8058	r	RP-255	rp-mapping.tsv
+R-IDEA-8059	r	RP-255	rp-mapping.tsv
+R-IDEA-8060	r	RP-255	rp-mapping.tsv
+R-IDEA-8061	r	RP-250	rp-mapping.tsv
+R-IDEA-8062	r	RP-188	rp-mapping.tsv
+R-IDEA-8063	r	RP-255	rp-mapping.tsv
+R-IDEA-8064	r	RP-247	rp-mapping.tsv
+R-IDEA-8065	r	RP-255	rp-mapping.tsv
+R-IDEA-8066	r	RP-190	rp-mapping.tsv
+R-IDEA-8067	r	RP-190	rp-mapping.tsv
+R-IDEA-8077	r	RP-192	rp-mapping.tsv
+R-IDEA-8078	r	RP-192	rp-mapping.tsv
+R-IDEA-8080	r	RP-244	rp-mapping.tsv
+R-IDEA-8081	r	RP-244	rp-mapping.tsv
+R-IDEA-8082	r	RP-244	rp-mapping-eng-askrec.tsv
+R-IDEA-8083	r	RP-244	rp-mapping.tsv
+R-IDEA-8084	r	RP-244	rp-mapping.tsv
+R-IDEA-8085	r	RP-255	rp-mapping.tsv
+R-IDEA-8086	r	RP-255	rp-mapping.tsv
+R-IDEA-8087	r	RP-222	rp-mapping.tsv
+R-IDEA-8088	r	RP-222	rp-mapping.tsv
+R-IDEA-8090	r	RP-250	rp-mapping.tsv
+R-IDEA-8091	r	RP-250	rp-mapping.tsv
+R-IDEA-8092	r	RP-250	rp-mapping.tsv
+R-IDEA-8093	r	RP-250	rp-mapping.tsv
+R-IDEA-8094	r	RP-250	rp-mapping.tsv
+R-IDEA-8095	r	RP-250	rp-mapping.tsv
+R-IDEA-8096	r	RP-248	rp-mapping.tsv
+R-IDEA-8097	r	RP-190	rp-mapping.tsv
+R-IDEA-8098	r	RP-190	rp-mapping.tsv
+R-IDEA-8100	r	RP-255	rp-mapping.tsv
+R-IDEA-8101	r	RP-245	rp-mapping.tsv
+R-IDEA-8102	r	RP-190	rp-mapping.tsv
+R-IDEA-8103	r	RP-248	rp-mapping.tsv
+R-IDEA-8104	r	RP-255	rp-mapping.tsv
+R-IDEA-8105	r	RP-258	rp-mapping-eng-askrec.tsv
+R-IDEA-12000	r	RP-258	rp-mapping-eng-askrec.tsv
+R-IDEA-12001	r	RP-258	rp-mapping-eng-askrec.tsv
+R-IDEA-12002	r	RP-258	rp-mapping-eng-askrec.tsv
+R-IDEA-12006	r	RP-258	rp-mapping-eng-askrec.tsv
+R-IDEA-12007	r	RP-240	rp-mapping.tsv
+R-IDEA-12008	r	RP-251	rp-mapping-eng-askrec.tsv
+R-IDEA-12009	r	RP-240	rp-mapping-eng-askrec.tsv
+R-IDEA-12010	r	RP-252	rp-mapping-eng-askrec.tsv
+R-IDEA-12011	r	RP-247	rp-mapping.tsv
+R-IDEA-12012	r	RP-241	rp-mapping-eng-askrec.tsv
+R-IDEA-12013	r	RP-241	rp-mapping-eng-askrec.tsv
+R-IDEA-12014	r	RP-251	rp-mapping-eng-askrec.tsv
+R-IDEA-12015	r	RP-251	rp-mapping-eng-askrec.tsv
+R-IDEA-12016	r	RP-251	rp-mapping-eng-askrec.tsv
+R-IDEA-12017	r	RP-252	rp-mapping-eng-askrec.tsv
+R-IDEA-12018	r	RP-251	rp-mapping-eng-askrec.tsv
+R-IDEA-12019	r	RP-248	rp-mapping-eng-askrec.tsv
+R-IDEA-12020	r	RP-243	rp-mapping-eng-askrec.tsv
+R-IDEA-12021	r	RP-243	rp-mapping-eng-askrec.tsv
+R-IDEA-12022	r	RP-250	rp-mapping.tsv
+R-IDEA-12023	r	RP-243	rp-mapping-eng-askrec.tsv
+R-IDEA-12024	r	RP-243	rp-mapping-eng-askrec.tsv
+R-IDEA-12025	r	RP-244	rp-mapping-eng-askrec.tsv
+R-IDEA-12026	r	RP-253	rp-mapping.tsv
+R-IDEA-12027	r	RP-251	rp-mapping-eng-askrec.tsv
+R-IDEA-12028	r	RP-252	rp-mapping-eng-askrec.tsv
+R-IDEA-12029	r	RP-251	rp-mapping-eng-askrec.tsv
+R-IDEA-12030	r	RP-251	rp-mapping-eng-askrec.tsv
+R-IDEA-12031	r	RP-251	rp-mapping-eng-askrec.tsv
+R-IDEA-12032	r	RP-251	rp-mapping-eng-askrec.tsv
+R-IDEA-12035	r	RP-222	rp-mapping.tsv
+R-IDEA-12036	r	RP-243	rp-mapping.tsv
+R-IDEA-12037	r	RP-253	rp-mapping.tsv
+R-IDEA-12038	r	RP-253	rp-mapping.tsv
+R-IDEA-12040	r	RP-031	rp-mapping.tsv
+R-IDEA-12041	r	RP-031	rp-mapping.tsv
+R-IDEA-12046	r	RP-250	rp-mapping.tsv
+eng-e1-remainder-receipts:4	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:5	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:6	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:7	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:8	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:9	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:10	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:11	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:12	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:13	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:14	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:15	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:16	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:17	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:18	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:19	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:20	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:21	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:22	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:23	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:24	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:25	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:26	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:27	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:28	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:29	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:30	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:31	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:32	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:33	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:34	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:35	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:36	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:37	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:38	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:39	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:40	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:41	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:42	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:43	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:44	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:45	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:46	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:47	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:48	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+eng-e1-remainder-receipts:49	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+CX001-0002	r	RP-031	rp-mapping-eng-askrec.tsv
+CX002-0002	r	RP-240	rp-mapping-eng-askrec.tsv
+CX002-0004	r	RP-251	rp-mapping-eng-askrec.tsv
+CX002-0007	r	RP-252	rp-mapping-eng-askrec.tsv
+CX002-0008	r	RP-251	rp-mapping-eng-askrec.tsv
+CX002-0009	r	RP-251	rp-mapping-eng-askrec.tsv
+CX002-0010	r	RP-242	rp-mapping.tsv
+CX002-0012	r	RP-251	rp-mapping-eng-askrec.tsv
+CX002-0013	r	RP-244	rp-mapping-eng-askrec.tsv
+CX002-0014	r	RP-251	rp-mapping-eng-askrec.tsv
+CX002-0017	r	RP-251	rp-mapping-eng-askrec.tsv
+CX002-0018	r	RP-251	rp-mapping-eng-askrec.tsv
+CX002-0022	r	RP-258	rp-mapping-eng-askrec.tsv
+CX002-0032	r	RP-244	rp-mapping.tsv
+CX002-0034	r	RP-253	rp-mapping-eng-askrec.tsv
+CX003-0004	r	RP-250	rp-mapping-eng-askrec.tsv
+CX005-0005	r	RP-253	rp-mapping-eng-askrec.tsv
+CX005-0007	r	RP-253	rp-mapping.tsv
+CX005-0011	r	RP-250	rp-mapping.tsv
+CX005-0012	r	RP-253	rp-mapping-eng-askrec.tsv
+CX006-0001	r	RP-250	rp-mapping.tsv
+CX006-0002	r	RP-253	rp-mapping.tsv
+CX006-0003	r	RP-250	rp-mapping-eng-askrec.tsv
+CX006-0004	r	RP-250	rp-mapping-eng-askrec.tsv
+CX006-0006	r	RP-250	rp-mapping.tsv
+CX006-0007	r	RP-253	rp-mapping-eng-askrec.tsv
+CX007-0004	r	RP-256	rp-mapping.tsv
+CX007-0005	r	RP-256	rp-mapping.tsv
+CX007-0006	r	RP-256	rp-mapping.tsv
+CX007-0022	r	RP-248	rp-mapping.tsv
+CX007-0024	r	RP-243	rp-mapping.tsv
+CX007-0035	r	RP-250	rp-mapping.tsv
+CX007-0037	r	RP-256	rp-mapping.tsv
+CX007-0038	r	RP-256	rp-mapping-eng-askrec.tsv
+CX007-0048	r	RP-256	rp-mapping.tsv
+CX007-0056	r	RP-240	rp-mapping.tsv
+CX007-0057	r	RP-246	rp-mapping.tsv
+CX007-0071	r	RP-248	rp-mapping.tsv
+CX007-0072	r	RP-246	rp-mapping.tsv
+CX007-0079	r	RP-239	rp-mapping.tsv
+CX007-0097	r	RP-258	rp-mapping-eng-askrec.tsv
+CX007-0205	r	RP-253	rp-mapping-eng-askrec.tsv
+CX007-0220	r	RP-253	rp-mapping.tsv
+CX007-0223	r	RP-249	rp-mapping.tsv
+CX007-0233	r	RP-253	rp-mapping-eng-askrec.tsv
+CX007-0239	r	RP-253	rp-mapping-eng-askrec.tsv
+CX007-0251	r	RP-252	rp-mapping.tsv
+CX007-0253	r	RP-244	rp-mapping.tsv
+CX008-0024	r	RP-256	rp-mapping-eng-askrec.tsv
+CX008-0128	r	RP-250	rp-mapping.tsv
+CX008-0136	r	RP-250	rp-mapping.tsv
+CX008-0182	r	RP-246	rp-mapping.tsv
+CX008-0186	r	RP-246	rp-mapping.tsv
+CX008-0188	r	RP-246	rp-mapping.tsv
+CX008-0190	r	RP-249	rp-mapping.tsv
+CX008-0191	r	RP-246	rp-mapping.tsv
+CX008-0192	r	RP-244	rp-mapping.tsv
+CX008-0206	r	RP-244	rp-mapping.tsv
+CX008-0217	evidence-only	RP-249	rp-mapping.tsv
+CX008-0225	r	RP-249	rp-mapping.tsv
+CX008-0226	r	RP-249	rp-mapping.tsv
+CX008-0240	r	RP-244	rp-mapping.tsv
+CX008-0245	r	RP-244	rp-mapping.tsv
+codex-wave-009:14	r	RP-249	rp-mapping.tsv
+codex-wave-009:24	r	RP-246	rp-mapping-eng-askrec.tsv
+codex-wave-009:25	r	RP-258	rp-mapping-eng-askrec.tsv
+codex-wave-009:28	r	RP-250	rp-mapping.tsv
+codex-wave-009:30	r	RP-244	rp-mapping.tsv
+codex-wave-009:37	r	RP-258	rp-mapping-eng-askrec.tsv
+codex-wave-009:45	r	RP-250	rp-mapping.tsv
+codex-wave-009:46	r	RP-247	rp-mapping.tsv
+codex-wave-009:47	r	RP-250	rp-mapping.tsv
+codex-wave-009:48	r	RP-250	rp-mapping.tsv
+codex-wave-009:51	r	RP-254	rp-mapping-eng-askrec.tsv
+codex-wave-009:54	r	RP-254	rp-mapping.tsv
+codex-wave-009:60	r	RP-257	rp-mapping.tsv
+codex-wave-009:62	r	RP-257	rp-mapping.tsv
+codex-wave-009:63	r	RP-257	rp-mapping-eng-askrec.tsv
+codex-wave-009:64	r	RP-250	rp-mapping.tsv
+codex-wave-009:65	r	RP-250	rp-mapping.tsv
+codex-wave-009:66	r	RP-257	rp-mapping.tsv
+codex-wave-009:67	r	RP-257	rp-mapping.tsv
+codex-wave-009:69	r	RP-257	rp-mapping.tsv
+codex-wave-009:73	r	RP-257	rp-mapping.tsv
+codex-wave-009:87	r	RP-246	rp-mapping.tsv
+codex-wave-009:93	r	RP-244	rp-mapping.tsv
+codex-wave-009:95	r	RP-246	rp-mapping.tsv
+codex-wave-009:111	r	RP-256	rp-mapping.tsv
+codex-wave-009:112	r	RP-256	rp-mapping.tsv
+codex-wave-009:113	r	RP-256	rp-mapping.tsv
+codex-wave-009:114	r	RP-256	rp-mapping.tsv
+codex-wave-009:115	r	RP-256	rp-mapping.tsv
+codex-wave-009:119	r	RP-256	rp-mapping.tsv
+codex-wave-009:121	r	RP-256	rp-mapping.tsv
+codex-wave-009:123	r	RP-256	rp-mapping-eng-askrec.tsv
+codex-wave-009:126	r	RP-256	rp-mapping.tsv
+codex-wave-009:127	r	RP-256	rp-mapping.tsv
+codex-wave-009:147	r	RP-256	rp-mapping.tsv
+codex-wave-009:150	r	RP-256	rp-mapping.tsv
+codex-wave-009:159	r	RP-256	rp-mapping.tsv
+codex-wave-009:169	r	RP-256	rp-mapping.tsv
+codex-wave-009:170	r	RP-256	rp-mapping.tsv
+codex-wave-009:173	r	RP-256	rp-mapping.tsv
+codex-wave-009:177	r	RP-256	rp-mapping.tsv
+codex-wave-009:178	r	RP-256	rp-mapping.tsv
+codex-wave-009:194	r	RP-256	rp-mapping.tsv
+codex-wave-009:195	r	RP-256	rp-mapping.tsv
+codex-wave-009:196	r	RP-256	rp-mapping.tsv
+codex-wave-009:212	r	RP-256	rp-mapping.tsv
+codex-wave-009:213	r	RP-256	rp-mapping.tsv
+codex-wave-009:214	r	RP-256	rp-mapping.tsv
+codex-wave-009:215	r	RP-256	rp-mapping.tsv
+codex-wave-009:241	r	RP-256	rp-mapping.tsv
+codex-wave-009:272	r	RP-256	rp-mapping.tsv
+codex-wave-009:314	r	RP-242	rp-mapping.tsv
+codex-wave-009:319	r	RP-242	rp-mapping.tsv
+codex-wave-009:329	r	RP-256	rp-mapping.tsv
+codex-wave-009:330	r	RP-256	rp-mapping.tsv
+codex-wave-009:331	r	RP-256	rp-mapping.tsv
+codex-wave-009:335	r	RP-256	rp-mapping.tsv
+codex-wave-009:336	r	RP-256	rp-mapping.tsv
+codex-wave-009:380	r	RP-256	rp-mapping.tsv
+codex-wave-009:386	r	RP-256	rp-mapping.tsv
+codex-wave-009:416	r	RP-256	rp-mapping.tsv
+codex-wave-009:434	r	RP-243	rp-mapping.tsv
+codex-wave-009:438	r	RP-250	rp-mapping.tsv
+codex-wave-009:451	r	RP-256	rp-mapping.tsv
+codex-wave-009:463	r	RP-252	rp-mapping-eng-askrec.tsv
+codex-wave-009:466	r	RP-252	rp-mapping-eng-askrec.tsv
+codex-wave-009:482	r	RP-252	rp-mapping-eng-askrec.tsv
+codex-wave-009:484	r	RP-252	rp-mapping-eng-askrec.tsv
+codex-wave-009:487	r	RP-252	rp-mapping-eng-askrec.tsv
+codex-wave-009:492	r	RP-241	rp-mapping.tsv
+codex-wave-009:493	r	RP-241	rp-mapping.tsv
+codex-wave-009:494	r	RP-246	rp-mapping.tsv
+codex-wave-009:495	r	RP-246	rp-mapping.tsv
+codex-wave-009:503	r	RP-252	rp-mapping-eng-askrec.tsv
+codex-wave-010:3	r	RP-240	rp-mapping.tsv
+codex-wave-010:6	r	RP-241	rp-mapping.tsv
+codex-wave-010:7	r	RP-241	rp-mapping.tsv
+codex-wave-010:10	r	RP-250	rp-mapping.tsv
+codex-wave-010:13	r	RP-255	rp-mapping.tsv
+codex-wave-010:16	r	RP-255	rp-mapping.tsv
+codex-wave-010:18	r	RP-255	rp-mapping.tsv
+codex-wave-010:20	r	RP-255	rp-mapping.tsv
+codex-wave-010:22	r	RP-255	rp-mapping.tsv
+codex-wave-010:23	r	RP-255	rp-mapping.tsv
+codex-wave-010:24	r	RP-255	rp-mapping.tsv
+codex-wave-010:25	r	RP-255	rp-mapping.tsv
+codex-wave-010:26	r	RP-255	rp-mapping.tsv
+codex-wave-010:28	r	RP-255	rp-mapping.tsv
+codex-wave-010:31	r	RP-255	rp-mapping.tsv
+codex-wave-010:32	r	RP-255	rp-mapping.tsv
+codex-wave-010:34	r	RP-255	rp-mapping.tsv
+codex-wave-010:35	r	RP-255	rp-mapping.tsv
+codex-wave-010:39	r	RP-255	rp-mapping.tsv
+codex-wave-010:40	r	RP-255	rp-mapping.tsv
+codex-wave-010:45	r	RP-249	rp-mapping.tsv
+codex-wave-010:47	r	RP-250	rp-mapping-eng-askrec.tsv
+codex-wave-010:54	r	RP-249	rp-mapping.tsv
+codex-wave-010:55	r	RP-249	rp-mapping.tsv
+codex-wave-010:60	r	RP-249	rp-mapping.tsv
+codex-wave-010:66	r	RP-256	rp-mapping.tsv
+codex-wave-010:67	r	RP-256	rp-mapping.tsv
+codex-wave-010:69	r	RP-243	rp-mapping.tsv
+codex-wave-010:91	r	RP-256	rp-mapping.tsv
+codex-wave-010:113	r	RP-256	rp-mapping.tsv
+codex-wave-010:118	r	RP-256	rp-mapping.tsv
+codex-wave-010:131	r	RP-246	rp-mapping.tsv
+codex-wave-010:133	r	RP-256	rp-mapping.tsv
+codex-wave-010:140	r	RP-248	rp-mapping-eng-askrec.tsv
+codex-wave-010:141	r	RP-248	rp-mapping-eng-askrec.tsv
+codex-wave-010:142	r	RP-256	rp-mapping.tsv
+codex-wave-010:143	r	RP-256	rp-mapping.tsv
+codex-wave-010:150	r	RP-256	rp-mapping.tsv
+codex-wave-010:151	r	RP-256	rp-mapping.tsv
+codex-wave-010:152	r	RP-256	rp-mapping.tsv
+codex-wave-010:154	r	RP-256	rp-mapping.tsv
+codex-wave-010:159	r	RP-256	rp-mapping.tsv
+codex-wave-010:160	r	RP-256	rp-mapping.tsv
+codex-wave-010:164	r	RP-243	rp-mapping.tsv
+codex-wave-010:171	r	RP-256	rp-mapping.tsv
+codex-wave-010:179	r	RP-256	rp-mapping.tsv
+codex-wave-010:180	r	RP-256	rp-mapping.tsv
+codex-wave-010:187	r	RP-256	rp-mapping.tsv
+codex-wave-010:195	r	RP-239	rp-mapping.tsv
+codex-wave-010:197	r	RP-256	rp-mapping.tsv
+codex-wave-010:198	r	RP-256	rp-mapping.tsv
+codex-wave-010:202	r	RP-242	rp-mapping.tsv
+codex-wave-010:208	r	RP-256	rp-mapping.tsv
+codex-wave-010:209	r	RP-256	rp-mapping.tsv
+codex-wave-010:218	r	RP-256	rp-mapping-eng-askrec.tsv
+codex-wave-010:219	r	RP-256	rp-mapping.tsv
+codex-wave-010:220	r	RP-256	rp-mapping.tsv
+codex-wave-010:222	r	RP-256	rp-mapping-eng-askrec.tsv
+codex-wave-010:223	r	RP-256	rp-mapping.tsv
+codex-wave-010:224	r	RP-256	rp-mapping.tsv
+codex-wave-010:225	r	RP-256	rp-mapping.tsv
+codex-wave-010:230	r	RP-252	rp-mapping-eng-askrec.tsv
+codex-wave-010:234	r	RP-252	rp-mapping-eng-askrec.tsv
+codex-wave-010:239	r	RP-252	rp-mapping-eng-askrec.tsv
+codex-wave-010:244	r	RP-252	rp-mapping.tsv
+codex-wave-010:245	r	RP-252	rp-mapping.tsv
+codex-wave-010:249	r	RP-243	rp-mapping.tsv
+codex-wave-010:250	r	RP-243	rp-mapping.tsv
+CX011-0021	r	RP-253	rp-mapping.tsv
+CX011-0022	r	RP-253	rp-mapping.tsv
+CX011-0023	r	RP-253	rp-mapping.tsv
+CX011-0024	r	RP-252	rp-mapping.tsv
+CX011-0025	r	RP-252	rp-mapping.tsv
+CX011-0026	r	RP-252	rp-mapping.tsv
+CX011-0027	r	RP-253	rp-mapping.tsv
+CX011-0047	r	RP-256	rp-mapping-eng-askrec.tsv
+CX011-0048	r	RP-256	rp-mapping-eng-askrec.tsv
+CX011-0061	r	RP-256	rp-mapping.tsv
+CX011-0065	r	RP-256	rp-mapping.tsv
+CX011-0066	r	RP-256	rp-mapping.tsv
+CX011-0071	r	RP-256	rp-mapping.tsv
+CX011-0072	r	RP-240	rp-mapping.tsv
+CX011-0554	r	RP-246	rp-mapping.tsv
+CX011-0555	r	RP-246	rp-mapping.tsv
+CX011-0566	r	RP-246	rp-mapping.tsv
+CX011-0579	r	RP-246	rp-mapping.tsv
+CX011-0599	r	RP-246	rp-mapping.tsv
+CX011-0613	r	RP-252	rp-mapping.tsv
+CX012-0020	r	RP-255	rp-mapping.tsv
+CX012-0021	r	RP-255	rp-mapping.tsv
+CX012-0022	r	RP-255	rp-mapping.tsv
+CX012-0058	r	RP-249	rp-mapping.tsv
+CX012-0068	r	RP-247	rp-mapping-eng-askrec.tsv
+CX012-0075	r	RP-246	rp-mapping.tsv
+CX012-0078	r	RP-244	rp-mapping.tsv
+CX012-0087	r	RP-255	rp-mapping.tsv
+CX012-0088	r	RP-255	rp-mapping.tsv
+CX012-0099	r	RP-256	rp-mapping.tsv
+CX012-0100	r	RP-249	rp-mapping.tsv
+CX012-0143	r	RP-243	rp-mapping.tsv
+CX012-0152	r	RP-254	rp-mapping.tsv
+CX012-0154	r	RP-254	rp-mapping-eng-askrec.tsv
+CX012-0167	r	RP-254	rp-mapping-eng-askrec.tsv
+CX012-0228	r	RP-244	rp-mapping.tsv
+CX012-0267	r	RP-246	rp-mapping.tsv
+CX013-0001	r	RP-244	rp-mapping-eng-askrec.tsv
+CX013-0102	r	RP-246	rp-mapping.tsv
+CX013-0118	r	RP-256	rp-mapping-eng-askrec.tsv
+CX013-0120	r	RP-246	rp-mapping.tsv
+CX013-0138	r	RP-248	rp-mapping-eng-askrec.tsv
+CX013-0150	r	RP-248	rp-mapping-eng-askrec.tsv
+CX013-0155	r	RP-248	rp-mapping-eng-askrec.tsv
+CX013-0245	r	RP-242	rp-mapping.tsv
+CX013-0248	r	RP-255	rp-mapping-eng-askrec.tsv
+CX013-0253	r	RP-249	rp-mapping-eng-askrec.tsv
+CX013-0256	r	RP-255	rp-mapping-eng-askrec.tsv
+CX013-0258	r	RP-249	rp-mapping-eng-askrec.tsv
+CX013-0261	r	RP-245	rp-mapping.tsv
+CX013-0273	r	RP-245	rp-mapping.tsv
+CX013-0274	r	RP-245	rp-mapping.tsv
+CX013-0275	r	RP-245	rp-mapping.tsv
+CX013-0280	r	RP-246	rp-mapping.tsv
+CX013-0281	r	RP-239	rp-mapping.tsv
+CX013-0282	r	RP-190	rp-mapping.tsv
+CX013-0283	r	RP-176	rp-mapping-eng-askrec.tsv
+CX013-0284	r	RP-176	rp-mapping-eng-askrec.tsv
+CX013-0287	r	RP-176	rp-mapping-eng-askrec.tsv
+CX013-0288	r	RP-243	rp-mapping.tsv
+CX013-0289	r	RP-176	rp-mapping-eng-askrec.tsv
+CX013-0295	r	RP-176	rp-mapping-eng-askrec.tsv
+CX013-0297	r	RP-176	rp-mapping-eng-askrec.tsv
+CX013-0298	r	RP-253	rp-mapping.tsv
+CX013-0339	r	RP-244	rp-mapping-eng.tsv
+CX013-0341	r	RP-244	rp-mapping.tsv
+CX014-0015	r	RP-254	rp-mapping.tsv
+CX014-0055	r	RP-254	rp-mapping.tsv
+CX014-0056	r	RP-254	rp-mapping.tsv
+CX014-0058	r	RP-250	rp-mapping.tsv
+CX014-0059	r	RP-250	rp-mapping.tsv
+CX014-0098	r	RP-246	rp-mapping.tsv
+CX014-0114	r	RP-256	rp-mapping-eng-askrec.tsv
+CX014-0115	r	RP-256	rp-mapping-eng-askrec.tsv
+CX014-0141	r	RP-250	rp-mapping.tsv
+CX014-0163	r	RP-256	rp-mapping-eng-askrec.tsv
+CX014-0168	r	RP-256	rp-mapping.tsv
+CX014-0190	r	RP-253	rp-mapping.tsv
+CX014-0196	r	RP-244	rp-mapping.tsv
+CX014-0199	r	RP-253	rp-mapping.tsv
+CX014-0228	r	RP-242	rp-mapping.tsv
+CX014-0231	r	RP-247	rp-mapping.tsv
+CX014-0232	r	RP-247	rp-mapping.tsv
+CX014-0233	r	RP-247	rp-mapping.tsv
+CX014-0234	r	RP-247	rp-mapping.tsv
+CX014-0235	r	RP-247	rp-mapping.tsv
+CX014-0236	r	RP-247	rp-mapping.tsv
+CX014-0237	r	RP-247	rp-mapping.tsv
+CX014-0238	r	RP-247	rp-mapping.tsv
+CX014-0239	r	RP-247	rp-mapping.tsv
+CX014-0240	r	RP-247	rp-mapping.tsv
+CX014-0242	r	RP-250	rp-mapping.tsv
+CX014-0261	r	RP-252	rp-mapping-eng-askrec.tsv
+CX014-0264	r	RP-252	rp-mapping.tsv
+CX014-0265	r	RP-252	rp-mapping.tsv
+CX014-0266	r	RP-252	rp-mapping.tsv
+CX014-0278	r	RP-252	rp-mapping-eng-askrec.tsv
+CX014-0282	r	RP-246	rp-mapping.tsv
+CX014-0283	r	RP-246	rp-mapping.tsv
+CX014-0287	r	RP-252	rp-mapping.tsv
+CX014-0288	r	RP-252	rp-mapping.tsv
+CX014-0289	r	RP-252	rp-mapping.tsv
+CX015-0003	r	RP-241	rp-mapping.tsv
+CX015-0009	r	RP-243	rp-mapping.tsv
+CX015-0011	r	RP-243	rp-mapping.tsv
+CX015-0012	r	RP-249	rp-mapping.tsv
+CX015-0015	r	RP-249	rp-mapping.tsv
+CX015-0016	r	RP-249	rp-mapping.tsv
+CX015-0017	r	RP-244	rp-mapping.tsv
+CX015-0019	r	RP-249	rp-mapping.tsv
+CX015-0029	r	RP-256	rp-mapping.tsv
+CX015-0033	r	RP-247	rp-mapping.tsv
+CX015-0040	r	RP-247	rp-mapping.tsv
+CX015-0041	r	RP-256	rp-mapping.tsv
+CX015-0042	r	RP-256	rp-mapping.tsv
+CX015-0043	r	RP-256	rp-mapping.tsv
+CX015-0047	r	RP-256	rp-mapping.tsv
+CX015-0048	r	RP-256	rp-mapping.tsv
+CX015-0049	r	RP-256	rp-mapping.tsv
+CX015-0050	r	RP-256	rp-mapping.tsv
+CX015-0052	r	RP-250	rp-mapping.tsv
+CX015-0053	r	RP-250	rp-mapping.tsv
+CX015-0054	r	RP-250	rp-mapping.tsv
+CX015-0055	r	RP-250	rp-mapping.tsv
+CX015-0057	r	RP-250	rp-mapping.tsv
+CX015-0059	r	RP-250	rp-mapping.tsv
+CX015-0060	r	RP-256	rp-mapping.tsv
+CX015-0061	r	RP-249	rp-mapping.tsv
+CX015-0062	r	RP-256	rp-mapping.tsv
+CX015-0063	r	RP-256	rp-mapping.tsv
+CX015-0064	r	RP-256	rp-mapping.tsv
+CX015-0065	r	RP-250	rp-mapping.tsv
+CX015-0066	r	RP-256	rp-mapping.tsv
+CX015-0067	r	RP-256	rp-mapping.tsv
+CX015-0068	r	RP-250	rp-mapping.tsv
+CX015-0069	r	RP-256	rp-mapping.tsv
+CX015-0070	r	RP-256	rp-mapping.tsv
+CX015-0071	r	RP-256	rp-mapping.tsv
+CX015-0075	r	RP-256	rp-mapping.tsv
+CX015-0076	r	RP-250	rp-mapping.tsv
+CX015-0077	r	RP-249	rp-mapping.tsv
+CX015-0078	r	RP-256	rp-mapping.tsv
+CX015-0080	r	RP-256	rp-mapping.tsv
+CX015-0081	r	RP-249	rp-mapping.tsv
+CX015-0082	r	RP-250	rp-mapping.tsv
+CX015-0083	r	RP-256	rp-mapping.tsv
+CX015-0084	r	RP-250	rp-mapping.tsv
+CX015-0086	r	RP-250	rp-mapping.tsv
+CX015-0087	r	RP-249	rp-mapping.tsv
+CX015-0108	r	RP-254	rp-mapping.tsv
+CX015-0127	r	RP-244	rp-mapping.tsv
+CX015-0131	r	RP-254	rp-mapping-eng-askrec.tsv
+CX015-0138	r	RP-249	rp-mapping.tsv
+CX015-0141	r	RP-254	rp-mapping.tsv
+CX015-0143	r	RP-254	rp-mapping-eng-askrec.tsv
+CX015-0144	r	RP-244	rp-mapping.tsv
+CX015-0145	r	RP-249	rp-mapping.tsv
+CX015-0161	r	RP-254	rp-mapping.tsv
+CX015-0162	r	RP-254	rp-mapping.tsv
+CX015-0163	r	RP-254	rp-mapping-eng-askrec.tsv
+CX015-0165	r	RP-246	rp-mapping.tsv
+CX015-0171	r	RP-249	rp-mapping-codex-015-0171.tsv
+CX015-0191	r	RP-254	rp-mapping-eng-askrec.tsv
+CX015-0213	r	RP-254	rp-mapping.tsv
+CX015-0229	r	RP-254	rp-mapping.tsv
+CX015-0235	r	RP-254	rp-mapping.tsv
+CX015-0236	r	RP-250	rp-mapping.tsv
+CX015-0237	r	RP-254	rp-mapping.tsv
+CX015-0238	r	RP-254	rp-mapping.tsv
+CX015-0241	r	RP-250	rp-mapping.tsv
+CX015-0242	r	RP-250	rp-mapping.tsv
+CX015-0243	r	RP-254	rp-mapping.tsv
+CX015-0267	r	RP-250	rp-mapping.tsv
+CX015-0268	r	RP-250	rp-mapping.tsv
+CX015-0283	r	RP-246	rp-mapping.tsv
+CX015-0284	r	RP-250	rp-mapping.tsv
+CX015-0285	r	RP-250	rp-mapping.tsv
+CX015-0287	r	RP-247	rp-mapping.tsv
+CX015-0288	r	RP-253	rp-mapping.tsv
+CX015-0289	r	RP-253	rp-mapping.tsv
+CX015-0327	r	RP-255	rp-mapping-eng-askrec.tsv
+CX015-0355	r	RP-249	rp-mapping.tsv
+CX015-0356	r	RP-255	rp-mapping.tsv
+CX015-0357	r	RP-255	rp-mapping-eng-askrec.tsv
+CX015-0364	r	RP-250	rp-mapping.tsv
+CX015-0371	r	RP-255	rp-mapping-eng-askrec.tsv
+CX015-0377	r	RP-255	rp-mapping-eng-askrec.tsv
+CX015-0379	r	RP-255	rp-mapping-eng-askrec.tsv
+CX015-0384	r	RP-249	rp-mapping.tsv
+CX015-0391	r	RP-250	rp-mapping.tsv
+CX015-0399	r	RP-249	rp-mapping.tsv
+CX015-0400	r	RP-250	rp-mapping.tsv
+CX015-0401	r	RP-250	rp-mapping.tsv
+CX015-0405	r	RP-249	rp-mapping.tsv
+CX015-0406	r	RP-202	rp-mapping-eng-askrec.tsv
+CX015-0407	r	RP-255	rp-mapping.tsv
+CX015-0408	r	RP-249	rp-mapping.tsv
+CX015-0409	r	RP-249	rp-mapping.tsv
+CX015-0411	r	RP-255	rp-mapping.tsv
+CX015-0441	r	RP-244	rp-mapping.tsv
+CX015-0442	r	RP-255	rp-mapping-eng-askrec.tsv
+CX015-0449	r	RP-255	rp-mapping.tsv
+CX015-0454	r	RP-249	rp-mapping.tsv
+CX015-0466	r	RP-250	rp-mapping.tsv
+CX015-0470	r	RP-247	rp-mapping.tsv
+CX015-0471	r	RP-243	rp-mapping-eng-askrec.tsv
+CX015-0473	r	RP-241	rp-mapping.tsv
+CX015-0475	r	RP-240	rp-mapping.tsv
+CX015-0478	r	RP-244	rp-mapping.tsv
+CX015-0502	r	RP-246	rp-mapping.tsv
+CX015-0546	r	RP-246	rp-mapping.tsv
+CX015-0547	r	RP-241	rp-mapping.tsv
+CX015-0548	r	RP-246	rp-mapping.tsv
+CX015-0552	r	RP-254	rp-mapping-eng-askrec.tsv
+CX016-0011	r	RP-256	rp-mapping.tsv
+CX016-0040	r	RP-250	rp-mapping.tsv
+CX016-0042	r	RP-247	rp-mapping.tsv
+CX016-0122	r	RP-248	rp-mapping.tsv
+CX016-0131	r	RP-244	rp-mapping.tsv
+CX016-0134	r	RP-244	rp-mapping.tsv
+CX016-0135	r	RP-244	rp-mapping.tsv
+CX016-0136	r	RP-244	rp-mapping.tsv
+CX016-0138	r	RP-244	rp-mapping.tsv
+CX016-0139	r	RP-244	rp-mapping.tsv
+CX016-0140	r	RP-244	rp-mapping.tsv
+CX016-0141	r	RP-244	rp-mapping.tsv
+CX016-0151	r	RP-258	rp-mapping.tsv
+CX016-0152	r	RP-258	rp-mapping.tsv
+CX016-0153	r	RP-258	rp-mapping.tsv
+CX016-0155	r	RP-258	rp-mapping.tsv
+CX016-0159	r	RP-256	rp-mapping.tsv
+CX016-0160	r	RP-256	rp-mapping.tsv
+CX016-0161	r	RP-256	rp-mapping.tsv
+CX016-0163	r	RP-255	rp-mapping.tsv
+CX016-0171	r	RP-255	rp-mapping.tsv
+CX016-0174	r	RP-255	rp-mapping.tsv
+CX016-0179	r	RP-255	rp-mapping.tsv
+CX016-0180	r	RP-250	rp-mapping.tsv
+CX016-0190	r	RP-246	rp-mapping.tsv
+CX016-0191	r	RP-246	rp-mapping.tsv
+CX016-0192	r	RP-246	rp-mapping.tsv
+CX016-0193	r	RP-246	rp-mapping.tsv
+CX016-0194	r	RP-246	rp-mapping.tsv
+CX016-0195	r	RP-246	rp-mapping.tsv
+CX016-0196	r	RP-246	rp-mapping.tsv
+CX016-0197	r	RP-246	rp-mapping.tsv
+CX016-0198	r	RP-246	rp-mapping.tsv
+CX016-0199	r	RP-246	rp-mapping.tsv
+CX016-0200	r	RP-246	rp-mapping.tsv
+CX016-0201	r	RP-246	rp-mapping.tsv
+CX016-0202	r	RP-246	rp-mapping.tsv
+CX016-0203	r	RP-246	rp-mapping.tsv
+CX016-0204	r	RP-246	rp-mapping.tsv
+CX016-0205	r	RP-246	rp-mapping.tsv
+CX016-0206	r	RP-246	rp-mapping.tsv
+CX016-0207	r	RP-246	rp-mapping.tsv
+CX016-0208	r	RP-246	rp-mapping.tsv
+CX016-0209	r	RP-255	rp-mapping.tsv
+CX016-0210	r	RP-248	rp-mapping.tsv
+CX016-0233	r	RP-188	rp-mapping.tsv
+CX016-0236	r	RP-236	rp-mapping.tsv
+CX016-0254	r	RP-255	rp-mapping.tsv
+CX016-0257	r	RP-255	rp-mapping.tsv
+CX016-0265	r	RP-246	rp-mapping.tsv
+CX016-0266	r	RP-246	rp-mapping.tsv
+CX016-0267	r	RP-246	rp-mapping.tsv
+CX016-0268	r	RP-246	rp-mapping.tsv
+CX016-0269	r	RP-246	rp-mapping.tsv
+CX016-0270	r	RP-246	rp-mapping.tsv
+CX016-0272	r	RP-255	rp-mapping.tsv
+CX016-0286	r	RP-255	rp-mapping.tsv
+CX016-0287	r	RP-255	rp-mapping.tsv
+CX016-0318	r	RP-255	rp-mapping.tsv
+CX016-0336	r	RP-249	rp-mapping.tsv
+CX016-0337	r	RP-249	rp-mapping.tsv
+CX017-0003	r	RP-258	rp-mapping.tsv
+CX017-0025	r	RP-255	rp-mapping.tsv
+CX017-0026	r	RP-255	rp-mapping.tsv
+CX017-0027	r	RP-247	rp-mapping.tsv
+CX017-0031	r	RP-255	rp-mapping-eng-askrec.tsv
+CX017-0036	r	RP-249	rp-mapping.tsv
+CX017-0040	r	RP-249	rp-mapping.tsv
+codex-wave-019:2	r	RP-256	rp-mapping-codex-019.tsv
+codex-wave-019:3	r	RP-256	rp-mapping-codex-019.tsv
+codex-wave-019:4	r	RP-256	rp-mapping-codex-019.tsv
+codex-wave-019:5	r	RP-256	rp-mapping-codex-019.tsv
+codex-wave-019:6	r	RP-254	rp-mapping-codex-019.tsv
+codex-wave-019:7	r	RP-256	rp-mapping-codex-019.tsv
+codex-wave-019:8	r	RP-256	rp-mapping-codex-019.tsv
+codex-wave-019:10	r	RP-250	rp-mapping-codex-019.tsv
+codex-wave-019:11	r	RP-201	rp-mapping-codex-019.tsv
+codex-wave-019:12	r	RP-249	rp-mapping-codex-019.tsv
+codex-wave-019:13	r	RP-249	rp-mapping-codex-019.tsv
+codex-wave-019:14	r	RP-249	rp-mapping-codex-019.tsv
+codex-wave-019:15	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:16	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:17	r	RP-250	rp-mapping-codex-019.tsv
+codex-wave-019:18	r	RP-249	rp-mapping-codex-019.tsv
+codex-wave-019:19	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:21	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:22	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:23	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:24	r	RP-246	rp-mapping-codex-019.tsv
+codex-wave-019:25	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:27	r	RP-250	rp-mapping-codex-019.tsv
+codex-wave-019:28	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:29	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:30	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:37	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:38	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:40	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:41	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:42	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:43	r	RP-209	rp-mapping-codex-019.tsv
+codex-wave-019:45	r	RP-250	rp-mapping-codex-019.tsv
+codex-wave-019:46	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:47	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:48	r	RP-246	rp-mapping-codex-019.tsv
+codex-wave-019:49	r	RP-249	rp-mapping-codex-019.tsv
+codex-wave-019:50	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:51	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:52	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:53	r	RP-248	rp-mapping-codex-019.tsv
+codex-wave-019:54	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:56	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:57	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:58	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:59	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:60	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:61	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:62	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:63	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:64	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:65	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:66	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:67	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:68	r	RP-249	rp-mapping-codex-019.tsv
+codex-wave-019:69	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:73	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:75	r	RP-255	rp-mapping-codex-019.tsv
+codex-wave-019:78	r	RP-251	rp-mapping-codex-019.tsv
+codex-wave-019:79	r	RP-251	rp-mapping-codex-019.tsv
+codex-wave-019:80	r	RP-251	rp-mapping-codex-019.tsv
+codex-wave-019:81	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:82	r	RP-251	rp-mapping-codex-019.tsv
+codex-wave-019:83	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:84	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:85	r	RP-251	rp-mapping-codex-019.tsv
+codex-wave-019:86	r	RP-251	rp-mapping-codex-019.tsv
+codex-wave-019:87	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:88	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:89	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:90	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:91	r	RP-251	rp-mapping-codex-019.tsv
+codex-wave-019:92	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:93	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:94	r	RP-251	rp-mapping-codex-019.tsv
+codex-wave-019:95	r	RP-251	rp-mapping-codex-019.tsv
+codex-wave-019:96	r	RP-251	rp-mapping-codex-019.tsv
+codex-wave-019:97	r	RP-251	rp-mapping-codex-019.tsv
+codex-wave-019:98	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:99	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:100	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:101	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:102	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:103	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:104	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:105	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:106	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:107	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:108	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:109	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:110	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:111	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:112	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:113	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:114	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:115	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:116	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:117	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:118	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:119	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:120	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:121	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:122	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:123	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:124	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:125	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:126	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:127	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:128	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:129	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:130	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:131	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:132	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:133	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:134	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:135	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:136	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:137	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:138	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:139	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:140	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:141	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:142	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:143	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:144	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:145	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:146	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:147	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:148	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-019:149	r	RP-252	rp-mapping-codex-019.tsv
+codex-wave-021:2	r	RP-252	rp-mapping-codex-021.tsv
+codex-wave-021:3	r	RP-104	rp-mapping-codex-021.tsv
+codex-wave-021:4	r	RP-253	rp-mapping-codex-021.tsv
+codex-wave-021:5	r	RP-253	rp-mapping-codex-021.tsv
+codex-wave-021:6	r	RP-253	rp-mapping-codex-021.tsv
+codex-wave-021:7	r	RP-253	rp-mapping-codex-021.tsv
+codex-wave-021:8	r	RP-247	rp-mapping-codex-021.tsv
+codex-wave-021:9	r	RP-247	rp-mapping-codex-021.tsv
+codex-wave-021:10	r	RP-247	rp-mapping-codex-021.tsv
+codex-wave-021:11	r	RP-252	rp-mapping-codex-021.tsv
+codex-wave-021:12	r	RP-252	rp-mapping-codex-021.tsv
+codex-wave-021:13	r	RP-252	rp-mapping-codex-021.tsv
+codex-wave-021:14	r	RP-252	rp-mapping-codex-021.tsv
+codex-wave-021:15	r	RP-252	rp-mapping-codex-021.tsv
+codex-wave-021:16	r	RP-252	rp-mapping-codex-021.tsv
+codex-wave-021:17	r	RP-252	rp-mapping-codex-021.tsv
+codex-wave-021:18	r	RP-252	rp-mapping-codex-021.tsv
+codex-wave-021:19	r	RP-252	rp-mapping-codex-021.tsv
+codex-wave-021:20	r	RP-252	rp-mapping-codex-021.tsv
+codex-wave-021:21	r	RP-252	rp-mapping-codex-021.tsv
+codex-wave-021:22	r	RP-252	rp-mapping-codex-021.tsv
+codex-wave-021:23	r	RP-252	rp-mapping-codex-021.tsv
+codex-wave-021:24	r	RP-252	rp-mapping-codex-021.tsv
+codex-wave-021:25	r	RP-252	rp-mapping-codex-021.tsv
+codex-wave-021:26	r	RP-252	rp-mapping-codex-021.tsv
+codex-wave-021:27	r	RP-252	rp-mapping-codex-021.tsv
+codex-wave-021:28	r	RP-252	rp-mapping-codex-021.tsv
+codex-wave-022:2	r	RP-247	rp-mapping-codex-022.tsv
+codex-wave-022:3	r	RP-247	rp-mapping-codex-022.tsv
+codex-wave-022:4	r	RP-247	rp-mapping-codex-022.tsv
+codex-wave-022:5	r	RP-247	rp-mapping-codex-022.tsv
+codex-wave-022:6	r	RP-247	rp-mapping-codex-022.tsv
+codex-wave-022:7	r	RP-247	rp-mapping-codex-022.tsv
+codex-wave-022:8	r	RP-247	rp-mapping-codex-022.tsv
+codex-wave-022:9	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:10	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:11	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:12	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:13	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:14	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:15	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:16	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:17	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:18	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:19	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:20	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:21	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:22	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:23	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:24	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:25	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:26	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:27	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:28	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:29	r	RP-255	rp-mapping-codex-022.tsv
+codex-wave-022:30	r	RP-255	rp-mapping-codex-022.tsv
+codex-wave-022:31	r	RP-255	rp-mapping-codex-022.tsv
+codex-wave-022:32	r	RP-255	rp-mapping-codex-022.tsv
+codex-wave-022:33	r	RP-255	rp-mapping-codex-022.tsv
+codex-wave-022:34	r	RP-255	rp-mapping-codex-022.tsv
+codex-wave-022:35	r	RP-255	rp-mapping-codex-022.tsv
+codex-wave-022:36	r	RP-255	rp-mapping-codex-022.tsv
+codex-wave-022:37	r	RP-255	rp-mapping-codex-022.tsv
+codex-wave-022:38	r	RP-255	rp-mapping-codex-022.tsv
+codex-wave-022:39	r	RP-255	rp-mapping-codex-022.tsv
+codex-wave-022:40	r	RP-255	rp-mapping-codex-022.tsv
+codex-wave-022:41	r	RP-255	rp-mapping-codex-022.tsv
+codex-wave-022:42	r	RP-255	rp-mapping-codex-022.tsv
+codex-wave-022:43	r	RP-255	rp-mapping-codex-022.tsv
+codex-wave-022:44	r	RP-255	rp-mapping-codex-022.tsv
+codex-wave-022:45	r	RP-255	rp-mapping-codex-022.tsv
+codex-wave-022:46	r	RP-247	rp-mapping-codex-022.tsv
+codex-wave-022:47	r	RP-247	rp-mapping-codex-022.tsv
+codex-wave-022:48	r	RP-247	rp-mapping-codex-022.tsv
+codex-wave-022:49	r	RP-247	rp-mapping-codex-022.tsv
+codex-wave-022:50	r	RP-247	rp-mapping-codex-022.tsv
+codex-wave-022:51	r	RP-247	rp-mapping-codex-022.tsv
+codex-wave-022:52	r	RP-247	rp-mapping-codex-022.tsv
+codex-wave-022:53	r	RP-247	rp-mapping-codex-022.tsv
+codex-wave-022:54	r	RP-247	rp-mapping-codex-022.tsv
+codex-wave-022:55	r	RP-247	rp-mapping-codex-022.tsv
+codex-wave-022:56	r	RP-247	rp-mapping-codex-022.tsv
+codex-wave-022:57	r	RP-247	rp-mapping-codex-022.tsv
+codex-wave-022:58	r	RP-247	rp-mapping-codex-022.tsv
+codex-wave-022:59	r	RP-247	rp-mapping-codex-022.tsv
+codex-wave-022:60	r	RP-258	rp-mapping-codex-022.tsv
+codex-wave-022:61	r	RP-258	rp-mapping-codex-022.tsv
+codex-wave-022:62	r	RP-258	rp-mapping-codex-022.tsv
+codex-wave-022:63	r	RP-258	rp-mapping-codex-022.tsv
+codex-wave-022:64	r	RP-246	rp-mapping-codex-022.tsv
+codex-wave-022:65	r	RP-246	rp-mapping-codex-022.tsv
+codex-wave-022:66	r	RP-246	rp-mapping-codex-022.tsv
+codex-wave-022:67	r	RP-246	rp-mapping-codex-022.tsv
+codex-wave-022:68	r	RP-246	rp-mapping-codex-022.tsv
+codex-wave-022:69	r	RP-246	rp-mapping-codex-022.tsv
+codex-wave-022:70	r	RP-246	rp-mapping-codex-022.tsv
+codex-wave-022:71	r	RP-246	rp-mapping-codex-022.tsv
+codex-wave-022:72	r	RP-246	rp-mapping-codex-022.tsv
+codex-wave-022:73	r	RP-246	rp-mapping-codex-022.tsv
+codex-wave-022:74	r	RP-246	rp-mapping-codex-022.tsv
+codex-wave-022:75	r	RP-246	rp-mapping-codex-022.tsv
+codex-wave-022:76	r	RP-246	rp-mapping-codex-022.tsv
+codex-wave-022:77	r	RP-246	rp-mapping-codex-022.tsv
+codex-wave-022:78	r	RP-246	rp-mapping-codex-022.tsv
+codex-wave-022:79	r	RP-246	rp-mapping-codex-022.tsv
+codex-wave-022:80	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:81	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:82	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:83	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:84	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:85	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:86	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:87	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-022:88	r	RP-252	rp-mapping-codex-022.tsv
+codex-wave-024:2	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:3	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:4	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:5	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:6	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:7	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:8	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:9	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:10	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:11	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:12	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:13	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:14	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:15	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:16	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:17	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:18	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:19	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:20	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:21	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:22	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:23	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:24	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:25	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:26	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:27	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:28	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:29	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:30	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:31	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:32	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:33	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:34	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:35	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:36	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:37	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:38	r	RP-247	rp-mapping-codex-024.tsv
+codex-wave-024:39	r	RP-257	rp-mapping-codex-024.tsv
+codex-wave-024:40	r	RP-252	rp-mapping-codex-024.tsv
+codex-wave-024:41	r	RP-252	rp-mapping-codex-024.tsv
+codex-wave-024:42	r	RP-252	rp-mapping-codex-024.tsv
+codex-wave-024:43	r	RP-252	rp-mapping-codex-024.tsv
+codex-wave-024:44	r	RP-252	rp-mapping-codex-024.tsv
+codex-wave-024:45	r	RP-252	rp-mapping-codex-024.tsv
+codex-wave-025:2	r	RP-252	rp-mapping-codex-025.tsv
+codex-wave-025:3	r	RP-252	rp-mapping-codex-025.tsv
+codex-wave-025:4	r	RP-252	rp-mapping-codex-025.tsv
+codex-wave-025:5	r	RP-252	rp-mapping-codex-025.tsv
+codex-wave-025:6	r	RP-252	rp-mapping-codex-025.tsv
+codex-wave-025:7	r	RP-252	rp-mapping-codex-025.tsv
+codex-wave-025:8	r	RP-247	rp-mapping-codex-025.tsv
+codex-wave-025:9	r	RP-247	rp-mapping-codex-025.tsv
+codex-wave-025:10	r	RP-247	rp-mapping-codex-025.tsv
+codex-wave-025:11	r	RP-247	rp-mapping-codex-025.tsv
+codex-wave-025:12	r	RP-247	rp-mapping-codex-025.tsv
+codex-wave-025:13	r	RP-247	rp-mapping-codex-025.tsv
+codex-wave-025:14	r	RP-247	rp-mapping-codex-025.tsv
+codex-wave-025:15	r	RP-247	rp-mapping-codex-025.tsv
+codex-wave-025:16	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:17	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:18	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:19	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:20	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:21	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:22	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:23	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:24	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:25	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:26	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:27	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:28	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:29	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:30	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:31	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:32	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:33	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:34	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:35	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:36	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:37	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:38	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:39	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:40	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:41	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:42	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:43	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:44	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:45	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:46	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:47	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:48	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:49	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:50	r	RP-257	rp-mapping-codex-025.tsv
+codex-wave-025:51	r	RP-258	rp-mapping-codex-025.tsv
+codex-wave-025:52	r	RP-253	rp-mapping-codex-025.tsv
+codex-wave-025:54	r	RP-255	rp-mapping-codex-025.tsv
+codex-wave-025:55	r	RP-255	rp-mapping-codex-025.tsv
+codex-wave-025:56	r	RP-255	rp-mapping-codex-025.tsv
+codex-wave-025:57	r	RP-255	rp-mapping-codex-025.tsv
+codex-wave-025:58	r	RP-255	rp-mapping-codex-025.tsv
+codex-wave-025:59	r	RP-255	rp-mapping-codex-025.tsv
+codex-wave-025:60	r	RP-255	rp-mapping-codex-025.tsv
+codex-wave-025:61	r	RP-255	rp-mapping-codex-025.tsv
+codex-wave-025:62	r	RP-252	rp-mapping-codex-025.tsv
+codex-wave-025:63	r	RP-252	rp-mapping-codex-025.tsv
+codex-wave-025:64	r	RP-252	rp-mapping-codex-025.tsv
+codex-wave-025:65	r	RP-252	rp-mapping-codex-025.tsv
+codex-wave-025:67	r	RP-252	rp-mapping-codex-025.tsv
+codex-wave-026:2	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:3	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:4	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:5	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:6	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:7	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:8	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:9	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:10	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:11	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:12	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:13	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:14	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:15	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:16	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:17	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:18	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:19	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:20	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:21	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:22	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:23	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:24	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:25	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:26	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:27	r pending	RP-247	rp-mapping-codex-026-027.tsv
+codex-wave-026:28	r pending	RP-255	rp-mapping-codex-026-027.tsv
+codex-wave-026:29	r pending	RP-255	rp-mapping-codex-026-027.tsv
+codex-wave-026:30	r pending	RP-255	rp-mapping-codex-026-027.tsv
+codex-wave-026:31	r pending	RP-255	rp-mapping-codex-026-027.tsv
+codex-wave-026:32	r pending	RP-255	rp-mapping-codex-026-027.tsv
+codex-wave-026:33	r pending	RP-255	rp-mapping-codex-026-027.tsv
+codex-wave-026:34	r pending	RP-255	rp-mapping-codex-026-027.tsv
+codex-wave-026:35	r pending	RP-255	rp-mapping-codex-026-027.tsv
+codex-wave-026:36	r pending	RP-255	rp-mapping-codex-026-027.tsv
+codex-wave-026:37	r pending	RP-255	rp-mapping-codex-026-027.tsv
+codex-wave-026:38	r pending	RP-255	rp-mapping-codex-026-027.tsv
+codex-wave-026:39	r pending	RP-255	rp-mapping-codex-026-027.tsv
+codex-wave-026:40	r pending	RP-255	rp-mapping-codex-026-027.tsv
+codex-wave-026:41	r pending	RP-255	rp-mapping-codex-026-027.tsv
+codex-wave-026:42	r pending	RP-255	rp-mapping-codex-026-027.tsv
+codex-wave-026:43	r pending	RP-255	rp-mapping-codex-026-027.tsv
+codex-wave-026:44	r pending	RP-255	rp-mapping-codex-026-027.tsv
+codex-wave-026:45	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-026:46	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-026:47	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-026:48	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-026:49	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-026:50	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-026:51	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:3	r pending	RP-254	rp-mapping-codex-026-027.tsv
+codex-wave-027:9	r pending	RP-254	rp-mapping-codex-026-027.tsv
+codex-wave-027:14	r pending	RP-254	rp-mapping-codex-026-027.tsv
+codex-wave-027:17	r pending	RP-254	rp-mapping-codex-026-027.tsv
+codex-wave-027:18	r pending	RP-254	rp-mapping-codex-026-027.tsv
+codex-wave-027:60	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:61	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:62	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:63	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:64	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:65	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:66	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:67	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:68	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:69	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:70	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:71	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:72	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:73	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:74	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:75	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:76	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:77	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:78	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:79	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:80	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:81	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:82	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:83	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:84	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:85	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:86	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:87	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:88	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:89	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:90	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:91	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:92	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:93	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:94	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:95	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:96	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:97	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:98	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:99	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:100	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:101	r pending	RP-252	rp-mapping-codex-026-027.tsv
+codex-wave-027:102	r pending	RP-252	rp-mapping-codex-026-027.tsv
+E-IDEA-0006	r	RP-254	rp-mapping-eng-askrec.tsv
+P-E-0187	r pending	RP-258	rp-mapping-eng-e3-008.tsv
+P-E-0188	r pending	RP-258	rp-mapping-eng-e3-008.tsv
+RR18-0025	r pending	RP-258	rp-mapping-eng-e3-008.tsv
+RR18-0027	r pending	RP-258	rp-mapping-eng-e3-008.tsv
+CX013-0299	r pending	RP-242	rp-mapping-eng.tsv
+CX013-0340	r pending	RP-244	rp-mapping.tsv
+CX014-0082	r pending	RP-257	rp-mapping-eng-e3-008.tsv
+CX014-0123	r pending	RP-257	rp-mapping-eng-e3-008.tsv
+CX014-0158	r pending	RP-257	rp-mapping-eng-e3-008.tsv
+CX015-0030	r pending	RP-258	rp-mapping-eng-e3-008.tsv
+CX015-0425	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+CX015-0426	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+CX015-0427	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+CX015-0428	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+CX015-0429	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+CX015-0430	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+CX015-0431	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+CX015-0432	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+CX015-0433	r pending	RP-252	rp-mapping-eng-e3-008.tsv
+CX015-0434	r pending	RP-247	rp-mapping-eng-e3-008.tsv
+CX015-0435	r pending	RP-247	rp-mapping-eng-e3-008.tsv
+CX015-0436	r pending	RP-247	rp-mapping-eng-e3-008.tsv
+CX015-0437	r pending	RP-247	rp-mapping-eng-e3-008.tsv
+CX015-0450	r pending	RP-254	rp-mapping-eng-e3-008.tsv
+CX015-0474	r pending	RP-252	rp-mapping-eng-e3-008.tsv
