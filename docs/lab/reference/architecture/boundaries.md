@@ -55,7 +55,7 @@ enforced by `mg_repo_check architecture` (CTest `governance.architecture`, every
 | workspace CLI (`mg_ws_cli`, `midigenesis_ws`, `midigenesis_ws_mcp`) | workspace command line and workspace MCP server (ADR 0008) | core, storage, `mg_mcp`, `mg_studio_cli`; no Qt Widgets, Gui or Network |
 | studio (`mg_gui`, `midigenesis_studio`) | Qt Widgets application | core, service, `mg_mcp`, storage |
 | CLI (`midigenesis`) | headless command line | core only |
-| studio command family (`mg_studio_cli`, `midigenesis_studio_core`, MG-662) | Qt-free studio commands (src/cli/studio_*.cpp) | core and `mg_mcp`; no Qt, service, studio, storage or workspace CLI |
+| studio command family (`mg_studio_cli`, `midigenesis_studio_core`, MG-662) | Qt-free studio commands (src/cli/studio/studio_*.cpp) | core and `mg_mcp`; no Qt, service, studio, storage or workspace CLI |
 | visualiser host (`midigenesis_visualhost`) | optional projectM host (src/visualhost) | service and Qt Gui; no studio, tool service, storage or Qt Widgets |
 
 Decisions and their rules:

@@ -38,7 +38,7 @@ WebSocket transport and no listening socket (ADR 0005; `mg_repo_check threat-mod
 | P15 | https://modelcontextprotocol.io/specification/2025-11-25/server/prompts (MG-197) | same prompt shapes; `-32602` for invalid name and missing arguments; input/output validation against injection. |
 
 Also: JSON-RPC 2.0 (https://www.jsonrpc.org/specification, register S077) and MCP security best practices (register S076).
-The register entry S075 in `docs/lab/engineering/research/sources.json` records the same revision decision.
+The register entry S075 in `docs/lab/engineering/research/register/sources/S075.json` records the same revision decision.
 
 ## Error-code policy
 
@@ -179,7 +179,7 @@ Contract: `specs/187-mg-187-generator-tools/contracts/generator-tools.md`. Disco
   (defaults by role), `role`, required `seed`, and `params` (`[{name, value}]`, validated against the strategy). Returns `notes`
   (at most 3 000) and `provenance`: tool, strategy, version, category, seed, substream (= strategy id), all parameters used
   (defaults filled), method origin, context and the catalog fingerprint (SHA-256 of the canonical note list). Same inputs and
-  seed → identical result; with the catalog fixture context the fingerprint equals `docs/catalog/strategies.md`.
+  seed → identical result; with the catalog fixture context the fingerprint equals `docs/lab/reference/catalog/strategies.md`.
 - Convenience tools with a closed strategy list and a default: `generator.melody` (lead; `contour_arch`), `generator.bass`
   (`bass_octave`), `generator.drums` (drums, percussion; `drums_four_on_floor`), `generator.chords` (chords, piano, pad,
   strings; first `hp_*`), `generator.arpeggio` (`arp_up`). They behave exactly like `generator.run`.
@@ -447,7 +447,7 @@ adversarial structures: 40-level nesting, 70000-character and control-character 
 through `McpServer::handle` (candidate.write and export.render granted, quotas off, 2 s budget) and requires: no exception, a
 well-formed reply, a typed error text or a valid result (checked against the output schema by the registry), text and
 structured content within 256 KiB, each call within budget + 2 s. `core.mcp_standalone` runs 8 sets per tool in every preset.
-The adversarial line corpus `tests/fixtures/mcp/fuzz/adversarial.jsonl` (generator `tests/scripts/mcp_adversarial_fixture.py`)
+The adversarial line corpus `tests/fixtures/mcp/fuzz/adversarial.jsonl` (generator `tests/scripts/mcp_adversarial_fixture.cmake`, a `cmake -P` script since MG-968)
 pins the outcome of 28 hostile requests (parser refusals of non-finite numbers, lone surrogates and duplicate keys, `-32602`
 for non-object arguments, typed tool errors otherwise) and checks the server answers a ping after each.
 
