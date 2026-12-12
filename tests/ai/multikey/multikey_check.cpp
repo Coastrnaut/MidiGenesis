@@ -554,7 +554,7 @@ int failureCosts(const fs::path& dir) {
     };
     const std::vector<Row> table = {
         {K::None, 200, C::ChargeWorst, C::ChargeWorst},       {K::Refusal, 200, C::ChargeWorst, C::ChargeWorst},
-        {K::SpendLimit, 402, C::Release, C::Release},         {K::InvalidRequest, 400, C::Release, C::Release},
+        {K::SpendLimit, 402, C::Release, C::KeepReserved},    {K::InvalidRequest, 400, C::Release, C::Release},
         {K::Authentication, 401, C::Release, C::KeepReserved}, {K::Permission, 403, C::Release, C::KeepReserved},
         {K::NotFound, 404, C::Release, C::KeepReserved},      {K::RateLimited, 429, C::Release, C::KeepReserved},
         {K::ContextExhausted, 400, C::Release, C::KeepReserved}, {K::Offline, 200, C::KeepReserved, C::Release},
@@ -574,6 +574,15 @@ int failureCosts(const fs::path& dir) {
     // An error inside a started answer, and an answer refused by the checks after it arrived.
     CHECK(ai::keyRingCostWithoutUsage(ai::makeFailure(K::InvalidRequest, "claude.invalid_request_error", "")) == C::KeepReserved);
     CHECK(ai::keyRingCostWithoutUsage(ai::makeFailure(K::LimitExceeded, "response.oversized", "")) == C::KeepReserved);
+    // A billing error inside a started answer keeps the worst case of its key, and the next request uses the next key.
+    {
+        Rig rig(dir, "billing-inside", ring({{"a", 0}, {"b", 0}}));
+        Double d(*rig.session, {failReply(K::SpendLimit), okReply(10)});
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        CHECK(!p.send(request(1000)).ok);
+        const auto l = rig.session->snapshot();
+        CHECK(l.find("a")->reservedMicros == 1000 && l.find("a")->spentMicros == 0 && l.find("a")->exhausted && l.active == "b");
+    }
     std::printf("r6_multikey_check: OK failure_costs\n");
     return 0;
 }

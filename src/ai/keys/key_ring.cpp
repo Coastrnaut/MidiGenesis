@@ -444,7 +444,7 @@ FailureClass classOf(FailureKind k) {
 KeyRingCost keyRingCostWithoutUsage(const ProviderFailure& f) {
     const FailureClass c = classOf(f.kind);
     if (c == FailureClass::Answered) return KeyRingCost::ChargeWorst;
-    if (c == FailureClass::CreditRefusal) return KeyRingCost::Release;
+    if (c == FailureClass::CreditRefusal) return f.httpStatus >= 400 ? KeyRingCost::Release : KeyRingCost::KeepReserved;
     if (c == FailureClass::Uncertain || f.code.starts_with("response.")) return KeyRingCost::KeepReserved;
     // The provider's own error type without an HTTP error status is an error inside an answer that had started.
     const bool insideAnswer = f.httpStatus < 400 && f.code == "claude.invalid_request_error";
