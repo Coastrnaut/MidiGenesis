@@ -7,6 +7,7 @@
 # MG-1223: cli-auth added.
 # MG-1169: jargon added.
 # MG-1112: generated-out-of-docs added.
+# MG-1120: manuscript-markers added.
 accessibility-claims
 accessibility-review
 active-scope
@@ -53,6 +54,7 @@ known-answers
 lab-bin
 linux-dev-only
 loc-census
+manuscript-markers
 memory-budget
 metric-validity-table
 mgl-grammar-diff

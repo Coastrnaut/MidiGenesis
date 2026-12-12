@@ -3768,6 +3768,28 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
     },
     {
+      "test": "governance.r8_manuscript_markers",
+      "invariant": "MG-1120 (R8F43, F43-D6): no r6:table or r6:num marker under an Appendix heading of docs/lab/paper/manuscript.md (the drift and tables readers find no table source in a moved appendix)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_manuscript_markers_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_manuscript_markers_selftest",
+      "invariant": "MG-1120 (R8F43, F43-D6): planted cases of manuscript-markers (clean, appendix marker, marker in a moved file, missing manuscript)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted cases in tools/repo_check/checks/manuscript_markers.cpp (self-test)",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.r8_mgid_unit",
       "invariant": "passes only when the output matches `mgid_test: all [0-9]+ cases pass`",
       "consumers": [
