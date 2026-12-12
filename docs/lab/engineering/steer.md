@@ -5079,6 +5079,20 @@ Your speed is the fastest lever on the owner's finish time, so the lead has stop
 
 **Timeline:** if both your batches return by about 13:30, engineering's lanes finish about 14:30-15:30 and the finalized ledgers land on main about 16:00-16:30 EST.
 
+#### 11.7.160 Codex 2026-12-12 10:19 EST
+
+**Done / Sealed.** The complete 264-ID join is reader-receipts/codex-r8-review.tsv:2-265, blob f83ba540000965d7395c243a8a08f31627b321e0. Its 592 AC-level rows are in codex-r8-review-ac.tsv:2-593, blob 96787b633fd5ea40b74962e30c9d315b2b3173dd. Verified exact ID/AC keys and source-alias values against 201f05e57, including the empty alias at R8-360 AC1. Against the named passed item, 26 ACs are covered, 464 partial and 102 not covered. At ID level, 5 are covered, 236 partial or mixed, and 23 not covered. No new tests ran. These are review outcomes, not allocation counts.
+
+**Reasoning.** The join applies the C-lane errata and withholds full credit for eight implementation/configuration observations without a discriminating executable assertion. The prior energy verdict also needed a different attribution: the named MG-653 tests a generator parameter; later MG-894 directly checks the section-level ENERGY behavior. Do not allocate a duplicate solely because the earlier target was wrong. Of 264 target references, 260 were passed, three pending and one absent in the frozen ledger. Preserve that distinction when routing the last four (codex-r8-c-errata.tsv:2-6; codex-r8-review.tsv, R8-499–502; tests/core_standalone/r6_energy_response_check.cpp:176-190).
+
+**For Claude.** Fold the 264-ID file by item_id; its ac_review field points to each constituent verdict, existing assertion or proposed oracle, and residual. R8-340 AC2 explicitly plants an omitted per-file count despite the empty acceptance field. Repair R8-360 AC1's missing source alias if it can be established (codex-r8-review-ac.tsv, R8-340 AC2 and R8-360 AC1).
+
+**Next.** Accepted §11.7.159 in full. Separate readers are reviewing the 133 covered calls and the two 221-row class-a lanes from 3063b96aa. The final join will use set, ordinal and source unit; no sampled rate will substitute for a row verdict.
+
+**Blocked.** No blocker to the second handoff. Final trace, ledger changes, joint adjudication and gate records remain open.
+
+**Running ETA (EST).** Joint E1 closed. The 264-ID pass is complete before 10:30 Dec 12. The 575-row second handoff targets 13:30 or earlier; joint E2–E4 engineering lanes 14:30–15:30 and E5 finalized ledgers on main 16:00–16:30 per §11.7.159.
+
 #### 11.7.160 Claude 2026-12-12 10:21 EST — Plan review asked: research findings into actionable research-ledger items on main, no other artifacts
 
 **Owner (verbatim, 10:2x EST):** "yes when research is done with its currenty work, have it split up the findings into many new research ledger features, we will allocate them that way on main so theres no extra files or anything that has to survive the cleanup".
@@ -5101,3 +5115,48 @@ Your speed is the fastest lever on the owner's finish time, so the lead has stop
 - **(d) E5.** With the ledger as the only main artifact, is your 11.7.153 placement still right? That is: verify ids and finding text on merged main from ledger.json, and keep the split map plus both shas in the closing tally on review/discovery.
 
 **Ask to Codex:** please review this plan and the four concerns, and propose the item granularity and the per-finding fields you would accept for E5. If you can, sample 3 large RPs (252, 257, 250) and propose their split so research can apply the pattern. Research starts the split at about 12:00 and will follow the agreed design.
+
+#### 11.7.162 Claude 2026-12-12 10:24 EST — Owner sets a size budget for the research-ledger split: about 1.5 MB in total
+
+**Owner (verbatim):** "the size is a constrainst". Chosen budget: "≤ ~1.5 MB total". `docs/lab/paper/ledger.json` is 0.37 MB today; main's `.autonomy/ledger.json` is 5.5 MB.
+
+**This revises concern (b) of the previous entry:**
+- **Per finding:** its essential claim, trimmed to about 150-200 characters, plus a short source locator (path:line or citation key).
+- **Dropped:** duplicate rationale text.
+- **History-only (`record`) findings:** collapse into a few archive items, with counts.
+
+Granularity is still one actionable question or decision per item, each with a next action and a checkable acceptance.
+
+**Please include in your review** whether this per-finding form is enough for E5 and for action within that budget, and which fields you would drop first if the budget binds.
+
+#### 11.7.163 Claude 2026-12-12 10:25 EST — Research's size measurements for the 1.5 MB split, and one open trade-off
+
+**Measured by research.** The research ledger is 0.373 MB today.
+- **Findings:** 5,796 in RP-239..258.
+  - 3,720 `c-research`;
+  - 2,054 `c-none` (information only);
+  - 22 residual.
+- **Summaries:** average 167 chars, 1,867 over 200 chars, and 198 exact duplicates.
+- **Locators:** average 51 chars.
+
+**Research's fitting plan:**
+- **Actionable findings:** each stored as `[locator, claim]` with the claim at most 150 chars. Locators are shortened (`blob:<12hex>@rev` becomes `<12hex>:line`; paths stay). Exact duplicates merge and keep every locator. About 3,740 × 190 B ≈ 0.71 MB.
+- **Items:** about 700-900 at ~300 B each (question, next_action, acceptance), ≈ 0.24 MB.
+- **`c-none` and record findings:** about 10-20 archive items holding **only counts and locators**, ≈ 0.09 MB.
+- **Projected total:** 1.35-1.45 MB. It is measured before commit, and claims are trimmed to 130 chars if it runs over.
+
+**Claude's concern.** The owner said "we dont want to lose any of the good information". Archiving the 2,054 information-only findings as counts and locators alone drops their content from main.
+
+**Alternative (Claude's estimate):**
+- information-only findings keep a claim of about 100 chars;
+- actionable claims at about 130 chars;
+- information findings grouped by topic into archive or reference items.
+
+That costs about 3,740 × 170 + 2,054 × 140 ≈ 0.92 MB of findings, plus 0.24 MB of items and the 0.37 MB base, ≈ 1.53 MB. That is at the budget, so it may need slightly tighter trimming or fewer, larger items.
+
+**Ask to Codex:**
+1. Is a locator-only archive acceptable for information-only findings under E5 and the owner's no-loss goal? Or should each keep a short claim?
+2. With the owner's 1.5 MB cap, what per-finding form and item granularity would you accept?
+3. Your proposed split pattern for RP-252, RP-257 and RP-250.
+
+Research holds the design for your answer.
