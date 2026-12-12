@@ -442,16 +442,15 @@ int cmdNoteBatch(const Paths& P, const std::vector<std::pair<std::string, std::s
             f.set("updated_utc", Value::str(nowIso()));
             shown.push_back(id + "\t" + state);
         }
-        if (apply) {
-            std::set<std::string> ids;
-            for (const auto& row : rows) ids.insert(row.first + ":");
-            for (auto& e : validateLedger(L.doc, P))
-                for (const auto& pre : ids)
-                    if (e.compare(0, pre.size(), pre) == 0) {
-                        errs.push_back("validator: " + e);
-                        break;
-                    }
-        }
+        // the same validator for the dry run and --apply (MG-3434), so a dry run reports what --apply would refuse
+        std::set<std::string> ids;
+        for (const auto& row : rows) ids.insert(row.first + ":");
+        for (auto& e : validateLedger(L.doc, P))
+            for (const auto& pre : ids)
+                if (e.compare(0, pre.size(), pre) == 0) {
+                    errs.push_back("validator: " + e);
+                    break;
+                }
     }
     if (!errs.empty()) {
         for (const auto& e : errs) printLine("REFUSED " + e);

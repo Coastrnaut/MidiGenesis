@@ -228,3 +228,9 @@ add_test(NAME governance.r8_ledger_four_digit
             -P "${_mg_ledger_dir}/four_digit.cmake")
 set_tests_properties(governance.r8_ledger_four_digit PROPERTIES PASS_REGULAR_EXPRESSION "four_digit.cmake: all [0-9]+ cases ok"
     TIMEOUT 1800 LABELS "governance;ledger_cpp" RESOURCE_LOCK mg_ledger_checkout_cases)
+# MG-3434 (second review): several writers at once, a failed save and planted crashes, on copies under the build tree
+add_test(NAME governance.ledger_crash_safety
+    COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DREPO=${PROJECT_SOURCE_DIR}"
+            "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/ledger_crash_safety" -P "${_mg_ledger_dir}/planning/crash.cmake")
+set_tests_properties(governance.ledger_crash_safety PROPERTIES
+    PASS_REGULAR_EXPRESSION "crash.cmake: all [0-9]+ cases ok" TIMEOUT 1800 LABELS "governance;ledger_cpp")

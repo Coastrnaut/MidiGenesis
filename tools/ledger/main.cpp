@@ -52,6 +52,7 @@
 #include "text.h"
 #include "validate.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <map>
 #include <optional>
@@ -202,6 +203,15 @@ std::optional<long long> intArg(const std::string& s) {
     }
 }
 
+// MG-3434: true for a command line that writes the ledger; it takes the ledger's lock before it loads.
+bool writesLedger(const std::string& cmd, const std::vector<std::string>& rest) {
+    auto has = [&rest](const char* flag) { return std::find(rest.begin(), rest.end(), flag) != rest.end(); };
+    if (cmd == "allocate" || cmd == "amend-acceptance" || cmd == "note") return has("--apply");
+    if (cmd == "extend") return !has("--dry-run") && !has("--write-manifest") && !has("--check-manifest");
+    static const std::set<std::string> always = {"record", "set", "wording", "repath", "current", "real"};
+    return always.count(cmd) > 0;
+}
+
 int runCommand(const std::string& cmd, const std::vector<std::string>& rest, const mgledger::Paths& paths) {
     using namespace mgledger;
     std::string why;
@@ -348,6 +358,7 @@ int main(int argc, char** argv) {
     auto paths = mgledger::resolvePaths(root);
     if (!paths) return internalError("no repository root (no .git above the working directory); use --root");
     try {
+        if (writesLedger(cmd, rest)) mgledger::holdLedgerLock(paths->ledger);
         return runCommand(cmd, rest, *paths);
     } catch (const mgledger::PythonError& e) {
         std::fflush(stdout);

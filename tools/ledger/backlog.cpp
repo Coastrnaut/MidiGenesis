@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <exception>
 #include <map>
 #include <optional>
 #include <set>
@@ -600,13 +601,6 @@ int cmdBacklog(const Paths& P, const std::vector<std::string>& rest) {
 
 namespace {
 
-// The paths allocate writes: the plan file entries go to and whether it exists yet.
-fs::path allocatePlanFile(const Paths& P) {
-    const fs::path activeDefault = P.root / "docs" / "lab" / "engineering" / "autocreator.md";
-    return P.spec.lexically_normal() == activeDefault.lexically_normal() ? P.root / pathFromUtf8(kBacklogPlanRel)
-                                                                         : P.spec;
-}
-
 int refuseRows(const char* cmd, const std::vector<std::string>& errs) {
     for (const auto& e : errs) out("REFUSED " + e);
     out(std::string(cmd) + " refused (" + std::to_string(errs.size()) + " problem(s)); nothing written");
@@ -626,80 +620,102 @@ std::string backlogBlockProblem(const Value& doc) {
     return {};
 }
 
-// MG-3434: writes the plan text, appends one pending record per (id, note) built from its plan entry, raises the
-// backlog block's count (creating the block at the first id) and saves the ledger. No append declaration and no
-// append manifest is touched. The plan is read again just before the write: when another run changed it since this run
-// read it, the allocation is refused and that run's plan is left as it is. On any later refusal the plan is restored,
-// but only while it still holds what this run wrote. MG_PLAN_TEST_RACE_FROM (tests only) copies a file over the plan
-// first, standing in for that other run. Returns the exit code.
-int writeBacklogEntries(const Paths& P, const LoadedLedger& L, const fs::path& planFile, bool planExisted,
-                        const std::string& planBytes, const std::string& newPlan,
-                        const std::vector<std::pair<std::string, std::string>>& idNotes, std::string& countOut) {
-    std::error_code fec;
-    const std::vector<std::string> before = validateLedger(L.doc, P);
-    const std::string planShown = relShown(P, planFile);
-    auto restore = [&]() {
-        if (const auto now = readFileBytes(planFile); now && *now != newPlan) {
-            std::fprintf(stderr, "mg_ledger allocate: %s was changed by another run; left as it is\n", planShown.c_str());
-            return;
+// MG-3434: the ledger with one new pending record per (id, note) and the backlog count raised (the block is created at
+// the first id). `problems` holds every reason to refuse it, the validator's new problems included.
+struct NewRecords {
+    Value doc;
+    std::string count;
+    std::vector<std::string> problems;
+};
+
+// Builds the records from their entries in `newPlan`, the plan text that would be written. Writes nothing, so the dry run
+// and --apply share it.
+NewRecords makeRecords(const Paths& P, const LoadedLedger& L, const std::string& newPlan,
+                       const std::vector<std::pair<std::string, std::string>>& idNotes) {
+    NewRecords r;
+    Paths after = P;
+    after.backlogPlanText = newPlan;
+    std::map<std::string, const PlanFeature*> byId;
+    const std::vector<PlanFeature> plan = parseSpec(after);
+    for (const auto& e : plan) byId.emplace(e.id, &e);
+    r.doc = L.doc;
+    Value& feats = *r.doc.find("features");
+    for (const auto& [id, note] : idNotes) {
+        auto it = byId.find(id);
+        if (it == byId.end() || !it->second->hasPredecessors) {
+            r.problems.push_back("the plan entry for " + id + " did not parse");
+            return r;
         }
-        if (planExisted) writeFileBytes(planFile, planBytes);
-        else fs::remove(planFile, fec);
-    };
-    auto refuse = [&](const std::vector<std::string>& why) {
-        restore();
-        return refuseRows("allocate", why);
-    };
-    if (const char* race = std::getenv("MG_PLAN_TEST_RACE_FROM"); race && *race) {  // NOLINT(concurrency-mt-unsafe)
+        Value rec = buildPlanRecord(*it->second);
+        rec.set("updated_utc", Value::str(nowIso()));
+        Value notes;
+        notes.kind = Value::Kind::Array;
+        notes.arr.push_back(Value::str(note));
+        rec.set("notes", std::move(notes));
+        feats.arr.push_back(std::move(rec));
+    }
+    if (!r.doc.find("backlog")) {
+        Value b;
+        b.kind = Value::Kind::Object;
+        b.set("first_id", Value::str(idNotes.front().first));
+        b.set("count", Value::integer(0));
+        b.set("plan", Value::str(kBacklogPlanRel));
+        b.set("note", Value::str(kBacklogNote));
+        r.doc.set("backlog", std::move(b));
+    }
+    Value* b = r.doc.find("backlog");
+    const long long count = std::stoll(b->find("count")->text) + static_cast<long long>(idNotes.size());
+    b->set("count", Value::integer(count));
+    r.count = std::to_string(count);
+    r.problems = addedViolations(validateLedger(L.doc, P), validateLedger(r.doc, after));
+    return r;
+}
+
+// MG-3434: writes the plan, then the ledger; no append declaration and no append manifest. The plan is read again just
+// before the write: when another program changed it since this run read it, nothing is written. When the ledger save
+// fails, the plan gets its old bytes back, but only while it still holds what this run wrote. Test switches (testSwitch):
+// MG_PLAN_TEST_RACE_FROM copies a file over the plan first, standing in for that other program; MG_LEDGER_TEST_FAULT
+// before-plan and after-plan end the process there, standing in for a crash. Returns the exit code.
+int writeBacklogEntries(const Paths& P, const LoadedLedger& L, const fs::path& planFile, bool planExisted,
+                        const std::string& planBytes, const std::string& newPlan, NewRecords& made) {
+    const std::string planShown = relShown(P, planFile);
+    const std::string race = testSwitch("MG_PLAN_TEST_RACE_FROM", planFile);
+    const std::string fault = testSwitch("MG_LEDGER_TEST_FAULT", P.ledger);
+    if (!race.empty()) {
         const auto b = readFileBytes(pathFromUtf8(race));
         if (!b || !writeFileBytes(planFile, *b)) throw PythonError("OSError: MG_PLAN_TEST_RACE_FROM copy failed");
     }
+    std::error_code fec;
     const bool planThere = fs::exists(planFile, fec);
     const auto planNow = planThere ? readFileBytes(planFile) : std::nullopt;
     if (planThere != planExisted || (planExisted && (!planNow || *planNow != planBytes)))
         return refuseRows("allocate", {"stale plan: " + planShown + " changed since this run read it; reload and retry"});
-    if (!writeFileBytes(planFile, newPlan)) {  // a partial write is this run's own: put the old bytes back
-        if (planExisted) writeFileBytes(planFile, planBytes);
-        else fs::remove(planFile, fec);
-        return refuseRows("allocate", {"cannot write " + planShown});
-    }
     try {
-        std::map<std::string, const PlanFeature*> byId;
-        const std::vector<PlanFeature> plan = parseSpec(P);
-        for (const auto& e : plan) byId.emplace(e.id, &e);
-        Value doc = L.doc;
-        Value& feats = *doc.find("features");
-        for (const auto& [id, note] : idNotes) {
-            auto it = byId.find(id);
-            if (it == byId.end() || !it->second->hasPredecessors)
-                return refuse({"the plan entry for " + id + " did not parse"});
-            Value rec = buildPlanRecord(*it->second);
-            rec.set("updated_utc", Value::str(nowIso()));
-            Value notes;
-            notes.kind = Value::Kind::Array;
-            notes.arr.push_back(Value::str(note));
-            rec.set("notes", std::move(notes));
-            feats.arr.push_back(std::move(rec));
-        }
-        if (!doc.find("backlog")) {
-            Value b;
-            b.kind = Value::Kind::Object;
-            b.set("first_id", Value::str(idNotes.front().first));
-            b.set("count", Value::integer(0));
-            b.set("plan", Value::str(kBacklogPlanRel));
-            b.set("note", Value::str(kBacklogNote));
-            doc.set("backlog", std::move(b));
-        }
-        Value* b = doc.find("backlog");
-        const long long count = std::stoll(b->find("count")->text) + static_cast<long long>(idNotes.size());
-        b->set("count", Value::integer(count));
-        countOut = std::to_string(count);
-        if (auto added = addedViolations(before, validateLedger(doc, P)); !added.empty()) return refuse(added);
-        saveLedger(P.ledger, doc, L.crlf, nowIso());
+        writeFileAtomic(planFile, newPlan, [&fault] {
+            if (fault == "before-plan") std::_Exit(3);
+        });
+    } catch (const PythonError& e) {  // the plan is as it was
+        return refuseRows("allocate", {e.what()});
+    }
+    if (fault == "after-plan") std::_Exit(3);
+    try {
+        saveLedger(P.ledger, made.doc, L.crlf, nowIso());
         return 0;
     } catch (...) {
-        restore();
-        throw;
+        const std::exception_ptr failure = std::current_exception();
+        const auto now = readFileBytes(planFile);
+        if (!now || *now != newPlan) {
+            std::fprintf(stderr, "mg_ledger allocate: %s was changed by another run; left as it is\n", planShown.c_str());
+        } else {
+            try {
+                if (planExisted) writeFileAtomic(planFile, planBytes);
+                else fs::remove(planFile, fec);
+            } catch (const PythonError& e) {
+                std::fprintf(stderr, "mg_ledger allocate: %s could not be put back (%s); run mg_ledger validate for the "
+                                     "repair\n", planShown.c_str(), e.what());
+            }
+        }
+        std::rethrow_exception(failure);
     }
 }
 
@@ -715,7 +731,7 @@ int allocateBatch(const Paths& P, const fs::path& tsv, bool apply) {
     const Value& feats = featuresOf(L.doc);
     std::vector<std::string> errs;
     if (std::string bad = backlogBlockProblem(L.doc); !bad.empty()) errs.push_back(bad);
-    const fs::path planFile = allocatePlanFile(P);
+    const fs::path planFile = backlogPlanFile(P);
     std::error_code fec;
     const bool planExisted = fs::is_regular_file(planFile, fec);
     const auto planBytes = planExisted ? readFileBytes(planFile) : std::optional<std::string>(std::string(kBacklogPlanHeader));
@@ -724,7 +740,9 @@ int allocateBatch(const Paths& P, const fs::path& tsv, bool apply) {
 
     std::set<std::string> have;
     for (const Value& f : feats.arr) have.insert(str(f.find("id")));
-    long long next = nextAfter(highestId(feats, parseSpec(P)));
+    const std::vector<PlanFeature> planNow = parseSpec(P);
+    if (std::string bad = planIdsWithoutRecord(L.doc, planNow, P); !bad.empty()) return refuseRows("allocate", {bad});
+    long long next = nextAfter(highestId(feats, planNow));
     std::string plan = *planBytes, lastPhase = lastPhaseOf(*planBytes);
     struct Done { std::string key, id, slug, note; };
     std::vector<Done> done;
@@ -754,6 +772,10 @@ int allocateBatch(const Paths& P, const fs::path& tsv, bool apply) {
         next = nextAfter(next);
     }
     if (!errs.empty()) return refuseRows("allocate", errs);
+    std::vector<std::pair<std::string, std::string>> idNotes;
+    for (const auto& d : done) idNotes.emplace_back(d.id, d.note);
+    NewRecords made = makeRecords(P, L, plan, idNotes);
+    if (!made.problems.empty()) return refuseRows("allocate", made.problems);
     for (const auto& d : done) out(d.key + "\t" + d.id);
     const std::string span = done.front().id + ".." + done.back().id;
     if (!apply) {
@@ -763,13 +785,10 @@ int allocateBatch(const Paths& P, const fs::path& tsv, bool apply) {
         return 0;
     }
 
-    // ---- apply: plan and records once; restored on any refusal
-    std::vector<std::pair<std::string, std::string>> idNotes;
-    for (const auto& d : done) idNotes.emplace_back(d.id, d.note);
-    std::string count;
-    if (int rc = writeBacklogEntries(P, L, planFile, planExisted, *planBytes, plan, idNotes, count); rc != 0) return rc;
+    // ---- apply: plan and records once
+    if (int rc = writeBacklogEntries(P, L, planFile, planExisted, *planBytes, plan, made); rc != 0) return rc;
     out("allocated " + std::to_string(done.size()) + " entries " + span + ": plan entries in " + relShown(P, planFile) +
-        ", pending records in " + relShown(P, P.ledger) + "; backlog count " + count);
+        ", pending records in " + relShown(P, P.ledger) + "; backlog count " + made.count);
     out("next: mg_ledger validate; mg_ledger evidence; mg_ledger owner-review --write; mg_ledger backlog --write");
     std::fflush(stdout);
     return 0;
@@ -920,6 +939,7 @@ int cmdAllocate(const Paths& P, const std::vector<std::string>& rest) {
     LoadedLedger L = loadLedger(P.ledger);
     const Value& feats = featuresOf(L.doc);
     const std::vector<PlanFeature> planBefore = parseSpec(P);
+    if (std::string bad = planIdsWithoutRecord(L.doc, planBefore, P); !bad.empty()) return refuseRows("allocate", {bad});
     const long long first = nextAfter(highestId(feats, planBefore));
     if (first + count - 1 > mgid::kMaxId) {
         out("allocate refused: no free four-digit id left");
@@ -952,17 +972,17 @@ int cmdAllocate(const Paths& P, const std::vector<std::string>& rest) {
         return 1;
     }
 
-    const fs::path activeDefault = P.root / "docs" / "lab" / "engineering" / "autocreator.md";
-    // the backlog plan (read by parseSpec and bind after the four-digit plan); an MG_PLAN_PATH plan is written in place
-    const fs::path planFile = P.spec.lexically_normal() == activeDefault.lexically_normal()
-                                  ? P.root / pathFromUtf8(kBacklogPlanRel)
-                                  : P.spec;
+    // the backlog plan (read by parseSpec and bind after the four-digit plan), or the MG_PLAN_PATH plan
+    const fs::path planFile = backlogPlanFile(P);
     std::error_code fec;
     const bool planExisted = fs::is_regular_file(planFile, fec);
     const auto planBytes = planExisted ? readFileBytes(planFile) : std::optional<std::string>(std::string(kBacklogPlanHeader));
     if (!planBytes) throw PythonError("OSError: cannot read " + pathToUtf8(planFile));
     const bool crlf = planBytes->find("\r\n") != std::string::npos;
     const std::string entry = entryText(id, ent, lastPhaseOf(*planBytes));
+    const std::string newPlan = *planBytes + appendText(*planBytes, entry, crlf);
+    NewRecords made = makeRecords(P, L, newPlan, {{id, trimmed(opt("--note").value_or(""))}});
+    if (!made.problems.empty()) return refuseRows("allocate", made.problems);
 
     if (!apply) {
         out("dry run: " + id + " would be appended to " + relShown(P, planFile) + " as:");
@@ -972,14 +992,10 @@ int cmdAllocate(const Paths& P, const std::vector<std::string>& rest) {
         return 0;
     }
 
-    // ---- apply: plan entry and record (MG-3434: no append declaration, no append manifest); restored on any refusal
-    std::string blCount;
-    if (int rc = writeBacklogEntries(P, L, planFile, planExisted, *planBytes, *planBytes + appendText(*planBytes, entry, crlf),
-                                     {{id, trimmed(*opt("--note"))}}, blCount);
-        rc != 0)
-        return rc;
+    // ---- apply: plan entry and record (MG-3434: no append declaration, no append manifest)
+    if (int rc = writeBacklogEntries(P, L, planFile, planExisted, *planBytes, newPlan, made); rc != 0) return rc;
     out("allocated " + id + " (" + slug + "): plan entry in " + relShown(P, planFile) + ", pending record in " +
-        relShown(P, P.ledger) + "; backlog count " + blCount);
+        relShown(P, P.ledger) + "; backlog count " + made.count);
     out("next: mg_ledger validate; mg_ledger evidence; mg_ledger owner-review --write; mg_ledger backlog --write; "
         "mg_ledger bind " + id);
     std::fflush(stdout);

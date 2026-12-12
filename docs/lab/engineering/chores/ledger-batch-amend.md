@@ -30,8 +30,14 @@ whole ledger (about 6 MB), checks it twice and writes it again. Run one by one, 
   dependency. The single command shares the same check and plan-text code and behaves as before.
 - **UTF-8 only.** A file with a line that is not valid UTF-8 (for example one saved as Windows-1252) is refused with
   the line number, and nothing is written.
-- **Two runs at once.** Allocate reads the plan again just before it writes. If another run changed it, allocate
-  refuses and leaves that run's text alone.
+- **Two runs at once.** Every command that writes the ledger takes one lock per ledger before it loads, so a second run
+  waits (up to 10 minutes) and then works on the new ledger. The system frees the lock when a run ends, also after a
+  crash. Allocate also reads the plan again just before it writes, and the ledger's hash is checked again just before
+  the new file takes its place. If another program changed either one, the run refuses and leaves that text alone.
+- **After a crash.** The ledger and the plan are always the old or the new file, never a part. If a run ended between
+  the plan and the ledger, `validate` and `allocate` report "plan ids without a ledger record" with the ids. To repair
+  it, delete those entries from the plan file named in the message and allocate them again.
+- **Dry runs check the same things.** Each dry run calls the validator, so it refuses what `--apply` would refuse.
 - **All or nothing.** Any bad row (wrong field count, bad slug, unknown dependency, unknown id, bad mode, empty note,
   or a new validator problem) refuses the whole batch, and nothing is written.
 - **Passed features stay closed.** `amend-acceptance` refuses a passed id and any id recorded on a gate (evidence or
@@ -53,6 +59,11 @@ ledger and plan:
   unwritten. A good batch changes only `acceptance` and `notes`.
 - A 500-row allocate and a 500-row amend are timed and the times are written to `timing.log` in the test's scratch
   folder. The target is under 30 s each; the test logs the times and does not fail on them.
+
+CTest `governance.ledger_crash_safety` (`tests/ledger_cpp/planning/crash.cmake`) starts three writers at once, plants a
+failed save and crashes, and tries the repair. The switches that plant them (`MG_LEDGER_TEST_FAULT`,
+`MG_LEDGER_TEST_RACE_FROM`, `MG_PLAN_TEST_RACE_FROM`) are refused unless the file's folder holds a file named
+`mg_ledger_test_copy`, so they cannot touch the real ledger or plan.
 
 The test uses copies of the live ledger rather than a small fixture, because allocation needs the real Round 8 plan
 and append declaration. The existing `governance.r8_ledger_backlog` test does the same.

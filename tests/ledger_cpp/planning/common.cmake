@@ -9,8 +9,11 @@ foreach(_v MG_LEDGER REPO SCRATCH DRIVER)
 endforeach()
 file(REMOVE_RECURSE "${SCRATCH}")
 file(MAKE_DIRECTORY "${SCRATCH}")
+# MG-3434: marks SCRATCH as holding test copies; mg_ledger refuses its test switches for a file in any other folder
+file(WRITE "${SCRATCH}/mg_ledger_test_copy" "")
 set(_unset --unset=MG_LEDGER_PATH --unset=MG_PLAN_PATH --unset=MG_ID_MAP_PATH --unset=MG_LEDGER_NOW
-    --unset=MG_LEDGER_FROZEN_REV --unset=MG_LEDGER_EXPECT_SHA256 --unset=MG_LEDGER_TEST_RACE_FROM)
+    --unset=MG_LEDGER_FROZEN_REV --unset=MG_LEDGER_EXPECT_SHA256 --unset=MG_LEDGER_TEST_RACE_FROM
+    --unset=MG_PLAN_TEST_RACE_FROM --unset=MG_LEDGER_TEST_FAULT)
 set(_failures 0)
 set(_cases 0)
 file(SHA256 "${REPO}/.autonomy/ledger.json" _lg_repo_before)

@@ -6,11 +6,17 @@
 #include "sha256.h"
 #include "text.h"
 
+#include "midigenesis/core/platform.h"
+
 #include <algorithm>
+#include <chrono>
+#include <cstdio>
 #include <cstdlib>
 #include <map>
+#include <memory>
 #include <set>
 #include <system_error>
+#include <thread>
 
 namespace mgledger {
 
@@ -180,10 +186,12 @@ bool isSha256Hex(const std::string& s) {
 
 // MG-1001 (R8F01-AC05): refuse the save when the ledger on disk is not the one this writer planned against: the
 // SHA-256 named in MG_LEDGER_EXPECT_SHA256 (the hash a worktree planned an allocation or record from), or the bytes
-// this process loaded. MG_LEDGER_TEST_RACE_FROM (tests only) copies a file over the ledger first, standing in for
-// another writer landing between load and save. Nothing is written on a refusal.
-void refuseStale(const fs::path& ledger) {
-    if (const char* race = std::getenv("MG_LEDGER_TEST_RACE_FROM"); race && *race) {
+// this process loaded. MG_LEDGER_TEST_RACE_FROM (tests only, testSwitch) copies a file over the ledger first, standing in
+// for another writer that does not take the lock: before the first check, or, with MG_LEDGER_TEST_FAULT=late-race,
+// before the last one. Nothing is written on a refusal.
+void refuseStale(const fs::path& ledger, bool last) {
+    const std::string race = testSwitch("MG_LEDGER_TEST_RACE_FROM", ledger);
+    if (!race.empty() && (testSwitch("MG_LEDGER_TEST_FAULT", ledger) == "late-race") == last) {
         auto b = readFileBytes(pathFromUtf8(race));
         if (!b || !writeFileBytes(ledger, *b)) throw PythonError("OSError: MG_LEDGER_TEST_RACE_FROM copy failed");
     }
@@ -202,15 +210,75 @@ void refuseStale(const fs::path& ledger) {
 }  // namespace
 
 void saveLedger(const fs::path& ledger, Value& doc, bool crlf, const std::string& now) {
-    refuseStale(ledger);
+    holdLedgerLock(ledger);
+    refuseStale(ledger, false);
     doc.set("updated_utc", Value::str(now));
-    fs::path tmp = ledger;
-    tmp.replace_extension(".json.tmp");
-    if (!writeFileBytes(tmp, serializeLedger(doc, crlf))) throw PythonError("OSError: cannot write " + pathToUtf8(tmp));
+    const std::string bytes = serializeLedger(doc, crlf);
+    writeFileAtomic(ledger, bytes, [&ledger] {
+        refuseStale(ledger, true);
+        if (testSwitch("MG_LEDGER_TEST_FAULT", ledger) == "ledger-save")
+            throw PythonError("OSError: cannot write " + pathToUtf8(ledger) + ": planted failure");
+    });
+    loadedLedgerHashes()[ledgerKey(ledger)] = sha256Hex(bytes);
+}
+
+std::string testSwitch(const char* name, const fs::path& target) {
+    const std::optional<std::string> v = env(name);
+    if (!v || v->empty()) return {};
     std::error_code ec;
-    fs::rename(tmp, ledger, ec);
-    if (ec) throw PythonError("OSError: cannot replace " + pathToUtf8(ledger));
-    loadedLedgerHashes()[ledgerKey(ledger)] = sha256Hex(serializeLedger(doc, crlf));
+    if (!fs::is_regular_file(fs::absolute(target, ec).parent_path() / "mg_ledger_test_copy", ec))
+        throw PythonError(std::string(name) + " is a test switch and " + pathToUtf8(target) +
+                          " is not a test copy (no mg_ledger_test_copy file beside it); unset it; nothing written");
+    return *v;
+}
+
+void holdLedgerLock(const fs::path& ledger) {
+    for (const char* name : {"MG_LEDGER_TEST_RACE_FROM", "MG_LEDGER_TEST_FAULT"}) (void)testSwitch(name, ledger);
+    static std::map<std::string, std::unique_ptr<mg::platform::NamedProcessLock>> locks;
+    const std::string key = ledgerKey(ledger);
+    auto& lock = locks[key];
+    if (!lock) lock = std::make_unique<mg::platform::NamedProcessLock>("mg-ledger-" + sha256Hex(key).substr(0, 32));
+    if (lock->acquire(false)) return;
+    std::fprintf(stderr, "mg_ledger: another run is writing %s; waiting for it\n", pathToUtf8(ledger).c_str());
+    const auto end = std::chrono::steady_clock::now() + std::chrono::minutes(10);
+    while (!lock->acquire(false)) {
+        if (std::chrono::steady_clock::now() > end)
+            throw PythonError("the lock of " + pathToUtf8(ledger) +
+                              " could not be taken within 10 minutes (another run still holds it); nothing written");
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    }
+}
+
+void writeFileAtomic(const fs::path& p, std::string_view bytes, const std::function<void()>& beforeReplace) {
+    static unsigned counter = 0;
+    fs::path tmp = p;
+    tmp += "." + std::to_string(mg::platform::currentProcessId()) + "-" + std::to_string(++counter) + ".tmp";
+    std::error_code ec;
+    if (!writeFileBytes(tmp, bytes)) {
+        fs::remove(tmp, ec);
+        throw PythonError("OSError: cannot write " + pathToUtf8(tmp));
+    }
+    try {
+        if (beforeReplace) beforeReplace();
+    } catch (...) {
+        fs::remove(tmp, ec);
+        throw;
+    }
+    // Windows refuses the replace while another program has the file open, for example one that is reading it: try again
+    // for about two seconds.
+    for (int tries = 0;; ++tries) {
+        const mg::Status s = mg::platform::replaceFile(tmp, p);
+        if (s.ok()) return;
+        if (s.error().code == "io.folder_flush") {  // replaced: the new file is in place, only its durability is not sure
+            std::fprintf(stderr, "mg_ledger: %s: %s\n", pathToUtf8(p).c_str(), s.error().message.c_str());
+            return;
+        }
+        if (s.error().code != "io.rename" || tries == 40) {
+            fs::remove(tmp, ec);
+            throw PythonError("OSError: cannot replace " + pathToUtf8(p) + ": " + s.error().message);
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
 }
 
 std::string pyPathStr(const std::string& s) {
@@ -253,6 +321,46 @@ std::string pyPathStr(const std::string& s) {
 
 // --- parse_spec -------------------------------------------------------------------------------------------------
 
+fs::path backlogPlanFile(const Paths& paths) {
+    const fs::path lab = paths.root / "docs" / "lab" / "engineering";
+    const bool activeDefault = paths.spec.lexically_normal() == (lab / "autocreator.md").lexically_normal();
+    return activeDefault ? lab / "backlog" / "plan.md" : paths.spec;
+}
+
+std::string planIdsWithoutRecord(const Value& doc, const std::vector<PlanFeature>& plan, const Paths& paths) {
+    const Value* feats = doc.find("features");
+    if (!feats || !feats->isArray()) return {};
+    long long first = mgid::kFourDigitPlanLast + 1;
+    bool backlog = false;  // an older ledger whose plan entries are still to be appended is no problem
+    if (const Value* b = doc.find("backlog"); b && b->isObject()) {
+        backlog = true;
+        if (const Value* fi = b->find("first_id"); fi && fi->isString())
+            if (const auto n = mgid::number(fi->text)) first = *n;
+    }
+    std::set<std::string> have;
+    for (const Value& f : feats->arr) {
+        const Value* id = f.isObject() ? f.find("id") : nullptr;
+        if (!id || !id->isString()) continue;
+        have.insert(id->text);
+        if (const auto n = mgid::number(id->text); n && *n >= first) backlog = true;
+    }
+    if (!backlog) return {};
+    std::vector<long long> missing;
+    for (const auto& e : plan)
+        if (const auto n = mgid::number(e.id); n && *n >= first && !have.count(e.id)) missing.push_back(*n);
+    if (missing.empty()) return {};
+    std::string ids;  // runs of ids as FIRST..LAST
+    for (size_t i = 0; i < missing.size();) {
+        size_t j = i;
+        while (j + 1 < missing.size() && missing[j + 1] == missing[j] + 1) ++j;
+        ids += (ids.empty() ? "" : ", ") + mgid::format(missing[i]) + (j > i ? ".." + mgid::format(missing[j]) : "");
+        i = j + 1;
+    }
+    return "plan ids without a ledger record: " + ids + " (" + std::to_string(missing.size()) +
+           "; an allocate run ended between the plan and the ledger); repair: delete these entries (each heading with its "
+           "**Dependency:** line) from " + pathToUtf8(backlogPlanFile(paths)) + ", then allocate them again";
+}
+
 std::vector<PlanFeature> parseSpec(const Paths& paths) {
     const fs::path archive = paths.root / "docs" / "lab" / "engineering" / "rounds" / "archive";
     std::vector<std::pair<fs::path, bool>> docs = {  // (path, required)
@@ -265,14 +373,16 @@ std::vector<PlanFeature> parseSpec(const Paths& paths) {
     if (paths.spec.lexically_normal() == activeDefault.lexically_normal()) {
         docs.push_back({paths.root / "docs" / "lab" / "engineering" / "rounds" / "round8" / "round8-plan.md", false});
         // CR-19 (living backlog): entries allocated after the four-digit plan (`mg_ledger allocate --apply`)
-        docs.push_back({paths.root / "docs" / "lab" / "engineering" / "backlog" / "plan.md", false});
+        docs.push_back({backlogPlanFile(paths), false});
     }
+    const fs::path replaced = paths.backlogPlanText ? backlogPlanFile(paths) : fs::path();
     std::string text;
     bool first = true;
     for (const auto& [p, required] : docs) {
         std::error_code ec;
-        if (!required && !fs::is_regular_file(p, ec)) continue;
-        auto bytes = readFileBytes(p);
+        const bool given = paths.backlogPlanText && p == replaced;
+        if (!given && !required && !fs::is_regular_file(p, ec)) continue;
+        auto bytes = given ? paths.backlogPlanText : readFileBytes(p);
         if (!bytes || fs::is_directory(p, ec)) throw PythonError("FileNotFoundError: " + pathToUtf8(p));
         if (!decodeUtf8Strict(*bytes)) throw PythonError("UnicodeDecodeError: " + pathToUtf8(p));
         if (!first) text.push_back('\n');

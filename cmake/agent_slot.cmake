@@ -286,6 +286,17 @@ else()
     if(NOT _c)
         _slot_fail("agent_slot: slot-${SLOT} has uncommitted changes; finish or commit that work first")
     endif()
+    # MG-3441: commits made on a detached HEAD belong to no branch; the checkout below would leave them behind
+    execute_process(COMMAND "${_SLOT_GIT}" -C "${_path}" symbolic-ref --quiet HEAD
+                    RESULT_VARIABLE _on_branch OUTPUT_QUIET ERROR_QUIET)
+    if(NOT _on_branch EQUAL 0)
+        _slot_git(_loose -C "${_path}" rev-list --count HEAD --not --branches --remotes --tags "${BASE}")
+        if(_loose GREATER 0)
+            _slot_git(_tip -C "${_path}" rev-parse HEAD)
+            set(_why "agent_slot: slot-${SLOT} is detached at ${_tip} with ${_loose} commit(s) that no branch or tag holds;")
+            _slot_fail("${_why} keep them first: git branch <name> ${_tip}")
+        endif()
+    endif()
 endif()
 
 # git only rewrites files that differ, so mtimes of unchanged sources (and therefore the incremental build) are kept.
@@ -294,7 +305,11 @@ if(_branch_mode STREQUAL "keep")
     _slot_git(_short -C "${_path}" rev-parse --short HEAD)
     _slot_say("agent_slot: slot-${SLOT} on existing branch ${BRANCH} (${_short}, already in ${BASE})")
 else()
-    # new: created at BASE; reset (RESET_BRANCH=ON): -B moves the existing branch to BASE
+    # new: created at BASE; reset (RESET_BRANCH=ON): -B moves the existing branch to BASE, after its old commit is named
+    if(_branch_mode STREQUAL "reset")
+        _slot_git(_old -C "${_root}" rev-parse "refs/heads/${BRANCH}")
+        _slot_say("agent_slot: RESET_BRANCH=ON moves ${BRANCH} from ${_old} to ${BASE} (undo: git branch <name> ${_old})")
+    endif()
     _slot_git(_o -C "${_path}" checkout -B "${BRANCH}" "${BASE}")
     _slot_git(_short -C "${_path}" rev-parse --short HEAD)
     _slot_say("agent_slot: slot-${SLOT} on branch ${BRANCH} from ${BASE} (${_short})")

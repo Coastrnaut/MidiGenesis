@@ -71,6 +71,8 @@ check("st_after STREQUAL st_before" "MG-3441: the slot is left as it was: ${st_a
 slot("${R}" rc o e SLOT=1 BRANCH=feat/reset-me NO_CONFIGURE=ON RESET_BRANCH=ON)
 check("rc EQUAL 0" "prepare reuses a clean slot")
 check("NOT o MATCHES \"created slot-1\"" "reuse creates no worktree message")
+check("o MATCHES \"RESET_BRANCH=ON moves feat/reset-me from ${rm_before} to main\""
+      "MG-3441: the reset names the branch's old commit: [${o}]")
 worktree_count("${R}" wt_after)
 check("wt_after EQUAL wt_before" "reuse adds no worktree")
 state("${R}" 1 st)
@@ -93,6 +95,22 @@ check("o MATCHES \"on existing branch feat/old-merged\"" "MG-3441: the message s
 slot("${R}" rc o e SLOT=1 BRANCH=feat/new-from-main NO_CONFIGURE=ON)
 state("${R}" 1 st)
 check("rc EQUAL 0 AND st STREQUAL \"feat/new-from-main ${MAIN} clean\"" "MG-3441: a new branch still starts at main: ${st}")
+
+# --- MG-3441: a detached slot with a commit no branch holds is refused; once a branch holds it, the slot is reused ----
+git_in("${S1}" checkout -q --detach)
+file(WRITE "${S1}/loose.txt" "loose work\n")
+git_in("${S1}" add loose.txt)
+git_in("${S1}" commit -q -m "loose work")
+git_out("${S1}" loose rev-parse HEAD)
+slot("${R}" rc o e SLOT=1 BRANCH=feat/new-from-main NO_CONFIGURE=ON)
+check("NOT rc EQUAL 0 AND e MATCHES \"slot-1 is detached at ${loose} with 1 commit.s. that no branch or tag holds\""
+      "MG-3441: a detached slot with a commit of its own is refused: [${e}]")
+git_out("${S1}" loose_after rev-parse HEAD)
+check("loose_after STREQUAL loose" "MG-3441: the refused slot stays at its commit (${loose_after})")
+git_in("${R}" branch feat/loose-kept "${loose}")
+slot("${R}" rc o e SLOT=1 BRANCH=feat/new-from-main NO_CONFIGURE=ON)
+state("${R}" 1 st)
+check("rc EQUAL 0 AND st STREQUAL \"feat/new-from-main ${MAIN} clean\"" "MG-3441: reused once a branch holds it: ${st}")
 
 # --- US1-5: check passes; argument list of the pre-merge command ----------------------------------------------------
 slot("${R}" rc o e SLOT=1 BRANCH=feat/mg-701-x NO_CONFIGURE=ON RESET_BRANCH=ON)

@@ -25,7 +25,9 @@
 //       consolidated backlog; created at the first id when absent). No append declaration and no append manifest is written;
 //       --manifest is a usage error. Refused, with nothing written, when the backlog block is malformed or the result
 //       adds a validator violation.
-//       Without --apply the same arguments print the plan entry that would be written.
+//       Without --apply the same arguments run the same checks and print the plan entry that would be written. Every
+//       form is refused while the plan has an id without a ledger record (a run ended between the plan and the ledger).
+//       Writing commands take the ledger's lock first; see holdLedgerLock in ledger.h.
 //   mg_ledger [--root DIR] allocate --from-tsv FILE [--apply]
 //       chore ledger-batch-amend: many entries with one ledger load and one write. FILE has one tab-separated row per
 //       entry: key, name, slug, deps, scope, acceptance, note[, phase] (phase defaults to Backlog; blank lines and

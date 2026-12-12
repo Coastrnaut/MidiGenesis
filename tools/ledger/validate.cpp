@@ -399,6 +399,7 @@ std::vector<std::string> Validator::run() {
     std::optional<long long> n = declaredTotal(d_, amendments);
     const long long np = static_cast<long long>(planned.size());
     if (n && *n > np) err("plan defines " + std::to_string(np) + " IDs but the ledger declares " + std::to_string(*n));
+    if (std::string e = planIdsWithoutRecord(d_, planFeats_, P_); !e.empty()) err(e);  // MG-3434
     std::vector<std::string> expected = planned;
     if (n && *n <= np) {
         long long k = *n >= 0 ? *n : std::max(0LL, np + *n);
