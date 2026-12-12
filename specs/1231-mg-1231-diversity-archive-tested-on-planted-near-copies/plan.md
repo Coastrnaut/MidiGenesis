@@ -1,113 +1,76 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Diversity archive tested on planted near-copies
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-1230-1257-ranking-auto` | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1231-mg-1231-diversity-archive-tested-on-planted-near-copies/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`rankCandidates` (MG-274) records, for each candidate its archive loop looked at, the decision and (for a rejection) the
+kept candidate it was too close to and the RMS objective distance, in a new `RankingResult::archiveDecisions` field
+(the keep rule, `ranked`, `archive` and `rankingJson` stay as they are). A new Qt-free function in the MG-270 diversity
+module, `explainArchiveMerges`, joins those decisions with the candidates' compositions: it computes the invariant
+fingerprint similarity of each merged candidate to the kept one and classes the merge as `near_copy` (similarity at or
+above the threshold, default 0.8) or `objective_vector_close`, writes the explanation text, and computes per-class
+keep/drop rates from caller-given labels. A new check plants the near-copy set.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core: `src/analysis/ranking.cpp` + `ranking.h` (decisions), `src/analysis/diversity.cpp` +
+`diversity.h` (explanation). Not `src/evolution/diversity_search.cpp` (other slot).
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: N/A
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: new `core.r8_archive_near_copies` (tests/core_standalone/r8_archive_near_copies_check.cpp); regression:
+`core.r6_*` ranking checks, `core.ranking*`, diversity checks (`ctest -R "ranking|diversity|originality"`)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux/macOS dev
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library (mg_core analysis)
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: one fingerprint per candidate with a composition; one comparison per merge
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free, offline, deterministic; no change to kept candidates or existing JSON
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: two source files, two headers, one check
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I: C++/CMake. PASS. II: Qt-free deterministic core, no network. PASS. III: additive API. PASS.
+- IV: compositions are only read. PASS. V: check with planted failures. PASS.
+- VI: similarity is a measurement with the MG-270 disclaimer, not a legal or quality claim. PASS.
+- VII: all melodies planted in the test, original. PASS.
 
-[Gates determined based on constitution file]
+Post-design re-check: PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1231-mg-1231-diversity-archive-tested-on-planted-near-copies/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/archive-explanation.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/analysis/ranking.h       # ArchiveDecision, RankingResult::archiveDecisions
+src/analysis/ranking.cpp                     # record decisions in the archive loop
+include/midigenesis/analysis/diversity.h     # ArchiveMergeOptions/Explanation/ClassRate/Report, explainArchiveMerges
+src/analysis/diversity.cpp                   # explainArchiveMerges
+tests/core_standalone/r8_archive_near_copies_check.cpp
+tests/core/CMakeLists.txt                    # core.r8_archive_near_copies
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: decisions live where the archive runs (ranking.cpp); the musical explanation lives in the
+diversity module, which already owns the fingerprint (keeps ranking free of composition data).
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
