@@ -20,3 +20,10 @@ MG-1264	5b954f39f	core.lead_repetition; cli.studio_analyze_reports	yes, on the b
 MG-1270	5b954f39f	core.theme_check	yes, on the branch	written, not run	yes
 MG-1233	5b954f39f	core.groove_baseline	yes, on the branch	written, not run; time of --all on a long song not measured	yes
 MG-1234	5b954f39f	core.album_links; cli.studio_album_links	yes, on the branch	written, not run	yes
+MG-3448	9432bb327; lead fix in the merge	governance.repo_search_selftest	yes, on the branch; the fix with the merge	written, not run	no, started 14:19, before 2026-12-12 14:30 EST
+MG-2769	5df565cfc; 976d3ccd6	order-site and note-identity checks of the branch	yes, on the branch; GCC and Clang not yet	written, not run; three-platform comparison open	no, started 14:15, before 2026-12-12 14:30 EST
+MG-1381	d1e662936; 50781735b; 4982060b3	gui.ab_audition.alignment_mode_kept_on_return	yes, on the branch	written, not run	yes
+MG-1382	fa469320b; d5ed989da; b20104985	gui.ab_audition.keyboard_accept	yes, on the branch	written, not run	yes
+MG-1384	94f8168c6; 83d213be6; b20104985	cli.candidate.fair_ab_seed_lock; gui.ab_audition.fair_pair	yes, on the branch	written, not run	yes
+MG-1385	1dc174a53	gui.compare_metrics.section_trajectory_unmeasured	yes, on the branch	written, not run	yes
+MG-1386	675dfeb07	gui.timeline_compare.beat_and_time_views	yes, on the branch	written, not run	yes

@@ -70,6 +70,7 @@ target_include_directories(mg_platform PUBLIC
     $<INSTALL_INTERFACE:include>)
 target_compile_features(mg_platform PUBLIC cxx_std_20)
 mg_apply_flags(mg_platform)  # GCC/Clang: -ffp-contract=off comes from mg_apply_flags (MG-983)
+mg_core_warnings_fatal(mg_platform)
 
 add_library(mg_core STATIC ${MG_CORE_SOURCES} ${MG_CORE_HEADERS})
 add_library(MidiGenesis::core ALIAS mg_core)
@@ -87,6 +88,7 @@ target_include_directories(mg_core PUBLIC
 target_compile_features(mg_core PUBLIC cxx_std_20)
 target_compile_definitions(mg_core PUBLIC MIDIGENESIS_VERSION="${PROJECT_VERSION}")
 mg_apply_flags(mg_core)
+mg_core_warnings_fatal(mg_core)  # the units below read their options from mg_core
 # RP-179 (C20): no fused multiply-add contraction in mg_core, so seeded floating-point generation (portable_math, the
 # dynamical-system integrators) rounds identically on every compiler. MSVC /fp:precise does not contract by default;
 # GCC and Clang get -ffp-contract=off on every target from mg_apply_flags (MG-983, governance.r7_fp_flags).

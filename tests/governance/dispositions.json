@@ -4611,19 +4611,19 @@
       "reason": "protects a gate and test-honesty invariant (a missing evidence folder is never a pass); kept by default until a review under MG-1021/MG-1087 says otherwise; its own planted listing without the skip code (D2) and the planted exit-1 case (D3) prove it can fail"
     },
     {
-      "test": "governance.research_ledger_schema",
-      "invariant": "MG-3444: the research ledger has the fields, ids, status words and parents its schema asks for",
+      "test": "governance.repo_search_selftest",
+      "invariant": "MG-3448: mg_repo_check search reads only files git tracks, never opens or names a holdout path or an API key file, and tells no match from nothing searched",
       "consumers": [
         "gate",
         "ci"
       ],
-      "mutation_group": "governance.research_records_selftest",
+      "mutation_group": "governance.repo_search_selftest",
       "disposition": "keep",
-      "reason": "protects the research records that the paper and its hand-offs to engineering are built on"
+      "reason": "protects the sealed holdout files and the API key files (a safety invariant); its planted trees and its record of every opened file prove it can fail"
     },
     {
-      "test": "governance.research_proposals",
-      "invariant": "MG-3447: every wording proposal in the research review files has a place, texts and a target file",
+      "test": "governance.research_ledger_schema",
+      "invariant": "MG-3444: the research ledger has the fields, ids, status words and parents its schema asks for",
       "consumers": [
         "gate",
         "ci"
@@ -4653,17 +4653,6 @@
       "mutation_group": "governance.research_register",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
-    },
-    {
-      "test": "governance.research_registers",
-      "invariant": "MG-3446: the literature and screening registers follow RP-388; known old breaks cannot grow",
-      "consumers": [
-        "gate",
-        "ci"
-      ],
-      "mutation_group": "governance.research_records_selftest",
-      "disposition": "keep",
-      "reason": "protects the research records that the paper and its hand-offs to engineering are built on"
     },
     {
       "test": "governance.research_rules_sources",

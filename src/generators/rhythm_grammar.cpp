@@ -128,7 +128,7 @@ bool hasAdjacent(const std::vector<char>& inA, char want) {
     return false;
 }
 Built complementary(const Grid& g, RandomStream& rng) {
-    auto fromSet = [&](std::initializer_list<int> s) { std::vector<char> a(static_cast<std::size_t>(g.N), 0); for (int p : s) a[static_cast<std::size_t>(p)] = 1; return a; };
+    auto fromSet = [&](std::initializer_list<int> s) { std::vector<char> a(static_cast<std::size_t>(g.N), 0); for (int p : s) if (static_cast<std::size_t>(p) < a.size()) a[static_cast<std::size_t>(p)] = 1; return a; };
     std::vector<char> A = g.variant == 2 ? fromSet({0, 3, 4, g.N - 1}) : fromSet({0, 2, 3, g.N - 2});
     if (g.variant == 0) {
         int lo = (3 * g.N + 7) / 8, hi = 5 * g.N / 8;

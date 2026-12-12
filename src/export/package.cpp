@@ -908,7 +908,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     MG_TRY(writeText("chord_progression.json", chordDoc.dump(1) + "\n"));
     MG_TRY(writeText("composition.json", toJson(c).dump(1) + "\n"));
     for (std::size_t i = 0; i < c.tracks.size(); ++i) {
-        char idx[8]; std::snprintf(idx, sizeof idx, "%02zu", i + 1);
+        char idx[24]; std::snprintf(idx, sizeof idx, "%02zu", i + 1);
         MG_TRY(writeBytes("tracks/" + std::string(idx) + "_" + safeFileName(c.tracks[i].name.empty() ? roleName(c.tracks[i].role) : c.tracks[i].name) + ".mid", trackFile(c, i, mark)));
     }
     std::vector<std::pair<std::string, midi::SmfExportReport>> midiReports{{"full_composition.mid", midiReport}};  // MG-648

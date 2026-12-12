@@ -49,8 +49,6 @@ docs/lab/ep-pilot/*.mgl text eol=lf
 docs/lab/songs/*.mgl text eol=lf
 docs/lab/songs2/*.mgl text eol=lf
 docs/lab/ep-pilot/midi/*.mid binary
-docs/lab/songs/midi/*.mid binary
-docs/lab/songs2/midi/*.mid binary
 # RP-180 #1: the same manifest pins the LF bytes of the paper experiment inputs and scripts ("inputs", "scripts")
 docs/lab/paper/exp/*.py text eol=lf
 docs/lab/paper/exp/briefs.json text eol=lf

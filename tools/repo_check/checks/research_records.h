@@ -15,6 +15,8 @@ namespace mg::repo_check::research {
 inline constexpr const char* kLedgerPath = "docs/lab/paper/ledger.json";
 // The folder of the claim records, their screening files and the review files; `--literature-dir <folder>` replaces it.
 inline constexpr const char* kLiteratureDir = "docs/lab/paper/evidence/literature";
+// Ends the message when that folder is missing: main doesn't have it.
+inline constexpr const char* kLiteratureHome = "; the literature records are on branch research/paper";
 
 // One part of the command: its options with a value, its options without one, and its functions.
 struct Part {

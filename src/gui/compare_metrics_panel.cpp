@@ -8,10 +8,14 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QPainter>
 #include <QPlainTextEdit>
+#include <QPolygonF>
 #include <QPushButton>
 #include <QTableWidget>
 #include <QVBoxLayout>
+#include <algorithm>
+#include <optional>
 
 #include "accessible_naming.h"
 #include "midigenesis/analysis/metric_registry.h"
@@ -33,7 +37,126 @@ QString cell(const orch::MetricComparisonRow& row, const orch::ComparedValue& v)
     if (v.delta) t += QObject::tr(" | diff %1%2").arg(*v.delta > 0 ? "+" : "", n(*v.delta));
     return t;
 }
+
+// MG-1385: versions are told apart by point shape and line style, never by colour. The style moves on by one after every
+// four versions, so up to 16 versions differ.
+std::size_t shapeOf(std::size_t column) { return column % 4; }
+std::size_t styleOf(std::size_t column) { return (column + column / 4) % 4; }
+
+QString lookOf(std::size_t column) {
+    const QString shapes[] = {QObject::tr("circles"), QObject::tr("squares"), QObject::tr("triangles"), QObject::tr("crosses")};
+    const QString styles[] = {QObject::tr("solid line"), QObject::tr("dashed line"), QObject::tr("dotted line"), QObject::tr("dash-dot line")};
+    return shapes[shapeOf(column)] + QStringLiteral(", ") + styles[styleOf(column)];
+}
+
+Qt::PenStyle penOf(std::size_t column) {
+    constexpr Qt::PenStyle styles[] = {Qt::SolidLine, Qt::DashLine, Qt::DotLine, Qt::DashDotLine};
+    return styles[styleOf(column)];
+}
+
+void drawPoint(QPainter& p, const QPointF& at, std::size_t shape) {
+    constexpr double r = 4.0;
+    if (shape == 0) {
+        p.drawEllipse(at, r, r);
+    } else if (shape == 1) {
+        p.drawRect(QRectF(at.x() - r, at.y() - r, 2 * r, 2 * r));
+    } else if (shape == 2) {
+        QPolygonF triangle;
+        triangle << QPointF(at.x(), at.y() - r) << QPointF(at.x() + r, at.y() + r) << QPointF(at.x() - r, at.y() + r);
+        p.drawPolygon(triangle);
+    } else {
+        p.drawLine(QPointF(at.x() - r, at.y() - r), QPointF(at.x() + r, at.y() + r));
+        p.drawLine(QPointF(at.x() - r, at.y() + r), QPointF(at.x() + r, at.y() - r));
+    }
+}
 }  // namespace
+
+// ---------------- MG-1385 section drawing ----------------
+
+SectionLinesView::SectionLinesView(QWidget* parent) : QWidget(parent) {
+    setObjectName("compareMetricsSectionDrawing");
+    setAccessibleName(tr("Drawing of the focused metric by section"));
+    setMinimumHeight(110);
+}
+
+void SectionLinesView::setLines(const orch::SectionLines* lines, const orch::MetricComparison* comparison, const QString& metric) {
+    lines_ = lines;
+    comparison_ = comparison;
+    metric_ = metric;
+    points_ = 0;
+    QStringList spoken;
+    if (lines_ && comparison_)
+        for (const auto& line : lines_->lines) {
+            if (q(line.metric) != metric_) continue;
+            QStringList values;
+            for (std::size_t s = 0; s < line.values.size(); ++s) {
+                values << q(lines_->sections[s].text() + ": " + orch::sectionValueText(line.values[s], line.units));
+                points_ += line.values[s].measured ? 1 : 0;
+            }
+            spoken << q(comparison_->columns[line.column].label) + QStringLiteral(" - ") + values.join(QStringLiteral("; "));
+        }
+    setAccessibleDescription(spoken.isEmpty() ? tr("Nothing to draw.") : metric_ + QStringLiteral(". ") + spoken.join(QStringLiteral(". ")));
+    setToolTip(accessibleDescription());
+    update();
+}
+
+void SectionLinesView::paintEvent(QPaintEvent*) {
+    QPainter p(this);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.fillRect(rect(), palette().base());
+    const QColor ink = palette().color(QPalette::Text);
+    p.setPen(ink);
+    if (!lines_ || !comparison_ || points_ == 0) {
+        p.drawText(rect(), int(Qt::AlignCenter) | int(Qt::TextWordWrap),
+                   metric_.isEmpty() ? tr("No section values to draw") : tr("%1: nothing could be measured in any section").arg(metric_));
+        return;
+    }
+    std::optional<double> lowest, highest;
+    for (const auto& line : lines_->lines) {
+        if (q(line.metric) != metric_) continue;
+        for (const auto& v : line.values) {
+            if (!v.measured) continue;
+            lowest = lowest ? std::min(*lowest, v.raw) : v.raw;
+            highest = highest ? std::max(*highest, v.raw) : v.raw;
+        }
+    }
+    double low = lowest.value_or(0.0), high = highest.value_or(0.0);
+    const bool level = high <= low;  // all values equal: one line in the middle
+    const int text = fontMetrics().height();
+    const QRectF area(56, text + 8, std::max(10, width() - 66), std::max(10, height() - 2 * text - 18));
+    p.drawText(QRectF(4, 2, width() - 8, text), int(Qt::AlignLeft), metric_);
+    if (level) {
+        p.drawText(QRectF(0, area.center().y() - text / 2.0, 52, text), int(Qt::AlignRight), n(high));
+        low -= 0.5;
+        high += 0.5;
+    } else {
+        p.drawText(QRectF(0, area.top() - text / 2.0, 52, text), int(Qt::AlignRight), n(high));
+        p.drawText(QRectF(0, area.bottom() - text / 2.0, 52, text), int(Qt::AlignRight), n(low));
+    }
+    const double cellWidth = area.width() / double(lines_->sections.size());
+    for (std::size_t s = 0; s < lines_->sections.size(); ++s) {
+        const QRectF cell(area.left() + cellWidth * double(s), area.bottom() + 6, cellWidth, text);
+        p.drawText(cell, int(Qt::AlignCenter), fontMetrics().elidedText(q(lines_->sections[s].name), Qt::ElideRight, int(cellWidth) - 4));
+    }
+    for (const auto& line : lines_->lines) {
+        if (q(line.metric) != metric_) continue;
+        std::optional<QPointF> before;
+        for (std::size_t s = 0; s < line.values.size(); ++s) {
+            if (!line.values[s].measured) {  // a gap, never a zero
+                before.reset();
+                continue;
+            }
+            const QPointF at(area.left() + cellWidth * (double(s) + 0.5), area.bottom() - area.height() * (line.values[s].raw - low) / (high - low));
+            p.setPen(QPen(ink, 1.5, penOf(line.column)));
+            if (before) p.drawLine(*before, at);
+            p.setPen(QPen(ink, 1.5));
+            drawPoint(p, at, shapeOf(line.column));
+            before = at;
+        }
+    }
+}
+
+// ---------------- panel ----------------
 
 CompareMetricsPanel::CompareMetricsPanel(ws::WorkspaceService& song, QWidget* parent) : QWidget(parent), song_(&song) {
     setObjectName("compareMetricsPanel");
@@ -77,6 +200,21 @@ CompareMetricsPanel::CompareMetricsPanel(ws::WorkspaceService& song, QWidget* pa
     table_->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table_->verticalHeader()->setVisible(false);
     root->addWidget(table_, 3);
+    sectionNote_ = new QLabel(this);
+    sectionNote_->setObjectName("compareMetricsSectionNote");
+    sectionNote_->setAccessibleDescription(tr("Which metrics are shown by section"));
+    sectionNote_->setWordWrap(true);
+    root->addWidget(sectionNote_);
+    sections_ = new QTableWidget(this);
+    sections_->setObjectName("compareMetricsSections");
+    sections_->setAccessibleName(tr("Measured values by section"));
+    sections_->setAccessibleDescription(
+        tr("One row per metric and version, one column per section. Select rows in the table above to choose the metrics."));
+    sections_->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    sections_->verticalHeader()->setVisible(false);
+    root->addWidget(sections_, 2);
+    drawing_ = new SectionLinesView(this);
+    root->addWidget(drawing_, 1);
     findings_ = new QListWidget(this);
     findings_->setObjectName("compareMetricsFindings");
     findings_->setAccessibleName(tr("Localized findings, advisory"));
@@ -99,8 +237,13 @@ CompareMetricsPanel::CompareMetricsPanel(ws::WorkspaceService& song, QWidget* pa
         auto* it = row >= 0 ? table_->item(row, 0) : nullptr;
         if (it) status_->setText(it->data(Qt::AccessibleDescriptionRole).toString());
     });
+    connect(table_, &QTableWidget::itemSelectionChanged, this, [this] {
+        if (!filling_) fillSections();
+    });
+    connect(sections_, &QTableWidget::currentCellChanged, this, [this] { drawFocused(); });
     exposeLabelTextTree(this);
     inputs_->setText(tr("No candidates chosen."));
+    fillSections();
 }
 
 void CompareMetricsPanel::setCandidates(const QStringList& recordHashes) {
@@ -134,11 +277,16 @@ bool CompareMetricsPanel::compare() {
         table_->setColumnCount(0);
         findings_->clear();
         provenance_->clear();
+        fillSections();
         status_->setText(tr("Not compared: %1").arg(q(r.error().message)));
         return false;
     }
     comparison_ = std::move(r).take();
     have_ = true;
+    measures_ = {};
+    measureError_.clear();
+    if (auto m = orch::measureSections(*song_, comparison_); m.ok()) measures_ = std::move(m).take();
+    else measureError_ = q(m.error().message);
     fillTable();
     findings_->clear();
     for (const auto& f : comparison_.findings) findings_->addItem(q(comparison_.columns[f.column].label + ": " + f.text()));
@@ -168,10 +316,13 @@ bool CompareMetricsPanel::compare() {
 }
 
 void CompareMetricsPanel::fillTable() {
+    filling_ = true;
     table_->clear();
     table_->setRowCount(0);
+    filling_ = false;
     if (!have_) {
         table_->setColumnCount(0);
+        fillSections();
         return;
     }
     QStringList heads{tr("Metric")};
@@ -194,7 +345,80 @@ void CompareMetricsPanel::fillTable() {
         table_->setItem(r, 0, id);
         for (std::size_t k = 0; k < row.values.size(); ++k) table_->setItem(r, static_cast<int>(k) + 1, new QTableWidgetItem(cell(row, row.values[k])));
     }
+    fillSections();
 }
+
+// The metrics of the selected rows in the order of the upper table; without a selection the ones that changed most.
+std::vector<std::string> CompareMetricsPanel::chosenMetrics() const {
+    std::vector<std::string> out;
+    for (int r = 0; r < table_->rowCount(); ++r)
+        for (int c = 0; c < table_->columnCount(); ++c)
+            if (const auto* it = table_->item(r, c); it && it->isSelected()) {
+                out.push_back(table_->item(r, 0)->text().toStdString());
+                break;
+            }
+    return out.empty() ? comparison_.localizedMetrics : out;
+}
+
+void CompareMetricsPanel::fillSections() {
+    drawing_->setLines(nullptr, nullptr, {});  // it reads from lines_, which is replaced here
+    lines_ = {};
+    sections_->clear();
+    sections_->setRowCount(0);
+    sections_->setColumnCount(0);
+    if (!have_) {
+        sectionNote_->setText(tr("By section: compare candidates first."));
+        return;
+    }
+    if (!measureError_.isEmpty()) {
+        sectionNote_->setText(tr("By section: not measured: %1").arg(measureError_));
+        return;
+    }
+    if (measures_.sections.empty()) {
+        sectionNote_->setText(tr("By section: these versions have no sections."));
+        return;
+    }
+    const auto metrics = chosenMetrics();
+    if (metrics.empty()) {
+        sectionNote_->setText(tr("By section: no metric changed. Select rows above to choose metrics."));
+        return;
+    }
+    auto lines = orch::sectionLines(measures_, metrics);
+    if (!lines.ok()) {
+        sectionNote_->setText(tr("By section: %1").arg(q(lines.error().message)));
+        return;
+    }
+    lines_ = std::move(lines).take();
+    QStringList heads{tr("Metric"), tr("Version")};
+    for (const auto& s : lines_.sections) heads << q(s.text());
+    sections_->setColumnCount(int(heads.size()));
+    sections_->setHorizontalHeaderLabels(heads);
+    sections_->setRowCount(int(lines_.lines.size()));
+    for (int r = 0; r < sections_->rowCount(); ++r) {
+        const auto& line = lines_.lines[std::size_t(r)];
+        sections_->setItem(r, 0, new QTableWidgetItem(q(line.metric)));
+        sections_->setItem(r, 1, new QTableWidgetItem(tr("%1 (%2)").arg(q(comparison_.columns[line.column].label), lookOf(line.column))));
+        for (std::size_t s = 0; s < line.values.size(); ++s)
+            sections_->setItem(r, int(s) + 2, new QTableWidgetItem(q(orch::sectionValueText(line.values[s], line.units))));
+    }
+    QString note = tr("By section: %1 metric(s), each measured from the section's own notes.").arg(metrics.size() - lines_.leftOut);
+    if (lines_.leftOut > 0)
+        note += tr(" %1 more selected metric(s) are not shown; at most %2 fit at once.").arg(lines_.leftOut).arg(orch::kMaxSectionMetrics);
+    sectionNote_->setText(note);
+    drawFocused();
+}
+
+// The drawing shows the metric of the focused row of the section table, at first the first one.
+void CompareMetricsPanel::drawFocused() {
+    const auto row = std::size_t(std::max(0, sections_->currentRow()));
+    if (row < lines_.lines.size()) drawing_->setLines(&lines_, &comparison_, q(lines_.lines[row].metric));
+}
+
+QString CompareMetricsPanel::sectionCellText(int row, int column) const {
+    auto* it = sections_->item(row, column);
+    return it ? it->text() : QString();
+}
+QString CompareMetricsPanel::sectionNoteText() const { return sectionNote_->text(); }
 
 int CompareMetricsPanel::rowCount() const { return table_->rowCount(); }
 int CompareMetricsPanel::columnCount() const { return table_->columnCount(); }

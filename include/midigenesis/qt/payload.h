@@ -23,7 +23,8 @@
 
 namespace mg::qt {
 
-// Privacy policy with the current Windows user name and computer name added as personal terms.
+// Privacy policy with the current user name (USERNAME; USER and LOGNAME on macOS and Linux, except general account names
+// such as root or user) and computer name added as personal terms, for every provider.
 mg::ai::PrivacyPolicy defaultPrivacyPolicy();
 
 struct PayloadPreview {

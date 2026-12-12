@@ -1112,6 +1112,18 @@ void StudioShell::consolidateDocks() {
         w_->tabifyDockWidget(cd, compareDock);
         compareDock->hide();
         connect(cmp, &CompareDock::decisionsRequested, this, [this] { (void)w_->openCandidateDecisions(); });
+        // MG-1382: accepting side B writes through the person's branch; unsaved edits are stored first.
+        cmp->setPersonBridge([this]() -> ws::DocumentBridge* {
+            auto* doc = w_->document();
+            return doc && doc->attached() ? doc->bridge() : nullptr;
+        });
+        cmp->setBeforeWrite([this]() -> QString {
+            auto* doc = w_->document();
+            if (!doc || !doc->attached()) return {};
+            (void)doc->revisionToken();  // stores pending edits
+            return doc->displayToken() == doc->committedRevisionToken() ? QString() : tr("Your latest edits could not be saved yet; save them first.");
+        });
+        connect(cmp, &CompareDock::workspaceChanged, this, &StudioShell::followStoredSong);
     }
     w_->setPanelRedirect([this](const QString& name) { return redirectPanel(name); });
 }

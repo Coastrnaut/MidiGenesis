@@ -46,6 +46,9 @@ struct LlmEndpointConfig {
     // adapter's capabilities, its send check and model listing all apply mg::ai::consentRequired.
     mg::ai::ConsentPolicy consentPolicy;
     PayloadGate payloadGate;  // MG-487
+    // MG-1196: called once after the transport ran, with the exact body bytes and whether any of the request left this
+    // program. Not called when the request was refused before the transport (nothing was sent). Never logged here.
+    std::function<void(const QByteArray& body, bool requestSent)> onTransport;
 };
 
 // MG-168: the single guarded HTTP transport shared by every provider adapter. The MG-139 policy is evaluated
@@ -85,6 +88,7 @@ struct GuardedHttpResult {
     // A transport error after that has an uncertain outcome (net.uncertain_delivery): the request may have been
     // processed and charged, so it is recorded as sent and never resent.
     bool uploadComplete = false;
+    bool uploadStarted = false;  // MG-1196: at least one byte of the request body was handed to the connection
     // RP-179: Qt tried to resend the request after the connection dropped and the one-shot body refused the rewind
     // (QNetworkReply::ContentReSendError); also an uncertain outcome. A POST is never written twice.
     bool resendRefused = false;
@@ -93,6 +97,9 @@ struct GuardedHttpResult {
     int timeoutMs = 0;
 };
 GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic<bool>& cancel);
+// MG-1196: true when any part of the POST left this program: an answer arrived (a redirect or an error included) or body
+// bytes went to the connection. False for a policy refusal and for a server that could not be reached.
+bool requestLeft(const GuardedHttpResult& r);
 // RP-179 (C12-R3): the upload device behind every provider POST. Open for reading, random access; reset() and
 // backward seeks fail once any byte was read, so Qt's HTTP stack cannot write the request a second time (a resend it
 // attempts ends with QNetworkReply::ContentReSendError instead). The caller owns it (or gives it a parent).
