@@ -24,9 +24,9 @@ touching other letters or digits. Each was looked up with `git cat-file -t`; com
 | docs/lab/round6/ledger-proposal.json | 12 | 12 | 0 | 0 | 0 |
 | docs/lab/paper/preregistration.json | 1 | 1 | 0 | 0 | 0 |
 | docs/lab/paper/exp/x8-plan.md | 3 | 1 | 0 | 0 | 2 |
-| docs/lab/round6/prompts.md | 4 | 4 | 0 | 0 | 0 |
+| docs/lab/round6/prompts.md | 15 | 15 | 0 | 0 | 0 |
 | docs/lab/round6/round6-plan.md | 13 | 13 | 0 | 0 | 0 |
-| docs/lab/round6/tools/** (2 files with ids) | 5 | 5 | 0 | 0 | 0 |
+| docs/lab/round6/tools/** (10 files with ids) | 40 | 40 | 0 | 0 | 0 |
 | docs/lab/paper/ledger.json | 67 | 57 | 1 | 8 | 1 |
 
 The "not found" and "not on main" tokens are not stale commit ids:
