@@ -16,6 +16,10 @@
    ],
    "params": {},
    "rank": 19,
+   "raw": [
+    4.7936507936507935,
+    null
+   ],
    "role": "bass",
    "seed": 1,
    "status": "valid",
@@ -38,6 +42,10 @@
    ],
    "params": {},
    "rank": 20,
+   "raw": [
+    4.7936507936507935,
+    null
+   ],
    "role": "bass",
    "seed": 2,
    "status": "valid",
@@ -60,6 +68,10 @@
    ],
    "params": {},
    "rank": 21,
+   "raw": [
+    10.698412698412698,
+    null
+   ],
    "role": "bass",
    "seed": 1,
    "status": "valid",
@@ -82,6 +94,10 @@
    ],
    "params": {},
    "rank": 23,
+   "raw": [
+    10.698412698412698,
+    null
+   ],
    "role": "bass",
    "seed": 2,
    "status": "valid",
@@ -104,6 +120,10 @@
    ],
    "params": {},
    "rank": 24,
+   "raw": [
+    0.0,
+    null
+   ],
    "role": "bass",
    "seed": 1,
    "status": "valid",
@@ -126,6 +146,10 @@
    ],
    "params": {},
    "rank": 25,
+   "raw": [
+    0.0,
+    null
+   ],
    "role": "bass",
    "seed": 2,
    "status": "valid",
@@ -148,6 +172,10 @@
    ],
    "params": {},
    "rank": 1,
+   "raw": [
+    3.8,
+    null
+   ],
    "role": "bass",
    "seed": 1,
    "status": "valid",
@@ -170,6 +198,10 @@
    ],
    "params": {},
    "rank": 3,
+   "raw": [
+    3.8,
+    null
+   ],
    "role": "bass",
    "seed": 2,
    "status": "valid",
@@ -192,6 +224,10 @@
    ],
    "params": {},
    "rank": 11,
+   "raw": [
+    4.148936170212766,
+    null
+   ],
    "role": "bass",
    "seed": 1,
    "status": "valid",
@@ -214,6 +250,10 @@
    ],
    "params": {},
    "rank": 12,
+   "raw": [
+    4.148936170212766,
+    null
+   ],
    "role": "bass",
    "seed": 2,
    "status": "valid",
@@ -236,6 +276,10 @@
    ],
    "params": {},
    "rank": 4,
+   "raw": [
+    3.4516129032258065,
+    null
+   ],
    "role": "bass",
    "seed": 1,
    "status": "valid",
@@ -258,6 +302,10 @@
    ],
    "params": {},
    "rank": 5,
+   "raw": [
+    3.4516129032258065,
+    null
+   ],
    "role": "bass",
    "seed": 2,
    "status": "valid",
@@ -280,6 +328,10 @@
    ],
    "params": {},
    "rank": 6,
+   "raw": [
+    2.6666666666666665,
+    null
+   ],
    "role": "bass",
    "seed": 1,
    "status": "valid",
@@ -302,6 +354,10 @@
    ],
    "params": {},
    "rank": 10,
+   "raw": [
+    2.347826086956522,
+    null
+   ],
    "role": "bass",
    "seed": 2,
    "status": "valid",
@@ -324,6 +380,10 @@
    ],
    "params": {},
    "rank": 7,
+   "raw": [
+    3.6451612903225805,
+    null
+   ],
    "role": "bass",
    "seed": 1,
    "status": "valid",
@@ -346,6 +406,10 @@
    ],
    "params": {},
    "rank": 15,
+   "raw": [
+    4.354838709677419,
+    null
+   ],
    "role": "bass",
    "seed": 2,
    "status": "valid",
@@ -368,6 +432,10 @@
    ],
    "params": {},
    "rank": 8,
+   "raw": [
+    3.806451612903226,
+    null
+   ],
    "role": "bass",
    "seed": 1,
    "status": "valid",
@@ -390,6 +458,10 @@
    ],
    "params": {},
    "rank": 16,
+   "raw": [
+    4.354838709677419,
+    null
+   ],
    "role": "bass",
    "seed": 2,
    "status": "valid",
@@ -412,6 +484,10 @@
    ],
    "params": {},
    "rank": 13,
+   "raw": [
+    4.2,
+    null
+   ],
    "role": "bass",
    "seed": 1,
    "status": "valid",
@@ -434,6 +510,10 @@
    ],
    "params": {},
    "rank": 14,
+   "raw": [
+    4.2,
+    null
+   ],
    "role": "bass",
    "seed": 2,
    "status": "valid",
@@ -456,6 +536,10 @@
    ],
    "params": {},
    "rank": 17,
+   "raw": [
+    1.8709677419354838,
+    null
+   ],
    "role": "bass",
    "seed": 1,
    "status": "valid",
@@ -478,6 +562,10 @@
    ],
    "params": {},
    "rank": 18,
+   "raw": [
+    1.8709677419354838,
+    null
+   ],
    "role": "bass",
    "seed": 2,
    "status": "valid",
@@ -500,6 +588,10 @@
    ],
    "params": {},
    "rank": 9,
+   "raw": [
+    3.2222222222222223,
+    null
+   ],
    "role": "bass",
    "seed": 1,
    "status": "valid",
@@ -522,6 +614,10 @@
    ],
    "params": {},
    "rank": 2,
+   "raw": [
+    3.263157894736842,
+    null
+   ],
    "role": "bass",
    "seed": 2,
    "status": "valid",
@@ -544,6 +640,10 @@
    ],
    "params": {},
    "rank": 26,
+   "raw": [
+    7.913043478260869,
+    null
+   ],
    "role": "bass",
    "seed": 1,
    "status": "valid",
@@ -566,6 +666,10 @@
    ],
    "params": {},
    "rank": 22,
+   "raw": [
+    7.913043478260869,
+    null
+   ],
    "role": "bass",
    "seed": 2,
    "status": "valid",
@@ -582,6 +686,7 @@
   "combinations": 26,
   "evaluated": 26,
   "invalid": 0,
+  "noEffect": 0,
   "notEvaluated": 0,
   "refused": 0,
   "strategies": 13,
@@ -592,7 +697,36 @@
  "hypothesis": "Root-oriented bass idioms stay inside both bands; walking or syncopated idioms move more and may leave the interval band.",
  "question": "Which bass strategies keep their mean interval size and chord-tone ratio inside the common_practice calibrated bands?",
  "schema": "midigenesis.lab.report",
+ "scopeWarnings": [
+  {
+   "metric": "interval.mean_abs",
+   "origin": "calibrated:common_practice",
+   "role": "bass",
+   "scope": "whole_piece"
+  },
+  {
+   "metric": "harmony.chord_tone_ratio",
+   "origin": "calibrated:common_practice",
+   "role": "bass",
+   "scope": "whole_piece"
+  }
+ ],
  "seed": 255,
+ "seedSensitivity": {
+  "bass_arpeggiated": false,
+  "bass_octave": false,
+  "bass_pedal": true,
+  "bass_root_fifth": false,
+  "bass_syncopated": false,
+  "bass_walking": true,
+  "bi_call_response": true,
+  "bi_chromatic_walk": true,
+  "bi_contrary_to_lead": true,
+  "bi_delayed_root": true,
+  "bi_pedal_to_walking": true,
+  "bi_syncopated_anticipation": true,
+  "tresillo_bass": false
+ },
  "shortlist": [
   "c02_bass_common_practice-006",
   "c02_bass_common_practice-023",
@@ -607,6 +741,10 @@
    "low": 0.21478260869565216,
    "metric": "interval.mean_abs",
    "origin": "calibrated:common_practice",
+   "rawHigh": 3.883478261,
+   "rawLow": 2.577391304,
+   "scope": "whole_piece",
+   "units": "semitones",
    "weight": 1.0
   },
   {
@@ -614,6 +752,7 @@
    "low": 0.855,
    "metric": "harmony.chord_tone_ratio",
    "origin": "calibrated:common_practice",
+   "scope": "whole_piece",
    "weight": 1.0
   }
  ],

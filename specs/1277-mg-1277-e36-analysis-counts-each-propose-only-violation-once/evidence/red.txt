@@ -1,0 +1,17 @@
+-- build_token: all 3 test tokens are taken; waiting (0 s so far)
+-- build_token: test token 2/3 taken
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc-ninja
+    Start 1807: evidence.r7_oracle_runner
+    Start 1907: evidence.r7_oracle_m8
+1/3 Test #1907: evidence.r7_oracle_m8 ............   Passed    0.81 sec
+2/3 Test #1807: evidence.r7_oracle_runner ........   Passed    0.84 sec
+    Start 1071: research.r6_e36
+3/3 Test #1071: research.r6_e36 ..................***Failed  Error regular expression found in output. Regex=[FAIL [A-Za-z0-9_.-]+:]  2.09 sec
+FAIL E36-21: a dotted finding is matched to its step: one violation, n_cases unchanged: exit 0 out[{
+  "command": "entry analyze",
+  "ok": true,
+r6_e36: FAILED 1 of 33 checks
+
+
+67% tests passed, 1 tests failed out of 3
+

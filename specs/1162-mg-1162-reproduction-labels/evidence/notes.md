@@ -13,3 +13,9 @@
 - T013 (for research, through the lead): field names are those of docs/cli/schema/evidence-reproduce-leg.schema.json;
   one written record of the planted W leg is tests/evidence/reproduce_labels/expected/w-same-host.json (`@SHA@` stands
   for the leg's source commit).
+- T013 done 2026-12-12 (slot-6 group branch feat/mg-896-1196-1162): the handoff for research (RP-222 receipts) went to the
+  lead in the slot report, for relay without editing research files: field names = the properties of
+  docs/cli/schema/evidence-reproduce-leg.schema.json; origin_label one of same-host, WSL host and toolchain change,
+  independent (verified), same-team cross-platform (independence not verified), patched, not_run; outcome_label one of
+  exact, tolerance, failed, unavailable; one written record =
+  tests/evidence/reproduce_labels/expected/w-same-host.json (`@SHA@` is the leg's source commit).

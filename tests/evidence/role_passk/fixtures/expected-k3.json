@@ -1,0 +1,42 @@
+{
+  "estimator": "pass_k: mean over tasks with n >= k of C(c,k)/C(n,k) (all k repeats succeed); pass_at_k: mean over the same tasks of 1 - C(n-c,k)/C(n,k) (any of k, contrast only)",
+  "k": 3,
+  "provider_calls": 0,
+  "records": 15,
+  "roles": [
+    {
+      "pass_at_k": 1.0,
+      "pass_k": 0.5,
+      "proposals": 24,
+      "records": 6,
+      "rejected": 6,
+      "rejection_rate": 0.25,
+      "role": "bass",
+      "tasks": 2,
+      "tasks_excluded": 0
+    },
+    {
+      "pass_at_k": 1.0,
+      "pass_k": 1.0,
+      "proposals": 0,
+      "records": 3,
+      "rejected": 0,
+      "rejection_rate": null,
+      "role": "critic",
+      "tasks": 1,
+      "tasks_excluded": 0
+    },
+    {
+      "pass_at_k": 1.0,
+      "pass_k": 0.25,
+      "proposals": 12,
+      "records": 6,
+      "rejected": 4,
+      "rejection_rate": 0.333333,
+      "role": "drums",
+      "tasks": 1,
+      "tasks_excluded": 1
+    }
+  ],
+  "schema": "mg.role_passk.report/1"
+}

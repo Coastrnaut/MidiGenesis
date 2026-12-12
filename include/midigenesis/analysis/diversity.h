@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/analysis/ranking.h"
 
 namespace mg::analysis {
 
@@ -106,5 +107,43 @@ struct BatchDiversityReport {
 // Errors: originality.unapproved_reference, originality.bad_options.
 Result<BatchDiversityReport> analyzeBatchDiversity(const std::vector<NamedComposition>& batch, const std::vector<ReferencePiece>& references,
                                                    const DiversityOptions& options = {});
+
+// ---------------- MG-1231 archive merge explanation ----------------
+// The MG-274 ranking archive merges a candidate into an archived one when their objective vectors are closer than
+// archiveMinDistance (RankingResult::archiveDecisions). This explanation adds the musical similarity of each merged pair
+// (the invariant fingerprint Jaccard above, top voice) and says why it was merged: near_copy when the similarity is at or
+// above nearCopyThreshold, else objective_vector_close (merged only because the objective vectors are close; the music
+// differs or is unknown, never imputed). Per-class rates use caller-given labels. A measurement only: the archive is not
+// changed and nothing is a legal determination.
+struct ArchiveMergeOptions {
+    double nearCopyThreshold = 0.8;  // (0, 1]
+    int unitSteps = 4;               // >= 1
+};
+struct ArchiveMergeExplanation {
+    std::string id;
+    std::string decision;    // kept | merged | archive_full | all_unknown
+    std::string mergedInto;  // id of the kept candidate (merged only)
+    double objectiveDistance = 0.0;
+    double minDistance = 0.0;  // the archive's minimum distance
+    bool musicKnown = false;
+    double musicSimilarity = 0.0;
+    std::string reason;       // near_copy | objective_vector_close (merged only)
+    std::string explanation;
+    std::string cls;          // class label, "unlabelled" when none
+};
+struct ArchiveClassRate {
+    std::string cls;
+    std::size_t total = 0, kept = 0, dropped = 0, notConsidered = 0;
+    double keepRate = 0.0, dropRate = 0.0;  // kept / total, dropped / total
+};
+struct ArchiveMergeReport {
+    std::vector<ArchiveMergeExplanation> entries;  // rank order
+    std::vector<ArchiveClassRate> classes;         // label ascending
+    std::string disclaimer;
+};
+// `music` gives compositions by candidate id (missing ids: similarity unknown); `classOf` gives class labels by id.
+// Errors: originality.bad_options.
+Result<ArchiveMergeReport> explainArchiveMerges(const RankingResult& ranking, double archiveMinDistance, const std::vector<NamedComposition>& music,
+                                                const std::map<std::string, std::string>& classOf, const ArchiveMergeOptions& options = {});
 
 }  // namespace mg::analysis

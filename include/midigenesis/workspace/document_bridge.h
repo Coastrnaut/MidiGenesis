@@ -66,6 +66,10 @@ public:
                                         const std::optional<BranchId>& origin = std::nullopt,
                                         const std::optional<ProviderRef>& provider = std::nullopt,
                                         const TransactionHook& alsoInTransaction = {});
+    // MG-1236: an MGL compile (kind mgl_compile) prepared against `baseToken`, as the person, recording `planOrigin` (the
+    // model label and audit id of the exchange that wrote the plan) with the version when set.
+    Result<CommitResult> commitCompiled(RevisionEnvelope proposed, std::string_view baseToken, std::string label,
+                                        const std::optional<PlanOrigin>& planOrigin);
 
     // MG-384: the person's merge commit of a prepared envelope (kind merge; `parents` are the additional parents, the
     // merged-in versions), prepared against `baseToken`, with a merge decision. `origin` is the branch the merge was

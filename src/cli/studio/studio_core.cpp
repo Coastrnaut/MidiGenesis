@@ -99,6 +99,10 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.role.tool_refused", kExitRefused},           // MG-688
         {"studio.proposals.not_staged", kExitRefused},        // MG-688
         {"studio.critique.provider_required", kExitRefused},  // MG-731
+        {"studio.critique.no_facts", kExitRefused},           // MG-1196: nothing measurable to critique
+        {"studio.critique.reply_not_json", kExitProvider},    // MG-1196: the reply is written but is not one JSON object
+        {"studio.host.no_local_model", kExitRefused},         // MG-1196: this host has no network code
+        {"studio.provider.not_loopback", kExitRefused},       // MG-1196: exact code ahead of studio.provider.*
         {"studio.provider.unavailable_in_cli", kExitRefused},  // MG-685: exact code ahead of studio.provider.*
         {"studio.song.plan", kExitValidation},     // MG-696: the reviewed or refused plan does not validate
         {"studio.song.uncertain", kExitRefused},   // MG-696: an uncertain plan request on resume
@@ -147,9 +151,11 @@ int exitCodeFor(std::string_view codeView) {
             code == "studio.song.exists" || code == "studio.host.no_key_store" || code == "studio.keys.combined_cap_fixed" ||
             code == "studio.role.provider_required" || code == "studio.role.tool_refused" || code == "studio.proposals.not_staged" ||
             code == "studio.theory.realisation_unknown" ||  // MG-757 red-team M1
-            code == "studio.critique.provider_required")
+            code == "studio.critique.provider_required" || code == "studio.critique.no_facts" ||  // MG-1196
+            code == "studio.host.no_local_model" || code == "studio.provider.not_loopback")
             return kExitRefused;
         if (code == "studio.song.plan") return kExitValidation;  // MG-696
+        if (code == "studio.critique.reply_not_json") return kExitProvider;  // MG-1196
         if (code == "studio.keys.key_on_command_line") return kExitUsage;  // MG-872
         if (startsWith(code, "studio.refused.")) return kExitRefused;  // MG-913: studio.refused.corpus.holdout_path
         if (startsWith(code, "studio.usage.")) return kExitUsage;
@@ -377,6 +383,7 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                        "hl",              // MG-899: stats paired --hl
                                        "simulate",        // MG-905: stats validate --simulate
                                        "originality-screen",  // MG-893: export --originality-screen
+                                       "ai-provenance",       // MG-1225: export --ai-provenance
                                        "batch",           // MG-928: theory key --batch
                                        "composite",       // MG-895: studio analyze --composite
                                        "no-regenerate", "self-test",  // MG-926: theory fixtures check
@@ -493,6 +500,7 @@ struct Outcome {
     std::optional<std::string> revision, contentHash;
     std::vector<std::string> warnings;
     bool dryRun = false;
+    std::optional<std::string> text;  // MG-1196: CommandRow::printsText
 };
 
 int emit(const Outcome& o, bool json, std::ostream& out, std::ostream& err) {
@@ -519,6 +527,8 @@ int emit(const Outcome& o, bool json, std::ostream& out, std::ostream& err) {
         j["warnings"] = w;
         j["dry_run"] = o.dryRun;
         out << j.dump(1) << "\n";
+    } else if (!o.error && o.text) {
+        out << *o.text;  // MG-1196: the command's text only (critique facts)
     } else if (!o.error) {
         out << "ok " << o.command.value_or("") << (o.dryRun ? " (dry run: nothing was written)" : "") << " revision "
             << o.revision.value_or("-") << " content_hash " << o.contentHash.value_or("-") << "\n"
@@ -645,6 +655,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("overwrite")) params["overwrite"] = true;
             if (p.has("originality-screen")) params["originality_screen"] = true;  // MG-893: export
+            if (p.has("ai-provenance")) params["ai_provenance"] = true;  // MG-1225: export
             if (p.has("all")) params["all"] = true;  // MG-730: metrics card --all
             for (const char* k : {"results", "markdown"})  // MG-733: metrics card --results, --markdown
                 if (p.has(k)) params[k] = p.get(k);
@@ -670,6 +681,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("accept-semantic")) params["accept_semantic"] = true;  // MG-745
             if (p.has("mgl")) params["mgl"] = p.get("mgl");  // MG-686: plan commands
             if (p.has("replace")) params["replace"] = true;
+            if (p.has("plan-audit-id")) params["plan_audit_id"] = p.get("plan-audit-id");  // MG-1236: plan apply
             for (const char* k : {"ops", "track", "tracks", "notes", "chord", "lock"})  // MG-689: edit and lock commands
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("start-bar")) params["start_bar"] = p.get("start-bar");
@@ -697,6 +709,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 params["compile_seeds"] = seeds;
             }
             if (p.has("key-report")) params["key_report"] = true;  // MG-889: lab arm, opt-in
+            if (p.has("reference-policy")) params["reference_policy"] = p.get("reference-policy");  // MG-1245: lab qd
             for (const char* k : {"rules", "mode", "profile"})  // MG-757: theory commands
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("bass-weight")) params["bass_weight"] = p.get("bass-weight");
@@ -712,6 +725,11 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("approve")) params["approve"] = true;
             if (p.has("resume")) params["resume"] = true;
             if (p.has("abandon-uncertain")) params["abandon_uncertain"] = true;
+            if (p.has("accept-plan-value")) {  // MG-1279: song create, one field per flag, repeatable
+                Json fields = Json::array();
+                for (const auto& v : p.all["accept-plan-value"]) fields.push(v);
+                params["accept_plan_value"] = fields;
+            }
             // MG-702/703/746/765: album analysis commands.
             if (p.has("order-profile")) params["order_profile"] = p.get("order-profile");
             if (p.has("album")) params["album"] = p.get("album");
@@ -734,6 +752,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             for (const char* k : {"album-brief", "scripts"})  // MG-768: studio auto album
                 if (p.has(k)) params[k == std::string("album-brief") ? "album_brief" : "scripts"] = p.get(k);
             if (row->name == "auto album" && p.has("guard")) params["guard"] = p.get("guard");  // chore C57
+            if (row->name == "auto run" && p.has("novelty-guard")) params["novelty_guard"] = p.get("novelty-guard");  // MG-1256
             if (row->name.rfind("auto ", 0) == 0)
                 for (const auto& [opt, key] : {std::pair<const char*, const char*>{"n", "n"}, {"run", "run"}, {"continue-run", "continue_run"}, {"passes", "passes"},
                                                                                          {"album-patience", "album_patience"},
@@ -753,6 +772,14 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             for (const char* k : {"critique", "facts"})  // MG-747: critique check
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("facts-song")) params["facts_song"] = p.get("facts-song");
+            if (row->name == "critique facts" || row->name == "critique s5a") {  // MG-1196: numbers parsed, else the string
+                for (const auto& [opt, key] : {std::pair<const char*, const char*>{"target-seconds", "target_seconds"}, {"timeout-s", "timeout_s"}})
+                    if (p.has(opt)) {
+                        auto j = Json::parse(p.get(opt));
+                        params[key] = j.ok() && j.value().isNumber() ? j.value() : Json(p.get(opt));
+                    }
+                if (p.has("endpoint")) params["endpoint"] = p.get("endpoint");
+            }
             for (const char* k : {"classes", "sizes", "arms", "mapping"})  // MG-748: critique counterfactual
                 if (p.has(k)) params[k] = p.get(k);
             // MG-927..929 (Round 7 G5b): validity critique-set, paraphrase-audit, plan-fields, levels --summary, theory key
@@ -1016,6 +1043,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             return emit(o, json, out, err);
         }
         o.result = std::move(result).take();
+        if (row->printsText && (*o.result)["text"].isString()) o.text = (*o.result)["text"].asString();  // MG-1196
         return emit(o, json, out, err);
     } catch (const std::exception& e) {
         return fail("studio.internal", std::string("unexpected failure: ") + e.what() + "; nothing further was written");

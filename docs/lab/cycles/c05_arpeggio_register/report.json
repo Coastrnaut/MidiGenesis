@@ -18,6 +18,10 @@
     "gate": 0.7
    },
    "rank": 1,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -42,6 +46,10 @@
     "gate": 0.7
    },
    "rank": 3,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -66,6 +74,10 @@
     "gate": 0.20012754302591312
    },
    "rank": 4,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -90,6 +102,10 @@
     "gate": 0.20012754302591312
    },
    "rank": 5,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -114,6 +130,10 @@
     "gate": 0.6078001878789874
    },
    "rank": 6,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -138,6 +158,10 @@
     "gate": 0.6078001878789874
    },
    "rank": 7,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -162,6 +186,10 @@
     "gate": 0.7
    },
    "rank": 8,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -186,6 +214,10 @@
     "gate": 0.7
    },
    "rank": 9,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -210,6 +242,10 @@
     "gate": 0.15416481690544903
    },
    "rank": 10,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -234,6 +270,10 @@
     "gate": 0.15416481690544903
    },
    "rank": 11,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -258,6 +298,10 @@
     "gate": 0.3925467376860703
    },
    "rank": 12,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -282,6 +326,10 @@
     "gate": 0.3925467376860703
    },
    "rank": 13,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -306,6 +354,10 @@
     "gate": 0.7
    },
    "rank": 14,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -330,6 +382,10 @@
     "gate": 0.7
    },
    "rank": 15,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -354,6 +410,10 @@
     "gate": 0.3778167456348476
    },
    "rank": 16,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -378,6 +438,10 @@
     "gate": 0.3778167456348476
    },
    "rank": 17,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -402,6 +466,10 @@
     "gate": 0.896430339550281
    },
    "rank": 18,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -426,6 +494,10 @@
     "gate": 0.896430339550281
    },
    "rank": 19,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -450,6 +522,10 @@
     "gate": 0.7
    },
    "rank": 20,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -474,6 +550,10 @@
     "gate": 0.7
    },
    "rank": 21,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -498,6 +578,10 @@
     "gate": 0.790711100506697
    },
    "rank": 22,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -522,6 +606,10 @@
     "gate": 0.790711100506697
    },
    "rank": 23,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -546,6 +634,10 @@
     "gate": 0.7401040730750535
    },
    "rank": 24,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -570,6 +662,10 @@
     "gate": 0.7401040730750535
    },
    "rank": 25,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -594,6 +690,10 @@
     "gate": 0.7
    },
    "rank": 26,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -618,6 +718,10 @@
     "gate": 0.7
    },
    "rank": 27,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -642,6 +746,10 @@
     "gate": 0.8455266851788761
    },
    "rank": 28,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -666,6 +774,10 @@
     "gate": 0.8455266851788761
    },
    "rank": 29,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -690,6 +802,10 @@
     "gate": 0.5185224381297597
    },
    "rank": 30,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -714,6 +830,10 @@
     "gate": 0.5185224381297597
    },
    "rank": 31,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -738,6 +858,10 @@
     "gate": 0.7
    },
    "rank": 32,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -762,6 +886,10 @@
     "gate": 0.7
    },
    "rank": 33,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -786,6 +914,10 @@
     "gate": 0.4973565258086384
    },
    "rank": 34,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -810,6 +942,10 @@
     "gate": 0.4973565258086384
    },
    "rank": 35,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -834,6 +970,10 @@
     "gate": 0.6866633973888675
    },
    "rank": 36,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -858,6 +998,10 @@
     "gate": 0.6866633973888675
    },
    "rank": 37,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -882,6 +1026,10 @@
     "gate": 0.7
    },
    "rank": 38,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -906,6 +1054,10 @@
     "gate": 0.7
    },
    "rank": 39,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -930,6 +1082,10 @@
     "gate": 0.49692503164561763
    },
    "rank": 40,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -954,6 +1110,10 @@
     "gate": 0.49692503164561763
    },
    "rank": 41,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -978,6 +1138,10 @@
     "gate": 0.7202929161779517
    },
    "rank": 42,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -1002,6 +1166,10 @@
     "gate": 0.7202929161779517
    },
    "rank": 43,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -1026,6 +1194,10 @@
     "gate": 0.7
    },
    "rank": 44,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -1050,6 +1222,10 @@
     "gate": 0.7
    },
    "rank": 45,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -1074,6 +1250,10 @@
     "gate": 0.4137187601619885
    },
    "rank": 46,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -1098,6 +1278,10 @@
     "gate": 0.4137187601619885
    },
    "rank": 47,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -1122,6 +1306,10 @@
     "gate": 0.84697412188211
    },
    "rank": 48,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -1146,6 +1334,10 @@
     "gate": 0.84697412188211
    },
    "rank": 49,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -1168,6 +1360,10 @@
    ],
    "params": {},
    "rank": 50,
+   "raw": [
+    null,
+    19.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -1190,6 +1386,10 @@
    ],
    "params": {},
    "rank": 51,
+   "raw": [
+    null,
+    19.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -1212,6 +1412,10 @@
    ],
    "params": {},
    "rank": 52,
+   "raw": [
+    null,
+    22.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -1234,6 +1438,10 @@
    ],
    "params": {},
    "rank": 53,
+   "raw": [
+    null,
+    22.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -1256,6 +1464,10 @@
    ],
    "params": {},
    "rank": 54,
+   "raw": [
+    null,
+    22.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -1278,6 +1490,10 @@
    ],
    "params": {},
    "rank": 55,
+   "raw": [
+    null,
+    22.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -1300,6 +1516,10 @@
    ],
    "params": {},
    "rank": 56,
+   "raw": [
+    null,
+    22.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -1322,6 +1542,10 @@
    ],
    "params": {},
    "rank": 57,
+   "raw": [
+    null,
+    22.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -1344,6 +1568,10 @@
    ],
    "params": {},
    "rank": 58,
+   "raw": [
+    null,
+    22.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -1366,6 +1594,10 @@
    ],
    "params": {},
    "rank": 59,
+   "raw": [
+    null,
+    22.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -1388,6 +1620,10 @@
    ],
    "params": {},
    "rank": 60,
+   "raw": [
+    null,
+    22.0
+   ],
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
@@ -1410,6 +1646,10 @@
    ],
    "params": {},
    "rank": 2,
+   "raw": [
+    null,
+    22.0
+   ],
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
@@ -1426,6 +1666,7 @@
   "combinations": 60,
   "evaluated": 60,
   "invalid": 0,
+  "noEffect": 0,
   "notEvaluated": 0,
   "refused": 0,
   "strategies": 14,
@@ -1436,7 +1677,24 @@
  "hypothesis": "Arpeggio strategies with default octave span keep the chord-tone ratio high and the range compact; wider-span samples leave the range band.",
  "question": "Which arpeggio strategies keep a dense, chord-tone-led figure within a compact register (explicit bands)?",
  "schema": "midigenesis.lab.report",
+ "scopeWarnings": [],
  "seed": 255,
+ "seedSensitivity": {
+  "arp_converge": false,
+  "arp_diverge": false,
+  "arp_down": false,
+  "arp_downup": false,
+  "arp_evolving": true,
+  "arp_random": true,
+  "arp_up": false,
+  "arp_updown": false,
+  "ax_alternating_inversion": false,
+  "ax_interleaved_sets": true,
+  "ax_pendulum_skip": false,
+  "ax_phase_shift": true,
+  "ax_register_exchange": true,
+  "ax_rhythmic_mask": true
+ },
  "shortlist": [
   "c05_arpeggio_register-000",
   "c05_arpeggio_register-059",
@@ -1451,6 +1709,7 @@
    "low": 0.8,
    "metric": "harmony.chord_tone_ratio",
    "origin": "explicit",
+   "scope": "as_stated",
    "weight": 1.0
   },
   {
@@ -1458,6 +1717,10 @@
    "low": 0.1,
    "metric": "pitch.range_semitones",
    "origin": "explicit",
+   "rawHigh": 30.0,
+   "rawLow": 6.0,
+   "scope": "as_stated",
+   "units": "semitones",
    "weight": 1.0
   }
  ],
