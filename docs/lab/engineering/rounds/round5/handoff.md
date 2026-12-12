@@ -7,7 +7,7 @@ albums with Claude and Qwen, MG-612..MG-643, plan
 every Round 5 ID has exactly one row with an allowed status, and no row says `pass` unless the ledger records pass.
 Rows the ledger has overtaken since this was written are reported as information. Current numbers always come from the
 ledger and the generated reports ([final reconciliation](../../release/final-reconciliation.md),
-[release readiness](../../release/release-readiness.md)), not from this page.
+[release readiness](../../../../../tests/resources/generated/engineering/release/release-readiness.md)), not from this page.
 
 ## Status
 

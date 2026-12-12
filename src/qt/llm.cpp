@@ -435,7 +435,7 @@ std::optional<mg::ai::ProviderFailure> compatibleFailure(const GuardedHttpResult
 
 OpenAiCompatibleProvider::OpenAiCompatibleProvider(LlmEndpointConfig cfg) : cfg_(std::move(cfg)) {}
 
-std::string OpenAiCompatibleProvider::name() const { return "openai-compatible@" + QUrl(cfg_.baseUrl).authority().toStdString(); }
+std::string OpenAiCompatibleProvider::name() const { return "openai-compatible@" + hostAndPort(cfg_.baseUrl).toStdString(); }
 
 namespace {
 using mg::ai::FailureKind;

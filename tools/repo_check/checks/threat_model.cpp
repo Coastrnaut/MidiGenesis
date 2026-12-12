@@ -7,7 +7,7 @@
 //    registered CTest names (explicit `add_test(NAME x`/`mg_add_repo_check(NAME x`, `mg_add_qtest`, or a QtTest stem
 //    tests/{unit,qt,gui,workspace_qt}/test_*.cpp, optionally `stem::function` which must exist as `void function(`);
 //    each planned mitigation names a future feature MG-137..MG-301.
-// 2. Regenerates docs/lab/engineering/security/threat-model.md (--write) or fails STALE when it differs from the
+// 2. Regenerates tests/resources/generated/engineering/security/threat-model.md (--write) or fails STALE when it differs from the
 //    register. The rendering is byte-identical to the Python renderer (its header still names that generator).
 // 3. Surface policy over tool/orchestration/MGL/provider/AI code (comments and strings ignored): no command shell calls
 //    ever; process launches and network transports only where surface_allowlist names the file, the call and a
@@ -26,7 +26,7 @@ namespace {
 using py::Value;
 
 constexpr const char* kRegister = "docs/lab/engineering/security/threat-register.json";
-constexpr const char* kModel = "docs/lab/engineering/security/threat-model.md";
+constexpr const char* kModel = "tests/resources/generated/engineering/security/threat-model.md";
 const std::vector<std::pair<std::string, std::string>> kCategories = {
     {"S", "Spoofing"}, {"T", "Tampering"}, {"R", "Repudiation"}, {"I", "Information disclosure"},
     {"D", "Denial of service"}, {"E", "Elevation of privilege"}};

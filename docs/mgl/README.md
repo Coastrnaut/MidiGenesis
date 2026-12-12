@@ -61,8 +61,8 @@ is in the [CLI reference](../cli/README.md).
 | [grammar.md](grammar.md) | Complete text grammar: every keyword (see the [keyword index](grammar.md#keyword-index)) and statement form, each with a validated example |
 | [mgl-1.schema.json](mgl-1.schema.json) | JSON Schema of the JSON form of MGL 1 (`midigenesis mgl schema`) |
 | [grammar/](grammar/mgl-1.ebnf) | Machine-readable grammar: [mgl-1.ebnf](grammar/mgl-1.ebnf), [mgl-1.grammar.json](grammar/mgl-1.grammar.json) and [mgl-1.grammar.schema.json](grammar/mgl-1.grammar.schema.json) (`midigenesis mgl grammar`) |
-| [model-reference.md](../lab/reference/mgl/model-reference.md) | Rules and eight worked examples: the quick reference given to models (`midigenesis mgl examples`) |
-| [coverage-matrix.md](../lab/reference/mgl/coverage-matrix.md) | Every construct with its realization: compiled, validated or recorded (`midigenesis mgl coverage`) |
+| [model-reference.md](../../tests/resources/generated/reference/mgl/model-reference.md) | Rules and eight worked examples: the quick reference given to models (`midigenesis mgl examples`) |
+| [coverage-matrix.md](../../tests/resources/generated/reference/mgl/coverage-matrix.md) | Every construct with its realization: compiled, validated or recorded (`midigenesis mgl coverage`) |
 
 More detail on section overrides, engine parameters, section tension and cadences:
 [full MGL reference](../lab/reference/mgl/README.md).
@@ -92,4 +92,4 @@ offers the read-only tool `mgl.grammar` (clients see `mgl_grammar`): the grammar
 - The studio's MGL editor edits, validates and previews plans.
 - The MCP server exposes `mgl.validate`, `mgl.lint`, `mgl.format`, `mgl.registers`, `mgl.grammar` and `mgl.compile_candidate` and
   the transactional edit tools ([API and MCP setup](../mcp/README.md)).
-- Model providers receive [model-reference.md](../lab/reference/mgl/model-reference.md) as the language description.
+- Model providers receive [model-reference.md](../../tests/resources/generated/reference/mgl/model-reference.md) as the language description.

@@ -124,6 +124,11 @@ bool hasLayers(const qt::ChainRecord& r, std::initializer_list<const char*> want
         if (std::find(r.layers.begin(), r.layers.end(), std::string(w)) == r.layers.end()) return false;
     return r.layers.front() == "validation" && r.layers.back() == "adapter";
 }
+// MG-1228: the call identity log beside the library holds one record per request that reached the (mock) adapter.
+int identityRecords(QTemporaryDir& d) {
+    auto c = ai::CallIdentityLog(std::filesystem::path(d.filePath("provider-calls.jsonl").toStdU16String())).readAll();
+    return c.ok() && c.value().badLines.empty() ? static_cast<int>(c.value().records.size()) : -1;
+}
 }  // namespace
 
 class TestProviderEntrypoints : public QObject {
@@ -140,6 +145,7 @@ private slots:
         QCOMPARE(w.providerStudio()->checkStatus(), ProviderStudio::Outcome::Gated);
         QVERIFY(rec.entries().empty());
         QCOMPARE(rec.adapterSends.load(), 0);
+        QCOMPARE(identityRecords(d), 0);
     }
 
     void composeWithClaudeUsesFactory() {
@@ -155,8 +161,9 @@ private slots:
         settle();
         QCOMPARE(w.jobs()->state(id), QString("done"));
         QCOMPARE(rec.entries(), std::vector<std::string>{"studio_compose_claude"});
-        QVERIFY(hasLayers(rec.last(), {"audit", "privacy", "budget", "account_failover"}));
+        QVERIFY(hasLayers(rec.last(), {"audit", "privacy", "budget", "account_failover", "call_identity"}));
         QVERIFY(rec.adapterSends.load() >= 1);
+        QCOMPARE(identityRecords(d), rec.adapterSends.load());
     }
 
     void composeWithLocalUsesFactory() {
@@ -172,8 +179,9 @@ private slots:
         settle();
         QCOMPARE(w.jobs()->state(id), QString("done"));
         QCOMPARE(rec.entries(), std::vector<std::string>{"studio_compose_local"});
-        QVERIFY(hasLayers(rec.last(), {"audit", "privacy", "budget"}));
+        QVERIFY(hasLayers(rec.last(), {"audit", "privacy", "budget", "call_identity"}));
         QVERIFY(rec.adapterSends.load() >= 1);
+        QCOMPARE(identityRecords(d), rec.adapterSends.load());
     }
 
     void modelsConnectionTestUsesFactory() {
@@ -186,6 +194,7 @@ private slots:
         QVERIFY2(res.contains("Connected"), qPrintable(res));
         QCOMPARE(rec.entries(), std::vector<std::string>{"models_connection_test"});
         QCOMPARE(rec.adapterSends.load(), 1);
+        QCOMPARE(identityRecords(d), 1);
     }
 
     void providerStudioUsesFactory() {
@@ -204,6 +213,7 @@ private slots:
         QCOMPARE(rec.entries(), (std::vector<std::string>{"provider_studio_check", "provider_studio_check"}));
         QVERIFY(hasLayers(rec.last(), {"audit", "privacy", "budget", "account_failover"}));
         QCOMPARE(rec.adapterSends.load(), 2);
+        QCOMPARE(identityRecords(d), 2);
     }
 
     void composerSessionUsesFactory() {
@@ -218,7 +228,8 @@ private slots:
         QVERIFY2(p->startFromBrief(), qPrintable(p->statusText()));
         QTRY_VERIFY_WITH_TIMEOUT(!p->isRunning(), 60000);
         QCOMPARE(rec.entries(), std::vector<std::string>{"composer_session"});
-        QVERIFY(hasLayers(rec.last(), {"audit", "privacy", "budget", "consent_gate"}));
+        QVERIFY(hasLayers(rec.last(), {"audit", "privacy", "budget", "consent_gate", "call_identity"}));
+        QCOMPARE(identityRecords(d), rec.adapterSends.load());
         QVERIFY2(p->providerModeText().contains("mock-claude"), qPrintable(p->providerModeText()));
     }
     // MG-486: under the explicit "require" loopback policy, the local paths ask first (compose) or refuse (connection

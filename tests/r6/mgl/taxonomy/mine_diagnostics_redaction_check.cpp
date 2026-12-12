@@ -157,7 +157,7 @@ int body(const std::string& exe, const fs::path& repo, const fs::path& work) {
     }
 
     {  // test_committed_report_clean (US2-3)
-        const fs::path report = repo / "docs/lab/engineering/rounds/round6/mgl-error-taxonomy.md";
+        const fs::path report = repo / "tests/resources/generated/engineering/rounds/round6/mgl-error-taxonomy.md";
         const fs::path table = repo / "docs/lab/engineering/rounds/round6/results/mgl-error-taxonomy.json";
         bool files = true, canary = true, mgl = true, leak = true;
         for (const fs::path& p : {report, table}) {

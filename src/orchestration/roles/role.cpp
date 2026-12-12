@@ -444,7 +444,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
         if (!offered.empty()) {
             std::vector<std::string> names;
             for (const auto& t : offered) names.push_back(t.definition.name);
-            req.system += roleToolGuidance(tools->role(), names);
+            req.system += roleToolGuidance(tools->role(), names, tools->policy().contentScope);
             if (auto v = promptMinimizationViolation(req, budget)) return failWith("payload not minimized: " + *v, kFallbackPolicy);
             prov.provider = provider.name();
             prov.model = req.model;

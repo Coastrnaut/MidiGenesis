@@ -3,7 +3,7 @@
 // negative cases are those of the former tests/scripts/test_provider_privacy_check.py.
 //   mg_repo_check provider-privacy [--root DIR] [--self-test] [--plant DIR]
 // Reads docs/lab/reference/guides/provider-privacy-notice.md (moved there by RP-186),
-// docs/lab/engineering/rounds/round3/research/provider-privacy-review.md and the research register (docs/lab/engineering/research/register/, one file per entry; a legacy sources.json is
+// docs/lab/engineering/rounds/round3/research/provider-privacy-review.md and the research register (tools/repo_check/data/research/register/, one file per entry; a legacy sources.json is
 // read too). Rejects missing notice/review sections, provider sections lacking a labelled part or an explicit
 // "unknown", missing per-provider source IDs, an offline section without "no provider", a missing check date, blanket
 // privacy or retention claims unless the same line cites a register source informing MG-495 and attributes the words
@@ -25,7 +25,7 @@ namespace {
 constexpr const char* kFeature = "MG-495";
 constexpr const char* kNotice = "docs/lab/reference/guides/provider-privacy-notice.md";
 constexpr const char* kReview = "docs/lab/engineering/rounds/round3/research/provider-privacy-review.md";
-constexpr const char* kReg = "docs/lab/engineering/research/register";
+constexpr const char* kReg = "tools/repo_check/data/research/register";
 constexpr const char* kCheckDate = "2026-11-30";
 const char* const kNoticeSections[] = {"## Before you enable a provider", "## Claude (Anthropic API)",
                                        "## Local server on this computer (LM Studio and Qwen example)",
@@ -289,7 +289,7 @@ void makeRoot(const fs::path& dst, const fs::path& repo) {
     py::Value doc = py::Value::object();
     py::Value list = py::Value::array();
     try {
-        for (const auto& s : sreg::loadSources(repo / "docs" / "lab" / "engineering" / "research")) {
+        for (const auto& s : sreg::loadSources(repo / "tools" / "repo_check" / "data" / "research")) {
             if (!s.isObj()) continue;
             py::Value e = py::Value::object();
             if (const auto* id = s.find("id")) e.set("id", *id);
@@ -299,7 +299,7 @@ void makeRoot(const fs::path& dst, const fs::path& repo) {
     } catch (const std::exception&) {
     }
     doc.set("sources", list);
-    py::writeText(dst / "docs" / "lab" / "engineering" / "research" / "sources.json", py::dumps(doc, 2, false));
+    py::writeText(dst / "tools" / "repo_check" / "data" / "research" / "sources.json", py::dumps(doc, 2, false));
 }
 
 std::vector<gov::Plant> plants() {
@@ -372,7 +372,7 @@ int run(const Context& ctx) {
     }
     Register reg;
     try {
-        for (const auto& s : sreg::loadSources(ctx.root / "docs" / "lab" / "engineering" / "research")) {
+        for (const auto& s : sreg::loadSources(ctx.root / "tools" / "repo_check" / "data" / "research")) {
             if (!s.isObj()) continue;
             const py::Value* id = s.find("id");
             reg[id && id->isStr() ? id->str() : std::string("\x01None")] = s;

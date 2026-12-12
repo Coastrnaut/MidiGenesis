@@ -17,7 +17,7 @@
 namespace mg::analysis {
 
 inline constexpr const char* kMetricCardResultsSchema = "midigenesis.r6.metric_card_results.v1";
-inline constexpr const char* kMetricCardsPagesFolder = "docs/lab/engineering/rounds/round6/metric-cards";
+inline constexpr const char* kMetricCardsPagesFolder = "tests/resources/generated/engineering/rounds/round6/metric-cards";
 inline constexpr const char* kUntested = "untested";
 
 struct CardResultInput {

@@ -49,6 +49,13 @@
 # is killed after QUICK_LIMIT seconds of wall time (default and maximum 900; a lower value is allowed) and the wrapper
 # exits 124 with a message, so long runs cannot hide in this pool. The job runner ends the whole process tree.
 #
+# Quiet stretch (2026-12-12): while the file <TOKEN_DIR>/QUIET exists, a timing run needs the machine to itself, so no
+# new command starts in any pool. Wait mode waits (exit 3 after MAX_WAIT, as usual), try mode returns 2, and the message
+# says why and since when. Running commands are not stopped. Whoever runs the quiet stretch:
+#   1. creates QUIET (its first line may say who and why; the message shows it),
+#   2. waits until the running builds and tests have ended,
+#   3. runs the timing, and 4. deletes QUIET. Nothing deletes it automatically.
+#
 # TOKEN_DIR defaults to the MG_BUILD_TOKEN_DIR environment variable, otherwise to .claude/worktrees/build-tokens
 # beside the main checkout (found from the git common directory), so every slot shares the same tokens.
 #
@@ -173,9 +180,34 @@ if(TOKEN_DIR STREQUAL "")
 endif()
 file(MAKE_DIRECTORY "${TOKEN_DIR}")
 
+# Why nothing may start now: a sentence about the QUIET file, or empty when there is none.
+function(_quiet_reason out)
+    set(${out} "" PARENT_SCOPE)
+    set(file "${TOKEN_DIR}/QUIET")
+    file(TIMESTAMP "${file}" since "%Y-%m-%d %H:%M")
+    file(TIMESTAMP "${file}" since_seconds "%s" UTC)
+    if(since STREQUAL "" OR since_seconds STREQUAL "")
+        return()  # no such file, or it was deleted between the two reads: the quiet stretch is over
+    endif()
+    set(reason "quiet stretch since ${since}: no new builds or tests start while ${file} exists")
+    # A separate command reads the note, because the file may be deleted at any moment and file(READ) would then fail.
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E cat "${file}" OUTPUT_VARIABLE note ERROR_QUIET)
+    string(REGEX REPLACE "[\r\n].*" "" note "${note}")
+    if(NOT note STREQUAL "")
+        string(APPEND reason " (${note})")
+    endif()
+    string(TIMESTAMP now "%s" UTC)
+    math(EXPR age "${now} - ${since_seconds}")
+    if(age GREATER 14400)
+        string(APPEND reason ". It is older than 4 hours: ask whoever runs the quiet stretch if it is still needed")
+    endif()
+    set(${out} "${reason}" PARENT_SCOPE)
+endfunction()
+
 set(_token "")
 set(_waited 0)
 while(TRUE)
+    _quiet_reason(_quiet)
     # Chore C12: a running gate holds gate.lock; then agents scan only tokens 1..GATE_SLOTS. The probe takes the lock
     # and releases it at once; holders of a higher token keep it until their command ends (no preemption).
     set(_limit ${SLOTS})
@@ -185,17 +217,27 @@ while(TRUE)
     elseif(GATE_SLOTS LESS SLOTS)
         set(_limit ${GATE_SLOTS})
     endif()
-    foreach(i RANGE 1 ${_limit})
-        file(LOCK "${TOKEN_DIR}/${_file_prefix}-${i}.lock" GUARD PROCESS RESULT_VARIABLE _r TIMEOUT 0)
-        if(_r STREQUAL "0")
-            set(_token ${i})
-            break()
+    if(_quiet STREQUAL "")
+        foreach(i RANGE 1 ${_limit})
+            file(LOCK "${TOKEN_DIR}/${_file_prefix}-${i}.lock" GUARD PROCESS RESULT_VARIABLE _r TIMEOUT 0)
+            if(_r STREQUAL "0")
+                set(_token ${i})
+                break()
+            endif()
+        endforeach()
+        # Look again with the token in hand: whoever created QUIET in between may already have seen every token free.
+        _quiet_reason(_quiet)
+        if(NOT _token STREQUAL "" AND NOT _quiet STREQUAL "")
+            file(LOCK "${TOKEN_DIR}/${_file_prefix}-${_token}.lock" RELEASE)
+            set(_token "")
         endif()
-    endforeach()
+    endif()
     if(NOT _token STREQUAL "")
         break()
     endif()
-    if(_limit LESS SLOTS)
+    if(NOT _quiet STREQUAL "")
+        set(_busy "${_quiet}")
+    elseif(_limit LESS SLOTS)
         set(_busy "gate running: agents limited to ${_limit} ${_noun}s; all ${_limit} are taken")
         # gate.owner (cmake/gate.cmake) names the holder of gate.lock, so a refusal says which gate it is.
         if(EXISTS "${TOKEN_DIR}/gate.owner")
@@ -210,7 +252,7 @@ while(TRUE)
         cmake_language(EXIT 2)
     endif()
     if(_waited GREATER_EQUAL MAX_WAIT)
-        message(STATUS "build_token: no ${_noun} came free in ${MAX_WAIT} s")
+        message(STATUS "build_token: no ${_noun} came free in ${MAX_WAIT} s; last reason: ${_busy}")
         cmake_language(EXIT 3)
     endif()
     math(EXPR _report "${_waited} % 300")
@@ -243,11 +285,16 @@ elseif(NOT JOB_RUNNER STREQUAL "OFF")
             list(APPEND _roots "${_mainroot}")
         endif()
         foreach(_root IN LISTS _roots)
-            foreach(_tree windows-msvc-ninja/Release windows-msvc/Release)
-                if(_runner STREQUAL "" AND EXISTS "${_root}/build/${_tree}/mg_job_run.exe")
-                    set(_runner "${_root}/build/${_tree}/mg_job_run.exe")
-                endif()
-            endforeach()
+            if(_runner STREQUAL "")
+                # The newest of the checkout's two builds: on 2026-12-12 the main checkout's Ninja copy was six days
+                # old and lacked the compiler cache server start and the private desktop (chores C23, C26).
+                foreach(_tree windows-msvc-ninja/Release windows-msvc/Release)
+                    set(_built "${_root}/build/${_tree}/mg_job_run.exe")
+                    if(EXISTS "${_built}" AND (_runner STREQUAL "" OR "${_built}" IS_NEWER_THAN "${_runner}"))
+                        set(_runner "${_built}")
+                    endif()
+                endforeach()
+            endif()
         endforeach()
     endif()
     if(NOT _runner STREQUAL "" AND EXISTS "${_runner}")
@@ -264,6 +311,49 @@ elseif(NOT JOB_RUNNER STREQUAL "OFF")
         # mg_job_run, set JOB_RUNNER / MG_JOB_RUNNER, or pass -DJOB_RUNNER=OFF to run unwrapped on purpose.
         message(FATAL_ERROR "build_token: no mg_job_run found; refusing to run without it (see chore C17). "
                             "Build target mg_job_run, set JOB_RUNNER or MG_JOB_RUNNER, or pass -DJOB_RUNNER=OFF.")
+    endif()
+endif()
+
+# Shared compiler cache (cmake/MidiGenesisSharedCache.cmake): its server must run outside every job, or stopping one
+# build would end it for all. mg_job_run already starts a missing sccache server outside its job, for the cache folder
+# and port in its environment. So it runs once here with the second server's settings and a command that does nothing.
+# Only for the build pool, and only when a build tree of this checkout switched the sharing on.
+cmake_path(GET TOKEN_DIR PARENT_PATH _shared_main)   # <main>/.claude/worktrees
+cmake_path(GET _shared_main PARENT_PATH _shared_main)
+cmake_path(GET _shared_main PARENT_PATH _shared_main)
+set(_sharing "")
+if("${_crc}" STREQUAL "0" AND POOL STREQUAL "build" AND EXISTS "${_shared_main}/.sccache-shared")
+    file(GLOB _caches "${CMAKE_CURRENT_LIST_DIR}/../build/*/CMakeCache.txt")
+    foreach(_cache IN LISTS _caches)
+        file(STRINGS "${_cache}" _on REGEX "^MIDIGENESIS_SCCACHE_SHARED:" LIMIT_COUNT 1)
+        string(REGEX REPLACE "^[^=]*=" "" _on "${_on}")
+        if(_on)  # every spelling CMake accepts: ON, yes, Y, true, 1
+            cmake_path(NORMAL_PATH _cache)
+            list(APPEND _sharing "${_cache}")
+        endif()
+    endforeach()
+endif()
+if(NOT _sharing STREQUAL "")
+    include("${CMAKE_CURRENT_LIST_DIR}/shared_cache_settings.cmake")
+    mg_shared_cache_environment("${_shared_main}" _shared_environment)
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E env --unset=SCCACHE_BASEDIRS --unset=SCCACHE_CONF
+                            ${_shared_environment} "${_copy}" "${CMAKE_COMMAND}" -E true
+                    TIMEOUT 60)
+    # The job runner does not report a failed start, so ask the server itself. Only the port is given here: without a
+    # server, sccache would otherwise print the settings from this environment as if they were a server's. The limit is
+    # for a program on that port that never answers; without it the wrapper would keep its token forever.
+    list(FILTER _shared_environment INCLUDE REGEX "^SCCACHE_SERVER_PORT=")
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E env --unset=SCCACHE_DIR --unset=SCCACHE_DIRECT --unset=SCCACHE_CONF
+                            ${_shared_environment} sccache --show-stats
+                    TIMEOUT 30 RESULT_VARIABLE _stats_rc OUTPUT_VARIABLE _stats ERROR_VARIABLE _stats_error)
+    string(REPLACE "\\\\" "/" _stats "${_stats}")
+    string(FIND "${_stats}" "${_shared_main}/.sccache-shared" _right_folder)
+    if(_right_folder EQUAL -1 OR NOT _stats MATCHES "preprocessor mode\\?  *no")
+        message(STATUS "build_token: ${_noun} ${_token}/${SLOTS} released (exit 1)")
+        message(FATAL_ERROR "build_token: the shared compiler cache server is not running with the right settings "
+                            "(${_shared_environment}, answer: ${_stats_rc}). Nothing was built. The sharing is on in: "
+                            "${_sharing}. To build without it, configure that tree with "
+                            "-DMIDIGENESIS_SCCACHE_SHARED=OFF.\n${_stats}${_stats_error}")
     endif()
 endif()
 

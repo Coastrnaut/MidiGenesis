@@ -5,8 +5,8 @@ item form a plan can use, each with an example that validates. The JSON form is 
 [mgl-1.schema.json](mgl-1.schema.json); the machine-readable grammar is `docs/mgl/grammar/mgl-1.ebnf`
 ([mgl-1.ebnf](grammar/mgl-1.ebnf), JSON form [mgl-1.grammar.json](grammar/mgl-1.grammar.json)), printed by
 `midigenesis mgl grammar`. The rules and worked examples given to models are in
-[model-reference.md](../lab/reference/mgl/model-reference.md); how each construct is realized (compiled, validated or
-recorded only) is in [coverage-matrix.md](../lab/reference/mgl/coverage-matrix.md).
+[model-reference.md](../../tests/resources/generated/reference/mgl/model-reference.md); how each construct is realized (compiled, validated or
+recorded only) is in [coverage-matrix.md](../../tests/resources/generated/reference/mgl/coverage-matrix.md).
 
 ## Lexical rules
 

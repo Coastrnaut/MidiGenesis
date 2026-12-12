@@ -1,9 +1,10 @@
 // Per-role MCP tool sets (MG-361; v2 by MG-611). See include/midigenesis/orchestration/role_tools.h,
-// docs/lab/engineering/rounds/round3/research/mg-361-role-context.md and docs/lab/engineering/rounds/round4/role-toolsets.md (generated, with the rationale per role).
+// specs/361-mg-361-role-context/contracts/role-context.md and tests/resources/generated/engineering/rounds/round4/role-toolsets.md (generated, with the rationale per role).
 // The sets are a documented starting point; MG-375 measured a benefit of read/analyze tools plus a draft check with a
 // real model, which motivates v2 but is not a claim about these exact sets.
 #include "midigenesis/orchestration/role_tools.h"
 
+#include <algorithm>
 #include <set>
 
 #include "midigenesis/orchestration/role.h"
@@ -125,6 +126,35 @@ std::optional<ToolClass> toolClassFromName(std::string_view name) {
     for (auto c : {C::Read, C::Analyze, C::Propose})
         if (toolClassName(c) == name) return c;
     return std::nullopt;
+}
+
+std::string_view contentScopeName(ContentScope s) { return s == ContentScope::StatisticsOnly ? "statistics_only" : "literal_notes"; }
+
+std::optional<ContentScope> contentScopeFromName(std::string_view name) {
+    if (name == "literal_notes" || name == "literal-notes") return ContentScope::LiteralNotes;
+    if (name == "statistics_only" || name == "statistics-only") return ContentScope::StatisticsOnly;
+    return std::nullopt;
+}
+
+bool isNoteEventTool(std::string_view tool) {
+    for (const char* t : kNoteEventTools)
+        if (tool == t) return true;
+    return false;
+}
+
+bool isWithheldTool(std::string_view tool) {
+    for (const char* t : kFullScoreTools)
+        if (tool == t) return true;
+    return isNoteEventTool(tool);
+}
+
+std::optional<RoleToolEntry> entryUnderScope(const RoleToolEntry& e, ContentScope scope) {
+    if (scope == ContentScope::LiteralNotes) return e;
+    if (isWithheldTool(e.tool)) return std::nullopt;
+    RoleToolEntry out = e;
+    for (const auto& [tool, param] : kNoteEventParams)
+        if (out.tool == tool) out.optional.erase(std::remove(out.optional.begin(), out.optional.end(), std::string(param)), out.optional.end());
+    return out;
 }
 
 std::string_view roleToolKindName(RoleToolKind k) {
