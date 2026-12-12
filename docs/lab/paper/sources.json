@@ -4943,7 +4943,7 @@
   {
    "work_key": "arxiv:2402.07530",
    "bibkey": "Antunes2024reproducibility",
-   "authors": "Antunes; Hill",
+   "authors": "Benjamin Antunes; David Hill",
    "title": "Reproducibility, Replicability and Repeatability: A survey of reproducible research with a focus on high performance computing",
    "year": 2024,
    "venue": "Computer Science Review (per the PDF header); read as arXiv 2402.07530",
@@ -5128,7 +5128,7 @@
   {
    "work_key": "arxiv:2402.18158",
    "bibkey": null,
-   "authors": "S. Li; X. Ning; L. Wang; et al. (9 authors)",
+   "authors": "Shiyao Li; Xuefei Ning; Luning Wang; Tengxuan Liu; Xiangsheng Shi; Shengen Yan; Guohao Dai; Huazhong Yang; Yu Wang",
    "title": "Evaluating Quantized Large Language Models",
    "year": 2024,
    "venue": "ICML 2024",
@@ -6192,7 +6192,7 @@
   {
    "work_key": "arxiv:2407.04549",
    "bibkey": null,
-   "authors": "Jane Pan, He He, Samuel R. Bowman, Shi Feng",
+   "authors": "Jane Pan; He He; Samuel R. Bowman; Shi Feng",
    "title": "Spontaneous Reward Hacking in Iterative Self-Refinement",
    "year": 2024,
    "venue": "arXiv preprint",
@@ -6235,7 +6235,7 @@
   {
    "work_key": "arxiv:2407.10462",
    "bibkey": "Luo2025bandcondinet",
-   "authors": "Jing Luo, Xinyu Yang, Dorien Herremans",
+   "authors": "Jing Luo; Xinyu Yang; Dorien Herremans",
    "title": "BandCondiNet: Parallel Transformers-based Conditional Popular Music Generation with Multi-View Features",
    "year": 2025,
    "venue": "Expert Systems with Applications 299:130059 (Crossref issue 2026-03; OpenAlex year 2025); arXiv 2407.10462v2 read",
@@ -6456,7 +6456,7 @@
   {
    "work_key": "arxiv:2407.21787",
    "bibkey": null,
-   "authors": "Bradley Brown, Jordan Juravsky, Ryan Ehrlich, Ronald Clark, Quoc V. Le, Christopher Re, Azalia Mirhoseini",
+   "authors": "Bradley Brown; Jordan Juravsky; Ryan Ehrlich; Ronald Clark; Quoc V. Le; Christopher Re; Azalia Mirhoseini",
    "title": "Large Language Monkeys: Scaling Inference Compute with Repeated Sampling",
    "year": 2024,
    "venue": "arXiv preprint",
@@ -6552,7 +6552,7 @@
   {
    "work_key": "arxiv:2408.04667",
    "bibkey": null,
-   "authors": "Berk Atil; Sarp Aykent; Alexa Chittams; Lisheng Fu; Rebecca J. Passonneau; et al.",
+   "authors": "Berk Atil; Sarp Aykent; Alexa Chittams; Lisheng Fu; Rebecca J. Passonneau; Evan Radcliffe; Guru Rajan Rajagopal; Adam Sloan; Tomasz Tudrej; Ferhan Ture; Zhe Wu; Lixinyu Xu; Breck Baldwin",
    "title": "Non-Determinism of \"Deterministic\" LLM System Settings in Hosted Environments",
    "year": 2025,
    "venue": "Proceedings of the 5th Workshop on Evaluation and Comparison of NLP Systems (Eval4NLP 2025), pp. 135-148 (arXiv 2408.04667)",
@@ -6629,7 +6629,7 @@
   {
    "work_key": "arxiv:2409.03055",
    "bibkey": null,
-   "authors": "Haonan Chen; Jordan B. L. Smith; Janne Spijkervet; Ju-Chiang Wang; Pei Zou; Bochen Li; et al.",
+   "authors": "Haonan Chen; Jordan B. L. Smith; Janne Spijkervet; Ju-Chiang Wang; Pei Zou; Bochen Li; Qiuqiang Kong; Xingjian Du",
    "title": "SymPAC: Scalable Symbolic Music Generation With Prompts And Constraints",
    "year": 2024,
    "venue": "ISMIR 2024; read as arXiv 2409.03055v2",
@@ -7064,7 +7064,7 @@
   {
    "work_key": "arxiv:2411.17501",
    "bibkey": "Stroebl2024the",
-   "authors": "Benedikt Stroebl, Sayash Kapoor, Arvind Narayanan",
+   "authors": "Benedikt Stroebl; Sayash Kapoor; Arvind Narayanan",
    "title": "The Limits of Inference Scaling Through Resampling",
    "year": 2024,
    "venue": "ICLR 2026; read as arXiv v3 (26 Mar 2026)",
@@ -8364,7 +8364,7 @@
   {
    "work_key": "arxiv:2507.02076",
    "bibkey": "Alomrani2025reasoning",
-   "authors": "Mohammad Ali Alomrani; Yingxue Zhang; Derek Li; et al. (17 authors)",
+   "authors": "Mohammad Ali Alomrani; Yingxue Zhang; Derek Li; Qianyi Sun; Soumyasundar Pal; Zhanguang Zhang; Yaochen Hu; Rohan Deepak Ajwani; Antonios Valkanas; Raika Karimi; Peng Cheng; Yunzhou Wang; Pengyi Liao; Hanrui Huang; Bin Wang; Jianye Hao; Mark Coates",
    "title": "Reasoning on a Budget: A Survey of Adaptive and Controllable Test-Time Compute in LLMs",
    "year": 2025,
    "venue": "arXiv preprint (v1)",
@@ -8616,7 +8616,7 @@
   {
    "work_key": "arxiv:2509.05666",
    "bibkey": "Mikaitis2026accuracy",
-   "authors": "Mikaitis; Giordano; Rizyal",
+   "authors": "Mantas Mikaitis; Mosè Giordano; Tejaswa Rizyal",
    "title": "Accuracy of Mathematical Functions in Julia",
    "year": 2026,
    "venue": "ACM Transactions on Mathematical Software (doi:10.1145/3860891); read as arXiv v2",
@@ -9068,7 +9068,7 @@
   {
    "work_key": "arxiv:2510.20270",
    "bibkey": "Zhong2025impossiblebench",
-   "authors": "Ziqian Zhong, Aditi Raghunathan, Nicholas Carlini",
+   "authors": "Ziqian Zhong; Aditi Raghunathan; Nicholas Carlini",
    "title": "ImpossibleBench: Measuring LLMs' Propensity of Exploiting Test Cases",
    "year": 2025,
    "venue": "ICLR 2026; read as arXiv v1",
@@ -9209,7 +9209,7 @@
   {
    "work_key": "arxiv:2511.05502",
    "bibkey": null,
-   "authors": "V. Rajesh; O. Jodhpurkar; P. Anbuselvan; et al. (8 authors)",
+   "authors": "Varun Rajesh; Om Jodhpurkar; Pooja Anbuselvan; Mantinder Singh; Ashok Jallepali; Shantanu Godbole; Pradeep Kumar Sharma; Hritvik Shrivastava",
    "title": "Production-Grade Local LLM Inference on Apple Silicon: A Comparative Study of MLX, MLC-LLM, Ollama, llama.cpp, and PyTorch MPS",
    "year": 2025,
    "venue": "arXiv preprint",
@@ -9582,7 +9582,7 @@
   {
    "work_key": "arxiv:2512.00651",
    "bibkey": "Siddiq2025large",
-   "authors": "Siddiq; Islam-Gomes; Sekerak; Santos",
+   "authors": "Mohammed Latif Siddiq; Arvin Islam-Gomes; Natalie Sekerak; Joanna C. S. Santos",
    "title": "Large Language Models for Software Engineering: A Reproducibility Crisis",
    "year": 2025,
    "venue": "arXiv preprint (University of Notre Dame; no venue)",
@@ -9893,7 +9893,7 @@
   {
    "work_key": "arxiv:2601.06118",
    "bibkey": "Fu2026beyond",
-   "authors": "Fu; Martinez; Conde; Arriaga; Reviriego; Qi; Liu",
+   "authors": "Tairan Fu; Gonzalo Martínez; Javier Conde; Carlos Arriaga; Pedro Reviriego; Xiuyuan Qi; Shanshan Liu",
    "title": "Beyond Reproducibility: Token Probabilities Expose Large Language Model Nondeterminism",
    "year": 2026,
    "venue": "IEEE Transactions on Computers (doi:10.1109/tc.2026.3732142)",
@@ -11593,7 +11593,7 @@
   {
    "work_key": "arxiv:2607.08981",
    "bibkey": null,
-   "authors": "Viraaji Mothukuri, Reza M. Parizi",
+   "authors": "Viraaji Mothukuri; Reza M. Parizi",
    "title": "The Patchwork Problem in LLM-Generated Code",
    "year": 2026,
    "venue": "arXiv preprint",
@@ -12150,7 +12150,7 @@
   {
    "work_key": "arxiv:2608.30694",
    "bibkey": null,
-   "authors": "Futa Hidaka, Naomi Imasato, Kazuki Miyazawa, Takato Horii",
+   "authors": "Futa Hidaka; Naomi Imasato; Kazuki Miyazawa; Takato Horii",
    "title": "Inferring Value Criteria from Ordinal Preferences: An Iterative In-Context Learning Framework for Music Generation",
    "year": 2026,
    "venue": "arXiv preprint",
@@ -12392,7 +12392,7 @@
   {
    "work_key": "arxiv:2609.20812",
    "bibkey": null,
-   "authors": "Nolan Smyth; Yorguin-Jose Mantilla-Ramos; Pascal Jr Tikeng Notsawo; Saskia Helbling; Alberto Tosato; et al. (9 authors)",
+   "authors": "Nolan Smyth; Yorguin-Jose Mantilla-Ramos; Pascal Jr Tikeng Notsawo; Saskia Helbling; Alberto Tosato; Mohamed Amine Merzouk; Nouha Dziri; Gauthier Gidel; Tommaso Tosato",
    "title": "Quantifying Overclaiming Propensity in Frontier LLM Agents",
    "year": 2026,
    "venue": "arXiv preprint (v3, cs.SE)",
@@ -12606,7 +12606,7 @@
   {
    "work_key": "arxiv:2609.28150",
    "bibkey": null,
-   "authors": "Haitong Jiang, Chunlin Liu, Yile Wang, Yuhong Feng",
+   "authors": "Haitong Jiang; Chunlin Liu; Yile Wang; Yuhong Feng",
    "title": "Exact Feedback Is Not Control: Evaluating Text-based Closed-Loop Revision in LLMs",
    "year": 2026,
    "venue": "arXiv preprint",
@@ -12958,7 +12958,7 @@
   {
    "work_key": "arxiv:2609.38257",
    "bibkey": "Tao2026how",
-   "authors": "Xijia Tao; Ziru Liu; Shansan Gong; Jiacheng Ye; Kecheng Chen; Zirui Wu; Lin Zheng; Xinyu Fu; et al.",
+   "authors": "Xijia Tao; Ziru Liu; Shansan Gong; Jiacheng Ye; Kecheng Chen; Zirui Wu; Lin Zheng; Xinyu Fu; Rui Liu; Lingpeng Kong",
    "title": "How Should Diffusion Language Models Edit Code?",
    "year": 2026,
    "venue": "arXiv",
@@ -13392,7 +13392,7 @@
   {
    "work_key": "arxiv:2610.19525",
    "bibkey": null,
-   "authors": "Sangyeon Yoon; Wooseok Seo; Hamish Ivison; Hyesoo Hong; Donghoon Kim; Wonjun Kang; et al.",
+   "authors": "Sangyeon Yoon; Wooseok Seo; Hamish Ivison; Hyesoo Hong; Donghoon Kim; Wonjun Kang; Albert No; Jaehyung Kim",
    "title": "Diagnosing and Correcting Reward Hacking in Verifiable Instruction Following",
    "year": 2026,
    "venue": "arXiv preprint (v1)",
@@ -17065,7 +17065,7 @@
   {
    "work_key": "doi:10.1038/s41598-025-27846-5",
    "bibkey": "Adnan2025measuring",
-   "authors": "Muntasir Adnan, Carlos C. N. Kuhn",
+   "authors": "Muntasir Adnan; Carlos C. N. Kuhn",
    "title": "Measuring and mitigating debugging effectiveness decay in code language models",
    "year": 2025,
    "venue": "Scientific Reports",
@@ -17330,7 +17330,7 @@
   {
    "work_key": "doi:10.1038/s43856-023-00356-z",
    "bibkey": null,
-   "authors": "Tolou Shadbahr; Michael Roberts; Jan Stanczuk; Julian Gilbey; Philip Teare; Sören Dittmer; et al. (AIX-COVNET Collaboration); Carola-Bibiane Schönlieb",
+   "authors": "Tolou Shadbahr; Michael Roberts; Jan Stanczuk; Julian Gilbey; Philip Teare; Sören Dittmer; Matthew Thorpe; Ramon Viñas Torné; Evis Sala; Pietro Lió; Mishal Patel; Jacobus Preller; {AIX-COVNET Collaboration}; James H. F. Rudd; Tuomas Mirtti; Antti Sakari Rannikko; John A. D. Aston; Jing Tang; Carola-Bibiane Schönlieb",
    "title": "The impact of imputation quality on machine learning classifiers for datasets with missing values",
    "year": 2023,
    "venue": "Communications Medicine 3:139",
@@ -22329,7 +22329,7 @@
   {
    "work_key": "doi:10.1145/3767308.3835589",
    "bibkey": null,
-   "authors": "Gu; Qian; Zhou; Liu; Wang",
+   "authors": "Haoyu Gu; Lekai Qian; Haowu Zhou; Qi Liu; Shuai Wang",
    "title": "BeatEdit: Symbolic Music Generation as Explicit Editing",
    "year": 2026,
    "venue": "ACM Multimedia 2026 (CC BY 4.0)",
@@ -23687,7 +23687,7 @@
   {
    "work_key": "doi:10.1371/journal.pone.0323964",
    "bibkey": null,
-   "authors": "Jhang; Ueda; Takeichi; Remijn; Hasuo",
+   "authors": "Geng-Yan Jhang; Kazuo Ueda; Hiroshige Takeichi; Gerard Bastiaan Remijn; Emi Hasuo",
    "title": "Rivalry between pitch and timbre in auditory stream segregation",
    "year": 2025,
    "venue": "PLOS One 20(6):e0323964",
@@ -24734,7 +24734,7 @@
   {
    "work_key": "doi:10.17613/qs67n-sf047",
    "bibkey": null,
-   "authors": "Emilia Parada-Cabaleiro; Alvaro Torrente (PDF header; the DataCite record lists further names, probably proceedings editors)",
+   "authors": "Emilia Parada-Cabaleiro; Alvaro Torrente",
    "title": "Preventing Conversion Failure across Encoding Formats: A Transcription Protocol and Representation Scheme Considerations",
    "year": 2020,
    "venue": "Music Encoding Conference Proceedings 2020, pp. 105-107 (DataCite 10.17613/qs67n-sf047, Humanities Commons)",
@@ -29644,7 +29644,7 @@
   {
    "work_key": "doi:10.48550/arxiv.2505.12546",
    "bibkey": null,
-   "authors": "A. Feder Cooper; Mark A. Lemley; Allison Casasola; Ahmed Ahmed; et al.",
+   "authors": "A. Feder Cooper; Mark A. Lemley; Allison Casasola; Ahmed Ahmed; Aaron Gokaslan; Amy B. Cyphert; Christopher De Sa; Daniel E. Ho; Percy Liang",
    "title": "Extracting memorized pieces of (copyrighted) books from open-weight language models",
    "year": 2025,
    "venue": "arXiv (shorter version at COLM 2026)",
@@ -30632,7 +30632,7 @@
   {
    "work_key": "doi:10.52202/075280-0943",
    "bibkey": null,
-   "authors": "Jiawei Liu, Chunqiu Steven Xia, Yuyao Wang, Lingming Zhang",
+   "authors": "Jiawei Liu; Chunqiu Steven Xia; Yuyao Wang; Lingming Zhang",
    "title": "Is Your Code Generated by ChatGPT Really Correct? Rigorous Evaluation of Large Language Models for Code Generation",
    "year": 2023,
    "venue": "NeurIPS 2023",
@@ -31109,7 +31109,7 @@
   {
    "work_key": "doi:10.52202/085713-3757",
    "bibkey": null,
-   "authors": "Jinluan Yang; Dingnan Jin; Anke Tang; Li Shen; Didi Zhu; et al.",
+   "authors": "Jinluan Yang; Dingnan Jin; Anke Tang; Li Shen; Didi Zhu; Zhengyu Chen; Ziyu Zhao; Daixin Wang; Qing Cui; Zhiqiang Zhang; Jun Zhou; Fei Wu; Kun Kuang",
    "title": "Mix Data or Merge Models? Balancing the Helpfulness, Honesty, and Harmlessness of Large Language Model via Model Merging",
    "year": 2025,
    "venue": "Advances in Neural Information Processing Systems 38 (NeurIPS 2025)",
@@ -31744,7 +31744,7 @@
   {
    "work_key": "doi:10.5281/zenodo.14877425",
    "bibkey": "Deng2024composerx",
-   "authors": "Qixin Deng; Qikai Yang; Ruibin Yuan; Yipeng Huang; et al.",
+   "authors": "Qixin Deng; Qikai Yang; Ruibin Yuan; Yipeng Huang; Yi Wang; Xubo Liu; Zeyue Tian; Jiahao Pan; Ge Zhang; Hanfeng Lin; Yizhi Li; Yinghao Ma; Jie Fu; Chenghua Lin; Emmanouil Benetos; Wenwu Wang; Guangyu Xia; Wei Xue; Yike Guo",
    "title": "ComposerX: Multi-Agent Symbolic Music Composition with LLMs",
    "year": 2024,
    "venue": "ISMIR 2024 (Proceedings of the 25th ISMIR Conference); read as arXiv 2404.18081 author copy (DataCite DOI)",

@@ -763,7 +763,8 @@
     {
      "work_key": "doi:10.17613/qs67n-sf047",
      "title": "Preventing Conversion Failure across Encoding Formats: A Transcription Protocol and Representation Scheme Considerations",
-     "authors": "Emilia Parada-Cabaleiro; Alvaro Torrente (PDF header; the DataCite record lists further names, probably proceedings editors)",
+     "authors": "Emilia Parada-Cabaleiro; Alvaro Torrente",
+     "authors_note": "PDF header; the DataCite record lists further names, probably proceedings editors",
      "year": 2020,
      "venue": "Music Encoding Conference Proceedings 2020, pp. 105-107 (DataCite 10.17613/qs67n-sf047, Humanities Commons)",
      "doi": "10.17613/qs67n-sf047",

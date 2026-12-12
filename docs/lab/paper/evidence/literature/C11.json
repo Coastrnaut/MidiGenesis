@@ -219,7 +219,7 @@
     {
      "work_key": "arxiv:2601.06118",
      "title": "Beyond Reproducibility: Token Probabilities Expose Large Language Model Nondeterminism",
-     "authors": "Fu; Martinez; Conde; Arriaga; Reviriego; Qi; Liu",
+     "authors": "Tairan Fu; Gonzalo Martínez; Javier Conde; Carlos Arriaga; Pedro Reviriego; Xiuyuan Qi; Shanshan Liu",
      "year": 2026,
      "venue": "IEEE Transactions on Computers (doi:10.1109/tc.2026.3732142)",
      "doi": "10.1109/tc.2026.3732142",
@@ -1030,7 +1030,7 @@
     {
      "work_key": "arxiv:2511.05502",
      "title": "Production-Grade Local LLM Inference on Apple Silicon: A Comparative Study of MLX, MLC-LLM, Ollama, llama.cpp, and PyTorch MPS",
-     "authors": "V. Rajesh; O. Jodhpurkar; P. Anbuselvan; et al. (8 authors)",
+     "authors": "Varun Rajesh; Om Jodhpurkar; Pooja Anbuselvan; Mantinder Singh; Ashok Jallepali; Shantanu Godbole; Pradeep Kumar Sharma; Hritvik Shrivastava",
      "year": 2025,
      "venue": "arXiv preprint",
      "doi": "10.48550/arXiv.2511.05502",
@@ -1066,7 +1066,7 @@
     {
      "work_key": "arxiv:2402.18158",
      "title": "Evaluating Quantized Large Language Models",
-     "authors": "S. Li; X. Ning; L. Wang; et al. (9 authors)",
+     "authors": "Shiyao Li; Xuefei Ning; Luning Wang; Tengxuan Liu; Xiangsheng Shi; Shengen Yan; Guohao Dai; Huazhong Yang; Yu Wang",
      "year": 2024,
      "venue": "ICML 2024",
      "doi": "10.48550/arXiv.2402.18158",
@@ -1420,7 +1420,7 @@
     {
      "work_key": "arxiv:2505.00212",
      "title": "Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-Agent Systems",
-     "authors": "S. Zhang; M. Yin; J. Zhang; et al. (11 authors)",
+     "authors": "Shaokun Zhang; Ming Yin; Jieyu Zhang; Jiale Liu; Zhiguang Han; Jingyang Zhang; Beibin Li; Chi Wang; Huazheng Wang; Yiran Chen; Qingyun Wu",
      "year": 2025,
      "venue": "Proceedings of the 42nd ICML, PMLR 267 (PDF header)",
      "doi": "10.48550/arXiv.2505.00212",

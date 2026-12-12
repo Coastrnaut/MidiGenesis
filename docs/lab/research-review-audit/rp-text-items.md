@@ -41,3 +41,21 @@ E1 in [engineering-wording.tsv](engineering-wording.tsv) and belongs to engineer
 
 **Proposed status: done.** Evidence: claims, nodes and the validation sentence all carry the narrowed wording; P05 was
 the last missing place.
+
+## RP-261 Citation keys and BibTeX author lists
+
+| Finding | State | Place and note |
+|---|---|---|
+| i41312 duplicate keys | fixed before | All 124 references of the MS list (it also serves the TR) were parsed: no first author and year pair maps to two entries. Gao et al. 2023a and 2023b and Yang et al. 2026a and 2026b carry suffixes in both papers. The 313 keys in `bibliography.bib` are unique |
+| i41501 author lists | fixed now for `bibliography.bib` | P13 to P23 applied in `C03`, `C05`, `C06`, `C11`, `C12`, `C16` and `C20.json` (11 works). Every author list in `bibliography.bib` now splits into separate people, with no "et al." and no surname-only entry |
+| i41501, entries outside the bibliography | fixed now for 22 records, three **open** | Contrary and context entries in `C03`, `C05`, `C06`, `C08`, `C11`, `C12`, `C14`, `C15`, `C17`, `C19` and `C20.json` had the same faults. Sources of the names: the same names with other separators; another record of the same work; page 1 of the held PDF (arXiv 2402.18158, 2609.20812, 2505.12546, 2502.06876, 2607.11124, and the Shadbahr et al. 2023 article); or the OpenAlex answer stored in `sources.json` (arXiv 2409.03055, 2610.19525, 2511.05502 and doi:10.1371/journal.pone.0323964). Still short, because no PDF is held and no stored answer exists: arXiv 2409.12917, 2604.24890 and 2510.25506 |
+
+Counts did not change: 392 counted links, 313 works, the same validation report and evidence matrix.
+
+Display fault left **open** (tool change, not made here): `build_sources.py`, function `cite`, takes the last word of the
+first author. Names written "Last, First" therefore show the first name in `SOURCES.md` (for example "Arpandeep et al.
+(2026)" for Khatua et al., and "Jan et al. (2016)" for Hajic). The bibliography keys are right, because
+`integrate.py` cuts at the comma.
+
+**Proposed status: done.** Evidence: no key maps to two references, and all 313 author lists in `bibliography.bib` parse;
+three uncounted records keep a short list until a source is at hand.

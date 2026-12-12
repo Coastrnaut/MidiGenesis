@@ -330,7 +330,7 @@
     {
      "work_key": "arxiv:2507.02076",
      "title": "Reasoning on a Budget: A Survey of Adaptive and Controllable Test-Time Compute in LLMs",
-     "authors": "Mohammad Ali Alomrani; Yingxue Zhang; Derek Li; et al. (17 authors)",
+     "authors": "Mohammad Ali Alomrani; Yingxue Zhang; Derek Li; Qianyi Sun; Soumyasundar Pal; Zhanguang Zhang; Yaochen Hu; Rohan Deepak Ajwani; Antonios Valkanas; Raika Karimi; Peng Cheng; Yunzhou Wang; Pengyi Liao; Hanrui Huang; Bin Wang; Jianye Hao; Mark Coates",
      "year": 2025,
      "venue": "arXiv preprint (v1)",
      "doi": "10.48550/arXiv.2507.02076",
@@ -2121,7 +2121,7 @@
     {
      "work_key": "arxiv:2609.20812",
      "title": "Quantifying Overclaiming Propensity in Frontier LLM Agents",
-     "authors": "Nolan Smyth; Yorguin-Jose Mantilla-Ramos; Pascal Jr Tikeng Notsawo; Saskia Helbling; Alberto Tosato; et al. (9 authors)",
+     "authors": "Nolan Smyth; Yorguin-Jose Mantilla-Ramos; Pascal Jr Tikeng Notsawo; Saskia Helbling; Alberto Tosato; Mohamed Amine Merzouk; Nouha Dziri; Gauthier Gidel; Tommaso Tosato",
      "year": 2026,
      "venue": "arXiv preprint (v3, cs.SE)",
      "doi": "10.48550/arxiv.2609.20812",

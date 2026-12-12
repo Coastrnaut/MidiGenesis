@@ -272,7 +272,7 @@
     {
      "work_key": "doi:10.52202/085713-3757",
      "title": "Mix Data or Merge Models? Balancing the Helpfulness, Honesty, and Harmlessness of Large Language Model via Model Merging",
-     "authors": "Jinluan Yang; Dingnan Jin; Anke Tang; Li Shen; Didi Zhu; et al.",
+     "authors": "Jinluan Yang; Dingnan Jin; Anke Tang; Li Shen; Didi Zhu; Zhengyu Chen; Ziyu Zhao; Daixin Wang; Qing Cui; Zhiqiang Zhang; Jun Zhou; Fei Wu; Kun Kuang",
      "year": 2025,
      "venue": "Advances in Neural Information Processing Systems 38 (NeurIPS 2025)",
      "doi": "10.52202/085713-3757",
@@ -1445,7 +1445,7 @@
     {
      "work_key": "doi:10.1038/s43856-023-00356-z",
      "title": "The impact of imputation quality on machine learning classifiers for datasets with missing values",
-     "authors": "Tolou Shadbahr; Michael Roberts; Jan Stanczuk; Julian Gilbey; Philip Teare; Sören Dittmer; et al. (AIX-COVNET Collaboration); Carola-Bibiane Schönlieb",
+     "authors": "Tolou Shadbahr; Michael Roberts; Jan Stanczuk; Julian Gilbey; Philip Teare; Sören Dittmer; Matthew Thorpe; Ramon Viñas Torné; Evis Sala; Pietro Lió; Mishal Patel; Jacobus Preller; {AIX-COVNET Collaboration}; James H. F. Rudd; Tuomas Mirtti; Antti Sakari Rannikko; John A. D. Aston; Jing Tang; Carola-Bibiane Schönlieb",
      "year": 2023,
      "venue": "Communications Medicine 3:139",
      "doi": "10.1038/s43856-023-00356-z",
@@ -1479,7 +1479,7 @@
     {
      "work_key": "doi:10.1038/s43856-023-00356-z",
      "title": "The impact of imputation quality on machine learning classifiers for datasets with missing values",
-     "authors": "Tolou Shadbahr; Michael Roberts; Jan Stanczuk; Julian Gilbey; Philip Teare; Sören Dittmer; et al. (AIX-COVNET Collaboration); Carola-Bibiane Schönlieb",
+     "authors": "Tolou Shadbahr; Michael Roberts; Jan Stanczuk; Julian Gilbey; Philip Teare; Sören Dittmer; Matthew Thorpe; Ramon Viñas Torné; Evis Sala; Pietro Lió; Mishal Patel; Jacobus Preller; {AIX-COVNET Collaboration}; James H. F. Rudd; Tuomas Mirtti; Antti Sakari Rannikko; John A. D. Aston; Jing Tang; Carola-Bibiane Schönlieb",
      "year": 2023,
      "venue": "Communications Medicine 3:139",
      "doi": "10.1038/s43856-023-00356-z",
