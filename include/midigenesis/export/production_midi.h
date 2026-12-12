@@ -144,6 +144,17 @@ bool clipSmf(const ProductionSmf& p, std::size_t trackIndex, ClipRecord& rec, mi
 Result<ProductionResult> exportProductionMidi(const Composition& c, const std::string& parentDir, const ProductionOptions& opt);
 std::string dawImportChecklist(const Json& stemsMetadata);
 
+// MG-1391: the one DAW import on record. The checklist states it as a record of other files and never as a result of
+// the export it lies beside. CTest governance.daw_checklist_record compares it with
+// tests/daw/records/reaper-import-2026-12-01.json; a new record changes both.
+struct DawImportRecord {
+    std::string daw, version, date, method;
+    int files = 0;
+    int smfExportVersion = 0;
+    std::vector<std::string> checks;
+};
+DawImportRecord recordedDawImport();
+
 std::string gmProgramName(int program);  // General MIDI 1 program name, 0..127
 std::string keyName(int pitch, int middleCOctave);  // keyName(60, 4) == "C4"; Ableton convention keyName(60, 3) == "C3"
 

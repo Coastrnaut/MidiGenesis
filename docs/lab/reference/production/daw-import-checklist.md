@@ -67,6 +67,13 @@ Result (passed / failed):
 Checked by, date:
 ```
 
+## What the generated checklist states
+
+The checklist that `midi-export` writes names one recorded import: REAPER 7.86, 2026-12-01, by script, on other files of an
+earlier file version. The facts are in `tests/daw/records/reaper-import-2026-12-01.json`, taken from
+[DAW compatibility](../guides/daw-compatibility.md), and a test compares the two. Nothing is stated for another DAW, and every
+box of a new export is pending until a person ticks it.
+
 ## Known limitations
 
 - Keyswitch profiles are generic examples; real sample libraries use their own keys (write a user map file).
