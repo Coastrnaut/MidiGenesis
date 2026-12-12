@@ -155,7 +155,7 @@ row's and `final.song_kept` is true; a second run with the same settings gets it
 2. **Given** a run with no song (every window failed before any commit), **When** it ends, **Then** nothing is written to
    the songs folder, `final.song_kept` is false and the index is unchanged.
 3. **Given** a songs folder that cannot be written, **When** the run ends, **Then** `final.song_kept` is false, the run
-   exits 3 and `generation.error` is `real.song_not_kept`; no earlier song file is touched.
+   exits 3 and `generation.error` is `real.record_write`; no earlier song file is touched.
 
 ---
 
@@ -303,16 +303,20 @@ file no longer has the recorded hash.
 
 - A planted stop between writing the settings line and the first dispatch: the rerun accepts the same settings and sends
   the first request (no answer and no dispatch were recorded).
-- A torn last line in the checkpoint (crash while writing): ignored as today when it is an answer or dispatch line; a torn
-  or unreadable first line is refused as `real.checkpoint_settings_invalid` (exit 2), never treated as "no settings"
+- A cut-off line in the checkpoint (crash or full disk while writing) may stand for a request that was sent: the request
+  it names is uncertain and never sent again (FR-019). A torn or unreadable first line is refused as `real.checkpoint_settings_invalid` (exit 2), never treated as "no settings"
   and never replaced.
 - Two settings lines in one file: refused as `real.checkpoint_settings_invalid` (exit 2).
 - A setting that does not change the requests or limits (output folder, songs root, work folder, keep-copy target) may
   differ between runs and is not recorded.
 - A dry run never writes a checkpoint settings line (a dry run creates no checkpoint).
 - A replayed answer charges nothing; the resumed record's `charged_usd` is this process's charge only (MG-1127).
-- A run folder used twice: the earlier `records/` folder and tool-result log are renamed with the next free number, never
-  overwritten; `usage.tsv` is appended to.
+- A run folder used twice: the earlier `records/` folder, tool-result log and `result.json` are renamed with the next
+  free number, never overwritten; `usage.tsv` is appended to.
+- The workflow itself ends with an error: `records/` is still written with the requests, answers and tool results known so
+  far, and the run exits 3.
+- The disk fills up after an answer arrived: the other files are still tried, so that a paid answer is saved wherever
+  possible; then the run stops (FR-020).
 - A window answer that is valid but loses its place to an earlier overlapping window is listed as `conflict` and adds no
   lineage records.
 - A run whose records cannot be written completes its song and reports `records.error`; it exits 3, because a song without
@@ -340,7 +344,8 @@ file no longer has the recorded hash.
   recorded setting with this run's values before any chain, ledger, workspace or song file is touched; any difference
   exits 2 with `real.checkpoint_settings_mismatch` and the name of the first differing setting (in FR-001 order); no
   settings line exits 2 with `real.checkpoint_settings_missing`; more than one settings line, or an unreadable one,
-  exits 2 with `real.checkpoint_settings_invalid`. The file is not modified on any of these refusals.
+  exits 2 with `real.checkpoint_settings_invalid`. The file is not modified on any of these refusals. The refusal of a file
+  without a settings line says what to do: start again with a new checkpoint file; the old one stays as it is.
 - **FR-003**: With matching settings the run MUST replay saved answers and refuse uncertain requests exactly as MG-1127
   FR-007 defines (a saved answer is served only to a request with the same request hash; a request dispatched without a
   saved answer is never resent, `real.uncertain`).
@@ -355,14 +360,14 @@ file no longer has the recorded hash.
   commits nothing. `generation.status` MUST be `completed` when every selected window was accepted and the run did not halt,
   `partial` when a song was committed but at least one window failed or the run halted after a commit, and `failed` when
   no song was committed; `generation.error` MUST be the stop code (`real.song_cap`, `budget.credit_gate`,
-  `real.uncertain`, `real.paused`, the wire guard's halt reason, `real.song_not_kept`, or else the first failed window's
+  `real.uncertain`, `real.paused`, the wire guard's halt reason, `real.record_write`, or else the first failed window's
   failure code) and absent on `completed` unless the kept song could not be written (FR-007). A window is accepted when its answer passed the checks and was merged.
 - **FR-006**: Every fullsong run that commits a song MUST keep it through the same song keeper as aisong and the bench:
   the `.mid` (type-1 SMF), the project file and the plan, one row in `songs/index.csv` with the sha256 of the written
   `.mid`, and a copy of the records manifest (FR-013) beside it; the arm is the variant (`plan_only` or `tool_use`; with `-cli` added on the Claude Code CLI backend, so its songs are never pooled), the unit is the brief id when given and `fullsong`
   otherwise, the seed is the study seed or 0; nothing is overwritten (a taken name gets a numbered suffix, a taken run folder `-2`, `-3`).
 - **FR-007**: A failure to write the kept song MUST set `final.song_kept` false, `generation.error` to
-  `real.song_not_kept` and exit 3; it never deletes or rewrites another file in the songs folder.
+  `real.record_write` and exit 3; it never deletes or rewrites another file in the songs folder.
 - **FR-008**: The qualification tests MUST run both variants on the mock adapter every time, and on local Qwen only over
   a loopback address with `--provider local`, and only when the operator sets `MG1134_LOCAL_QUALIFY=1`; without that
   variable, or when no loopback server answers, the local test exits with its CTest skip code (77) and is never reported
@@ -380,7 +385,7 @@ file no longer has the recorded hash.
   `output_sha256`, `output_bytes`, `output_kept` (the retention rule: at most the first 4096 bytes) and `notes` (the notes
   the result offers, each as role, on, off, pitch, velocity). The GEN route keeps its `gen_receipt` rows only. A cell is
   named `<experiment>/<unit>/s<seed>/<arm>` and `result.json` carries it as `cell_id`.
-- **FR-011**: Every fullsong run whose workflow ended MUST write `records/` in the run folder, also when no song was
+- **FR-011**: Every fullsong run whose workflow ended, also with an error, MUST write `records/` in the run folder, also when no song was
   committed (then `song.mid` is absent and `sidecar.jsonl` is empty, and the rejected answers are still kept), with the files and fields of
   data-model.md "Records folder" (arm `GEN`, `P+` or the variant name): `song.json`, `run.json`, `answers.jsonl` and `answers/`, `wire.jsonl`,
   `receipts.jsonl`, `native.jsonl`, `snapshot.jsonl`, `supersede.jsonl`, `merged.jsonl`, `sidecar.jsonl` and `song.mid`,
@@ -413,6 +418,29 @@ file no longer has the recorded hash.
   It sends nothing and changes no run folder. Exit 0 when no check failed, 5 when one did, 2 on a bad list.
 - **FR-018**: Repeating a command whose checkpoint holds every answer MUST rebuild and keep the song with 0 sends and the
   same `.mid` sha256.
+- **FR-019**: A request MUST NOT be sent unless its lines are on disk: the checkpoint's dispatch line, the request log's
+  dispatch line and, on a Claude API run, the spend file's dispatch line (the CLI tool loops: the checkpoint's and the
+  request log's). Each line is written through to the disk and the write, the flush and the close are checked. When one of
+  them fails, nothing is sent, the run exits 3 with `real.record_write` and the message names the file. A line is started on
+  a new line when the file does not end with one. On loading, a checkpoint line that cannot be read MUST count as a request
+  that may have been sent: the request it names, or every unanswered request that fits the readable part of a cut-off
+  name, is uncertain and never sent again. The file formats do not change.
+- **FR-020**: After an answer, a failed write of any record (the request log, the spend file, the saved answer, a `usage.tsv`
+  row, the kept song, `result.json`) MUST NOT stop the other records from being tried. Then no further request is sent, the
+  run exits 3 with `real.record_write` and the message names every file that could not be written. The same exit and message
+  apply to every other record line of the tool (notes, cells, usage and CLI logs); a failed write is never silent. This
+  covers every command of the tool, not only fullsong.
+- **FR-021**: At the start of a run that can send to the Claude API (also a resume), when the spend file and its budget
+  journal both exist, the run MUST compare their sums. If they disagree it exits 3 with `budget.records_disagree`, gives
+  both sums and changes nothing. A difference of at most 1 micro-USD per answered request is rounding. A request the
+  provider refused for its rate or its credit counts 0 in the journal and its worst case in the spend file; the sums agree
+  when they match with or without those requests.
+- **FR-022**: A paid fullsong run (Claude API, not mock, not a dry run) MUST be refused without `--checkpoint` (exit 2,
+  nothing done), because only the checkpoint keeps a paid request from being sent twice.
+- **FR-023**: An answer cut off at the output limit MUST keep its request id in the records. An answered request whose
+  `usage.tsv` row was lost MUST get its row on the next run in that folder from the request log's result line; a row that
+  was cut off is followed by a complete one. An earlier `result.json` in the folder MUST be renamed with the next free
+  number before the run starts.
 - **FR-009**: Tests MUST use temporary folders, mock adapters, planted stops and planted checkpoints only (local Qwen as
   in FR-008), and MUST NOT touch the frozen bin-root, the freeze worktree, the reserve build, the MidiGenesis-out folders
   or out/r6-holdout.
@@ -450,6 +478,9 @@ file no longer has the recorded hash.
   value the provider did not report (US7).
 - **SC-010**: With the pause file present 0 requests start a new window, and a paused and continued run gives the same song
   hash as an uninterrupted one (US8).
+- **SC-012**: With a planted write failure before the send, 0 requests are sent; with one after an answer, 0 further requests
+  are sent, the run exits 3 and the message names the file. This holds for each of the checkpoint, the request log, the
+  spend file, `usage.tsv`, the kept song and `result.json`.
 - **SC-011**: The summary lists 100% of the planned cells and finds the planted changed byte (US9).
 
 ## Assumptions

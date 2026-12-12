@@ -5,10 +5,20 @@
 | code | when |
 |---|---|
 | `real.checkpoint_settings_mismatch` | a recorded setting differs; the message names the first differing field |
-| `real.checkpoint_settings_missing` | the file has content but no settings line first |
+| `real.checkpoint_settings_missing` | the file has content but no settings line first; the message says to start again with a new checkpoint file and that the old one stays as it is |
 | `real.checkpoint_settings_invalid` | the first line is torn or unreadable, or a second settings line exists |
 
 The checkpoint file is byte-unchanged on every refusal.
+
+## Write failures and the start check (exit 3)
+
+| code | when |
+|---|---|
+| `real.record_write` | a record could not be written. Before a send: nothing was sent. After an answer: the other files were still tried and no further request was sent. The message names each file |
+| `budget.records_disagree` | at the start, the spend file and its budget journal give different sums; the message gives both, nothing is changed |
+
+A paid run (Claude API, not mock) without `--checkpoint` is refused with exit 2. An unreadable checkpoint line counts as a
+request that may have been sent (`real.uncertain`).
 
 ## Kill hook
 
@@ -23,7 +33,7 @@ run with exit 3, `generation.error` = `real.paused`.
 ## Record
 
 `result.json` gains `generation` and `final` (data-model.md); stop codes in `generation.error`: `real.song_cap`,
-`budget.credit_gate`, `real.uncertain`, `real.paused`, the wire guard's halt reason, `real.song_not_kept`, or the first
+`budget.credit_gate`, `real.uncertain`, `real.paused`, the wire guard's halt reason, `real.record_write`, or the first
 failed window's code. Exit 3 when a song or its records could not be written. All earlier fields unchanged.
 
 ## Files other features read
@@ -57,6 +67,7 @@ well as the folder's own copy.
 | `fullsong.fsc_usage_rows` | usage_rows | US7, FR-014 |
 | `fullsong.fsc_pause` | pause | US8, FR-015 |
 | `fullsong.fsc_summary` | summary | US9, FR-016..FR-018 |
+| `fullsong.fsc_write_failures` | write_failures | FR-019..FR-023: planted write failures per file, cut-off checkpoint lines, the start check, renamed result |
 | `fullsong.fsc_qualify_mock` | qualify_mock | US4 mock, FR-008 |
 | `fullsong.fsc_qualify_local` | qualify_local | US4 local, FR-008 (skip 77 unless `MG1134_LOCAL_QUALIFY=1` and a loopback server answers) |
 

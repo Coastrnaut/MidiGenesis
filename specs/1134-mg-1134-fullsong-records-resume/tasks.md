@@ -101,3 +101,12 @@ unblock MG-1147 and MG-1149, then US7 (MG-1153), US8, US9 and qualification.
 ## Phase 14: Convergence
 
 - [x] T033 In `rv`, when a Claude run starts in a folder that already has a wire log, add one `usage.tsv` row with `-` usage for every dispatch line that has no row (a process stopped with the request outstanding), and cover it in slot `usage_rows` per FR-014 (partial)
+
+## Phase 15: second reader's findings (2026-12-12)
+
+- [ ] T034 In `rv`: `appendLine` returns a Status, writes through `platform::appendDurable` and starts a new line when needed; every caller handles a failure; nothing is sent when a dispatch line fails; no further request after a failed record; exit 3 naming the files (FR-019, FR-020)
+- [ ] T035 In `rv`: checkpoint lines that cannot be read make the requests they may name uncertain (FR-019)
+- [ ] T036 In `rv`: compare the spend file with its budget journal at the start (FR-021); a paid run needs `--checkpoint` (FR-022); the missing-settings refusal says what to do (FR-002)
+- [ ] T037 In `core` and `rv`: records after a workflow error (FR-011), the request id of a cut-off answer, usage rows from the request log, the renamed earlier `result.json` (FR-023)
+- [ ] T038 Write slot `write_failures` in `t` and the core check of the cut-off answer (planted failures through the durable-append fault switch; written, not run)
+- [ ] T039 One line in docs/guides/privacy-security.md: `snapshot.jsonl` and `supersede.jsonl` are always empty on this route

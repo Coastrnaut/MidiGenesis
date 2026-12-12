@@ -65,6 +65,8 @@ answers, and `.records.json`, a copy of the records manifest); `<variant>-cli` o
 
 empty/new --(write settings, flush)--> settings-only --(dispatch/answer/failed lines)--> in progress.
 Any open of an existing file: settings match → replay; mismatch/missing/invalid → refuse, file unchanged.
+A line that cannot be read counts as a dispatch without an answer (FR-019). A dispatch line is on disk before its request
+is sent; a line always starts on a new line.
 
 ## Tool-result log (`<run>/tool-results.jsonl`)
 
