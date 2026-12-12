@@ -97124,13 +97124,76 @@
       "spec_path": "specs/1000-mg-1000-mg-769-pass-record-check",
       "scope": "MG-769 pass record check (original T015-T023 + freeze-env); owner authority matrix before/after X06. Handle F01-a; group G1 (Wave 1). Start: PRE. Files: tools/repo_check/checks/freeze_pass.cpp (new), tests/governance/r8/ (creates the folder). Shared files: S1. Draft predecessors: chore",
       "acceptance": "R8F01-AC03, AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "69bdf1c163838ecfa39a990d6e28ba7737cca177",
+      "started_utc": "2026-12-09T23:20:02+00:00",
+      "updated_utc": "2026-12-11T21:20:11+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/configure.log",
+          "log_sha256": "3a4f9bc5db4c63942b099ca8cec004f9c1623719bbcef17ef827c846f8aeb106",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/build-release.log",
+          "log_sha256": "ca540059b1a823b864928e93fad57c23102a4185076db73cc346dd1f0054235b",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/test-release.log",
+          "log_sha256": "b93f4a6fdc512439f7394f484f76c41b5d43e39744b6a61adf93667daabadcc3",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-configure.log",
+          "log_sha256": "e257a29f5ff823501875e602e5698a649e92323265053cc8517cce6b9daf71e0",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-build-release.log",
+          "log_sha256": "abef026aadc5685404517d3e243da1117095acca8a6d5aced0403625e2a19708",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-test-release.log",
+          "log_sha256": "1b5d172a38abba813636a3614310586b72982a0a2f2fdeb7bc43373c202c2191",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -97148,13 +97211,76 @@
       "spec_path": "specs/1001-mg-1001-ledger-roundtrip-status-accounting",
       "scope": "old ledger roundtrip, concurrent allocation with stale ledger refused, status accounting (original pass, successor, retired). AC02 already belongs to the chore. Handle F01-b; group G1 (Wave 1). Start: PRE. Files: mg_ledger tests on fixtures (main ledger untouched). Shared files: S2. Draft predecessors: chore",
       "acceptance": "R8F01-AC01, AC05, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "69bdf1c163838ecfa39a990d6e28ba7737cca177",
+      "started_utc": "2026-12-09T23:28:14+00:00",
+      "updated_utc": "2026-12-11T21:20:12+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/configure.log",
+          "log_sha256": "3a4f9bc5db4c63942b099ca8cec004f9c1623719bbcef17ef827c846f8aeb106",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/build-release.log",
+          "log_sha256": "ca540059b1a823b864928e93fad57c23102a4185076db73cc346dd1f0054235b",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/test-release.log",
+          "log_sha256": "b93f4a6fdc512439f7394f484f76c41b5d43e39744b6a61adf93667daabadcc3",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-configure.log",
+          "log_sha256": "e257a29f5ff823501875e602e5698a649e92323265053cc8517cce6b9daf71e0",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-build-release.log",
+          "log_sha256": "abef026aadc5685404517d3e243da1117095acca8a6d5aced0403625e2a19708",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-test-release.log",
+          "log_sha256": "1b5d172a38abba813636a3614310586b72982a0a2f2fdeb7bc43373c202c2191",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -97172,13 +97298,76 @@
       "spec_path": "specs/1002-mg-1002-integration-review",
       "scope": "integration review: ref drift, authorized macOS cherry-picks only, unexpected file outside allowed paths; reuses the kept-branches audit. Handle F04; group G1 (Wave 1). Start: PRE. Files: cmake/integration_review.cmake (new), tests/governance/r8/integration_*. Shared files: S1. Draft predecessors: chore",
       "acceptance": "R8F04-AC01, AC03, AC05 (AC02, AC04, AC06 runbook text drafted for the lead) (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "69bdf1c163838ecfa39a990d6e28ba7737cca177",
+      "started_utc": "2026-12-09T23:40:20+00:00",
+      "updated_utc": "2026-12-11T21:20:14+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/configure.log",
+          "log_sha256": "3a4f9bc5db4c63942b099ca8cec004f9c1623719bbcef17ef827c846f8aeb106",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/build-release.log",
+          "log_sha256": "ca540059b1a823b864928e93fad57c23102a4185076db73cc346dd1f0054235b",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/test-release.log",
+          "log_sha256": "b93f4a6fdc512439f7394f484f76c41b5d43e39744b6a61adf93667daabadcc3",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-configure.log",
+          "log_sha256": "e257a29f5ff823501875e602e5698a649e92323265053cc8517cce6b9daf71e0",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-build-release.log",
+          "log_sha256": "abef026aadc5685404517d3e243da1117095acca8a6d5aced0403625e2a19708",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-test-release.log",
+          "log_sha256": "1b5d172a38abba813636a3614310586b72982a0a2f2fdeb7bc43373c202c2191",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -97248,13 +97437,76 @@
       "spec_path": "specs/1005-mg-1005-mg-repo-check-test-census",
       "scope": "`mg_repo_check test-census` from the ctest json-v1 reader (the 2,007-test denominator), restricted paths. Handle F05-a; group G2 (Wave 1). Start: PRE (core/Linux/macOS lists from CI artifacts or with the lead's configure-only permission). Files: tools/repo_check/checks/test_census.cpp, helpers/ctest_json.cpp (new); windows_only_labels.cpp, test_honesty.cpp (reader swap only). Shared files: S1. Draft predecessors: chore",
       "acceptance": "R8F05-AC02, AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "69bdf1c163838ecfa39a990d6e28ba7737cca177",
+      "started_utc": "2026-12-09T23:51:33+00:00",
+      "updated_utc": "2026-12-11T21:20:16+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/configure.log",
+          "log_sha256": "3a4f9bc5db4c63942b099ca8cec004f9c1623719bbcef17ef827c846f8aeb106",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/build-release.log",
+          "log_sha256": "ca540059b1a823b864928e93fad57c23102a4185076db73cc346dd1f0054235b",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/test-release.log",
+          "log_sha256": "b93f4a6fdc512439f7394f484f76c41b5d43e39744b6a61adf93667daabadcc3",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-configure.log",
+          "log_sha256": "e257a29f5ff823501875e602e5698a649e92323265053cc8517cce6b9daf71e0",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-build-release.log",
+          "log_sha256": "abef026aadc5685404517d3e243da1117095acca8a6d5aced0403625e2a19708",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-test-release.log",
+          "log_sha256": "1b5d172a38abba813636a3614310586b72982a0a2f2fdeb7bc43373c202c2191",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -97403,13 +97655,76 @@
       "spec_path": "specs/1011-mg-1011-ci-signal-concurrency-cancel-policy",
       "scope": "CI signal: concurrency and cancel policy (81 of the last 100 runs were cancelled), shard queueing, a cancelled compile shard must not turn a run red, macOS runtime, Linux job. Handle F27-A; group G3 (Wave 1). Start: PRE (on the branch; push cadence is the owner's decision). Files: .github/workflows/*.yml. Shared files: S3. Draft predecessors: chore",
       "acceptance": "R8F27-AC04, AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "69bdf1c163838ecfa39a990d6e28ba7737cca177",
+      "started_utc": "2026-12-10T00:37:09+00:00",
+      "updated_utc": "2026-12-11T21:20:17+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/configure.log",
+          "log_sha256": "3a4f9bc5db4c63942b099ca8cec004f9c1623719bbcef17ef827c846f8aeb106",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/build-release.log",
+          "log_sha256": "ca540059b1a823b864928e93fad57c23102a4185076db73cc346dd1f0054235b",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/test-release.log",
+          "log_sha256": "b93f4a6fdc512439f7394f484f76c41b5d43e39744b6a61adf93667daabadcc3",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-configure.log",
+          "log_sha256": "e257a29f5ff823501875e602e5698a649e92323265053cc8517cce6b9daf71e0",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-build-release.log",
+          "log_sha256": "abef026aadc5685404517d3e243da1117095acca8a6d5aced0403625e2a19708",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-test-release.log",
+          "log_sha256": "1b5d172a38abba813636a3614310586b72982a0a2f2fdeb7bc43373c202c2191",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -97505,13 +97820,76 @@
       "spec_path": "specs/1015-mg-1015-42-entry-crosswalk",
       "scope": "42-entry crosswalk (defaults: kit-op 6, invariant-only 18, retire 15, research decides 3); call provenance; E41 split with F13. Handle F31-A; group G4 (Wave 1). Start: PRE (data only; no entry code changes). Files: entry catalog rows (data). Shared files: S8. Draft predecessors: chore; research disposition",
       "acceptance": "R8F31-AC01, AC03 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "69bdf1c163838ecfa39a990d6e28ba7737cca177",
+      "started_utc": "2026-12-10T00:37:11+00:00",
+      "updated_utc": "2026-12-11T21:20:19+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/configure.log",
+          "log_sha256": "3a4f9bc5db4c63942b099ca8cec004f9c1623719bbcef17ef827c846f8aeb106",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/build-release.log",
+          "log_sha256": "ca540059b1a823b864928e93fad57c23102a4185076db73cc346dd1f0054235b",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/test-release.log",
+          "log_sha256": "b93f4a6fdc512439f7394f484f76c41b5d43e39744b6a61adf93667daabadcc3",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-configure.log",
+          "log_sha256": "e257a29f5ff823501875e602e5698a649e92323265053cc8517cce6b9daf71e0",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-build-release.log",
+          "log_sha256": "abef026aadc5685404517d3e243da1117095acca8a6d5aced0403625e2a19708",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-test-release.log",
+          "log_sha256": "1b5d172a38abba813636a3614310586b72982a0a2f2fdeb7bc43373c202c2191",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -99782,12 +100160,75 @@
       "scope": "count and plan only, zero deletion: count record 1, the disposition lists, the owner answers, the projection, the protected steps, the amendment text and the split of the deletions into MG-1112..MG-1126 (the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e)); zero files changed outside its folder, so it can pass on a later gate. The deletions themselves are MG-1112..MG-1126. Handle F43-a; group G22 (Wave 5). Start: PRE (no deletion). Files: its spec folder only. Shared files: none. Draft predecessors: none (narrowed 2026-12-10; the deletions keep MG-1018, MG-1053, MG-1086, MG-1087 as predecessors)",
       "acceptance": "R8F43-AC06 (round8-master-plan.md section 6; the map is the evidence); SC-001..SC-007 of its spec; the branch diff outside the feature folder is empty; the feature's spec names the tests for each",
       "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "attempts": 1,
+      "source_revision": "69bdf1c163838ecfa39a990d6e28ba7737cca177",
       "started_utc": null,
-      "updated_utc": "2026-12-10T17:33:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-11T21:19:53+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/configure.log",
+          "log_sha256": "3a4f9bc5db4c63942b099ca8cec004f9c1623719bbcef17ef827c846f8aeb106",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/build-release.log",
+          "log_sha256": "ca540059b1a823b864928e93fad57c23102a4185076db73cc346dd1f0054235b",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/test-release.log",
+          "log_sha256": "b93f4a6fdc512439f7394f484f76c41b5d43e39744b6a61adf93667daabadcc3",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-configure.log",
+          "log_sha256": "e257a29f5ff823501875e602e5698a649e92323265053cc8517cce6b9daf71e0",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-build-release.log",
+          "log_sha256": "abef026aadc5685404517d3e243da1117095acca8a6d5aced0403625e2a19708",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-test-release.log",
+          "log_sha256": "1b5d172a38abba813636a3614310586b72982a0a2f2fdeb7bc43373c202c2191",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -100074,13 +100515,76 @@
       "spec_path": "specs/1110-mg-1110-brief-overlap-audit-tool",
       "scope": "the brief overlap-audit tool (owner \"Add MG-1110 (Recommended)\", relayed by the PM; research FB-076, R14 D9): a small Qt-free `mg_evidence` command, deterministic and offline, that reads an audit rules file by sha256 and reports counts only, never brief text, for the text measures A1 and A10 and the plan and motif measure A9 (r14-brief-authoring.md:355-360 section 3.6 and :468 D9; goldens OA-1..OA-7 in its section 3.2). Research supplies the rules file and the goldens; agents copy them and never derive them from a run. It blocks the 400 USD study: no brief is sealed without it. Placement G10 by subsystem: it is an `mg_evidence` command beside the kit tooling under tools/evidence (G11 holds the tests/oracles targets). No Round 8 row owns a brief audit, so the Dependency is none. Handle FB-076; group G10 (Wave 2). Start: PRE (offline tool, no RC1 entry reads it). Files: tools/evidence/ (new audit command and its registration), its tests and the research rules file and goldens as pinned fixtures. Shared files: S9. Draft predecessors: none; research rules file and goldens. Effort about 3-4 h",
       "acceptance": "`docs/lab/paper/findings-backlog.md` FB-076 (research/paper at 88ef63c85, sha256 9ef4680528627cd850911ed38291fa065f3007374d5cf65d07b710ee0e3f57ed): OA-1..OA-7 give the written values; three planted motif pairs give the stated verdicts (a transposed copy is flagged, a one-note change in a 6-note theme is not, a scale run is exempt); the report names the rules-file sha256 and the tool version; the output holds no brief text; the feature's spec names the tests for each",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "69bdf1c163838ecfa39a990d6e28ba7737cca177",
+      "started_utc": "2026-12-10T02:29:11+00:00",
+      "updated_utc": "2026-12-11T21:20:21+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/configure.log",
+          "log_sha256": "3a4f9bc5db4c63942b099ca8cec004f9c1623719bbcef17ef827c846f8aeb106",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/build-release.log",
+          "log_sha256": "ca540059b1a823b864928e93fad57c23102a4185076db73cc346dd1f0054235b",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/test-release.log",
+          "log_sha256": "b93f4a6fdc512439f7394f484f76c41b5d43e39744b6a61adf93667daabadcc3",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-configure.log",
+          "log_sha256": "e257a29f5ff823501875e602e5698a649e92323265053cc8517cce6b9daf71e0",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-build-release.log",
+          "log_sha256": "abef026aadc5685404517d3e243da1117095acca8a6d5aced0403625e2a19708",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-test-release.log",
+          "log_sha256": "1b5d172a38abba813636a3614310586b72982a0a2f2fdeb7bc43373c202c2191",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -100964,13 +101468,76 @@
       "spec_path": "specs/1143-mg-1143-mg-order-reads-start-labels-cr-08",
       "scope": "mg_order takes each id's start label (PRE/WIN/X06/T6/after paid window) from the backlog view and never offers a graph-closed id whose label is blocked as recordable. Steer section 6 \"Proposed\"",
       "acceptance": "`governance.mg_order_start_labels`: planted graph-closed X06 and T6 ids are absent from the recordable list and listed with their label; a PRE id with closed graph is offered; exit 0",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-11T00:02:30+00:00",
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "69bdf1c163838ecfa39a990d6e28ba7737cca177",
+      "started_utc": "2026-12-11T01:26:42+00:00",
+      "updated_utc": "2026-12-11T21:20:00+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/configure.log",
+          "log_sha256": "3a4f9bc5db4c63942b099ca8cec004f9c1623719bbcef17ef827c846f8aeb106",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/build-release.log",
+          "log_sha256": "ca540059b1a823b864928e93fad57c23102a4185076db73cc346dd1f0054235b",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/test-release.log",
+          "log_sha256": "b93f4a6fdc512439f7394f484f76c41b5d43e39744b6a61adf93667daabadcc3",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-configure.log",
+          "log_sha256": "e257a29f5ff823501875e602e5698a649e92323265053cc8517cce6b9daf71e0",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-build-release.log",
+          "log_sha256": "abef026aadc5685404517d3e243da1117095acca8a6d5aced0403625e2a19708",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-test-release.log",
+          "log_sha256": "1b5d172a38abba813636a3614310586b72982a0a2f2fdeb7bc43373c202c2191",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -101518,12 +102085,75 @@
       "scope": "Label contract per leg: same-host W, WSL (host/toolchain change), independent macOS only if verified, patched and not_run separate; a patched build is never \"same-commit\". Beside R19-11; the 1094 matrix is not a substitute",
       "acceptance": "`evidence.reproduce_labels`: planted patched leg refused as same-commit; each label emitted with SHA, OS and toolchain Each leg also carries exactly one outcome label: exact / tolerance / unavailable; a planted tolerance leg is never labelled exact",
       "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-11T00:03:51+00:00",
-      "checks": [],
-      "evidence": [],
+      "attempts": 1,
+      "source_revision": "69bdf1c163838ecfa39a990d6e28ba7737cca177",
+      "started_utc": "2026-12-11T01:26:44+00:00",
+      "updated_utc": "2026-12-11T21:19:53+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/configure.log",
+          "log_sha256": "3a4f9bc5db4c63942b099ca8cec004f9c1623719bbcef17ef827c846f8aeb106",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/build-release.log",
+          "log_sha256": "ca540059b1a823b864928e93fad57c23102a4185076db73cc346dd1f0054235b",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/test-release.log",
+          "log_sha256": "b93f4a6fdc512439f7394f484f76c41b5d43e39744b6a61adf93667daabadcc3",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-configure.log",
+          "log_sha256": "e257a29f5ff823501875e602e5698a649e92323265053cc8517cce6b9daf71e0",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-build-release.log",
+          "log_sha256": "abef026aadc5685404517d3e243da1117095acca8a6d5aced0403625e2a19708",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-test-release.log",
+          "log_sha256": "1b5d172a38abba813636a3614310586b72982a0a2f2fdeb7bc43373c202c2191",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -101719,12 +102349,75 @@
       "scope": "One plain glossary (X06, T6, EBR, gate, slot, token, ...); maintained docs and remaining READMEs define every abbreviation on first use or link the glossary; each README opens with \"what this is / how to run it\" without regex. \"Maintained docs\" means engineering-owned docs only; research docs join through RP-224; one shared glossary, owner: the lead",
       "acceptance": "`docs.jargon_check`: every abbreviation (2+ capitals) in the maintained-doc list resolves to the glossary or a first-use definition; planted undefined term fails; README first section has no regex",
       "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-11T00:04:16+00:00",
-      "checks": [],
-      "evidence": [],
+      "attempts": 1,
+      "source_revision": "69bdf1c163838ecfa39a990d6e28ba7737cca177",
+      "started_utc": "2026-12-11T03:02:08+00:00",
+      "updated_utc": "2026-12-11T21:19:54+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/configure.log",
+          "log_sha256": "3a4f9bc5db4c63942b099ca8cec004f9c1623719bbcef17ef827c846f8aeb106",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/build-release.log",
+          "log_sha256": "ca540059b1a823b864928e93fad57c23102a4185076db73cc346dd1f0054235b",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/test-release.log",
+          "log_sha256": "b93f4a6fdc512439f7394f484f76c41b5d43e39744b6a61adf93667daabadcc3",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-configure.log",
+          "log_sha256": "e257a29f5ff823501875e602e5698a649e92323265053cc8517cce6b9daf71e0",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-build-release.log",
+          "log_sha256": "abef026aadc5685404517d3e243da1117095acca8a6d5aced0403625e2a19708",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-test-release.log",
+          "log_sha256": "1b5d172a38abba813636a3614310586b72982a0a2f2fdeb7bc43373c202c2191",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -101773,12 +102466,75 @@
       "scope": "Minimal typed metamodel (need types, link types, three authored levels plus optional, mandatory fields) and rule fixtures",
       "acceptance": "docs CI: planted missing field, bad link type and cycle each fail; positive fixture passes",
       "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-11T00:04:23+00:00",
-      "checks": [],
-      "evidence": [],
+      "attempts": 1,
+      "source_revision": "69bdf1c163838ecfa39a990d6e28ba7737cca177",
+      "started_utc": "2026-12-11T15:05:20+00:00",
+      "updated_utc": "2026-12-11T21:19:54+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/configure.log",
+          "log_sha256": "3a4f9bc5db4c63942b099ca8cec004f9c1623719bbcef17ef827c846f8aeb106",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/build-release.log",
+          "log_sha256": "ca540059b1a823b864928e93fad57c23102a4185076db73cc346dd1f0054235b",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/test-release.log",
+          "log_sha256": "b93f4a6fdc512439f7394f484f76c41b5d43e39744b6a61adf93667daabadcc3",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-configure.log",
+          "log_sha256": "e257a29f5ff823501875e602e5698a649e92323265053cc8517cce6b9daf71e0",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-build-release.log",
+          "log_sha256": "abef026aadc5685404517d3e243da1117095acca8a6d5aced0403625e2a19708",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-test-release.log",
+          "log_sha256": "1b5d172a38abba813636a3614310586b72982a0a2f2fdeb7bc43373c202c2191",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -102144,13 +102900,76 @@
       "spec_path": "specs/1184-mg-1184-round-wording-inventory-and-allow-list",
       "scope": "`mg_repo_check round-wording --inventory`: every live match (area, file, line, kind: test name, label, folder, identifier, CMake, preset, script, doc) and a reviewed allow-list of frozen paths. Allow-list also keeps: \"review-round\" literature files, docs/lab/round6 protected files and every *frozen.json (owner 18:22). One allow-list file shared with research RP-233; rows need path and reason; registration paths are read from mg_ledger, never edited",
       "acceptance": "inventory TSV row count equals the plain grep count; every allow-list entry names its reason (registration path, dated block, gated spec, frozen record)",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-11T00:05:17+00:00",
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "69bdf1c163838ecfa39a990d6e28ba7737cca177",
+      "started_utc": "2026-12-11T03:04:14+00:00",
+      "updated_utc": "2026-12-11T21:20:28+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/configure.log",
+          "log_sha256": "3a4f9bc5db4c63942b099ca8cec004f9c1623719bbcef17ef827c846f8aeb106",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/build-release.log",
+          "log_sha256": "ca540059b1a823b864928e93fad57c23102a4185076db73cc346dd1f0054235b",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/test-release.log",
+          "log_sha256": "b93f4a6fdc512439f7394f484f76c41b5d43e39744b6a61adf93667daabadcc3",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-configure.log",
+          "log_sha256": "e257a29f5ff823501875e602e5698a649e92323265053cc8517cce6b9daf71e0",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-build-release.log",
+          "log_sha256": "abef026aadc5685404517d3e243da1117095acca8a6d5aced0403625e2a19708",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-test-release.log",
+          "log_sha256": "1b5d172a38abba813636a3614310586b72982a0a2f2fdeb7bc43373c202c2191",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -102487,12 +103306,75 @@
       "scope": "Offline S5a local-Qwen critic command (loopback only, 0 USD, frozen kS5aSystem prompt) plus a released facts-text printer. Source: research RP-212 handoff E1-E5 (research/paper c37055734, specs/rp-212-local-qwen-critique-calibration/handoff.md)",
       "acceptance": "As drafted in the RP-212 handoff E1-E5 acceptance; loopback only, zero outbound non-loopback connections, 0 USD",
       "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-11T01:06:22+00:00",
-      "checks": [],
-      "evidence": [],
+      "attempts": 1,
+      "source_revision": "69bdf1c163838ecfa39a990d6e28ba7737cca177",
+      "started_utc": "2026-12-11T15:05:03+00:00",
+      "updated_utc": "2026-12-11T21:19:54+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/configure.log",
+          "log_sha256": "3a4f9bc5db4c63942b099ca8cec004f9c1623719bbcef17ef827c846f8aeb106",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/build-release.log",
+          "log_sha256": "ca540059b1a823b864928e93fad57c23102a4185076db73cc346dd1f0054235b",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/test-release.log",
+          "log_sha256": "b93f4a6fdc512439f7394f484f76c41b5d43e39744b6a61adf93667daabadcc3",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-configure.log",
+          "log_sha256": "e257a29f5ff823501875e602e5698a649e92323265053cc8517cce6b9daf71e0",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-build-release.log",
+          "log_sha256": "abef026aadc5685404517d3e243da1117095acca8a6d5aced0403625e2a19708",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261211T204803Z/core-test-release.log",
+          "log_sha256": "1b5d172a38abba813636a3614310586b72982a0a2f2fdeb7bc43373c202c2191",
+          "kind": "native-windows",
+          "run_id": "20261211T204803Z",
+          "tests": null
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -102619,9 +103501,677 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1201",
+      "name": "Core test step narrowed to Qt-free-sensitive tests",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1200"
+      ],
+      "slug": "mg-1201-core-test-step-narrow",
+      "spec_path": "specs/1201-mg-1201-core-test-step-narrow",
+      "scope": "Narrow the gate core-test step to tests whose result can differ on the Qt-free build (core., unit., regression., policy., perf.); duplicates keep running in test-release",
+      "acceptance": "A gate run lists the core-test inventory; only those prefixes run there, and each excluded test is present in test-release's inventory",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:52:32+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead plan gate-time-plan.md row 5b (build engineer). Needs the owner's yes: it narrows the 12-03 rule that core tests run on the Release core build. Not started until then."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1202",
+      "name": "Gate on Ninja + sccache presets",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1200"
+      ],
+      "slug": "mg-1202-gate-ninja-presets",
+      "spec_path": "specs/1202-mg-1202-gate-ninja-presets",
+      "scope": "Gate builds use the windows-msvc-ninja presets with sccache (GATE_PRESET_FAMILY, chore C38) after one VS gate passes with Ninja in place",
+      "acceptance": "A gate run with -DGATE_PRESET_FAMILY=windows-msvc-ninja passes all steps and its manifest names the preset family",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:52:38+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead plan gate-time-plan.md row 8 (build engineer)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1203",
+      "name": "Gate time budget check",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1200"
+      ],
+      "slug": "mg-1203-gate-time-budget",
+      "spec_path": "specs/1203-mg-1203-gate-time-budget",
+      "scope": "governance.gate_time_budget reads recorded manifests: median of the last 3 gates for default-tier test-release + core-test-release <= 20 min (total <= 25); one loaded run warns, three in a row fail; warns when the last extended-tier run is older than 24 h",
+      "acceptance": "Planted manifest sets: 3 under budget pass, 1 over warns, 3 over fail, stale extended-tier warns",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:52:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead plan gate-time-plan.md row G; MG-1200 research.md:65 names it."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1204",
+      "name": "Serial tests off the gate serial chain",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1200"
+      ],
+      "slug": "mg-1204-serial-tests-parallel",
+      "spec_path": "specs/1204-mg-1204-serial-tests-parallel",
+      "scope": "Move the three remaining RUN_SERIAL default-tier tests off the serial chain so a warm Windows gate takes 20-25 minutes",
+      "acceptance": "Per specs/1204-mg-1204-serial-tests-parallel (slot-3 branch feat/mg-1204-serial-parallel): the three tests run in parallel with summed shard counts equal to the unsharded run",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:52:50+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner request through the lead 2026-12-11 (build engineer's proposal); implemented on feat/mg-1204-serial-parallel in slot-3."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1205",
+      "name": "CLI fake executable and flag check",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1205-cli-fake-and-flags",
+      "spec_path": "specs/1205-mg-1205-cli-fake-and-flags",
+      "scope": "A fake claude executable for tests plus a check of the installed claude --help for every flag the backend uses (-p, --output-format stream-json, --max-turns, --model, --mcp-config, --allowedTools)",
+      "acceptance": "The fake replays recorded stream-json; the flag check fails when a used flag is missing from the help text",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:55:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group A."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1206",
+      "name": "CLI invoker",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1205"
+      ],
+      "slug": "mg-1206-cli-invoker",
+      "spec_path": "specs/1206-mg-1206-cli-invoker",
+      "scope": "Start claude -p as a bounded child process with explicit args, working folder, timeout and cancellation; never --bare",
+      "acceptance": "Against the fake: args recorded exactly, timeout kills the child and records timeout, cancel stops it, --bare never appears",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:55:13+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group A."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1207",
+      "name": "CLI stream-json parser",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1205"
+      ],
+      "slug": "mg-1207-cli-stream-parser",
+      "spec_path": "specs/1207-mg-1207-cli-stream-parser",
+      "scope": "Parse claude -p stream-json into the provider's message, tool-call, usage and stop events with a stop_reason equivalent",
+      "acceptance": "Recorded streams parse to the expected events; truncated or malformed streams give a typed parse failure",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:55:19+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group A."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1208",
+      "name": "CLI model provider",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1206",
+        "MG-1207"
+      ],
+      "slug": "mg-1208-cli-model-provider",
+      "spec_path": "specs/1208-mg-1208-cli-model-provider",
+      "scope": "A single-turn CLI provider behind the provider factory for plain requests, with model selection and output limits",
+      "acceptance": "A plain request through the fake returns text, usage estimate and stop reason; the record names backend=cli",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:55:24+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group A."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1209",
+      "name": "CLI auth preflight",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1206"
+      ],
+      "slug": "mg-1209-cli-auth-preflight",
+      "spec_path": "specs/1209-mg-1209-cli-auth-preflight",
+      "scope": "Before every CLI run refuse when ANTHROPIC_API_KEY or another API-key variable is set, log the auth mode, never read a credential file",
+      "acceptance": "With the variable set the run is refused before start; without it the log names the auth mode; no credential path is opened",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:55:29+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group A."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1210",
+      "name": "Tool bridge MCP server",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1205"
+      ],
+      "slug": "mg-1210-bridge-mcp-server",
+      "spec_path": "specs/1210-mg-1210-bridge-mcp-server",
+      "scope": "A small per-loop MCP server that exposes the cell's tool set and forwards each call to mg_real_run over a local pipe",
+      "acceptance": "A fake client lists exactly the cell's tools and a call round-trips through the pipe with the same result as in-process",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:55:34+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group B."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1211",
+      "name": "Tool bridge host",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1210"
+      ],
+      "slug": "mg-1211-bridge-host",
+      "spec_path": "specs/1211-mg-1211-bridge-host",
+      "scope": "The mg_real_run side of the bridge: serves forwarded tool calls with the same handlers, locks and limits as the API tool loop",
+      "acceptance": "Forwarded calls hit the same handlers; a locked track refuses as in-process; limits match",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:55:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group B."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1212",
+      "name": "CLI tool-loop runner",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1206",
+        "MG-1207",
+        "MG-1211"
+      ],
+      "slug": "mg-1212-cli-tool-loop-runner",
+      "spec_path": "specs/1212-mg-1212-cli-tool-loop-runner",
+      "scope": "Run one tool loop as a single claude -p --max-turns N call with the bridge, mapping turns, tool calls and stop to the loop record",
+      "acceptance": "A recorded multi-turn fake session gives the same loop record fields as the API loop, with backend=cli",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:55:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group B."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1213",
+      "name": "CLI tool census",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1210"
+      ],
+      "slug": "mg-1213-cli-tool-census",
+      "spec_path": "specs/1213-mg-1213-cli-tool-census",
+      "scope": "Record the tools offered and used per CLI cell and check they equal the API cell's tool set",
+      "acceptance": "Census of a fake run equals the expected set; an extra or missing tool fails the check",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:55:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group B."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1214",
+      "name": "API thinking blocks kept between turns",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1214-api-thinking-roundtrip",
+      "spec_path": "specs/1214-mg-1214-api-thinking-roundtrip",
+      "scope": "The shared tool loop keeps Opus thinking blocks (with signatures) in the turn history between tool turns",
+      "acceptance": "A recorded API exchange with thinking blocks is replayed with the blocks intact in the next request",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:55:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group B."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1215",
+      "name": "real_validation backend option",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1208"
+      ],
+      "slug": "mg-1215-rv-backend-option",
+      "spec_path": "specs/1215-mg-1215-rv-backend-option",
+      "scope": "real_validation and mg_real_run take --backend api|cli per cell; the choice is logged and written in every cell record",
+      "acceptance": "Dry plans with each value name the backend in the record; no value means api",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:55:58+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group C."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1216",
+      "name": "real_validation CLI dry run",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1215",
+        "MG-1212"
+      ],
+      "slug": "mg-1216-rv-cli-dry-run",
+      "spec_path": "specs/1216-mg-1216-rv-cli-dry-run",
+      "scope": "A no-send CLI dry run that builds the full claude -p command, bridge config and cell record without starting the CLI",
+      "acceptance": "Dry run output lists command, tools and limits and starts no process",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:56:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group C."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1217",
+      "name": "CLI caps and ledger",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1215"
+      ],
+      "slug": "mg-1217-rv-cli-caps-ledger",
+      "spec_path": "specs/1217-mg-1217-rv-cli-caps-ledger",
+      "scope": "Per-cell caps and timeouts for CLI cells; CLI cost recorded as an estimate on the subscription, never charged to the key ring",
+      "acceptance": "A cell over its time cap stops and records the cap; the spend ledger shows no key-ring charge and the estimate is labelled",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:56:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group C."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1218",
+      "name": "CLI checkpoint and resume",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1215"
+      ],
+      "slug": "mg-1218-rv-cli-checkpoint",
+      "spec_path": "specs/1218-mg-1218-rv-cli-checkpoint",
+      "scope": "Checkpoint and resume for CLI cells with no automatic resend of an uncertain request",
+      "acceptance": "A killed fake run resumes at the next cell; the uncertain cell is marked and not resent",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:56:13+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group C."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1219",
+      "name": "CLI MIDI and hash parity",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1215"
+      ],
+      "slug": "mg-1219-rv-midi-parity",
+      "spec_path": "specs/1219-mg-1219-rv-midi-parity",
+      "scope": "CLI cells write the same MIDI, index rows and sha256 records as API cells",
+      "acceptance": "A fake CLI cell's outputs pass the same index and hash checks as an API cell",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:56:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group C."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1220",
+      "name": "Announced backend switch",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1215"
+      ],
+      "slug": "mg-1220-lane-backend-switch",
+      "spec_path": "specs/1220-mg-1220-lane-backend-switch",
+      "scope": "After a spend refusal on a lane's last key, a lane may switch to CLI only when announced and recorded; the refused cell reruns as the same cell as attempt 2 with attempt 1 kept",
+      "acceptance": "Planted refusal: switch line logged, attempt 2 same cell with backend=cli, attempt 1 log kept; no switch without the flag",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:56:22+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group D."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1221",
+      "name": "Evidence backend field",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1221-evidence-backend-field",
+      "spec_path": "specs/1221-mg-1221-evidence-backend-field",
+      "scope": "mg_evidence and the experiment records carry backend and the cannot-match list per cell",
+      "acceptance": "Records from both backends parse with the field; a missing field is refused",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:56:27+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group D."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1222",
+      "name": "Evidence backend check",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1221"
+      ],
+      "slug": "mg-1222-evidence-backend-check",
+      "spec_path": "specs/1222-mg-1222-evidence-backend-check",
+      "scope": "An evidence check that refuses pooling API and CLI cells unless the analysis names the split",
+      "acceptance": "Pooled planted sets fail; split sets pass",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:56:32+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group D."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1223",
+      "name": "Repo check for CLI auth",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1223-repo-check-cli-auth",
+      "spec_path": "specs/1223-mg-1223-repo-check-cli-auth",
+      "scope": "A repo check that fails on --bare or API-key reads in CLI backend code",
+      "acceptance": "Planted --bare and key-read lines fail; clean tree passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:56:37+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group D."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1224",
+      "name": "CLI backend runbook",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1209"
+      ],
+      "slug": "mg-1224-cli-runbook",
+      "spec_path": "specs/1224-mg-1224-cli-runbook",
+      "scope": "A short runbook for running experiment cells on the CLI backend, with the preflight, switch and records",
+      "acceptance": "The runbook's commands match the help output of the built tools (docs check)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:56:41+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group D."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-11T03:02:55+00:00",
+  "updated_utc": "2026-12-11T21:56:41+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -102807,13 +104357,13 @@
   "round8": {
     "baseline_revision": "ceb5804e46eb5aff1e2a21d32af81c0daaaf23b0",
     "baseline_count": 993,
-    "new_count": 201,
+    "new_count": 225,
     "baseline_records_sha256": "2326fe64d55ce8f862c2b0c7209749c4a9219c7f43cad62dc9bdeaffdc4041a9",
     "plan": "docs/lab/engineering/rounds/round8/round8-plan.md",
     "historical_plan": "docs/lab/engineering/autocreator.md",
     "append_manifest": "docs/lab/engineering/rounds/round8/ledger-append.json",
     "owner_plan": "docs/lab/engineering/rounds/round8/round8-master-plan.md",
-    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 201 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
+    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 225 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
     "first_id": "MG-1000",
     "reserved_ids": "MG-994..MG-999"
   }
