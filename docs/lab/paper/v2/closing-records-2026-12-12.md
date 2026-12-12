@@ -293,6 +293,8 @@ Added 2026-12-12 by the lead's close-out record (branch closeout/records), appen
 - E64-r2 (288)
 - E65-r2 (1369)
 
+Correction, 2026-12-12: MG-3456 wrote the 12 indexes it can (MidiGenesis-out e7b6e01a7, 33,325 rows). It cannot write indexes for E01, E07 and E29, because their rc1/offline folders hold no .mid files. The complete run folders of these three entries are in rc1/exec2-folders.
+
 E02-r2's stored copy is partial. `exec2-experiments/E-02/20261210T163744Z/songs/index.csv` (sha256 4951a7bb…) has 345 rows and was copied mid-run. The manifest's songs.index_sha256 is 604857697d9b… for 600 songs. The song sets were written under the run root's `out/experiments/E-NN/<run>/songs`.
 
 ## 7. End-of-lane custody of the frozen bin-root (research XC-10)
