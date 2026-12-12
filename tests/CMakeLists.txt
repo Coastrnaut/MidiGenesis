@@ -267,6 +267,9 @@ endif()
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/CMakeLists.txt")
 
+# MG-1204: shards 2..4 of the two heavy studio client checks (recorded by the client feature file).
+include("${CMAKE_CURRENT_SOURCE_DIR}/operator_shards.cmake")
+
 # MG-992 (Round 7 L4): Windows-only registry; keep last (it marks tests registered above).
 include("${CMAKE_CURRENT_SOURCE_DIR}/windows_only.cmake")
 # MG-1014: test tiers (labels every test; keep this the last line so all tests are registered first).

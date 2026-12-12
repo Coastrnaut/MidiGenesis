@@ -1,0 +1,54 @@
+# Tasks: Serial tests off the gate's serial chain (MG-1204)
+
+**Input**: specs/1204-mg-1204-serial-tests-parallel/ (spec.md, plan.md, research.md, data-model.md, contracts/shard-contract.md, quickstart.md)
+EVD = specs/1204-mg-1204-serial-tests-parallel/evidence. Builds and ctest only through the build/test token pools.
+
+## Phase 1: Setup
+
+- [x] T001 Record the before state: `ctest -N -V` properties of cli.r6_studio_client_cli_parity, cli.r6_operator_authored_replay and test_review_hub (RUN_SERIAL) from origin/main 2eb9ba710 in EVD/listing-before.txt
+
+## Phase 2: Foundational
+
+- [x] T002 Unsharded counts: run tests/r6/operator/client/client_parity.cmake and tests/r6/operator/driver/authored_replay.cmake by hand with `cmake -P` and no -DSHARD (1/1); save their summary lines in EVD/counts.md
+
+## Phase 3: User Story 1 - The two CLI checks run as parallel shards (P1)
+
+**Independent test**: the eight shards pass; summed counts equal T002.
+
+- [x] T003 [P] [US1] `-DSHARD=K/N` case filter (index i mod N = K-1, default 1/1, summary gains "shard") in tests/r6/operator/client/client_parity.cmake
+- [x] T004 [P] [US1] `-DSHARD=K/N` unit filter (deduplicated songs in sorted order, then the three hazards) in tests/r6/operator/driver/authored_replay.cmake
+- [x] T005 [US1] Register 4 shards per check in tests/r6/operator/client/client.cmake: old name = shard 1, `_2.._4`; WORK `mg752_<script>[_K]`, temp root `mg752_<script>[_K]_tmp`, PROCESSORS 6, COST (parity 80, replay 60), no RUN_SERIAL; same label, timeout and pass pattern
+- [x] T006 [US1] Build; run the 8 shards at -j 24; sum the counts against T002 in EVD/counts.md; write EVD/test-name-map.md (case/unit index -> test)
+- [x] T007 [US1] Planted failure: temporarily add `problem('planted')` for the first case/unit of each shard in both scripts; all 8 shards fail; record in EVD/planted.md; revert
+
+## Phase 4: User Story 2 - Review hub under the Qt window lock (P2)
+
+**Independent test**: test_review_hub passes 20/20 under qt-offscreen beside the other window tests.
+
+- [x] T008 [P] [US2] tests/gui/test_review_hub.cpp: settle() delivers posted events before processing events; QTRY_COMPARE in shellSectionSurvivesRestart and simpleLevelHistoryByCtrl5
+- [x] T009 [US2] tests/studio_pages.cmake: test_review_hub RESOURCE_LOCK qt-offscreen instead of RUN_SERIAL, comment with the MG-1200 failure and this change
+
+## Phase 5: User Story 3 - Proof and record (P1)
+
+- [x] T010 [US3] `ctest --repeat until-fail:20 -j 24` on the 8 shards, test_review_hub, test_levels, test_role_views_dock and test_ab_audition with a build or gate on the machine; EVD/repeat-20.md; a test that fails goes back to RUN_SERIAL with the observed reason
+- [x] T011 [US3] EVD/od-r8-15-rows.md: one row per changed or added test (9 rows)
+
+## Phase 6: Polish
+
+- [x] T012 `ctest -R "^(governance|docs)\.|^build\.tier"` plus tests/r6 operator and the gui window tests through the test pool; EVD/targeted-tests.txt
+- [ ] T013 After two gates: per-test times from the manifests into EVD/timing.md (SC-004; measured only)
+
+## Dependencies
+
+T001-T002 before T006. T003/T004/T008 are independent files [P]. T005 after T003/T004. T010 after T006 and T009. T013 after the merge.
+
+## Implementation strategy
+
+US1 first (8.5 of the ~9 serial minutes), then US2, then the joint ×20 proof. The code for T003-T005, T008 and T009 is
+drafted in commit "MG-1204 WIP"; those tasks are ticked only after the build and T006/T010 pass.
+
+## Phase 7: Convergence
+
+- [x] T014 Get the lead's decision on governance.no_round_wording (tests area 1408 > 1402 from the six new shard rows of tests/test-audit.tsv), then rerun T012 and record it in EVD/targeted-tests.txt per T012 / SC-001 (partial)
+- [x] T015 Record in EVD/od-r8-15-rows.md why tests/test-audit.tsv changed (governance.test_audit_complete needs the six shard rows; written by test-audit --write) per FR-006 (unrequested)
+- [x] T016 Show a concurrent build or gate during the x20 proof (token holder log or a rerun beside a gate) in EVD/repeat-20.md per FR-005 (partial)

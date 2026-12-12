@@ -7,12 +7,18 @@
 # that also differs between two direct CLI runs on equal copies is listed as product non-determinism, not a parity
 # failure; a call
 # the client refuses before any program starts (its offline provider rule or a schema check) must get the same exit
-# from the CLI. `cmake -P` with -DPYTHON -DREPO -DWORK [-DWS]; offline, 0 USD; writes only below WORK.
+# from the CLI. `cmake -P` with -DPYTHON -DREPO -DWORK [-DWS] [-DSHARD=K/N]; offline, 0 USD; writes only below WORK.
+# MG-1204: -DSHARD=K/N runs only the cases whose index i (catalog order, refusal cases last) has i mod N = K - 1; case
+# ids (e000..) and assertions are unchanged; the four CTest shards together run every case once.
 include("${CMAKE_CURRENT_LIST_DIR}/client_common.cmake")
+if(NOT DEFINED SHARD OR SHARD STREQUAL "")
+    set(SHARD "1/1")
+endif()
 mg_cl_need_ws(r6_studio_client_cli_parity)
 mg_cl_py(s client_parity.py "${MG_CL_HEAD}
 import subprocess
-work, bin_dir, ws, songs, mocks = sys.argv[1:6]
+work, bin_dir, ws, songs, mocks, shard = sys.argv[1:7]
+shard_k, shard_n = (int(x) for x in shard.split('/'))
 # short session folder names: the client scratch path plus the archive export's staging and render names
 # stays under the Windows 260-character path limit in deep build folders (e057 export failed with ws.archive.io)
 sessions = work + '/s'
@@ -69,7 +75,7 @@ cases += [
 ]
 norm = Normalizer([(str(roots['client']), '{scratch}'), (str(roots['direct']), '{scratch}'),
                                (str(studio.REPO), '{repo}')])
-counts = {'cases': len(cases), 'both_ran': 0, 'refused_before_start': 0, 'identical': 0, 'product_nondeterministic': []}
+counts = {'shard': shard, 'cases': sum(1 for k in range(len(cases)) if k % shard_n == shard_k - 1), 'both_ran': 0, 'refused_before_start': 0, 'identical': 0, 'product_nondeterministic': []}
 
 def product_varies(case, d, argv, first):
     # A second direct run on a fresh equal copy: when the CLI itself differs from its own first run, the difference is
@@ -81,6 +87,8 @@ def product_varies(case, d, argv, first):
     return (norm(out) if out.strip() else None) != first
 
 for k, case in enumerate(cases):
+    if k % shard_n != shard_k - 1:
+        continue
     d = f'e{k:03d}'
     for root in roots.values():
         prep(root / d, case)
@@ -127,5 +135,5 @@ for k, case in enumerate(cases):
     else:
         counts['identical'] += 1
 print(json.dumps(dict(counts, problems=len(problems))))
-" "${WORK}" "${BIN}" "${WS}" "${MG_CL_SONGS}" "${MG_CL_MOCKS}")
+" "${WORK}" "${BIN}" "${WS}" "${MG_CL_SONGS}" "${MG_CL_MOCKS}" "${SHARD}")
 mg_op_report(r6_studio_client_cli_parity "${s_LAST}")
